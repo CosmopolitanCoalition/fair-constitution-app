@@ -815,17 +815,27 @@ configure_host_memory() {
       mem_regime=kept
       left=$budget_mb; core_short=0
       i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=0; i=$(( i + 1 )); done
-      for s in $mem_order; do
-        i=0; while [ "$i" -lt "${#A_VAR[@]}" ] && [ "${A_SVC[i]}" != "$s" ]; do i=$(( i + 1 )); done
-        [ "$i" -lt "${#A_VAR[@]}" ] || continue
-        if [ "${A_FLOOR[i]}" -le "$left" ]; then
-          A_CAP[i]=${A_FLOOR[i]}; left=$(( left - A_FLOOR[i] ))
-        else
-          case "$s" in
-            horizon|scheduler) mem_off="$mem_off $s" ;;
-            *) core_short=1 ;;
+      # Two passes, so the result does not depend on where a part stands in the order. First
+      # the parts the box cannot run without get their floors. Then the two parts that can stay
+      # off (background jobs, clock) get their floors from what is left, in the order.
+      for pass in core optional; do
+        for s in $mem_order; do
+          case "$pass:$s" in
+            core:horizon|core:scheduler) continue ;;
+            optional:horizon|optional:scheduler) ;;
+            optional:*) continue ;;
           esac
-        fi
+          i=0; while [ "$i" -lt "${#A_VAR[@]}" ] && [ "${A_SVC[i]}" != "$s" ]; do i=$(( i + 1 )); done
+          [ "$i" -lt "${#A_VAR[@]}" ] || continue
+          if [ "${A_FLOOR[i]}" -le "$left" ]; then
+            A_CAP[i]=${A_FLOOR[i]}; left=$(( left - A_FLOOR[i] ))
+          elif [ "$pass" = "core" ]; then
+            core_short=1
+          else
+            mem_off="$mem_off $s"
+          fi
+        done
+        [ "$core_short" = "1" ] && break
       done
       if [ "$core_short" = "1" ]; then
         # A part the box cannot run without (database, web app, cache, queue, sign-in, map
@@ -1426,22 +1436,27 @@ fi
 # ── NO PART IN A RESTART LOOP (Voyager 2026-12-16: the background jobs started again 18 times
 # and the run still ended with "Ready") ──────────────────────────────────────────────────────
 # loop_snapshot prints one line for each container of this box: name, restart count, the
-# "stopped for memory" flag, the "starting again" flag, the last exit code and the memory limit.
+# "stopped for memory" flag, the "starting again" flag, the last exit code, the memory limit
+# and the container ID.
 loop_snapshot() {
   local ids
   ids="$(docker compose ps -a -q 2>/dev/null | tr '\n' ' ')" || true
   [ -n "${ids// /}" ] || return 0
   # shellcheck disable=SC2086
-  docker inspect --format '{{.Name}} {{.RestartCount}} {{.State.OOMKilled}} {{.State.Restarting}} {{.State.ExitCode}} {{.HostConfig.Memory}}' $ids 2>/dev/null | tr -d '\r' | sed 's#^/##' || true
+  docker inspect --format '{{.Name}} {{.RestartCount}} {{.State.OOMKilled}} {{.State.Restarting}} {{.State.ExitCode}} {{.HostConfig.Memory}} {{.Id}}' $ids 2>/dev/null | tr -d '\r' | sed 's#^/##' || true
 }
 # check_restart_loops BEFORE-SNAPSHOT START-SECONDS: reads the containers again after the watch
 # time and names each part that started again in that time, with the reason. The watch time is
 # CGA_LOOP_WATCH_SECONDS (default 90). Docker waits at most 60 seconds between two starts of a
-# part that keeps stopping, so 90 seconds always hold one new start of such a part. The time
-# the script already waited for the page counts. Returns 1 when a part is in a loop.
+# part that keeps stopping, so 90 seconds hold one new start of a part that stops soon after
+# each start. A part that runs longer than the watch time before each stop is not caught. The
+# time the script already waited for the page counts. Returns 1 when a part is in a loop.
+# A container that was made again between the two readings has a new ID and a count that
+# started at zero. A container that was not made again keeps its old count, so its count is
+# compared with the count before (Voyager 2026-12-16: fc_mas held 9 old restarts).
 check_restart_loops() {
   local before="$1" t0="$2" watch="${CGA_LOOP_WATCH_SECONDS:-90}" now after bad=0
-  local name count oom restarting code mem was lim
+  local name count oom restarting code mem id was was_id lim
   case "$watch" in ''|*[!0-9]*) watch=90 ;; esac
   [ -n "$before" ] || return 0
   now=$(date +%s)
@@ -1451,11 +1466,13 @@ check_restart_loops() {
   fi
   after="$(loop_snapshot)"
   [ -n "$after" ] || return 0
-  while read -r name count oom restarting code mem; do
+  while read -r name count oom restarting code mem id; do
     [ -n "$name" ] || continue
     case "$count" in ''|*[!0-9]*) continue ;; esac
     was="$(printf '%s\n' "$before" | awk -v n="$name" '$1 == n { print $2; exit }')"
     case "$was" in ''|*[!0-9]*) was=$count ;; esac
+    was_id="$(printf '%s\n' "$before" | awk -v n="$name" '$1 == n { print $7; exit }')"
+    if [ -n "$id" ] && [ -n "$was_id" ] && [ "$id" != "$was_id" ]; then was=0; fi
     lim=0; case "$mem" in ''|*[!0-9]*) ;; *) lim=$(( mem / 1048576 )) ;; esac
     if [ "$count" -gt "$was" ] || [ "$restarting" = "true" ]; then
       bad=1
@@ -1537,9 +1554,9 @@ if [ "$BOOT" = "1" ]; then
       docker compose restart horizon scheduler >/dev/null 2>&1 || true
       ;;
   esac
-  # The parts were made again, so their restart counts start at zero: a count above zero after
-  # the watch time is a part that does not stay up.
-  if ! check_restart_loops "$(printf '%s\n' "$LOOP_BEFORE" | awk 'NF { $2 = 0; print }')" "$LOOP_T0"; then
+  # Compose makes again only the parts whose settings changed. The check reads the container
+  # ID: a part that was made again counts from zero, and a part that was not keeps its count.
+  if ! check_restart_loops "$LOOP_BEFORE" "$LOOP_T0"; then
     say "$(txt S0_1_loop_summary "One or more parts do not stay up. The lines above name each part and the reason.")"
     say "Boot check done."
     exit 3

@@ -703,12 +703,20 @@ function Configure-HostMemory {
             # lasts. Mirrors get-started.sh.
             $memRegime = 'kept'
             $left = $budgetMb; $coreShort = $false; $got = @{}
-            foreach ($s in $order) {
-                $c = $svc | Where-Object { $_.claim -and $_.svc -eq $s } | Select-Object -First 1
-                if (-not $c) { continue }
-                if ($c.floor -le $left) { $got[$c.name] = $true; $caps[$c.name] = $c.floor; $left -= $c.floor }
-                elseif ($s -eq 'horizon' -or $s -eq 'scheduler') { $memOff += $s }
-                else { $coreShort = $true }
+            # Two passes, so the result does not depend on where a part stands in the order.
+            # First the parts the box cannot run without get their floors. Then the two parts
+            # that can stay off (background jobs, clock) get their floors from what is left.
+            foreach ($pass in @('core', 'optional')) {
+                foreach ($s in $order) {
+                    $optional = ($s -eq 'horizon' -or $s -eq 'scheduler')
+                    if (($pass -eq 'core') -eq $optional) { continue }
+                    $c = $svc | Where-Object { $_.claim -and $_.svc -eq $s } | Select-Object -First 1
+                    if (-not $c) { continue }
+                    if ($c.floor -le $left) { $got[$c.name] = $true; $caps[$c.name] = $c.floor; $left -= $c.floor }
+                    elseif ($optional) { $memOff += $s }
+                    else { $coreShort = $true }
+                }
+                if ($coreShort) { break }
             }
             if (-not $coreShort) {
                 foreach ($s in $order) {
@@ -847,8 +855,14 @@ function Configure-HostMemory {
     if (-not $open -and $memRegime -ne 'kept_all') {
         foreach ($f in @(@('MEM_HORIZON', $floorHorizon, 'horizon'), @('MEM_SCHEDULER', $floorScheduler, 'scheduler'))) {
             if ($memOff -contains $f[2]) { continue }
-            $curMb = ConvertTo-WholeMb ((Get-EnvValue $f[0]) -replace '[^0-9]', '')
-            if ((Get-EnvValue $f[0]) -notmatch '^\d+m$') { continue }
+            # The value can end in g, m, k or hold bytes, as in get-started.sh (mem_to_mb).
+            $curMb = 0
+            $mm = [regex]::Match(("$(Get-EnvValue $f[0])").Trim().ToLower(), '^(\d+)\s*([kmg]?)b?$')
+            if ($mm.Success) {
+                $nn = [long]$mm.Groups[1].Value
+                switch ($mm.Groups[2].Value) { 'g' { $nn = $nn * 1024 } 'm' { } 'k' { $nn = [long][math]::Floor($nn / 1024) } default { $nn = [long][math]::Floor($nn / 1048576) } }
+                $curMb = [int][math]::Min($nn, [int]::MaxValue)
+            }
             if ($curMb -le 0 -or $curMb -ge $f[1]) { continue }
             if ($ledgerBoot -or $ledger -contains $f[0]) {
                 if (-not $Rederive) {

@@ -471,6 +471,22 @@ Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, all
   $pinned['DERIVED_KEYS'] = (@($pinned['DERIVED_KEYS'] -split ',' | Where-Object { $_ -ne 'MEM_HORIZON' }) -join ',')
   Invoke-Mem 7873 $pinned $voyager
   if ($script:mset.MEM_HORIZON -eq '1089m' -and $script:mout -like '*is set by hand to 1089 MB*') { Pass "9j a cap set by hand is kept and the script says it is too low" } else { Fail "9j pin: '$($script:mset.MEM_HORIZON)'" }
+  # 9j2: the same pin written with g (1g = 1024 MB, below 1216) gets the same line, as in get-started.sh.
+  $pinned['MEM_HORIZON'] = '1g'
+  Invoke-Mem 7873 $pinned $voyager
+  if ($script:mset.MEM_HORIZON -eq '1g' -and $script:mout -like '*is set by hand to 1024 MB*') { Pass "9j2 a cap set by hand in g is read and the script says it is too low" } else { Fail "9j2 pin in g: '$($script:mset.MEM_HORIZON)'" }
+
+  # 9k: the choice does not depend on the place of a part in the order (review 2026-12-16). A
+  # public box with a budget of 3500 or 3700 MB: the background jobs fit at their turn and the
+  # parts after them did not. Without the background jobs the start needs (2608 MB) fit.
+  foreach ($h in 4375, 4625) {
+    Invoke-Mem $h @{ DERIVED_HOST_MB = "$h"; COMPOSE_FILE = 'docker-compose.yml:docker-compose.public.yml' } $loaded
+    $low = @()
+    foreach ($kv in @(@('POSTGRES_MEM_LIMIT',1024), @('MEM_APP',128), @('ETL_MEM_LIMIT',96), @('MEM_SCHEDULER',320), @('MEM_REDIS_CACHE',128), @('MEM_REDIS_QUEUE',240), @('MEM_MATRIX',128), @('MEM_MAS',128), @('MEM_NGINX',32), @('MEM_LIVEKIT',256), @('MEM_EDGE',128))) {
+      if ([int](("$($script:mset[$kv[0]])") -replace '[^0-9]', '') -lt $kv[1]) { $low += "$($kv[0])=$($script:mset[$kv[0]])" }
+    }
+    if ($script:merr -eq '' -and $low.Count -eq 0 -and $script:mset.CGA_SCALE_HORIZON -eq '0' -and $script:mout -notlike '*in proportion to its start need*') { Pass "9k $h MB: the background jobs are not started and every other part holds its start need" } else { Fail "9k $h MB: below the start need: $($low -join ', '); scale '$($script:mset.CGA_SCALE_HORIZON)'; error '$($script:merr)'" }
+  }
 }
 
 Write-Host ""

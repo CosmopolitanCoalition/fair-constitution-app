@@ -300,6 +300,27 @@ RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_HOST_MB=7873 -- --rederive)"
 assert_contains "a larger host starts the part again" "$WS/.env" "CGA_SCALE_HORIZON=1"
 rm -rf "$WS"
 
+echo "== (8d2) the choice does not depend on the place of a part in the order =="
+# Review 2026-12-16: the background jobs fit at their turn, and the parts after them in the
+# order (calls, public edge, map builder) then did not. Every part got a share below its start
+# need. Budget 3500 MB of 4375: without the background jobs the start needs (2608 MB) fit.
+for HOST in 4375 4625; do
+  WS="$(make_workspace "$HOST" serving)"
+  printf 'DERIVED_HOST_MB=%s\nCOMPOSE_FILE=docker-compose.yml:docker-compose.public.yml\n' "$HOST" >> "$WS/.env"
+  RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --rederive)"
+  assert_eq       "host $HOST: exit 0"          "$RC" "0"
+  assert_absent   "host $HOST: no proportional share" "$WS/out.log" "Each part gets a share of the budget in proportion to its start need."
+  assert_contains "host $HOST: the background jobs are not started" "$WS/.env" "CGA_SCALE_HORIZON=0"
+  for kv in POSTGRES_MEM_LIMIT:1024 MEM_APP:128 ETL_MEM_LIMIT:96 MEM_SCHEDULER:320 MEM_REDIS_CACHE:128 MEM_REDIS_QUEUE:240 MEM_MATRIX:128 MEM_MAS:128 MEM_NGINX:32 MEM_LIVEKIT:256 MEM_EDGE:128; do
+    assert_ge     "host $HOST: ${kv%%:*} holds its start need" "$(env_mb "$WS/.env" "${kv%%:*}")" "${kv##*:}"
+  done
+  SUM=0; for k in POSTGRES_MEM_LIMIT MEM_APP ETL_MEM_LIMIT MEM_SCHEDULER MEM_REDIS_CACHE MEM_REDIS_QUEUE MEM_MATRIX MEM_MAS MEM_NGINX MEM_LIVEKIT MEM_EDGE; do
+    v="$(env_mb "$WS/.env" "$k")"; SUM=$(( SUM + ${v:-0} ))
+  done
+  assert_le       "host $HOST: the caps of the running parts fit the budget" "$SUM" "$(( HOST * 80 / 100 ))"
+  rm -rf "$WS"
+done
+
 echo "== (8e) an installed box too small for the database and the web app shares the budget and says so =="
 WS="$(make_workspace 1900 serving)"
 printf 'DERIVED_HOST_MB=1900\n' >> "$WS/.env"
@@ -461,6 +482,39 @@ rm -rf "$WS"
 WS="$(full_ws)"
 RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
 assert_eq       "no container list: exit 0, no check" "$RC" "0"
+rm -rf "$WS"
+
+echo "== (8j2) the boot check: old restarts of a part that was not made again are not a loop =="
+# Review 2026-12-16: Compose makes again only the parts whose settings changed. fc_mas was not
+# made again (same ID) and holds 9 old restarts: no loop. fc_horizon was made again (new ID).
+boot_ws() { # horizon restart count after the recreate
+  local ws; ws="$(make_workspace 8192 serving)"
+  printf 'DERIVED_HOST_MB=4096\n' >> "$ws/.env"
+  cat > "$ws/bin/docker-loop" <<LOOP
+case "\$full" in
+  "compose ps -a -q") printf 'aaa\nbbb\n'; exit 0;;
+  inspect*)
+    n=\$(( \$(cat "\$LOOP_DIR/inspect_calls" 2>/dev/null || echo 0) + 1 )); echo "\$n" > "\$LOOP_DIR/inspect_calls"
+    echo "/fc_mas 9 false false 0 104857600 id_mas_1"
+    if (( n == 1 )); then echo "/fc_horizon 18 true false 137 1141899264 id_hz_1"; else echo "/fc_horizon $1 false false 0 1275068416 id_hz_2"; fi
+    exit 0;;
+esac
+LOOP
+  sed -i.bak "s#^full=\"\\\$\\*\"#full=\"\$*\"; LOOP_DIR=\"$ws\"; . \"$ws/bin/docker-loop\"#" "$ws/bin/docker" && rm -f "$ws/bin/docker.bak"
+  echo "$ws"
+}
+WS="$(boot_ws 0)"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --boot)"
+assert_contains "the boot check made the parts again" "$WS/out.log" "Host changed: recreating the running services"
+assert_eq       "old restarts, no new one: exit 0" "$RC" "0"
+assert_absent   "the part that was not made again is not named" "$WS/out.log" "fc_mas"
+assert_contains "no loop is reported"         "$WS/out.log" "No part is in a restart loop."
+rm -rf "$WS"
+WS="$(boot_ws 2)"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --boot)"
+assert_eq       "a part made again that starts again: exit 3" "$RC" "3"
+assert_contains "the part made again counts from zero" "$WS/out.log" "The part fc_horizon stops and starts again without end (2 starts, 2 in this check)."
+assert_absent   "the part that was not made again is not named" "$WS/out.log" "fc_mas"
 rm -rf "$WS"
 
 echo "== (8k) a question with no terminal gives the default and prints no error =="
