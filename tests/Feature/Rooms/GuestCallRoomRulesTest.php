@@ -149,8 +149,8 @@ class GuestCallRoomRulesTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        Schema::dropIfExists('court_cases');
-        Schema::create('court_cases', function ($t) {
+        Schema::dropIfExists('cases');
+        Schema::create('cases', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('jurisdiction_id')->nullable();
             $t->string('title')->nullable();
@@ -391,7 +391,7 @@ class GuestCallRoomRulesTest extends TestCase
 
     public function test_the_presiding_judge_hosts_a_court_room_and_another_judge_does_not(): void
     {
-        $case = $this->row('court_cases', ['title' => 'Doe v. Roe', 'status' => 'paneled']);
+        $case = $this->row('cases', ['title' => 'Doe v. Roe', 'status' => 'paneled']);
         $panel = $this->row('panels', ['case_id' => $case, 'status' => 'seated']);
         $presiding = $this->person('Pia');
         $judge = $this->person('Jo');
@@ -421,7 +421,7 @@ class GuestCallRoomRulesTest extends TestCase
         DB::table('panel_judges')->where('id', $presidingRow)->update(['screening_result' => 'pending']);
         $this->assertFalse($this->real->isHost($presiding, $this->real->room('court', $case)));
         DB::table('panel_judges')->where('id', $presidingRow)->update(['screening_result' => 'cleared']);
-        DB::table('court_cases')->where('id', $case)->update(['status' => 'closed']);
+        DB::table('cases')->where('id', $case)->update(['status' => 'closed']);
         $closed = $this->real->room('court', $case);
         $this->assertFalse($closed['open']);
         $this->assertFalse($this->real->isHost($presiding, $closed));
