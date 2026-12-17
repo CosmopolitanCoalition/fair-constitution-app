@@ -59,6 +59,7 @@ const props = defineProps({
     pages: { type: Number, default: 3 },
     place: { type: Object, default: null },
     progress_url: { type: String, default: '/api/setup/walk/progress' },
+    guests: { type: Object, default: () => ({ calls_ready: false, room_url: '/api/setup/walk/guest-room', walk_in_href: null }) },
     finish_url: { type: String, default: '/workspace' },
 })
 
@@ -187,6 +188,31 @@ function goPage(n) {
     router.visit(walkPageHref(walkBase.value, n, props.pages))
 }
 const finishWalk = () => send({ finished: true }, { to: props.finish_url })
+// Page 2, 'Invite a guest': the server makes the person's call room once and answers its address.
+const guestBusy = ref(false)
+const guestError = ref('')
+async function inviteGuest() {
+    if (rehearsal.value || guestBusy.value) return
+    guestBusy.value = true
+    guestError.value = ''
+    try {
+        const res = await csrfFetch(props.guests.room_url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: '{}',
+        }, t)
+        const body = await res.json().catch(() => ({}))
+        if (res.ok && body.href) {
+            router.visit(body.href)
+            return
+        }
+        guestError.value = body.message || t('c_setupstage8.walk_guest_failed')
+    } catch {
+        guestError.value = t('c_setupstage8.walk_guest_failed')
+    } finally {
+        guestBusy.value = false
+    }
+}
 onMounted(() => {
     if (part.value !== 'walk' || rehearsal.value) return
     csrfFetch(props.progress_url, {
@@ -388,10 +414,19 @@ onMounted(() => {
                     <Link :href="stop.link" class="text-emerald-300 underline text-sm">{{ t('c_setupstage8.walk_open') }}</Link>
                 </li>
             </ul>
-            <p v-if="current.key === 'elections'" class="mb-6 text-gray-300">
-                {{ t('c_setupstage8.walk_room') }}
-                <Link :href="pageHref('rooms')" class="text-emerald-300 underline">{{ t('c_setupstage8.walk_room_link') }}</Link>
-            </p>
+            <div v-if="current.key === 'elections'" class="mb-6 grid gap-3">
+                <p class="text-gray-300">
+                    {{ t('c_setupstage8.walk_room') }}
+                    <Link :href="pageHref('rooms')" class="text-emerald-300 underline">{{ t('c_setupstage8.walk_room_link') }}</Link>
+                </p>
+                <p class="text-gray-400">{{ t('c_setupstage8.walk_guest_note') }}</p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button v-if="guests.calls_ready" type="button" class="btn btn--ghost" :disabled="guestBusy" @click="inviteGuest">{{ t('c_setupstage8.walk_invite_guest') }}</button>
+                    <span v-else class="text-gray-400">{{ t('c_setupstage8.walk_calls_off') }}</span>
+                    <Link v-if="guests.walk_in_href" :href="guests.walk_in_href" class="btn btn--ghost">{{ t('c_setupstage8.walk_join_guest') }}</Link>
+                </div>
+                <p v-if="guestError" role="status" class="text-amber-300">{{ guestError }}</p>
+            </div>
             <p v-if="current.key === 'courts'" class="mb-6 flex flex-wrap gap-4">
                 <Link :href="pageHref('marketplace')" class="text-emerald-300 underline">{{ t('c_setupstage8.walk_market') }}</Link>
                 <Link href="/setup/walk/S8.4a" class="text-emerald-300 underline">{{ t('c_setupstage8.walk_money') }}</Link>

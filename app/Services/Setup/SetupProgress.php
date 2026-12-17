@@ -53,10 +53,12 @@ class SetupProgress
     /**
      * Records one half of a step: insert or update the row, run_count plus one. Never throws.
      * $scope is 'box' or 'person'. A person row needs $userId. $userId of a box row is who did it.
+     * $countRun false updates the state and summary of a run that goes on (a new page of the
+     * same walk) and keeps run_count.
      */
-    public function record(string $stepId, string $scope, ?string $userId, string $state = 'done', ?string $summary = null): void
+    public function record(string $stepId, string $scope, ?string $userId, string $state = 'done', ?string $summary = null, bool $countRun = true): void
     {
-        rescue(fn () => $this->write($stepId, $scope, $userId, $state, $summary, true), null, false);
+        rescue(fn () => $this->write($stepId, $scope, $userId, $state, $summary, $countRun), null, false);
     }
 
     /**

@@ -201,6 +201,9 @@ const PAGE_ROWS = [
     { id: 'rooms', label: 'Private rooms & messages', icon: 'lock', href: '/civic/rooms', area: 'rooms', contract: 'groups/groups-home.html', phase: 3 },
     { id: 'petitions', label: 'Petitions', icon: 'file-text', href: '/civic/petitions', area: 'rooms', contract: 'civic/petitions.html' },
     { id: 'room-new', label: 'Start a private room', icon: 'plus', href: '/civic/rooms/new', area: 'rooms', labelKey: 'c_personal.prg_room_new', sitemap: false },
+    /* Guest calls (W-0782 to W-0786, W-0790): the call page of a person with no account, and the page after it. */
+    { id: 'guest-call', label: 'A call as a guest', icon: 'users', href: '/guest-call', area: 'rooms', labelKey: 'c_personal.prg_guest_call', sitemap: false },
+    { id: 'guest-call-after', label: 'After a guest call', icon: 'users', href: '/guest-call/after', area: 'rooms', labelKey: 'c_personal.prg_guest_call_after', sitemap: false },
     /* ---- Me & my account */
     { id: 'home', label: 'Today', icon: 'home', href: '/civic', area: 'me', contract: 'civic/today.html', phase: 3 },
     /* The page a visitor sees before signing in. A signed-in person is sent on to Today. */
@@ -349,6 +352,16 @@ const PAGE_ROWS = [
     { id: 'setup-walk', label: 'Walk the community tools', icon: 'map', href: '/setup/walk/S8.6', area: 'node', labelKey: 'c_personal.prg_setup_walk', sitemap: false },
     /* Setup flow S8.4 (W-0788): say where you live, the setup step. */
     { id: 'setup-home', label: 'Say where you live', icon: 'map-pin', href: '/setup/walk/S8.4', area: 'node', labelKey: 'c_personal.prg_setup_home', sitemap: false },
+    /* Setup flow stage 8 (W-0790): the host steps S8.1, S8.2, S8.3 and S8.5, and the money part S8.4a (person step P10). */
+    { id: 'setup-data', label: 'Community data', icon: 'map', href: '/setup/walk/S8.1', area: 'node', labelKey: 'c_personal.prg_setup_data', sitemap: false },
+    { id: 'setup-rules', label: 'Founding rules', icon: 'file-text', href: '/setup/walk/S8.2', area: 'node', labelKey: 'c_personal.prg_setup_rules', sitemap: false },
+    { id: 'setup-roles', label: 'Founding roles and channels', icon: 'users', href: '/setup/walk/S8.3', area: 'node', labelKey: 'c_personal.prg_setup_roles', sitemap: false },
+    { id: 'setup-host', label: 'Host for other boxes', icon: 'globe', href: '/setup/walk/S8.5', area: 'node', labelKey: 'c_personal.prg_setup_host', sitemap: false },
+    { id: 'setup-money', label: 'Money and the market', icon: 'briefcase', href: '/setup/walk/S8.4a', area: 'node', labelKey: 'c_personal.prg_setup_money', sitemap: false },
+    /* Setup flow (W-0790): the page of one stage or one step, /setup/stage/<id>. The address of a
+       stage opens its first step. `match` names every such address for the Learn drawer
+       (pageLearn.js pageForUrl); /setup/stage/all is the row setup-stage. */
+    { id: 'setup-stage-step', label: 'One setup stage', icon: 'list-checks', href: '/setup/stage/S1', area: 'node', labelKey: 'c_personal.prg_setup_stage_step', sitemap: false, match: '^/setup/stage/(?!all$)[A-Za-z0-9.]+$' },
     { id: 'operator-login', label: 'Operator sign-in', icon: 'lock', href: '/operator/login', area: 'node', labelKey: 'c_personal.prg_operator_login', sitemap: false },
     { id: 'operator-home', label: 'Host overview', icon: 'sliders', href: '/operator', area: 'node', contract: 'operator/operator-home.html' },
     { id: 'operator-roles', label: 'Roles & channels', icon: 'users', href: '/operator/roles', area: 'node', contract: 'operator/roles.html' },

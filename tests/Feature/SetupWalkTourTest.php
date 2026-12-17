@@ -2,9 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\SocialSpace;
+use App\Models\User;
+use App\Services\AchievementService;
 use App\Services\Setup\SetupProgress;
 use App\Services\Setup\Steps\S8_6;
+use App\Services\Social\PrivateRoomService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\Stage8Fixtures;
 use Tests\TestCase;
@@ -89,5 +95,119 @@ class SetupWalkTourTest extends TestCase
         auth()->logout();
         $this->postJson('/api/setup/walk/progress', ['page' => 1])->assertUnauthorized();
         $this->assertSame(0, DB::table('setup_progress')->count());
+    }
+
+    public function test_finish_gives_the_medal_of_the_community_walk(): void
+    {
+        $this->assertSame('awarded', config('cga.journeys.'.S8_6::JOURNEY.'.status'));
+        $person = $this->person(true);
+        $this->settingsRow();
+        $achievements = $this->mock(AchievementService::class);
+        $achievements->shouldReceive('awardSelf')->once()
+            ->withArgs(fn (User $user, string $key) => (string) $user->id === (string) $person->id && $key === S8_6::JOURNEY)
+            ->andReturnTrue();
+
+        $this->actingAs($person)->postJson('/api/setup/step/S8.6', ['finished' => true])->assertOk()->assertJson(['ok' => true]);
+        $this->assertNotNull(DB::table('journey_progress')->where('user_id', (string) $person->id)
+            ->where('journey_id', S8_6::JOURNEY)->value('completed_at'));
+        $this->assertSame('done', (new S8_6)->probe($person));
+    }
+
+    public function test_a_page_change_counts_no_new_run_and_a_tour_stop_keeps_a_skipped_walk_closed(): void
+    {
+        $person = $this->person(true);
+        $this->settingsRow();
+        $runs = fn () => (int) DB::table('setup_progress')->where('step_id', 'S8.6')->value('run_count');
+
+        $this->actingAs($person)->postJson('/api/setup/walk/progress', ['page' => 1])->assertOk();
+        $this->actingAs($person)->postJson('/api/setup/walk/progress', ['page' => 2])->assertOk()->assertJson(['summary' => 'Page 2 of 3']);
+        $this->actingAs($person)->postJson('/api/setup/walk/progress', ['stop' => 7])->assertOk()->assertJson(['summary' => 'Tour stop 7']);
+        $this->assertSame(1, $runs(), 'a new page of the same walk counted a second run');
+        $this->assertSame('Tour stop 7', DB::table('setup_progress')->where('step_id', 'S8.6')->value('summary'));
+
+        // The person skips the walk. The guided tour goes on and does not open it again.
+        $this->assertTrue(app(SetupProgress::class)->mark('S8.6', 'person', (string) $person->id, 'skipped', $person));
+        $this->actingAs($person)->postJson('/api/setup/walk/progress', ['stop' => 8])->assertOk()->assertJson(['state' => 'skipped']);
+        $this->assertSame('skipped', DB::table('setup_progress')->where('step_id', 'S8.6')->value('state'));
+        $this->assertSame(1, $runs());
+
+        // Opening the walk page itself starts the walk again: one more run.
+        $this->actingAs($person)->postJson('/api/setup/walk/progress', ['page' => 1])->assertOk()->assertJson(['state' => 'running']);
+        $this->assertSame('running', DB::table('setup_progress')->where('step_id', 'S8.6')->value('state'));
+        $this->assertSame(2, $runs());
+    }
+
+    public function test_walk_page_two_offers_invite_a_guest_and_join_as_a_guest_when_the_owner_allows_it(): void
+    {
+        $person = $this->person(true);
+        $this->settingsRow();
+        (require base_path('database/migrations/2027_01_09_110100_add_guest_call_box_settings.php'))->up();
+        Schema::dropIfExists('legislatures');
+        Schema::create('legislatures', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id');
+            $t->string('status')->default('active');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        $town = $this->place('Riverside', 2);
+        $this->claim($person, $town, 'active', 30);
+        $chamber = (string) Str::uuid();
+        DB::table('legislatures')->insert(['id' => $chamber, 'jurisdiction_id' => $town, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        config(['matrix.livekit.api_key' => 'key', 'matrix.livekit.api_secret' => 'secret']);
+
+        // The owner has not allowed walk-in guests: no 'Join as a guest'.
+        $this->actingAs($person)->get('/setup/walk/S8.6?page=2')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('guests.calls_ready', true)
+                ->where('guests.room_url', S8_6::GUEST_ROOM_URL)
+                ->where('guests.walk_in_href', null));
+
+        DB::table('instance_settings')->update(['guest_walk_in' => true]);
+        $this->actingAs($person)->get('/setup/walk/S8.6?page=2')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('guests.walk_in_href', '/guest-call/walk-in/legislature/'.$chamber));
+
+        // A dissolved chamber has no meeting to join.
+        DB::table('legislatures')->update(['status' => 'dissolved']);
+        $this->actingAs($person)->get('/setup/walk/S8.6?page=2')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('guests.walk_in_href', null));
+
+        $vue = file_get_contents(resource_path('js/Pages/Setup/Steps/Stage8.vue'));
+        $this->assertStringContainsString("t('c_setupstage8.walk_invite_guest')", $vue);
+        $this->assertStringContainsString("t('c_setupstage8.walk_join_guest')", $vue);
+    }
+
+    public function test_invite_a_guest_opens_the_call_room_of_the_person_and_makes_it_once(): void
+    {
+        $person = $this->person(true);
+        $this->settingsRow();
+        Schema::dropIfExists('social_spaces');
+        Schema::create('social_spaces', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->uuid('owner_user_id')->nullable();
+            $t->string('title')->nullable();
+            $t->string('space_type')->default('group');
+            $t->string('status')->default('open');
+            $t->boolean('is_private')->default(true);
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+
+        config(['matrix.livekit.api_key' => '', 'matrix.livekit.api_secret' => '']);
+        $this->actingAs($person)->postJson(S8_6::GUEST_ROOM_URL)->assertStatus(409)->assertJson(['ok' => false]);
+
+        config(['matrix.livekit.api_key' => 'key', 'matrix.livekit.api_secret' => 'secret']);
+        $made = (string) Str::uuid();
+        $rooms = $this->mock(PrivateRoomService::class);
+        $rooms->shouldReceive('create')->once()->andReturnUsing(function (User $owner, string $title) use ($made) {
+            DB::table('social_spaces')->insert(['id' => $made, 'owner_user_id' => (string) $owner->id, 'title' => $title,
+                'space_type' => SocialSpace::TYPE_GROUP, 'status' => SocialSpace::STATUS_OPEN, 'is_private' => true,
+                'created_at' => now(), 'updated_at' => now()]);
+
+            return SocialSpace::query()->findOrFail($made);
+        });
+        $this->actingAs($person)->postJson(S8_6::GUEST_ROOM_URL)->assertOk()->assertJson(['ok' => true, 'href' => '/civic/rooms/'.$made.'?guests=1']);
+        // The second press opens the same room: create is not called again.
+        $this->actingAs($person)->postJson(S8_6::GUEST_ROOM_URL)->assertOk()->assertJson(['href' => '/civic/rooms/'.$made.'?guests=1']);
     }
 }
