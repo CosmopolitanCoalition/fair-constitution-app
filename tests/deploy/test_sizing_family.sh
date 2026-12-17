@@ -56,9 +56,12 @@
 #                core, with the same 64 MB a worker. Voyager 2026-12-16: 128 MB did not hold
 #                under load. The desk set 512 MB by hand; that limit holds 4 workers by this rule.)
 #   etl          96                          96
-#   scheduler    64 + 4 x 64                 64 + 64 x (peak entries with a process of their own + 6)
-#                (the clock: one live tick, no second copy of an entry. The floor is the clock,
-#                the tick, one branch and one process of its own. The need holds four branches
+#   scheduler    64 + (peak + 2) x 64,       64 + 64 x (peak entries with a process of their own + 6)
+#                at least 64 + 4 x 64
+#                (the clock: one live tick, no second copy of an entry. The floor holds the tick,
+#                every entry with a process of its own that is switched on, and two branches:
+#                576 with the six pumps, 320 with the pumps off. Voyager 2026-12-17: at 320 MB
+#                with six pumps on the ticks took 25 to 54 seconds. The need holds four branches
 #                and every ->ownProcess() entry of the busiest minute. 64 MB a process: 56 MB
 #                measured on Voyager 2026-12-16.)
 #   redis cache  128                         256
@@ -99,7 +102,7 @@ clampi() { local v=$1; (( v < $2 )) && v=$2; (( v > $3 )) && v=$3; echo "$v"; }
 SUPS="$(grep -cE "^        'supervisor-[a-z0-9-]+' => \[" "$REPO/config/horizon.php")"
 PEAK="$(cga_sched_peak "$REPO/routes/console.php")"
 NEED_SCHED=$(( 64 + (PEAK + 6) * 64 ))
-FLOOR_SCHED=$(( 64 + 4 * 64 ))
+FLOOR_SCHED=$(( 64 + (PEAK + 2) * 64 )); (( FLOOR_SCHED < 64 + 4 * 64 )) && FLOOR_SCHED=$(( 64 + 4 * 64 ))
 
 # The web app, stated here on its own (not read from the script): the smallest limit at which
 # 80% of the limit, less a code cache of a quarter of the limit (96 to 256 MB), holds <workers>
@@ -435,7 +438,9 @@ got="$(cga_sched_peak "$SAMPLE")"
 [[ "$(grep -c -- '->ownProcess()' "$SAMPLE")" == 10 ]] && ok || breach "D1: the sample does not hold 10 lines with a process of their own"
 [[ "$(cga_sched_need_mb 6 64 64)" == 832 ]] && ok || breach "D1: the clock need of a peak of 6 is not 832"
 [[ "$(CGA_CLOCK_BRANCHES=2 cga_sched_need_mb 6 64 64)" == 704 ]] && ok || breach "D1: CGA_CLOCK_BRANCHES=2 does not give a clock need of 704"
-[[ "$(cga_sched_floor_mb 64 64)" == 320 ]] && ok || breach "D1: the clock floor is not 320"
+[[ "$(cga_sched_floor_mb 6 64 64)" == 576 ]] && ok || breach "D1: the clock floor with six pumps is not 576"
+[[ "$(cga_sched_floor_mb 0 64 64)" == 320 ]] && ok || breach "D1: the clock floor with the pumps off is not 320"
+[[ "$(cga_sched_floor_mb 1 64 64)" == 320 ]] && ok || breach "D1: the clock floor with one pump is not 320"
 # The normal count of the sample: 3 + 3 for each of the 9 own entries (the comment h is not one)
 # + 2 others (g, l) = 32.
 [[ "$(cga_clock_normal_max "$SAMPLE")" == 32 ]] && ok || breach "D1: the normal process count of the sample is '$(cga_clock_normal_max "$SAMPLE")', want 32"

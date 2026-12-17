@@ -683,7 +683,12 @@ function Configure-HostMemory {
     # The clock need, from its real process count (the same rule as get-started.sh; the count and
     # the measurement are in scripts/install/light_lib.sh, cga_sched_need_mb): the clock itself,
     # the tick, four branches of the tick (CGA_CLOCK_BRANCHES), and one process for each entry with a process of its
-    # own in the busiest minute. The floor is 4 processes. One process is 64 MB (56 MB measured).
+    # own in the busiest minute. One process is 64 MB (56 MB measured).
+    # THE CLOCK FLOOR (Voyager 2026-12-17; mirrors get-started.sh, read the measurement there):
+    # the tick, every entry with a process of its own that is switched on, and two branches (the
+    # count the tick always allows). base + (own processes switched on + 2) x one process, never
+    # below base + 4 x one process. Six pumps: 576 MB. Pumps off (CGA_ENGINE_PUMPS=false): 320 MB.
+    # At 320 MB with six pumps on, Voyager's ticks took 25 to 54 seconds and entries did not start.
     $schedBase = Get-Tun 'CGA_MEM_CLOCK_BASE_MB' 64
     $schedPer  = Get-Tun 'CGA_MEM_CLOCK_MB_PER_PROCESS' 64
     if ($schedPer -lt 1) { $schedPer = 64 }
@@ -693,7 +698,11 @@ function Configure-HostMemory {
     if (-not $brText) { $brText = ((Get-EnvValue 'CGA_CLOCK_BRANCHES') -replace '#.*$', '').Trim() }
     if (-not [int]::TryParse("$brText", [ref]$schedBranches) -or $schedBranches -lt 1) { $schedBranches = 4 }
     $needScheduler  = $schedBase + ($bg + 2 + $schedBranches) * $schedPer
-    $floorScheduler = $schedBase + 4 * $schedPer
+    $schedOn = $bg
+    $pumpsText = ((Get-EnvValue 'CGA_ENGINE_PUMPS') -replace '#.*$', '' -replace '["'' ]', '').Trim().ToLowerInvariant()
+    if ($pumpsText -in @('false', '(false)', '0')) { $schedOn = 0 }
+    $floorScheduler = $schedBase + ($schedOn + 2) * $schedPer
+    if ($floorScheduler -lt ($schedBase + 4 * $schedPer)) { $floorScheduler = $schedBase + 4 * $schedPer }
     # The database need grows with what the database holds (the same rule as get-started.sh).
     $floorPg  = 1024
     $pgPerGb  = Get-Tun 'CGA_MEM_PG_NEED_MB_PER_GB' 64
