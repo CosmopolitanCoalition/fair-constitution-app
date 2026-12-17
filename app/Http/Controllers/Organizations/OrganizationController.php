@@ -129,6 +129,8 @@ class OrganizationController extends Controller
                 ], $associations),
             ],
             'isAssociated' => in_array('R-03', $this->roles->rolesFor($viewer), true),
+            // Lane people (W-0780, design S2.7): the start-or-join card, for a signed-in person.
+            'startCard' => $viewer !== null ? self::startCard($viewer) : null,
         ]);
     }
 

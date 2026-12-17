@@ -518,11 +518,19 @@ class JoinLinksTest extends TestCase
         $link = (string) DB::table('peer_links')->where('requester_user_id', $bo->id)->where('status', 'active')->value('id');
         $this->actingAs($bo)->postJson("/node/links/$link/end")->assertOk();
         $this->assertSame('left', $member($bo)->status);
-        $this->assertSame('active', $member($ann)->status, 'the head stays');
+        $this->assertSame('active', $member($ann)->status, 'Ann is not the person of the link and stays.');
 
         // A person who left asks again and is approved: the same row is active again.
         $this->answer($ann, $this->ask($bo, 'household', 'ann@example.test'), true)->assertOk();
         $this->assertSame('active', $member($bo)->status);
         $this->assertSame(1, DB::table('household_members')->where('household_id', $home->id)->where('user_id', $bo->id)->count());
+
+        // Bo is made a head of the household. Ending Bo's link now takes nobody out: a head is never taken out.
+        DB::table('household_members')->where('household_id', $home->id)->where('user_id', $bo->id)->update(['role' => 'head']);
+        $link = (string) DB::table('peer_links')->where('requester_user_id', $bo->id)->where('status', 'active')->value('id');
+        $this->assertNotSame('', $link);
+        $this->actingAs($bo)->postJson("/node/links/$link/end")->assertOk();
+        $this->assertNotSame('active', DB::table('peer_links')->where('id', $link)->value('status'), 'The link ended.');
+        $this->assertSame(['active', 'head'], [$member($bo)->status, $member($bo)->role], 'The head stays in the household.');
     }
 }

@@ -316,6 +316,11 @@ class LaterPersonFlowTest extends TestCase
         $this->assertSame(1, DB::table('household_setup_shown')->where('household_id', $hid)->count());
 
         $this->assertSame(['S2.7'], $ctx($kid)['shown']);
+        // A deleted household switches nothing on.
+        DB::table('households')->where('id', $hid)->update(['deleted_at' => now()]);
+        $this->assertSame([], SetupContext::shownFor($kid->id));
+        DB::table('households')->where('id', $hid)->update(['deleted_at' => null]);
+        $this->assertSame(['S2.7'], SetupContext::shownFor($kid->id));
         $this->assertNull(SetupSteps::hiddenReason('S2.7', $ctx($kid)));
         $this->assertContains('S2.7', SetupSteps::visible($ctx($kid)));
         $this->assertSame('role', SetupSteps::hiddenReason('S8.4a', $ctx($kid)));

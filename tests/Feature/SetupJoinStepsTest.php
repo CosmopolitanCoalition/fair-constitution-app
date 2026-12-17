@@ -432,9 +432,14 @@ class SetupJoinStepsTest extends TestCase
             ->assertJsonPath('results.0.name', 'Riverside neighbours')->assertJsonPath('results.0.accepting_joins', true);
         // The home network is looked at only when asked, and this box knows no home-network address here.
         $this->actingAs($op)->getJson('/api/setup/join/search?lan=1')->assertOk()->assertJsonPath('lan_error', 'This box does not know its home-network address.');
+        // This box has its own entry in its directory. The page never lists this box itself.
+        $selfId = (string) Str::uuid();
+        DB::table('instance_settings')->update(['server_id' => $selfId]);
+        DB::table('directory_entries')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $place, 'server_id' => strtoupper($selfId),
+            'endpoints' => json_encode([['transport' => 'https', 'url' => 'https://this-box.example.test/']]), 'published_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         // The page opens with the directory entry and no network call.
         $this->actingAs($op)->get('/setup/walk/S3.2')->assertOk()->assertInertia(fn (Assert $p) => $p->where('part', 'search')
-            ->where('results.0.url', 'https://oldtown.example.test')->where('search_url', '/api/setup/join/search'));
+            ->has('results', 1)->where('results.0.url', 'https://oldtown.example.test')->where('search_url', '/api/setup/join/search'));
         // A person who is not the box owner does not search.
         $this->actingAs($this->person('bo@example.test'))->getJson('/api/setup/join/search')->assertForbidden();
 

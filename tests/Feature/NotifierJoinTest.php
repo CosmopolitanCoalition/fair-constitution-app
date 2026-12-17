@@ -319,6 +319,58 @@ class NotifierJoinTest extends TestCase
         $this->assertSame(3, (int) $held[0]->priority);
     }
 
+    public function test_a_household_invitation_reaches_the_invited_account_in_the_app_and_on_the_phone(): void
+    {
+        $head = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        $device = $this->phone($bo);
+        $hid = $this->household([$head->id => 'head']);
+        DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $hid, 'user_id' => $bo->id,
+            'role' => 'adult', 'status' => 'invited', 'invited_by' => $head->id, 'created_at' => now(), 'updated_at' => now()]);
+
+        app(AppNotificationService::class)->householdInvite($bo->id, $hid);
+        app(AppNotificationService::class)->householdInvite($bo->id, $hid);
+
+        $signals = DB::table('notifier_signals')->where('source', 'invitations')->get();
+        $this->assertCount(1, $signals, 'One invitation raises one signal.');
+        $this->assertSame(2, (int) $signals[0]->priority);
+        $this->assertSame('Household invitation', $signals[0]->title);
+        $this->assertSame('sent', $this->rows($bo, ['channel' => 'screen'])->first()->decision, 'The app shows the invitation.');
+        $this->assertSame(1, DB::table('display_alerts')->where('audience_kind', 'person')->where('audience_id', $bo->id)->count());
+        $this->assertSame(0, $this->rows($head)->count(), 'Nobody else is told.');
+        $words = $this->phoneWords($device);
+        $this->assertSame('Household invitation', $words['title']);
+        $this->assertSame('You are invited to join a household. Open the page to accept or refuse.', $words['body']);
+        $this->assertSame('/household', $words['url']);
+
+        // The person answered before the phone notice went out: the phone shows nothing.
+        DB::table('household_members')->where('household_id', $hid)->where('user_id', $bo->id)->update(['status' => 'active']);
+        $this->assertNull($this->phoneWords($device));
+        // A deleted household shows nothing.
+        DB::table('household_members')->where('household_id', $hid)->where('user_id', $bo->id)->update(['status' => 'invited']);
+        DB::table('households')->where('id', $hid)->update(['deleted_at' => now()]);
+        $this->assertNull($this->phoneWords($device));
+    }
+
+    public function test_a_household_invitation_goes_to_the_phone_outbox_when_the_notifier_is_not_on_this_box(): void
+    {
+        $head = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        $device = $this->phone($bo);
+        $hid = $this->household([$head->id => 'head']);
+        DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $hid, 'user_id' => $bo->id,
+            'role' => 'adult', 'status' => 'invited', 'invited_by' => $head->id, 'created_at' => now(), 'updated_at' => now()]);
+        $this->mock(NoticeBridge::class, fn ($m) => $m->shouldReceive('householdInvite')->andReturn(false));
+
+        app(AppNotificationService::class)->householdInvite($bo->id, $hid);
+
+        $out = DB::table('web_push_deliveries')->where('subscription_id', $device)->first();
+        $this->assertSame('invitations', $out->category);
+        $words = app(AppNotificationService::class)->payload($out, DB::table('web_push_subscriptions')->find($device));
+        $this->assertSame('You are invited to join a household. Open the page to accept or refuse.', $words['body']);
+        $this->assertSame('/household', $words['url']);
+    }
+
     public function test_an_unspoken_routine_result_goes_to_the_digest_once(): void
     {
         $a = $this->person('ann@example.test');

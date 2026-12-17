@@ -159,6 +159,27 @@ class NoticeBridge
     }
 
     /**
+     * Lane people (W-0778): an account was invited to a household. A P2 signal: an alert in the app
+     * and a phone notice that opens /household. Raised once for each invitation.
+     */
+    public function householdInvite(string $userId, string $householdId, string $event): bool
+    {
+        if (! $this->on()) {
+            return false;
+        }
+        $key = mb_substr($event, 0, 120);
+        if ($this->seen($userId, $key)) {
+            return true;
+        }
+
+        return $this->notifier->toPerson($userId, 'invitations', 2, __('Household invitation'),
+            __('You are invited to join a household. Open the page to accept or refuse.'), $key, [
+                'channels' => ['screen', 'push'],
+                'push' => ['category' => 'invitations', 'event' => $event, 'context' => ['household_id' => $householdId], 'expires_seconds' => 7 * 86400],
+            ]) !== null;
+    }
+
+    /**
      * A Matrix room event for one person: a private message (category "messages") or a room
      * invitation (category "invitations"). Each event is raised once for each person.
      */

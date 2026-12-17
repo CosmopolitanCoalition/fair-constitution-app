@@ -222,6 +222,38 @@ class AppNotificationService
         }
     }
 
+    /**
+     * Lane people (W-0778): an account on this box was invited to a household. The person gets an
+     * in-app notice through the one notifier and a phone notice that opens /household. Each
+     * invitation is raised once. The words are checked again at sending: a person who already
+     * answered, or a household that was deleted, gets nothing.
+     */
+    public function householdInvite(string $userId, string $householdId): void
+    {
+        $event = 'household:'.$householdId.':'.$userId;
+        $row = DB::table('household_members')->where('household_id', $householdId)->where('user_id', $userId)->first(['updated_at']);
+        if ($row && $row->updated_at) {
+            $event .= ':'.$row->updated_at;
+        }
+        if (rescue(fn () => app(\App\Services\Notifier\NoticeBridge::class)->householdInvite($userId, $householdId, $event), false)) {
+            return;
+        }
+        $this->toPerson($userId, 'invitations', $event, ['household_id' => $householdId], now()->addDays(7));
+    }
+
+    /** The phone words of a household invitation, or null when the invitation is no longer open. */
+    private function householdInvitePayload(object $delivery, object $device, array $context): ?array
+    {
+        $householdId = (string) ($context['household_id'] ?? '');
+        if (! Str::isUuid($householdId) || ! DB::table('households')->where('id', $householdId)->whereNull('deleted_at')->exists()
+            || ! DB::table('household_members')->where('household_id', $householdId)->where('user_id', $device->user_id)->where('status', 'invited')->exists()) {
+            return null;
+        }
+
+        return ['title' => __('Household invitation'), 'body' => __('You are invited to join a household. Open the page to accept or refuse.'),
+            'url' => '/household', 'tag' => 'wos-'.$delivery->event_key];
+    }
+
     private function identityUser(string $mxid): ?string
     {
         if (! preg_match('/^@([^:]+):.+$/D', $mxid, $parts)) {
@@ -315,6 +347,8 @@ class AppNotificationService
             }
             $body = $delivery->category === 'messages' ? __('You have a new private message.') : __('You have a room invitation.');
             $url = '/civic/rooms/'.$context['space_id'];
+        } elseif ($delivery->category === 'invitations' && isset($context['household_id'])) {
+            return $this->householdInvitePayload($delivery, $device, $context);
         } elseif ($delivery->category === 'invitations') {
             $body = __('Someone accepted your invitation.');
             $url = '/civic/rooms';

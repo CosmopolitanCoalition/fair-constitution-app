@@ -82,6 +82,23 @@ export function startDeviceMode({ car = false } = {}) {
     refresh();
 }
 
+/**
+ * Lane people (W-0778, design S9.11): the kinds of screen that show the QR hand-off card. A TV or
+ * a tablet is often a shared screen, so a new person finishes getting started on their own phone.
+ * A phone, a computer and a car do not show the card.
+ */
+export const HANDOFF_MODES = ['tv', 'tablet'];
+
+/** True when a screen of this mode shows the QR hand-off card. */
+export function showsHandoff(value) {
+    return HANDOFF_MODES.includes(value);
+}
+
+/** Start the mode on a page with no shell (the sign-up page). A shell that started it already is left as it is. */
+export function ensureDeviceMode() {
+    if (!started) startDeviceMode();
+}
+
 /** Set the mode by hand on this device. `null` returns to the detected mode. */
 export function setDeviceMode(value) {
     chosen.value = DEVICE_MODES.includes(value) ? value : null;

@@ -195,6 +195,14 @@ class InviteService
                 return false;
             }
 
+            // Lane people (W-0778): an organization link is spent only by a person who asks to join through it.
+            // The officer who checks the link, or a person who already asked or is a member, leaves it unused.
+            if ($locked->kind === Invite::KIND_ORGANIZATION
+                && ! app(OrganizationInvites::class)->linkOpenFor($locked, $user)
+            ) {
+                return false;
+            }
+
             $locked->uses = (int) $locked->uses + 1;
             $locked->save();
 
@@ -347,19 +355,13 @@ class InviteService
     }
 
     /**
-     * An organization link. The organization lane owns the rule of who makes one
-     * (App\Services\Invites\OrganizationInvites::destination). Without that class no link is made.
+     * An organization link. OrganizationInvites::destination owns the rule of who makes one.
      *
      * @return array{0:string,1:?string}
      */
     private function organizationDestination(User $inviter, array $spec): array
     {
-        $class = 'App\\Services\\Invites\\OrganizationInvites';
-        if (class_exists($class) && method_exists($class, 'destination')) {
-            return app($class)->destination($inviter, $spec);
-        }
-
-        throw new InvalidArgumentException('Organization links are not available on this box yet.');
+        return app(OrganizationInvites::class)->destination($inviter, $spec);
     }
 
     /** @return array{0:string,1:?string} */
