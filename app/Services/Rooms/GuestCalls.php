@@ -522,6 +522,8 @@ class GuestCalls
             // A guest who left comes back on the same link: the same seat opens again.
             $existing->forceFill(['status' => $status, 'display_name' => trim($name), 'ended_at' => null, 'last_seen_at' => now(),
                 'admitted_at' => $status === GuestCallSeat::STATUS_ADMITTED ? now() : null])->save();
+            // The seat keeps its call identity, so an owed removal from the last visit must not reach this one.
+            self::forgetPullOut($existing->identity);
             $seat = $existing;
         } else {
             $seat = GuestCallSeat::query()->create([
@@ -624,11 +626,74 @@ class GuestCalls
         RateLimiter::hit($key, 60);
         abort_if($seat->matrix_room_id === null, 410, __('This call has ended.'));
         try {
-            app(MatrixClientService::class)->sendGuestMessage((string) $seat->matrix_room_id, $seat->publicName(), $body);
+            app(MatrixClientService::class)->sendGuestMessage((string) $seat->matrix_room_id, $seat->publicName(), $body, $seat->identity);
         } catch (Throwable $e) {
             report($e);
             abort(503, __('The message could not be sent. Try again.'));
         }
+    }
+
+    /** The most chat lines the guest page reads at once. */
+    public const READ_LINES = 30;
+
+    /**
+     * The recent chat lines of the seat's one room, oldest first (W-0784). The same seat check as
+     * message(): an admitted seat only, and only the room recorded on the seat. Each line holds a
+     * public name, the text, the time and whether this seat sent it. It never holds a call identity
+     * or an account handle.
+     *
+     * @return list<array{id:string,name:?string,body:string,at:?int,guest:bool,mine:bool}>
+     */
+    public function messages(GuestCallSeat $seat): array
+    {
+        abort_unless($seat->isAdmitted(), 403, $this->endLine($seat));
+        abort_if($seat->matrix_room_id === null, 410, __('This call has ended.'));
+        try {
+            $events = (array) (app(MatrixClientService::class)->getMessages((string) $seat->matrix_room_id, 'b', null, self::READ_LINES)['chunk'] ?? []);
+        } catch (Throwable $e) {
+            report($e);
+            abort(503, __('The chat cannot be read now. Try again soon.'));
+        }
+
+        $lines = [];
+        foreach (array_reverse(array_slice($events, 0, self::READ_LINES)) as $event) {
+            $content = is_array($event['content'] ?? null) ? $event['content'] : [];
+            if (($event['type'] ?? '') !== 'm.room.message' || ! in_array($content['msgtype'] ?? '', ['m.text', 'm.notice', 'm.emote'], true)) {
+                continue;
+            }
+            $body = (string) ($content['body'] ?? '');
+            $guest = is_array($content['org.statecraft.guest'] ?? null) ? $content['org.statecraft.guest'] : null;
+            $name = null;
+            if ($guest !== null) {
+                $name = (string) ($guest['name'] ?? '');
+                // A guest line is sent as 'Name (guest): text'. The page shows the name and the text apart.
+                if ($name !== '' && str_starts_with($body, $name.': ')) {
+                    $body = mb_substr($body, mb_strlen($name) + 2);
+                }
+            }
+            $lines[] = [
+                'id' => (string) ($event['event_id'] ?? ''),
+                'sender' => (string) ($event['sender'] ?? ''),
+                'name' => $name === '' ? null : $name,
+                'body' => $body,
+                'at' => isset($event['origin_server_ts']) ? (int) $event['origin_server_ts'] : null,
+                'guest' => $guest !== null,
+                'mine' => $guest !== null && isset($guest['identity']) && (string) $guest['identity'] === $seat->identity,
+            ];
+        }
+
+        // Members show their public names only. A line with no known name shows no name.
+        $memberHandles = array_values(array_unique(array_column(array_filter($lines, fn ($l) => ! $l['guest']), 'sender')));
+        $names = $memberHandles === [] ? [] : (array) rescue(fn () => app(PublicRoomNames::class)->forHandles($memberHandles), [], false);
+
+        return array_map(function (array $line) use ($names) {
+            if (! $line['guest']) {
+                $line['name'] = isset($names[$line['sender']]) ? (string) $names[$line['sender']] : null;
+            }
+            unset($line['sender']);
+
+            return $line;
+        }, $lines);
     }
 
     /** The guest leaves. */
@@ -736,12 +801,17 @@ class GuestCalls
     public function panel(User $user, array $ref, Request $request): array
     {
         $host = $this->isHost($user, $ref);
-        $mayInvite = $ref['open'] && ! $ref['encrypted'] && $this->mayInvite($user, $ref);
-        $links = $this->linksQuery($ref)->when(! $host, fn ($q) => $q->where('inviter_user_id', $user->getKey()))
-            ->orderByDesc('created_at')->limit(20)->get();
         // A link maker manages the guests of every link they made here, live or not (the escape-hatch law).
         $own = $host ? [] : $this->ownLinkIds($user, $ref);
         $manage = $host || $own !== [];
+        // A private room or a closed board shows its panel only to a person who may enter it, its
+        // host and a person who made a link to it. Anyone else reads 'This room does not exist.',
+        // the same answer as an unknown id, so the panel never tells the room's name (W-0782).
+        $entitled = $this->mayInvite($user, ['encrypted' => false] + $ref);
+        abort_if($ref['private'] && ! $host && ! $manage && ! $entitled, 404, __('This room does not exist.'));
+        $mayInvite = $ref['open'] && ! $ref['encrypted'] && $entitled;
+        $links = $this->linksQuery($ref)->when(! $host, fn ($q) => $q->where('inviter_user_id', $user->getKey()))
+            ->orderByDesc('created_at')->limit(20)->get();
         $seats = ! $manage ? collect() : GuestCallSeat::query()->where('room_kind', $ref['kind'])->where('room_entity_id', $ref['id'])
             ->whereIn('status', GuestCallSeat::LIVE)
             ->where('last_seen_at', '>=', now()->subMinutes(self::STALE_MINUTES))
@@ -832,34 +902,133 @@ class GuestCalls
         $this->release($seat);
     }
 
-    /** Lowers the seat's hand and takes the guest out of the call server. A call server error is reported, never thrown. */
-    private function release(GuestCallSeat $seat): void
+    /**
+     * Lowers the seat's hand and takes the guest out of the call server. A call server error is
+     * reported, never thrown: the seat goes on the retry list for the next sweep, and false comes back.
+     */
+    private function release(GuestCallSeat $seat): bool
     {
         $ref = $this->room($seat->room_kind, (string) $seat->room_entity_id);
         $key = $ref !== null ? $this->floorKey($ref) : null;
         if ($key !== null) {
             rescue(fn () => $this->floor->lowerHand($key, $seat->identity), null, false);
         }
-        if ($seat->matrix_room_id !== null) {
-            try {
-                app(LiveKitRoomAdmin::class)->removeParticipant((string) $seat->matrix_room_id, $seat->identity);
-            } catch (Throwable $e) {
-                report($e);
-            }
+        // A box with no call server set up has nobody in a call to take out.
+        if ($seat->matrix_room_id === null || ! self::callServerSetUp()) {
+            return true;
+        }
+        try {
+            app(LiveKitRoomAdmin::class)->removeParticipant((string) $seat->matrix_room_id, $seat->identity);
+
+            return true;
+        } catch (Throwable $e) {
+            report($e);
+            self::owePullOut((string) $seat->matrix_room_id, $seat->identity);
+
+            return false;
         }
     }
 
+    /** True when the box holds the call server key and secret (the same test as LiveKitRoomAdmin). */
+    private static function callServerSetUp(): bool
+    {
+        return (string) config('matrix.livekit.api_key') !== '' && (string) config('matrix.livekit.api_secret') !== '';
+    }
+
+    /** The cache key of the seats whose guest the call server has not yet taken out. */
+    public const PULL_OUT_KEY = 'guest-calls:owed-pull-outs';
+
+    /** The most entries on the retry list. The oldest entry goes first when the list is full. */
+    public const PULL_OUT_MAX = 500;
+
+    /** Puts one guest on the retry list: the call server did not answer when the seat ended. */
+    private static function owePullOut(string $room, string $identity): void
+    {
+        rescue(function () use ($room, $identity) {
+            $owed = (array) \Illuminate\Support\Facades\Cache::get(self::PULL_OUT_KEY, []);
+            $owed[$identity] = $room;
+            if (count($owed) > self::PULL_OUT_MAX) {
+                $owed = array_slice($owed, -self::PULL_OUT_MAX, null, true);
+            }
+            \Illuminate\Support\Facades\Cache::put(self::PULL_OUT_KEY, $owed, now()->addDay());
+        }, null, false);
+    }
+
+    /** @return array<string, string> identity => call room, the guests the call server still owes a removal */
+    public static function owedPullOuts(): array
+    {
+        return (array) rescue(fn () => \Illuminate\Support\Facades\Cache::get(self::PULL_OUT_KEY, []), [], false);
+    }
+
+    /**
+     * Asks the call server again for each owed removal, oldest first. Stops at the first error: the
+     * call server is still down, so the rest wait for the next run. Returns false when it stopped.
+     */
+    private function payOwedPullOuts(float $deadline): bool
+    {
+        $owed = self::owedPullOuts();
+        if ($owed === []) {
+            return true;
+        }
+        // A guest who came back on the same seat is in the call again: that removal is no longer owed.
+        $back = GuestCallSeat::query()->whereIn('identity', array_map('strval', array_keys($owed)))
+            ->whereIn('status', GuestCallSeat::LIVE)->pluck('identity')->map(fn ($i) => (string) $i)->all();
+        foreach ($back as $identity) {
+            self::forgetPullOut($identity);
+            unset($owed[$identity]);
+        }
+        foreach ($owed as $identity => $room) {
+            if (microtime(true) >= $deadline) {
+                return false;
+            }
+            try {
+                app(LiveKitRoomAdmin::class)->removeParticipant((string) $room, (string) $identity);
+            } catch (Throwable $e) {
+                report($e);
+
+                return false;
+            }
+            self::forgetPullOut((string) $identity);
+        }
+
+        return true;
+    }
+
+    /** Takes one guest off the retry list. Read again before the write: an end that failed meanwhile stays on it. */
+    private static function forgetPullOut(string $identity): void
+    {
+        rescue(function () use ($identity) {
+            $owed = self::owedPullOuts();
+            if (array_key_exists($identity, $owed)) {
+                unset($owed[$identity]);
+                \Illuminate\Support\Facades\Cache::put(self::PULL_OUT_KEY, $owed, now()->addDay());
+            }
+        }, null, false);
+    }
+
+    /** The longest one sweep run works, in seconds, before it stops and leaves the rest to the next run. */
+    public const SWEEP_SECONDS = 60;
+
     /**
      * The scheduled sweep (G7): live seats whose page stopped checking, or whose link was cancelled
-     * or ran out, become 'left'. Bounded: batches of $batch rows, at most $maxBatches per run, each
-     * seat its own guarded update. A pass is checked only when a guest connects, so a guest who is
-     * still connected stays in the call until the call server removes them: each seat that ends here
-     * then has its hand lowered and is taken out of the call server, the same as Remove. The record
-     * comes first; a call server error never undoes it.
+     * or ran out, become 'left'. Bounded: batches of $batch rows, at most $maxBatches per run, at
+     * most $seconds of work per run, each seat its own guarded update. A pass is checked only when a
+     * guest connects, so a guest who is still connected stays in the call until the call server
+     * removes them: each seat that ends here then has its hand lowered and is taken out of the call
+     * server, the same as Remove. The record comes first; a call server error never undoes it.
+     *
+     * When the call server does not answer, the run stops at once. The seat that met the error goes
+     * on the retry list; the seats after it stay as they are, and the next run takes them. So a down
+     * call server costs one wait per run, not one wait per seat. Each run first asks again for the
+     * owed removals of earlier runs.
      */
-    public function sweep(int $batch = 500, int $maxBatches = 20): int
+    public function sweep(int $batch = 500, int $maxBatches = 20, int $seconds = self::SWEEP_SECONDS): int
     {
         if (! self::available()) {
+            return 0;
+        }
+        $deadline = microtime(true) + max(1, $seconds);
+        if (! $this->payOwedPullOuts($deadline)) {
             return 0;
         }
         $total = 0;
@@ -876,6 +1045,9 @@ class GuestCalls
                 break;
             }
             foreach ($stale as $seat) {
+                if (microtime(true) >= $deadline) {
+                    return $total;
+                }
                 // Guarded on the live status: a seat a host ended in the meantime keeps that end.
                 $changed = GuestCallSeat::query()->whereKey($seat->getKey())->whereIn('status', GuestCallSeat::LIVE)
                     ->update(['status' => GuestCallSeat::STATUS_LEFT, 'ended_at' => now(), 'updated_at' => now()]);
@@ -883,7 +1055,9 @@ class GuestCalls
                     continue;
                 }
                 $total++;
-                $this->release($seat);
+                if (! $this->release($seat)) {
+                    return $total; // the call server did not answer: the next run goes on
+                }
             }
             if ($stale->count() < $batch) {
                 break;

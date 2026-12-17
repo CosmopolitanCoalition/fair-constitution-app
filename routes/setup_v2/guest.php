@@ -24,6 +24,7 @@ Route::get('/guest-call/seat', [GuestCallController::class, 'seat'])->middleware
 Route::post('/guest-call/token', [GuestCallController::class, 'token'])->middleware('throttle:20,1,guest-call-token')->name('guest-call.token');
 Route::post('/guest-call/hand', [GuestCallController::class, 'hand'])->middleware('throttle:20,1,guest-call-hand')->name('guest-call.hand');
 Route::post('/guest-call/message', [GuestCallController::class, 'message'])->middleware('throttle:20,1,guest-call-message')->name('guest-call.message');
+Route::get('/guest-call/messages', [GuestCallController::class, 'messages'])->middleware('throttle:30,1,guest-call-chat')->name('guest-call.messages');
 Route::post('/guest-call/leave', [GuestCallController::class, 'leave'])->middleware('throttle:20,1,guest-call-leave')->name('guest-call.leave');
 Route::get('/guest-call/after', [GuestCallController::class, 'after'])->middleware('throttle:30,1,guest-call-page')->name('guest-call.after');
 
