@@ -169,8 +169,8 @@ analyse() {
 # pw_helper stream DUMP PIDS: the input stream of the voice loop (a node of one of PIDS), its input
 #   ports (port=ID:CHANNEL) and the number of links into it (links=N).
 # pw_helper sink DUMP NAME: the node NAME (sink=ID) and its monitor ports (mon=ID:CHANNEL).
-PW_PY=$(cat <<'PY'
-import json, sys
+# The Python code is one single-quoted shell word, so it holds no single quote (see room-headless.sh).
+PW_PY='import json, sys
 mode, path, arg = sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else ""
 try:
     with open(path) as f:
@@ -210,9 +210,7 @@ elif mode == "sink":
     for i, p in ports:
         if str(p.get("node.id")) == str(found[0]) and p.get("port.direction") == "out" \
                 and (p.get("port.monitor") in (True, "true") or str(p.get("port.name", "")).startswith("monitor_")):
-            print("mon=%s:%s" % (i, p.get("audio.channel", "MONO")))
-PY
-)
+            print("mon=%s:%s" % (i, p.get("audio.channel", "MONO")))'
 pw_helper() { python3 -c "$PW_PY" "$@"; }
 
 # ---------------------------------------------------------------- --feed

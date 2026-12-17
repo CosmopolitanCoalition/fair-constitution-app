@@ -327,8 +327,9 @@ settle
 # marker file: this script set that one. The choice is kept.
 # An output is HDMI with a display when PipeWire says its HDMI port is available, or when PipeWire
 # cannot tell and the kernel says an HDMI connector has a display.
-SOUND_PY=$(cat <<'PY'
-import json, re, sys
+# The Python code is one single-quoted shell word, so it holds no single quote. A heredoc is not
+# used: a heredoc above 4 KB reaches python3 empty under the dash of Git for Windows (the tests).
+SOUND_PY='import json, re, sys
 mode, path = sys.argv[1], sys.argv[2]
 try:
     with open(path) as f:
@@ -453,9 +454,7 @@ for di, info in devices.items():
         cands.sort(reverse=True)
         out(action="profile", dev_id=di, prof_index=cands[0][3], prof_name=cands[0][4])
         sys.exit(0)
-out(action="nohdmi")
-PY
-)
+out(action="nohdmi")'
 sound_helper() { python3 -c "$SOUND_PY" "$@"; }
 pv() { sed -n "s/^$1=//p" "$2" | head -n 1; }
 # sound_output: make an HDMI output with a connected display the default, keep a person's choice,
