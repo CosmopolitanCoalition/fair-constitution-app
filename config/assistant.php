@@ -13,6 +13,15 @@ return [
     'timeout' => (int) env('ASSISTANT_TIMEOUT', 60),
     'max_tool_rounds' => 4,
     'history_turns' => 12,
+    // Lane wb-agent - the owner's agent program on the host. When the app runs in a container and the box
+    // service is set (services.device), the program runs on the host through that service. "auto" reads the
+    // container fact; "off" keeps the program inside the app's own process.
+    'program' => [
+        'bridge' => env('ASSISTANT_AGENT_BRIDGE', 'auto'),
+        // A plain question waits at most this long. A spoken turn has about a minute before the voice gives up.
+        'question_seconds' => (int) env('ASSISTANT_PROGRAM_QUESTION_SECONDS', 45),
+        'question_kb' => (int) env('ASSISTANT_PROGRAM_QUESTION_KB', 16),
+    ],
     // True when the node-wide model takes pictures. A person's own model carries its own answer.
     'vision' => filter_var(env('ASSISTANT_VISION', false), FILTER_VALIDATE_BOOL),
     // A picture of the screen the person shares with one request (W-0566).

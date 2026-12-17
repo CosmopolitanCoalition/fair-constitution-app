@@ -94,8 +94,10 @@ class AssistantService
         $choice = is_string($chat['brain'] ?? null) ? $chat['brain'] : null;
         $viaAgent = $this->guest === null && $picture === null && app(CodingAgent::class)->takes($userId, $choice);
         [$llm, $node] = $viaAgent ? [null, false] : $this->model($userId, $choice);
+        // Lane wb-agent: the owner's agent program answers the owner's question (BrainRoster::PROGRAM).
+        $viaProgram = ! $viaAgent && $this->guest === null && $picture === null && $this->programTakes($userId, $choice, $llm, $node);
         // A memory phrase is answered here, with no model call and no agent run. It uses none of the day's requests.
-        if (($memory = $this->memoryPhrase($userId, $message, $viaAgent || $llm !== null)) !== null) {
+        if (($memory = $this->memoryPhrase($userId, $message, $viaAgent || $viaProgram || $llm !== null)) !== null) {
             return $memory;
         }
         if ($viaAgent) {
@@ -116,6 +118,15 @@ class AssistantService
                 default => 'No model is connected to this node, so I cannot look at a picture.',
             }, 'mode' => 'router', 'tool' => null, 'denied' => 'no-vision'];
         }
+        if ($viaProgram) {
+            // A tool phrase runs its tool, as it does with no model. Every other question goes to the program.
+            $routed = $this->viaRouter($userId, $message);
+            if (($routed['tool'] ?? null) !== null || ($routed['denied'] ?? null) !== null) {
+                return $routed;
+            }
+
+            return $this->viaProgram($userId, $message, $history, $chat);
+        }
         if ($llm !== null && $node && $this->guest === null) {
             // One request on the node's model is counted for the person.
             app(NodeAssistant::class)->count($userId);
@@ -125,6 +136,43 @@ class AssistantService
         }
 
         return $this->viaRouter($userId, $message);
+    }
+
+    /**
+     * Lane wb-agent. Does the owner's agent program answer this turn? It does when the owner switched on
+     * "Use this program to answer my questions", and the conversation chose the program, or no model of
+     * the person's own answers (no model at all, or only the node's shared model). A conversation switched
+     * to one named connection or to the rules keeps that choice.
+     */
+    private function programTakes(string $userId, ?string $choice, ?array $llm, bool $node): bool
+    {
+        if ($choice === Brain\BrainRoster::RULES || Brain\BrainRoster::named($choice)) {
+            return false;
+        }
+        if ($choice !== Brain\BrainRoster::PROGRAM && $llm !== null && ! $node) {
+            return false;
+        }
+
+        return app(CodingAgent::class)->answersQuestions($userId);
+    }
+
+    /**
+     * Lane wb-agent. One question answered by the owner's agent program: the same standing instructions
+     * a model gets, the recent messages, and for a spoken turn the words that keep the answer short.
+     *
+     * @param  list<array{role: string, text: string}>  $history
+     * @param  array<string, mixed>  $chat
+     * @return array{text: string, mode: string, tool: ?string, denied: ?string}
+     */
+    private function viaProgram(string $userId, string $message, array $history, array $chat): array
+    {
+        return app(Brain\AgentQuestionBrain::class)->answer([
+            'user_id' => $userId,
+            'system' => $this->instructions($userId, $chat, $message),
+            'history' => $this->recentMessages($history),
+            'message' => $message,
+            'spoken' => ($chat['channel'] ?? null) === 'spoken',
+        ], fn (): array => ['text' => 'The program takes no tools.', 'denied' => 'not-offered']);
     }
 
     /**

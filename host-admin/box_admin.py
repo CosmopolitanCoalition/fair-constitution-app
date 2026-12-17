@@ -24,6 +24,13 @@ repository; the live tree is changed only by tree-apply and tree-rollback.
   box_admin.py lab agent-set <program> [args...]  the owner names the coding agent program, at the box
   box_admin.py lab agent-clear                    the owner removes it
 
+The agent program of the assistant (lane wb-agent). The device service (device-control/host_agent.py)
+runs it for the node's turns, in this account, with the owner's own sign-in to it.
+
+  box_admin.py assistant agent-set --folder <folder> <program> [args...]   the owner names it, at the box
+  box_admin.py assistant agent-status             is one set, and does it answer plain questions
+  box_admin.py assistant agent-clear              the owner removes it
+
 There is no network listener and no web route. Approval is a click on the box's own display (swaynag).
 For the tree verbs the approval is the owner's click on the lab page, for that exact diff: tree-apply
 checks the hash of the diff it is given and of the working copy against the approved hash.
@@ -722,7 +729,61 @@ def tree_rollback(pid):
     return emit(ok=True, base=rec.get("base"), output="\n".join(notes))
 
 
+def host_agent():
+    """The module of the device service that runs the assistant's agent program. Its checks are the ones used here."""
+    sys.path.insert(0, os.path.join(REPO, "device-control"))
+    import host_agent as h   # noqa: E402
+    return h
+
+
+def assistant_agent_set(folder, argv):
+    """The owner names the agent program the assistant may run on this box, and its folder (lane wb-agent)."""
+    h = host_agent()
+    program = shutil.which(argv[0])
+    if not program:
+        print("That program is not installed for this account: " + argv[0][:200])
+        return 1
+    if any(len(a) > 200 or not all(32 <= ord(c) < 127 for c in a) for a in argv):
+        print("Each part of the command must be plain text, at most 200 characters.")
+        return 1
+    why = h.folder_problem(folder)
+    if why:
+        print(why)
+        return 1
+    os.makedirs(STATE, mode=0o700, exist_ok=True)
+    path = os.path.join(STATE, "assistant-agent.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"argv": [os.path.realpath(program)] + argv[1:], "folder": os.path.realpath(folder)}, f)
+    os.chmod(path, 0o600)
+    record(kind="assistant-agent", result="set: " + os.path.basename(program))
+    ask = "yes" if os.path.basename(program) in h.ASK_FLAGS else "no, only coding requests"
+    print("The agent program of the assistant is set: %s, folder %s. It answers plain questions: %s." % (os.path.basename(program), os.path.realpath(folder), ask))
+    print("Sign in to it once in a terminal of this account, then switch it on in the node under Coding agent.")
+    return 0
+
+
+def assistant_agent_status():
+    h = host_agent()
+    conf, why = h.setting()
+    if conf is None:
+        return emit(ok=False, reason=why)
+    return emit(ok=True, program=os.path.basename(conf["argv"][0]), folder=conf["folder"],
+                ask=os.path.basename(conf["argv"][0]) in h.ASK_FLAGS)
+
+
 def main(argv):
+    # Lane wb-agent: the agent program of the assistant, set by the owner at the box.
+    if argv[:2] == ["assistant", "agent-set"] and len(argv) >= 5 and argv[2] == "--folder":
+        return assistant_agent_set(argv[3], argv[4:])
+    if argv == ["assistant", "agent-status"]:
+        return assistant_agent_status()
+    if argv == ["assistant", "agent-clear"]:
+        try:
+            os.unlink(os.path.join(STATE, "assistant-agent.json"))
+        except OSError:
+            pass
+        print("The agent program of the assistant is removed.")
+        return 0
     if len(argv) >= 2 and argv[0] == "run":
         return run(argv[1], argv[3] if len(argv) > 3 and argv[2] == "--why" else "")
     if len(argv) == 2 and argv[0] == "grant" and argv[1].isdigit():

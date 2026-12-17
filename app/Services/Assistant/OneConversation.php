@@ -236,7 +236,8 @@ class OneConversation
     {
         $turn = $this->begin($userId, $said, $channel, $device);
 
-        return $this->finish($turn, $userId, $assistant->reply($userId, $said, $turn['history'], $chat + $this->carried($turn)), $channel, $device);
+        // Lane wb-agent: the channel tells a brain that the answer is read aloud, so it keeps it short.
+        return $this->finish($turn, $userId, $assistant->reply($userId, $said, $turn['history'], ['channel' => $channel === 'spoken' ? 'spoken' : 'typed'] + $chat + $this->carried($turn)), $channel, $device);
     }
 
     /**
