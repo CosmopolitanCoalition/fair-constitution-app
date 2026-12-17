@@ -92,14 +92,19 @@ where `kiosk/kiosk.sh` reads it in TV mode.
 
 ## Speed and load
 - The wake word to the recording: the mode read and the echo cancel check run beside the wake sound. Only the
-  sound from before the wake word is dropped, so words said straight after it are kept. With `log_level` set to
-  `debug` the log holds one `timing:` line for each step of a request.
-- The loop behind the microphone: when the sound it reads is older than `stale_s`, the old sound is dropped with
-  one log line, and a wake word in it is ignored. 0 derives the bound: `wait_s` and one chunk of sound.
+  sound from before the wake word is dropped. With echo cancelling, words said straight after the wake word are
+  kept. With no echo cancelling, words said while the wake sound plays are not written down, because they cannot
+  be told apart from the wake sound. With `log_level` set to `debug` the log holds one `timing:` line for each
+  step of a request.
+- The loop behind the microphone: each chunk carries the time its sound was made, also when the sound waited in
+  PipeWire, ffmpeg or the pipe before the loop read it. When the sound it reads is older than `stale_s`, the old
+  sound is dropped with one log line, and a wake word in it is ignored. 0 derives the bound: `wait_s` and one
+  chunk of sound.
 - A microphone gap: no sound for `no_mic_s` writes one log line. The loop says that no microphone works only after
   `no_mic_say_s`, one time until the sound comes back. Then one log line says the microphone is back.
 - Speech to text: `language` goes with each request, so the engine does not detect the language. When the streaming
-  engine is off or fails, the whole request goes to the larger engine in one call. `stt_warm_up` sends one second
+  engine is off or fails, the whole request goes to the larger engine in one call. Then no words show while you
+  speak, and the longer pause after unfinished words does not apply. `stt_warm_up` sends one second
   of quiet to each engine at start, so the model loads before the first request.
 - Speech output: an answer that takes longer than `piper_timeout_s` is tried once more with twice the time. Then the
   failure shows. The loop asks the service every `piper_timeout_s` and clears the failure when it answers.

@@ -119,8 +119,15 @@ class MicWatch:
         return out
 
 
+SHOWN = {"state": "idle", "mic": None, "window": None, "fault": None}   # what the screen shows now
+
+
 def publish(state, heard="", reply=None, mic=None, fault=None, window=None):
     """Tells the screen the state. The node shows the microphone open only while it records a request."""
+    if fault:
+        SHOWN["fault"] = fault
+    else:
+        SHOWN.update(state=state, mic=mic, window=window, fault=None)
     screen.show(state, heard or None, reply, mic=mic, fault=fault, window=window)
     try:
         os.makedirs(STATE_DIR, exist_ok=True)
@@ -139,6 +146,18 @@ def fault(code, speak=True, mic=None):
     publish("error", reply=text, mic=mic, fault=code)
     if speak and code != "tts_down":
         confirm({"speech": text, "fault": code})   # lane voice-sounds: the error sound, then the sentence
+
+
+def speech_back():
+    """The speech output answers again (audio.ON_BACK, from its check thread at any time). The failure on the
+    screen goes, and the screen shows again what it showed before it, for example an open microphone.
+    When another state came after the failure, nothing changes."""
+    if SHOWN["fault"] != "tts_down":
+        return
+    state = SHOWN["state"]
+    if state == "speaking" and not audio.speaking():
+        state = "idle"
+    publish(state, mic=SHOWN["mic"], window=SHOWN["window"])
 
 
 def confirm(answer):
@@ -201,7 +220,10 @@ def clean(text):
 
 class Mic:
     """ffmpeg reads the source through PipeWire. A thread keeps the pipe empty and queues 64 ms chunks.
-    Each chunk carries the time it came. t_got is the time of the chunk get() returned last."""
+    Each chunk carries the time its sound was made, not the time the thread read it. Sound can wait in
+    PipeWire, in ffmpeg and in the pipe before the thread reads it. A read that waits for its sound is at
+    the live edge. A read that does not wait took sound from a buffer, 64 ms after the chunk before it.
+    t_got is the time of the chunk get() returned last."""
     def __init__(self, start=True):
         self.q = queue.Queue(maxsize=400)
         self.last = time.time()   # when the last sound data came; no data for a while means no microphone
@@ -226,16 +248,45 @@ class Mic:
             try:
                 p = subprocess.Popen(["ffmpeg", "-loglevel", "quiet", "-f", "pulse", "-i", audio.mic_source(), "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"],
                                      stdout=subprocess.PIPE, env=audio.ENV)
-                while True:
-                    b = p.stdout.read(CHUNK)
-                    if len(b) < CHUNK:
-                        break
-                    self.last = time.time()
-                    self.put(b, self.last)
+                self.pump(p.stdout)
             except Exception as e:
                 log("mic error", e)
             log("microphone stream ended, restarting")
             time.sleep(2)
+
+    LIVE_READS = 8   # the reads that decide the reader is at the live edge: half a second of sound
+
+    def pump(self, stream, clock=time.time):
+        """Reads the stream to its end and queues each chunk with the time its sound was made.
+        Chunk n ends at origin + n chunks. A chunk cannot be read before its sound ends, so each read gives
+        a latest lawful origin (its edge). A late reader (a busy box, sound waiting upstream) gives a later
+        edge, never an earlier one, so origin keeps the earliest edge and the wait shows as lag.
+        Sound lost upstream makes the old origin too early. The reader is at the live edge when its last
+        LIVE_READS reads waited for sound for at least half of the sound they gave. Each read counts at
+        most two chunks of wait, so one long read (the reader stopped inside it) cannot make the reader
+        look live. At the live edge origin moves to the earliest edge of those reads.
+        ffmpeg may give sound in blocks. Blocks up to two chunks keep the half; larger blocks were not measured."""
+        step = chunk_s()
+        origin, n = None, 0
+        waits = collections.deque(maxlen=self.LIVE_READS)
+        edges = collections.deque(maxlen=self.LIVE_READS)
+        while True:
+            t_call = clock()
+            b = stream.read(CHUNK)
+            if len(b) < CHUNK:
+                return
+            now = clock()
+            self.last = now   # sound data came: the microphone works
+            n += 1
+            edge = now - n * step   # the origin if this chunk were live
+            waits.append(min(now - t_call, 2 * step))
+            edges.append(edge)
+            live = len(waits) == waits.maxlen and sum(waits) >= waits.maxlen * step / 2
+            if origin is None or edge < origin:
+                origin = edge
+            elif live:
+                origin = min(edges)
+            self.put(b, origin + n * step)
 
     def get(self, timeout=1.0):
         try:
@@ -288,12 +339,14 @@ def _report_words(body):
         log("wake words not reported:", type(e).__name__)
 
 
-def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", window=None, start_after=0.0):
+def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", window=None, start_after=0.0, mode_read=None):
     """Listen to one request. Returns (text, heard_speech, seconds).
     The request ends on a real pause: silence_ms, or mid_sentence_ms when the words so far stop mid sentence.
     It never runs past max_s, or listen_max_s from the settings.
     start_after: sound that came before this time is kept, but cannot start the request. It is the wake
-    sound of this box on a box with no echo cancelling."""
+    sound of this box on a box with no echo cancelling. The words said while the wake sound plays are
+    then not written down: with no echo cancelling they cannot be told apart from the wake sound.
+    mode_read: the thread that reads the mode of the display. Each phrase waits for it before it is written down."""
     cfg = dict(settings(), silence_ms=silence_ms)
     limit = float(max_s or cfg["listen_max_s"])
     LAST["stt_failed"] = False
@@ -305,7 +358,7 @@ def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", wi
         publish(state, window=window)
     # Lane voice-satellite (W-0726): a satellite writes nothing down. The node turns the audio into text.
     sat = satellite.on()
-    phrases, seg, start_at = (satellite.NoWords() if sat else Phrases(before)), None, None
+    phrases, seg, start_at = (satellite.NoWords() if sat else Phrases(before, mode_read)), None, None
     log("record: speech above %d, quiet below %d (noise floor %d)" % (SPEECH, QUIET, FLOOR["v"]))
     while time.time() - t0 < limit:
         c = mic.get(0.5)
@@ -360,9 +413,14 @@ class Phrases:
     work. The larger engine is used only when the streaming one fails.
     The larger engine pads every call to 30 s of sound, so one call costs about the same for one word as for
     a whole request. When the streaming engine is off or failed, the phrases wait and go to the larger
-    engine in ONE call when the request ends, never one call for each phrase."""
-    def __init__(self, before=""):
+    engine in ONE call when the request ends, never one call for each phrase. That costs two things while
+    the request runs: no words show on the screen, and the longer pause after unfinished words
+    (mid_sentence_ms) does not apply, because no words are known yet.
+    mode_read: the thread that reads the mode of the display, or None. A phrase waits for it, so its
+    primed words are the words of the mode now, not of the mode before."""
+    def __init__(self, before="", mode_read=None):
         self.before, self.words, self.q = before, [], queue.Queue()
+        self.mode_read = mode_read
         self.failed = 0
         cfg = settings()
         self.lang = str(cfg.get("language") or "en")
@@ -371,9 +429,16 @@ class Phrases:
         self.th = threading.Thread(target=self._run, daemon=True)
         self.th.start()
 
+    def _prompt(self):
+        """The primed words of the mode. The mode read has its own 2 s limit (modes.fetch)."""
+        if self.mode_read is not None:
+            self.mode_read.join(5)
+            self.mode_read = None
+        return modes.prompt()
+
     def _live(self, pcm):
         """The words of one phrase from the streaming engine, or None when it failed (it is then off for this request)."""
-        hint = modes.prompt()   # assistant-modes lane: the words of the display's mode are heard first
+        hint = self._prompt()   # assistant-modes lane: the words of the display's mode are heard first
         try:
             return wyoming.transcribe(pcm + bytes(RATE), language=self.lang, port=self.live, prompt=hint)   # half a second of quiet flushes the last word
         except Exception as e:
@@ -388,7 +453,7 @@ class Phrases:
             return
         t0 = time.time()
         try:
-            self.words.append(wyoming.transcribe(pcm, language=self.lang, prompt=modes.prompt()).strip())
+            self.words.append(wyoming.transcribe(pcm, language=self.lang, prompt=self._prompt()).strip())
         except Exception as e:
             log("speech to text failed:", type(e).__name__, str(e)[:80])
             self.failed += 1
@@ -556,7 +621,8 @@ def turn(mic, first, window=0):
         wait = cfg["wait_s"] if first else float(cfg["followup_s"])
     silence = int(cfg["silence_ms"])
     t_rec = steps.mark("recording starts")
-    text, heard, secs = record(mic, wait, silence, state="waiting" if window else "listening", window=window or None, start_after=start_after)
+    text, heard, secs = record(mic, wait, silence, state="waiting" if window else "listening", window=window or None, start_after=start_after,
+                               mode_read=fetch)
     log("listened %.1f s (%.1f s of audio)" % (time.time() - t_rec, secs))
     steps.mark("recording and speech to text")
     if fetch is not None:
@@ -748,7 +814,7 @@ def main():
     api_key()   # fails early and clearly if the key file is missing
     mic, det = Mic(), Detectors()
     audio.ON_FAIL["fn"] = lambda code: fault(code, speak=False)
-    audio.ON_BACK["fn"] = lambda: publish("speaking" if audio.speaking() else "idle")   # the failure on the screen clears
+    audio.ON_BACK["fn"] = speech_back   # the failure on the screen clears
     if satellite.on():
         # Lane voice-satellite (W-0726): the node makes the speech, and the box asks the node for its bounds.
         audio.SOURCE["fn"] = satellite.speech
@@ -762,6 +828,7 @@ def main():
     last_end = 0.0
     notices.start()   # lane notifier (W-0736): ask the node for lines to say
     watch = MicWatch()
+    stale = False   # True while old sound is dropped: one log line for each time the loop falls behind
     while True:
         c = mic.get(1.0)
         if c is None:
@@ -782,10 +849,14 @@ def main():
         late = mic.behind() if hasattr(mic, "behind") else 0.0
         if late > bound:
             # The loop is behind the microphone: the old sound goes, and a wake word in it is never acted on.
+            # Old sound that still waits upstream comes in after this drain. It goes too, with no new line.
             gone = mic.drain() or 0.0
-            log("the loop was %.1f s behind the microphone, so %.1f s of old sound was dropped (bound %.1f s)" % (late, gone + chunk_s(), bound))
+            if not stale:
+                log("the loop was %.1f s behind the microphone, so the old sound is dropped (bound %.1f s, %.1f s queued)" % (late, bound, gone + chunk_s()))
+            stale = True
             det.reset()
             continue
+        stale = False
         sp = quiet_zone()
         woke = det.feed(c, cfg["wake_cutoff_speaking"] if sp else cfg["wake_cutoff"])
         r = audio.rms(c)

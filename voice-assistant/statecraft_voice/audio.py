@@ -31,6 +31,7 @@ ON_FAIL = {"fn": None}
 ON_BACK = {"fn": None}
 # down: the speech output failed and has not answered since. probe: a check thread runs.
 _TTS = {"down": False, "probe": False}
+_TTS_LOCK = threading.Lock()   # the check thread ends and a new failure starts one: never both at the same time
 # Lane voice-satellite (W-0726): in satellite mode the node makes the speech. fn(text, voice) returns the
 # bytes of a WAV file, or None. The bytes are played from memory through the player's input. No file is written.
 SOURCE = {"fn": None}
@@ -176,22 +177,26 @@ def synth(text, voice=None):
 
 def tts_down():
     """The speech output failed. The failure is reported, and a check thread asks the service until it answers."""
-    _TTS["down"] = True
+    with _TTS_LOCK:
+        _TTS["down"] = True
+        start = not _TTS["probe"]
+        _TTS["probe"] = True
     if ON_FAIL["fn"]:
         try:
             ON_FAIL["fn"]("tts_down")
         except Exception:
             pass
-    if not _TTS["probe"]:
-        _TTS["probe"] = True
+    if start:
         threading.Thread(target=_probe, daemon=True).start()
 
 
 def tts_ok():
     """The speech output answered. After a failure the failure clears by itself, with one log line."""
-    if not _TTS["down"]:
+    with _TTS_LOCK:
+        was = _TTS["down"]
+        _TTS["down"] = False
+    if not was:
         return
-    _TTS["down"] = False
     print("speech output is back", flush=True)
     if ON_BACK["fn"]:
         try:
@@ -203,7 +208,11 @@ def tts_ok():
 def _probe():
     """Asks the speech output for its voices, one ask each piper_timeout_s, until it answers or a sentence is made."""
     try:
-        while _TTS["down"]:
+        while True:
+            with _TTS_LOCK:
+                if not _TTS["down"]:
+                    _TTS["probe"] = False   # under the lock: a failure after this line starts a new check
+                    return
             wait = _timeout_s()
             try:
                 wyoming.voices(timeout=wait)
@@ -211,8 +220,10 @@ def _probe():
                 time.sleep(wait)
                 continue
             tts_ok()
-    finally:
-        _TTS["probe"] = False
+    except BaseException:
+        with _TTS_LOCK:
+            _TTS["probe"] = False
+        raise
 
 
 def speak(text, voice=None, kind=""):

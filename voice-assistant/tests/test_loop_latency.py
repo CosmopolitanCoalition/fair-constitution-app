@@ -8,10 +8,11 @@ show the order of the steps, not the speed of Voyager.
 
   - The wake word to the start of the recording: the slow calls run beside the wake sound.
   - Only the sound from before the wake word is dropped. The box's own wake sound cannot start a request.
+  - Each chunk carries the time its sound was made, also when it waited upstream of the reader.
   - A loop that is behind the microphone drops the old sound, with one log line, and ignores a wake word in it.
   - A short microphone gap is logged. A long one is said once. Its return is logged, not said.
   - Speech to text: a fixed language, and one call to the larger engine for a whole request.
-  - Speech output: one try again with a longer wait, then the failure, which clears by itself.
+  - Speech output: one try again with a longer wait, then the failure, which clears by itself and restores the screen.
 """
 import array
 import contextlib
@@ -236,6 +237,49 @@ class ScriptedMic:
         return 0.0
 
 
+class FakeStream:
+    """A pipe from ffmpeg on a fake clock. Script items: ("live", n) reads that each wait one chunk for
+    its sound, ("stall", s) the reader stops for s seconds inside the next read, ("buffered", n) reads
+    that find their sound already waiting and take no time."""
+    def __init__(self, script):
+        self.now, self.reads = 0.0, []
+        for kind, v in script:
+            if kind == "stall":
+                self.reads.append(("stall", v))
+            else:
+                self.reads.extend([(kind, None)] * v)
+
+    def clock(self):
+        return self.now
+
+    def read(self, size):
+        if not self.reads:
+            return b""
+        kind, v = self.reads.pop(0)
+        if kind == "stall":
+            self.now += v
+            kind, _ = self.reads.pop(0)
+        if kind == "live":
+            self.now += loop.chunk_s()
+        return QUIET[:size]
+
+
+def pumped(script):
+    """The real reader of loop.Mic on a FakeStream. read_at holds the clock at each queued chunk."""
+    stream = FakeStream(script)
+    mic = loop.Mic(start=False)
+    mic.read_at = []
+    put = mic.put
+
+    def record_put(b, t=None):
+        mic.read_at.append(stream.now)
+        put(b, t)
+
+    mic.put = record_put
+    mic.pump(stream, clock=stream.clock)
+    return mic
+
+
 class Detector:
     def __init__(self, wake=False):
         self.fed, self.last, self.wake = 0, "hey_jarvis", wake
@@ -281,6 +325,41 @@ class MainLoop(Base):
         self.assertIn("behind the microphone", behind[0])
         self.assertEqual(det.fed, 0)
         self.assertFalse([l for l in lines if l.startswith("wake word heard")], lines)
+
+    def test_sound_that_waited_upstream_is_dropped_with_one_line(self):
+        """45 s of sound waits upstream of the reader (PipeWire, ffmpeg, the pipe), then comes all at once.
+        The real reader stamps it, and the real main loop drops all of it with one line."""
+        self.cfg["wait_s"] = 6.0
+        bound = loop.stale_bound(self.cfg)
+        mic = pumped([("live", 3), ("stall", 45.0), ("buffered", int(45.0 / loop.chunk_s())), ("live", 3)])
+        lags = [read - made for (made, _), read in zip(list(mic.q.queue), mic.read_at[-mic.q.qsize():])]
+        # The queue keeps the newest 400 chunks. The sound in the stall is stamped with the time it was made.
+        self.assertGreater(lags[0], bound)
+        self.assertLess(lags[-1], 0.1)   # the newest chunk is live again
+        fresh = sum(1 for l in lags if l <= bound)
+        det = Detector()
+        lines, _ = self.run_main(ScriptedMic([(l, QUIET) for l in lags]), det)
+        behind = [l for l in lines if l.startswith("the loop was ")]
+        self.assertEqual(len(behind), 1, lines)
+        self.assertEqual(det.fed, fresh)   # no old chunk reached the wake word detector
+
+    def test_the_reader_stamps_each_chunk_with_the_time_its_sound_was_made(self):
+        step = loop.chunk_s()
+        # Live reads: each chunk is stamped with its read time.
+        mic = pumped([("live", 20)])
+        for (made, _), read in zip(mic.q.queue, mic.read_at):
+            self.assertAlmostEqual(made, read, places=6)
+        # A reader that stops inside one read for 10 s, after a full window of live reads. That read and
+        # the next two find their sound waiting. The stop does not make the waiting sound look new.
+        mic = pumped([("live", 10), ("stall", 10.0), ("buffered", 3)])
+        made = [t for t, _ in mic.q.queue]
+        self.assertAlmostEqual(made[11] - made[10], step, places=6)
+        self.assertAlmostEqual(mic.read_at[-1] - made[-1], 10.0 - 3 * step, places=6)
+        # 10 s of sound was lost upstream (only 3 chunks came). A full window of live reads brings the
+        # stamps back to the live sound, so the loop does not drop live sound for ever.
+        mic = pumped([("live", 10), ("stall", 10.0), ("buffered", 3), ("live", 8)])
+        self.assertGreater(mic.read_at[-9] - mic.q.queue[-9][0], 9.0)
+        self.assertAlmostEqual(mic.q.queue[-1][0], mic.read_at[-1], places=6)
 
     def test_a_short_gap_is_logged_and_not_said(self):
         self.cfg.update(no_mic_s=6, no_mic_say_s=90)
@@ -337,6 +416,28 @@ class SpeechToText(Base):
         text, calls = self.phrases(live_ok=True)
         self.assertEqual(text, "word word word")
         self.assertEqual([c["port"] for c in calls], [10301] * 3)
+
+    def test_each_phrase_waits_for_the_mode_read(self):
+        mode, hints = {"p": "old words"}, []
+
+        def fetch():
+            time.sleep(0.3)
+            mode["p"] = "new words"
+
+        def transcribe(pcm, language="en", port=None, prompt=""):
+            hints.append(prompt)
+            return "word"
+
+        self.cfg.update(live_port=10301)
+        with self.patches(mock.patch.object(loop.wyoming, "transcribe", transcribe),
+                          mock.patch.object(loop.modes, "prompt", lambda limit=None: mode["p"])), contextlib.redirect_stdout(io.StringIO()):
+            th = threading.Thread(target=fetch)
+            th.start()
+            p = loop.Phrases(mode_read=th)
+            p.add(bytes(loop.RATE * 2))
+            p.add(bytes(loop.RATE * 2))
+            p.finish()
+        self.assertEqual(hints, ["new words", "new words"])
 
     def test_the_language_goes_into_the_request(self):
         sent = []
@@ -405,6 +506,50 @@ class SpeechOutput(Base):
         self.assertEqual(failed, ["tts_down"])
         self.assertFalse(audio._TTS["down"])
         self.assertEqual(len(asks), 2)
+
+    def test_a_failure_just_as_the_check_thread_ends_starts_a_new_check(self):
+        class HookLock:
+            """The real lock. Right after the check thread decides to end, the speech output fails again."""
+            def __init__(self):
+                self.lock, self.fired = threading.Lock(), False
+
+            def __enter__(self):
+                self.lock.acquire()
+
+            def __exit__(self, *a):
+                self.lock.release()
+                if not self.fired and not audio._TTS["probe"] and not audio._TTS["down"]:
+                    self.fired = True
+                    audio.tts_down()
+
+        back, failed = [], []
+        audio._TTS.update({"down": True, "probe": True})
+        with mock.patch.object(audio, "_TTS_LOCK", HookLock()), mock.patch.object(audio.wyoming, "voices", lambda timeout=10: ["v"]), \
+                mock.patch.dict(audio.ON_BACK, {"fn": lambda: back.append(1)}), mock.patch.dict(audio.ON_FAIL, {"fn": failed.append}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            audio._probe()
+            deadline = time.time() + 5
+            while (audio._TTS["down"] or audio._TTS["probe"]) and time.time() < deadline:
+                time.sleep(0.02)
+        self.assertEqual(failed, ["tts_down"])
+        self.assertEqual(back, [1, 1])   # the second failure cleared too
+        self.assertFalse(audio._TTS["down"])
+
+    def test_the_screen_shows_again_what_it_showed_when_speech_output_is_back(self):
+        shown = []
+        with self.patches(mock.patch.object(loop.screen, "show", lambda state, *a, **k: shown.append((state, k.get("fault"))))), \
+                contextlib.redirect_stdout(io.StringIO()):
+            loop.publish("listening", window=5)
+            loop.fault("tts_down", speak=False)
+            loop.speech_back()
+            self.assertEqual(shown, [("listening", None), ("error", "tts_down"), ("listening", None)])
+            self.assertEqual(loop.SHOWN["window"], 5)
+            # A state that came after the failure stays.
+            loop.fault("tts_down", speak=False)
+            loop.publish("thinking")
+            loop.speech_back()
+            self.assertEqual(shown[-1], ("thinking", None))
+            self.assertEqual(len(shown), 5)
 
     def test_a_sentence_that_is_made_clears_the_failure(self):
         back = []
