@@ -34473,6 +34473,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: Voyager wave V2, place 1 of 6. Setup flow for a second person and joining, and map data served node to node. Operator order of this day: the desk runs wave after wave until Voyager is complete, then Vinculum (F22), Discovery (F23), Defiant (F24), then the mesh (F25)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Wave V7 code for this row is merged (main 24e15ffc) and installed on Voyager. Tests passed on the Vinculum bench (725 PHP tests, 10 failures that also fail on main). Not done: proof in the browser and on Voyager's screen."
         }
       ]
     },
@@ -34547,6 +34551,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: Voyager wave V2, place 2 of 6. Setup flow for a second person and joining, and map data served node to node. Operator order of this day: the desk runs wave after wave until Voyager is complete, then Vinculum (F22), Discovery (F23), Defiant (F24), then the mesh (F25)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Wave V7 code for this row is merged (main 24e15ffc) and installed on Voyager. Tests passed on the Vinculum bench (725 PHP tests, 10 failures that also fail on main). Not done: proof in the browser and on Voyager's screen."
         }
       ]
     },
@@ -34582,6 +34590,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: Voyager wave V2, place 3 of 6. Setup flow for a second person and joining, and map data served node to node. Operator order of this day: the desk runs wave after wave until Voyager is complete, then Vinculum (F22), Discovery (F23), Defiant (F24), then the mesh (F25)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Wave V7 code for this row is merged (main 24e15ffc) and installed on Voyager. Tests passed on the Vinculum bench (725 PHP tests, 10 failures that also fail on main). Not done: proof in the browser and on Voyager's screen."
         }
       ]
     },
@@ -34617,6 +34629,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: Voyager wave V2, place 4 of 6. Setup flow for a second person and joining, and map data served node to node. Operator order of this day: the desk runs wave after wave until Voyager is complete, then Vinculum (F22), Discovery (F23), Defiant (F24), then the mesh (F25)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Wave V7 code for this row is merged (main 24e15ffc) and installed on Voyager. Tests passed on the Vinculum bench (725 PHP tests, 10 failures that also fail on main). Not done: proof in the browser and on Voyager's screen."
         }
       ]
     },
@@ -34792,6 +34808,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: Voyager wave V6, place 4 of 9. Setup flow remainder: guest calls, money, community walk, 76 languages. Operator order of this day: the desk runs wave after wave until Voyager is complete, then Vinculum (F22), Discovery (F23), Defiant (F24), then the mesh (F25)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Wave V7 code for this row is merged (main 24e15ffc) and installed on Voyager. Tests passed on the Vinculum bench (725 PHP tests, 10 failures that also fail on main). Not done: proof in the browser and on Voyager's screen."
         }
       ]
     },
@@ -34967,6 +34987,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: Voyager wave V6, place 9 of 9. Setup flow remainder: guest calls, money, community walk, 76 languages. Operator order of this day: the desk runs wave after wave until Voyager is complete, then Vinculum (F22), Discovery (F23), Defiant (F24), then the mesh (F25)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Wave V7 code for this row is merged (main 24e15ffc) and installed on Voyager. Tests passed on the Vinculum bench (725 PHP tests, 10 failures that also fail on main). Not done: proof in the browser and on Voyager's screen."
         }
       ]
     },
@@ -35071,6 +35095,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: defect 8 fixed (ff47246c). A later run of the installer on a copy updated by git pull did not apply new database changes. It now applies pending changes on every later run."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Waves V3 and V8 merged (main d71ce02c). The installer ran three times on Voyager and one time on Vinculum and ended with 'No part is in a restart loop'. Defect found on Voyager: the clock service stacked 109 per-minute runs and held 7.2 GB of swap; the box did not answer for 35 minutes. Wave V8 replaced the clock (clock:work, clock:tick). Proof on Voyager: ticks of 2 to 3 seconds; a run frozen for 150 seconds blocked the next two runs and the skipped entries ran in the next tick; 3 processes at rest. Open: the web app memory need (128 MB) is too low; Raspberry Pi OS has the memory cgroup off, so limits are not in force on Vinculum; the installer writes no device-control settings ('Room controls are not available'); the interface build removes the manifest while it runs (two page errors during the build)."
         }
       ]
     },
@@ -35142,6 +35170,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: Voyager wave V3, place 1 of 2. Voyager room proof and fleet control. Operator order of this day: the desk runs wave after wave until Voyager is complete, then Vinculum (F22), Discovery (F23), Defiant (F24), then the mesh (F25)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Wave V7 code for this row is merged (main 24e15ffc) and installed on Voyager. Tests passed on the Vinculum bench (725 PHP tests, 10 failures that also fail on main). Not done: proof in the browser and on Voyager's screen."
         }
       ]
     },
@@ -35185,6 +35217,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: wave V1 built this row (21 agents, 6 branches, merged to main as 9ce99a31). 177 PHP tests and 11 JS test files pass on the merged tree. On Voyager (Debian 13, map baseline loaded, zero users) the flow was walked: language and kind of box in Edge at the home network address, account and Finish by HTTP from the box. Result: one owner, box named, setup done, the Finish card data reads stage 1 done. Open: the signed-in pages were not looked at in a browser, and the lane notes list parts not built (wave V2 has a lane for them). Status stays open until those close."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Wave V7 (main 24e15ffc) installed on Voyager by the installer. 4 database changes applied, 0 pending. 19 setup and home pages answer 200 for the signed-in test owner. One defect fixed (f963418d): powers:end-allocations failed each minute on PostgreSQL. Not done: the walk of each step in the browser."
         }
       ]
     },
@@ -35220,6 +35256,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: Voyager wave V3, place 2 of 2. Voyager room proof and fleet control. Operator order of this day: the desk runs wave after wave until Voyager is complete, then Vinculum (F22), Discovery (F23), Defiant (F24), then the mesh (F25)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Voyager's TV shows Home for the signed-in test owner (screen capture 2026-12-16 23:09). Silent voice proof with a software-fed wake word: PASS at 23:22 (1 wake word, 1 transcript, 1 spoken answer). Measured: 7 seconds from wake word to the start of recording; 21.6 seconds speech to text. Not done: a test with the real microphone and the TV sound."
         }
       ]
     },
