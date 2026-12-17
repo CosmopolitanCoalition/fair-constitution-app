@@ -139,6 +139,7 @@ class LearnSeedCommandTest extends TestCase
         $this->expectPretrain(0);
         $this->assertFalse(app(SeatedMemberTrainingService::class)->hasSeatedHolders());
 
+        config(['cga.education.seed_at_install' => true]);
         (require base_path(self::MIGRATION))->up();
         $this->assertSame(1, DB::table('education_tracks')->count());
     }
@@ -153,6 +154,7 @@ class LearnSeedCommandTest extends TestCase
         $this->expectPretrain(0);
         $this->assertTrue(app(SeatedMemberTrainingService::class)->hasSeatedHolders());
 
+        config(['cga.education.seed_at_install' => true]);
         (require base_path(self::MIGRATION))->up();
         $this->assertSame(0, DB::table('education_tracks')->count());
     }
