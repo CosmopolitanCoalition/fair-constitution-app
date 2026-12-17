@@ -293,8 +293,8 @@ class SetupStage4StepsTest extends TestCase
             $this->assertArrayNotHasKey('community_data', $this->record(), $reason);
             // No wizard step either: the owner's read of a wizard step still goes to this question.
             $this->assertNull(DB::table('instance_settings')->value('cosmic_address_id'), $reason);
+            // (SetupController::step reads these two values; PrebuiltCommunityDataTest follows the page read.)
             $this->assertSame(0, (int) DB::table('instance_settings')->value('setup_step_completed'), $reason);
-            $this->get('/setup/step/2')->assertRedirect('/setup/walk/S4.1');
             $this->assertDoesNotMatchRegularExpression('/[\x{2014}\x{2013}_{}]/u', $sentence);
         }
     }
@@ -361,19 +361,21 @@ class SetupStage4StepsTest extends TestCase
         // data step open (MapAcceptanceService sets the counter to 2). The districts step does
         // not open yet, so the link names the map data step, and that link opens.
         DB::table('instance_settings')->update(['cosmic_address_id' => $this->earth, 'setup_step_completed' => 2]);
-        $this->get('/setup/step/3')->assertRedirect('/setup');
+        // (PrebuiltCommunityDataTest::test_the_link_of_the_copy_gap_opens_a_wizard_step follows the link.)
+        $settings = fn () => \App\Models\InstanceSettings::query()->first();
+        $this->assertFalse(\App\Support\SetupLadder::reachable(3, $settings()));
+        $this->assertTrue(\App\Support\SetupLadder::reachable(2, $settings()));
         $gap = S4_1::copyGap();
         $this->assertSame('/setup/step/2', $gap['build_url']);
         $this->assertSame(2, $gap['build_step']);
         $this->assertSame('not_started', $handler->probe(null));
-        $this->get($gap['build_url'])->assertOk()->assertInertia(fn (Assert $p) => $p->component('Setup/Step2_MapData', false));
 
         // The owner chose Continue on the map data step: the districts step is open, and the link names it.
         DB::table('instance_settings')->update(['setup_step_completed' => 3]);
         $gap = S4_1::copyGap();
         $this->assertSame('/setup/step/3', $gap['build_url']);
         $this->assertSame(3, $gap['build_step']);
-        $this->assertTrue(\App\Support\SetupLadder::reachable(3, \App\Models\InstanceSettings::query()->first()));
+        $this->assertTrue(\App\Support\SetupLadder::reachable(3, $settings()));
         $this->get('/setup/walk/S4.1')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Setup/Steps/CommunityData', false)
             ->where('gap.build_url', '/setup/step/3')->where('gap.build_step', 3));
 

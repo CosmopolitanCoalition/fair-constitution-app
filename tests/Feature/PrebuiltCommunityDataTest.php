@@ -424,6 +424,43 @@ class PrebuiltCommunityDataTest extends TestCase
         $this->assertSame([], $again['recorded']);
     }
 
+    public function test_the_link_of_the_copy_gap_opens_a_wizard_step(): void
+    {
+        $owner = $this->personalBox();
+        $this->actingAs($owner);
+        // What a copy from this step leaves: Steps 0 and 1 recorded (S4_1::save), a finished
+        // request, and the map accepted. The acceptance leaves the map data step open: counter 2.
+        $this->assertTrue(app(SetupController::class)->recordSilentFoundation()['ok']);
+        DB::table('map_source_requests')->insert(['id' => (string) Str::uuid(), 'server_id' => (string) Str::uuid(), 'node_name' => 'Oak',
+            'state' => 'done', 'rows_copied' => 3, 'steps' => 1, 'started_at' => now(), 'finished_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('instance_settings')->update(['map_accepted_at' => now()]);
+        $this->assertSame(2, (int) InstanceSettings::query()->firstOrFail()->setup_step_completed);
+
+        // The districts step does not open yet. A link to it sends the owner away from the districts.
+        $this->get('/setup/step/3')->assertRedirect('/setup');
+
+        // The gap names the step that opens, and its link opens that page.
+        $gap = \App\Services\Setup\Steps\S4_1::copyGap();
+        $this->assertNotNull($gap);
+        $this->assertSame(2, $gap['build_step']);
+        $this->assertSame('/setup/step/2', $gap['build_url']);
+        $this->get($gap['build_url'])->assertOk()->assertInertia(fn (Assert $p) => $p->component('Setup/Step2_MapData'));
+
+        // After Continue on the map data step the counter is 3, and the link names the districts step.
+        DB::table('instance_settings')->update(['setup_step_completed' => 3]);
+        $gap = \App\Services\Setup\Steps\S4_1::copyGap();
+        $this->assertSame('/setup/step/3', $gap['build_url']);
+        $this->assertTrue(SetupLadder::reachable(3, InstanceSettings::query()->firstOrFail()));
+
+        // Steps 0 and 1 not recorded (a copy that started on the map data page of Settings):
+        // every wizard step sends the owner back to the question, so the gap names no link.
+        DB::table('instance_settings')->update(['cosmic_address_id' => null, 'setup_step_completed' => 2]);
+        $gap = \App\Services\Setup\Steps\S4_1::copyGap();
+        $this->assertNull($gap['build_url']);
+        $this->assertNull($gap['build_step']);
+        $this->get('/setup/step/2')->assertRedirect('/setup/walk/S4.1');
+    }
+
     public function test_a_page_read_by_the_owner_writes_nothing_and_not_now_stays_not_now(): void
     {
         $owner = $this->personalBox();
