@@ -479,7 +479,7 @@ function Get-VoiceSizes([string]$model) {
     $rows = @(
         @{ svc = 'whisper';      key = 'VOICE_WHISPER_MEM'; floor = (Get-FpmSet 'CGA_MEM_WHISPER_FLOOR_MB' $wf);      need = (Get-FpmSet 'CGA_MEM_WHISPER_NEED_MB' $wn) },
         @{ svc = 'whisper_live'; key = 'VOICE_LIVE_MEM';    floor = (Get-FpmSet 'CGA_MEM_WHISPER_LIVE_FLOOR_MB' 256); need = (Get-FpmSet 'CGA_MEM_WHISPER_LIVE_NEED_MB' 512) },
-        @{ svc = 'piper';        key = 'VOICE_PIPER_MEM';   floor = (Get-FpmSet 'CGA_MEM_PIPER_FLOOR_MB' 256);        need = (Get-FpmSet 'CGA_MEM_PIPER_NEED_MB' 512) }
+        @{ svc = 'piper';        key = 'VOICE_PIPER_MEM';   floor = (Get-FpmSet 'CGA_MEM_PIPER_FLOOR_MB' 512);        need = (Get-FpmSet 'CGA_MEM_PIPER_NEED_MB' 512) }
     )
     foreach ($r in $rows) { if ($r.need -lt $r.floor) { $r.need = $r.floor } }
     return $rows

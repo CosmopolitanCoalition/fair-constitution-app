@@ -366,13 +366,13 @@ assert_ge       "the background jobs cap is above the 1089 MB that failed" "$V_H
 # The start needs are then 5397 MB of the budget of 6298 MB, and 901 MB are left. The full
 # need of the database is 1662 MB above its start need, so it does not fit. The parts are
 # served strictly in the order of the box's work (Voyager 2026-12-17): the database is first,
-# so it gets all that is left (1024 + 773 = 1797 MB) and the parts after it keep their start
+# so it gets all that is left (1024 + 517 = 1541 MB) and the parts after it keep their start
 # needs. With the clock at 320 MB the database got 2181 MB.
-assert_eq       "the database gets all that is left" "$V_PG" "1797"
+assert_eq       "the database gets all that is left" "$V_PG" "1541"
 assert_eq       "the background jobs keep their start need" "$V_HZ" "$HZ_FLOOR"
 assert_eq       "the clock keeps its start need" "$V_SC" "576"
 assert_contains "no part gets its full need, said without a list" "$WS/out.log" "The needs (9913 MB) are larger than the budget. Each part gets what it needs to start. A computer with 12392 MB holds every need."
-assert_contains "the part that gets the rest is named" "$WS/out.log" "The part database is next in the order. It gets all that is left: 1797 MB of its need of 2686 MB. The parts after it get what they need to start."
+assert_contains "the part that gets the rest is named" "$WS/out.log" "The part database is next in the order. It gets all that is left: 1541 MB of its need of 2686 MB. The parts after it get what they need to start."
 assert_absent   "no empty list is printed"    "$WS/out.log" "in this order: -"
 assert_ge       "the database is the largest part" "$V_PG" "$(( V_HZ + 1 ))"
 assert_ge       "the database cap is above the clock cap" "$V_PG" "$(( V_SC + 1 ))"
@@ -382,7 +382,7 @@ assert_contains "the table row shows the clock's floor and need" "$WS/out.log" "
 assert_contains "the table row shows the web app's floor and need" "$WS/out.log" "$(printf '%-22s %7s %7s' 'web app' 465 1600)"
 assert_contains "the table row shows speech to text" "$WS/out.log" "$(printf '%-22s %7s %7s' 'speech to text' 980 1024)"
 assert_contains "the table row shows live speech to text" "$WS/out.log" "$(printf '%-22s %7s %7s' 'live speech to text' 256 512)"
-assert_contains "the table row shows text to speech" "$WS/out.log" "$(printf '%-22s %7s %7s' 'text to speech' 256 512)"
+assert_contains "the table row shows text to speech" "$WS/out.log" "$(printf '%-22s %7s %7s' 'text to speech' 512 512)"
 assert_contains "the shortfall is stated"     "$WS/out.log" "The needs (9913 MB) are larger than the budget."
 assert_contains "the size that holds every need is named" "$WS/out.log" "A computer with 12392 MB holds every need."
 assert_absent   "no part is turned off"       "$WS/.env" "CGA_SCALE_HORIZON=0"
@@ -390,7 +390,7 @@ V_AP="$(env_mb "$WS/.env" MEM_APP)"; V_VW="$(env_mb "$WS/.env" VOICE_WHISPER_MEM
 assert_eq       "the web app keeps its start need" "${V_AP:-0}" "465"
 assert_ge       "speech to text holds its largest measured size" "${V_VW:-0}" "980"
 assert_ge       "live speech to text holds its start need" "${V_VL:-0}" "256"
-assert_ge       "text to speech holds its start need" "${V_VP:-0}" "256"
+assert_ge       "text to speech holds its start need" "${V_VP:-0}" "512"
 SUM=0; for k in POSTGRES_MEM_LIMIT MEM_HORIZON MEM_APP ETL_MEM_LIMIT MEM_SCHEDULER MEM_REDIS_CACHE MEM_REDIS_QUEUE MEM_MATRIX MEM_MAS MEM_NGINX VOICE_WHISPER_MEM VOICE_LIVE_MEM VOICE_PIPER_MEM; do
   v="$(env_mb "$WS/.env" "$k")"; SUM=$(( SUM + ${v:-0} ))
 done

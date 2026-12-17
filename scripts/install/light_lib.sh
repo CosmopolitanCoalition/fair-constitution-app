@@ -188,7 +188,8 @@ cga_app_light_need_mb() { cga_fpm_limit_mb 2; }
 #   piper         text to speech. Read on Vinculum 2026-12-17 (at rest, voice en_GB-alan-medium):
 #                 50 MB. On Voyager 2026-12-17 at a 128 MB limit it held 108 MB, kept 138 MB in swap,
 #                 hit the limit 3069 times, and one answer took 23.7 s to speak (0.3 to 0.8 s at
-#                 221 MB). Start need 256. Its largest size is not measured, so the full need is
+#                 221 MB). At 256 MB a 38-word answer stopped the service (the kernel ended it); at 512 MB the same
+#                 answer held 487 MB at its peak and took 0.8 s. Start need 512. Its largest size is not measured, so the full need is
 #                 the limit it has run under (512 MB).
 # CGA_MEM_WHISPER_FLOOR_MB, CGA_MEM_WHISPER_NEED_MB, CGA_MEM_WHISPER_LIVE_FLOOR_MB,
 # CGA_MEM_WHISPER_LIVE_NEED_MB, CGA_MEM_PIPER_FLOOR_MB and CGA_MEM_PIPER_NEED_MB set a size.
@@ -204,7 +205,7 @@ cga_voice_sizes() {
   f=$(cga_fpm_whole "${CGA_MEM_WHISPER_LIVE_FLOOR_MB:-}" 256); n=$(cga_fpm_whole "${CGA_MEM_WHISPER_LIVE_NEED_MB:-}" 512)
   [ "$n" -lt "$f" ] && n=$f
   printf 'whisper_live VOICE_LIVE_MEM %s %s\n' "$f" "$n"
-  f=$(cga_fpm_whole "${CGA_MEM_PIPER_FLOOR_MB:-}" 256); n=$(cga_fpm_whole "${CGA_MEM_PIPER_NEED_MB:-}" 512)
+  f=$(cga_fpm_whole "${CGA_MEM_PIPER_FLOOR_MB:-}" 512); n=$(cga_fpm_whole "${CGA_MEM_PIPER_NEED_MB:-}" 512)
   [ "$n" -lt "$f" ] && n=$f
   printf 'piper VOICE_PIPER_MEM %s %s\n' "$f" "$n"
 }
