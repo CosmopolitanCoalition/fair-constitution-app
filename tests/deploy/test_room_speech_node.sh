@@ -19,6 +19,17 @@
 #   (7) node away        the node does not answer: said in plain words, exit 1.
 #   (8) old node         the node has no voice calls (404): "Update the node", exit 1.
 #   (9) box mode         the default mode keeps the speech services and sets STATECRAFT_VOICE_MODE=full.
+# The room proof (scripts/ops/room_proof.sh) on a satellite box, Discovery 2026-12-17:
+#   (10) satellite lines  a saved journal of a satellite turn: PASS, and the time of the node's call is
+#                        printed as speech to text and answer on the node.
+#   (11) --feed           settings.json says satellite: the phrase is made by the node through the speak call
+#                        with the saved key (the key is never printed), played, and the proof passes.
+#   (12) --feed, unit     the unit sets STATECRAFT_VOICE_MODE=satellite and settings.json says full: the node
+#                        makes the phrase.
+#   (13) --feed, refused  the node refuses the key: said in plain words, exit 1, no key printed.
+#   (14) the journal      "journalctl --user" finds no journal files (journal in memory only): the system
+#                        journal is read by _SYSTEMD_USER_UNIT and _UID, then through sudo -n; with no line
+#                        anywhere, the proof says how to read it.
 #
 # Run from the repo:  bash tests/deploy/test_room_speech_node.sh
 #
@@ -48,7 +59,7 @@ if [[ -n "$REAL_PY" ]] && ! "$REAL_PY" -c 'import json' >/dev/null 2>&1; then RE
 NODE_STATE="$(mktemp -d)"
 echo 401 > "$NODE_STATE/status"
 "$REAL_PY" - "$NODE_STATE" > /dev/null 2>&1 <<'PY' &
-import os, sys
+import io, json, os, sys, wave
 from http.server import BaseHTTPRequestHandler, HTTPServer
 state = sys.argv[1]
 class H(BaseHTTPRequestHandler):
@@ -63,6 +74,29 @@ class H(BaseHTTPRequestHandler):
         body = b'{"message":"Unauthenticated."}'
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+    def do_POST(self):
+        # POST /api/v1/assistant/satellite/speak {"text"}: half a second of WAV, or the status in speak_status.
+        n = int(self.headers.get("Content-Length") or 0)
+        text = json.loads(self.rfile.read(n) or b"{}").get("text", "")
+        with open(os.path.join(state, "calls"), "a") as f:
+            f.write("POST " + self.path + " text=" + text + " auth=" + str(self.headers.get("Authorization")) + "\n")
+        code = 404
+        if self.path == "/api/v1/assistant/satellite/speak":
+            p = os.path.join(state, "speak_status")
+            code = int(open(p).read().strip()) if os.path.exists(p) else 200
+        if code == 200:
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
+                w.writeframes(b"\x01\x00" * 11025)
+            body, ctype = buf.getvalue(), "audio/wav"
+        else:
+            body, ctype = b'{"message":"no"}', "application/json"
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -276,6 +310,182 @@ assert_contains "the speech services are started" "$WS9/stub.log" "docker compos
 assert_contains "the unit runs the loop in full mode" "$WS9/home/$ROOM/.config/systemd/user/statecraft-voice.service.d/statecraft-paired.conf" "Environment=STATECRAFT_VOICE_MODE=full"
 [[ -f "$WS9/home/$ROOM/.config/statecraft-voice/settings.json" ]] && fail "box mode writes no settings.json" || pass "box mode writes no settings.json"
 
+# ---------------------------------------------------------------- the room proof on a satellite box
+PROOF="$REPO/scripts/ops/room_proof.sh"
+KEY="cga_test_satellite_key_0123456789"
+
+echo "(10) the lines of a satellite turn"
+J10="$(mktemp -d)"
+cat > "$J10/turn.txt" <<'TXT'
+2026-12-17T10:00:01.200000+0000 discovery python[811]: wake word heard (hey_jarvis)
+2026-12-17T10:00:01.650000+0000 discovery python[811]: record: speech above 300, quiet below 210 (noise floor 15)
+2026-12-17T10:00:05.000000+0000 discovery python[811]: speech to text finished 0.0 s after you stopped
+2026-12-17T10:00:08.200000+0000 discovery python[811]: satellite turn took 3.2 s
+2026-12-17T10:00:08.210000+0000 discovery python[811]: transcript: what time is it
+2026-12-17T10:00:09.010000+0000 discovery python[811]: answer sent to the speaker: 5 words
+TXT
+out=$(sh "$PROOF" --file "$J10/turn.txt" --played '2026-12-17 10:00:00.000'); rc=$?
+printf '%s\n' "$out" > "$J10/out.txt"
+assert_eq "a satellite turn passes: exit 0" "$rc" "0"
+assert_eq "it prints PASS last" "$(tail -n 1 "$J10/out.txt")" "PASS"
+assert_contains "the counts" "$J10/out.txt" "1 wake word, 1 transcript, 1 spoken answer lines."
+assert_contains "the node's call is named" "$J10/out.txt" "speech to text and answer on the node: 3.2 s"
+assert_contains "the answer of the node to speech" "$J10/out.txt" "answer of the node to speech: 0.80 s"
+assert_contains "play to spoken answer" "$J10/out.txt" "play to spoken answer: 9.01 s"
+assert_absent "the local recording line is not called speech to text" "$J10/out.txt" "speech to text: 0.0 s"
+assert_absent "no words of the request" "$J10/out.txt" "what time"
+
+# make_feed_ws: a box that runs the voice loop in satellite mode, with the PipeWire stubs of
+# test_room_headless.sh (15). The venv python is the python3 of this machine, and the code folder is
+# this repository, so the real statecraft_voice package makes the call to the fake node.
+make_feed_ws() {
+  local ws; ws="$(make_workspace)"
+  local B="$ws/bin" ST="$ws/state"
+  mkdir -p "$ws/cgroup/user.slice/test/statecraft-voice.service" "$ws/venv/bin" "$ws/home/$ROOM/.config/statecraft-voice"
+  printf '811\n812\n' > "$ws/cgroup/user.slice/test/statecraft-voice.service/cgroup.procs"
+  printf '%s\n' "$KEY" > "$ws/home/$ROOM/.config/statecraft-voice/api_key"
+  printf '{"mode": "satellite", "api_url": "%s/api/v1/assistant/voice"}\n' "$NODE" > "$ws/home/$ROOM/.config/statecraft-voice/settings.json"
+  # Python on Windows (Git Bash) reads the home folder from USERPROFILE, not HOME: the settings folder is
+  # named there by STATECRAFT_VOICE_DIR, in the form Windows reads. On Linux HOME is enough.
+  printf '#!/usr/bin/env bash\ncommand -v cygpath >/dev/null 2>&1 && export STATECRAFT_VOICE_DIR="$(cygpath -m "$HOME/.config/statecraft-voice")"\nexec "%s" "$@"\n' "$REAL_PY" > "$ws/venv/bin/python"
+  cat > "$B/systemctl" <<'STUB'
+#!/usr/bin/env bash
+echo "systemctl $*" >> "$STUB_LOG"
+case "$*" in
+  "--user is-active --quiet statecraft-voice.service") exit 0;;
+  "--user show -p ControlGroup --value statecraft-voice.service") echo /user.slice/test/statecraft-voice.service;;
+  "--user show -p Environment --value statecraft-voice.service") cat "$STUB_STATE/unit_env" 2>/dev/null;;
+esac
+exit 0
+STUB
+  cat > "$B/pw-dump" <<'STUB'
+#!/usr/bin/env bash
+links='{"id": 80, "type": "PipeWire:Interface:Link", "info": {"output-node-id": 50, "output-port-id": 51, "input-node-id": 70, "input-port-id": 71}}'
+while read -r o i; do links="$links, {\"id\": 99, \"type\": \"PipeWire:Interface:Link\", \"info\": {\"output-node-id\": 90, \"output-port-id\": $o, \"input-node-id\": 70, \"input-port-id\": $i}}"; done < <(cat "$STUB_STATE/links" 2>/dev/null)
+sink=""
+if [[ -s "$STUB_STATE/sink_name" ]]; then
+  n=$(cat "$STUB_STATE/sink_name")
+  sink=", {\"id\": 90, \"type\": \"PipeWire:Interface:Node\", \"info\": {\"props\": {\"media.class\": \"Audio/Sink\", \"node.name\": \"$n\"}}},
+ {\"id\": 91, \"type\": \"PipeWire:Interface:Port\", \"info\": {\"props\": {\"node.id\": 90, \"port.direction\": \"out\", \"port.monitor\": true, \"port.name\": \"monitor_MONO\", \"audio.channel\": \"MONO\"}}}"
+fi
+cat <<JSON
+[
+ {"id": 70, "type": "PipeWire:Interface:Node", "info": {"props": {"media.class": "Stream/Input/Audio", "node.name": "ffmpeg", "application.process.id": 812}}},
+ {"id": 71, "type": "PipeWire:Interface:Port", "info": {"props": {"node.id": 70, "port.direction": "in", "audio.channel": "MONO"}}},
+ $links $sink
+]
+JSON
+STUB
+  cat > "$B/pw-cli" <<'STUB'
+#!/usr/bin/env bash
+echo "pw-cli $*" >> "$STUB_LOG"
+case "$1" in
+  create-node) [[ "$*" =~ node\.name=([^ ]+) ]] && echo "${BASH_REMATCH[1]}" > "$STUB_STATE/sink_name";;
+  destroy) : > "$STUB_STATE/sink_name"; : > "$STUB_STATE/links";;
+esac
+exit 0
+STUB
+  cat > "$B/pw-link" <<'STUB'
+#!/usr/bin/env bash
+echo "pw-link $*" >> "$STUB_LOG"
+echo "$1 $2" >> "$STUB_STATE/links"
+STUB
+  cat > "$B/pw-play" <<'STUB'
+#!/usr/bin/env bash
+echo "pw-play $*" >> "$STUB_LOG"
+[[ -s "${!#}" ]] || exit 1
+head -c 4 "${!#}" > "$STUB_STATE/played_head"
+date +%s.%N > "$STUB_STATE/played_epoch"
+STUB
+  # journalctl: the lines of one satellite turn after the play. "--user" finds no journal files, as on
+  # Discovery (journal in memory only); the system journal holds the lines.
+  cat > "$B/journalctl" <<'STUB'
+#!/usr/bin/env bash
+echo "journalctl $*" >> "$STUB_LOG"
+if [[ " $* " == *" --user "* ]]; then echo "No journal files were found." >&2; exit 0; fi
+if [[ -e "$STUB_STATE/journal_sudo_only" && "${SUDO_RAN:-}" != 1 ]]; then echo "No journal files were found." >&2; exit 0; fi
+[[ -e "$STUB_STATE/journal_empty" ]] && exit 0
+[[ -s "$STUB_STATE/played_epoch" ]] || exit 0
+p=$(cat "$STUB_STATE/played_epoch")
+at() { date -d "@$(awk -v p="$p" -v d="$1" 'BEGIN { printf "%.6f", p + d }')" '+%Y-%m-%dT%H:%M:%S.%6N%z'; }
+echo "$(at 1.20) box python[812]: wake word heard (hey_jarvis)"
+echo "$(at 1.65) box python[812]: record: speech above 300, quiet below 210 (noise floor 15)"
+echo "$(at 5.00) box python[812]: speech to text finished 0.0 s after you stopped"
+echo "$(at 7.50) box python[812]: satellite turn took 2.5 s"
+echo "$(at 7.51) box python[812]: transcript: what time is it"
+echo "$(at 8.11) box python[812]: answer sent to the speaker: 5 words"
+STUB
+  cat > "$B/sudo" <<'STUB'
+#!/usr/bin/env bash
+echo "sudo $*" >> "$STUB_LOG"
+[[ "$1" == "-n" ]] && shift
+SUDO_RAN=1 exec "$@"
+STUB
+  chmod +x "$B"/* "$ws/venv/bin/python"
+  echo "$ws"
+}
+
+# run_feed <workspace> ; echoes the exit code. Output in feed.txt, calls in stub.log.
+run_feed() {
+  local ws="$1"
+  : > "$ws/stub.log"; : > "$NODE_STATE/calls"
+  ( env PATH="$ws/bin:$PATH" STUB_LOG="$ws/stub.log" STUB_STATE="$ws/state" STUB_HOME="$ws/home/$ROOM" HOME="$ws/home/$ROOM" \
+      ROOM_RUNTIME_ROOT="$ws/run" ROOM_CGROUP_ROOT="$ws/cgroup" ROOM_VENV="$ws/venv" ROOM_APP_DIR="$REPO" ROOM_PROOF_WAIT_SECONDS=5 \
+      sh "$PROOF" --feed > "$ws/feed.txt" 2>&1 < /dev/null )
+  echo $?
+}
+
+echo "(11) --feed on a satellite box: the node makes the phrase"
+WS11="$(make_feed_ws)"
+rc=$(run_feed "$WS11")
+assert_eq "the feed proof passes: exit 0" "$rc" "0"
+assert_eq "it prints PASS last" "$(tail -n 1 "$WS11/feed.txt" | tr -d '\r')" "PASS"
+assert_contains "the node made the wake phrase" "$NODE_STATE/calls" "POST /api/v1/assistant/satellite/speak text=Hey Jarvis auth=Bearer $KEY"
+assert_contains "the node made the request" "$NODE_STATE/calls" "POST /api/v1/assistant/satellite/speak text=What time is it auth=Bearer $KEY"
+assert_contains "it says the node made it" "$WS11/feed.txt" "The phrase was made by the node at $NODE, as this box is a voice satellite."
+assert_absent "the piper of the box is not used" "$WS11/feed.txt" "piper"
+assert_contains "the phrase is long enough" "$WS11/feed.txt" "The phrase is 3.00 s long."
+assert_eq "a WAV file is played" "$(cat "$WS11/state/played_head" 2>/dev/null)" "RIFF"
+assert_contains "the phrase is played to the null output" "$WS11/stub.log" "pw-play --target statecraft-proof-feed-"
+assert_contains "the node's call is timed" "$WS11/feed.txt" "speech to text and answer on the node: 2.5 s"
+assert_contains "the answer of the node to speech" "$WS11/feed.txt" "answer of the node to speech: 0.60 s"
+assert_contains "the system journal is read by the user unit" "$WS11/stub.log" "journalctl _SYSTEMD_USER_UNIT=statecraft-voice.service _UID=$ROOM_UID"
+assert_absent "the key is never printed" "$WS11/feed.txt" "$KEY"
+assert_absent "no words of the request in the result" "$WS11/feed.txt" "what time"
+
+echo "(12) --feed: the unit sets satellite mode, settings.json says full"
+WS12="$(make_feed_ws)"
+printf '{"mode": "full", "api_url": "%s/api/v1/assistant/voice"}\n' "$NODE" > "$WS12/home/$ROOM/.config/statecraft-voice/settings.json"
+echo "STATECRAFT_VOICE_MODE=satellite OTHER=1" > "$WS12/state/unit_env"
+rc=$(run_feed "$WS12")
+assert_eq "exit 0" "$rc" "0"
+assert_contains "the node made the phrase" "$WS12/feed.txt" "The phrase was made by the node at $NODE"
+
+echo "(13) --feed: the node refuses the key"
+WS13="$(make_feed_ws)"
+echo 401 > "$NODE_STATE/speak_status"
+rc=$(run_feed "$WS13")
+rm -f "$NODE_STATE/speak_status"
+assert_eq "exit 1" "$rc" "1"
+assert_contains "the reason is said" "$WS13/feed.txt" "the node refused to make the phrase (answer 401). Is this box still paired with Voice?"
+assert_contains "the step is named" "$WS13/feed.txt" "the node did not make the phrase"
+assert_absent "the key is never printed" "$WS13/feed.txt" "$KEY"
+assert_absent "nothing is played" "$WS13/stub.log" "pw-play"
+
+echo "(14) the journal of a box with the journal in memory only"
+WS14="$(make_feed_ws)"
+: > "$WS14/state/journal_sudo_only"
+rc=$(run_feed "$WS14")
+assert_eq "the lines are read through sudo -n: exit 0" "$rc" "0"
+assert_contains "sudo -n reads the system journal" "$WS14/stub.log" "sudo -n journalctl _SYSTEMD_USER_UNIT=statecraft-voice.service _UID=$ROOM_UID"
+rm -f "$WS14/state/journal_sudo_only"; : > "$WS14/state/journal_empty"
+rc=$(run_feed "$WS14")
+assert_eq "no line anywhere: exit 1" "$rc" "1"
+assert_contains "it says where it looked" "$WS14/feed.txt" "no line of statecraft-voice.service since"
+assert_contains "it says how to read it" "$WS14/feed.txt" "Run with sudo: sudo sh"
+assert_contains "the FAIL line" "$WS14/feed.txt" "FAIL: no wake word; no transcript; no spoken answer"
+
+rm -rf "$J10" "$WS11" "$WS12" "$WS13" "$WS14"
 rm -rf "$WS" "$WS4" "$WS5" "$WS6" "$WS7" "$WS8" "$WS9"
 echo
 if [[ "$FAILS" -gt 0 ]]; then echo "$FAILS FAILED"; exit 1; fi
