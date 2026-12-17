@@ -35743,6 +35743,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (Vinculum touch screen). The step left for him is in the Needs you list."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Vinculum updated to main 88aa3605 by the installer (exit 0). The installer changed the start settings for the memory control; the desk restarted Vinculum. The memory control is on. Defect found: the parts made before the restart kept no limit, and a normal installer run did not make them again. The desk made them again by hand (docker compose up with force recreate); limits now in force (database 1026 MB, clock 576, web app 1128, text to speech 512). The installer must make the parts again by itself when the memory control comes on. Vinculum has no owner yet and shows the setup pages."
         }
       ]
     },
@@ -35782,6 +35786,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17: the operator ordered Discovery as a satellite now. Discovery has the code (shallow copy) and the screen service. It is paired to Voyager as a display and shows Voyager's Home (screen capture 15:10). Memory in use 459 of 904 MB. No wipe was done. The voice part is row W-0829."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator saw that the Discovery screen says Voyager. That is correct for a paired display, but the header must also name the screen (Discovery, a screen of Voyager). Open part of this row."
         }
       ]
     },
