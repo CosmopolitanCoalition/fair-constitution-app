@@ -2,12 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Engine\ConstitutionalEngine;
+use App\Domain\Engine\EngineResult;
 use App\Listeners\KeepGuestCallSeat;
+use App\Models\AuditEntry;
 use App\Models\GuestCallSeat;
 use App\Models\Invite;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use Tests\Feature\Rooms\GuestCallFixture;
 use Tests\TestCase;
 
@@ -126,5 +131,37 @@ class GuestRegisterTest extends TestCase
         $this->assertTrue(\App\Support\BoxChoices::setRegistrationMode('closed'));
         $stored = $this->get('/guest-call/after', ['X-Inertia' => 'true'])->assertOk()->json('props');
         $this->assertSame(['mode' => 'closed', 'form' => false], $stored['register']);
+    }
+
+    public function test_the_sign_up_page_sends_the_registered_event_and_the_seat_is_linked_once(): void
+    {
+        $host = $this->person('Hana');
+        $link = $this->makeLink($host, $this->aRoom('legislature', [], [$host]));
+        $this->joinAs($this->codeOf($link), 'Ana')->assertOk();
+        $seat = $this->seatOf('Ana');
+
+        // The engine files F-IND-001; here it only makes the account row, as its handler does.
+        $this->mock(ConstitutionalEngine::class, function ($m) {
+            $m->shouldReceive('file')->once()->andReturnUsing(function (string $form, $actor, array $payload) {
+                $id = (string) Str::uuid();
+                DB::table('users')->insert(['id' => $id, 'name' => $payload['name'], 'email' => $payload['email'],
+                    'password' => $payload['password_hash'], 'created_at' => now(), 'updated_at' => now()]);
+
+                return new EngineResult('F-IND-001', new AuditEntry, ['user_id' => $id]);
+            });
+        });
+        $heard = [];
+        Event::listen(Registered::class, function (Registered $event) use (&$heard) {
+            $heard[] = (string) $event->user->getKey();
+        });
+
+        $this->post('/register', ['name' => 'Ana', 'email' => 'ana.new@example.test', 'password' => 'correct horse battery staple',
+            'password_confirmation' => 'correct horse battery staple', 'terms' => '1'])->assertRedirect();
+
+        $id = (string) DB::table('users')->where('email', 'ana.new@example.test')->value('id');
+        $this->assertNotSame('', $id);
+        $this->assertSame([$id], $heard, 'The sign-up page sends Registered once, with the new person.');
+        $this->assertSame($id, (string) $seat->fresh()->user_id, 'The seat is kept.');
+        $this->assertSame(1, (int) Invite::query()->findOrFail($link['id'])->uses, 'The link is spent once, not once per event.');
     }
 }

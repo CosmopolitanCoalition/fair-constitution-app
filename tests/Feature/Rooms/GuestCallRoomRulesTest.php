@@ -20,6 +20,8 @@ use Tests\TestCase;
  * over hand-made legislature, committee, private room and Matrix room tables on the sqlite fixture
  * connection. It covers how a room is found, who may make a link, who is the room host, and that
  * a link maker never holds the room-wide 'Stop new guests' and removes only their own guests.
+ * The board chair and the presiding judge run through the real RoomFloorService and BoardRoomAccess,
+ * and the host panel of a private room or board tells nothing to a person outside it.
  */
 class GuestCallRoomRulesTest extends TestCase
 {
@@ -106,6 +108,72 @@ class GuestCallRoomRulesTest extends TestCase
             $t->uuid('space_id');
             $t->uuid('user_id');
             $t->string('role')->default('member');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+
+        // The board and court room rules (W-0782): the real RoomFloorService and BoardRoomAccess read these.
+        Schema::dropIfExists('departments');
+        Schema::create('departments', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::dropIfExists('organizations');
+        Schema::create('organizations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->boolean('is_cgc')->default(false);
+            $t->boolean('ip_is_public_domain')->nullable();
+            $t->text('settings')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::dropIfExists('boards');
+        Schema::create('boards', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('boardable_type');
+            $t->uuid('boardable_id');
+            $t->uuid('chair_seat_id')->nullable();
+            $t->string('status')->default('active');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::dropIfExists('board_seats');
+        Schema::create('board_seats', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('board_id');
+            $t->uuid('holder_user_id')->nullable();
+            $t->string('status')->default('seated');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::dropIfExists('cases');
+        Schema::create('cases', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->string('title')->nullable();
+            $t->string('status')->default('paneled');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::dropIfExists('panels');
+        Schema::create('panels', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('case_id');
+            $t->string('status')->default('seated');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::dropIfExists('panel_judges');
+        Schema::create('panel_judges', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('panel_id');
+            $t->uuid('user_id');
+            $t->boolean('is_presiding')->default(false);
+            $t->string('status')->default('seated');
+            $t->string('screening_result')->default('cleared');
             $t->timestampsTz();
             $t->softDeletesTz();
         });
@@ -272,5 +340,124 @@ class GuestCallRoomRulesTest extends TestCase
         $this->actingAs($h['member'])->postJson('/rooms/guests/remove-all', $room)->assertStatus(403);
         $this->actingAs($h['alternate'])->postJson('/rooms/guests/remove-all', $room)->assertOk()->assertJsonPath('removed', 1);
         $this->assertSame(GuestCallSeat::STATUS_REMOVED, $this->seatOf('Ana')->status);
+    }
+
+    /** @return array{board:string,chair:User,member:User,chairSeat:string} */
+    private function board(string $type = 'departments'): array
+    {
+        $tag = Str::lower(Str::random(4));
+        $owner = $this->row($type, $type === 'organizations' ? ['is_cgc' => false] : []);
+        $chair = $this->person('Cara'.$tag);
+        $member = $this->person('Max'.$tag);
+        $board = $this->row('boards', ['boardable_type' => $type, 'boardable_id' => $owner, 'status' => 'active']);
+        $chairSeat = $this->row('board_seats', ['board_id' => $board, 'holder_user_id' => $chair->id, 'status' => 'seated']);
+        $this->row('board_seats', ['board_id' => $board, 'holder_user_id' => $member->id, 'status' => 'seated']);
+        DB::table('boards')->where('id', $board)->update(['chair_seat_id' => $chairSeat]);
+        $this->matrixRoom(MatrixRoom::ENTITY_BOARD, $board);
+
+        return ['board' => $board, 'chair' => $chair, 'member' => $member, 'chairSeat' => $chairSeat];
+    }
+
+    public function test_the_board_chair_hosts_a_board_room_and_a_plain_seat_holder_does_not(): void
+    {
+        $b = $this->board();
+        $visitor = $this->person('Vic');
+
+        $ref = $this->real->room('board', $b['board']);
+        $this->assertSame('Board meeting', $ref['title']);
+        $this->assertFalse($ref['private'], 'A department board is a public body.');
+        $this->assertTrue($ref['open']);
+        $this->assertTrue($this->real->isHost($b['chair'], $ref));
+        $this->assertFalse($this->real->isHost($b['member'], $ref), 'A seat holder who is not the chair is not the host.');
+        $this->assertFalse($this->real->isHost($visitor, $ref));
+        $this->assertTrue($this->real->mayInvite($b['member'], $ref));
+        $this->assertFalse($this->real->mayInvite($visitor, $ref), 'Only a seated member makes a board link (G1).');
+
+        // The real rule path through the routes: the chair admits; a plain seat holder cannot.
+        $code = $this->codeOf($this->actingAs($b['chair'])->postJson('/rooms/guests/link', ['kind' => 'board', 'id' => $b['board'], 'life' => 'call', 'admit_each' => true])->assertOk()->json());
+        $this->joinAs($code, 'Gus')->assertOk();
+        $seat = $this->seatOf('Gus');
+        $this->assertSame(GuestCallSeat::STATUS_WAITING, $seat->status);
+        $this->actingAs($b['member'])->postJson('/rooms/guests/'.$seat->id.'/admit')->assertStatus(403);
+        $this->actingAs($b['chair'])->postJson('/rooms/guests/'.$seat->id.'/admit')->assertOk();
+        $this->assertSame(GuestCallSeat::STATUS_ADMITTED, $seat->fresh()->status);
+
+        // A chair whose seat ended is no longer the host.
+        DB::table('board_seats')->where('id', $b['chairSeat'])->update(['status' => 'removed']);
+        $this->assertFalse($this->real->isHost($b['chair'], $this->real->room('board', $b['board'])));
+        DB::table('boards')->where('id', $b['board'])->update(['status' => 'dissolved']);
+        $this->assertFalse($this->real->room('board', $b['board'])['open']);
+    }
+
+    public function test_the_presiding_judge_hosts_a_court_room_and_another_judge_does_not(): void
+    {
+        $case = $this->row('cases', ['title' => 'Doe v. Roe', 'status' => 'paneled']);
+        $panel = $this->row('panels', ['case_id' => $case, 'status' => 'seated']);
+        $presiding = $this->person('Pia');
+        $judge = $this->person('Jo');
+        $visitor = $this->person('Vic');
+        $presidingRow = $this->row('panel_judges', ['panel_id' => $panel, 'user_id' => $presiding->id, 'is_presiding' => true]);
+        $this->row('panel_judges', ['panel_id' => $panel, 'user_id' => $judge->id, 'is_presiding' => false]);
+        $this->matrixRoom(MatrixRoom::ENTITY_CASE, $case);
+
+        $ref = $this->real->room('court', $case);
+        $this->assertSame('Doe v. Roe', $ref['title']);
+        $this->assertSame('/rooms/court/'.$case, $ref['path']);
+        $this->assertFalse($ref['private']);
+        $this->assertTrue($ref['open']);
+        $this->assertTrue($this->real->isHost($presiding, $ref));
+        $this->assertFalse($this->real->isHost($judge, $ref), 'A judge who does not preside is not the host.');
+        $this->assertFalse($this->real->isHost($visitor, $ref));
+        $this->assertTrue($this->real->mayInvite($visitor, $ref), 'Any signed-in person may invite to a public court room (G1).');
+
+        $code = $this->codeOf($this->actingAs($presiding)->postJson('/rooms/guests/link', ['kind' => 'court', 'id' => $case, 'life' => 'call', 'admit_each' => true])->assertOk()->json());
+        $this->joinAs($code, 'Gus')->assertOk();
+        $seat = $this->seatOf('Gus');
+        $this->actingAs($judge)->postJson('/rooms/guests/'.$seat->id.'/admit')->assertStatus(403);
+        $this->actingAs($presiding)->postJson('/rooms/guests/'.$seat->id.'/admit')->assertOk();
+        $this->assertSame(GuestCallSeat::STATUS_ADMITTED, $seat->fresh()->status);
+
+        // A presiding judge who is not cleared, or the judge of a closed case, is not the host.
+        DB::table('panel_judges')->where('id', $presidingRow)->update(['screening_result' => 'pending']);
+        $this->assertFalse($this->real->isHost($presiding, $this->real->room('court', $case)));
+        DB::table('panel_judges')->where('id', $presidingRow)->update(['screening_result' => 'cleared']);
+        DB::table('cases')->where('id', $case)->update(['status' => 'closed']);
+        $closed = $this->real->room('court', $case);
+        $this->assertFalse($closed['open']);
+        $this->assertFalse($this->real->isHost($presiding, $closed));
+    }
+
+    public function test_the_host_panel_of_a_private_room_or_board_tells_nothing_to_a_person_outside_it(): void
+    {
+        $owner = $this->person('Olga');
+        $member = $this->person('Mo');
+        $stranger = $this->person('Stan');
+        $space = $this->row('social_spaces', ['space_type' => 'group', 'title' => 'Family secrets', 'is_private' => true, 'owner_user_id' => $owner->id, 'status' => 'open']);
+        foreach ([$owner, $member] as $person) {
+            $this->row('social_memberships', ['space_id' => $space, 'user_id' => $person->id]);
+        }
+        $this->matrixRoom(MatrixRoom::ENTITY_SOCIAL_SPACE, $space);
+
+        $refused = $this->actingAs($stranger)->getJson('/rooms/guests/panel?kind=private&id='.$space)
+            ->assertNotFound()->assertJsonPath('message', 'This room does not exist.');
+        $this->assertStringNotContainsString('Family secrets', $refused->getContent());
+        // The same answer as an id that names no room.
+        $this->actingAs($stranger)->getJson('/rooms/guests/panel?kind=private&id='.Str::uuid())
+            ->assertNotFound()->assertJsonPath('message', 'This room does not exist.');
+        $this->actingAs($member)->getJson('/rooms/guests/panel?kind=private&id='.$space)->assertOk()->assertJsonPath('room.title', 'Family secrets');
+        $this->actingAs($owner)->getJson('/rooms/guests/panel?kind=private&id='.$space)->assertOk()->assertJsonPath('is_host', true);
+
+        // A private organization's board: only its seat holders read the panel.
+        $b = $this->board('organizations');
+        $this->assertTrue($this->real->room('board', $b['board'])['private']);
+        $this->actingAs($stranger)->getJson('/rooms/guests/panel?kind=board&id='.$b['board'])
+            ->assertNotFound()->assertJsonPath('message', 'This room does not exist.');
+        $this->actingAs($b['member'])->getJson('/rooms/guests/panel?kind=board&id='.$b['board'])->assertOk()->assertJsonPath('can_invite', true);
+        $this->actingAs($b['chair'])->getJson('/rooms/guests/panel?kind=board&id='.$b['board'])->assertOk()->assertJsonPath('is_host', true);
+
+        // A public room keeps its panel open to every signed-in person.
+        $h = $this->hearing();
+        $this->matrixRoom(MatrixRoom::ENTITY_COMMITTEE_MEETING, $h['meeting']);
+        $this->actingAs($stranger)->getJson('/rooms/guests/panel?kind=committee&id='.$h['meeting'])->assertOk()->assertJsonPath('can_invite', true);
     }
 }
