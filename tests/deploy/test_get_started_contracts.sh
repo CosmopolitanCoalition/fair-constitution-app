@@ -221,7 +221,7 @@ NEED_HZ=$(( MASTER + (SUPS + 2 * SUPS - 1) * 64 + 2 * 192 ))
 assert_eq       "exit 0"                      "$RC" "0"
 assert_ge       "MEM_HORIZON holds the Horizon need" "$(env_mb "$WS/.env" MEM_HORIZON)" "$NEED_HZ"
 assert_ge       "the login service holds its need"  "$(env_mb "$WS/.env" MEM_MAS)" "128"
-assert_ge       "the scheduler holds its need"      "$(env_mb "$WS/.env" MEM_SCHEDULER)" "800"
+assert_ge       "the clock holds its need (64 + 10 x 64)" "$(env_mb "$WS/.env" MEM_SCHEDULER)" "704"
 grep -qE "Every part gets its (need|full share)" "$WS/out.log" && pass "says the needs are kept" || fail "says the needs are kept"
 assert_absent   "no donor, no restoration"    "$WS/out.log" "gives up"
 BUDGET=$(( 15990 * 80 / 100 ))
@@ -350,8 +350,12 @@ assert_eq       "the database gets its full need" "$V_PG" "2686"
 assert_ge       "the database cap is above the clock cap" "$V_PG" "$(( V_SC + 1 ))"
 assert_ge       "the clock cap holds its start need" "$V_SC" "320"
 assert_contains "the table row shows the true start need" "$WS/out.log" "$(printf '%-22s %7s' 'background jobs' "$HZ_FLOOR")"
-assert_contains "the shortfall is stated"     "$WS/out.log" "are larger than the budget"
-assert_contains "the order starts with the database" "$WS/out.log" "in this order: database, web app, web server"
+# Until 2026-12-16 the plan gave the clock a need above 3 GB and this box was short. The clock
+# now keeps one live tick; its need is 64 + 10 x 64 = 704 MB and every part gets its need.
+assert_eq       "the clock gets its full need" "$V_SC" "704"
+assert_contains "the table row shows the clock's floor, need and cap" "$WS/out.log" "$(printf '%-22s %7s %7s %7s' 'clock' 320 704 704)"
+assert_contains "every part gets its need"    "$WS/out.log" "Every part gets its need."
+assert_absent   "no shortfall is stated"      "$WS/out.log" "are larger than the budget"
 assert_absent   "no part is turned off"       "$WS/.env" "CGA_SCALE_HORIZON=0"
 SUM=0; for k in POSTGRES_MEM_LIMIT MEM_HORIZON MEM_APP ETL_MEM_LIMIT MEM_SCHEDULER MEM_REDIS_CACHE MEM_REDIS_QUEUE MEM_MATRIX MEM_MAS MEM_NGINX; do
   v="$(env_mb "$WS/.env" "$k")"; SUM=$(( SUM + ${v:-0} ))
@@ -515,6 +519,81 @@ RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --boot)"
 assert_eq       "a part made again that starts again: exit 3" "$RC" "3"
 assert_contains "the part made again counts from zero" "$WS/out.log" "The part fc_horizon stops and starts again without end (2 starts, 2 in this check)."
 assert_absent   "the part that was not made again is not named" "$WS/out.log" "fc_mas"
+rm -rf "$WS"
+
+echo "== (8j3) the clock line: its process count against its normal count, and the memory limits =="
+# The restart check does not see a clock whose runs stack: that container never starts again
+# (Voyager 2026-12-16, 332 processes). clock_ws <process lines of the clock> <docker info answer>
+# <inspect lines: name memory memory-plus-swap>.
+clock_ws() {
+  local ws; ws="$(full_ws)"
+  printf '%s\n' "$1" > "$ws/clock_top"; printf '%s\n' "$2" > "$ws/clock_info"; printf '%s\n' "$3" > "$ws/clock_limits"
+  cat > "$ws/bin/docker-loop" <<'LOOP'
+case "$full" in
+  "compose ps -a -q") printf 'aaa\nsched1\n'; exit 0;;
+  "compose ps -q scheduler") echo sched1; exit 0;;
+  "compose ps -q") printf 'aaa\nsched1\n'; exit 0;;
+  "top sched1") echo "UID PID PPID C STIME TTY TIME CMD"; cat "$LOOP_DIR/clock_top"; exit 0;;
+  "info --format {{.MemoryLimit}} {{.SwapLimit}}") cat "$LOOP_DIR/clock_info"; exit 0;;
+  inspect*MemorySwap*) cat "$LOOP_DIR/clock_limits"; exit 0;;
+  inspect*) echo "/fc_scheduler 0 false false 0 738197504 id_sched_1"; exit 0;;
+esac
+LOOP
+  sed -i.bak "s#^full=\"\\\$\\*\"#full=\"\$*\"; LOOP_DIR=\"$ws\"; . \"$ws/bin/docker-loop\"#" "$ws/bin/docker" && rm -f "$ws/bin/docker.bak"
+  echo "$ws"
+}
+NORMAL_MAX="$( . "$REPO/scripts/install/light_lib.sh"; cga_clock_normal_max "$REPO/routes/console.php" )"
+REST="root 1 0 0 22:36 ? 00:00:00 /sbin/docker-init -- /usr/local/bin/fc-entrypoint.sh php artisan clock:work
+root 7 1 0 22:36 ? 00:00:01 php artisan clock:work
+root 90 7 0 22:47 ? 00:00:00 /usr/local/bin/php artisan clock:tick
+root 91 90 0 22:47 ? 00:00:00 php artisan timers:fire"
+WS="$(clock_ws "$REST" "true true" "/fc_scheduler 738197504 738197504
+/fc_etl 0 0")"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_eq       "a healthy clock: exit 0"     "$RC" "0"
+assert_contains "the healthy clock is counted against its normal count" "$WS/out.log" "The clock runs 4 programs. Its normal count is at most $NORMAL_MAX."
+assert_absent   "a bounded part is not named" "$WS/out.log" "no swap bound"
+assert_absent   "no limit line on a box that holds its limits" "$WS/out.log" "This box does not"
+assert_absent   "the check starts nothing"    "$WS/docker.log" "force-recreate"
+rm -rf "$WS"
+
+# Three runs of the schedule alive at one time: the old command, runs stack. The count is small.
+STACK="root 1 0 0 22:36 ? 00:00:00 /sbin/docker-init -- /usr/local/bin/fc-entrypoint.sh php artisan schedule:work
+root 7 1 0 22:36 ? 00:00:01 php artisan schedule:work
+root 20 7 0 22:44 ? 00:00:00 sh -c '/usr/local/bin/php' 'artisan' schedule:run
+root 21 20 0 22:44 ? 00:00:09 /usr/local/bin/php artisan schedule:run
+root 30 7 0 22:45 ? 00:00:00 sh -c '/usr/local/bin/php' 'artisan' schedule:run
+root 31 30 0 22:45 ? 00:00:07 /usr/local/bin/php artisan schedule:run
+root 41 40 0 22:46 ? 00:00:03 /usr/local/bin/php artisan schedule:run"
+WS="$(clock_ws "$STACK" "true true" "/fc_scheduler 738197504 738197504")"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_contains "runs that stack are named at a small count" "$WS/out.log" "The clock runs 7 programs. Its normal count is at most $NORMAL_MAX. 3 runs of the schedule are alive at one time: earlier runs did not end. Start the clock again:  docker compose up -d --force-recreate scheduler"
+assert_absent   "the check is read-only: nothing is started again" "$WS/docker.log" "force-recreate"
+rm -rf "$WS"
+
+# The Voyager count: 332 processes.
+MANY="$(for i in $(seq 1 332); do echo "root $i 1 0 20:00 ? 00:00:00 /usr/local/bin/php artisan messages:deliver"; done)"
+WS="$(clock_ws "$MANY" "true true" "/fc_scheduler 1302331392 -1
+/fc_whisper 2147483648 4294967296
+/fc_app 134217728 134217728")"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_contains "a count above the normal count is named" "$WS/out.log" "The clock runs 332 programs. Its normal count is at most $NORMAL_MAX."
+assert_contains "parts with a limit and no swap bound are named" "$WS/out.log" "These parts have a memory limit and no swap bound: fc_scheduler fc_whisper. Make them again so the bound applies:  docker compose up -d --force-recreate"
+rm -rf "$WS"
+WS="$(clock_ws "$REST" "true true" "/fc_scheduler 1302331392 8589934592")"
+printf 'CGA_MEMSWAP=8g\n' >> "$WS/.env"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_absent   "the owner's own swap size is not a fault" "$WS/out.log" "no swap bound"
+rm -rf "$WS"
+
+# A kernel that does not hold the limits (Vinculum 2026-12-16: a Raspberry Pi 5, "false false").
+WS="$(clock_ws "$REST" "false false" "/fc_scheduler 0 -1")"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_contains "a box that does not hold memory limits says so" "$WS/out.log" "This box does not hold the parts to their memory limits: the memory control of the kernel is off."
+rm -rf "$WS"
+WS="$(clock_ws "$REST" "true false" "/fc_scheduler 1302331392 -1")"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_contains "a box that does not bound swap says so" "$WS/out.log" "This box does not bound the swap of the parts"
 rm -rf "$WS"
 
 echo "== (8k) a question with no terminal gives the default and prints no error =="

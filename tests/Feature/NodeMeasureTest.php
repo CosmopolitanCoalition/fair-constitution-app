@@ -211,6 +211,9 @@ class NodeMeasureTest extends TestCase
         // A limit above the memory of the host means no limit.
         $this->assertNull($row['memory_limit_bytes']);
         $this->assertSame(9104, $row['processes']);
+        // The clock's command since 2026-12-16, with the small init of Docker as process 1.
+        $this->reader->files['/proc/1/cmdline'] = "/sbin/docker-init\0--\0/usr/local/bin/fc-entrypoint.sh\0php\0artisan\0clock:work\0";
+        $this->assertSame('scheduler', app(NodeMeasure::class)->serviceName());
 
         $this->reader->files['/proc/1/cmdline'] = "php\0artisan\0horizon\0";
         (new MeasureSelfJob)->handle(app(NodeMeasure::class));

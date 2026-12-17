@@ -164,7 +164,7 @@ class NodeMeasure
         if (str_contains($main, 'horizon')) {
             return 'horizon';
         }
-        if (str_contains($main, 'schedule:')) {
+        if (str_contains($main, 'schedule:') || str_contains($main, 'clock:work')) {
             return 'scheduler';
         }
 

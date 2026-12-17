@@ -16,6 +16,7 @@ services:
     ports:
       - "127.0.0.1:${VOICE_WHISPER_PORT:-10300}:10300"
     mem_limit: ${VOICE_WHISPER_MEM:-2g}
+    memswap_limit: ${CGA_MEMSWAP:-${VOICE_WHISPER_MEM:-2g}}
     restart: unless-stopped
   # Streaming engine for the words shown on screen while you talk. The answer still uses the one above.
   whisper-live:
@@ -30,6 +31,7 @@ services:
     ports:
       - "127.0.0.1:${VOICE_LIVE_PORT:-10301}:10300"
     mem_limit: ${VOICE_LIVE_MEM:-512m}
+    memswap_limit: ${CGA_MEMSWAP:-${VOICE_LIVE_MEM:-512m}}
     restart: unless-stopped
   piper:
     # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
@@ -43,6 +45,7 @@ services:
     ports:
       - "127.0.0.1:${VOICE_PIPER_PORT:-10200}:10200"
     mem_limit: ${VOICE_PIPER_MEM:-512m}
+    memswap_limit: ${CGA_MEMSWAP:-${VOICE_PIPER_MEM:-512m}}
     restart: unless-stopped
 volumes:
   voice_whisper:

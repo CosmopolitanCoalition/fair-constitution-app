@@ -416,8 +416,18 @@ fi
 # without it: when this script is process 1 and the command is the scheduler,
 # the shell stays as process 1 (bash collects every finished child, adopted
 # ones included), runs the scheduler as its child, and passes stop signals on.
+#
+# THE CLOCK (2026-12-16): the scheduler's command is `php artisan clock:work`. It keeps one live
+# tick each minute; Laravel's schedule worker started a new run every minute beside the runs that
+# still lived. A container that was made before that change still carries the old command, and a
+# plain restart does not change it. This script is read at every start, so the old command is
+# replaced here and such a container gets the new clock without being made again.
+if [ "$*" = "php artisan schedule:work" ]; then
+    echo "[entrypoint] scheduler: the old command (schedule:work) is replaced by the clock (clock:work)" >&2
+    set -- php artisan clock:work
+fi
 case "$*" in
-  *schedule:work*)
+  *schedule:work*|*clock:work*)
     if [ "$$" = "1" ]; then
         echo "[entrypoint] scheduler: this shell stays as process 1 and collects finished background commands" >&2
         docker-php-entrypoint "$@" &

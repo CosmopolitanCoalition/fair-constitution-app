@@ -698,21 +698,25 @@ configure_host_memory() {
     floor_horizon=$(( hz_base + hz_procs * hz_per ))
     need_horizon=$(( hz_master + (hz_sups + 2 * hz_sups - 1) * hz_per + 2 * (256 - hz_per) ))
     [ "$need_horizon" -lt "$floor_horizon" ] && need_horizon=$floor_horizon
-    # THE SCHEDULER NEED: at the busiest minute schedule:work forks every background command
-    # that starts in that minute, each a Laravel boot, plus one foreground lane, on its own
-    # base. The peak is read from routes/console.php (cga_sched_peak), so a new command raises
-    # it only when it starts in an already busy minute. Its FLOOR is the base, the foreground
-    # lane and one background command.
-    sched_base=$(tun CGA_MEM_SCHED_BASE_MB 128)
-    sched_per=$(tun CGA_MEM_SCHED_MB_PER_COMMAND 96)
+    # THE CLOCK NEED, from its real process count (scripts/install/light_lib.sh, cga_sched_need_mb
+    # holds the count and the measurement). The clock keeps one live tick, and no entry gets a
+    # second copy while its first copy lives, so the count is bounded: the clock itself, the
+    # tick, two branches of the tick, and one process for each entry that keeps a process of its
+    # own (->ownProcess() in routes/console.php, the engine pumps) in the busiest minute. Its
+    # FLOOR is 4 processes: the clock, the tick, one branch and one process of its own. One
+    # process is CGA_MEM_CLOCK_MB_PER_PROCESS (64: 56 MB measured, with room).
+    sched_base=$(tun CGA_MEM_CLOCK_BASE_MB 64)
+    sched_per=$(tun CGA_MEM_CLOCK_MB_PER_PROCESS 64)
+    [ "$sched_per" -ge 1 ] 2>/dev/null || sched_per=64
+    [ "$sched_base" -ge 0 ] 2>/dev/null || sched_base=64
     if command -v cga_sched_peak >/dev/null 2>&1; then
       sched_bg=$(cga_sched_peak routes/console.php 2>/dev/null || echo 0)
     else
-      sched_bg=$(grep -c -- '->runInBackground()' routes/console.php 2>/dev/null || echo 7)
+      sched_bg=$(grep -c -- '->ownProcess()' routes/console.php 2>/dev/null || echo 6)
     fi
-    [ "$sched_bg" -ge 1 ] 2>/dev/null || sched_bg=7
-    need_scheduler=$(( sched_base + (sched_bg + 1) * sched_per ))
-    floor_scheduler=$(( sched_base + 2 * sched_per ))
+    [ "$sched_bg" -ge 1 ] 2>/dev/null || sched_bg=6
+    need_scheduler=$(( sched_base + (sched_bg + 4) * sched_per ))
+    floor_scheduler=$(( sched_base + 4 * sched_per ))
     # THE DATABASE NEED grows with what the database holds: its floor (the headroom law) plus
     # CGA_MEM_PG_NEED_MB_PER_GB for each GB on disk, read from the database. When the size cannot
     # be read and the map data is known to be loaded, the need is the database's profile share.
@@ -1508,6 +1512,64 @@ LOOP_EOF
   return "$bad"
 }
 
+# check_clock: one read-only line about the clock (the scheduler container). The restart check
+# above does not see a clock whose runs stack, because that container never starts again
+# (Voyager 2026-12-16: 332 processes, the box stopped answering). This reads the process list
+# of the container and compares it with its normal count: the small init, the clock, the tick,
+# and at most one process for each schedule entry (cga_clock_normal_max). More than one run of
+# the schedule alive at one time is the same fault, at any count. Returns 1 when the clock
+# is not healthy. It changes nothing.
+check_clock() {
+  local id list n runs max
+  id="$(docker compose ps -q scheduler 2>/dev/null | head -n 1 | tr -d '\r')" || true
+  [ -n "$id" ] || return 0
+  list="$(docker top "$id" 2>/dev/null | tr -d '\r' | tail -n +2)" || true
+  n="$(printf '%s\n' "$list" | grep -c . || true)"
+  case "$n" in ''|*[!0-9]*|0) return 0 ;; esac
+  runs="$(printf '%s\n' "$list" | grep -v 'sh -c' | grep -cE 'artisan (schedule:run|clock:tick)' || true)"
+  max=""
+  command -v cga_clock_normal_max >/dev/null 2>&1 || { [ -f scripts/install/light_lib.sh ] && . scripts/install/light_lib.sh; } || true
+  command -v cga_clock_normal_max >/dev/null 2>&1 && max="$(cga_clock_normal_max routes/console.php 2>/dev/null || true)"
+  case "$max" in ''|*[!0-9]*) max=83 ;; esac
+  if [ "$n" -gt "$max" ] || [ "${runs:-0}" -gt 1 ]; then
+    say "$(txt S0_1_clock_stacked "The clock runs {N} programs. Its normal count is at most {MAX}. {RUNS} runs of the schedule are alive at one time: earlier runs did not end. Start the clock again:  docker compose up -d --force-recreate scheduler" '{N}' "$n" '{MAX}' "$max" '{RUNS}' "${runs:-0}")"
+    return 1
+  fi
+  say "$(txt S0_1_clock_ok "The clock runs {N} programs. Its normal count is at most {MAX}." '{N}' "$n" '{MAX}' "$max")"
+  return 0
+}
+# check_limits: read-only lines about the memory limits. Docker says when the kernel of this
+# box does not hold a part to its memory limit or does not bound its swap; then the limits in
+# .env are not in force, and a part that grows takes the memory and the swap of the whole box.
+# A part whose swap bound is not its memory limit is named too. It changes nothing.
+check_limits() {
+  local caps mem swap ids name m s loose=""
+  caps="$(docker info --format '{{.MemoryLimit}} {{.SwapLimit}}' 2>/dev/null | tr -d '\r')" || true
+  mem="${caps%% *}"; swap="${caps##* }"
+  if [ "$mem" = "false" ]; then
+    say "$(txt S0_1_limits_no_memory "This box does not hold the parts to their memory limits: the memory control of the kernel is off. A part that grows can take all the memory of the box. On a Raspberry Pi: add  cgroup_enable=memory  to the one line of /boot/firmware/cmdline.txt and start the box again.")"
+    return 1
+  fi
+  if [ "$swap" = "false" ]; then
+    say "$(txt S0_1_limits_no_swap "This box does not bound the swap of the parts: the kernel does not count swap for each part. A part at its memory limit can fill the swap of the box. Check:  docker info | grep -i swap")"
+    return 1
+  fi
+  [ -z "$(get_env CGA_MEMSWAP)" ] || return 0
+  ids="$(docker compose ps -q 2>/dev/null | tr '\n' ' ')" || true
+  [ -n "${ids// /}" ] || return 0
+  while read -r name m s; do
+    case "$m" in ''|*[!0-9]*|0) continue ;; esac
+    [ "$s" = "$m" ] || loose="$loose ${name#/}"
+  done <<LIMITS_EOF
+$(docker inspect --format '{{.Name}} {{.HostConfig.Memory}} {{.HostConfig.MemorySwap}}' $ids 2>/dev/null | tr -d '\r')
+LIMITS_EOF
+  if [ -n "$loose" ]; then
+    say "$(txt S0_1_limits_loose "These parts have a memory limit and no swap bound:{NAMES}. Make them again so the bound applies:  docker compose up -d --force-recreate" '{NAMES}' "$loose")"
+    return 1
+  fi
+  return 0
+}
+
 # --boot: the boot check. Bounded and quiet: no update, no prompt, no build,
 # no browser. When the host is the one the ledger was derived on, it does
 # nothing (Docker's restart policy already returned the services). When the
@@ -1578,6 +1640,8 @@ if [ "$BOOT" = "1" ]; then
     say "Boot check done."
     exit 3
   fi
+  check_clock || true
+  check_limits || true
   say "Boot check done."
   exit 0
 fi
@@ -1902,6 +1966,8 @@ printf '\n'
 
 LOOP_BAD=0
 check_restart_loops "$LOOP_BEFORE" "$LOOP_T0" || LOOP_BAD=1
+check_clock || true
+check_limits || true
 
 if [ "$up" = "1" ]; then
   say "$(txt S0_1_ready "Ready! Open {URL}")"
