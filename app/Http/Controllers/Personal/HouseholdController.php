@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Household\HouseholdRegistrar;
 use App\Services\Household\Households;
 use App\Support\DisplaySession;
+use App\Support\RegistrationGate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -18,7 +19,13 @@ class HouseholdController extends Controller
     public function show(Request $r)
     {
         // Lane people (W-0789): the box owner offers a person record to an account; the page shows that control to the box owner only.
-        return Inertia::render('Personal/Household', $this->households->view((string) $r->user()->id) + ['box_owner' => DisplaySession::operator($r)]);
+        $owner = DisplaySession::operator($r);
+
+        return Inertia::render('Personal/Household', $this->households->view((string) $r->user()->id) + [
+            'box_owner' => $owner,
+            // Lane connect (W-0778, S2.2): the owner chooses who may make an account here (POST /api/setup/connect/registration).
+            'registration' => $owner ? ['mode' => RegistrationGate::mode(), 'source' => RegistrationGate::source(), 'modes' => RegistrationGate::MODES] : null,
+        ]);
     }
 
     /** The person's households, for pages that offer "share with". */

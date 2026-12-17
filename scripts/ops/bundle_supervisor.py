@@ -43,10 +43,18 @@ the operator stopped it, then closes the run with `baseline:host report <id>`. T
 an id and the fixed action name; the command line and its environment are fixed words, the folder
 from the host's own .env, and the container prefix. The load runs beside the watch loop, so
 bundle requests are still carried out while it runs.
+
+Setup flow S7.4 (W-0781): before a start of the home file share (profile "folders"), the address
+the owner saved on the server tools page (storage/app/folders-network.json, bind_address) is copied
+into .env as FOLDERS_PAGE_BIND_ADDRESS. docker-compose.yml publishes port 445 on
+FOLDERS_BIND_ADDRESS when .env sets it, else on FOLDERS_PAGE_BIND_ADDRESS, else on 127.0.0.1: the
+same order as config/folders.php. The app never reads FOLDERS_PAGE_BIND_ADDRESS. Only a plain IPv4
+address is copied. .env is written in place, so it keeps its owner and its mode.
 """
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import os
 import re
@@ -81,6 +89,9 @@ BASELINE_ACTIONS = {
     "baseline_load": ["bash", "scripts/baseline/load_baseline.sh"],
 }
 BASELINE_DEFAULT_FOLDER = "storage/app/baseline"
+# Setup flow S7.4 (W-0781): the file the server tools page writes, and the .env name the host copies it to.
+FOLDERS_NETWORK_FILE = "storage/app/folders-network.json"
+FOLDERS_PAGE_KEY = "FOLDERS_PAGE_BIND_ADDRESS"
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 BASELINE_POLL_SECONDS = 10
 
@@ -264,6 +275,70 @@ class BaselineLoad:
             sleep(1)
 
 
+def page_bind_address(root: Path | None = None) -> str | None:
+    """The home address of this box that the owner saved on the server tools page, or None.
+    Only a plain IPv4 address (four numbers from 0 to 255, no leading zeros) is taken."""
+    path = (root or REPO_ROOT) / FOLDERS_NETWORK_FILE
+    if not path.is_file():
+        return None
+    try:
+        value = json.loads(path.read_text(encoding="utf-8")).get("bind_address")
+    except (OSError, ValueError, AttributeError):
+        return None
+    if not isinstance(value, str) or not re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}", value):
+        return None
+    try:
+        return str(ipaddress.IPv4Address(value))
+    except ValueError:
+        return None
+
+
+def set_env_value(env_path: Path, name: str, value: str) -> bool:
+    """Sets one NAME=value line in .env. The file is written in place, so its owner and its mode do
+    not change. A missing .env is not made. True when the file changed."""
+    if not env_path.is_file():
+        return False
+    raw = env_path.read_bytes().decode("utf-8", "surrogateescape")
+    lines = raw.splitlines(keepends=True)
+    wanted = f"{name}={value}"
+    found = False
+    for i, line in enumerate(lines):
+        if line.startswith(name + "="):
+            found = True
+            if line.rstrip("\r\n") == wanted:
+                return False
+            ending = line[len(line.rstrip("\r\n")):] or "\n"
+            lines[i] = wanted + ending
+    if not found:
+        if lines and not lines[-1].endswith(("\n", "\r")):
+            lines[-1] += "\n"
+        lines.append(wanted + "\n")
+    with open(env_path, "r+b") as f:
+        f.seek(0)
+        f.write("".join(lines).encode("utf-8", "surrogateescape"))
+        f.truncate()
+    return True
+
+
+def sync_folders_address(action: str, plan: dict, dry_run: bool = False, root: Path | None = None) -> None:
+    """Before a start of the home file share, copies the saved home address into .env, so docker
+    compose publishes the port on it. Any other request changes nothing."""
+    if action != "start" or plan.get("profile") != "folders":
+        return
+    value = page_bind_address(root)
+    if value is None:
+        return
+    if dry_run:
+        print(f"[dry-run] would set {FOLDERS_PAGE_KEY}={value} in .env")
+        return
+    try:
+        if set_env_value((root or REPO_ROOT) / ".env", FOLDERS_PAGE_KEY, value):
+            print(f"[..] {FOLDERS_PAGE_KEY}={value} in .env")
+    except OSError as e:
+        # The start goes on: the file share then answers on the address .env held before.
+        print(f"[WARN] .env could not be written, the file share keeps its old address: {e}", file=sys.stderr)
+
+
 def checked_plan(plan: dict) -> dict:
     """Refuses a plan with a profile outside ALLOWED_PROFILES or a name of an unexpected shape."""
     profile = str(plan.get("profile", ""))
@@ -363,6 +438,7 @@ def carry_out(plan: dict, runner=run, dry_run: bool = False) -> None:
     try:
         plan = checked_plan(plan)
         cmd = compose_command(action, plan)
+        sync_folders_address(action, plan, dry_run)
         for step in prepare_commands(action, plan):
             if dry_run:
                 print("[dry-run] would run:", " ".join(step))

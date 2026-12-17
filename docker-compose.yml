@@ -521,6 +521,9 @@ services:
   # shared folder. The server reloads by itself when the settings change.
   # Port 445 is published on FOLDERS_BIND_ADDRESS only: the address of this box on the home
   # network. The default 127.0.0.1 reaches nothing outside the box. Never forward 445 on a router.
+  # Setup flow S7.4 (W-0781): without FOLDERS_BIND_ADDRESS, the address saved on the server tools
+  # page is used. scripts/ops/bundle_supervisor.py copies it into .env as FOLDERS_PAGE_BIND_ADDRESS
+  # before it starts this service. The order is the same as config/folders.php: .env, page, 127.0.0.1.
   folders:
     security_opt:
       - no-new-privileges:true
@@ -532,7 +535,7 @@ services:
     environment:
       FOLDERS_GROUP_ID: ${FOLDERS_GROUP_ID:-33}
     ports:
-      - "${FOLDERS_BIND_ADDRESS:-127.0.0.1}:445:445"   # the home network address of this box only
+      - "${FOLDERS_BIND_ADDRESS:-${FOLDERS_PAGE_BIND_ADDRESS:-127.0.0.1}}:445:445"   # the home network address of this box only
     volumes:
       - ./storage/app/private/folders:/shares
       - ./storage/app/folders-config:/config:ro

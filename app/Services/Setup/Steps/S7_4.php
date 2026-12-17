@@ -80,16 +80,61 @@ class S7_4 extends ConnectStepPage
             'start' => ['nullable', 'array', 'max:'.count(BundlePrograms::SERVER_TOOLS)], 'start.*' => ['string', $ids],
             'stop' => ['nullable', 'array', 'max:'.count(BundlePrograms::SERVER_TOOLS)], 'stop.*' => ['string', $ids],
             'folders_bind_address' => ['nullable', 'ipv4'],
-            'folders_home_network' => ['nullable', 'string', 'max:43', 'regex:#^(\d{1,3}\.){3}\d{1,3}/(\d|[12]\d|3[0-2])$#'],
+            'folders_home_network' => ['nullable', 'string', 'max:18', function (string $attribute, mixed $value, \Closure $fail) {
+                if (! is_string($value) || ! self::validNetwork($value)) {
+                    $fail(__('Write the home network as four numbers from 0 to 255 and a size from 0 to 32, for example 192.168.1.0/24.'));
+                }
+            }],
         ];
+    }
+
+    /** True for an IPv4 address and a prefix of 0 to 32 with no leading zero, for example 192.168.1.0/24. */
+    public static function validNetwork(string $value): bool
+    {
+        if (preg_match('#^(\d{1,3}(?:\.\d{1,3}){3})/(0|[1-9]\d?)\z#', $value, $m) !== 1) {
+            return false;
+        }
+
+        return filter_var($m[1], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false && (int) $m[2] <= 32;
+    }
+
+    /**
+     * A start that needs a program the same save stops. The host takes the start of the needed program
+     * after the stop and the stop is lost, so the save is refused. Returns a sentence, or null.
+     *
+     * @param  list<string>  $start
+     * @param  list<string>  $stop
+     */
+    public static function conflict(array $start, array $stop): ?string
+    {
+        foreach ($start as $id) {
+            if (in_array($id, $stop, true)) {
+                return __('You cannot start and stop the same program in one save.');
+            }
+            foreach (BundlePrograms::with((string) $id) as $needed) {
+                if (in_array($needed, $stop, true)) {
+                    return __(':program needs :needed. Do not stop :needed when you start :program.', [
+                        'program' => __(BundlePrograms::PROGRAMS[$id]['name']), 'needed' => __(BundlePrograms::PROGRAMS[$needed]['name']),
+                    ]);
+                }
+            }
+        }
+
+        return null;
     }
 
     public function save(Request $request, array $data, array $ctx): array
     {
         $uid = (string) $request->user()->id;
         $summary = [];
+        // Checked before anything is written, so a refused save changes nothing.
+        $problem = self::conflict(array_values(array_unique((array) ($data['start'] ?? []))), array_values(array_unique((array) ($data['stop'] ?? []))));
+        if ($problem !== null) {
+            throw new HttpResponseException(response()->json(['error' => $problem], 422));
+        }
         $bind = $data['folders_bind_address'] ?? null;
         $net = $data['folders_home_network'] ?? null;
+        $before = self::network()['bind_address'];
         if ($bind !== null || $net !== null) {
             $values = array_filter(['bind_address' => $bind, 'home_network' => $net], fn ($v) => $v !== null && $v !== '');
             $kept = array_merge((array) BoxChoices::get('folders', []), $values);
@@ -104,6 +149,17 @@ class S7_4 extends ConnectStepPage
             $summary[] = 'Home network saved';
         }
         $programs = app(BundlePrograms::class);
+        // A running file share takes a new home address only at a start: the host copies it into .env
+        // first (scripts/ops/bundle_supervisor.py), then docker compose publishes the port on it.
+        // A waiting stop of the file share is the owner's last wish, so no start replaces it.
+        $named = array_merge((array) ($data['start'] ?? []), (array) ($data['stop'] ?? []));
+        if (self::network()['bind_address'] !== $before && ! in_array('file_share', $named, true)) {
+            $share = (array) rescue(fn () => $programs->health('file_share'), [], false);
+            $waitingStop = (($share['waiting']['action'] ?? null) === 'stop');
+            if (! $waitingStop && in_array((string) ($share['state'] ?? 'unknown'), ['running', 'unhealthy'], true)) {
+                $data['start'] = array_merge((array) ($data['start'] ?? []), ['file_share']);
+            }
+        }
         foreach (['stop' => (array) ($data['stop'] ?? []), 'start' => (array) ($data['start'] ?? [])] as $action => $ids) {
             foreach (array_unique($ids) as $id) {
                 $problem = $programs->request((string) $id, $action, $uid, 'setup');

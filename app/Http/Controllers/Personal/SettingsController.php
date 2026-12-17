@@ -72,7 +72,7 @@ class SettingsController extends Controller
             ['id' => 'quiet_hours', 'kind' => 'live', 'value' => $quiet === null ? null : ($quiet['quiet_on'] ? $quiet['quiet_from'].' to '.$quiet['quiet_until'] : false), 'href' => '/settings/notifications'],
             ['id' => 'previews', 'kind' => 'live', 'value' => $quiet === null ? null : (bool) $quiet['previews'], 'href' => '/settings/notifications'],
             ['id' => 'digests', 'kind' => 'live', 'value' => $notifier === null ? null : implode(', ', (array) $notifier['digest_times']), 'href' => '/settings/notifications'],
-            ['id' => 'theme', 'kind' => 'live', 'value' => $read(fn () => ThemeChoice::for($uid)), 'href' => '/connections/security'],
+            ['id' => 'theme', 'kind' => 'live', 'value' => $read(fn () => ThemeChoice::for($uid)), 'href' => ThemeChoice::PAGE],
             ['id' => 'language', 'kind' => 'live', 'value' => trim((string) ($user->getAttribute('locale') ?? '')) ?: app()->getLocale(), 'href' => '/system/app'],
             ['id' => 'join_requests', 'kind' => 'rule', 'value' => null, 'href' => null],
             ['id' => 'second_factor', 'kind' => 'live', 'value' => $twoFactor, 'href' => '/connections/security'],
