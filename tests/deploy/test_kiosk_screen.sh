@@ -1,0 +1,230 @@
+#!/usr/bin/env bash
+#
+# test_kiosk_screen.sh - the start gate and the watch of a Statecraft screen (W-0549).
+#
+# Runs the REAL kiosk/screen-wait.sh, kiosk/kiosk.sh and scripts/install-kiosk-display.sh (with
+# --stage) in temp folders. curl, the browser, sleep, pkill and stat are stubs on PATH. The curl stub
+# answers with the HTTP codes of a list, one per call. The browser stub logs the address it gets and
+# then waits until it is stopped. No display, no browser, no network and no system file is used.
+#
+#   (1) the wait gate     no answer, 502 and 404 keep the starting page; the node page opens only
+#                         after two success or redirect answers in a row; 302 counts as ready.
+#   (2) the starting page a data address with "This box is starting" in it, no file address.
+#   (3) no give-up        60 tries with no answer: still waiting, never more than
+#                         KIOSK_POLL_MAX_SECONDS between tries, no node page.
+#   (4) the reload        the node stops answering three times in a row: starting page; it answers
+#                         again: the node page opens again. One failed try alone changes nothing.
+#   (5) a closed browser  starts again by itself.
+#   (6) kiosk.sh          the Sway window: same gate on the urls.conf address, --class of the name,
+#                         TV mode trades the key for a sign-in link only after the gate.
+#   (7) installer, no question  KIOSK_YES=1 with no settings file writes NODE_URL from the port of
+#                         NGINX_HOST_PORT in .env and KIOSK_USER from the owner of the code folder;
+#                         the start program and screen-wait.sh are written; the staged start
+#                         program waits on <NODE_URL>/pair and then opens the pair page.
+#   (8) installer, kept   a settings file that is there is used as it is.
+#   (9) installer, asked  with no settings file and no KIOSK_YES it stops with a plain line.
+#
+# Run from the repo:  bash tests/deploy/test_kiosk_screen.sh
+#
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "$HERE/../.." && pwd)"
+LIB="$REPO/kiosk/screen-wait.sh"
+KIOSK="$REPO/kiosk/kiosk.sh"
+INSTALL="$REPO/scripts/install-kiosk-display.sh"
+for f in "$LIB" "$KIOSK" "$INSTALL"; do [[ -f "$f" ]] || { echo "FATAL: $f not found" >&2; exit 2; }; done
+
+FAILS=0
+pass() { echo "  PASS: $1"; }
+fail() { echo "  FAIL: $1" >&2; FAILS=$((FAILS + 1)); }
+assert_contains() { grep -Fq -- "$3" "$2" && pass "$1" || fail "$1 (missing: $3)"; }
+assert_absent()   { grep -Fq -- "$3" "$2" 2>/dev/null && fail "$1 (present but should be absent: $3)" || pass "$1"; }
+assert_eq()       { [[ "$2" == "$3" ]] && pass "$1" || fail "$1 (want '$3' got '$2')"; }
+
+# make_ws CODES...: a temp folder with the stubs. Each code is the answer of one curl call, in order;
+# the last code repeats. 000 = no answer.
+make_ws() {
+  local ws; ws="$(mktemp -d)"
+  mkdir -p "$ws/bin"
+  printf '%s\n' "$@" > "$ws/codes"
+  echo 0 > "$ws/codes.pos"
+  : > "$ws/log"
+  cat > "$ws/bin/curl" <<'STUB'
+#!/usr/bin/env bash
+url="${!#}"
+if [[ "$*" == *kiosk/ticket* ]]; then
+  echo "CURL-TICKET $url" >> "$STUB_DIR/log"
+  printf '{"url":"http:\\/\\/localhost:8080\\/kiosk\\/enter?t=one-time"}'
+  exit 0
+fi
+pos=$(cat "$STUB_DIR/codes.pos"); n=$(wc -l < "$STUB_DIR/codes")
+line=$((pos + 1)); [[ $line -le $n ]] || line=$n
+code=$(sed -n "${line}p" "$STUB_DIR/codes")
+echo $((pos + 1)) > "$STUB_DIR/codes.pos"
+echo "CURL $url $code" >> "$STUB_DIR/log"
+printf '%s' "$code"
+[[ "$code" != 000 ]] || exit 7
+exit 0
+STUB
+  cat > "$ws/bin/chromium" <<'STUB'
+#!/usr/bin/env bash
+echo "BROWSER ${!#} :: $*" >> "$STUB_DIR/log"
+[[ "${STUB_BROWSER_EXIT:-0}" == 1 ]] && exit 0
+exec tail -f /dev/null
+STUB
+  cat > "$ws/bin/sleep" <<'STUB'
+#!/usr/bin/env bash
+echo "SLEEP $1" >> "$STUB_DIR/log"
+[[ -z "${STUB_SLEEP_REAL:-}" ]] || exec /usr/bin/env -i /bin/sleep "$STUB_SLEEP_REAL"
+exit 0
+STUB
+  cat > "$ws/bin/pkill" <<'STUB'
+#!/usr/bin/env bash
+echo "PKILL $*" >> "$STUB_DIR/log"
+exit 1
+STUB
+  cat > "$ws/bin/stat" <<'STUB'
+#!/usr/bin/env bash
+echo "${STUB_OWNER:-roomtester}"
+STUB
+  chmod +x "$ws/bin/"*
+  echo "$ws"
+}
+
+# run_lib WS ROUNDS: the library with a minimal caller, like the start program of the installer.
+run_lib() {
+  local ws="$1" rounds="$2"
+  cat > "$ws/caller.sh" <<EOF
+. "$LIB"
+screen_target() { SCREEN_URL="http://node.test/pair?kind=tv"; }
+screen_browser() { exec chromium --kiosk "\$1"; }
+screen_supervise "http://node.test/pair"
+EOF
+  env PATH="$ws/bin:$PATH" STUB_DIR="$ws" KIOSK_ROUNDS="$rounds" sh "$ws/caller.sh" 2> "$ws/err"
+}
+
+# A run ends one try after the last page opens, so the browser stub has time to log its address.
+# browsers WS: the addresses the browser got, one per line; the starting page is shown as STARTING.
+browsers() { sed -n 's/^BROWSER \([^ ]*\) ::.*/\1/p' "$1/log" | sed 's/^data:text\/html.*/STARTING/'; }
+
+echo "(1) the wait gate"
+WS=$(make_ws 000 502 404 200 500 200 200)
+run_lib "$WS" 8
+assert_eq "starting page first, node page only after two answers in a row" "$(browsers "$WS" | tr '\n' ' ')" "STARTING http://node.test/pair?kind=tv "
+opened_at=$(grep -n '^BROWSER http' "$WS/log" | head -1 | cut -d: -f1)
+seventh=$(grep -n '^CURL .* 200$' "$WS/log" | sed -n 3p | cut -d: -f1)
+[[ -n "$opened_at" && -n "$seventh" && "$opened_at" -gt "$seventh" ]] && pass "the node page opens after the second 200 in a row" || fail "the node page opened before two answers in a row"
+assert_contains "the check asks the page address" "$WS/log" "CURL http://node.test/pair 000"
+assert_contains "the wait is said in plain words" "$WS/err" "does not answer yet (502)"
+WS=$(make_ws 302 302)
+run_lib "$WS" 3
+assert_eq "a redirect counts as ready" "$(browsers "$WS" | tail -1)" "http://node.test/pair?kind=tv"
+
+echo "(2) the starting page"
+WS=$(make_ws 000)
+run_lib "$WS" 2
+start_url=$(sed -n 's/^BROWSER \(data:[^ ]*\) ::.*/\1/p' "$WS/log" | head -1)
+[[ "$start_url" == data:text/html* ]] && pass "the starting page is a data address" || fail "the starting page is not a data address: $start_url"
+printf '%s' "${start_url#*base64,}" | base64 -d 2>/dev/null | grep -Fq "This box is starting" && pass "it says: This box is starting" || fail "the starting page text is missing"
+assert_absent "no file address" "$WS/log" "file://"
+
+echo "(3) no give-up"
+WS=$(make_ws 000)
+KIOSK_POLL_MAX_SECONDS=10 run_lib "$WS" 60
+assert_eq "60 tries, still the starting page only" "$(browsers "$WS" | sort -u | tr '\n' ' ')" "STARTING "
+assert_eq "the starting page opened once" "$(browsers "$WS" | wc -l | tr -d ' ')" "1"
+assert_eq "60 tries were made" "$(grep -c '^CURL ' "$WS/log")" "60"
+maxwait=$(sed -n 's/^SLEEP //p' "$WS/log" | sort -n | tail -1)
+assert_eq "the longest wait is KIOSK_POLL_MAX_SECONDS" "$maxwait" "10"
+
+echo "(4) the reload"
+WS=$(make_ws 200 200 200 000 200 200 000 000 000 000 200 200 200)
+run_lib "$WS" 13
+assert_eq "node, then starting after three failed tries, then node again" "$(browsers "$WS" | tr '\n' ' ')" "STARTING http://node.test/pair?kind=tv STARTING http://node.test/pair?kind=tv "
+assert_contains "the stop is said in plain words" "$WS/err" "the node stopped answering (000)"
+WS=$(make_ws 200 200 200 000 200 200 200)
+run_lib "$WS" 7
+assert_eq "one failed try alone does not change the page" "$(browsers "$WS" | tr '\n' ' ')" "STARTING http://node.test/pair?kind=tv "
+watch=$(grep -c '^SLEEP 15$' "$WS/log")
+[[ "$watch" -ge 1 ]] && pass "an open node page is checked every KIOSK_WATCH_SECONDS (15)" || fail "no watch wait of 15 seconds"
+
+echo "(5) a closed browser"
+WS=$(make_ws 200)
+STUB_BROWSER_EXIT=1 STUB_SLEEP_REAL=0.3 run_lib "$WS" 5
+n=$(browsers "$WS" | grep -c '^http://node.test')
+[[ "$n" -ge 2 ]] && pass "the node page opened again after the browser closed ($n times)" || fail "the browser did not start again ($n)"
+assert_contains "it is said in plain words" "$WS/err" "the browser closed; it starts again"
+
+echo "(6) kiosk.sh"
+WS=$(make_ws 000 200 200)
+mkdir -p "$WS/home/.config/statecraft-kiosk" "$WS/run"
+printf 'statecraft=http://localhost:8080/workspace\nreference=https://reference.test\n' > "$WS/home/.config/statecraft-kiosk/urls.conf"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" KIOSK_ROUNDS=4 sh "$KIOSK" statecraft 2> "$WS/err"
+assert_eq "desktop mode: starting page, then the urls.conf address" "$(browsers "$WS" | tr '\n' ' ')" "STARTING http://localhost:8080/workspace "
+assert_contains "the window class is the name" "$WS/log" "--class=statecraft"
+assert_contains "the gate asks the urls.conf address" "$WS/log" "CURL http://localhost:8080/workspace 000"
+[[ -f "$WS/run/statecraft-kiosk-statecraft.pid" ]] && pass "one screen per name: the pid file is written" || fail "no pid file"
+WS=$(make_ws 000 200 200)
+mkdir -p "$WS/home/.config/statecraft-kiosk" "$WS/run"
+printf 'statecraft=http://localhost:8080/workspace\n' > "$WS/home/.config/statecraft-kiosk/urls.conf"
+echo tv > "$WS/home/.config/statecraft-kiosk/mode"
+echo test-device-key > "$WS/home/.config/statecraft-kiosk/kiosk_key"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" KIOSK_ROUNDS=4 sh "$KIOSK" statecraft 2> "$WS/err"
+assert_eq "TV mode: the sign-in link opens after the gate" "$(browsers "$WS" | tr '\n' ' ')" "STARTING http://localhost:8080/kiosk/enter?t=one-time "
+ticket_at=$(grep -n '^CURL-TICKET' "$WS/log" | head -1 | cut -d: -f1)
+second_ok=$(grep -n '^CURL .* 200$' "$WS/log" | sed -n 2p | cut -d: -f1)
+[[ -n "$ticket_at" && -n "$second_ok" && "$ticket_at" -gt "$second_ok" ]] && pass "the one-time link is asked for only after the node answers" || fail "the link was asked for before the gate"
+assert_contains "TV mode uses its own profile" "$WS/log" "profile-statecraft-tv"
+
+echo "(7) installer, no question"
+WS=$(make_ws 000 200 200)
+APP="$WS/app"
+mkdir -p "$APP/scripts" "$APP/kiosk"
+cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"
+cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"
+cp "$LIB" "$APP/kiosk/screen-wait.sh"
+printf 'APP_KEY=x\nNGINX_HOST_PORT=127.0.0.1:8181\n' > "$APP/.env"
+STAGE="$WS/stage"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_OWNER=roomtester KIOSK_YES=1 KIOSK_USER= sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" > "$WS/out" 2>&1
+rc=$?
+assert_eq "the staged install ends with 0" "$rc" "0"
+CONF="$STAGE/etc/statecraft-kiosk/kiosk.conf"
+assert_contains "NODE_URL from the port in .env" "$CONF" "NODE_URL=http://localhost:8181"
+assert_contains "KIOSK_USER is the owner of the code folder" "$CONF" "KIOSK_USER=roomtester"
+assert_contains "the values are reported" "$WS/out" "Settings written from this box: NODE_URL=http://localhost:8181, KIOSK_USER=roomtester"
+[[ -f "$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" ]] && pass "screen-wait.sh is installed" || fail "screen-wait.sh is not installed"
+LAUNCH="$STAGE/usr/local/bin/statecraft-kiosk-browser"
+assert_absent "the start program has no fixed wait as the gate" "$LAUNCH" "/up"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" STATECRAFT_KIOSK_CONF="$CONF" \
+  STATECRAFT_KIOSK_LIB="$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" KIOSK_ROUNDS=4 sh "$LAUNCH" 2> "$WS/err"
+assert_contains "the start program waits on <NODE_URL>/pair" "$WS/log" "CURL http://localhost:8181/pair 000"
+assert_eq "then opens the pair page" "$(browsers "$WS" | tail -1 | sed 's/?.*//')" "http://localhost:8181/pair"
+WS2=$(make_ws 200)
+cp -r "$APP" "$WS2/app"; rm -f "$WS2/app/.env"
+env PATH="$WS2/bin:$PATH" STUB_DIR="$WS2" STUB_OWNER=root SUDO_USER=statecraft KIOSK_YES=1 KIOSK_USER= sh "$WS2/app/scripts/install-kiosk-display.sh" --stage "$WS2/stage" > "$WS2/out" 2>&1
+assert_contains "no .env: port 8080" "$WS2/stage/etc/statecraft-kiosk/kiosk.conf" "NODE_URL=http://localhost:8080"
+assert_contains "a code folder of root: the account that ran sudo" "$WS2/stage/etc/statecraft-kiosk/kiosk.conf" "KIOSK_USER=statecraft"
+WS3=$(make_ws 200)
+cp -r "$APP" "$WS3/app"
+env PATH="$WS3/bin:$PATH" STUB_DIR="$WS3" STUB_OWNER=roomtester KIOSK_USER= sh "$WS3/app/scripts/install-kiosk-display.sh" --stage "$WS3/stage" --yes > "$WS3/out" 2>&1
+assert_contains "--yes is the same switch" "$WS3/stage/etc/statecraft-kiosk/kiosk.conf" "NODE_URL=http://localhost:8181"
+
+echo "(8) installer, kept"
+mkdir -p "$WS3/stage2/etc/statecraft-kiosk"
+printf 'NODE_URL=http://192.0.2.10:8080\nKIOSK_USER=anna\n' > "$WS3/stage2/etc/statecraft-kiosk/kiosk.conf"
+env PATH="$WS3/bin:$PATH" STUB_DIR="$WS3" KIOSK_YES=1 KIOSK_USER= sh "$WS3/app/scripts/install-kiosk-display.sh" --stage "$WS3/stage2" > "$WS3/out2" 2>&1
+assert_contains "the settings file is kept" "$WS3/stage2/etc/statecraft-kiosk/kiosk.conf" "NODE_URL=http://192.0.2.10:8080"
+assert_absent "nothing is written over it" "$WS3/out2" "Settings written from this box"
+
+echo "(9) installer, asked"
+WS4=$(make_ws 200)
+cp -r "$APP" "$WS4/app"
+env PATH="$WS4/bin:$PATH" STUB_DIR="$WS4" KIOSK_YES= KIOSK_USER= sh "$WS4/app/scripts/install-kiosk-display.sh" --stage "$WS4/stage" > "$WS4/out" 2>&1
+rc=$?
+[[ "$rc" != 0 ]] && pass "with no settings file and no KIOSK_YES it stops" || fail "it did not stop"
+assert_contains "the line names the switch" "$WS4/out" "Or run it with KIOSK_YES=1"
+
+echo ""
+if [[ "$FAILS" -gt 0 ]]; then echo "$FAILS check(s) failed."; exit 1; fi
+echo "All checks passed."

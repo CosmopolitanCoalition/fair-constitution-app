@@ -5,6 +5,13 @@
 #   sudo sh scripts/install-kiosk-display.sh                   install again with /etc/statecraft-kiosk/kiosk.conf
 #   sudo sh scripts/install-kiosk-display.sh --remove          take the display session off the box
 #   sh scripts/install-kiosk-display.sh --stage DIR my.conf    write the files under DIR and change nothing else
+#   sudo KIOSK_YES=1 sh scripts/install-kiosk-display.sh      no question and no settings file to copy (also: --yes)
+#
+# With KIOSK_YES=1 (or --yes) and no settings file, the script writes the settings file from what the
+# box already knows: NODE_URL is http://localhost:<port>, the port of NGINX_HOST_PORT in the .env of
+# the code folder (8080 when it is not set); KIOSK_USER is the account that owns the code folder (the
+# room account of scripts/install/room-headless.sh). KIOSK_NODE_URL and KIOSK_USER in the environment
+# take the place of these values. A settings file that is there before is used as it is.
 #
 # What it sets up:
 #   - the settings file /etc/statecraft-kiosk/kiosk.conf (see scripts/kiosk-display.conf.example)
@@ -30,6 +37,9 @@ set -eu
 ETC_DIR=/etc/statecraft-kiosk
 CONF_NAME=kiosk.conf
 LAUNCHER=/usr/local/bin/statecraft-kiosk-browser
+# The start gate and the watch of the screen (kiosk/screen-wait.sh), read by the start program.
+LIB=/usr/local/lib/statecraft-kiosk/screen-wait.sh
+APP_DIR=$(cd "$(dirname "$0")/.." && pwd)
 UNIT=/etc/systemd/system/statecraft-kiosk.service
 PAM=/etc/pam.d/statecraft-kiosk
 # Lane sec-box (W-0659): the browser rules of the display. Chromium and Google Chrome read these folders.
@@ -38,6 +48,11 @@ POLICY_DIRS="/etc/chromium/policies/managed /etc/chromium-browser/policies/manag
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'install-kiosk-display: %s\n' "$*" >&2; exit 1; }
+NOT_DONE=""
+not_done() { NOT_DONE="$NOT_DONE
+  - $*"; }
+
+yes_mode="${KIOSK_YES:-0}"
 
 mode=install
 stage=""
@@ -46,7 +61,8 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --remove) mode=remove ;;
     --stage) [ $# -ge 2 ] || fail "--stage needs a folder"; stage="$2"; shift ;;
-    -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --yes) yes_mode=1 ;;
+    -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) fail "unknown option $1" ;;
     *) source_conf="$1" ;;
   esac
@@ -61,7 +77,7 @@ if [ "$mode" = remove ]; then
   if [ -z "$stage" ] && command -v systemctl >/dev/null 2>&1; then
     systemctl disable --now statecraft-kiosk.service >/dev/null 2>&1 || true
   fi
-  rm -f "$root$UNIT" "$root$PAM" "$root$LAUNCHER"
+  rm -f "$root$UNIT" "$root$PAM" "$root$LAUNCHER" "$root$LIB"
   for d in $POLICY_DIRS; do rm -f "$root$d/$POLICY_NAME"; done
   if [ -z "$stage" ] && command -v systemctl >/dev/null 2>&1; then systemctl daemon-reload || true; fi
   say "The display session is removed. The settings file and the display account are kept."
@@ -71,7 +87,34 @@ fi
 
 conf="$root$ETC_DIR/$CONF_NAME"
 [ -n "$source_conf" ] || source_conf="$conf"
-[ -r "$source_conf" ] || fail "no settings file at $source_conf. Copy scripts/kiosk-display.conf.example, set NODE_URL, and give the copy to this script."
+
+# With KIOSK_YES=1 and no settings file: write one from what the box already knows.
+derive_node_url() {
+  if [ -n "${KIOSK_NODE_URL:-}" ]; then printf '%s' "$KIOSK_NODE_URL"; return; fi
+  port=""
+  if [ -r "$APP_DIR/.env" ]; then
+    port=$(grep -E '^[[:space:]]*NGINX_HOST_PORT=' "$APP_DIR/.env" | tail -n 1 | cut -d= -f2- | sed 's/#.*//' | tr -d "[:space:]\"'")
+    port="${port##*:}"
+  fi
+  case "$port" in ''|*[!0-9]*) port=8080 ;; esac
+  printf 'http://localhost:%s' "$port"
+}
+derive_user() {
+  if [ -n "${KIOSK_USER:-}" ]; then printf '%s' "$KIOSK_USER"; return; fi
+  owner=$(stat -c %U "$APP_DIR" 2>/dev/null || true)
+  if [ -n "$owner" ] && [ "$owner" != root ] && [ "$owner" != UNKNOWN ]; then printf '%s' "$owner"; return; fi
+  if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then printf '%s' "$SUDO_USER"; return; fi
+  printf 'statecraft-kiosk'
+}
+if [ ! -r "$source_conf" ] && [ "$yes_mode" = 1 ] && [ "$source_conf" = "$conf" ]; then
+  example="$APP_DIR/scripts/kiosk-display.conf.example"
+  [ -r "$example" ] || fail "the example settings file $example is absent. Run this script from the code folder."
+  d_url=$(derive_node_url); d_user=$(derive_user)
+  mkdir -p "$root$ETC_DIR"
+  awk -v u="$d_url" -v k="$d_user" '/^KIOSK_USER=/ {print "KIOSK_USER=" k; next} {print} /^# NODE_URL=/ {print "NODE_URL=" u}' "$example" > "$conf"
+  say "Settings written from this box: NODE_URL=$d_url, KIOSK_USER=$d_user"
+fi
+[ -r "$source_conf" ] || fail "no settings file at $source_conf. Copy scripts/kiosk-display.conf.example, set NODE_URL, and give the copy to this script. Or run it with KIOSK_YES=1 to write the settings from this box."
 
 # One value of the settings file. The file is read as text and never run as a program.
 setting() {
@@ -123,7 +166,10 @@ if [ -z "$stage" ]; then
     say "Installing:$missing"
     # shellcheck disable=SC2086
     if command -v apt-get >/dev/null 2>&1; then
-      DEBIAN_FRONTEND=noninteractive apt-get install -y $missing
+      # A box that never read the package lists gets them once, then the install runs again.
+      DEBIAN_FRONTEND=noninteractive apt-get install -y $missing \
+        || { apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y $missing; } \
+        || fail "the programs$missing could not be installed. Check the network of the box, then run: sudo apt-get install$missing"
     elif command -v dnf >/dev/null 2>&1; then
       dnf install -y $missing
     elif command -v pacman >/dev/null 2>&1; then
@@ -168,13 +214,20 @@ if [ -z "$stage" ]; then
 fi
 
 # 4. The start program. It reads the settings file at every start.
+[ -r "$APP_DIR/kiosk/screen-wait.sh" ] || fail "kiosk/screen-wait.sh is absent in $APP_DIR. Run this script from the code folder."
+mkdir -p "$root$(dirname "$LIB")"
+cp "$APP_DIR/kiosk/screen-wait.sh" "$root$LIB"
+chmod 644 "$root$LIB"
 mkdir -p "$root$(dirname "$LAUNCHER")"
 cat > "$root$LAUNCHER" <<'LAUNCH'
 #!/bin/sh
 # Opens the node in a full-screen browser. Written by scripts/install-kiosk-display.sh.
 # The address is <NODE_URL>/pair every time. A box that is not paired gets a code there.
 # A paired box is signed in there by the cookie in its browser profile and goes on to its pages.
-conf=/etc/statecraft-kiosk/kiosk.conf
+# The page opens only when the node answers it with a success or a redirect code. Until then, and
+# whenever the node stops answering, the screen shows "This box is starting" (screen-wait.sh).
+conf="${STATECRAFT_KIOSK_CONF:-/etc/statecraft-kiosk/kiosk.conf}"
+lib="${STATECRAFT_KIOSK_LIB:-/usr/local/lib/statecraft-kiosk/screen-wait.sh}"
 setting() {
   sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$conf" | tail -n 1 | tr -d '\r' | sed -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
 }
@@ -189,27 +242,28 @@ if [ -z "$browser" ]; then
 fi
 [ -n "$url" ] || { echo "NODE_URL is not set in $conf" >&2; sleep 30; exit 1; }
 [ -n "$browser" ] || { echo "no browser is installed" >&2; sleep 30; exit 1; }
+command -v curl >/dev/null 2>&1 || { echo "curl is not installed, so the screen cannot see when the node answers" >&2; sleep 30; exit 1; }
+[ -r "$lib" ] || { echo "$lib is absent. Run scripts/install-kiosk-display.sh again." >&2; sleep 30; exit 1; }
+# The wait and watch settings of screen-wait.sh can also be set in the settings file. Only whole numbers are used.
+for k in KIOSK_POLL_MAX_SECONDS KIOSK_WATCH_SECONDS KIOSK_CHECK_TIMEOUT KIOSK_READY_CHECKS KIOSK_FAILED_CHECKS; do
+  v=$(setting "$k")
+  case "$v" in ''|*[!0-9]*) ;; *) eval "$k=\$v"; export "$k" ;; esac
+done
 # The name goes into the address: letters, digits, dot, dash and underscore stay, a space becomes %20, the rest is dropped.
 name=$(printf '%s' "$name" | tr -cd 'A-Za-z0-9 ._-' | cut -c1-60 | sed 's/ /%20/g')
-# Wait until the node answers, so the first thing on the screen is not an error page.
-# The wait between tries grows from 2 seconds to 30 seconds and then stays there.
-if command -v curl >/dev/null 2>&1; then
-  wait=2
-  until curl -s -o /dev/null -m 10 "$url/up"; do
-    echo "the node at $url does not answer yet; next try in $wait seconds" >&2
-    sleep "$wait"
-    wait=$((wait * 2)); [ "$wait" -le 30 ] || wait=30
-  done
-fi
 profile="${XDG_DATA_HOME:-$HOME/.local/share}/statecraft-kiosk/profile"
 mkdir -p "$profile"
-exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" \
-  --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
-  --disable-session-crashed-bubble --overscroll-history-navigation=0 \
-  "$url/pair?name=$name&layout=$layout&kind=tv"
+. "$lib"
+screen_target() { SCREEN_URL="$url/pair?name=$name&layout=$layout&kind=tv"; }
+screen_browser() {
+  exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" \
+    --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
+    --disable-session-crashed-bubble --overscroll-history-navigation=0 "$1"
+}
+screen_supervise "$url/pair"
 LAUNCH
 chmod 755 "$root$LAUNCHER"
-say "Start program: $root$LAUNCHER"
+say "Start program: $root$LAUNCHER (with $root$LIB)"
 
 # 4b. Lane sec-box (W-0659): the browser rules. They turn off the developer tools, the print
 # dialog, downloads, the file chooser, private and guest windows, and the file, view-source and
@@ -303,6 +357,7 @@ if systemctl is-enabled display-manager.service >/dev/null 2>&1; then
   else
     say "This box has a desktop login screen. It can take the screen from the display."
     say "Set REPLACE_DISPLAY_MANAGER=yes in $conf and run this script again to switch it off."
+    not_done "the desktop login screen stays on, so it can take the screen. Set REPLACE_DISPLAY_MANAGER=yes in $conf and run this script again."
   fi
 fi
 
@@ -312,3 +367,8 @@ say "The screen shows a short code. Type it on the node under Settings, Apps and
 say "Voice in the room comes from the voice satellite (voice-assistant/README.md). It pairs the same way."
 say "On a box with no desktop, the voice runs on this box: KIOSK_USER is the room account, and"
 say "ROOM_USER=$kiosk_user sh scripts/install/room-headless.sh sets up the voice in the same sound session."
+if [ -n "$NOT_DONE" ]; then
+  say "Could not do:$NOT_DONE"
+  # With no question (KIOSK_YES=1) the caller reads the exit code: 1 = a step above is left.
+  [ "$yes_mode" != 1 ] || exit 1
+fi

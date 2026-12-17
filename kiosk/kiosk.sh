@@ -7,18 +7,48 @@
 #   tv                 for the name "statecraft" only: the device key in ~/.config/statecraft-kiosk/kiosk_key
 #                      is traded for a one-time sign-in link, so the display signs itself in.
 # Each name and mode has its own browser profile, so sign-ins stay separate.
+#
+# The page opens only when its address answers (kiosk/screen-wait.sh). Until then the window shows
+# "This box is starting". When the address stops answering, the window goes back to that page and
+# opens the address again when it answers. When the browser closes, it starts again.
+# One kiosk.sh runs per name: a new one stops the one before it (kiosk/mode.sh uses this).
 name="$1"
+[ -n "$name" ] || { echo "usage: kiosk.sh <name>" >&2; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd)
 conf="${XDG_CONFIG_HOME:-$HOME/.config}/statecraft-kiosk"
 mode=$(cat "$conf/mode" 2>/dev/null || echo desktop)
 url=$(sed -n "s/^$name=//p" "$conf/urls.conf" | head -1)
 [ -n "$url" ] || { echo "no address for $name in $conf/urls.conf" >&2; exit 1; }
-profile="$conf/profile-$name"
-if [ "$name" = statecraft ] && [ "$mode" = tv ] && [ -r "$conf/kiosk_key" ]; then
-  base=$(printf '%s' "$url" | sed -E 's#^(https?://[^/]+).*#\1#')
-  ticket=$(curl -s -m 20 -X POST "$base/api/v1/kiosk/ticket" -H "Authorization: Bearer $(cat "$conf/kiosk_key")" \
-    -H 'Accept: application/json' -H 'Content-Type: application/json' -d '{"to":"/workspace"}' | sed -n 's/.*"url":"\([^"]*\)".*/\1/p' | tr -d '\\')
-  if [ -n "$ticket" ]; then url="$ticket"; profile="$profile-tv"; else echo "no sign-in link; opening the normal page" >&2; fi
+base_profile="$conf/profile-$name"
+. "$here/screen-wait.sh"
+
+# One screen per name. The one before stops first, with its browser.
+pidfile="${XDG_RUNTIME_DIR:-$conf}/statecraft-kiosk-$name.pid"
+old=$(cat "$pidfile" 2>/dev/null)
+if [ -n "$old" ] && [ "$old" != $$ ] && kill -0 "$old" 2>/dev/null; then
+  kill "$old" 2>/dev/null
+  n=0
+  while kill -0 "$old" 2>/dev/null && [ "$n" -lt 40 ]; do sleep 1; n=$((n + 1)); done
+  kill -9 "$old" 2>/dev/null
 fi
-exec chromium --ozone-platform=wayland --class="$name" --user-data-dir="$profile" \
-  --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
-  --disable-session-crashed-bubble --overscroll-history-navigation=0 "$url"
+# A browser of this name that a kiosk.sh of an older version started with exec.
+pkill -f -- "--class=$name( |\$)" 2>/dev/null
+printf '%s\n' $$ > "$pidfile"
+
+profile="$base_profile"
+# screen_target: the address to open now. In TV mode a new one-time sign-in link is asked for at each open.
+screen_target() {
+  SCREEN_URL="$url"; profile="$base_profile"
+  if [ "$name" = statecraft ] && [ "$mode" = tv ] && [ -r "$conf/kiosk_key" ]; then
+    base=$(printf '%s' "$url" | sed -E 's#^(https?://[^/]+).*#\1#')
+    ticket=$(curl -s -m 20 -X POST "$base/api/v1/kiosk/ticket" -H "Authorization: Bearer $(cat "$conf/kiosk_key")" \
+      -H 'Accept: application/json' -H 'Content-Type: application/json' -d '{"to":"/workspace"}' | sed -n 's/.*"url":"\([^"]*\)".*/\1/p' | tr -d '\\')
+    if [ -n "$ticket" ]; then SCREEN_URL="$ticket"; profile="$base_profile-tv"; else echo "no sign-in link; opening the normal page" >&2; fi
+  fi
+}
+screen_browser() {
+  exec chromium --ozone-platform=wayland --class="$name" --user-data-dir="$profile" \
+    --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
+    --disable-session-crashed-bubble --overscroll-history-navigation=0 "$1"
+}
+screen_supervise "$url"
