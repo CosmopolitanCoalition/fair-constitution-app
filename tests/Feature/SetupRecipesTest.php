@@ -168,11 +168,10 @@ class SetupRecipesTest extends TestCase
         $this->assertNotContains('bluesky', array_merge(...array_values(SetupRecipes::arrange('services', 'provider_app', [], true))));
         $this->assertContains('cloudflare', SetupRecipes::arrange('services', 'token', [], false)['more']);
 
-        $this->assertSame(['films_music', 'calendar_mail'], SetupRecipes::parseTiles('["films_music","nothing","calendar_mail","films_music"]'));
-        $this->assertSame(['home_devices'], SetupRecipes::parseTiles('{"tiles":["home_devices"],"day_start":"07:00"}'));
-        $this->assertSame(['work_money', 'community'], SetupRecipes::parseTiles('work_money, community'));
-        $this->assertSame([], SetupRecipes::parseTiles(null));
+        // The S1.5 answers have one reader, GetToKnow (SetupGetToKnowTest). A box with no step table reads none.
+        $this->assertSame(\App\Services\Assistant\GetToKnow::TILES, SetupRecipes::TILES);
         $this->assertSame([], SetupRecipes::tilesOf((string) $this->u->id));
+        $this->assertSame([], SetupRecipes::tilesOf(null));
     }
 
     public function test_a_saved_card_names_its_owner(): void

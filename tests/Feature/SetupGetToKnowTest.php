@@ -17,7 +17,14 @@ use App\Services\Assistant\GetToKnow;
 use App\Services\Assistant\Memories;
 use App\Services\Assistant\NodeAssistant;
 use App\Services\Notifications\NotificationSettings;
+use App\Services\Integrations\SetupRecipes;
+use App\Services\Setup\Steps\S1_4;
 use App\Services\Setup\Steps\S1_5;
+use App\Services\Setup\Steps\S7_5;
+use App\Domain\Engine\ConstitutionalEngine;
+use App\Domain\Engine\EngineResult;
+use App\Models\AuditEntry;
+use Illuminate\Http\Request;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -64,7 +71,7 @@ class SetupGetToKnowTest extends TestCase
             '2026_12_13_120000_create_households', '2026_12_13_130000_assistant_approvals_carry_a_tool',
             '2026_12_16_100000_create_assistant_memories', '2026_12_16_120000_create_setup_progress', '2026_12_16_140000_create_node_assistant_tables',
             '2026_12_19_120000_phone_app_notifications', '2027_01_09_140000_assistant_first_steps_help_tiles',
-            '2027_01_09_140200_assistant_first_steps_interview_memories'] as $m) {
+            '2027_01_09_140200_assistant_first_steps_interview_memories', '2027_01_10_120000_assistant_first_steps_day_start'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         NotificationSettings::reset();
@@ -242,5 +249,103 @@ class SetupGetToKnowTest extends TestCase
             ->component('Node/AssistantStart')
             ->where('interview.questions', GetToKnow::QUESTIONS)
             ->where('setup.save_url', '/api/setup/step/S1.5'));
+    }
+
+    /** The time the S7.5 page offers this person for the morning brief. */
+    private function briefTime(User $user): string
+    {
+        $request = Request::create('/setup/walk/S7.5');
+        $request->setUserResolver(fn () => $user);
+
+        return (string) (new S7_5)->props($request, [])['time'];
+    }
+
+    public function test_the_tiles_and_the_start_of_day_reach_stage_7(): void
+    {
+        $sam = $this->person('sam@example.test');
+        $this->assertSame([], SetupRecipes::tilesOf((string) $sam->id));
+        $this->assertSame(S7_5::DEFAULT_TIME, $this->briefTime($sam));
+
+        $this->actingAs($sam)->postJson('/api/setup/step/S1.5', $this->answers())->assertOk();
+        // The connection cards of stage 7 and the morning brief read the one owner of the answers.
+        $this->assertSame(['calendar_mail', 'community'], SetupRecipes::tilesOf((string) $sam->id));
+        $this->assertSame(app(GetToKnow::class)->tiles((string) $sam->id), SetupRecipes::tilesOf((string) $sam->id));
+        $this->assertSame('06:30', app(GetToKnow::class)->dayStart((string) $sam->id));
+        $this->assertSame('06:30', $this->briefTime($sam));
+
+        // A later save that skips the time and the tiles replaces both.
+        $this->actingAs($sam)->postJson('/api/setup/step/S1.5', ['call' => 'Sam'])->assertOk();
+        $this->assertSame([], SetupRecipes::tilesOf((string) $sam->id));
+        $this->assertNull(app(GetToKnow::class)->dayStart((string) $sam->id));
+        $this->assertSame(S7_5::DEFAULT_TIME, $this->briefTime($sam));
+
+        // Memory off does not change the step state: the tiles and the time are still kept.
+        app(Memories::class)->setEnabled((string) $sam->id, false);
+        $this->actingAs($sam)->postJson('/api/setup/step/S1.5', $this->answers())->assertOk();
+        $this->assertSame(['calendar_mail', 'community'], SetupRecipes::tilesOf((string) $sam->id));
+        $this->assertSame('06:30', $this->briefTime($sam));
+    }
+
+    public function test_a_house_guest_gets_the_short_version(): void
+    {
+        $head = $this->person('head@example.test');
+        $guest = $this->person('guest@example.test');
+        $household = (string) Str::uuid();
+        DB::table('households')->insert(['id' => $household, 'name' => 'Home', 'created_by' => $head->id, 'created_at' => now(), 'updated_at' => now()]);
+        foreach ([[$head, 'head'], [$guest, 'guest']] as [$who, $role]) {
+            DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $household, 'user_id' => $who->id,
+                'role' => $role, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $this->assertSame(GetToKnow::GUEST_QUESTIONS, GetToKnow::questions('house_guest'));
+        $this->assertLessThan(count(GetToKnow::QUESTIONS), count(GetToKnow::GUEST_QUESTIONS));
+        $this->assertNotContains('household', GetToKnow::GUEST_QUESTIONS);
+
+        $this->actingAs($guest)->get('/setup/walk/S1.5')->assertOk()->assertInertia(fn (Assert $p) => $p
+            ->where('interview.questions', GetToKnow::GUEST_QUESTIONS));
+        $this->actingAs($guest)->postJson('/api/setup/step/S1.5', $this->answers())->assertOk();
+        $kept = array_column(app(Memories::class)->all((string) $guest->id, 'kept'), 'text');
+        $this->assertContains('Call me Sam.', $kept);
+        $this->assertContains('Keep quiet from 22:00 to 07:00.', $kept);
+        $this->assertNotContains('I live with Ana and Leo.', $kept);
+        $this->assertNotContains('My day starts at 06:30.', $kept);
+        $this->assertSame([], app(GetToKnow::class)->tiles((string) $guest->id));
+        $this->assertNull(app(GetToKnow::class)->dayStart((string) $guest->id));
+        $this->assertSame('done', (new S1_5)->probe($guest));
+    }
+
+    public function test_the_owner_goes_on_to_s1_5_after_s1_4(): void
+    {
+        $this->assertSame('/setup/walk/S1.5', S1_4::nextAddress());
+        // An operator who switched the shared model off stops the offer: the owner goes home.
+        DB::table('node_assistant_settings')->insert(['id' => (string) Str::uuid(), 'enabled' => false, 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertSame('/workspace', S1_4::nextAddress());
+    }
+
+    public function test_a_new_account_lands_on_s1_5(): void
+    {
+        $engine = $this->createMock(ConstitutionalEngine::class);
+        $engine->method('file')->willReturnCallback(function (string $form, $by, array $payload) {
+            $id = (string) Str::uuid();
+            DB::table('users')->insert(['id' => $id, 'name' => $payload['name'], 'email' => $payload['email'], 'password' => $payload['password_hash'],
+                'created_at' => now(), 'updated_at' => now()]);
+
+            return new EngineResult($form, new AuditEntry, ['user_id' => $id]);
+        });
+        $this->app->instance(ConstitutionalEngine::class, $engine);
+        config(['cga.registration' => 'open']);
+        $form = ['name' => 'Sam', 'email' => 'sam@example.test', 'password' => 'correct horse battery', 'password_confirmation' => 'correct horse battery', 'terms' => true];
+
+        $this->post('/register', $form)->assertRedirect('/setup/walk/S1.5');
+        $this->assertAuthenticated();
+
+        // A carried destination (an invite link) still wins. The bar on that page leads to S1.5.
+        auth()->logout();
+        $this->withSession(['url.intended' => url('/households/abc')])
+            ->post('/register', array_merge($form, ['email' => 'ann@example.test']))->assertRedirect(url('/households/abc'));
+
+        // A box where the operator switched the shared model off sends a new account home.
+        auth()->logout();
+        DB::table('node_assistant_settings')->insert(['id' => (string) Str::uuid(), 'enabled' => false, 'created_at' => now(), 'updated_at' => now()]);
+        $this->post('/register', array_merge($form, ['email' => 'bo@example.test']))->assertRedirect(\App\Support\HomePage::PATH);
     }
 }

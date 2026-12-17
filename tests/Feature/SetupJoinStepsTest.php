@@ -185,7 +185,7 @@ class SetupJoinStepsTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        foreach (['setup_progress', 'node_connections', 'organization_money_plans', 'household_setting_rules', 'peer_refusals', 'join_approval_settings',
+        foreach (['setup_progress', 'node_connections', 'organization_money_plans', 'organization_money_tiles', 'household_setting_rules', 'peer_refusals', 'join_approval_settings',
             'consent_grants', 'consent_entries', 'join_link_events', 'peer_links', 'join_requests', 'own_sync_peers', 'own_sync_conflicts', 'own_sync_fields',
             'folder_share_settings', 'folder_share_logins'] as $table) {
             Schema::dropIfExists($table);
@@ -195,7 +195,7 @@ class SetupJoinStepsTest extends TestCase
             '2026_12_16_120000_create_setup_progress', '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_25_150000_create_node_connections',
             '2026_12_26_120000_peer_contact_times', '2027_01_07_170000_create_folder_shares_and_own_sync', '2026_12_18_110000_create_consent_ledger',
             '2026_12_25_160000_join_approval', '2027_01_05_130000_create_peer_refusals', '2027_01_08_130000_satellite_node',
-            '2027_01_09_160000_create_organization_money_plans'] as $m) {
+            '2027_01_09_160000_create_organization_money_plans', '2027_01_09_140100_create_organization_money_tiles'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
     }
@@ -329,13 +329,23 @@ class SetupJoinStepsTest extends TestCase
         $this->assertSame('started', $plan->status);
         $this->assertNotNull($plan->organization_id);
         $this->assertSame(1, DB::table('organization_money_plans')->count());
+        // The Finish card of the organization reads the tiles from their one owner (W-0787).
+        $tiles = app(\App\Services\Economy\OrgMoneyTiles::class);
+        $this->assertSame(['none'], $tiles->chosen((string) $plan->organization_id));
         // A repeated start with the same name files nothing again (the engine expects one call).
+        $this->save($ann, 'S2.7', array_merge($body, ['tiles' => ['dues', 'outside']]))->assertOk();
+        $this->assertSame(['dues', 'outside'], $tiles->chosen((string) $plan->organization_id));
+        $this->assertSame(['dues', 'outside'], array_column(array_filter($tiles->card((string) $plan->organization_id)['tiles'], fn ($t) => $t['chosen']), 'id'));
         $this->save($ann, 'S2.7', $body)->assertOk();
+        $this->assertSame(['dues', 'sell'], $tiles->chosen((string) $plan->organization_id));
         $this->assertSame(1, DB::table('organization_money_plans')->count());
         $this->assertSame(1, DB::table('organizations')->where('name', 'Elm Bakers')->count());
         $this->assertSame('done', $this->probe(S2_7::class, $ann));
         // A tile that is not on the list is refused.
         $this->save($ann, 'S2.7', ['action' => 'start', 'name' => 'Elm Two', 'type' => 'business', 'tiles' => ['loans']])->assertStatus(422);
+        // One id set: the start card offers the tiles of OrgMoneyTiles, and the old id is refused.
+        $this->assertSame(\App\Services\Economy\OrgMoneyTiles::TILES, \App\Http\Controllers\Organizations\OrganizationController::MONEY_TILES);
+        $this->save($ann, 'S2.7', ['action' => 'start', 'name' => 'Elm Two', 'type' => 'business', 'tiles' => ['outside_payments']])->assertStatus(422);
     }
 
     public function test_s2_7_asks_an_organization_on_this_box_by_its_code(): void

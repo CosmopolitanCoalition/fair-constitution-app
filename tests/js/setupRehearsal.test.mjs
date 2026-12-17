@@ -197,7 +197,7 @@ test('typed sample answers show again after Back', () => {
     assert.equal(withAnswers({ count: 2 }, { count: 'many' }).count, 2);
     assert.deepEqual(withAnswers(sample, answersFor('S1.4', stored)), sample);
     assert.deepEqual(answerLines(answersFor('S1.3', stored)), [
-        { key: 'name', value: 'Sam' }, { key: 'email', value: 'sam@example.org' }, { key: 'extra', value: 'x' },
+        { key: 'name', label: 'Name', value: 'Sam' }, { key: 'email', label: 'Email', value: 'sam@example.org' }, { key: 'extra', label: 'Extra', value: 'x' },
     ]);
     assert.deepEqual(answersFor('S1.3', null), {});
 });
@@ -294,7 +294,7 @@ test('the sheet shows plain words, typed answers, the Downloads card and the sta
         assert.doesNotMatch(text, /"(box, call_host|once|deeper)"/);
         // Typed answers show under the step they were typed on.
         assert.ok(s13.some((el) => el.props['data-typed-answers'] !== undefined));
-        assert.match(text, /"key":"name","value":"Sam"/);
+        assert.match(text, /"key":"Name","value":"Sam"/);
         // S4.1: the sample task, no Downloads card. S5.1: the Downloads card.
         assert.equal(s41.some((el) => el.props['data-downloads'] !== undefined), false);
         assert.ok(s41.some((el) => textOf(el) === 'c_rehearsal.jump_half'));
@@ -379,4 +379,29 @@ test('only a step or a task state in a bar choice is a step action', () => {
     for (const k of ['device', 'speed', 'freeze', 'secure', 'model', 'online', 'variant', 'view']) {
         assert.ok(!keys.includes(k), k);
     }
+});
+
+test('typed answers show as plain words: no raw names, codes, lists or true and false', () => {
+    const lines = answerLines({ locale: 'de', day_start: '06:30', help: ['community', 'calendar_mail'], quiet: { from: '22:00', until: '07:00' }, brief: true, digest: false },
+        { yes: 'Yes', no: 'No', lang: 'en' });
+    assert.deepEqual(lines.map((l) => [l.label, l.value]), [
+        ['Locale', 'German'], ['Day start', '06:30'], ['Help', 'community, calendar mail'], ['Quiet', '22:00, 07:00'], ['Brief', 'Yes'], ['Digest', 'No'],
+    ]);
+    for (const l of lines) {
+        assert.doesNotMatch(l.label, /_/, l.label);
+        assert.doesNotMatch(l.value, /[_{}[\]"]|^(true|false)$/, l.value);
+    }
+    // Without words the defaults are plain too.
+    assert.deepEqual(answerLines({ on: true }), [{ key: 'on', label: 'On', value: 'yes' }]);
+});
+
+test('the kind of a step reads as a plain sentence, not a label and a code word', () => {
+    const cat = JSON.parse(read('resources/js/i18n/locales/en/c_rehearsal.json'));
+    assert.doesNotMatch(cat.card_kind, /Kind:/);
+    for (const kind of ['required', 'offered', 'fixed', 'deeper']) {
+        const text = cat['kind_' + kind];
+        assert.match(text, /^[A-Z][a-z]* .+ /, kind + ': ' + text);
+        assert.notEqual(text.toLowerCase(), kind);
+    }
+    assert.doesNotMatch(cat.kind_fixed, /^Kind|fixed\.?$/);
 });

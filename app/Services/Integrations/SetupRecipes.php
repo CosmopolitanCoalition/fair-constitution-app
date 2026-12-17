@@ -69,9 +69,10 @@ final class SetupRecipes
 
     /**
      * Setup flow wave V2 (W-0781, W-0778): the help tiles of S1.5, in the order the page shows them.
-     * Each recipe names the tiles it serves ("tiles" in setupRecipes.json).
+     * Each recipe names the tiles it serves ("tiles" in setupRecipes.json). The one list is
+     * GetToKnow::TILES.
      */
-    public const TILES = ['calendar_mail', 'home_devices', 'films_music', 'posts_streams', 'phone_texts', 'work_money', 'community'];
+    public const TILES = \App\Services\Assistant\GetToKnow::TILES;
 
     /** The parts of the Connect step a recipe can belong to ("page" in setupRecipes.json). */
     public const PAGES = ['no_account', 'token', 'provider_app', 'devices', 'monitoring', 'reach', 'server_tools'];
@@ -140,50 +141,18 @@ final class SetupRecipes
     }
 
     /**
-     * The help tiles a person chose in S1.5, in their order, or [] when none is stored.
-     * The answer of S1.5 is kept as the summary of the person's step row (setup_progress, step S1.5):
-     * a JSON list or a comma list of tile ids. Unknown words are left out.
+     * The help tiles a person chose in S1.5, in the order of the tiles, or [] when none is stored.
+     * The one reader of the S1.5 answers is GetToKnow (assistant_first_steps.help_tiles).
      *
      * @return list<string>
      */
     public static function tilesOf(?string $userId): array
     {
-        if ($userId === null) {
+        if ($userId === null || $userId === '') {
             return [];
         }
-        $summary = rescue(function () use ($userId) {
-            if (! \Illuminate\Support\Facades\Schema::hasTable('setup_progress')) {
-                return null;
-            }
 
-            return \Illuminate\Support\Facades\DB::table('setup_progress')
-                ->where('scope', 'person')->where('subject', $userId)->where('step_id', 'S1.5')->value('summary');
-        }, null, false);
-
-        return self::parseTiles(is_string($summary) ? $summary : null);
-    }
-
-    /** @return list<string> the known tile ids of a stored S1.5 answer, in order, each once */
-    public static function parseTiles(?string $summary): array
-    {
-        if ($summary === null || trim($summary) === '') {
-            return [];
-        }
-        $decoded = json_decode($summary, true);
-        if (is_array($decoded)) {
-            $words = isset($decoded['tiles']) && is_array($decoded['tiles']) ? $decoded['tiles'] : $decoded;
-        } else {
-            $words = preg_split('/[\s,;]+/', $summary) ?: [];
-        }
-        $out = [];
-        foreach ($words as $word) {
-            $word = is_string($word) ? trim($word) : '';
-            if (in_array($word, self::TILES, true) && ! in_array($word, $out, true)) {
-                $out[] = $word;
-            }
-        }
-
-        return $out;
+        return (array) rescue(fn () => app(\App\Services\Assistant\GetToKnow::class)->tiles($userId), [], false);
     }
 
     /**

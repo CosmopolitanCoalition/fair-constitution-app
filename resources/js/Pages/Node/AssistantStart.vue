@@ -7,16 +7,19 @@
  * shows 'I will remember: ...' with Keep or Skip. The kept answers go to the server in one save
  * through useSetupSubmit (the setup prop); in the rehearsal nothing is saved. The last screen
  * lists what the assistant now knows, with 'Answer the questions again' (the step repeats, design
- * S9.12). Below: try one request, and where to add a model key later.
+ * S9.12). 'Not now' on the greeting marks the step skipped (the same address as the 'Finish
+ * getting started' bar), so the bar does not come back. Below: try one request, and where to add
+ * a model key later.
  *
  * Prop contract of a setup step page: all data arrives through defineProps.
  */
 import { computed, ref } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useSetupSubmit } from '@/composables/useSetupSubmit';
+import { MARK_URL } from '@/lib/finishStartedBar.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 
@@ -55,6 +58,27 @@ function startAgain() {
     showKnown.value = false;
     screen.value = -1;
     again.value = true;
+}
+
+/* 'Not now' on the greeting. A real run marks the step skipped, then goes on. The rehearsal and a
+ * finished step mark nothing. */
+const laterBusy = ref(false), laterError = ref('');
+async function later() {
+    if (laterBusy.value) return;
+    laterError.value = '';
+    if (!rehearsal.value && !props.finished) {
+        laterBusy.value = true;
+        try {
+            const r = await csrfFetch(MARK_URL, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ state: 'skipped' }) }, t);
+            if (!r.ok) throw new Error('mark');
+        } catch {
+            laterError.value = t('c_setuppersonal.bar_failed');
+            return;
+        } finally {
+            laterBusy.value = false;
+        }
+    }
+    router.visit(nextUrl.value);
 }
 
 const tileText = (id) => t(`c_setuppersonal.tile_${id}`);
@@ -153,8 +177,9 @@ async function ask(text) {
                 <p class="muted">{{ t('c_setuppersonal.gtk_count', { n: questions.length }) }}</p>
                 <div class="cluster">
                     <Btn variant="primary" :disabled="busy || !questions.length" @click="screen = 0">{{ t('c_setuppersonal.gtk_start') }}</Btn>
-                    <Link :href="nextUrl" class="btn btn--ghost">{{ t('c_setuppersonal.gtk_later') }}</Link>
+                    <Btn variant="ghost" :disabled="laterBusy" @click="later">{{ t('c_setuppersonal.gtk_later') }}</Btn>
                 </div>
+                <p v-if="laterError" role="alert" class="settings-notice settings-notice--error">{{ laterError }}</p>
             </template>
 
             <!-- One question per screen. -->
