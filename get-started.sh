@@ -1746,8 +1746,16 @@ install_host_units() {
   # W-0797 (lane room): a box with no desktop can still have the room voice and sound.
   # With no terminal the answer is CGA_ROOM_VOICE (yes or no). When that is not set it is
   # CGA_SYSTEM_CHANGES, and when that is not set it is yes. The script says which answer it used.
-  if [ "$device_on" = "0" ] && [ -f "$APP_DIR/scripts/install/room-headless.sh" ]; then
-    if has_tty; then
+  # A box that has the room voice (its service file is there) gets the room setup on EVERY run,
+  # with no question: the answer was given at the install. Voyager 2026-12-17: an update left
+  # the voice loop on the code of the day before and the sound on the wrong output, because
+  # the device control ran and this block was not reached. CGA_ROOM_VOICE=no skips it.
+  local room_have=0
+  [ -f "$user_dir/statecraft-voice.service" ] && room_have=1
+  if [ -f "$APP_DIR/scripts/install/room-headless.sh" ] && { [ "$device_on" = "0" ] || [ "$room_have" = "1" ]; }; then
+    if [ "$room_have" = "1" ]; then
+      case "${CGA_ROOM_VOICE:-yes}" in [Nn]*) ;; *) room_go=1 ;; esac
+    elif has_tty; then
       system_change_ok "$(txt S0_1_units_room_ask "Set up the room voice and sound of this box with no desktop?")" && room_go=1
     else
       room_default="${CGA_ROOM_VOICE:-${CGA_SYSTEM_CHANGES:-yes}}"
@@ -1780,7 +1788,9 @@ install_host_units() {
     fi
     if [ "$screen_go" = "1" ]; then
       SUDO=""; [ "$(id -u)" = "0" ] || SUDO="sudo"
-      $SUDO env KIOSK_YES=1 sh "$APP_DIR/scripts/install-kiosk-display.sh" \
+      # A new interface needs a new page load: the open page asks for files of the build before
+      # (Voyager 2026-12-17: the TV stayed on a blank page after an update).
+      $SUDO env KIOSK_YES=1 KIOSK_RELOAD="${INTERFACE_NEW:-0}" sh "$APP_DIR/scripts/install-kiosk-display.sh" \
         || say "      $(txt S0_1_units_screen_partial "The screen is not fully set up. The lines above say what is left.")"
     fi
   fi
@@ -2085,6 +2095,7 @@ build_interface() {
   interface_caps
   if run_interface_build; then
     rm -f public/hot   # a stale dev-server marker would send browsers to :5173
+    INTERFACE_NEW=1
     say "  $(txt S0_1_build_swapped "The new interface is in place. The pages kept the old interface until the build was complete.")"
     return 0
   fi
@@ -2094,6 +2105,7 @@ build_interface() {
   interface_caps
   if run_interface_build; then
     rm -f public/hot
+    INTERFACE_NEW=1
     docker compose start horizon scheduler etl >/dev/null 2>&1 || true
     say "  $(txt S0_1_build_swapped "The new interface is in place. The pages kept the old interface until the build was complete.")"
     return 0

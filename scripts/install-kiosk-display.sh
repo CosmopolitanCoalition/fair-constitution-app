@@ -447,6 +447,11 @@ elif [ -n "$CHANGED" ]; then
   if systemctl restart statecraft-kiosk.service; then say "$(txt S0_1_kiosk_restarted "A screen file changed, so the screen is started again.")"; started=1
   else not_done "the screen could not be started again. Run: sudo systemctl restart statecraft-kiosk"
   fi
+elif [ "${KIOSK_RELOAD:-0}" = "1" ]; then
+  r0=$(systemctl show -p NRestarts --value statecraft-kiosk.service 2>/dev/null || true)
+  if systemctl restart statecraft-kiosk.service; then say "$(txt S0_1_kiosk_reloaded "The interface is new, so the screen is started again to load it.")"; started=1
+  else not_done "the screen could not be started again. Run: sudo systemctl restart statecraft-kiosk"
+  fi
 else
   say "$(txt S0_1_kiosk_runs "The screen runs. It is not started again.")"
 fi
