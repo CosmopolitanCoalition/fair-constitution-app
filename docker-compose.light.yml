@@ -229,6 +229,11 @@ services:
       - ${MEDIA_DIR:-./data/media}:/var/www/html/public/media/Subjects
     environment:
       <<: *app-env
+      # The clock (app/Console/Commands/ClockTickCommand.php). Empty means the default.
+      CGA_CLOCK_TICK_SECONDS: ${CGA_CLOCK_TICK_SECONDS:-}
+      CGA_CLOCK_PROCESSES: ${CGA_CLOCK_PROCESSES:-}
+      CGA_MEM_CLOCK_BASE_MB: ${CGA_MEM_CLOCK_BASE_MB:-}
+      CGA_MEM_CLOCK_MB_PER_PROCESS: ${CGA_MEM_CLOCK_MB_PER_PROCESS:-}
     depends_on:
       postgres:
         condition: service_healthy

@@ -701,7 +701,7 @@ configure_host_memory() {
     # THE CLOCK NEED, from its real process count (scripts/install/light_lib.sh, cga_sched_need_mb
     # holds the count and the measurement). The clock keeps one live tick, and no entry gets a
     # second copy while its first copy lives, so the count is bounded: the clock itself, the
-    # tick, two branches of the tick, and one process for each entry that keeps a process of its
+    # tick, four branches of the tick (CGA_CLOCK_BRANCHES), and one process for each entry that keeps a process of its
     # own (->ownProcess() in routes/console.php, the engine pumps) in the busiest minute. Its
     # FLOOR is 4 processes: the clock, the tick, one branch and one process of its own. One
     # process is CGA_MEM_CLOCK_MB_PER_PROCESS (64: 56 MB measured, with room).
@@ -715,7 +715,9 @@ configure_host_memory() {
       sched_bg=$(grep -c -- '->ownProcess()' routes/console.php 2>/dev/null || echo 6)
     fi
     [ "$sched_bg" -ge 1 ] 2>/dev/null || sched_bg=6
-    need_scheduler=$(( sched_base + (sched_bg + 4) * sched_per ))
+    sched_branches="${CGA_CLOCK_BRANCHES:-$(get_env CGA_CLOCK_BRANCHES | sed 's/#.*//' | tr -d '[:space:]')}"
+    [ "${sched_branches:-0}" -ge 1 ] 2>/dev/null || sched_branches=4
+    need_scheduler=$(( sched_base + (sched_bg + 2 + sched_branches) * sched_per ))
     floor_scheduler=$(( sched_base + 4 * sched_per ))
     # THE DATABASE NEED grows with what the database holds: its floor (the headroom law) plus
     # CGA_MEM_PG_NEED_MB_PER_GB for each GB on disk, read from the database. When the size cannot

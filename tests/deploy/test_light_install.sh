@@ -10,7 +10,7 @@
 #                         get the full one (the bound is the full set's need over the budget).
 #                         Until 2026-12-16 an 8 GB host got the light install: the plan gave the
 #                         clock a need of 3 GB and more. The clock now holds one live tick and
-#                         its true need is 704 MB, so the full set fits an 8 GB host.
+#                         its true need is 832 MB, so the full set fits an 8 GB host.
 #   (2) override          CGA_INSTALL_MODE=full|light decides.
 #   (3) checksums         a listed file with the right checksum passes; a changed file and an
 #                         unlisted file are refused.
@@ -53,8 +53,8 @@ for mb in 8192 16384; do
 done
 need=$(cga_full_need_mb 8192 6 6)
 # postgres 1024, queue 128 + 17 x 64 + 384, app 128, etl 96, cache 256, queue store 480,
-# matrix 160, clock 64 + 10 x 64, login 128, web server 32.
-assert_eq "the full need of an 8 GB host" "$need" "4608"
+# matrix 160, clock 64 + 12 x 64, login 128, web server 32.
+assert_eq "the full need of an 8 GB host" "$need" "4736"
 assert_eq "the bound is the need over the budget" "$(cga_light_bound_mb 8192 80 6 6)" "$(( need * 100 / 80 ))"
 assert_eq "the counts read from the code give the same choice" "$(cd "$REPO" && CGA_INSTALL_MODE='' cga_install_mode 8192 80)" full
 

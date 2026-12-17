@@ -594,13 +594,17 @@ function Configure-HostMemory {
     if ($needHorizon -lt $floorHorizon) { $needHorizon = $floorHorizon }
     # The clock need, from its real process count (the same rule as get-started.sh; the count and
     # the measurement are in scripts/install/light_lib.sh, cga_sched_need_mb): the clock itself,
-    # the tick, two branches of the tick, and one process for each entry with a process of its
+    # the tick, four branches of the tick (CGA_CLOCK_BRANCHES), and one process for each entry with a process of its
     # own in the busiest minute. The floor is 4 processes. One process is 64 MB (56 MB measured).
     $schedBase = Get-Tun 'CGA_MEM_CLOCK_BASE_MB' 64
     $schedPer  = Get-Tun 'CGA_MEM_CLOCK_MB_PER_PROCESS' 64
     if ($schedPer -lt 1) { $schedPer = 64 }
     $bg = [int](Get-SchedulePeak 'routes/console.php'); if ($bg -lt 1) { $bg = 6 }
-    $needScheduler  = $schedBase + ($bg + 4) * $schedPer
+    $schedBranches = 0
+    $brText = [Environment]::GetEnvironmentVariable('CGA_CLOCK_BRANCHES')
+    if (-not $brText) { $brText = ((Get-EnvValue 'CGA_CLOCK_BRANCHES') -replace '#.*$', '').Trim() }
+    if (-not [int]::TryParse("$brText", [ref]$schedBranches) -or $schedBranches -lt 1) { $schedBranches = 4 }
+    $needScheduler  = $schedBase + ($bg + 2 + $schedBranches) * $schedPer
     $floorScheduler = $schedBase + 4 * $schedPer
     # The database need grows with what the database holds (the same rule as get-started.sh).
     $floorPg  = 1024
@@ -938,7 +942,7 @@ if ($Rederive) {
 function Get-FullNeedMb([int]$hostMb, [int]$sups, [int]$bg) {
     $master = [int][math]::Max(64, [math]::Min(256, [math]::Floor($hostMb * 16 / 1024)))
     $needHorizon = $master + ($sups + 2 * $sups - 1) * 64 + 2 * (256 - 64)
-    $needScheduler = 64 + ($bg + 4) * 64
+    $needScheduler = 64 + ($bg + 6) * 64
     return 1024 + $needHorizon + 128 + 96 + 256 + 480 + 160 + $needScheduler + 128 + 32
 }
 function Get-InstallKind {

@@ -221,7 +221,7 @@ NEED_HZ=$(( MASTER + (SUPS + 2 * SUPS - 1) * 64 + 2 * 192 ))
 assert_eq       "exit 0"                      "$RC" "0"
 assert_ge       "MEM_HORIZON holds the Horizon need" "$(env_mb "$WS/.env" MEM_HORIZON)" "$NEED_HZ"
 assert_ge       "the login service holds its need"  "$(env_mb "$WS/.env" MEM_MAS)" "128"
-assert_ge       "the clock holds its need (64 + 10 x 64)" "$(env_mb "$WS/.env" MEM_SCHEDULER)" "704"
+assert_ge       "the clock holds its need (64 + 12 x 64)" "$(env_mb "$WS/.env" MEM_SCHEDULER)" "832"
 grep -qE "Every part gets its (need|full share)" "$WS/out.log" && pass "says the needs are kept" || fail "says the needs are kept"
 assert_absent   "no donor, no restoration"    "$WS/out.log" "gives up"
 BUDGET=$(( 15990 * 80 / 100 ))
@@ -351,9 +351,9 @@ assert_ge       "the database cap is above the clock cap" "$V_PG" "$(( V_SC + 1 
 assert_ge       "the clock cap holds its start need" "$V_SC" "320"
 assert_contains "the table row shows the true start need" "$WS/out.log" "$(printf '%-22s %7s' 'background jobs' "$HZ_FLOOR")"
 # Until 2026-12-16 the plan gave the clock a need above 3 GB and this box was short. The clock
-# now keeps one live tick; its need is 64 + 10 x 64 = 704 MB and every part gets its need.
-assert_eq       "the clock gets its full need" "$V_SC" "704"
-assert_contains "the table row shows the clock's floor, need and cap" "$WS/out.log" "$(printf '%-22s %7s %7s %7s' 'clock' 320 704 704)"
+# now keeps one live tick; its need is 64 + 12 x 64 = 832 MB and every part gets its need.
+assert_eq       "the clock gets its full need" "$V_SC" "832"
+assert_contains "the table row shows the clock's floor, need and cap" "$WS/out.log" "$(printf '%-22s %7s %7s %7s' 'clock' 320 832 832)"
 assert_contains "every part gets its need"    "$WS/out.log" "Every part gets its need."
 assert_absent   "no shortfall is stated"      "$WS/out.log" "are larger than the budget"
 assert_absent   "no part is turned off"       "$WS/.env" "CGA_SCALE_HORIZON=0"

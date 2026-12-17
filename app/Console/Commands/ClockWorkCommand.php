@@ -21,13 +21,20 @@ use Symfony\Component\Process\Process;
  * holds its handle, so there is no lock, no file and no timer that can be wrong. A tick that
  * died leaves nothing behind. A minute that is not started writes one log line.
  *
+ * A minute that is not started is not lost. The clock keeps the oldest such minute and gives it
+ * to the next tick (--since) with the minute of that tick (--minute). The tick then runs every
+ * entry that was due in any of those minutes, one time. So an entry that is due in one minute
+ * of the day (a nightly copy at 02:10) runs late and is not dropped. The tick reads its minute
+ * from the clock and not from its own start time, so a slow PHP start does not move it.
+ *
  * Why here and not as a guard at the top of the run: a guard inside the run needs a full PHP
  * start in every minute only to find that it must not run, and it needs a note on disk of who
  * runs. The parent already knows.
  *
- * When the kernel stopped a program of this container for memory, the clock ends with code 137.
- * Docker then starts the container again, clean, and the installer's restart check names it.
- * CGA_CLOCK_RESTART_ON_MEMORY_KILL=0 switches that off.
+ * When the kernel stopped a program of this container for memory, the clock writes one line and
+ * keeps running. It does not end: the end of the clock would stop every engine pump of the
+ * container for an event outside the pumps. A program that was stopped holds no guard (the
+ * guard is its process), so its entry starts again at its next time with nothing to clean.
  */
 class ClockWorkCommand extends Command
 {
@@ -40,6 +47,9 @@ class ClockWorkCommand extends Command
 
     /** The minute (Unix time) in which the live tick started. */
     protected ?int $tickMinute = null;
+
+    /** The oldest minute that got no tick since the last tick started. */
+    protected ?int $missedSince = null;
 
     /** The last minute this command looked at. */
     protected ?int $lastMinute = null;
@@ -91,15 +101,15 @@ class ClockWorkCommand extends Command
         }
         $this->lastMinute = $minute;
 
-        if ($this->memoryKilled()) {
-            $this->say('The kernel stopped a program of the clock for memory. The clock ends now. Docker starts it again.');
-
-            return 137;
+        $kills = $this->newMemoryKills();
+        if ($kills > 0) {
+            $this->say(sprintf('The kernel stopped %d of the programs of the clock for memory in the last minute. The clock keeps running. Each stopped entry starts again at its next time. See the memory plan:  ./get-started.sh --show-memory', $kills));
         }
 
         if ($this->tick !== null) {
+            $this->missedSince ??= $minute;
             $this->say(sprintf(
-                'The clock did not start the %s run. The %s run still lives (process %d, %d seconds).',
+                'The clock did not start the %s run. The %s run still lives (process %d, %d seconds). The next run starts the entries of this minute.',
                 date('H:i', $minute),
                 date('H:i', (int) $this->tickMinute),
                 (int) $this->tick->getPid(),
@@ -109,8 +119,9 @@ class ClockWorkCommand extends Command
             return null;
         }
 
-        $this->tick = $this->startTick();
+        $this->tick = $this->startTick($minute, $this->missedSince ?? $minute);
         $this->tickMinute = $minute;
+        $this->missedSince = null;
 
         return null;
     }
@@ -121,10 +132,13 @@ class ClockWorkCommand extends Command
         return $this->tick !== null && $this->tick->isRunning();
     }
 
-    /** Starts the run of this minute as a child process. A test puts its own process here. */
-    protected function startTick(): Process
+    /**
+     * Starts the run of this minute as a child process. $since is the oldest minute that got no
+     * run (the same as $minute when none was missed). A test puts its own process here.
+     */
+    protected function startTick(int $minute, int $since): Process
     {
-        $process = new Process([PHP_BINARY, 'artisan', 'clock:tick'], base_path(), null, null, null);
+        $process = new Process([PHP_BINARY, 'artisan', 'clock:tick', '--minute='.$minute, '--since='.$since], base_path(), null, null, null);
         $process->start();
 
         return $process;
@@ -157,14 +171,17 @@ class ClockWorkCommand extends Command
         }
     }
 
-    protected function memoryKilled(): bool
+    /** The number of programs of this container the kernel stopped for memory since the last look. */
+    protected function newMemoryKills(): int
     {
-        if (getenv('CGA_CLOCK_RESTART_ON_MEMORY_KILL') === '0' || $this->memoryKills === null) {
-            return false;
-        }
         $now = $this->readMemoryKills();
+        if ($now === null) {
+            return 0;
+        }
+        $new = $this->memoryKills === null ? 0 : max(0, $now - $this->memoryKills);
+        $this->memoryKills = $now;
 
-        return $now !== null && $now > $this->memoryKills;
+        return $new;
     }
 
     /**

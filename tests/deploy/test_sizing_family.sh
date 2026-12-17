@@ -50,9 +50,9 @@
 #                at a 1089 MB cap, which was above the old floor of master + 2 x sups x 64.)
 #   app          128                         128
 #   etl          96                          96
-#   scheduler    64 + 4 x 64                 64 + 64 x (peak entries with a process of their own + 4)
+#   scheduler    64 + 4 x 64                 64 + 64 x (peak entries with a process of their own + 6)
 #                (the clock: one live tick, no second copy of an entry. The floor is the clock,
-#                the tick, one branch and one process of its own. The need adds a second branch
+#                the tick, one branch and one process of its own. The need holds four branches
 #                and every ->ownProcess() entry of the busiest minute. 64 MB a process: 56 MB
 #                measured on Voyager 2026-12-16.)
 #   redis cache  128                         256
@@ -92,7 +92,7 @@ clampi() { local v=$1; (( v < $2 )) && v=$2; (( v > $3 )) && v=$3; echo "$v"; }
 
 SUPS="$(grep -cE "^        'supervisor-[a-z0-9-]+' => \[" "$REPO/config/horizon.php")"
 PEAK="$(cga_sched_peak "$REPO/routes/console.php")"
-NEED_SCHED=$(( 64 + (PEAK + 4) * 64 ))
+NEED_SCHED=$(( 64 + (PEAK + 6) * 64 ))
 FLOOR_SCHED=$(( 64 + 4 * 64 ))
 
 # Pure arithmetic, result in R (no subshell: a fork costs ~40 ms under Git Bash on Windows).
@@ -410,7 +410,8 @@ PHP
 got="$(cga_sched_peak "$SAMPLE")"
 [[ "$got" == 6 ]] && ok || breach "D1: the sample peak is '$got', want 6"
 [[ "$(grep -c -- '->ownProcess()' "$SAMPLE")" == 10 ]] && ok || breach "D1: the sample does not hold 10 lines with a process of their own"
-[[ "$(cga_sched_need_mb 6 64 64)" == 704 ]] && ok || breach "D1: the clock need of a peak of 6 is not 704"
+[[ "$(cga_sched_need_mb 6 64 64)" == 832 ]] && ok || breach "D1: the clock need of a peak of 6 is not 832"
+[[ "$(CGA_CLOCK_BRANCHES=2 cga_sched_need_mb 6 64 64)" == 704 ]] && ok || breach "D1: CGA_CLOCK_BRANCHES=2 does not give a clock need of 704"
 [[ "$(cga_sched_floor_mb 64 64)" == 320 ]] && ok || breach "D1: the clock floor is not 320"
 # The normal count of the sample: 3 + 3 for each of the 9 own entries (the comment h is not one)
 # + 2 others (g, l) = 32.

@@ -16,7 +16,8 @@ services:
     # limit moves its memory to the host swap, gigabytes of it, and the whole box slows down
     # (Voyager 2026-12-16). CGA_MEMSWAP in .env is the one override for every part: one size,
     # memory plus swap, that each part may reach (for example 8g). It must not be smaller than
-    # the largest mem_limit, or Docker does not start that part. The installed Compose (2.26)
+    # the largest mem_limit, or Docker does not start that part. The map-data part (etl) does
+    # not read it: see ETL_MEMSWAP_LIMIT there. The installed Compose (2.26)
     # takes a size here and not -1. The bound needs a kernel that bounds swap: the installer
     # says so when this box does not ("docker info" prints "No swap limit support").
     memswap_limit: ${CGA_MEMSWAP:-${MEM_APP:-1g}}
@@ -788,10 +789,13 @@ services:
       CGA_CLI_OPCACHE: ${CGA_CLI_OPCACHE:-0}
       # The clock (app/Console/Commands/ClockWorkCommand.php). Empty means the default.
       # CGA_CLOCK_TICK_SECONDS: the seconds of a minute the tick may wait for its entries (54).
-      # CGA_CLOCK_RESTART_ON_MEMORY_KILL=0: the clock keeps running after the kernel stopped
-      # one of its programs for memory (default: it ends and Docker starts it again).
+      # CGA_CLOCK_PROCESSES: the PHP processes the clock may hold at one time. Default: derived
+      # from the memory limit of this container (the limit less CGA_MEM_CLOCK_BASE_MB, over
+      # CGA_MEM_CLOCK_MB_PER_PROCESS, the two sizes the installer plans the clock with).
       CGA_CLOCK_TICK_SECONDS: ${CGA_CLOCK_TICK_SECONDS:-}
-      CGA_CLOCK_RESTART_ON_MEMORY_KILL: ${CGA_CLOCK_RESTART_ON_MEMORY_KILL:-}
+      CGA_CLOCK_PROCESSES: ${CGA_CLOCK_PROCESSES:-}
+      CGA_MEM_CLOCK_BASE_MB: ${CGA_MEM_CLOCK_BASE_MB:-}
+      CGA_MEM_CLOCK_MB_PER_PROCESS: ${CGA_MEM_CLOCK_MB_PER_PROCESS:-}
     # ONE live tick each minute. Laravel's own schedule worker started a new run every minute beside the
     # runs that still lived; under load they stacked without end (Voyager 2026-12-16: 332
     # processes, the box stopped answering). clock:work starts no run while the run before lives.
@@ -844,7 +848,12 @@ services:
     # plain restart. `docker inspect ${CONTAINER_PREFIX:-fc}_etl --format '{{.HostConfig.Memory}}'`
     # reports the bound value; 0 = uncapped.
     mem_limit: ${ETL_MEM_LIMIT:-0}
-    memswap_limit: ${CGA_MEMSWAP:-${ETL_MEM_LIMIT:-0}}
+    # This part does NOT read CGA_MEMSWAP. Its memory limit is 0 (no limit) by default and in
+    # the open profile of the installer, and Docker refuses a swap bound on a part with no
+    # memory limit ("You should always set the Memory limit when using Memoryswap limit"), so
+    # the part would not start. ETL_MEMSWAP_LIMIT is its own bound (memory plus swap). Set it
+    # only together with ETL_MEM_LIMIT, and not below it.
+    memswap_limit: ${ETL_MEMSWAP_LIMIT:-${ETL_MEM_LIMIT:-0}}
     oom_score_adj: 500
     volumes:
       - ./scripts/etl:/etl                 # your python scripts

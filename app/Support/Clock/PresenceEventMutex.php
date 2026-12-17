@@ -6,6 +6,7 @@ use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\EventMutex;
 use Illuminate\Contracts\Cache\Factory as Cache;
+use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Support\Str;
 
 /**
@@ -37,19 +38,31 @@ class PresenceEventMutex implements EventMutex
 
     public function create(Event $event)
     {
-        if ($this->held($event)) {
-            return false;
-        }
         $key = $this->key($event);
         $store = $this->cache->store($this->store);
-        // What is there now belongs to a holder that is gone.
-        $store->forget($key);
+        // Check, remove and write are three steps. Two starters that both saw "not held" could
+        // both win. Where the store has locks, one short lock makes the three steps one. It is
+        // held for the length of these lines only. Its expiry (10 seconds) frees it when its
+        // holder was killed inside them. A starter that does not get it does not start.
+        $lock = $store->getStore() instanceof LockProvider ? $store->lock($key.':take', 10) : null;
+        if ($lock !== null && ! $lock->get()) {
+            return false;
+        }
+        try {
+            if ($this->held($event)) {
+                return false;
+            }
+            // What is there now belongs to a holder that is gone.
+            $store->forget($key);
 
-        return (bool) $store->add($key, [
-            'box' => $this->box(),
-            'pid' => $this->presence->selfPid(),
-            'start' => $this->presence->startOf($this->presence->selfPid()),
-        ], max(60, (int) $event->expiresAt * 60));
+            return (bool) $store->add($key, [
+                'box' => $this->box(),
+                'pid' => $this->presence->selfPid(),
+                'start' => $this->presence->startOf($this->presence->selfPid()),
+            ], max(60, (int) $event->expiresAt * 60));
+        } finally {
+            $lock?->release();
+        }
     }
 
     public function exists(Event $event)

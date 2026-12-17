@@ -155,11 +155,18 @@ cga_sched_peak() {
 # busiest moment in normal work:
 #   1  the clock itself (clock:work), always there
 #   1  the tick of the minute (clock:tick)
-#   2  branches of the tick: the entry the tick waits for, and the one entry that lives for
-#      most of the minute (timers:fire)
+#   4  branches of the tick (CGA_CLOCK_BRANCHES): the entry the tick waits for, the one entry
+#      that lives for most of the minute (timers:fire), and two entries that live longer than
+#      their minute. The schedule holds entries that run for minutes (the nightly copies
+#      backup:matrix at 02:10 and backup:files at 02:40, the hourly backup:people, backup:deliver
+#      and replication:run), and two of them can live at one time. The 4 is a reading of the
+#      schedule and not a measurement of a loaded box.
 #   +  one for each entry with a process of its own in the peak minute (<peak>, the engine pumps)
 # No entry gets a second copy while its first copy lives, and no second tick starts while the
-# first lives, so the count does not grow with time.
+# first lives, so the count does not grow with time. The tick holds the count inside the
+# memory limit by itself: it starts a branch only while the limit has room for one more process
+# of this size and for every engine pump that is switched on (ClockTickCommand, THE ROOM). So a
+# limit below this need gives a slower small lane and not a kill for memory.
 # The size of one process: measured on Voyager 2026-12-16, PHP 8.4 with Laravel started holds
 # 56 MB with the command-line code cache off (the default), or 28 MB private and 38 MB shared
 # with it on. 64 MB is that with room to work, the same figure the queue uses. The base is the
@@ -167,7 +174,9 @@ cga_sched_peak() {
 # measured), with room. CGA_MEM_CLOCK_BASE_MB and CGA_MEM_CLOCK_MB_PER_PROCESS set the two sizes.
 cga_sched_need_mb() {
   local base="${2:-${CGA_MEM_CLOCK_BASE_MB:-64}}" per="${3:-${CGA_MEM_CLOCK_MB_PER_PROCESS:-64}}"
-  printf '%s' $(( base + ($1 + 4) * per ))
+  local branches="${CGA_CLOCK_BRANCHES:-4}"
+  [ "$branches" -ge 1 ] 2>/dev/null || branches=4
+  printf '%s' $(( base + ($1 + 2 + branches) * per ))
 }
 
 # cga_sched_floor_mb [base_mb] [mb_per_process]
