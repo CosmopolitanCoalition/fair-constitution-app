@@ -10,6 +10,8 @@
  * and lists every step, done steps included, so any step can be opened again.
  * The server decides which rows a person sees: the owner gets the box rows and own rows, any other
  * person own rows only.
+ * The Downloads card (design S4.3) shows inside this card for a person whose rows hold the
+ * downloads step, and only while a download is listed.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -17,6 +19,7 @@ import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import CheckInDaysRow from '@/Components/Setup/CheckInDaysRow.vue'; // lane stage8: S8.4 check-in days
 import WalletDaysRow from '@/Components/Setup/WalletDaysRow.vue'; // lane personal: S8.4a wallet days left
+import DownloadsCard from '@/Components/Setup/DownloadsCard.vue'; // lane data: S4.3 the long tasks
 
 const props = defineProps({
     /** The answer of GET /api/setup/steps. Null: the card fetches it. */
@@ -66,6 +69,8 @@ const open = computed(() => (props.all
 /* The steps a stage lists: every step that is not done. Skipped and parked steps stay listed.
    The overview lists every step. */
 const listed = (stage) => (stage.steps ?? []).filter((step) => props.all || step.state !== 'done');
+/* The downloads step is a box row: the server lists it for the owner of a box with the community part. */
+const showsDownloads = computed(() => stages.value.some((stage) => (stage.steps ?? []).some((step) => step.id === 'S4.3')));
 const markable = (step) => step.state === 'not_started' && (step.kind === 'offered' || step.kind === 'deeper');
 
 async function mark(step, state) {
@@ -90,6 +95,7 @@ async function mark(step, state) {
         <p v-if="answer.continue"><Link :href="answer.continue" class="btn btn--primary">{{ t('c_setupcard.card_continue') }}</Link></p>
         <CheckInDaysRow />
         <WalletDaysRow />
+        <DownloadsCard v-if="showsDownloads" quiet />
         <ol class="finish-stages" :aria-label="t('c_setupcard.card_stages')">
             <li v-for="stage in stages" :key="stage.id" class="finish-stage" :data-stage="stage.id" :data-state="stage.state">
                 <div class="finish-stage-head">

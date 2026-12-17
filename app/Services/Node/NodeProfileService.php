@@ -25,17 +25,31 @@ class NodeProfileService
     }
 
     /**
+     * The kits of a saved list, in the fixed order, with Individual always on. Reads no table:
+     * a caller that needs only the kits (NodeKits, on most requests) asks this, not normalize(),
+     * so the default community mode is not looked up for an answer nobody reads (wave V7).
+     *
+     * @param  array<int, mixed>|null  $hosted
+     * @return list<string>
+     */
+    public function hosted(?array $hosted): array
+    {
+        $hosted = array_values(array_unique(array_filter((array) $hosted, fn ($k) => in_array($k, self::KITS, true))));
+        if (! in_array('individual', $hosted, true)) {
+            array_unshift($hosted, 'individual');
+        }
+
+        return array_values(array_intersect(self::KITS, $hosted));
+    }
+
+    /**
      * @param  array<int, mixed>|null  $hosted
      * @param  array<string, mixed>|null  $scopes
      * @return array{hosted: list<string>, scopes: array<string, array<string, string>>}
      */
     public function normalize(?array $hosted, ?array $scopes): array
     {
-        $hosted = array_values(array_unique(array_filter((array) $hosted, fn ($k) => in_array($k, self::KITS, true))));
-        if (! in_array('individual', $hosted, true)) {
-            array_unshift($hosted, 'individual');
-        }
-        $hosted = array_values(array_intersect(self::KITS, $hosted));
+        $hosted = $this->hosted($hosted);
 
         $out = [];
         foreach ($hosted as $kit) {

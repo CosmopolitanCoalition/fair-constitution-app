@@ -251,7 +251,7 @@ class PrebuiltCommunityDataTest extends TestCase
 
     // ── The copy from a linked node ends with the acceptance ────────────────────────────
 
-    private function finishedCopy(MapAcceptanceService $acceptance): array
+    private function finishedCopy(MapAcceptanceService $acceptance, ?callable $whileCopying = null): array
     {
         $server = (string) Str::uuid();
         DB::table('federation_peers')->insert(['id' => (string) Str::uuid(), 'server_id' => $server, 'name' => 'Oak',
@@ -260,7 +260,10 @@ class PrebuiltCommunityDataTest extends TestCase
         DB::table('map_source_requests')->insert(['id' => $id, 'server_id' => $server, 'node_name' => 'Oak', 'state' => 'copying',
             'rows_copied' => 0, 'steps' => 0, 'started_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         $drain = \Mockery::mock(FoundationDrainService::class);
-        $drain->shouldReceive('drainTable')->andReturnUsing(function () {
+        $drain->shouldReceive('drainTable')->andReturnUsing(function () use ($whileCopying, $id) {
+            if ($whileCopying !== null) {
+                $whileCopying($id);
+            }
             $cursor = new FoundationSyncCursor;
             $cursor->forceFill(['status' => FoundationSyncCursor::STATUS_COMPLETE, 'rows_applied' => 3, 'total_rows' => 3]);
 
@@ -309,6 +312,22 @@ class PrebuiltCommunityDataTest extends TestCase
         $this->assertSame((string) $row->server_id, MapSourceCopy::unfinishedFrom());
     }
 
+    public function test_a_copy_beside_a_map_that_is_accepted_already_ends_done(): void
+    {
+        // 'A build runs' and 'a halted build goes on' are answered only when the map is accepted already.
+        foreach ([MapAcceptanceResult::ALREADY_LIVE, MapAcceptanceResult::RESUMED] as $outcome) {
+            DB::table('map_source_requests')->delete();
+            $acceptance = \Mockery::mock(MapAcceptanceService::class);
+            $acceptance->shouldReceive('accept')->once()->andReturn(new MapAcceptanceResult($outcome));
+            [, $row] = $this->finishedCopy($acceptance);
+
+            $this->assertSame('done', $row->state, $outcome);
+            $this->assertNull($row->reason, $outcome);
+            $this->assertSame($outcome, $row->acceptance);
+            $this->assertNotNull($row->accepted_at, $outcome);
+        }
+    }
+
     public function test_an_acceptance_that_throws_leaves_the_copy_failed(): void
     {
         $acceptance = \Mockery::mock(MapAcceptanceService::class);
@@ -320,6 +339,61 @@ class PrebuiltCommunityDataTest extends TestCase
         $this->assertSame('error', $row->acceptance);
     }
 
+    public function test_a_copy_stopped_during_its_last_step_is_not_accepted_and_can_go_on(): void
+    {
+        $stop = fn (string $id) => DB::table('map_source_requests')->where('id', $id)->where('state', 'copying')
+            ->update(['state' => 'stopped', 'reason' => 'stopped_by_operator', 'finished_at' => now()]);
+        $acceptance = \Mockery::mock(MapAcceptanceService::class);
+        $acceptance->shouldReceive('accept')->never();
+        // The operator stops the request while the step copies its last pages.
+        [$more, $row] = $this->finishedCopy($acceptance, $stop);
+
+        $this->assertFalse($more);
+        $this->assertSame('stopped', $row->state);
+        $this->assertNull($row->accepted_at);
+        $this->assertNull($row->acceptance);
+        $this->assertSame(1, (int) $row->steps, 'the progress of the step is written');
+        $this->assertGreaterThan(0, (int) $row->rows_copied);
+        // The map is not accepted, so the copy can go on from the same node.
+        $this->assertSame((string) $row->server_id, app(\App\Services\Node\MapSources::class)->resumeFrom());
+
+        // The new request goes on: every table is complete, and the map is accepted now.
+        $again = (string) Str::uuid();
+        DB::table('map_source_requests')->insert(['id' => $again, 'server_id' => $row->server_id, 'node_name' => 'Oak', 'state' => 'requested',
+            'rows_copied' => 0, 'steps' => 0, 'created_at' => now()->addSecond(), 'updated_at' => now()]);
+        $accepts = \Mockery::mock(MapAcceptanceService::class);
+        $accepts->shouldReceive('accept')->once()->andReturn(new MapAcceptanceResult(MapAcceptanceResult::ACCEPTED));
+        $this->app->instance(MapAcceptanceService::class, $accepts);
+        $drain = \Mockery::mock(FoundationDrainService::class);
+        $drain->shouldReceive('drainTable')->andReturnUsing(fn () => (new FoundationSyncCursor)->forceFill(['status' => FoundationSyncCursor::STATUS_COMPLETE, 'rows_applied' => 3, 'total_rows' => 3]));
+        $this->app->instance(FoundationDrainService::class, $drain);
+        $this->app->forgetInstance(MapSourceCopy::class);
+        $this->assertFalse(app(MapSourceCopy::class)->step($again));
+        $done = DB::table('map_source_requests')->where('id', $again)->first();
+        $this->assertSame('done', $done->state);
+        $this->assertSame('accepted', $done->acceptance);
+    }
+
+    public function test_a_stop_that_arrives_while_the_map_is_accepted_leaves_no_stopped_request_beside_an_accepted_map(): void
+    {
+        $acceptance = \Mockery::mock(MapAcceptanceService::class);
+        // The stop arrives after the last check, while the acceptance runs. The map is accepted.
+        $acceptance->shouldReceive('accept')->once()->andReturnUsing(function () {
+            DB::table('map_source_requests')->where('state', 'copying')
+                ->update(['state' => 'stopped', 'reason' => 'stopped_by_operator', 'finished_at' => now()]);
+
+            return new MapAcceptanceResult(MapAcceptanceResult::ACCEPTED);
+        });
+        [$more, $row] = $this->finishedCopy($acceptance);
+
+        $this->assertFalse($more);
+        $this->assertSame('done', $row->state, 'the request stays stopped although the map is accepted');
+        $this->assertNull($row->reason);
+        $this->assertSame('accepted', $row->acceptance);
+        $this->assertNotNull($row->accepted_at);
+        $this->assertNull(MapSourceCopy::unfinishedFrom());
+    }
+
     // ── The wizard on a personal box ─────────────────────────────────────────────────────
 
     public function test_steps_zero_and_one_pass_with_no_question_on_a_personal_box(): void
@@ -327,6 +401,8 @@ class PrebuiltCommunityDataTest extends TestCase
         $owner = $this->personalBox();
         $this->actingAs($owner);
 
+        // The owner's answer on S4.1 records the two steps (S4_1::save calls this).
+        $this->assertTrue(app(SetupController::class)->recordSilentFoundation()['ok']);
         $this->get('/setup/step/0')->assertRedirect('/setup/step/2');
         $settings = InstanceSettings::query()->firstOrFail();
         $this->assertSame($this->earth, $settings->cosmic_address_id);
@@ -346,6 +422,73 @@ class PrebuiltCommunityDataTest extends TestCase
         $again = app(SetupController::class)->recordSilentFoundation();
         $this->assertTrue($again['ok']);
         $this->assertSame([], $again['recorded']);
+    }
+
+    public function test_the_link_of_the_copy_gap_opens_a_wizard_step(): void
+    {
+        $owner = $this->personalBox();
+        $this->actingAs($owner);
+        // What a copy from this step leaves: Steps 0 and 1 recorded (S4_1::save), a finished
+        // request, and the map accepted. The acceptance leaves the map data step open: counter 2.
+        $this->assertTrue(app(SetupController::class)->recordSilentFoundation()['ok']);
+        DB::table('map_source_requests')->insert(['id' => (string) Str::uuid(), 'server_id' => (string) Str::uuid(), 'node_name' => 'Oak',
+            'state' => 'done', 'rows_copied' => 3, 'steps' => 1, 'started_at' => now(), 'finished_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('instance_settings')->update(['map_accepted_at' => now()]);
+        $this->assertSame(2, (int) InstanceSettings::query()->firstOrFail()->setup_step_completed);
+
+        // The districts step does not open yet. A link to it sends the owner away from the districts.
+        $this->get('/setup/step/3')->assertRedirect('/setup');
+
+        // The gap names the step that opens, and its link opens that page.
+        $gap = \App\Services\Setup\Steps\S4_1::copyGap();
+        $this->assertNotNull($gap);
+        $this->assertSame(2, $gap['build_step']);
+        $this->assertSame('/setup/step/2', $gap['build_url']);
+        $this->get($gap['build_url'])->assertOk()->assertInertia(fn (Assert $p) => $p->component('Setup/Step2_MapData'));
+
+        // After Continue on the map data step the counter is 3, and the link names the districts step.
+        DB::table('instance_settings')->update(['setup_step_completed' => 3]);
+        $gap = \App\Services\Setup\Steps\S4_1::copyGap();
+        $this->assertSame('/setup/step/3', $gap['build_url']);
+        $this->assertTrue(SetupLadder::reachable(3, InstanceSettings::query()->firstOrFail()));
+
+        // Steps 0 and 1 not recorded (a copy that started on the map data page of Settings):
+        // every wizard step sends the owner back to the question, so the gap names no link.
+        DB::table('instance_settings')->update(['cosmic_address_id' => null, 'setup_step_completed' => 2]);
+        $gap = \App\Services\Setup\Steps\S4_1::copyGap();
+        $this->assertNull($gap['build_url']);
+        $this->assertNull($gap['build_step']);
+        $this->get('/setup/step/2')->assertRedirect('/setup/walk/S4.1');
+    }
+
+    public function test_a_page_read_by_the_owner_writes_nothing_and_not_now_stays_not_now(): void
+    {
+        $owner = $this->personalBox();
+        $this->actingAs($owner);
+        $row = fn (): array => (array) DB::table('instance_settings')->first();
+        $before = $row();
+
+        // No answer yet: every wizard page sends the owner to the question, and writes nothing.
+        foreach ([0, 1, 2, 3] as $n) {
+            $this->get('/setup/step/'.$n)->assertRedirect('/setup/walk/S4.1');
+        }
+        $this->assertSame($before, $row());
+        $this->assertNull(InstanceSettings::query()->firstOrFail()->cosmic_address_id);
+
+        // 'Not now' on S3.4 and on S4.1: the page read still writes nothing.
+        app(\App\Services\Node\FirstRun::class)->remember(['community_tools' => 'later', 'community_data' => ['choice' => 'later']]);
+        $answered = $row();
+        $this->get('/setup/step/0')->assertRedirect('/setup/walk/S4.1');
+        $this->get('/setup/step/2')->assertRedirect('/setup/walk/S4.1');
+        $this->assertSame($answered, $row());
+        $settings = InstanceSettings::query()->firstOrFail();
+        $this->assertNull($settings->cosmic_address_id);
+        $this->assertSame(0, (int) $settings->setup_step_completed);
+        $this->assertNull($settings->pending_constitutional_defaults);
+
+        // A box that reads its community tools from a linked box goes to that question.
+        app(\App\Services\Node\FirstRun::class)->remember(['community_tools' => \App\Services\Node\FirstRun::COMMUNITY_LINKED]);
+        $this->get('/setup/step/2')->assertRedirect('/setup/walk/S3.4');
     }
 
     public function test_a_planet_row_with_its_settings_is_never_rewritten(): void

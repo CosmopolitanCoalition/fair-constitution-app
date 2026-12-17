@@ -72,10 +72,14 @@ class SetupStepsParityTest extends TestCase
             $this->assertSame([], array_diff($row['later_devices'], $row['devices']), $id);
             $this->assertSame([], array_diff($row['hidden_for'], ['child', 'house_guest']), $id);
             $this->assertIsBool($row['needs_online'], $id);
-            if ($row['page'] !== null) {
-                // Wave V2 lane personal: S1.5 and S8.4a name their own pages; their handlers return the same.
-                $expected = ['S1.5' => 'Node/AssistantStart', 'S8.4a' => 'Personal/Payments'][$id] ?? 'Setup/PersonalFirstRun';
-                $this->assertSame($expected, $row['page']['component'], $id);
+            // Wave V7: the page of a row is the page of its handler, and a step with a handler
+            // names its page. A row with no handler names no page (the rehearsal shows its card).
+            $handler = SetupSteps::handler($id);
+            if ($handler === null) {
+                $this->assertNull($row['page'], $id.' names a page and has no handler');
+            } else {
+                $this->assertSame(['component' => $handler->component(), 'part' => $handler->part()], $row['page'], $id);
+                $this->assertFileExists(resource_path('js/Pages/'.$row['page']['component'].'.vue'), $id);
             }
         }
 

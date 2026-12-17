@@ -13,6 +13,8 @@
  *          GET /settings/map-sources/data, plus 'films');
  *   none   the card fetches `url` itself.
  * With `live` the card polls `url` every `poll` milliseconds after the first answer.
+ * With `quiet` (the Finish setting up card) the card shows only when a task is listed, and it
+ * polls only while a task runs.
  *
  * The map download: the 'baseline' key of the map sources state (lane mapserve) when it is there.
  * When the key is absent, the card shows the copy from a linked box (map_source_requests).
@@ -53,7 +55,9 @@ function baselineRow(b, nowMs) {
         id: 'baseline', kind: 'baseline', label: 'c_setupdata.dl_baseline', state: String(b.state), running,
         unit: bytes ? 'bytes' : 'files', done, total, elapsed, left,
         files_done: finite(b.files_done), files_total: finite(b.files_total),
-        source: b.source_node ?? null, error: b.error ?? null, sample: false,
+        // The fetch names its source as { server_id, name }; the rehearsal sample gives a plain name.
+        source: (b.source_node && typeof b.source_node === 'object' ? b.source_node.name : b.source_node) ?? null,
+        error: b.error ?? null, sample: false,
     };
 }
 
@@ -127,9 +131,14 @@ export function controlFor(row, canCopy, canFilms) {
 /** The copy reasons the card names in words (MapSourceCopy and CopyMapFromNodeJob). */
 export const COPY_REASONS = ['not_trusted', 'page_invalid', 'step_failed', 'stopped_by_operator', 'not_accepted'];
 
+/** The reasons of a download that stopped (BaselineFetch, BaselineLoad), each with a sentence in c_mapserve. */
+export const BASELINE_REASONS = ['stopped', 'not_trusted', 'manifest_missing', 'no_space', 'page_invalid', 'page_refused', 'unreachable',
+    'disk', 'bad_checksum', 'link_first', 'list_failed', 'step_failed', 'load_failed', 'load_checksum', 'accept_failed', 'not_accepted'];
+
 /** The catalogue key of the problem line of a row. */
 export function problemKey(row) {
     if (row.kind === 'copy') return 'c_setupdata.dl_reason_' + (COPY_REASONS.includes(row.error) ? row.error : 'other');
+    if (row.kind === 'baseline') return 'c_mapserve.reason_' + (BASELINE_REASONS.includes(row.error) ? row.error : 'other');
     return 'c_setupdata.dl_problem';
 }
 
@@ -171,6 +180,8 @@ const props = defineProps({
     poll: { type: Number, default: 5000 },
     /** The clock of the card, in milliseconds. */
     clock: { type: Function, default: () => Date.now() },
+    /** Show nothing when no task is listed, and poll only while a task runs. */
+    quiet: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['halt', 'resume']);
@@ -201,19 +212,33 @@ async function load() {
     }
 }
 
+function stopTimers() {
+    if (pollTimer) clearInterval(pollTimer);
+    if (tickTimer) clearInterval(tickTimer);
+    pollTimer = null;
+    tickTimer = null;
+}
+
+function startTimers() {
+    if (pollTimer || !props.live || typeof setInterval !== 'function') return;
+    pollTimer = setInterval(load, Math.max(1000, props.poll));
+    tickTimer = setInterval(() => { now.value = props.clock(); }, 1000);
+}
+
 onMounted(() => {
     if (props.tasks) return;
     if (!props.data) load();
-    if (props.live && typeof setInterval === 'function') {
-        pollTimer = setInterval(load, Math.max(1000, props.poll));
-        tickTimer = setInterval(() => { now.value = props.clock(); }, 1000);
-    }
+    if (!props.quiet) startTimers();
 });
 
-onBeforeUnmount(() => {
-    if (pollTimer) clearInterval(pollTimer);
-    if (tickTimer) clearInterval(tickTimer);
-});
+// The quiet card polls only while a task runs: the home page of a box with no download asks once.
+watch(anyRunning, (running) => {
+    if (!props.quiet || props.tasks) return;
+    if (running) startTimers();
+    else stopTimers();
+}, { immediate: true });
+
+onBeforeUnmount(stopTimers);
 
 const amount = (row, value) => (row.unit === 'bytes' ? sizeText(value) : String(value));
 const doneText = (row) => (row.total !== null
@@ -272,7 +297,7 @@ const canResume = (row) => controlFor(row, canCopy.value, canFilms.value).resume
 </script>
 
 <template>
-    <section class="bg-gray-900 border border-gray-800 rounded-lg p-5" data-downloads-card>
+    <section v-if="!quiet || rows.length > 0" class="bg-gray-900 border border-gray-800 rounded-lg p-5" data-downloads-card>
         <h2 class="text-lg font-semibold text-white mb-1">{{ t('c_setupdata.dl_title') }}</h2>
         <p v-if="anyRunning" class="text-sm text-gray-400 mb-3" data-go-on>{{ t('c_setupdata.dl_go_on') }}</p>
         <p v-if="samples" class="text-xs text-amber-300 mb-3" data-samples>{{ t('c_setupdata.dl_samples') }}</p>

@@ -149,13 +149,16 @@ class SetupController extends Controller
         }
         // W-0779: on the personal path Steps 0 and 1 pass with no question. The box name came from
         // S1.3; the address is Earth and the founding rules keep their defaults (design S4.1).
-        // Only the box owner's visit records them: a page read by anyone else writes nothing.
+        // Wave V7: this page read writes nothing. The owner's answer on S4.1 records the two steps
+        // (S4_1::save, every choice but 'not now'). Until then the owner is sent to that question,
+        // so 'not now' on S3.4 or S4.1 stays 'not now'.
         if ($settings->setup_mode === \App\Services\Node\FirstRun::MODE && (bool) auth()->user()?->is_operator) {
-            $silent = ($settings->cosmic_address_id === null || (int) $settings->setup_step_completed < 2)
-                ? $this->recordSilentFoundation($settings)
-                : ['ok' => true];
-            $settings = $settings->fresh();
-            if ($silent['ok'] && $n <= 1) {
+            if ($settings->cosmic_address_id === null || (int) $settings->setup_step_completed < 2) {
+                $tools = \App\Services\Setup\Steps\S3_4::answers()['community_tools'] ?? null;
+
+                return redirect($tools === \App\Services\Node\FirstRun::COMMUNITY_LINKED ? '/setup/walk/S3.4' : '/setup/walk/S4.1');
+            }
+            if ($n <= 1) {
                 return redirect('/setup/step/'.min(SetupLadder::LAST, SetupLadder::next($settings)));
             }
         }

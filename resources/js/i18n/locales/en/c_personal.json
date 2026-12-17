@@ -3482,6 +3482,7 @@
   "msr_reason_not_trusted": "This box no longer trusts that node.",
   "msr_reason_page_invalid": "A page from that node failed its signature check. Nothing from that page was kept.",
   "msr_reason_step_failed": "A step of the copy failed. Ask again to resume from the last page.",
+  "msr_reason_not_accepted": "Every page arrived, but this box did not accept the map. Ask again to try the last step again.",
   "msr_reason_other": "Something went wrong. Try again.",
   "msr_setup_link": "Another node may already hold the map. Open Settings, What runs where, Map data to copy it from a node you are linked to.",
   "msr_asking": "Asking your linked nodes...",

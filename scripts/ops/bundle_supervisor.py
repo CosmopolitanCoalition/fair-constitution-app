@@ -169,16 +169,94 @@ def kill_group(proc) -> None:
         proc.terminate()
 
 
-class BaselineLoad:
-    """Carries out the fixed baseline_load action beside the watch loop. One load at a time."""
+def live_load_pid(proc_root: Path = Path("/proc")) -> int | None:
+    """The process id of a load program of this application folder that runs on this host now, or
+    None. The load program is started in its own session, so it goes on when this step ends. After
+    a restart this step finds it here by its fixed command words and its folder. A process whose
+    folder cannot be read counts as a load of this folder: two loads never run together."""
+    words = BASELINE_ACTIONS["baseline_load"]
+    found = []
+    try:
+        entries = [p for p in proc_root.iterdir() if p.name.isdigit()]
+    except OSError:
+        return None
+    for entry in entries:
+        try:
+            cmdline = [w for w in (entry / "cmdline").read_bytes().decode(errors="replace").split("\0") if w]
+        except OSError:
+            continue
+        if cmdline[-len(words):] != words and cmdline[:len(words)] != words:
+            continue
+        try:
+            if Path(os.readlink(entry / "cwd")).resolve() != REPO_ROOT.resolve():
+                continue
+        except OSError:
+            pass
+        found.append(int(entry.name))
+    # The first process of the load is the leader of its group; the others are its own parts.
+    leaders = []
+    for pid in found:
+        try:
+            if os.getpgid(pid) == pid:
+                leaders.append(pid)
+        except (AttributeError, OSError):
+            pass
+    found = leaders or found
+    return min(found) if found else None
 
-    def __init__(self, runner=run, spawn=None, kill=kill_group, clock=time.time, poll_seconds: float = BASELINE_POLL_SECONDS):
+
+class FoundLoad:
+    """A load program this step did not start itself (it ran before this step started again).
+    It can be watched and ended, but its exit code cannot be read."""
+
+    def __init__(self, pid: int, alive=None):
+        self.pid = pid
+        self._alive = alive or self._process_alive
+
+    @staticmethod
+    def _process_alive(pid: int) -> bool:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except OSError:
+            return True
+        return True
+
+    def poll(self):
+        return None if self._alive(self.pid) else 0
+
+    def wait(self):
+        while self._alive(self.pid):
+            time.sleep(0.5)
+        return 0
+
+    def terminate(self):
+        try:
+            os.kill(self.pid, signal.SIGTERM)
+        except OSError:
+            pass
+
+
+class BaselineLoad:
+    """Carries out the fixed baseline_load action beside the watch loop. One load at a time.
+
+    A run left in `loading` with no load that this step follows is taken again (claim --no-load).
+    That happens after this step started again. The rule follows one fact only: is a load program
+    alive on this host. If one is alive, this step follows it to its end and then runs the load
+    again to read a result (the load skips the tables that hold their rows already). If none is
+    alive, this step starts the load again at once."""
+
+    def __init__(self, runner=run, spawn=None, kill=kill_group, clock=time.time, poll_seconds: float = BASELINE_POLL_SECONDS,
+                 find_live=live_load_pid, found=FoundLoad):
         self.runner = runner
         self.spawn = spawn or self._spawn
         self.kill = kill
         self.clock = clock
         self.poll_seconds = poll_seconds
-        self.current = None  # {"id", "proc", "stopped", "polled"}
+        self.find_live = find_live
+        self.found = found
+        self.current = None  # {"id", "proc", "stopped", "polled", "found"}
 
     @staticmethod
     def _spawn(cmd: list[str], env: dict):
@@ -201,7 +279,9 @@ class BaselineLoad:
         if dry_run:
             print("[dry-run] baseline_load:", " ".join(f"{k}={v}" for k, v in baseline_environment().items()), " ".join(baseline_command("baseline_load")))
             return False
-        out = artisan(["baseline:host", "claim"], self.runner)
+        # This step follows no load now (self.current is None). A run left in `loading` is handed
+        # out again; a fetched run is handed out as before.
+        out = artisan(["baseline:host", "claim", "--no-load"], self.runner)
         try:
             plan = json.loads(out.splitlines()[-1] if out else "{}")
         except ValueError:
@@ -219,13 +299,21 @@ class BaselineLoad:
             self.report(request_id, False, str(e))
             return True
         env = baseline_environment()
+        if plan.get("reclaimed") is True:
+            pid = self.find_live()
+            if pid is not None:
+                # The load program of this run still runs. It is followed, not started twice.
+                print(f"[..] baseline_load: a load program still runs (process {pid}); this step follows it")
+                self.current = {"id": request_id, "proc": self.found(pid), "stopped": False, "polled": self.clock(), "found": True}
+                return True
+            print("[..] baseline_load: a run was left in loading and no load program runs; the load starts again")
         print("[..] baseline_load:", " ".join(cmd))
         try:
             proc = self.spawn(cmd, env)
         except Exception as e:
             self.report(request_id, False, f"the load did not start: {e}")
             return True
-        self.current = {"id": request_id, "proc": proc, "stopped": False, "polled": self.clock()}
+        self.current = {"id": request_id, "proc": proc, "stopped": False, "polled": self.clock(), "found": False}
         return True
 
     def tick(self) -> bool:
@@ -251,6 +339,12 @@ class BaselineLoad:
         self.current = None
         if cur["stopped"]:
             self.report(cur["id"], False, "Stopped by the operator.")
+        elif cur.get("found"):
+            # The exit code of a load this step did not start cannot be read. Nothing is reported:
+            # the run stays in loading, and the next pass takes it again and runs the load to its
+            # end, which reads the result from the marks of the tables.
+            print("[..] baseline_load: the load program that was followed ended; the next pass checks its result")
+            return False
         elif rc == 0:
             self.report(cur["id"], True, "Loaded.")
         else:

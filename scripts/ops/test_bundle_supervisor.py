@@ -318,10 +318,93 @@ def kill(proc):
 
 
 class BaselineLoadTest(unittest.TestCase):
-    def make(self, runner, proc):
+    def make(self, runner, proc, live=None, found=None):
         spawn = Spawner(proc)
         clock = iter(range(0, 100000, 20))
-        return bs.BaselineLoad(runner=runner, spawn=spawn, kill=kill, clock=lambda: next(clock), poll_seconds=10), spawn
+        return bs.BaselineLoad(runner=runner, spawn=spawn, kill=kill, clock=lambda: next(clock), poll_seconds=10,
+                               find_live=lambda: live, found=found or (lambda pid: proc)), spawn
+
+    def test_the_claim_says_that_this_step_follows_no_load(self):
+        runner = BaselineRunner(claim=None)
+        load, _ = self.make(runner, FakeProc(rc_after=0))
+        quiet(load.start)
+        claim = [c for c in runner.calls if "claim" in c][0]
+        self.assertEqual(claim[claim.index("baseline:host"):], ["baseline:host", "claim", "--no-load"])
+
+    def test_a_run_left_in_loading_with_no_load_program_starts_the_load_again(self):
+        # The supervisor started again: it follows no load, and no load program is alive.
+        runner = BaselineRunner(claim={"id": LOAD_ID, "action": "baseline_load", "reclaimed": True})
+        load, spawn = self.make(runner, FakeProc(rc_after=1), live=None)
+        self.assertTrue(quiet(load.start)[0])
+        self.assertEqual([c for c, _ in spawn.calls], [["bash", "scripts/baseline/load_baseline.sh"]])
+        quiet(load.run_to_end, lambda s: None)
+        rep = runner.reports()
+        self.assertEqual(len(rep), 1)
+        self.assertNotIn("--failed", rep[0])
+
+    def test_a_load_program_that_still_runs_is_followed_and_never_started_twice(self):
+        runner = BaselineRunner(claim={"id": LOAD_ID, "action": "baseline_load", "reclaimed": True})
+        proc = FakeProc(rc_after=2)
+        seen = []
+        load, spawn = self.make(runner, proc, live=777, found=lambda pid: seen.append(pid) or proc)
+        self.assertTrue(quiet(load.start)[0])
+        self.assertEqual(seen, [777])
+        self.assertEqual(spawn.calls, [], "a second load program was started")
+        self.assertTrue(load.current["found"])
+        # One load at a time: no new claim while the found program runs.
+        self.assertFalse(quiet(load.start)[0])
+        quiet(load.run_to_end, lambda s: None)
+        # Its exit code is not known, so nothing is reported. The run stays in loading.
+        self.assertEqual(runner.reports(), [])
+        self.assertIsNone(load.current)
+        # The next pass takes the run again. No program is alive now: the load runs to read the result.
+        load.find_live = lambda: None
+        self.assertTrue(quiet(load.start)[0])
+        self.assertEqual(len(spawn.calls), 1)
+
+    def test_a_stop_ends_a_load_program_that_was_found(self):
+        runner = BaselineRunner(claim={"id": LOAD_ID, "action": "baseline_load", "reclaimed": True}, stop=True)
+        proc = FakeProc(rc_after=None)
+        load, spawn = self.make(runner, proc, live=777)
+        quiet(load.start)
+        quiet(load.run_to_end, lambda s: None)
+        self.assertTrue(proc.killed)
+        self.assertEqual(spawn.calls, [])
+        self.assertIn("--message=Stopped by the operator.", runner.reports()[0])
+
+    def test_the_live_load_program_is_found_by_its_fixed_words_and_its_folder(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def process(pid, words, cwd=None):
+                (root / str(pid)).mkdir()
+                (root / str(pid) / "cmdline").write_bytes("\0".join(words).encode() + b"\0")
+                if cwd is not None and hasattr(os, "symlink"):
+                    try:
+                        os.symlink(cwd, root / str(pid) / "cwd", target_is_directory=True)
+                    except OSError:
+                        pass
+            (root / "self").mkdir()
+            process(10, ["python3", "scripts/ops/bundle_supervisor.py"], bs.REPO_ROOT)
+            process(11, ["psql", "-U", "fc_user"], bs.REPO_ROOT)
+            self.assertIsNone(bs.live_load_pid(root))
+            process(31, ["bash", "scripts/baseline/load_baseline.sh"], bs.REPO_ROOT)
+            process(30, ["bash", "scripts/baseline/load_baseline.sh"], bs.REPO_ROOT)
+            self.assertEqual(bs.live_load_pid(root), 30)
+            # A load of another application folder is not this box's load.
+            process(5, ["bash", "scripts/baseline/load_baseline.sh"], tmp)
+            if (root / "5" / "cwd").exists():
+                self.assertEqual(bs.live_load_pid(root), 30)
+        self.assertIsNone(bs.live_load_pid(Path("/no/such/folder")))
+
+    def test_a_found_load_is_alive_until_its_process_ends(self):
+        alive = {"v": True}
+        found = bs.FoundLoad(777, alive=lambda pid: alive["v"])
+        self.assertIsNone(found.poll())
+        alive["v"] = False
+        self.assertEqual(found.poll(), 0)
+        self.assertEqual(found.wait(), 0)
 
     def test_the_action_is_fixed_words(self):
         self.assertEqual(bs.BASELINE_ACTIONS["baseline_load"], ["bash", "scripts/baseline/load_baseline.sh"])
