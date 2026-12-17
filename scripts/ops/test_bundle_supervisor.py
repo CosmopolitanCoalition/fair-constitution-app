@@ -10,6 +10,10 @@ Setup flow W-0771 adds the chat and calls program (the classes from PrepareTest 
   - --dry-run runs nothing and reports nothing
   - a failed prepare step closes the request as failed and never prints its standard output
 
+Setup flow S7.4 (W-0781, FoldersAddressTest): a start of the home file share first copies the saved
+home address into .env as FOLDERS_PAGE_BIND_ADDRESS, in place, keeping the other lines, the owner
+and the mode; a bad address, a stop and another profile change nothing.
+
   python3 scripts/ops/test_bundle_supervisor.py
 """
 from __future__ import annotations
@@ -318,10 +322,93 @@ def kill(proc):
 
 
 class BaselineLoadTest(unittest.TestCase):
-    def make(self, runner, proc):
+    def make(self, runner, proc, live=None, found=None):
         spawn = Spawner(proc)
         clock = iter(range(0, 100000, 20))
-        return bs.BaselineLoad(runner=runner, spawn=spawn, kill=kill, clock=lambda: next(clock), poll_seconds=10), spawn
+        return bs.BaselineLoad(runner=runner, spawn=spawn, kill=kill, clock=lambda: next(clock), poll_seconds=10,
+                               find_live=lambda: live, found=found or (lambda pid: proc)), spawn
+
+    def test_the_claim_says_that_this_step_follows_no_load(self):
+        runner = BaselineRunner(claim=None)
+        load, _ = self.make(runner, FakeProc(rc_after=0))
+        quiet(load.start)
+        claim = [c for c in runner.calls if "claim" in c][0]
+        self.assertEqual(claim[claim.index("baseline:host"):], ["baseline:host", "claim", "--no-load"])
+
+    def test_a_run_left_in_loading_with_no_load_program_starts_the_load_again(self):
+        # The supervisor started again: it follows no load, and no load program is alive.
+        runner = BaselineRunner(claim={"id": LOAD_ID, "action": "baseline_load", "reclaimed": True})
+        load, spawn = self.make(runner, FakeProc(rc_after=1), live=None)
+        self.assertTrue(quiet(load.start)[0])
+        self.assertEqual([c for c, _ in spawn.calls], [["bash", "scripts/baseline/load_baseline.sh"]])
+        quiet(load.run_to_end, lambda s: None)
+        rep = runner.reports()
+        self.assertEqual(len(rep), 1)
+        self.assertNotIn("--failed", rep[0])
+
+    def test_a_load_program_that_still_runs_is_followed_and_never_started_twice(self):
+        runner = BaselineRunner(claim={"id": LOAD_ID, "action": "baseline_load", "reclaimed": True})
+        proc = FakeProc(rc_after=2)
+        seen = []
+        load, spawn = self.make(runner, proc, live=777, found=lambda pid: seen.append(pid) or proc)
+        self.assertTrue(quiet(load.start)[0])
+        self.assertEqual(seen, [777])
+        self.assertEqual(spawn.calls, [], "a second load program was started")
+        self.assertTrue(load.current["found"])
+        # One load at a time: no new claim while the found program runs.
+        self.assertFalse(quiet(load.start)[0])
+        quiet(load.run_to_end, lambda s: None)
+        # Its exit code is not known, so nothing is reported. The run stays in loading.
+        self.assertEqual(runner.reports(), [])
+        self.assertIsNone(load.current)
+        # The next pass takes the run again. No program is alive now: the load runs to read the result.
+        load.find_live = lambda: None
+        self.assertTrue(quiet(load.start)[0])
+        self.assertEqual(len(spawn.calls), 1)
+
+    def test_a_stop_ends_a_load_program_that_was_found(self):
+        runner = BaselineRunner(claim={"id": LOAD_ID, "action": "baseline_load", "reclaimed": True}, stop=True)
+        proc = FakeProc(rc_after=None)
+        load, spawn = self.make(runner, proc, live=777)
+        quiet(load.start)
+        quiet(load.run_to_end, lambda s: None)
+        self.assertTrue(proc.killed)
+        self.assertEqual(spawn.calls, [])
+        self.assertIn("--message=Stopped by the operator.", runner.reports()[0])
+
+    def test_the_live_load_program_is_found_by_its_fixed_words_and_its_folder(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def process(pid, words, cwd=None):
+                (root / str(pid)).mkdir()
+                (root / str(pid) / "cmdline").write_bytes("\0".join(words).encode() + b"\0")
+                if cwd is not None and hasattr(os, "symlink"):
+                    try:
+                        os.symlink(cwd, root / str(pid) / "cwd", target_is_directory=True)
+                    except OSError:
+                        pass
+            (root / "self").mkdir()
+            process(10, ["python3", "scripts/ops/bundle_supervisor.py"], bs.REPO_ROOT)
+            process(11, ["psql", "-U", "fc_user"], bs.REPO_ROOT)
+            self.assertIsNone(bs.live_load_pid(root))
+            process(31, ["bash", "scripts/baseline/load_baseline.sh"], bs.REPO_ROOT)
+            process(30, ["bash", "scripts/baseline/load_baseline.sh"], bs.REPO_ROOT)
+            self.assertEqual(bs.live_load_pid(root), 30)
+            # A load of another application folder is not this box's load.
+            process(5, ["bash", "scripts/baseline/load_baseline.sh"], tmp)
+            if (root / "5" / "cwd").exists():
+                self.assertEqual(bs.live_load_pid(root), 30)
+        self.assertIsNone(bs.live_load_pid(Path("/no/such/folder")))
+
+    def test_a_found_load_is_alive_until_its_process_ends(self):
+        alive = {"v": True}
+        found = bs.FoundLoad(777, alive=lambda pid: alive["v"])
+        self.assertIsNone(found.poll())
+        alive["v"] = False
+        self.assertEqual(found.poll(), 0)
+        self.assertEqual(found.wait(), 0)
 
     def test_the_action_is_fixed_words(self):
         self.assertEqual(bs.BASELINE_ACTIONS["baseline_load"], ["bash", "scripts/baseline/load_baseline.sh"])
@@ -415,6 +502,75 @@ class BaselineLoadTest(unittest.TestCase):
                 os.environ.pop("CGA_BASELINE_DIR", None)
             else:
                 os.environ["CGA_BASELINE_DIR"] = old
+
+
+FOLDERS = {"id": "req-f", "action": "start", "program": "file_share", "profile": "folders",
+           "services": ["folders"], "folders": []}
+
+
+class FoldersAddressTest(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.dir.name)
+        (self.root / "storage" / "app").mkdir(parents=True)
+        self.env = self.root / ".env"
+        self.env.write_bytes(b"APP_NAME=Statecraft\r\nFOLDERS_GROUP_ID=33\r\n# a note\r\nLAST=1")
+        self.old_root = bs.REPO_ROOT
+        bs.REPO_ROOT = self.root
+
+    def tearDown(self):
+        bs.REPO_ROOT = self.old_root
+        self.dir.cleanup()
+
+    def saved(self, value):
+        (self.root / bs.FOLDERS_NETWORK_FILE).write_text(json.dumps({"bind_address": value, "home_network": "192.168.1.0/24"}))
+
+    def test_a_start_copies_the_saved_address_into_env_in_place(self):
+        self.saved("192.168.1.20")
+        if hasattr(os, "chmod"):
+            os.chmod(self.env, 0o640)
+        mode = os.stat(self.env).st_mode
+        inode = os.stat(self.env).st_ino
+        r = FakeRunner()
+        quiet(bs.carry_out, dict(FOLDERS), runner=r)
+        text = self.env.read_bytes()
+        self.assertTrue(text.startswith(b"APP_NAME=Statecraft\r\nFOLDERS_GROUP_ID=33\r\n# a note\r\nLAST=1\n"))
+        self.assertTrue(text.endswith(b"FOLDERS_PAGE_BIND_ADDRESS=192.168.1.20\n"))
+        # Written in place: the same file, so the owner and the mode stay.
+        self.assertEqual(os.stat(self.env).st_mode, mode)
+        self.assertEqual(os.stat(self.env).st_ino, inode)
+        # The copy is made before docker compose starts the service.
+        self.assertIn(["docker", "compose", "--profile", "folders", "up", "-d", "folders"], r.calls)
+        # A new address replaces the line; the same address leaves the file as it is.
+        self.saved("10.0.0.7")
+        quiet(bs.carry_out, dict(FOLDERS), runner=FakeRunner())
+        self.assertEqual(self.env.read_bytes().count(b"FOLDERS_PAGE_BIND_ADDRESS="), 1)
+        self.assertIn(b"FOLDERS_PAGE_BIND_ADDRESS=10.0.0.7\n", self.env.read_bytes())
+        self.assertFalse(bs.set_env_value(self.env, bs.FOLDERS_PAGE_KEY, "10.0.0.7"))
+
+    def test_a_bad_address_a_stop_and_another_profile_change_nothing(self):
+        before = self.env.read_bytes()
+        for value in ("999.1.1.1", "192.168.1.020", "192.168.1.1\nX=1", "", None, 7):
+            self.saved(value)
+            quiet(bs.carry_out, dict(FOLDERS), runner=FakeRunner())
+            self.assertEqual(self.env.read_bytes(), before, repr(value))
+        self.saved("192.168.1.20")
+        quiet(bs.carry_out, {**FOLDERS, "action": "stop"}, runner=FakeRunner())
+        quiet(bs.carry_out, {**FOLDERS, "action": "check"}, runner=FakeRunner())
+        quiet(bs.carry_out, dict(PLAN), runner=FakeRunner())
+        quiet(bs.carry_out, dict(FOLDERS), runner=FakeRunner(), dry_run=True)
+        self.assertEqual(self.env.read_bytes(), before)
+
+    def test_no_env_file_is_made(self):
+        self.env.unlink()
+        self.saved("192.168.1.20")
+        quiet(bs.carry_out, dict(FOLDERS), runner=FakeRunner())
+        self.assertFalse(self.env.exists())
+
+    def test_compose_reads_the_page_address_after_the_env_value(self):
+        compose = (self.old_root / "docker-compose.yml").read_text(encoding="utf-8")
+        self.assertIn('"${FOLDERS_BIND_ADDRESS:-${FOLDERS_PAGE_BIND_ADDRESS:-127.0.0.1}}:445:445"', compose)
 
 
 if __name__ == "__main__":

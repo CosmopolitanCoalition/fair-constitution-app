@@ -206,7 +206,9 @@ class PersonalFirstRunTest extends TestCase
         $this->get('/setup/personal/finish')->assertOk()->assertInertia(fn (Assert $p) => $p
             ->where('step', 'finish')->where('kits_on', ['individual', 'household', 'organization', 'community'])->where('node_name', 'Home'));
         $this->assertNull($this->settings()->setup_completed_at);
-        $this->postJson('/api/setup/step/S1.4')->assertOk()->assertJsonPath('next', '/workspace');
+        // W-0776: a box that can keep the S1.5 answers sends the owner on to S1.5, getting to know you.
+        (require base_path('database/migrations/2026_12_16_140000_create_node_assistant_tables.php'))->up();
+        $this->postJson('/api/setup/step/S1.4')->assertOk()->assertJsonPath('next', '/setup/walk/S1.5');
 
         $done = $this->settings();
         $this->assertNotNull($done->setup_completed_at);

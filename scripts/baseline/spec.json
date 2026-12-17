@@ -1147,7 +1147,7 @@
   {
    "table": "education_questions",
    "class": "LEAVE_OUT",
-   "reason": "Not seed data: the migration only creates the table and the schema dump holds no rows. The rows come from education:seed. Not map data. The node runs education:seed itself.",
+   "reason": "Not seed data: the migration only creates the table and the schema dump holds no rows. The rows come from the content catalog: the install migration 2027_01_10_100000_seed_learn_tracks (learn:seed) writes them on a fresh node, and education:seed writes them on demand. Not map data.",
    "evidence": "database/migrations/2026_07_29_190000_education_engine_tables.php:95-115; app/Console/Commands/EducationSeedCommand.php:63; database/schema/pgsql-schema.sql (no COPY rows)",
    "doubt": ""
   },
@@ -1444,7 +1444,7 @@
   "Not measured on the demo box (no query was run): how many maps are hand-made and active; whether any district has map_id NULL; whether any scope or ledger row is in a running or failed state; whether any legislature is dissolved; whether any jurisdiction has a non-default lifecycle_status; whether the cosmic_addresses rows equal the dump.",
   "legislature_district_jurisdictions.subdivision_id must point at a kept subdivision. This holds when a piece and its district are on the same map. The loader must validate the foreign key and report failures.",
   "instance_settings is not shipped. The loader must decide which setup stamps it sets on the node (map_accepted_at, apportionment_completed_at, setup_step_completed). That is loader work, not exported rows.",
-  "The education catalog (tracks, modules, questions) is not on a fresh node until education:seed runs. The loader must not assume the rows exist.",
+  "The education catalog (tracks, modules, questions) is written by the install migration 2027_01_10_100000_seed_learn_tracks on a fresh node with no seated role holder. It is not written when CGA_LEARN_SEED_AT_INSTALL=0 or the node has seated role holders. The loader must not assume the rows exist.",
   "Founding maps of legislatures in review state ship as drafts with the districts drawn so far. The ledger rows say which legislatures are in review.",
   "The Step 4 run on the new node is part of the baseline plan: elections, committees, departments, treasuries and the currency exist only after it. Starting it is the node operator's act."
  ]

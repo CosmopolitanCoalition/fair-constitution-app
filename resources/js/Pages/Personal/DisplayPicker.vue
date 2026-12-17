@@ -23,7 +23,8 @@ import SpeakerPrompt from '@/Components/Display/SpeakerPrompt.vue';
 const unlockFor = id => { const p = (props.people || []).find(x => x.user_id === id); if (p && !busy.value) pick(p); };
 
 defineOptions({ layout: null });
-const props = defineProps({ kiosk: Boolean, mode: String, limited: Boolean, me: String, people: Array });
+// guests_allowed: setup flow S5.2a (W-0781). A household that answered No has no guest button. Absent means yes.
+const props = defineProps({ kiosk: Boolean, mode: String, limited: Boolean, me: String, people: Array, guests_allowed: { type: Boolean, default: true } });
 const { t } = useI18n();
 const picked = ref(null); // the member being unlocked
 const pin = ref('');
@@ -135,7 +136,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', remoteKeys));
                         <small v-else-if="!p.has_pin && !p.has_passkey">{{ t('c_personal.gst_no_way') }}</small>
                     </button>
                 </li>
-                <li>
+                <li v-if="guests_allowed">
                     <button type="button" class="gst-tile" :disabled="busy || !canUnlock || mode === 'guest'" @click="guest">
                         <span class="gst-initial" aria-hidden="true">+</span>
                         <strong>{{ t('c_personal.gst_guest') }}</strong>
@@ -143,7 +144,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', remoteKeys));
                     </button>
                 </li>
             </ul>
-            <p v-if="!canUnlock" class="muted">{{ t('c_personal.gst_guest_needs_pin') }}</p>
+            <p v-if="guests_allowed && !canUnlock" class="muted">{{ t('c_personal.gst_guest_needs_pin') }}</p>
             <p v-if="mode === 'guest'"><a class="btn btn--secondary dsp-big" href="/display/guest">{{ t('c_personal.gst_back_to_guest') }}</a></p>
             <p v-else-if="mode !== 'locked'"><a class="btn btn--secondary dsp-big" href="/workspace">{{ t('c_personal.gst_cancel') }}</a></p>
         </template>

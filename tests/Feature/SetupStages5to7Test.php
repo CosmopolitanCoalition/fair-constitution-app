@@ -208,23 +208,20 @@ class SetupStages5to7Test extends TestCase
         $this->assertNotContains('geocoder', array_column($laterProps['providers'], 'id'));
         $this->assertSame(['id' => (string) $later->id, 'name' => 'Kim Lee'], $laterProps['me']);
 
-        // The tiles of S1.5 order the cards when the person chose some.
-        Schema::create('setup_progress', function ($t) {
-            $t->uuid('id')->primary();
-            $t->string('step_id');
-            $t->string('scope');
-            $t->string('subject');
-            $t->string('state')->nullable();
-            $t->text('summary')->nullable();
-            $t->timestampsTz();
-        });
-        DB::table('setup_progress')->insert(['id' => (string) Str::uuid(), 'step_id' => 'S1.5', 'scope' => 'person', 'subject' => (string) $later->id,
-            'state' => 'done', 'summary' => '["films_music"]', 'created_at' => now(), 'updated_at' => now()]);
+        // The tiles of S1.5 order the cards when the person chose some. They are the S1.5 step
+        // state that GetToKnow owns (assistant_first_steps.help_tiles), not a summary line.
+        foreach (['2026_12_16_140000_create_node_assistant_tables', '2027_01_09_140000_assistant_first_steps_help_tiles'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        DB::table('assistant_first_steps')->insert(['user_id' => (string) $later->id, 'finished_at' => now(), 'help_tiles' => json_encode(['films_music']),
+            'created_at' => now(), 'updated_at' => now()]);
         $token = SetupSteps::handler('S5.3')->props($this->request($later), $this->ctx('later'));
         $this->assertSame(['films_music'], $token['tiles']);
         $this->assertSame('tmdb', $token['arranged']['shown'][0]);
         $this->assertContains('cloudflare', $token['arranged']['more']);
-        Schema::dropIfExists('setup_progress');
+        foreach (['assistant_first_steps', 'node_assistant_usage', 'node_assistant_settings'] as $table) {
+            Schema::dropIfExists($table);
+        }
 
         // The monitoring part is the owner's.
         $this->assertFalse(SetupSteps::handler('S7.3')->authorize($this->request($later), $this->ctx('later')));
@@ -314,20 +311,12 @@ class SetupStages5to7Test extends TestCase
         $this->actingAs($owner)->postJson('/api/setup/connect/registration', ['mode' => 'invite'])->assertOk()->assertJson(['mode' => 'invite', 'source' => 'stored']);
         $this->actingAs($owner)->postJson('/api/setup/connect/registration', ['mode' => 'file'])->assertOk()->assertJson(['mode' => 'open', 'source' => 'file']);
 
-        // The same choice on the defaults page (S6.1), the box half for the owner only.
+        // The defaults page (S6.1) shows the same control and has no save path of its own (one control, one save path).
         $s61 = SetupSteps::handler('S6.1');
-        // A page read that sends the mode in force stores nothing: the settings file stays in charge.
-        $s61->save($this->request($owner), ['registration_mode' => 'open', 'theme' => null], $this->ctx('owner'));
+        $this->assertArrayNotHasKey('registration_mode', $s61->rules($this->request($owner), $this->ctx('owner')));
+        $this->assertSame(['mode' => 'open', 'source' => 'file', 'modes' => RegistrationGate::MODES], $s61->props($this->request($owner), $this->ctx('owner'))['registration']);
+        $s61->save($this->request($owner), ['registration_mode' => 'closed'], $this->ctx('owner'));
         $this->assertSame('file', RegistrationGate::source());
-        $s61->save($this->request($owner), ['registration_mode' => 'closed', 'theme' => null], $this->ctx('owner'));
-        $this->assertSame('closed', RegistrationGate::mode());
-        try {
-            $s61->save($this->request($later), ['registration_mode' => 'open', 'theme' => null], $this->ctx('later'));
-            $this->fail('A later person set the registration mode.');
-        } catch (HttpResponseException $e) {
-            $this->assertSame(403, $e->getResponse()->getStatusCode());
-        }
-        $this->assertSame('closed', RegistrationGate::mode());
     }
 
     public function test_the_defaults_read_live_values(): void
@@ -351,6 +340,10 @@ class SetupStages5to7Test extends TestCase
         $props = SetupSteps::handler('S6.1')->props($this->request($later), $this->ctx('later'));
         $this->assertNull($props['registration']);
         $this->assertFalse($props['is_owner']);
+        // The theme has one page (W-0781 merged pages): S6.1 links to it and sets no theme itself.
+        $this->assertArrayNotHasKey('themes', $props);
+        $this->assertArrayNotHasKey('theme', SetupSteps::handler('S6.1')->rules($this->request($later), $this->ctx('later')));
+        $this->assertSame(\App\Support\ThemeChoice::PAGE, $rows['theme']['href']);
     }
 
     public function test_the_household_head_answers_screen_guests_and_the_guest_door_follows(): void
@@ -433,6 +426,74 @@ class SetupStages5to7Test extends TestCase
 
         // A later person cannot open the part.
         $this->assertFalse($s74->authorize($this->request($this->person(false)), $this->ctx('later')));
+    }
+
+    /** Setup flow wave V7 (W-0781): a start that needs a program the same save stops is refused, and nothing is written. */
+    public function test_the_server_tools_refuse_a_start_that_needs_a_program_the_save_stops(): void
+    {
+        $this->tmp = sys_get_temp_dir().'/cga-s74-'.bin2hex(random_bytes(6));
+        mkdir($this->tmp);
+        config(['folders.network_file' => $this->tmp.'/folders-network.json']);
+        $owner = $this->person(true);
+        $s74 = SetupSteps::handler('S7.4');
+        // The owner asked earlier for a stop of the call server. It still waits.
+        app(BundlePrograms::class)->request('call_server', 'stop', (string) $owner->id, 'setup');
+        foreach ([['start' => ['chat_calls'], 'stop' => ['call_server']], ['start' => ['file_share'], 'stop' => ['file_share']]] as $body) {
+            try {
+                $s74->save($this->request($owner), $body + ['folders_bind_address' => '192.168.1.20'], $this->ctx('owner'));
+                $this->fail('The save started a program that the same save stops.');
+            } catch (HttpResponseException $e) {
+                $this->assertSame(422, $e->getResponse()->getStatusCode());
+                $this->assertNotSame('', (string) ($e->getResponse()->getData(true)['error'] ?? ''));
+            }
+        }
+        // The waiting stop is kept, no start was recorded, and the home address was not written.
+        $this->assertSame([['call_server', 'stop']], DB::table('node_bundle_requests')->where('status', 'pending')->get(['program', 'action'])
+            ->map(fn ($r) => [$r->program, $r->action])->all());
+        $this->assertFileDoesNotExist($this->tmp.'/folders-network.json');
+        $this->assertNull(BoxChoices::get('folders'));
+        $this->assertArrayHasKey(':program needs :needed. Do not stop :needed when you start :program.', (array) json_decode((string) file_get_contents(lang_path('en.json')), true));
+    }
+
+    /** Setup flow wave V7 (W-0781): the home network is four numbers from 0 to 255 and a size from 0 to 32. */
+    public function test_the_server_tools_check_the_home_network(): void
+    {
+        $owner = $this->person(true);
+        $rules = SetupSteps::handler('S7.4')->rules($this->request($owner), $this->ctx('owner'));
+        $ok = fn (string $v) => \Illuminate\Support\Facades\Validator::make(['folders_home_network' => $v], ['folders_home_network' => $rules['folders_home_network']])->passes();
+        foreach (['192.168.1.0/24', '10.0.0.0/8', '0.0.0.0/0', '172.16.5.0/32'] as $good) {
+            $this->assertTrue($ok($good), $good);
+        }
+        foreach (['999.1.1.1/24', '192.168.1.256/24', '192.168.1.0/33', '192.168.1.0', '192.168.1/24', '192.168.1.0/024', '192.168.1.0/05', '192.168.1.0/00', 'a.b.c.d/8', '192.168.1.0/24 '] as $bad) {
+            $this->assertFalse($ok($bad), $bad);
+        }
+    }
+
+    /** Setup flow wave V7 (W-0781): a new home address while the file share runs asks the host for a start, so the port follows. */
+    public function test_a_new_home_address_starts_a_running_file_share_again(): void
+    {
+        $this->tmp = sys_get_temp_dir().'/cga-s74-'.bin2hex(random_bytes(6));
+        mkdir($this->tmp);
+        config(['folders.network_file' => $this->tmp.'/folders-network.json', 'folders.bind_address_env' => null, 'folders.bind_address' => '127.0.0.1']);
+        $owner = $this->person(true);
+        $s74 = SetupSteps::handler('S7.4');
+        $at = now()->subMinute();
+        DB::table('node_bundle_requests')->insert(['id' => (string) Str::uuid(), 'program' => 'file_share', 'action' => 'start', 'status' => 'done', 'via' => 'host',
+            'state' => json_encode(['services' => ['folders' => ['running' => true, 'health' => 'none']]]), 'requested_at' => $at, 'finished_at' => $at, 'created_at' => $at, 'updated_at' => $at]);
+        $pending = fn () => DB::table('node_bundle_requests')->where('status', 'pending')->pluck('action', 'program')->all();
+
+        $s74->save($this->request($owner), ['folders_bind_address' => '192.168.1.20'], $this->ctx('owner'));
+        $this->assertSame(['file_share' => 'start'], $pending());
+        DB::table('node_bundle_requests')->where('status', 'pending')->delete();
+        // The same address again changes nothing on the host.
+        $s74->save($this->request($owner), ['folders_bind_address' => '192.168.1.20', 'folders_home_network' => '192.168.1.0/24'], $this->ctx('owner'));
+        $this->assertSame([], $pending());
+        // A stop of the file share in the same save is kept as asked.
+        $s74->save($this->request($owner), ['folders_bind_address' => '192.168.1.21', 'stop' => ['file_share']], $this->ctx('owner'));
+        $this->assertSame(['file_share' => 'stop'], $pending());
+        // A later new address does not replace that waiting stop. The host report still says running.
+        $s74->save($this->request($owner), ['folders_bind_address' => '192.168.1.22'], $this->ctx('owner'));
+        $this->assertSame(['file_share' => 'stop'], $pending());
     }
 
     public function test_the_shared_screen_guest_door_closes_when_the_household_says_no(): void

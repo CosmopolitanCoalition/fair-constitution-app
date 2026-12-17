@@ -754,4 +754,24 @@ return [
         'cls'    => 'people',
     ],
 
+    /*
+     * Setup flow S8.6 (W-0788): the medal of the community walk. The walk itself is three pages
+     * (App\Services\Setup\Steps\S8_6). Its Finish saves the step and S8_6::save gives this medal
+     * through SetupProgress::award. Status 'awarded': no person ticks the step by hand.
+     */
+    'community-walk' => [
+        'title'  => 'Walk the community tools',
+        'steps'  => [
+            [
+                'label' => 'Finish the walk',
+                'what'  => 'You saw your place, the elections, the chamber, the courts and the market.',
+                'you'   => 'Open the walk from the Finish setting up card and press Finish on the last page.',
+                'href'  => '/setup/walk/S8.6',
+                'form'  => null,
+            ],
+        ],
+        'status' => 'awarded',
+        'cls'    => 'people',
+    ],
+
 ];

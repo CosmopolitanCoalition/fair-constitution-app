@@ -60,6 +60,15 @@ class SetupProgress
     }
 
     /**
+     * Updates the state and summary of a run that goes on (a new page of the same walk) with no
+     * new run counted: run_count stays. Never throws.
+     */
+    public function update(string $stepId, string $scope, ?string $userId, string $state, ?string $summary = null): void
+    {
+        rescue(fn () => $this->write($stepId, $scope, $userId, $state, $summary, false), null, false);
+    }
+
+    /**
      * Sets one half of a step to skipped or parked, or clears it (not_started), with no run counted.
      * Never throws. Returns false when nothing could be written.
      *

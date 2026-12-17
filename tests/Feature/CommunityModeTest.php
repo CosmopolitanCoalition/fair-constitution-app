@@ -255,4 +255,36 @@ class CommunityModeTest extends TestCase
         CommunityMode::flush();
         $this->assertSame('real', CommunityMode::current());
     }
+
+    public function test_a_removed_simulated_person_does_not_keep_the_simulation(): void
+    {
+        // Wave V7: a simulated person whose account was removed does not count.
+        $this->profile(['individual', 'community'], ['community' => ['scope' => 'Town']]);
+        $gone = $this->person('sim-gone@demo.invalid');
+        $this->person('real@example.test');
+        $this->assertSame('simulation', CommunityMode::defaultMode());
+        DB::table('users')->where('id', $gone->id)->update(['deleted_at' => now()]);
+        $this->assertSame('real', CommunityMode::defaultMode());
+        CommunityMode::flush();
+        $this->assertSame('real', CommunityMode::current());
+    }
+
+    public function test_the_kit_list_is_read_with_no_lookup_of_the_default_mode(): void
+    {
+        // Wave V7: the kit check runs on most requests. It reads the settings row and nothing of users.
+        $this->profile(['individual', 'community'], ['community' => ['scope' => 'Town']]);
+        $this->person('sim-a@demo.invalid');
+        $queries = [];
+        DB::listen(function ($query) use (&$queries) {
+            $queries[] = $query->sql;
+        });
+        $kits = new \App\Services\Node\NodeKits(new \App\Services\Node\NodeProfileService);
+        $this->assertTrue($kits->on('community'));
+        $this->assertFalse($kits->on('household'));
+        $this->assertSame(['individual', 'community'], (new \App\Services\Node\NodeProfileService)->hosted(['community', 'empire', 'community']));
+        $this->assertNotEmpty($queries);
+        foreach ($queries as $sql) {
+            $this->assertStringNotContainsString('users', $sql, 'the kit check read the users table');
+        }
+    }
 }

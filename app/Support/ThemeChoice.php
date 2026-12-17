@@ -25,6 +25,9 @@ class ThemeChoice
 
     public const OPTIONS = [self::LIGHT, self::DARK, self::DEVICE];
 
+    /** The one page that sets the theme (Settings/ThemeChoice on the security page). Other pages link here. */
+    public const PAGE = '/connections/security#lth-title';
+
     /** The key of the node choice that holds how the app looks. */
     private const CHOICE_KEY = 'display';
 

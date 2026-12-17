@@ -32,6 +32,20 @@ final class MapAcceptanceResult
         public readonly bool $kickPump = false,
     ) {}
 
+    /**
+     * The outcomes that leave the map accepted on this box. ACCEPTED stamps it now. The other
+     * three are answered only when the stamp exists already (MapAcceptanceService::accept, the
+     * branch on map_accepted_at): nothing more to do, a build that runs, or a halted build that
+     * goes on. A caller that asks "is the map accepted now" reads this list.
+     */
+    public const MAP_IS_ACCEPTED = [self::ACCEPTED, self::ALREADY_ACCEPTED, self::ALREADY_LIVE, self::RESUMED];
+
+    /** True when the map is accepted on this box after the attempt, by this attempt or an earlier one. */
+    public function mapIsAccepted(): bool
+    {
+        return in_array($this->outcome, self::MAP_IS_ACCEPTED, true);
+    }
+
     /** True when acceptance was recorded (a fresh stamp or a re-hook run start). */
     public function accepted(): bool
     {

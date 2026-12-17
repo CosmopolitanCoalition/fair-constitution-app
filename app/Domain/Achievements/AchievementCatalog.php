@@ -83,6 +83,8 @@ final class AchievementCatalog
         'budget', 'mutual-aid', 'stipend-and-tax',
         // Setup flow wave V1 (W-0774): the two setup medals (config/cga/journeys.php).
         'set-up-your-node', 'get-started',
+        // Setup flow S8.6 (W-0788): the medal of the community walk.
+        'community-walk',
     ];
 
     /**

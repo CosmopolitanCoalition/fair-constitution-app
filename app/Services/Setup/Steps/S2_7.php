@@ -92,6 +92,9 @@ class S2_7 extends BaseStepPage
             } catch (ConstitutionalViolation $e) {
                 $this->refuse($e->getMessage());
             }
+            if (! empty($out['refused'])) {
+                $this->refuse((string) $out['message']);
+            }
             if ($out['parked']) {
                 // The plan is kept. The page lists it with the line that it waits for a home place.
                 return $this->stay(__('Organization plan saved'));

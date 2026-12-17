@@ -209,6 +209,29 @@ test('the time left is never guessed', async () => {
     assert.equal(mod.namespace.problemKey(failed[0]), 'c_setupdata.dl_reason_not_accepted');
 });
 
+test('a download that stopped says why in words, and names its source box', async () => {
+    const { mod } = await loadCard();
+    const { downloadsFrom, problemKey, BASELINE_REASONS } = mod.namespace;
+    const cat = englishCatalogue();
+    // Every reason the fetch and the load write has a sentence.
+    const php = ['app/Services/Node/BaselineFetch.php', 'app/Services/Node/BaselineLoad.php', 'app/Jobs/Node/FetchBaselineJob.php'].map(read).join('\n');
+    const written = new Set();
+    for (const m of php.matchAll(/fail\(\$(?:id|this->fetchId), '([a-z_]+)'|'error' => '([a-z_]+)'|NOT_ACCEPTED = '([a-z_]+)'|\? '([a-z_]+)' : '([a-z_]+)'|\? '([a-z_]+)' : self::/g)) {
+        for (const code of m.slice(1)) if (code) written.add(code);
+    }
+    assert.ok(written.has('not_accepted') && written.has('accept_failed') && written.has('bad_checksum') && written.has('stopped'), [...written].join(' '));
+    for (const code of written) {
+        assert.ok(BASELINE_REASONS.includes(code), 'the card does not know the reason ' + code);
+        assert.equal(typeof cat['c_mapserve.reason_' + code], 'string', 'missing c_mapserve.reason_' + code);
+    }
+    const rows = downloadsFrom({ requests: [], baseline: { state: 'failed', error: 'not_accepted', files_total: 24, files_done: 24,
+        source_node: { server_id: 's', name: 'Home box' } } }, NOW);
+    assert.equal(rows[0].source, 'Home box');
+    assert.equal(problemKey(rows[0]), 'c_mapserve.reason_not_accepted');
+    assert.equal(problemKey({ kind: 'baseline', error: 'something_new' }), 'c_mapserve.reason_other');
+    assert.equal(downloadsFrom({ baseline: { state: 'fetching', source_node: 'Sample box' } }, NOW)[0].source, 'Sample box');
+});
+
 test('with no data the card fetches the downloads address', async () => {
     const { app, fetches } = await mountCard({ live: false, clock });
     try {
@@ -216,6 +239,28 @@ test('with no data the card fetches the downloads address', async () => {
         assert.equal(fetches[0][0], '/api/setup/data/downloads');
     } finally {
         app.unmount();
+    }
+});
+
+test('the quiet card shows nothing when no task is listed, and shows a listed task', async () => {
+    const empty = await mountCard({ data: { requests: [], baseline: { state: 'absent' } }, quiet: true, clock });
+    try {
+        assert.equal(nodesOf(empty.rootEl).filter((el) => el.tag === 'section').length, 0, 'no empty card on the home page');
+    } finally {
+        empty.app.unmount();
+    }
+    const loud = await mountCard({ data: { requests: [] }, live: false, clock });
+    try {
+        assert.match(textOf(loud.rootEl), /c_setupdata\.dl_none/, 'the step page still says that nothing downloads');
+    } finally {
+        loud.app.unmount();
+    }
+    const data = { requests: [], baseline: { state: 'fetching', files_total: 24, files_done: 6, started_at: '2027-01-09T11:50:00Z' } };
+    const shown = await mountCard({ data, quiet: true, live: false, clock });
+    try {
+        assert.match(textOf(shown.rootEl), /c_setupdata\.dl_baseline/);
+    } finally {
+        shown.app.unmount();
     }
 });
 

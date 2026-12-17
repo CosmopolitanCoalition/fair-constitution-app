@@ -91,7 +91,8 @@ class S7_4a extends BaseStepPage
         return (string) config('matrix.livekit.api_key') !== '' && (string) config('matrix.livekit.api_secret') !== '';
     }
 
-    private function ownRoom(User $user): ?SocialSpace
+    /** The person's own call room: the first open private group room the person owns, or null. S8.6 page 2 uses it too. */
+    public function ownRoom(User $user): ?SocialSpace
     {
         try {
             return SocialSpace::query()->where('owner_user_id', $user->getKey())->where('is_private', true)

@@ -81,7 +81,7 @@ class NodeKits
         $list = is_string($raw) ? json_decode($raw, true) : (is_array($raw) ? $raw : null);
 
         if (is_array($list)) {
-            return $this->state = ['hosted' => $this->profile->normalize($list, null)['hosted'], 'saved' => true, 'setup_done' => $setupDone];
+            return $this->state = ['hosted' => $this->profile->hosted($list), 'saved' => true, 'setup_done' => $setupDone];
         }
 
         // No saved profile: nothing is refused, so every kit counts as on. The node page shows the

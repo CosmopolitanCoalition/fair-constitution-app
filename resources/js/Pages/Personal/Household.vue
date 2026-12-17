@@ -25,6 +25,8 @@ import Field from '@/Components/Ui/Field.vue';
 import { wordLabel } from '@/lib/relationshipWords'; // relationship-roles lane (W-0492)
 // Lane address (W-0777): the household link as a QR code, and a note on which address the link uses.
 import QrCode from '@/Components/Sharing/QrCode.vue';
+// Lane connect (W-0778, S2.2): the box owner chooses who may make an account on this box.
+import RegistrationChoice from '@/Components/Setup/RegistrationChoice.vue';
 // Lane body-homes (W-0624): the menu opens this page with ?id= of one household. The page is then the home of
 // that household: only that household, with its coming events, open tasks and notes added.
 import { usePage } from '@inertiajs/vue3';
@@ -37,7 +39,9 @@ const shownHouseholds = () => (focusId ? (state.value.households || []).filter(h
 
 const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array, home_choice: { type: Object, default: null },
     // Lane people (W-0789): the box owner offers a person record to an account. The person accepts on /household.
-    box_owner: { type: Boolean, default: false } });
+    box_owner: { type: Boolean, default: false },
+    // Lane connect (W-0778, S2.2): { mode, source, modes } for the box owner, else null.
+    registration: { type: Object, default: null } });
 const { t, te } = useI18n(); // relationship-roles lane (W-0492): te reads whether a word has a label
 // Lane address (W-0777): the note code the server sends beside a link, as a text key. Empty when no note.
 const boxAddressNoteKey = n => (n === 'lan' ? 'c_boxaddress.note_lan' : n === 'localhost_only' ? 'c_boxaddress.note_localhost_only' : '');
@@ -392,6 +396,8 @@ const setShown = (h, step, shown) => call(`/${h.id}/setup-shown`, 'POST', { step
             <HouseholdKit :household="h" @changed="v => (state = v)" />
         </section>
 
+        <!-- Lane connect (W-0778, S2.2): who may make an account on this box. The box owner only. -->
+        <RegistrationChoice v-if="box_owner && registration && !focusId" :registration="registration" />
         <!-- household-two-box lane (W-0618): proposals from households on other nodes, and members who live on other nodes. -->
         <HouseholdAcross :households="state.households" />
         <!-- room-behaviour lane (W-0560, W-0562, W-0563): rooms with their screens, microphones, speakers and rules. -->

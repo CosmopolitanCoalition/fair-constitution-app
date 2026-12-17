@@ -4,6 +4,7 @@ namespace App\Services\Setup\Steps;
 
 use App\Models\InstanceSettings;
 use App\Models\User;
+use App\Services\Assistant\NodeAssistant;
 use App\Services\Node\FirstRun;
 use App\Services\Node\NodeProfileService;
 use App\Support\DisplaySession;
@@ -14,8 +15,9 @@ use Illuminate\Http\Request;
 /**
  * Setup flow S1.4 (W-0773): the end of the personal part. Set once.
  *
- * 'Your box is ready.' One button. Setup ends (setup_completed_at) and the browser opens
- * /workspace, where the 'Finish setting up' card lists the stages that follow.
+ * 'Your box is ready.' One button. Setup ends (setup_completed_at) and the browser opens step
+ * S1.5, getting to know you (W-0776), when the box offers it. Else it opens /workspace, where the
+ * 'Finish setting up' card lists the stages that follow.
  */
 class S1_4 extends BaseStepPage
 {
@@ -61,7 +63,23 @@ class S1_4 extends BaseStepPage
             app(FirstRun::class)->finish($settings);
         }
 
-        return ['next' => SetupRun::DONE_URL, 'summary' => null, 'reload' => true];
+        return ['next' => self::nextAddress(), 'summary' => null, 'reload' => true];
+    }
+
+    /**
+     * Step S1.5 when the box can keep its answers and offers it (the rule of the landing after
+     * registration). Else the home page.
+     */
+    public static function nextAddress(): string
+    {
+        try {
+            $node = app(NodeAssistant::class);
+
+            return $node->ready() && $node->offersFirstStep() ? SetupRun::STEP_PATH.'S1.5' : SetupRun::DONE_URL;
+        } catch (\Throwable) {
+            // A box with no assistant tables goes home. Setup has ended either way.
+            return SetupRun::DONE_URL;
+        }
     }
 
     public function probe(?User $user): ?string

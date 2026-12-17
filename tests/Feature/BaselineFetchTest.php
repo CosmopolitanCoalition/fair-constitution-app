@@ -739,6 +739,194 @@ class BaselineFetchTest extends TestCase
         $this->artisan('baseline:fetch')->assertExitCode(1);
     }
 
+    // ── Wave V7 ──────────────────────────────────────────────────────────────────────────
+
+    public function test_only_one_step_writes_into_the_baseline_folder(): void
+    {
+        Queue::fake();
+        config(['cga.baseline.lock_wait_seconds' => 0]);
+        $op = $this->person('op@example.test', true);
+        $oak = $this->node('Oak');
+        $this->link($op, $oak);
+        $this->serveNodes();
+        $fetch = app(BaselineFetch::class);
+        $first = $fetch->start($op, $oak['server_id'])['fetch']['id'];
+
+        // A step of an earlier run still writes its page: it holds the lock of the folder.
+        $held = BaselineFetch::writeLock();
+        $this->assertNotNull($held);
+        $this->asked = [];
+        $this->assertTrue($fetch->step($first), 'the step comes back later');
+        $this->assertSame([], $this->asked, 'a second step asked for a page while another step writes');
+        $this->assertSame([], glob(BaselineFiles::incomingDir().'/*.part') ?: []);
+        $this->assertSame('listed', $fetch->find($first)['state']);
+
+        // Stop is an escape hatch: it never waits for the lock.
+        $this->assertTrue($fetch->stop($op)['ok']);
+        $this->assertSame('failed', $fetch->find($first)['state']);
+        $this->assertFalse($fetch->step($first), 'a stopped run does not come back');
+
+        // A quick start while the earlier step still writes is refused, and it makes no run.
+        $again = $fetch->start($op, $oak['server_id']);
+        $this->assertFalse($again['ok']);
+        $this->assertSame('busy', $again['reason']);
+        $this->assertSame(1, DB::table('baseline_fetches')->count());
+        Queue::assertPushed(FetchBaselineJob::class, 1);
+        $this->assertSame([], glob(BaselineFiles::incomingDir().'/*.part') ?: []);
+
+        // The earlier step ended. The start works, and the files arrive whole.
+        BaselineFetch::releaseLock($held);
+        $second = $fetch->start($op, $oak['server_id']);
+        $this->assertTrue($second['ok']);
+        $this->assertSame('fetched', $this->runSteps($second['fetch']['id'])['state']);
+        foreach ($oak['files'] as $name => $bytes) {
+            $this->assertSame($bytes, file_get_contents(BaselineFiles::outDir().'/'.$name));
+        }
+        // The lock is free again after every step and every start.
+        $free = BaselineFetch::writeLock();
+        $this->assertNotNull($free);
+        BaselineFetch::releaseLock($free);
+    }
+
+    public function test_a_load_whose_map_is_not_accepted_is_not_marked_loaded(): void
+    {
+        Queue::fake();
+        $op = $this->person('op@example.test', true);
+        $oak = $this->node('Oak');
+        $this->link($op, $oak);
+        $this->serveNodes();
+        $fetch = app(BaselineFetch::class);
+        $load = app(BaselineLoad::class);
+        $audits = [];
+        $audit = \Mockery::mock(AuditService::class);
+        $audit->shouldReceive('append')->andReturnUsing(function ($module, $event, $payload) use (&$audits) {
+            $audits[] = $payload;
+
+            return new AuditEntry;
+        });
+        $this->app->instance(AuditService::class, $audit);
+        $answer = function (string|\Throwable $with): void {
+            $accept = \Mockery::mock(MapAcceptanceService::class);
+            $with instanceof \Throwable
+                ? $accept->shouldReceive('accept')->once()->andThrow($with)
+                : $accept->shouldReceive('accept')->once()->andReturn(new MapAcceptanceResult($with));
+            $this->app->instance(MapAcceptanceService::class, $accept);
+        };
+
+        $id = $fetch->start($op, $oak['server_id'])['fetch']['id'];
+        $this->assertSame('fetched', $this->runSteps($id)['state']);
+        $cases = [
+            [MapAcceptanceResult::MISSING_INSTANCE, 'not_accepted', 'missing_instance'],
+            [MapAcceptanceResult::REQUIRES_ACKNOWLEDGMENT, 'not_accepted', 'requires_acknowledgment'],
+            [new \RuntimeException('no database'), 'accept_failed', 'error'],
+        ];
+        foreach ($cases as [$with, $error, $outcome]) {
+            $this->assertSame($id, $load->claim()['id']);
+            $answer($with);
+            $this->assertNull($load->report($id, true, 'Loaded.'));
+            $row = $fetch->find($id);
+            $this->assertSame('failed', $row['state'], $outcome.': the run reads loaded although the map was not accepted');
+            $this->assertSame($error, $row['error'], $outcome);
+            $last = end($audits);
+            $this->assertFalse($last['accepted']);
+            $this->assertSame($outcome, $last['acceptance']);
+            // The tables hold their rows. A new start goes on from them and accepts again.
+            $this->assertTrue($fetch->state()['resumable'], $outcome);
+            $next = $fetch->start($op, '');
+            $this->assertTrue($next['ok'], $outcome);
+            $this->assertSame('fetched', $next['fetch']['state']);
+            $id = $next['fetch']['id'];
+        }
+
+        // The acceptance says accepted: the run is loaded, with no error.
+        $this->assertSame($id, $load->claim()['id']);
+        $answer(MapAcceptanceResult::ALREADY_ACCEPTED);
+        $this->assertNull($load->report($id, true, 'Loaded.'));
+        $row = $fetch->find($id);
+        $this->assertSame('loaded', $row['state']);
+        $this->assertNull($row['error']);
+        $this->assertTrue(end($audits)['accepted']);
+        $this->assertCount(4, $audits);
+    }
+
+    public function test_a_load_beside_a_map_that_is_accepted_already_is_marked_loaded(): void
+    {
+        // The acceptance answers 'a build runs' or 'a halted build goes on' only when the map is
+        // accepted already. The run is loaded then. It is not a failure, and the page does not
+        // say that the box did not accept the map.
+        Queue::fake();
+        $op = $this->person('op@example.test', true);
+        $oak = $this->node('Oak');
+        $this->link($op, $oak);
+        $this->serveNodes();
+        $fetch = app(BaselineFetch::class);
+        $load = app(BaselineLoad::class);
+        $audits = [];
+        $audit = \Mockery::mock(AuditService::class);
+        $audit->shouldReceive('append')->andReturnUsing(function ($module, $event, $payload) use (&$audits) {
+            $audits[] = $payload;
+
+            return new AuditEntry;
+        });
+        $this->app->instance(AuditService::class, $audit);
+
+        foreach ([MapAcceptanceResult::ALREADY_LIVE, MapAcceptanceResult::RESUMED, MapAcceptanceResult::ACCEPTED] as $outcome) {
+            DB::table(BaselineFetch::TABLE)->delete();
+            $id = $fetch->start($op, $oak['server_id'])['fetch']['id'];
+            $this->assertSame('fetched', $this->runSteps($id)['state'], $outcome);
+            $this->assertSame($id, $load->claim()['id']);
+            $accept = \Mockery::mock(MapAcceptanceService::class);
+            $accept->shouldReceive('accept')->once()->andReturn(new MapAcceptanceResult($outcome));
+            $this->app->instance(MapAcceptanceService::class, $accept);
+            $this->assertNull($load->report($id, true, 'Loaded.'));
+            $row = $fetch->find($id);
+            $this->assertSame('loaded', $row['state'], $outcome.': a run beside an accepted map reads failed');
+            $this->assertNull($row['error'], $outcome);
+            $last = end($audits);
+            $this->assertTrue($last['accepted'], $outcome);
+            $this->assertSame($outcome, $last['acceptance']);
+        }
+        $this->assertSame(
+            [MapAcceptanceResult::ACCEPTED, MapAcceptanceResult::ALREADY_ACCEPTED, MapAcceptanceResult::ALREADY_LIVE, MapAcceptanceResult::RESUMED],
+            MapAcceptanceResult::MAP_IS_ACCEPTED,
+        );
+    }
+
+    public function test_a_run_left_in_loading_is_handed_out_again_when_the_host_step_follows_no_load(): void
+    {
+        $id = (string) Str::uuid();
+        DB::table('baseline_fetches')->insert(['id' => $id, 'server_id' => (string) Str::uuid(), 'node_name' => 'Oak', 'state' => 'fetched',
+            'manifest_sha256' => str_repeat('cd', 32), 'files_total' => 3, 'files_done' => 3, 'created_at' => now(), 'updated_at' => now()]);
+        $load = app(BaselineLoad::class);
+        $this->assertSame(['id' => $id, 'action' => 'baseline_load'], $load->claim(true));
+        $this->assertSame('loading', app(BaselineFetch::class)->find($id)['state']);
+
+        // A host step that follows its load asks with no word: the run is not handed out twice.
+        $this->assertNull($load->claim());
+        $this->artisan('baseline:host', ['step' => 'claim'])->expectsOutput('{}')->assertExitCode(0);
+
+        // The host step started again and follows no load. The run is handed out again at once:
+        // the word of the host step decides, and no waiting time is part of the rule.
+        DB::table('baseline_fetches')->where('id', $id)->update(['load_claimed_at' => now()->subHour()]);
+        $again = $load->claim(true);
+        $this->assertSame(['id' => $id, 'action' => 'baseline_load', 'reclaimed' => true], $again);
+        $row = DB::table('baseline_fetches')->where('id', $id)->first();
+        $this->assertSame('loading', $row->state);
+        $this->assertTrue(now()->subMinute()->lt(\Illuminate\Support\Carbon::parse($row->load_claimed_at)));
+        $this->artisan('baseline:host', ['step' => 'claim', '--no-load' => true])
+            ->expectsOutput(json_encode(['id' => $id, 'action' => 'baseline_load', 'reclaimed' => true]))->assertExitCode(0);
+        $this->assertFalse($load->shouldStop($id));
+
+        // A run left in loading comes before a run that waits.
+        $waiting = (string) Str::uuid();
+        DB::table('baseline_fetches')->insert(['id' => $waiting, 'state' => 'fetched', 'files_total' => 3, 'created_at' => now()->addSecond(), 'updated_at' => now()]);
+        $this->assertSame($id, $load->claim(true)['id']);
+
+        // The operator stopped the run: it is not handed out again. The run that waits is.
+        DB::table('baseline_fetches')->where('id', $id)->update(['state' => 'failed', 'error' => 'stopped']);
+        $this->assertSame(['id' => $waiting, 'action' => 'baseline_load'], $load->claim(true));
+    }
+
     public function test_a_box_that_holds_a_map_from_elsewhere_is_never_loaded_into(): void
     {
         Queue::fake();

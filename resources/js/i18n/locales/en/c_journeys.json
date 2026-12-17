@@ -287,5 +287,11 @@
   "get-started.earn": "this medal shows that you finished getting started",
   "get-started.step.0.label": "Finish getting started",
   "get-started.step.0.what": "Every one of your own setup steps is done or skipped.",
-  "get-started.step.0.you": "Open the Finish setting up card on your home page and go through each stage."
+  "get-started.step.0.you": "Open the Finish setting up card on your home page and go through each stage.",
+  "community-walk.title": "Walk the community tools",
+  "community-walk.your_part": "you do this one: open the walk and press Finish on the last page",
+  "community-walk.earn": "this medal shows that you walked the community tools",
+  "community-walk.step.0.label": "Finish the walk",
+  "community-walk.step.0.what": "You saw your place, the elections, the chamber, the courts and the market.",
+  "community-walk.step.0.you": "Open the walk from the Finish setting up card and press Finish on the last page."
 }

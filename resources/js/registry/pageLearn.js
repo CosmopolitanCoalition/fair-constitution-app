@@ -110,6 +110,18 @@ export const PAGE_LEARN = {
     'setup-stage': { controls: ['c_setupcard.stage_next', 'c_setupcard.card_skip', 'c_setupcard.stage_all'], go: ['workspace-home', 'setup-rehearsal'] },
     'setup-home': { controls: ['c_setupstage8.home_locate', 'c_setupstage8.home_search', 'c_setupstage8.home_declare'], go: ['residency'] },
     'setup-walk': { controls: ['c_setupstage8.walk_next', 'c_setupstage8.walk_deeper', 'c_setupstage8.walk_finish'], go: ['tour-index', 'journeys'] },
+    'setup-data': { controls: ['c_setupstage8.data_open', 'c_setupstage8.data_downloads'], go: ['setup-stage', 'learn'] },
+    'setup-rules': { controls: ['c_setupstage8.rules_keep', 'c_setupstage8.rules_change', 'c_setupstage8.rules_save'], go: ['setup-stage', 'amendments'] },
+    'setup-roles': { controls: ['c_setupstage8.roles_save', 'c_setupstage8.roles_skip', 'c_setupstage8.roles_console'], go: ['setup-stage', 'operator-roles'] },
+    'setup-host': { controls: ['c_setupstage8.save', 'c_setupstage8.host_queue'], go: ['setup-stage', 'operator-mesh'] },
+    'setup-money': { controls: ['c_setuppersonal.money_wallet_open_button', 'c_setuppersonal.money_continue'], go: ['wallet', 'marketplace'] },
+    'setup-stage-step': { controls: ['c_setupcard.stage_next', 'c_setupcard.card_skip', 'c_setupcard.stage_open_owner'], go: ['setup-stage', 'setup-rehearsal'] },
+    'setup-mode': { controls: ['c_setup.mode_fork.solo_title', 'c_setup.mode_fork.join_title'], go: ['setup-operator', 'setup-join'] },
+    'setup-operator': { controls: ['c_setup.operator_setup.btn_create_account', 'c_setup.operator_setup.btn_save', 'c_setup.operator_setup.btn_turn_on_all'], go: ['setup-mode', 'operator-roles'] },
+    'setup-join': { controls: ['c_setup.join_host.btn_discover', 'c_setup.join_host.btn_join', 'c_setup.join_host.btn_resume'], go: ['setup-mode', 'operator-mesh'] },
+    // Guest calls (W-0790): the pages of a person with no account.
+    'guest-call': { controls: ['c_guestcall.raise_hand', 'c_guestcall.send', 'c_guestcall.leave'], go: ['guest-call-after', 'onboarding'] },
+    'guest-call-after': { controls: ['c_guestcall.after_yes', 'c_guestcall.after_no'], go: ['onboarding', 'front-door'] },
     'device-pair': { controls: ['c_personal.dvs_pair_step_2', 'c_personal.dvs_pair_step_3', 'c_personal.dvs_pair_again'], go: ['settings-interfaces'], guide: 'assistant-tv' },
     'device-car': { controls: ['c_personal.dvs_car_lead', 'c_personal.dvs_car_send'], go: ['settings-interfaces'], guide: 'assistant-app' },
     'settings-notifier': { controls: ['c_personal.ntf_save', 'c_personal.ntf_presence_mark_home', 'c_personal.ntf_record_refresh'], go: ['settings-watches', 'settings-notifications'] },
@@ -182,6 +194,7 @@ function pathOf(href) {
 /**
  * The page row for an Inertia address, from a list of registry pages. A row whose address has a
  * query (/civic/record?tab=settings) wins over a row of the same path when the query matches.
+ * With no row of the same path, a row whose `match` pattern takes the path is used.
  */
 export function pageForUrl(url, pages) {
     const path = pathOf(url);
@@ -191,5 +204,8 @@ export function pageForUrl(url, pages) {
         const want = new URLSearchParams(p.href.split('?')[1] || '');
         return [...want.keys()].length > 0 && [...want].every(([k, v]) => query.get(k) === v);
     });
-    return withQuery ?? same.find((p) => !p.href.includes('?')) ?? null;
+    const exact = withQuery ?? same.find((p) => !p.href.includes('?'));
+    if (exact) return exact;
+    // A row whose page has many addresses (the page of one setup stage) names them in `match`.
+    return pages.find((p) => p.match && new RegExp(p.match).test(path)) ?? null;
 }

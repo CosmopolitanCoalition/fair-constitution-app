@@ -22,7 +22,9 @@ use InvalidArgumentException;
  * recorded count. The Speaker adds an addendum below it.
  *
  * Every query is bounded by one session: its attendance rows, its motions, and the votes of
- * its legislature that were held in it (read through the legislature_id index).
+ * its legislature that were held in it (read through the legislature_id index). The minutes
+ * state 'Guests present: n' when guests with no account were admitted to the chamber call
+ * while the session sat (setup flow G9); a guest holds no act in them.
  */
 class MinutesDraftBuilder
 {
@@ -188,6 +190,7 @@ class MinutesDraftBuilder
             'quorum_met' => $session->quorum_met === null ? null : (bool) $session->quorum_met,
             'quorum_required' => $session->quorum_required !== null ? (int) $session->quorum_required : null,
             'serving_at_open' => $session->serving_at_open !== null ? (int) $session->serving_at_open : null,
+            'guests_present' => $this->guestsPresent($session),
         ];
 
         return [
@@ -279,6 +282,29 @@ class MinutesDraftBuilder
         return $out;
     }
 
+    /**
+     * Setup flow G9 (W-0785, W-0790): how many guests with no account were admitted to the call
+     * of the chamber while the session sat. A guest counts when the host admitted the seat before
+     * the session closed and the seat did not end before it opened. One room, read through the
+     * room index of guest_call_seats. 0 on a box without guest calls or before the session opens.
+     */
+    private function guestsPresent(object $session): int
+    {
+        if (($session->opened_at ?? null) === null || ! Schema::hasTable('guest_call_seats')) {
+            return 0;
+        }
+        $opened = Carbon::parse($session->opened_at);
+        $closed = ($session->adjourned_at ?? null) !== null ? Carbon::parse($session->adjourned_at) : now();
+
+        return (int) DB::table('guest_call_seats')
+            ->where('room_kind', 'legislature')
+            ->where('room_entity_id', (string) $session->legislature_id)
+            ->whereNotNull('admitted_at')
+            ->where('admitted_at', '<=', $closed)
+            ->where(fn ($q) => $q->whereNull('ended_at')->orWhere('ended_at', '>=', $opened))
+            ->count();
+    }
+
     /** @return array<string, string> bill title keyed by bill id */
     private function billTitles(array $billIds): array
     {
@@ -322,6 +348,10 @@ class MinutesDraftBuilder
             default => 'not counted',
         };
         $lines[] = 'Quorum: '.$quorum.'. '.$present.' of '.($head['serving_at_open'] ?? count($attendance['members'])).' serving members present. Quorum needs '.($head['quorum_required'] ?? '-').'.';
+        if (($head['guests_present'] ?? 0) > 0) {
+            // Guests have no account and no seat. They hold no act in the minutes, only this count.
+            $lines[] = 'Guests present: '.$head['guests_present'].'.';
+        }
         $lines[] = '';
         $lines[] = 'Attendance';
         foreach (['present' => 'Present', 'compelled' => 'Compelled to attend', 'excused' => 'Excused', 'absent' => 'Absent'] as $status => $label) {

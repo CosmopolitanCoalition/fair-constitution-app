@@ -175,3 +175,163 @@ test('the bar stays hidden on the step page itself and asks nothing there', asyn
         app.unmount();
     }
 });
+
+/* The bar inside a parent that changes the signed-in person, so one module (one memo) serves both. */
+async function mountBarFor(states, url) {
+    const { descriptor } = parse(read(BAR), { filename: BAR });
+    const fetches = [];
+    const marks = [];
+    const person = Vue.ref('ann');
+    const context = vm.createContext({
+        console,
+        fetch: async (...args) => { fetches.push([...args, person.value]); return { ok: true, json: async () => answer(states[person.value]) }; },
+    });
+    const mod = new vm.SourceTextModule(compileScript(descriptor, { id: 'bar2', inlineTemplate: true }).content, { context });
+    const lib = await import('../../resources/js/lib/finishStartedBar.js');
+    const Link = { props: ['href'], setup: (p, { slots }) => () => Vue.h('a', { href: p.href }, slots.default?.()) };
+    await mod.link((name) => {
+        const values = name === 'vue' ? Vue
+            : name === 'vue-i18n' ? { useI18n: () => ({ t: (key) => key }) }
+            : name === '@inertiajs/vue3' ? { Link }
+            : name === '@/lib/csrf' ? { csrfFetch: async (...args) => { marks.push([...args, person.value]); return { ok: true }; } }
+            : name === '@/lib/finishStartedBar.js' ? lib
+            : {};
+        return new vm.SyntheticModule(Object.keys(values), function () {
+            for (const [k, v] of Object.entries(values)) this.setExport(k, v);
+        }, { context });
+    });
+    await mod.evaluate();
+    const Bar = mod.namespace.default;
+    const rootEl = element('root');
+    const app = renderer.createApp({ setup: () => () => Vue.h(Bar, { url, person: person.value }) });
+    app.mount(rootEl);
+    const settle = async () => {
+        for (let i = 0; i < 5; i++) await Vue.nextTick();
+        await new Promise((r) => setTimeout(r, 10));
+        await Vue.nextTick();
+    };
+    await settle();
+    return { rootEl, app, fetches, marks, person, settle };
+}
+
+const findAll = (el, pred) => [...(pred(el) ? [el] : []), ...el.children.flatMap((c) => findAll(c, pred))];
+
+test('the bar memo belongs to one person: Not now closes it for that person only', async () => {
+    const { rootEl, app, fetches, marks, person, settle } = await mountBarFor({ ann: 'not_started', bo: 'not_started' }, '/households/abc');
+    try {
+        assert.match(textOf(rootEl), /bar_title/);
+        const notNow = findAll(rootEl, (el) => el.tag === 'button' && /bar_not_now/.test(textOf(el)))[0];
+        assert.ok(notNow, 'the Not now button');
+        await notNow.props.onClick();
+        await settle();
+        assert.equal(marks.length, 1);
+        assert.equal(marks[0][0], '/api/setup/steps/S1.5/state');
+        assert.equal(JSON.parse(marks[0][1].body).state, 'skipped');
+        assert.doesNotMatch(textOf(rootEl), /bar_title/, 'closed for Ann');
+
+        // Another person signs in on the same screen: the memo of Ann is not used.
+        person.value = 'bo';
+        await settle();
+        assert.equal(fetches.at(-1)[2], 'bo', 'the steps are read again for Bo');
+        assert.match(textOf(rootEl), /bar_title/, 'open for Bo');
+
+        // Ann again: her memo was started again, so the steps are read again for her.
+        person.value = 'ann';
+        await settle();
+        assert.equal(fetches.at(-1)[2], 'ann');
+    } finally {
+        app.unmount();
+    }
+});
+
+/* The S1.5 page, headless, with stub components and a fake save, mark and visit. */
+async function mountStart(props) {
+    const file = 'resources/js/Pages/Node/AssistantStart.vue';
+    const { descriptor } = parse(read(file), { filename: file });
+    const marks = [];
+    const visits = [];
+    const sends = [];
+    const context = vm.createContext({ console, JSON });
+    const mod = new vm.SourceTextModule(compileScript(descriptor, { id: 'start', inlineTemplate: true }).content, { context });
+    const lib = await import('../../resources/js/lib/finishStartedBar.js');
+    const slotsOf = (tag) => ({ setup: (p, { slots }) => () => Vue.h(tag, null, [slots.intro?.(), slots.default?.()]) });
+    const Btn = { setup: (p, { slots }) => () => Vue.h('button', null, slots.default?.()) };
+    const Field = { props: ['label', 'hint'], setup: (p, { slots }) => () => Vue.h('label', null, [p.label, slots.control?.({ id: 'f' })]) };
+    const Link = { props: ['href'], setup: (p, { slots }) => () => Vue.h('a', { href: p.href }, slots.default?.()) };
+    await mod.link((name) => {
+        const values = name === 'vue' ? Vue
+            : name === 'vue-i18n' ? { useI18n: () => ({ t: (key) => key }) }
+            : name === '@inertiajs/vue3' ? { Link, router: { visit: (url) => visits.push(url) } }
+            : name === '@/lib/csrf' ? { csrfFetch: async (...args) => { marks.push(args); return { ok: true }; } }
+            : name === '@/lib/finishStartedBar.js' ? lib
+            : name === '@/composables/useSetupSubmit' ? { useSetupSubmit: () => ({ busy: Vue.ref(false), error: Vue.ref(null), send: async (body) => { sends.push(body); } }) }
+            : name === '@/Components/Node/NodeFrame.vue' ? { default: slotsOf('main') }
+            : name === '@/Components/Ui/Btn.vue' ? { default: Btn }
+            : name === '@/Components/Ui/Field.vue' ? { default: Field }
+            : { default: {} };
+        return new vm.SyntheticModule(Object.keys(values), function () {
+            for (const [k, v] of Object.entries(values)) this.setExport(k, v);
+        }, { context });
+    });
+    await mod.evaluate();
+    const rootEl = element('root');
+    const app = renderer.createApp(mod.namespace.default, props);
+    app.mount(rootEl);
+    await Vue.nextTick();
+    return { rootEl, app, marks, visits, sends };
+}
+
+const interview = (extra = {}) => ({ questions: ['call', 'quiet'], tiles: [], memory_on: true, assistant_set_up: false, chosen: [], known: ['Call me Sam.'], ...extra });
+const button = (rootEl, key) => findAll(rootEl, (el) => el.tag === 'button' && textOf(el) === key)[0];
+
+test('the S1.5 page: Answer the questions again opens the greeting of a finished step', async () => {
+    const setup = { mode: 'real', step: 'S1.5', next_url: '/workspace', locked: false };
+    const { rootEl, app } = await mountStart({ finished: true, interview: interview(), setup });
+    try {
+        assert.match(textOf(rootEl), /c_setuppersonal\.gtk_done/);
+        const again = button(rootEl, 'c_setuppersonal.gtk_again');
+        assert.ok(again, 'the Answer the questions again button');
+        again.props.onClick();
+        await Vue.nextTick();
+        assert.doesNotMatch(textOf(rootEl), /gtk_done/);
+        assert.match(textOf(rootEl), /c_setuppersonal\.gtk_hello/);
+        // The first question opens from the greeting.
+        button(rootEl, 'c_setuppersonal.gtk_start').props.onClick();
+        await Vue.nextTick();
+        assert.match(textOf(rootEl), /c_setuppersonal\.q_call/);
+    } finally {
+        app.unmount();
+    }
+    // A set-once run again shows no such button.
+    const locked = await mountStart({ finished: true, interview: interview(), setup: { ...setup, locked: true } });
+    try {
+        assert.equal(button(locked.rootEl, 'c_setuppersonal.gtk_again'), undefined);
+    } finally {
+        locked.app.unmount();
+    }
+});
+
+test('the S1.5 page: Not now on the greeting marks the step skipped, then goes on', async () => {
+    const setup = { mode: 'real', step: 'S1.5', next_url: '/workspace', locked: false };
+    const { rootEl, app, marks, visits } = await mountStart({ finished: false, interview: interview(), setup });
+    try {
+        const later = button(rootEl, 'c_setuppersonal.gtk_later');
+        assert.ok(later, 'Not now is a button');
+        await later.props.onClick();
+        assert.equal(marks.length, 1);
+        assert.equal(marks[0][0], '/api/setup/steps/S1.5/state');
+        assert.equal(JSON.parse(marks[0][1].body).state, 'skipped');
+        assert.deepEqual(visits, ['/workspace']);
+    } finally {
+        app.unmount();
+    }
+    // The rehearsal marks nothing.
+    const r = await mountStart({ finished: false, interview: interview(), setup: { ...setup, mode: 'rehearsal', next_url: '/setup/rehearsal/S1.6' } });
+    try {
+        await button(r.rootEl, 'c_setuppersonal.gtk_later').props.onClick();
+        assert.equal(r.marks.length, 0);
+        assert.deepEqual(r.visits, ['/setup/rehearsal/S1.6']);
+    } finally {
+        r.app.unmount();
+    }
+});

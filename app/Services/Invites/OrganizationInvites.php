@@ -53,16 +53,7 @@ final class OrganizationInvites
      */
     public function create(User $manager, string $organizationId, array $opts = [], ?Request $request = null): array
     {
-        $org = Organization::query()->find($organizationId);
-        if ($org === null || $org->status !== Organization::STATUS_ACTIVE) {
-            throw new InvalidArgumentException(__('This organization does not take new members now.'));
-        }
-        if ($org->membershipKind() === null) {
-            throw new InvalidArgumentException(__('This organization has no members to join.'));
-        }
-        if (! $this->delegation->mayPerform($org, $manager, StaffTask::MEMBERSHIP)) {
-            throw new InvalidArgumentException(__('Only an officer of the organization makes a member link.'));
-        }
+        $org = $this->linkable($manager, $organizationId);
         $days = array_key_exists('ttl_days', $opts) && $opts['ttl_days'] !== null ? max(1, min(365, (int) $opts['ttl_days'])) : self::DEFAULT_DAYS;
         $maxUses = isset($opts['max_uses']) ? max(1, (int) $opts['max_uses']) : null;
 
@@ -89,6 +80,58 @@ final class OrganizationInvites
     }
 
     /**
+     * The destination of an organization link made through POST /invites (InviteService::mint).
+     * The same rule as create(): only an officer of an active organization with members makes one.
+     * InviteService stores the organization id on the link.
+     *
+     * @param  array{organization_id?: string}  $spec
+     * @return array{0:string,1:?string}
+     *
+     * @throws InvalidArgumentException with a sentence for the person when it cannot be done
+     */
+    public function destination(User $inviter, array $spec): array
+    {
+        $org = $this->linkable($inviter, (string) ($spec['organization_id'] ?? ''));
+
+        return ['/organizations/'.$org->id, (string) $org->name];
+    }
+
+    /**
+     * Whether the person who opens the link spends one use. An officer who checks the link, or a
+     * person who already asked or is a member, leaves it unused.
+     */
+    public function linkOpenFor(Invite $invite, User $user): bool
+    {
+        $org = $this->organizationOf($invite);
+        if ($org === null || (string) $invite->inviter_user_id === (string) $user->getKey()) {
+            return false;
+        }
+        if ($this->delegation->mayPerform($org, $user, StaffTask::MEMBERSHIP)) {
+            return false;
+        }
+
+        return ! OrgMembership::query()->where('organization_id', (string) $org->id)->where('user_id', (string) $user->getKey())
+            ->whereIn('status', [OrgMembership::STATUS_APPLIED, OrgMembership::STATUS_ACTIVE])->exists();
+    }
+
+    /** The organization a link may be made for by this person, or a sentence for the person. */
+    private function linkable(User $manager, string $organizationId): Organization
+    {
+        $org = $organizationId === '' ? null : Organization::query()->find($organizationId);
+        if ($org === null || $org->status !== Organization::STATUS_ACTIVE) {
+            throw new InvalidArgumentException(__('This organization does not take new members now.'));
+        }
+        if ($org->membershipKind() === null) {
+            throw new InvalidArgumentException(__('This organization has no members to join.'));
+        }
+        if (! $this->delegation->mayPerform($org, $manager, StaffTask::MEMBERSHIP)) {
+            throw new InvalidArgumentException(__('Only an officer of the organization makes a member link.'));
+        }
+
+        return $org;
+    }
+
+    /**
      * The person opened an organization link (GET /i/{code}). Signed in: the request is filed now
      * and the person lands on the organization page. Not signed in: the link waits in the session,
      * and the landing page offers sign-up and sign-in; the request is filed right after (redeem).
@@ -104,11 +147,14 @@ final class OrganizationInvites
 
         $user = $request->user();
         if ($user !== null) {
+            // Read the standing before the link files anything: a person for whom no request is
+            // filed is told so, and never told that a request was sent.
+            $standing = $this->standingSentence($org, $invite, $user);
             app(InviteService::class)->consume($invite, $user);
             $problem = $this->redeem($invite, $user);
             $request->session()->forget('pending_invite');
 
-            return redirect($invite->path())->with('status', $problem ?? __('Your request to join was sent. An officer of the organization decides.'));
+            return redirect($invite->path())->with('status', $problem ?? $standing ?? __('Your request to join was sent. An officer of the organization decides.'));
         }
 
         return Inertia::render('Invite/Landing', [
@@ -124,7 +170,7 @@ final class OrganizationInvites
 
     /**
      * File the request to join for a person who came through the link. A person who already
-     * asked or is a member is left as they are. Returns a sentence when the request was refused.
+     * asked or is a member, and an officer of the organization, are left as they are. Returns a sentence when the request was refused.
      */
     public function redeem(Invite $invite, User $user): ?string
     {
@@ -137,13 +183,37 @@ final class OrganizationInvites
         }
         $open = OrgMembership::query()->where('organization_id', (string) $org->id)->where('user_id', (string) $user->getKey())
             ->whereIn('status', [OrgMembership::STATUS_APPLIED, OrgMembership::STATUS_ACTIVE])->exists();
-        if ($open) {
+        // An officer who checks the link files no request of their own.
+        if ($open || (string) $invite->inviter_user_id === (string) $user->getKey() || $this->delegation->mayPerform($org, $user, StaffTask::MEMBERSHIP)) {
             return null;
         }
         try {
             $this->memberships->apply($user, $org, null);
         } catch (ConstitutionalViolation $e) {
             return $e->getMessage();
+        }
+
+        return null;
+    }
+
+    /**
+     * The sentence for a person for whom the link files no request: the person who made the link,
+     * an officer of the organization, a member, or a person who already asked. Null when the link
+     * files a request for this person.
+     */
+    private function standingSentence(Organization $org, Invite $invite, User $user): ?string
+    {
+        if ((string) $invite->inviter_user_id === (string) $user->getKey()
+            || $this->delegation->mayPerform($org, $user, StaffTask::MEMBERSHIP)) {
+            return __('You manage the members of this organization. The link filed no request for you.');
+        }
+        $statuses = OrgMembership::query()->where('organization_id', (string) $org->id)->where('user_id', (string) $user->getKey())
+            ->whereIn('status', [OrgMembership::STATUS_APPLIED, OrgMembership::STATUS_ACTIVE])->pluck('status')->all();
+        if (in_array(OrgMembership::STATUS_ACTIVE, $statuses, true)) {
+            return __('You are already a member of this organization.');
+        }
+        if (in_array(OrgMembership::STATUS_APPLIED, $statuses, true)) {
+            return __('You already asked to join. An officer of the organization decides.');
         }
 
         return null;

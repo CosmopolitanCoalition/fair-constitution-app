@@ -300,6 +300,35 @@ class HouseholdPersonRecordTest extends TestCase
         $this->assertNull(app(Households::class)->membership($robin->id, $hid));
     }
 
+    public function test_each_offer_path_tells_the_invited_account(): void
+    {
+        $told = [];
+        $this->mock(AppNotificationService::class, function ($m) use (&$told) {
+            $m->shouldIgnoreMissing();
+            $m->shouldReceive('householdInvite')->andReturnUsing(function (string $uid, string $hid) use (&$told) {
+                $told[] = [$uid, $hid];
+            });
+        });
+        $owner = $this->user('owner@example.test', true);
+        [$hid, $rid] = $this->addChild($owner);
+        [, $rid2] = $this->addChild($owner, 'Sam');
+        $robin = $this->user('robin@example.test');
+        $kim = $this->user('kim@example.test');
+        $lee = $this->user('lee@example.test');
+
+        // The box owner offers a record to an account.
+        $this->actingAs($owner)->postJson("/household/$hid/people/$rid/claim", ['email' => $robin->email])->assertOk();
+        $this->assertSame([[$robin->id, $hid]], $told);
+        // An existing account opens a claim link.
+        $code = basename((string) parse_url($this->actingAs($owner)->postJson("/household/$hid/people/$rid2/link")->json('claim.url'), PHP_URL_PATH));
+        $this->actingAs($kim)->get("/household/claim/$code")->assertRedirect('/household');
+        $this->assertSame([$kim->id, $hid], $told[1] ?? null);
+        // The head invites an account by email.
+        $this->assertNull(app(Households::class)->invite($owner->id, $hid, $lee->email, 'adult', null));
+        $this->assertSame([$lee->id, $hid], $told[2] ?? null);
+        $this->assertCount(3, $told);
+    }
+
     public function test_the_box_owner_offers_a_record_and_the_person_accepts_before_joining(): void
     {
         $owner = $this->user('owner@example.test', true);

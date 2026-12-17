@@ -86,12 +86,14 @@ final class CommunityMode
      * simulated person, so it runs a real community and no simulation banner shows. A box that
      * holds simulated people keeps the simulation until the operator chooses. The simulation stays
      * a choice: set() saves it. One EXISTS read; it stops at the first simulated person.
+     * A simulated person whose account was removed (deleted_at set) does not count: a box whose
+     * simulated people were all removed is a real community again (wave V7).
      * A read that fails answers `simulation`, so a broken table never hides a person.
      */
     public static function defaultMode(): string
     {
         try {
-            $simulated = DB::table('users')->whereRaw("email LIKE '%.invalid'")->exists();
+            $simulated = DB::table('users')->whereRaw("email LIKE '%.invalid'")->whereNull('deleted_at')->exists();
         } catch (\Throwable) {
             return self::SIMULATION;
         }

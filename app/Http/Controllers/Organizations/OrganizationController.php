@@ -79,8 +79,9 @@ class OrganizationController extends Controller
     /**
      * Lane join (W-0780, design S2.7): the tiles of 'What will this organization do with money?'.
      * Each tile opens later from a Finish card for the organization. 'none' means none yet.
+     * The one id set is OrgMoneyTiles::TILES, which owns the choice and the Finish card.
      */
-    public const MONEY_TILES = ['dues', 'jobs', 'sell', 'shares', 'outside_payments', 'none'];
+    public const MONEY_TILES = \App\Services\Economy\OrgMoneyTiles::TILES;
 
     /** The types a person picks on the setup card. The same list as the registration form. */
     public const START_TYPES = self::TYPES;
@@ -129,6 +130,8 @@ class OrganizationController extends Controller
                 ], $associations),
             ],
             'isAssociated' => in_array('R-03', $this->roles->rolesFor($viewer), true),
+            // Lane people (W-0780, design S2.7): the start-or-join card, for a signed-in person.
+            'startCard' => $viewer !== null ? self::startCard($viewer) : null,
         ]);
     }
 
@@ -173,10 +176,11 @@ class OrganizationController extends Controller
     /**
      * The person starts an organization from the setup card. The registration is F-IND-012, as on
      * the registry page, in the person's home place (the declared place, not a place above it). A person with no home place yet keeps
-     * the plan (name, type, money tiles) and starts it later from the Finish card.
+     * the plan (name, type, money tiles) and starts it later from the Finish card. A started
+     * organization keeps its money tiles through OrgMoneyTiles::choose, which the Finish card reads.
      *
      * @param  list<string>  $tiles
-     * @return array{organization_id: ?string, parked: bool, message: ?string}
+     * @return array{organization_id: ?string, parked: bool, message: ?string, refused?: bool}
      */
     public function startFromCard(\App\Models\User $user, string $name, string $type, array $tiles): array
     {
@@ -190,7 +194,13 @@ class OrganizationController extends Controller
             $started = DB::table('organization_money_plans')->where('user_id', (string) $user->id)->where('name', $name)
                 ->whereNotNull('organization_id')->orderBy('created_at')->first();
             if ($started !== null) {
+                // Only a person who still manages the organization changes its money tiles.
+                if (! app(\App\Services\Credentials\AssetOwners::class)->manages($user, 'organization', (string) $started->organization_id, 'spending')) {
+                    return ['organization_id' => (string) $started->organization_id, 'parked' => false, 'refused' => true,
+                        'message' => __('You do not manage this organization now. Its money tiles did not change.')];
+                }
                 DB::table('organization_money_plans')->where('id', $started->id)->update(['tiles' => json_encode($tiles), 'updated_at' => now()]);
+                app(\App\Services\Economy\OrgMoneyTiles::class)->choose((string) $started->organization_id, $tiles, (string) $user->id);
 
                 return ['organization_id' => (string) $started->organization_id, 'parked' => false, 'message' => null];
             }
@@ -212,6 +222,10 @@ class OrganizationController extends Controller
             $existing !== null
                 ? DB::table('organization_money_plans')->where('id', $existing)->update($row)
                 : DB::table('organization_money_plans')->insert($row + ['id' => (string) \Illuminate\Support\Str::uuid(), 'user_id' => (string) $user->id, 'name' => $name, 'created_at' => now()]);
+        }
+        // The Finish card of the organization reads the tiles from their one owner.
+        if ($orgId !== null) {
+            app(\App\Services\Economy\OrgMoneyTiles::class)->choose($orgId, $tiles, (string) $user->id);
         }
 
         return ['organization_id' => $orgId, 'parked' => $orgId === null, 'message' => $message];

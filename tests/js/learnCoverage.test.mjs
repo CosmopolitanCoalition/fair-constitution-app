@@ -34,8 +34,8 @@ const PINNED_WITHOUT_LEARN = [
     'emergency-powers', 'executive-actions', 'executive-home', 'federation-console', 'front-door',
     'judiciary-home', 'jurisdiction-browser', 'juror-view', 'launchpad', 'operator-node',
     'operator-operations', 'org-mine', 'oversight', 'referendums', 'role-explorer', 'room-new', 'rooms',
-    'session-console', 'settings', 'setup-join', 'setup-mode',
-    'setup-operator', 'setup-wizard', 'sign-in-forgot', 'sign-in-verify', 'simworld', 'speaker-tools',
+    'session-console', 'settings',
+    'setup-wizard', 'sign-in-forgot', 'sign-in-verify', 'simworld', 'speaker-tools',
     'support-report', 'tour-index', 'video-manager',
 ].sort();
 
@@ -60,7 +60,7 @@ function englishCatalogue() {
             else out[prefix + k] = v;
         }
     };
-    for (const ns of ['c_personal', 'c_app', 'c_node', 'c_loading', 'c_setup', 'c_setupcard', 'c_setupstage8']) {
+    for (const ns of ['c_personal', 'c_app', 'c_node', 'c_loading', 'c_setup', 'c_setupcard', 'c_setupstage8', 'c_setuppersonal', 'c_guestcall']) {
         const file = path.join(dir, ns + '.json');
         if (existsSync(file)) flat(JSON.parse(readFileSync(file, 'utf8')), ns + '.');
     }
@@ -177,6 +177,11 @@ test('the set-up documents match the text of the app', () => {
         assert.equal(read(rel), setupDoc(guide), rel + ' is stale. Run node scripts/learn/write_setup_docs.mjs');
     }
     assert.ok(read('docs/README.md').includes('guides/assistant/'), 'docs/README.md does not list the set-up guides');
+    // W-0770: every written guide has its own line in the document index.
+    for (const guide of SETUP_GUIDES) {
+        const rel = setupDocPath(guide).replace(/^docs\//, '');
+        if (!rel.startsWith('guides/assistant/')) assert.ok(read('docs/README.md').includes('(' + rel + ')'), 'docs/README.md does not list ' + rel);
+    }
 });
 
 test('the drawer finds the page row by its address', () => {
@@ -207,6 +212,29 @@ test('the setup flow pages have a registry id and Learn text (W-0790)', () => {
     const rows = Object.fromEntries(learnCoverage().map((row) => [row.id, row]));
     assert.equal(rows['setup-walk'].component, 'Setup/Steps/Stage8');
     assert.equal(rows['setup-stage'].component, 'Setup/StageCard');
+});
+
+test('the stage 8 host steps, the money part, the stage pages and the guest pages have Learn text (W-0790)', () => {
+    const ids = ['setup-data', 'setup-rules', 'setup-roles', 'setup-host', 'setup-money', 'setup-stage-step',
+        'setup-mode', 'setup-operator', 'setup-join', 'guest-call', 'guest-call-after'];
+    for (const id of ids) {
+        assert.ok(pageById(id).href.startsWith('/'), id + ' has no address');
+        assert.ok(PAGE_LEARN[id], id + ' has no Learn row');
+    }
+    for (const [url, id] of [['/setup/walk/S8.1', 'setup-data'], ['/setup/walk/S8.2', 'setup-rules'], ['/setup/walk/S8.3', 'setup-roles'],
+        ['/setup/walk/S8.5', 'setup-host'], ['/setup/walk/S8.4a', 'setup-money'], ['/guest-call', 'guest-call'], ['/guest-call/after', 'guest-call-after']]) {
+        assert.equal(pageForUrl(url, PAGES)?.id, id, url);
+    }
+    // Every stage and step address finds the row of one stage. The overview keeps its own row.
+    for (const url of ['/setup/stage/S1', '/setup/stage/S1.1', '/setup/stage/S8.4a', '/setup/stage/G3']) {
+        assert.equal(pageForUrl(url, PAGES)?.id, 'setup-stage-step', url);
+    }
+    assert.equal(pageForUrl('/setup/stage/all', PAGES)?.id, 'setup-stage');
+    const rows = Object.fromEntries(learnCoverage().map((row) => [row.id, row]));
+    assert.equal(rows['setup-data'].component, 'Setup/Steps/Stage8');
+    assert.equal(rows['setup-money'].component, 'Personal/Payments');
+    assert.equal(rows['guest-call'].component, 'Invite/GuestJoin');
+    assert.equal(rows['guest-call-after'].component, 'Invite/GuestAfter');
 });
 
 test('a link on a page opens the Learn drawer (W-0788)', () => {

@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->group(function () {
     // The walk and the guided tour report the page or stop a person reached (setup_progress, S8.6).
     Route::post('/api/setup/walk/progress', [WalkController::class, 'progress'])->middleware('throttle:60,1,swk-progress')->name('setup.walk.progress');
+    // Walk page 2, 'Invite a guest': the person's call room, made once, with the guest panel open.
+    Route::post('/api/setup/walk/guest-room', [WalkController::class, 'guestRoom'])->middleware('throttle:20,1,swk-guest-room')->name('setup.walk.guest-room');
     // The check-in days of the person's home, for the row of the Finish card.
     Route::get('/api/setup/checkin', [WalkController::class, 'checkIn'])->middleware('throttle:60,1,swk-checkin')->name('setup.checkin');
 });

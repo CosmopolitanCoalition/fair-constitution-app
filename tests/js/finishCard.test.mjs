@@ -125,6 +125,7 @@ async function mountCard(props, file = 'resources/js/Components/Setup/FinishCard
             : name === '@inertiajs/vue3' ? { Link, router: { visit() {}, reload() {} } }
             : name === '@/lib/csrf' ? { csrfFetch: async () => ({ ok: true }) }
             : name === '@/Components/Surface/PageScaffold.vue' ? { default: Slots }
+            : name === '@/Components/Setup/DownloadsCard.vue' ? { default: { props: { quiet: Boolean }, setup: (p) => () => Vue.h('aside', { 'data-downloads': p.quiet ? 'quiet' : 'loud' }) } }
             : name === '@/Components/Setup/FinishCard.vue' ? { default: { props: { data: Object, all: Boolean }, setup: (p) => () => Vue.h('aside', { 'data-overview': p.all }) } }
             : { default: {} };
         return new vm.SyntheticModule(Object.keys(values), function () {
@@ -170,6 +171,28 @@ test('the card takes its data as a prop and asks for nothing', async () => {
         assert.equal(buttons.length, 4, 'two buttons on each of S1.5 and S2.7');
     } finally {
         app.unmount();
+    }
+});
+
+test('the Downloads card shows in the card for a person whose rows hold the downloads step', async () => {
+    const stage = (id, steps) => ({ id, state: 'not_started', continue: null, href: '/setup/stage/' + id, steps });
+    const downloads = (rootEl) => nodesOf(rootEl).filter((el) => el.tag === 'aside' && el.props['data-downloads']);
+    // The owner of a box with the community part: the server lists S4.3.
+    const owner = await mountCard({ data: { built: true, stages: [stage('S4', [step('S4.1', 'not_started'), step('S4.3', 'done')])] } });
+    try {
+        const found = downloads(owner.rootEl);
+        assert.equal(found.length, 1, 'the Downloads card is in the Finish card');
+        assert.equal(found[0].props['data-downloads'], 'quiet', 'it shows only when a task is listed');
+        assert.equal(found[0].parent.tag, 'section', 'inside the card');
+    } finally {
+        owner.app.unmount();
+    }
+    // A later person has no box row: no Downloads card and no poll from the home page.
+    const later = await mountCard({ data: { built: true, stages: [stage('S1', [step('S1.5', 'not_started')])] } });
+    try {
+        assert.equal(downloads(later.rootEl).length, 0);
+    } finally {
+        later.app.unmount();
     }
 });
 

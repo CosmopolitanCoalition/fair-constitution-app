@@ -18,6 +18,7 @@ use App\Services\Education\TrainingGateService;
 use App\Services\Legislature\MinutesDraftBuilder;
 use App\Services\Legislature\RecordCompleteness;
 use App\Services\SettingsResolver;
+use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
@@ -115,6 +116,33 @@ class SessionMinutesAndRoomsTest extends TestCase
         $json = $this->getJson("/sessions/{$this->session}/minutes-draft")->assertOk()->json('draft');
         $this->assertStringContainsString('Act adopted: Clean Water Act', $json['text']);
         $this->assertSame(1, DB::table('session_minutes_drafts')->where('session_id', $this->session)->count());
+    }
+
+    public function test_the_minutes_count_the_guests_admitted_while_the_session_sat(): void
+    {
+        $builder = app(MinutesDraftBuilder::class);
+        // No guest call table and no guest: no line.
+        $this->assertStringNotContainsString('Guests present', $builder->build($this->session)['text']);
+
+        (require base_path('database/migrations/2027_01_09_110000_create_guest_call_seats.php'))->up();
+        $opened = Carbon::parse(DB::table('legislature_sessions')->where('id', $this->session)->value('opened_at'));
+        $seat = function (string $name, ?Carbon $admitted, ?Carbon $ended, string $room) {
+            DB::table('guest_call_seats')->insert(['id' => (string) Str::uuid(), 'room_kind' => 'legislature', 'room_entity_id' => $room,
+                'display_name' => $name, 'status' => $ended === null ? 'admitted' : 'left', 'identity' => 'guest-'.Str::random(12),
+                'browser_hash' => str_repeat('a', 64), 'admitted_at' => $admitted, 'ended_at' => $ended, 'created_at' => now(), 'updated_at' => now()]);
+        };
+        $seat('Ana', $opened->copy()->addMinutes(5), null, $this->legislature);
+        $seat('Ben', $opened->copy()->subMinutes(30), $opened->copy()->addMinutes(10), $this->legislature);
+        // Not counted: left before the session opened, never admitted, or the call of another room.
+        $seat('Cal', $opened->copy()->subHours(3), $opened->copy()->subHours(2), $this->legislature);
+        $seat('Dee', null, null, $this->legislature);
+        $seat('Eli', $opened->copy()->addMinutes(5), null, (string) Str::uuid());
+
+        $draft = $builder->build($this->session);
+        $this->assertSame(2, $draft['session']['guests_present']);
+        $this->assertStringContainsString("Guests present: 2.", $draft['text']);
+        // A guest holds no act: the names are never in the minutes.
+        $this->assertStringNotContainsString('Ana', $draft['text']);
     }
 
     public function test_the_addendum_is_kept_and_an_edited_draft_does_not_change_a_published_count(): void
@@ -326,7 +354,7 @@ class SessionMinutesAndRoomsTest extends TestCase
     {
         foreach (['users', 'instance_settings', 'jurisdictions', 'legislatures', 'legislature_members', 'legislature_sessions', 'session_attendance',
             'motions', 'chamber_votes', 'chamber_vote_tallies', 'vote_casts', 'bills', 'public_records', 'audit_log', 'clock_timers',
-            'judiciaries', 'judicial_seats', 'session_minutes_drafts', 'institution_rooms'] as $table) {
+            'judiciaries', 'judicial_seats', 'session_minutes_drafts', 'institution_rooms', 'guest_call_seats', 'guest_call_rooms'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::create('users', function (Blueprint $t) {

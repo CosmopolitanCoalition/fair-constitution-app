@@ -75,7 +75,7 @@ class BundleDeclarations
         'file_share' => [
             'kind' => 'container',
             'image' => '${FOLDERS_IMAGE:-statecraft-folders:local}',
-            'ports' => ['${FOLDERS_BIND_ADDRESS:-127.0.0.1}:445:445'],
+            'ports' => ['${FOLDERS_BIND_ADDRESS:-${FOLDERS_PAGE_BIND_ADDRESS:-127.0.0.1}}:445:445'],
             'volumes' => ['./storage/app/private/folders:/shares', './storage/app/folders-config:/config:ro'],
             'environment' => ['FOLDERS_GROUP_ID'],
             'needs' => [],

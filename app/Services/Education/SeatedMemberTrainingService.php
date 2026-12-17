@@ -7,6 +7,7 @@ use App\Domain\Forms\Handlers\TrainingCompletion;
 use App\Models\User;
 use App\Services\AuditService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 /**
@@ -68,55 +69,112 @@ class SeatedMemberTrainingService
     {
         $rows = [];
 
-        $push = static function (iterable $ids, string $track) use (&$rows): void {
-            foreach ($ids as $uid) {
+        foreach ($this->holderQueries() as $track => [$query, $column]) {
+            foreach ($query->distinct()->pluck($column) as $uid) {
                 $rows[] = ['user_id' => (string) $uid, 'track' => $track];
             }
-        };
+        }
+
+        return $rows;
+    }
+
+    /**
+     * True when at least one person holds a seat or a role that the gate reads, by the same
+     * filters as seatedHolderTracks(). A system row with no person (the bootstrap board member,
+     * user_id NULL) is not a holder. One existence probe per table; a table that is not on the
+     * box is skipped.
+     */
+    public function hasSeatedHolders(): bool
+    {
+        foreach ($this->holderQueries() as [$query]) {
+            if ($query->exists()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The holder query of each track, with the column that names the person. The order is the
+     * track order of seatedHolderTracks(). A track whose tables are not on the box is left out.
+     *
+     * @return array<string, array{0: \Illuminate\Database\Query\Builder, 1: string}>
+     */
+    private function holderQueries(): array
+    {
+        $has = static fn (string ...$tables): bool => array_reduce(
+            $tables, static fn (bool $ok, string $t) => $ok && Schema::hasTable($t), true);
+        $out = [];
 
         // Legislature (R-09..R-12) — one track for the whole chamber.
-        $push(DB::table('legislature_members')
-            ->whereIn('status', ['elected', 'seated'])->whereNull('deleted_at')
-            ->whereNotNull('user_id')->distinct()->pluck('user_id'), 'legislature');
+        if ($has('legislature_members')) {
+            $out['legislature'] = [DB::table('legislature_members')
+                ->whereIn('status', ['elected', 'seated'])->whereNull('deleted_at')
+                ->whereNotNull('user_id'), 'user_id'];
+        }
 
         // Election board (R-08) — seated members of an ACTIVE board (the
         // synthetic bootstrap member carries user_id NULL and is skipped).
-        $push(DB::table('election_board_members as m')
-            ->join('election_boards as b', 'b.id', '=', 'm.election_board_id')
-            ->where('m.status', 'seated')->whereNull('m.deleted_at')->whereNotNull('m.user_id')
-            ->where('b.status', 'active')->whereNull('b.deleted_at')
-            ->distinct()->pluck('m.user_id'), 'election_board');
+        if ($has('election_board_members', 'election_boards')) {
+            $out['election_board'] = [DB::table('election_board_members as m')
+                ->join('election_boards as b', 'b.id', '=', 'm.election_board_id')
+                ->where('m.status', 'seated')->whereNull('m.deleted_at')->whereNotNull('m.user_id')
+                ->where('b.status', 'active')->whereNull('b.deleted_at'), 'm.user_id'];
+        }
 
         // Executive (R-14..R-16) — seated principals of a live executive.
-        $push(DB::table('executive_members as em')
-            ->join('executives as e', 'e.id', '=', 'em.executive_id')
-            ->where('em.role', 'principal')->where('em.status', 'seated')->whereNull('em.deleted_at')
-            ->whereNotNull('em.user_id')
-            ->where('e.status', '!=', 'dissolved')->whereNull('e.deleted_at')
-            ->distinct()->pluck('em.user_id'), 'executive');
+        if ($has('executive_members', 'executives')) {
+            $out['executive'] = [DB::table('executive_members as em')
+                ->join('executives as e', 'e.id', '=', 'em.executive_id')
+                ->where('em.role', 'principal')->where('em.status', 'seated')->whereNull('em.deleted_at')
+                ->whereNotNull('em.user_id')
+                ->where('e.status', '!=', 'dissolved')->whereNull('e.deleted_at'), 'em.user_id'];
+        }
 
         // Board of Governors (R-18) — seated department-board seats.
-        $push(DB::table('board_seats as s')
-            ->join('boards as b', 'b.id', '=', 's.board_id')
-            ->where('s.status', 'seated')->whereNull('s.deleted_at')->whereNotNull('s.holder_user_id')
-            ->where('b.boardable_type', 'departments')->where('b.status', '!=', 'dissolved')->whereNull('b.deleted_at')
-            ->distinct()->pluck('s.holder_user_id'), 'board_of_governors');
+        if ($has('board_seats', 'boards')) {
+            $out['board_of_governors'] = [DB::table('board_seats as s')
+                ->join('boards as b', 'b.id', '=', 's.board_id')
+                ->where('s.status', 'seated')->whereNull('s.deleted_at')->whereNotNull('s.holder_user_id')
+                ->where('b.boardable_type', 'departments')->where('b.status', '!=', 'dissolved')->whereNull('b.deleted_at'),
+                's.holder_user_id'];
+        }
 
         // Judiciary (R-19/R-20) — seated judicial seats, either type.
-        $push(DB::table('judicial_seats as s')
-            ->join('judiciaries as j', 'j.id', '=', 's.judiciary_id')
-            ->where('s.status', 'seated')->whereNull('s.deleted_at')->whereNotNull('s.user_id')
-            ->where('j.status', '!=', 'dissolved')->whereNull('j.deleted_at')
-            ->distinct()->pluck('s.user_id'), 'judiciary');
+        if ($has('judicial_seats', 'judiciaries')) {
+            $out['judiciary'] = [DB::table('judicial_seats as s')
+                ->join('judiciaries as j', 'j.id', '=', 's.judiciary_id')
+                ->where('s.status', 'seated')->whereNull('s.deleted_at')->whereNotNull('s.user_id')
+                ->where('j.status', '!=', 'dissolved')->whereNull('j.deleted_at'), 's.user_id'];
+        }
 
         // Advocates (R-21) — registered bar members.
-        $push(DB::table('advocates as a')
-            ->join('judiciaries as j', 'j.id', '=', 'a.judiciary_id')
-            ->where('a.status', 'registered')->whereNull('a.deleted_at')->whereNotNull('a.user_id')
-            ->where('j.status', '!=', 'dissolved')->whereNull('j.deleted_at')
-            ->distinct()->pluck('a.user_id'), 'advocate');
+        if ($has('advocates', 'judiciaries')) {
+            $out['advocate'] = [DB::table('advocates as a')
+                ->join('judiciaries as j', 'j.id', '=', 'a.judiciary_id')
+                ->where('a.status', 'registered')->whereNull('a.deleted_at')->whereNotNull('a.user_id')
+                ->where('j.status', '!=', 'dissolved')->whereNull('j.deleted_at'), 'a.user_id'];
+        }
 
-        return $rows;
+        return $out;
+    }
+
+    /**
+     * Train ONE actor for the track of ONE form before a seeder files it. The demo commands use
+     * it: their people take a seat and then act, and on a box whose Learn tracks are live the
+     * gate would refuse the act (seated members are trained, operator ruling Option A). A form
+     * with no track, an unarmed track or a trained actor writes nothing.
+     */
+    public function trainForAct(User $actor, string $canonicalId): void
+    {
+        $track = $this->gate->trackFor($canonicalId);
+
+        if ($track === null) {
+            return;
+        }
+
+        $this->armHolderTracks([['user_id' => (string) $actor->getKey(), 'track' => $track]]);
     }
 
     /**
