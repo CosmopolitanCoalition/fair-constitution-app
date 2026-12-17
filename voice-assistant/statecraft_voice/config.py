@@ -27,7 +27,18 @@ DEFAULTS = {
     "silence_ms": 1400,          # quiet that ends a request
     "mid_sentence_ms": 2600,     # quiet that ends a request when the words so far stop mid sentence ("and", "the", a comma)
     "listen_max_s": 60,          # longest single request
-    "no_mic_s": 6,               # seconds with no sound data before the loop says the microphone is not working
+    "no_mic_s": 6,               # seconds with no sound data before the loop logs a microphone gap
+    # Seconds with no sound data before the loop says the microphone is not working. It is longer than the
+    # longest loop stall measured on Voyager under load (45 to 70 s, 2026-12-16), so load alone is not said.
+    "no_mic_say_s": 90.0,
+    # Seconds the loop may fall behind the microphone. Older sound is dropped and a wake word in it is ignored.
+    # 0 derives it: the wake window (wait_s) and one chunk of sound (loop.stale_bound).
+    "stale_s": 0.0,
+    "log_level": "info",         # "debug" adds one timing line for each step of a request
+    "language": "en",            # the language sent to speech to text; a fixed language skips language detection
+    "stt_warm_up": 1,            # 1 sends one second of quiet to speech to text at start, so the model loads before the first request
+    # Seconds one answer of the speech output may take. A timeout is tried once more with twice this time.
+    "piper_timeout_s": 30.0,
     "followup_s": 6,             # listen without the wake word after a question
     "max_followups": 3,
     "wait_s": 6.0,               # wait for the first word after the wake word

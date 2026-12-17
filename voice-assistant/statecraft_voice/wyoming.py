@@ -52,10 +52,11 @@ def transcribe(pcm, language="en", port=None, prompt=""):
         sock.close()
 
 
-def synthesize(text, voice=None):
-    """text -> (pcm bytes, format dict). voice is the name of an installed voice, or None for the service's own voice."""
+def synthesize(text, voice=None, timeout=None):
+    """text -> (pcm bytes, format dict). voice is the name of an installed voice, or None for the service's own voice.
+    timeout: seconds for the connection and for each read, piper_timeout_s from the settings when None."""
     s = settings()
-    sock = socket.create_connection((s["piper_host"], int(s["piper_port"])), timeout=30)
+    sock = socket.create_connection((s["piper_host"], int(s["piper_port"])), timeout=float(timeout or s.get("piper_timeout_s") or 30))
     f = sock.makefile("rwb")
     data = {"text": text}
     if voice:   # brain-voices lane (W-0732): the voice of the brain that answered
@@ -80,12 +81,12 @@ def synthesize(text, voice=None):
     return pcm, fmt or {"rate": 22050, "width": 2, "channels": 1}
 
 
-def voices():
+def voices(timeout=10):
     """brain-voices lane (W-0732): the names of the voices installed in the text to speech service, sorted.
     Asked with the Wyoming "describe" event. Raises if the service is down."""
     s = settings()
-    sock = socket.create_connection((s["piper_host"], int(s["piper_port"])), timeout=10)
-    sock.settimeout(10)
+    sock = socket.create_connection((s["piper_host"], int(s["piper_port"])), timeout=timeout)
+    sock.settimeout(timeout)
     f = sock.makefile("rwb")
     try:
         f.write((json.dumps({"type": "describe"}) + "\n").encode())
