@@ -1423,6 +1423,57 @@ if [ "$BOOT_UNIT" = "install" ]; then
   exit 0
 fi
 
+# ── NO PART IN A RESTART LOOP (Voyager 2026-12-16: the background jobs started again 18 times
+# and the run still ended with "Ready") ──────────────────────────────────────────────────────
+# loop_snapshot prints one line for each container of this box: name, restart count, the
+# "stopped for memory" flag, the "starting again" flag, the last exit code and the memory limit.
+loop_snapshot() {
+  local ids
+  ids="$(docker compose ps -a -q 2>/dev/null | tr '\n' ' ')" || true
+  [ -n "${ids// /}" ] || return 0
+  # shellcheck disable=SC2086
+  docker inspect --format '{{.Name}} {{.RestartCount}} {{.State.OOMKilled}} {{.State.Restarting}} {{.State.ExitCode}} {{.HostConfig.Memory}}' $ids 2>/dev/null | tr -d '\r' | sed 's#^/##' || true
+}
+# check_restart_loops BEFORE-SNAPSHOT START-SECONDS: reads the containers again after the watch
+# time and names each part that started again in that time, with the reason. The watch time is
+# CGA_LOOP_WATCH_SECONDS (default 90). Docker waits at most 60 seconds between two starts of a
+# part that keeps stopping, so 90 seconds always hold one new start of such a part. The time
+# the script already waited for the page counts. Returns 1 when a part is in a loop.
+check_restart_loops() {
+  local before="$1" t0="$2" watch="${CGA_LOOP_WATCH_SECONDS:-90}" now after bad=0
+  local name count oom restarting code mem was lim
+  case "$watch" in ''|*[!0-9]*) watch=90 ;; esac
+  [ -n "$before" ] || return 0
+  now=$(date +%s)
+  if [ $(( now - t0 )) -lt "$watch" ]; then
+    say "$(txt S0_1_loop_watch "Checking that every part stays up ({SECONDS} seconds)..." '{SECONDS}' "$(( watch - (now - t0) ))")"
+    sleep $(( watch - (now - t0) ))
+  fi
+  after="$(loop_snapshot)"
+  [ -n "$after" ] || return 0
+  while read -r name count oom restarting code mem; do
+    [ -n "$name" ] || continue
+    case "$count" in ''|*[!0-9]*) continue ;; esac
+    was="$(printf '%s\n' "$before" | awk -v n="$name" '$1 == n { print $2; exit }')"
+    case "$was" in ''|*[!0-9]*) was=$count ;; esac
+    lim=0; case "$mem" in ''|*[!0-9]*) ;; *) lim=$(( mem / 1048576 )) ;; esac
+    if [ "$count" -gt "$was" ] || [ "$restarting" = "true" ]; then
+      bad=1
+      if [ "$oom" = "true" ] || [ "$code" = "137" ]; then
+        say "  $(txt S0_1_loop_memory "The part {NAME} stops and starts again without end ({COUNT} starts, {NEW} in this check). It was stopped for memory: its limit is {LIMIT} MB and it needs more. See the plan:  ./get-started.sh --show-memory   Measure again:  ./get-started.sh --rederive" '{NAME}' "$name" '{COUNT}' "$count" '{NEW}' "$(( count - was ))" '{LIMIT}' "$lim")"
+      else
+        say "  $(txt S0_1_loop_other "The part {NAME} stops and starts again without end ({COUNT} starts, {NEW} in this check). Its last exit code is {CODE}. It was not stopped for memory. Read why:  docker logs --tail 50 {NAME}" '{NAME}' "$name" '{COUNT}' "$count" '{NEW}' "$(( count - was ))" '{CODE}' "$code")"
+      fi
+    elif [ "$oom" = "true" ]; then
+      say "  $(txt S0_1_loop_oom_inside "A program inside the part {NAME} was stopped for memory (limit {LIMIT} MB). The part itself kept running. See the plan:  ./get-started.sh --show-memory" '{NAME}' "$name" '{LIMIT}' "$lim")"
+    fi
+  done <<LOOP_EOF
+$after
+LOOP_EOF
+  [ "$bad" = "0" ] && say "$(txt S0_1_loop_none "No part is in a restart loop.")"
+  return "$bad"
+}
+
 # --boot: the boot check. Bounded and quiet: no update, no prompt, no build,
 # no browser. When the host is the one the ledger was derived on, it does
 # nothing (Docker's restart policy already returned the services). When the
@@ -1446,7 +1497,9 @@ if [ "$BOOT" = "1" ]; then
     [ -z "${pending// /}" ] && break
     i=$((i+1)); sleep 2
   done
-  svcs="$(docker compose ps --services --status running 2>/dev/null | tr '\n' ' ')"
+  # A part that keeps stopping (its memory limit was below its start need) is in the state
+  # "restarting", not "running". It is read too, so it gets its new limit.
+  svcs="$(docker compose ps --services --status running --status restarting 2>/dev/null | tr '\n' ' ')"
   # Only the home network address changed: build the config cache again. The services keep running.
   if [ "${REDERIVE:-0}" != "1" ]; then
     say "Host unchanged. The home network address is new: $(lan_env CGA_LAN_URL)"
@@ -1469,6 +1522,8 @@ if [ "$BOOT" = "1" ]; then
     exit 0
   fi
   say "Host changed: recreating the running services with the re-derived sizes: $svcs"
+  LOOP_T0=$(date +%s)
+  LOOP_BEFORE="$(loop_snapshot)"
   # shellcheck disable=SC2086
   docker compose up -d $svcs || fail "The recreate failed. .env already holds the re-derived sizes; run:  docker compose up -d"
   case " $svcs " in
@@ -1482,6 +1537,13 @@ if [ "$BOOT" = "1" ]; then
       docker compose restart horizon scheduler >/dev/null 2>&1 || true
       ;;
   esac
+  # The parts were made again, so their restart counts start at zero: a count above zero after
+  # the watch time is a part that does not stay up.
+  if ! check_restart_loops "$(printf '%s\n' "$LOOP_BEFORE" | awk 'NF { $2 = 0; print }')" "$LOOP_T0"; then
+    say "$(txt S0_1_loop_summary "One or more parts do not stay up. The lines above name each part and the reason.")"
+    say "Boot check done."
+    exit 3
+  fi
   say "Boot check done."
   exit 0
 fi
@@ -1783,56 +1845,6 @@ if [ "$NO_HOST_UNITS" != "1" ] && [ "$(uname -s)" = "Linux" ]; then
   install_host_units
 fi
 
-# ── NO PART IN A RESTART LOOP (Voyager 2026-12-16: the background jobs started again 18 times
-# and the run still ended with "Ready") ──────────────────────────────────────────────────────
-# loop_snapshot prints one line for each container of this box: name, restart count, the
-# "stopped for memory" flag, the "starting again" flag, the last exit code and the memory limit.
-loop_snapshot() {
-  local ids
-  ids="$(docker compose ps -a -q 2>/dev/null | tr '\n' ' ')" || true
-  [ -n "${ids// /}" ] || return 0
-  # shellcheck disable=SC2086
-  docker inspect --format '{{.Name}} {{.RestartCount}} {{.State.OOMKilled}} {{.State.Restarting}} {{.State.ExitCode}} {{.HostConfig.Memory}}' $ids 2>/dev/null | tr -d '\r' | sed 's#^/##' || true
-}
-# check_restart_loops BEFORE-SNAPSHOT START-SECONDS: reads the containers again after the watch
-# time and names each part that started again in that time, with the reason. The watch time is
-# CGA_LOOP_WATCH_SECONDS (default 90). Docker waits at most 60 seconds between two starts of a
-# part that keeps stopping, so 90 seconds always hold one new start of such a part. The time
-# the script already waited for the page counts. Returns 1 when a part is in a loop.
-check_restart_loops() {
-  local before="$1" t0="$2" watch="${CGA_LOOP_WATCH_SECONDS:-90}" now after bad=0
-  local name count oom restarting code mem was lim
-  case "$watch" in ''|*[!0-9]*) watch=90 ;; esac
-  [ -n "$before" ] || return 0
-  now=$(date +%s)
-  if [ $(( now - t0 )) -lt "$watch" ]; then
-    say "$(txt S0_1_loop_watch "Checking that every part stays up ({SECONDS} seconds)..." '{SECONDS}' "$(( watch - (now - t0) ))")"
-    sleep $(( watch - (now - t0) ))
-  fi
-  after="$(loop_snapshot)"
-  [ -n "$after" ] || return 0
-  while read -r name count oom restarting code mem; do
-    [ -n "$name" ] || continue
-    case "$count" in ''|*[!0-9]*) continue ;; esac
-    was="$(printf '%s\n' "$before" | awk -v n="$name" '$1 == n { print $2; exit }')"
-    case "$was" in ''|*[!0-9]*) was=$count ;; esac
-    lim=0; case "$mem" in ''|*[!0-9]*) ;; *) lim=$(( mem / 1048576 )) ;; esac
-    if [ "$count" -gt "$was" ] || [ "$restarting" = "true" ]; then
-      bad=1
-      if [ "$oom" = "true" ] || [ "$code" = "137" ]; then
-        say "  $(txt S0_1_loop_memory "The part {NAME} stops and starts again without end ({COUNT} starts, {NEW} in this check). It was stopped for memory: its limit is {LIMIT} MB and it needs more. See the plan:  ./get-started.sh --show-memory   Measure again:  ./get-started.sh --rederive" '{NAME}' "$name" '{COUNT}' "$count" '{NEW}' "$(( count - was ))" '{LIMIT}' "$lim")"
-      else
-        say "  $(txt S0_1_loop_other "The part {NAME} stops and starts again without end ({COUNT} starts, {NEW} in this check). Its last exit code is {CODE}. It was not stopped for memory. Read why:  docker logs --tail 50 {NAME}" '{NAME}' "$name" '{COUNT}' "$count" '{NEW}' "$(( count - was ))" '{CODE}' "$code")"
-      fi
-    elif [ "$oom" = "true" ]; then
-      say "  $(txt S0_1_loop_oom_inside "A program inside the part {NAME} was stopped for memory (limit {LIMIT} MB). The part itself kept running. See the plan:  ./get-started.sh --show-memory" '{NAME}' "$name" '{LIMIT}' "$lim")"
-    fi
-  done <<LOOP_EOF
-$after
-LOOP_EOF
-  [ "$bad" = "0" ] && say "$(txt S0_1_loop_none "No part is in a restart loop.")"
-  return "$bad"
-}
 LOOP_T0=$(date +%s)
 LOOP_BEFORE="$(loop_snapshot)"
 

@@ -103,8 +103,9 @@ case "\$full" in
 esac
 [[ "\${STUB_COMPOSE_OK:-0}" == "1" ]] || exit 1
 case "\$full" in
-  *"--status restarting"*)        exit 0;;
+  # The boot check reads the parts that run and the parts that keep starting again in one call.
   *"ps --services --status running"*) printf 'app\nhorizon\npostgres\n'; exit 0;;
+  *"--status restarting"*)        exit 0;;
   *psql*)                         [[ "\${STUB_DB_AVAILABLE:-0}" == "1" ]] || exit 1; printf 'db=ok\\ndb_mb=%s\\n%s\\n' "\${STUB_DB_MB:-40}" "\${STUB_DB_FACTS:-}" | tr ' ' '\\n'; exit 0;;
   # The web app container: the first STUB_APP_FAILS calls fail (the container is being made again).
   *"exec -T app test -f vendor/autoload.php"*)
@@ -545,6 +546,27 @@ rm -rf "$WS"
 echo "== (15) --no-host-units is accepted =="
 grep -q -- '--no-host-units)' "$SCRIPT" && pass "the flag is parsed" || fail "the flag is parsed"
 grep -q 'NO_HOST_UNITS" != "1"' "$SCRIPT" && pass "the flag skips the host units" || fail "the flag skips the host units"
+
+echo "== (16) the files the memory plan depends on =="
+# The boot check gives a part that keeps starting again its new limit too.
+grep -q 'ps --services --status running --status restarting' "$SCRIPT" && pass "the boot check reads the parts that keep starting again" || fail "the boot check reads the parts that keep starting again"
+# A part the budget cannot hold is kept off through docker-compose.yml.
+grep -q 'scale: ${CGA_SCALE_HORIZON:-1}' "$REPO/docker-compose.yml" && pass "docker-compose.yml reads CGA_SCALE_HORIZON" || fail "docker-compose.yml reads CGA_SCALE_HORIZON"
+grep -q 'scale: ${CGA_SCALE_SCHEDULER:-1}' "$REPO/docker-compose.yml" && pass "docker-compose.yml reads CGA_SCALE_SCHEDULER" || fail "docker-compose.yml reads CGA_SCALE_SCHEDULER"
+# The per-process size of the plan (64 MB) is true only with the command-line code cache off
+# (56 MB measured; 66 MB with it on). The image default and the entrypoint both turn it off.
+grep -qE '^opcache\.enable_cli[[:space:]]*=[[:space:]]*0' "$REPO/docker/php/php-local.ini" && pass "php-local.ini turns the command-line code cache off" || fail "php-local.ini turns the command-line code cache off"
+grep -qE '^opcache\.enable[[:space:]]*=[[:space:]]*1' "$REPO/docker/php/php-local.ini" && pass "php-local.ini keeps the web code cache on" || fail "php-local.ini keeps the web code cache on"
+grep -q "printf 'opcache.enable_cli = %s" "$REPO/docker/php/entrypoint.sh" && pass "the entrypoint writes the command-line setting at each start" || fail "the entrypoint writes the command-line setting at each start"
+[[ "$(grep -c 'CGA_CLI_OPCACHE: ${CGA_CLI_OPCACHE:-0}' "$REPO/docker-compose.yml")" == "2" ]] && pass "the queue service and the clock get CGA_CLI_OPCACHE" || fail "the queue service and the clock get CGA_CLI_OPCACHE"
+# The entrypoint block itself, run against a temp folder: off by default, on with CGA_CLI_OPCACHE=1.
+CLI_DIR="$(mktemp -d)"
+CLI_BLOCK="$(awk '/^cli_ini=/{on=1} on{print} on && /^fi$/{exit}' "$REPO/docker/php/entrypoint.sh" | sed "s#^cli_ini=.*#cli_ini=$CLI_DIR/zzz-cli.ini#")"
+( eval "$CLI_BLOCK" ) 2>/dev/null
+assert_contains "the entrypoint block: off by default" "$CLI_DIR/zzz-cli.ini" "opcache.enable_cli = 0"
+( CGA_CLI_OPCACHE=1; eval "$CLI_BLOCK" ) 2>/dev/null
+assert_contains "the entrypoint block: CGA_CLI_OPCACHE=1 turns it on" "$CLI_DIR/zzz-cli.ini" "opcache.enable_cli = 1"
+rm -rf "$CLI_DIR"
 
 echo ""
 if [[ "$FAILS" -eq 0 ]]; then
