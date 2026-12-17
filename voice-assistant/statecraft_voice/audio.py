@@ -5,6 +5,7 @@ import array
 import math
 import os
 import re
+import socket
 import subprocess
 import threading
 import time
@@ -26,6 +27,10 @@ _PENDING = {"n": 0, "stop": 0.0}
 _AEC = {"t": 0.0, "v": False}
 # Called with a failure code when speech cannot be made or played. The loop shows the failure on the screen.
 ON_FAIL = {"fn": None}
+# Called with no argument when the speech output answers again after a failure. The loop clears the failure.
+ON_BACK = {"fn": None}
+# down: the speech output failed and has not answered since. probe: a check thread runs.
+_TTS = {"down": False, "probe": False}
 # Lane voice-satellite (W-0726): in satellite mode the node makes the speech. fn(text, voice) returns the
 # bytes of a WAV file, or None. The bytes are played from memory through the player's input. No file is written.
 SOURCE = {"fn": None}
@@ -38,15 +43,27 @@ def rms(chunk):
     return math.sqrt(sum(x * x for x in sub) / max(1, len(sub))) if sub else 0.0
 
 
-def aec_up():
-    """Is the echo-cancel pair present? Cached for 30 s."""
+def _aec_check():
+    try:
+        out = subprocess.run(["wpctl", "status"], capture_output=True, text=True, timeout=5, env=ENV).stdout
+        _AEC["v"] = "echo_cancel.sink" in out and "echo_cancel.source" in out
+    except Exception:
+        _AEC["v"] = False
+    finally:
+        _AEC["busy"] = False
+
+
+def aec_up(wait=True):
+    """Is the echo-cancel pair present? Cached for 30 s.
+    wait=False never runs the check in this thread: it starts the check in the background and returns the
+    cached answer. The wake sound and the start of a recording use it, so a slow wpctl never delays them."""
     if time.time() - _AEC["t"] > 30:
         _AEC["t"] = time.time()
-        try:
-            out = subprocess.run(["wpctl", "status"], capture_output=True, text=True, timeout=5, env=ENV).stdout
-            _AEC["v"] = "echo_cancel.sink" in out and "echo_cancel.source" in out
-        except Exception:
-            _AEC["v"] = False
+        if wait:
+            _aec_check()
+        elif not _AEC.get("busy"):
+            _AEC["busy"] = True
+            threading.Thread(target=_aec_check, daemon=True).start()
     return _AEC["v"]
 
 
@@ -57,7 +74,7 @@ def mic_source():
 
 def play_env():
     s = settings()
-    sink = s["sink"] or ("echo_cancel.sink" if aec_up() else "")
+    sink = s["sink"] or ("echo_cancel.sink" if aec_up(wait=False) else "")
     return dict(ENV, PULSE_SINK=sink) if sink else ENV
 
 
@@ -139,6 +156,65 @@ def play_wav(wav):
             pass
 
 
+def _timeout_s():
+    try:
+        return max(1.0, float(settings().get("piper_timeout_s") or 30))
+    except (TypeError, ValueError):
+        return 30.0
+
+
+def synth(text, voice=None):
+    """Makes the speech. A timeout is tried once more with twice the time; the second failure is raised.
+    A refused connection or another error is raised at once: a retry cannot help a service that is not there."""
+    first = _timeout_s()
+    try:
+        return wyoming.synthesize(text, voice, timeout=first)
+    except (socket.timeout, TimeoutError):
+        print("speech output did not answer in %.0f s, trying once more with %.0f s" % (first, first * 2), flush=True)
+    return wyoming.synthesize(text, voice, timeout=first * 2)
+
+
+def tts_down():
+    """The speech output failed. The failure is reported, and a check thread asks the service until it answers."""
+    _TTS["down"] = True
+    if ON_FAIL["fn"]:
+        try:
+            ON_FAIL["fn"]("tts_down")
+        except Exception:
+            pass
+    if not _TTS["probe"]:
+        _TTS["probe"] = True
+        threading.Thread(target=_probe, daemon=True).start()
+
+
+def tts_ok():
+    """The speech output answered. After a failure the failure clears by itself, with one log line."""
+    if not _TTS["down"]:
+        return
+    _TTS["down"] = False
+    print("speech output is back", flush=True)
+    if ON_BACK["fn"]:
+        try:
+            ON_BACK["fn"]()
+        except Exception:
+            pass
+
+
+def _probe():
+    """Asks the speech output for its voices, one ask each piper_timeout_s, until it answers or a sentence is made."""
+    try:
+        while _TTS["down"]:
+            wait = _timeout_s()
+            try:
+                wyoming.voices(timeout=wait)
+            except Exception:
+                time.sleep(wait)
+                continue
+            tts_ok()
+    finally:
+        _TTS["probe"] = False
+
+
 def speak(text, voice=None, kind=""):
     """Says the text. voice is the voice of the brain that answered (brain-voices lane, W-0732), or None.
     kind is "answer" for the answer of a request, else empty (see _sent)."""
@@ -160,13 +236,16 @@ def speak(text, voice=None, kind=""):
                             play_wav(wav)
                 return
             try:
-                pcm, fmt = wyoming.synthesize(t, voice)
+                pcm, fmt = synth(t, voice)
+            except (socket.timeout, TimeoutError):
+                raise   # a slow service: another voice would be as slow
             except Exception:
                 if not voice:
                     raise
-                pcm, fmt = wyoming.synthesize(t)   # a voice that is gone: the service's own voice says it
+                pcm, fmt = synth(t)   # a voice that is gone: the service's own voice says it
             if not pcm and voice:
-                pcm, fmt = wyoming.synthesize(t)
+                pcm, fmt = synth(t)
+            tts_ok()
             os.makedirs(STATE_DIR, exist_ok=True)
             with _PLAY:
                 if _PENDING["stop"] > t0:
@@ -191,11 +270,7 @@ def speak(text, voice=None, kind=""):
                         pass
         except Exception as e:
             print("speak failed", e, flush=True)
-            if ON_FAIL["fn"]:
-                try:
-                    ON_FAIL["fn"]("tts_down")
-                except Exception:
-                    pass
+            tts_down()
         finally:
             with _PLOCK:
                 _PENDING["n"] = max(0, _PENDING["n"] - 1)

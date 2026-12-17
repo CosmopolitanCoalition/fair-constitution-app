@@ -54,8 +54,8 @@ class FakeMic:
         time.sleep(0.01)
         return QUIET
 
-    def drain(self):
-        pass
+    def drain(self, before=None):
+        return 0.0
 
 
 class FakeDetector:
@@ -120,9 +120,9 @@ class RoomProofLines(unittest.TestCase):
             mock.patch.object(loop.speaker, "encoder", lambda: None),
             mock.patch.object(loop.sounds, "play", lambda name, wait=True: True),
             mock.patch.object(loop.wakewords, "names", lambda cfg: ["hey_jarvis"]),
-            mock.patch.object(loop.wyoming, "transcribe", lambda pcm, port=None, prompt="": REQUEST),
-            mock.patch.object(audio.wyoming, "synthesize", lambda text, voice=None: (bytes(200), {"rate": 22050})),
-            mock.patch.object(audio, "aec_up", lambda: False),
+            mock.patch.object(loop.wyoming, "transcribe", lambda pcm, language="en", port=None, prompt="": REQUEST),
+            mock.patch.object(audio.wyoming, "synthesize", lambda text, voice=None, timeout=None: (bytes(200), {"rate": 22050})),
+            mock.patch.object(audio, "aec_up", lambda wait=True: False),
             mock.patch.object(audio, "settings", lambda: dict(cfg)),
             mock.patch.object(audio, "SPEAK_WAV", os.path.join(self.tmp, "speak.wav")),
             mock.patch.object(audio, "SPEAK_PID", os.path.join(self.tmp, "speak.pid")),
