@@ -172,7 +172,7 @@ class MilitaryAllocations
         }
 
         // An appropriation enacted after its allocation ended lapses now.
-        $lastId = '';
+        $lastId = '00000000-0000-0000-0000-000000000000';   // the lowest id: an empty text is not an id on PostgreSQL
         while (true) {
             $late = DB::table('military_allocations as a')
                 ->join('budget_lines as l', 'l.id', '=', 'a.budget_line_id')
