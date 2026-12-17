@@ -753,7 +753,10 @@ def assistant_agent_set(folder, argv):
     os.makedirs(STATE, mode=0o700, exist_ok=True)
     path = os.path.join(STATE, "assistant-agent.json")
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"argv": [os.path.realpath(program)] + argv[1:], "folder": os.path.realpath(folder)}, f)
+        # The path as named, not the file the link points to: the program's own updater moves the link to
+        # a new version file (seen on Voyager: ~/.local/bin/claude -> .../versions/2.1.352), and the name
+        # of the link is what says which program it is.
+        json.dump({"argv": [os.path.abspath(program)] + argv[1:], "folder": os.path.realpath(folder)}, f)
     os.chmod(path, 0o600)
     record(kind="assistant-agent", result="set: " + os.path.basename(program))
     ask = "yes" if os.path.basename(program) in h.ASK_FLAGS else "no, only coding requests"
