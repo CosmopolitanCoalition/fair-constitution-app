@@ -1418,10 +1418,27 @@ install_host_units() {
         *)     room_go=1; say "      $(txt S0_1_units_room_auto_yes "No terminal to ask. The room voice is set up, because that is the default answer. To skip it, run with CGA_ROOM_VOICE=no.")" ;;
       esac
     fi
+    room_done=0
     if [ "$room_go" = "1" ]; then
-      ROOM_YES=1 sh "$APP_DIR/scripts/install/room-headless.sh" && return 0
-      say "      $(txt S0_1_units_room_partial "The room voice is not fully set up. The lines above say what is left.")"
+      ROOM_YES=1 sh "$APP_DIR/scripts/install/room-headless.sh" && room_done=1
+      [ "$room_done" = "1" ] || say "      $(txt S0_1_units_room_partial "The room voice is not fully set up. The lines above say what is left.")"
     fi
+    # The screen of a box with no desktop (Voyager 2026-12-16: the TV stayed on the text login).
+    # With no terminal the answer is CGA_ROOM_SCREEN (yes or no), then CGA_SYSTEM_CHANGES, then yes.
+    if [ -f "$APP_DIR/scripts/install-kiosk-display.sh" ]; then
+      screen_go=0
+      if has_tty; then
+        system_change_ok "$(txt S0_1_units_screen_ask "Show the node on the screen of this box?")" && screen_go=1
+      else
+        case "${CGA_ROOM_SCREEN:-${CGA_SYSTEM_CHANGES:-yes}}" in [Nn]*) ;; *) screen_go=1 ;; esac
+      fi
+      if [ "$screen_go" = "1" ]; then
+        SUDO=""; [ "$(id -u)" = "0" ] || SUDO="sudo"
+        $SUDO env KIOSK_YES=1 sh "$APP_DIR/scripts/install-kiosk-display.sh" \
+          || say "      $(txt S0_1_units_screen_partial "The screen is not fully set up. The lines above say what is left.")"
+      fi
+    fi
+    [ "$room_done" = "1" ] && return 0
   fi
   say "      $(txt S0_1_units_device_waits "The device control is installed but not on: it needs a desktop session with sound.")"
   say "      $(txt S0_1_units_device_later "When you sign in at the screen of this box, turn it on with:  systemctl --user enable --now statecraft-device.service")"
