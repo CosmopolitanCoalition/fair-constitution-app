@@ -3,11 +3,13 @@
 namespace App\Services\Household;
 
 use App\Domain\Engine\ConstitutionalViolation;
+use App\Models\HouseholdPersonRecord;
 use App\Models\Invite;
 use App\Models\User;
 use App\Services\Invites\InviteService;
 use App\Services\Node\BoxAddress;
 use App\Support\RealPeople;
+use App\Support\SetupSteps;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -106,8 +108,14 @@ class Households
 
     public function respond(string $userId, string $householdId, bool $accept): bool
     {
-        return DB::table('household_members')->where('household_id', $householdId)->where('user_id', $userId)->where('status', 'invited')
+        $done = DB::table('household_members')->where('household_id', $householdId)->where('user_id', $userId)->where('status', 'invited')
             ->update($accept ? ['status' => 'active', 'joined_at' => now(), 'updated_at' => now()] : ['status' => 'left', 'updated_at' => now()]) === 1;
+        // Lane people (W-0789): a person record offered to this account is claimed when the person accepts, and opens again when they refuse.
+        if ($done) {
+            $this->settleOffer($householdId, $userId, $accept);
+        }
+
+        return $done;
     }
 
     /**
@@ -151,6 +159,10 @@ class Households
             DB::table('household_members')->where('id', $target->id)->update(['status' => 'left', 'updated_at' => now()]);
             $this->forgetSuccessor($householdId, array_values(array_filter([$userId, $heir])));
         });
+        // Lane people (W-0789): an invitation withdrawn before the person answered opens the offered person record again.
+        if ($target->status === 'invited') {
+            $this->settleOffer($householdId, $userId, false);
+        }
         // household-kit lane: a person who left holds no grant from the preset on the organization rail.
         $this->kit()->syncGrants($householdId, false);
         // household-of-one lane (W-0491): a person who left the household that was their home gets a new household of one.
@@ -592,6 +604,11 @@ class Households
                 // household-of-one lane (W-0491): "Just you" while one person is in it. With one adult no rule, successor or confirmation is asked.
                 'just_you' => app(HomeHousehold::class)->justYou((string) $h->id),
                 'one_adult' => app(HomeHousehold::class)->oneAdult((string) $h->id),
+                // Lane people (W-0789): people the head added by name, with no account. Claimed records stay as history.
+                'people' => $this->records((string) $h->id),
+                // Lane people (W-0778, S9.5): the setup steps the head switched on for a child, and the steps the head may switch.
+                'setup_shown' => $this->shownSteps((string) $h->id),
+                'setup_switchable' => $h->role === 'head' && $this->hasShownTable() ? SetupSteps::childSwitchable() : [],
             ];
         }
         // household-of-one lane (W-0491): after joining another household the person keeps or leaves their household of one.
@@ -629,7 +646,7 @@ class Households
         if (! $this->hasLinkTable()) {
             return 'Invite links are not set up on this node yet.';
         }
-        if ((string) config('cga.registration', 'open') === 'closed') {
+        if (\App\Support\RegistrationGate::mode() === 'closed') {
             return 'This node does not take new accounts. The operator of the node makes the account first.';
         }
         $name = mb_substr(trim($name), 0, 120);
@@ -806,5 +823,341 @@ class Households
     private function hasLinkTable(): bool
     {
         return $this->linkTable ??= Schema::hasTable('household_link_invites') && Schema::hasTable('invites');
+    }
+
+    // ── Lane people (W-0778, W-0789): person records with no account, and the steps a head shows a child ──
+
+    /** A claim link works for this many days. */
+    public const CLAIM_DAYS = 7;
+
+    private ?bool $recordTable = null;
+
+    private ?bool $shownTable = null;
+
+    /**
+     * W-0789: the head adds a person with a name only. The record has no email, no sign-in and no
+     * voting or candidacy right. A child record counts as the role child for the setup step list.
+     * Returns a sentence when it cannot be done.
+     */
+    public function addPerson(string $byId, string $householdId, string $name, string $role, ?string $relationship): ?string
+    {
+        if ($this->membership($byId, $householdId)?->role !== 'head') {
+            return 'Only the head of the household adds a person.';
+        }
+        if (! $this->hasRecordTable()) {
+            return 'Adding a person with no email is not set up on this box yet.';
+        }
+        $name = mb_substr(trim($name), 0, 120);
+        if ($name === '') {
+            return 'Enter the name of the person.';
+        }
+        $relationship = $this->relationshipOrNull($relationship);
+        if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship)) {
+            return 'Choose one of the listed relationships.';
+        }
+        $role = in_array($role, HouseholdPersonRecord::ROLES, true) ? $role : 'child';
+        [$role, $minor] = $this->shape($role, $role === 'child');
+        HouseholdPersonRecord::query()->create([
+            'household_id' => $householdId, 'name' => $name, 'role' => $role, 'relationship' => $relationship,
+            'is_minor' => $minor, 'status' => HouseholdPersonRecord::STATUS_UNCLAIMED, 'created_by' => $byId,
+        ]);
+
+        return null;
+    }
+
+    /** The head removes a record nobody has claimed. The row is kept, marked removed. */
+    public function removePerson(string $byId, string $householdId, string $recordId): ?string
+    {
+        if ($this->membership($byId, $householdId)?->role !== 'head') {
+            return 'Only the head of the household removes a person.';
+        }
+        $record = $this->openRecord($householdId, $recordId);
+        if ($record === null) {
+            return 'That person is not open to change.';
+        }
+        $this->revokeClaimLink($record);
+        $record->forceFill(['status' => HouseholdPersonRecord::STATUS_REMOVED, 'claim_invite_id' => null])->save();
+        $record->delete();
+
+        return null;
+    }
+
+    /**
+     * W-0789: the head makes a one-time link for the person of a record. The person opens it, makes
+     * an account or signs in, and the record becomes that account. A new link replaces the old one.
+     *
+     * @return array{0: ?string, 1: ?string} a sentence when it cannot be done, and the link
+     */
+    public function claimLink(string $byId, string $householdId, string $recordId, ?\Illuminate\Http\Request $request = null): array
+    {
+        if ($this->membership($byId, $householdId)?->role !== 'head') {
+            return ['Only the head of the household makes this link.', null];
+        }
+        $record = $this->openRecord($householdId, $recordId);
+        $inviter = User::query()->find($byId);
+        if ($record === null || $inviter === null) {
+            return ['That person is not open to change.', null];
+        }
+        if (\App\Support\RegistrationGate::mode() === 'closed') {
+            return ['This box does not take new accounts. The box owner joins the record to an account.', null];
+        }
+        try {
+            $code = DB::transaction(function () use ($inviter, $householdId, $record) {
+                $this->revokeClaimLink($record);
+                [$code, $invite] = app(InviteService::class)->mint($inviter, ['kind' => Invite::KIND_HOUSEHOLD, 'household_id' => $householdId,
+                    'label' => $record->name, 'max_uses' => 1, 'ttl_days' => self::CLAIM_DAYS]);
+                $record->forceFill(['claim_invite_id' => (string) $invite->getKey()])->save();
+
+                return $code;
+            });
+        } catch (\InvalidArgumentException $e) {
+            return [$e->getMessage(), null];
+        }
+
+        return [null, BoxAddress::link('/household/claim/'.$code, $request)];
+    }
+
+    /** The open record a claim link points at, or null when the link is not for an open record. */
+    public function recordForInvite(string $inviteId): ?HouseholdPersonRecord
+    {
+        if (! $this->hasRecordTable()) {
+            return null;
+        }
+        $record = HouseholdPersonRecord::query()->where('claim_invite_id', $inviteId)->where('status', HouseholdPersonRecord::STATUS_UNCLAIMED)->first();
+
+        return $record !== null && DB::table('households')->where('id', $record->household_id)->whereNull('deleted_at')->exists() ? $record : null;
+    }
+
+    /**
+     * The person who made a new account through a claim link takes the record. Returns false when
+     * the link is not open. An account that existed before is never joined here: see offerByInvite.
+     */
+    public function claimByInvite(string $inviteId, string $userId): bool
+    {
+        $record = $this->recordForInvite($inviteId);
+
+        return $record !== null && $this->claim($record, $userId, $userId) === null;
+    }
+
+    /**
+     * An account that already exists opened a claim link (signed in, or by signing in). The account
+     * is invited, never joined at once: the person sees the invitation on /household and accepts or
+     * refuses it, like an offer of the box owner (design S9.4). On accept the record becomes that
+     * account; on refuse the record is open again. The link is spent. Returns false when the link is
+     * not open or the account is already in the household.
+     */
+    public function offerByInvite(string $inviteId, string $userId): bool
+    {
+        $record = $this->recordForInvite($inviteId);
+        if ($record === null) {
+            return false;
+        }
+        $householdId = (string) $record->household_id;
+        $row = DB::table('household_members')->where('household_id', $householdId)->where('user_id', $userId)->first();
+        if ($row && $row->status !== 'left') {
+            return false;
+        }
+        $done = DB::transaction(function () use ($record, $row, $userId, $householdId): bool {
+            if (DB::table('household_person_records')->where('id', $record->id)->where('status', HouseholdPersonRecord::STATUS_UNCLAIMED)
+                ->update(['status' => HouseholdPersonRecord::STATUS_OFFERED, 'claimed_user_id' => $userId, 'claimed_by' => $userId, 'updated_at' => now()]) !== 1) {
+                return false;
+            }
+            [$role, $minor] = $this->shape((string) $record->role, (bool) $record->is_minor);
+            $set = ['role' => $role, 'relationship' => $record->relationship, 'status' => 'invited', 'invited_by' => $record->created_by, 'joined_at' => null, 'updated_at' => now()]
+                + ($this->hasMinorFlag() ? ['is_minor' => $minor] : []);
+            $row ? DB::table('household_members')->where('id', $row->id)->update($set)
+                : DB::table('household_members')->insert($set + ['id' => (string) Str::uuid(), 'household_id' => $householdId, 'user_id' => $userId, 'created_at' => now()]);
+
+            return true;
+        });
+        if (! $done) {
+            return false;
+        }
+        $this->revokeClaimLink($record);
+
+        return true;
+    }
+
+    /**
+     * W-0789: the box owner offers a record to an account that exists on this box. The caller checks
+     * that the actor is the box owner. The box owner must also be the head of the household, and the
+     * household's rules for an invitation apply. The account is invited, never joined at once: the
+     * person sees the invitation on /household and accepts or refuses it (design S2.2, S9.4). On
+     * accept the record becomes that account; on refuse the record is open again.
+     * Returns a sentence when it cannot be done.
+     */
+    public function claimForAccount(string $byId, string $householdId, string $recordId, string $email): ?string
+    {
+        if ($this->membership($byId, $householdId)?->role !== 'head') {
+            return 'Only the head of the household offers a person to an account.';
+        }
+        if ($problem = $this->kit()->refusal($byId, $householdId, 'invite', 'Only the head of the household invites people.')) {
+            return $problem;
+        }
+        $record = $this->openRecord($householdId, $recordId);
+        if ($record === null) {
+            return 'That person is not open to change.';
+        }
+        $user = RealPeople::byEmail($email);
+        if (! $user) {
+            return 'No account on this box has that email address.';
+        }
+        $userId = (string) $user->id;
+        $row = DB::table('household_members')->where('household_id', $householdId)->where('user_id', $userId)->first();
+        if ($row && $row->status !== 'left') {
+            return $row->status === 'active' ? 'That account is already a member of this household.' : 'That person is already invited.';
+        }
+        $done = DB::transaction(function () use ($record, $row, $userId, $byId, $householdId): bool {
+            // Only an open record is offered. It waits for the person's answer and takes no claim link meanwhile.
+            if (DB::table('household_person_records')->where('id', $record->id)->where('status', HouseholdPersonRecord::STATUS_UNCLAIMED)
+                ->update(['status' => HouseholdPersonRecord::STATUS_OFFERED, 'claimed_user_id' => $userId, 'claimed_by' => $byId, 'updated_at' => now()]) !== 1) {
+                return false;
+            }
+            [$role, $minor] = $this->shape((string) $record->role, (bool) $record->is_minor);
+            $set = ['role' => $role, 'relationship' => $record->relationship, 'status' => 'invited', 'invited_by' => $byId, 'joined_at' => null, 'updated_at' => now()]
+                + ($this->hasMinorFlag() ? ['is_minor' => $minor] : []);
+            $row ? DB::table('household_members')->where('id', $row->id)->update($set)
+                : DB::table('household_members')->insert($set + ['id' => (string) Str::uuid(), 'household_id' => $householdId, 'user_id' => $userId, 'created_at' => now()]);
+
+            return true;
+        });
+        if (! $done) {
+            return 'That person is not open to change.';
+        }
+        $this->revokeClaimLink($record);
+
+        return null;
+    }
+
+    /** The person answered an invitation. A record offered to them is claimed on accept and open again otherwise. */
+    private function settleOffer(string $householdId, string $userId, bool $accept): void
+    {
+        if (! $this->hasRecordTable()) {
+            return;
+        }
+        $q = DB::table('household_person_records')->where('household_id', $householdId)->where('claimed_user_id', $userId)
+            ->where('status', HouseholdPersonRecord::STATUS_OFFERED)->whereNull('deleted_at');
+        if ($accept) {
+            if ($q->update(['status' => HouseholdPersonRecord::STATUS_CLAIMED, 'claimed_at' => now(), 'updated_at' => now()]) > 0) {
+                rescue(fn () => $this->kit()->syncGrants($householdId, false), null, false);
+            }
+        } else {
+            $q->update(['status' => HouseholdPersonRecord::STATUS_UNCLAIMED, 'claimed_user_id' => null, 'claimed_by' => null, 'updated_at' => now()]);
+        }
+    }
+
+    /**
+     * S9.5: the head switches a step on, or back off, for the children of the household. Only a
+     * step that the step list hides from a child by default can be switched.
+     */
+    public function setShown(string $byId, string $householdId, string $stepId, bool $shown): ?string
+    {
+        if ($this->membership($byId, $householdId)?->role !== 'head') {
+            return 'Only the head of the household chooses what a child sees.';
+        }
+        if (! $this->hasShownTable()) {
+            return 'This choice is not set up on this box yet.';
+        }
+        if (! in_array($stepId, SetupSteps::childSwitchable(), true)) {
+            return 'That step is not one a child is kept from.';
+        }
+        $where = ['household_id' => $householdId, 'step_id' => $stepId];
+        if ($shown) {
+            if (! DB::table('household_setup_shown')->where($where)->exists()) {
+                DB::table('household_setup_shown')->insert($where + ['id' => (string) Str::uuid(), 'set_by' => $byId, 'created_at' => now(), 'updated_at' => now()]);
+            }
+        } else {
+            DB::table('household_setup_shown')->where($where)->delete();
+        }
+
+        return null;
+    }
+
+    /** @return list<string> the steps the head switched on for the children of the household */
+    public function shownSteps(string $householdId): array
+    {
+        return $this->hasShownTable()
+            ? DB::table('household_setup_shown')->where('household_id', $householdId)->orderBy('step_id')->pluck('step_id')->map(fn ($v) => (string) $v)->values()->all()
+            : [];
+    }
+
+    /** The record becomes the account: the record is kept as history and the account joins with its role. */
+    private function claim(HouseholdPersonRecord $record, string $userId, string $byId): ?string
+    {
+        if ($this->membership($userId, (string) $record->household_id) !== null) {
+            return 'That account is already a member of this household.';
+        }
+        $done = DB::transaction(function () use ($record, $userId, $byId): bool {
+            // Only the first claim changes the record from unclaimed to claimed.
+            if (DB::table('household_person_records')->where('id', $record->id)->where('status', HouseholdPersonRecord::STATUS_UNCLAIMED)
+                ->update(['status' => HouseholdPersonRecord::STATUS_CLAIMED, 'claimed_user_id' => $userId, 'claimed_by' => $byId, 'claimed_at' => now(), 'updated_at' => now()]) !== 1) {
+                return false;
+            }
+            [$role, $minor] = $this->shape((string) $record->role, (bool) $record->is_minor);
+            $set = ['role' => $role, 'relationship' => $record->relationship, 'status' => 'active', 'invited_by' => $record->created_by, 'joined_at' => now(), 'updated_at' => now()]
+                + ($this->hasMinorFlag() ? ['is_minor' => $minor] : []);
+            $old = DB::table('household_members')->where('household_id', $record->household_id)->where('user_id', $userId)->first();
+            $old ? DB::table('household_members')->where('id', $old->id)->update($set)
+                : DB::table('household_members')->insert($set + ['id' => (string) Str::uuid(), 'household_id' => $record->household_id, 'user_id' => $userId, 'created_at' => now()]);
+
+            return true;
+        });
+        if (! $done) {
+            return 'That person is not open to change.';
+        }
+        $this->revokeClaimLink($record);
+        rescue(fn () => $this->kit()->syncGrants((string) $record->household_id, false), null, false);
+
+        return null;
+    }
+
+    private function revokeClaimLink(HouseholdPersonRecord $record): void
+    {
+        if ($record->claim_invite_id === null) {
+            return;
+        }
+        $handle = DB::table('invites')->where('id', $record->claim_invite_id)->whereNull('revoked_at')->value('handle');
+        if ($handle !== null) {
+            app(InviteService::class)->revoke((string) $handle);
+        }
+    }
+
+    private function openRecord(string $householdId, string $recordId): ?HouseholdPersonRecord
+    {
+        if (! $this->hasRecordTable()) {
+            return null;
+        }
+
+        return HouseholdPersonRecord::query()->where('id', $recordId)->where('household_id', $householdId)
+            ->where('status', HouseholdPersonRecord::STATUS_UNCLAIMED)->first();
+    }
+
+    /** @return list<array<string, mixed>> the person records of a household, open ones first, then claimed ones as history */
+    private function records(string $householdId): array
+    {
+        if (! $this->hasRecordTable()) {
+            return [];
+        }
+        $rows = HouseholdPersonRecord::query()->where('household_id', $householdId)
+            ->whereIn('status', [HouseholdPersonRecord::STATUS_UNCLAIMED, HouseholdPersonRecord::STATUS_OFFERED, HouseholdPersonRecord::STATUS_CLAIMED])
+            ->orderByRaw("case status when 'unclaimed' then 0 when 'offered' then 1 else 2 end")->orderBy('created_at')->get();
+        $names = DB::table('users')->whereIn('id', $rows->pluck('claimed_user_id')->filter()->all())->get(['id', 'name', 'display_name'])->keyBy('id');
+
+        return $rows->map(fn (HouseholdPersonRecord $r) => [
+            'id' => (string) $r->id, 'name' => $r->name, 'role' => $r->role, 'relationship' => $r->relationship, 'is_minor' => (bool) $r->is_minor,
+            'status' => $r->status, 'has_link' => $r->claim_invite_id !== null,
+            'claimed_name' => $r->claimed_user_id !== null ? (($names[$r->claimed_user_id]->display_name ?? null) ?: ($names[$r->claimed_user_id]->name ?? null)) : null,
+            'claimed_at' => $r->claimed_at?->toIso8601String(),
+        ])->values()->all();
+    }
+
+    private function hasRecordTable(): bool
+    {
+        return $this->recordTable ??= Schema::hasTable('household_person_records');
+    }
+
+    private function hasShownTable(): bool
+    {
+        return $this->shownTable ??= Schema::hasTable('household_setup_shown');
     }
 }

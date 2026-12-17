@@ -131,6 +131,68 @@ class NodeBundleProgramsTest extends TestCase
         }
     }
 
+    /**
+     * Setup flow wave V2 (W-0781): each compose service has one owner program, so a stop of one
+     * program never stops a service of another. The call server (livekit) belongs to call_server.
+     */
+    public function test_each_compose_service_has_one_owner_program(): void
+    {
+        foreach (BundlePrograms::owners() as $service => $programs) {
+            $this->assertCount(1, $programs, "$service is named by ".implode(' and ', $programs).'.');
+        }
+        $this->assertSame(['call_server'], BundlePrograms::owners()['livekit']);
+        $this->assertSame(['chat_calls'], BundlePrograms::owners()['matrix']);
+        $this->assertSame(['chat_calls'], BundlePrograms::owners()['mas']);
+        $this->assertSame(['call_server'], BundlePrograms::with('chat_calls'));
+        $this->assertSame([], BundlePrograms::with('call_server'));
+    }
+
+    /**
+     * Setup flow wave V2 (W-0781): matrix and mas carry a compose profile, so a plain
+     * `docker compose up -d` (a later installer run) does not start them again after a stop.
+     */
+    public function test_the_chat_services_carry_the_voice_profile_in_compose(): void
+    {
+        $compose = (string) file_get_contents(base_path('docker-compose.yml'));
+        foreach (['matrix', 'mas', 'livekit'] as $service) {
+            $this->assertSame(1, preg_match('/^  '.$service.':\R((?:    .*\R|\R)*?)(?=^  \S|\z)/m', $compose, $m), "$service is not a service in docker-compose.yml.");
+            $this->assertMatchesRegularExpression('/^    profiles: \["voice"\]/m', $m[1], "$service has no voice profile.");
+        }
+    }
+
+    public function test_a_chat_start_asks_for_the_call_server_and_a_chat_stop_leaves_it(): void
+    {
+        $operator = $this->person('op@example.test', true);
+        $this->actingAs($operator)->postJson('/node/bundles/programs/request', ['program' => 'chat_calls', 'action' => 'start'])->assertOk();
+        $this->assertSame(['call_server', 'chat_calls'], DB::table('node_bundle_requests')->where('status', 'pending')->orderBy('program')->pluck('program')->all());
+        $this->assertSame(['start'], DB::table('node_bundle_requests')->distinct()->pluck('action')->all());
+
+        // The host takes the asked program first, then the call server.
+        $first = $this->hostClaims();
+        $this->assertSame('chat_calls', $first['program']);
+        $this->assertSame(['matrix', 'mas'], $first['services']);
+        $this->hostReports($first['id'], ['services' => ['matrix' => ['running' => true], 'mas' => ['running' => true]], 'folders' => []], 'Started.');
+        $second = $this->hostClaims();
+        $this->assertSame('call_server', $second['program']);
+        $this->assertSame(['livekit'], $second['services']);
+        $this->hostReports($second['id'], ['services' => ['livekit' => ['running' => true]], 'folders' => []], 'Started.');
+        $this->assertTrue(app(BundlePrograms::class)->callsReady());
+
+        // A stop of chat and calls asks for no stop of the call server.
+        $this->actingAs($operator)->postJson('/node/bundles/programs/request', ['program' => 'chat_calls', 'action' => 'stop'])->assertOk();
+        $pending = DB::table('node_bundle_requests')->where('status', 'pending')->get(['program', 'action']);
+        $this->assertCount(1, $pending);
+        $this->assertSame(['chat_calls', 'stop'], [$pending[0]->program, $pending[0]->action]);
+
+        // The server tools of the setup flow (S7.4) say what runs.
+        $tools = collect(app(BundlePrograms::class)->serverTools())->keyBy('id');
+        $this->assertSame(BundlePrograms::SERVER_TOOLS, $tools->keys()->all());
+        $this->assertSame('waiting', $tools['chat_calls']['state']);
+        $this->assertSame('running', $tools['call_server']['state']);
+        $this->assertSame('ready', $tools['stream_server']['state']);
+        $this->assertSame(['call_server'], $tools['chat_calls']['with']);
+    }
+
     public function test_the_operator_request_waits_for_the_host_and_a_person_cannot_ask(): void
     {
         $operator = $this->person('op@example.test', true);

@@ -11,7 +11,9 @@ the microphone stays open for a few seconds without the wake word. After an answ
 the next yes or no is taken without the wake word for a few seconds, and only in the same listening session.
 After any other answer the microphone closes. A request ends on a real pause (listening.py), within the
 limits of the settings. Every failure is said and shown in one plain sentence (failures.py).
-No audio is stored. Logs hold counts only.
+No audio is stored. The log holds counts, and three lines for each request that the room proof reads
+(scripts/ops/room_proof.sh): "wake word heard", "transcript: <the words of the request>" and
+"answer sent to the speaker: <count> words". The words of a request go to the log of this box and nowhere else.
 The recording, echo and silence rules come from the Voyager loop that ran on the living room TV box.
 """
 import collections
@@ -112,10 +114,11 @@ def quiet_zone():
     return time.time() - SPOKE["end"] < 1.5
 
 
-def say(text, voice=None):
-    """Says the text. voice is the voice of the brain that answered (brain-voices lane), or None."""
+def say(text, voice=None, kind=""):
+    """Says the text. voice is the voice of the brain that answered (brain-voices lane), or None.
+    kind "answer" marks the answer of a request in the log (audio._sent)."""
     SPOKE["text"], SPOKE["t"] = text, time.time()
-    audio.speak(text, voice)
+    audio.speak(text, voice, kind)
 
 
 def echo_of(text, spoken):
@@ -470,7 +473,7 @@ def turn(mic, first, window=0):
         log("dropped: %d words sounded like my own voice" % len(text.split()))
         publish("idle")
         return done
-    log("heard: %d words" % len(text.split()))
+    log("transcript: %s" % " ".join(text.split()))   # one line, for the room proof
     publish("thinking", text)
     if not window and not dictating and DICTATE.match(norm):
         dictate(mic)
@@ -509,7 +512,7 @@ def answer_out(ans, text, done):
             publish("speaking" if said else "idle", text, ans["speech"])
             rooms.answer(ROOM["turn"], ans["speech"])   # room-behaviour lane: the answer shows on this room's screen
         # brain-voices lane: the sentence is said in the voice of the brain that answered
-        sounds.deliver(sound, said, sounds.play, lambda t: say(t, ans.get("voice")))
+        sounds.deliver(sound, said, sounds.play, lambda t: say(t, ans.get("voice"), "answer"))
     return {"follow": ans["follow"], "window": ans["window"], "fault": None}
 
 
@@ -528,6 +531,8 @@ def satellite_turn(heard, window, done):
     pcm = None
     log("satellite turn took %.1f s" % (time.time() - t_rt))
     heard_text = ans.get("heard") or ""
+    if heard_text:
+        log("transcript: %s" % " ".join(heard_text.split()))
     if heard_text and not ans["ignored"] and not ans["fault"]:
         HISTORY.append({"role": "user", "text": heard_text})
         HISTORY.append({"role": "assistant", "text": ans["speech"]})
@@ -666,7 +671,7 @@ def main():
             INTR["t"] = time.time()
             log("wake word interrupted the speech")
         else:
-            log("wake word (%s)" % det.last)
+            log("wake word heard (%s)" % det.last)
         SESSION["id"] = uuid.uuid4().hex
         first, follow, window = True, 0, 0
         try:

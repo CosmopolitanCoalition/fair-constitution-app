@@ -8,6 +8,7 @@ use App\Services\Auth\Passkeys;
 use App\Services\Auth\SessionRegistry;
 use App\Services\Auth\TwoFactor;
 use App\Services\Credentials\CredentialAccess;
+use App\Support\RegistrationGate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -39,7 +40,7 @@ class SecurityController extends Controller
                 ->get(['id', 'slug', 'name', 'issuer', 'client_id', 'credential_id', 'scopes', 'enabled', 'allow_registration']) : [],
             'secrets' => $operator ? $access->usableBy($uid)->where('access', 'owner')->values() : [],
             'callbackBase' => url('/auth'),
-            'registration' => (string) config('cga.registration', 'open'),
+            'registration' => RegistrationGate::mode(),
             // Lane sec-signin (W-0655): wrong tries on this account, and for the operator the latest on the whole node.
             'signInTries' => rescue(fn () => app(\App\Services\Auth\SecretTries::class)->recentFor($uid), [], false),
             'nodeSignInTries' => $operator ? rescue(fn () => app(\App\Services\Auth\SecretTries::class)->recent(), [], false) : [],

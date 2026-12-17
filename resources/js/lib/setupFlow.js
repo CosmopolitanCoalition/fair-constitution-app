@@ -15,15 +15,18 @@
  *   role       'owner', 'head', 'person', 'child', 'house_guest' or 'guest'
  *   operator   true for the box owner signed in fully
  *   rehearsal  true in the rehearsal
+ *   shown      the step ids a household head switched on for a child (S9.5); [] when none
+ * A partial context reads the defaults of App\Support\SetupSteps: box_kind 'full', shown [].
  *
  * A step shows when:
- *   its box_kinds hold ctx.box_kind;
+ *   its box_kinds hold ctx.box_kind ('full' when absent);
  *   ctx.light is false, or the step shows on a light install;
  *   ctx.online is not false, or the step needs no internet (needs_online);
  *   ctx.device is null, or the device list holds it: devices for the owner, later_devices for
  *     every other role (a later person on a TV or a car screen sees P1 and P3 only, S9.11);
  *   it is asked of a group the role belongs to (see ROLE_ASKED);
- *   its hidden_for does not hold the role (the child and house guest defaults, S9.5, S9.6).
+ *   its hidden_for does not hold the role (the child and house guest defaults, S9.5, S9.6), or
+ *     ctx.shown holds its id (the head switched the step on for the child, S9.5).
  * Outside the rehearsal, a step asked only of 'nobody', a terminal step, and a row of the flows
  * 'tool' (stage R) and 'about' (stage S9) do not show; a 'fallback' row (S0.2) shows only in the
  * rehearsal too, because its own page opens it when the database is not prepared.
@@ -83,6 +86,7 @@ export function contextForVariant(variant) {
         role: 'owner',
         operator: false,
         rehearsal: false,
+        shown: [],
         ...VARIANT_CONTEXT[name],
     };
     ctx.operator = ctx.role === 'owner';
@@ -112,8 +116,8 @@ function walkOf(row) {
     return flow === 'fallback' ? 'setup' : flow;
 }
 
-function reasonFor(row, ctx) {
-    if (!(row.box_kinds ?? []).includes(ctx.box_kind)) return 'box_kind';
+function reasonFor(row, ctx = {}) {
+    if (!(row.box_kinds ?? []).includes(ctx.box_kind ?? 'full')) return 'box_kind';
     if (ctx.light && !row.light) return 'light';
     if (ctx.online === false && row.needs_online === true) return 'online';
     const devices = ctx.role === 'owner' ? row.devices : (row.later_devices ?? row.devices);
@@ -126,7 +130,7 @@ function reasonFor(row, ctx) {
     if (nobodyOnly) return null;
     const groups = ROLE_ASKED[ctx.role] ?? [];
     if (!asked.some((a) => groups.includes(a))) return 'asked';
-    if ((row.hidden_for ?? []).includes(ctx.role)) return 'role';
+    if ((row.hidden_for ?? []).includes(ctx.role) && !(Array.isArray(ctx.shown) && ctx.shown.includes(row.id))) return 'role';
     return null;
 }
 

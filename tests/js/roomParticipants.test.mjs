@@ -29,13 +29,13 @@ async function fixture(t, count = 1) {
 test('connected participants beyond preview are batched and refreshed guests replace stale seats', async t => {
     const f = await fixture(t, 205);
     assert.equal(f.pending[0].data.handles.length, 100);
-    await f.reply(f.pending[0], f.pending[0].data.handles.map(handle => ({ handle, role: handle === '@p0:fixture' ? 'guest' : 'legislator' })));
+    await f.reply(f.pending[0], f.pending[0].data.handles.map(handle => ({ handle, role: handle === '@p0:fixture' ? 'visitor' : 'legislator' })));
     assert.equal(f.pending[1].data.handles.length, 100);
     await f.reply(f.pending[1], f.pending[1].data.handles.map(handle => ({ handle, role: 'legislator' })));
     assert.equal(f.pending[2].data.handles.length, 5);
     await f.reply(f.pending[2], f.pending[2].data.handles.map(handle => ({ handle, role: 'legislator' })));
     assert.equal(f.lookup.roster.value.length, 205);
-    assert.equal(f.lookup.roster.value.find(row => row.handle === '@p0:fixture').role, 'guest');
+    assert.equal(f.lookup.roster.value.find(row => row.handle === '@p0:fixture').role, 'visitor');
     assert.equal(await f.tick(), 30000);
     assert.equal(f.pending.length, 4);
 });
@@ -66,7 +66,7 @@ test('transport failures retry without AV coupling and denied refresh clears the
     await f.tick();
     f.pending[2].reject({ response: { status: 403 } });
     await f.flush();
-    assert.equal(f.lookup.roster.value[0].role, 'guest');
+    assert.equal(f.lookup.roster.value[0].role, 'visitor');
     assert.equal(f.timers.size, 1);
 });
 
@@ -75,9 +75,38 @@ test('wrong room payload is rejected and departed handles do not retain resolved
     await f.reply(f.pending[0], [{ handle: '@p0:fixture', role: 'chair' }], '!wrong:fixture');
     assert.equal(f.lookup.roster.value[0].role, 'speaker');
     assert.equal(await f.tick(), 5000);
-    await f.reply(f.pending[1], [{ handle: '@p0:fixture', role: 'guest' }]);
+    await f.reply(f.pending[1], [{ handle: '@p0:fixture', role: 'visitor' }]);
     f.state.participants = [];
     await f.flush();
     assert.equal(f.timers.size, 0);
     assert.equal(f.lookup.roster.value[0].role, 'speaker'); // preview remains for offline seats only
+});
+
+// Setup flow 19 (W-0784): 'guest' means a call guest with no account; anyone else with no office is a 'visitor'.
+test('a call guest keeps the guest tag when the roster has no row; a signed-in person with no office is a visitor', async t => {
+    const f = await fixture(t);
+    const guest = '@guest-0123456789abcdef:guest.invalid';
+    f.state.participants = [{ identity: '@p0:fixture' }, { identity: guest }];
+    await f.flush();
+    const request = f.pending.at(-1);
+    assert.ok(request.data.handles.includes(guest), 'a guest identity is looked up like any other');
+    await f.reply(request, []);
+    assert.equal(f.lookup.roster.value.find(row => row.handle === guest).role, 'guest');
+    assert.equal(f.lookup.roster.value.find(row => row.handle === '@p0:fixture').role, 'visitor', 'a missing record clears the old office');
+    f.state.participants = [{ identity: '@p1:fixture' }, { identity: guest }];
+    await f.flush();
+    await f.reply(f.pending.at(-1), [{ handle: guest, role: 'guest', display_name: 'Ana (guest)' }]);
+    assert.equal(f.lookup.roster.value.find(row => row.handle === '@p1:fixture').role, 'visitor');
+    assert.equal(f.lookup.roster.value.find(row => row.handle === guest).display_name, 'Ana (guest)');
+});
+
+test('a refused roster refresh keeps a guest a guest and makes everyone else a visitor', async t => {
+    const f = await fixture(t);
+    const guest = '@guest-0123456789abcdef:guest.invalid';
+    f.state.participants = [{ identity: '@p0:fixture' }, { identity: guest }];
+    await f.flush();
+    f.pending.at(-1).reject({ response: { status: 403 } });
+    await f.flush();
+    assert.equal(f.lookup.roster.value.find(row => row.handle === guest).role, 'guest');
+    assert.equal(f.lookup.roster.value.find(row => row.handle === '@p0:fixture').role, 'visitor');
 });

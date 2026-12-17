@@ -51,7 +51,7 @@ class PeopleController extends Controller
             ])->values(),
             'total' => (clone $base)->count(),
             'q' => $q, 'page' => $page, 'more' => $more,
-            'registration' => (string) config('cga.registration', 'open'),
+            'registration' => \App\Support\RegistrationGate::mode(),
         ]);
     }
 }

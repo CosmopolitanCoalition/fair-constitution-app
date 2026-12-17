@@ -219,11 +219,40 @@ class CommunityModeTest extends TestCase
         $this->actingAs($operator)->postJson('/node/community-mode', ['mode' => 'real'])->assertStatus(422);
         $this->assertSame(['individual', 'household'], json_decode((string) DB::table('instance_settings')->value('hosted_node_types'), true));
 
-        // No saved profile: every kit is on and the node runs the simulation.
+        // No saved profile: every kit is on. A fresh box holds no simulated people, so it is a real community.
         $this->profile(null);
-        $this->assertSame('simulation', CommunityMode::current());
-        $this->postJson('/node/community-mode', ['mode' => 'real'])->assertOk();
         $this->assertSame('real', CommunityMode::current());
+        $this->assertTrue(CommunityMode::realOnly());
+        $this->postJson('/node/community-mode', ['mode' => 'simulation'])->assertOk();
+        $this->assertSame('simulation', CommunityMode::current());
         $this->assertSame(['individual', 'household', 'organization', 'community'], json_decode((string) DB::table('instance_settings')->value('hosted_node_types'), true));
+    }
+
+    public function test_a_fresh_box_is_real_and_the_simulation_stays_a_choice(): void
+    {
+        // W-0779: a fresh box with only its owner runs a real community.
+        $this->profile(null);
+        $operator = $this->person('op@example.test', true);
+        $this->assertSame('real', CommunityMode::defaultMode());
+        $this->assertSame('real', CommunityMode::current());
+        $this->assertFalse(CommunityMode::shared('/elections/abc')['banner']);
+
+        // A saved choice of the simulation is kept.
+        $this->actingAs($operator)->postJson('/node/community-mode', ['mode' => 'simulation'])->assertOk()
+            ->assertJsonPath('community.simulated', true);
+        CommunityMode::flush();
+        $this->assertSame('simulation', CommunityMode::current());
+
+        // A community with no saved mode that holds simulated people (the demo) runs the simulation.
+        $this->profile(['individual', 'community'], ['community' => ['scope' => 'Demo']]);
+        $this->person('sim-a@sim.invalid');
+        CommunityMode::flush();
+        $this->assertSame('simulation', CommunityMode::defaultMode());
+        $this->assertSame('simulation', CommunityMode::current());
+
+        // A saved choice of a real community is kept on that box too.
+        $this->postJson('/node/community-mode', ['mode' => 'real'])->assertOk();
+        CommunityMode::flush();
+        $this->assertSame('real', CommunityMode::current());
     }
 }

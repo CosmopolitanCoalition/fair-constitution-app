@@ -20,6 +20,12 @@ use App\Models\InstanceSettings;
  *                              is set and the world is a sandbox
  *   6  Confirm and Close
  *
+ * W-0779: two stamps reach the ladder. A box on the community wizard ('solo') walks it from the
+ * start. A box on the personal first run ('personal') walks it after S1.4, for the community part
+ * of stage 4 (design S4.1): Steps 0 and 1 are recorded with no question, Step 5 is never offered,
+ * and the community stamp (community_setup_completed_at) closes it. See buildsHere() and
+ * communityDone().
+ *
  * Counter convention (unchanged): instance_settings.setup_step_completed = n
  * means steps 0..n-1 are done and the next step is n. A skipped step counts
  * as done for the ladder walk. Pure functions over the settings row, so the
@@ -40,16 +46,44 @@ final class SetupLadder
         6 => 'Confirm & Close',
     ];
 
+    /** The setup_mode of a box on the personal first run (App\Services\Node\FirstRun::MODE). */
+    public const PERSONAL = 'personal';
+
+    /** The setup_mode values that walk this ladder: the community wizard and the personal path. */
+    public const BUILD_MODES = ['solo', self::PERSONAL];
+
     private function __construct() {}
+
+    /** True when this box walks the ladder here: the community wizard stamp or the personal stamp. */
+    public static function buildsHere(InstanceSettings $settings): bool
+    {
+        return in_array((string) $settings->setup_mode, self::BUILD_MODES, true);
+    }
+
+    /**
+     * True when the community part of setup is done. The community stamp says so. A box that
+     * finished the community wizard before the stamp existed has only setup_completed_at, and a
+     * box on the personal path never counts the personal stamp as the community one.
+     */
+    public static function communityDone(InstanceSettings $settings): bool
+    {
+        if ($settings->community_setup_completed_at !== null) {
+            return true;
+        }
+
+        return (string) $settings->setup_mode !== self::PERSONAL && $settings->setup_completed_at !== null;
+    }
 
     /** Does step $n apply to this instance? */
     public static function applies(int $n, InstanceSettings $settings): bool
     {
         return match ($n) {
             4 => (string) ($settings->institution_scale_mode ?? 'eager') === 'eager',
+            // W-0779: a box on the personal path never runs the simulation step.
             5 => self::applies(4, $settings)
                 && (bool) $settings->simulate_at_scale
-                && (string) $settings->game_mode === 'sandbox',
+                && (string) $settings->game_mode === 'sandbox'
+                && (string) $settings->setup_mode !== self::PERSONAL,
             default => $n >= self::FIRST && $n <= self::LAST,
         };
     }

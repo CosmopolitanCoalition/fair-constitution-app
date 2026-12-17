@@ -47,7 +47,8 @@ final class CommunityMode
 
     /**
      * The mode of the Community kit, or null when the kit is off.
-     * A node with no saved choice runs the simulation, which is what NodeProfileService stores by default.
+     * A saved choice wins. A node with no saved choice runs the default of defaultMode(): a real
+     * community on a fresh box (W-0779, design S3.1), the simulation where simulated people exist.
      * A read that fails answers `simulation`, so a broken settings table never hides a person.
      * The read never creates the settings row.
      */
@@ -68,7 +69,8 @@ final class CommunityMode
                 $row = DB::table('instance_settings')->whereNull('deleted_at')->first();
                 $raw = $row->node_scopes ?? null;
                 $scopes = is_string($raw) ? json_decode($raw, true) : (is_array($raw) ? $raw : null);
-                $mode = (is_array($scopes) ? ($scopes['community']['mode'] ?? null) : null) === self::REAL ? self::REAL : self::SIMULATION;
+                $saved = is_array($scopes) ? ($scopes['community']['mode'] ?? null) : null;
+                $mode = in_array($saved, [self::REAL, self::SIMULATION], true) ? $saved : self::defaultMode();
             }
         } catch (\Throwable) {
             $mode = self::SIMULATION;
@@ -77,6 +79,24 @@ final class CommunityMode
         $app->instance(self::MEMO, ['mode' => $mode, 'at' => microtime(true)]);
 
         return $mode;
+    }
+
+    /**
+     * The mode of a node that has not chosen one (W-0779, design S3.1). A fresh box holds no
+     * simulated person, so it runs a real community and no simulation banner shows. A box that
+     * holds simulated people keeps the simulation until the operator chooses. The simulation stays
+     * a choice: set() saves it. One EXISTS read; it stops at the first simulated person.
+     * A read that fails answers `simulation`, so a broken table never hides a person.
+     */
+    public static function defaultMode(): string
+    {
+        try {
+            $simulated = DB::table('users')->whereRaw("email LIKE '%.invalid'")->exists();
+        } catch (\Throwable) {
+            return self::SIMULATION;
+        }
+
+        return $simulated ? self::SIMULATION : self::REAL;
     }
 
     /** True when civic reads keep real people only. */

@@ -99,6 +99,55 @@ class MapDataExportService
     ];
 
     /**
+     * W-0779 (design S4.1): THE 'WITHOUT PEOPLE' SET. The community data a fresh box loads: the
+     * places and their geometry, the population rasters, adjacency, the district maps and
+     * districts, the Type B panels, the apportionment results, the constitutional settings rows,
+     * and the empty legislature, executive, judiciary, bootstrap board and public spaces of each
+     * place. No person, ballot, account or audit row is in it.
+     *
+     * One source holds the list: the baseline spec that the export and load scripts run
+     * (scripts/baseline/baseline_spec.tsv: load order, table, columns, the SELECT that exports the
+     * kept rows with the resets applied). withoutPeopleTables() and withoutPeopleSpec() read it,
+     * so this class never keeps a second copy that could drift.
+     */
+    public const WITHOUT_PEOPLE_SPEC = 'scripts/baseline/baseline_spec.tsv';
+
+    /**
+     * The 'without people' set, in load order (parents first).
+     *
+     * @return list<string>
+     */
+    public static function withoutPeopleTables(): array
+    {
+        return array_keys(self::withoutPeopleSpec());
+    }
+
+    /**
+     * The 'without people' set with the SELECT that exports each table's kept rows, in load order.
+     * An absent or unreadable spec gives an empty list: nothing is exported by guess.
+     *
+     * @return array<string, array{order: string, columns: string, select: string}>
+     */
+    public static function withoutPeopleSpec(?string $path = null): array
+    {
+        $file = $path ?? base_path(self::WITHOUT_PEOPLE_SPEC);
+        $lines = is_file($file) ? @file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : false;
+        if (! is_array($lines)) {
+            return [];
+        }
+        $out = [];
+        foreach ($lines as $line) {
+            $cells = explode("\t", rtrim($line, "\r"));
+            if (count($cells) < 4 || preg_match('/^[a-z_][a-z0-9_]*$/', $cells[1]) !== 1) {
+                continue;
+            }
+            $out[$cells[1]] = ['order' => $cells[0], 'columns' => $cells[2], 'select' => $cells[3]];
+        }
+
+        return $out;
+    }
+
+    /**
      * Exact-name denylist for {@see deriveExportableTables()}: framework /
      * infra tables, PostGIS system tables, and privacy / credential /
      * key-material tables that must never leave the instance. Any table

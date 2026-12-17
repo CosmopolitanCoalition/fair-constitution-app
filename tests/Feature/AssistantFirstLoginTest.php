@@ -203,7 +203,9 @@ class AssistantFirstLoginTest extends TestCase
         // Before the operator saves anything, the page says that no model is set up.
         $this->actingAs($new)->get('/node/assistant/start')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Node/AssistantStart')
             ->where('status.source', 'none')->where('finished', false)->has('examples', 3));
-        $this->assertFalse(app(NodeAssistant::class)->offersFirstStep());
+        // W-0776: a node with no saved setting offers the step, the same as summary() reads it enabled.
+        $this->assertTrue(app(NodeAssistant::class)->offersFirstStep());
+        $this->assertFalse(app(NodeAssistant::class)->isSetUp());
 
         $this->shareModel($op, 4);
         $this->assertTrue(app(NodeAssistant::class)->offersFirstStep());

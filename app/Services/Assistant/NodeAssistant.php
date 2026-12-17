@@ -244,12 +244,22 @@ class NodeAssistant implements NodeModelKey
         return ['source' => $gate === 'ok' ? 'node' : $gate, 'daily_requests' => $daily, 'used' => $used];
     }
 
-    /** True when the operator chose that new people meet the assistant at their first login. */
+    /**
+     * True when new people meet the assistant at their first login (setup step S1.5). A node with
+     * no saved setting offers it, the same as summary() reads 'enabled' for that node. Only an
+     * operator who switched the shared model off stops the offer.
+     */
     public function offersFirstStep(): bool
     {
         $s = $this->settings();
 
-        return $s !== null && (bool) $s->enabled;
+        return $s === null || (bool) $s->enabled;
+    }
+
+    /** True when the operator saved a node assistant setting. With none, the step says the assistant is not set up yet. */
+    public function isSetUp(): bool
+    {
+        return $this->settings() !== null || $this->model() !== null;
     }
 
     /** Has this person finished the first-login step? */

@@ -7,16 +7,23 @@
  * a target mounts the real page component by name with the sample props the server sent (the
  * prop 'setup' holds mode 'rehearsal', so its saves go to the check address). An entry with a
  * card shows the row of the step list: title, text, choices, and 'Not built yet' or the terminal
- * text. The cards of S4.1, S4.2 and S4.3 show the sample long task (lib/rehearsalClock.js).
+ * text. S4.1 and S4.2 show the sample long task with its clock controls (lib/rehearsalClock.js).
+ * Every other step from stage 4 on shows the Downloads card with the same sample task: sample
+ * data only, the real card is built elsewhere. Stage 8 opens when the sample task is done; until
+ * then its steps show a line that it waits for the download. An entry with stored sample answers
+ * (typed before, then Back) lists them under the page.
  */
 import { computed, defineAsyncComponent, h } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CLOCK_JUMPS } from '@/lib/rehearsalClock'
+import { answerLines, answersFor, showsDownloads, showsSampleTask, stageOpen, wordKey } from '@/lib/setupRehearsal'
 
 const { t } = useI18n()
 
 const props = defineProps({
     entries: { type: Array, required: true },
+    /** The stored sample answers by step id (lib/setupRehearsal.js getAnswers). */
+    answers: { type: Object, default: () => ({}) },
     task: { type: Object, default: null },
     frame: { type: String, default: null },
 })
@@ -25,8 +32,6 @@ const emit = defineEmits(['jump', 'halt', 'resume'])
 
 /** Every page component, loaded when it is first shown. */
 const pages = import.meta.glob('../**/*.vue')
-
-const CLOCK_STEPS = ['S4.1', 'S4.2', 'S4.3']
 
 const FRAME_WIDTH = { phone: '390px', tablet: '820px', desktop: '1280px', tv: '1920px', car: '1280px' }
 
@@ -42,6 +47,14 @@ function pageFor(name) {
             : null)
     }
     return cache.get(name)
+}
+
+function typedLines(id) {
+    return answerLines(answersFor(id, props.answers))
+}
+
+function words(field, values) {
+    return (Array.isArray(values) ? values : [values]).map((v) => t(wordKey(field, v))).join(', ')
 }
 
 function gb(bytes) {
@@ -61,7 +74,33 @@ function clockText(seconds) {
 <template>
     <div class="mx-auto w-full" :style="frameStyle">
         <section v-for="entry in entries" :key="entry.id" class="mb-8" :aria-label="t('c_rehearsal.bar_step', { id: entry.id })">
-            <template v-if="entry.target">
+            <div v-if="task && showsDownloads(entry.id)" class="mb-3 rounded border border-slate-700 bg-slate-900 p-4 text-slate-100" data-downloads>
+                <h2 class="font-semibold">{{ t('c_rehearsal.dl_title') }}</h2>
+                <p class="text-sm text-amber-200">{{ t('c_rehearsal.dl_sample') }}</p>
+                <p class="mt-2 text-sm font-semibold">{{ t(task.label) }}</p>
+                <div class="mt-1 h-3 w-full rounded bg-slate-700" role="progressbar" :aria-valuenow="task.percent" aria-valuemin="0" aria-valuemax="100" :aria-label="t(task.label)">
+                    <div class="h-3 rounded bg-emerald-500" :style="{ width: task.percent + '%' }"></div>
+                </div>
+                <p class="mt-1 text-sm">
+                    {{ t('c_rehearsal.clk_progress', { done: gb(task.done), total: gb(task.total) }) }}.
+                    {{ t('c_rehearsal.st_' + task.state) }}.
+                    {{ t('c_rehearsal.clk_elapsed', { t: clockText(task.elapsed_s) }) }}.
+                    {{ t('c_rehearsal.clk_eta', { t: clockText(task.eta_s) }) }}.
+                </p>
+                <p v-if="task.state !== 'done'" class="mt-1 text-sm">{{ t('c_rehearsal.dl_go_on') }}</p>
+                <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                    <button v-if="task.state === 'running'" type="button" class="rounded border border-slate-600 px-2 py-1" @click="emit('halt')">{{ t('c_rehearsal.clk_halt') }}</button>
+                    <button v-else-if="task.state !== 'done'" type="button" class="rounded border border-slate-600 px-2 py-1" @click="emit('resume')">{{ t('c_rehearsal.clk_resume') }}</button>
+                </div>
+            </div>
+
+            <article v-if="!stageOpen(entry.id, task)" class="rounded border border-slate-700 bg-slate-900 p-4 text-slate-100" data-stage-waits>
+                <p class="text-xs uppercase tracking-wide text-slate-400">{{ entry.id }}</p>
+                <p class="mt-1">{{ t('c_rehearsal.dl_stage8_waits') }}</p>
+                <button type="button" class="mt-2 rounded border border-slate-600 px-2 py-1 text-sm" @click="emit('jump', 'done')">{{ t('c_rehearsal.dl_jump_done') }}</button>
+            </article>
+
+            <template v-else-if="entry.target">
                 <component :is="pageFor(entry.target.component)" v-if="pageFor(entry.target.component)" v-bind="entry.target.props" />
                 <p v-else class="p-4 text-red-300">{{ t('c_rehearsal.missing_page', { name: entry.target.component }) }}</p>
             </template>
@@ -74,9 +113,9 @@ function clockText(seconds) {
                 </p>
                 <p class="mt-3">{{ t(entry.card.text_key) }}</p>
                 <p class="mt-2 text-sm text-slate-400">
-                    {{ t('c_rehearsal.card_kind', { kind: entry.card.kind }) }}.
-                    {{ t('c_rehearsal.card_asked', { who: entry.card.asked.join(', ') }) }}.
-                    {{ t('c_rehearsal.card_repeat', { repeat: entry.card.repeat }) }}.
+                    {{ t('c_rehearsal.card_kind', { kind: words('kind', entry.card.kind) }) }}.
+                    {{ t('c_rehearsal.card_asked', { who: words('asked', entry.card.asked) }) }}.
+                    {{ t('c_rehearsal.card_repeat', { repeat: words('repeat', entry.card.repeat) }) }}.
                 </p>
                 <div v-if="entry.card.choice_keys.length" class="mt-3">
                     <h2 class="font-semibold">{{ t('c_rehearsal.card_choices') }}</h2>
@@ -92,7 +131,14 @@ function clockText(seconds) {
                 </div>
             </article>
 
-            <div v-if="task && CLOCK_STEPS.includes(entry.id)" class="mt-3 rounded border border-slate-700 bg-slate-900 p-4 text-slate-100">
+            <div v-if="stageOpen(entry.id, task) && typedLines(entry.id).length" class="mt-3 rounded border border-slate-700 bg-slate-900 p-4 text-slate-100" data-typed-answers>
+                <h2 class="font-semibold">{{ t('c_rehearsal.typed_title') }}</h2>
+                <ul class="ml-5 list-disc text-sm">
+                    <li v-for="line in typedLines(entry.id)" :key="line.key">{{ t('c_rehearsal.typed_line', { key: line.key, value: line.value }) }}</li>
+                </ul>
+            </div>
+
+            <div v-if="task && showsSampleTask(entry.id)" class="mt-3 rounded border border-slate-700 bg-slate-900 p-4 text-slate-100">
                 <h2 class="font-semibold">{{ t(task.label) }}</h2>
                 <p class="text-sm text-amber-200">{{ t('c_rehearsal.clk_sizes') }}</p>
                 <div class="mt-2 h-3 w-full rounded bg-slate-700" role="progressbar" :aria-valuenow="task.percent" aria-valuemin="0" aria-valuemax="100" :aria-label="t(task.label)">

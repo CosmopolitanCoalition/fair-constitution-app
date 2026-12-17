@@ -10,6 +10,9 @@
 /** The states a long task can show. */
 export const CLOCK_STATES = ['running', 'halted', 'connection_lost', 'disk_full', 'needs_review', 'done'];
 
+/** The state after Reset: the clock stands at zero until the next step action. Not a picker state. */
+export const STOPPED = 'stopped';
+
 /** The speeds: real time, 60 times, 600 times. */
 export const CLOCK_SPEEDS = [1, 60, 600];
 
@@ -43,9 +46,14 @@ export function clockState(state) {
  *                    progress as far as the clock got; no estimate
  *   needs_review     the data is all here and waits for a check; estimate 0
  *   done             the data is all here; estimate 0
+ * With stopped true (after Reset) the state is 'stopped' at zero, whatever the state picker says.
  */
-export function taskAt({ elapsedSeconds = 0, speed = 1, state = 'running', totalBytes = SAMPLE_TOTAL_BYTES, label = SAMPLE_LABEL } = {}) {
+export function taskAt({ elapsedSeconds = 0, speed = 1, state = 'running', totalBytes = SAMPLE_TOTAL_BYTES, label = SAMPLE_LABEL, stopped = false } = {}) {
     const total = Math.max(0, Math.round(Number(totalBytes) || 0));
+    if (stopped) {
+        // After Reset: at zero, no estimate, until the next step action.
+        return { label, done: 0, total, percent: total > 0 ? 0 : 100, elapsed_s: 0, eta_s: null, state: STOPPED };
+    }
     const pace = clockSpeed(speed);
     const simulated = Math.max(0, Number(elapsedSeconds) || 0) * pace;
     let shown = clockState(state);
@@ -72,4 +80,28 @@ export function jumpTo(jump, { speed = 1, totalBytes = SAMPLE_TOTAL_BYTES } = {}
     const share = CLOCK_JUMPS[jump] ?? 0;
     const total = Math.max(0, Number(totalBytes) || 0);
     return (share * total) / SAMPLE_BYTES_PER_SECOND / clockSpeed(speed);
+}
+
+/**
+ * The clock of the rehearsal page: { elapsed, stopped }. The page keeps one and moves it with
+ * these three functions only.
+ *   clockReset()            Reset: stopped at zero
+ *   clockStepAction(clock)  a step action (Next, Back, a jump, a state): the clock may run again
+ *   clockTick(clock, opts)  one second of wall time: counts only when the clock is not stopped,
+ *                           not frozen, the state is running and the task is not done
+ */
+export function clockReset() {
+    return { elapsed: 0, stopped: true };
+}
+
+export function clockStepAction(clock, elapsed = null) {
+    const at = elapsed === null ? Number(clock?.elapsed) || 0 : Math.max(0, Number(elapsed) || 0);
+    return { elapsed: at, stopped: false };
+}
+
+export function clockTick(clock, { freeze = false, state = 'running', speed = 1 } = {}) {
+    const now = { elapsed: Math.max(0, Number(clock?.elapsed) || 0), stopped: !!clock?.stopped };
+    if (now.stopped || freeze || clockState(state) !== 'running') return now;
+    if (taskAt({ elapsedSeconds: now.elapsed, speed, state }).state === 'done') return now;
+    return { elapsed: now.elapsed + 1, stopped: false };
 }

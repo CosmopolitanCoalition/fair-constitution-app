@@ -1,0 +1,134 @@
+{
+  "card_again": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_continue": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_error": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_intro": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_park": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_skip": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_stages": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_undo": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "overview_intro": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_all": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_back": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_check_newer": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_home": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_next": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_no_page": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_no_page_later": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_not_saved": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_page_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_resume": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_saved": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_set_once": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_state": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_task_no_page": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage_value": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "state_done": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "state_not_started": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "state_parked": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "state_running": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "state_skipped": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "tile_rehearse_body": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "tile_setup": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "tile_setup_body": {
+    "status": "machine",
+    "provider": "nllb"
+  }
+}

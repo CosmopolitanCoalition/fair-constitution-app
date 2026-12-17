@@ -2,10 +2,13 @@
 
 namespace App\Services\Node;
 
+use App\Models\FederationPeer;
 use App\Models\User;
+use App\Services\Federation\BaselineFiles;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * W-0610 - where the map data of this node comes from.
@@ -34,6 +37,14 @@ class MapSources
 
     /** How long the answer this node gives to another node is kept. */
     private const SERVE_CACHE_SECONDS = 300;
+
+    /** W-0794: the linked nodes this node knows hold the baseline files, kept this long. */
+    private const HOLDERS_CACHE_KEY = 'mapserve:baseline-holders';
+
+    private const HOLDERS_CACHE_SECONDS = 86400;
+
+    /** W-0794: the most nodes one answer names in serve_from. */
+    public const MAX_SERVE_FROM = 8;
 
     /**
      * The official public sources, as the setup wizard names them (Step 2, the download cards).
@@ -80,7 +91,10 @@ class MapSources
      * node has a map loaded), `empty` (it has none) or `silent` (no valid answer arrived;
      * `reason` names why).
      *
-     * @return list<array{server_id: string, name: string, state: string, reason: string|null, accepted: bool, places_estimate: int|null}>
+     * W-0794: each node also says whether it holds the map baseline files (baseline_files, with
+     * manifest_sha256 and commit), and serve_from names the linked nodes it knows hold them.
+     *
+     * @return list<array{server_id: string, name: string, state: string, reason: string|null, accepted: bool, places_estimate: int|null, baseline_files: bool, manifest_sha256: string|null, commit: string|null, serve_from: list<array{server_id: string, url: string}>}>
      */
     public function linked(?User $by): array
     {
@@ -91,22 +105,61 @@ class MapSources
         foreach (array_slice($this->capability->nodesServing('community_record', $by, true), 0, NodeCapability::MAX_NODES) as $node) {
             $read = $this->remote->read($node['server_id'], 'map_data');
             if (! $read['ok'] || ! is_array($read['data'])) {
-                $out[] = ['server_id' => $node['server_id'], 'name' => $node['name'], 'state' => 'silent', 'reason' => $read['reason'] ?? 'unreachable', 'accepted' => false, 'places_estimate' => null];
+                $out[] = ['server_id' => $node['server_id'], 'name' => $node['name'], 'state' => 'silent', 'reason' => $read['reason'] ?? 'unreachable', 'accepted' => false, 'places_estimate' => null,
+                    'baseline_files' => false, 'manifest_sha256' => null, 'commit' => null, 'serve_from' => []];
 
                 continue;
             }
-            $data = $read['data'];
+            $data = self::cleanAnswer($read['data']);
             $out[] = [
                 'server_id' => $node['server_id'],
                 'name' => $node['name'],
-                'state' => ! empty($data['loaded']) ? 'holds' : 'empty',
+                'state' => $data['loaded'] ? 'holds' : 'empty',
                 'reason' => null,
-                'accepted' => (bool) ($data['accepted'] ?? false),
-                'places_estimate' => $data['places_estimate'] ?? null,
+                'accepted' => $data['accepted'],
+                'places_estimate' => $data['places_estimate'],
+                'baseline_files' => $data['baseline_files'],
+                'manifest_sha256' => $data['manifest_sha256'],
+                'commit' => $data['commit'],
+                'serve_from' => $data['serve_from'],
             ];
         }
+        $this->rememberHolders($out);
 
         return $out;
+    }
+
+    /**
+     * W-0794: keeps the linked nodes that said they hold the baseline files, so this node can
+     * name them to a node that asks it (serve()).
+     *
+     * @param  list<array<string, mixed>>  $nodes
+     */
+    private function rememberHolders(array $nodes): void
+    {
+        $holders = Cache::get(self::HOLDERS_CACHE_KEY);
+        $holders = is_array($holders) ? $holders : [];
+        foreach ($nodes as $node) {
+            $id = strtolower((string) $node['server_id']);
+            if ($node['state'] === 'silent') {
+                continue;
+            }
+            if (! $node['baseline_files']) {
+                unset($holders[$id]);
+
+                continue;
+            }
+            try {
+                $url = (string) FederationPeer::query()->where('server_id', $id)->value('url');
+            } catch (\Throwable) {
+                $url = '';
+            }
+            if ($url !== '') {
+                $holders[$id] = ['server_id' => $id, 'url' => mb_substr($url, 0, 255)];
+            }
+        }
+        Cache::put(self::HOLDERS_CACHE_KEY, array_slice($holders, 0, self::MAX_SERVE_FROM, true), self::HOLDERS_CACHE_SECONDS);
+        Cache::forget('node-read-serve:map_data');
     }
 
     /**
@@ -122,6 +175,8 @@ class MapSources
             'here' => $this->here(),
             'official' => self::OFFICIAL,
             'requests' => app(MapSourceCopy::class)->recent(),
+            // W-0794: the fetch and load of the map baseline files. The Downloads card reads it.
+            'baseline' => app(BaselineFetch::class)->state(),
             'can_copy' => (bool) ($by?->is_operator ?? false),
             // The setup wizard downloads from the official sources. It is open until setup is complete.
             'setup_open' => $this->setupOpen(),
@@ -142,20 +197,29 @@ class MapSources
      * What this node answers when a linked node asks whether it holds the map data. Public facts
      * only. Kept for a short time, so many asks cost one read.
      *
-     * @return array{node: string|null, loaded: bool, accepted: bool, places_estimate: int|null}
+     * W-0794 adds the baseline files: whether this node serves them, the sha256 of their manifest,
+     * the source commit, and serve_from, the linked nodes this node knows hold them.
+     *
+     * @return array{node: string|null, loaded: bool, accepted: bool, places_estimate: int|null, baseline_files: bool, manifest_sha256: string|null, commit: string|null, serve_from: list<array{server_id: string, url: string}>}
      */
     public function serve(): array
     {
         return Cache::remember('node-read-serve:map_data', self::SERVE_CACHE_SECONDS, function () {
             $here = $this->here();
+            $baseline = app(BaselineFiles::class)->summary();
+            $holders = Cache::get(self::HOLDERS_CACHE_KEY);
 
-            return [
+            return self::cleanAnswer([
                 'node' => $this->nodeName(),
                 // A map that a copy left half done is not offered to another node.
                 'loaded' => $here['state'] === 'present',
                 'accepted' => $here['accepted_at'] !== null,
                 'places_estimate' => $here['places_estimate'],
-            ];
+                'baseline_files' => $baseline !== null,
+                'manifest_sha256' => $baseline['manifest_sha256'] ?? null,
+                'commit' => $baseline['commit'] ?? null,
+                'serve_from' => is_array($holders) ? array_values($holders) : [],
+            ]);
         });
     }
 
@@ -163,18 +227,36 @@ class MapSources
      * Keeps the known fields of a map data answer from another node.
      *
      * @param  array<string, mixed>  $data
-     * @return array{node: string|null, loaded: bool, accepted: bool, places_estimate: int|null}
+     * @return array{node: string|null, loaded: bool, accepted: bool, places_estimate: int|null, baseline_files: bool, manifest_sha256: string|null, commit: string|null, serve_from: list<array{server_id: string, url: string}>}
      */
     public static function cleanAnswer(array $data): array
     {
         $node = is_string($data['node'] ?? null) ? trim(strip_tags($data['node'])) : '';
         $estimate = $data['places_estimate'] ?? null;
+        $sha = $data['manifest_sha256'] ?? null;
+        $commit = $data['commit'] ?? null;
+        $serveFrom = [];
+        foreach (is_array($data['serve_from'] ?? null) ? $data['serve_from'] : [] as $holder) {
+            if (count($serveFrom) >= self::MAX_SERVE_FROM) {
+                break;
+            }
+            $id = is_array($holder) && is_string($holder['server_id'] ?? null) ? strtolower($holder['server_id']) : '';
+            $url = is_array($holder) && is_string($holder['url'] ?? null) ? trim($holder['url']) : '';
+            if (! Str::isUuid($id) || strlen($url) > 255 || preg_match('#^https?://[^\s<>"\']+$#i', $url) !== 1) {
+                continue;
+            }
+            $serveFrom[] = ['server_id' => $id, 'url' => $url];
+        }
 
         return [
             'node' => $node === '' ? null : mb_substr($node, 0, 160),
             'loaded' => ($data['loaded'] ?? false) === true,
             'accepted' => ($data['accepted'] ?? false) === true,
             'places_estimate' => is_int($estimate) && $estimate >= 0 ? $estimate : null,
+            'baseline_files' => ($data['baseline_files'] ?? false) === true,
+            'manifest_sha256' => is_string($sha) && preg_match('/^[0-9a-f]{64}$/', $sha) === 1 ? $sha : null,
+            'commit' => is_string($commit) && preg_match('/^[0-9a-f]{7,40}$/', $commit) === 1 ? $commit : null,
+            'serve_from' => $serveFrom,
         ];
     }
 

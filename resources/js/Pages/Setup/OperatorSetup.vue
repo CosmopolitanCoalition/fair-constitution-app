@@ -41,10 +41,13 @@ const props = defineProps({
     channels:    { type: Array, default: () => [] },
     founding:    { type: Boolean, default: true },
     self_url:    { type: String, default: null },
+    // W-0779: S1.3 of the personal first run made the owner account. The page shows it claimed
+    // and never offers to make an account again.
+    owner_from_first_run: { type: Boolean, default: false },
 })
 
 const page = usePage()
-const hasFounder = ref(props.has_founder)
+const hasFounder = ref(props.has_founder || props.owner_from_first_run)
 const isJoin = computed(() => props.settings?.setup_mode === 'join')
 
 // ── 1. Founder account ──────────────────────────────────────────────────────
@@ -263,6 +266,8 @@ const chooseRole = (role) => establishRoles(role.channels)
 
 // ── Continue ────────────────────────────────────────────────────────────────
 function continueNext() {
+    // W-0779: a personal box goes back to its home page, where the Finish setting up card leads on.
+    if (props.owner_from_first_run) return router.visit('/workspace')
     router.visit(isJoin.value ? '/setup/join' : '/setup/step/0')
 }
 </script>
@@ -312,6 +317,7 @@ function continueNext() {
                     <p class="text-gray-500 text-xs" v-html="t('c_setup.operator_setup.path_b_body', 'Already an operator elsewhere on the mesh? You can recognise yourself across boxes by <strong>device-key possession</strong> — a key your identity already trusts signs a one-time proof; no password is ever replayed between boxes. On this box: claim the account above first, then link the mesh identity from <a href=&quot;/operator/identity&quot; class=&quot;text-blue-400 hover:text-blue-300 underline&quot;>Identity → devices</a> — only the Ed25519 public key enrols; the secret never leaves your device.')"></p>
                 </div>
             </template>
+            <p v-else-if="owner_from_first_run" class="text-gray-400 text-sm" data-owner-from-first-run>{{ t('c_setupdata.op_owner_made') }}</p>
             <p v-else class="text-gray-400 text-sm" v-html="t('c_setup.operator_setup.account_claimed', 'Account claimed. Linking a mesh identity by device key lives on <a href=&quot;/operator/identity&quot; class=&quot;text-blue-400 hover:text-blue-300 underline&quot;>the Identity page</a>.')"></p>
         </section>
 
@@ -384,8 +390,19 @@ function continueNext() {
                 </button>
             </section>
 
+            <!-- W-0779: the founding self-assert closes when setup_completed_at is set. A personal box
+                 that finished its personal part keeps this page open for its community, but the
+                 roles endpoint refuses there, so the role buttons are not shown. -->
+            <section v-if="!founding" class="bg-gray-900 border border-gray-800 rounded-lg p-6" data-roles-closed>
+                <h2 class="text-xl font-semibold text-white mb-3">{{ t('c_setup.operator_setup.role_heading', '2 · Pick a role') }}</h2>
+                <p class="text-gray-400 text-sm mb-3">{{ t('c_setupdata.op_roles_closed') }}</p>
+                <a href="/operator/roles" class="inline-flex items-center gap-1 text-sm text-blue-400 hover:text-blue-300 underline">
+                    {{ t('c_setupdata.op_roles_closed_link') }}
+                </a>
+            </section>
+
             <!-- ── 2 · Pick a role ── -->
-            <section class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+            <section v-if="founding" class="bg-gray-900 border border-gray-800 rounded-lg p-6">
                 <h2 class="text-xl font-semibold text-white mb-3">{{ t('c_setup.operator_setup.role_heading', '2 · Pick a role') }}</h2>
                 <p class="text-gray-400 text-sm mb-4">
                     {{ t('c_setup.operator_setup.role_intro', 'A role is a friendly grouping over the capability channels — no new power. Roles are infrastructure duties, not citizen privilege (they buy no vote or seat). As the founding operator you self-assert directly; once a government seats, governed roles return to shared consent for later changes.') }}
@@ -416,7 +433,7 @@ function continueNext() {
             </section>
 
             <!-- ── 3 · Role-specific setup (the channel substrate) ── -->
-            <section class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+            <section v-if="founding" class="bg-gray-900 border border-gray-800 rounded-lg p-6">
                 <div class="flex items-center justify-between mb-3">
                     <h2 class="text-xl font-semibold text-white">{{ t('c_setup.operator_setup.channels_heading', '3 · Role-specific setup') }}</h2>
                     <span class="text-gray-500 text-xs">{{ t('c_setup.operator_setup.channels_on', { active: activeChannels, total: channels.length }) }}</span>

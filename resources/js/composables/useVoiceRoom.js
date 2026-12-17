@@ -26,6 +26,13 @@ let LK = null;
 
 // UI device kind → the MediaDeviceInfo.kind / LiveKit switchActiveDevice kind.
 const KINDS = { camera: 'videoinput', mic: 'audioinput', speaker: 'audiooutput' };
+// Setup flow 19 (W-0784): the call-server source name of each media control, for a pass that limits sources.
+const SOURCES = { mic: 'microphone', camera: 'camera', screen: 'screen_share' };
+
+/** Setup flow 19 (W-0784): true for the call identity of a guest with no account (App\Models\GuestCallSeat). */
+export function isGuestIdentity(identity) {
+    return typeof identity === 'string' && /^@guest-[a-z0-9]{12,40}:guest\.invalid$/.test(identity);
+}
 
 function mapState(state) {
     const C = LK.ConnectionState;
@@ -48,6 +55,8 @@ export function useVoiceRoom() {
     const screenShareEnabled = ref(false);
     const mediaPending = ref({ mic: false, camera: false, screen: false });
     const audioBlocked = ref(false);
+    /** The sources this pass may publish: null = every source; [] = listen only (a guest pass). */
+    const allowedSources = ref(null);
     /** @type {import('vue').Ref<Array<{identity,isLocal,isSpeaking,audioTrack,videoTrack,screenTrack}>>} */
     const participants = ref([]);
     /** Selectable input/output devices, populated after join (labels need a granted permission). */
@@ -81,6 +90,7 @@ export function useVoiceRoom() {
         mediaPending.value = { mic: false, camera: false, screen: false };
         audioBlocked.value = false;
         participants.value = [];
+        allowedSources.value = null;
     }
 
     async function closeRoom(r) {
@@ -104,6 +114,7 @@ export function useVoiceRoom() {
             identity: participant.identity, // @u-<handle> pseudonym, never a legal name
             display_name: participant.name || '', // public label carried by the room token
             isLocal: participant.isLocal,
+            guest: isGuestIdentity(participant.identity), // a call guest with no account: shown with the Guest tag
             isSpeaking: participant.isSpeaking,
             audioTrack: participant.getTrackPublication(LK.Track.Source.Microphone)?.track ?? null,
             videoTrack: participant.getTrackPublication(LK.Track.Source.Camera)?.track ?? null,
@@ -230,6 +241,11 @@ export function useVoiceRoom() {
     async function toggleMedia(kind, state, method) {
         const r = room.value;
         if (!r || connectionState.value !== 'connected' || mediaPending.value[kind]) return;
+        // A pass that does not grant this source (a guest pass has no screen share) never asks the browser for it.
+        if (!state.value && Array.isArray(allowedSources.value) && !allowedSources.value.includes(SOURCES[kind])) {
+            error.value = 'publish_not_allowed';
+            return;
+        }
         mediaPending.value = { ...mediaPending.value, [kind]: true };
         error.value = null;
         try {
@@ -312,6 +328,8 @@ export function useVoiceRoom() {
             }
 
             if (cancelled()) return;
+            // A guest pass says what it may publish; a signed-in pass says nothing and publishes every source.
+            allowedSources.value = grant?.can_publish === false ? [] : (Array.isArray(grant?.sources) ? [...grant.sources] : null);
             if (!LK) LK = await import('livekit-client'); // lazy — the SFU SDK loads on first join
             if (cancelled()) return;
 
@@ -383,6 +401,7 @@ export function useVoiceRoom() {
         screenShareEnabled,
         mediaPending,
         audioBlocked,
+        allowedSources,
         participants,
         devices,
         selectedDevices,

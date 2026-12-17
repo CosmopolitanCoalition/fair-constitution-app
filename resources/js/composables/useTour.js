@@ -32,6 +32,29 @@ import { computed, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { TOUR } from '@/registry/surfaces.js';
 import { resolveTour, tourHrefFor } from '@/composables/tourMode.js';
+import { csrfFetch } from '@/lib/csrf';
+
+/* Setup flow S8.6 (W-0788): tour progress lives on the server, in setup_progress with the other
+   setup steps (POST /api/setup/walk/progress, step S8.6). A signed-in person reports each stop
+   reached once per session; a guest reports nothing. */
+const PROGRESS_URL = '/api/setup/walk/progress';
+const REPORTED = 'cga:tour-reported';
+let signedIn = false;
+function reportStop(i) {
+    if (!signedIn || i < 0) return;
+    let seen = [];
+    try { seen = JSON.parse(sessionStorage.getItem(REPORTED) || '[]'); } catch { seen = []; }
+    if (seen.includes(i)) return;
+    seen.push(i);
+    ssSet(REPORTED, JSON.stringify(seen));
+    try {
+        csrfFetch(PROGRESS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ stop: i + 1 }),
+        }).catch(() => {});
+    } catch { /* no network: the tour goes on */ }
+}
 
 const KEY = 'cga:tour-step'; /* 1-based anchor — the last registered stop */
 const FLAG = 'cga:tour-on'; /* '1' while the mode is armed (position-independent) */
@@ -65,6 +88,7 @@ function apply(url) {
     anchor.value = next.anchor;
     if (next.armed) { ssSet(FLAG, '1'); ssSet(KEY, next.anchor + 1); }
     else { ssSet(FLAG, '0'); ssDel(KEY); }
+    if (next.armed && next.index >= 0) reportStop(next.index);
 }
 
 /* Bind the navigate listener ONCE at module scope, reading the url from the
@@ -82,6 +106,7 @@ export function tourHref(i) {
 
 export function useTour() {
     const page = usePage();
+    signedIn = !!page.props?.auth?.user;
 
     bindNav();
     /* Inertia keeps one page object alive across visits; resolve now so the

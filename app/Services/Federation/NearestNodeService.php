@@ -132,6 +132,62 @@ class NearestNodeService
         return array_slice($out, 0, $limit);
     }
 
+    /**
+     * Lane join (W-0780, design S3.2): the community boxes the public directory lists, for the
+     * search page of the setup flow. No point and no distance: one bounded read of the newest
+     * entries that have not run out, each with its place name and its first web address.
+     * Reads only public directory entries; persists nothing.
+     *
+     * @return list<array{server_id: string, name: string, url: string, place: ?string}>
+     */
+    public function directoryList(int $limit = 20): array
+    {
+        $limit = max(1, min(50, $limit));
+        try {
+            if (! \Illuminate\Support\Facades\Schema::hasTable('directory_entries')) {
+                return [];
+            }
+            $rows = DB::table('directory_entries as de')
+                ->leftJoin('jurisdictions as j', 'j.id', '=', 'de.jurisdiction_id')
+                ->whereNull('de.deleted_at')
+                ->where(fn ($q) => $q->whereNull('de.expires_at')->orWhere('de.expires_at', '>', now()))
+                ->orderBy('de.priority')->orderByDesc('de.published_at')
+                ->limit($limit * 2)
+                ->get(['de.server_id', 'de.endpoints', 'j.name as place']);
+        } catch (\Throwable) {
+            return [];
+        }
+        $out = [];
+        $seen = [];
+        foreach ($rows as $r) {
+            $server = strtolower((string) $r->server_id);
+            if ($server === '' || isset($seen[$server])) {
+                continue;
+            }
+            $endpoints = json_decode((string) ($r->endpoints ?? '[]'), true) ?: [];
+            $url = null;
+            foreach (['https', 'http'] as $wanted) {
+                foreach ($endpoints as $ep) {
+                    $candidate = is_array($ep) ? (string) ($ep['url'] ?? '') : '';
+                    if ($url === null && $candidate !== '' && str_starts_with(strtolower($candidate), $wanted.'://')) {
+                        $url = rtrim($candidate, '/');
+                    }
+                }
+            }
+            if ($url === null) {
+                continue;
+            }
+            $seen[$server] = true;
+            $place = $r->place !== null ? (string) $r->place : null;
+            $out[] = ['server_id' => $server, 'name' => $place ?? (string) parse_url($url, PHP_URL_HOST), 'url' => $url, 'place' => $place];
+            if (count($out) >= $limit) {
+                break;
+            }
+        }
+
+        return $out;
+    }
+
     private function floorRank(array $endpoint): int
     {
         return in_array($endpoint['transport'], self::SECURE_TRANSPORTS, true) ? 0 : 1;

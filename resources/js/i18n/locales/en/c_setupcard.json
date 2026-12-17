@@ -20,6 +20,7 @@
   "stage_no_page": "This step has no page of its own yet. You can skip it or come back later.",
   "stage_no_page_later": "This step has no page of its own yet. Come back later.",
   "stage_resume": "Resume",
+  "stage_open_owner": "Open the page that holds this",
   "stage_check_newer": "Check for newer data",
   "stage_task_no_page": "The page for this task is not ready yet. Nothing starts from here.",
   "stage_back": "Back",
@@ -31,5 +32,6 @@
   "stage_not_saved": "That did not save. Try again.",
   "tile_setup": "Setup",
   "tile_setup_body": "See each stage of setup and run a stage again.",
-  "tile_rehearse_body": "Walk the whole setup with sample answers. Nothing is saved."
+  "tile_rehearse_body": "Walk the whole setup with sample answers. Nothing is saved.",
+  "wallet_days_left": "{n} day of check-ins is left before your community wallet opens. | {n} days of check-ins are left before your community wallet opens."
 }

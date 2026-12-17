@@ -62,10 +62,27 @@ class SetupProgress
     /**
      * Sets one half of a step to skipped or parked, or clears it (not_started), with no run counted.
      * Never throws. Returns false when nothing could be written.
+     *
+     * A half whose state is done (halfState: the probe, or with no probe the stored row) is refused:
+     * a mark is a choice about an open step (SetupStepsController::mark answers 409 first). A stored
+     * done row that the probe makes stale (probe not_started) is an open step on the card, so the
+     * mark applies: skipped or parked updates the row and keeps its done_at and run_count;
+     * not_started keeps the row, because the state already reads not_started.
+     * $user is the person the probe reads; when null it is loaded from $userId.
      */
-    public function mark(string $stepId, string $scope, ?string $userId, string $state): bool
+    public function mark(string $stepId, string $scope, ?string $userId, string $state, ?User $user = null): bool
     {
-        return (bool) rescue(function () use ($stepId, $scope, $userId, $state) {
+        return (bool) rescue(function () use ($stepId, $scope, $userId, $state, $user) {
+            if ($user === null && $userId !== null && $userId !== '') {
+                $user = rescue(fn () => User::query()->find($userId), null, false);
+            }
+            $stored = $this->storedState($stepId, $scope, $userId);
+            if ($this->halfState($stepId, $scope, $userId, $user) === 'done') {
+                return false;
+            }
+            if ($state === 'not_started' && $stored === 'done') {
+                return $this->subject($scope, $userId) !== null;
+            }
             if ($state === 'not_started') {
                 $subject = $this->subject($scope, $userId);
                 if ($subject === null || ! $this->ready()) {
@@ -78,6 +95,33 @@ class SetupProgress
 
             return $this->write($stepId, $scope, $userId, $state, null, false);
         }, false, false);
+    }
+
+    /** The stored state of one half of a step, or null when no row is stored. Never throws. */
+    public function storedState(string $stepId, string $scope, ?string $userId): ?string
+    {
+        return rescue(function () use ($stepId, $scope, $userId) {
+            $subject = $this->subject($scope, $userId);
+            if ($subject === null || ! $this->ready()) {
+                return null;
+            }
+            $state = DB::table(self::TABLE)->where('scope', $scope)->where('subject', $subject)->where('step_id', $stepId)->value('state');
+
+            return $state === null ? null : (string) $state;
+        }, null, false);
+    }
+
+    /**
+     * The state of one half of a step as the card shows it: the probe wins over the stored row
+     * (resolve). Never throws. $user is the person the probe reads.
+     */
+    public function halfState(string $stepId, string $scope, ?string $userId, ?User $user = null): string
+    {
+        return (string) rescue(function () use ($stepId, $scope, $userId, $user) {
+            $this->probed = [];
+
+            return $this->resolve($this->probe($stepId, $user), $this->storedState($stepId, $scope, $userId));
+        }, 'not_started', false);
     }
 
     /**

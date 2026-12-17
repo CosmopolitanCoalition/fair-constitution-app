@@ -12,7 +12,8 @@ use App\Services\Setup\Steps\StepPage;
  * a step shows when its box_kinds hold the box kind, when it shows on a light install or the box
  * is not light, when it needs no internet or the box is online, when its device list holds the
  * device (devices for the owner, later_devices for every other role), when it is asked of a
- * group the role belongs to, and when its hidden_for does not hold the role. Outside the
+ * group the role belongs to, and when its hidden_for does not hold the role or the context key
+ * 'shown' holds the step (a household head switched it on for a child, S9.5). Outside the
  * rehearsal, a step asked only of 'nobody', a terminal step and a row of the flows 'tool' and
  * 'about' do not show, and a 'fallback' row does not show.
  *
@@ -248,6 +249,21 @@ final class SetupSteps
             return 'asked';
         }
 
-        return in_array($ctx['role'] ?? '', (array) ($row['hidden_for'] ?? []), true) ? 'role' : null;
+        // S9.5: a household head switches a step on for a child. ctx.shown holds the ids.
+        return in_array($ctx['role'] ?? '', (array) ($row['hidden_for'] ?? []), true)
+            && ! in_array((string) $row['id'], (array) ($ctx['shown'] ?? []), true) ? 'role' : null;
+    }
+
+    /** @return list<string> the steps a household head may switch on for a child: the rows whose hidden_for holds 'child' (S9.5) */
+    public static function childSwitchable(): array
+    {
+        $out = [];
+        foreach (self::all() as $id => $row) {
+            if (in_array('child', (array) ($row['hidden_for'] ?? []), true)) {
+                $out[] = (string) $id;
+            }
+        }
+
+        return $out;
     }
 }

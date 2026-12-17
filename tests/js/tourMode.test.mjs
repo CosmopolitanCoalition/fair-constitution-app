@@ -12,7 +12,8 @@
    directly. If you break A2, THIS is the file that goes red — fix the reducer,
    not the pin.
    ============================================================================ */
-import { resolveTour, stopMatchesUrl, tourHrefFor } from '../../resources/js/composables/tourMode.js';
+import { resolveTour, stopMatchesUrl, tourHrefFor, walkPageHref, walkPages } from '../../resources/js/composables/tourMode.js';
+import { COMMUNITY_WALK, TOUR } from '../../resources/js/registry/surfaces.js';
 
 /* A miniature TOUR: two plain stops and one param-carrying stop. */
 const STOPS = [
@@ -99,6 +100,28 @@ truthy(!stopMatchesUrl({ href: '/people?who=amara' }, '/people'), 'stopMatchesUr
 /* 9. tourHrefFor builds the deep-link (adds ?step / &step correctly). */
 eq(tourHrefFor(STOPS, 0), '/civic?step=1', 'tourHrefFor: adds ?step to a param-free href');
 eq(tourHrefFor(STOPS, 2), '/people?who=amara&step=3', 'tourHrefFor: adds &step to a href with a query');
+
+/* 10. Setup flow S8.6 (W-0788): the community walk is a subset of the tour. A walk href that is
+   not a stop is skipped; each stop keeps its global index and its tour deep-link. */
+eq(
+    walkPages([{ key: 'a', stops: ['/elections', '/ghost', '/civic'] }], STOPS),
+    [{ key: 'a', stops: [
+        { index: 1, href: '/elections', title: 'An election', blurb: undefined, link: '/elections?step=2' },
+        { index: 0, href: '/civic', title: 'Home', blurb: undefined, link: '/civic?step=1' },
+    ] }],
+    'walkPages: keeps tour order of the page, skips a non-stop, keeps the global index',
+);
+eq(walkPageHref('/setup/walk/S8.6', 2, 3), '/setup/walk/S8.6?page=2', 'walkPageHref: page in range');
+eq(walkPageHref('/setup/walk/S8.6', 9, 3), '/setup/walk/S8.6?page=3', 'walkPageHref: clamps above');
+eq(walkPageHref('/setup/walk/S8.6?run=again', 0, 3), '/setup/walk/S8.6?run=again&page=1', 'walkPageHref: clamps below, keeps the query');
+
+/* 11. The real walk: three pages (place, elections, courts), every href a real tour stop. */
+eq(COMMUNITY_WALK.map((p) => p.key), ['place', 'elections', 'courts'], 'COMMUNITY_WALK: the three pages in order');
+const tourHrefs = new Set(TOUR.map((s) => s.href));
+const dead = COMMUNITY_WALK.flatMap((p) => p.stops).filter((h) => !tourHrefs.has(h));
+eq(dead, [], 'COMMUNITY_WALK: every href is a TOUR stop');
+truthy(walkPages(COMMUNITY_WALK, TOUR).every((p) => p.stops.length >= 3), 'COMMUNITY_WALK: each page shows at least three stops');
+truthy(COMMUNITY_WALK.every((p) => typeof p.journey === 'string' && p.journey.length > 0), 'COMMUNITY_WALK: each page names a Go deeper journey');
 
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);

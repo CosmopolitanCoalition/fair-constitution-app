@@ -45,6 +45,7 @@ fail() { printf '\n%s\n' "$*" >&2; exit 1; }
 # missing. {URL}, {LAN_URL} and {APP_DIR} are filled in from the variables of the same names.
 txt() {
   local key="$1" text="$2" file="$HERE/setup_text.env" line
+  shift 2
   if [ -f "$file" ]; then
     line="$(grep -m1 -E "^$key=" "$file" 2>/dev/null | tr -d '\r' || true)"
     [ -n "$line" ] && text="${line#*=}"
@@ -52,6 +53,8 @@ txt() {
   text="$(fill_in "$text" '{URL}' "${URL:-}")"
   text="$(fill_in "$text" '{LAN_URL}' "${LAN_URL:-}")"
   text="$(fill_in "$text" '{APP_DIR}' "${APP_DIR:-}")"
+  # More words in braces: txt KEY "fallback" '{NAME}' value ...
+  while [ "$#" -ge 2 ]; do text="$(fill_in "$text" "$1" "$2")"; shift 2; done
   printf '%s' "$text"
 }
 # fill_in TEXT NAME VALUE prints TEXT with every NAME replaced by VALUE. It does not use the
@@ -68,7 +71,7 @@ fill_in() {
   printf '%s' "$out$rest"
 }
 STEP=0
-step() { STEP=$((STEP + 1)); say ""; say "Step $STEP. $*"; }
+step() { STEP=$((STEP + 1)); say ""; say "$(txt S0_1_light_step "Step {N}." '{N}' "$STEP") $*"; }
 
 # act <plain words> <command...>: runs the command, or in a dry run prints it and runs nothing.
 act() {
@@ -120,7 +123,7 @@ verify() {
 cd "$APP_DIR"
 
 # ---------------------------------------------------------------------------
-step "Measure this computer."
+step "$(txt S0_1_light_step_measure "Measure this computer.")"
 HOST_MB="$(cga_host_mb)"
 [ "${HOST_MB:-0}" -gt 0 ] || fail "Could not read the memory of this computer. Set CGA_HOST_MB and run this again."
 ARCH="$(cga_arch)"
@@ -132,7 +135,7 @@ say "  The full install needs about $BOUND_MB MB. This computer gets the light i
 say "  your own tools and your household work here. Hosting a community is dormant on this computer."
 
 # ---------------------------------------------------------------------------
-step "Check the disk."
+step "$(txt S0_1_light_step_disk "Check the disk.")"
 DOCKER_ROOT="${CGA_DOCKER_ROOT:-$(docker info --format '{{.DockerRootDir}}' 2>/dev/null || echo /var/lib/docker)}"
 DISK_SOURCE="${CGA_DISK_SOURCE:-$(findmnt -n -o SOURCE --target "$DOCKER_ROOT" 2>/dev/null || true)}"
 ON_SD=0
@@ -153,7 +156,7 @@ if [ "$DRY" != "1" ] && [ -z "${CGA_VERSION:-}" ] && [ -z "$(get_env CGA_VERSION
   curl -fsSL --retry 3 -o /dev/null "$_rel/latest/download/VERSION" \
     || fail "No release could be read from $_rel. Nothing was changed. Set CGA_VERSION, or run:  ./get-started.sh --full"
 fi
-step "Write the light settings to .env."
+step "$(txt S0_1_light_step_settings "Write the light settings to .env.")"
 if [ ! -f "$ENV_FILE" ]; then
   act "create .env from the defaults" cp "$APP_DIR/.env.example" "$ENV_FILE"
 fi
@@ -206,7 +209,7 @@ if [ -n "$LAN_IP" ]; then
 fi
 
 # ---------------------------------------------------------------------------
-step "Find the release."
+step "$(txt S0_1_light_step_release "Find the release.")"
 BASE="${CGA_RELEASE_BASE:-https://github.com/$REPO/releases}"
 VERSION="${CGA_VERSION:-}"
 if [ -z "$VERSION" ]; then
@@ -224,7 +227,7 @@ REL_DIR="$APP_DIR/release/$VERSION"
 act "make the release folder $REL_DIR" mkdir -p "$REL_DIR"
 
 # ---------------------------------------------------------------------------
-step "Download the release files and check each one."
+step "$(txt S0_1_light_step_download "Download the release files and check each one.")"
 download "$REL_URL/SHA256SUMS" "$REL_DIR/SHA256SUMS"
 for f in "images-$VERSION.txt" "cga-assets-$VERSION.tar.gz"; do
   download "$REL_URL/$f" "$REL_DIR/$f"
@@ -232,7 +235,7 @@ for f in "images-$VERSION.txt" "cga-assets-$VERSION.tar.gz"; do
 done
 
 # ---------------------------------------------------------------------------
-step "Unpack the interface files (they were built once for every computer)."
+step "$(txt S0_1_light_step_unpack "Unpack the interface files (they were built once for every computer).")"
 act "unpack the interface files into $REL_DIR/public" tar -xzf "$REL_DIR/cga-assets-$VERSION.tar.gz" -C "$REL_DIR"
 if [ "$DRY" != "1" ] && [ ! -f "$REL_DIR/public/build/manifest.json" ]; then
   fail "The interface files of $VERSION have no manifest. Nothing was started."
@@ -241,7 +244,7 @@ set_env CGA_VERSION "$VERSION"
 set_env CGA_RELEASE_DIR "./release/$VERSION"
 
 # ---------------------------------------------------------------------------
-step "Choose the app image by its checksum."
+step "$(txt S0_1_light_step_image "Choose the app image by its checksum.")"
 if [ "$DRY" = "1" ]; then
   say "  [dry run] would read the app image name and checksum from images-$VERSION.txt"
 else
@@ -253,7 +256,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-step "Swap memory."
+step "$(txt S0_1_light_step_swap "Swap memory.")"
 if [ "$ON_SD" = "1" ] && [ "${CGA_NO_ZRAM:-0}" != "1" ] && command -v apt-get >/dev/null 2>&1; then
   if command -v zramctl >/dev/null 2>&1 && zramctl 2>/dev/null | grep -q zram; then
     say "  Compressed memory swap is already on. It does not write to the SD card."
@@ -277,7 +280,7 @@ for k in POSTGRES_MEM_LIMIT MEM_APP MEM_WORKER MEM_SCHEDULER MEM_REDIS_CACHE MEM
 done
 
 # ---------------------------------------------------------------------------
-step "Start the light node."
+step "$(txt S0_1_light_step_start "Start the light node.")"
 act "download the images (no build)" docker compose --env-file "$ENV_FILE" pull
 # --remove-orphans stops the services of a full install (etl, horizon, matrix and
 # the others) when a box changes to the light install.
@@ -290,7 +293,7 @@ act "store the settings for fast start" docker compose exec -T app php artisan c
 act "restart the worker and the scheduler with the new settings" docker compose restart worker scheduler
 
 # ---------------------------------------------------------------------------
-step "Done."
+step "$(txt S0_1_light_step_done "Done.")"
 if [ "$DRY" = "1" ]; then
   say "  [dry run] nothing was changed. The node would answer at $URL"
   if [ -n "$LAN_URL" ]; then say "  [dry run] and from another device on this network at $LAN_URL"; fi

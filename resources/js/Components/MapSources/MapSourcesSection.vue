@@ -25,6 +25,9 @@ const requests = computed(() => state.value?.requests || []);
 const running = computed(() => requests.value.find(r => r.state === 'requested' || r.state === 'copying') || null);
 const latest = computed(() => requests.value[0] || null);
 const canCopy = computed(() => !!state.value?.can_copy);
+// W-0794: the map baseline files, fetched from a linked node and loaded by the host step.
+const baseline = computed(() => state.value?.baseline || null);
+const baselineRunning = computed(() => ['listed', 'fetching', 'fetched', 'loading'].includes(baseline.value?.state));
 
 async function getJson(url) {
     const r = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
@@ -45,7 +48,7 @@ async function loadNodes() {
 // While a copy runs, the section reads its progress every few seconds.
 function follow() {
     clearTimeout(timer);
-    if (running.value) timer = setTimeout(loadState, 5000);
+    if (running.value || baselineRunning.value) timer = setTimeout(loadState, 5000);
 }
 
 onMounted(() => { loadState(); loadNodes(); });
@@ -73,6 +76,33 @@ async function stopCopy() {
     if (!running.value) return;
     const j = await post(`/settings/map-sources/copy/${running.value.id}/stop`, {}, 'stop');
     if (j?.ok) notice.value = t('c_personal.msr_copy_stopped');
+    await loadState();
+}
+
+async function fetchBaseline(node) {
+    const j = await post('/settings/map-sources/baseline/start', { server_id: node.server_id }, 'bl-' + node.server_id);
+    if (j?.ok) notice.value = t('c_mapserve.started', { node: node.name });
+    else if (j?.reason) error.value = t(`c_mapserve.reason_${j.reason}`, t('c_mapserve.reason_other'));
+    await loadState();
+}
+
+// Stop is an escape hatch: it is never disabled, whatever the run does.
+async function stopBaseline() {
+    const j = await post('/settings/map-sources/baseline/stop', {}, '');
+    if (j?.ok) notice.value = t('c_mapserve.stopped');
+    await loadState();
+}
+
+const mb = n => Math.round((n || 0) / 1048576).toLocaleString();
+const eta = s => (s >= 3600 ? t('c_mapserve.eta_hours', { h: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) }) : t('c_mapserve.eta_minutes', { m: Math.max(1, Math.round(s / 60)) }));
+// A stopped or failed load of the files here can start again, even after its first tables hold rows.
+const canResumeLoad = computed(() => canCopy.value && !baselineRunning.value && !!baseline.value?.resumable);
+const canFetchFrom = n => canCopy.value && (!here.value.loaded || canResumeLoad.value) && !baselineRunning.value && (n.baseline_files || (n.serve_from || []).length > 0);
+
+async function resumeLoad() {
+    const j = await post('/settings/map-sources/baseline/start', { server_id: baseline.value?.source_node?.server_id || null }, 'bl-resume');
+    if (j?.ok) notice.value = t('c_mapserve.resumed');
+    else if (j?.reason) error.value = t(`c_mapserve.reason_${j.reason}`, t('c_mapserve.reason_other'));
     await loadState();
 }
 
@@ -116,6 +146,9 @@ const tableRows = r => Object.entries(r.tables || {});
                             <Btn v-if="canCopyFrom(n)" :disabled="!!running || busy !== ''" @click="copyFrom(n)">
                                 {{ isResume(n) ? t('c_personal.msr_copy_resume') : t('c_personal.msr_copy') }}
                             </Btn>
+                            <Btn v-if="canFetchFrom(n)" variant="secondary" :disabled="busy !== ''" @click="fetchBaseline(n)">
+                                {{ n.baseline_files ? t('c_mapserve.fetch') : t('c_mapserve.fetch_referred') }}
+                            </Btn>
                         </div>
                     </li>
                 </ul>
@@ -137,6 +170,28 @@ const tableRows = r => Object.entries(r.tables || {});
                 </ul>
                 <p v-if="latest.state === 'done'" class="muted">{{ t('c_personal.msr_done_next') }}</p>
                 <Btn v-if="running && canCopy" variant="secondary" :disabled="busy !== ''" @click="stopCopy">{{ t('c_personal.msr_stop') }}</Btn>
+            </div>
+
+            <div v-if="baseline && baseline.state !== 'absent'" class="msr-request" role="status" aria-live="polite" data-testid="mapserve-row">
+                <p>
+                    <strong>{{ t(`c_mapserve.state_${baseline.state}`, { node: baseline.source_node?.name || '' }) }}</strong>
+                    <template v-if="baseline.state === 'fetching' || baseline.state === 'listed'">
+                        <br><small class="muted">{{ t('c_mapserve.progress', { done: baseline.files_done, total: baseline.files_total, mb: mb(baseline.bytes_done), mbTotal: mb(baseline.bytes_total) }) }}</small>
+                        <template v-if="baseline.eta_seconds"><br><small class="muted">{{ eta(baseline.eta_seconds) }}</small></template>
+                    </template>
+                    <template v-if="baseline.load && baseline.state === 'loading'">
+                        <br><small class="muted">{{ t('c_mapserve.load_progress', { loaded: baseline.load.loaded, indexed: baseline.load.indexed, total: baseline.load.tables_total }) }}</small>
+                    </template>
+                    <template v-if="baseline.state === 'failed' && baseline.error">
+                        <br><small class="muted">{{ t(`c_mapserve.reason_${baseline.error}`, t('c_mapserve.reason_other')) }}</small>
+                        <template v-if="baseline.error_file"><br><small class="muted">{{ t('c_mapserve.file', { file: baseline.error_file }) }}</small></template>
+                    </template>
+                </p>
+                <ul v-if="baseline.link_first && baseline.link_first.length" class="settings-list">
+                    <li v-for="h in baseline.link_first" :key="h.server_id">{{ t('c_mapserve.link_first', { url: h.url }) }}</li>
+                </ul>
+                <Btn v-if="canCopy && baselineRunning" variant="secondary" @click="stopBaseline">{{ t('c_mapserve.stop') }}</Btn>
+                <Btn v-if="canResumeLoad" :disabled="busy !== ''" @click="resumeLoad">{{ t('c_mapserve.resume') }}</Btn>
             </div>
 
             <h4 id="msr-official">{{ t('c_personal.msr_step_official') }}</h4>

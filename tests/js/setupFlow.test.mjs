@@ -8,7 +8,8 @@
 //   - next, back and first follow the visible steps and stay inside one walk;
 //   - a later person on a TV or a car screen sees P1 and P3 only;
 //   - each row states its progress scope (box, person, both, none);
-//   - the PHP twin (App\Support\SetupSteps, App\Support\SetupContext) holds the same role and variant tables.
+//   - the PHP twin (App\Support\SetupSteps, App\Support\SetupContext) holds the same role and variant tables;
+//   - a partial context reads the same defaults as the PHP twin, and the head switch of S9.5 shows a hidden step.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -89,6 +90,9 @@ test('every row has every field with an allowed value', () => {
         'S1.2': { component: 'Setup/PersonalFirstRun', part: 'kind' },
         'S1.3': { component: 'Setup/PersonalFirstRun', part: 'account' },
         'S1.4': { component: 'Setup/PersonalFirstRun', part: 'finish' },
+        // Wave V2 lane personal: the two steps with their own pages.
+        'S1.5': { component: 'Node/AssistantStart', part: 'get_to_know' },
+        'S8.4a': { component: 'Personal/Payments', part: 'money' },
     });
     const byId = Object.fromEntries(data.steps.map((row) => [row.id, row]));
     assert.deepEqual(byId['S3.4'].box_kinds, ['full']);
@@ -311,7 +315,8 @@ test('next, back and first walk the visible steps', () => {
 test('every variant has a context with every key', () => {
     for (const variant of data.variants) {
         const ctx = contextForVariant(variant);
-        assert.deepEqual(Object.keys(ctx).sort(), ['box_kind', 'device', 'light', 'model_key', 'online', 'operator', 'rehearsal', 'role', 'secure', 'variant']);
+        assert.deepEqual(Object.keys(ctx).sort(), ['box_kind', 'device', 'light', 'model_key', 'online', 'operator', 'rehearsal', 'role', 'secure', 'shown', 'variant']);
+        assert.deepEqual(ctx.shown, []);
         assert.equal(ctx.variant, variant);
         assert.ok(Object.keys(ROLE_ASKED).includes(ctx.role), variant);
     }
@@ -332,4 +337,34 @@ test('the PHP twin holds the same role table and variant list', () => {
     }
     const list = context.slice(context.indexOf('VARIANTS = ['), context.indexOf('];', context.indexOf('VARIANTS = [')));
     assert.deepEqual([...list.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]), data.variants);
+});
+
+test('a partial context reads the defaults of the PHP twin: box_kind full, shown none', () => {
+    // Wave V1 note: the JS reducer hid every row when box_kind was absent; SetupSteps.php reads 'full'.
+    const partial = { role: 'head' };
+    const full = contextForVariant('invited');
+    assert.deepEqual(visibleSteps(data, partial), visibleSteps(data, full));
+    assert.ok(visibleSteps(data, partial).length > 0);
+    assert.equal(hiddenReason(data, 'S1.1', partial), null);
+    assert.equal(hiddenReason(data, 'S2.5', { role: 'owner' }), 'box_kind'); // a satellite step on the default full box
+    assert.equal(hiddenReason(data, 'S2.7', { role: 'child' }), 'role');
+    assert.equal(firstStep(data, partial), 'S1.1');
+    assert.equal(nextStep(data, 'S1.1', partial), 'S1.3');
+    // An empty context hides by the asked column only, the same as the PHP twin.
+    assert.equal(hiddenReason(data, 'S1.1', {}), 'asked');
+});
+
+test('the head switch shows a step the step list hides from a child (S9.5)', () => {
+    const child = contextForVariant('child');
+    assert.equal(hiddenReason(data, 'S2.7', child), 'role');
+    const switched = { ...child, shown: ['S2.7'] };
+    assert.equal(hiddenReason(data, 'S2.7', switched), null);
+    assert.ok(visibleSteps(data, switched).includes('S2.7'));
+    // The other defaults stay until the head switches them too.
+    for (const id of ['S5.4', 'S8.4a']) assert.equal(hiddenReason(data, id, switched), 'role', id);
+    // The switch never shows a step the child is not asked (a box step), nor a step of another box kind.
+    assert.equal(hiddenReason(data, 'S1.2', { ...child, shown: ['S1.2'] }), 'asked');
+    assert.equal(hiddenReason(data, 'S2.5', { ...child, shown: ['S2.5'] }), 'box_kind');
+    // The steps a head may switch are the rows hidden from a child.
+    assert.deepEqual(data.steps.filter((row) => row.hidden_for.includes('child')).map((row) => row.id), ['S2.7', 'S5.4', 'S8.4a']);
 });

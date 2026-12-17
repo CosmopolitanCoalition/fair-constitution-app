@@ -45,7 +45,7 @@ class PeerContact
     }
 
     /** The other node at $baseUrl answered. An answer that is a fault is noted as an error. */
-    public static function answered(string $baseUrl, Response $response): void
+    public static function answered(string $baseUrl, Response $response, bool $readBody = true): void
     {
         try {
             if (! self::ready()) {
@@ -53,7 +53,8 @@ class PeerContact
             }
             $url = rtrim($baseUrl, '/');
             $status = $response->status();
-            $state = $response->json('state');
+            // A streamed answer is read by the caller only, so its body is not read here.
+            $state = $readBody ? $response->json('state') : null;
             // An answer that carries a state is the endpoint speaking, even with a 404 or a 409.
             $problem = is_string($state) && $state !== '' ? null : self::problemOf($status);
             if ($problem !== null) {

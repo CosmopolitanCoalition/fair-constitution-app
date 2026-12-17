@@ -26,6 +26,13 @@ class Invite extends Model
     public const KIND_HOUSEHOLD = 'household';
     /** relationship-roles lane (W-0492): a one-time link a person makes for one email address, to start a tie with a named relationship. */
     public const KIND_PERSON = 'person';
+    /** Setup flow 17 (W-0782): a link to one call. The person who opens it joins with a typed name and no account. */
+    public const KIND_GUEST_CALL = 'guest_call';
+    /** Setup flow 13: a link to join an organization (App\Services\Invites\OrganizationInvites). */
+    public const KIND_ORGANIZATION = 'organization';
+
+    /** The kinds a signed-in person mints through POST /invites. */
+    public const MINTABLE_KINDS = [self::KIND_CALL, self::KIND_COMMONS, self::KIND_PROCEEDING, self::KIND_SPACE, self::KIND_GUEST_CALL, self::KIND_ORGANIZATION];
 
     protected $fillable = [
         'id',

@@ -73,7 +73,9 @@ class SetupStepsParityTest extends TestCase
             $this->assertSame([], array_diff($row['hidden_for'], ['child', 'house_guest']), $id);
             $this->assertIsBool($row['needs_online'], $id);
             if ($row['page'] !== null) {
-                $this->assertSame('Setup/PersonalFirstRun', $row['page']['component'], $id);
+                // Wave V2 lane personal: S1.5 and S8.4a name their own pages; their handlers return the same.
+                $expected = ['S1.5' => 'Node/AssistantStart', 'S8.4a' => 'Personal/Payments'][$id] ?? 'Setup/PersonalFirstRun';
+                $this->assertSame($expected, $row['page']['component'], $id);
             }
         }
 
@@ -209,13 +211,14 @@ class SetupStepsParityTest extends TestCase
 
     public function test_the_contexts_have_the_same_keys(): void
     {
-        $keys = ['box_kind', 'device', 'light', 'model_key', 'online', 'operator', 'rehearsal', 'role', 'secure', 'variant'];
+        $keys = ['box_kind', 'device', 'light', 'model_key', 'online', 'operator', 'rehearsal', 'role', 'secure', 'shown', 'variant'];
         foreach (SetupContext::VARIANTS as $variant) {
             $ctx = SetupContext::forVariant($variant);
             $got = array_keys($ctx);
             sort($got);
             $this->assertSame($keys, $got, $variant);
             $this->assertContains($ctx['role'], SetupContext::ROLES);
+            $this->assertSame([], $ctx['shown'], $variant);
         }
         $this->assertSame('owner_full', SetupContext::forVariant('nope')['variant']);
 
@@ -316,5 +319,41 @@ class SetupStepsParityTest extends TestCase
         foreach (SampleAnswers::communities() as $box) {
             $this->assertStringEndsWith('.example.org', parse_url($box['address'], PHP_URL_HOST));
         }
+    }
+
+    /** Lane people (W-0778): a partial context reads the same defaults in PHP and JS (box_kind full, shown none). */
+    public function test_a_partial_context_reads_the_defaults(): void
+    {
+        $partial = ['role' => 'head'];
+        $this->assertSame(SetupSteps::visible(SetupContext::forVariant('invited')), SetupSteps::visible($partial));
+        $this->assertNotSame([], SetupSteps::visible($partial));
+        $this->assertNull(SetupSteps::hiddenReason('S1.1', $partial));
+        $this->assertSame('box_kind', SetupSteps::hiddenReason('S2.5', ['role' => 'owner']));
+        $this->assertSame('role', SetupSteps::hiddenReason('S2.7', ['role' => 'child']));
+        $this->assertSame('S1.1', SetupSteps::first($partial));
+        $this->assertSame('S1.3', SetupSteps::next('S1.1', $partial));
+        $this->assertSame('asked', SetupSteps::hiddenReason('S1.1', []));
+    }
+
+    /** Lane people (W-0778, S9.5): the head switch shows a step the step list hides from a child. */
+    public function test_the_head_switch_shows_a_hidden_step_for_a_child(): void
+    {
+        $child = SetupContext::forVariant('child');
+        $this->assertSame('role', SetupSteps::hiddenReason('S2.7', $child));
+        $switched = array_merge($child, ['shown' => ['S2.7']]);
+        $this->assertNull(SetupSteps::hiddenReason('S2.7', $switched));
+        $this->assertContains('S2.7', SetupSteps::visible($switched));
+        $this->assertSame('role', SetupSteps::hiddenReason('S5.4', $switched));
+        $this->assertSame('role', SetupSteps::hiddenReason('S8.4a', $switched));
+        $this->assertSame('asked', SetupSteps::hiddenReason('S1.2', array_merge($child, ['shown' => ['S1.2']])));
+        $this->assertSame('box_kind', SetupSteps::hiddenReason('S2.5', array_merge($child, ['shown' => ['S2.5']])));
+        $this->assertSame(['S2.7', 'S5.4', 'S8.4a'], SetupSteps::childSwitchable());
+        // The role groups stay as they are.
+        $this->assertSame(['person'], SetupSteps::ROLE_ASKED['child']);
+        // W-0789: a person record with no account reads the role of its record role.
+        $this->assertSame('child', SetupContext::forRecord('child')['role']);
+        $this->assertSame('house_guest', SetupContext::forRecord('guest')['role']);
+        $this->assertSame('person', SetupContext::forRecord('adult')['role']);
+        $this->assertSame('role', SetupSteps::hiddenReason('S8.4a', SetupContext::forRecord('child')));
     }
 }

@@ -48,14 +48,49 @@ class StepProbes
         }, null, false);
     }
 
-    /** S1.1: the person has a language. */
+    /**
+     * S1.1: the person chose a language. users.locale is never empty (its default is 'en'), so it
+     * cannot tell. The probe reads a fact that only a real choice writes: the person row of S1.1 in
+     * setup_progress (StepController::save writes it), or, for the first owner, who chose before any
+     * account existed, first_run.language on the box with first_run_owner_id the person.
+     */
     private function language(?User $user): ?string
     {
-        if ($user === null || ! Schema::hasColumn('users', 'locale')) {
+        if ($user === null) {
             return null;
         }
 
-        return trim((string) $user->getAttribute('locale')) !== '' ? 'done' : 'not_started';
+        return self::languageChosen($user, $this->settings()) ? 'done' : 'not_started';
+    }
+
+    /** True when the person chose a language in the setup flow. Never throws. $settings: the settings row, or null to read it. */
+    public static function languageChosen(User $user, ?array $settings = null): bool
+    {
+        return (bool) rescue(function () use ($user, $settings) {
+            $id = (string) $user->id;
+            if (Schema::hasTable(SetupProgress::TABLE) && DB::table(SetupProgress::TABLE)
+                ->where('scope', 'person')->where('subject', $id)->where('step_id', 'S1.1')->where('state', 'done')->exists()) {
+                return true;
+            }
+            if ($settings === null) {
+                if (! Schema::hasTable('instance_settings')
+                    || ! Schema::hasColumn('instance_settings', 'first_run')
+                    || ! Schema::hasColumn('instance_settings', 'first_run_owner_id')) {
+                    return false;
+                }
+                $row = DB::table('instance_settings')->select(['first_run', 'first_run_owner_id'])->first();
+                $settings = $row === null ? [] : (array) $row;
+            }
+            if ((string) ($settings['first_run_owner_id'] ?? '') !== $id) {
+                return false;
+            }
+            $run = $settings['first_run'] ?? null;
+            if (is_string($run)) {
+                $run = json_decode($run, true);
+            }
+
+            return is_array($run) && trim((string) ($run['language'] ?? '')) !== '';
+        }, false, false);
     }
 
     /** S1.2: the first run holds the box kind, or the box finished setup the old way. */

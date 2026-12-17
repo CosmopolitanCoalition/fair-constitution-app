@@ -58,6 +58,22 @@ class InviteController extends Controller
             return Inertia::render('Invite/Landing', ['invite' => null]);
         }
 
+        // Setup flow 17 (W-0782): a guest link opens the guest join page, signed in or not. The guest
+        // joins with a typed name and no account. No pending invite is stashed: a guest link is not an
+        // invitation to make an account (the registration mode still applies, step G10). After a
+        // sign-up during the call the person returns to the call page.
+        if ($invite->kind === Invite::KIND_GUEST_CALL) {
+            $request->session()->put('url.intended', '/guest-call');
+
+            return app(\App\Http\Controllers\Rooms\GuestCallController::class)->landing($request, $invite);
+        }
+
+        // Setup flow 13: an organization link goes to the organization lane's landing when it is built.
+        if ($invite->kind === Invite::KIND_ORGANIZATION && class_exists(\App\Services\Invites\OrganizationInvites::class)
+            && method_exists(\App\Services\Invites\OrganizationInvites::class, 'land')) {
+            return app(\App\Services\Invites\OrganizationInvites::class)->land($request, $invite);
+        }
+
         // Carry the destination across signup/login, and remember which invite to redeem. Only the
         // id is stashed (possession was just proven) — the secret never re-enters the session.
         $request->session()->put('url.intended', $invite->path());
@@ -125,7 +141,13 @@ class InviteController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'kind'            => ['required', Rule::in([Invite::KIND_CALL, Invite::KIND_COMMONS, Invite::KIND_PROCEEDING, Invite::KIND_SPACE])],
+            'kind'            => ['required', Rule::in(Invite::MINTABLE_KINDS)],
+            // Setup flow 17 (W-0782): the room, life and admit switch of a guest link; the organization of an organization link.
+            'room_kind'       => ['sometimes', 'nullable', Rule::in(\App\Services\Rooms\GuestCalls::KINDS)],
+            'room_id'         => ['sometimes', 'nullable', 'uuid'],
+            'life'            => ['sometimes', 'nullable', Rule::in(\App\Services\Rooms\GuestCalls::LIVES)],
+            'admit_each'      => ['sometimes', 'boolean'],
+            'organization_id' => ['sometimes', 'nullable', 'uuid'],
             'jurisdiction_id' => ['sometimes', 'nullable', 'uuid'],
             'space_id'        => ['sometimes', 'nullable', 'uuid'],
             'space'           => ['sometimes', Rule::in(['square', 'halls'])],

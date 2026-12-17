@@ -1,0 +1,18 @@
+{
+  "note_lan": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "note_localhost_only": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "qr_label": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "qr_summary": {
+    "status": "machine",
+    "provider": "nllb"
+  }
+}

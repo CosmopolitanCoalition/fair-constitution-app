@@ -1,6 +1,10 @@
 import { computed, onScopeDispose, ref, watch } from 'vue';
 import axios from 'axios';
 
+/** Setup flow 19 (W-0784): a call guest with no account keeps the 'guest' tag; any other unknown person is a 'visitor'. */
+const GUEST_IDENTITY = /^@guest-[a-z0-9]{12,40}:guest\.invalid$/;
+export const fallbackRole = handle => (GUEST_IDENTITY.test(handle) ? 'guest' : 'visitor');
+
 /** Refresh only connected identities; roster transport never owns the AV connection. */
 export function useRoomParticipants({ url, room, participants, preview }) {
     const resolved = ref({});
@@ -34,7 +38,7 @@ export function useRoomParticipants({ url, room, participants, preview }) {
                 const rows = new Map(data.roster.filter(row => batch.includes(row.handle)).map(row => [row.handle, row]));
                 const update = {};
                 // Missing records clear old offices too; participant metadata never supplies a role.
-                for (const handle of batch) update[handle] = rows.get(handle) ?? { handle, role: 'guest', seat: null };
+                for (const handle of batch) update[handle] = rows.get(handle) ?? { handle, role: fallbackRole(handle), seat: null };
                 resolved.value = { ...resolved.value, ...update };
             }
             failures = 0;
@@ -42,7 +46,7 @@ export function useRoomParticipants({ url, room, participants, preview }) {
             if (!current()) return;
             failures++;
             if ([401, 403].includes(error?.response?.status)) {
-                resolved.value = Object.fromEntries(currentHandles.map(handle => [handle, { handle, role: 'guest', seat: null }]));
+                resolved.value = Object.fromEntries(currentHandles.map(handle => [handle, { handle, role: fallbackRole(handle), seat: null }]));
             }
         } finally {
             if (current()) {

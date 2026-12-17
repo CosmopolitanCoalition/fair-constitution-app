@@ -6,6 +6,7 @@ import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import GuestCallsOwnerPanel from '@/Components/Civic/Room/GuestCallsOwnerPanel.vue'; // lane guest (G8, G11): the guest seats of the box
 
 const props = defineProps({ people: Array, total: Number, q: String, page: Number, more: Boolean, registration: String });
 const { t } = useI18n();
@@ -73,5 +74,6 @@ async function resetLink(person, clear) {
                 <Btn variant="secondary" v-if="more" @click="go(page + 1)">{{ t('c_personal.people_next') }}</Btn>
             </div>
         </section>
+        <GuestCallsOwnerPanel />
     </NodeFrame>
 </template>

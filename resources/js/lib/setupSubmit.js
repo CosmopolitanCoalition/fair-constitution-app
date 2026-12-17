@@ -44,11 +44,12 @@ export async function submitStep({ setup, body, fetcher }) {
 
 /**
  * Where to go after a result. Gives { how, url }: how is 'visit' (an Inertia visit), 'assign' (a
- * full page load) or 'stay'.
+ * full page load of url), 'reload' (a full load of this page, url null) or 'stay'.
  *   rehearsal  always setup.next_url with a visit. 'to', 'reload' and the server answer are not
  *              read, so a page cannot leave the rehearsal for a real page.
  *   real/again 'to', else the server's next, else setup.next_url; a full page load when 'reload'
- *              is asked or the server answers reload.
+ *              is asked or the server answers reload. With no address and a reload asked
+ *              or answered, the page reloads itself (a new session, a new language).
  * A failed result stays. */
 export function afterSave(setup, result, { reload = false, to = null } = {}) {
     if (!result?.ok) return { how: 'stay', url: null };
@@ -57,8 +58,10 @@ export function afterSave(setup, result, { reload = false, to = null } = {}) {
         return { how: url ? 'visit' : 'stay', url };
     }
     const url = to ?? result.next ?? setup?.next_url ?? null;
-    if (!url) return { how: 'stay', url: null };
-    return { how: reload || result.reload ? 'assign' : 'visit', url };
+    const full = reload || result.reload === true;
+    // No address to go to: a save that asks for a new session reloads this page; else stay.
+    if (!url) return { how: full ? 'reload' : 'stay', url: null };
+    return { how: full ? 'assign' : 'visit', url };
 }
 
 /** The first message of a failed result: the first validation message, then error, then message. */

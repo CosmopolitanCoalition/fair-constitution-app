@@ -3,7 +3,12 @@
 # The live database is never written: the script refuses a target with the live name.
 # One unit of work per table, in foreign-key order. Safe to run again: loaded tables are skipped.
 set -uo pipefail
-B=${B:-$HOME/statecraft-baseline}; OUT=$B/out; L=$B/load; mkdir -p "$L"
+# The folder and the container names come from the environment; the defaults are the values of 2026-12-15.
+# CGA_BASELINE_DIR is the folder of the app (W-0794): out/ holds the files, load/ the marks.
+B=${B:-${CGA_BASELINE_DIR:-$HOME/statecraft-baseline}}; OUT=${OUT:-$B/out}; L=${L:-$B/load}; mkdir -p "$L"
+PG_CONTAINER=${PG_CONTAINER:-fc_postgres}; APP_CONTAINER=${APP_CONTAINER:-fc_app}
+# CHECK_ONLY=1: check every file against the manifest, then stop. Nothing is loaded.
+CHECK_ONLY=${CHECK_ONLY:-0}
 TARGET=${TARGET:-fc_baseline}; LIVE=${LIVE:-fair_constitution}; LOG=$B/load.log
 # FRESH=1: a new box with no data of its own loads the baseline into its own database
 # (four-box plan W-0794). The load still refuses a database whose kept tables hold rows.
@@ -11,9 +16,41 @@ FRESH=${FRESH:-0}
 [ "$FRESH" = 1 ] && TARGET=$LIVE
 [ "$TARGET" != "$LIVE" ] || [ "$FRESH" = 1 ] || { echo "target equals the live database: refused"; exit 2; }
 say() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
-PG() { docker exec -i -e PGOPTIONS="-c statement_timeout=0" fc_postgres psql -U fc_user -d "${2:-$TARGET}" -At -v ON_ERROR_STOP=1 -c "$1"; }
+PG() { docker exec -i -e PGOPTIONS="-c statement_timeout=0" "$PG_CONTAINER" psql -U fc_user -d "${2:-$TARGET}" -At -v ON_ERROR_STOP=1 -c "$1"; }
 T0=$(date +%s)
 [ -f "$OUT/MANIFEST.tsv" ] || { say "FATAL no manifest in $OUT"; exit 2; }
+
+# The spec and the manifest name the tables and columns the load writes. Every line is checked
+# before any command uses it: plain names only. A fresh load into the live database (the files
+# can come from a linked node) also needs the spec of this repository, line for line (W-0794).
+REF_SPEC=${REF_SPEC:-$(cd "$(dirname "$0")" && pwd)/baseline_spec.tsv}
+[ -f "$OUT/baseline_spec.tsv" ] || { say "FATAL no spec in $OUT"; exit 2; }
+idre='[a-z_][a-z0-9_]{0,62}'; tre="^${idre}\$"; colre="^\"${idre}\"(, \"${idre}\")*\$"
+while IFS=$'\t' read -r n t c q <&3; do
+  [[ $n =~ ^[0-9]{1,4}$ && $t =~ $tre && $c =~ $colre ]] || { say "FATAL spec line refused: $(printf '%s %s' "$n" "$t" | tr -cd 'a-z0-9_ ' | cut -c1-80)"; exit 2; }
+done 3< "$OUT/baseline_spec.tsv"
+while IFS=$'\t' read -r n t rows bytes sha <&3; do
+  case "$n" in \#*|"") continue;; esac
+  [[ $n =~ ^[0-9]{1,4}$ && $t =~ $tre && $rows =~ ^[0-9]+$ && $bytes =~ ^[0-9]+$ && $sha =~ ^[0-9a-f]{64}$ ]] || { say "FATAL manifest line refused: $(printf '%s %s' "$n" "$t" | tr -cd 'a-z0-9_ ' | cut -c1-80)"; exit 2; }
+done 3< "$OUT/MANIFEST.tsv"
+if [ "$FRESH" = 1 ]; then
+  [ -f "$REF_SPEC" ] && cmp -s <(cut -f1-3 "$OUT/baseline_spec.tsv" | tr -d '\r') <(cut -f1-3 "$REF_SPEC" | tr -d '\r') \
+    || { say "FATAL the spec differs from $REF_SPEC: fresh load refused"; exit 2; }
+fi
+
+# Every file of a table that is not loaded yet is checked against the sha256 of the manifest
+# before anything is loaded (W-0794). A missing or changed file refuses the load and is named.
+say "CHECKSUMS start: every file not loaded yet, against the manifest"
+while IFS=$'\t' read -r n t rows bytes sha <&3; do
+  case "$n" in \#*|"") continue;; esac
+  [ -f "$L/$t.loaded" ] && continue
+  f="$OUT/${n}_$t.copy.zst"
+  [ -f "$f" ] || { say "FATAL file missing: ${n}_$t.copy.zst"; exit 5; }
+  got=$(sha256sum "$f" | cut -d' ' -f1)
+  [ "$got" = "$sha" ] || { say "FATAL sha256 mismatch: ${n}_$t.copy.zst (manifest $sha, file $got)"; exit 5; }
+done 3< "$OUT/MANIFEST.tsv"
+say "CHECKSUMS ok"
+[ "$CHECK_ONLY" = 1 ] && exit 0
 
 if [ "$FRESH" = 1 ] && [ ! -f "$L/migrated" ]; then
   # A fresh install has already loaded the schema. A kept table that holds more than the
@@ -28,7 +65,7 @@ fi
 if [ ! -f "$L/migrated" ]; then
   if [ "$(PG "select count(*) from pg_database where datname='$TARGET'" postgres)" = 0 ]; then PG "create database \"$TARGET\"" postgres >/dev/null; say "database $TARGET created"; fi
   say "MIGRATE start: the same schema load a fresh install runs (baseline schema plus every later migration)"
-  docker exec fc_app php artisan tinker --execute='config(["database.connections.pgsql.database" => "'"$TARGET"'"]); DB::purge("pgsql"); if (DB::connection()->getDatabaseName() !== "'"$TARGET"'") { echo "ABORT wrong database\n"; return; } $c = Artisan::call("migrate", ["--force" => true]); echo substr(Artisan::output(), -1500), "\nMIGRATE_EXIT=", $c, "\n";' > "$L/migrate.out" 2>&1
+  docker exec "$APP_CONTAINER" php artisan tinker --execute='config(["database.connections.pgsql.database" => "'"$TARGET"'"]); DB::purge("pgsql"); if (DB::connection()->getDatabaseName() !== "'"$TARGET"'") { echo "ABORT wrong database\n"; return; } $c = Artisan::call("migrate", ["--force" => true]); echo substr(Artisan::output(), -1500), "\nMIGRATE_EXIT=", $c, "\n";' > "$L/migrate.out" 2>&1
   tail -5 "$L/migrate.out" | cut -c1-200 | tee -a "$LOG"
   grep -q "MIGRATE_EXIT=0" "$L/migrate.out" || { say "FATAL migrate failed, see $L/migrate.out"; exit 3; }
   say "MIGRATE end: $(PG "select count(*) from migrations") migrations recorded, $(PG "select count(*) from pg_tables where schemaname='public'") tables, $(( ($(date +%s)-T0)/60 )) min"
@@ -50,16 +87,16 @@ restore_posture() {
   [ -f "$POSTURE" ] || return 0
   PG "alter system reset max_wal_size" postgres >/dev/null 2>&1; PG "alter system reset checkpoint_timeout" postgres >/dev/null 2>&1
   PG "alter system reset full_page_writes" postgres >/dev/null 2>&1; PG "select pg_reload_conf()" postgres >/dev/null 2>&1
-  old=$(cat "$POSTURE"); [ "${old:-0}" -gt 0 ] 2>/dev/null && docker update --memory "$old" --memory-swap "$old" fc_postgres >/dev/null 2>&1
+  old=$(cat "$POSTURE"); [ "${old:-0}" -gt 0 ] 2>/dev/null && docker update --memory "$old" --memory-swap "$old" "$PG_CONTAINER" >/dev/null 2>&1
   rm -f "$POSTURE"; say "POSTURE restored: database memory cap $(( ${old:-0} / 1048576 )) MB, journal settings reset"
 }
 restore_posture
-cur=$(docker inspect -f '{{.HostConfig.Memory}}' fc_postgres 2>/dev/null || echo 0)
+cur=$(docker inspect -f '{{.HostConfig.Memory}}' "$PG_CONTAINER" 2>/dev/null || echo 0)
 avail=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
 want=$(( avail * 75 / 100 ))
 if [ "${cur:-0}" -gt 0 ] && [ "$want" -gt $(( cur / 1048576 )) ]; then
   echo "$cur" > "$POSTURE"
-  docker update --memory "${want}m" --memory-swap "${want}m" fc_postgres >/dev/null && say "POSTURE: database memory cap $(( cur / 1048576 )) MB -> ${want} MB for the load"
+  docker update --memory "${want}m" --memory-swap "${want}m" "$PG_CONTAINER" >/dev/null && say "POSTURE: database memory cap $(( cur / 1048576 )) MB -> ${want} MB for the load"
 else
   echo 0 > "$POSTURE"
 fi
@@ -79,15 +116,15 @@ while IFS=$'\t' read -r n t c q <&3; do
     PG "select indexdef || ';' from pg_indexes i where schemaname='public' and tablename='$t' and not exists (select 1 from pg_constraint c where c.conindid = (quote_ident(i.schemaname)||'.'||quote_ident(i.indexname))::regclass)" </dev/null > "$L/$t.indexes.tmp" && mv "$L/$t.indexes.tmp" "$L/$t.indexes.sql"
   fi
   PG "select 'drop index if exists public.' || quote_ident(indexname) || ';' from pg_indexes i where schemaname='public' and tablename='$t' and not exists (select 1 from pg_constraint c where c.conindid = (quote_ident(i.schemaname)||'.'||quote_ident(i.indexname))::regclass)" </dev/null > "$L/$t.drop.sql"
-  [ -s "$L/$t.drop.sql" ] && docker exec -i fc_postgres psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q < "$L/$t.drop.sql"
-  zstd -dc "$f" | docker exec -i -e PGOPTIONS="-c session_replication_role=replica -c statement_timeout=0 -c synchronous_commit=off" fc_postgres psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q -c "COPY public.\"$t\" ($c) FROM STDIN"; rc=$?
+  [ -s "$L/$t.drop.sql" ] && docker exec -i "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q < "$L/$t.drop.sql"
+  zstd -dc "$f" | docker exec -i -e PGOPTIONS="-c session_replication_role=replica -c statement_timeout=0 -c synchronous_commit=off" "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q -c "COPY public.\"$t\" ($c) FROM STDIN"; rc=$?
   if [ $rc -eq 0 ]; then touch "$L/$t.loaded"; say "[load] $(ls "$L" | grep -c '\.loaded$')/$(wc -l < "$OUT/baseline_spec.tsv") :: $t $(( $(date +%s)-s0 ))s, elapsed $(( ($(date +%s)-T0)/60 )) min"
   else say "FAIL load $t rc=$rc"; fi
 done 3< "$OUT/baseline_spec.tsv"
 
 # Build the saved indexes, one statement per unit of work, with progress. The memory for a
 # build is a quarter of the database container's own limit, read from the container.
-MWM=$(docker exec fc_postgres sh -c 'c=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case "$c" in ""|max) c=$(awk "/MemTotal/{print \$2*1024}" /proc/meminfo);; esac; echo $((c/4/1048576))')
+MWM=$(docker exec "$PG_CONTAINER" sh -c 'c=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case "$c" in ""|max) c=$(awk "/MemTotal/{print \$2*1024}" /proc/meminfo);; esac; echo $((c/4/1048576))')
 [ "${MWM:-0}" -ge 64 ] 2>/dev/null || MWM=64
 tot=$(cat "$L"/*.indexes.sql 2>/dev/null | grep -c . || true); k=0
 say "INDEX start: $tot indexes to build, memory per build ${MWM} MB"
@@ -99,7 +136,7 @@ while IFS=$'\t' read -r n t c q <&3; do
     [ -n "$stmt" ] || continue
     k=$((k+1)); s0=$(date +%s)
     stmt_safe=$(printf '%s' "$stmt" | sed 's/^CREATE UNIQUE INDEX /CREATE UNIQUE INDEX IF NOT EXISTS /; s/^CREATE INDEX /CREATE INDEX IF NOT EXISTS /')
-    if printf 'set maintenance_work_mem = %s;\n%s\n' "'${MWM}MB'" "$stmt_safe" | docker exec -i -e PGOPTIONS="-c statement_timeout=0" fc_postgres psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q; then
+    if printf 'set maintenance_work_mem = %s;\n%s\n' "'${MWM}MB'" "$stmt_safe" | docker exec -i -e PGOPTIONS="-c statement_timeout=0" "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q; then
       say "[index] $k/$tot :: $t $(( $(date +%s)-s0 ))s, elapsed $(( ($(date +%s)-T0)/60 )) min"
     else ok=0; say "FAIL index on $t: $(printf '%s' "$stmt" | cut -c1-120)"; fi
   done 4< "$L/$t.indexes.sql"
@@ -128,4 +165,7 @@ done 3< "$L/fks.tsv"
 say "CHECK links: $(wc -l < "$L/fks.tsv") keys checked, $orph with orphan rows"
 
 say "FACTS: size $(PG "select pg_size_pretty(pg_database_size('$TARGET'))"); users $(PG "select count(*) from users"); jurisdictions $(PG "select count(*) from jurisdictions"); legislatures $(PG "select count(*) from legislatures"), all forming: $(PG "select count(*) filter (where status<>'forming') from legislatures") not forming; active maps $(PG "select count(*) from legislature_district_maps where status='active'"); districts $(PG "select count(*) from legislature_districts"); seats in districts $(PG "select coalesce(sum(seats),0) from legislature_districts"); executives $(PG "select count(*) from executives"); judiciaries $(PG "select count(*) from judiciaries"); audit entries $(PG "select count(*) from audit_log")"
-[ "$bad" = 0 ] && [ "$orph" = 0 ] && [ "$(ls "$L" | grep -c '\.loaded$')" = "$(wc -l < "$OUT/baseline_spec.tsv")" ] && say "LOAD DONE total $(( ($(date +%s)-T0)/60 )) min" || say "LOAD NOT CLEAN total $(( ($(date +%s)-T0)/60 )) min"
+if [ "$bad" = 0 ] && [ "$orph" = 0 ] && [ "$(ls "$L" | grep -c '\.loaded$')" = "$(wc -l < "$OUT/baseline_spec.tsv")" ]; then
+  say "LOAD DONE total $(( ($(date +%s)-T0)/60 )) min"; exit 0
+fi
+say "LOAD NOT CLEAN total $(( ($(date +%s)-T0)/60 )) min"; exit 4

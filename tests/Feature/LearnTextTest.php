@@ -90,13 +90,15 @@ class LearnTextTest extends TestCase
         return $rows;
     }
 
-    /** @return list<array{id: string, slug: string, parts: array<string, int>}> the guides of lib/assistantSetup.js */
+    /** @return list<array{id: string, slug: string, doc: string, parts: array<string, int>}> the guides of lib/assistantSetup.js */
     private function guides(): array
     {
-        preg_match_all("/\\{ id: '([a-z]+)', slug: '([a-z-]+)', need: (\\d+), steps: (\\d+), check: (\\d+), may: (\\d+), maynot: (\\d+),/", $this->source('resources/js/lib/assistantSetup.js'), $m, PREG_SET_ORDER);
+        preg_match_all("/\\{ id: '([a-z]+)', slug: '([a-z-]+)', need: (\\d+), steps: (\\d+), check: (\\d+), may: (\\d+), maynot: (\\d+),([^\\n]*)/", $this->source('resources/js/lib/assistantSetup.js'), $m, PREG_SET_ORDER);
         $guides = [];
         foreach ($m as $g) {
-            $guides[] = ['id' => $g[1], 'slug' => $g[2], 'parts' => ['need' => (int) $g[3], 'steps' => (int) $g[4], 'check' => (int) $g[5], 'may' => (int) $g[6], 'maynot' => (int) $g[7]]];
+            // A guide may name its own document (doc: '...'); the assistant guides live in docs/guides/assistant.
+            $doc = preg_match("/doc: '([^']+)'/", $g[8], $d) === 1 ? $d[1] : "docs/guides/assistant/{$g[1]}.md";
+            $guides[] = ['id' => $g[1], 'slug' => $g[2], 'doc' => $doc, 'parts' => ['need' => (int) $g[3], 'steps' => (int) $g[4], 'check' => (int) $g[5], 'may' => (int) $g[6], 'maynot' => (int) $g[7]]];
         }
 
         return $guides;
@@ -114,6 +116,13 @@ class LearnTextTest extends TestCase
     public function test_the_learn_page_serves_a_set_up_guide_address(): void
     {
         $this->get('/learn?guide=assistant-speaker')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Learn/LearnHome')->has('tracks'));
+    }
+
+    public function test_the_learn_page_serves_the_docker_guide_address(): void
+    {
+        $this->get('/learn?guide=docker')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('Learn/LearnHome')->has('tracks'));
     }
@@ -155,18 +164,21 @@ class LearnTextTest extends TestCase
     {
         $catalogue = $this->catalogue();
         $guides = $this->guides();
-        $this->assertSame(['app', 'tv', 'speaker', 'phone'], array_column($guides, 'id'));
+        $this->assertSame(['app', 'tv', 'speaker', 'phone', 'docker'], array_column($guides, 'id'));
+        // W-0770: the Docker guide opens at /learn?guide=docker and its document is pinned too.
+        $this->assertSame('docker', $guides[4]['slug']);
+        $this->assertSame('docs/guides/setup/docker.md', $guides[4]['doc']);
         foreach ($guides as $guide) {
             $this->assertPlainText($catalogue, "lrn_g_{$guide['id']}_title");
             $this->assertPlainText($catalogue, "lrn_g_{$guide['id']}_intro");
-            $doc = $this->source("docs/guides/assistant/{$guide['id']}.md");
+            $doc = $this->source($guide['doc']);
             $this->assertStringContainsString((string) $catalogue["lrn_g_{$guide['id']}_title"], $doc);
             foreach ($guide['parts'] as $part => $count) {
                 $this->assertGreaterThanOrEqual(2, $count, "Guide {$guide['id']} part {$part} is too short.");
                 for ($n = 1; $n <= $count; $n++) {
                     $key = "lrn_g_{$guide['id']}_{$part}_{$n}";
                     $this->assertPlainText($catalogue, $key);
-                    $this->assertStringContainsString((string) $catalogue[$key], $doc, "docs/guides/assistant/{$guide['id']}.md lacks {$key}.");
+                    $this->assertStringContainsString((string) $catalogue[$key], $doc, "{$guide['doc']} lacks {$key}.");
                 }
             }
         }

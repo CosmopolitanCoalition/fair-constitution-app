@@ -357,4 +357,32 @@ class NodeConnectTest extends TestCase
         $this->actingAs($op)->postJson('/node/connect/allow')->assertOk()->assertJsonPath('enabled', true);
         $this->assertNotSame('', $this->myKey());
     }
+
+    /**
+     * Lane join (W-0777): the address this node states to another node. A saved reach address wins
+     * over the settings file. With neither, the home-network address, then the application address.
+     * Never the host of the page request.
+     */
+    public function test_this_node_states_its_saved_reach_address(): void
+    {
+        Schema::dropIfExists('node_public_access');
+        (require base_path('database/migrations/2026_12_17_140000_create_node_public_access.php'))->up();
+        $connect = app(NodeConnect::class);
+        $this->assertSame('https://elm.example.test', $connect->view(true)['this_box']['address'], 'the settings file before a reach address is saved');
+
+        DB::table('node_public_access')->insert(['id' => (string) Str::uuid(), 'public_host' => 'reach.elm.example.org', 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertSame('https://reach.elm.example.org', $connect->view(true)['this_box']['address']);
+        $this->assertSame('https://reach.elm.example.org', $connect->chain(true)['this_box']);
+
+        DB::table('node_public_access')->delete();
+        config(['cga.federation_self_url' => '', 'cga.lan_url' => 'http://192.168.1.20:8080', 'app.url' => 'http://localhost']);
+        $this->assertSame('http://192.168.1.20:8080', $connect->view(true)['this_box']['address'], 'the home-network address, not localhost');
+
+        // With no home-network address, the application address, never the host of the page request.
+        config(['cga.lan_url' => '', 'app.url' => 'https://box.example.test']);
+        $this->app->instance('request', \Illuminate\Http\Request::create('http://page.example.test/setup/walk/S3.3'));
+        $this->assertSame('http://page.example.test', rtrim(url('/'), '/'), 'the page host is the request root here');
+        $this->assertSame('https://box.example.test', $connect->view(true)['this_box']['address']);
+        $this->assertSame('https://box.example.test', $connect->chain(true)['this_box']);
+    }
 }

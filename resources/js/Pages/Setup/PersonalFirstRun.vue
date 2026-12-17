@@ -220,10 +220,13 @@ const finish = () => send({}, { reload: true })
                         <p class="text-gray-400 mb-4">{{ t('c_personal.fno_owner_intro') }}</p>
                         <AccountFields v-model="account" :errors="errors" />
                     </template>
-                    <p v-if="context.secure" class="mt-3">
-                        <a href="/connections/security" target="_blank" rel="noopener" class="text-emerald-300 underline">{{ t('c_personal.frs_passkey_add') }}</a>
-                    </p>
-                    <p v-else class="mt-3 text-sm text-gray-500">{{ t('c_personal.frs_passkey_later') }}</p>
+                    <!-- A passkey belongs to an account: the line shows only when a person is signed in. -->
+                    <template v-if="owner">
+                        <p v-if="context.secure" class="mt-3">
+                            <a href="/connections/security" target="_blank" rel="noopener" class="text-emerald-300 underline">{{ t('c_personal.frs_passkey_add') }}</a>
+                        </p>
+                        <p v-else class="mt-3 text-sm text-gray-500">{{ t('c_personal.frs_passkey_later') }}</p>
+                    </template>
                 </div>
 
                 <div>

@@ -7,6 +7,9 @@
  *
  * The model is one object: { name, email, password, password_confirmation, timezone }.
  * An empty time zone starts from the guess of the browser. That guess is an input default, not a fact.
+ *
+ * Lane people (W-0778): emailKnown shows a plain notice under the email with a sign-in link. The
+ * page sets it only after the form came back saying the email is taken, so it tells nothing more.
  */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -18,6 +21,9 @@ const props = defineProps({
     // The label and the hint of the name field, when a page words them its own way.
     nameLabel: { type: String, default: null },
     nameHint: { type: String, default: null },
+    // Lane people (W-0778): true when the email already has an account on this box.
+    emailKnown: { type: Boolean, default: false },
+    signInHref: { type: String, default: '/login' },
 })
 const emit = defineEmits(['update:modelValue'])
 const { t } = useI18n()
@@ -73,6 +79,10 @@ const err = (key) => {
                     @input="set('email', $event.target.value)" />
             </template>
         </Field>
+        <p v-if="emailKnown" role="status" class="settings-notice">
+            {{ t('c_setuppeople.reg_taken') }}
+            <a :href="signInHref" class="prose-link">{{ t('c_setuppeople.reg_taken_sign_in') }}</a>
+        </p>
         <Field :label="t('c_personal.fno_owner_password')" :hint="t('c_personal.fno_owner_note')" :error="err('password')" required>
             <template #control="{ id, invalid, describedBy }">
                 <input :id="id" :value="modelValue.password" type="password" name="password" required minlength="8" autocomplete="new-password"

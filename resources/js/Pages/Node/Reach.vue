@@ -4,8 +4,10 @@
  * provider's dashboard, paste the token here, run two commands on the box, then check the address.
  * The token goes to the vault. The server never sends it back. Everyone else reads the status.
  */
-import { ref } from 'vue';
+import { reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useSetupSubmit } from '@/composables/useSetupSubmit';
+import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -16,6 +18,9 @@ const props = defineProps({
     service_url: String, check_path: String, token_file: String, commands: Object,
     // first-run-links (W-0613): the address this node gives other nodes.
     stated_address: String,
+    // Setup flow S5.1 (W-0781): the step part, its choices, what needs a secure address, and the step prop.
+    part: { type: String, default: '' }, choices: { type: Array, default: () => [] }, needs: { type: Array, default: () => [] },
+    secure: { type: Boolean, default: false }, setup: { type: Object, default: null },
 });
 const { t } = useI18n();
 const state = ref({ ...props });
@@ -41,6 +46,12 @@ const check = () => call('POST', '/check', null, '');
 const when = v => (v ? new Date(v).toLocaleString() : '');
 const statuses = ['reachable', 'wrong_host', 'certificate', 'not_reachable', 'refused', 'no_address'];
 const statusKey = s => (statuses.includes(s) ? s : 'not_reachable');
+
+/* Setup flow S5.1: one choice, then the address and the token when the choice needs them. Saved through the step. */
+const step = reactive({ choice: props.host ? (props.method || 'tunnel') : 'later', host: props.host || '', token: '' });
+const { busy: stepBusy, error: stepError, errors: stepErrors, send } = useSetupSubmit(() => props.setup, t);
+const isSecure = () => (props.setup?.context ? !!props.setup.context.secure : props.secure);
+const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { choice: step.choice, host: step.host, token: step.token || null });
 </script>
 
 <template>
@@ -50,6 +61,33 @@ const statusKey = s => (statuses.includes(s) ? s : 'not_reachable');
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
         <p v-if="!state.ready" role="status" class="settings-notice">{{ t('c_personal.tun_not_ready') }}</p>
 
+        <!-- Setup flow S5.1 (W-0781): reach from outside the home, as one question. -->
+        <section v-if="part === 'reach' && setup" class="app-setting-card" aria-labelledby="tun-setup">
+            <h2 id="tun-setup">{{ t('c_setupconnect.reach_ask') }}</h2>
+            <p class="muted">{{ isSecure() ? t('c_setupconnect.reach_now_secure') : t('c_setupconnect.reach_now_plain') }}</p>
+            <form class="tun-form" @submit.prevent="saveStep">
+                <RadioGroup v-model="step.choice" name="reach-choice" :label="t('c_setupconnect.reach_t')" :options="choices.map(c => ({ value: c, label: t(`c_setupconnect.reach_${c}`) }))" />
+                <template v-if="step.choice !== 'later'">
+                    <Field :label="t('c_setupconnect.reach_host')" :hint="t('c_setupconnect.reach_host_hint')" :error="stepErrors.host?.[0]">
+                        <template #control="{ id, describedBy }"><input :id="id" v-model="step.host" :aria-describedby="describedBy" class="field-input" type="text" required maxlength="300" autocomplete="off" spellcheck="false"></template>
+                    </Field>
+                    <Field v-if="step.choice === 'tunnel'" :label="t('c_setupconnect.reach_token')" :hint="t('c_setupconnect.reach_token_hint')" :error="stepErrors.token?.[0]">
+                        <template #control="{ id, describedBy }"><textarea :id="id" v-model="step.token" :aria-describedby="describedBy" class="field-input" rows="3" maxlength="6000" autocomplete="off" spellcheck="false"></textarea></template>
+                    </Field>
+                    <p v-if="step.choice === 'tunnel'" class="muted">{{ t('c_setupconnect.reach_runner_note') }}</p>
+                </template>
+                <h3>{{ t('c_setupconnect.reach_needs_t') }}</h3>
+                <ul class="tun-list"><li v-for="n in needs" :key="n">{{ t(`c_setupconnect.reach_need_${n}`) }}</li></ul>
+                <div class="cluster">
+                    <a v-if="setup.back_url" class="btn btn--secondary" :href="setup.back_url">{{ t('c_setupconnect.back') }}</a>
+                    <Btn type="submit" variant="primary" :disabled="stepBusy">{{ t('c_setupconnect.continue') }}</Btn>
+                </div>
+                <p v-if="stepError" role="alert" class="field-error">{{ stepError }}</p>
+            </form>
+        </section>
+
+        <!-- The management page body. A step part shows the step form only, so a rehearsal cannot save through /node/reach. -->
+        <template v-if="!part">
         <section class="app-setting-card" aria-labelledby="tun-now">
             <h3 id="tun-now">{{ t('c_personal.tun_now_title') }}</h3>
             <p v-if="!state.host">{{ t('c_personal.tun_now_none') }}</p>
@@ -147,6 +185,7 @@ const statusKey = s => (statuses.includes(s) ? s : 'not_reachable');
                     <p v-if="state.checked.detail" class="muted">{{ t('c_personal.tun_answer_code_fmt', { code: state.checked.detail }) }}</p>
                 </div>
             </section>
+        </template>
         </template>
     </NodeFrame>
 </template>

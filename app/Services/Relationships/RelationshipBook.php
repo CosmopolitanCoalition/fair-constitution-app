@@ -90,7 +90,7 @@ class RelationshipBook
         if (! Schema::hasTable('relationship_invites') || ! Schema::hasTable('invites')) {
             return 'Invite links are not set up on this node yet.';
         }
-        if ((string) config('cga.registration', 'open') === 'closed') {
+        if (\App\Support\RegistrationGate::mode() === 'closed') {
             return 'This node does not take new accounts. The operator of the node makes the account first.';
         }
         $name = mb_substr(trim((string) $name), 0, 120);

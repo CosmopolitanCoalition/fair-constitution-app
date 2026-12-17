@@ -109,11 +109,35 @@ function classFile(className) {
     return existsSync(path.join(ROOT, rel)) ? rel : null;
 }
 
+/**
+ * Setup flow (W-0790): the component of a setup step page. /setup/walk/{step} renders the
+ * component its step handler names (app/Services/Setup/Steps/<slug>.php, component()), either as
+ * a string or as a class constant COMPONENT of a handler of the same folder.
+ */
+export function stepComponent(step) {
+    const slug = String(step).replace('.', '_');
+    const rel = `app/Services/Setup/Steps/${slug}.php`;
+    if (!/^[A-Za-z0-9_]+$/.test(slug) || !existsSync(path.join(ROOT, rel))) return null;
+    const body = methodBody(read(rel), 'component') ?? '';
+    const literal = body.match(/return\s+'([^']+)'/);
+    if (literal) return literal[1];
+    const constant = body.match(/return\s+(?:self|static|([A-Za-z0-9_]+))::COMPONENT/);
+    if (!constant) return null;
+    const owner = constant[1] ? `app/Services/Setup/Steps/${constant[1]}.php` : rel;
+    if (!existsSync(path.join(ROOT, owner))) return null;
+    return read(owner).match(/const\s+COMPONENT\s*=\s*'([^']+)'/)?.[1] ?? null;
+}
+
 /** What one route renders: the Inertia component and the surface id, when the method names them. */
-export function routeTarget(route) {
+export function routeTarget(route, href = null) {
     const file = classFile(route.controller);
     if (!file || !route.method) return { component: null, surface: null, file };
     const source = read(file);
+    // The real page of one setup step: the handler of the step names the component.
+    if (route.controller === 'App\\Http\\Controllers\\Setup\\StepController' && href) {
+        const step = pathOf(href).split('/').pop();
+        return { component: stepComponent(step), surface: null, file };
+    }
     let body = methodBody(source, route.method) ?? '';
     // Follow the helpers of the same class that the method calls, one level deep.
     for (const call of body.matchAll(/\$this->([A-Za-z0-9_]+)\(/g)) {
@@ -141,12 +165,26 @@ export function routesByAddress() {
     return routeCache;
 }
 
+/**
+ * The setup route whose address has parameters (/setup/walk/{step}, /setup/stage/{id}) and
+ * matches a path, or null. It is read only when no route has the exact address.
+ */
+export function routeForPattern(routes, address) {
+    for (const [pattern, route] of routes) {
+        // Only the setup pages: their step and stage addresses carry the step id.
+        if (!pattern.includes('{') || !pattern.startsWith('/setup/')) continue;
+        const re = new RegExp('^' + pattern.split('/').map((part) => (/^\{[^}]+\}$/.test(part) ? '[^/]+' : part.replace(/[.*+?^$()|[\]\\]/g, '\\$&'))).join('/') + '$');
+        if (re.test(address)) return route;
+    }
+    return null;
+}
+
 /** One row per page of the registry that has an address: id, href, area, and where its Learn text comes from. */
 export function learnCoverage() {
     const routes = routesByAddress();
     return PAGES.filter((page) => page.href && page.href.startsWith('/')).map((page) => {
-        const route = routes.get(pathOf(page.href)) ?? null;
-        const target = route ? routeTarget(route) : { component: null, surface: null, file: null };
+        const route = routes.get(pathOf(page.href)) ?? routeForPattern(routes, pathOf(page.href));
+        const target = route ? routeTarget(route, page.href) : { component: null, surface: null, file: null };
         let source = null;
         if (PAGE_LEARN[page.id]) source = 'page';
         else if (target.surface && EDUCATION_BY_SURFACE[target.surface]) source = 'surface:' + target.surface;

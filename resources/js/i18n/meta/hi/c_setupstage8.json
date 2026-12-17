@@ -1,0 +1,438 @@
+{
+  "back": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "checkin_confirmed": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "checkin_days": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "checkin_left": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "checkin_none": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "checkin_place": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "checkin_ready": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "checkin_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_chambers": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_downloads": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_empty": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_learn": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_maps": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_open": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_parked": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_parked_link": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_people": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_places": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_ready": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_running": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_running_back": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "data_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_address": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_address_label": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_chain": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_consent": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_declare": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_done": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_elsewhere": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_intro": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_locate": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_no_place": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_page": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_rule_instant": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_rule_window": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_search": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_search_label": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_waiting": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_wake": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "home_wallet": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "host_approve": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "host_approve_note": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "host_intro": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "host_open": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "host_open_note": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "host_queue": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "host_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "host_waiting": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "learn_open": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "next": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "roles_all": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "roles_closed": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "roles_console": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "roles_governed": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "roles_intro": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "roles_needs_setup": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "roles_on": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "roles_owner": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "roles_owner_note": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "roles_save": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "roles_skip": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "roles_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_appointment_years": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_district_seats": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_election_interval_months": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_emergency_days": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_initiative_petition_threshold_pct": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_judges": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_judiciary_is_elected": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_meeting_days": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_quorum": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_residency_confirmation_days": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_supermajority": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_type_b_seats_per_child": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rule_voting": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rules_amendable": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rules_change": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rules_closed": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rules_hard": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rules_intro": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rules_keep": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rules_kept": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rules_locked": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rules_no": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rules_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rules_yes": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "save": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "saving": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "skip": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "stage": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_courts_intro": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_courts_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_deeper": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_elections_intro": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_elections_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_finish": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_market": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_money": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_next": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_open": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_page": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_place_intro": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_place_none": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_place_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_place_yours": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_room": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_room_link": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "walk_title": {
+    "status": "machine",
+    "provider": "nllb"
+  }
+}

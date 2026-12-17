@@ -34,6 +34,15 @@ app sends; the commands it runs are fixed words in PREPARE, and an unknown name 
 
 Setup flow W-0771: get-started.sh installs this script as the system service
 cga-bundle-supervisor.service (--report-every 60), after one Y/n question.
+
+Lane mapserve (W-0794) adds one fixed host action, baseline_load. The map data page records a
+fetched map baseline; this step takes it through `php artisan baseline:host claim`, runs
+scripts/baseline/load_baseline.sh with FRESH=1 on the baseline folder (CGA_BASELINE_DIR, a folder
+under storage/app), asks `baseline:host status <id>` while the load runs and ends the program when
+the operator stopped it, then closes the run with `baseline:host report <id>`. The claim answer is
+an id and the fixed action name; the command line and its environment are fixed words, the folder
+from the host's own .env, and the container prefix. The load runs beside the watch loop, so
+bundle requests are still carried out while it runs.
 """
 from __future__ import annotations
 
@@ -41,6 +50,7 @@ import argparse
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -66,6 +76,13 @@ PREPARE = {
     ],
 }
 FOLDER = re.compile(r"^storage/app/[a-z0-9_-]{1,40}$")
+# Lane mapserve (W-0794): the fixed host actions for the map baseline, by name. Fixed words only.
+BASELINE_ACTIONS = {
+    "baseline_load": ["bash", "scripts/baseline/load_baseline.sh"],
+}
+BASELINE_DEFAULT_FOLDER = "storage/app/baseline"
+UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+BASELINE_POLL_SECONDS = 10
 
 
 def run(cmd: list[str], check: bool = False, timeout: int = 600) -> subprocess.CompletedProcess:
@@ -81,15 +98,170 @@ def artisan(args: list[str], runner=run) -> str:
     return r.stdout.strip()
 
 
-def prefix() -> str:
-    """The container name prefix: from the environment, then from .env, then the default."""
-    value = os.environ.get("CONTAINER_PREFIX", "")
+def env_value(name: str) -> str:
+    """One setting: from the environment, then from the host's .env, else empty."""
+    value = os.environ.get(name, "")
     env = REPO_ROOT / ".env"
     if not value and env.is_file():
         for line in env.read_text(errors="replace").splitlines():
-            if line.startswith("CONTAINER_PREFIX="):
+            if line.startswith(name + "="):
                 value = line.split("=", 1)[1].strip().strip('"').strip("'")
-    return value or "fc"
+    return value
+
+
+def prefix() -> str:
+    """The container name prefix: from the environment, then from .env, then the default."""
+    return env_value("CONTAINER_PREFIX") or "fc"
+
+
+def baseline_folder() -> str:
+    """The baseline folder, relative to the application folder. Only a folder under storage/app is
+    taken from the settings; any other value gives the default. config/cga/baseline.php applies
+    the same rule, so the app and this step read the same folder. A value that is not taken is
+    named on stderr."""
+    value = env_value("CGA_BASELINE_DIR").strip().rstrip("/")
+    if FOLDER.match(value):
+        return value
+    if value:
+        print(f"[WARN] CGA_BASELINE_DIR {value[:80]!r} is not one folder under storage/app; "
+              f"the app and this step both use {BASELINE_DEFAULT_FOLDER}", file=sys.stderr)
+    return BASELINE_DEFAULT_FOLDER
+
+
+def baseline_environment() -> dict:
+    """The fixed environment of the load: a fresh-box load of the baseline folder into the
+    database of this box, with the container names of this box."""
+    p = prefix()
+    if not NAME.match(p):
+        p = "fc"
+    return {
+        "FRESH": "1",
+        "B": str(REPO_ROOT / baseline_folder()),
+        "PG_CONTAINER": f"{p}_postgres",
+        "APP_CONTAINER": f"{p}_app",
+    }
+
+
+def baseline_command(action: str) -> list[str]:
+    """The fixed command of one baseline action. An unknown name is refused."""
+    if action not in BASELINE_ACTIONS:
+        raise ValueError(f"the baseline action {str(action)[:40]!r} is not known on this host")
+    return list(BASELINE_ACTIONS[action])
+
+
+def last_log_line(folder: Path) -> str:
+    """The last line of the load log, without its date, for the report."""
+    log = folder / "load.log"
+    if not log.is_file():
+        return ""
+    lines = [ln.strip() for ln in log.read_text(errors="replace").splitlines() if ln.strip()]
+    if not lines:
+        return ""
+    line = lines[-1]
+    return re.sub(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} ", "", line)[:200]
+
+
+def kill_group(proc) -> None:
+    """Ends the load program and every program it started."""
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except (AttributeError, OSError):
+        proc.terminate()
+
+
+class BaselineLoad:
+    """Carries out the fixed baseline_load action beside the watch loop. One load at a time."""
+
+    def __init__(self, runner=run, spawn=None, kill=kill_group, clock=time.time, poll_seconds: float = BASELINE_POLL_SECONDS):
+        self.runner = runner
+        self.spawn = spawn or self._spawn
+        self.kill = kill
+        self.clock = clock
+        self.poll_seconds = poll_seconds
+        self.current = None  # {"id", "proc", "stopped", "polled"}
+
+    @staticmethod
+    def _spawn(cmd: list[str], env: dict):
+        return subprocess.Popen(cmd, cwd=str(REPO_ROOT), env={**os.environ, **env}, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+    def report(self, request_id: str, ok: bool, message: str) -> None:
+        args = ["baseline:host", "report", request_id, f"--message={message[:300]}"]
+        if not ok:
+            args.append("--failed")
+        try:
+            artisan(args, self.runner)
+        except Exception as e:
+            print(f"[FAIL] the baseline report could not be stored: {e}", file=sys.stderr)
+
+    def start(self, dry_run: bool = False) -> bool:
+        """Takes one fetched baseline and starts its load. False when none waits or one runs."""
+        if self.current is not None:
+            return False
+        if dry_run:
+            print("[dry-run] baseline_load:", " ".join(f"{k}={v}" for k, v in baseline_environment().items()), " ".join(baseline_command("baseline_load")))
+            return False
+        out = artisan(["baseline:host", "claim"], self.runner)
+        try:
+            plan = json.loads(out.splitlines()[-1] if out else "{}")
+        except ValueError:
+            plan = {}
+        if not plan:
+            return False
+        request_id = str(plan.get("id", ""))
+        if not UUID.match(request_id):
+            print("[FAIL] the baseline claim named no valid id", file=sys.stderr)
+            return True
+        try:
+            cmd = baseline_command(str(plan.get("action", "")))
+        except ValueError as e:
+            print(f"[FAIL] {e}", file=sys.stderr)
+            self.report(request_id, False, str(e))
+            return True
+        env = baseline_environment()
+        print("[..] baseline_load:", " ".join(cmd))
+        try:
+            proc = self.spawn(cmd, env)
+        except Exception as e:
+            self.report(request_id, False, f"the load did not start: {e}")
+            return True
+        self.current = {"id": request_id, "proc": proc, "stopped": False, "polled": self.clock()}
+        return True
+
+    def tick(self) -> bool:
+        """Checks the running load. True while it runs."""
+        cur = self.current
+        if cur is None:
+            return False
+        rc = cur["proc"].poll()
+        if rc is None and not cur["stopped"] and self.clock() - cur["polled"] >= self.poll_seconds:
+            cur["polled"] = self.clock()
+            try:
+                status = json.loads(artisan(["baseline:host", "status", cur["id"]], self.runner).splitlines()[-1])
+            except Exception:
+                status = {}
+            if status.get("stop") is True:
+                print("[..] baseline_load: stopped by the operator")
+                cur["stopped"] = True
+                self.kill(cur["proc"])
+                cur["proc"].wait()
+                rc = cur["proc"].poll()
+        if rc is None:
+            return True
+        self.current = None
+        if cur["stopped"]:
+            self.report(cur["id"], False, "Stopped by the operator.")
+        elif rc == 0:
+            self.report(cur["id"], True, "Loaded.")
+        else:
+            line = last_log_line(Path(baseline_environment()["B"]))
+            self.report(cur["id"], False, f"exit {rc}: {line}" if line else f"exit {rc}")
+        print(f"[{'ok' if rc == 0 and not cur['stopped'] else 'FAIL'}] baseline_load ended, exit {rc}")
+        return False
+
+    def run_to_end(self, sleep=time.sleep) -> None:
+        while self.tick():
+            sleep(1)
 
 
 def checked_plan(plan: dict) -> dict:
@@ -262,9 +434,15 @@ def main() -> int:
     args = ap.parse_args()
 
     print(f"[bundle-supervisor] repo={REPO_ROOT} dry_run={args.dry_run}")
+    baseline = BaselineLoad()
     if args.once:
         if not consume_one(dry_run=args.dry_run):
             print("[bundle-supervisor] nothing waits")
+        try:
+            if baseline.start(dry_run=args.dry_run):
+                baseline.run_to_end()
+        except Exception as e:
+            print(f"[FAIL] {e}", file=sys.stderr)
         if args.report_every > 0:
             report_all(dry_run=args.dry_run)
         return 0
@@ -276,6 +454,9 @@ def main() -> int:
             try:
                 while consume_one(dry_run=args.dry_run):
                     pass
+                # The map baseline load runs beside the loop; a running load is only checked.
+                if not baseline.tick() and not args.dry_run:
+                    baseline.start()
                 if args.report_every > 0 and time.time() - last_report >= args.report_every * 60:
                     report_all(dry_run=args.dry_run)
                     last_report = time.time()

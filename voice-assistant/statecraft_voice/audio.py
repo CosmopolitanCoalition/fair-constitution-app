@@ -13,7 +13,10 @@ import wave
 from . import wyoming
 from .config import STATE_DIR, asset, settings
 
-ENV = dict(os.environ, PULSE_SERVER="unix:/run/user/%d/pulse/native" % os.getuid(), XDG_RUNTIME_DIR="/run/user/%d" % os.getuid())
+# The PipeWire session of the account that runs the loop. A box with no desktop keeps it up by linger
+# (scripts/install/room-headless.sh). A system with no user ids (a test on Windows) reads uid 0.
+_UID = os.getuid() if hasattr(os, "getuid") else 0
+ENV = dict(os.environ, PULSE_SERVER="unix:/run/user/%d/pulse/native" % _UID, XDG_RUNTIME_DIR="/run/user/%d" % _UID)
 SPEAK_WAV = os.path.join(STATE_DIR, "speak.wav")
 SPEAK_PID = os.path.join(STATE_DIR, "speak.pid")
 CHIME = asset("sounds", "wake_word_triggered.flac")
@@ -105,6 +108,16 @@ def stop_speech():
             pass
 
 
+def _sent(kind, text):
+    """One log line when a sentence goes to the speaker. kind "answer" marks the answer of a request,
+    which the room proof (scripts/ops/room_proof.sh) counts. The line holds a count of words only."""
+    n = len(text.split())
+    if kind == "answer":
+        print("answer sent to the speaker: %d words" % n, flush=True)
+    else:
+        print("speech sent to the speaker: %d words" % n, flush=True)
+
+
 def play_wav(wav):
     """Lane voice-satellite (W-0726): plays the bytes of a WAV file through the player's input.
     Nothing is written to disk but the player's process id, which stop_speech reads."""
@@ -126,8 +139,9 @@ def play_wav(wav):
             pass
 
 
-def speak(text, voice=None):
-    """Says the text. voice is the voice of the brain that answered (brain-voices lane, W-0732), or None."""
+def speak(text, voice=None, kind=""):
+    """Says the text. voice is the voice of the brain that answered (brain-voices lane, W-0732), or None.
+    kind is "answer" for the answer of a request, else empty (see _sent)."""
     t = plain(text)
     if not t:
         return
@@ -142,6 +156,7 @@ def speak(text, voice=None):
                 if wav:
                     with _PLAY:
                         if _PENDING["stop"] <= t0:
+                            _sent(kind, t)
                             play_wav(wav)
                 return
             try:
@@ -161,6 +176,7 @@ def speak(text, voice=None):
                     w.setsampwidth(fmt.get("width", 2))
                     w.setframerate(fmt.get("rate", 22050))
                     w.writeframes(pcm)
+                _sent(kind, t)
                 pr = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", SPEAK_WAV], env=play_env())
                 try:
                     with open(SPEAK_PID, "w") as f:

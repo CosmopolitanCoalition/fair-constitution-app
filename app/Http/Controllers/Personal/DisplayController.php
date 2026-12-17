@@ -103,6 +103,8 @@ class DisplayController extends Controller
         $this->kiosk($r);
         $household = $this->display->household($r);
         abort_unless($this->display->canUnlock($household), 422, 'Nobody in the household has a display PIN or a passkey yet. Set one first, so the display can be unlocked after the guest.');
+        // Setup flow S5.2a (W-0781): the household head may say no to screen guests.
+        abort_unless(\App\Support\BoxChoices::screenGuests($household), 403, 'This household does not let screen guests use its screens.');
         $this->display->enterGuest($r);
 
         return response()->json(['redirect' => '/display/guest']);
@@ -224,6 +226,8 @@ class DisplayController extends Controller
 
         return [
             'kiosk' => $kiosk, 'mode' => $mode,
+            // Setup flow S5.2a (W-0781): the guest button shows only when the household takes screen guests.
+            'guests_allowed' => ! $kiosk || \App\Support\BoxChoices::screenGuests($this->display->household($r)),
             // A display a PIN opened is limited. The person can sign in fully with their passkey.
             'limited' => $mode === null && DisplaySession::openedByPin($r),
             // While the display is locked or with a guest, nobody is "the current person".

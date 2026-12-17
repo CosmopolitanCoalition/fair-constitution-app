@@ -52,6 +52,8 @@ import CmdBar from '@/Components/ShellV2/CmdBar.vue';
 import AssistantDrawer from '@/Components/Node/AssistantDrawer.vue';
 import MenuNav from '@/Components/ShellV2/MenuNav.vue';
 import TourBar from '@/Components/ShellV2/TourBar.vue';
+// Setup flow S1.5 (W-0776): the 'Finish getting started' bar on every signed-in page.
+import FinishStartedBar from '@/Components/Setup/FinishStartedBar.vue';
 import { useCarVoice } from '@/Layouts/carVoice.js';
 import { isBarForm, menuForm } from '@/Layouts/shellMenu.js';
 import { startDeviceMode, useDeviceMode } from '@/lib/deviceMode.js';
@@ -412,6 +414,7 @@ onBeforeUnmount(() => {
             <Player />
             <div v-if="!lean" class="shell-banners" style="flex-shrink: 0">
                 <SchemaUpdateBanner />
+                <FinishStartedBar v-if="user" :url="page.url" :person="String(user.id)" />
                 <DemoSessionBanner />
                 <SimulationBanner />
                 <EmergencyBanner :emergencies="activeEmergencies" />

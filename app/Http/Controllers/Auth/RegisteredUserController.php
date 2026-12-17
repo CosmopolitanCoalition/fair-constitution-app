@@ -96,16 +96,17 @@ class RegisteredUserController extends Controller
 
         // Redeem a pending invite (attribution) before honoring the destination — so a friend who
         // arrived via /i/{token} both gets credited to their inviter AND lands where they were headed.
-        $this->redeemPendingInvite($request, $user);
+        $this->redeemPendingInvite($request, $user, true);
 
         // Lane node-mail (W-0683): a new address gets a confirmation mail when the node can send mail. Sign-up never waits for it.
         rescue(fn () => app(\App\Services\NodeMail\AddressConfirmation::class)->send($user), null, false);
 
         // W-0593: the one home page is the default landing, but a carried destination (invite or auth-bounce) wins.
-        // W-0519: when the operator shares the assistant with new people, the first page introduces it.
+        // W-0776: the first page is setup step S1.5, getting to know you. A carried destination still wins:
+        // the 'Finish getting started' bar on that page (FinishStartedBar.vue) leads to S1.5.
         $landing = \App\Support\HomePage::PATH;
         try {
-            $landing = app(\App\Services\Assistant\NodeAssistant::class)->offersFirstStep() ? '/node/assistant/start' : \App\Support\HomePage::PATH;
+            $landing = app(\App\Services\Assistant\NodeAssistant::class)->offersFirstStep() ? \App\Support\SetupRun::STEP_PATH.'S1.5' : \App\Support\HomePage::PATH;
         } catch (\Throwable) {
             // The account exists. A missing assistant setting never stops the sign-up.
         }

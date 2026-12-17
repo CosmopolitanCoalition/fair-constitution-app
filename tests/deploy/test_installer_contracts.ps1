@@ -349,6 +349,84 @@ $rc = Invoke-Case $ws @{ PgFails = 0; Resume = 0; Join = 0; MatrixSetup = 1; Bun
 AssertCount "one key line, not two" (Join-Path $ws '.env') "CGA_IMPERSONATION=" 1
 Remove-Item -Recurse -Force $ws
 
+# (9) get-started.ps1 memory plan (setup flow wave V2): the profile from facts and the ordered
+# allocator, the same rule as get-started.sh. Only Configure-HostMemory runs; Docker, .env and
+# the output are in-memory stubs.
+Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, allocator, floor stop =="
+& {
+  $gs = Join-Path $repo 'get-started.ps1'
+  $pe = $null; $tk = $null
+  $ast = [System.Management.Automation.Language.Parser]::ParseFile($gs, [ref]$tk, [ref]$pe)
+  if ($pe.Count) { Fail "get-started.ps1 parses"; return }
+  $fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Configure-HostMemory' }, $true)
+  . ([scriptblock]::Create($fn.Extent.Text))
+  function Get-EnvValue($key) { if ($script:mset.ContainsKey($key)) { return [string]$script:mset[$key] }; return '' }
+  function Set-EnvValue($key, $value) { $script:mset[$key] = [string]$value }
+  function Say($m) { $script:mout += "$m`n" }
+  function docker {
+    $a = $args -join ' '
+    if ($a -eq 'info --format {{.MemTotal}}') { return [long]$script:mhost * 1MB }
+    if ($a -eq 'info --format {{.NCPU}}') { return 4 }
+    if ($a -like '*psql*') { if ($script:mfacts) { return $script:mfacts } ; throw 'no database' }
+    return $null
+  }
+  function Invoke-Mem($hostMb, $settings, $facts) {
+    $script:mhost = $hostMb; $script:mset = $settings; $script:mfacts = $facts; $script:mout = ''
+    $script:merr = ''
+    Push-Location $repo
+    try { Configure-HostMemory } catch { $script:merr = "$_" } finally { Pop-Location }
+  }
+  function Get-CapSum {
+    $sum = 0
+    foreach ($k in 'POSTGRES_MEM_LIMIT','MEM_HORIZON','MEM_APP','ETL_MEM_LIMIT','MEM_REDIS_CACHE','MEM_REDIS_QUEUE','MEM_MATRIX','MEM_SCHEDULER','MEM_MAS','MEM_NGINX') {
+      $sum += [int](($script:mset[$k]) -replace '[^0-9]', '')
+    }
+    return $sum
+  }
+  $loaded = @('db=ok', 'db_mb=30000', 'map_rows=1', 'map_accepted=1', 'geodata_work=0', 'mapping_work=0', 'node_kind=full', 'joined=0')
+  $geo    = @('db=ok', 'db_mb=40', 'map_rows=0', 'map_accepted=0', 'geodata_work=1', 'mapping_work=0', 'node_kind=', 'joined=0')
+
+  # 9a: the reported fault state. Map loaded, autoscale_runs empty: serving, not geodata.
+  Invoke-Mem 7900 @{} $loaded
+  if ($script:mset.CGA_MEM_PROFILE -eq 'serving' -and $script:mset.CGA_MEM_PROFILE_AUTO -eq 'serving') { Pass "9a map loaded -> serving" } else { Fail "9a map loaded gave '$($script:mset.CGA_MEM_PROFILE)'" }
+  $pg = [int]($script:mset.POSTGRES_MEM_LIMIT -replace '[^0-9]', ''); $sc = [int]($script:mset.MEM_SCHEDULER -replace '[^0-9]', '')
+  if ($pg -gt $sc) { Pass "9a database cap $pg > clock cap $sc" } else { Fail "9a database cap $pg is not above the clock cap $sc" }
+  if ((Get-CapSum) -le [int](7900 * 80 / 100)) { Pass "9a caps fit the budget" } else { Fail "9a caps $(Get-CapSum) exceed the budget" }
+  if ($script:mset.DERIVED_DB_MB -eq '30000' -and $script:mset.CGA_MAP_LOADED -eq '1') { Pass "9a facts stored" } else { Fail "9a facts not stored" }
+
+  # 9b: geodata work on a home box leads.
+  Invoke-Mem 15988 @{} $geo
+  if ($script:mset.CGA_MEM_PROFILE -eq 'geodata') { Pass "9b geodata work -> geodata" } else { Fail "9b gave '$($script:mset.CGA_MEM_PROFILE)'" }
+
+  # 9c: a public box stays serving while geodata work runs (the deploy.sh serving rule).
+  Invoke-Mem 15988 @{ COMPOSE_FILE = 'docker-compose.yml:docker-compose.public.yml'; CGA_MEM_PROFILE = 'serving'; CGA_MEM_PROFILE_AUTO = 'serving' } $geo
+  if ($script:mset.CGA_MEM_PROFILE -eq 'serving' -and $script:mout -like '*public address*') { Pass "9c public box -> serving" } else { Fail "9c public box gave '$($script:mset.CGA_MEM_PROFILE)'" }
+
+  # 9d: an operator pin stays.
+  Invoke-Mem 15988 @{ CGA_MEM_PROFILE = 'mapping'; CGA_MEM_PROFILE_AUTO = 'serving' } $loaded
+  if ($script:mset.CGA_MEM_PROFILE -eq 'mapping' -and $script:mset.CGA_MEM_PROFILE_AUTO -eq 'serving') { Pass "9d operator pin kept" } else { Fail "9d pin gave '$($script:mset.CGA_MEM_PROFILE)'" }
+
+  # 9e: no database answer and no earlier profile: provisional, from the stored facts.
+  Invoke-Mem 7900 @{} $null
+  if ($script:mset.CGA_MEM_PROFILE_PROVISIONAL -eq '1' -and $script:mout -like '*provisional*') { Pass "9e provisional profile" } else { Fail "9e provisional mark '$($script:mset.CGA_MEM_PROFILE_PROVISIONAL)'" }
+
+  # 9f: the floors do not fit a 4 GB board: a plain stop, no memory limit written.
+  Invoke-Mem 3790 @{} $loaded
+  if ($script:merr -like '*too small for the full install*' -and -not $script:mset.ContainsKey('MEM_HORIZON')) { Pass "9f floor stop, no cap written" } else { Fail "9f floor stop: '$($script:merr)'" }
+  # 9f2: the same board, installed full by an earlier run (the ledger names its host): no stop.
+  # The caps share the budget in proportion to the floors, and the total stays in the budget.
+  Invoke-Mem 3790 @{ DERIVED_HOST_MB = '3790'; COMPOSE_FILE = 'docker-compose.yml:docker-compose.public.yml' } $loaded
+  if ($script:merr -eq '' -and $script:mset.ContainsKey('MEM_HORIZON') -and $script:mout -like '*keeps running*') { Pass "9f2 installed box keeps running" } else { Fail "9f2 installed box: '$($script:merr)'" }
+  if ((Get-CapSum) -le [int](3790 * 80 / 100)) { Pass "9f2 caps fit the budget" } else { Fail "9f2 caps $(Get-CapSum) exceed the budget" }
+
+  # 9g: caps never pass the budget and never fall under a floor, over the host sizes that run.
+  foreach ($h in 7800, 7937, 15988, 32090, 64300) {
+    Invoke-Mem $h @{} $loaded
+    $hz = [int]($script:mset.MEM_HORIZON -replace '[^0-9]', ''); $rq = [int]($script:mset.MEM_REDIS_QUEUE -replace '[^0-9]', '')
+    if ($script:merr -eq '' -and (Get-CapSum) -le [int]($h * 80 / 100) -and $rq -ge 240 -and $hz -gt 0) { Pass "9g $h MB fits" } else { Fail "9g $h MB: caps $(Get-CapSum), error '$($script:merr)'" }
+  }
+}
+
 Write-Host ""
 if ($script:fails -eq 0) {
   Write-Host "ALL INSTALLER CONTRACT CASES PASSED (pwsh)"

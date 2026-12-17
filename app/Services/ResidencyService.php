@@ -461,21 +461,34 @@ class ResidencyService implements ResidencyHandlerDelegate
             return 0;
         }
 
+        return $this->windowFor((string) $claim->jurisdiction_id);
+    }
+
+    /**
+     * The confirmation window of a place: own constitutional_settings row → planet (adm 0) row →
+     * code default. A null place reads the planet row: the rule of the box before any claim.
+     */
+    private function windowFor(?string $jurisdictionId): int
+    {
         // Lane settings-reach (W-0709): a place that never amended the window reads
         // its nearest amending ancestor, not the import default on its own row.
+        $planetId = fn () => DB::table('jurisdictions')->where('adm_level', 0)->whereNull('deleted_at')->orderBy('created_at')->value('id');
         if (\App\Services\Settings\SettingReach::active()) {
-            $reached = app(\App\Services\Settings\SettingReach::class)
-                ->resolve((string) $claim->jurisdiction_id, 'residency_confirmation_days');
+            $place = $jurisdictionId ?? $planetId();
+            $reached = $place === null ? null : app(\App\Services\Settings\SettingReach::class)
+                ->resolve((string) $place, 'residency_confirmation_days');
 
             return $reached !== null ? (int) $reached : self::DEFAULT_THRESHOLD_DAYS;
         }
 
-        $own = DB::table('constitutional_settings')
-            ->where('jurisdiction_id', $claim->jurisdiction_id)
-            ->value('residency_confirmation_days');
+        if ($jurisdictionId !== null) {
+            $own = DB::table('constitutional_settings')
+                ->where('jurisdiction_id', $jurisdictionId)
+                ->value('residency_confirmation_days');
 
-        if ($own !== null) {
-            return (int) $own;
+            if ($own !== null) {
+                return (int) $own;
+            }
         }
 
         $planet = DB::table('constitutional_settings as cs')
@@ -486,6 +499,97 @@ class ResidencyService implements ResidencyHandlerDelegate
             ->value('cs.residency_confirmation_days');
 
         return $planet !== null ? (int) $planet : self::DEFAULT_THRESHOLD_DAYS;
+    }
+
+    /**
+     * Setup flow S8.4 (W-0788): the confirmation rule of this box, before any claim exists.
+     * instant: true when CGA_RESIDENCY_INSTANT is on (a home is confirmed at once).
+     * days: the stored check-in window (0 when instant), read the way thresholdDays() reads it:
+     * the given place, else the planet row, else the code default. Without a place this is the
+     * window of the root place, the value S8.2 shows and edits. A place that amended its own
+     * window gives its own value once the claim exists.
+     *
+     * @return array{instant: bool, days: int}
+     */
+    public function rule(?string $jurisdictionId = null): array
+    {
+        $instant = (bool) config('cga.residency_instant', false);
+        if ($instant) {
+            return ['instant' => true, 'days' => 0];
+        }
+
+        return ['instant' => false, 'days' => (int) rescue(fn () => $this->windowFor($jurisdictionId), self::DEFAULT_THRESHOLD_DAYS, false)];
+    }
+
+    /**
+     * Setup flow S8.4 and the Finish card row (W-0788): where a person stands with the home.
+     *
+     *   state      'none' (no open claim), 'waiting' (checking in), 'ready' (the window is met,
+     *              the person confirms), 'confirmed' (a resident of the place)
+     *   place      {id, name} of the declared place, or null
+     *   days       check-in days counted so far
+     *   window     the days the place asks for
+     *   days_left  max(0, window - days)
+     *   instant    the rule of this box
+     *
+     * Reads only. The live day count needs PostGIS; any other database reads the stored count.
+     *
+     * @return array{state: string, place: ?array, days: int, window: int, days_left: int, instant: bool}
+     */
+    public function checkIn(User $user): array
+    {
+        $rule = $this->rule();
+        $claim = $this->openClaimFor($user);
+        if ($claim === null) {
+            return ['state' => 'none', 'place' => null, 'days' => 0, 'window' => $rule['days'], 'days_left' => $rule['days'], 'instant' => $rule['instant']];
+        }
+        $window = $this->thresholdDays($claim);
+        $days = (int) $claim->qualifying_days;
+        if ($claim->isMonitoring() && DB::connection()->getDriverName() === 'pgsql') {
+            $days = (int) rescue(fn () => $this->qualifyingDays($claim), $days, false);
+        }
+        $state = match (true) {
+            $claim->status === ResidencyClaim::STATUS_ACTIVE => 'confirmed',
+            $days >= $window => 'ready',
+            default => 'waiting',
+        };
+        $place = DB::table('jurisdictions')->where('id', $claim->jurisdiction_id)->first(['id', 'name']);
+
+        return [
+            'state' => $state,
+            'place' => $place === null ? null : ['id' => (string) $place->id, 'name' => (string) $place->name],
+            'days' => $days,
+            'window' => $window,
+            'days_left' => $state === 'confirmed' ? 0 : max(0, $window - $days),
+            'instant' => $rule['instant'],
+        ];
+    }
+
+    /**
+     * F-IND-003 for a person, then, with a window of 0 days (the instant rule), the confirmation
+     * F-IND-006 at once. The one path of the residency page and the setup step S8.4.
+     * Residency asks for nothing else: it grants the vote and candidacy by itself (Art. I).
+     *
+     * @return bool true when the home is confirmed now
+     */
+    public function declareHome(User $user, string $jurisdictionId): bool
+    {
+        $this->engine->file('F-IND-003', $user, [
+            'jurisdiction_id' => $jurisdictionId,
+            'ping_consent' => true,
+        ]);
+
+        // INSTANT POSTURE (operator ruling 2026-09-10, CGA_RESIDENCY_INSTANT): a threshold of 0
+        // days is met the moment the claim exists, so the confirmation (F-IND-006, the same
+        // verify() the button and the CLK-05 sweep use) files right here.
+        $claim = $this->openClaimFor($user);
+        if ($claim !== null && $claim->isMonitoring() && $this->thresholdDays($claim) === 0) {
+            $this->verify($claim);
+
+            return true;
+        }
+
+        return false;
     }
 
     /**

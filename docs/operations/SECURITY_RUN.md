@@ -120,6 +120,13 @@ The sweep test fails for any route that changes data (POST, PUT, PATCH, DELETE) 
 | /api/setup/personal/owner | first run | retired; answers 410 and writes nothing |
 | /api/setup/step/{step} | first run | the one save address of the setup flow; before any account exists only the first visitor answers, after that the step list filter and the step handler decide who answers each step |
 | /api/setup/wizard/step1/detect | first run | reads counts only; writes nothing |
+| /api/setup/people/email-known | public form | the sign-up form asks if an email has an account; answers nothing while this visitor may not sign up; throttled; writes nothing |
+| /i/{token}/guest | guest call | a guest with no account joins one call; the guest call link is the guard |
+| /guest-call/walk-in/{kind}/{id} | guest call | a guest with no account joins a public meeting; refused unless the owner turned walk-in guests on |
+| /guest-call/token | guest call | the call pass of the guest seat in this session; no seat, no pass |
+| /guest-call/hand | guest call | the guest seat in this session raises or lowers its hand; no seat, refused |
+| /guest-call/message | guest call | the guest seat in this session writes in the call chat; no seat, refused |
+| /guest-call/leave | guest call | the guest seat in this session leaves the call |
 | /locale | public form | the language of a guest session; writes the session only |
 | /articles/{slug}/mail | public form | asks for article mail; a confirm mail is sent first |
 | /article-mail/{reader}/confirm | public form | confirms article mail from the link in the mail |

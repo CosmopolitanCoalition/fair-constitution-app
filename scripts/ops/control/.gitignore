@@ -1,4 +1,5 @@
-# Runtime control files for the infra-apply supervisor (request/running/done/failed.json).
+# Runtime control files for the infra-apply supervisor (request/running/done/failed.json),
+# the fleet box list (boxes.tsv) and the fleet logs (fleet-logs/). Box addresses never go in git.
 # Keep the directory in git; ignore everything generated in it.
 *
 !.gitignore

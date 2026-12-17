@@ -34,8 +34,8 @@ const PINNED_WITHOUT_LEARN = [
     'emergency-powers', 'executive-actions', 'executive-home', 'federation-console', 'front-door',
     'judiciary-home', 'jurisdiction-browser', 'juror-view', 'launchpad', 'operator-node',
     'operator-operations', 'org-mine', 'oversight', 'referendums', 'role-explorer', 'room-new', 'rooms',
-    'session-console', 'settings', 'setup-bootstrap', 'setup-flow', 'setup-join', 'setup-mode',
-    'setup-operator', 'setup-personal', 'setup-wizard', 'sign-in-forgot', 'sign-in-verify', 'simworld', 'speaker-tools',
+    'session-console', 'settings', 'setup-join', 'setup-mode',
+    'setup-operator', 'setup-wizard', 'sign-in-forgot', 'sign-in-verify', 'simworld', 'speaker-tools',
     'support-report', 'tour-index', 'video-manager',
 ].sort();
 
@@ -60,7 +60,7 @@ function englishCatalogue() {
             else out[prefix + k] = v;
         }
     };
-    for (const ns of ['c_personal', 'c_app', 'c_node', 'c_loading']) {
+    for (const ns of ['c_personal', 'c_app', 'c_node', 'c_loading', 'c_setup', 'c_setupcard', 'c_setupstage8']) {
         const file = path.join(dir, ns + '.json');
         if (existsSync(file)) flat(JSON.parse(readFileSync(file, 'utf8')), ns + '.');
     }
@@ -156,8 +156,11 @@ test('every how-to step names a control label of its own page', () => {
     }
 });
 
-test('the set-up guides cover the four surfaces and their pages exist', () => {
-    assert.deepEqual(SETUP_GUIDES.map((g) => g.id), ['app', 'tv', 'speaker', 'phone']);
+test('the set-up guides cover the four surfaces and Docker, and their pages exist', () => {
+    assert.deepEqual(SETUP_GUIDES.map((g) => g.id), ['app', 'tv', 'speaker', 'phone', 'docker']);
+    // W-0770: the installer prints this address for a box with no Docker.
+    assert.equal(setupGuideForUrl('/learn?guide=docker')?.id, 'docker');
+    assert.equal(setupDocPath(setupGuideBySlug('docker')), 'docs/guides/setup/docker.md');
     for (const guide of SETUP_GUIDES) {
         for (const part of ['need', 'steps', 'check', 'may', 'maynot']) assert.ok(guide[part] >= 2, `${guide.id} ${part} is too short`);
         for (const link of setupGuidePages(guide)) assert.ok(link.href.startsWith('/'), `${guide.id} page ${link.id} has no address`);
@@ -191,4 +194,26 @@ test('the drawer and the Learn page use the Learn text and the guides', () => {
     assert.ok(flyout.includes('pageLearn.not'));
     const learn = read('resources/js/Pages/Learn/LearnHome.vue');
     assert.ok(learn.includes('<AssistantSetupGuide :guide="setupGuide" />'));
+});
+
+test('the setup flow pages have a registry id and Learn text (W-0790)', () => {
+    for (const id of ['setup-rehearsal', 'setup-stage', 'setup-walk', 'setup-home', 'setup-bootstrap', 'setup-flow', 'setup-personal']) {
+        assert.ok(pageById(id).href.startsWith('/'), id + ' has no address');
+        assert.ok(PAGE_LEARN[id], id + ' has no Learn row');
+    }
+    assert.equal(pageForUrl('/setup/walk/S8.6?page=2', PAGES)?.id, 'setup-walk');
+    assert.equal(pageForUrl('/setup/walk/S8.4', PAGES)?.id, 'setup-home');
+    assert.equal(pageForUrl('/setup/stage/all', PAGES)?.id, 'setup-stage');
+    const rows = Object.fromEntries(learnCoverage().map((row) => [row.id, row]));
+    assert.equal(rows['setup-walk'].component, 'Setup/Steps/Stage8');
+    assert.equal(rows['setup-stage'].component, 'Setup/StageCard');
+});
+
+test('a link on a page opens the Learn drawer (W-0788)', () => {
+    const bar = read('resources/js/Components/ShellV2/CmdBar.vue');
+    assert.ok(bar.includes('document.addEventListener(LEARN_OPEN_EVENT, onLearnOpen)'));
+    assert.ok(bar.includes('document.removeEventListener(LEARN_OPEN_EVENT, onLearnOpen)'));
+    const link = read('resources/js/Components/ShellV2/LearnLink.vue');
+    assert.ok(link.includes('openLearnDrawer()'));
+    assert.ok(read('resources/js/Pages/Setup/Steps/Stage8.vue').includes('<LearnLink'));
 });

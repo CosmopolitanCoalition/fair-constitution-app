@@ -72,11 +72,89 @@ cga_count_supervisors() {
   [ "$n" -ge 1 ] 2>/dev/null || n=6
   printf '%s' "$n"
 }
+# The scheduler need is set by the background commands that start in the SAME minute, not by
+# every background command of the schedule (setup flow wave V2, W-0793). cga_count_background
+# prints that peak, read from routes/console.php by cga_sched_peak. A file that cannot be read
+# gives the old fallback count.
 cga_count_background() {
   local n
-  n=$(grep -c -- '->runInBackground()' routes/console.php 2>/dev/null || echo 30)
-  [ "$n" -ge 1 ] 2>/dev/null || n=30
+  n=$(cga_sched_peak routes/console.php 2>/dev/null || true)
+  [ "${n:-0}" -ge 1 ] 2>/dev/null || n=30
   printf '%s' "$n"
+}
+
+# cga_sched_peak [schedule file]
+# THE PEAK OF THE SCHEDULE: the largest number of runInBackground() commands that start in the
+# same minute of a day. The method:
+#   1. Comment lines (//, /*, *) are dropped. The rest is cut into statements at each ';'.
+#   2. A statement that holds ->runInBackground() is one background command. Its frequency
+#      gives the minutes of the day (0 to 1439) in which it starts:
+#        everyMinute, everySecond, every...Seconds    every minute
+#        everyTwoMinutes ... everyThirtyMinutes       every N minutes from minute 0 of the hour
+#        hourlyAt(N)                                  minute N of every hour
+#        hourly, every...Hours                        minute 0 of every hour
+#        a time 'H:MM' (dailyAt, at, weeklyOn, ...)   that minute of every day
+#        twiceDaily(H1, H2)                           minute 0 of hours H1 and H2
+#        daily, weekly, monthly, ...                  00:00
+#        anything else (cron, a new helper)           every minute, so the need is never too low
+#      A day-of-week or a condition (when, skip) is not read: every command is counted as if it
+#      runs that day, so the peak is the largest the schedule can reach.
+#   3. The peak is the largest count of any minute.
+# Prints the peak (0 when the file holds no background command). Exit 1 when the file cannot be
+# read. tests/deploy/test_sizing_family.sh checks the method on a sample file.
+cga_sched_peak() {
+  local file="${1:-routes/console.php}"
+  [ -r "$file" ] || return 1
+  awk '
+    { line = $0
+      if (line ~ /^[ \t]*(\/\/|\/\*|\*)/) next
+      buf = buf " " line }
+    function add_every(n,   m) { for (m = 0; m < 1440; m += n) cnt[m]++ }
+    function add_hourly(n,   h) { for (h = 0; h < 24; h++) cnt[h * 60 + n]++ }
+    END {
+      nst = split(buf, st, ";")
+      for (i = 1; i <= nst; i++) {
+        s = st[i]
+        if (index(s, "->runInBackground()") == 0) continue
+        if (s ~ /->every(Minute|Second)\(/ || s ~ /->every[A-Za-z]*Seconds\(/) { add_every(1); continue }
+        if (match(s, /->every(Two|Three|Four|Five|Ten|Fifteen|Thirty)Minutes\(/)) {
+          w = substr(s, RSTART + 7, RLENGTH - 7 - 8)
+          n = (w == "Two") ? 2 : (w == "Three") ? 3 : (w == "Four") ? 4 : (w == "Five") ? 5 : (w == "Ten") ? 10 : (w == "Fifteen") ? 15 : 30
+          add_every(n); continue
+        }
+        if (match(s, /->hourlyAt\([0-9]+\)/)) {
+          n = substr(s, RSTART + 11, RLENGTH - 12) + 0
+          if (n >= 0 && n < 60) { add_hourly(n); continue }
+        }
+        if (s ~ /->hourly\(/ || s ~ /->every[A-Za-z]*Hours\(/) { add_hourly(0); continue }
+        if (match(s, /[0-9]?[0-9]:[0-5][0-9]/)) {
+          t = substr(s, RSTART, RLENGTH); split(t, hm, ":")
+          m = (hm[1] + 0) * 60 + (hm[2] + 0)
+          if (m >= 0 && m < 1440) { cnt[m]++; continue }
+        }
+        if (match(s, /->twiceDaily\([0-9]+ *, *[0-9]+/)) {
+          t = substr(s, RSTART + 13, RLENGTH - 13); split(t, hh, ",")
+          cnt[(hh[1] + 0) % 24 * 60]++
+          if ((hh[2] + 0) % 24 != (hh[1] + 0) % 24) cnt[(hh[2] + 0) % 24 * 60]++
+          continue
+        }
+        if (s ~ /->twiceDaily\(/) { cnt[60]++; cnt[780]++; continue }
+        if (s ~ /->(daily|weekly|monthly|quarterly|yearly|weekdays|weekends|sundays|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|lastDayOfMonth)/) { cnt[0]++; continue }
+        add_every(1)
+      }
+      peak = 0
+      for (m in cnt) if (cnt[m] > peak) peak = cnt[m]
+      print peak
+    }' "$file"
+}
+
+# cga_sched_need_mb <peak> [base_mb] [mb_per_command]
+# The scheduler need: its own process (base), one foreground lane and every background command
+# of the peak minute, each a Laravel boot. CGA_MEM_SCHED_BASE_MB and CGA_MEM_SCHED_MB_PER_COMMAND set the
+# two sizes; the defaults are the measured 128 MB base and 96 MB a command (40 to 100 measured).
+cga_sched_need_mb() {
+  local base="${2:-${CGA_MEM_SCHED_BASE_MB:-128}}" per="${3:-${CGA_MEM_SCHED_MB_PER_COMMAND:-96}}"
+  printf '%s' $(( base + ($1 + 1) * per ))
 }
 
 # cga_light_caps <host_mb> [budget_pct]

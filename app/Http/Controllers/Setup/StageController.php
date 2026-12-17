@@ -20,11 +20,12 @@ use Inertia\Response;
  * after setup (the route is not under the setup lock and this controller never sends a finished
  * box home).
  *
- * A step the person is not asked answers 403. A step with a handler renders the page of the
- * handler in the mode 'again'; a step that is set once and done is locked. A step with no handler
- * renders Setup/StageCard: the title, the text, the state, and for a step set once its value and
- * the line that it cannot change here. A long step shows 'Resume' or 'Check for newer data' as a
- * link to the page that owns the task; this page never starts a task.
+ * A step the person is not asked answers 403. A step with a handler page renders that page in the
+ * mode 'again'. Setup/StageCard shows instead for a step with no page, for a step whose handler
+ * probe answers 'running' (a Resume link to /setup/walk/<step>, so no second copy starts), and for
+ * a step set once that is done (its value, the line that it cannot change here, and a link to the
+ * page that owns it). A long step shows 'Resume' or 'Check for newer data' as a link to the page
+ * that owns the task; this page never starts a task.
  *
  * GET /setup/stage/all is the overview (design S9.12): every stage and every step that shows for
  * the person, with its state, done and skipped steps included. The Settings tile 'Setup' opens it,
@@ -80,23 +81,30 @@ class StageController extends Controller
         [$next, $back] = $this->neighbours($id, $ctx);
         $handler = SetupSteps::handler($id);
 
-        if ($handler !== null && $handler->component() !== '') {
-            if (! $handler->authorize($request, $ctx)) {
-                abort(403);
-            }
-            $probe = rescue(fn () => $handler->probe($user), null, false) ?? $state;
-            $locked = $repeat === 'once' && $probe === 'done';
+        $hasPage = $handler !== null && $handler->component() !== '';
+        if ($hasPage && ! $handler->authorize($request, $ctx)) {
+            abort(403);
+        }
+        $probe = $handler === null ? null : rescue(fn () => $handler->probe($user), null, false);
+        $now = in_array($probe, ['done', 'running', 'not_started'], true) ? $probe : $state;
+        $locked = $repeat === 'once' && $now === 'done';
 
+        // The page of the handler opens in the mode 'again', except for a task that runs now (the
+        // card offers Resume, so no second copy starts) and a step set once that is done (the card
+        // shows its value and a link to the page that owns it).
+        if ($hasPage && $now !== 'running' && ! $locked) {
             return Inertia::render($handler->component(), $handler->props($request, $ctx) + [
                 'setup' => SetupRun::props(SetupRun::AGAIN, $id, $ctx, [
                     'next_url' => $next,
                     'back_url' => $back,
-                    'locked' => $locked,
+                    'locked' => false,
                 ]),
             ]);
         }
 
         $stored = $this->summary($id, $user, $halves);
+        // The page that owns the step: the real page of its handler.
+        $ownerUrl = $hasPage ? SetupRun::STEP_PATH.$id : null;
 
         return Inertia::render('Setup/StageCard', [
             'step' => [
@@ -104,12 +112,14 @@ class StageController extends Controller
                 'stage' => (string) ($row['stage'] ?? ''),
                 'kind' => (string) ($row['kind'] ?? 'offered'),
                 'repeat' => $repeat,
-                'state' => $state,
+                'state' => $hasPage ? $now : $state,
                 'summary' => $stored,
-                'locked' => $repeat === 'once' && $state === 'done',
+                'locked' => $hasPage ? $locked : ($repeat === 'once' && $state === 'done'),
                 'markable' => in_array((string) ($row['kind'] ?? ''), ['offered', 'deeper'], true),
-                // The page that owns a long task. Only a step with a real page has one today.
-                'task_url' => $repeat === 'long' && $handler !== null && $handler->component() !== '' ? SetupRun::STEP_PATH.$id : null,
+                // Resume and 'Check for newer data' open the page that owns the task. A step with no
+                // page of its own has none, so this card never offers a link that starts a task.
+                'task_url' => $ownerUrl,
+                'owner_url' => $ownerUrl,
             ],
             'mark_url' => '/api/setup/steps/'.$id.'/state',
             'next_url' => $next,

@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Schema;
  *   role       'owner', 'head', 'person', 'child', 'house_guest' or 'guest'
  *   operator   true for the box owner signed in fully
  *   rehearsal  true in the rehearsal
+ *   shown      the step ids a household head switched on for a child (S9.5); [] when none
  * A step page reads these facts from its props only, never from the browser (W-0768).
  */
 final class SetupContext
@@ -70,6 +71,7 @@ final class SetupContext
             'role' => 'owner',
             'operator' => false,
             'rehearsal' => false,
+            'shown' => [],
         ], self::VARIANT_CONTEXT[$name]);
         $ctx['operator'] = $ctx['role'] === 'owner';
 
@@ -111,7 +113,57 @@ final class SetupContext
             'role' => $role,
             'operator' => $operator,
             'rehearsal' => false,
+            'shown' => $role === 'child' && $request->user() !== null ? self::shownFor((string) $request->user()->id) : [],
         ];
+    }
+
+    /**
+     * S9.5: the steps the heads of this person's households switched on for a child. Only the
+     * households where the person is an active child count. When the table cannot be read the
+     * answer is none, so the defaults of the step list hold.
+     *
+     * @return list<string>
+     */
+    public static function shownFor(string $userId): array
+    {
+        try {
+            if (! Schema::hasTable('household_setup_shown') || ! Schema::hasTable('household_members')) {
+                return [];
+            }
+
+            return DB::table('household_setup_shown as s')
+                ->join('household_members as m', 'm.household_id', '=', 's.household_id')
+                ->where('m.user_id', $userId)->where('m.status', 'active')->where('m.role', 'child')
+                ->distinct()->orderBy('s.step_id')->pluck('s.step_id')->map(fn ($v) => (string) $v)->values()->all();
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * W-0789: the context of a household person record with no account. The record role gives the
+     * setup role: child gives 'child', guest gives 'house_guest', adult gives 'person'. A child
+     * record reads the steps its head switched on for the household.
+     */
+    public static function forRecord(string $recordRole, ?string $householdId = null): array
+    {
+        $variant = match ($recordRole) {
+            'child' => 'child',
+            'guest' => 'house_guest',
+            default => 'household_adult',
+        };
+        $ctx = self::forVariant($variant);
+        if ($ctx['role'] === 'child' && $householdId !== null) {
+            try {
+                $ctx['shown'] = Schema::hasTable('household_setup_shown')
+                    ? DB::table('household_setup_shown')->where('household_id', $householdId)->orderBy('step_id')->pluck('step_id')->map(fn ($v) => (string) $v)->values()->all()
+                    : [];
+            } catch (\Throwable) {
+                $ctx['shown'] = [];
+            }
+        }
+
+        return $ctx;
     }
 
     /**
