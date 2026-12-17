@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-16",
+  "asOf": "2026-12-17",
   "head": "3a172e18",
   "phases": [
     {
@@ -18984,6 +18984,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 10 follow-up merged and on Defiant. Every part of the done-when text is in the code: the download card in setup, the local folder pull, serving and playing. VideoRowsPinsTest passes (3 tests). Remains: The download of the 61 films has not run on a box. The library check reports 0 of 61 films on Defiant."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator has the films on a drive that is not connected and in the archive on his laptop. The 55 GB download is not needed. The films come in by the local folder pull when he connects the drive."
         }
       ],
       "build": "built_outside",
@@ -22213,6 +22217,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: backup:restore-people and backup:restore-files (scratch target, hash check first, refusal over live rows without a flag). The size fault on the page is fixed. Proof: BackupRestoreTest (6 tests). backup:matrix ran on the demo box: 2 databases, 212 files, check passed. backup:files ran with 0 files. Fault found: the scheduler container on the demo box cannot start subprocesses since 2026-12-12 19:50 UTC, so no scheduled backup runs until it is restarted."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ],
       "build": "built_outside",
@@ -22347,6 +22355,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: backup:database, table by table, leaves out the simulated mass by a size rule, resumable. Not run. No restore command for it."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ],
       "build": "partly",
@@ -22783,6 +22795,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: node model the operator shares, daily number per person, first-login step. Proof: AssistantFirstLoginTest (7 tests). No real model was called."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator set the model order on 2026-12-17: Claude first with his own subscription, then OpenAI, then a local model (Ollama)."
         }
       ],
       "build": "built_outside",
@@ -24026,6 +24042,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. Each person keeps their own place at a display. Guest mode keeps nothing. A person may enrol a voice print, sealed in their own space; a weak match asks who it is; a voice match alone opens nothing private. Page /settings/voice-print. PeopleAtScreenTest passes (5 tests). The voice print step was faked in tests. Not seen on the display."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (microphones). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -24802,6 +24822,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7. A new message now sends a web push under the person's settings and quiet hours, with no message text unless previews are on. Covered by MessagesAcrossNodesTest with a faked sender. No push has reached a real phone."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (phone). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -24867,6 +24891,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6. Built: page /pair where a new screen shows a short code and enters the display when the owner approves; an install script for a Linux box; a car layout with large targets and a short page set. Proof: DeviceSideTest (11 tests); /pair answers on the demo box. The install script has not run on a box. No car screen has been used."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (phone or Vinculum touch screen). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -25298,6 +25326,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8. A full-screen player with a choice of audio track and music by voice are built (see W-0621). No speaker is connected."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (Sonos speakers). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -25738,6 +25770,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8. Rooms, device pairing and answer routing to the right room are built (see W-0510 and W-0562). Needs more than one screen and microphone."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (microphones). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -25928,6 +25964,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. Rooms hold screens, microphones and speakers. The room's sound is lowered while the assistant listens and always returned. Rules per room: quiet hours, no camera, no listening. RoomBehaviourTest passes (9 tests, fake connector). Open point: the spoken \"camera on\" is not covered by the no-camera rule. Fix pile: the room banner for the display is not mounted because it asks the node every two seconds. No real device proven."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (Sonos speakers). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -25971,6 +26011,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8. When two microphones hear the wake word, one takes the turn by fixed tie rules (see W-0562). Tested with simulated wake reports. Open point: a late report can open a second window, so two rooms can answer. Needs two microphones."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (microphones). The step left for him is in the Needs you list."
         }
       ],
       "build": "partly",
@@ -26171,6 +26215,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: capture with consent each time, size cap, vision flag on the model, kept only on request. Proof: ScreenPictureRequestTest (7 tests). Fault found and fixed at deploy: the consent rule refused every chat request without a picture. Not seen with a vision model."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator set the model order on 2026-12-17: Claude first with his own subscription, then OpenAI, then a local model (Ollama)."
         }
       ],
       "build": "built_outside",
@@ -29012,6 +29060,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. Music libraries with tags read from files, search, playlists, a queue per room, play in a named room through the device connector with a fallback to the display. Page /workspace/music. MusicLibraryTest passes (6 tests, fake speaker). Behaviour change: \"play music in the kitchen\" with no list open now answers \"Tell me what to play\". No real speaker has played."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (Sonos speakers). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -29828,6 +29880,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 11 part A merged and on Defiant. Twelve platform senders: YouTube, Facebook pages, Instagram, Threads, X, LinkedIn, Mastodon, TikTok, Reddit, Discord, Telegram, Twitch. Bluesky is left out. PlatformPostsTest passes (16 tests) against faked services. Remains: No sender has reached a real service; every address and field is unverified. Each platform needs your developer registration and a test account. Not built: TikTok photo posts, Reddit galleries and video, LinkedIn organization pages. Instagram and Threads need the node reachable from the internet."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator does not want the developer registrations for the Coalition platforms. The row stays open only for the part that needs no such account."
         }
       ],
       "build": "built_outside",
@@ -30265,6 +30321,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. Every place a secret is tried is listed in one table (25 entries) with a test. One shared counter holds wrong tries per account and address, per account from all addresses, and per address. Fifteen defects were fixed: the password, operator, code, reset link, passkey, API key, calendar password, pairing code and hook paths now count; a closed account gets the same answer as a wrong key; a signed-out session cannot come back; the console password reset ends every session. The Security page shows the tries. Commands signin:check and signin:release exist. Remains: Kiosk links are not bound to the device that asked. A new API key or calendar password is shown without a fresh second-factor code. The display PIN and locked-area PIN count per person only. Four addresses with wrong passwords can hold one account for 15 minutes."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ],
       "build": "built_operator",
@@ -30306,6 +30366,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. Twenty permission rails are listed in one table, each with a test in which a signed-in person without the right is refused. A sweep test fails for any write route with no sign-in, signature or secret unless it is on a list of 38 routes with a reason. Two defects were fixed in review. Remains: Twelve rails record nothing when they refuse (roles, kits, audience rings, organization staff tasks, household acts, the operator gate and guard, guest display, box secrets, owner-only pages, API key scope, map editor). The map data route /api/etl/geodata/chain-kick takes calls with no secret. The civic engine controllers were not checked row by row."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ],
       "build": "built_operator",
@@ -30345,6 +30409,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. Text the assistant reads from outside (a page, a mail, a file, a calendar entry, a web result, the screen text of the drawer) is marked as outside text. After outside text, every changing tool waits for an approval card that says so. A spoken yes that repeats the words of the last answer is ignored for a short time. Tests plant an order in each kind of text. Remains: The running chat summary and history sent by the client are not counted as outside text. A waiting plain card for the same act is reused without the outside-text line. Because the drawer always sends the page text, every changing act from the drawer now asks for a card: this is a setting (assistant.screen_text_is_outside) and your call."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ],
       "build": "built_operator",
@@ -30386,6 +30454,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. A second signed form for node requests binds the receiving node and a one-use number, so a request cannot be replayed to another node. Refusals are recorded and shown on the mesh health page. A node address that points at this machine or a private network is refused for a known node. A mirror cannot vouch for people of its host. Tests play a hostile linked node. Remains: The second signed form is off until you set CGA_FEDERATION_SIGN_V2 on every box and then CGA_FEDERATION_REQUIRE_V2. A first contact from an unknown node can still record a local address. A linked node can make a voice-room token under any outside name. Refusals recorded before the signature check take the sender from an unverified header."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ],
       "build": "built_operator",
@@ -30425,6 +30497,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. The database and chat server ports bind to the local machine by default on a new install. Containers get no-new-privileges. The check script lists open ports and container rights. The run sheet covers ports, containers and the kiosk account. Remains: Existing boxes keep their old port values until you change two lines in .env and recreate two containers. Containers still run as root. The sign-in helper port 8090 faces the network on a box with no edge. Several images use a moving tag. The kiosk account is still in the input group. None of the container changes was started on a box."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ],
       "build": "built_operator",
@@ -30464,6 +30540,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. The people backup is sealed with a backup key and its list of files is signed. A restore check opens a backup and compares it. A command rotates the app key and re-wraps personal secrets. The run sheet gives the full restore on a blank machine. Remains: The database, files and chat server backups are not sealed. The app key rotation does not re-wrap election keys or waiting assistant cards. Organization owner keys are not in the people backup. After an app key rotation with no backup key set, older backups show as unreadable."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ],
       "build": "built_operator",
@@ -30503,6 +30583,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. The installer and every package source were read. The run sheet lists each download, whether it is pinned and whether it is checked. Unused packages are named. Remains: The certificate tool download has no checksum. Several packages and images are not pinned. Release tags are not signed. Removal of two unused packages waits for your decision."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ],
       "build": "built_operator",
@@ -30538,6 +30622,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ]
     },
@@ -31170,6 +31258,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. A calendar and contact server on the node at /dav/ for phone and computer apps, with app passwords made at /settings/calendar-sync. Events and contacts go both ways. Shared household calendars are served by the same share rules; organization calendars are read-only. DavSyncTest passes (8 tests). Remains: No real phone or computer app has connected. The web server in front of the node has not been checked to pass the sync request kinds. Tasks are not served. A calendar cannot be made from the phone."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (phone). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -31485,6 +31577,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. The ballot code was reviewed end to end by an AI reviewer, not by a named cryptographer. Three defects were fixed: the ballot page no longer keeps the salt in the session, the receipt is sealed in the session, and a failed cast leaves no candidate ids in the log. Nine design findings are filed as rows W-0757 to W-0765. No PROTECTED file was changed. Remains: A named human reviewer has not reported. Findings D1, D4 and D9 need that reviewer. Findings D2, D3, D6 and D8 need your ruling."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ],
       "build": "built_operator",
@@ -31938,6 +32034,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. A QR code component made in the repository, with no outside library, on invite, pairing and share links. The encoder passes its 13 tests on the PC. Remains: No phone has scanned a code. Household invite links and the broadcast watch page have no code yet."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (phone). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -32307,6 +32407,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ]
     },
@@ -32657,6 +32761,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 18 merged and on Defiant, after the ruling travel-box-shape = a node of its own (satellite). A node has a kind, full or satellite. A satellite keeps sign-in, messages, media, calendar and task copies, voice and the display, and leaves the community part dormant. A satellite joins its main node as the same person by one approval, catches up by itself on a schedule, and sends voice to the main node when its hardware is small. Own-sync accepts only a link to the same person. The test file passes on Defiant (8 tests)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that Vinculum does not go in the car. Vinculum stays at home with its touch screen and lapel microphone. The car box is a different box."
         }
       ],
       "build": "built_outside",
@@ -32797,6 +32905,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 10 merged and on Defiant. Film and show details and posters from an online catalogue with the owner's own key, at /workspace/media/details, with a wrong-match action. Art is stored in the owner folder. MediaDetailsTest passes (8 tests). Remains: It has not run against the real catalogue. Album cover art and artist details have no provider yet."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator does not want The Movie Database key. The row stays open only for the part that needs no such account."
         }
       ],
       "build": "built_outside",
@@ -32902,6 +33014,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 10 merged and on Defiant. The player answers the play, pause, next and seek buttons of a headset or a keyboard. JS pin mediaSession passes (5). Remains: It has not been tried with a headset."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (Bluetooth headset). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -33050,6 +33166,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. Layouts single, split, vertical split, three, quad, six and eight at /display/screens, by voice, key and touch. \"Put <name> on screen 2\" and \"close screen 2\" work. The assistant is a tile. A layout too large for the screen is refused in plain words. ScreenLayoutsUndoTest passes (7 tests). Remains: You have not seen it on the display. An outside service page may refuse to show inside a tile; the page then gives an open link."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (microphones). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_operator",
@@ -33268,6 +33388,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. In the display shell: a swipe from the top edge shows or hides the quick bar, from the bottom edge the navigation bar; a long press on an open app gives Close. JS pins pass. Remains: It has not been tried on a touch screen."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (Vinculum touch screen). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -33307,6 +33431,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 12 follow-up merged and on Defiant. A mounted drive is browsed in pages; a picture, video or sound file plays through a range stream from the box service; a file or folder is copied to the media folder as a resumable job with a free-space check; a Bluetooth device with a PIN is paired through the display. BoxFilesTest passes (7 tests); the box service tests pass. Remains: the box service is not installed on any box, and nothing was tried on real hardware."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (Bluetooth headset). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -33342,6 +33470,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. The owner asks a linked node to watch this node; that node's operator approves. The watcher checks on a set interval and, after a set number of misses, sends one top-priority notice to the owner, and one more when the node is back with the time it was down. An announced shutdown or update raises none. Each side lists the watch. Page /settings/node-care. Remains: The watcher can notify only a person who has an account on the watching node. A router or an outside monitor as the watcher is named on the page and not built."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (phone). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -33412,6 +33544,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. A scheduler line keeps a local model loaded while a voice display of the household was active in a recent window. No call goes to a paid service. BrainVoicesTest passes. Remains: It has not run against a real local model server."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (microphones). The step left for him is in the Needs you list."
         }
       ],
       "build": "built_outside",
@@ -33864,6 +34000,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D1). Not built."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ]
     },
@@ -33891,6 +34031,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D2). Not built."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ]
     },
@@ -33918,6 +34062,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D3). Not built."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ]
     },
@@ -33947,6 +34095,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D4). Not built."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ]
     },
@@ -33974,6 +34126,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D5). Not built."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ]
     },
@@ -34001,6 +34157,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D6). Not built."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ]
     },
@@ -34028,6 +34188,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D7). Not built."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ]
     },
@@ -34055,6 +34219,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D8). Not built."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ]
     },
@@ -34084,6 +34252,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D9). Not built."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that this is not for now; the desk explains it in plain words when its fleet starts"
         }
       ]
     },
@@ -35308,6 +35480,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17: Voice proof with a software-fed wake phrase on Voyager, final V9 code: PASS two times, 6.65 and 7.43 seconds from the phrase to the spoken answer (about 30 seconds before V9). Wake word to recording 2.06 seconds (7 to 9.7 before). Sound plays on the TV (HDMI). The TV shows Home with no 'Room controls are not available' notice (screen capture 11:09). Not done: a test with a person at the real microphone."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (microphones). The step left for him is in the Needs you list."
         }
       ]
     },
@@ -35563,6 +35739,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: added from the operator order of 2026-12-15 and 2026-12-16. Four real boxes are set up in order (Voyager, Vinculum, Discovery, Defiant) and work as one mesh. The desk runs the boxes, the tests, the fixes and the updates."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator said on 2026-12-17 that he has the device for this row (Vinculum touch screen). The step left for him is in the Needs you list."
         }
       ]
     },
