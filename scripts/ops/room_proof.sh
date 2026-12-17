@@ -18,6 +18,10 @@
 #
 # --feed: a proof with no person in the room. The phrase is made at run time by the piper of this box
 # (the speech service of the voice loop), from --wake and --request. No recording of a person is used.
+# On a voice satellite (mode satellite in settings.json, or STATECRAFT_VOICE_MODE=satellite in the unit)
+# the box has no piper: the node makes the phrase through the satellite speak call, with the saved voice key.
+# A satellite turn has one more line, "satellite turn took N s" (speech to text and the answer on the node),
+# and its times are printed under that name.
 # A null sound output is made, and its monitor is linked to the input of the voice loop with pw-link.
 # The link is added next to the link of the microphone, so the microphone stays linked. The phrase is
 # played to the null output, so the loop hears it as if it came from the microphone. When the answer is
@@ -54,7 +58,7 @@ while [ $# -gt 0 ]; do
     --wake) wake="${2:-}"; shift ;;
     --request) request="${2:-}"; shift ;;
     --gap) gap="${2:-}"; shift ;;
-    -h|--help) sed -n '2,39p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,43p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "room_proof: unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -108,11 +112,25 @@ read_journal() {
     echo "room_proof: journalctl is absent on this box." >&2
     return 1
   fi
+  # Three ways, in order, until one gives lines:
+  #   1. the journal file of the account (journalctl --user). Only a box with a lasting journal
+  #      (/var/log/journal) keeps one per account. With the journal in memory only (/run/log/journal),
+  #      journalctl --user says "No journal files were found" (Debian 13 on the Pi, 2026-12-17).
+  #   2. the system journal, for the user unit of this account (_SYSTEMD_USER_UNIT and _UID). Root and
+  #      the groups adm and systemd-journal can read it.
+  #   3. the same through sudo -n, when this account cannot read the system journal and sudo needs no password.
   _j=""
   if [ "$user" = "$me" ]; then
     _j=$(journalctl --user -u "$unit" --since "$1" -o short-iso-precise --no-pager 2>/dev/null)
   fi
-  has_lines "$_j" || _j=$(journalctl --user-unit "$unit" "_UID=$uid" --since "$1" -o short-iso-precise --no-pager 2>/dev/null)
+  has_lines "$_j" || _j=$(journalctl "_SYSTEMD_USER_UNIT=$unit" "_UID=$uid" --since "$1" -o short-iso-precise --no-pager 2>/dev/null)
+  if ! has_lines "$_j" && [ "$me_uid" != 0 ] && command -v sudo >/dev/null 2>&1; then
+    _j=$(sudo -n journalctl "_SYSTEMD_USER_UNIT=$unit" "_UID=$uid" --since "$1" -o short-iso-precise --no-pager 2>/dev/null)
+  fi
+  if ! has_lines "$_j" && [ "${quiet_journal:-0}" != 1 ]; then
+    echo "room_proof: no line of $unit since $1 was found in the journal of $user or in the system journal." >&2
+    [ "$me_uid" = 0 ] || echo "room_proof: this account may not read the system journal. Run with sudo: sudo sh $0 --user $user ..." >&2
+  fi
   printf '%s\n' "$_j"
 }
 
@@ -140,6 +158,10 @@ analyse() {
     if (msg ~ /^wake word (heard|interrupted)/) { w++; if (seq == 0) { seq = 1; tw = ts } }
     else if (msg ~ /^record: /)                  { if (seq == 1 && tr == "") tr = ts }
     else if (msg ~ /^speech to text finished /)  { if (seq == 1 && stt == "") { stt = msg; sub(/^speech to text finished /, "", stt); sub(/ s after.*$/, "", stt) } }
+    # A voice satellite: the node does speech to text and the answer in one call. The loop logs the time of
+    # that call before the transcript the node sent back. The local "speech to text finished" line of a
+    # satellite only marks the end of the recording.
+    else if (msg ~ /^satellite turn took [0-9.]+ s/) { if (seq == 1 && node == "") { node = msg; sub(/^satellite turn took /, "", node); sub(/ s.*$/, "", node) } }
     else if (msg ~ /^transcript: /)              { s++; if (seq == 1) { seq = 2; tt = ts; ready = ts } }
     else if (msg ~ /^route: /)                   { if (seq == 2) ready = ts }
     else if (msg ~ /^answer sent to the speaker: [0-9]+ words/) { a++; if (seq == 2) { seq = 3; tsp = ts } }
@@ -150,8 +172,13 @@ analyse() {
       printf "Times from the play of the phrase at %s:\n", played
       printf "  play to wake word: %s\n", span(p, tw)
       printf "  wake word to start of recording: %s\n", span(tw, tr)
-      printf "  speech to text: %s\n", (stt != "") ? stt " s after the speech ended" : "not seen"
-      printf "  answer to speech: %s\n", span(ready, tsp)
+      if (node != "") {
+        printf "  speech to text and answer on the node: %s s\n", node
+        printf "  answer of the node to speech: %s\n", span(ready, tsp)
+      } else {
+        printf "  speech to text: %s\n", (stt != "") ? stt " s after the speech ended" : "not seen"
+        printf "  answer to speech: %s\n", span(ready, tsp)
+      }
       printf "  play to spoken answer: %s\n", span(p, tsp)
     }
     bad = ""
@@ -244,19 +271,46 @@ if [ "$feed" = 1 ]; then
   trap cleanup EXIT
   trap 'exit 1' INT TERM
 
-  # 1. The phrase, made by the piper of this box: the wake phrase, a quiet gap, the request.
-  echo "Making the phrase with the piper of this box: \"$wake\", $gap s of quiet, \"$request\"."
-  length=$(as_user env PYTHONPATH="$voice_dir" "$py" - "$work/phrase.wav" "$wake" "$request" "$gap" <<'PY'
-import sys, wave
-from statecraft_voice import wyoming
+  # 1. The phrase: the wake phrase, a quiet gap, the request. The voice loop's own mode chooses the maker.
+  #    full:      the piper of this box (wyoming.py), as the loop speaks.
+  #    satellite: the node, through the same signed-in call the loop uses for its speech (satellite.py,
+  #               POST .../assistant/satellite/speak with the box's saved voice key). A satellite box has no piper.
+  # The mode is read as the loop reads it: STATECRAFT_VOICE_MODE of the unit first, then settings.json.
+  unit_mode=$(as_user systemctl --user show -p Environment --value "$unit" 2>/dev/null | tr ' ' '\n' | sed -n 's/^STATECRAFT_VOICE_MODE=//p' | tail -n 1 | tr -d '\r')
+  echo "Making the phrase: \"$wake\", $gap s of quiet, \"$request\"."
+  made=$(as_user env HOME="$home" PYTHONPATH="$voice_dir" ${unit_mode:+STATECRAFT_VOICE_MODE="$unit_mode"} "$py" - "$work/phrase.wav" "$wake" "$request" "$gap" <<'PY'
+import io, json, os, sys, urllib.error, wave
+from statecraft_voice import config
 out, wake, req, gap = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4])
-p1, f1 = wyoming.synthesize(wake)
-p2, f2 = wyoming.synthesize(req) if req else (b"", f1)
+mode = str(os.environ.get("STATECRAFT_VOICE_MODE") or config.settings().get("mode") or "full").strip().lower()
+if mode == "satellite":
+    from statecraft_voice import satellite
+    node = config.settings()["api_url"].split("/api/", 1)[0]
+    print("source=node " + node, flush=True)
+
+    def synthesize(text):
+        # The saved key goes in the header of the call only. It is never printed.
+        try:
+            raw, _ = satellite._call("/speak", json.dumps({"text": text}).encode())
+        except urllib.error.HTTPError as e:
+            sys.exit("the node refused to make the phrase (answer %d). Is this box still paired with Voice?" % e.code)
+        except OSError as e:
+            sys.exit("the node at %s did not answer (%s)" % (node, type(e).__name__))
+        if not raw.startswith(b"RIFF"):
+            sys.exit("the node gave no sound")
+        with wave.open(io.BytesIO(raw)) as w:
+            return w.readframes(w.getnframes()), {"rate": w.getframerate(), "width": w.getsampwidth(), "channels": w.getnchannels()}
+else:
+    from statecraft_voice import wyoming
+    print("source=box", flush=True)
+    synthesize = wyoming.synthesize
+p1, f1 = synthesize(wake)
+p2, f2 = synthesize(req) if req else (b"", f1)
 if not p1 or (req and not p2):
-    sys.exit("piper gave no sound")
+    sys.exit("the speech service gave no sound")
 fmt = lambda f: (f.get("rate", 22050), f.get("width", 2), f.get("channels", 1))
 if fmt(f1) != fmt(f2):
-    sys.exit("piper gave two different formats")
+    sys.exit("the speech service gave two different formats")
 rate, width, ch = fmt(f1)
 data = p1 + b"\0" * (int(rate * gap) * width * ch) + p2
 with wave.open(out, "wb") as w:
@@ -266,8 +320,18 @@ with wave.open(out, "wb") as w:
     w.writeframes(data)
 print("%.2f" % (len(data) / float(rate * width * ch)))
 PY
-  ) || fail_feed "the piper of this box did not make the phrase. Is the speech service up? docker compose ps piper"
-  length=$(printf '%s' "$length" | tr -d '\r' | tail -n 1)
+  ) || {
+    case "$made" in
+      *source=node*) fail_feed "the node did not make the phrase. The line above says why." ;;
+      *) fail_feed "the piper of this box did not make the phrase. Is the speech service up? docker compose ps piper" ;;
+    esac
+  }
+  made=$(printf '%s\n' "$made" | tr -d '\r')
+  case "$made" in
+    *source=node*) echo "The phrase was made by the node at $(printf '%s\n' "$made" | sed -n 's/^source=node //p'), as this box is a voice satellite." ;;
+    *) echo "The phrase was made by the piper of this box." ;;
+  esac
+  length=$(printf '%s\n' "$made" | tail -n 1)
   echo "The phrase is $length s long."
 
   # 2. The input of the voice loop: the sound input stream of a process of the service.
@@ -329,10 +393,12 @@ PY
 
   # 6. Wait for the spoken answer (at most ROOM_PROOF_WAIT_SECONDS), then remove the null output.
   i=0
+  quiet_journal=1   # the wait reads the journal each second: the note of an empty journal is said once, at the end
   while [ "$i" -lt "$max_wait" ]; do
     read_journal "$since" | analyse >/dev/null 2>&1 && break
     sleep 1; i=$((i + 1))
   done
+  quiet_journal=0
   as_user pw-cli destroy "$sink_id" >/dev/null 2>&1 && sink_id=""
   echo "The null output is removed."
 fi
