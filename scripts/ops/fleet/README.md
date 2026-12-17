@@ -34,8 +34,13 @@ own saved interface build on the box.
 ssh runs with keep-alive (`ServerAliveInterval=15`, `ServerAliveCountMax=8`). A box that stops
 answering ends its call in about two minutes, and its line shows `unreachable` or `error`.
 
-Each ssh call also has a time bound. Its line then shows `timeout`. The box may still run its
-update, so read it with `fleet.py state`. The default comes from `box_update.sh` itself: the base
+Each ssh call also has a time bound. Its line then shows `timeout`.
+
+When the ssh link ends during an update (the time bound, the keep-alive, or a desk that stops), the
+box goes on. `box_update.sh` does not stop on a closed link or a hang-up. It runs its update or its
+rollback to the end and writes its lines and its final JSON line to `update.log` in the state folder
+of the app folder (`~/.local/state/statecraft-fleet/<folder>-<checksum>/`). `fleet.py state` prints
+the final line of the last update of each box, or says that the update has no final line yet. The default comes from `box_update.sh` itself: the base
 limit of each step times the largest slow factor (4, for a box with fewer than 4 cores and less than
 4 GB of memory), for a full update and a full rollback. That is 65,550 seconds (about 18 hours) for
 `update` and 720 seconds for `state` and for each call of the release mode. A bound below the box
@@ -73,8 +78,11 @@ script's own limits could stop a box in the middle of a step, so the default sta
   | `health` | The new code did not answer. Rolled back like `migrate`. |
   | `back_migrate` and the other rollback steps | Fails during the rollback. The box stops as `needs_person`. This shows that stop. |
 - `--interface-from-desk` is for a box with too little memory to build the interface. Build the
-  interface on the desk first (`npm run build`) at the commit the box moves to. The desk packs its
-  `public/build` and `public/i18n` with its commit and sends the archive to the box. The box puts it
+  interface on the desk first (`npm run build`) at the commit the box moves to. The desk refuses to
+  send a build when its interface files have local changes or are newer than the build (a checkout
+  after the build). The desk packs its
+  `public/build` and `public/i18n` with its commit and sends the archive to the box. An archive with
+  no `public/i18n` keeps the locale files of the box. The box puts it
   in place with the owner of its `public` folder (with `sudo -n` when the box account cannot write
   there) and builds nothing. An archive of another commit fails the interface step and the box rolls
   back. When a box build fails twice, the box says to use this mode.

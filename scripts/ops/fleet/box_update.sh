@@ -47,6 +47,10 @@
 # state: updated | unchanged | rolled_back | needs_person | refused (nothing was changed) | state
 # Progress lines go to standard error. Exit code: 0 updated, unchanged or state; 1 rolled_back or
 # refused; 2 needs_person.
+# The run that holds the lock also keeps its lines and its final JSON line in update.log in the
+# state folder of the app folder (see BOX_UPDATE_STATE_DIR). When the link to the control machine
+# ends, the run goes on to its end (an update or a rollback) and writes only to that log. --state
+# prints the final line of the last update, or says that it has none yet.
 #
 # Sizing comes from the host (cores and memory). Every value has an env override:
 #   BOX_UPDATE_SLOW          the time factor (default: from cores and memory)
@@ -98,7 +102,25 @@ if [ "$MODE" = update ]; then
   case "$TARGET" in ''|-*|*..*|*[!A-Za-z0-9._/-]*) echo "Give --to with a branch or a commit." >&2; exit 64 ;; esac
 fi
 
-say() { printf '%s\n' "$*" >&2; }
+# Progress goes to standard error and, once the lock is taken, to the log of this app folder
+# ($STATE_DIR/update.log). When the desk link ends (ssh stopped, or the keep-alive gave up), a write
+# to standard error fails. The script does not stop then: it writes only to the log from that point
+# and ends its update or its rollback. A hang-up is ignored, also by the steps the script starts.
+RUN_LOG=""; LINK_GONE=0; LINK_MOVED=0
+say() {
+  if [ "$LINK_GONE" = 0 ] && ! printf '%s\n' "$*" >&2 2>/dev/null; then LINK_GONE=1; fi
+  [ -z "$RUN_LOG" ] || printf '%s\n' "$*" >> "$RUN_LOG" 2>/dev/null
+  if [ "$LINK_GONE" = 1 ] && [ "$LINK_MOVED" = 0 ]; then
+    # From here on, every other write of the script goes to the log (or nowhere before the lock).
+    LINK_MOVED=1
+    exec 1>>"${RUN_LOG:-/dev/null}" 2>&1
+    say "The link to the control machine ended. The run goes on. Its lines are in this log."
+  fi
+  return 0
+}
+# A failed write to the closed link sets the flag; the signal alone does not end the script.
+trap 'LINK_GONE=1' PIPE
+trap '' HUP
 
 # -- host sizing ---------------------------------------------------------------
 CORES="$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)"
@@ -186,7 +208,10 @@ run_cmd() {
   [ "$el" -ge "$TICK" ] && say "  $name: done in ${el}s"
   return "$rc"
 }
-log_tail() { tail -n 5 "$WORK/$1.log" 2>/dev/null | sed 's/^/    /' >&2; }
+log_tail() {
+  local l
+  while IFS= read -r l; do say "    $l"; done < <(tail -n 5 "$WORK/$1.log" 2>/dev/null)
+}
 # Stopping "docker compose exec" on the box does not stop the process inside the container.
 # So the command in the container carries its own time limit (coreutils timeout in the app
 # image), and after a step timed out the rollback waits until the container is quiet.
@@ -246,10 +271,12 @@ dev_profile() { case ",$(env_value COMPOSE_PROFILES)," in *",dev,"*) return 0 ;;
 
 # -- the final line ----------------------------------------------------------------
 finish() { # finish <state> <healthy true|false> <exit code>
-  local state="$1" healthy="$2" code="$3" commit
+  local state="$1" healthy="$2" code="$3" commit json
   commit="$(head_commit)"
-  printf '{"box":"%s","from":"%s","to":"%s","state":"%s","version":"%s","commit":"%s","healthy":%s,"seconds":%d,"step":"%s"}\n' \
-    "$BOX" "$FROM" "$TO" "$state" "$VERSION" "$commit" "$healthy" $(( SECONDS - START_SECONDS )) "$STEP"
+  json="$(printf '{"box":"%s","from":"%s","to":"%s","state":"%s","version":"%s","commit":"%s","healthy":%s,"seconds":%d,"step":"%s"}' \
+    "$BOX" "$FROM" "$TO" "$state" "$VERSION" "$commit" "$healthy" $(( SECONDS - START_SECONDS )) "$STEP")"
+  if [ -n "$RUN_LOG" ] && [ "$LINK_MOVED" = 0 ]; then printf '%s\n' "$json" >> "$RUN_LOG" 2>/dev/null; fi
+  printf '%s\n' "$json" 2>/dev/null
   exit "$code"
 }
 
@@ -261,6 +288,11 @@ fi
 # -- state only ----------------------------------------------------------------------
 if [ "$MODE" = state ]; then
   FROM="$(head_commit)"; TO="$FROM"; STEP=state
+  if [ -f "$STATE_DIR/update.log" ]; then
+    last="$(grep '^{' "$STATE_DIR/update.log" 2>/dev/null | tail -n 1)"
+    if [ -n "$last" ]; then say "The last update in this app folder ended: $last"
+    else say "The last update in this app folder has no final line yet. It may still run. Log: $STATE_DIR/update.log"; fi
+  fi
   if health "$FROM"; then finish state true 0; fi
   finish state false 0
 fi
@@ -320,7 +352,8 @@ build_interface() { # build_interface <name>. When the build fails, the workers 
 }
 
 # The interface that the control machine built (--build-archive). The archive holds build/,
-# i18n/ (when the desk has it) and the file fleet-build-commit with the commit it was built for.
+# i18n/ (when the desk has it; without it the box keeps its own locale files) and the file
+# fleet-build-commit with the commit it was built for.
 # The files get the owner of the box's public folder.
 as_owner_of_public() { # runs a command; with "sudo -n" when this account cannot write public/
   if [ -w public ] && { [ ! -e public/build ] || [ -w public/build ]; }; then "$@"; else sudo -n "$@"; fi
@@ -344,9 +377,9 @@ put_desk_build() { # put_desk_build <name>
   fi
   owner="$(stat -c '%u:%g' public 2>/dev/null)"
   {
-    as_owner_of_public rm -rf public/build public/i18n &&
+    as_owner_of_public rm -rf public/build &&
     as_owner_of_public cp -R "$x/build" public/build &&
-    { [ ! -d "$x/i18n" ] || as_owner_of_public cp -R "$x/i18n" public/i18n; } &&
+    { [ ! -d "$x/i18n" ] || { as_owner_of_public rm -rf public/i18n && as_owner_of_public cp -R "$x/i18n" public/i18n; }; } &&
     { [ -z "$owner" ] || [ "$(id -u):$(id -g)" = "$owner" ] ||
       as_owner_of_public chown -R "$owner" public/build $([ -d public/i18n ] && echo public/i18n); }
   } >> "$log" 2>&1 < /dev/null || {
@@ -517,6 +550,9 @@ if [ "$LOCK_RC" = 2 ]; then
 elif [ "$LOCK_RC" != 0 ]; then
   refuse "The lock folder $STATE_DIR could not be made. Nothing was changed."
 fi
+# This run holds the lock: its lines from here on are kept in the log of this app folder.
+if : > "$STATE_DIR/update.log" 2>/dev/null; then RUN_LOG="$STATE_DIR/update.log"; fi
+say "Update started $(date -u '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null) to $TARGET."
 if [ -n "$BUILD_ARCHIVE" ] && [ ! -f "$BUILD_ARCHIVE" ]; then
   refuse "The built interface $BUILD_ARCHIVE is not on this box. Nothing was changed."
 fi

@@ -153,6 +153,42 @@ def desk_commit(repo):
     return commit
 
 
+# The files the interface build reads. The same list as INTERFACE_PATHS in box_update.sh.
+INTERFACE_PATHS = ["resources/js", "resources/css", "resources/views", "package.json", "package-lock.json",
+                   "vite.config.js", "scripts/i18n"]
+
+
+def check_desk_build(repo):
+    """The desk build must be made from the commit it is stamped with: the interface files have no local
+    change, and the build is newer than every interface file (a checkout after the build touches them)."""
+    manifest = os.path.join(repo, "public", "build", "manifest.json")
+    if not os.path.isfile(manifest):
+        raise DeskBuildError("This machine has no built interface (public/build/manifest.json). "
+                             "Run npm run build here at the commit the boxes move to, then try again.")
+    p = subprocess.run(["git", "-C", repo, "status", "--porcelain", "--untracked-files=normal", "--"]
+                       + INTERFACE_PATHS, capture_output=True)
+    if p.returncode != 0:
+        raise DeskBuildError("The interface files of this machine could not be read with git.")
+    if p.stdout.strip():
+        raise DeskBuildError("The interface files on this machine have local changes, so its build does not "
+                             "match a commit. Keep or drop the changes, run npm run build, then try again.")
+    p = subprocess.run(["git", "-C", repo, "ls-files", "-z", "--"] + INTERFACE_PATHS, capture_output=True)
+    if p.returncode != 0:
+        raise DeskBuildError("The interface files of this machine could not be read with git.")
+    built = os.path.getmtime(manifest)
+    for name in p.stdout.decode("utf-8", "replace").split("\0"):
+        if not name:
+            continue
+        try:
+            changed = os.path.getmtime(os.path.join(repo, name))
+        except OSError:
+            continue
+        if changed > built:
+            raise DeskBuildError("The built interface on this machine is older than its interface files "
+                                 "(%s). Run npm run build here at the commit the boxes move to, then try again."
+                                 % name)
+
+
 def pack_desk_build(repo, commit):
     """A gzip tar of public/build and public/i18n of the desk, with the commit it was built for."""
     import io
@@ -491,6 +527,7 @@ def main(argv=None, runner=None, out=None, script=None, sleep=time.sleep, desk_r
     archive = None
     if a.interface_from_desk:
         try:
+            check_desk_build(desk_repo or REPO)
             commit = desk_commit(desk_repo or REPO)
             archive = pack_desk_build(desk_repo or REPO, commit)
         except DeskBuildError as e:

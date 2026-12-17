@@ -327,7 +327,21 @@ class FleetTest(unittest.TestCase):
 
     # -- the interface built on the desk -----------------------------------------------------
     def make_desk(self, with_build=True):
+        """A desk with git: one committed interface file, older than the build."""
+        import subprocess
         desk = os.path.join(self.tmp, "desk")
+        os.makedirs(os.path.join(desk, "resources", "js"), exist_ok=True)
+        app = os.path.join(desk, "resources", "js", "app.js")
+        with open(app, "w") as f:
+            f.write("// app\n")
+        with open(os.path.join(desk, ".gitignore"), "w") as f:
+            f.write("public/\n")
+        git = ["git", "-C", desk, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
+        subprocess.run(git[:3] + ["init", "-q"], check=True)
+        subprocess.run(git + ["add", "-A"], check=True)
+        subprocess.run(git + ["commit", "-q", "-m", "t"], check=True)
+        old = os.path.getmtime(app) - 600
+        os.utime(app, (old, old))
         os.makedirs(os.path.join(desk, "public", "i18n"), exist_ok=True)
         if with_build:
             os.makedirs(os.path.join(desk, "public", "build"), exist_ok=True)
@@ -372,6 +386,49 @@ class FleetTest(unittest.TestCase):
         finally:
             fleet.desk_commit = old
         self.assertEqual(code, 2)
+
+    def run_desk(self, desk):
+        old = fleet.desk_commit
+        fleet.desk_commit = lambda repo: NEW
+        runner = FakeRunner()
+        import contextlib
+        out, err = io.StringIO(), io.StringIO()
+        try:
+            with contextlib.redirect_stderr(err):
+                code = fleet.main(["update", "--only", "one", "--interface-from-desk", "--boxes", self.list,
+                                   "--log-dir", self.logs], runner=runner, out=out, script=b"x",
+                                  sleep=lambda s: None, desk_repo=desk)
+        finally:
+            fleet.desk_commit = old
+        return code, out.getvalue() + err.getvalue(), runner
+
+    def test_interface_from_desk_refuses_a_build_older_than_the_code(self):
+        desk = self.make_desk()
+        app = os.path.join(desk, "resources", "js", "app.js")
+        later = os.path.getmtime(os.path.join(desk, "public", "build", "manifest.json")) + 60
+        os.utime(app, (later, later))   # a checkout after the build touched the file
+        code, out, runner = self.run_desk(desk)
+        self.assertEqual(code, 2)
+        self.assertIn("older than its interface files", out)
+        self.assertEqual(runner.calls, [])
+
+    def test_interface_from_desk_refuses_local_interface_changes(self):
+        desk = self.make_desk()
+        with open(os.path.join(desk, "resources", "js", "app.js"), "a") as f:
+            f.write("// local change\n")
+        old = os.path.getmtime(os.path.join(desk, "public", "build", "manifest.json")) - 60
+        os.utime(os.path.join(desk, "resources", "js", "app.js"), (old, old))
+        code, out, runner = self.run_desk(desk)
+        self.assertEqual(code, 2)
+        self.assertIn("local changes", out)
+        with open(os.path.join(desk, "resources", "js", "new.vue"), "w") as f:
+            f.write("<template/>\n")
+        import subprocess
+        subprocess.run(["git", "-C", desk, "checkout", "-q", "--", "resources/js/app.js"], check=True)
+        os.utime(os.path.join(desk, "resources", "js", "app.js"), (old, old))
+        code, out, runner = self.run_desk(desk)
+        self.assertEqual(code, 2)            # a new file the build reads but the commit lacks
+        self.assertIn("local changes", out)
 
     def test_interface_upload_failure_changes_nothing(self):
         desk = self.make_desk()

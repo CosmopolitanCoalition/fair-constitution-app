@@ -10,9 +10,13 @@
 #   (5) two app folders with one state folder keep separate saved builds
 #   (6) a second update in the same app folder is refused while the first runs
 #   (7) a lock folder of a process that no longer runs is taken over (only without flock)
-#   (8) --build-archive puts in the interface that the control machine built, owner of public/ kept
+#   (8) --build-archive puts in the interface that the control machine built (the chown to the owner
+#       of public/ needs a second account and is not tested here)
 #   (9) --build-archive for another commit rolls back with a plain message
 #   (10) a build that fails twice names the way to take the interface from the control machine
+#   (11) the link to the control machine ends during a step: the run still rolls back to its end,
+#        and the log of the app folder holds its lines and its final line (read again by --state)
+#   (12) an archive with no i18n/ keeps the locale files of the box
 #
 # Run from the repository:  bash scripts/ops/fleet/tests/test_box_update_steps.sh
 set -uo pipefail
@@ -199,7 +203,7 @@ eq "state updated" "$(field "$D" state)" updated
 has "desk build in place" "$D/app/public/build/manifest.json" "desk build"
 has "desk locale files in place" "$D/app/public/i18n/en.json" "desk i18n"
 hasnot "no build on the box" "$D/s/calls" "npm run build"
-eq "owner of public kept" "$(stat -c '%u' "$D/app/public/build/manifest.json")" "$(stat -c '%u' "$D/app/public")"
+eq "same owner as public (one test account, so this does not test the chown)" "$(stat -c '%u' "$D/app/public/build/manifest.json")" "$(stat -c '%u' "$D/app/public")"
 has "the archive is left for the caller" <(ls "$D") "desk.tar.gz"
 
 echo "(9) --build-archive for another commit rolls back"
@@ -218,6 +222,35 @@ eq "state rolled_back" "$(field "$D" state)" rolled_back
 eq "commit kept" "$(cat "$D/s/head")" "$OLD"
 has "names the desk mode" "$D/err" "--interface-from-desk"
 has "old build back" "$D/app/public/build/manifest.json" "old build"
+
+echo "(11) the link to the control machine ends during a step"
+D="$ROOT/link"; make_case "$D"; touch "$D/s/slow_migrate"
+# Standard output and standard error go to one pipe, as over ssh. The reader closes after the interface
+# line, so the link ends after the code moved and before migrate.
+( cd "$D/app" && env PATH="$D/bin:$PATH" STUB_STATE="$D/s" HOME="$D" BOX_UPDATE_TICK=1 BOX_UPDATE_HEALTH_SECONDS=1 \
+    BOX_UPDATE_STATE_DIR="$D/state" BOX_UPDATE_TIMEOUT_MIGRATE=4 bash "$SCRIPT" --to main --box link 2>&1 \
+  | sed '/Building the interface/q' > "$D/first" )
+LOG="$(find "$D/state" -name update.log | head -n 1)"
+[ -n "$LOG" ] && pass "the run kept a log" || fail "the run kept a log"
+LOG="${LOG:-/dev/null}"
+eq "commit kept" "$(cat "$D/s/head")" "$OLD"
+eq "batch kept" "$(cat "$D/s/batch")" 3
+has "the link ended after the code moved" "$D/s/calls" "git merge --ff-only"
+has "the log says the link ended" "$LOG" "The link to the control machine ended"
+has "the rollback ran to its end" "$LOG" "Rolled back. The box runs"
+eq "final line in the log" "$(grep '^{' "$LOG" | tail -n 1 | sed -n 's/.*"state":"\([a-z_]*\)".*/\1/p')" rolled_back
+eq "one final line" "$(grep -c '^{' "$LOG")" 1
+run_case "$D" -- --state --box link
+has "--state names the last update" "$D/err" '"state":"rolled_back"'
+
+echo "(12) an archive with no i18n/ keeps the locale files of the box"
+D="$ROOT/noi18n"; make_case "$D"
+mkdir -p "$D/pack/build"; echo "desk build" > "$D/pack/build/manifest.json"; echo "$NEW" > "$D/pack/fleet-build-commit"
+tar -czf "$D/desk.tar.gz" -C "$D/pack" build fleet-build-commit
+run_case "$D" -- --to main --box noi18n --build-archive "$D/desk.tar.gz"
+eq "state updated" "$(field "$D" state)" updated
+has "desk build in place" "$D/app/public/build/manifest.json" "desk build"
+has "locale files kept" "$D/app/public/i18n/en.json" "old i18n"
 
 echo
 if [ "$FAILS" -eq 0 ]; then echo "ALL PASS"; exit 0; fi
