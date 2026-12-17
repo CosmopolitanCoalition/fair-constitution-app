@@ -11,14 +11,17 @@ use Illuminate\Support\Str;
  * Setup flow S1.5, person step P3 (W-0776): the assistant gets to know a person, with no model.
  *
  * One question per screen, each with Skip. The questions and their counts live here, in one
- * place: five for every person, fewer for a child (design S1.5 and S9.5). No question asks an
- * age or a birth date.
+ * place: five for every person, fewer for a child (design S1.5 and S9.5), and a short version
+ * for a house guest (design S9.6). No question asks an age or a birth date.
  *
  * An answer the person keeps is written three ways:
  *   - a memory through Memories::keep (only while memory is on for the person);
  *   - the quiet hours through NotificationSettings (the fields quiet_on, quiet_from, quiet_until);
  *   - one guide note 'Getting to know you' with the name to use and the help topics first.
  * The seven help tiles are one memory and the step state (assistant_first_steps.help_tiles).
+ * The start of the day is step state too (assistant_first_steps.day_start).
+ * This class is the one reader of that state: the connection cards of stage 7
+ * (SetupRecipes::tilesOf) and the morning brief of S7.5 read it through tiles() and dayStart().
  * The step repeats. The ids of the memories a save kept are step state too
  * (assistant_first_steps.interview_memories): the next save with memory on deletes them first,
  * so a changed answer replaces the old memory and the assistant never holds two answers to one
@@ -33,6 +36,12 @@ class GetToKnow
 
     /** The questions for a child: fewer, and none about the household or the day plan. */
     public const CHILD_QUESTIONS = ['call', 'help', 'quiet'];
+
+    /**
+     * The questions for a house guest: the short version. A house guest does not set up the
+     * connection cards or the morning brief, so no help tiles and no day plan.
+     */
+    public const GUEST_QUESTIONS = ['call', 'quiet'];
 
     /** The seven help tiles, in the order the page shows them. They order the P7 connection cards. */
     public const TILES = ['calendar_mail', 'home_devices', 'films_music', 'posts_streams', 'phone_texts', 'work_money', 'community'];
@@ -60,7 +69,11 @@ class GetToKnow
     /** The questions asked of a person with this setup role (App\Support\SetupContext role). */
     public static function questions(?string $role): array
     {
-        return $role === 'child' ? self::CHILD_QUESTIONS : self::QUESTIONS;
+        return match ($role) {
+            'child' => self::CHILD_QUESTIONS,
+            'house_guest' => self::GUEST_QUESTIONS,
+            default => self::QUESTIONS,
+        };
     }
 
     /** The validation rules of the answers. Every answer may be left out. */
@@ -140,7 +153,10 @@ class GetToKnow
             }
         }
         $dayStart = (string) ($answers['day_start'] ?? '');
-        if (in_array('day_start', $asked, true) && $dayStart !== '') {
+        if (! in_array('day_start', $asked, true)) {
+            $dayStart = '';
+        }
+        if ($dayStart !== '') {
             $remember(__('My day starts at :time.', ['time' => $dayStart]), 'routine');
         }
         $quiet = false;
@@ -155,7 +171,7 @@ class GetToKnow
         if ($note !== []) {
             rescue(fn () => $this->writeNote($userId, implode("\n", $note)), null, false);
         }
-        $this->keepTiles($userId, $tiles, $memoryOn ? array_values(array_unique($keptIds)) : null);
+        $this->keepState($userId, $tiles, $dayStart === '' ? null : $dayStart, $memoryOn ? array_values(array_unique($keptIds)) : null);
         $this->node->finishFirstStep($userId);
 
         return ['kept' => $kept, 'tiles' => $tiles, 'quiet' => $quiet];
@@ -171,6 +187,17 @@ class GetToKnow
         $list = is_string($raw) ? json_decode($raw, true) : $raw;
 
         return array_values(array_intersect(self::TILES, array_map('strval', (array) ($list ?? []))));
+    }
+
+    /** The start of the person's day ('HH:MM') from the step state, or null when none was kept. */
+    public function dayStart(string $userId): ?string
+    {
+        if (! $this->dayStartReady()) {
+            return null;
+        }
+        $raw = DB::table('assistant_first_steps')->where('user_id', $userId)->value('day_start');
+
+        return is_string($raw) && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $raw) ? $raw : null;
     }
 
     /** The kept memories of the person, newest first: the answer to 'what do you know about me'. */
@@ -194,6 +221,11 @@ class GetToKnow
         return Schema::hasTable('assistant_first_steps') && Schema::hasColumn('assistant_first_steps', 'help_tiles');
     }
 
+    private function dayStartReady(): bool
+    {
+        return Schema::hasTable('assistant_first_steps') && Schema::hasColumn('assistant_first_steps', 'day_start');
+    }
+
     private function idsReady(): bool
     {
         return Schema::hasTable('assistant_first_steps') && Schema::hasColumn('assistant_first_steps', 'interview_memories');
@@ -212,16 +244,20 @@ class GetToKnow
     }
 
     /**
-     * The tiles and the kept memory ids are the step state. The row is written even with no tiles,
-     * so the step reads as answered. $memoryIds null leaves the ids as they are (memory is off).
+     * The tiles, the start of the day and the kept memory ids are the step state. The row is
+     * written even with no tiles, so the step reads as answered. A save replaces the answers of
+     * the save before it. $memoryIds null leaves the ids as they are (memory is off).
      */
-    private function keepTiles(string $userId, array $tiles, ?array $memoryIds): void
+    private function keepState(string $userId, array $tiles, ?string $dayStart, ?array $memoryIds): void
     {
         if (! $this->tilesReady()) {
             return;
         }
         $exists = DB::table('assistant_first_steps')->where('user_id', $userId)->exists();
         $values = ['help_tiles' => json_encode(array_values($tiles)), 'updated_at' => now()];
+        if ($this->dayStartReady()) {
+            $values['day_start'] = $dayStart;
+        }
         if ($memoryIds !== null && $this->idsReady()) {
             $values['interview_memories'] = json_encode($memoryIds);
         }

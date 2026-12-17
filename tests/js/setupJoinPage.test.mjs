@@ -30,7 +30,7 @@ test('every key family exists', () => {
         title: ['household_here', 'household_away', 'pair', 'calendar', 'organization', 'search', 'community', 'tree_name'].flatMap(p => [`${p}_title`, `${p}_intro`]),
         cards: ['start', 'here', 'away'].map(c => `org_card_${c}`),
         types: ['political_party', 'business', 'nonprofit', 'informal'].map(x => `org_type_${x}`),
-        money: ['dues', 'jobs', 'sell', 'shares', 'outside_payments', 'none'].map(x => `money_${x}`),
+        money: ['dues', 'jobs', 'sell', 'shares', 'outside', 'none'].map(x => `money_${x}`),
         share: ['members', 'calendar', 'messages', 'datastore', 'storage', 'compute'].map(x => `share_${x}`),
     };
     for (const keys of Object.values(families)) {

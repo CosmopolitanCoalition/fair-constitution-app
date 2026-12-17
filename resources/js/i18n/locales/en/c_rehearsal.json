@@ -57,7 +57,7 @@
   "st_done": "Done",
   "card_not_built": "Not built yet",
   "card_terminal": "Terminal text",
-  "card_kind": "Kind: {kind}",
+  "card_kind": "{kind}",
   "card_asked": "Asked of: {who}",
   "card_repeat": "Repeat: {repeat}",
   "card_choices": "Choices",
@@ -105,6 +105,8 @@
   "dl_jump_done": "Jump to done",
   "typed_title": "What you typed here before",
   "typed_line": "{key}: {value}",
+  "typed_yes": "yes",
+  "typed_no": "no",
   "asked_box": "the box owner",
   "asked_person": "every person",
   "asked_head": "the head of the household",
@@ -115,8 +117,8 @@
   "repeat_yes": "can run again",
   "repeat_once": "set once",
   "repeat_long": "a long task",
-  "kind_required": "required",
-  "kind_offered": "offered",
-  "kind_fixed": "fixed",
-  "kind_deeper": "for later"
+  "kind_required": "You must do this step",
+  "kind_offered": "You can skip this step",
+  "kind_fixed": "This step only shows the rules. It asks nothing",
+  "kind_deeper": "This step is for later"
 }

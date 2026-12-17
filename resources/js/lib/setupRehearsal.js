@@ -158,11 +158,48 @@ export function withAnswers(props, answers) {
     return out;
 }
 
-/** The stored answers of a step as lines to show: [{ key, value }], the value as text. */
-export function answerLines(answers) {
+/** The answer names that hold a language code. Their value shows as the name of the language. */
+const LANGUAGE_FIELDS = ['locale', 'language', 'lang'];
+
+/** The field name of an answer as words: 'day_start' gives 'Day start'. */
+export function fieldWords(key) {
+    const words = String(key ?? '').replace(/[_\-.]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim().toLowerCase();
+    return words === '' ? '' : words[0].toUpperCase() + words.slice(1);
+}
+
+/** The name of a language code in a language ('de' in 'en' gives 'German'), or the code when unknown. */
+function languageName(code, lang) {
+    try {
+        return new Intl.DisplayNames([lang || 'en'], { type: 'language' }).of(String(code)) || String(code);
+    } catch {
+        return String(code);
+    }
+}
+
+/** One answer value as plain text: yes or no, a list joined with commas, never a raw object. */
+function valueWords(key, value, words) {
+    if (value === true) return words.yes;
+    if (value === false) return words.no;
+    if (value === null || value === undefined) return '';
+    if (Array.isArray(value)) return value.map((v) => valueWords(key, v, words)).filter((v) => v !== '').join(', ');
+    if (typeof value === 'object') return Object.values(value).map((v) => valueWords(key, v, words)).filter((v) => v !== '').join(', ');
+    if (LANGUAGE_FIELDS.includes(key) && String(value) !== '') return languageName(value, words.lang);
+    // A list id such as 'calendar_mail' shows as words.
+    if (typeof value === 'string' && /^[a-z0-9]+(_[a-z0-9]+)+$/.test(value)) return value.replace(/_/g, ' ');
+    return String(value);
+}
+
+/**
+ * The stored answers of a step as lines to show: [{ key, label, value }]. The label is the field
+ * name as words and the value is plain text, so no raw name or raw list shows. `words` gives the
+ * words for yes and no and the language of the page.
+ */
+export function answerLines(answers, words = {}) {
+    const w = { yes: 'yes', no: 'no', lang: 'en', ...words };
     return Object.entries(answers ?? {}).map(([key, value]) => ({
         key,
-        value: value !== null && typeof value === 'object' ? JSON.stringify(value) : String(value ?? ''),
+        label: fieldWords(key),
+        value: valueWords(key, value, w),
     }));
 }
 

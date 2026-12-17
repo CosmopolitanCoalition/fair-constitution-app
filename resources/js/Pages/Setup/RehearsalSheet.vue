@@ -18,7 +18,7 @@ import { useI18n } from 'vue-i18n'
 import { CLOCK_JUMPS } from '@/lib/rehearsalClock'
 import { answerLines, answersFor, showsDownloads, showsSampleTask, stageOpen, wordKey } from '@/lib/setupRehearsal'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const props = defineProps({
     entries: { type: Array, required: true },
@@ -50,7 +50,7 @@ function pageFor(name) {
 }
 
 function typedLines(id) {
-    return answerLines(answersFor(id, props.answers))
+    return answerLines(answersFor(id, props.answers), { yes: t('c_rehearsal.typed_yes'), no: t('c_rehearsal.typed_no'), lang: locale?.value })
 }
 
 function words(field, values) {
@@ -134,7 +134,7 @@ function clockText(seconds) {
             <div v-if="stageOpen(entry.id, task) && typedLines(entry.id).length" class="mt-3 rounded border border-slate-700 bg-slate-900 p-4 text-slate-100" data-typed-answers>
                 <h2 class="font-semibold">{{ t('c_rehearsal.typed_title') }}</h2>
                 <ul class="ml-5 list-disc text-sm">
-                    <li v-for="line in typedLines(entry.id)" :key="line.key">{{ t('c_rehearsal.typed_line', { key: line.key, value: line.value }) }}</li>
+                    <li v-for="line in typedLines(entry.id)" :key="line.key">{{ t('c_rehearsal.typed_line', { key: line.label, value: line.value }) }}</li>
                 </ul>
             </div>
 
