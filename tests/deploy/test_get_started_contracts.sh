@@ -50,6 +50,9 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
+# The installer waits for the web app, reads the database changes with retries and watches for
+# restart loops. With the stubs of this file nothing starts, so the waits are zero here.
+export CGA_APP_WAIT_SECONDS=0 CGA_APP_WAIT_STEP_SECONDS=0 CGA_LOOP_WATCH_SECONDS=0
 SCRIPT="$REPO/get-started.sh"
 [[ -f "$SCRIPT" ]] || { echo "FATAL: get-started.sh not found at $SCRIPT" >&2; exit 2; }
 
@@ -102,7 +105,23 @@ esac
 case "\$full" in
   *"--status restarting"*)        exit 0;;
   *"ps --services --status running"*) printf 'app\nhorizon\npostgres\n'; exit 0;;
-  *psql*)                         [[ "\${STUB_DB_AVAILABLE:-0}" == "1" ]] || exit 1; printf 'db=ok\\ndb_mb=40\\n%s\\n' "\${STUB_DB_FACTS:-}" | tr ' ' '\\n'; exit 0;;
+  *psql*)                         [[ "\${STUB_DB_AVAILABLE:-0}" == "1" ]] || exit 1; printf 'db=ok\\ndb_mb=%s\\n%s\\n' "\${STUB_DB_MB:-40}" "\${STUB_DB_FACTS:-}" | tr ' ' '\\n'; exit 0;;
+  # The web app container: the first STUB_APP_FAILS calls fail (the container is being made again).
+  *"exec -T app test -f vendor/autoload.php"*)
+    n=\$(( \$(cat "$ws/app_calls" 2>/dev/null || echo 0) + 1 )); echo "\$n" > "$ws/app_calls"
+    (( n > \${STUB_APP_FAILS:-0} )) && exit 0 || exit 1;;
+  # The list of database changes: the first STUB_STATUS_FAILS calls fail. Then it lists one
+  # applied change and STUB_PENDING changes that wait, until "migrate --force" ran.
+  *"artisan migrate:status"*)
+    n=\$(( \$(cat "$ws/status_calls" 2>/dev/null || echo 0) + 1 )); echo "\$n" > "$ws/status_calls"
+    (( n > \${STUB_STATUS_FAILS:-0} )) || exit 1
+    echo "  Migration name .......................................... Batch / Status"
+    echo "  2026_07_05_000000_baseline ................................... [1] Ran"
+    if [[ ! -f "$ws/migrated" ]]; then
+      for (( i = 0; i < \${STUB_PENDING:-0}; i++ )); do echo "  2026_12_16_00000\${i}_change ................................... Pending"; done
+    fi
+    exit 0;;
+  *"artisan migrate --force"*)    [[ "\${STUB_MIGRATE_NOOP:-0}" == "1" ]] || : > "$ws/migrated"; exit 0;;
   *)                              exit 0;;
 esac
 DOCKER
@@ -221,20 +240,23 @@ NEED_HZ7=$(( MASTER + ((SUPS + 1) + 2 * (SUPS + 1) - 1) * 64 + 2 * 192 ))
 assert_ge       "MEM_HORIZON follows the larger tree" "$(env_mb "$WS/.env" MEM_HORIZON)" "$NEED_HZ7"
 rm -rf "$WS"
 
-echo "== (8) a 4 GB host holds the floors, not the needs, and is told so =="
-WS="$(make_workspace 4096 geodata)"
+echo "== (8) a 5 GB host holds the floors, not the needs, and is told so =="
+# The background jobs start with their whole idle tree (the true floor, Voyager 2026-12-16), so
+# the floors of the full install need a host of 4301 MB. A 4 GB host stops (the sizing family
+# test sweeps that); a 5 GB host holds the floors.
+WS="$(make_workspace 5120 geodata)"
 RC="$(run_case "$WS" -- --rederive)"
 assert_eq       "exit 0"                      "$RC" "0"
 assert_contains "the shortfall is stated"     "$WS/out.log" "are larger than the budget"
 assert_contains "the order is named"          "$WS/out.log" "in this order: map builder"
 assert_contains "the host for every need is named" "$WS/out.log" "holds every need"
-assert_ge       "no cap is zero or negative"  "$(env_mb "$WS/.env" MEM_HORIZON)" "8"
+assert_ge       "the background jobs hold their start need" "$(env_mb "$WS/.env" MEM_HORIZON)" "$(( 64 + (1 + SUPS + 2 * SUPS - 1) * 64 ))"
 SUM=0
 for k in POSTGRES_MEM_LIMIT MEM_HORIZON MEM_APP ETL_MEM_LIMIT MEM_REDIS_CACHE MEM_REDIS_QUEUE \
          MEM_MATRIX MEM_SCHEDULER MEM_MAS MEM_NGINX; do
   v="$(env_mb "$WS/.env" "$k")"; SUM=$(( SUM + ${v:-0} ))
 done
-assert_le       "the host is never over-committed" "$SUM" "$(( 4096 * 80 / 100 ))"
+assert_le       "the host is never over-committed" "$SUM" "$(( 5120 * 80 / 100 ))"
 rm -rf "$WS"
 
 echo "== (8b) a 2 GB host cannot hold the floors: it stops, writes no cap, starts nothing =="
@@ -254,11 +276,88 @@ RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --rederive)"
 assert_eq       "exit 0"                      "$RC" "0"
 assert_absent   "no stop"                     "$WS/out.log" "This computer is too small for the full install."
 assert_contains "says it keeps running"       "$WS/out.log" "so it keeps running"
-SUM=0; for k in POSTGRES_MEM_LIMIT MEM_HORIZON MEM_APP ETL_MEM_LIMIT MEM_SCHEDULER MEM_REDIS_CACHE MEM_REDIS_QUEUE MEM_MATRIX MEM_MAS MEM_NGINX MEM_LIVEKIT MEM_EDGE; do
+# The budget (3132 MB) cannot hold every start need (3824 MB). The script chooses in the order
+# of the work of the box. The background jobs do not fit: they are NOT STARTED
+# (CGA_SCALE_HORIZON=0) and keep a cap at their start need, because a cap below it makes the
+# part stop and start again without end. The caps of the parts that run stay in the budget.
+HZ_FLOOR=$(( 64 + (1 + SUPS + 2 * SUPS - 1) * 64 ))
+assert_contains "names the parts that are not started" "$WS/out.log" "These parts do not fit and are not started: background jobs."
+assert_contains "the table marks the part"    "$WS/out.log" "not started"
+assert_contains "the part is kept off"        "$WS/.env" "CGA_SCALE_HORIZON=0"
+assert_absent   "the clock is started"        "$WS/.env" "CGA_SCALE_SCHEDULER=0"
+assert_ge       "the part that is off keeps a cap at its start need" "$(env_mb "$WS/.env" MEM_HORIZON)" "$HZ_FLOOR"
+assert_ge       "the database runs at its start need" "$(env_mb "$WS/.env" POSTGRES_MEM_LIMIT)" "1024"
+assert_ge       "the clock runs at its start need"    "$(env_mb "$WS/.env" MEM_SCHEDULER)" "320"
+assert_ge       "the queue runs at its start need"    "$(env_mb "$WS/.env" MEM_REDIS_QUEUE)" "240"
+SUM=0; for k in POSTGRES_MEM_LIMIT MEM_APP ETL_MEM_LIMIT MEM_SCHEDULER MEM_REDIS_CACHE MEM_REDIS_QUEUE MEM_MATRIX MEM_MAS MEM_NGINX MEM_LIVEKIT MEM_EDGE; do
   v="$(env_mb "$WS/.env" "$k")"; SUM=$(( SUM + ${v:-0} ))
 done
 assert_ge       "caps are written"            "$SUM" "1"
-(( SUM <= 3916 * 80 / 100 )) && pass "caps ${SUM} MB fit the budget" || fail "caps ${SUM} MB exceed the budget $(( 3916 * 80 / 100 )) MB"
+(( SUM <= 3916 * 80 / 100 )) && pass "caps of the running parts ${SUM} MB fit the budget" || fail "caps of the running parts ${SUM} MB exceed the budget $(( 3916 * 80 / 100 )) MB"
+# The same box after a move to a larger host: the part is started again.
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_HOST_MB=7873 -- --rederive)"
+assert_contains "a larger host starts the part again" "$WS/.env" "CGA_SCALE_HORIZON=1"
+rm -rf "$WS"
+
+echo "== (8e) an installed box too small for the database and the web app shares the budget and says so =="
+WS="$(make_workspace 1900 serving)"
+printf 'DERIVED_HOST_MB=1900\n' >> "$WS/.env"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --rederive)"
+assert_eq       "exit 0"                      "$RC" "0"
+assert_contains "says each part gets a share" "$WS/out.log" "Each part gets a share of the budget in proportion to its start need."
+assert_contains "the table marks the parts"   "$WS/out.log" "below its start need"
+assert_absent   "no part is turned off"       "$WS/.env" "CGA_SCALE_HORIZON=0"
+rm -rf "$WS"
+
+echo "== (8f) THE VOYAGER CASE: 7873 MB, 4 cores, map data loaded, a 26 GB database, 6 supervisors, speech services =="
+# Voyager 2026-12-16: the background jobs died 18 times at a 1089 MB cap. Their idle tree is 18
+# PHP processes. The cap must hold it, and the database cap must be above the clock cap.
+WS="$(make_workspace 7873 serving)"
+sed -i.bak '/^CGA_MEM_PROFILE=/d' "$WS/.env" && rm -f "$WS/.env.bak"
+printf 'COMPOSE_FILE=docker-compose.yml:docker-compose.voice-assistant.yml\n' >> "$WS/.env"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_NCPU=4 STUB_DB_MB=26592 STUB_DB_FACTS="map_rows=1 map_accepted=1 mapping_work=0 geodata_work=0" -- --rederive)"
+assert_eq       "exit 0"                      "$RC" "0"
+assert_eq       "six supervisors"             "$SUPS" "6"
+assert_eq       "the start need of the background jobs is 1216 MB" "$HZ_FLOOR" "1216"
+assert_contains "the profile is serving"      "$WS/.env" "CGA_MEM_PROFILE=serving"
+assert_contains "the budget is 6298 of 7873"  "$WS/out.log" "Memory plan in MB. Budget 6298 of 7873. Profile: serving."
+V_HZ="$(env_mb "$WS/.env" MEM_HORIZON)"; V_PG="$(env_mb "$WS/.env" POSTGRES_MEM_LIMIT)"; V_SC="$(env_mb "$WS/.env" MEM_SCHEDULER)"
+assert_ge       "the background jobs cap is at or above the start need" "$V_HZ" "$HZ_FLOOR"
+assert_ge       "the background jobs cap is above the 1089 MB that failed" "$V_HZ" "1090"
+assert_eq       "the database gets its full need" "$V_PG" "2686"
+assert_ge       "the database cap is above the clock cap" "$V_PG" "$(( V_SC + 1 ))"
+assert_ge       "the clock cap holds its start need" "$V_SC" "320"
+assert_contains "the table row shows the true start need" "$WS/out.log" "$(printf '%-22s %7s' 'background jobs' "$HZ_FLOOR")"
+assert_contains "the shortfall is stated"     "$WS/out.log" "are larger than the budget"
+assert_contains "the order starts with the database" "$WS/out.log" "in this order: database, web app, web server"
+assert_absent   "no part is turned off"       "$WS/.env" "CGA_SCALE_HORIZON=0"
+SUM=0; for k in POSTGRES_MEM_LIMIT MEM_HORIZON MEM_APP ETL_MEM_LIMIT MEM_SCHEDULER MEM_REDIS_CACHE MEM_REDIS_QUEUE MEM_MATRIX MEM_MAS MEM_NGINX; do
+  v="$(env_mb "$WS/.env" "$k")"; SUM=$(( SUM + ${v:-0} ))
+done
+assert_le       "the caps fit the budget"     "$SUM" "6298"
+assert_contains "the speech limits are named" "$WS/out.log" "The speech services are not in this plan. Their limits are 3072 MB together"
+assert_contains "the total above the computer is said" "$WS/out.log" "The total is larger than this computer."
+assert_contains "the per-process size is written for the operator" "$WS/.env" "CGA_MEM_HORIZON_MB_PER_PROCESS=64"
+
+echo "== (8g) a stored cap below the start need is measured again on a run that changes nothing else =="
+# The .env of Voyager held MEM_HORIZON=1089m in the ledger. A boot check on the same host
+# measures again and says why.
+sed -i.bak 's/^MEM_HORIZON=.*/MEM_HORIZON=1089m/' "$WS/.env" && rm -f "$WS/.env.bak"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_NCPU=4 STUB_DB_MB=26592 STUB_DB_FACTS="map_rows=1 map_accepted=1 mapping_work=0 geodata_work=0" -- --boot)"
+assert_eq       "exit 0"                      "$RC" "0"
+assert_contains "says why"                    "$WS/out.log" "The memory limit of the part background jobs (1089 MB) is below what it needs to start (1216 MB). Every memory value is measured again."
+assert_ge       "the cap is at or above the start need again" "$(env_mb "$WS/.env" MEM_HORIZON)" "$HZ_FLOOR"
+# A cap set by hand (taken out of the ledger) is kept, and the script says it is too low.
+sed -i.bak 's/^MEM_HORIZON=.*/MEM_HORIZON=1089m/; s/^\(DERIVED_KEYS=.*\)MEM_HORIZON,/\1/' "$WS/.env" && rm -f "$WS/.env.bak"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_NCPU=4 STUB_DB_MB=26592 STUB_DB_FACTS="map_rows=1 map_accepted=1 mapping_work=0 geodata_work=0" -- --rederive)"
+assert_contains "a cap set by hand is kept"   "$WS/.env" "MEM_HORIZON=1089m"
+assert_contains "the script says it is too low" "$WS/out.log" "is set by hand to 1089 MB. That is below what it needs to start (1216 MB)."
+rm -rf "$WS"
+
+echo "== (8h) a tunable per-process size moves the start need =="
+WS="$(make_workspace 16384 serving "CGA_MEM_HORIZON_MB_PER_PROCESS=80")"
+RC="$(run_case "$WS" -- --rederive)"
+assert_contains "the table row follows the variable" "$WS/out.log" "$(printf '%-22s %7s' 'background jobs' "$(( 64 + (1 + SUPS + 2 * SUPS - 1) * 80 ))")"
 rm -rf "$WS"
 
 echo "== (8c) --show-memory prints the table and changes nothing =="
@@ -274,6 +373,103 @@ assert_eq       ".env is unchanged"           "$(cat "$WS/.env")" "$(cat "$WS/en
 assert_absent   "no git pull"                 "$WS/git.log" "pull"
 assert_absent   "nothing started"             "$WS/docker.log" "compose up"
 rm -rf "$WS"
+
+echo "== (8i) database changes: the app is waited for, a failed status is unknown, the apply is verified =="
+# Voyager 2026-12-16: 11 changes were pending and none was applied, because the status call
+# ran while the web app container was being made again, and the failure read as "none pending".
+# full_case <workspace> [VAR=val ...]: a whole run with no network and no real wait.
+full_ws() {
+  local ws; ws="$(make_workspace 16384 serving)"
+  printf 'DERIVED_HOST_MB=16384\n' >> "$ws/.env"
+  for p in curl sleep xdg-open open; do printf '#!/usr/bin/env bash\nexit 0\n' > "$ws/bin/$p"; done
+  chmod +x "$ws/bin/"*
+  echo "$ws"
+}
+WS="$(full_ws)"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_PENDING=11 STUB_STATUS_FAILS=2 STUB_APP_FAILS=3 CGA_APP_WAIT_SECONDS=30 -- --no-pull --no-boot-unit --no-host-units)"
+assert_eq       "exit 0"                      "$RC" "0"
+assert_contains "it waits for the web app and says so" "$WS/out.log" "Waiting for the web app to start (at most 30 seconds)..."
+assert_ge       "the app was asked again after the failures" "$(cat "$WS/app_calls")" "4"
+assert_ge       "the status was read again after the failures" "$(cat "$WS/status_calls")" "3"
+assert_contains "the pending changes are counted" "$WS/out.log" "Applying 11 new database changes..."
+assert_contains "the changes are applied"     "$WS/docker.log" "compose exec -T app php artisan migrate --force"
+assert_contains "zero pending is verified"    "$WS/out.log" "Every database change is applied."
+assert_contains "the workers load the new code" "$WS/docker.log" "compose restart horizon scheduler"
+rm -rf "$WS"
+
+WS="$(full_ws)"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_PENDING=11 STUB_STATUS_FAILS=999 -- --no-pull --no-boot-unit --no-host-units)"
+assert_eq       "status never readable: exit 0" "$RC" "0"
+assert_contains "status never readable: it is unknown, not none" "$WS/out.log" "The list of database changes could not be read. Applying database changes now"
+assert_contains "status never readable: the apply runs" "$WS/docker.log" "compose exec -T app php artisan migrate --force"
+assert_contains "status never readable: the check by hand is named" "$WS/out.log" "docker compose exec app php artisan migrate:status"
+assert_absent   "status never readable: no false all-applied" "$WS/out.log" "Every database change is applied."
+rm -rf "$WS"
+
+WS="$(full_ws)"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_PENDING=11 STUB_MIGRATE_NOOP=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_contains "the apply did not work: the count that is left is said" "$WS/out.log" "11 database changes are still not applied."
+assert_absent   "the apply did not work: no false all-applied" "$WS/out.log" "Every database change is applied."
+rm -rf "$WS"
+
+WS="$(full_ws)"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_eq       "nothing pending: exit 0"     "$RC" "0"
+assert_absent   "nothing pending: no apply"   "$WS/docker.log" "artisan migrate --force"
+assert_absent   "nothing pending: no terminal error line" "$WS/out.log" "No such device or address"
+rm -rf "$WS"
+
+echo "== (8j) a part in a restart loop is named with the reason =="
+WS="$(full_ws)"
+# docker stub for this case: two containers. fc_horizon starts again between the two readings
+# and was stopped for memory; fc_app had one program stopped for memory and kept running.
+cat > "$WS/bin/docker-loop" <<'LOOP'
+case "$full" in
+  "compose ps -a -q") printf 'aaa\nbbb\nccc\n'; exit 0;;
+  inspect*)
+    n=$(( $(cat "$LOOP_DIR/inspect_calls" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$LOOP_DIR/inspect_calls"
+    echo "/fc_postgres 0 false false 0 2816475136"
+    echo "/fc_app 0 true false 0 134217728"
+    if (( n == 1 )); then echo "/fc_horizon 17 true false 137 1141899264"; else echo "/fc_horizon 18 true true 137 1141899264"; fi
+    exit 0;;
+esac
+LOOP
+sed -i.bak "s#^full=\"\\\$\\*\"#full=\"\$*\"; LOOP_DIR=\"$WS\"; . \"$WS/bin/docker-loop\"#" "$WS/bin/docker" && rm -f "$WS/bin/docker.bak"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_eq       "the exit code is 3"          "$RC" "3"
+assert_contains "the part is named with the count and the limit" "$WS/out.log" "The part fc_horizon stops and starts again without end (18 starts, 1 in this check). It was stopped for memory: its limit is 1089 MB and it needs more."
+assert_contains "a program stopped inside a running part is named" "$WS/out.log" "A program inside the part fc_app was stopped for memory (limit 128 MB). The part itself kept running."
+assert_absent   "a healthy part is not named" "$WS/out.log" "fc_postgres"
+assert_contains "the summary says it"         "$WS/out.log" "One or more parts do not stay up."
+rm -rf "$WS"
+
+WS="$(full_ws)"
+cat > "$WS/bin/docker-loop" <<'LOOP'
+case "$full" in
+  "compose ps -a -q") printf 'aaa\n'; exit 0;;
+  inspect*) n=$(( $(cat "$LOOP_DIR/inspect_calls" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$LOOP_DIR/inspect_calls"
+    echo "/fc_mas $(( 8 + n )) false false 1 104857600"; exit 0;;
+esac
+LOOP
+sed -i.bak "s#^full=\"\\\$\\*\"#full=\"\$*\"; LOOP_DIR=\"$WS\"; . \"$WS/bin/docker-loop\"#" "$WS/bin/docker" && rm -f "$WS/bin/docker.bak"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_eq       "a loop for another reason: exit 3" "$RC" "3"
+assert_contains "a loop for another reason names the exit code and the log" "$WS/out.log" "Its last exit code is 1. It was not stopped for memory. Read why:  docker logs --tail 50 fc_mas"
+rm -rf "$WS"
+
+WS="$(full_ws)"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_eq       "no container list: exit 0, no check" "$RC" "0"
+rm -rf "$WS"
+
+echo "== (8k) a question with no terminal gives the default and prints no error =="
+# /dev/tty exists with no terminal too; opening it fails with "No such device or address".
+if ( : < /dev/tty ) 2>/dev/null; then
+  echo "  SKIP: this run has a terminal"
+else
+  ASK_OUT="$( ( eval "$(sed -n '/^has_tty() /p; /^ask() {/,/^}/p' "$SCRIPT")"; ask 'Question? ' 'the-default' ) 2>&1 < /dev/null )"
+  assert_eq     "the default is returned and nothing else is printed" "$ASK_OUT" "the-default"
+fi
 
 echo "== (9) --boot on the same host changes nothing =="
 WS="$(make_workspace 16384 serving)"

@@ -20,6 +20,12 @@
 #                          one is absent, when the lines are before the start time, or out of order.
 #   (7) room_capture.sh    grim absent: says so and how to install it, exit 3. grim present: runs
 #                          in the session found at run time and prints the path of the PNG.
+#   (8) the package lock   another package program holds the lock (Voyager 2026-12-16): apt-get is
+#                          told to wait (DPkg::Lock::Timeout, ROOM_APT_LOCK_SECONDS), and when it
+#                          still fails the real words of apt-get are printed with the reason.
+#   (9) another apt error  the real words of apt-get are printed; the lock is not blamed.
+#   (10) no terminal       with no terminal and no ROOM_YES the answer is no, said in plain words,
+#                          and no "/dev/tty: No such device or address" line is printed.
 #
 # Run from the repo:  bash tests/deploy/test_room_headless.sh
 #
@@ -310,7 +316,65 @@ out=$(env PATH="$WS7/bin:$PATH" STUB_LOG="$WS7/stub.log" KIOSK_CONF="$WS7/etc/ki
       ROOM_CAPTURE_DIR="$WS7" sh "$CAPTURE" 2>&1); rc=$?
 assert_eq "no screen session: exit 1" "$rc" "1"
 
-rm -rf "$WS" "$WS3" "$WS4" "$WS4B" "$WS5" "$WS7" "$J"
+echo "(8) another package program holds the package lock"
+WS8="$(make_workspace)"
+rm -f "$WS8/bin/wireplumber"
+cat > "$WS8/bin/apt-get" <<'STUB'
+#!/usr/bin/env bash
+echo "apt-get $*" >> "$STUB_LOG"
+echo "Reading package lists..."
+echo "E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 4242 (apt-get)" >&2
+echo "E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), is another process using it?" >&2
+exit 100
+STUB
+chmod +x "$WS8/bin/apt-get"
+if command -v wireplumber >/dev/null 2>&1; then
+  echo "  SKIP: this machine has wireplumber, so nothing is absent for apt-get to install"
+else
+  rc=$(run_room "$WS8")
+  assert_ne "the exit code is not zero" "$rc" "0"
+  assert_contains "apt-get is told to wait for the lock" "$WS8/stub.log" "apt-get -o DPkg::Lock::Timeout=300 install -y wireplumber"
+  assert_contains "the wait is said before the install" "$WS8/out.log" "waits at most 300 seconds when another package program runs"
+  assert_contains "the real words of apt-get are printed" "$WS8/out.log" "E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 4242 (apt-get)"
+  assert_contains "the reason is said in plain words" "$WS8/out.log" "another package program held the package lock for more than 300 seconds"
+  assert_contains "the command to run is given" "$WS8/out.log" "sudo apt-get install wireplumber"
+  rc=$(run_room "$WS8" ROOM_APT_LOCK_SECONDS=7)
+  assert_contains "the wait follows ROOM_APT_LOCK_SECONDS" "$WS8/stub.log" "apt-get -o DPkg::Lock::Timeout=7 install -y wireplumber"
+
+  echo "(9) another apt-get error"
+  cat > "$WS8/bin/apt-get" <<'STUB'
+#!/usr/bin/env bash
+echo "apt-get $*" >> "$STUB_LOG"
+echo "E: Unable to locate package wireplumber" >&2
+exit 100
+STUB
+  rc=$(run_room "$WS8")
+  assert_ne "the exit code is not zero" "$rc" "0"
+  assert_contains "the real words of apt-get are printed" "$WS8/out.log" "E: Unable to locate package wireplumber"
+  assert_absent   "the lock is not blamed" "$WS8/out.log" "held the package lock"
+  assert_contains "it points at the words of apt-get" "$WS8/out.log" "apt-get said why in the lines above"
+fi
+
+echo "(10) no terminal and no ROOM_YES"
+WS10="$(make_workspace)"
+: > "$WS10/stub.log"
+# setsid (when the machine has it) runs the script with no terminal at all, as nohup and a service do.
+NOTTY=""; command -v setsid >/dev/null 2>&1 && NOTTY="setsid"
+( env ROOM_APP_DIR="$WS10/app" ROOM_SND_DIR="$WS10/snd" ROOM_RUNTIME_ROOT="$WS10/run" \
+    ROOM_KIOSK_CONF="$WS10/etc/kiosk.conf" HOME="$WS10/home/$ROOM" STUB_HOME="$WS10/home/$ROOM" \
+    STUB_LOG="$WS10/stub.log" STUB_STATE="$WS10/state" PATH="$WS10/bin:$PATH" \
+    $NOTTY sh "$SCRIPT" > "$WS10/out.log" 2>&1 < /dev/null ); rc=$?
+if ( : < /dev/tty ) 2>/dev/null && [[ -z "$NOTTY" ]]; then
+  echo "  SKIP: this run has a terminal and no setsid, so the no-terminal case cannot be made"
+else
+  assert_eq "the exit code is 2" "$rc" "2"
+  assert_contains "the default answer is said" "$WS10/out.log" "With no terminal the answer is no, so nothing was changed."
+  assert_contains "the way to run without a question is said" "$WS10/out.log" "ROOM_YES=1"
+  assert_absent   "no terminal error line" "$WS10/out.log" "No such device or address"
+  assert_absent   "nothing was changed" "$WS10/stub.log" "enable"
+fi
+
+rm -rf "$WS" "$WS3" "$WS4" "$WS4B" "$WS5" "$WS7" "$J" "$WS8" "$WS10"
 echo
 if [[ "$FAILS" -eq 0 ]]; then echo "ALL PASS"; exit 0; fi
 echo "$FAILS FAILED" >&2

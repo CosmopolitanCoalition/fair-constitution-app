@@ -37,6 +37,9 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
+# The installer waits for the web app, reads the database changes with retries and watches for
+# restart loops. With the stubs of this file nothing starts, so the waits are zero here.
+export CGA_APP_WAIT_SECONDS=0 CGA_APP_WAIT_STEP_SECONDS=0 CGA_LOOP_WATCH_SECONDS=0
 SCRIPT="$REPO/get-started.sh"
 [[ -f "$SCRIPT" ]] || { echo "FATAL: get-started.sh not found at $SCRIPT" >&2; exit 2; }
 
@@ -224,6 +227,25 @@ assert_file     "the device unit is written"               "$WS/$USER_UNIT_REL"
 assert_absent   "the device unit is not enabled"           "$WS/stub.log" "enable --now statecraft-device.service"
 assert_contains "the line says how to turn it on"          "$WS/out.log" "systemctl --user enable --now statecraft-device.service"
 rm -rf "$WS"
+
+echo "== (3b) no desktop session and no terminal: the room voice answer is a stated default =="
+if ( : < /dev/tty ) 2>/dev/null; then
+  echo "  SKIP: this run has a terminal, so the no-terminal answer cannot be tested"
+else
+  WS="$(make_workspace)"
+  printf '#!/bin/sh\necho "room-headless ran ROOM_YES=${ROOM_YES:-}" >> "$STUB_LOG"\nexit 0\n' > "$WS/scripts/install/room-headless.sh"
+  RC="$(run_case "$WS" STUB_DESKTOP=0 --)"
+  assert_eq       "exit 0"                                 "$RC" "0"
+  assert_contains "the default answer is said"             "$WS/out.log" "No terminal to ask. The room voice is set up, because that is the default answer. To skip it, run with CGA_ROOM_VOICE=no."
+  assert_contains "the room voice setup runs with no question" "$WS/stub.log" "room-headless ran ROOM_YES=1"
+  assert_absent   "no terminal error line"                 "$WS/out.log" "No such device or address"
+  RC="$(run_case "$WS" STUB_DESKTOP=0 CGA_ROOM_VOICE=no --)"
+  assert_eq       "CGA_ROOM_VOICE=no: exit 0"              "$RC" "0"
+  assert_contains "CGA_ROOM_VOICE=no: the answer is said"  "$WS/out.log" "No terminal to ask. The room voice is not set up (CGA_ROOM_VOICE=no)."
+  assert_absent   "CGA_ROOM_VOICE=no: the setup does not run" "$WS/stub.log" "room-headless ran"
+  assert_absent   "CGA_ROOM_VOICE=no: no terminal error line" "$WS/out.log" "No such device or address"
+  rm -rf "$WS"
+fi
 
 echo "== (4) --no-host-units installs nothing =="
 WS="$(make_workspace)"

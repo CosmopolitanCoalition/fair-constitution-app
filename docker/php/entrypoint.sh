@@ -378,6 +378,31 @@ case "$*" in
     ;;
 esac
 
+# ── The code cache of command-line PHP is off ─────────────────────────────
+# The queue service and the clock run PHP from the command line: `artisan horizon` starts one
+# process for the master, one for each supervisor and one for each worker, and `schedule:work`
+# starts one for each scheduled command. With opcache.enable_cli = 1 each of these processes
+# makes its OWN shared-memory code cache. No other process can read it, so nothing is shared
+# and nothing is saved: every process still compiles every file once.
+# Measured on Voyager, 2026-12-16 (PHP 8.4, Laravel started, 978 files loaded), one process:
+#   cache on   28 MB private + 38 MB shared memory = 66 MB,  start 0.80 to 0.91 s
+#   cache off  56 MB private +  0 MB shared memory = 56 MB,  start 0.51 to 0.52 s
+# So the cache costs 10 MB a process (about 170 MB for the 17 processes of an idle Horizon)
+# and makes each start slower. It is off for command-line PHP in every container of this
+# image. The web app is not changed: php-fpm does not read opcache.enable_cli, and its one
+# shared cache (opcache.enable) stays on. CGA_CLI_OPCACHE=1 turns the command-line cache on.
+# The file is written here, at each start, so a container made from an older image gets it too.
+cli_ini=/usr/local/etc/php/conf.d/zzz-cli.ini
+if [ "${CGA_CLI_OPCACHE:-0}" = "1" ]; then cli_cache=1; else cli_cache=0; fi
+if {
+    printf '; Written by docker/php/entrypoint.sh at container start. Do not edit: set CGA_CLI_OPCACHE in .env.\n'
+    printf 'opcache.enable_cli = %s\n' "$cli_cache"
+} > "$cli_ini" 2>/dev/null; then
+    echo "[entrypoint] command-line PHP: code cache $( [ "$cli_cache" = 1 ] && echo on || echo off ) (CGA_CLI_OPCACHE)" >&2
+else
+    echo "[entrypoint] command-line PHP: could not write $cli_ini; the image default applies" >&2
+fi
+
 # ── The scheduler reaps its finished background commands ──────────────────
 # `schedule:work` starts background commands every minute. Each one is left
 # without a parent when the short `schedule:run` process that started it ends,

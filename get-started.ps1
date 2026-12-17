@@ -578,8 +578,18 @@ function Configure-HostMemory {
     $hzSups = (Select-String -Path 'config/horizon.php' -Pattern "^        'supervisor-[a-z0-9-]+' => \[" -ErrorAction SilentlyContinue | Measure-Object).Count
     if ($hzSups -lt 1) { $hzSups = 6 }
     $hzMaster = [int](Clamp ($totalMb * 16 / 1024.0) 64 256)
-    $needHorizon  = $hzMaster + ($hzSups + 2 * $hzSups - 1) * 64 + 2 * 192
-    $floorHorizon = $hzMaster + 2 * $hzSups * 64
+    # THE TRUE FLOOR (Voyager 2026-12-16; mirrors get-started.sh, read the comment there).
+    # Horizon at rest is the master, each supervisor and each pool at its idle width: with six
+    # supervisors, 18 PHP processes that share no memory. Measured: one idle process holds
+    # 56 MB with the command-line code cache off (66 MB with it on). 64 MB a process, and
+    # 64 MB for the program pages the processes share and the kernel memory of the group.
+    $hzPer  = Get-Tun 'CGA_MEM_HORIZON_MB_PER_PROCESS' 64
+    $hzBase = Get-Tun 'CGA_MEM_HORIZON_BASE_MB' 64
+    if ($hzPer -lt 1) { $hzPer = 64 }
+    $hzProcs = 1 + $hzSups + 2 * $hzSups - 1
+    $floorHorizon = $hzBase + $hzProcs * $hzPer
+    $needHorizon  = $hzMaster + ($hzSups + 2 * $hzSups - 1) * $hzPer + 2 * (256 - $hzPer)
+    if ($needHorizon -lt $floorHorizon) { $needHorizon = $floorHorizon }
     # The scheduler need comes from the peak of the schedule (setup flow wave V2), not from the
     # count of every background command.
     $schedBase = Get-Tun 'CGA_MEM_SCHED_BASE_MB' 128
@@ -652,6 +662,14 @@ function Configure-HostMemory {
         $caps = @{}
         foreach ($c in $svc) { if (-not $c.claim) { $caps[$c.name] = $c.cap } }
         $minHost = [int][math]::Floor($sumNeed * 100 / $budgetPct) + 1
+        $memOff = @(); $memRegime = ''
+        # The order of the box's work (CGA_MEM_ORDER, or the order of the profile). A service the
+        # order does not name comes last, in claim order.
+        $orderText = Get-EnvValue 'CGA_MEM_ORDER'
+        if ($env:CGA_MEM_ORDER) { $orderText = $env:CGA_MEM_ORDER }
+        if ($orderText -eq '') { $orderText = $orderDefault }
+        $order = @($orderText -split '[,\s]+' | Where-Object { $_ -ne '' })
+        foreach ($c in $svc) { if ($c.claim -and $order -notcontains $c.svc) { $order += $c.svc } }
         if ($sumWant -le $budgetMb) {
             foreach ($c in $svc) { if ($c.claim) { $caps[$c.name] = $c.want } }
             Say ("      " + (Txt 'S0_1_mem_fits' 'Every part gets its full share.'))
@@ -659,12 +677,6 @@ function Configure-HostMemory {
             foreach ($c in $svc) { if ($c.claim) { $caps[$c.name] = $c.need + [int][math]::Floor(($c.want - $c.need) * ($budgetMb - $sumNeed) / [double]($sumWant - $sumNeed)) } }
             Say ("      " + (Txt 'S0_1_mem_needs' 'Every part gets its need. The rest is shared by the profile.'))
         } elseif ($sumFloor -le $budgetMb) {
-            $orderText = Get-EnvValue 'CGA_MEM_ORDER'
-            if ($env:CGA_MEM_ORDER) { $orderText = $env:CGA_MEM_ORDER }
-            if ($orderText -eq '') { $orderText = $orderDefault }
-            $order = @($orderText -split '[,\s]+' | Where-Object { $_ -ne '' })
-            # A service the order does not name comes last, in claim order.
-            foreach ($c in $svc) { if ($c.claim -and $order -notcontains $c.svc) { $order += $c.svc } }
             $left = $budgetMb - $sumFloor
             foreach ($c in $svc) { if ($c.claim) { $caps[$c.name] = $c.floor } }
             $served = @(); $rest = @(); $restGap = 0
@@ -682,14 +694,64 @@ function Configure-HostMemory {
             Say ("      " + (Txt 'S0_1_mem_order' 'The needs ({NEED} MB) are larger than the budget. Each part gets what it needs to start. Then these parts get their full need, in this order: {ORDER}. The other parts share what is left. A computer with {MIN} MB holds every need.' @{ NEED = $sumNeed; ORDER = $servedText; MIN = $minHost }))
         } elseif ((Get-EnvValue 'DERIVED_HOST_MB') -ne '') {
             # An installed full box that an earlier run sized and started (the ledger names its host).
-            # It keeps running, so its later runs reach the database update: the budget is shared in
-            # proportion to the floors, and the total stays inside the budget (the closed budget).
+            # It keeps running. The budget cannot hold every floor, so the script chooses, in the
+            # order of the box's work: each part gets its floor while the floors fit. A part that
+            # does not fit and that no other part waits for (background jobs, clock) is NOT
+            # STARTED: a cap below the floor makes a part stop and start again without end
+            # (Voyager 2026-12-16). Its cap in .env is its floor and CGA_SCALE_<PART>=0 keeps it
+            # off. Then the parts that run get their needs in the same order while the budget
+            # lasts. Mirrors get-started.sh.
+            $memRegime = 'kept'
+            $left = $budgetMb; $coreShort = $false; $got = @{}
+            foreach ($s in $order) {
+                $c = $svc | Where-Object { $_.claim -and $_.svc -eq $s } | Select-Object -First 1
+                if (-not $c) { continue }
+                if ($c.floor -le $left) { $got[$c.name] = $true; $caps[$c.name] = $c.floor; $left -= $c.floor }
+                elseif ($s -eq 'horizon' -or $s -eq 'scheduler') { $memOff += $s }
+                else { $coreShort = $true }
+            }
+            if (-not $coreShort) {
+                foreach ($s in $order) {
+                    $c = $svc | Where-Object { $_.claim -and $_.svc -eq $s } | Select-Object -First 1
+                    if (-not $c) { continue }
+                    if (-not $got[$c.name]) { $caps[$c.name] = $c.floor; continue }   # not started: the floor, for a start by hand
+                    if ($left -le 0) { continue }
+                    $gap = [Math]::Min($c.need - $c.floor, $left)
+                    $caps[$c.name] = $c.floor + $gap; $left -= $gap
+                }
+                $offText = (@($memOff | ForEach-Object { Get-SvcLabel $_ }) -join ', '); if ($offText -eq '') { $offText = '-' }
+                Say ("      " + (Txt 'S0_1_mem_kept_order' 'This computer is small for the full install it runs. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. This box was sized and started before, so it keeps running. The parts get what they need to start in the order of the work of this box. These parts do not fit and are not started: {OFF}. A part with a limit below its start need stops and starts again without end, so it stays off. A computer with at least {MIN} MB holds every part.' @{ FLOORS = $sumFloor; BUDGET = $budgetMb; OFF = $offText; MIN = ([int][math]::Floor($sumFloor * 100 / $budgetPct) + 1) }))
+            } else {
+            # A part the box cannot run without does not fit. No choice keeps the box whole, so
+            # every part gets a share in proportion to its floor.
+            $memRegime = 'kept_all'; $memOff = @()
             foreach ($c in $svc) { if ($c.claim) { $caps[$c.name] = [int][math]::Floor($c.floor * $budgetMb / [double]$sumFloor) } }
             Say ("      " + (Txt 'S0_1_mem_floor_kept' 'This computer is small for the full install it runs. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. This box was sized and started before, so it keeps running. Each part gets a share of the budget in proportion to its start need. A part can stop under load and start again. A computer with at least {MIN} MB holds every part.' @{ FLOORS = $sumFloor; BUDGET = $budgetMb; MIN = ([int][math]::Floor($sumFloor * 100 / $budgetPct) + 1) }))
+            }
         } else {
             throw (Txt 'S0_1_win_mem_floor' 'This computer is too small for the full install. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. No part of the app was started and no memory limit was written. The settings file (.env) keeps the other values this run wrote. Use the light install (.\get-started.ps1 -Light) when a prebuilt release is published, or a computer with at least {MIN} MB.' @{ FLOORS = $sumFloor; BUDGET = $budgetMb; MIN = ([int][math]::Floor($sumFloor * 100 / $budgetPct) + 1) })
         }
         $pgMb = $caps['pg_mb']; $rcMb = $caps['rc_mb']; $rqMb = $caps['rq_mb']
+        # The speech services (docker-compose.voice-assistant.yml) hold their own limits. The plan
+        # does not size them: the memory of speech to text follows its model, and only one model
+        # is measured. The plan says what they can take. Mirrors get-started.sh (print_voice_memory).
+        if ($cfile -like '*docker-compose.voice-assistant.yml*') {
+            function ConvertTo-MemMb([string]$v, [int]$default) {
+                $m = [regex]::Match(("$v").Trim().ToLower(), '^(\d+)\s*([kmg]?)b?$')
+                if (-not $m.Success) { return $default }
+                $n = [long]$m.Groups[1].Value
+                switch ($m.Groups[2].Value) { 'g' { $n = $n * 1024 } 'm' { } 'k' { $n = [long][math]::Floor($n / 1024) } default { $n = [long][math]::Floor($n / 1048576) } }
+                if ($n -le 0) { return $default }
+                return [int]$n
+            }
+            $voiceMb = (ConvertTo-MemMb (Get-EnvValue 'VOICE_WHISPER_MEM') 2048) + (ConvertTo-MemMb (Get-EnvValue 'VOICE_LIVE_MEM') 512) + (ConvertTo-MemMb (Get-EnvValue 'VOICE_PIPER_MEM') 512)
+            $capSum = 0
+            foreach ($c in $svc) { if ($c.claim -and $memOff -notcontains $c.svc) { $capSum += [int]$caps[$c.name] } }
+            Say ("      " + (Txt 'S0_1_mem_voice' 'The speech services are not in this plan. Their limits are {VOICE} MB together (VOICE_WHISPER_MEM, VOICE_LIVE_MEM, VOICE_PIPER_MEM in .env). The plan and the speech limits total {TOTAL} MB. This computer has {HOST} MB.' @{ VOICE = $voiceMb; TOTAL = ($capSum + $voiceMb); HOST = $totalMb }))
+            if (($capSum + $voiceMb) -gt $totalMb) {
+                Say ("      " + (Txt 'S0_1_mem_voice_over' 'The total is larger than this computer. When speech to text works at its limit, the computer can run short of memory. To prevent this, set a lower VOICE_WHISPER_MEM, or a lower HOST_BUDGET_PCT, in .env.'))
+            }
+        }
     }
 
     # THE HEADROOM LAW (2026-08-02, the AUS-ADM0 backend kill-loop): a giant
@@ -778,6 +840,26 @@ function Configure-HostMemory {
         $Rederive = $true
         Say ("  " + (Txt 'S0_1_host_cores_changed' 'The number of processor cores changed ({FROM} to {TO}). Every memory value is measured again.' @{ FROM = $prevCores; TO = $cores }))
     }
+    # A LIMIT BELOW THE START NEED IS MEASURED AGAIN (Voyager 2026-12-16; mirrors get-started.sh).
+    # A stored limit of the background jobs or of the clock that is below the true floor makes
+    # that part stop and start again without end, so a ledger value is replaced in this run. A
+    # value set by hand is kept, and the script says so.
+    if (-not $open -and $memRegime -ne 'kept_all') {
+        foreach ($f in @(@('MEM_HORIZON', $floorHorizon, 'horizon'), @('MEM_SCHEDULER', $floorScheduler, 'scheduler'))) {
+            if ($memOff -contains $f[2]) { continue }
+            $curMb = ConvertTo-WholeMb ((Get-EnvValue $f[0]) -replace '[^0-9]', '')
+            if ((Get-EnvValue $f[0]) -notmatch '^\d+m$') { continue }
+            if ($curMb -le 0 -or $curMb -ge $f[1]) { continue }
+            if ($ledgerBoot -or $ledger -contains $f[0]) {
+                if (-not $Rederive) {
+                    $Rederive = $true
+                    Say ("  " + (Txt 'S0_1_mem_cap_below_floor' 'The memory limit of the part {PART} ({CUR} MB) is below what it needs to start ({FLOOR} MB). Every memory value is measured again.' @{ PART = (Get-SvcLabel $f[2]); CUR = $curMb; FLOOR = $f[1] }))
+                }
+            } else {
+                Say ("  " + (Txt 'S0_1_mem_pin_below_floor' 'The memory limit of the part {PART} is set by hand to {CUR} MB. That is below what it needs to start ({FLOOR} MB). The part can stop and start again without end. Set {KEY} to {FLOOR}m or more in .env.' @{ PART = (Get-SvcLabel $f[2]); CUR = $curMb; FLOOR = $f[1]; KEY = $f[0] }))
+            }
+        }
+    }
     $wrote = @()
     foreach ($k in $derived.Keys) {
         $cur = Get-EnvValue $k
@@ -793,6 +875,16 @@ function Configure-HostMemory {
         }
     }
     if ((Get-EnvValue 'REDIS_QUEUE_HOST') -eq '') { Set-EnvValue 'REDIS_QUEUE_HOST' 'redis_queue' }
+    # A part that the budget cannot hold is not started: docker-compose.yml reads
+    # CGA_SCALE_<PART> as the number of containers of that part. The key is written only when
+    # a part is off, or when an earlier run wrote it.
+    if (-not $open) {
+        foreach ($sp in @(@('horizon', 'CGA_SCALE_HORIZON'), @('scheduler', 'CGA_SCALE_SCHEDULER'))) {
+            $sv = if ($memOff -contains $sp[0]) { '0' } else { '1' }
+            $scur = Get-EnvValue $sp[1]
+            if (($sv -eq '0' -or $scur -ne '') -and $scur -ne $sv) { Set-EnvValue $sp[1] $sv }
+        }
+    }
     Set-EnvValue 'DERIVED_KEYS' ($ledger -join ',')
     if ($wrote.Count -gt 0) {
         Say ("      " + (Txt 'S0_1_win_mem_sized' 'Memory sized from this computer ({HOST} MB, {CORES} processor cores). Budget {BUDGET} MB ({PCT} percent). Profile {PROFILE}. Database limit {PG}.' @{ HOST = $totalMb; CORES = $cores; BUDGET = $budgetMb; PCT = $budgetPct; PROFILE = $profile; PG = $derived.POSTGRES_MEM_LIMIT }))
@@ -952,6 +1044,67 @@ if ($justDownloaded -or $firstRun) {
     }
 }
 
+# -- Database changes: wait, read, apply, verify (mirrors get-started.sh) -----------------------
+# Wait-AppReady: wait until the web app container answers a command and its PHP libraries are
+# installed. Bounded by CGA_APP_WAIT_SECONDS (default 1200, the 20 minutes the schema load waits).
+function Get-WholeEnv([string]$key, [int]$default) {
+    $n = 0
+    if ([int]::TryParse(("" + [Environment]::GetEnvironmentVariable($key)).Trim(), [ref]$n) -and $n -ge 0) { return $n }
+    return $default
+}
+function Wait-AppReady {
+    $limit = Get-WholeEnv 'CGA_APP_WAIT_SECONDS' 1200
+    $step = Get-WholeEnv 'CGA_APP_WAIT_STEP_SECONDS' 5
+    $waited = 0; $told = $false
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try {
+        while ($true) {
+            & docker compose exec -T app test -f vendor/autoload.php 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) { return $true }
+            if ($waited -ge $limit) { return $false }
+            if (-not $told) { $told = $true; Say ('  ' + (Txt 'S0_1_db_wait_app' 'Waiting for the web app to start (at most {SECONDS} seconds)...' @{ SECONDS = $limit })) }
+            Start-Sleep -Seconds $step; $waited += [Math]::Max(1, $step)
+        }
+    } finally { $ErrorActionPreference = $prev }
+}
+# Get-PendingDbChanges: the number of database changes that are not applied, or 'unknown'. A
+# failed status call is UNKNOWN, never "none" (Voyager 2026-12-16: 11 changes were skipped).
+function Get-PendingDbChanges {
+    $tries = [Math]::Max(1, (Get-WholeEnv 'CGA_DB_STATUS_TRIES' 6))
+    $step = Get-WholeEnv 'CGA_APP_WAIT_STEP_SECONDS' 5
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try {
+        for ($n = 0; $n -lt $tries; $n++) {
+            $out = @(& docker compose exec -T app php artisan migrate:status 2>$null)
+            if ($LASTEXITCODE -eq 0 -and @($out | Where-Object { $_ -match 'Ran|Pending' }).Count -gt 0) {
+                return "$(@($out | Where-Object { $_ -match 'Pending' }).Count)"
+            }
+            if ($n -lt $tries - 1) { Start-Sleep -Seconds $step }
+        }
+    } finally { $ErrorActionPreference = $prev }
+    return 'unknown'
+}
+function Confirm-DbChanges {
+    $p = Get-PendingDbChanges
+    if ($p -eq '0') { Say ('  ' + (Txt 'S0_1_db_all_applied' 'Every database change is applied.')); return }
+    if ($p -eq 'unknown') { Say ('  ' + (Txt 'S0_1_db_status_unknown' 'The list of database changes could not be read. Check it by hand:  docker compose exec app php artisan migrate:status')); return }
+    Say ('  ' + (Txt 'S0_1_db_still_pending' '{COUNT} database changes are still not applied. Run:  docker compose exec app php artisan migrate --force   and read what it says.' @{ COUNT = $p }))
+}
+# A copy of the code that was updated outside this script (git pull) can hold database changes
+# too. A status that cannot be read is unknown, and then the apply runs too (it changes nothing
+# when no change is pending).
+if (-not ($justDownloaded -or $firstRun) -and -not $updated) {
+    if (-not (Wait-AppReady)) { Say ('  ' + (Txt 'S0_1_db_app_not_ready' 'The web app did not start in time. The database changes are tried now. Look at:  docker compose logs app --tail 50')) }
+    $pending = Get-PendingDbChanges
+    if ($pending -ne '0') {
+        if ($pending -eq 'unknown') { Say (Txt 'S0_1_db_apply_unknown' 'The list of database changes could not be read. Applying database changes now (this changes nothing when none is waiting)...') }
+        else { Say (Txt 'S0_1_db_apply' 'Applying {COUNT} new database changes...' @{ COUNT = $pending }) }
+        Invoke-Docker compose exec -T app php artisan migrate --force
+        Confirm-DbChanges
+        Invoke-Docker compose restart horizon scheduler
+    }
+}
+
 # Apply a downloaded update inside the running app: database migrations, a
 # fresh interface build, and a worker restart so queued jobs load the new code.
 if ($updated) {
@@ -962,6 +1115,7 @@ if ($updated) {
         Start-Sleep -Seconds 15
         Invoke-Docker compose exec -T app php artisan migrate --force
     }
+    Confirm-DbChanges
     # Built bundle by default (WoS 2026-09-02): own derived cap, loud failure; the dev profile skips it.
     $profiles = Get-EnvValue 'COMPOSE_PROFILES'
     if ((",$profiles,") -like '*,dev,*') {
@@ -980,6 +1134,55 @@ if ($updated) {
     Say (Txt 'S0_1_update_applied' 'Update applied.')
 }
 
+# -- NO PART IN A RESTART LOOP (mirrors get-started.sh, read the comment there) ---------------
+# Get-LoopSnapshot: one line for each container of this box: name, restart count, the "stopped
+# for memory" flag, the "starting again" flag, the last exit code and the memory limit.
+function Get-LoopSnapshot {
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try {
+        $ids = @(& docker compose ps -a -q 2>$null | Where-Object { "$_".Trim() -ne '' })
+        if ($ids.Count -eq 0) { return @() }
+        return @(& docker inspect --format '{{.Name}} {{.RestartCount}} {{.State.OOMKilled}} {{.State.Restarting}} {{.State.ExitCode}} {{.HostConfig.Memory}}' @ids 2>$null | Where-Object { "$_".Trim() -ne '' })
+    } catch { return @() } finally { $ErrorActionPreference = $prev }
+}
+# Test-RestartLoops BEFORE START: reads the containers again after the watch time
+# (CGA_LOOP_WATCH_SECONDS, default 90: Docker waits at most 60 seconds between two starts of a
+# part that keeps stopping) and names each part that started again, with the reason. Returns
+# $true when a part is in a loop.
+function Test-RestartLoops($before, [datetime]$t0) {
+    if (@($before).Count -eq 0) { return $false }
+    $watch = Get-WholeEnv 'CGA_LOOP_WATCH_SECONDS' 90
+    $gone = [int]((Get-Date) - $t0).TotalSeconds
+    if ($gone -lt $watch) {
+        Say (Txt 'S0_1_loop_watch' 'Checking that every part stays up ({SECONDS} seconds)...' @{ SECONDS = ($watch - $gone) })
+        Start-Sleep -Seconds ($watch - $gone)
+    }
+    $was = @{}
+    foreach ($l in $before) { $f = "$l".Trim().TrimStart('/') -split '\s+'; if ($f.Count -ge 2) { $was[$f[0]] = $f[1] } }
+    $bad = $false
+    foreach ($l in (Get-LoopSnapshot)) {
+        $f = "$l".Trim().TrimStart('/') -split '\s+'
+        if ($f.Count -lt 6) { continue }
+        $count = 0; if (-not [int]::TryParse($f[1], [ref]$count)) { continue }
+        $old = $count; if ($was.ContainsKey($f[0])) { [void][int]::TryParse($was[$f[0]], [ref]$old) }
+        $mem = [long]0; [void][long]::TryParse($f[5], [ref]$mem); $lim = [int][math]::Floor($mem / 1MB)
+        if ($count -gt $old -or $f[3] -eq 'true') {
+            $bad = $true
+            if ($f[2] -eq 'true' -or $f[4] -eq '137') {
+                Say ('  ' + (Txt 'S0_1_loop_memory' 'The part {NAME} stops and starts again without end ({COUNT} starts, {NEW} in this check). It was stopped for memory: its limit is {LIMIT} MB and it needs more. See the plan:  ./get-started.sh --show-memory   Measure again:  ./get-started.sh --rederive' @{ NAME = $f[0]; COUNT = $count; NEW = ($count - $old); LIMIT = $lim }))
+            } else {
+                Say ('  ' + (Txt 'S0_1_loop_other' 'The part {NAME} stops and starts again without end ({COUNT} starts, {NEW} in this check). Its last exit code is {CODE}. It was not stopped for memory. Read why:  docker logs --tail 50 {NAME}' @{ NAME = $f[0]; COUNT = $count; NEW = ($count - $old); CODE = $f[4] }))
+            }
+        } elseif ($f[2] -eq 'true') {
+            Say ('  ' + (Txt 'S0_1_loop_oom_inside' 'A program inside the part {NAME} was stopped for memory (limit {LIMIT} MB). The part itself kept running. See the plan:  ./get-started.sh --show-memory' @{ NAME = $f[0]; LIMIT = $lim }))
+        }
+    }
+    if (-not $bad) { Say (Txt 'S0_1_loop_none' 'No part is in a restart loop.') }
+    return $bad
+}
+$loopT0 = Get-Date
+$loopBefore = Get-LoopSnapshot
+
 # Wait for the web page to answer, then open the browser. $url and $lanUrls were set in step 3.
 Say (Txt 'S0_1_waiting' 'Waiting for {URL} to come up (this is the long part on a first run)...' @{ URL = $url })
 $deadline = (Get-Date).AddMinutes(40)
@@ -993,6 +1196,7 @@ while ((Get-Date) -lt $deadline) {
     Write-Host '.' -NoNewline
 }
 Write-Host ''
+$loopBad = Test-RestartLoops $loopBefore $loopT0
 
 if ($up) {
     Say (Txt 'S0_1_ready' 'Ready! Open {URL}' @{ URL = $url })
@@ -1005,4 +1209,8 @@ if ($up) {
     Say (Txt 'S0_1_slow_open' 'and open {URL} in your browser in a little while.' @{ URL = $url })
     foreach ($u in $lanUrls) { Say (Txt 'S0_1_lan' 'From another device on this network: {LAN_URL}' @{ LAN_URL = $u }) }
     Say (Txt 'S0_1_logs' '(To watch progress: docker compose logs -f --tail 20)')
+}
+if ($loopBad) {
+    Say (Txt 'S0_1_loop_summary' 'One or more parts do not stay up. The lines above name each part and the reason.')
+    exit 3
 }

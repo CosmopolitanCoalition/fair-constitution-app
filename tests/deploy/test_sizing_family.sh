@@ -44,7 +44,10 @@
 # not a read of the script's own variables):
 #   service      floor                       need
 #   postgres     1024                        1024 + 64 MB a GB on disk, at most 50% of the budget
-#   horizon      master + 2 x sups x 64      master + (sups + 2 x sups - 1) x 64 + 2 x 192
+#   horizon      64 + 3 x sups x 64          master + (sups + 2 x sups - 1) x 64 + 2 x 192
+#                (the whole idle tree: the master, each supervisor and each idle lane, 3 x sups
+#                processes of 64 MB, and 64 MB of shared pages. Voyager 2026-12-16: 18 restarts
+#                at a 1089 MB cap, which was above the old floor of master + 2 x sups x 64.)
 #   app          128                         128
 #   etl          96                          96
 #   scheduler    128 + 2 x 96                128 + 96 x (peak background commands + 1)
@@ -60,6 +63,9 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
+# The installer waits for the web app, reads the database changes with retries and watches for
+# restart loops. With the stubs of this file nothing starts, so the waits are zero here.
+export CGA_APP_WAIT_SECONDS=0 CGA_APP_WAIT_STEP_SECONDS=0 CGA_LOOP_WATCH_SECONDS=0
 # shellcheck source=../../scripts/install/light_lib.sh
 . "$REPO/scripts/install/light_lib.sh"
 
@@ -70,7 +76,8 @@ JOBS="${SIZING_JOBS:-$(nproc 2>/dev/null || echo 4)}"
 CLOUD="D2als:3916:2 D4als:7937:4 D8als:15988:8 D16als:32090:16 D32als:64300:32 D48als:96500:48 D64als:128700:64 D96als:193000:96"
 LAN="Pi-1G:920:4 Pi-2G:1900:4 Pi-4G:3790:4 Pi-8G:7800:4"
 PROFILES="geodata mapping serving"
-MATRIX="1G:920 2G:1900 4G:3790 8G:7900 16G:15988 64G:64300"
+# VOY is Voyager (7873 MB, 4 cores, the map data loaded): the box the true Horizon floor was found on.
+MATRIX="1G:920 2G:1900 4G:3790 8G:7900 VOY:7873 16G:15988 64G:64300"
 DB_MB_LOADED=30000
 
 FAILS=0
@@ -149,7 +156,7 @@ sums() { # host_mb family pg_need -> SUM_FLOOR SUM_NEED MASTER NEED_HZ FLOOR_HZ
   local host_mb=$1 family=$2 pg_need=$3
   MASTER=$(clampi $(( host_mb * 16 / 1024 )) 64 256)
   hz_need_R 2 "$MASTER"; NEED_HZ=$R
-  FLOOR_HZ=$(( MASTER + 2 * SUPS * 64 ))
+  FLOOR_HZ=$(( 64 + (1 + SUPS + 2 * SUPS - 1) * 64 ))
   SUM_FLOOR=$(( 1024 + FLOOR_HZ + 128 + 96 + FLOOR_SCHED + 128 + 240 + 128 + 128 + 32 ))
   SUM_NEED=$(( pg_need + NEED_HZ + 128 + 96 + NEED_SCHED + 256 + 480 + 160 + 128 + 32 ))
   if [[ "$family" == cloud ]]; then SUM_FLOOR=$(( SUM_FLOOR + 384 )); SUM_NEED=$(( SUM_NEED + 384 )); fi
@@ -333,7 +340,9 @@ for spec in $MATRIX; do
       grep -q "Memory plan in MB" "$ws/out.1" && ok || breach "$tag: no memory table printed"
       result="ok"
       # L7
-      if [[ "$name" == 8G && "$loaded" == 1 ]]; then
+      if [[ ( "$name" == 8G || "$name" == VOY ) && "$loaded" == 1 ]]; then
+        # L3 again, in words, for the box that failed: the Horizon cap holds the whole idle tree.
+        (( CAPS[1] >= FLOOR_HZ )) && ok || breach "$tag: L7 Horizon ${CAPS[1]}m is under its floor ${FLOOR_HZ}m"
         (( CAPS[0] > CAPS[4] )) && ok || breach "$tag: L7 database ${CAPS[0]}m is not larger than the scheduler ${CAPS[4]}m"
         if (( CAPS[0] < pg_need )); then
           grep -E "database .*below its need" "$ws/out.1" >/dev/null && ok || breach "$tag: L7 database ${CAPS[0]}m is under its need ${pg_need}m and the table does not say why"

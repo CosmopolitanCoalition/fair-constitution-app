@@ -379,10 +379,18 @@ Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, all
   function Get-CapSum {
     $sum = 0
     foreach ($k in 'POSTGRES_MEM_LIMIT','MEM_HORIZON','MEM_APP','ETL_MEM_LIMIT','MEM_REDIS_CACHE','MEM_REDIS_QUEUE','MEM_MATRIX','MEM_SCHEDULER','MEM_MAS','MEM_NGINX') {
+      # A part that is not started (CGA_SCALE_<PART>=0) holds no memory, so its cap is not counted.
+      if ($k -eq 'MEM_HORIZON' -and $script:mset['CGA_SCALE_HORIZON'] -eq '0') { continue }
+      if ($k -eq 'MEM_SCHEDULER' -and $script:mset['CGA_SCALE_SCHEDULER'] -eq '0') { continue }
       $sum += [int](($script:mset[$k]) -replace '[^0-9]', '')
     }
     return $sum
   }
+  # The true start need of the background jobs, stated here again on purpose: the shared pages
+  # and the kernel memory (64 MB), and 64 MB for the master, each supervisor and each idle lane
+  # (two a pool, one for the last pool).
+  $hzSups = (Select-String -Path (Join-Path $repo 'config/horizon.php') -Pattern "^        'supervisor-[a-z0-9-]+' => \[" | Measure-Object).Count
+  $hzFloor = 64 + (1 + $hzSups + 2 * $hzSups - 1) * 64
   $loaded = @('db=ok', 'db_mb=30000', 'map_rows=1', 'map_accepted=1', 'geodata_work=0', 'mapping_work=0', 'node_kind=full', 'joined=0')
   $geo    = @('db=ok', 'db_mb=40', 'map_rows=0', 'map_accepted=0', 'geodata_work=1', 'mapping_work=0', 'node_kind=', 'joined=0')
 
@@ -414,17 +422,55 @@ Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, all
   Invoke-Mem 3790 @{} $loaded
   if ($script:merr -like '*too small for the full install*' -and -not $script:mset.ContainsKey('MEM_HORIZON')) { Pass "9f floor stop, no cap written" } else { Fail "9f floor stop: '$($script:merr)'" }
   # 9f2: the same board, installed full by an earlier run (the ledger names its host): no stop.
-  # The caps share the budget in proportion to the floors, and the total stays in the budget.
+  # The parts get their start need in the order of the work of the box. The background jobs do
+  # not fit, so they are not started (CGA_SCALE_HORIZON=0) and keep a cap at their start need:
+  # a cap below it makes the part stop and start again without end. The caps of the parts that
+  # run stay in the budget.
   Invoke-Mem 3790 @{ DERIVED_HOST_MB = '3790'; COMPOSE_FILE = 'docker-compose.yml:docker-compose.public.yml' } $loaded
   if ($script:merr -eq '' -and $script:mset.ContainsKey('MEM_HORIZON') -and $script:mout -like '*keeps running*') { Pass "9f2 installed box keeps running" } else { Fail "9f2 installed box: '$($script:merr)'" }
-  if ((Get-CapSum) -le [int](3790 * 80 / 100)) { Pass "9f2 caps fit the budget" } else { Fail "9f2 caps $(Get-CapSum) exceed the budget" }
+  if ((Get-CapSum) -le [int](3790 * 80 / 100)) { Pass "9f2 caps of the running parts fit the budget" } else { Fail "9f2 caps $(Get-CapSum) exceed the budget" }
+  $hz = [int]($script:mset.MEM_HORIZON -replace '[^0-9]', '')
+  if ($script:mset.CGA_SCALE_HORIZON -eq '0' -and $hz -ge $hzFloor -and $script:mout -like '*are not started: background jobs*') { Pass "9f2 the background jobs are not started and keep a cap at the start need ($hz >= $hzFloor)" } else { Fail "9f2 background jobs: scale '$($script:mset.CGA_SCALE_HORIZON)', cap $hz, floor $hzFloor" }
+  $sc = [int]($script:mset.MEM_SCHEDULER -replace '[^0-9]', ''); $pg = [int]($script:mset.POSTGRES_MEM_LIMIT -replace '[^0-9]', '')
+  if ($sc -ge 320 -and $pg -ge 1024 -and $script:mset.CGA_SCALE_SCHEDULER -ne '0') { Pass "9f2 the clock and the database run at or above their start need" } else { Fail "9f2 clock $sc, database $pg" }
+  # 9f3: a board so small that the database and the web app do not fit: every part gets a share.
+  Invoke-Mem 1900 @{ DERIVED_HOST_MB = '1900' } $loaded
+  if ($script:merr -eq '' -and $script:mout -like '*in proportion to its start need*' -and $script:mset.CGA_SCALE_HORIZON -ne '0') { Pass "9f3 a 1900 MB installed box shares the budget and says so" } else { Fail "9f3: '$($script:merr)'" }
 
   # 9g: caps never pass the budget and never fall under a floor, over the host sizes that run.
   foreach ($h in 7800, 7937, 15988, 32090, 64300) {
     Invoke-Mem $h @{} $loaded
     $hz = [int]($script:mset.MEM_HORIZON -replace '[^0-9]', ''); $rq = [int]($script:mset.MEM_REDIS_QUEUE -replace '[^0-9]', '')
-    if ($script:merr -eq '' -and (Get-CapSum) -le [int]($h * 80 / 100) -and $rq -ge 240 -and $hz -gt 0) { Pass "9g $h MB fits" } else { Fail "9g $h MB: caps $(Get-CapSum), error '$($script:merr)'" }
+    if ($script:merr -eq '' -and (Get-CapSum) -le [int]($h * 80 / 100) -and $rq -ge 240 -and $hz -ge $hzFloor) { Pass "9g $h MB fits, background jobs $hz >= $hzFloor" } else { Fail "9g $h MB: caps $(Get-CapSum), background jobs $hz (floor $hzFloor), error '$($script:merr)'" }
   }
+
+  # 9h: THE VOYAGER CASE (2026-12-16). 7873 MB, 4 cores, map data loaded, a database of 26 GB,
+  # six supervisors, the speech services on. The background jobs died 18 times at a 1089 MB cap.
+  # Their cap is at or above the true start need, and the database cap is above the clock cap.
+  $voyager = @('db=ok', 'db_mb=26592', 'map_rows=1', 'map_accepted=1', 'geodata_work=0', 'mapping_work=0', 'node_kind=full', 'joined=0')
+  Invoke-Mem 7873 @{ COMPOSE_FILE = 'docker-compose.yml:docker-compose.voice-assistant.yml' } $voyager
+  $hz = [int]($script:mset.MEM_HORIZON -replace '[^0-9]', ''); $pg = [int]($script:mset.POSTGRES_MEM_LIMIT -replace '[^0-9]', ''); $sc = [int]($script:mset.MEM_SCHEDULER -replace '[^0-9]', '')
+  if ($script:merr -eq '' -and $script:mset.CGA_MEM_PROFILE -eq 'serving') { Pass "9h Voyager: serving, no stop" } else { Fail "9h Voyager: '$($script:merr)' profile '$($script:mset.CGA_MEM_PROFILE)'" }
+  if ($hzSups -eq 6 -and $hzFloor -eq 1216) { Pass "9h six supervisors give a start need of 1216 MB" } else { Fail "9h supervisors $hzSups, start need $hzFloor" }
+  if ($hz -ge $hzFloor -and $hz -gt 1089) { Pass "9h background jobs cap $hz >= start need $hzFloor" } else { Fail "9h background jobs cap $hz is below the start need $hzFloor" }
+  if ($pg -eq 2686) { Pass "9h the database gets its full need (2686)" } else { Fail "9h database cap $pg, want 2686" }
+  if ($pg -gt $sc -and $sc -ge 320) { Pass "9h database cap $pg > clock cap $sc >= 320" } else { Fail "9h database cap $pg, clock cap $sc" }
+  if ((Get-CapSum) -le [int](7873 * 80 / 100)) { Pass "9h caps $(Get-CapSum) fit the budget" } else { Fail "9h caps $(Get-CapSum) exceed the budget" }
+  if ($script:mset.CGA_SCALE_HORIZON -ne '0' -and $script:mset.CGA_SCALE_SCHEDULER -ne '0') { Pass "9h every part is started" } else { Fail "9h a part is not started" }
+  if ($script:mout -like '*The speech services are not in this plan. Their limits are 3072 MB together*' -and $script:mout -like '*The total is larger than this computer.*') { Pass "9h the speech limits are named and the total is said" } else { Fail "9h the speech services line is absent" }
+
+  # 9i: a stored cap below the start need (the Voyager .env) is measured again on a plain run.
+  $stored = @{}; foreach ($k in $script:mset.Keys) { $stored[$k] = $script:mset[$k] }
+  $stored['MEM_HORIZON'] = '1089m'
+  Invoke-Mem 7873 $stored $voyager
+  $hz = [int]($script:mset.MEM_HORIZON -replace '[^0-9]', '')
+  if ($hz -ge $hzFloor -and $script:mout -like '*(1089 MB) is below what it needs to start (1216 MB)*') { Pass "9i the stored 1089 MB cap is replaced ($hz) and the reason is said" } else { Fail "9i stored cap: now $hz" }
+  # 9j: the same cap set by hand (not in the ledger) is kept, and the script says so.
+  $pinned = @{}; foreach ($k in $script:mset.Keys) { $pinned[$k] = $script:mset[$k] }
+  $pinned['MEM_HORIZON'] = '1089m'
+  $pinned['DERIVED_KEYS'] = (@($pinned['DERIVED_KEYS'] -split ',' | Where-Object { $_ -ne 'MEM_HORIZON' }) -join ',')
+  Invoke-Mem 7873 $pinned $voyager
+  if ($script:mset.MEM_HORIZON -eq '1089m' -and $script:mout -like '*is set by hand to 1089 MB*') { Pass "9j a cap set by hand is kept and the script says it is too low" } else { Fail "9j pin: '$($script:mset.MEM_HORIZON)'" }
 }
 
 Write-Host ""
