@@ -29,6 +29,11 @@
 #  (10) gate off          KIOSK_GATE=off and a name in gate-off: no check, the page opens at once.
 #  (11) bad settings      0 and a word are not used; the default is used and said.
 #  (12) one per name      a second kiosk.sh stops the first one and its browser (real waits).
+#  (13) installer, every run  on a box (KIOSK_FS_ROOT, systemctl stub): the first run writes the
+#                         files and starts the screen, then checks that it stays up; a second run
+#                         changes nothing and starts nothing; a changed screen-wait.sh or start
+#                         program is written again and the screen is started again; a screen that
+#                         does not run is started; one that does not stay up is named with its journal.
 #
 # Run from the repo:  bash tests/deploy/test_kiosk_screen.sh
 #
@@ -296,6 +301,114 @@ env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUN
 alive=0; kill -0 "$other" 2>/dev/null && alive=1
 assert_eq "a pid that is not a kiosk.sh of this name is not stopped" "$alive" "1"
 kill "$other" 2>/dev/null; wait "$other" 2>/dev/null
+
+echo "(13) installer, every run"
+WS=$(make_ws 200)
+APP="$WS/app"
+mkdir -p "$APP/scripts/install" "$APP/kiosk" "$WS/fs" "$WS/state" "$WS/khome"
+cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"
+cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"
+cp "$REPO/scripts/install/setup_text.env" "$APP/scripts/install/"
+cp "$LIB" "$APP/kiosk/screen-wait.sh"
+printf 'APP_KEY=x\nNGINX_HOST_PORT=8080\n' > "$APP/.env"
+cat > "$WS/bin/id" <<'STUB'
+#!/usr/bin/env bash
+case "$1" in
+  -u) [[ -z "${2:-}" ]] && { echo 0; exit 0; }; [[ -e "$STUB_DIR/state/user" ]] && { echo 1001; exit 0; }; exit 1;;
+  -nG) cat "$STUB_DIR/state/groups" 2>/dev/null | tr '\n' ' '; echo;;
+esac
+STUB
+cat > "$WS/bin/getent" <<'STUB'
+#!/usr/bin/env bash
+case "$1 $2" in
+  "passwd roomtester") [[ -e "$STUB_DIR/state/user" ]] && { echo "roomtester:x:1001:1001::$STUB_DIR/khome:/bin/bash"; exit 0; }; exit 2;;
+  "group video"|"group audio") echo "$2:x:44:"; exit 0;;
+esac
+exit 2
+STUB
+cat > "$WS/bin/useradd" <<'STUB'
+#!/usr/bin/env bash
+echo "USERADD $*" >> "$STUB_DIR/log"; touch "$STUB_DIR/state/user"
+STUB
+cat > "$WS/bin/usermod" <<'STUB'
+#!/usr/bin/env bash
+echo "USERMOD $*" >> "$STUB_DIR/log"; [[ "$1" == -aG ]] && echo "$2" >> "$STUB_DIR/state/groups"; exit 0
+STUB
+printf '#!/usr/bin/env bash\nexit 0\n' > "$WS/bin/passwd"
+printf '#!/usr/bin/env bash\nexec tail -f /dev/null\n' > "$WS/bin/cage"
+cat > "$WS/bin/systemctl" <<'STUB'
+#!/usr/bin/env bash
+echo "SYSTEMCTL $*" >> "$STUB_DIR/log"
+st="$STUB_DIR/state"
+case "$*" in
+  "is-active --quiet statecraft-kiosk.service") [[ -e "$st/active" ]];;
+  "is-enabled --quiet statecraft-kiosk.service") [[ -e "$st/enabled" ]];;
+  "is-active --quiet display-manager.service"|"is-enabled display-manager.service") exit 3;;
+  "enable statecraft-kiosk.service") touch "$st/enabled";;
+  "get-default") cat "$st/default" 2>/dev/null || echo multi-user.target;;
+  "set-default graphical.target") echo graphical.target > "$st/default";;
+  "start statecraft-kiosk.service"|"restart statecraft-kiosk.service")
+    if [[ -e "$st/broken" ]]; then rm -f "$st/active"; n=$(cat "$st/restarts" 2>/dev/null || echo 0); echo $((n + 1)) > "$st/restarts"
+    else touch "$st/active"; fi;;
+  "show -p NRestarts --value statecraft-kiosk.service") cat "$st/restarts" 2>/dev/null || echo 0;;
+  "show -p StartLimitIntervalUSec --value statecraft-kiosk.service") echo 10s;;
+esac
+STUB
+cat > "$WS/bin/journalctl" <<'STUB'
+#!/usr/bin/env bash
+echo "JOURNALCTL $*" >> "$STUB_DIR/log"
+echo "2026-12-17T06:00:00+0000 box cage[1]: test line: failed to open the display"
+STUB
+chmod +x "$WS/bin/"*
+run_install() {
+  : > "$WS/log"
+  env PATH="$WS/bin:$PATH" STUB_DIR="$WS" KIOSK_FS_ROOT="$WS/fs" KIOSK_YES=1 KIOSK_USER=roomtester "$@" \
+    sh "$APP/scripts/install-kiosk-display.sh" > "$WS/out" 2>&1
+}
+fs_sums() { ( cd "$WS/fs" && find . -type f | sort | while read -r f; do printf '%s %s\n' "$(cksum < "$f")" "$f"; done ); }
+run_install; rc=$?
+assert_eq "the first run ends with 0" "$rc" "0"
+[[ -f "$WS/fs/usr/local/lib/statecraft-kiosk/screen-wait.sh" && -f "$WS/fs/usr/local/bin/statecraft-kiosk-browser" ]] && pass "the start program and screen-wait.sh are installed" || fail "the start program or screen-wait.sh is absent"
+assert_contains "the unit is read again"            "$WS/log" "SYSTEMCTL daemon-reload"
+assert_contains "the screen is turned on"           "$WS/log" "SYSTEMCTL enable statecraft-kiosk.service"
+assert_contains "the screen is started (Voyager: installed and not started)" "$WS/log" "SYSTEMCTL start statecraft-kiosk.service"
+assert_contains "it is said"                        "$WS/out" "The screen did not run. It is started now."
+assert_contains "the stay-up check waits the start window" "$WS/out" "Checking that the screen stays up (10 seconds)..."
+assert_eq "the wait is ten waits of one second" "$(grep -c '^SLEEP 1$' "$WS/log")" "10"
+assert_contains "the screen runs"                   "$WS/out" "The screen runs."
+before="$(fs_sums)"
+run_install; rc=$?
+assert_eq "the second run ends with 0" "$rc" "0"
+assert_eq "no file changed" "$(fs_sums)" "$before"
+assert_contains "it says nothing changed"           "$WS/out" "The screen files did not change."
+assert_absent   "no daemon-reload"                  "$WS/log" "daemon-reload"
+assert_absent   "no enable"                         "$WS/log" "SYSTEMCTL enable"
+assert_absent   "no start"                          "$WS/log" "SYSTEMCTL start"
+assert_absent   "a screen that is fine is not started again" "$WS/log" "SYSTEMCTL restart"
+assert_absent   "no group is added again"           "$WS/log" "USERMOD"
+assert_absent   "no stay-up wait"                   "$WS/log" "SLEEP"
+assert_contains "it says the screen runs"           "$WS/out" "The screen runs. It is not started again."
+echo "# a new line" >> "$APP/kiosk/screen-wait.sh"
+run_install; rc=$?
+assert_contains "a changed screen-wait.sh is installed again" "$WS/fs/usr/local/lib/statecraft-kiosk/screen-wait.sh" "# a new line"
+assert_contains "the change is named"               "$WS/out" "/usr/local/lib/statecraft-kiosk/screen-wait.sh"
+assert_contains "the screen is started again"       "$WS/log" "SYSTEMCTL restart statecraft-kiosk.service"
+assert_contains "it is said"                        "$WS/out" "A screen file changed, so the screen is started again."
+assert_absent   "the unit did not change: no daemon-reload" "$WS/log" "daemon-reload"
+echo "# changed by hand" >> "$WS/fs/usr/local/bin/statecraft-kiosk-browser"
+run_install
+assert_absent   "a start program changed by hand is written again" "$WS/fs/usr/local/bin/statecraft-kiosk-browser" "# changed by hand"
+assert_contains "and the screen is started again"   "$WS/log" "SYSTEMCTL restart statecraft-kiosk.service"
+rm -f "$WS/state/active"
+run_install
+assert_contains "a screen that does not run is started" "$WS/log" "SYSTEMCTL start statecraft-kiosk.service"
+assert_absent   "with no file changed"              "$WS/out" "Changed:"
+rm -f "$WS/state/active"; touch "$WS/state/broken"
+run_install; rc=$?
+assert_eq "a screen that does not stay up: exit 1" "$rc" "1"
+assert_contains "it is named"                       "$WS/out" "The screen does not stay up. The last lines of its journal:"
+assert_contains "with the last lines of its journal" "$WS/out" "test line: failed to open the display"
+assert_contains "and how to read more"              "$WS/out" "journalctl -u statecraft-kiosk -n 50"
 
 echo ""
 if [[ "$FAILS" -gt 0 ]]; then echo "$FAILS check(s) failed."; exit 1; fi
