@@ -194,13 +194,12 @@ class MatrixClientService
      * matrix_identities row needs a user), so the box's own sender posts it with the guest name in
      * the text and a guest mark in the content. The caller checked the admitted seat and its room.
      */
-    public function sendGuestMessage(string $roomId, string $publicName, string $body, ?string $identity = null): array
+    public function sendGuestMessage(string $roomId, string $publicName, string $body): array
     {
-        // The seat's call identity lets the guest page mark the guest's own lines (W-0784).
         return $this->sendMessage($roomId, [
             'msgtype' => 'm.text',
             'body' => $publicName.': '.$body,
-            'org.statecraft.guest' => array_filter(['name' => $publicName, 'identity' => $identity], fn ($v) => $v !== null),
+            'org.statecraft.guest' => ['name' => $publicName],
         ]);
     }
 

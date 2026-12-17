@@ -6,7 +6,6 @@ use App\Domain\Engine\ConstitutionalEngine;
 use App\Http\Controllers\Auth\Concerns\RedeemsPendingInvite;
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -94,12 +93,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
-
-        // W-0785: the standard sign-up event. Its listeners: KeepGuestCallSeat (a call guest keeps the
-        // seat; the Login above already linked it, so this pass changes nothing) and the framework's
-        // address check mail, which acts only for an account model that asks for one (User does not).
-        // A listener error never stops the sign-up.
-        rescue(fn () => event(new Registered($user)));
 
         // Redeem a pending invite (attribution) before honoring the destination — so a friend who
         // arrived via /i/{token} both gets credited to their inviter AND lands where they were headed.

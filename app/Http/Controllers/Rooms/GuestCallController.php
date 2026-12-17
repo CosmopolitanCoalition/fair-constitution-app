@@ -30,7 +30,6 @@ use Inertia\Response;
  *   POST /guest-call/token             the guest pass (one room, 15 minutes)
  *   POST /guest-call/hand              raise or lower a hand on the room's floor
  *   POST /guest-call/message           a chat line, shown as 'Name (guest)'
- *   GET  /guest-call/messages          the recent chat lines of the seat's one room
  *   POST /guest-call/leave             leave the call
  *   GET  /guest-call/after             'Thanks for joining. Want an account?'
  */
@@ -155,12 +154,6 @@ class GuestCallController extends Controller
         $this->calls->message($this->current($request), (string) $data['body']);
 
         return response()->json(['ok' => true]);
-    }
-
-    /** GET /guest-call/messages: the same seat check as the send path (W-0784). */
-    public function messages(Request $request): JsonResponse
-    {
-        return response()->json(['messages' => $this->calls->messages($this->current($request))]);
     }
 
     /** POST /guest-call/leave */
