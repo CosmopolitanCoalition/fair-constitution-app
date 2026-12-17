@@ -23,8 +23,13 @@ Homestead.json
 .phpunit.result.cache
 
 /public/build
+/public/build-next
+/public/build-old
+/public/.cga-build-start.tmp
 /storage/pail
 .env.backup
+.env.lock
+.env.tmp
 .env.production
 .phpactor.json
 auth.json

@@ -358,8 +358,11 @@ Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, all
   $pe = $null; $tk = $null
   $ast = [System.Management.Automation.Language.Parser]::ParseFile($gs, [ref]$tk, [ref]$pe)
   if ($pe.Count) { Fail "get-started.ps1 parses"; return }
-  $fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Configure-HostMemory' }, $true)
-  . ([scriptblock]::Create($fn.Extent.Text))
+  # The sizing function and the pure functions it reads (the web app need, the speech sizes).
+  $sizingNames = @('Get-FpmSet', 'Get-FpmWorkersAt', 'Get-FpmLimitMb', 'Get-AppWorkers', 'Get-AppNeedMb', 'Get-AppFloorMb', 'Get-VoiceSizes', 'Configure-HostMemory')
+  foreach ($fn in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $sizingNames -contains $n.Name }, $false)) {
+    . ([scriptblock]::Create($fn.Extent.Text))
+  }
   function Get-EnvValue($key) { if ($script:mset.ContainsKey($key)) { return [string]$script:mset[$key] }; return '' }
   function Set-EnvValue($key, $value) { $script:mset[$key] = [string]$value }
   function Say($m) { $script:mout += "$m`n" }
@@ -453,11 +456,20 @@ Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, all
   if ($script:merr -eq '' -and $script:mset.CGA_MEM_PROFILE -eq 'serving') { Pass "9h Voyager: serving, no stop" } else { Fail "9h Voyager: '$($script:merr)' profile '$($script:mset.CGA_MEM_PROFILE)'" }
   if ($hzSups -eq 6 -and $hzFloor -eq 1216) { Pass "9h six supervisors give a start need of 1216 MB" } else { Fail "9h supervisors $hzSups, start need $hzFloor" }
   if ($hz -ge $hzFloor -and $hz -gt 1089) { Pass "9h background jobs cap $hz >= start need $hzFloor" } else { Fail "9h background jobs cap $hz is below the start need $hzFloor" }
-  if ($pg -eq 2686) { Pass "9h the database gets its full need (2686)" } else { Fail "9h database cap $pg, want 2686" }
+  # Wave V9: the speech services are parts of the plan (before, the plan and the speech limits
+  # were 9369 MB together on this 7873 MB box). The start needs are 4801 MB with the web app at
+  # its true start need (465 MB) and speech (1024 MB). 1497 MB are left. The full need of the
+  # database is 1662 MB above its start need, so it does not fit, and the parts share what is
+  # left by their needs. The database is above its start need and is the largest part.
+  $vw = [int]($script:mset.VOICE_WHISPER_MEM -replace '[^0-9]', ''); $vl = [int]($script:mset.VOICE_LIVE_MEM -replace '[^0-9]', ''); $vp = [int]($script:mset.VOICE_PIPER_MEM -replace '[^0-9]', ''); $ap = [int]($script:mset.MEM_APP -replace '[^0-9]', '')
+  if ($pg -gt 1024 -and $pg -le 2686 -and $pg -gt $hz) { Pass "9h the database ($pg) is above its start need and is the largest part" } else { Fail "9h database cap $pg (background jobs $hz)" }
+  if ($vw -ge 640 -and $vl -ge 256 -and $vp -ge 128) { Pass "9h the speech services are in the plan with their start needs ($vw, $vl, $vp)" } else { Fail "9h speech caps $vw, $vl, $vp" }
+  if ($ap -ge 465) { Pass "9h the web app has its start need ($ap >= 465)" } else { Fail "9h web app cap $ap, start need 465" }
+  if (((Get-CapSum) + $vw + $vl + $vp) -le [int](7873 * 80 / 100)) { Pass "9h the caps with speech ($((Get-CapSum) + $vw + $vl + $vp)) fit the budget" } else { Fail "9h the caps with speech ($((Get-CapSum) + $vw + $vl + $vp)) exceed the budget" }
   if ($pg -gt $sc -and $sc -ge 320) { Pass "9h database cap $pg > clock cap $sc >= 320" } else { Fail "9h database cap $pg, clock cap $sc" }
   if ((Get-CapSum) -le [int](7873 * 80 / 100)) { Pass "9h caps $(Get-CapSum) fit the budget" } else { Fail "9h caps $(Get-CapSum) exceed the budget" }
   if ($script:mset.CGA_SCALE_HORIZON -ne '0' -and $script:mset.CGA_SCALE_SCHEDULER -ne '0') { Pass "9h every part is started" } else { Fail "9h a part is not started" }
-  if ($script:mout -like '*The speech services are not in this plan. Their limits are 3072 MB together*' -and $script:mout -like '*The total is larger than this computer.*') { Pass "9h the speech limits are named and the total is said" } else { Fail "9h the speech services line is absent" }
+  if ($script:mout -notlike '*The speech services are not in this plan*') { Pass "9h no line says speech is outside the plan" } else { Fail "9h the plan still says speech is outside" }
 
   # 9i: a stored cap below the start need (the Voyager .env) is measured again on a plain run.
   $stored = @{}; foreach ($k in $script:mset.Keys) { $stored[$k] = $script:mset[$k] }
