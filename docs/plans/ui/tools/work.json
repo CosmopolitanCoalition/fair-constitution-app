@@ -22065,7 +22065,7 @@
       "order": 157,
       "kind": "build",
       "status": "open",
-      "blocker": "device",
+      "blocker": "none",
       "done_when": "An operator and user screen walks through installing the web app, issuing scoped keys, and pairing a Jarvis voice satellite, with the paired devices listed and revocable.",
       "depends_on": [
         "W-0490"
@@ -22118,6 +22118,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. Devices pair by a short code with an expiry and a wrong-try limit. Each has an owner, a room, a kind and a level it proves on every call. The list is on the node with rename, move and revoke. PairSurfacesTest passes (8 tests, simulated device). Open points: an open screen session is not ended when the device is revoked; a household speaker at the lowest level still reaches the assistant tools of the person who paired it. No real device has paired."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the blocker was 'device'. The row needs nothing from the operator. The desk can do it alone: Open the pair page on the screen of Vinculum or Discovery over SSH, approve the code in his Edge, then remove the device from the list."
         }
       ],
       "build": "built_outside",
@@ -22356,7 +22360,7 @@
       "order": 326,
       "kind": "verify",
       "status": "open",
-      "blocker": "operator_run",
+      "blocker": "none",
       "done_when": "For the Individual, Household, Organization and Community sets, the services that must run are measured on the running box (memory and disk). The table in NODE_PARADIGM.md section 10 is replaced by the measured one.",
       "depends_on": [],
       "detail": "Measure before cutting any service. An Individual-only box likely drops etl and the large horizon.",
@@ -22411,6 +22415,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F12 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the blocker was 'operator_run'. The row needs nothing from the operator. The desk can do it alone: Run the measure command and the host measure script on Voyager over SSH now and replace the table."
         }
       ]
     },
@@ -22638,7 +22646,7 @@
       "order": 88,
       "kind": "build",
       "status": "open",
-      "blocker": "provider_account",
+      "blocker": "none",
       "done_when": "The user picks a brain source per assistant: own model, own cloud key in the vault, or a subkey issued by a household, organization or community. A subkey relays to models through its issuer's internal keys, with a quota per subkey relationship. Node operators share their key layer securely. The user can switch at any time. A key lends compute only.",
       "depends_on": [
         "W-0509"
@@ -22699,6 +22707,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: order of self-hosted model, own key and shared key. Proof: AssistantKeysetTest (5 tests) with a faked client. No real provider was called."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the blocker was 'provider_account'. The row needs nothing from the operator. The desk can do it alone: Connect the local model (Ollama) on a box to the assistant and ask it a question."
         }
       ],
       "build": "built_outside",
@@ -23030,7 +23042,7 @@
       "order": 80,
       "kind": "build",
       "status": "open",
-      "blocker": "provider_account",
+      "blocker": "none",
       "done_when": "The drawer receives the item the person is looking at (task, event, contact, bill). A-class actions show an approval card inside the drawer and wait for the owner. Speech to text works in the supported browsers and falls back to typing elsewhere. Text to speech reads replies on request.",
       "depends_on": [
         "W-0523"
@@ -23109,6 +23121,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: the approval card inside the drawer, and the one item in front (task, event, contact, note) sent with the request after an ownership check. Proof: AssistantDrawerApprovalTest (6 tests), drawer pin (11 tests). Not seen in a browser with a model connected."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the blocker was 'provider_account'. The row needs nothing from the operator. The desk can do it alone: Build the read-aloud button in the assistant drawer with the text to speech the box already has, and check it in his Edge."
         }
       ],
       "build": "partly",
@@ -23687,7 +23703,7 @@
       "order": 63,
       "kind": "build",
       "status": "open",
-      "blocker": "operator_run",
+      "blocker": "none",
       "done_when": "The kit switches on This node change what the box runs and what the menu shows. Individual stays locked on. A household of one exists for every person.",
       "depends_on": [
         "W-0491",
@@ -23757,6 +23773,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: NodeKits is the one owner of \"is this kit on\". A kit that is off hides its menu entries, refuses its pages with a plain page and removes its assistant tools. Migration turned Household on for existing boxes. Proof: NodeKitSwitchTest (12 tests). Not seen in a browser: the switch page needs the operator sign-in. API-key routes are not gated."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the blocker was 'operator_run'. The row needs nothing from the operator. The desk can do it alone: Block the access-key routes when a kit is off, then turn a kit off and on at /node in his signed-in Edge and check the menu and pages."
         }
       ],
       "build": "built_operator",
@@ -25292,7 +25312,7 @@
       "order": 72,
       "kind": "feature",
       "status": "open",
-      "blocker": "device",
+      "blocker": "none",
       "done_when": "Tab groups, an app launcher, an on-screen keyboard, system alerts and device control work on the display.",
       "depends_on": [
         "W-0509"
@@ -25346,6 +25366,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6. Built on the display: tab groups per person and display, an app launcher that hides pages whose kit is off, an on-screen keyboard in kiosk mode, system alerts with a history, a device control panel. Proof: DisplayShellTest (4 tests) and the JS pin (10 tests). Alerts arrive by a 20 second poll. No system event sends an alert yet. Not seen on the kiosk."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the blocker was 'device'. The row needs nothing from the operator. The desk can do it alone: Connect a system event such as a finished backup to the display alerts, then check tab groups, launcher, keyboard, alerts and device panel on the Defiant screen by screen capture."
         }
       ],
       "build": "partly",
@@ -32686,7 +32710,7 @@
       "order": 293,
       "kind": "build",
       "status": "open",
-      "blocker": "operator_run",
+      "blocker": "none",
       "detail": "Planned: Vinculum gets its own touch-screen design after the cutover. The parity method (registry rows marked seen or not seen) is defined only for Voyager. State today: Not inventoried and not tracked. Size: medium.",
       "done_when": "The parity page (W-0632) shows a section for Discovery and one for Vinculum. Each lists the feature names running on that box today, marked seen or not seen on the node, with no personal data copied. Vinculum's touch-screen layout has its own work row.",
       "depends_on": [],
@@ -32703,6 +32727,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the blocker was 'operator_run'. The row needs nothing from the operator. The desk can do it alone: Read the running features on Discovery and Vinculum over SSH and add them to the parity page with no personal data."
         }
       ]
     },
@@ -32814,7 +32842,7 @@
       "order": 315,
       "kind": "build",
       "status": "open",
-      "blocker": "second_node",
+      "blocker": "none",
       "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): smbd, nmbd and winbind share folders from this box on the LAN (share sections named system and mnt). Where: smbd.service, nmbd.service, winbind.service, /etc/samba/smb.conf section names. Size: medium.",
       "done_when": "From a Windows PC on the same network, open the node's shared folder with a household member's own sign-in. Read and write a file. A person outside the household cannot open the share.",
       "depends_on": [],
@@ -32835,6 +32863,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. A bundle \"folders\" runs a file server in a container bound to the home network address only. The node generates its settings: one sign-in per household member with a share password made on a settings page and shown once, the person's own folder and the household folder by the household rules, no guest access, and no share of the locked folder. A revoked password removes the user. Page /settings/folders shows the address to type on Windows, Mac and a phone. Remains: The file server image was never built or started. The folder for its settings can be created by Docker with the wrong owner. The \"locked folder\" is a reserved folder name; the real locked area has no folder in the share. No PC opened a share."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the blocker was 'second_node'. The row needs nothing from the operator. The desk can do it alone: Start the folders bundle on one box, make a test share password, and open the share from the desk's Windows PC on the same network."
         }
       ],
       "build": "built_outside",
@@ -33394,7 +33426,7 @@
       "order": 182,
       "kind": "build",
       "status": "open",
-      "blocker": "device",
+      "blocker": "none",
       "detail": "Seen on the box voyager (read over SSH 2026-12-13, structure only): Hands such files to mpv full screen instead of the browser player. Where: surface_registry.py Media row, media_service.py.",
       "done_when": "On the Defiant display, open an AVI file, a WMV file and a file with an AC3 sound track from the media page. Each one plays full screen with sound, by a hand-off to a local player or by a converted stream. A file that plays in the browser still uses the browser player.",
       "depends_on": [],
@@ -33415,6 +33447,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 10 merged and on Defiant. A film the browser cannot play is converted to a playable copy by the worker and then plays; copies are kept in a size-limited store. PlayCopiesTest passes (8 tests). Remains: No real file has been converted on Defiant. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. The film plays only after the whole copy is made."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the blocker was 'device'. The row needs nothing from the operator. The desk can do it alone: Add the media conversion programs to the app containers on Defiant, convert sample AVI, WMV and AC3 files, and check playback on the Defiant screen by screen capture."
         }
       ],
       "build": "built_outside",
@@ -35032,7 +35068,7 @@
       "order": 22,
       "kind": "ops",
       "status": "open",
-      "blocker": "operator_run",
+      "blocker": "none",
       "detail": "The operator starts the install (rubric question voyager-os-install). The disk of Voyager is erased. The copy of the old system is on the archive drive (voyager-20261215).",
       "done_when": "Voyager answers SSH on Debian 13 with the desk key. The old system is gone.",
       "depends_on": [],
@@ -35053,6 +35089,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: Voyager wave V4, place 2 of 4. Template gate: answer file, second wipe and install with no hand step. Closes the install rows. Operator order of this day: the desk runs wave after wave until Voyager is complete, then Vinculum (F22), Discovery (F23), Defiant (F24), then the mesh (F25)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the blocker was 'operator_run'. The row needs nothing from the operator. The desk can do it alone: Confirm over SSH that Voyager runs Debian 13 and close the row."
         }
       ]
     },

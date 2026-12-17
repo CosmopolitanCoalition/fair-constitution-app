@@ -1010,6 +1010,20 @@ def load_work():
     return json.load(open(os.path.join(_HERE, 'work.json'), encoding='utf-8'))
 
 
+# NEEDS YOU: needs.json holds, for each open row that waits for the operator, the group
+# (account, device, other), the specific thing, and the step he does. The fleets below are the
+# ones that have not started; every other fleet has built code. Move a fleet out of this list
+# when its work starts.
+FUTURE_FLEETS = ['F17', 'F21', 'F22', 'F23', 'F24', 'F25', 'F26', 'F27']
+
+
+def load_needs():
+    path = os.path.join(_HERE, 'needs.json')
+    if not os.path.exists(path):
+        return {}
+    return json.load(open(path, encoding='utf-8'))
+
+
 TEMPLATE = r"""<meta charset="utf-8"><title>App Progress Rubric — CGA</title>
 <style>
 :root{--bg:#F6F6F3;--surface:#FFFFFF;--ink:#1B1E28;--muted:#5C6070;--faint:#8B8F9E;--line:rgba(27,30,40,.12);--line-strong:rgba(27,30,40,.22);--accent:#3B4A8C;--accent-soft:rgba(59,74,140,.08);--good:#1D8A47;--warn:#C98500;--bad:#C4553B;--block:#7A46B8;--good-s:rgba(29,138,71,.12);--warn-s:rgba(201,133,0,.14);--bad-s:rgba(196,85,59,.13);--block-s:rgba(122,70,184,.14);--mono:"Cascadia Code",Consolas,ui-monospace,monospace;--sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;}
@@ -1132,6 +1146,9 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
   <button class="view-btn" role="tab" data-v="work" aria-selected="true">Work</button>
   <button class="view-btn" role="tab" data-v="plan" aria-selected="false">Plan</button>
   <button class="view-btn" role="tab" data-v="questions" aria-selected="false">Open Questions</button>
+  <button class="view-btn" role="tab" data-v="need_account" aria-selected="false">Needs you: accounts</button>
+  <button class="view-btn" role="tab" data-v="need_device" aria-selected="false">Needs you: devices</button>
+  <button class="view-btn" role="tab" data-v="need_other" aria-selected="false">Needs you: all others</button>
   <button class="view-btn" role="tab" data-v="archive" aria-selected="false">Archive</button>
 </div>
 <div class="controls">
@@ -1333,8 +1350,40 @@ function questionsView(){
   });
   return html;
 }
+// NEEDS YOU (operator order 2026-12-17): what each open row waits for from the operator, in three
+// sections (accounts, devices, all others), by fleet order, with one hard line between the fleets
+// whose code is built and the fleets that are still ahead. Source: needs.json beside this file.
+let HAVE={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('cga4have_')===0)HAVE[k.slice(9)]=1;}}catch(e){}
+function fleetNo(p){const m=/^F(\d+)$/.exec(p||'');return m?+m[1]:999;}
+function needRows(group){const by={};D.items.forEach(it=>by[it.id]=it);
+  return Object.keys(D.needs||{}).map(id=>({n:D.needs[id],it:by[id]})).filter(r=>r.it&&isAct(r.it)&&r.n.group===group)
+    .sort((a,b)=>fleetNo(a.it.phase)-fleetNo(b.it.phase)||(a.it.order||0)-(b.it.order||0));}
+function needsView(group){
+  const rows=needRows(group).filter(r=>!q||(r.n.thing+' '+r.n.step+' '+r.it.title+' '+r.it.id).toLowerCase().indexOf(q)>=0);
+  const fut=D.futureFleets||[];const isFut=r=>fut.indexOf(r.it.phase)>=0;
+  const things={};rows.forEach(r=>{const t=things[r.n.thing]=things[r.n.thing]||{n:0,first:r.it.phase,fleets:{}};t.n++;t.fleets[r.it.phase]=1;});
+  const label={account:'Accounts and keys',device:'Devices',other:'All other things'}[group];
+  let h=`<div class="note"><b>${esc(label)} that the work waits for.</b> ${rows.length} open rows. ${Object.keys(things).length} different things. Tick a thing when you have it, then click Copy and paste the block to the desk.</div>`;
+  h+='<table class="wtable"><thead><tr><th>have it</th><th>thing</th><th>rows</th><th>first needed</th><th>fleets</th></tr></thead><tbody>';
+  Object.keys(things).sort((a,b)=>fleetNo(things[a].first)-fleetNo(things[b].first)||a.localeCompare(b)).forEach(t=>{const x=things[t];
+    h+=`<tr><td><input type="checkbox" class="havebox" data-t="${esc(t)}"${HAVE[t]?' checked':''} aria-label="I have: ${esc(t)}"></td><td>${hi(t)}</td><td>${x.n}</td><td>${esc(x.first)}</td><td>${esc(Object.keys(x.fleets).join(', '))}</td></tr>`;});
+  h+='</tbody></table><p><button class="chip" id="haveexport">Copy what I have</button></p><pre id="haveout" class="hidden"></pre>';
+  const part=(title,sub,list)=>{if(!list.length)return '';
+    let o=`<h2 style="margin:1.4rem 0 .2rem;font-size:1.1rem">${esc(title)}</h2><p class="stamp" style="margin:0 0 .5rem">${esc(sub)} ${list.length} rows.</p><table class="wtable"><thead><tr><th>fleet</th><th>row</th><th>thing</th><th>what you do</th><th>what the desk does alone</th></tr></thead><tbody>`;
+    let last='';list.forEach(r=>{const ph=r.it.phase;const head=ph!==last?`<b>${esc(phaseName[ph]||ph)}</b>`:'';last=ph;
+      o+=`<tr><td>${head}</td><td><span class="mono">${esc(r.it.id)}</span> ${hi(r.it.title)}</td><td>${hi(r.n.thing)}</td><td>${hi(r.n.step)}</td><td>${esc(r.n.desk_can||'')}</td></tr>`;});
+    return o+'</tbody></table>';};
+  h+=part('Fleets with built code and open rows','These fleets are built. Their rows stay open until this thing is there.',rows.filter(r=>!isFut(r)));
+  h+='<hr style="border:0;border-top:4px solid var(--ink);margin:2rem 0 0"><p class="eyebrow" style="margin:.5rem 0 0">Above this line: built fleets with open rows · Below this line: fleets still ahead</p>';
+  h+=part('Fleets still ahead','These fleets have not started. The thing is needed when the fleet starts.',rows.filter(isFut));
+  return h;
+}
 function render(){
   const b=document.getElementById('body');
+  if(view.indexOf('need_')===0){b.innerHTML=needsView(view.slice(5));
+    b.querySelectorAll('.havebox').forEach(c=>c.addEventListener('change',e=>{const t=e.target.dataset.t;try{if(e.target.checked){HAVE[t]=1;localStorage.setItem('cga4have_'+t,'1');}else{delete HAVE[t];localStorage.removeItem('cga4have_'+t);}}catch(x){}}));
+    const hx=document.getElementById('haveexport');if(hx)hx.addEventListener('click',()=>{const L=['CGA NEEDS — the operator has these now'].concat(Object.keys(HAVE).sort().map(t=>'- '+t));const o=document.getElementById('haveout');o.textContent=L.join('\n');o.classList.remove('hidden');try{navigator.clipboard.writeText(o.textContent);}catch(x){}});
+    return;}
   if(view==='work'){b.innerHTML=workView();
     b.querySelectorAll('.wtable th').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=1;}render();}));
     b.querySelectorAll('tr.wrow').forEach(tr=>tr.addEventListener('click',()=>{const dr=b.querySelector('tr.drow[data-for="'+CSS.escape(tr.dataset.id)+'"]');if(dr)dr.classList.toggle('hidden');}));
@@ -1380,7 +1429,8 @@ renderTiles();buildControls();render();
 def build_html(work):
     data = {'asOf': work.get('asOf'), 'head': work.get('head'),
             'phases': work.get('phases', []), 'stages': work.get('stages', []),
-            'items': work.get('items', []), 'questions': QUESTIONS}
+            'items': work.get('items', []), 'questions': QUESTIONS,
+            'needs': load_needs(), 'futureFleets': FUTURE_FLEETS}
     acts = [it for it in work.get('items', []) if it.get('status') in ACTIONABLE]
     qopen = len([x for x in QUESTIONS if x['status'] == 'open'])
     stamp = ('As of %s · main @ %s · %d open work items · %d open questions · one file'
