@@ -10,8 +10,7 @@ case "$1" in
   *) echo "usage: mode.sh desktop|tv|toggle" >&2; exit 2 ;;
 esac
 printf '%s\n' "$new" > "$conf/mode"
-pkill -f -- '--class=statecraft( |$)'
-sleep 2
 here=$(dirname "$0")
+# The new kiosk.sh stops the one before it and its browser, then opens the page in the new mode.
 swaymsg "exec $here/kiosk.sh statecraft" >/dev/null 2>&1 || nohup "$here/kiosk.sh" statecraft >/dev/null 2>&1 &
 echo "mode: $new"

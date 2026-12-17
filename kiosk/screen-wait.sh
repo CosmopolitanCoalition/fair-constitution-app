@@ -1,0 +1,166 @@
+# The start gate and the watch of a Statecraft screen (W-0549). Read by kiosk/kiosk.sh (a Sway desktop)
+# and by the start program that scripts/install-kiosk-display.sh writes (a box with no desktop).
+# It is read with ".", never run alone. It needs curl and base64.
+#
+# What it does:
+#   1. Before the page opens, it asks the page address until the server answers with an HTTP code
+#      below 500. A code below 500 (also 401, 403, 404 or 429) means the server runs and the browser
+#      can show its own answer. A connection error, a time-out and a code of 500 or more (a 502 from
+#      nginx while the app starts, a 503 while the app is down for work) all count as "not ready".
+#      The check does not check the certificate (curl -k): it sends no data, and the browser still
+#      checks the certificate of the page. While it waits, the screen shows a plain local page:
+#      "This box is starting". There is no time after which it stops asking.
+#   2. When the server answers READY_CHECKS times in a row, the page opens. The second answer is
+#      asked 1 second after the first, so a box that is up opens the page with no starting page first.
+#   3. While the page is open it asks again at every watch (KIOSK_WATCH_SECONDS). After FAILED_CHECKS
+#      failed tries in a row the screen goes back to the starting page. With the defaults that is
+#      about 30 seconds after the first failed try (two more watches of 15 seconds), plus the time-out
+#      of each try. A short stop of the server, such as a container restart in a deploy, does not
+#      close the page. The page opens again when the server answers again.
+#   4. When the browser closes or stops, it starts again.
+#   5. KIOSK_GATE=off: no check at all. The page opens at once and only step 4 applies. Use it for
+#      an address that the check cannot see as ready.
+#
+# Each try is one page request to the server. On a Statecraft node a page request also makes one
+# short session (it ends after SESSION_LIFETIME). At one try every 15 seconds that is 4 requests and
+# 4 sessions a minute for each screen.
+#
+# The caller defines two functions before it calls screen_supervise:
+#   screen_target    sets SCREEN_URL to the node page to open now (called at each open)
+#   screen_browser   runs the browser in the foreground with the address in $1 (use exec)
+# It can also define screen_cleanup, which runs when the screen is stopped.
+#
+# Settings. Each one comes from the environment, so a box can change it with no code change.
+# The values come from a measurement: Defiant (a large database on a spinning disk) needed about
+# 120 seconds after a power cycle before its own site answered. A poll of at most 10 seconds adds at
+# most 10 seconds to that wait. A value that is not a whole number, or is below its lowest value,
+# is not used: the default is used and a log line says so.
+#   KIOSK_POLL_MAX_SECONDS   the longest wait between two tries while the node does not answer (10, lowest 1)
+#   KIOSK_WATCH_SECONDS      the wait between two tries while the node page is open (15, lowest 1)
+#   KIOSK_CHECK_TIMEOUT      the longest time one try waits for an answer, in seconds (15, lowest 1)
+#   KIOSK_READY_CHECKS       answers in a row before the node page opens (2, lowest 1)
+#   KIOSK_FAILED_CHECKS      failed tries in a row before the starting page comes back (3, lowest 1)
+#   KIOSK_GATE               on (default) or off
+#   KIOSK_ROUNDS             only for tests: stop after this many tries. Empty = never stop.
+
+SCREEN_T0=$(date +%s)
+screen_log() { printf '[screen %ss] %s\n' "$(( $(date +%s) - SCREEN_T0 ))" "$*" >&2; }
+
+# screen_num NAME VALUE DEFAULT LOWEST: VALUE when it is a whole number not below LOWEST, else DEFAULT.
+screen_num() {
+  case "$2" in
+    '') printf '%s' "$3"; return ;;
+    *[!0-9]*) ;;
+    *) if [ "$2" -ge "$4" ]; then printf '%s' "$2"; return; fi ;;
+  esac
+  screen_log "$1=$2 is not a whole number of $4 or more; $3 is used"
+  printf '%s' "$3"
+}
+
+SCREEN_POLL_MAX=$(screen_num KIOSK_POLL_MAX_SECONDS "${KIOSK_POLL_MAX_SECONDS:-}" 10 1)
+SCREEN_WATCH=$(screen_num KIOSK_WATCH_SECONDS "${KIOSK_WATCH_SECONDS:-}" 15 1)
+SCREEN_CHECK_TIMEOUT=$(screen_num KIOSK_CHECK_TIMEOUT "${KIOSK_CHECK_TIMEOUT:-}" 15 1)
+SCREEN_READY_CHECKS=$(screen_num KIOSK_READY_CHECKS "${KIOSK_READY_CHECKS:-}" 2 1)
+SCREEN_FAILED_CHECKS=$(screen_num KIOSK_FAILED_CHECKS "${KIOSK_FAILED_CHECKS:-}" 3 1)
+SCREEN_ROUNDS=$(screen_num KIOSK_ROUNDS "${KIOSK_ROUNDS:-}" "" 1)
+case "${KIOSK_GATE:-on}" in
+  off|OFF|no|0) SCREEN_GATE=off; SCREEN_READY_CHECKS=1 ;;
+  *) SCREEN_GATE=on ;;
+esac
+SCREEN_BPID=""
+SCREEN_SHOWING=none
+
+# screen_code URL: the HTTP code of one try. 000 = no answer (connection error or time-out).
+# With KIOSK_GATE=off there is no try: the answer is always 200.
+screen_code() {
+  [ "$SCREEN_GATE" = on ] || { printf '200'; return; }
+  _sc=$(curl -s -k -o /dev/null -m "$SCREEN_CHECK_TIMEOUT" -w '%{http_code}' "$1" 2>/dev/null)
+  case "$_sc" in [0-9][0-9][0-9]) printf '%s' "$_sc" ;; *) printf '000' ;; esac
+}
+
+# screen_ready_code CODE: any HTTP answer below 500 means the server runs. 000 and 5xx mean not ready.
+screen_ready_code() { case "$1" in [1-4][0-9][0-9]) return 0 ;; esac; return 1; }
+
+# screen_starting_url: the local starting page as a data address. It needs no file and no network,
+# and the browser rules of the display (no file addresses) do not block it.
+screen_starting_url() {
+  html='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>This box is starting</title>
+<style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;background:#0d1117;color:#e6edf3;font:1.6rem/1.5 system-ui,sans-serif;text-align:center}h1{font-size:2.6rem;margin:0 0 1rem}p{margin:.4rem 2rem;color:#9da7b3}</style>
+</head><body><main><h1>This box is starting</h1><p>The screen opens by itself when the box is ready.</p><p>This can take some minutes after a power cut.</p></main></body></html>'
+  printf 'data:text/html;charset=utf-8;base64,%s' "$(printf '%s' "$html" | base64 | tr -d '\n')"
+}
+
+# screen_stop_browser: stop the browser this screen started, and wait until it is gone, so the next
+# browser gets the profile. A browser that does not stop after 30 tries of one second is killed.
+screen_stop_browser() {
+  [ -n "$SCREEN_BPID" ] || return 0
+  kill "$SCREEN_BPID" 2>/dev/null
+  _si=0
+  while kill -0 "$SCREEN_BPID" 2>/dev/null && [ "$_si" -lt 30 ]; do
+    sleep 1; _si=$((_si + 1))
+  done
+  kill -9 "$SCREEN_BPID" 2>/dev/null
+  wait "$SCREEN_BPID" 2>/dev/null
+  SCREEN_BPID=""
+}
+
+# screen_show starting|node URL: replace the browser with one on URL.
+screen_show() {
+  screen_stop_browser
+  screen_browser "$2" &
+  SCREEN_BPID=$!
+  SCREEN_SHOWING="$1"
+  screen_log "shows the $1 page (browser $SCREEN_BPID)"
+}
+
+# screen_pause SECONDS: a wait that a stop signal ends at once.
+screen_pause() {
+  sleep "$1" &
+  wait $! 2>/dev/null
+}
+
+# screen_end: the cleanup of the caller, when it defined one.
+screen_end() { if command -v screen_cleanup >/dev/null 2>&1; then screen_cleanup; fi; }
+
+# screen_supervise CHECK_URL: the gate and the watch. It runs until the screen is stopped.
+screen_supervise() {
+  check="$1"
+  ok=0; bad=0; delay=1; rounds=0
+  trap 'screen_stop_browser; screen_end; exit 0' TERM INT HUP
+  while :; do
+    code=$(screen_code "$check")
+    if screen_ready_code "$code"; then ok=$((ok + 1)); bad=0; else bad=$((bad + 1)); ok=0; fi
+    # A browser that closed or stopped is started again.
+    if [ -n "$SCREEN_BPID" ] && ! kill -0 "$SCREEN_BPID" 2>/dev/null; then
+      wait "$SCREEN_BPID" 2>/dev/null
+      screen_log "the browser closed; it starts again"
+      SCREEN_BPID=""; SCREEN_SHOWING=none
+    fi
+    if [ "$ok" -ge "$SCREEN_READY_CHECKS" ] && [ "$SCREEN_SHOWING" != node ]; then
+      screen_target
+      screen_log "the node answers ($code)"
+      screen_show node "$SCREEN_URL"
+    elif { [ "$SCREEN_SHOWING" = none ] && [ "$ok" = 0 ]; } || { [ "$SCREEN_SHOWING" = node ] && [ "$bad" -ge "$SCREEN_FAILED_CHECKS" ]; }; then
+      [ "$SCREEN_SHOWING" = none ] || screen_log "the node stopped answering ($code)"
+      screen_show starting "$(screen_starting_url)"
+    fi
+    rounds=$((rounds + 1))
+    if [ -n "$SCREEN_ROUNDS" ] && [ "$rounds" -ge "$SCREEN_ROUNDS" ]; then
+      screen_stop_browser
+      screen_end
+      return 0
+    fi
+    if [ "$SCREEN_SHOWING" = node ]; then
+      # An open page is asked at every watch, also after a failed try, so a short stop does not close it.
+      delay=1
+      [ "$bad" = 0 ] || screen_log "the node at $check did not answer ($code), $bad of $SCREEN_FAILED_CHECKS; next try in $SCREEN_WATCH seconds"
+      screen_pause "$SCREEN_WATCH"
+    else
+      # A first answer is confirmed at once; no answer waits longer each time, up to KIOSK_POLL_MAX_SECONDS.
+      if [ "$ok" -gt 0 ]; then delay=1
+      else screen_log "the node at $check does not answer yet ($code); next try in $delay seconds"; fi
+      screen_pause "$delay"
+      delay=$((delay * 2)); [ "$delay" -le "$SCREEN_POLL_MAX" ] || delay="$SCREEN_POLL_MAX"
+    fi
+  done
+}

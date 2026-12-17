@@ -357,7 +357,7 @@ if [ -r "$KIOSK_CONF" ]; then
     not_done "the screen runs as $kuser, not as $USER_NAME, so its sound is in another session. Set KIOSK_USER=$USER_NAME in $KIOSK_CONF, then run: sudo sh $APP_DIR/scripts/install-kiosk-display.sh"
   fi
 else
-  later "the screen: copy scripts/kiosk-display.conf.example, set NODE_URL and KIOSK_USER=$USER_NAME, then run: sudo sh $APP_DIR/scripts/install-kiosk-display.sh <your copy>"
+  later "the screen: run  sudo KIOSK_YES=1 KIOSK_USER=$USER_NAME sh $APP_DIR/scripts/install-kiosk-display.sh  (it writes the screen settings from this box and asks nothing), then restart the box"
 fi
 
 # ---------------------------------------------------------------- the end

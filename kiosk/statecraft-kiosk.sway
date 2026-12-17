@@ -14,6 +14,8 @@ bindsym Mod4+m exec ~/statecraft-voice/app/kiosk/mode.sh toggle
 bindsym Mod4+Shift+d exec ~/statecraft-voice/app/kiosk/mode.sh desktop
 bindsym Mod4+Shift+t exec ~/statecraft-voice/app/kiosk/mode.sh tv
 exec_always swaymsg 'bar bar-0 mode invisible'
-# Start both windows at login. The second waits so the two browsers do not start at the same moment.
-exec sh -c 'sleep 4; ~/statecraft-voice/app/kiosk/kiosk.sh statecraft'
-exec sh -c 'sleep 14; ~/statecraft-voice/app/kiosk/kiosk.sh reference'
+# Start both windows at login. Each window shows "This box is starting" until its address answers,
+# then opens the page (kiosk/screen-wait.sh). The wait for the node is that check, not a fixed time.
+# The second window starts 10 seconds later only so the two browsers do not start at the same moment.
+exec ~/statecraft-voice/app/kiosk/kiosk.sh statecraft
+exec sh -c 'sleep 10; exec ~/statecraft-voice/app/kiosk/kiosk.sh reference'
