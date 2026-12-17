@@ -45,6 +45,13 @@
 #                           window of systemd for the unit, StartLimitIntervalUSec)
 #   ROOM_JOURNAL_LINES      the journal lines shown for a unit that does not stay up (default 10)
 #   ROOM_DRM_DIR            the display connector folder (default /sys/class/drm)
+#   ROOM_SPEECH             box (default): this box runs speech to text and speech output (step 7).
+#                           node: a small box that runs only the wake word, the microphone and the speaker.
+#                           The node does speech to text and speech output through its own calls, with the
+#                           paired voice key of this box (voice-assistant/statecraft_voice/satellite.py).
+#                           No speech service and no large Python package is installed. The node address
+#                           is NODE_URL in the screen settings file (ROOM_KIOSK_CONF).
+#   ROOM_NODE_URL           with ROOM_SPEECH=node: the node address, in place of NODE_URL of the screen settings file
 # It prints each step with the seconds since the start, and at the end the steps it could not do.
 # The exit code is 0 only when every step is done.
 set -u
@@ -94,6 +101,28 @@ INSTALL_PACKAGES="${ROOM_INSTALL_PACKAGES:-yes}"
 
 [ -f "$VOICE_DIR/requirements.txt" ] || { say "room-headless: no voice-assistant folder at $VOICE_DIR. Run this script from the code folder."; exit 2; }
 
+# ---------------------------------------------------------------- where speech runs
+# box: on this box (whisper, whisper-live and piper in Docker). node: on the node this box is paired to.
+SPEECH="${ROOM_SPEECH:-box}"
+case "$SPEECH" in box|node) ;; *) say "room-headless: ROOM_SPEECH must be box or node. It is: $SPEECH"; exit 2 ;; esac
+REQ_FILE="$VOICE_DIR/requirements.txt"
+VOICE_MODE=full
+NODE_URL=""
+if [ "$SPEECH" = node ]; then
+  REQ_FILE="$VOICE_DIR/requirements-satellite.txt"
+  VOICE_MODE=satellite
+  [ -f "$REQ_FILE" ] || { say "room-headless: $REQ_FILE is absent. Update the code folder."; exit 2; }
+  NODE_URL="${ROOM_NODE_URL:-}"
+  if [ -z "$NODE_URL" ]; then
+    [ -r "$KIOSK_CONF" ] || { say "room-headless: ROOM_SPEECH=node reads the node address from $KIOSK_CONF, and that file is absent. Set up the screen first (sudo sh $APP_DIR/scripts/install-kiosk-display.sh), or set ROOM_NODE_URL."; exit 2; }
+    # The same reading as install-kiosk-display.sh: the file is read as text and never run.
+    NODE_URL=$(sed -n 's/^[[:space:]]*NODE_URL[[:space:]]*=[[:space:]]*//p' "$KIOSK_CONF" | tail -n 1 | tr -d '\r' | sed -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/")
+    [ -n "$NODE_URL" ] || { say "room-headless: NODE_URL is not set in $KIOSK_CONF. Set it, or set ROOM_NODE_URL."; exit 2; }
+  fi
+  NODE_URL="${NODE_URL%/}"
+  printf '%s' "$NODE_URL" | grep -Eq '^https?://[A-Za-z0-9._-]+(:[0-9]+)?$' || { say "room-headless: the node address must look like https://node.example or http://192.0.2.10:8080, with no path. It is: $NODE_URL"; exit 2; }
+fi
+
 # ---------------------------------------------------------------- the room account
 ME=$(id -un)
 MY_UID=$(id -u)
@@ -138,6 +167,7 @@ as_root() {
 }
 
 say "Room voice for the account $USER_NAME (home $HOME_DIR), code folder $APP_DIR."
+[ "$SPEECH" != node ] || say "Speech to text and speech output run on the node at $NODE_URL. This box runs the wake word, the microphone and the speaker."
 if [ "${ROOM_YES:-0}" != 1 ]; then
   # /dev/tty exists with no terminal too (nohup, a service), and opening it fails there. The
   # test opens it in a subshell, so a box with no terminal prints no error.
@@ -602,18 +632,19 @@ rm -f "$SOUND_DUMP" "$SOUND_DUMP.plan"
 
 # ---------------------------------------------------------------- 5. Python environment
 step "5. Python environment of the voice loop ($VENV)"
-req_sum=$(cksum < "$VOICE_DIR/requirements.txt" | cut -d' ' -f1-2)
+# With ROOM_SPEECH=node the requirements are requirements-satellite.txt: the wake word package only.
+req_sum=$(cksum < "$REQ_FILE" | cut -d' ' -f1-2)
 stamp="$VENV/.statecraft-requirements"
 if [ -x "$VENV/bin/python" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$req_sum" ]; then
   note "Already made, with the current requirements."
 elif ! command -v python3 >/dev/null 2>&1; then
   not_done "the Python environment was not made: python3 is absent."
 elif as_user python3 -m venv "$VENV" \
-     && as_user "$VENV/bin/pip" install --no-cache-dir -q -r "$VOICE_DIR/requirements.txt" \
+     && as_user "$VENV/bin/pip" install --no-cache-dir -q -r "$REQ_FILE" \
      && printf '%s\n' "$req_sum" | as_user sh -c 'cat > "$1"' _ "$stamp"; then
-  note "Made, and the requirements are installed."
+  note "Made, and the requirements are installed ($(basename "$REQ_FILE"))."
 else
-  not_done "the Python environment could not be made. Run as $USER_NAME: python3 -m venv $VENV && $VENV/bin/pip install -r $VOICE_DIR/requirements.txt"
+  not_done "the Python environment could not be made. Run as $USER_NAME: python3 -m venv $VENV && $VENV/bin/pip install -r $REQ_FILE"
 fi
 
 # ---------------------------------------------------------------- 6. user services
@@ -654,8 +685,34 @@ write_unit "$APP_DIR/device-control/statecraft-device.service" && device_ok=1
 if [ "$voice_ok" = 1 ]; then
   write_text "$UNIT_DIR/statecraft-voice.service.d/statecraft-paired.conf" "statecraft-voice.service.d/statecraft-paired.conf" statecraft-voice.service \
     "# Written by scripts/install/room-headless.sh for $USER_NAME. The voice loop starts only on a paired box.
+# The mode comes from ROOM_SPEECH: full (box) runs speech on this box, satellite (node) sends it to the node.
 [Unit]
-ConditionPathExists=$KEY_FILE" || voice_ok=0
+ConditionPathExists=$KEY_FILE
+[Service]
+Environment=STATECRAFT_VOICE_MODE=$VOICE_MODE" || voice_ok=0
+fi
+# ROOM_SPEECH=node: the settings of the voice loop name the node. The pairing program (statecraft_voice.pair)
+# reads the same file, so the code is asked from the node. Other values in the file stay as they are.
+SETTINGS_FILE="$HOME_DIR/.config/statecraft-voice/settings.json"
+SETTINGS_PY='import json, sys
+path, node, mode = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    with open(path) as f:
+        d = json.load(f)
+    if not isinstance(d, dict):
+        d = {}
+except (OSError, ValueError):
+    d = {}
+d["mode"] = mode
+d["api_url"] = node + "/api/v1/assistant/voice"
+print(json.dumps(d, indent=2, sort_keys=True))'
+if [ "$voice_ok" = 1 ] && [ "$SPEECH" = node ]; then
+  if settings_text=$(python3 -c "$SETTINGS_PY" "$SETTINGS_FILE" "$NODE_URL" "$VOICE_MODE" 2>/dev/null | tr -d '\r') && [ -n "$settings_text" ]; then
+    write_text "$SETTINGS_FILE" "settings.json (mode satellite, node $NODE_URL)" statecraft-voice.service "$settings_text" || voice_ok=0
+  else
+    not_done "the voice settings could not be made: python3 did not run. Set \"mode\": \"satellite\" and \"api_url\": \"$NODE_URL/api/v1/assistant/voice\" in $SETTINGS_FILE"
+    voice_ok=0
+  fi
 fi
 if [ "$changed" = 1 ]; then as_user systemctl --user daemon-reload >/dev/null 2>&1 || true; fi
 # turn_on UNIT: a unit that runs and whose file changed is started again; else run_unit.
@@ -686,6 +743,8 @@ if [ "$voice_ok" = 1 ]; then
     esac
     note "$(txt S0_1_room_voice_waits "statecraft-voice.service is turned on. It starts when the box is paired.")"
     later "pair the voice with a person: cd $VOICE_DIR && $VENV/bin/python -m statecraft_voice.pair \"Living room\". Type the code on the node under Settings, Apps and devices, and allow Voice. Then: systemctl --user start statecraft-voice"
+    # A screen paired in its browser keeps its key in the browser, where the voice loop cannot read it.
+    [ "$SPEECH" != node ] || later "the voice needs its own pairing, also when the screen of this box is paired: the code above asks the node at $NODE_URL"
   fi
 fi
 settle
@@ -693,7 +752,29 @@ settle
 # ---------------------------------------------------------------- 7. speech services
 step "7. Speech to text and speech output (docker-compose.voice-assistant.yml)"
 ENV_FILE="$APP_DIR/.env"
-if [ "${ROOM_NO_DOCKER:-0}" = 1 ]; then
+# NODE_PY URL: the status of one call to the node with no key: a number, or "none" when the node did not answer.
+NODE_PY='import sys, urllib.request, urllib.error
+req = urllib.request.Request(sys.argv[1], headers={"Accept": "application/json"})
+try:
+    with urllib.request.urlopen(req, timeout=10) as r:
+        print(r.status)
+except urllib.error.HTTPError as e:
+    print(e.code)
+except Exception:
+    print("none")'
+if [ "$SPEECH" = node ]; then
+  # No speech service and no change to .env on this box. The node does speech to text and speech output
+  # behind its own calls (/api/v1/assistant/satellite), which take only the key of a paired voice device.
+  note "No speech service is installed on this box: the node at $NODE_URL does speech to text and speech output."
+  node_status=$(python3 -c "$NODE_PY" "$NODE_URL/api/v1/assistant/satellite/hello" 2>/dev/null | tr -d '\r')
+  case "$node_status" in
+    401|403) note "The node answers its voice calls and asks for the key of a paired device." ;;
+    200) note "The node answers its voice calls." ;;
+    404) not_done "the node at $NODE_URL has no voice calls for a small box (answer 404). Update the node." ;;
+    none|"") not_done "the node at $NODE_URL did not answer. Check that the node runs and that this box reaches it, then run this script again." ;;
+    *) not_done "the node at $NODE_URL answered $node_status to its voice call. Check the node." ;;
+  esac
+elif [ "${ROOM_NO_DOCKER:-0}" = 1 ]; then
   note "Skipped (ROOM_NO_DOCKER=1)."
 elif [ ! -f "$ENV_FILE" ]; then
   not_done "there is no .env in $APP_DIR. Run ./get-started.sh first."
@@ -746,7 +827,9 @@ has_value() {
 # The app takes a model from two places: first the model saved on the node settings page, then
 # ASSISTANT_ENDPOINT and ASSISTANT_MODEL in .env. The key is not needed (a local model server has none).
 # This check reads .env only. It cannot see a model saved in the app.
-if has_value ASSISTANT_ENDPOINT && has_value ASSISTANT_MODEL; then
+if [ "$SPEECH" = node ]; then
+  note "The node answers each request, so the assistant model is the one set on the node."
+elif has_value ASSISTANT_ENDPOINT && has_value ASSISTANT_MODEL; then
   note "A model is set in .env, so the assistant answers with it. A model saved on the node settings page is used first."
 else
   note "No model is set in .env (ASSISTANT_ENDPOINT and ASSISTANT_MODEL). This check cannot see a model saved on the node settings page. With no model in either place, the assistant answers by phrase only."
