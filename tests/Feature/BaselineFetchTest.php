@@ -49,6 +49,8 @@ class BaselineFetchTest extends TestCase
 
     private string $dir;
 
+    private string $specFile = '';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -126,11 +128,12 @@ class BaselineFetchTest extends TestCase
             'federation_enabled' => true, 'setup_completed_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         $this->dir = sys_get_temp_dir().'/mps-fetch-'.Str::random(8);
         // Small pages, so one file is many pages. One step runs to the end in the test.
-        // The reference spec of the test names the three tables of the made-up nodes.
-        @mkdir($this->dir, 0775, true);
-        file_put_contents($this->dir.'/reference_spec.tsv', self::SPEC);
+        // The reference spec of the test names the three tables of the made-up nodes. It lives
+        // outside the baseline folder, which the tests empty between runs.
+        $this->specFile = $this->dir.'-reference_spec.tsv';
+        file_put_contents($this->specFile, self::SPEC);
         config(['cga.baseline.dir' => $this->dir, 'cga.baseline.page_bytes' => 64 * 1024, 'cga.baseline.step_seconds' => 600,
-            'cga.map_sources.roots' => [$this->dir.'/no-roots'], 'cga.baseline.reference_spec' => $this->dir.'/reference_spec.tsv',
+            'cga.map_sources.roots' => [$this->dir.'/no-roots'], 'cga.baseline.reference_spec' => $this->specFile,
             'cga.baseline.free_reserve_bytes' => 0]);
         Cache::flush();
         // Lane core loads routes/setup_v2/*.php from routes/web.php. Until then the test loads this lane's file.
@@ -144,6 +147,9 @@ class BaselineFetchTest extends TestCase
     protected function tearDown(): void
     {
         $this->removeDir($this->dir);
+        if ($this->specFile !== '') {
+            @unlink($this->specFile);
+        }
         parent::tearDown();
     }
 
