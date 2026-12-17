@@ -2837,7 +2837,6 @@
     "This request is not yours to decide.": "This request is not yours to decide.",
     "This request is not yours.": "This request is not yours.",
     "This request was not found.": "This request was not found.",
-    "This room does not exist.": "This room does not exist.",
     "This room has no speaking queue.": "This room has no speaking queue.",
     "This room is in use. A room can be retired only when it is empty.": "This room is in use. A room can be retired only when it is empty.",
     "This room is not an active room of this institution.": "This room is not an active room of this institution.",
@@ -2896,5 +2895,6 @@
     "Your routine :name ran": "Your routine :name ran",
     "Your task list and your notes, and the assistant tools that read and add to them.": "Your task list and your notes, and the assistant tools that read and add to them.",
     "Your tasks and notes stay on this node.": "Your tasks and notes stay on this node.",
-    "Your test notification arrived.": "Your test notification arrived."
+    "Your test notification arrived.": "Your test notification arrived.",
+    "Calls are not set up on this box yet.": "Calls are not set up on this box yet."
 }

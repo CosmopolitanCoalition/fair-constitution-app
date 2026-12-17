@@ -116,5 +116,10 @@
     "rules_field_residency_confirmation_days": "Days of check-ins to confirm a home",
     "rules_field_initiative_petition_threshold_pct": "Percent of the people a petition needs",
     "rules_field_type_b_seats_per_child": "Panel seats for each place below",
-    "rules_field_judiciary_is_elected": "Judges are elected"
+    "rules_field_judiciary_is_elected": "Judges are elected",
+    "walk_guest_note": "A guest is a person with no account. A guest can join a call by a link you send.",
+    "walk_invite_guest": "Invite a guest",
+    "walk_join_guest": "Join as a guest",
+    "walk_calls_off": "Calls are not set up on this box yet.",
+    "walk_guest_failed": "The call room did not open. Try again."
 }

@@ -180,6 +180,17 @@ export const JOURNEYS = [
         rooms: [],
         earn: 'this medal shows that you finished getting started',
     },
+    /* Setup flow S8.6 (W-0788): the medal of the community walk. Finish on the last page of the
+       walk gives it. */
+    {
+        id: 'community-walk', cls: 'people', clsLabel: CLASS_LABELS.people,
+        flagship: false, status: 'awarded',
+        title: 'Walk the community tools',
+        yourPart: 'you do this one: open the walk and press Finish on the last page',
+        rail: ['Finish the walk'],
+        rooms: [],
+        earn: 'this medal shows that you walked the community tools',
+    },
 ];
 
 export const JOURNEYS_BY_ID = Object.fromEntries(JOURNEYS.map((j) => [j.id, j]));

@@ -14,7 +14,7 @@
 // The script reads the route files and the controllers as text. It never runs PHP. A route it
 // cannot follow counts as "no Learn text", so the list can only be too long, never too short.
 // tests/js/learnCoverage.test.mjs pins the list of pages without Learn text.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PAGES } from '../../resources/js/registry/surfaces.js';
@@ -153,11 +153,15 @@ export function routeTarget(route, href = null) {
 }
 
 let routeCache = null;
-/** Every GET route of routes/web.php and routes/auth.php, by address. The first route wins. */
+/**
+ * Every GET route of routes/web.php, routes/auth.php and the lane files routes/setup_v2/*.php
+ * (web.php loads them), by address. The first route wins.
+ */
 export function routesByAddress() {
     if (routeCache) return routeCache;
     routeCache = new Map();
-    for (const rel of ['routes/web.php', 'routes/auth.php']) {
+    const lanes = readdirSync(path.join(ROOT, 'routes/setup_v2')).filter((f) => f.endsWith('.php')).sort().map((f) => 'routes/setup_v2/' + f);
+    for (const rel of ['routes/web.php', 'routes/auth.php', ...lanes]) {
         for (const route of readRoutes(rel)) {
             if (!routeCache.has(route.address)) routeCache.set(route.address, route);
         }

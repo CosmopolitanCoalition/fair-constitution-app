@@ -147,6 +147,15 @@ return [
     // setting (nullable column; SettingsResolver inherits up the chain).
     // The once-only proof is the achievement ledger: the stipend pays iff
     // ACH-EDU-001 was NEWLY minted — no second idempotency mechanism.
+    /*
+     | W-0788: the Learn tracks are seeded at install. The migration
+     | 2027_01_10_100000_seed_learn_tracks runs learn:seed --fresh-only, which publishes the
+     | content catalog below on a box with no tracks and no seated role holder. Set
+     | CGA_LEARN_SEED_AT_INSTALL=0 to leave the tracks to S8.1 or education:seed. phpunit.xml sets
+     | it to 0: the test corpus files role acts with untrained members and must stay unarmed.
+     */
+    'seed_at_install' => filter_var(env('CGA_LEARN_SEED_AT_INSTALL', true), FILTER_VALIDATE_BOOL),
+
     'training_stipend_default' => 10,
 
     // ── Grading (§3.5) ──────────────────────────────────────────────────

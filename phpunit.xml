@@ -42,6 +42,8 @@
         <env name="APP_ROUTES_CACHE" value="storage/framework/testing/never-cached-routes.php"/>
         <env name="APP_EVENTS_CACHE" value="storage/framework/testing/never-cached-events.php"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <!-- W-0788: the install seed of the Learn tracks stays off in tests (config/cga/education.php seed_at_install). -->
+        <env name="CGA_LEARN_SEED_AT_INSTALL" value="0"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>

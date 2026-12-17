@@ -11,7 +11,7 @@
 // A new page route needs a row in PAGE_ROWS. A new GET route that is not a page
 // (a data read, a file, a redirect) goes in NOT_PAGES below, with its reason.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -67,6 +67,10 @@ function matcher(pattern) {
 
 const webRoutes = getRoutes('routes/web.php');
 const authRoutes = getRoutes('routes/auth.php');
+/* The lane files of the setup flow (routes/setup_v2/*.php). routes/web.php loads them, so a row
+   may point at their addresses (the guest call pages, W-0790). */
+const laneRoutes = readdirSync(path.join(root, 'routes/setup_v2')).filter((f) => f.endsWith('.php')).sort()
+    .flatMap((f) => getRoutes('routes/setup_v2/' + f));
 
 /* GET routes of routes/web.php that are NOT pages. Keep this list short and
    exact: every entry is one full address with the reason for its group. */
@@ -223,7 +227,7 @@ test('no two rows share an address and no two rows share an id', () => {
 });
 
 test('every row address is served by a route', () => {
-    const tests = [...webRoutes, ...authRoutes].map(matcher);
+    const tests = [...webRoutes, ...authRoutes, ...laneRoutes].map(matcher);
     const dead = live.filter((page) => !tests.some((re) => re.test(pathOf(page.href)))).map((page) => page.id + ' ' + page.href);
     assert.deepEqual(dead, [], 'Rows point at addresses no route serves: ' + dead.join(', '));
 });
