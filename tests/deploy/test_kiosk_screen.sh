@@ -7,13 +7,16 @@
 # answers with the HTTP codes of a list, one per call. The browser stub logs the address it gets and
 # then waits until it is stopped. No display, no browser, no network and no system file is used.
 #
-#   (1) the wait gate     no answer, 502 and 404 keep the starting page; the node page opens only
-#                         after two success or redirect answers in a row; 302 counts as ready.
+#   (1) the wait gate     no answer, 502 and 503 keep the starting page; the node page opens only
+#                         after two answers below 500 in a row; 302, 401 and 404 count as ready;
+#                         the check does not check the certificate (-k); a node that is up opens
+#                         with no starting page first.
 #   (2) the starting page a data address with "This box is starting" in it, no file address.
 #   (3) no give-up        60 tries with no answer: still waiting, never more than
 #                         KIOSK_POLL_MAX_SECONDS between tries, no node page.
 #   (4) the reload        the node stops answering three times in a row: starting page; it answers
 #                         again: the node page opens again. One failed try alone changes nothing.
+#                         After a failed try the next try waits KIOSK_WATCH_SECONDS, not 1 second.
 #   (5) a closed browser  starts again by itself.
 #   (6) kiosk.sh          the Sway window: same gate on the urls.conf address, --class of the name,
 #                         TV mode trades the key for a sign-in link only after the gate.
@@ -23,6 +26,9 @@
 #                         program waits on <NODE_URL>/pair and then opens the pair page.
 #   (8) installer, kept   a settings file that is there is used as it is.
 #   (9) installer, asked  with no settings file and no KIOSK_YES it stops with a plain line.
+#  (10) gate off          KIOSK_GATE=off and a name in gate-off: no check, the page opens at once.
+#  (11) bad settings      0 and a word are not used; the default is used and said.
+#  (12) one per name      a second kiosk.sh stops the first one and its browser (real waits).
 #
 # Run from the repo:  bash tests/deploy/test_kiosk_screen.sh
 #
@@ -49,6 +55,7 @@ make_ws() {
   mkdir -p "$ws/bin"
   printf '%s\n' "$@" > "$ws/codes"
   echo 0 > "$ws/codes.pos"
+  echo 0 > "$ws/args.n"
   : > "$ws/log"
   cat > "$ws/bin/curl" <<'STUB'
 #!/usr/bin/env bash
@@ -63,6 +70,7 @@ line=$((pos + 1)); [[ $line -le $n ]] || line=$n
 code=$(sed -n "${line}p" "$STUB_DIR/codes")
 echo $((pos + 1)) > "$STUB_DIR/codes.pos"
 echo "CURL $url $code" >> "$STUB_DIR/log"
+echo "$*" > "$STUB_DIR/args"
 printf '%s' "$code"
 [[ "$code" != 000 ]] || exit 7
 exit 0
@@ -109,7 +117,7 @@ EOF
 browsers() { sed -n 's/^BROWSER \([^ ]*\) ::.*/\1/p' "$1/log" | sed 's/^data:text\/html.*/STARTING/'; }
 
 echo "(1) the wait gate"
-WS=$(make_ws 000 502 404 200 500 200 200)
+WS=$(make_ws 000 502 503 200 500 200 200)
 run_lib "$WS" 8
 assert_eq "starting page first, node page only after two answers in a row" "$(browsers "$WS" | tr '\n' ' ')" "STARTING http://node.test/pair?kind=tv "
 opened_at=$(grep -n '^BROWSER http' "$WS/log" | head -1 | cut -d: -f1)
@@ -117,9 +125,16 @@ seventh=$(grep -n '^CURL .* 200$' "$WS/log" | sed -n 3p | cut -d: -f1)
 [[ -n "$opened_at" && -n "$seventh" && "$opened_at" -gt "$seventh" ]] && pass "the node page opens after the second 200 in a row" || fail "the node page opened before two answers in a row"
 assert_contains "the check asks the page address" "$WS/log" "CURL http://node.test/pair 000"
 assert_contains "the wait is said in plain words" "$WS/err" "does not answer yet (502)"
+assert_contains "the check does not check the certificate" "$WS/args" "-k"
 WS=$(make_ws 302 302)
 run_lib "$WS" 3
 assert_eq "a redirect counts as ready" "$(browsers "$WS" | tail -1)" "http://node.test/pair?kind=tv"
+WS=$(make_ws 401 404)
+run_lib "$WS" 3
+assert_eq "401 and 404 count as ready (the server runs)" "$(browsers "$WS" | tail -1)" "http://node.test/pair?kind=tv"
+WS=$(make_ws 200)
+run_lib "$WS" 3
+assert_eq "a node that is up opens with no starting page first" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv "
 
 echo "(2) the starting page"
 WS=$(make_ws 000)
@@ -141,13 +156,18 @@ assert_eq "the longest wait is KIOSK_POLL_MAX_SECONDS" "$maxwait" "10"
 echo "(4) the reload"
 WS=$(make_ws 200 200 200 000 200 200 000 000 000 000 200 200 200)
 run_lib "$WS" 13
-assert_eq "node, then starting after three failed tries, then node again" "$(browsers "$WS" | tr '\n' ' ')" "STARTING http://node.test/pair?kind=tv STARTING http://node.test/pair?kind=tv "
+assert_eq "node, then starting after three failed tries, then node again" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv STARTING http://node.test/pair?kind=tv "
 assert_contains "the stop is said in plain words" "$WS/err" "the node stopped answering (000)"
 WS=$(make_ws 200 200 200 000 200 200 200)
 run_lib "$WS" 7
-assert_eq "one failed try alone does not change the page" "$(browsers "$WS" | tr '\n' ' ')" "STARTING http://node.test/pair?kind=tv "
+assert_eq "one failed try alone does not change the page" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv "
 watch=$(grep -c '^SLEEP 15$' "$WS/log")
 [[ "$watch" -ge 1 ]] && pass "an open node page is checked every KIOSK_WATCH_SECONDS (15)" || fail "no watch wait of 15 seconds"
+
+WS=$(make_ws 200 200 000 000 000)
+run_lib "$WS" 6
+assert_eq "after a failed try the next tries wait 15 seconds each" "$(sed -n 's/^SLEEP //p' "$WS/log" | head -4 | tr '\n' ' ')" "1 15 15 15 "
+assert_eq "so the starting page comes back only after the third failed try" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv STARTING "
 
 echo "(5) a closed browser"
 WS=$(make_ws 200)
@@ -164,7 +184,7 @@ env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUN
 assert_eq "desktop mode: starting page, then the urls.conf address" "$(browsers "$WS" | tr '\n' ' ')" "STARTING http://localhost:8080/workspace "
 assert_contains "the window class is the name" "$WS/log" "--class=statecraft"
 assert_contains "the gate asks the urls.conf address" "$WS/log" "CURL http://localhost:8080/workspace 000"
-[[ -f "$WS/run/statecraft-kiosk-statecraft.pid" ]] && pass "one screen per name: the pid file is written" || fail "no pid file"
+[[ ! -e "$WS/run/statecraft-kiosk-statecraft.pid" ]] && pass "the pid file goes when the screen stops" || fail "the pid file stays after the screen stopped"
 WS=$(make_ws 000 200 200)
 mkdir -p "$WS/home/.config/statecraft-kiosk" "$WS/run"
 printf 'statecraft=http://localhost:8080/workspace\n' > "$WS/home/.config/statecraft-kiosk/urls.conf"
@@ -224,6 +244,58 @@ env PATH="$WS4/bin:$PATH" STUB_DIR="$WS4" KIOSK_YES= KIOSK_USER= sh "$WS4/app/sc
 rc=$?
 [[ "$rc" != 0 ]] && pass "with no settings file and no KIOSK_YES it stops" || fail "it did not stop"
 assert_contains "the line names the switch" "$WS4/out" "Or run it with KIOSK_YES=1"
+
+echo "(10) gate off"
+WS=$(make_ws 000)
+KIOSK_GATE=off run_lib "$WS" 2
+assert_eq "KIOSK_GATE=off: the page opens at once" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv "
+assert_absent "KIOSK_GATE=off: no check is made" "$WS/log" "CURL "
+WS=$(make_ws 000)
+mkdir -p "$WS/home/.config/statecraft-kiosk" "$WS/run"
+printf 'statecraft=http://localhost:8080/workspace\nreference=https://reference.test\n' > "$WS/home/.config/statecraft-kiosk/urls.conf"
+printf 'reference\r\n' > "$WS/home/.config/statecraft-kiosk/gate-off"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" KIOSK_ROUNDS=2 sh "$KIOSK" reference 2> "$WS/err"
+assert_eq "a name in gate-off opens at once" "$(browsers "$WS" | tr '\n' ' ')" "https://reference.test "
+WS=$(make_ws 000)
+mkdir -p "$WS/home/.config/statecraft-kiosk" "$WS/run"
+printf 'statecraft=http://localhost:8080/workspace\n' > "$WS/home/.config/statecraft-kiosk/urls.conf"
+printf 'reference\n' > "$WS/home/.config/statecraft-kiosk/gate-off"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" KIOSK_ROUNDS=2 sh "$KIOSK" statecraft 2> "$WS/err"
+assert_eq "a name not in gate-off keeps the gate" "$(browsers "$WS" | tr '\n' ' ')" "STARTING "
+
+echo "(11) bad settings"
+WS=$(make_ws 000)
+KIOSK_POLL_MAX_SECONDS=0 run_lib "$WS" 8
+assert_eq "KIOSK_POLL_MAX_SECONDS=0 is not used: the waits grow to 10" "$(sed -n 's/^SLEEP //p' "$WS/log" | sort -n | tail -1)" "10"
+assert_contains "it is said" "$WS/err" "KIOSK_POLL_MAX_SECONDS=0 is not a whole number of 1 or more; 10 is used"
+WS=$(make_ws 000 200 200)
+KIOSK_WATCH_SECONDS=ten run_lib "$WS" 4
+rc=$?
+assert_eq "a word does not stop the screen" "$rc" "0"
+assert_eq "and the node page opens" "$(browsers "$WS" | tail -1)" "http://node.test/pair?kind=tv"
+
+echo "(12) one per name"
+WS=$(make_ws 200)
+mkdir -p "$WS/home/.config/statecraft-kiosk" "$WS/run"
+printf 'statecraft=http://localhost:8080/workspace\n' > "$WS/home/.config/statecraft-kiosk/urls.conf"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_SLEEP_REAL=0.2 HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" sh "$KIOSK" statecraft 2> "$WS/err1" &
+first=$!
+for _ in $(seq 1 50); do grep -q '^BROWSER http' "$WS/log" 2>/dev/null && break; /bin/sleep 0.1; done
+pidfile_pid=$(cat "$WS/run/statecraft-kiosk-statecraft.pid" 2>/dev/null)
+assert_eq "the first screen wrote its pid" "$pidfile_pid" "$first"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_SLEEP_REAL=0.2 HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" KIOSK_ROUNDS=3 sh "$KIOSK" statecraft 2> "$WS/err2"
+gone=1; kill -0 "$first" 2>/dev/null && gone=0
+assert_eq "the second kiosk.sh stopped the first one" "$gone" "1"
+assert_contains "the first one stopped its browser" "$WS/err1" "shows the node page"
+assert_eq "the second one opened its own browser" "$(browsers "$WS" | grep -c '^http')" "2"
+kill "$first" 2>/dev/null; wait "$first" 2>/dev/null
+echo "OTHER-PROGRAM" > /dev/null
+/bin/sleep 30 & other=$!
+echo "$other" > "$WS/run/statecraft-kiosk-statecraft.pid"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" KIOSK_ROUNDS=2 sh "$KIOSK" statecraft 2> "$WS/err3"
+alive=0; kill -0 "$other" 2>/dev/null && alive=1
+assert_eq "a pid that is not a kiosk.sh of this name is not stopped" "$alive" "1"
+kill "$other" 2>/dev/null; wait "$other" 2>/dev/null
 
 echo ""
 if [[ "$FAILS" -gt 0 ]]; then echo "$FAILS check(s) failed."; exit 1; fi

@@ -12,6 +12,9 @@
 # "This box is starting". When the address stops answering, the window goes back to that page and
 # opens the address again when it answers. When the browser closes, it starts again.
 # One kiosk.sh runs per name: a new one stops the one before it (kiosk/mode.sh uses this).
+# A name in ~/.config/statecraft-kiosk/gate-off (one name per line) opens with no check (KIOSK_GATE=off).
+# Use it for an address that the check cannot see as ready. KIOSK_GATE=off in the environment does
+# the same for every name.
 name="$1"
 [ -n "$name" ] || { echo "usage: kiosk.sh <name>" >&2; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)
@@ -20,12 +23,18 @@ mode=$(cat "$conf/mode" 2>/dev/null || echo desktop)
 url=$(sed -n "s/^$name=//p" "$conf/urls.conf" | head -1)
 [ -n "$url" ] || { echo "no address for $name in $conf/urls.conf" >&2; exit 1; }
 base_profile="$conf/profile-$name"
+if [ -r "$conf/gate-off" ] && tr -d '\r' < "$conf/gate-off" | grep -qxF -- "$name"; then KIOSK_GATE=off; fi
 . "$here/screen-wait.sh"
 
 # One screen per name. The one before stops first, with its browser.
 pidfile="${XDG_RUNTIME_DIR:-$conf}/statecraft-kiosk-$name.pid"
 old=$(cat "$pidfile" 2>/dev/null)
-if [ -n "$old" ] && [ "$old" != $$ ] && kill -0 "$old" 2>/dev/null; then
+# The pid is stopped only when it is still a kiosk.sh of this name. After a restart of the box the
+# same number can belong to another program.
+is_screen() {
+  [ -r "/proc/$1/cmdline" ] && tr '\0' ' ' < "/proc/$1/cmdline" | grep -q "kiosk\.sh $name\( \|\$\)"
+}
+if [ -n "$old" ] && [ "$old" != $$ ] && kill -0 "$old" 2>/dev/null && is_screen "$old"; then
   kill "$old" 2>/dev/null
   n=0
   while kill -0 "$old" 2>/dev/null && [ "$n" -lt 40 ]; do sleep 1; n=$((n + 1)); done
@@ -34,6 +43,8 @@ fi
 # A browser of this name that a kiosk.sh of an older version started with exec.
 pkill -f -- "--class=$name( |\$)" 2>/dev/null
 printf '%s\n' $$ > "$pidfile"
+# screen_cleanup: when this screen stops, the pid file goes, unless a newer screen wrote it.
+screen_cleanup() { [ "$(cat "$pidfile" 2>/dev/null)" != $$ ] || rm -f "$pidfile"; }
 
 profile="$base_profile"
 # screen_target: the address to open now. In TV mode a new one-time sign-in link is asked for at each open.

@@ -224,7 +224,7 @@ cat > "$root$LAUNCHER" <<'LAUNCH'
 # Opens the node in a full-screen browser. Written by scripts/install-kiosk-display.sh.
 # The address is <NODE_URL>/pair every time. A box that is not paired gets a code there.
 # A paired box is signed in there by the cookie in its browser profile and goes on to its pages.
-# The page opens only when the node answers it with a success or a redirect code. Until then, and
+# The page opens only when the node answers it with an HTTP code below 500. Until then, and
 # whenever the node stops answering, the screen shows "This box is starting" (screen-wait.sh).
 conf="${STATECRAFT_KIOSK_CONF:-/etc/statecraft-kiosk/kiosk.conf}"
 lib="${STATECRAFT_KIOSK_LIB:-/usr/local/lib/statecraft-kiosk/screen-wait.sh}"
