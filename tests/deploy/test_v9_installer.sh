@@ -448,7 +448,7 @@ else
   kiosk_at="$(grep -n 'kiosk ran KIOSK_YES=1' "$WS/stub.log" | head -1 | cut -d: -f1)"
   [[ -n "$room_at" && -n "$kiosk_at" && "$room_at" -lt "$kiosk_at" ]] && pass "no desktop: the screen script runs after the room voice block" || fail "no desktop: the order is wrong (room at '$room_at', screen at '$kiosk_at')"
 fi
-grep -q 'env KIOSK_YES=1 sh "$APP_DIR/scripts/install-kiosk-display.sh"' "$REPO/get-started.sh" && pass "the call is: KIOSK_YES=1 sh scripts/install-kiosk-display.sh" || fail "the call of the screen script changed"
+grep -q 'env KIOSK_YES=1 KIOSK_RELOAD="${INTERFACE_NEW:-0}" sh "$APP_DIR/scripts/install-kiosk-display.sh"' "$REPO/get-started.sh" && pass "the call is: KIOSK_YES=1 sh scripts/install-kiosk-display.sh" || fail "the call of the screen script changed"
 
 echo "== (7) the settings file stays the same file, and a key of the other writer stays =="
 # What this case tests: the installer writes INTO the .env that is there (a mount of the one
