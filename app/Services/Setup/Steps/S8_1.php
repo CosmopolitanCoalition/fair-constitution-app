@@ -21,8 +21,9 @@ use Illuminate\Validation\ValidationException;
  *   running  the map download of stage 4 still runs: the Downloads card, come back when done;
  *   parked   Not now at S3.4 or S4.1: the community part waits for a data file or a linked box.
  *
- * Save ('Open the community') seeds the Learn tracks when the box has none, so a fresh box has
- * lessons without education:seed. The Learn seed arms the training gate; a fresh box has no
+ * Save ('Open the community') closes the step. It also seeds the Learn tracks when the box has
+ * none (a box where the install seed was turned off or found seated role holders). The install
+ * migration seeds them on a fresh box. The Learn seed arms the training gate; a fresh box has no
  * seated member, so nobody is redirected by it.
  */
 class S8_1 extends BaseStepPage
@@ -81,10 +82,11 @@ class S8_1 extends BaseStepPage
             return null;
         }
         if (DB::table('jurisdictions')->exists()) {
-            // The data alone does not close the step: the save seeds the Learn tracks. Until a
-            // box has tracks the stored state rules, so the stage card and the Finish card send
-            // the owner here to open the community.
-            return ! Schema::hasTable('education_tracks') || $this->learnTracks() > 0 ? 'done' : null;
+            // The data alone does not close the step, and the Learn tracks do not either: the
+            // install migration (learn:seed --fresh-only) seeds them before the owner sees this
+            // page. The save ('Open the community') closes the step, so the stored state rules
+            // and the stage card and the Finish card send the owner here until the owner saves.
+            return null;
         }
 
         return $this->waiting($user) === 'running' ? 'running' : 'not_started';

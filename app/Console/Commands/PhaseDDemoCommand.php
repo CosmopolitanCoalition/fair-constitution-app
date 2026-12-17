@@ -33,6 +33,7 @@ use App\Services\Organizations\CoDeterminationService;
 use App\Services\Organizations\OrgBoardService;
 use App\Services\Organizations\OrgRegistryService;
 use App\Services\RoleService;
+use App\Console\Commands\Concerns\TrainsDemoActors;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -104,6 +105,8 @@ use RuntimeException;
  */
 class PhaseDDemoCommand extends Command
 {
+    use TrainsDemoActors;
+
     use \App\Console\Concerns\GuardsSyntheticData;
 
     protected $signature = 'institutions:demo-d
@@ -286,6 +289,7 @@ class PhaseDDemoCommand extends Command
         // File F-LEG-014 through THE ENGINE: authorize (R-09) → validate →
         // ExecutiveActService::proposeDelegation persists the exec_delegation
         // proposal + opens the exec_delegate SUPERMAJORITY vote.
+        $this->trainDemoActor($proposerUser, 'F-LEG-014');
         $result = $this->engine->file('F-LEG-014', $proposerUser, [
             'legislature_id' => (string) $legislature->id,
             'jurisdiction_id' => (string) $legislature->jurisdiction_id,
@@ -345,6 +349,7 @@ class PhaseDDemoCommand extends Command
         // Charter the department through the engine (F-LEG-016) — an
         // ORDINARY-MAJORITY procedural_motion proposal; adoption creates the
         // charter law + department + unified board + vacant governor seats.
+        $this->trainDemoActor($proposerUser, 'F-LEG-016');
         $result = $this->engine->file('F-LEG-016', $proposerUser, [
             'legislature_id' => (string) $legislature->id,
             'jurisdiction_id' => (string) $jurisdiction->id,
@@ -488,6 +493,7 @@ class PhaseDDemoCommand extends Command
         ];
 
         // ── WELL-SCOPED order — issues cleanly (EO-YYYY-NN, status issued).
+        $this->trainDemoActor($principalUser, 'F-EXE-005');
         $issued = $this->engine->file('F-EXE-005', $principalUser, $base + [
             'title' => 'Treasury efficiency directive '.self::DEMO_DEPT_TAG,
             'body' => 'Directs the Treasury board to publish a quarterly public-accounts dashboard under the enabling act.',
@@ -670,6 +676,7 @@ class PhaseDDemoCommand extends Command
         // F-LEG-019 — CGC creation act (ordinary-majority procedural_motion).
         // Adoption charters the CGC, the jurisdiction's 100% stake, the
         // governor board, and the GENESIS public-domain IP dedication.
+        $this->trainDemoActor($proposerUser, 'F-LEG-019');
         $result = $this->engine->file('F-LEG-019', $proposerUser, [
             'legislature_id' => (string) $legislature->id,
             'jurisdiction_id' => (string) $legislature->jurisdiction_id,

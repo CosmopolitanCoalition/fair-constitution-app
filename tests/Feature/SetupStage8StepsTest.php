@@ -74,9 +74,15 @@ class SetupStage8StepsTest extends TestCase
                 ->where('state', 'ready')
                 ->where('counts.places', 2)
                 ->where('setup.step', 'S8.1'));
-        // The data alone does not close the step: the Learn seed of the save is still owed.
+        // The data alone does not close the step.
         $this->assertNotSame('done', app(SetupProgress::class)->state('S8.1', $owner));
+        // The Learn tracks of the install seed do not close it either: the owner's save does.
         DB::table('education_tracks')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'key' => 'civics', 'title' => 'Civics']);
+        $this->assertNotSame('done', (new SetupProgress)->state('S8.1', $owner));
+        $catalog = Mockery::mock(EducationCatalogService::class);
+        $catalog->shouldReceive('publish')->never();
+        $this->app->instance(EducationCatalogService::class, $catalog);
+        $this->actingAs($owner)->postJson('/api/setup/step/S8.1', [])->assertOk();
         $this->assertSame('done', (new SetupProgress)->state('S8.1', $owner));
     }
 

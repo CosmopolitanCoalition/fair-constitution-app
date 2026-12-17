@@ -26,6 +26,7 @@ use App\Models\User;
 use App\Services\Judiciary\JudicialSeatService;
 use App\Services\RoleService;
 use Carbon\CarbonImmutable;
+use App\Console\Commands\Concerns\TrainsDemoActors;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -100,6 +101,8 @@ use RuntimeException;
  */
 class PhaseEDemoCommand extends Command
 {
+    use TrainsDemoActors;
+
     use \App\Console\Concerns\GuardsSyntheticData;
 
     protected $signature = 'institutions:demo-e
@@ -282,6 +285,7 @@ class PhaseEDemoCommand extends Command
         // File F-LEG-017 through THE ENGINE: a supermajority judiciary_create
         // vote opens. judges_per_constituent = 5 floors the bench at min_judges
         // (5 × 1 constituent = 5 ≥ 5).
+        $this->trainDemoActor($proposerUser, 'F-LEG-017');
         $result = $this->engine->file('F-LEG-017', $proposerUser, [
             'legislature_id' => (string) $legislature->id,
             'jurisdiction_id' => $jurisdictionId,
@@ -408,6 +412,7 @@ class PhaseEDemoCommand extends Command
         $this->roles->flushUser((string) $advocateUser->id);
 
         // F-ADV-001 — file a case on behalf of the client.
+        $this->trainDemoActor($advocateUser, 'F-ADV-001');
         $filed = $this->engine->file('F-ADV-001', $advocateUser, [
             'judiciary_id' => (string) $judiciary->id,
             'jurisdiction_id' => $jurisdictionId,
@@ -467,6 +472,7 @@ class PhaseEDemoCommand extends Command
         $caseA = CourtCase::query()->findOrFail($filedA->recorded['case_id']);
 
         // F-JDG-001 — accept (serious) + panel (odd ≥3 bench).
+        $this->trainDemoActor($judge, 'F-JDG-001');
         $acceptedA = $this->engine->file('F-JDG-001', $judge, [
             'case_id' => (string) $caseA->id,
             'court_severity' => 'serious',
@@ -480,6 +486,7 @@ class PhaseEDemoCommand extends Command
         }
 
         // F-JDG-002 — empanel the jury (a verifiable draw → jury_members rows).
+        $this->trainDemoActor($judge, 'F-JDG-002');
         $juryOrdered = $this->engine->file('F-JDG-002', $judge, [
             'case_id' => (string) $caseA->id,
             'seats' => 12,
@@ -508,6 +515,7 @@ class PhaseEDemoCommand extends Command
 
         $caseB = CourtCase::query()->findOrFail($filedB->recorded['case_id']);
 
+        $this->trainDemoActor($judge, 'F-JDG-001');
         $this->engine->file('F-JDG-001', $judge, [
             'case_id' => (string) $caseB->id,
             'court_severity' => 'serious',
@@ -535,6 +543,7 @@ class PhaseEDemoCommand extends Command
         }
 
         // F-JDG-009 — sentence the guilty verdict.
+        $this->trainDemoActor($judge, 'F-JDG-009');
         $this->engine->file('F-JDG-009', $judge, [
             'case_id' => (string) $caseB->id,
             'terms' => '8 years (Phase E demo sentence).',
@@ -542,6 +551,7 @@ class PhaseEDemoCommand extends Command
         $this->bump('F-JDG-009');
 
         // F-JDG-010 — a warrant carrying the Art. II §8 facts.
+        $this->trainDemoActor($judge, 'F-JDG-010');
         $warranted = $this->engine->file('F-JDG-010', $judge, [
             'case_id' => (string) $caseB->id,
             'kind' => 'arrest',
@@ -552,6 +562,7 @@ class PhaseEDemoCommand extends Command
         $this->bump('F-JDG-010');
 
         // F-JDG-003 — the opinion closes the case.
+        $this->trainDemoActor($judge, 'F-JDG-003');
         $this->engine->file('F-JDG-003', $judge, [
             'case_id' => (string) $caseB->id,
             'kind' => 'majority',
@@ -735,6 +746,7 @@ class PhaseEDemoCommand extends Command
         // → en banc panel, then heard → deliberation).
         $case = CourtCase::query()->findOrFail((string) $challenge->case_id);
 
+        $this->trainDemoActor($judge, 'F-JDG-001');
         $this->engine->file('F-JDG-001', $judge, [
             'case_id' => (string) $case->id,
             'court_severity' => 'constitutional_major',
@@ -746,6 +758,7 @@ class PhaseEDemoCommand extends Command
         $cases->enterDeliberation($case->refresh());
 
         // F-JDG-004 — the court finds a contradiction.
+        $this->trainDemoActor($judge, 'F-JDG-004');
         $this->engine->file('F-JDG-004', $judge, [
             'challenge_id' => (string) $challenge->id,
             'finds_contradiction' => true,
@@ -757,6 +770,7 @@ class PhaseEDemoCommand extends Command
         $this->bump('F-JDG-004');
 
         // F-JDG-005 — the judge SETS the windows (arms CLK-11 + CLK-12).
+        $this->trainDemoActor($judge, 'F-JDG-005');
         $this->engine->file('F-JDG-005', $judge, [
             'challenge_id' => (string) $challenge->id,
             'remedy_kind' => $remedyKind,
@@ -1185,7 +1199,9 @@ class PhaseEDemoCommand extends Command
                 break;
             }
 
-            $this->engine->file('F-LEG-004', User::query()->findOrFail($member->user_id), [
+            $voter = User::query()->findOrFail($member->user_id);
+            $this->trainDemoActor($voter, 'F-LEG-004');
+            $this->engine->file('F-LEG-004', $voter, [
                 'vote_id' => $voteId,
                 'value' => 'yes',
             ]);

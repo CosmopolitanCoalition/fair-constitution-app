@@ -8,6 +8,7 @@ use App\Models\Jurisdiction;
 use App\Models\Legislature;
 use App\Models\LegislatureMember;
 use App\Models\User;
+use App\Console\Commands\Concerns\TrainsDemoActors;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -44,6 +45,8 @@ use Throwable;
  */
 class LawmakingDemoCommand extends Command
 {
+    use TrainsDemoActors;
+
     use \App\Console\Concerns\GuardsSyntheticData;
 
     protected $signature = 'institutions:demo-lawmaking
@@ -136,6 +139,7 @@ class LawmakingDemoCommand extends Command
             $sponsor = $sponsors[$i % $sponsors->count()];
 
             $this->attempt("bill · {$title}", function () use ($engine, $sponsor, $legId, $jurId, $actType, $title, $lawText, &$filed) {
+                $this->trainDemoActor($sponsor, 'F-LEG-003');
                 $engine->file('F-LEG-003', $sponsor, [
                     'legislature_id' => $legId,
                     'title'          => $title,
@@ -208,6 +212,7 @@ class LawmakingDemoCommand extends Command
         // Attempted honestly so the blockage is demonstrated rather than
         // asserted. Each records WHY it could not complete.
         $this->attempt('speaker election (F-LEG-008)', function () use ($engine, $sponsors, $legId) {
+            $this->trainDemoActor($sponsors->first(), 'F-LEG-008');
             $engine->file('F-LEG-008', $sponsors->first(), [
                 'legislature_id'   => $legId,
                 'nominee_user_id'  => (string) $sponsors[1]->id,
@@ -215,6 +220,7 @@ class LawmakingDemoCommand extends Command
         });
 
         $this->attempt('committee creation (F-LEG-009)', function () use ($engine, $sponsors, $legId) {
+            $this->trainDemoActor($sponsors->first(), 'F-LEG-009');
             $engine->file('F-LEG-009', $sponsors->first(), [
                 'legislature_id' => $legId,
                 'name'           => 'Committee on Public Works ' . self::TAG,
