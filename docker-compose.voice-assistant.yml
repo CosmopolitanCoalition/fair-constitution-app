@@ -10,6 +10,10 @@ services:
       - no-new-privileges:true
     image: rhasspy/wyoming-whisper:latest
     container_name: fc_whisper
+    # On the network of the app, so the node reaches the speech services by name (piper:10200,
+    # whisper:10300) for a voice satellite. Proven absent on Voyager 2026-12-17: the node answered 503.
+    networks:
+      - fc_network
     command: --model ${VOICE_WHISPER_MODEL:-small-int8} --language en
     volumes:
       - voice_whisper:/data
@@ -25,6 +29,8 @@ services:
       - no-new-privileges:true
     image: rhasspy/wyoming-whisper:latest
     container_name: fc_whisper_live
+    networks:
+      - fc_network
     command: --language en --stt-library sherpa --sherpa-streaming --model ${VOICE_LIVE_MODEL:-sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06}
     volumes:
       - voice_whisper:/data
@@ -39,6 +45,8 @@ services:
       - no-new-privileges:true
     image: rhasspy/wyoming-piper:latest
     container_name: fc_piper
+    networks:
+      - fc_network
     command: --voice ${VOICE_PIPER_VOICE:-en_GB-alan-medium}
     volumes:
       - voice_piper:/data
