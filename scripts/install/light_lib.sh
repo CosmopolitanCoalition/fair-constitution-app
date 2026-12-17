@@ -52,28 +52,31 @@ cga_full_need_mb() {
 #   budget      CGA_FPM_MEM_PCT percent of the limit (80), less the code cache
 #   workers     budget / CGA_FPM_WORKER_MB (64), at least 2, at most 4 for each core
 # The functions below turn that rule around: they give the limit that holds a number of workers.
-#   need   the limit that holds the full pool at the MEASURED size of a worker: pm.max_children
-#          of docker/php/zz-pool.conf (16), never above 4 for each core (the ceiling of the
-#          entrypoint; CGA_FPM_MAX_CHILDREN sets the count), each worker with CGA_FPM_CHILD_MB
-#          (20 MB) of its own memory, and the code cache as the base. Never below the floor.
+#   need   the limit at which the entrypoint RUNS the full pool: pm.max_children of
+#          docker/php/zz-pool.conf (16), never above 4 for each core (the ceiling of the
+#          entrypoint; CGA_FPM_MAX_CHILDREN sets the count). The need and the entrypoint read
+#          ONE worker size, CGA_FPM_WORKER_MB (64), so the pool the need counts is the pool
+#          that runs at that limit. Never below the floor.
 #   floor  the limit that holds the workers the pool starts with: pm.start_servers of
 #          docker/php/zz-pool.conf (4), never above the full pool. Voyager 2026-12-16: under
 #          load the 128 MB limit did not hold, and the desk set 512 MB by hand. 512 MB holds
 #          4 workers by this rule.
 #   light  the light install counts the smallest pool the entrypoint starts (2 workers).
-# With the defaults: the need of 16 workers is 582 MB (16 x 20 MB and a code cache of 145 MB in
-# 80% of the limit), the floor is 465 MB (4 x 64 MB and a code cache of 116 MB), and the light
-# install counts 280 MB ((2 x 64 + 96) / 0.80). The need before was a fixed 128 MB: at that
-# limit the entrypoint planned 96 MB of code cache and 2 workers of 64 MB, 224 MB in a 128 MB
-# container.
+# With the defaults on 4 cores: the need of 16 workers is 1600 MB (16 x 64 MB and a code cache
+# of 256 MB in 80% of the limit), the floor is 465 MB (4 x 64 MB and a code cache of 116 MB),
+# and the light install counts 280 MB ((2 x 64 + 96) / 0.80). A limit between the floor and the
+# need gives fewer workers and not a kill (5 workers at 582 MB, 6 at 740 MB). The need before
+# was a fixed 128 MB: at that limit the entrypoint planned 96 MB of code cache and 2 workers of
+# 64 MB, 224 MB in a 128 MB container.
 # The size of one worker, read on Vinculum 2026-12-17 (PHP 8.4, arm64, a bench box with light
 # page load, 5 workers, /proc/<pid>/status): 20 MB of its own memory (RssAnon 19.6 MB), and
 # 61 MB in all with the 27 MB of the code cache and the 14 MB of program files that every
 # worker shares. So the 64 MB of the entrypoint counts the shared part in each worker: it is a
-# careful figure to plan a pool with, and 16 x 64 MB is not what 16 workers hold. The need
-# counts the shared part one time. The 20 MB is not measured under the load of many people;
-# one heavy page can take more. CGA_FPM_CHILD_MB sets it. CGA_MEM_APP_NEED_MB and
-# CGA_MEM_APP_FLOOR_MB set the two results directly.
+# careful figure. The 20 MB is not measured under the load of many people, and one heavy page
+# can take more, so the default stays 64. A box that sets CGA_FPM_WORKER_MB in .env (20 for the
+# measured size) moves the pool of the container and the need of the plan together: the need of
+# 16 workers of 20 MB is 582 MB. CGA_MEM_APP_NEED_MB and CGA_MEM_APP_FLOOR_MB set the two
+# results directly.
 
 # cga_fpm_pool_children [pool file]: pm.max_children of the pool file. 16 when it cannot be read.
 cga_fpm_pool_children() {
@@ -146,11 +149,10 @@ cga_app_workers() {
 }
 # cga_app_need_mb <cores> [pool file]
 cga_app_need_mb() {
-  local set child need floor
+  local set need floor
   set=$(cga_fpm_whole "${CGA_MEM_APP_NEED_MB:-}" "")
   if [ -n "$set" ]; then printf '%s' "$set"; return 0; fi
-  child=$(cga_fpm_whole "${CGA_FPM_CHILD_MB:-}" 20)
-  need=$(CGA_FPM_WORKER_MB="$child" cga_fpm_limit_mb "$(cga_app_workers "${1:-4}" "${2:-docker/php/zz-pool.conf}")")
+  need=$(cga_fpm_limit_mb "$(cga_app_workers "${1:-4}" "${2:-docker/php/zz-pool.conf}")")
   floor=$(cga_app_floor_mb "${1:-4}" "${2:-docker/php/zz-pool.conf}")
   [ "$need" -lt "$floor" ] && need=$floor
   printf '%s' "$need"
@@ -174,9 +176,12 @@ cga_app_light_need_mb() { cga_fpm_limit_mb 2; }
 #   <service> <.env key> <start need MB> <full need MB>
 # The measurements behind the numbers:
 #   whisper       speech to text. Model small-int8 on Voyager 2026-12-16 (amd64): 582 MB at rest,
-#                 980 MB at its largest. Start need 640, full need 1024. The memory follows the
-#                 model, and no other model is measured: another model keeps the limit of the
-#                 compose file (2048 MB) for both sizes.
+#                 980 MB at its largest. The swap bound of the service is its memory limit
+#                 (docker-compose.voice-assistant.yml), so a limit under the largest size ends
+#                 a long piece of speech with a kill. The start need is the largest size (980),
+#                 the full need 1024. The memory follows the model, and no other model is
+#                 measured: another model keeps the limit of the compose file (2048 MB) for
+#                 both sizes.
 #   whisper_live  the words shown while a person talks. Read on Vinculum 2026-12-17 (arm64,
 #                 at rest): 192 MB. Start need 256. Its largest size is not measured, so the
 #                 full need is the limit it has run under (512 MB).
@@ -188,7 +193,7 @@ cga_app_light_need_mb() { cga_fpm_limit_mb 2; }
 cga_voice_sizes() {
   local model="${1:-small-int8}" wf wn f n
   case "$model" in
-    small-int8|'') wf=640; wn=1024 ;;
+    small-int8|'') wf=980; wn=1024 ;;
     *) wf=2048; wn=2048 ;;
   esac
   f=$(cga_fpm_whole "${CGA_MEM_WHISPER_FLOOR_MB:-}" "$wf"); n=$(cga_fpm_whole "${CGA_MEM_WHISPER_NEED_MB:-}" "$wn")

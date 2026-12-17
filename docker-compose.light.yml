@@ -70,6 +70,12 @@ services:
       <<: *app-env
       PHP_OPCACHE_ENABLE: 1
       CGA_FPM_DERIVE: ${CGA_FPM_DERIVE:-1}
+      # The same php-fpm values as the full install, so one key in .env moves the pool of the
+      # container and the web app need of the memory plan together. Empty means derived.
+      CGA_FPM_MEM_PCT: ${CGA_FPM_MEM_PCT:-}
+      CGA_FPM_WORKER_MB: ${CGA_FPM_WORKER_MB:-}
+      CGA_FPM_MAX_CHILDREN: ${CGA_FPM_MAX_CHILDREN:-}
+      CGA_FPM_OPCACHE_MB: ${CGA_FPM_OPCACHE_MB:-}
     healthcheck:
       test: ["CMD-SHELL", "test -f /var/www/html/vendor/autoload.php"]
       interval: 10s

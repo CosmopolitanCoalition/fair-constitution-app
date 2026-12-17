@@ -446,12 +446,13 @@ function Get-AppWorkers([int]$cores) {
     if ($n -lt 2) { $n = 2 }
     return [int]$n
 }
-# The need: the limit that holds the full pool at the measured size of a worker (20 MB of its
-# own memory, CGA_FPM_CHILD_MB), never below the start need. 582 MB with the defaults.
+# The need: the limit at which the entrypoint runs the full pool, with the worker size the
+# entrypoint reads (CGA_FPM_WORKER_MB, 64), never below the start need. 1600 MB with the
+# defaults on 4 cores.
 function Get-AppNeedMb([int]$cores) {
     $set = Get-FpmSet 'CGA_MEM_APP_NEED_MB' 0
     if ($set -gt 0) { return $set }
-    $need = Get-FpmLimitMb (Get-AppWorkers $cores) (Get-FpmSet 'CGA_FPM_CHILD_MB' 20)
+    $need = Get-FpmLimitMb (Get-AppWorkers $cores)
     $floor = Get-AppFloorMb $cores
     if ($need -lt $floor) { $need = $floor }
     return $need
@@ -474,7 +475,7 @@ function Get-AppFloorMb([int]$cores) {
 # are named there.
 function Get-VoiceSizes([string]$model) {
     $wf = 2048; $wn = 2048
-    if ($model -eq '' -or $model -eq 'small-int8') { $wf = 640; $wn = 1024 }
+    if ($model -eq '' -or $model -eq 'small-int8') { $wf = 980; $wn = 1024 }
     $rows = @(
         @{ svc = 'whisper';      key = 'VOICE_WHISPER_MEM'; floor = (Get-FpmSet 'CGA_MEM_WHISPER_FLOOR_MB' $wf);      need = (Get-FpmSet 'CGA_MEM_WHISPER_NEED_MB' $wn) },
         @{ svc = 'whisper_live'; key = 'VOICE_LIVE_MEM';    floor = (Get-FpmSet 'CGA_MEM_WHISPER_LIVE_FLOOR_MB' 256); need = (Get-FpmSet 'CGA_MEM_WHISPER_LIVE_NEED_MB' 512) },
@@ -1395,7 +1396,7 @@ function Test-Limits {
     try {
         $caps = ("" + (& docker info --format '{{.MemoryLimit}} {{.SwapLimit}}' 2>$null)).Trim() -split '\s+'
         if ($caps.Count -ge 1 -and $caps[0] -eq 'false') {
-            Say (Txt 'S0_1_limits_no_memory' 'This box does not hold the parts to their memory limits: the memory control of the kernel is off. A part that grows can take all the memory of the box. The lines of step 4 above say how to switch it on. It works after a restart of the box.')
+            Say (Txt 'S0_1_limits_no_memory' 'This box does not hold the parts to their memory limits: the memory control of the kernel is off. A part that grows can take all the memory of the box. To switch it on, run ./get-started.sh on the box and read the lines about the memory control. It works after a restart of the box.')
             return $false
         }
         if ($caps.Count -ge 2 -and $caps[1] -eq 'false') {

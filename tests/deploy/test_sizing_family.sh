@@ -48,12 +48,12 @@
 #                (the whole idle tree: the master, each supervisor and each idle lane, 3 x sups
 #                processes of 64 MB, and 64 MB of shared pages. Voyager 2026-12-16: 18 restarts
 #                at a 1089 MB cap, which was above the old floor of master + 2 x sups x 64.)
-#   app          465                         582 on 4 cores and more (465 on 1 and 2 cores)
+#   app          465                         1600 on 4 cores and more (465 on 1 core, 930 on 2)
 #                (php-fpm sizes its pool from its limit: a quarter of the limit is the code cache,
 #                96 to 256 MB; 80% of the limit less the code cache is the budget; one worker is
 #                planned with 64 MB. The floor holds the 4 workers the pool starts with. The need
-#                holds the full pool, 16 workers and at most 4 a core, at the measured 20 MB of a
-#                worker's own memory. Voyager 2026-12-16: 128 MB did not hold
+#                is the limit at which that rule runs the full pool, 16 workers and at most 4 a
+#                core, with the same 64 MB a worker. Voyager 2026-12-16: 128 MB did not hold
 #                under load. The desk set 512 MB by hand; that limit holds 4 workers by this rule.)
 #   etl          96                          96
 #   scheduler    64 + 4 x 64                 64 + 64 x (peak entries with a process of their own + 6)
@@ -103,7 +103,7 @@ FLOOR_SCHED=$(( 64 + 4 * 64 ))
 
 # The web app, stated here on its own (not read from the script): the smallest limit at which
 # 80% of the limit, less a code cache of a quarter of the limit (96 to 256 MB), holds <workers>
-# workers of <each> MB (64 for the start need, the measured 20 for the need). Result in R.
+# workers of <each> MB (64 for the start need and for the need: one worker size). Result in R.
 app_limit_R() { local w=$1 each=${2:-64} l=1 c
   while :; do c=$(( l / 4 )); (( c < 96 )) && c=96; (( c > 256 )) && c=256
     (( (l * 80 / 100 - c) >= w * each )) && break; l=$(( l + 1 )); done
@@ -113,7 +113,7 @@ declare -A APP_NEED_BY_CORES=()
 app_need_R() { local cores=$1 w
   if [[ -z "${APP_NEED_BY_CORES[$cores]:-}" ]]; then
     w=$(( cores * 4 )); (( w > 16 )) && w=16; (( w < 4 )) && w=4
-    app_limit_R "$w" 20; (( R < APP_FLOOR )) && R=$APP_FLOOR; APP_NEED_BY_CORES[$cores]=$R
+    app_limit_R "$w" 64; (( R < APP_FLOOR )) && R=$APP_FLOOR; APP_NEED_BY_CORES[$cores]=$R
   fi
   R=${APP_NEED_BY_CORES[$cores]}; }
 

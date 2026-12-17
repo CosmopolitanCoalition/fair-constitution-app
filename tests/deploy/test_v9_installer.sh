@@ -151,15 +151,28 @@ assert_eq "the start need (the 4 workers the pool starts with)" "$(cga_app_floor
 assert_eq "the start need is 465 MB" "$(cga_app_floor_mb 4 "$REPO/docker/php/zz-pool.conf")" "465"
 (( $(cga_app_floor_mb 4 "$REPO/docker/php/zz-pool.conf") <= 512 )) && pass "the start need is inside the 512 MB the desk set by hand on Voyager" || fail "the start need passed 512 MB"
 assert_eq "the smallest pool of a light box (2 workers)" "$(cga_app_light_need_mb)" "280"
-# The need, stated again: the smallest limit at which 80% of the limit, less the code cache,
-# holds the workers at the measured 20 MB each. Never below the start need.
-need_for() { local w=$1 l=1 c; while :; do c=$(( l / 4 )); (( c < 96 )) && c=96; (( c > 256 )) && c=256; (( l * 80 / 100 - c >= w * 20 )) && break; l=$(( l + 1 )); done; (( l < 465 )) && l=465; echo "$l"; }
-assert_eq "the need on 4 cores (16 workers of 20 MB)" "$(cga_app_need_mb 4 "$REPO/docker/php/zz-pool.conf")" "$(need_for 16)"
-assert_eq "the need on 4 cores is 582 MB" "$(cga_app_need_mb 4 "$REPO/docker/php/zz-pool.conf")" "582"
+# The need, stated again: the smallest limit at which the entrypoint rule runs the full pool,
+# with the worker size the entrypoint reads (CGA_FPM_WORKER_MB, 64). Never below the start need.
+# The need and the entrypoint read one worker size, so the pool the need counts is the pool
+# that runs at that limit.
+need_for() { local w=$1 each=${2:-64} l=1 c; while :; do c=$(( l / 4 )); (( c < 96 )) && c=96; (( c > 256 )) && c=256; (( l * 80 / 100 - c >= w * each )) && break; l=$(( l + 1 )); done; (( l < 465 )) && l=465; echo "$l"; }
+NEED4="$(cga_app_need_mb 4 "$REPO/docker/php/zz-pool.conf")"
+assert_eq "the need on 4 cores (16 workers of 64 MB)" "$NEED4" "$(need_for 16)"
+assert_eq "the need on 4 cores is 1600 MB" "$NEED4" "1600"
+assert_eq "at the need the entrypoint rule runs the full pool (16 workers)" "$(workers_at "$NEED4")" "16"
+assert_eq "one MB under the need the rule runs fewer workers" "$(workers_at $(( NEED4 - 1 )))" "15"
+assert_eq "the need and the entrypoint rule of the script agree" "$(cga_fpm_workers_at "$NEED4")" "16"
 assert_eq "the need on 1 core (4 workers) is the start need" "$(cga_app_need_mb 1 "$REPO/docker/php/zz-pool.conf")" "465"
-assert_eq "the need on 64 cores stays at the pool (16 workers)" "$(cga_app_need_mb 64 "$REPO/docker/php/zz-pool.conf")" "582"
+assert_eq "the need on 64 cores stays at the pool (16 workers)" "$(cga_app_need_mb 64 "$REPO/docker/php/zz-pool.conf")" "1600"
 assert_eq "CGA_FPM_MAX_CHILDREN sets the pool" "$(CGA_FPM_MAX_CHILDREN=32 cga_app_need_mb 4 "$REPO/docker/php/zz-pool.conf")" "$(need_for 32)"
-assert_eq "CGA_FPM_CHILD_MB sets the size of a worker" "$(CGA_FPM_CHILD_MB=64 cga_app_need_mb 4 "$REPO/docker/php/zz-pool.conf")" "1600"
+# One worker size for the plan and for the container: the measured 20 MB gives 582 MB, and the
+# entrypoint rule runs the 16 workers at that limit with the same key.
+assert_eq "CGA_FPM_WORKER_MB sets the size of a worker (the measured 20 MB: 582 MB)" "$(CGA_FPM_WORKER_MB=20 cga_app_need_mb 4 "$REPO/docker/php/zz-pool.conf")" "582"
+assert_eq "with that key the entrypoint rule runs the full pool at 582 MB" "$(CGA_FPM_WORKER_MB=20 cga_fpm_workers_at 582)" "16"
+assert_eq "no second worker size is left in the need" "$(CGA_FPM_CHILD_MB=20 cga_app_need_mb 4 "$REPO/docker/php/zz-pool.conf")" "1600"
+for f in docker-compose.yml docker-compose.light.yml; do
+  grep -q 'CGA_FPM_WORKER_MB: ${CGA_FPM_WORKER_MB:-}' "$REPO/$f" && pass "$f passes CGA_FPM_WORKER_MB to the web app" || fail "$f does not pass CGA_FPM_WORKER_MB to the web app: the plan and the pool can differ"
+done
 assert_eq "CGA_MEM_APP_NEED_MB sets the need" "$(CGA_MEM_APP_NEED_MB=512 cga_app_need_mb 4)" "512"
 assert_eq "CGA_MEM_APP_FLOOR_MB sets the start need" "$(CGA_MEM_APP_FLOOR_MB=300 cga_app_floor_mb 4)" "300"
 assert_eq "CGA_FPM_WORKER_MB changes the start need" "$(CGA_FPM_WORKER_MB=40 cga_app_floor_mb 4 "$REPO/docker/php/zz-pool.conf")" "$(( (4 * 40 + 96) * 100 / 80 ))"
@@ -192,7 +205,7 @@ sed -n '/Memory plan in MB/,$p' "$WS_A/out.log" | sed 's/\x1b\[[0-9;]*m//g' | se
 KEYS="POSTGRES_MEM_LIMIT MEM_HORIZON MEM_APP ETL_MEM_LIMIT MEM_SCHEDULER MEM_REDIS_CACHE MEM_REDIS_QUEUE MEM_MATRIX MEM_MAS MEM_NGINX VOICE_WHISPER_MEM VOICE_LIVE_MEM VOICE_PIPER_MEM"
 sum=0; for k in $KEYS; do v="$(val "$WS_A" "$k")"; sum=$(( sum + ${v:-0} )); done
 (( sum <= BUDGET )) && pass "Voyager: the plan with speech is $sum MB, inside the budget of $BUDGET MB (the box has 7873 MB)" || fail "Voyager: the plan with speech is $sum MB, over the budget of $BUDGET MB"
-(( $(val "$WS_A" VOICE_WHISPER_MEM) >= 640 )) && pass "Voyager: speech to text has its start need ($(val "$WS_A" VOICE_WHISPER_MEM) MB >= 640)" || fail "Voyager: speech to text is under its start need: $(val "$WS_A" VOICE_WHISPER_MEM)"
+(( $(val "$WS_A" VOICE_WHISPER_MEM) >= 980 )) && pass "Voyager: speech to text holds its largest measured size ($(val "$WS_A" VOICE_WHISPER_MEM) MB >= 980)" || fail "Voyager: speech to text is under its start need: $(val "$WS_A" VOICE_WHISPER_MEM)"
 (( $(val "$WS_A" VOICE_LIVE_MEM) >= 256 )) && pass "Voyager: live speech to text has its start need ($(val "$WS_A" VOICE_LIVE_MEM) MB >= 256)" || fail "Voyager: live speech to text is under its start need"
 (( $(val "$WS_A" VOICE_PIPER_MEM) >= 128 )) && pass "Voyager: text to speech has its start need ($(val "$WS_A" VOICE_PIPER_MEM) MB >= 128)" || fail "Voyager: text to speech is under its start need"
 (( $(val "$WS_A" MEM_APP) >= 465 )) && pass "Voyager: the web app has its start need ($(val "$WS_A" MEM_APP) MB >= 465, was 128)" || fail "Voyager: the web app is under its start need: $(val "$WS_A" MEM_APP)"
@@ -213,7 +226,7 @@ sum=1500; for k in $KEYS; do [[ "$k" == VOICE_WHISPER_MEM ]] && continue; v="$(v
 (( sum <= BUDGET )) && pass "kept: the plan with the kept limit is $sum MB, inside the budget of $BUDGET MB" || fail "kept: the plan is $sum MB, over the budget"
 
 # 5200 MB: the budget is 4160 MB. The start needs with no speech fit (3777 MB); with speech
-# (1024 MB more) they do not. Speech stays outside the plan and the box is sized as before.
+# (1364 MB more) they do not. Speech stays outside the plan and the box is sized as before.
 assert_eq "small box: exit 0" "$(cat "$WS_C/rc")" "0"
 assert_contains "small box: speech stays outside the plan and the line says so" "$WS_C/out.log" "The speech services are not in this plan: what they need to start does not fit in the budget."
 assert_absent   "small box: no speech limit is written" "$WS_C/.env" "VOICE_WHISPER_MEM="
@@ -232,7 +245,7 @@ sum=0; for k in $KEYS; do v="$(val "$WS_D" "$k")"; sum=$(( sum + ${v:-0} )); don
 # A speech model with no measurement keeps the limit of the compose file as both sizes.
 assert_eq "other model: exit 0" "$(cat "$WS_E/rc")" "0"
 assert_contains "other model: speech to text keeps 2048 MB" "$WS_E/.env" "VOICE_WHISPER_MEM=2048m"
-assert_eq "the speech sizes of the measured model" "$(cga_voice_sizes small-int8 | tr '\n' ';')" "whisper VOICE_WHISPER_MEM 640 1024;whisper_live VOICE_LIVE_MEM 256 512;piper VOICE_PIPER_MEM 128 512;"
+assert_eq "the speech sizes of the measured model" "$(cga_voice_sizes small-int8 | tr '\n' ';')" "whisper VOICE_WHISPER_MEM 980 1024;whisper_live VOICE_LIVE_MEM 256 512;piper VOICE_PIPER_MEM 128 512;"
 assert_eq "an override of a speech size" "$(CGA_MEM_PIPER_NEED_MB=256 cga_voice_sizes | awk '$1=="piper"{print $4}')" "256"
 
 echo "== (3) the memory control of the kernel =="
@@ -437,11 +450,25 @@ else
 fi
 grep -q 'env KIOSK_YES=1 sh "$APP_DIR/scripts/install-kiosk-display.sh"' "$REPO/get-started.sh" && pass "the call is: KIOSK_YES=1 sh scripts/install-kiosk-display.sh" || fail "the call of the screen script changed"
 
-echo "== (7) the settings file keeps its mode, and its two writers share one lock =="
+echo "== (7) the settings file stays the same file, and a key of the other writer stays =="
+# What this case tests: the installer writes INTO the .env that is there (a mount of the one
+# file, as in docker-compose.light.yml, keeps reading it), and a key that the app wrote before
+# the run is still there. It does NOT run a second writer at the same time. The app
+# (App\Support\EnvFile) and get-started.ps1 do not take .env.lock yet, so a write of the app
+# in the same moment as a write of the installer can still be lost.
 WS="$(make_ws envfile)"
 chmod 660 "$WS/.env" 2>/dev/null || true
 printf 'APP_SIDE_KEY=written-by-the-app\n' >> "$WS/.env"
+# A second name of the same file stands for the mount of the one file. A rename of a new file
+# over .env would leave this name on the old text.
+HARD=0; ln "$WS/.env" "$WS/env.mount" 2>/dev/null && HARD=1
 RC="$(run "$WS" -- --rederive)"
+if [[ "$HARD" == 1 ]]; then
+  cmp -s "$WS/.env" "$WS/env.mount" && pass "a mount of the one file reads the new text (.env is the same file after the run)" || fail ".env was put in place by a rename: a mount of the one file keeps the old text"
+  grep -q '^MEM_APP=' "$WS/env.mount" && pass "the mount holds a key this run wrote" || fail "the mount does not hold the keys this run wrote"
+else
+  echo "  SKIP: no hard link on this file system; the same-file check did not run"
+fi
 assert_eq       "exit 0" "$RC" "0"
 assert_contains "a key of the other writer stays" "$WS/.env" "APP_SIDE_KEY=written-by-the-app"
 assert_no_file  "no half-written file is left" "$WS/.env.tmp"
@@ -452,6 +479,7 @@ else
   echo "  SKIP: the mode of .env and the lock are checked on Linux only"
 fi
 grep -q 'env_lock' "$REPO/get-started.sh" && grep -q 'env_put .env.tmp' "$REPO/get-started.sh" && pass "every rewrite of .env goes through the lock and env_put" || fail "a rewrite of .env does not go through the lock"
+sed -n '/^env_put() {/,/^}/p' "$REPO/get-started.sh" | grep -q 'chown --reference' && fail "env_put still puts a new file in place of .env when the owner can be copied" || pass "env_put writes into the file that is there"
 grep -E 'mv \.env\.tmp \.env' "$REPO/get-started.sh" >/dev/null && fail "a rewrite of .env still replaces the file with a plain mv" || pass "no plain mv over .env is left"
 
 echo ""

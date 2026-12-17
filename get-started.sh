@@ -167,9 +167,10 @@ get_env() { [ -f .env ] && grep -E "^[[:space:]]*$1=" .env | tail -1 | cut -d= -
 #   3. The file keeps its owner, its group and its mode. The app container sets the group to
 #      www-data and the mode to 660 so the pages can write it; a new file put in its place
 #      would take that away (read on Vinculum 2026-12-17: statecraft:www-data, 660). The new
-#      text replaces the file in one step (rename) when the new file can carry the same owner,
-#      group and mode. When it cannot (the group is one this account is not in), the text is
-#      written into the file that is there.
+#      text is written INTO the file that is there, never put in its place by a rename. The
+#      light install mounts .env into its containers as one file (docker-compose.light.yml),
+#      and such a mount keeps the old file after a rename: the containers would then read and
+#      write a file that is no longer .env. The write happens under the lock.
 # On a system with no flock (macOS, Git Bash) there is no lock. The first and third rules hold.
 ENV_LOCKED=0
 env_lock() {
@@ -187,12 +188,12 @@ env_unlock() {
   exec 8<&-
   ENV_LOCKED=0
 }
-# env_put FILE: FILE becomes .env. The owner, the group and the mode of .env stay.
+# env_put FILE: the text of FILE becomes the text of .env, and FILE is removed. .env stays the
+# same file (same owner, group, mode and inode). A rename is used only when no .env is there, or
+# when the file cannot be written in place.
 env_put() {
   if [ ! -e .env ]; then mv -f "$1" .env; return; fi
-  if chmod --reference=.env "$1" 2>/dev/null && chown --reference=.env "$1" 2>/dev/null; then
-    mv -f "$1" .env
-  elif cat "$1" > .env 2>/dev/null; then
+  if cat "$1" > .env 2>/dev/null; then
     rm -f "$1"
   else
     mv -f "$1" .env
@@ -847,8 +848,9 @@ configure_host_memory() {
     [ "$need_pg" -lt "$floor_pg" ] && need_pg=$floor_pg
     # THE WEB APP NEED, from the real php-fpm pool (scripts/install/light_lib.sh, THE WEB APP
     # NEED, holds the rule and the measurement). docker/php/entrypoint.sh sizes the pool from the
-    # limit of the container. The NEED is the limit that holds the full pool (pm.max_children of
-    # docker/php/zz-pool.conf, at most 4 workers a core) at the measured size of a worker. The FLOOR is the limit that holds the
+    # limit of the container. The NEED is the limit at which the entrypoint runs the full pool
+    # (pm.max_children of docker/php/zz-pool.conf, at most 4 workers a core), with the worker size
+    # the entrypoint reads (CGA_FPM_WORKER_MB). The FLOOR is the limit that holds the
     # workers the pool starts with (pm.start_servers, 4): 465 MB, inside the 512 MB the desk
     # set by hand on Voyager when 128 MB did not hold under load. The CGA_FPM_* values the entrypoint reads are read
     # here too (the shell, then .env), so one change moves both.
@@ -859,7 +861,7 @@ configure_host_memory() {
       floor_app=$(CGA_FPM_WORKER_MB="$fpm_worker" CGA_FPM_MEM_PCT="$fpm_pct" CGA_FPM_OPCACHE_MB="$fpm_cache" \
         CGA_FPM_MAX_CHILDREN="$fpm_kids" CGA_MEM_APP_FLOOR_MB="$(fpm_set CGA_MEM_APP_FLOOR_MB)" cga_app_floor_mb "$cores" docker/php/zz-pool.conf)
       need_app=$(CGA_FPM_WORKER_MB="$fpm_worker" CGA_FPM_MEM_PCT="$fpm_pct" CGA_FPM_OPCACHE_MB="$fpm_cache" \
-        CGA_FPM_MAX_CHILDREN="$fpm_kids" CGA_FPM_CHILD_MB="$(fpm_set CGA_FPM_CHILD_MB)" CGA_MEM_APP_FLOOR_MB="$(fpm_set CGA_MEM_APP_FLOOR_MB)" CGA_MEM_APP_NEED_MB="$(fpm_set CGA_MEM_APP_NEED_MB)" cga_app_need_mb "$cores" docker/php/zz-pool.conf)
+        CGA_FPM_MAX_CHILDREN="$fpm_kids" CGA_MEM_APP_FLOOR_MB="$(fpm_set CGA_MEM_APP_FLOOR_MB)" CGA_MEM_APP_NEED_MB="$(fpm_set CGA_MEM_APP_NEED_MB)" cga_app_need_mb "$cores" docker/php/zz-pool.conf)
     else
       floor_app=465; need_app=465   # the sizing file is missing: 4 workers of 64 MB, a code cache of 116 MB, 80% of the limit
     fi
@@ -1886,7 +1888,7 @@ check_limits() {
   caps="$(docker info --format '{{.MemoryLimit}} {{.SwapLimit}}' 2>/dev/null | tr -d '\r')" || true
   mem="${caps%% *}"; swap="${caps##* }"
   if [ "$mem" = "false" ]; then
-    say "$(txt S0_1_limits_no_memory "This box does not hold the parts to their memory limits: the memory control of the kernel is off. A part that grows can take all the memory of the box. The lines of step 4 above say how to switch it on. It works after a restart of the box.")"
+    say "$(txt S0_1_limits_no_memory "This box does not hold the parts to their memory limits: the memory control of the kernel is off. A part that grows can take all the memory of the box. To switch it on, run ./get-started.sh on the box and read the lines about the memory control. It works after a restart of the box.")"
     return 1
   fi
   if [ "$swap" = "false" ]; then
