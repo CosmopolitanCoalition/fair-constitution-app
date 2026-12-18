@@ -28,6 +28,8 @@ import Stat from '@/Components/Ui/Stat.vue';
 import StateStrip from '@/Components/Ui/StateStrip.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
+// W-0828: the made-up government of the node's own place, while the display demo is active.
+import DemoDisplayBands from '@/Components/Demo/DemoDisplayBands.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -49,6 +51,8 @@ const props = defineProps({
     petitions: { type: Array, default: () => [] },
     /** Emergency banner slot — dormant (shell-wide banner is the live one). */
     emergency: { type: Object, default: null },
+    /** W-0828: {place, demo, load_href} while the display demo is active, else null. */
+    demo: { type: Object, default: null },
 });
 
 const page = usePage();
@@ -152,6 +156,25 @@ const recordDate = (iso) => {
         </Banner>
 
         <Banner v-if="flash" tone="info">{{ flash }}</Banner>
+
+        <!-- W-0828: the display demo for the node's own place. -->
+        <section v-if="demo" aria-labelledby="demo-home-h" class="stack" style="gap: var(--space-3)" data-demo-display-home>
+            <h2 id="demo-home-h">{{ demo.place ? t('c_demo.demo_title_home', { place: demo.place.name }) : t('c_demo.demo_title_home_none') }}</h2>
+            <template v-if="!demo.place">
+                <p>{{ t('c_demo.demo_home_no_place') }}</p>
+                <p><Link :href="demo.load_href">{{ t('c_demo.demo_home_load_place') }}</Link></p>
+            </template>
+            <template v-else>
+                <p v-if="!demo.demo">{{ t('c_demo.demo_home_real_legislature', { place: demo.place.name }) }}</p>
+                <p v-if="demo.place.href">
+                    <Link :href="demo.place.href">
+                        {{ t('c_demo.demo_open_place', { place: demo.place.name }) }}
+                        <Icon name="arrow-right" size="sm" />
+                    </Link>
+                </p>
+                <DemoDisplayBands v-if="demo.demo" :demo="demo.demo" />
+            </template>
+        </section>
 
         <!-- ────────────────────────────── Residency (top card while unsettled) -->
         <Card v-if="showResidencyCard" as="section" :title="t('c_civic.home.residency', 'Residency')">
