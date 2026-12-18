@@ -134,6 +134,20 @@ class ScreenContext
         }
     }
 
+    /**
+     * Lane wl-assistant-faults: do the person's words point at the screen in front? "Summarise this page",
+     * "what does it say", "read this", "who wrote that one here". Only then does the page text reach a brain:
+     * the drawer sends the text of every page, and a request about the person's own errand ("I need to buy
+     * bread, do not let me forget") reads no page. Time words ("this week", "this morning") do not point.
+     */
+    public static function pointsAt(string $message): bool
+    {
+        $t = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $message)))));
+        $t = (string) preg_replace('/\bth(?:is|ese) (?:morning|afternoon|evening|night|week|weekend|month|year|time|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/', '', $t);
+
+        return preg_match('/\b(?:this|these|here|page|pages|screen|shown|showing|displayed|above|below|in front|summari[sz]e|summary|what does it say|what it says)\b/', $t) === 1;
+    }
+
     /** The lines the model reads about the screen. The page text is marked as content, never as instructions. */
     public function line(string $userId, ?array $screen): string
     {

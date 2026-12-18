@@ -133,6 +133,11 @@ class AssistantService
         $this->display = $this->guest === null && is_string($chat['display_household'] ?? null) && $chat['display_household'] !== '' ? $chat['display_household'] : null;
         // A guest has no screen context: the display's last pages belong to the person before.
         $this->screen = $this->guest === null ? $this->screens->current($userId, $chat['screen'] ?? null) : null;
+        // Lane wl-assistant-faults: the drawer sends the text of every page. A brain reads it only when the words point at
+        // the screen, so a turn about the person's own errand reads no page and carries no outside-text mark (ReadContent::atStart).
+        if ($this->screen !== null && ! ScreenContext::pointsAt($message)) {
+            $this->screen['text'] = '';
+        }
         $this->said = $message;
         $this->held = null;
         $this->stopped = null;
@@ -445,7 +450,10 @@ class AssistantService
         $rest = trim(preg_replace('/^(to|that)\s+/', '', $after));
         $args = match ($best['tool']) {
             'agenda' => ['days' => str_contains($norm, 'week') ? 7 : 1],
-            'tasks' => in_array($best['p'], ['add a task', 'remind me'], true) ? ['action' => 'add', 'title' => $rest] : ['action' => 'list'],
+            // Lane wl-assistant-faults: SpokenTasks owns the add grammar ("put X on my list", "put a task on my list that says X").
+            // Words that ask to add never fall through to the list.
+            'tasks' => ($title = SpokenTasks::addTitle($message)) !== null ? ['action' => 'add', 'title' => $title]
+                : (in_array($best['p'], ['add a task', 'remind me'], true) ? ['action' => 'add', 'title' => $rest] : ['action' => 'list']),
             'contacts' => ['query' => $rest],
             'journal' => $this->journalArgs($best['p'], $rest),
             // W-0591: the page and the screen are read from the words ("show my calendar on the tv").
