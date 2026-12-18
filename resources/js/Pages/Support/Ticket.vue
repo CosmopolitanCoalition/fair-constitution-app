@@ -14,13 +14,12 @@ import { computed } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
 import Field from '@/Components/Ui/Field.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
-import { plainState } from '@/lib/plain.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -37,14 +36,25 @@ const { t } = useI18n();
 const page = usePage();
 const flashStatus = computed(() => page.props.flash?.status ?? null);
 
-const STATUS_TONE = {
-    open: 'info', triaged: 'info', in_progress: 'warning',
-    resolved: 'success', closed: 'neutral', wont_fix: 'neutral',
+/* Each lifecycle state in words with an icon, so colour never carries meaning alone. */
+const STATUS = {
+    open: { tone: 'info', icon: 'info', key: 'c_civic_frame.rc_tk_st_open' },
+    triaged: { tone: 'info', icon: 'search', key: 'c_civic_frame.rc_tk_st_triaged' },
+    in_progress: { tone: 'warn', icon: 'clock', key: 'c_civic_frame.rc_tk_st_in_progress' },
+    resolved: { tone: 'ok', icon: 'check', key: 'c_civic_frame.rc_tk_st_resolved' },
+    closed: { tone: 'muted', icon: 'minus', key: 'c_civic_frame.rc_tk_st_closed' },
+    wont_fix: { tone: 'muted', icon: 'x', key: 'c_civic_frame.rc_tk_st_wont_fix' },
 };
+const SEVERITY = { low: 'c_civic_frame.rc_tk_sev_low', normal: 'c_civic_frame.rc_tk_sev_normal', high: 'c_civic_frame.rc_tk_sev_high', critical: 'c_civic_frame.rc_tk_sev_critical' };
+function statusWord(s) {
+    const row = STATUS[s];
+    return row ? { tone: row.tone, icon: row.icon, label: t(row.key) } : { tone: 'muted', icon: 'minus', label: t('c_civic_frame.stage_unknown') };
+}
+const severityWord = (s) => (SEVERITY[s] ? t(SEVERITY[s]) : t('c_civic_frame.stage_unknown'));
 
 const routeNote = computed(() => {
     if (props.report.route_target === 'moderation') {
-        return { text: t('c_front.ticket.route_moderation_text', 'This report rides the moderation & legal floor — off the tech-support queue. It removes nothing; content removal follows the constitutional carve-outs (F-SOC-003).'), href: '/operator/moderation', label: t('c_front.ticket.route_moderation_label', 'Moderation & the legal floor') };
+        return { text: t('c_civic_frame.rc_tk_route_moderation'), href: '/operator/moderation', label: t('c_front.ticket.route_moderation_label', 'Moderation & the legal floor') };
     }
     if (props.report.route_target === 'translation') {
         return { text: t('c_front.ticket.route_translation_text', 'Routed to translation support.'), href: '/system/translations', label: t('c_front.ticket.route_translation_label', 'The translation review queue') };
@@ -67,51 +77,50 @@ function dateOf(iso) {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_front.ticket.page_title', { id: report.public_id })">
-        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
-        <span class="ndp-page" hidden></span>
+    <CivicPage :surface="surface" :title="t('c_front.ticket.page_title', { id: report.public_id })" :area="t('c_civic_frame.area_help')">
         <template #intro>
             {{ report.subject || t('c_front.ticket.default_subject', 'A support report.') }}
+        </template>
+        <template #actions>
+            <Link href="/support/tickets" class="btn btn--ghost">{{ isOperator ? t('c_civic_frame.rc_tk_queue') : t('c_civic_frame.rc_rp_my_reports') }}</Link>
         </template>
 
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
 
-        <!-- ─────────────────────────────────────────────── the header ── -->
-        <p class="cluster" style="gap: var(--space-2)">
-            <StatusBadge :tone="STATUS_TONE[report.status] ?? 'neutral'">{{ plainState(report.status) }}</StatusBadge>
-            <StatusBadge tone="neutral">{{ report.category_label }}</StatusBadge>
-            <StatusBadge v-if="report.severity" tone="warning" data-no-i18n>{{ report.severity }}</StatusBadge>
-            <span class="citation">{{ t('c_front.ticket.routed_to', { target: report.route_label }) }}</span>
-        </p>
+        <FrameCard :title="t('c_civic_frame.rc_tk_where')">
+            <div class="civ-actions">
+                <CivicChip :tone="statusWord(report.status).tone" :icon="statusWord(report.status).icon">{{ statusWord(report.status).label }}</CivicChip>
+                <CivicChip tone="muted" icon="message-square">{{ report.category_label }}</CivicChip>
+                <CivicChip v-if="report.severity" tone="warn" icon="alert-triangle">{{ severityWord(report.severity) }}</CivicChip>
+            </div>
+            <p class="civ-note frame-card-foot">{{ t('c_front.ticket.routed_to', { target: report.route_label }) }}</p>
+            <p v-if="routeNote" class="civ-note frame-card-foot">
+                {{ routeNote.text }}
+                <Link :href="routeNote.href" class="prose-link">{{ routeNote.label }}</Link>
+            </p>
+        </FrameCard>
 
-        <Banner v-if="routeNote" tone="info">
-            {{ routeNote.text }}
-            <Link :href="routeNote.href">{{ routeNote.label }} →</Link>
-        </Banner>
-
-        <!-- ──────────────────────────────────────────── what was said ── -->
-        <Card as="section" :title="t('c_front.ticket.report_card', 'The report')">
-            <p style="white-space: pre-wrap">{{ report.body }}</p>
-            <dl class="stack" style="gap: var(--space-1); margin-block-start: var(--space-4)">
-                <div v-if="isOperator && report.reporter">
-                    <span class="citation">{{ t('c_front.ticket.filed_by', 'Filed by:') }}</span> {{ report.reporter }}
-                </div>
-                <div v-if="report.ref">
-                    <span class="citation">{{ t('c_front.ticket.from_page', 'From page:') }}</span> <span data-no-i18n>{{ report.ref }}</span>
-                </div>
-                <div><span class="citation">{{ t('c_front.ticket.filed', 'Filed:') }}</span> <span data-no-i18n>{{ dateOf(report.created_at) }}</span></div>
-                <div><span class="citation">{{ t('c_front.ticket.last_update', 'Last update:') }}</span> <span data-no-i18n>{{ dateOf(report.updated_at) }}</span></div>
+        <FrameCard :title="t('c_front.ticket.report_card', 'The report')">
+            <p class="tk-body">{{ report.body }}</p>
+            <dl class="civ-facts frame-card-foot">
+                <template v-if="isOperator && report.reporter">
+                    <dt>{{ t('c_front.ticket.filed_by', 'Filed by:') }}</dt><dd>{{ report.reporter }}</dd>
+                </template>
+                <template v-if="report.ref">
+                    <dt>{{ t('c_front.ticket.from_page', 'From page:') }}</dt><dd data-no-i18n>{{ report.ref }}</dd>
+                </template>
+                <dt>{{ t('c_front.ticket.filed', 'Filed:') }}</dt><dd data-no-i18n>{{ dateOf(report.created_at) }}</dd>
+                <dt>{{ t('c_front.ticket.last_update', 'Last update:') }}</dt><dd data-no-i18n>{{ dateOf(report.updated_at) }}</dd>
             </dl>
-        </Card>
+        </FrameCard>
 
-        <!-- ─────────────────────────────────────── operator triage ── -->
-        <Card v-if="isOperator" as="section" :title="t('c_front.ticket.triage', 'Triage')">
-            <form class="stack" @submit.prevent="saveTriage">
-                <div class="cluster" style="gap: var(--space-4); align-items: flex-end">
+        <FrameCard :title="t('c_front.ticket.triage', 'Triage')">
+            <form v-if="isOperator" class="civ-form" @submit.prevent="saveTriage">
+                <div class="tk-filters">
                     <Field :label="t('c_front.ticket.status_label', 'Status')" :error="form.errors.status">
                         <template #control="{ id }">
                             <select :id="id" v-model="form.status" class="select">
-                                <option v-for="s in statuses" :key="s" :value="s">{{ plainState(s) }}</option>
+                                <option v-for="s in statuses" :key="s" :value="s">{{ statusWord(s).label }}</option>
                             </select>
                         </template>
                     </Field>
@@ -119,18 +128,22 @@ function dateOf(iso) {
                         <template #control="{ id }">
                             <select :id="id" v-model="form.severity" class="select">
                                 <option value="">{{ t('c_front.ticket.severity_none', '— none —') }}</option>
-                                <option v-for="s in severities" :key="s" :value="s">{{ s }}</option>
+                                <option v-for="s in severities" :key="s" :value="s">{{ severityWord(s) }}</option>
                             </select>
                         </template>
                     </Field>
+                </div>
+                <div class="civ-actions">
                     <Btn type="submit" variant="primary" :disabled="form.processing">{{ t('c_front.ticket.save', 'Save') }}</Btn>
                 </div>
-                <p class="citation">{{ t('c_front.ticket.triage_note', 'Triage is an attributed record change — it routes and tracks, it never removes content.') }}</p>
+                <p class="civ-note">{{ t('c_front.ticket.triage_note', 'Triage is an attributed record change — it routes and tracks, it never removes content.') }}</p>
             </form>
-        </Card>
-
-        <p>
-            <Link href="/support/tickets">{{ isOperator ? t('c_front.ticket.back_to_queue', '← Back to the queue') : t('c_front.ticket.back_to_reports', '← Back to your reports') }}</Link>
-        </p>
-    </PageScaffold>
+            <p v-else class="civ-note">{{ t('c_civic_frame.rc_tk_triage_who') }}</p>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.tk-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tk-filters { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+</style>

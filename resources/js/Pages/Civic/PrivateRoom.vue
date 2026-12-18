@@ -7,13 +7,13 @@ const localeFmt = useLocaleFormat();
  * public record. Reuses LiveRoom (the REAL AV client) pointed at the member-gated private token path,
  * and InviteButton (kind=space) to invite a friend into the room.
  *
- * Honest-empty: there is no live-presence signal, so no "live now" dot is shown; file attachments are
- * not wired through the Matrix bridge yet, so the composer is text (voice/video are the real thing
- * above) and no attachment chips are faked. The DM-vs-group distinction is not persisted — the real
+ * Honest-empty: there is no live-presence signal, so no "live now" dot is shown; the composer is
+ * text (voice/video are the real thing above) and no attachment chips are faked. Shown in the one
+ * frame: the page head, the conversation card (call + chat), the people card. The DM-vs-group distinction is not persisted — the real
  * member count carries it.
  */
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { useLiveRoom } from '@/composables/useLiveRoom';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -24,8 +24,10 @@ import InviteButton from '@/Components/Invite/InviteButton.vue';
 import GuestHostPanel from '@/Components/Civic/Room/GuestHostPanel.vue';
 // Lane qr-short-links (W-0702): the room's own short address as a QR code, to open it on another device.
 import QrCode from '@/Components/Sharing/QrCode.vue';
-import Card from '@/Components/Ui/Card.vue';
-import Btn from '@/Components/Ui/Btn.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 // Lane translate-button (W-0694): the translate control under a message, and the privacy line.
@@ -55,6 +57,8 @@ const props = defineProps({
 // Lane qr-short-links: the full address of this room. It opens for members only. W-0777: the server builds it
 // from the stable box address, so a page opened at localhost never hands out a localhost QR code.
 const qrAddress = computed(() => props.roomAddress || '');
+// W-0777: the note code beside the address ('lan' or 'localhost_only'), in words.
+const addressNoteKey = computed(() => (props.roomAddressNote === 'lan' ? 'c_boxaddress.note_lan' : props.roomAddressNote === 'localhost_only' ? 'c_boxaddress.note_localhost_only' : ''));
 
 const page = usePage();
 // The S7.4a step opens the room with ?guests=1: the guest panel starts open.
@@ -118,42 +122,33 @@ useLiveRoom({
 </script>
 
 <template>
-    <Head :title="locked ? t('c_civic.private_room.head_locked', 'Private room') : room.title" />
-
-    <div v-if="locked" class="mx-auto max-w-lg space-y-3 py-16 text-center">
-        <h1 class="text-xl font-semibold">{{ t('c_civic.private_room.locked_title', 'This is a private room') }}</h1>
-        <p style="color: var(--gov-fg-muted)">{{ t('c_civic.private_room.locked_body', 'You need an invite to join. Ask whoever shared it to send you a fresh link.') }}</p>
-        <Link href="/civic/rooms" class="inline-block underline">{{ t('c_civic.private_room.back_to_messages', 'Back to your messages') }}</Link>
-    </div>
-
-    <div v-else class="stack" style="gap: var(--space-4)">
-        <header>
-            <p class="eyebrow">{{ t('c_civic.private_room.eyebrow', 'People, together · a conversation') }}</p>
-        </header>
-
-        <p v-if="flashStatus" class="gloss" role="status" style="color: var(--status-success-fg)">{{ flashStatus }}</p>
-
-        <section class="card msg-thread-card">
-            <div class="cluster" style="justify-content: space-between; align-items: flex-start; gap: var(--space-3)">
-                <div class="cluster" style="gap: var(--space-3); align-items: center">
-                    <span class="conv-avatar" aria-hidden="true">{{ initials(room.title) }}</span>
-                    <div class="stack" style="gap: 0">
-                        <h1 style="margin: 0; font-size: var(--text-lg)">{{ room.title }}</h1>
-                        <span class="gloss">
-                            <Icon :name="isGroup ? 'users' : 'user'" size="sm" /> {{ memberLine }}
-                        </span>
-                    </div>
-                </div>
-                <div class="cluster" style="gap: var(--space-2)">
-                    <InviteButton :spec="{ kind: 'space', space_id: room.id }" :label="t('c_civic.private_room.invite_friend', 'Invite a friend')" />
-                    <details v-if="room.href" class="room-qr">
-                        <summary>{{ t('c_personal.qrl_room_summary') }}</summary>
-                        <QrCode v-if="qrAddress" :value="qrAddress" :label="t('c_personal.qrl_room_label')" />
-                    </details>
-                    <Btn v-if="!room.is_owner" variant="ghost" size="sm" @click="leave">{{ t('c_civic.private_room.leave', 'Leave') }}</Btn>
+    <CivicPage v-if="locked" :title="t('c_civic.private_room.locked_title', 'This is a private room')" :area="t('c_community.messages', 'Messages')">
+        <FrameCard :title="t('c_civic.private_room.head_locked', 'Private room')">
+            <div class="frame-empty">
+                <span class="frame-empty-art" aria-hidden="true"><Icon name="lock" size="sm" /></span>
+                <div>
+                    <p class="civ-note" style="color: var(--gov-fg-muted)">{{ t('c_civic.private_room.locked_body', 'You need an invite to join. Ask whoever shared it to send you a fresh link.') }}</p>
+                    <div class="frame-card-foot"><Link href="/civic/rooms" class="btn btn--secondary btn--sm">{{ t('c_civic.private_room.back_to_messages', 'Back to your messages') }}</Link></div>
                 </div>
             </div>
+        </FrameCard>
+    </CivicPage>
 
+    <CivicPage v-else :title="room.title" :area="t('c_community.messages', 'Messages')">
+        <template #intro><Icon :name="isGroup ? 'users' : 'user'" size="sm" /> {{ memberLine }}</template>
+        <template #actions>
+            <InviteButton :spec="{ kind: 'space', space_id: room.id }" :label="t('c_civic.private_room.invite_friend', 'Invite a friend')" />
+            <Link href="/civic/rooms" class="btn btn--ghost">{{ t('c_civic.private_room.all_messages', 'All messages') }}</Link>
+            <button v-if="!room.is_owner" type="button" class="btn btn--ghost" @click="leave">{{ t('c_civic.private_room.leave', 'Leave') }}</button>
+        </template>
+
+        <p v-if="flashStatus" class="civ-actions" role="status"><CivicChip tone="ok">{{ flashStatus }}</CivicChip></p>
+
+        <FrameCard :title="t('c_civic.private_room.conversation', 'Conversation')">
+            <p class="civ-actions pr-state">
+                <CivicChip tone="info" icon="lock">{{ t('c_civic_frame.rb_pr_private') }}</CivicChip>
+                <CivicChip v-if="roomId && !reachable" tone="warn">{{ t('c_civic_frame.rb_pr_offline') }}</CivicChip>
+            </p>
             <GuestHostPanel v-if="guestCall && roomId" :kind="guestCall.kind" :id="guestCall.id" :start-open="guestsOpen" />
 
             <CallChatLayout :room="roomId">
@@ -174,7 +169,7 @@ useLiveRoom({
 
             <TranslateNote v-if="roomId" kind="room" :source="roomId" />
             <div v-if="roomId" ref="threadEl" class="msg-thread" :aria-label="t('c_civic.private_room.conversation', 'Conversation')" aria-live="polite">
-                <p v-if="messages.length === 0" class="gloss" style="text-align: center; padding: var(--space-4)">
+                <p v-if="messages.length === 0" class="civ-note pr-empty">
                     {{ t('c_civic.private_room.no_messages', { offline: reachable ? '' : t('c_civic.private_room.offline_suffix', ' — this room is offline right now') }) }}
                 </p>
                 <div
@@ -189,10 +184,10 @@ useLiveRoom({
                     <span class="msg-when">{{ msgWhen(m) }}</span>
                 </div>
             </div>
-            <p v-else class="gloss">{{ t('c_civic.private_room.channel_not_up', 'The live channel for this room isn’t up yet — try again shortly.') }}</p>
+            <EmptyState v-else icon="refresh-cw" :title="t('c_civic.private_room.channel_not_up', 'The live channel for this room isn’t up yet — try again shortly.')" />
 
             <div v-if="roomId" class="msg-composer">
-                <form class="stack" style="gap: var(--space-2)" @submit.prevent="submit">
+                <form class="civ-form" @submit.prevent="submit">
                     <Field :label="t('c_civic.private_room.message_label', 'Message')" :error="compose.errors.body">
                         <template #control="{ id, invalid, describedBy }">
                             <textarea
@@ -200,7 +195,6 @@ useLiveRoom({
                                 v-model="compose.body"
                                 rows="2"
                                 class="field-input"
-                                style="inline-size: 100%"
                                 maxlength="20000"
                                 :placeholder="t('c_civic.private_room.message_placeholder', 'Write a message…')"
                                 :aria-invalid="invalid ? 'true' : undefined"
@@ -208,37 +202,43 @@ useLiveRoom({
                             ></textarea>
                         </template>
                     </Field>
-                    <div class="cluster" style="justify-content: space-between; gap: var(--space-2)">
-                        <Btn type="submit" variant="primary" size="sm" :disabled="compose.processing || !compose.body.trim()">
+                    <div class="civ-actions">
+                        <button type="submit" class="btn btn--primary" :disabled="compose.processing || !compose.body.trim()">
                             <Icon name="arrow-right" size="sm" /> {{ t('c_civic.private_room.send', 'Send') }}
-                        </Btn>
-                        <span class="gloss" style="margin: 0">{{ t('c_civic.private_room.text_voice_note', 'Text and voice/video are live here; file attachments aren’t wired yet.') }}</span>
+                        </button>
                     </div>
                 </form>
             </div>
             </template>
             </CallChatLayout>
-        </section>
+        </FrameCard>
 
-        <Card v-if="members.length" as="section" inset>
-            <h2 style="font-size: var(--text-base); margin: 0 0 var(--space-2)">
-                <Icon name="users" size="sm" /> {{ t('c_civic.private_room.in_this_room', 'In this room') }}
-            </h2>
-            <div class="cluster" style="gap: var(--space-2); flex-wrap: wrap">
-                <span v-for="(m, i) in members" :key="i" class="party-chip">
-                    @{{ m.handle }}<span v-if="m.role === 'owner'" class="gloss">{{ t('c_civic.private_room.owner', ' · owner') }}</span>
-                </span>
-            </div>
-            <p class="gloss" style="margin-block-start: var(--space-2)">
-                {{ t('c_civic.private_room.add_leave_note', 'Anyone here can add or leave at any time. When the last person leaves, the conversation is gone.') }}
-            </p>
-            <p style="margin-block-start: var(--space-2)">
+        <FrameCard v-if="members.length" :title="t('c_civic.private_room.in_this_room', 'In this room')">
+            <ul class="frame-list">
+                <li v-for="(m, i) in members" :key="i" class="frame-row">
+                    <span class="civ-row-mark" aria-hidden="true"><Icon name="user" size="sm" /></span>
+                    <span class="frame-row-main"><span class="frame-row-t">@{{ m.handle }}</span></span>
+                    <span v-if="m.role === 'owner'" class="frame-row-end"><CivicChip tone="info" icon="key">{{ t('c_civic_frame.rb_pr_owner') }}</CivicChip></span>
+                </li>
+            </ul>
+            <p class="civ-note frame-card-foot">{{ t('c_civic.private_room.add_leave_note', 'Anyone here can add or leave at any time. When the last person leaves, the conversation is gone.') }}</p>
+            <div class="civ-actions frame-card-foot">
                 <Link href="/organizations" class="btn btn--ghost btn--sm">
                     <Icon name="building" size="sm" /> {{ t('c_civic.private_room.make_organization', 'Make this a standing organization') }}
                 </Link>
-            </p>
-        </Card>
+            </div>
+        </FrameCard>
 
-        <p><Link href="/civic/rooms" class="underline">{{ t('c_civic.private_room.all_messages', 'All messages') }}</Link></p>
-    </div>
+        <!-- Lane qr-short-links (W-0702): the room's own short address as a QR code. -->
+        <FrameCard v-if="room.href && qrAddress" :title="t('c_personal.qrl_room_summary')">
+            <QrCode :value="qrAddress" :label="t('c_personal.qrl_room_label')" />
+            <p v-if="addressNoteKey" class="civ-note frame-card-foot">{{ t(addressNoteKey) }}</p>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.pr-state { margin-block-end: var(--space-3); }
+.pr-empty { text-align: center; padding: var(--space-4); }
+.msg-composer textarea { inline-size: 100%; }
+</style>

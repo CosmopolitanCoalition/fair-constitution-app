@@ -6,27 +6,28 @@
  * testimony (the Plane B → Plane A seal). Senders are pseudonymous @u-<handle> mxids by construction —
  * never a legal name. A down homeserver degrades to an empty timeline (a notice, never a broken page).
  * Everything here is the SELF-HOSTED in-app client — there is no external Matrix client in this system.
+ * Shown in the one frame: the page head, the place card, the room state as a chip with a word, then
+ * the call and the chat side by side (CallChatLayout, unchanged).
  */
 import { computed, watch } from 'vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { useLiveRoom } from '@/composables/useLiveRoom';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 
 import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 import CallChatLayout from '@/Components/Civic/Room/CallChatLayout.vue';
 import InviteButton from '@/Components/Invite/InviteButton.vue';
-import Banner from '@/Components/Ui/Banner.vue';
-import Btn from '@/Components/Ui/Btn.vue';
 // Lane translate-button (W-0694): the translate control under a message, and the privacy line.
 import TranslateControl from '@/Components/Messages/TranslateControl.vue';
 import TranslateNote from '@/Components/Messages/TranslateNote.vue';
-import Card from '@/Components/Ui/Card.vue';
 import Field from '@/Components/Ui/Field.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
-import CommunityNav from '@/Components/Civic/CommunityNav.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -105,66 +106,76 @@ useLiveRoom({
 </script>
 
 <template>
-    <PageScaffold :surface="surface">
-        <CommunityNav :jurisdiction-id="jurisdictionId" />
+    <CivicPage :surface="surface" :area="t('c_civic_frame.area_square')">
         <template #intro>
             {{ text('intro') }}
             <template v-if="isHalls">{{ text('halls_intro') }}</template>
         </template>
+        <template #actions>
+            <Link :href="roomsHref" class="btn btn--ghost">{{ text('back_rooms') }}</Link>
+            <Link v-if="selectedPlace" :href="`/jurisdictions/${selectedPlace.slug}`" class="btn btn--ghost">{{ text('place_overview') }}</Link>
+        </template>
 
-        <nav v-if="selectedPlace" class="commons-context" :aria-label="text('place_navigation')">
-            <strong>{{ selectedPlace.name }}</strong>
-            <Link :href="roomsHref">{{ text('back_rooms') }}</Link>
-            <Link :href="`/jurisdictions/${selectedPlace.slug}`">{{ text('place_overview') }}</Link>
-            <Link href="/jurisdictions" class="prose-link">{{ text('browse_world') }}</Link>
-        </nav>
+        <p v-if="flashStatus" class="civ-actions" role="status"><CivicChip tone="ok">{{ flashStatus }}</CivicChip></p>
+        <p v-if="constitutionError" class="civ-actions" role="alert"><CivicChip tone="bad">{{ t('c_civic_frame.rb_not_filed') }}</CivicChip><span>{{ constitutionError }}</span></p>
 
-        <Banner v-if="flashStatus" tone="success" class="mb-4">{{ flashStatus }}</Banner>
-        <Banner v-if="constitutionError" tone="danger" class="mb-4">{{ constitutionError }}</Banner>
-
-        <Card v-if="jurisdictions.length" class="mb-4">
-            <label for="commons-residence" class="block text-sm font-medium mb-1">{{ text('residence_shortcut') }}</label>
-            <select id="commons-residence" class="form-select w-full" value="" @change="switchJurisdiction($event.target.value)">
-                <option value="">{{ text('choose_residence') }}</option>
-                <option v-for="j in jurisdictions" :key="j.id" :value="j.id">{{ j.name }}</option>
-            </select>
-        </Card>
-
-        <Banner v-if="!selectedPlace" tone="info" class="mb-4">
-            {{ text('choose_place') }}
-            <Link href="/jurisdictions" class="prose-link">{{ text('browse_world') }}</Link>
-        </Banner>
-        <Banner v-else-if="roomState === 'waiting_for_government'" tone="info" class="mb-4">
-            {{ text('waiting_for_government') }}
-            <Link :href="`/civic/commons/square?jurisdiction=${encodeURIComponent(jurisdictionId)}`" class="prose-link">{{ text('open_square') }}</Link>
-        </Banner>
-        <Banner v-else-if="!reachable" tone="warning" class="mb-4">
-            {{ text('unavailable') }}
-            <Link :href="roomHref" preserve-state preserve-scroll class="prose-link">{{ text('retry') }}</Link>
-        </Banner>
-        <Banner v-else-if="!roomId" tone="info" class="mb-4">
-            {{ text('not_ready') }}
-            <Link :href="roomHref" preserve-state preserve-scroll class="prose-link">{{ text('retry') }}</Link>
-        </Banner>
-        <Banner v-if="selectedPlace && !myUserId" tone="info" class="mb-4">
-            {{ text('guest') }}
-            <Link href="/login" class="prose-link">{{ text('sign_in') }}</Link>
-        </Banner>
-
-        <Card v-if="roomId && myUserId" class="mb-4">
-            <div class="flex items-center justify-between gap-3 flex-wrap">
+        <FrameCard :title="text('place_navigation')">
+            <template v-if="selectedPlace">
+                <p class="civ-actions">
+                    <CivicChip tone="info" icon="map-pin">{{ selectedPlace.name }}</CivicChip>
+                    <CivicChip v-if="roomId && reachable" tone="ok" icon="check">{{ t('c_civic_frame.rb_mc_open') }}</CivicChip>
+                    <CivicChip v-else-if="roomState === 'waiting_for_government'" tone="muted" icon="clock">{{ t('c_civic_frame.rb_mc_waiting') }}</CivicChip>
+                    <CivicChip v-else-if="!reachable" tone="warn" icon="alert-triangle">{{ t('c_civic_frame.rb_mc_unavailable') }}</CivicChip>
+                    <CivicChip v-else tone="warn" icon="clock">{{ t('c_civic_frame.rb_mc_not_ready') }}</CivicChip>
+                </p>
+                <p class="civ-note"><Link href="/jurisdictions" class="prose-link">{{ text('browse_world') }}</Link></p>
+            </template>
+            <div v-else class="frame-empty">
+                <span class="frame-empty-art" aria-hidden="true"><Icon name="map-pin" size="sm" /></span>
                 <div>
-                    <h3 class="text-base font-semibold">{{ text('invite_title') }}</h3>
-                    <p class="text-sm text-gray-300">
-                        {{ text('invite_share', { space: isHalls ? text('space_hall') : text('space_square') }) }}
-                    </p>
+                    <h3>{{ text('choose_place') }}</h3>
+                    <p><Link href="/jurisdictions" class="prose-link">{{ text('browse_world') }}</Link></p>
                 </div>
+            </div>
+            <div v-if="jurisdictions.length" class="civ-form frame-card-foot">
+                <label class="field">
+                    <span class="field-label">{{ text('residence_shortcut') }}</span>
+                    <select id="commons-residence" class="select" value="" @change="switchJurisdiction($event.target.value)">
+                        <option value="">{{ text('choose_residence') }}</option>
+                        <option v-for="j in jurisdictions" :key="j.id" :value="j.id">{{ j.name }}</option>
+                    </select>
+                </label>
+            </div>
+
+            <template v-if="selectedPlace">
+                <div v-if="roomState === 'waiting_for_government'" class="civ-actions frame-card-foot" role="status">
+                    <span class="civ-note">{{ text('waiting_for_government') }}</span>
+                    <Link :href="`/civic/commons/square?jurisdiction=${encodeURIComponent(jurisdictionId)}`" class="btn btn--secondary btn--sm">{{ text('open_square') }}</Link>
+                </div>
+                <div v-else-if="!reachable" class="civ-actions frame-card-foot" role="status">
+                    <span class="civ-note">{{ text('unavailable') }}</span>
+                    <Link :href="roomHref" preserve-state preserve-scroll class="btn btn--secondary btn--sm">{{ text('retry') }}</Link>
+                </div>
+                <div v-else-if="!roomId" class="civ-actions frame-card-foot" role="status">
+                    <span class="civ-note">{{ text('not_ready') }}</span>
+                    <Link :href="roomHref" preserve-state preserve-scroll class="btn btn--secondary btn--sm">{{ text('retry') }}</Link>
+                </div>
+                <div v-if="!myUserId" class="civ-actions frame-card-foot">
+                    <span class="civ-note">{{ text('guest') }}</span>
+                    <Link href="/login" class="btn btn--primary btn--sm">{{ text('sign_in') }}</Link>
+                </div>
+            </template>
+        </FrameCard>
+
+        <FrameCard v-if="roomId && myUserId" :title="text('invite_title')">
+            <p class="civ-note">{{ text('invite_share', { space: isHalls ? text('space_hall') : text('space_square') }) }}</p>
+            <div class="civ-actions frame-card-foot">
                 <InviteButton
                     :spec="{ kind: 'call', jurisdiction_id: jurisdictionId, space: isHalls ? 'halls' : 'square' }"
                     :label="text('invite_friend')"
                 />
             </div>
-        </Card>
+        </FrameCard>
 
         <CallChatLayout :room="roomId">
         <template #call>
@@ -177,46 +188,38 @@ useLiveRoom({
             :display-names="displayNames"
             :title="selectedPlace?.name || ''"
             :chat-key="isHalls ? null : 'commons:' + jurisdictionId"
-            class="mb-4"
         />
         </template>
         <template #chat>
 
-        <Card v-if="roomId" class="mb-4">
-            <div class="flex items-center justify-between mb-3">
-                <h3 class="text-base font-semibold">{{ text('timeline') }}</h3>
-            </div>
-
+        <FrameCard v-if="roomId" :title="text('timeline')">
             <TranslateNote v-if="myUserId" :key="`trb-${roomId}`" kind="room" :source="roomId" />
-            <p v-if="messages.length === 0" class="text-sm text-gray-300 py-6 text-center">
-                {{ reachable ? text('no_messages') : text('no_messages_offline') }}
-            </p>
-
-            <ul v-else class="space-y-3">
-                <li v-for="m in messages" :key="m.event_id" class="border-b last:border-0 pb-3">
-                    <div class="flex items-center gap-2 text-sm">
-                        <span class="font-medium">{{ senderLabel(m.sender) }}</span>
-                        <StatusBadge v-if="m.seat" tone="info">{{ m.seat }}</StatusBadge>
-                        <span v-if="mine(m)" class="text-xs text-gray-300">{{ text('you') }}</span>
-                    </div>
-                    <p class="mt-1 whitespace-pre-wrap">{{ m.body }}</p>
+            <EmptyState v-if="messages.length === 0" icon="message-square" :title="reachable ? text('no_messages') : text('no_messages_offline')" />
+            <ul v-else class="frame-list mc-messages">
+                <li v-for="m in messages" :key="m.event_id">
+                    <p class="civ-actions mc-who">
+                        <span class="frame-row-t">{{ senderLabel(m.sender) }}</span>
+                        <CivicChip v-if="m.seat" tone="info" icon="landmark">{{ m.seat }}</CivicChip>
+                        <CivicChip v-if="mine(m)" tone="muted" icon="user">{{ text('you') }}</CivicChip>
+                    </p>
+                    <p class="mc-body">{{ m.body }}</p>
                     <TranslateControl v-if="myUserId && m.body && !mine(m)" kind="room" :source="roomId" :message="m.event_id" :text="m.body" />
-                    <div v-if="isHalls && mine(m)" class="mt-1">
-                        <Btn size="sm" variant="ghost" @click="fileTestimony(m)">{{ text('file_testimony') }}</Btn>
+                    <div v-if="isHalls && mine(m)" class="civ-actions">
+                        <button type="button" class="btn btn--ghost btn--sm" @click="fileTestimony(m)">{{ text('file_testimony') }}</button>
                     </div>
                 </li>
             </ul>
-        </Card>
+        </FrameCard>
 
-        <Card as="section" v-if="roomId && myUserId" :title="text('post_to_commons')">
-            <form @submit.prevent="submit" class="space-y-3">
+        <FrameCard v-if="roomId && myUserId" :title="text('post_to_commons')">
+            <form class="civ-form" @submit.prevent="submit">
                 <Field :label="text('message_label')" :error="compose.errors.body">
                     <template #control="{ id, invalid, describedBy }">
                         <textarea
                             :id="id"
                             v-model="compose.body"
                             rows="3"
-                            class="form-textarea w-full"
+                            class="field-input"
                             maxlength="20000"
                             :placeholder="text('compose_placeholder')"
                             :aria-invalid="invalid ? 'true' : undefined"
@@ -224,16 +227,20 @@ useLiveRoom({
                         ></textarea>
                     </template>
                 </Field>
-                <Btn type="submit" :disabled="compose.processing || !compose.body.trim()">{{ text('post') }}</Btn>
+                <div class="civ-actions">
+                    <button type="submit" class="btn btn--primary" :disabled="compose.processing || !compose.body.trim()">{{ text('post') }}</button>
+                </div>
             </form>
-        </Card>
+        </FrameCard>
         </template>
         </CallChatLayout>
-    </PageScaffold>
+    </CivicPage>
 </template>
 
 <style scoped>
-.commons-context { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin-block-end: 1rem; }
-.commons-context a { display: inline-flex; align-items: center; min-height: 44px; }
-.commons-context a:focus-visible { outline: 2px solid var(--gov-primary); outline-offset: 3px; }
+.mc-messages > li { padding-block: var(--space-3); border-block-start: 1px solid var(--gov-border); min-inline-size: 0; }
+.mc-messages > li:first-child { border-block-start: 0; }
+.mc-who { margin: 0; }
+.mc-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: var(--space-1) 0 0; }
+.civ-form textarea { inline-size: 100%; }
 </style>

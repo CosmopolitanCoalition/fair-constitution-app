@@ -1,8 +1,7 @@
 <script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
- * Economy/Units — the currency and its levers (design contract:
- * mockups/v3/economy/units.html).
+ * Economy/Units — the currency and its levers, in the one frame (CivicPage + FrameCards).
  *
  * Monetary rules remain read-only: each lever moves through the existing
  * legislative process. The report control collects account observations in
@@ -12,15 +11,14 @@ const localeFmt = useLocaleFormat();
  * route, without pretending a screen can do it.
  */
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import WorkTradeNav from '@/Components/Economy/WorkTradeNav.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import Card from '@/Components/Ui/Card.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Stat from '@/Components/Ui/Stat.vue';
-import Banner from '@/Components/Ui/Banner.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { formatMoney, formatWhen as formatWhenRaw } from '@/lib/money.js';
 
 defineOptions({ layout: AppShellV2 });
@@ -28,6 +26,7 @@ const { t, locale } = useI18n();
 const formatWhen = (iso) => formatWhenRaw(iso, locale.value);
 
 const props = defineProps({
+    surface: { type: Object, default: null },
     currency: { type: Object, default: null },
     levers: { type: Array, default: () => [] },
     supply: { type: String, default: null },
@@ -89,155 +88,157 @@ const bounds = (b) => {
     if (b.max !== undefined && b.max !== null) parts.push(t('c_economy.units.bounds_at_most', { max: b.max }));
     return parts.length ? parts.join(', ') : null;
 };
+
+const page = usePage();
+const signedIn = computed(() => !!page.props.auth?.user);
+
+/* The report state as a chip: an icon and a word, never colour alone. */
+const reportChip = computed(() => ({
+    not_started: { tone: 'muted', word: t('c_civic_frame.rd_report_none') },
+    running: { tone: 'info', word: t('c_civic_frame.rd_report_running') },
+    failed: { tone: 'warn', word: t('c_civic_frame.rd_report_failed') },
+    complete: { tone: 'ok', word: t('c_civic_frame.rd_report_done') },
+    completed: { tone: 'ok', word: t('c_civic_frame.rd_report_done') },
+}[reportStatus.value] ?? { tone: 'muted', word: t('c_civic_frame.stage_unknown') }));
+
+/* The stipend cadence is a code word (monthly, quarterly, per_cycle). */
+const CADENCE = {
+    monthly: () => t('c_civic_frame.rd_cadence_monthly'),
+    quarterly: () => t('c_civic_frame.rd_cadence_quarterly'),
+    per_cycle: () => t('c_civic_frame.rd_cadence_per_cycle'),
+};
+const cadenceWord = computed(() => (CADENCE[props.clock?.interval] ? CADENCE[props.clock.interval]() : t('c_civic_frame.stage_unknown')));
 </script>
 
 <template>
-    <PageScaffold :title="t('c_economy.units.title', 'Units & money')">
+    <CivicPage :surface="surface" :title="t('c_economy.units.title', 'Units & money')" :area="t('c_civic_frame.area_money')">
         <template #intro>
             {{ t('c_economy.units.intro', 'Review the currency, its recorded rules and the latest completed money report.') }}
         </template>
-        <WorkTradeNav />
+        <template #actions>
+            <a href="/economy/treasury" class="btn btn--ghost btn--sm">{{ t('c_economy.treasury.title', 'Public finance') }}</a>
+        </template>
 
-        <Banner v-if="!currency" tone="info" :title="t('c_economy.units.no_currency_title', 'No currency yet')">
-            {{ t('c_economy.units.no_currency_body', 'This world\'s root legislature hasn\'t defined one.') }}
-        </Banner>
+        <FrameCard v-if="!currency" :title="t('c_economy.units.the_currency', 'The currency')">
+            <EmptyState icon="info" :title="t('c_economy.units.no_currency_title', 'No currency yet')" :body="t('c_economy.units.no_currency_body', 'This world\'s root legislature hasn\'t defined one.')" />
+        </FrameCard>
 
-        <Card v-else as="section" :title="t('c_economy.units.the_currency', 'The currency')">
-            <div class="econ-stats">
+        <FrameCard v-else :title="t('c_economy.units.the_currency', 'The currency')">
+            <div class="un-stats">
                 <Stat :value="currency.name" :label="t('c_economy.units.stat_name', 'Name')" />
                 <Stat :value="currency.code" :label="t('c_economy.units.stat_code', 'Code')" />
                 <Stat :value="currency.symbol" :label="t('c_economy.units.stat_symbol', 'Symbol')" />
                 <Stat :value="supply === null ? t('c_economy.units.not_reported_yet', 'Not reported yet') : formatMoney(supply, currency)" :label="t('c_economy.units.stat_issued_supply', 'Issued supply in latest report')" accent />
             </div>
-            <p class="econ-note">
+            <p class="civ-note frame-card-foot">
                 {{ t('c_economy.units.precision_note', { precision: currency.precision }) }}
             </p>
-            <p class="econ-note">
+            <p v-if="currency.unit_kind || issuer" class="civ-note">
                 <template v-if="currency.unit_kind">{{ t('c_economy.units.unit_kind', { kind: currency.unit_kind }) }}</template>
                 <template v-if="issuer">{{ t('c_economy.units.issued_by', { issuer: issuer }) }}</template>
             </p>
-            <p v-if="clock.next_run" class="econ-note">
-                {{ t('c_economy.units.clock_note', { interval: clock.interval, when: formatWhen(clock.next_run) }) }}
+            <p v-if="clock.next_run" class="civ-note">
+                {{ t('c_economy.units.clock_note', { interval: cadenceWord, when: formatWhen(clock.next_run) }) }}
             </p>
-        </Card>
+        </FrameCard>
 
-        <Card v-if="currency" as="section" :title="t('c_economy.units.subdivisions_title', 'Subdivisions — the measurement-standards power')">
-            <p class="econ-desc">
+        <FrameCard v-if="currency" :title="t('c_economy.units.subdivisions_title', 'Subdivisions — the measurement-standards power')">
+            <p class="civ-note">
                 {{ t('c_economy.units.subdivisions_desc', 'How the unit divides is the legislature\'s to define, the same way weights and measures are. A named subdivision is a display convention on the same ledger — never a second currency.') }}
             </p>
-            <ul v-if="currency.subdivisions?.length" class="econ-list">
-                <li v-for="s in currency.subdivisions" :key="s.name ?? s">
-                    <template v-if="s.name">
-                        <strong>{{ s.name }}</strong>
-                        <span class="econ-note"> {{ t('c_economy.units.subdivision_ratio', { ratio: s.per ?? s.ratio ?? '', unit: currency.name }) }}</span>
-                    </template>
-                    <template v-else>{{ s }}</template>
+            <ul v-if="currency.subdivisions?.length" class="frame-list">
+                <li v-for="s in currency.subdivisions" :key="s.name ?? s" class="frame-row">
+                    <span class="frame-row-main">
+                        <template v-if="s.name">
+                            <span class="frame-row-t">{{ s.name }}</span>
+                            <span class="frame-row-s">{{ t('c_economy.units.subdivision_ratio', { ratio: s.per ?? s.ratio ?? '', unit: currency.name }) }}</span>
+                        </template>
+                        <span v-else class="frame-row-t">{{ s }}</span>
+                    </span>
                 </li>
             </ul>
-            <p v-else class="econ-note">
+            <p v-else class="civ-note">
                 {{ t('c_economy.units.no_subdivisions', { unit: currency.name }) }}
             </p>
-            <p v-if="currency.worth_basis" class="econ-note">
+            <p v-if="currency.worth_basis" class="civ-note">
                 {{ t('c_economy.units.worth_basis', { basis: currency.worth_basis }) }}
             </p>
-        </Card>
+        </FrameCard>
 
-        <Card as="section" :title="t('c_economy.units.rates_title', 'Rates')">
-            <div class="econ-stats">
+        <FrameCard :title="t('c_economy.units.rates_title', 'Rates')">
+            <div class="un-stats">
                 <Stat :value="asPercent(issuance_rate_bps)" :label="t('c_economy.units.stat_new_money', 'New money each period')" />
                 <Stat :value="asPercent(inflation_target_bps)" :label="t('c_economy.units.stat_inflation', 'Inflation aimed at')" />
             </div>
-            <p class="econ-note">
+            <p class="civ-note frame-card-foot">
                 {{ t('c_economy.units.rates_note', 'Both are targets a legislature sets, not forces of nature. Either can be changed by an act, within bounds it cannot exceed.') }}
             </p>
-        </Card>
+        </FrameCard>
 
-        <Card v-if="currency" as="section" :title="t('c_economy.units.report_title', 'Money report')">
-            <p v-if="reportStatus === 'not_started'" role="status">{{ t('c_economy.units.report_not_started', 'No report has been collected yet.') }}</p>
+        <FrameCard v-if="currency" :title="t('c_economy.units.report_title', 'Money report')">
+            <p><CivicChip :tone="reportChip.tone">{{ reportChip.word }}</CivicChip></p>
+            <p v-if="reportStatus === 'not_started'" class="civ-note" role="status">{{ t('c_economy.units.report_not_started', 'No report has been collected yet.') }}</p>
             <p v-else-if="reportStatus === 'running'" role="status" aria-live="polite">{{ phases[report.phase] ?? t('c_economy.units.collecting_report', 'Collecting the report') }} · {{ t('c_economy.units.records_processed', { count: localeFmt.number(Number(report.rows ?? 0)) }) }}</p>
             <p v-else-if="reportStatus === 'failed'" role="alert">{{ t('c_economy.units.collection_stopped', 'Collection stopped. Resume to continue from the last saved step.') }}</p>
-            <p v-if="report?.completed_at" class="econ-note">{{ t('c_economy.units.collected_from', { from: formatWhen(report.started_at), to: formatWhen(report.completed_at) }) }}</p>
-            <button type="button" class="report-refresh" :disabled="requesting || reportStatus === 'running'" @click="refreshReport">{{ requesting ? t('c_economy.units.requesting', 'Requesting…') : reportStatus === 'running' ? t('c_economy.units.collecting', 'Collecting…') : reportStatus === 'failed' ? t('c_economy.units.resume_report', 'Resume report') : telemetry ? t('c_economy.units.refresh_report', 'Refresh report') : t('c_economy.units.collect_report', 'Collect report') }}</button>
-            <p class="econ-desc">
+            <p v-if="report?.completed_at" class="civ-note">{{ t('c_economy.units.collected_from', { from: formatWhen(report.started_at), to: formatWhen(report.completed_at) }) }}</p>
+            <div class="civ-actions frame-card-foot">
+                <button type="button" class="btn btn--secondary" :disabled="!signedIn || requesting || reportStatus === 'running'" @click="refreshReport">{{ requesting ? t('c_economy.units.requesting', 'Requesting…') : reportStatus === 'running' ? t('c_economy.units.collecting', 'Collecting…') : reportStatus === 'failed' ? t('c_economy.units.resume_report', 'Resume report') : telemetry ? t('c_economy.units.refresh_report', 'Refresh report') : t('c_economy.units.collect_report', 'Collect report') }}</button>
+                <span v-if="!signedIn" class="civ-note">{{ t('c_civic_frame.rd_report_who_may') }}</span>
+            </div>
+            <p class="civ-note">
                 {{ t('c_economy.units.report_desc', 'These figures describe accounts. Balances are collected over time while transactions can continue; they are not an instant ledger reconciliation. The report does not change money or rates.') }}
             </p>
-            <div v-if="telemetry" class="econ-stats">
+            <div v-if="telemetry" class="un-stats frame-card-foot">
                 <Stat :value="formatMoney(telemetry.in_circulation, currency)" :label="t('c_economy.units.stat_in_wallets', 'In wallets')" accent />
                 <Stat :value="formatMoney(telemetry.treasury_held, currency)" :label="t('c_economy.units.stat_in_treasuries', 'In treasuries')" />
                 <Stat :value="String(telemetry.funded_wallets) + ' / ' + String(telemetry.wallets)" :label="t('c_economy.units.stat_wallets_funded', 'Wallets funded / total')" />
                 <Stat :value="telemetry.top_decile_share_pct ? telemetry.top_decile_share_pct + '%' : '—'" :label="t('c_economy.units.stat_top_tenth', 'Held by the top tenth')" />
                 <Stat :value="telemetry.velocity_30d ? telemetry.velocity_30d + '×' : '—'" :label="t('c_economy.units.stat_turned_over', 'Turned over (30 days)')" />
             </div>
-            <p class="econ-note">{{ t('c_economy.units.telemetry_note', 'The top tenth uses the funded balances collected for this report. Turnover uses recorded transfers in the 30 days ending when collection began. No account holder or location is disclosed.') }}</p>
-        </Card>
+            <p class="civ-note">{{ t('c_economy.units.telemetry_note', 'The top tenth uses the funded balances collected for this report. Turnover uses recorded transfers in the 30 days ending when collection began. No account holder or location is disclosed.') }}</p>
+        </FrameCard>
 
-        <Card as="section" :title="t('c_economy.units.levers_title', 'The levers')">
-            <p class="econ-note">
+        <FrameCard :title="t('c_economy.units.levers_title', 'The levers')">
+            <p class="civ-note">
                 {{ t('c_economy.units.levers_note', 'Each of these can be changed only by a passed act, recorded publicly, and only within the bounds shown. There is no way to set one directly — not for an operator, not for an administrator, not from this page.') }}
             </p>
-
-            <ul v-if="levers.length" class="lever-list">
-                <li v-for="l in levers" :key="l.key" class="lever">
-                    <div class="lever-head">
-                        <span class="lever-label">{{ l.label }}</span>
-                        <span class="lever-value">{{ showValue(l.value) }}</span>
-                    </div>
-                    <p class="lever-meta">
-                        <StatusBadge v-if="l.dual_door">{{ t('c_economy.units.needs_act', 'Needs an act') }}</StatusBadge>
-                        <span v-if="bounds(l.bounds)">{{ bounds(l.bounds) }}</span>
-                        <span v-if="citation(l.citation)" class="lever-cite">{{ citation(l.citation) }}</span>
-                        <span v-if="actLabel(l.enacting_act)" class="lever-act">{{ t('c_economy.units.set_by', { act: actLabel(l.enacting_act) }) }}</span>
-                        <span v-else class="lever-act lever-act--default">{{ t('c_economy.units.constitutional_default', 'at its constitutional default') }}</span>
-                    </p>
+            <ul v-if="levers.length" class="frame-list">
+                <li v-for="l in levers" :key="l.key" class="frame-row lever">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ l.label }}</span>
+                        <span class="frame-row-s lever-meta">
+                            <span v-if="bounds(l.bounds)">{{ bounds(l.bounds) }}</span>
+                            <span v-if="citation(l.citation)" class="lever-cite">{{ citation(l.citation) }}</span>
+                            <span v-if="actLabel(l.enacting_act)" class="lever-act">{{ t('c_economy.units.set_by', { act: actLabel(l.enacting_act) }) }}</span>
+                            <span v-else class="lever-act lever-act--default">{{ t('c_economy.units.constitutional_default', 'at its constitutional default') }}</span>
+                        </span>
+                    </span>
+                    <span class="frame-row-end">
+                        <CivicChip v-if="l.dual_door" tone="info" icon="lock">{{ t('c_economy.units.needs_act', 'Needs an act') }}</CivicChip>
+                        <strong class="lever-value">{{ showValue(l.value) }}</strong>
+                    </span>
                 </li>
             </ul>
-            <p v-else class="econ-note">{{ t('c_economy.units.no_levers', 'No monetary levers are defined in this world.') }}</p>
-        </Card>
-    </PageScaffold>
+            <EmptyState v-else icon="info" :title="t('c_economy.units.no_levers', 'No monetary levers are defined in this world.')" />
+        </FrameCard>
+    </CivicPage>
 </template>
 
 <style scoped>
-.report-refresh { min-block-size: 44px; padding: .5rem 1rem; border: 1px solid var(--gov-accent); border-radius: .4rem; background: var(--gov-surface); color: var(--gov-accent); }
-.report-refresh:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }
-.econ-stats {
+.un-stats {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-4);
 }
-.econ-note {
-    font-size: 0.875rem;
-    color: var(--gov-text-muted);
-}
-.lever-list {
-    list-style: none;
-    margin: var(--space-3) 0 0;
-    padding: 0;
-}
-.lever {
-    padding-block: var(--space-3);
-    border-block-start: 1px solid var(--gov-border);
-}
-.lever-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-}
-.lever-label {
-    font-weight: 600;
-}
+.lever { flex-wrap: wrap; }
 .lever-value {
     font-family: var(--font-mono, ui-monospace, monospace);
+    overflow-wrap: anywhere;
 }
 .lever-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: center;
-    margin: var(--space-2) 0 0;
-    font-size: 0.8125rem;
-    color: var(--gov-text-muted);
+    gap: var(--space-1) var(--space-3);
 }
 .lever-cite {
     font-family: var(--font-mono, ui-monospace, monospace);

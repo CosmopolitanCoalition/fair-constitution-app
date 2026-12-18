@@ -1,23 +1,26 @@
 <script setup>
 /**
- * Learn/Lesson — a module's lesson + comprehension check (contract
- * mockups/v3/learn/lesson.html; K-2, ruling A5).
+ * Learn/Lesson — a module's lesson + comprehension check (K-2, ruling A5), in the one frame.
  *
  * ⚠ THE DELIBERATE BREAK FROM THE MOCKUP: lesson.html ships the answer
  * index to the browser (`lesson.check.answer`) — that shortcut is pinned
  * OUT (EducationAnswerKeySecrecyTest). Here the browser holds prompts and
  * choices only; grading is a POST, a wrong answer gets the explain text,
  * and the correct choice is never revealed by a fail. Retakes unlimited.
+ *
+ * The page reads as an interactive walk: where this lesson sits in its track
+ * (a step line when every earlier lesson is done, so "done" is never claimed
+ * for a skipped lesson), the film, the numbered steps, then the check.
  */
 import { computed, reactive, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import Banner from '@/Components/Ui/Banner.vue';
-import Card from '@/Components/Ui/Card.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Icon from '@/Components/Ui/Icon.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import MultiTrackVideoPlayer from '@/Components/Media/MultiTrackVideoPlayer.vue';
 import { lessonContentFor } from '@/composables/lessonContent.js';
 
@@ -74,26 +77,62 @@ const submit = () => {
     }, { preserveScroll: true });
 };
 
-const next = computed(() => {
-    const i = props.modules.findIndex((m) => m.key === props.module.key);
-    return i >= 0 ? props.modules[i + 1] ?? null : null;
-});
+const index = computed(() => props.modules.findIndex((m) => m.key === props.module.key));
+const next = computed(() => (index.value >= 0 ? props.modules[index.value + 1] ?? null : null));
+const doneCount = computed(() => props.modules.filter((m) => m.completed).length);
+
+/* The step line shows only when it is true: every lesson before this one is done, and the
+   track is short enough to read as one line. Otherwise the rows below carry each state. */
+const trackSteps = computed(() => props.modules.map((m) => ({ key: m.key, label: t(m.title) })));
+const stepsHonest = computed(() =>
+    props.modules.length >= 2 && props.modules.length <= 7 && index.value >= 0
+    && props.modules.slice(0, index.value).every((m) => m.completed));
+const trackFinished = computed(() => props.modules.length > 0 && doneCount.value === props.modules.length);
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t(module.title)">
+    <CivicPage :surface="surface" :title="t(module.title)" :area="t('c_civic_frame.area_learning')">
         <template #intro>
-            <Link href="/learn">{{ t('c_learn.ui.back_to_learn') }}</Link>
-            · <span class="citation">{{ t(track.title) }}</span>
+            <span class="citation">{{ t(track.title) }}</span>
+            <template v-if="index >= 0 && modules.length"> · {{ t('c_learn.ui.step_of', { step: index + 1, total: modules.length }) }}</template>
+            <template v-if="module.minutes"> · {{ module.minutes }} {{ t('c_learn.ui.minutes') }}</template>
         </template>
 
-        <Banner v-if="required" tone="warn">{{ t('c_learn.ui.required_banner') }}</Banner>
-        <StatusBadge v-if="module.completed" tone="success">{{ t('c_learn.ui.completed') }}</StatusBadge>
+        <p v-if="required || module.completed" class="civ-actions" role="status">
+            <CivicChip v-if="required" tone="warn" icon="alert-triangle">{{ t('c_civic_frame.rb_lesson_required') }}</CivicChip>
+            <CivicChip v-if="module.completed" tone="ok" icon="check">{{ t('c_learn.ui.completed') }}</CivicChip>
+        </p>
+        <p v-if="required" class="civ-note">{{ t('c_learn.ui.required_banner') }}</p>
+
+        <FrameCard v-if="modules.length > 1" :title="t('c_civic_frame.rb_lesson_track')">
+            <p>
+                <CivicChip v-if="trackFinished" tone="ok" icon="check">{{ t('c_civic_frame.rb_learn_track_done') }}</CivicChip>
+                <CivicChip v-else tone="info" icon="list-checks">{{ t('c_civic_frame.rb_learn_progress', { done: doneCount, total: modules.length }) }}</CivicChip>
+            </p>
+            <div v-if="stepsHonest" class="civ-scroll lesson-steps">
+                <CivicSteps :steps="trackSteps" :current="module.key" :finished="trackFinished" :label="t(track.title)" />
+            </div>
+            <ul class="frame-list">
+                <li v-for="(m, i) in modules" :key="m.key">
+                    <Link :href="`/learn/${track.key}/${m.key}`" class="frame-row" :aria-current="m.key === module.key ? 'page' : undefined">
+                        <span class="civ-row-mark" aria-hidden="true">{{ i + 1 }}</span>
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ t(m.title) }}</span>
+                            <span v-if="m.minutes" class="frame-row-s">{{ m.minutes }} {{ t('c_learn.ui.minutes') }}</span>
+                        </span>
+                        <span class="frame-row-end">
+                            <CivicChip v-if="m.key === module.key" tone="info" icon="arrow-right">{{ t('c_civic_frame.rb_lesson_here') }}</CivicChip>
+                            <CivicChip v-if="m.completed" tone="ok" icon="check">{{ t('c_learn.ui.completed') }}</CivicChip>
+                        </span>
+                    </Link>
+                </li>
+            </ul>
+        </FrameCard>
 
         <!-- LE-3: the lesson's library film, above the authored steps. The
              player carries its own poster and caption/error repairs. The note
              appears only when the demo fallback stands in for this surface. -->
-        <section v-if="video" class="stack">
+        <FrameCard v-if="video" :title="t('c_civic_frame.rb_lesson_film')">
             <MultiTrackVideoPlayer
                 :key="video.id"
                 :video="video"
@@ -102,67 +141,92 @@ const next = computed(() => {
                 :server-prefs="videoPrefs"
                 :prefs-endpoint="prefsEndpoint"
             />
-            <p v-if="videoIsDefault" class="gloss">{{ t('c_learn.ui.lesson_video_demo_note', 'This lesson uses the demo recording; a lesson-specific video is planned.') }}</p>
-        </section>
+            <p v-if="videoIsDefault" class="civ-note frame-card-foot">{{ t('c_learn.ui.lesson_video_demo_note', 'This lesson uses the demo recording; a lesson-specific video is planned.') }}</p>
+        </FrameCard>
 
-        <section v-if="lesson" class="stack" aria-labelledby="lesson-h">
-            <h2 id="lesson-h">{{ t('c_learn.ui.lesson_heading', 'Before you begin') }}</h2>
+        <FrameCard v-if="lesson" :title="t('c_learn.ui.lesson_heading', 'Before you begin')">
             <p>{{ t(lesson.learn) }}</p>
-            <ol class="stack">
-                <li v-for="step in lesson.steps" :key="step.do">
-                    <strong>{{ t(step.do) }}</strong>
-                    <p>{{ t(step.detail) }}</p>
-                    <small v-if="step.cite" class="citation">{{ step.cite }}</small>
+            <ol class="frame-list lesson-walk">
+                <li v-for="(step, i) in lesson.steps" :key="step.do" class="frame-row">
+                    <span class="civ-row-mark" aria-hidden="true">{{ i + 1 }}</span>
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t(step.do) }}</span>
+                        <span class="lesson-detail">{{ t(step.detail) }}</span>
+                        <small v-if="step.cite" class="frame-row-s citation">{{ step.cite }}</small>
+                    </span>
                 </li>
             </ol>
-            <p v-if="lesson.why">{{ t(lesson.why) }}</p>
-        </section>
+            <p v-if="lesson.why" class="frame-card-foot">{{ t(lesson.why) }}</p>
+        </FrameCard>
 
-        <section aria-labelledby="check-h" class="stack">
-            <h2 id="check-h">{{ t('c_learn.ui.check_heading') }}</h2>
-            <p class="gloss">{{ t('c_learn.ui.check_intro') }}</p>
+        <FrameCard :title="t('c_learn.ui.check_heading')">
+            <p class="civ-note">{{ t('c_learn.ui.check_intro') }}</p>
 
-            <Banner v-if="result" :tone="result.passed ? 'success' : 'warn'">
-                {{ result.passed ? t('c_learn.ui.passed') : t('c_learn.ui.failed') }}
-                ({{ t('c_learn.ui.score') }}: {{ result.score_pct }}%)
-            </Banner>
+            <p v-if="result" class="civ-actions" role="status">
+                <CivicChip :tone="result.passed ? 'ok' : 'warn'">{{ result.passed ? t('c_learn.ui.passed') : t('c_learn.ui.failed') }}</CivicChip>
+                <span>{{ t('c_learn.ui.score') }}: {{ result.score_pct }}%</span>
+            </p>
 
-            <Card v-for="q in questions" :key="q.key">
-                <p><strong>{{ t(q.prompt) }}</strong></p>
-                <div class="stack" role="radiogroup" :aria-label="t(q.prompt)">
-                    <label v-for="(choiceKey, opt) in q.choices" :key="opt" class="lesson-row">
+            <fieldset v-for="(q, qi) in questions" :key="q.key" class="lesson-q">
+                <legend><span class="civ-note">{{ qi + 1 }} / {{ questions.length }}</span> <strong>{{ t(q.prompt) }}</strong></legend>
+                <div class="civ-form" role="radiogroup" :aria-label="t(q.prompt)">
+                    <label v-for="(choiceKey, opt) in q.choices" :key="opt" class="lesson-choice">
                         <input
                             v-model="chosen[q.key]"
                             type="radio"
                             :name="`q-${q.key}`"
                             :value="opt"
                         >
-                        {{ t(choiceKey) }}
+                        <span>{{ t(choiceKey) }}</span>
                     </label>
                 </div>
                 <!-- Explain-on-fail: teaching prose for a missed question.
                      The correct choice is never marked — that would be the
                      answer key by another door. -->
-                <Banner v-if="result && result.explain[q.key]" tone="info">
-                    {{ t(result.explain[q.key]) }}
-                </Banner>
-            </Card>
+                <p v-if="result && result.explain[q.key]" class="civ-actions lesson-explain">
+                    <CivicChip tone="info">{{ t('c_civic_frame.rb_lesson_explain') }}</CivicChip>
+                    <span>{{ t(result.explain[q.key]) }}</span>
+                </p>
+            </fieldset>
 
-            <p v-if="!signedIn" class="gloss">{{ t('c_learn.ui.sign_in_to_complete') }}</p>
-            <p v-else>
-                <button class="btn btn--primary" :disabled="!allAnswered" @click="submit">
-                    {{ result && !result.passed ? t('c_learn.ui.retake') : t('c_learn.ui.submit_answers') }}
-                </button>
-            </p>
-        </section>
+            <div class="civ-actions frame-card-foot">
+                <template v-if="!signedIn">
+                    <Link href="/login" class="btn btn--secondary">{{ t('c_civic_frame.rb_lesson_sign_in') }}</Link>
+                    <p class="civ-note">{{ t('c_learn.ui.sign_in_to_complete') }}</p>
+                </template>
+                <template v-else>
+                    <button type="button" class="btn btn--primary" :disabled="!allAnswered" @click="submit">
+                        {{ result && !result.passed ? t('c_learn.ui.retake') : t('c_learn.ui.submit_answers') }}
+                    </button>
+                    <p v-if="!allAnswered && questions.length" class="civ-note">{{ t('c_civic_frame.rb_lesson_answer_all') }}</p>
+                </template>
+            </div>
+        </FrameCard>
 
-        <section v-if="next" aria-labelledby="next-h" class="stack">
-            <h2 id="next-h">{{ t('c_learn.ui.up_next', 'Up next') }}</h2>
-            <p>
-                <Link :href="`/learn/${track.key}/${next.key}`" class="btn">
-                    {{ t(next.title) }} <Icon name="arrow-right" size="sm" />
-                </Link>
-            </p>
-        </section>
-    </PageScaffold>
+        <FrameCard v-if="next" :title="t('c_learn.ui.up_next', 'Up next')">
+            <ul class="frame-list">
+                <li>
+                    <Link :href="`/learn/${track.key}/${next.key}`" class="frame-row">
+                        <span class="civ-row-mark" aria-hidden="true">{{ index + 2 }}</span>
+                        <span class="frame-row-main"><span class="frame-row-t">{{ t(next.title) }}</span></span>
+                        <Icon name="arrow-right" size="sm" class="civ-row-chev" />
+                    </Link>
+                </li>
+            </ul>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.lesson-steps { margin-block-end: var(--space-3); }
+.lesson-walk > li.frame-row { align-items: flex-start; }
+.lesson-detail { overflow-wrap: anywhere; }
+.lesson-q { border: 0; border-block-start: 1px solid var(--gov-border); margin: 0; padding: var(--space-3) 0 0; min-inline-size: 0; }
+.lesson-q + .lesson-q { margin-block-start: var(--space-3); }
+.lesson-q legend { padding: 0; margin-block-end: var(--space-2); overflow-wrap: anywhere; }
+.lesson-choice { display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--frame-target, 2.75rem);
+    padding: var(--space-2) var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-md); cursor: pointer; overflow-wrap: anywhere; }
+.lesson-choice:has(input:checked) { border-color: var(--gov-gold); }
+.lesson-choice input { flex: none; inline-size: 1.25rem; block-size: 1.25rem; }
+.lesson-explain { margin-block-start: var(--space-2); }
+</style>

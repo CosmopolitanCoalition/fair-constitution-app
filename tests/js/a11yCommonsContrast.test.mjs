@@ -72,26 +72,25 @@ test('VoiceControls status and device-picker text uses the passing token', () =>
     assert.match(src, /gap-3 text-xs text-gray-300"/, 'device-picker container uses text-gray-300');
 });
 
-test('the muted commons text uses the passing text-gray-300 token', () => {
+test('the muted commons text uses the community kit tokens', () => {
+    // Redesign pin (lane R4d, 2026-12-18): the commons page moved onto the
+    // community kit. Muted text is .civ-note (var(--gov-fg-muted), a token
+    // that passes on every theme), the empty list is the shared EmptyState and
+    // the "you" tag is a CivicChip with an icon and a word.
     const src = read(COMMONS);
-    // invite_share paragraph, no_messages paragraph, and the "you" tag.
-    assert.match(src, /<p class="text-sm text-gray-300">/, 'invite_share uses text-gray-300');
-    assert.match(src, /class="text-sm text-gray-300 py-6 text-center"/, 'no_messages uses text-gray-300');
-    assert.match(src, /<span v-if="mine\(m\)" class="text-xs text-gray-300">/, 'the "you" tag uses text-gray-300');
+    assert.match(src, /<p class="civ-note">\{\{ text\('invite_share'/, 'invite_share uses civ-note');
+    assert.match(src, /<EmptyState v-if="messages\.length === 0"/, 'no_messages uses the shared empty state');
+    assert.match(src, /<CivicChip v-if="mine\(m\)" tone="muted" icon="user">/, 'the "you" tag is a chip with an icon');
 });
 
-test('every in-text banner link on the commons component opts into the underline', () => {
-    // Banner.vue renders its slot inside a <div>, so a bare <Link> (an <a>
-    // with no class) is not reached by the :where(p,li,...) auto-underline
-    // rule and needs class="prose-link" (W-0337). The scoped data-v-bd45e66f
-    // on these <a> confirms they are authored in this component.
+test('every banner action on the commons component is a button, not a bare in-text link', () => {
+    // Redesign pin (lane R4d, 2026-12-18): the banner links are now buttons
+    // (.btn), so they sit outside running text and need no underline. No bare
+    // <Link> without a class remains.
     const src = read(COMMONS);
-    assert.match(src, /text\('open_square'\)[\s\S]{0,40}/, 'open_square link present');
-    assert.ok(src.includes('encodeURIComponent(jurisdictionId)}`" class="prose-link">{{ text(\'open_square\') }}</Link>'), 'open_square link opts in');
-    assert.ok(src.includes('<Link :href="roomHref" preserve-state preserve-scroll class="prose-link">{{ text(\'retry\') }}</Link>'), 'retry links opt in');
-    assert.equal((src.match(/preserve-state preserve-scroll class="prose-link">\{\{ text\('retry'\) \}\}/g) || []).length, 2, 'both retry banner links opt in');
-    assert.ok(src.includes('<Link href="/login" class="prose-link">{{ text(\'sign_in\') }}</Link>'), 'sign_in link opts in');
-    // No bare in-text banner link remains.
+    assert.ok(src.includes('encodeURIComponent(jurisdictionId)}`" class="btn btn--secondary btn--sm">{{ text(\'open_square\') }}</Link>'), 'open_square is a button');
+    assert.equal((src.match(/preserve-state preserve-scroll class="btn btn--secondary btn--sm">\{\{ text\('retry'\) \}\}/g) || []).length, 2, 'both retry actions are buttons');
+    assert.ok(src.includes('<Link href="/login" class="btn btn--primary btn--sm">{{ text(\'sign_in\') }}</Link>'), 'sign_in is a button');
     assert.ok(!/<Link href="\/login">/.test(src), 'no bare sign_in link remains');
     assert.ok(!/preserve-scroll>\{\{ text\('retry'\) \}\}/.test(src), 'no bare retry link remains');
 });

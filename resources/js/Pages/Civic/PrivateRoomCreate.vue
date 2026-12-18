@@ -10,11 +10,12 @@
  * on the inbox). This is the same, honest arrival mechanism every private room uses. There is also
  * no persisted DM-vs-group kind — one field (a name) creates the room either way.
  */
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import Card from '@/Components/Ui/Card.vue';
-import Btn from '@/Components/Ui/Btn.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 
@@ -27,22 +28,22 @@ const form = useForm({ name: '' });
 function start() {
     form.post('/civic/rooms');
 }
+
+/* The path of a new conversation: name it, start it, share the link. */
+const steps = [
+    { key: 'name', label: t('c_civic_frame.rb_prc_step_name') },
+    { key: 'start', label: t('c_civic_frame.rb_prc_step_start') },
+    { key: 'share', label: t('c_civic_frame.rb_prc_step_share') },
+];
 </script>
 
 <template>
-    <Head :title="t('places.message_new.title', 'New message')" />
+    <CivicPage :title="t('places.message_new.title', 'New message')" :area="t('c_community.messages', 'Messages')">
+        <template #intro>{{ t('places.message_new.intro', 'Message one person directly, or start a group with a few. Either way it is just a conversation — talk, files, voice, and video.') }}</template>
 
-    <div class="stack" style="gap: var(--space-4)">
-        <header>
-            <p class="eyebrow">{{ t('places.message_new.eyebrow', 'People, together · start a conversation') }}</p>
-            <h1>{{ t('places.message_new.title', 'New message') }}</h1>
-            <p class="page-intro">
-                {{ t('places.message_new.intro', 'Message one person directly, or start a group with a few. Either way it is just a conversation — talk, files, voice, and video.') }}
-            </p>
-        </header>
-
-        <Card as="section">
-            <form class="stack" style="gap: var(--space-4)" @submit.prevent="start">
+        <FrameCard :title="t('places.message_new.name_label', 'Name this conversation')">
+            <div class="civ-scroll prc-steps"><CivicSteps :steps="steps" current="name" :label="t('places.message_new.title', 'New message')" /></div>
+            <form class="civ-form" @submit.prevent="start">
                 <Field
                     :label="t('places.message_new.name_label', 'Name this conversation')"
                     :hint="t('places.message_new.name_hint', 'A friendly label so you can find it later — direct or group, one field starts it.')"
@@ -54,7 +55,6 @@ function start() {
                             v-model="form.name"
                             type="text"
                             class="field-input"
-                            style="inline-size: 100%"
                             maxlength="200"
                             :placeholder="t('places.message_new.name_placeholder', 'e.g. Saturday crew — or a friend’s name for a direct message')"
                             :aria-invalid="invalid ? 'true' : undefined"
@@ -63,30 +63,28 @@ function start() {
                     </template>
                 </Field>
 
-                <div class="cluster" style="gap: var(--space-3)">
-                    <Btn type="submit" variant="primary" :disabled="form.processing || !form.name.trim()">
+                <div class="civ-actions">
+                    <button type="submit" class="btn btn--primary" :disabled="form.processing || !form.name.trim()">
                         <Icon name="message-square" size="sm" /> {{ t('places.message_new.submit', 'Start the conversation') }}
-                    </Btn>
+                    </button>
                     <Link href="/civic/rooms" class="btn btn--ghost">{{ t('places.message_new.cancel', 'Cancel') }}</Link>
                 </div>
             </form>
-        </Card>
+        </FrameCard>
 
-        <div class="lr-note">
-            <div><Icon name="user" size="sm" /></div>
-            <div>
-                <strong style="color: var(--gov-fg)">{{ t('places.message_new.note_link_title', 'You add people with a link, not by searching for them.') }}</strong>
-                {{ t('places.message_new.note_link_body', 'Names here are pseudonymous and there is no directory to look anyone up in — so once the conversation exists, you share a private invite link and whoever opens it lands inside. Nobody can be added without a link they chose to open.') }}
-            </div>
-        </div>
+        <FrameCard :title="t('places.message_new.note_link_title', 'You add people with a link, not by searching for them.')">
+            <p class="civ-note">{{ t('places.message_new.note_link_body', 'Names here are pseudonymous and there is no directory to look anyone up in — so once the conversation exists, you share a private invite link and whoever opens it lands inside. Nobody can be added without a link they chose to open.') }}</p>
+        </FrameCard>
 
-        <div class="lr-note">
-            <div><Icon name="shield" size="sm" /></div>
-            <div>
-                <strong style="color: var(--gov-fg)">{{ t('places.message_new.note_temp_title', 'A group message is temporary and private.') }}</strong>
+        <FrameCard :title="t('places.message_new.note_temp_title', 'A group message is temporary and private.')">
+            <p class="civ-note">
                 {{ t('places.message_new.note_temp_body', 'It grants no governance power, and it is private like a ballot — only the people in it can read it. When everyone leaves, it is gone. If a group wants to last, it can become an') }}
-                <Link href="/organizations" class="underline">{{ t('places.message_new.organization', 'organization') }}</Link>{{ t('places.message_new.note_temp_tail', ' — but it never has to.') }}
-            </div>
-        </div>
-    </div>
+                <Link href="/organizations" class="prose-link">{{ t('places.message_new.organization', 'organization') }}</Link>{{ t('places.message_new.note_temp_tail', ' — but it never has to.') }}
+            </p>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.prc-steps { margin-block-end: var(--space-4); }
+</style>

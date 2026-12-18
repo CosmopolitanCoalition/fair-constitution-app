@@ -9,18 +9,19 @@ const localeFmt = useLocaleFormat();
  * newest first); door two is the hardened layer (changes only by a public
  * release passing every constitutional check).
  *
- * The mockup's "Try a proposed value" pre-vote validator is deliberately
- * NOT built this phase — Phase-7 follow-up (it belongs with the bill-flow
- * validation surfaces, which already run the same bounds check server-side).
+ * "Try a proposed value" is a client-side pre-vote hint against the shipped
+ * bounds; the authoritative check runs server-side when the bill is filed.
  */
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import Card from '@/Components/Ui/Card.vue';
-import DataTable from '@/Components/Ui/DataTable.vue';
-import HardenedChip from '@/Components/Ui/HardenedChip.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import { settingLabel } from '@/lib/referenceLabels.js';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -44,14 +45,6 @@ const HARDENED_RULES = computed(() => [
     t('c_system.amendments.rule_cgc_ip', 'Common-good-corporation intellectual property perpetually public domain'),
 ]);
 
-const ledgerColumns = computed(() => [
-    { key: 'applied_at', label: t('c_system.amendments.col_when', 'When') },
-    { key: 'where', label: t('c_system.amendments.col_where', 'Where') },
-    { key: 'setting_key', label: t('c_system.amendments.col_setting', 'Setting'), mono: true },
-    { key: 'change', label: t('c_system.amendments.col_old_new', 'Old → new') },
-    { key: 'act_number', label: t('c_system.amendments.col_act', 'Act'), mono: true },
-]);
-
 const RATIFICATION_ROWS = computed(() => [
     {
         change: t('c_system.amendments.ratify_within_change', 'Amendable setting within bounds'),
@@ -70,11 +63,8 @@ const RATIFICATION_ROWS = computed(() => [
     },
 ]);
 
-const ratificationColumns = computed(() => [
-    { key: 'change', label: t('c_system.amendments.col_change', 'Change') },
-    { key: 'threshold', label: t('c_system.amendments.col_threshold', 'Threshold') },
-    { key: 'basis', label: t('c_system.amendments.col_basis', 'Basis'), mono: true },
-]);
+/* A setting reads as its plain name, never its storage key. */
+const settingName = (key) => settingLabel(key, { translate: (k, fallback) => t(k, fallback) });
 
 function dateOf(iso) {
     return iso ? localeFmt.date(new Date(iso)) : '—';
@@ -82,7 +72,7 @@ function dateOf(iso) {
 
 function valueOf(value) {
     if (value === null || value === undefined) return '—';
-    if (typeof value === 'boolean') return value ? 'true' : 'false';
+    if (typeof value === 'boolean') return value ? t('c_civic_frame.rc_am_yes') : t('c_civic_frame.rc_am_no');
     return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 
@@ -159,230 +149,144 @@ const checkResult = computed(() => {
 </script>
 
 <template>
-    <PageScaffold :surface="surface">
+    <CivicPage :surface="surface">
         <template #intro>
             {{ t('c_system.amendments.intro', 'The constitution changes through exactly two doors. The settings it leaves open move by ordinary legislative acts, inside locked bounds. The locked core itself (the hardened layer) moves only by a new release of the software, made in the open with every constitutional check passing publicly. Nothing changes silently, and nothing changes any other way.') }}
         </template>
-
-        <p>
-            <a href="https://cosmopolitancoalition.org/cosmopolitan-template/">
-                {{ t('c_system.amendments.template_link_a', 'Read the Template —') }} <em>{{ t('c_system.amendments.template_link_title', 'A Fair Constitution') }}</em> {{ t('c_system.amendments.template_link_b', '(Cosmopolitan Template) →') }}
-            </a>
-        </p>
+        <template #actions>
+            <a href="https://cosmopolitancoalition.org/cosmopolitan-template/" class="btn btn--ghost" rel="noopener">{{ t('c_civic_frame.rc_am_template') }}</a>
+            <Link href="/legislature/settings" class="btn btn--ghost">{{ t('c_system.amendments.settings_register_link', 'settings register') }}</Link>
+        </template>
+        <template #about>
+            <p>
+                {{ t('c_system.amendments.about', 'This screen shows the two ways the constitution can change — the settings door runs through the amendable setting change and the ordinary bill flow, and every change is sealed in the audit chain. Amendable settings are scoped per jurisdiction; ratification climbs the nesting chain through constituent supermajorities. In engineering terms, the hardened layer is a set of protected files guarded by the constitutional test suite — a release deploys only when the full suite passes.') }}
+            </p>
+            <p>
+                {{ t('c_system.amendments.floor_gloss', 'Supermajority, glossed: the share of every seated member — vacant seats still count in the denominator until refilled — so absence can never lower the bar.') }}
+            </p>
+        </template>
 
         <!-- ============================ current values =================== -->
-        <Card as="section" :title="t('c_system.amendments.current_title', 'Current amendable values')">
-            <p class="cc-small">
-                {{ t('c_system.amendments.current_body_a', 'What every amendable setting is set to right now at the instance root, with the hardened range it must stay inside, and the act that last changed it. Values are scoped per jurisdiction — this is the instance-wide snapshot; the full inheritance-aware register is on the') }}
-                <Link href="/legislature/settings">{{ t('c_system.amendments.settings_register_link', 'settings register') }}</Link>.
-            </p>
+        <FrameCard :title="t('c_system.amendments.current_title', 'Current amendable values')">
+            <p class="civ-note">{{ t('c_civic_frame.rc_am_current_note') }}</p>
 
-            <div v-if="settings.length" class="value-grid">
-                <div v-for="s in settings" :key="s.key" class="value-tile">
-                    <div class="value-tile__key" data-no-i18n>{{ s.key }}</div>
-                    <div class="value-tile__value" data-no-i18n>{{ valueOf(s.value) }}</div>
-                    <div class="value-tile__range" data-no-i18n>range: {{ rangeLabel(s.bounds) }}</div>
-                    <div class="value-tile__basis citation" data-no-i18n>{{ s.basis }}</div>
-                    <div v-if="s.enacted_by" class="value-tile__act cc-small">
-                        <Link v-if="s.enacted_by.href" :href="s.enacted_by.href" data-no-i18n>
-                            {{ s.enacted_by.act_number ?? 'act' }}
-                        </Link>
-                        <span data-no-i18n> · {{ dateOf(s.enacted_by.effective_at) }}</span>
+            <ul v-if="settings.length" class="frame-list frame-card-foot">
+                <li v-for="s in settings" :key="s.key">
+                    <div class="frame-row am-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ settingName(s.key) }}</span>
+                            <span class="frame-row-s">{{ t('c_civic_frame.rc_am_range', { range: rangeLabel(s.bounds) }) }}<template v-if="s.basis"> · <span data-no-i18n>{{ s.basis }}</span></template></span>
+                            <span class="frame-row-s">
+                                <template v-if="s.enacted_by">
+                                    <Link v-if="s.enacted_by.href" :href="s.enacted_by.href" class="prose-link">{{ s.enacted_by.act_number ?? t('c_civic_frame.rc_am_act') }}</Link>
+                                    <span v-else>{{ s.enacted_by.act_number ?? t('c_civic_frame.rc_am_act') }}</span>
+                                    · <span data-no-i18n>{{ dateOf(s.enacted_by.effective_at) }}</span>
+                                </template>
+                                <template v-else>{{ t('c_system.amendments.founding_value', 'founding value — unamended') }}</template>
+                            </span>
+                        </span>
+                        <span class="frame-row-end am-value" data-no-i18n>{{ valueOf(s.value) }}</span>
                     </div>
-                    <div v-else class="value-tile__act cc-small gloss">{{ t('c_system.amendments.founding_value', 'founding value — unamended') }}</div>
-                </div>
-            </div>
-            <p v-else class="cc-small gloss">{{ t('c_system.amendments.no_settings', 'No amendable settings resolved yet.') }}</p>
+                </li>
+            </ul>
+            <EmptyState v-else icon="sliders" :title="t('c_system.amendments.no_settings', 'No amendable settings resolved yet.')" />
 
             <!-- ==================== try a proposed value ================= -->
-            <div v-if="checkable.length" class="checker">
-                <h4 class="checker__title">{{ t('c_system.amendments.try_title', 'Try a proposed value') }}</h4>
-                <p class="cc-small gloss">
-                    {{ t('c_system.amendments.try_body', 'A pre-vote hint only. The engine runs the same bounds check server-side when the amendment bill is filed — this screen enacts nothing.') }}
-                </p>
-                <div class="checker__controls">
-                    <label class="checker__field">
-                        <span class="cc-small">{{ t('c_system.amendments.field_setting', 'Setting') }}</span>
-                        <select v-model="selectedKey" data-no-i18n>
-                            <option v-for="s in checkable" :key="s.key" :value="s.key">{{ s.key }}</option>
+            <div v-if="checkable.length" class="civ-form frame-card-foot">
+                <h3 class="am-sub">{{ t('c_system.amendments.try_title', 'Try a proposed value') }}</h3>
+                <p class="civ-note">{{ t('c_system.amendments.try_body', 'A pre-vote hint only. The engine runs the same bounds check server-side when the amendment bill is filed — this screen enacts nothing.') }}</p>
+                <div class="am-check">
+                    <div class="field">
+                        <label class="field-label" for="am-setting">{{ t('c_system.amendments.field_setting', 'Setting') }}</label>
+                        <select id="am-setting" v-model="selectedKey" class="select">
+                            <option v-for="s in checkable" :key="s.key" :value="s.key">{{ settingName(s.key) }}</option>
                         </select>
-                    </label>
-                    <label class="checker__field">
-                        <span class="cc-small">{{ t('c_system.amendments.field_proposed', 'Proposed value') }}</span>
-                        <input v-model="proposed" type="text" data-no-i18n
-                            :placeholder="rangeLabel(selectedSetting?.bounds)" />
-                    </label>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="am-proposed">{{ t('c_system.amendments.field_proposed', 'Proposed value') }}</label>
+                        <input id="am-proposed" v-model="proposed" class="field-input" type="text" :placeholder="rangeLabel(selectedSetting?.bounds)" />
+                    </div>
                 </div>
-                <p v-if="checkResult" class="checker__result" :class="checkResult.ok ? 'is-ok' : 'is-bad'"
-                    data-no-i18n>
-                    {{ checkResult.ok ? '✓ ' : '✗ ' }}{{ checkResult.message }}
+                <p v-if="checkResult" role="status">
+                    <CivicChip :tone="checkResult.ok ? 'ok' : 'bad'">{{ checkResult.ok ? t('c_civic_frame.rc_am_check_ok') : t('c_civic_frame.rc_am_check_bad') }}</CivicChip>
+                    {{ checkResult.message }}
                 </p>
             </div>
-        </Card>
+        </FrameCard>
 
-        <div class="grid-2">
+        <div class="civ-split">
             <!-- ================================ door one ================== -->
-            <Card as="section" :title="t('c_system.amendments.door_one_title', 'Door one — amendable variables')">
-                <p class="cc-small">
+            <FrameCard :title="t('c_system.amendments.door_one_title', 'Door one — amendable variables')">
+                <p class="civ-note">
                     {{ t('c_system.amendments.door_one_body', 'Settings the constitution leaves to each jurisdiction, changed by a valid legislative act (an amendable setting change) through the ordinary bill flow. The engine blocks out-of-range values before the vote is even scheduled. Every applied change lands here, on the live ledger — appended, never edited.') }}
                 </p>
-                <DataTable
-                    v-if="changes.length"
-                    :columns="ledgerColumns"
-                    :rows="changes"
-                    row-key="id"
-                    :caption="t('c_system.amendments.ledger_caption', 'Applied amendable-setting changes, newest first')"
-                >
-                    <template #cell-applied_at="{ row }">
-                        <span data-no-i18n>{{ dateOf(row.applied_at) }}</span>
-                    </template>
-                    <template #cell-setting_key="{ row }">
-                        <span data-no-i18n>{{ row.setting_key }}</span>
-                    </template>
-                    <template #cell-change="{ row }">
-                        <span data-no-i18n>{{ valueOf(row.old_value) }} → {{ valueOf(row.new_value) }}</span>
-                    </template>
-                    <template #cell-act_number="{ row }">
-                        <Link v-if="row.bill_href" :href="row.bill_href" data-no-i18n>
-                            {{ row.act_number ?? 'act' }}
-                        </Link>
-                        <span v-else data-no-i18n>{{ row.act_number ?? '—' }}</span>
-                    </template>
-                </DataTable>
-                <p v-else class="cc-small gloss">
-                    {{ t('c_system.amendments.no_amendments', 'No amendments yet — every change will appear here, appended, never edited.') }}
-                </p>
-            </Card>
+                <h3 class="am-sub frame-card-foot">{{ t('c_system.amendments.ledger_caption', 'Applied amendable-setting changes, newest first') }}</h3>
+                <ul v-if="changes.length" class="frame-list">
+                    <li v-for="row in changes" :key="row.id">
+                        <div class="frame-row am-row">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ settingName(row.setting_key) }}</span>
+                                <span class="frame-row-s"><span data-no-i18n>{{ valueOf(row.old_value) }} → {{ valueOf(row.new_value) }}</span> · {{ row.where }} · <span data-no-i18n>{{ dateOf(row.applied_at) }}</span></span>
+                            </span>
+                            <span class="frame-row-end">
+                                <Link v-if="row.bill_href" :href="row.bill_href" class="btn btn--ghost btn--sm">{{ row.act_number ?? t('c_civic_frame.rc_am_act') }}</Link>
+                                <span v-else-if="row.act_number" class="civ-note" data-no-i18n>{{ row.act_number }}</span>
+                            </span>
+                        </div>
+                    </li>
+                </ul>
+                <EmptyState v-else icon="file-text" :title="t('c_system.amendments.no_amendments', 'No amendments yet — every change will appear here, appended, never edited.')" />
+            </FrameCard>
 
             <!-- ================================ door two ================== -->
-            <Card as="section" :title="t('c_system.amendments.door_two_title', 'Door two — the hardened layer')">
-                <p class="cc-small">
+            <FrameCard :title="t('c_system.amendments.door_two_title', 'Door two — the hardened layer')">
+                <p class="civ-note">
                     {{ t('c_system.amendments.door_two_body_a', 'Mechanics no act, admin panel, or office can touch. A change here is a new release of the software that must pass every automated constitutional check before it ships —') }} <strong>{{ t('c_system.amendments.door_two_body_strong', 'softening exists only through this door') }}</strong>{{ t('c_system.amendments.door_two_body_b', ', in the open, with the change and its checks on the public record.') }}
                 </p>
-                <div class="stack" style="gap: var(--space-2)">
-                    <HardenedChip v-for="(rule, ri) in HARDENED_RULES" :key="ri">{{ rule }}</HardenedChip>
-                </div>
-                <p class="citation" style="margin-block-start: var(--space-4)">
-                    <Link href="/system/audit-chain">{{ t('c_system.amendments.releases_sealed', 'Releases are sealed in the audit chain') }}</Link>
+                <ul class="frame-list frame-card-foot">
+                    <li v-for="(rule, ri) in HARDENED_RULES" :key="ri">
+                        <div class="frame-row">
+                            <span class="civ-row-mark" aria-hidden="true"><Icon name="lock" size="sm" /></span>
+                            <span class="frame-row-main"><span class="frame-row-t">{{ rule }}</span></span>
+                        </div>
+                    </li>
+                </ul>
+                <p class="civ-note frame-card-foot">
+                    <Link href="/system/audit-chain" class="prose-link">{{ t('c_system.amendments.releases_sealed', 'Releases are sealed in the audit chain') }}</Link>
                 </p>
-            </Card>
+            </FrameCard>
         </div>
 
         <!-- ==================================== the floor ================ -->
-        <Card as="section" :title="t('c_system.amendments.floor_title', 'The supermajority floor')">
+        <FrameCard :title="t('c_system.amendments.floor_title', 'The supermajority floor')">
             <p>
                 {{ t('c_system.amendments.floor_body_a', 'The supermajority fraction is amendable, but its definition has a hardened floor: no redefinition may produce a threshold below') }} <strong>{{ t('c_system.amendments.floor_majority_plus', 'majority + 1') }}</strong> {{ t('c_system.amendments.floor_body_b', 'of all serving members. The default is two thirds, computed as') }}
                 <code data-no-i18n>ceil(serving_members × 2/3)</code> {{ t('c_system.amendments.floor_body_c', '— against members') }}
                 <em>{{ t('c_system.amendments.floor_serving', 'serving') }}</em>{{ t('c_system.amendments.floor_body_d', ', never members present.') }}
             </p>
-            <p class="gloss">
-                {{ t('c_system.amendments.floor_gloss', 'Supermajority, glossed: the share of every seated member — vacant seats still count in the denominator until refilled — so absence can never lower the bar.') }}
-            </p>
-        </Card>
+        </FrameCard>
 
         <!-- ==================================== ratification ============= -->
-        <Card as="section" :title="t('c_system.amendments.ratify_title', 'Ratification thresholds')">
-            <DataTable
-                :columns="ratificationColumns"
-                :rows="RATIFICATION_ROWS"
-                :caption="t('c_system.amendments.ratify_caption', 'Ratification thresholds by kind of change')"
-            />
-        </Card>
-
-        <template #about>
-            <p>
-                {{ t('c_system.amendments.about', 'This screen shows the two ways the constitution can change — the settings door runs through the amendable setting change and the ordinary bill flow, and every change is sealed in the audit chain. Amendable settings are scoped per jurisdiction; ratification climbs the nesting chain through constituent supermajorities. In engineering terms, the hardened layer is a set of protected files guarded by the constitutional test suite — a release deploys only when the full suite passes.') }}
-            </p>
-        </template>
-    </PageScaffold>
+        <FrameCard :title="t('c_system.amendments.ratify_title', 'Ratification thresholds')">
+            <ul class="frame-list">
+                <li v-for="(row, ri) in RATIFICATION_ROWS" :key="ri">
+                    <div class="frame-row am-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ row.change }}</span>
+                            <span class="frame-row-s">{{ row.threshold }}</span>
+                        </span>
+                        <span class="frame-row-end"><CivicChip tone="muted" icon="scale">{{ row.basis }}</CivicChip></span>
+                    </div>
+                </li>
+            </ul>
+        </FrameCard>
+    </CivicPage>
 </template>
 
 <style scoped>
-.value-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    gap: var(--space-2);
-    margin-block: var(--space-3);
-}
-
-.value-tile {
-    border: 1px solid var(--gov-border);
-    border-radius: var(--radius-md);
-    background: var(--gov-surface-subtle);
-    padding: var(--space-2) var(--space-3);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.value-tile__key {
-    font-size: 0.8rem;
-    color: var(--gov-fg-muted);
-    word-break: break-word;
-}
-
-.value-tile__value {
-    font-size: 1.35rem;
-    font-weight: 600;
-    color: var(--gov-fg-strong);
-}
-
-.value-tile__range {
-    font-size: 0.8rem;
-    color: var(--gov-fg-muted);
-}
-
-.value-tile__act {
-    margin-block-start: 2px;
-}
-
-.checker {
-    margin-block-start: var(--space-4);
-    padding-block-start: var(--space-3);
-    border-top: 1px solid var(--gov-border);
-}
-
-.checker__title {
-    margin: 0 0 var(--space-1);
-}
-
-.checker__controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-block: var(--space-2);
-}
-
-.checker__field {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 12rem;
-    flex: 1 1 12rem;
-}
-
-.checker__field select,
-.checker__field input {
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--gov-border);
-    border-radius: var(--radius-sm);
-    background: var(--gov-surface);
-    color: var(--gov-fg);
-}
-
-.checker__result {
-    margin-block-start: var(--space-1);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-sm);
-    border-left: 3px solid var(--gov-border);
-    background: var(--gov-surface-subtle);
-}
-
-.checker__result.is-ok {
-    border-left-color: var(--gov-primary);
-}
-
-.checker__result.is-bad {
-    border-left-color: var(--danger);
-}
+.am-row { flex-wrap: wrap; align-items: flex-start; }
+.am-row .frame-row-main { flex: 1 1 16rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.am-value { font-size: var(--text-xl); font-weight: 700; overflow-wrap: anywhere; }
+.am-sub { margin: 0; font-size: var(--text-base); }
+.am-check { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 </style>

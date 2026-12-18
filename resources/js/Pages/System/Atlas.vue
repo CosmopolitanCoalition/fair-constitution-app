@@ -25,16 +25,20 @@ const localeFmt = useLocaleFormat();
  *     map opt-in, which is a privacy preference on the viewer's own record —
  *     no vote, no seat, no advantage (ATLAS_DESIGN §5).
  *
- * Reach ships LIVE here, unlike the mockup, which marked it `planned` before
- * legitimacy_snapshots existed — §4 calls the reach card the spine and the
- * snapshots are built. Only the economy and people cards render `planned`
- * (operator ruling 2026-07-29, Q4 option (a)).
+ * Reach ships LIVE here — §4 calls the reach card the spine and the
+ * snapshots are built. The economy and people cards are not counted by the
+ * nightly rollup yet (operator ruling 2026-07-29, Q4 option (a)); they say so
+ * in plain words instead of showing a row of gaps.
  */
 import { computed, reactive, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Banner from '@/Components/Ui/Banner.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 
 defineOptions({ layout: AppShellV2 });
@@ -197,8 +201,11 @@ const NODE_TONES = computed(() => ({
 }));
 
 function nodeTone(status) {
-    return NODE_TONES.value[status] ?? { tone: 'info', label: status || t('c_system.atlas.node_unknown', 'unknown') };
+    return NODE_TONES.value[status] ?? { tone: 'info', label: t('c_system.atlas.node_unknown', 'unknown') };
 }
+/* The node state as a chip: an icon and a word, never colour alone. */
+const CHIP_OF = { live: { tone: 'ok', icon: 'check' }, wait: { tone: 'warn', icon: 'clock' }, info: { tone: 'info', icon: 'info' }, closed: { tone: 'muted', icon: 'minus' } };
+const nodeChip = (status) => ({ ...(CHIP_OF[nodeTone(status).tone] ?? CHIP_OF.info), label: nodeTone(status).label });
 
 function nodeTitle(n) {
     return [
@@ -502,47 +509,38 @@ const heroStats = computed(() => {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_system.atlas.page_title', 'The Atlas')">
+    <CivicPage :surface="surface" :title="t('c_system.atlas.page_title', 'The Atlas')">
         <template #intro>
             {{ t('c_system.atlas.intro', 'One screen for the whole game: a living map of every node, place, organization, and willing resident — and the vital signs of representation, justice, the economy, and the mesh. The health of the world, and of everyone playing it.') }}
         </template>
 
         <!-- Honest posture. A synthetic world never masquerades as a live civilization. -->
-        <div v-if="instance.synthetic" class="banner banner--demo">
-            <div>
-                <span class="banner-title">{{ t('c_system.atlas.simulated_title', 'A simulated world.') }}</span>
-                {{ instance.label || t('c_system.atlas.simulated_body', 'These are the vital signs of a demonstration instance, not a live civilization.') }}
-            </div>
-        </div>
+        <Banner v-if="instance.synthetic" tone="info" :title="t('c_system.atlas.simulated_title', 'A simulated world.')">
+            {{ instance.label || t('c_system.atlas.simulated_body', 'These are the vital signs of a demonstration instance, not a live civilization.') }}
+        </Banner>
+        <Banner v-if="!generatedAt" tone="info" icon="info" :title="t('c_system.atlas.no_rollup_title', 'No rollup yet.')">
+            {{ t('c_system.atlas.no_rollup_body', 'The nightly world snapshot has not run on this instance, so the vital signs read as gaps rather than zeros.') }}
+        </Banner>
 
-        <div class="atlas-hero-stats">
-            <div
-                v-for="s in heroStats"
-                :key="s.label"
-                class="stat atlas-hero-stat"
-                :class="s.tone ? `atlas-hero-stat--${s.tone}` : null"
-            >
-                <span class="stat-number">{{ s.n }}</span>
-                <span class="stat-label">{{ s.label }}</span>
-            </div>
-        </div>
+        <FrameCard :title="t('c_civic_frame.rc_at_now')">
+            <dl class="civ-stats">
+                <div v-for="s in heroStats" :key="s.label"><dt>{{ s.label }}</dt><dd>{{ s.n }}</dd></div>
+            </dl>
+            <p v-if="generatedAt" class="civ-note frame-card-foot">
+                {{ t('c_system.atlas.rollup_footer', 'Vital signs from the nightly world rollup · {when}. The Atlas reads a snapshot, never a live count of the world.', { named: { when: generatedAt } }) }}
+            </p>
+        </FrameCard>
 
         <!-- ── the living map ──────────────────────────────────────────── -->
-        <section class="card atlas-map-card" aria-labelledby="atlas-map-h">
-            <div class="cluster" style="justify-content: space-between; align-items: flex-start; gap: var(--space-3)">
-                <div>
-                    <span class="eyebrow" id="atlas-map-h"><Icon name="globe" size="sm" /> {{ t('c_system.atlas.living_map', 'The living map') }}</span>
-                    <p class="gloss" style="margin: var(--space-1) 0 0">
-                        {{ t('c_system.atlas.living_map_gloss', 'Every node, place, organization, and opt-in resident on one Earth. Approximate positions only — this is orientation, not surveillance.') }}
-                    </p>
-                </div>
-                <span v-if="mesh.nodes != null" class="pill pill--live">
-                    <span class="dotlive" aria-hidden="true"></span>
-                    {{ t('c_system.atlas.nodes_alive_of', '{alive} of {total} nodes alive', { named: { alive: dash(mesh.alive), total: dash(mesh.nodes) } }) }}
-                </span>
-            </div>
+        <FrameCard :title="t('c_system.atlas.living_map', 'The living map')">
+            <p class="civ-note">
+                {{ t('c_system.atlas.living_map_gloss', 'Every node, place, organization, and opt-in resident on one Earth. Approximate positions only — this is orientation, not surveillance.') }}
+            </p>
+            <p v-if="mesh.nodes != null" class="frame-card-foot">
+                <CivicChip tone="ok" icon="globe">{{ t('c_system.atlas.nodes_alive_of', '{alive} of {total} nodes alive', { named: { alive: dash(mesh.alive), total: dash(mesh.nodes) } }) }}</CivicChip>
+            </p>
 
-            <div class="atlas-controls cluster" role="group" :aria-label="t('c_system.atlas.map_layers_label', 'Map layers')">
+            <div class="atlas-controls civ-actions frame-card-foot" role="group" :aria-label="t('c_system.atlas.map_layers_label', 'Map layers')">
                 <button
                     v-for="ly in LAYERS"
                     :key="ly.key"
@@ -560,7 +558,7 @@ const heroStats = computed(() => {
             </div>
 
             <div
-                class="atlas-map-wrap"
+                class="atlas-map-wrap frame-card-foot"
                 :class="{
                     'atlas-map-wrap--hide-nodes': !layerOn.nodes,
                     'atlas-map-wrap--hide-people': !layerOn.people,
@@ -657,57 +655,51 @@ const heroStats = computed(() => {
                     </g>
                 </svg>
             </div>
+            <p class="civ-note frame-card-foot">
+                {{ t('c_system.atlas.land_note', 'Land is a simplified outline drawn for orientation. Positions are city-level and approximate.') }}
+            </p>
 
-            <div
-                class="cluster"
-                style="justify-content: space-between; gap: var(--space-3); margin-block-start: var(--space-2)"
-            >
-                <p class="citation" style="margin: 0">
-                    {{ t('c_system.atlas.land_note', 'Land is a simplified outline drawn for orientation. Positions are city-level and approximate.') }}
-                </p>
+            <div class="civ-actions frame-card-foot">
                 <button
                     type="button"
-                    class="btn btn--primary btn--sm"
+                    class="btn btn--primary"
                     :disabled="!optIn.available || optInBusy"
                     @click="putMeOnTheMap"
                 >
                     <Icon name="map-pin" size="sm" />
                     {{ optIn.on ? t('c_personal.atb_atlas_take_off') : t('c_system.atlas.optin_off', 'Put yourself on the map') }}
                 </button>
+                <span role="status" class="civ-note">{{ optInSaid || (!optIn.available ? optIn.note : '') }}</span>
             </div>
-            <p role="status" class="gloss" style="margin: var(--space-1) 0 0">
-                {{ optInSaid || (!optIn.available ? optIn.note : '') }}
+            <p class="civ-note frame-card-foot">
+                <CivicChip tone="info" icon="lock">{{ t('c_system.atlas.optin_approx', 'Opt-in & approximate.') }}</CivicChip> {{ privacy.note }}
             </p>
-
-            <div class="banner banner--info" style="margin-block-start: var(--space-3)">
-                <Icon name="lock" size="sm" />
-                <div><strong>{{ t('c_system.atlas.optin_approx', 'Opt-in & approximate.') }}</strong> {{ privacy.note }}</div>
-            </div>
-        </section>
+        </FrameCard>
 
         <!-- ── vital signs ────────────────────────────────────────────── -->
-        <h2 class="atlas-section-h">{{ t('c_system.atlas.vital_signs', 'Vital signs') }}</h2>
+        <h2 class="civ-section-title">{{ t('c_system.atlas.vital_signs', 'Vital signs') }}</h2>
 
-        <div class="grid-2 atlas-grid">
-            <section v-for="d in domains" :key="d.key" class="card atlas-domain">
-                <div class="card-title atlas-domain-head">
-                    <h3 class="eyebrow" :style="{ color: `var(--${d.accent})` }">
+        <div class="civ-split">
+            <section v-for="d in domains" :key="d.key" class="frame-card atlas-domain" :aria-labelledby="`atlas-d-${d.key}`">
+                <div class="frame-card-head">
+                    <h3 :id="`atlas-d-${d.key}`" class="eyebrow" :style="{ color: `var(--${d.accent})` }">
                         <Icon :name="d.icon" size="sm" /> {{ d.title }}
                     </h3>
-                    <span v-if="d.planned" class="pill pill--planned">{{ t('c_system.atlas.planned', 'Planned') }}</span>
+                    <CivicChip v-if="d.planned" tone="muted" icon="clock">{{ t('c_civic_frame.rc_at_not_counted') }}</CivicChip>
                 </div>
 
-                <p v-if="d.lead" class="gloss atlas-domain-lead">{{ d.lead }}</p>
+                <p v-if="d.lead" class="civ-note">{{ d.lead }}</p>
 
-                <div class="stat-tiles atlas-tiles">
+                <p v-if="d.planned" class="civ-note frame-card-foot">{{ t('c_civic_frame.rc_at_not_counted_body') }}</p>
+                <div v-else class="stat-tiles atlas-tiles">
                     <div
-                        v-for="t in d.tiles"
-                        :key="t.label"
+                        v-for="tile in d.tiles"
+                        :key="tile.label"
                         class="stat-tile"
-                        :class="t.tone ? `atlas-tile--${t.tone}` : null"
+                        :class="tile.tone ? `atlas-tile--${tile.tone}` : null"
                     >
-                        <span class="n">{{ t.n }}</span>
-                        <span class="atlas-tile-l">{{ t.label }}</span>
+                        <span class="n">{{ tile.n }}</span>
+                        <span class="atlas-tile-l">{{ tile.label }}</span>
                     </div>
                 </div>
 
@@ -733,7 +725,7 @@ const heroStats = computed(() => {
                     </div>
 
                     <div class="atlas-reach-side">
-                        <p class="gloss" style="margin: 0 0 var(--space-2)">
+                        <p class="civ-note">
                             {{ t('c_system.atlas.reach_gloss_a', 'Reach is the share of a place that is verified and present. It is a') }}
                             <strong>{{ t('c_system.atlas.reach_gloss_strong', 'display-only transparency gauge — never a governance input') }}</strong>{{ t('c_system.atlas.reach_gloss_b', ', and never a per-person score.') }}
                         </p>
@@ -748,48 +740,28 @@ const heroStats = computed(() => {
                         >
                             <path :d="homeSpark" />
                         </svg>
-                        <p v-else class="gloss" style="margin: 0">
+                        <p v-else class="civ-note">
                             {{ t('c_system.atlas.reach_no_nights', 'Not enough measured nights yet to draw a trend. A withheld night is a gap, never a zero.') }}
                         </p>
 
-                        <p v-if="homeMeasured" class="citation" style="margin: var(--space-1) 0 0">
+                        <p v-if="homeMeasured" class="civ-note">
                             {{ t('c_system.atlas.reach_nights_prefix', '30 nights ·') }} {{ home.provenance }} {{ home.populationYear }}
                         </p>
 
-                        <label
-                            v-if="(reach.places ?? []).length > 1"
-                            class="gloss"
-                            style="display: block; margin-block-start: var(--space-2)"
-                        >
-                            {{ t('c_system.atlas.look_another', 'Look at another place') }}
-                            <select
-                                v-model="placeChoice"
-                                style="margin-inline-start: var(--space-1)"
-                                @change="pickPlace(placeChoice)"
-                            >
+                        <div v-if="(reach.places ?? []).length > 1" class="field">
+                            <label class="field-label" for="atlas-place">{{ t('c_system.atlas.look_another', 'Look at another place') }}</label>
+                            <select id="atlas-place" v-model="placeChoice" class="select" @change="pickPlace(placeChoice)">
                                 <option v-for="p in reach.places" :key="p.id" :value="p.id">{{ p.name }}</option>
                             </select>
-                        </label>
+                        </div>
                     </div>
-                </div>
-
-                <div v-if="d.key === 'mesh' && mesh.health" class="atlas-mesh-health">
-                    <span class="health-line">
-                        <span class="health-dot" :class="`health-dot--${mesh.health}`"></span>
-                        {{ t('c_system.atlas.health_label', 'Health:') }} <strong>{{ mesh.health }}</strong>
-                        <template v-if="mesh.lastSync"> {{ t('c_system.atlas.last_compared', '· everyone last compared notes {when}', { named: { when: mesh.lastSync } }) }}</template>
-                    </span>
                 </div>
             </section>
         </div>
 
         <!-- ── growth ─────────────────────────────────────────────────── -->
-        <section class="card atlas-trends" aria-labelledby="atlas-trends-h">
-            <div class="card-title">
-                <span class="eyebrow" id="atlas-trends-h"><Icon name="bar-chart" size="sm" /> {{ t('c_system.atlas.growth_title', 'Growth — the last year') }}</span>
-            </div>
-
-            <div class="grid-2">
+        <FrameCard :title="t('c_system.atlas.growth_title', 'Growth — the last year')">
+            <div class="civ-split">
                 <div v-for="row in trendRows" :key="row.key" class="atlas-trend">
                     <div class="atlas-trend-top">
                         <span class="atlas-trend-label">{{ row.label }}</span>
@@ -812,41 +784,33 @@ const heroStats = computed(() => {
                     </svg>
                 </div>
             </div>
-
-            <p class="lr-note" style="margin-block-start: var(--space-3)">
-                <Icon name="info" size="sm" />
-                <span>
-                    {{ t('c_system.atlas.growth_note', 'Growth and reach are shown to celebrate participation and keep the network honest — never as a lever on anyone’s rights.') }}
-                </span>
+            <p class="civ-note frame-card-foot">
+                {{ t('c_system.atlas.growth_note', 'Growth and reach are shown to celebrate participation and keep the network honest — never as a lever on anyone’s rights.') }}
             </p>
-        </section>
+        </FrameCard>
 
         <!-- ── what needs people ──────────────────────────────────────── -->
-        <section v-if="ctas.length" class="card atlas-ctas" aria-labelledby="atlas-ctas-h">
-            <div class="card-title">
-                <span class="eyebrow" id="atlas-ctas-h"><Icon name="bell" size="sm" /> {{ t('c_system.atlas.needs_people', 'What needs people right now') }}</span>
-            </div>
-            <ul class="atlas-cta-list">
-                <li v-for="(c, i) in ctas" :key="i" class="atlas-cta" :class="`atlas-cta--${c.tone}`">
-                    <Icon :name="c.icon" size="sm" />
-                    <span class="atlas-cta-t">{{ c.text }}</span>
-                    <a class="btn btn--secondary btn--sm" :href="c.href">
-                        {{ c.cta }} <Icon name="arrow-right" size="sm" />
-                    </a>
+        <FrameCard v-if="ctas.length" :title="t('c_system.atlas.needs_people', 'What needs people right now')">
+            <ul class="frame-list">
+                <li v-for="(c, i) in ctas" :key="i">
+                    <div class="frame-row at-row">
+                        <span class="civ-row-mark" aria-hidden="true"><Icon :name="c.icon" size="sm" /></span>
+                        <span class="frame-row-main"><span class="frame-row-t">{{ c.text }}</span></span>
+                        <span class="frame-row-end">
+                            <a class="btn btn--secondary btn--sm" :href="c.href">{{ c.cta }} <Icon name="arrow-right" size="sm" /></a>
+                        </span>
+                    </div>
                 </li>
             </ul>
-        </section>
+        </FrameCard>
 
         <!-- ── nodes & operators ──────────────────────────────────────── -->
-        <section v-if="directory.length" class="card atlas-dir" aria-labelledby="atlas-dir-h">
-            <div class="card-title">
-                <span class="eyebrow" id="atlas-dir-h"><Icon name="globe" size="sm" /> {{ t('c_system.atlas.nodes_operators', 'Nodes & operators') }}</span>
-            </div>
-            <p class="gloss">
+        <FrameCard v-if="directory.length" :title="t('c_system.atlas.nodes_operators', 'Nodes & operators')">
+            <p class="civ-note">
                 {{ t('c_system.atlas.dir_gloss', 'The servers keeping the mesh alive, and the residents who run them. Open an operator to reach their public profile.') }}
             </p>
-            <div class="table-wrap">
-                <table>
+            <div class="civ-scroll frame-card-foot">
+                <table class="at-table">
                     <thead>
                         <tr>
                             <th scope="col">{{ t('c_system.atlas.col_node', 'Node') }}</th>
@@ -861,39 +825,47 @@ const heroStats = computed(() => {
                     </thead>
                     <tbody>
                         <tr v-for="n in directory" :key="n.label">
-                            <td>
-                                <strong style="color: var(--gov-fg)">{{ n.label }}</strong>
-                                <span v-if="n.self" class="badge badge--info">{{ t('c_system.atlas.this_node', 'this node') }}</span>
-                                <span class="citation" style="display: block">{{ n.name }}</span>
+                            <td :data-label="t('c_system.atlas.col_node', 'Node')">
+                                <strong>{{ n.label }}</strong>
+                                <CivicChip v-if="n.self" tone="info" icon="home">{{ t('c_system.atlas.this_node', 'this node') }}</CivicChip>
+                                <span class="civ-note at-block">{{ n.name }}</span>
                             </td>
-                            <td>{{ n.place || '—' }}</td>
-                            <td>
-                                <a v-if="n.operatorHref" :href="n.operatorHref">{{ n.operator }}</a>
+                            <td :data-label="t('c_system.atlas.col_where', 'Where')">{{ n.place || '—' }}</td>
+                            <td :data-label="t('c_system.atlas.col_operator', 'Operator')">
+                                <a v-if="n.operatorHref" :href="n.operatorHref" class="prose-link">{{ n.operator }}</a>
                                 <template v-else>{{ n.operator || '—' }}</template>
                             </td>
-                            <td>
-                                <span class="pill" :class="`pill--${nodeTone(n.status).tone}`">
-                                    {{ nodeTone(n.status).label }}
-                                </span>
+                            <td :data-label="t('c_system.atlas.col_status', 'Status')">
+                                <CivicChip :tone="nodeChip(n.status).tone" :icon="nodeChip(n.status).icon">{{ nodeChip(n.status).label }}</CivicChip>
                             </td>
-                            <td>{{ n.role || '—' }}</td>
-                            <td class="mono">{{ dash(n.residents) }}</td>
-                            <td class="mono">{{ n.uptimePct == null ? '—' : `${n.uptimePct}%` }}</td>
-                            <td class="mono">{{ dash(n.syncSeq) }}</td>
+                            <td :data-label="t('c_system.atlas.col_role', 'Role')">{{ n.role || '—' }}</td>
+                            <td :data-label="t('c_system.atlas.col_residents', 'Residents')" class="mono">{{ dash(n.residents) }}</td>
+                            <td :data-label="t('c_system.atlas.col_uptime', 'Uptime')" class="mono">{{ n.uptimePct == null ? '—' : `${n.uptimePct}%` }}</td>
+                            <td :data-label="t('c_system.atlas.col_sync', 'Sync')" class="mono">{{ dash(n.syncSeq) }}</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
-        </section>
-
-        <p v-if="generatedAt" class="citation">
-            {{ t('c_system.atlas.rollup_footer', 'Vital signs from the nightly world rollup · {when}. The Atlas reads a snapshot, never a live count of the world.', { named: { when: generatedAt } }) }}
-        </p>
-        <div v-else class="banner banner--info">
-            <Icon name="info" size="sm" />
-            <div>
-                <strong>{{ t('c_system.atlas.no_rollup_title', 'No rollup yet.') }}</strong> {{ t('c_system.atlas.no_rollup_body', 'The nightly world snapshot has not run on this instance, so the vital signs read as gaps rather than zeros.') }}
-            </div>
-        </div>
-    </PageScaffold>
+        </FrameCard>
+        <EmptyState v-else icon="globe" :title="t('c_civic_frame.rc_at_no_nodes')" />
+    </CivicPage>
 </template>
+
+<style scoped>
+.atlas-domain { min-inline-size: 0; }
+.atlas-domain .frame-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.atlas-domain .eyebrow { margin: 0; }
+.at-row { flex-wrap: wrap; }
+.at-row .frame-row-main { flex: 1 1 14rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.at-block { display: block; }
+.at-table { inline-size: 100%; border-collapse: collapse; }
+.at-table th, .at-table td { text-align: start; padding: var(--space-2); border-block-end: 1px solid var(--gov-border); vertical-align: top; overflow-wrap: anywhere; }
+/* Phone: each node becomes a stacked block of labelled lines; nothing is cut off. */
+@media (max-width: 40rem) {
+  .at-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .at-table, .at-table tbody, .at-table tr, .at-table td { display: block; inline-size: 100%; }
+  .at-table tr { border-block-end: 1px solid var(--gov-border); padding-block: var(--space-2); }
+  .at-table td { border: 0; padding-block: var(--space-1); }
+  .at-table td::before { content: attr(data-label); display: block; color: var(--gov-fg-muted); font-size: var(--text-sm); }
+}
+</style>

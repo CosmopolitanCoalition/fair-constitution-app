@@ -8,16 +8,16 @@
  * request; it removes nothing — conduct/legal reports feed the
  * constitutional carve-out machinery (the judicial F-SOC-003 path).
  *
- * Deliberately simple — restyled in a later phase.
+ * In the one frame: CivicPage head, the form in a FrameCard (lane R4 kit).
  */
 import { computed, ref as vueRef } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { clearReportDraft, githubReport, saveReportDraft, takeReportDraft } from '@/lib/supportReport';
 
@@ -91,11 +91,17 @@ function submit() {
 </script>
 
 <template>
-    <PageScaffold :title="t('c_front.report.page_title', 'Report a problem')">
-        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
-        <span class="ndp-page" hidden></span>
+    <CivicPage :title="t('c_front.report.page_title', 'Report a problem')" :area="t('c_civic_frame.area_help')">
         <template #intro>
             {{ t('c_front.report.intro', 'Report a problem — a bug, a question, or something that needs review. You get a reference number back so you can follow up.') }}
+        </template>
+        <template v-if="!isGuest" #actions>
+            <Link href="/support/tickets" class="btn btn--ghost">{{ t('c_civic_frame.rc_rp_my_reports') }}</Link>
+        </template>
+        <template #about>
+            <p>
+                {{ t('c_front.report.about', 'Every report is one of six subjects, and each routes to one place — the operators, translation support, moderation & the legal floor, or the product backlog. The intake routes a request; it never edits or removes content itself.') }}
+            </p>
         </template>
 
         <Banner v-if="flashStatus || submitted" tone="info" role="status">
@@ -106,8 +112,8 @@ function submit() {
             {{ t('c_report.guest_edit') }}
         </Banner>
 
-        <Card as="section" :title="t('c_front.report.file_report', 'File a report')">
-            <form class="stack" @submit.prevent="submit">
+        <FrameCard :title="t('c_front.report.file_report', 'File a report')">
+            <form class="civ-form" @submit.prevent="submit">
                 <Field :label="t('c_front.report.category_label', 'What kind of report is this?')" :error="form.errors.category" required>
                     <template #control="{ id, invalid, describedBy }">
                         <select
@@ -125,7 +131,7 @@ function submit() {
                     </template>
                 </Field>
 
-                <p v-if="routesTo" class="citation">{{ t('c_front.report.goes_to', { target: routesTo }) }}</p>
+                <p v-if="routesTo" class="civ-note">{{ t('c_front.report.goes_to', { target: routesTo }) }}</p>
 
                 <Field
                     :label="t('c_front.report.subject_label', 'A one-line summary (optional)')"
@@ -166,29 +172,27 @@ function submit() {
                     </template>
                 </Field>
 
-                <p v-if="isAbuse" class="gloss">
-                    {{ t('c_front.report.abuse_note', 'Abuse and illegal-content reports go to the moderation & legal team, not the support queue. Filing here removes nothing — content removal follows the constitutional carve-outs (the F-SOC-003 machinery), never this form.') }}
-                </p>
+                <p v-if="isAbuse" class="civ-note">{{ t('c_civic_frame.rc_rp_abuse_note') }}</p>
 
-                <p v-if="form.ref" class="citation">{{ t('c_front.report.filed_from', { ref: form.ref }) }}</p>
+                <p v-if="form.ref" class="civ-note rp-ref">{{ t('c_front.report.filed_from', { ref: form.ref }) }}</p>
 
-                <div v-if="github" class="stack">
-                    <p>{{ t('c_report.github_notice') }}</p>
-                    <template v-if="github.needsCopy">
-                        <Field :label="t('c_report.long_report')" :hint="t('c_report.long_report_hint')">
-                            <template #control="{ id, describedBy }">
-                                <textarea :id="id" class="field-input" rows="6" readonly :value="github.text" :aria-describedby="describedBy" @focus="$event.target.select()"></textarea>
-                            </template>
-                        </Field>
-                    </template>
-                    <Btn variant="primary" :disabled="form.processing || !form.body.trim()" @click="openGithub">
-                        {{ t('c_report.open_github') }}
-                    </Btn>
+                <div v-if="github" class="civ-form">
+                    <p class="civ-note">{{ t('c_report.github_notice') }}</p>
+                    <Field v-if="github.needsCopy" :label="t('c_report.long_report')" :hint="t('c_report.long_report_hint')">
+                        <template #control="{ id, describedBy }">
+                            <textarea :id="id" class="field-input" rows="6" readonly :value="github.text" :aria-describedby="describedBy" @focus="$event.target.select()"></textarea>
+                        </template>
+                    </Field>
+                    <div class="civ-actions">
+                        <Btn variant="primary" :disabled="form.processing || !form.body.trim()" @click="openGithub">
+                            {{ t('c_report.open_github') }}
+                        </Btn>
+                    </div>
                 </div>
 
                 <p v-if="draftError" role="alert" class="field-error">{{ draftError }}</p>
 
-                <div class="cluster">
+                <div class="civ-actions">
                     <Btn
                         type="submit"
                         :variant="github ? 'secondary' : 'primary'"
@@ -196,16 +200,10 @@ function submit() {
                     >{{ isGuest ? t('c_report.sign_in_private') : (github ? t('c_report.file_private') : t('c_front.report.submit', 'File report')) }}</Btn>
                 </div>
             </form>
-        </Card>
-
-        <p v-if="!isGuest">
-            <Link href="/support/tickets">{{ t('c_front.report.see_filed', 'See the reports you’ve filed →') }}</Link>
-        </p>
-
-        <template #about>
-            <p>
-                {{ t('c_front.report.about', 'Every report is one of six subjects, and each routes to one place — the operators, translation support, moderation & the legal floor, or the product backlog. The intake routes a request; it never edits or removes content itself.') }}
-            </p>
-        </template>
-    </PageScaffold>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.rp-ref { overflow-wrap: anywhere; }
+</style>

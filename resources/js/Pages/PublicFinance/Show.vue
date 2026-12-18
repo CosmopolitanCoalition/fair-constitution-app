@@ -8,16 +8,23 @@
  * own, and the treasury officers of the place see all returns of the place.
  *
  * Each button files a form through the server. A role decides who may act, never who may read.
+ * Shown in the one frame (CivicPage + FrameCards); every endpoint and form body is unchanged.
  */
 import { computed, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { formatMoney, shortId } from '@/lib/money.js';
 
+defineOptions({ layout: AppShellV2 });
 const props = defineProps({ finance: { type: Object, required: true } });
-const { t } = useI18n();
+const { t, te } = useI18n();
 const state = ref(props.finance);
 const busy = ref(false), error = ref(''), notice = ref('');
 const f = computed(() => state.value);
@@ -84,295 +91,346 @@ const decide = (g, action) => { const d = of(decision, g.id, DECISION); send(`/a
 
 const lineName = id => (f.value.lines.find(l => l.id === id) || {}).line || '';
 const kindLabel = k => t(`c_personal.pfi_kind_${k}`);
-const statusLabel = s => t(`c_personal.pfi_status_${s}`);
+const statusLabel = s => (te(`c_personal.pfi_status_${s}`) ? t(`c_personal.pfi_status_${s}`) : t('c_civic_frame.stage_unknown'));
+/* Every state shows as a chip: an icon and a word, never colour alone. */
+const TONE = {
+    active: 'ok', in_force: 'ok', authorised: 'ok', awarded: 'ok', settled: 'ok', repaid: 'ok', open: 'info',
+    proposed: 'info', pending: 'info', filed: 'info', assessed: 'info', submitted: 'info', drawn: 'info',
+    disputed: 'warn', defaulted: 'bad', declined: 'bad', repealed: 'muted', lapsed: 'muted', closed: 'muted',
+    withdrawn: 'muted', exhausted: 'muted',
+};
+const statusTone = s => TONE[s] ?? 'muted';
 const levyMeasure = l => (l.amount ? t('c_personal.pfi_levy_fixed', { amount: money(l.amount) }) : t('c_personal.pfi_levy_rate', { rate: l.rate_percent, base: t(`c_personal.pfi_base_${l.base}`) }));
 const periodHint = k => t(`c_personal.pfi_period_hint_${k}`);
 </script>
 
 <template>
-    <main class="pfi-page">
-        <header>
-            <h1>{{ t('c_personal.pfi_title', { place: f.place.name }) }}</h1>
-            <p class="pfi-lead">{{ t('c_personal.pfi_lead') }}</p>
-            <p><Link :href="`/economy/treasury?jurisdiction=${f.place.id}`">{{ t('c_personal.pfi_treasury_link') }}</Link></p>
-        </header>
+    <CivicPage :title="t('c_personal.pfi_title', { place: f.place.name })" :area="t('c_civic_frame.area_money')">
+        <template #intro>{{ t('c_personal.pfi_lead') }}</template>
+        <template #actions>
+            <Link :href="`/economy/treasury?jurisdiction=${f.place.id}`" class="btn btn--ghost btn--sm">{{ t('c_personal.pfi_treasury_link') }}</Link>
+        </template>
 
-        <p v-if="error" class="pfi-error" role="alert">{{ error }}</p>
-        <p v-if="notice" class="pfi-notice" role="status">{{ notice }}</p>
+        <p v-if="error" class="field-error" role="alert">{{ error }}</p>
+        <p v-if="notice" class="civ-note" role="status">{{ notice }}</p>
 
-        <section class="pfi-totals" :aria-label="t('c_personal.pfi_totals')">
-            <div><span>{{ t('c_personal.pfi_total_collected') }}</span><strong>{{ money(f.totals.collected) }}</strong></div>
-            <div><span>{{ t('c_personal.pfi_total_budgeted') }}</span><strong>{{ money(f.totals.budgeted) }}</strong></div>
-            <div><span>{{ t('c_personal.pfi_total_remaining') }}</span><strong>{{ money(f.totals.remaining) }}</strong></div>
-            <div><span>{{ t('c_personal.pfi_total_borrowed') }}</span><strong>{{ money(f.totals.drawn) }} / {{ money(f.totals.authorised) }}</strong></div>
-            <div><span>{{ t('c_personal.pfi_total_repaid') }}</span><strong>{{ money(f.totals.repaid) }}</strong></div>
-            <div><span>{{ t('c_personal.pfi_total_awarded') }}</span><strong>{{ money(f.totals.awarded) }}</strong></div>
-            <div><span>{{ t('c_personal.pfi_total_paid') }}</span><strong>{{ money(f.totals.paid) }}</strong></div>
-        </section>
+        <FrameCard :title="t('c_personal.pfi_totals')">
+            <dl class="civ-stats">
+                <div><dt>{{ t('c_personal.pfi_total_collected') }}</dt><dd>{{ money(f.totals.collected) }}</dd></div>
+                <div><dt>{{ t('c_personal.pfi_total_budgeted') }}</dt><dd>{{ money(f.totals.budgeted) }}</dd></div>
+                <div><dt>{{ t('c_personal.pfi_total_remaining') }}</dt><dd>{{ money(f.totals.remaining) }}</dd></div>
+                <div><dt>{{ t('c_personal.pfi_total_borrowed') }}</dt><dd>{{ money(f.totals.drawn) }} / {{ money(f.totals.authorised) }}</dd></div>
+                <div><dt>{{ t('c_personal.pfi_total_repaid') }}</dt><dd>{{ money(f.totals.repaid) }}</dd></div>
+                <div><dt>{{ t('c_personal.pfi_total_awarded') }}</dt><dd>{{ money(f.totals.awarded) }}</dd></div>
+                <div><dt>{{ t('c_personal.pfi_total_paid') }}</dt><dd>{{ money(f.totals.paid) }}</dd></div>
+            </dl>
+        </FrameCard>
 
         <!-- Revenue streams and levies -->
-        <section>
-            <h2>{{ t('c_personal.pfi_streams') }}</h2>
-            <p v-if="!f.streams.length" class="pfi-empty">{{ t('c_personal.pfi_streams_none') }}</p>
-            <article v-for="s in f.streams" :key="s.id" class="pfi-card">
-                <h3>{{ s.name }} <small>{{ statusLabel(s.status) }}</small></h3>
-                <p v-if="s.act">{{ t('c_personal.pfi_by_act', { act: s.act.act_number }) }} <Link v-if="s.act.bill_id" :href="`/bills/${s.act.bill_id}`">{{ s.act.title }}</Link></p>
-                <p>{{ t('c_personal.pfi_collected', { amount: money(s.collected) }) }}</p>
-                <div v-for="l in s.levies" :key="l.id" class="pfi-levy">
-                    <p>{{ levyMeasure(l) }}. {{ t(`c_personal.pfi_payer_${l.payer_kind || 'residents'}`) }}. {{ t(`c_personal.pfi_each_${l.period_kind}`) }}. {{ t('c_personal.pfi_from', { date: l.starts_on }) }}</p>
-                    <form v-if="f.viewer.signed_in && s.status === 'active'" class="pfi-form" @submit.prevent="fileReturn(l)">
-                        <h4>{{ t('c_personal.pfi_file_return') }}</h4>
-                        <label>{{ t('c_personal.pfi_period') }}
-                            <input v-model="returnForm[l.id].period" type="text" :placeholder="periodHint(l.period_kind)" required>
-                        </label>
-                        <label v-if="!l.amount">{{ t(`c_personal.pfi_declared_${l.base}`) }}
-                            <input v-model="returnForm[l.id].declared" type="text" inputmode="decimal" required>
-                        </label>
-                        <label v-if="l.payer_kind !== 'residents' && f.viewer.organizations.length">{{ t('c_personal.pfi_file_for') }}
-                            <select v-model="returnForm[l.id].organization_id">
-                                <option v-if="l.payer_kind !== 'organizations'" value="">{{ t('c_personal.pfi_myself') }}</option>
-                                <option v-for="o in f.viewer.organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
-                            </select>
-                        </label>
-                        <label class="pfi-check"><input v-model="returnForm[l.id].amend" type="checkbox"> {{ t('c_personal.pfi_amend') }}</label>
-                        <p class="pfi-hint">{{ t('c_personal.pfi_return_private') }}</p>
-                        <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.pfi_file_return_button') }}</Btn>
-                    </form>
-                </div>
-            </article>
-        </section>
-
-        <!-- My returns: private -->
-        <section v-if="f.my_returns.length">
-            <h2>{{ t('c_personal.pfi_my_returns') }}</h2>
-            <p class="pfi-hint">{{ t('c_personal.pfi_return_private') }}</p>
-            <table class="pfi-table">
-                <thead><tr><th>{{ t('c_personal.pfi_col_levy') }}</th><th>{{ t('c_personal.pfi_col_period') }}</th><th>{{ t('c_personal.pfi_col_owed') }}</th><th>{{ t('c_personal.pfi_col_paid') }}</th><th>{{ t('c_personal.pfi_col_status') }}</th><th>{{ t('c_personal.pfi_col_ledger') }}</th><th></th></tr></thead>
-                <tbody>
-                    <tr v-for="r in f.my_returns" :key="r.id">
-                        <td>{{ r.levy }}</td><td>{{ r.period }}</td><td>{{ money(r.assessed) }}</td><td>{{ money(r.paid) }}</td>
-                        <td>{{ statusLabel(r.status) }}<span v-if="r.amendments"> · {{ t('c_personal.pfi_amended_times', { n: r.amendments }) }}</span></td>
-                        <td><span v-for="m in r.movements" :key="m.entry_group" class="pfi-mono">{{ shortId(m.entry_group) }}<template v-if="m.audit_seq"> · {{ t('c_personal.pfi_audit_short', { seq: m.audit_seq }) }}</template> </span></td>
-                        <td><Btn v-if="r.status !== 'settled'" size="sm" :disabled="busy" @click="settle(r.id)">{{ t('c_personal.pfi_settle') }}</Btn></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- Acts waiting for the legislature -->
-        <section v-if="f.pending.length">
-            <h2>{{ t('c_personal.pfi_pending') }}</h2>
-            <ul>
-                <li v-for="p in f.pending" :key="p.id">
-                    {{ kindLabel(p.kind) }}: {{ p.schedule.name || p.schedule.purpose }} · {{ statusLabel(p.status) }}
-                    <Link :href="`/bills/${p.bill_id}`">{{ t('c_personal.pfi_see_bill') }}</Link>
+        <FrameCard :title="t('c_personal.pfi_streams')">
+            <EmptyState v-if="!f.streams.length" icon="info" :title="t('c_personal.pfi_streams_none')" />
+            <p v-else-if="!f.viewer.signed_in" class="civ-note">{{ t('c_civic_frame.rd_pf_sign_in_returns') }}</p>
+            <ul class="frame-list">
+                <li v-for="s in f.streams" :key="s.id" class="frame-row pf-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ s.name }}</span>
+                        <span v-if="s.act" class="frame-row-s">{{ t('c_personal.pfi_by_act', { act: s.act.act_number }) }} <Link v-if="s.act.bill_id" :href="`/bills/${s.act.bill_id}`">{{ s.act.title }}</Link></span>
+                        <span class="frame-row-s">{{ t('c_personal.pfi_collected', { amount: money(s.collected) }) }}</span>
+                        <span v-for="l in s.levies" :key="l.id" class="pf-levy">
+                            <span class="pf-wrap">{{ levyMeasure(l) }}. {{ t(`c_personal.pfi_payer_${l.payer_kind || 'residents'}`) }}. {{ t(`c_personal.pfi_each_${l.period_kind}`) }}. {{ t('c_personal.pfi_from', { date: l.starts_on }) }}</span>
+                            <details v-if="f.viewer.signed_in && s.status === 'active'" class="pf-details">
+                                <summary>{{ t('c_personal.pfi_file_return') }}</summary>
+                                <form class="civ-form pf-form" @submit.prevent="fileReturn(l)">
+                                    <label class="field"><span class="field-label">{{ t('c_personal.pfi_period') }}</span>
+                                        <input v-model="returnForm[l.id].period" class="field-input" type="text" :placeholder="periodHint(l.period_kind)" required>
+                                    </label>
+                                    <label v-if="!l.amount" class="field"><span class="field-label">{{ t(`c_personal.pfi_declared_${l.base}`) }}</span>
+                                        <input v-model="returnForm[l.id].declared" class="field-input" type="text" inputmode="decimal" required>
+                                    </label>
+                                    <label v-if="l.payer_kind !== 'residents' && f.viewer.organizations.length" class="field"><span class="field-label">{{ t('c_personal.pfi_file_for') }}</span>
+                                        <select v-model="returnForm[l.id].organization_id" class="field-input">
+                                            <option v-if="l.payer_kind !== 'organizations'" value="">{{ t('c_personal.pfi_myself') }}</option>
+                                            <option v-for="o in f.viewer.organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
+                                        </select>
+                                    </label>
+                                    <label class="civ-actions"><input v-model="returnForm[l.id].amend" type="checkbox"> {{ t('c_personal.pfi_amend') }}</label>
+                                    <p class="civ-note">{{ t('c_personal.pfi_return_private') }}</p>
+                                    <div class="civ-actions"><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.pfi_file_return_button') }}</Btn></div>
+                                </form>
+                            </details>
+                        </span>
+                    </span>
+                    <span class="frame-row-end"><CivicChip :tone="statusTone(s.status)">{{ statusLabel(s.status) }}</CivicChip></span>
                 </li>
             </ul>
-        </section>
+        </FrameCard>
+
+        <!-- My returns: private -->
+        <FrameCard v-if="f.my_returns.length" :title="t('c_personal.pfi_my_returns')">
+            <p class="civ-note">{{ t('c_personal.pfi_return_private') }}</p>
+            <ul class="frame-list">
+                <li v-for="r in f.my_returns" :key="r.id" class="frame-row pf-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ r.levy }} · {{ r.period }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.pfi_col_owed') }}: {{ money(r.assessed) }} · {{ t('c_personal.pfi_col_paid') }}: {{ money(r.paid) }}<template v-if="r.amendments"> · {{ t('c_personal.pfi_amended_times', { n: r.amendments }) }}</template></span>
+                        <span v-if="r.movements?.length" class="frame-row-s pf-mono">{{ t('c_personal.pfi_col_ledger') }}: <template v-for="m in r.movements" :key="m.entry_group">{{ shortId(m.entry_group) }}<template v-if="m.audit_seq"> · {{ t('c_personal.pfi_audit_short', { seq: m.audit_seq }) }}</template> </template></span>
+                    </span>
+                    <span class="frame-row-end">
+                        <CivicChip :tone="statusTone(r.status)">{{ statusLabel(r.status) }}</CivicChip>
+                        <Btn v-if="r.status !== 'settled'" size="sm" :disabled="busy" @click="settle(r.id)">{{ t('c_personal.pfi_settle') }}</Btn>
+                    </span>
+                </li>
+            </ul>
+        </FrameCard>
+
+        <!-- Acts waiting for the legislature -->
+        <FrameCard v-if="f.pending.length" :title="t('c_personal.pfi_pending')">
+            <ul class="frame-list">
+                <li v-for="p in f.pending" :key="p.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ p.schedule.name || p.schedule.purpose }}</span>
+                        <span class="frame-row-s">{{ kindLabel(p.kind) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <CivicChip :tone="statusTone(p.status)">{{ statusLabel(p.status) }}</CivicChip>
+                        <Link :href="`/bills/${p.bill_id}`" class="btn btn--ghost btn--sm">{{ t('c_personal.pfi_see_bill') }}</Link>
+                    </span>
+                </li>
+            </ul>
+        </FrameCard>
 
         <!-- Propose a finance act: serving members only -->
-        <section v-if="f.viewer.legislature_id">
-            <h2>{{ t('c_personal.pfi_propose') }}</h2>
-            <p class="pfi-hint">{{ t('c_personal.pfi_propose_hint') }}</p>
-            <form class="pfi-form" @submit.prevent="proposeAct">
-                <label>{{ t('c_personal.pfi_act_kind') }}
-                    <select v-model="act.kind">
+        <FrameCard :title="t('c_personal.pfi_propose')">
+            <p class="civ-note">{{ t('c_personal.pfi_propose_hint') }}</p>
+            <form v-if="f.viewer.legislature_id" class="civ-form pf-form frame-card-foot" @submit.prevent="proposeAct">
+                <label class="field"><span class="field-label">{{ t('c_personal.pfi_act_kind') }}</span>
+                    <select v-model="act.kind" class="field-input">
                         <option value="revenue">{{ t('c_personal.pfi_kind_revenue') }}</option>
                         <option value="borrowing">{{ t('c_personal.pfi_kind_borrowing') }}</option>
                     </select>
                 </label>
                 <template v-if="act.kind === 'revenue'">
-                    <label>{{ t('c_personal.pfi_stream_name') }} <input v-model="act.name" type="text" maxlength="160" required></label>
-                    <label>{{ t('c_personal.pfi_base') }}
-                        <select v-model="act.base"><option v-for="b in BASES" :key="b" :value="b">{{ t(`c_personal.pfi_base_${b}`) }}</option></select>
+                    <label class="field"><span class="field-label">{{ t('c_personal.pfi_stream_name') }}</span> <input v-model="act.name" class="field-input" type="text" maxlength="160" required></label>
+                    <label class="field"><span class="field-label">{{ t('c_personal.pfi_base') }}</span>
+                        <select v-model="act.base" class="field-input"><option v-for="b in BASES" :key="b" :value="b">{{ t(`c_personal.pfi_base_${b}`) }}</option></select>
                     </label>
-                    <label v-if="act.base !== 'per_capita'">{{ t('c_personal.pfi_measure') }}
-                        <select v-model="act.measure">
+                    <label v-if="act.base !== 'per_capita'" class="field"><span class="field-label">{{ t('c_personal.pfi_measure') }}</span>
+                        <select v-model="act.measure" class="field-input">
                             <option value="rate">{{ t('c_personal.pfi_measure_rate') }}</option>
                             <option value="amount">{{ t('c_personal.pfi_measure_amount') }}</option>
                         </select>
                     </label>
-                    <label v-if="act.measure === 'rate' && act.base !== 'per_capita'">{{ t('c_personal.pfi_rate_percent') }} <input v-model="act.rate_percent" type="text" inputmode="decimal" required></label>
-                    <label v-else>{{ t('c_personal.pfi_fixed_amount') }} <input v-model="act.amount" type="text" inputmode="decimal" required></label>
-                    <label>{{ t('c_personal.pfi_who_owes') }}
-                        <select v-model="act.payer_kind">
+                    <label v-if="act.measure === 'rate' && act.base !== 'per_capita'" class="field"><span class="field-label">{{ t('c_personal.pfi_rate_percent') }}</span> <input v-model="act.rate_percent" class="field-input" type="text" inputmode="decimal" required></label>
+                    <label v-else class="field"><span class="field-label">{{ t('c_personal.pfi_fixed_amount') }}</span> <input v-model="act.amount" class="field-input" type="text" inputmode="decimal" required></label>
+                    <label class="field"><span class="field-label">{{ t('c_personal.pfi_who_owes') }}</span>
+                        <select v-model="act.payer_kind" class="field-input">
                             <option value="residents">{{ t('c_personal.pfi_payer_residents') }}</option>
                             <option value="organizations">{{ t('c_personal.pfi_payer_organizations') }}</option>
                         </select>
                     </label>
-                    <label>{{ t('c_personal.pfi_how_often') }}
-                        <select v-model="act.period_kind"><option v-for="p in PERIODS" :key="p" :value="p">{{ t(`c_personal.pfi_each_${p}`) }}</option></select>
+                    <label class="field"><span class="field-label">{{ t('c_personal.pfi_how_often') }}</span>
+                        <select v-model="act.period_kind" class="field-input"><option v-for="p in PERIODS" :key="p" :value="p">{{ t(`c_personal.pfi_each_${p}`) }}</option></select>
                     </label>
-                    <label>{{ t('c_personal.pfi_starts_on') }} <input v-model="act.starts_on" type="date"></label>
+                    <label class="field"><span class="field-label">{{ t('c_personal.pfi_starts_on') }}</span> <input v-model="act.starts_on" class="field-input" type="date"></label>
                 </template>
                 <template v-else>
-                    <label>{{ t('c_personal.pfi_borrow_amount') }} <input v-model="act.amount" type="text" inputmode="decimal" required></label>
-                    <label>{{ t('c_personal.pfi_term_months') }} <input v-model="act.term_months" type="number" min="1" max="600" required></label>
-                    <label>{{ t('c_personal.pfi_purpose') }} <input v-model="act.purpose" type="text" maxlength="240" required></label>
+                    <label class="field"><span class="field-label">{{ t('c_personal.pfi_borrow_amount') }}</span> <input v-model="act.amount" class="field-input" type="text" inputmode="decimal" required></label>
+                    <label class="field"><span class="field-label">{{ t('c_personal.pfi_term_months') }}</span> <input v-model="act.term_months" class="field-input" type="number" min="1" max="600" required></label>
+                    <label class="field"><span class="field-label">{{ t('c_personal.pfi_purpose') }}</span> <input v-model="act.purpose" class="field-input" type="text" maxlength="240" required></label>
                 </template>
-                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.pfi_propose_button') }}</Btn>
+                <div class="civ-actions"><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.pfi_propose_button') }}</Btn></div>
             </form>
-        </section>
+            <p v-else class="civ-note frame-card-foot">{{ t('c_civic_frame.rd_pf_propose_who') }}</p>
+        </FrameCard>
 
         <!-- Budget lines and grant programmes -->
-        <section>
-            <h2>{{ t('c_personal.pfi_lines') }}</h2>
-            <p v-if="!f.lines.length" class="pfi-empty">{{ t('c_personal.pfi_lines_none') }}</p>
-            <article v-for="line in f.lines" :key="line.id" class="pfi-card">
-                <h3>{{ line.line }}</h3>
-                <p>{{ t('c_personal.pfi_line_amounts', { amount: money(line.amount), remaining: money(line.remaining) }) }}<span v-if="line.act"> · {{ t('c_personal.pfi_by_act', { act: line.act.act_number }) }}</span></p>
-                <form v-if="f.viewer.is_officer && line.status === 'active'" class="pfi-form" @submit.prevent="openProgramme(line)">
-                    <h4>{{ t('c_personal.pfi_open_programme') }}</h4>
-                    <label>{{ t('c_personal.pfi_programme_name') }} <input v-model="programmeForm[line.id].name" type="text" maxlength="160" required></label>
-                    <label>{{ t('c_personal.pfi_programme_description') }} <textarea v-model="programmeForm[line.id].description" rows="2"></textarea></label>
-                    <Btn type="submit" :disabled="busy">{{ t('c_personal.pfi_open_programme') }}</Btn>
-                </form>
-            </article>
-        </section>
+        <FrameCard :title="t('c_personal.pfi_lines')">
+            <EmptyState v-if="!f.lines.length" icon="info" :title="t('c_personal.pfi_lines_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="line in f.lines" :key="line.id" class="frame-row pf-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ line.line }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.pfi_line_amounts', { amount: money(line.amount), remaining: money(line.remaining) }) }}<template v-if="line.act"> · {{ t('c_personal.pfi_by_act', { act: line.act.act_number }) }}</template></span>
+                        <details v-if="f.viewer.is_officer && line.status === 'active'" class="pf-details">
+                            <summary>{{ t('c_personal.pfi_open_programme') }}</summary>
+                            <form class="civ-form pf-form" @submit.prevent="openProgramme(line)">
+                                <label class="field"><span class="field-label">{{ t('c_personal.pfi_programme_name') }}</span> <input v-model="programmeForm[line.id].name" class="field-input" type="text" maxlength="160" required></label>
+                                <label class="field"><span class="field-label">{{ t('c_personal.pfi_programme_description') }}</span> <textarea v-model="programmeForm[line.id].description" class="field-input" rows="2"></textarea></label>
+                                <div class="civ-actions"><Btn type="submit" :disabled="busy">{{ t('c_personal.pfi_open_programme') }}</Btn></div>
+                            </form>
+                        </details>
+                    </span>
+                    <span v-if="line.status" class="frame-row-end"><CivicChip :tone="statusTone(line.status)">{{ statusLabel(line.status) }}</CivicChip></span>
+                </li>
+            </ul>
+            <p v-if="f.lines.length && !f.viewer.is_officer" class="civ-note frame-card-foot">{{ t('c_civic_frame.rd_pf_officer_who') }}</p>
+        </FrameCard>
 
-        <section>
-            <h2>{{ t('c_personal.pfi_programmes') }}</h2>
-            <p v-if="!f.programmes.length" class="pfi-empty">{{ t('c_personal.pfi_programmes_none') }}</p>
-            <article v-for="p in f.programmes" :key="p.id" class="pfi-card">
-                <h3>{{ p.name }} <small>{{ statusLabel(p.status) }}</small></h3>
-                <p v-if="p.description">{{ p.description }}</p>
-                <p>{{ t('c_personal.pfi_in_line', { line: p.line || lineName(p.appropriation_id) }) }}</p>
-                <form v-if="f.viewer.signed_in && p.status === 'open'" class="pfi-form" @submit.prevent="apply(p)">
-                    <h4>{{ t('c_personal.pfi_apply') }}</h4>
-                    <label>{{ t('c_personal.pfi_amount') }} <input v-model="applyForm[p.id].amount" type="text" inputmode="decimal" required></label>
-                    <label>{{ t('c_personal.pfi_what_for') }} <textarea v-model="applyForm[p.id].purpose" rows="2" required></textarea></label>
-                    <label v-if="f.viewer.organizations.length">{{ t('c_personal.pfi_apply_for') }}
-                        <select v-model="applyForm[p.id].organization_id">
-                            <option value="">{{ t('c_personal.pfi_myself') }}</option>
-                            <option v-for="o in f.viewer.organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
-                        </select>
-                    </label>
-                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.pfi_apply_button') }}</Btn>
-                </form>
-                <Btn v-if="f.viewer.is_officer && p.status === 'open'" size="sm" :disabled="busy" @click="closeProgramme(p)">{{ t('c_personal.pfi_close_programme') }}</Btn>
-            </article>
-        </section>
+        <FrameCard :title="t('c_personal.pfi_programmes')">
+            <EmptyState v-if="!f.programmes.length" icon="info" :title="t('c_personal.pfi_programmes_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="p in f.programmes" :key="p.id" class="frame-row pf-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ p.name }}</span>
+                        <span v-if="p.description" class="frame-row-s pf-wrap">{{ p.description }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.pfi_in_line', { line: p.line || lineName(p.appropriation_id) }) }}</span>
+                        <details v-if="f.viewer.signed_in && p.status === 'open'" class="pf-details">
+                            <summary>{{ t('c_personal.pfi_apply') }}</summary>
+                            <form class="civ-form pf-form" @submit.prevent="apply(p)">
+                                <label class="field"><span class="field-label">{{ t('c_personal.pfi_amount') }}</span> <input v-model="applyForm[p.id].amount" class="field-input" type="text" inputmode="decimal" required></label>
+                                <label class="field"><span class="field-label">{{ t('c_personal.pfi_what_for') }}</span> <textarea v-model="applyForm[p.id].purpose" class="field-input" rows="2" required></textarea></label>
+                                <label v-if="f.viewer.organizations.length" class="field"><span class="field-label">{{ t('c_personal.pfi_apply_for') }}</span>
+                                    <select v-model="applyForm[p.id].organization_id" class="field-input">
+                                        <option value="">{{ t('c_personal.pfi_myself') }}</option>
+                                        <option v-for="o in f.viewer.organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
+                                    </select>
+                                </label>
+                                <div class="civ-actions"><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.pfi_apply_button') }}</Btn></div>
+                            </form>
+                        </details>
+                    </span>
+                    <span class="frame-row-end">
+                        <CivicChip :tone="statusTone(p.status)">{{ statusLabel(p.status) }}</CivicChip>
+                        <Btn v-if="f.viewer.is_officer && p.status === 'open'" size="sm" :disabled="busy" @click="closeProgramme(p)">{{ t('c_personal.pfi_close_programme') }}</Btn>
+                    </span>
+                </li>
+            </ul>
+            <p v-if="f.programmes.length && !f.viewer.signed_in" class="civ-note frame-card-foot">{{ t('c_civic_frame.rd_pf_sign_in_apply') }}</p>
+        </FrameCard>
 
         <!-- Borrowings -->
-        <section>
-            <h2>{{ t('c_personal.pfi_borrowings') }}</h2>
-            <p v-if="!f.borrowings.length" class="pfi-empty">{{ t('c_personal.pfi_borrowings_none') }}</p>
-            <article v-for="b in f.borrowings" :key="b.id" class="pfi-card">
-                <h3>{{ b.purpose }} <small>{{ statusLabel(b.status) }}</small></h3>
-                <p>{{ t('c_personal.pfi_borrowing_amounts', { authorised: money(b.principal), committed: money(b.committed), drawn: money(b.drawn), repaid: money(b.repaid) }) }}</p>
-                <p v-if="b.term_months">{{ t('c_personal.pfi_term', { months: b.term_months }) }}<span v-if="b.act"> · {{ t('c_personal.pfi_by_act', { act: b.act.act_number }) }}</span></p>
-                <form v-if="f.viewer.signed_in && b.status !== 'repaid'" class="pfi-form" @submit.prevent="lend(b)">
-                    <h4>{{ t('c_personal.pfi_lend') }}</h4>
-                    <p class="pfi-hint">{{ t('c_personal.pfi_lend_hint') }}</p>
-                    <label>{{ t('c_personal.pfi_amount') }} <input v-model="lendForm[b.id].amount" type="text" inputmode="decimal" required></label>
-                    <label v-if="f.viewer.organizations.length">{{ t('c_personal.pfi_lend_from') }}
-                        <select v-model="lendForm[b.id].organization_id">
-                            <option value="">{{ t('c_personal.pfi_myself') }}</option>
-                            <option v-for="o in f.viewer.organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
-                        </select>
-                    </label>
-                    <Btn type="submit" :disabled="busy">{{ t('c_personal.pfi_lend_button') }}</Btn>
-                </form>
-                <div v-if="f.viewer.is_officer" class="pfi-form">
-                    <h4>{{ t('c_personal.pfi_treasury_actions') }}</h4>
-                    <label>{{ t('c_personal.pfi_amount') }} <input v-model="officerForm[b.id].amount" type="text" inputmode="decimal"></label>
-                    <Btn size="sm" :disabled="busy" @click="borrowAct(b, 'draw')">{{ t('c_personal.pfi_draw') }}</Btn>
-                    <Btn size="sm" :disabled="busy" @click="borrowAct(b, 'repay')">{{ t('c_personal.pfi_repay') }}</Btn>
-                </div>
-            </article>
-        </section>
+        <FrameCard :title="t('c_personal.pfi_borrowings')">
+            <EmptyState v-if="!f.borrowings.length" icon="info" :title="t('c_personal.pfi_borrowings_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="b in f.borrowings" :key="b.id" class="frame-row pf-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ b.purpose }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.pfi_borrowing_amounts', { authorised: money(b.principal), committed: money(b.committed), drawn: money(b.drawn), repaid: money(b.repaid) }) }}</span>
+                        <span v-if="b.term_months" class="frame-row-s">{{ t('c_personal.pfi_term', { months: b.term_months }) }}<template v-if="b.act"> · {{ t('c_personal.pfi_by_act', { act: b.act.act_number }) }}</template></span>
+                        <details v-if="f.viewer.signed_in && b.status !== 'repaid'" class="pf-details">
+                            <summary>{{ t('c_personal.pfi_lend') }}</summary>
+                            <form class="civ-form pf-form" @submit.prevent="lend(b)">
+                                <p class="civ-note">{{ t('c_personal.pfi_lend_hint') }}</p>
+                                <label class="field"><span class="field-label">{{ t('c_personal.pfi_amount') }}</span> <input v-model="lendForm[b.id].amount" class="field-input" type="text" inputmode="decimal" required></label>
+                                <label v-if="f.viewer.organizations.length" class="field"><span class="field-label">{{ t('c_personal.pfi_lend_from') }}</span>
+                                    <select v-model="lendForm[b.id].organization_id" class="field-input">
+                                        <option value="">{{ t('c_personal.pfi_myself') }}</option>
+                                        <option v-for="o in f.viewer.organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
+                                    </select>
+                                </label>
+                                <div class="civ-actions"><Btn type="submit" :disabled="busy">{{ t('c_personal.pfi_lend_button') }}</Btn></div>
+                            </form>
+                        </details>
+                        <div v-if="f.viewer.is_officer" class="civ-form pf-form">
+                            <h4 class="pf-sub">{{ t('c_personal.pfi_treasury_actions') }}</h4>
+                            <label class="field"><span class="field-label">{{ t('c_personal.pfi_amount') }}</span> <input v-model="officerForm[b.id].amount" class="field-input" type="text" inputmode="decimal"></label>
+                            <div class="civ-actions">
+                                <Btn size="sm" :disabled="busy" @click="borrowAct(b, 'draw')">{{ t('c_personal.pfi_draw') }}</Btn>
+                                <Btn size="sm" :disabled="busy" @click="borrowAct(b, 'repay')">{{ t('c_personal.pfi_repay') }}</Btn>
+                            </div>
+                        </div>
+                    </span>
+                    <span class="frame-row-end"><CivicChip :tone="statusTone(b.status)">{{ statusLabel(b.status) }}</CivicChip></span>
+                </li>
+            </ul>
+        </FrameCard>
 
         <!-- Awarded grants: public -->
-        <section>
-            <h2>{{ t('c_personal.pfi_grants') }}</h2>
-            <p v-if="!f.grants.length" class="pfi-empty">{{ t('c_personal.pfi_grants_none') }}</p>
-            <table v-else class="pfi-table">
-                <thead><tr><th>{{ t('c_personal.pfi_col_to') }}</th><th>{{ t('c_personal.pfi_col_line') }}</th><th>{{ t('c_personal.pfi_col_for') }}</th><th>{{ t('c_personal.pfi_col_awarded') }}</th><th>{{ t('c_personal.pfi_col_paid') }}</th></tr></thead>
-                <tbody>
-                    <tr v-for="g in f.grants" :key="g.id">
-                        <td>{{ g.applicant.kind === 'organization' ? g.applicant.name : t('c_personal.pfi_a_resident') }}</td>
-                        <td>{{ lineName(g.appropriation_id) }}</td><td>{{ g.purpose }}</td><td>{{ money(g.amount) }}</td><td>{{ money(g.paid) }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
+        <FrameCard :title="t('c_personal.pfi_grants')">
+            <EmptyState v-if="!f.grants.length" icon="info" :title="t('c_personal.pfi_grants_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="g in f.grants" :key="g.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ g.applicant.kind === 'organization' ? g.applicant.name : t('c_personal.pfi_a_resident') }}</span>
+                        <span class="frame-row-s">{{ lineName(g.appropriation_id) }} · {{ g.purpose }}</span>
+                    </span>
+                    <span class="frame-row-end pf-amounts">
+                        <span>{{ t('c_personal.pfi_col_awarded') }}: <strong>{{ money(g.amount) }}</strong></span>
+                        <span>{{ t('c_personal.pfi_col_paid') }}: {{ money(g.paid) }}</span>
+                    </span>
+                </li>
+            </ul>
+        </FrameCard>
 
         <!-- Public money movements -->
-        <section>
-            <h2>{{ t('c_personal.pfi_movements') }}</h2>
-            <p class="pfi-hint">{{ t('c_personal.pfi_movements_hint') }}</p>
-            <p v-if="!f.events.length" class="pfi-empty">{{ t('c_personal.pfi_movements_none') }}</p>
-            <table v-else class="pfi-table">
-                <thead><tr><th>{{ t('c_personal.pfi_col_what') }}</th><th>{{ t('c_personal.pfi_col_amount') }}</th><th>{{ t('c_personal.pfi_col_ledger') }}</th><th>{{ t('c_personal.pfi_col_audit') }}</th></tr></thead>
-                <tbody>
-                    <tr v-for="e in f.events" :key="e.id">
-                        <td>{{ t(`c_personal.pfi_event_${e.kind}`) }}</td><td>{{ money(e.amount) }}</td>
-                        <td class="pfi-mono">{{ shortId(e.entry_group) }}</td><td>{{ e.audit_seq ?? '' }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
+        <FrameCard :title="t('c_personal.pfi_movements')">
+            <p class="civ-note">{{ t('c_personal.pfi_movements_hint') }}</p>
+            <EmptyState v-if="!f.events.length" icon="info" :title="t('c_personal.pfi_movements_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="e in f.events" :key="e.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t(`c_personal.pfi_event_${e.kind}`) }}</span>
+                        <span class="frame-row-s pf-mono">{{ t('c_personal.pfi_col_ledger') }}: {{ shortId(e.entry_group) }}<template v-if="e.audit_seq != null"> · {{ t('c_personal.pfi_col_audit') }}: {{ e.audit_seq }}</template></span>
+                    </span>
+                    <span class="frame-row-end"><strong>{{ money(e.amount) }}</strong></span>
+                </li>
+            </ul>
+        </FrameCard>
 
         <!-- Treasury officers only -->
-        <section v-if="f.office" class="pfi-office">
-            <h2>{{ t('c_personal.pfi_office') }}</h2>
-            <h3>{{ t('c_personal.pfi_applications') }}</h3>
-            <p v-if="!f.office.applications.length" class="pfi-empty">{{ t('c_personal.pfi_applications_none') }}</p>
-            <article v-for="g in f.office.applications" :key="g.id" class="pfi-card">
-                <p><strong>{{ money(g.amount) }}</strong> · {{ g.programme }} · {{ g.applicant || t('c_personal.pfi_a_resident') }} · {{ statusLabel(g.status) }}</p>
-                <p>{{ g.purpose }}</p>
-                <div class="pfi-form">
-                    <template v-if="g.status === 'submitted'">
-                        <Btn size="sm" variant="primary" :disabled="busy" @click="decide(g, 'award')">{{ t('c_personal.pfi_award') }}</Btn>
-                        <label>{{ t('c_personal.pfi_reason') }} <input v-model="decision[g.id].reason" type="text"></label>
-                        <Btn size="sm" :disabled="busy" @click="decide(g, 'decline')">{{ t('c_personal.pfi_decline') }}</Btn>
-                    </template>
-                    <template v-else>
-                        <label>{{ t('c_personal.pfi_amount') }} <input v-model="decision[g.id].amount" type="text" inputmode="decimal"></label>
-                        <Btn size="sm" :disabled="busy" @click="decide(g, 'disburse')">{{ t('c_personal.pfi_pay') }}</Btn>
-                    </template>
-                </div>
-            </article>
+        <FrameCard v-if="f.office" :title="t('c_personal.pfi_office')">
+            <h3 class="civ-section-title">{{ t('c_personal.pfi_applications') }}</h3>
+            <EmptyState v-if="!f.office.applications.length" icon="info" :title="t('c_personal.pfi_applications_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="g in f.office.applications" :key="g.id" class="frame-row pf-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ money(g.amount) }} · {{ g.programme }}</span>
+                        <span class="frame-row-s">{{ g.applicant || t('c_personal.pfi_a_resident') }}</span>
+                        <span class="pf-wrap">{{ g.purpose }}</span>
+                        <span class="civ-actions pf-decide">
+                            <template v-if="g.status === 'submitted'">
+                                <Btn size="sm" variant="primary" :disabled="busy" @click="decide(g, 'award')">{{ t('c_personal.pfi_award') }}</Btn>
+                                <label class="field"><span class="field-label">{{ t('c_personal.pfi_reason') }}</span> <input v-model="decision[g.id].reason" class="field-input" type="text"></label>
+                                <Btn size="sm" :disabled="busy" @click="decide(g, 'decline')">{{ t('c_personal.pfi_decline') }}</Btn>
+                            </template>
+                            <template v-else>
+                                <label class="field"><span class="field-label">{{ t('c_personal.pfi_amount') }}</span> <input v-model="decision[g.id].amount" class="field-input" type="text" inputmode="decimal"></label>
+                                <Btn size="sm" :disabled="busy" @click="decide(g, 'disburse')">{{ t('c_personal.pfi_pay') }}</Btn>
+                            </template>
+                        </span>
+                    </span>
+                    <span class="frame-row-end"><CivicChip :tone="statusTone(g.status)">{{ statusLabel(g.status) }}</CivicChip></span>
+                </li>
+            </ul>
 
-            <h3>{{ t('c_personal.pfi_returns_of_place') }}</h3>
-            <p class="pfi-hint">{{ t('c_personal.pfi_return_private') }}</p>
-            <p v-if="!f.office.returns.length" class="pfi-empty">{{ t('c_personal.pfi_returns_none') }}</p>
-            <table v-else class="pfi-table">
-                <thead><tr><th>{{ t('c_personal.pfi_col_levy') }}</th><th>{{ t('c_personal.pfi_col_period') }}</th><th>{{ t('c_personal.pfi_col_filer') }}</th><th>{{ t('c_personal.pfi_col_owed') }}</th><th>{{ t('c_personal.pfi_col_paid') }}</th><th>{{ t('c_personal.pfi_col_status') }}</th></tr></thead>
-                <tbody>
-                    <tr v-for="r in f.office.returns" :key="r.id">
-                        <td>{{ r.levy }}</td><td>{{ r.period }}</td><td>{{ t(`c_personal.pfi_filer_${r.filer_kind}`) }}</td>
-                        <td>{{ money(r.assessed) }}</td><td>{{ money(r.paid) }}</td><td>{{ statusLabel(r.status) }}</td>
-                    </tr>
-                </tbody>
-            </table>
+            <h3 class="civ-section-title pf-gap">{{ t('c_personal.pfi_returns_of_place') }}</h3>
+            <p class="civ-note">{{ t('c_personal.pfi_return_private') }}</p>
+            <EmptyState v-if="!f.office.returns.length" icon="info" :title="t('c_personal.pfi_returns_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="r in f.office.returns" :key="r.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ r.levy }} · {{ r.period }}</span>
+                        <span class="frame-row-s">{{ t(`c_personal.pfi_filer_${r.filer_kind}`) }} · {{ t('c_personal.pfi_col_owed') }}: {{ money(r.assessed) }} · {{ t('c_personal.pfi_col_paid') }}: {{ money(r.paid) }}</span>
+                    </span>
+                    <span class="frame-row-end"><CivicChip :tone="statusTone(r.status)">{{ statusLabel(r.status) }}</CivicChip></span>
+                </li>
+            </ul>
 
-            <h3>{{ t('c_personal.pfi_tax_payments') }}</h3>
-            <table v-if="f.office.payments.length" class="pfi-table">
-                <thead><tr><th>{{ t('c_personal.pfi_col_what') }}</th><th>{{ t('c_personal.pfi_col_amount') }}</th><th>{{ t('c_personal.pfi_col_ledger') }}</th><th>{{ t('c_personal.pfi_col_audit') }}</th></tr></thead>
-                <tbody>
-                    <tr v-for="e in f.office.payments" :key="e.id">
-                        <td>{{ t(`c_personal.pfi_event_${e.kind}`) }}</td><td>{{ money(e.amount) }}</td>
-                        <td class="pfi-mono">{{ shortId(e.entry_group) }}</td><td>{{ e.audit_seq ?? '' }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-    </main>
+            <h3 class="civ-section-title pf-gap">{{ t('c_personal.pfi_tax_payments') }}</h3>
+            <ul v-if="f.office.payments.length" class="frame-list">
+                <li v-for="e in f.office.payments" :key="e.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t(`c_personal.pfi_event_${e.kind}`) }}</span>
+                        <span class="frame-row-s pf-mono">{{ t('c_personal.pfi_col_ledger') }}: {{ shortId(e.entry_group) }}<template v-if="e.audit_seq != null"> · {{ t('c_personal.pfi_col_audit') }}: {{ e.audit_seq }}</template></span>
+                    </span>
+                    <span class="frame-row-end"><strong>{{ money(e.amount) }}</strong></span>
+                </li>
+            </ul>
+            <EmptyState v-else icon="info" :title="t('c_civic_frame.rd_pf_no_payments')" />
+        </FrameCard>
+    </CivicPage>
 </template>
 
 <style scoped>
-.pfi-page { max-width: 64rem; margin: 0 auto; padding: 1rem; display: grid; gap: 1.5rem; }
-.pfi-lead, .pfi-hint, .pfi-empty { color: var(--ink-2, inherit); }
-.pfi-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; }
-.pfi-totals div { display: grid; gap: .25rem; padding: .75rem; border: 1px solid var(--rule, currentColor); border-radius: .5rem; }
-.pfi-card { padding: .75rem 1rem; border: 1px solid var(--rule, currentColor); border-radius: .5rem; margin-bottom: .75rem; }
-.pfi-form { display: grid; gap: .5rem; margin-top: .5rem; max-width: 32rem; }
-.pfi-form label { display: grid; gap: .25rem; }
-.pfi-check { display: flex !important; align-items: center; gap: .5rem; }
-.pfi-table { width: 100%; border-collapse: collapse; }
-.pfi-table th, .pfi-table td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--rule, currentColor); }
-.pfi-mono { font-family: var(--font-mono, monospace); }
-.pfi-error { color: var(--danger, #b00020); }
-.pfi-notice { color: var(--ok, inherit); }
+.pf-row { flex-wrap: wrap; align-items: flex-start; }
+.pf-levy { display: flex; flex-direction: column; gap: var(--space-1); margin-block-start: var(--space-2); }
+.pf-wrap { overflow-wrap: anywhere; }
+.pf-form { max-inline-size: 32rem; margin-block-start: var(--space-2); }
+.pf-details > summary { cursor: pointer; font-weight: 600; min-block-size: var(--frame-target); display: flex; align-items: center; }
+.pf-details > summary:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }
+.pf-mono { font-family: var(--font-mono, monospace); overflow-wrap: anywhere; }
+.pf-sub { margin: 0; font-size: var(--text-base); }
+.pf-amounts { flex-direction: column; align-items: flex-end; }
+.pf-decide { margin-block-start: var(--space-2); align-items: flex-end; }
+.pf-gap { margin-block-start: var(--space-4); }
 </style>

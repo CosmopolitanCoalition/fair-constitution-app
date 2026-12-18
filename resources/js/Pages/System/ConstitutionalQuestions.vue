@@ -25,10 +25,9 @@
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import Banner from '@/Components/Ui/Banner.vue';
-import Card from '@/Components/Ui/Card.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -40,31 +39,34 @@ defineProps({
 </script>
 
 <template>
-    <PageScaffold :surface="surface">
+    <CivicPage :surface="surface">
         <template #intro>
             {{ t('c_system.constitutional_questions.intro_a', 'Places where building the game forced a decision the constitution\'s text didn\'t make. This is the home of the open "why" debates — each entry records the question, the answer the build chose, and where to see it working. Every') }}
-            <span class="citation">{{ t('c_system.constitutional_questions.as_implemented', '· as implemented') }}</span> {{ t('c_system.constitutional_questions.intro_b', 'marker across the app links here, and the whole list seeds the next draft of') }} <em>{{ t('c_system.constitutional_questions.fair_constitution', 'A Fair Constitution') }}</em>.
+            <span class="civ-note">{{ t('c_system.constitutional_questions.as_implemented', '· as implemented') }}</span> {{ t('c_system.constitutional_questions.intro_b', 'marker across the app links here, and the whole list seeds the next draft of') }} <em>{{ t('c_system.constitutional_questions.fair_constitution', 'A Fair Constitution') }}</em>.
         </template>
 
         <template #about>
             <p>
                 {{ t('c_system.constitutional_questions.about_a', 'A margin note beside the amendment surface, not a second amendment door. Amendments to the running system go through the two doors on') }}
-                <Link href="/system/amendments">{{ t('c_system.constitutional_questions.amendments_page_link', 'the amendments page') }}</Link>{{ t('c_system.constitutional_questions.about_b', '; this ledger records questions the constitutional text under-determined and the answers the build settled on (WF-SYS-05).') }}
+                <Link href="/system/amendments" class="prose-link">{{ t('c_system.constitutional_questions.amendments_page_link', 'the amendments page') }}</Link>{{ t('c_system.constitutional_questions.about_b', '; this ledger records questions the constitutional text under-determined and the answers the build settled on (WF-SYS-05).') }}
             </p>
         </template>
 
-        <p class="citation">
-            {{ t('c_system.constitutional_questions.cross_links', 'Cross-links:') }} <Link href="/system/amendments">{{ t('c_system.constitutional_questions.amendment_surface_link', 'the amendment surface') }}</Link>
-        </p>
+        <template #actions>
+            <Link href="/system/amendments" class="btn btn--ghost">{{ t('c_system.constitutional_questions.amendment_surface_link', 'the amendment surface') }}</Link>
+            <a href="https://cosmopolitancoalition.org/cosmopolitan-template/" class="btn btn--ghost" rel="external noopener">{{ t('c_system.constitutional_questions.read_template', 'Read the Template →') }}</a>
+        </template>
 
-        <Banner tone="info" :title="t('c_system.constitutional_questions.ledger_title', 'Maintained ledger')">
-            {{ t('c_system.constitutional_questions.ledger_body', 'Entries are appended as the build surfaces new questions; existing entries are only ever extended, never rewritten. Each entry records the constitutional text touched, what the attempt to build it surfaced, the implemented answer, and a status badge tracking it toward the post-game redraft.') }}
-        </Banner>
+        <FrameCard :title="t('c_system.constitutional_questions.ledger_title', 'Maintained ledger')">
+            <p class="civ-note">{{ t('c_system.constitutional_questions.ledger_body', 'Entries are appended as the build surfaces new questions; existing entries are only ever extended, never rewritten. Each entry records the constitutional text touched, what the attempt to build it surfaced, the implemented answer, and a status badge tracking it toward the post-game redraft.') }}</p>
+            <ol class="cq-index frame-card-foot">
+                <li v-for="n in 7" :key="n"><a :href="`#q${n}`" class="prose-link">{{ t(`c_system.constitutional_questions.q${n}_h`) }}</a></li>
+            </ol>
+        </FrameCard>
 
         <!-- ══════════════════════════════════════════════════════ q1 ══ -->
-        <section class="card" id="q1" aria-labelledby="q1-h">
-            <h2 id="q1-h">{{ t('c_system.constitutional_questions.q1_h', '1 · Factions → direct endorsements') }}</h2>
-            <p class="citation">
+        <FrameCard id="q1" class="cq-entry" :title="t('c_system.constitutional_questions.q1_h', '1 · Factions → direct endorsements')">
+            <p class="civ-note">
                 {{ t('c_system.constitutional_questions.q1_touches', 'Touches: proportional voting systems · election security and integrity · committees · composition and selection of executive committees') }}
             </p>
             <p>
@@ -79,14 +81,13 @@ defineProps({
                 <strong>{{ t('c_system.constitutional_questions.label_where', 'Where to see it:') }}</strong> {{ t('c_system.constitutional_questions.q1_where', 'the open ballot filters by endorsing organization or individual endorsements with no party column anywhere; the committee surfaces show proportionality staying legible through endorsements alone. Observer and audit standing during counts transfers to endorsing organizations and the candidates themselves.') }}
             </p>
             <p>
-                <StatusBadge tone="warning" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</StatusBadge>
+                <CivicChip tone="warn" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</CivicChip>
             </p>
-        </section>
+        </FrameCard>
 
         <!-- ══════════════════════════════════════════════════════ q2 ══ -->
-        <section class="card" id="q2" aria-labelledby="q2-h">
-            <h2 id="q2-h">{{ t('c_system.constitutional_questions.q2_h', '2 · Committee tie-break — normalized-quota vote share') }}</h2>
-            <p class="citation">{{ t('c_system.constitutional_questions.q2_touches', 'Touches: the committee seat assignment process') }}</p>
+        <FrameCard id="q2" class="cq-entry" :title="t('c_system.constitutional_questions.q2_h', '2 · Committee tie-break — normalized-quota vote share')">
+            <p class="civ-note">{{ t('c_system.constitutional_questions.q2_touches', 'Touches: the committee seat assignment process') }}</p>
             <p>
                 <strong>{{ t('c_system.constitutional_questions.label_surfaced', 'What the build surfaced:') }}</strong> {{ t('c_system.constitutional_questions.q2_surfaced', 'the constitutional tie-break ("each member\'s own 1st-choice vote performance in the prior election") assumes raw 1st-choice counts are comparable — but STV quota transfers make them incommensurable across winners.') }}
             </p>
@@ -97,14 +98,13 @@ defineProps({
                 <strong>{{ t('c_system.constitutional_questions.label_where', 'Where to see it:') }}</strong> {{ t('c_system.constitutional_questions.q2_where', 'the committee assignment run — each member\'s normalized vote share is displayed beside the tie-break so the math is auditable on sight.') }}
             </p>
             <p>
-                <StatusBadge tone="warning" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</StatusBadge>
+                <CivicChip tone="warn" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</CivicChip>
             </p>
-        </section>
+        </FrameCard>
 
         <!-- ══════════════════════════════════════════════════════ q3 ══ -->
-        <section class="card" id="q3" aria-labelledby="q3-h">
-            <h2 id="q3-h">{{ t('c_system.constitutional_questions.q3_h', '3 · Legislature sizing — the cube-root law') }}</h2>
-            <p class="citation">{{ t('c_system.constitutional_questions.q3_touches', 'Touches: independent election boards (min 5 / max 9 seats per district + subdivision)') }}</p>
+        <FrameCard id="q3" class="cq-entry" :title="t('c_system.constitutional_questions.q3_h', '3 · Legislature sizing — the cube-root law')">
+            <p class="civ-note">{{ t('c_system.constitutional_questions.q3_touches', 'Touches: independent election boards (min 5 / max 9 seats per district + subdivision)') }}</p>
             <p>
                 <strong>{{ t('c_system.constitutional_questions.label_surfaced', 'What the build surfaced:') }}</strong> {{ t('c_system.constitutional_questions.q3_surfaced', 'the constitution bounds a district (5–9 seats) but is silent on how many population-apportioned seats a parent legislature should have in total.') }}
             </p>
@@ -115,18 +115,17 @@ defineProps({
                 <strong>{{ t('c_system.constitutional_questions.label_where', 'Where to see it:') }}</strong> {{ t('c_system.constitutional_questions.q3_where', 'the district mapper derives every seat budget from the sizing law and displays the quota (population ÷ seats) beside it. At Earth scale the law yields 1,999 population-apportioned seats across 282 districts — a number the constitutional text never had to confront.') }}
             </p>
             <p>
-                <StatusBadge tone="warning" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</StatusBadge>
+                <CivicChip tone="warn" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</CivicChip>
             </p>
-        </section>
+        </FrameCard>
 
         <!-- ══════════════════════════════════════════════════════ q4 ══
              CORRECTED from the mockup: the mockup said "Webster-apportioned …
              Webster-rounded seats." SETTLED law (CLAUDE.md § Apportionment)
              forbids every textbook method. #4 states the giant-cascade
              doctrine instead. Mockup flagged to the desk (plan §9). -->
-        <section class="card" id="q4" aria-labelledby="q4-h">
-            <h2 id="q4-h">{{ t('c_system.constitutional_questions.q4_h', '4 · Districting — composites of child jurisdictions') }}</h2>
-            <p class="citation">
+        <FrameCard id="q4" class="cq-entry" :title="t('c_system.constitutional_questions.q4_h', '4 · Districting — composites of child jurisdictions')">
+            <p class="civ-note">
                 {{ t('c_system.constitutional_questions.q4_touches', 'Touches: independent election boards ("drawn equally, contiguously, and fairly") · subdivision of legislatures') }}
             </p>
             <p>
@@ -139,14 +138,13 @@ defineProps({
                 <strong>{{ t('c_system.constitutional_questions.label_where', 'Where to see it:') }}</strong> {{ t('c_system.constitutional_questions.q4_where', 'the district mapper renders draft / active / archived plans with nearest-rounded seats, contiguity and integrity indicators, and the optimal / suboptimal / current grouping stats; election-board observation runs through the board console. There is no Webster or Sainte-Laguë step anywhere in the allocation.') }}
             </p>
             <p>
-                <StatusBadge tone="warning" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</StatusBadge>
+                <CivicChip tone="warn" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</CivicChip>
             </p>
-        </section>
+        </FrameCard>
 
         <!-- ══════════════════════════════════════════════════════ q5 ══ -->
-        <section class="card" id="q5" aria-labelledby="q5-h">
-            <h2 id="q5-h">{{ t('c_system.constitutional_questions.q5_h', '5 · Open-ballot two-phase elections') }}</h2>
-            <p class="citation">{{ t('c_system.constitutional_questions.q5_touches', 'Touches: the right to vote and stand for election · the right to stand for office') }}</p>
+        <FrameCard id="q5" class="cq-entry" :title="t('c_system.constitutional_questions.q5_h', '5 · Open-ballot two-phase elections')">
+            <p class="civ-note">{{ t('c_system.constitutional_questions.q5_touches', 'Touches: the right to vote and stand for election · the right to stand for office') }}</p>
             <p>
                 <strong>{{ t('c_system.constitutional_questions.label_surfaced', 'What the build surfaced:') }}</strong> {{ t('c_system.constitutional_questions.q5_surfaced', 'a continuous, filterable approval phase (opening the moment the prior election certifies) with a finalist line (top X per race, scaled to the seat count) makes the right-to-stand guarantee operational at planetary candidate counts — while write-in of any validated candidate preserves the right absolutely.') }}
             </p>
@@ -157,14 +155,13 @@ defineProps({
                 <strong>{{ t('c_system.constitutional_questions.label_where', 'Where to see it:') }}</strong> {{ t('c_system.constitutional_questions.q5_where', 'the open ballot (the finalist line, revocable approvals, jockeying deltas) and the ranked ballot with its always-available write-in of any validated candidate.') }}
             </p>
             <p>
-                <StatusBadge tone="warning" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</StatusBadge>
+                <CivicChip tone="warn" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</CivicChip>
             </p>
-        </section>
+        </FrameCard>
 
         <!-- ══════════════════════════════════════════════════════ q6 ══ -->
-        <section class="card" id="q6" aria-labelledby="q6-h">
-            <h2 id="q6-h">{{ t('c_system.constitutional_questions.q6_h', '6 · Countback without factions') }}</h2>
-            <p class="citation">{{ t('c_system.constitutional_questions.q6_touches', 'Touches: the countback procedure for filling vacancies') }}</p>
+        <FrameCard id="q6" class="cq-entry" :title="t('c_system.constitutional_questions.q6_h', '6 · Countback without factions')">
+            <p class="civ-note">{{ t('c_system.constitutional_questions.q6_touches', 'Touches: the countback procedure for filling vacancies') }}</p>
             <p>
                 <strong>{{ t('c_system.constitutional_questions.label_surfaced', 'What the build surfaced:') }}</strong> {{ t('c_system.constitutional_questions.q6_surfaced', 'the countback procedure leaned on the faction layer — and with factions replaced by polymorphic endorsements (entry #1), the faction-scoped parts of the procedure no longer mean anything.') }}
             </p>
@@ -175,14 +172,13 @@ defineProps({
                 <strong>{{ t('c_system.constitutional_questions.label_where', 'Where to see it:') }}</strong> {{ t('c_system.constitutional_questions.q6_where', 'the countback engine view and its flow walkthrough.') }}
             </p>
             <p>
-                <StatusBadge tone="warning" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</StatusBadge>
+                <CivicChip tone="warn" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</CivicChip>
             </p>
-        </section>
+        </FrameCard>
 
         <!-- ══════════════════════════════════════════════════════ q7 ══ -->
-        <section class="card" id="q7" aria-labelledby="q7-h">
-            <h2 id="q7-h">{{ t('c_system.constitutional_questions.q7_h', '7 · Bicameral dual agreement — the per-kind threshold') }}</h2>
-            <p class="citation">
+        <FrameCard id="q7" class="cq-entry" :title="t('c_system.constitutional_questions.q7_h', '7 · Bicameral dual agreement — the per-kind threshold')">
+            <p class="civ-note">
                 {{ t('c_system.constitutional_questions.q7_touches', 'Touches: independent agreement for legislative actions · pegging the quorum requirement to full membership') }}
             </p>
             <p>
@@ -195,30 +191,27 @@ defineProps({
                 <strong>{{ t('c_system.constitutional_questions.label_where', 'Where to see it:') }}</strong> {{ t('c_system.constitutional_questions.q7_where', 'the dual-agreement meters on bill detail (bicameral toggle).') }}
             </p>
             <p>
-                <StatusBadge tone="warning" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</StatusBadge>
+                <CivicChip tone="warn" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</CivicChip>
             </p>
-        </section>
+        </FrameCard>
 
         <!-- ─────────────────────────────────────── how an entry lands ── -->
-        <Card as="section" :title="t('c_system.constitutional_questions.how_lands_title', 'How an entry lands here')">
+        <FrameCard :title="t('c_system.constitutional_questions.how_lands_title', 'How an entry lands here')">
             <p>
                 {{ t('c_system.constitutional_questions.how_lands_a', 'A question qualifies when the constitutional text under-determines a mechanism the software must decide — and the build picks an answer. The entry names only the part of the text touched, states the implemented answer in one paragraph, and describes the surfaces where the answer is visible. Every') }}
-                <span class="citation">{{ t('c_system.constitutional_questions.as_implemented', '· as implemented') }}</span> {{ t('c_system.constitutional_questions.how_lands_b', 'marker elsewhere in the app resolves to its anchor here') }} (<span class="citation" data-no-i18n>#q1–#q7</span>).
+                <span class="civ-note">{{ t('c_system.constitutional_questions.as_implemented', '· as implemented') }}</span> {{ t('c_system.constitutional_questions.how_lands_b', 'marker elsewhere in the app resolves to its anchor here') }} (<span class="citation" data-no-i18n>#q1–#q7</span>).
             </p>
             <p>
                 <strong>{{ t('c_system.constitutional_questions.status_legend_label', 'Status legend:') }}</strong>
-                <StatusBadge tone="warning" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</StatusBadge>
+                <CivicChip tone="warn" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</CivicChip>
                 {{ t('c_system.constitutional_questions.status_legend_a', '— proposed for the post-game redraft of') }} <em>{{ t('c_system.constitutional_questions.fair_constitution', 'A Fair Constitution') }}</em> {{ t('c_system.constitutional_questions.status_legend_b', 'and the workbooks. Entries adopted by a redraft will be re-badged rather than removed, preserving the question\'s history.') }}
             </p>
-            <p>
-                <a href="https://cosmopolitancoalition.org/cosmopolitan-template/" rel="external noopener">
-                    {{ t('c_system.constitutional_questions.read_template', 'Read the Template →') }}
-                </a>
-                {{ t('c_system.constitutional_questions.read_template_after', '— the source text this ledger seeds the redraft of.') }}
-            </p>
-            <p class="citation">
-                {{ t('c_system.constitutional_questions.cross_links', 'Cross-links:') }} <Link href="/system/amendments">{{ t('c_system.constitutional_questions.amendment_surface_link', 'the amendment surface') }}</Link>
-            </p>
-        </Card>
-    </PageScaffold>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.cq-entry { scroll-margin-block-start: var(--space-8); }
+.cq-entry p { overflow-wrap: anywhere; }
+.cq-index { margin: 0; padding-inline-start: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
+</style>

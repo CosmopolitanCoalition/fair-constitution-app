@@ -6,22 +6,23 @@
  * judges' appointments, gives each former child a copy of the layer's records, and lists the open
  * cases. This page shows each step with its count and state, and what waits for a person. A
  * justice of the closed court moves each waiting case to the court of one former child here
- * (F-JDG-021). Anyone may read the page.
+ * (the justices' venue order). Anyone may read the page.
  */
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import Banner from '@/Components/Ui/Banner.vue';
-import Card from '@/Components/Ui/Card.vue';
-import DataTable from '@/Components/Ui/DataTable.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import { plainState } from '@/lib/plain.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 defineOptions({ layout: AppShellV2 });
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const localeFmt = useLocaleFormat();
 const page = usePage();
 
@@ -55,9 +56,22 @@ const stepLabel = (s) => {
     const name = t(`c_personal.mdl_step_${s.kind}`);
     return s.target ? t('c_personal.mdl_step_for', { step: name, place: s.target }) : name;
 };
-const stateLabel = (state) => t(`c_personal.mdl_state_${state}`);
-const stateTone = (state) => (state === 'done' ? 'success' : state === 'waiting' ? 'warning' : state === 'running' ? 'info' : 'neutral');
-const typeLabel = (type) => t(`c_personal.mdl_type_${type}`);
+/* A code word becomes its plain word; a word the catalogue does not hold reads "unknown", never the raw key. */
+const word = (key) => (te(key) ? t(key) : t('c_civic_frame.stage_unknown'));
+const stateLabel = (state) => word(`c_personal.mdl_state_${state}`);
+const stateTone = (state) => (state === 'done' ? 'ok' : state === 'waiting' ? 'warn' : state === 'running' ? 'info' : 'muted');
+const stateIcon = (state) => (state === 'done' ? 'check' : state === 'waiting' ? 'alert-triangle' : 'clock');
+const typeLabel = (type) => word(`c_personal.mdl_type_${type}`);
+const closureLabel = (status) => word(`c_personal.mdl_closure_${status}`);
+const caseLabel = (state) => word(`c_personal.mdl_case_${state}`);
+
+/* The closing job's steps as one step line: the first step not done is the current one. */
+const lineSteps = computed(() => props.steps.map((s) => ({ key: String(s.key), label: stepLabel(s) })));
+const lineCurrent = computed(() => {
+    const open = props.steps.find((s) => s.state !== 'done');
+    return open ? String(open.key) : null;
+});
+const lineFinished = computed(() => props.steps.length > 0 && props.steps.every((s) => s.state === 'done'));
 
 function post(id, url, data, done) {
     if (busy.value) return;
@@ -79,142 +93,135 @@ const move = (row) => {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_personal.mdl_title', { place: process.intermediary })">
+    <CivicPage :surface="surface" :title="t('c_personal.mdl_title', { place: process.intermediary })" :area="t('c_civic_frame.area_places')">
         <template #intro>
             {{ t('c_personal.mdl_intro', { place: process.intermediary, above: process.encompassing }) }}
         </template>
+        <template #actions>
+            <Link href="/jurisdictions/disintermediation" class="btn btn--ghost btn--sm">{{ t('c_personal.mdl_back') }}</Link>
+        </template>
 
-        <p><Link href="/jurisdictions/disintermediation">{{ t('c_personal.mdl_back') }}</Link></p>
-
-        <Banner v-if="!closure" tone="info" role="status">{{ t('c_personal.mdl_not_started') }}</Banner>
+        <EmptyState v-if="!closure" icon="clock" :title="t('c_personal.mdl_not_started')" />
 
         <template v-else>
-            <Card as="section">
-                <template #title>{{ t('c_personal.mdl_state_title') }}</template>
-                <p>
-                    <StatusBadge :tone="closure.status === 'done' ? 'success' : closure.status === 'waiting' ? 'warning' : 'info'">{{ t(`c_personal.mdl_closure_${closure.status}`) }}</StatusBadge>
-                    {{ t('c_personal.mdl_closed_on', { date: day(closure.closed_on) }) }}
-                </p>
+            <FrameCard :title="t('c_personal.mdl_state_title')">
+                <div class="civ-actions">
+                    <CivicChip :tone="stateTone(closure.status)" :icon="stateIcon(closure.status)">{{ closureLabel(closure.status) }}</CivicChip>
+                    <span>{{ t('c_personal.mdl_closed_on', { date: day(closure.closed_on) }) }}</span>
+                </div>
                 <p v-if="closure.status === 'waiting'">{{ t('c_personal.mdl_waits_for_justices', { count: cases.waiting }) }}</p>
-                <p v-if="signedIn && closure.status === 'running'">
-                    <button type="button" :disabled="busy === 'resume'" @click="resume">{{ t('c_personal.mdl_continue') }}</button>
-                    <span class="hint">{{ t('c_personal.mdl_continue_hint') }}</span>
-                </p>
-                <p v-if="error" role="alert">{{ error }}</p>
-                <p v-if="notice" role="status">{{ notice }}</p>
-            </Card>
+                <div v-if="signedIn && closure.status === 'running'" class="civ-actions">
+                    <button type="button" class="btn btn--primary btn--sm" :disabled="busy === 'resume'" @click="resume">{{ t('c_personal.mdl_continue') }}</button>
+                    <span class="civ-note">{{ t('c_personal.mdl_continue_hint') }}</span>
+                </div>
+                <p v-if="error" class="civ-note" role="alert">{{ error }}</p>
+                <p v-if="notice" class="civ-note" role="status">{{ notice }}</p>
+            </FrameCard>
 
-            <Card as="section">
-                <template #title>{{ t('c_personal.mdl_steps_title') }}</template>
-                <DataTable
-                    :columns="[
-                        { key: 'step', label: t('c_personal.mdl_col_step') },
-                        { key: 'count', label: t('c_personal.mdl_col_count') },
-                        { key: 'state', label: t('c_personal.mdl_col_state') },
-                    ]"
-                    :rows="steps"
-                    row-key="key"
-                >
-                    <template #cell-step="{ row }">{{ stepLabel(row) }}</template>
-                    <template #cell-count="{ row }">{{ t('c_personal.mdl_count', { done: row.done, total: row.total }) }}</template>
-                    <template #cell-state="{ row }">
-                        <StatusBadge :tone="stateTone(row.state)">{{ stateLabel(row.state) }}</StatusBadge>
-                        <span v-if="row.state === 'waiting'" class="hint"> {{ t('c_personal.mdl_waits_person') }}</span>
-                    </template>
-                </DataTable>
-            </Card>
+            <FrameCard :title="t('c_personal.mdl_steps_title')">
+                <CivicSteps v-if="lineSteps.length" :steps="lineSteps" :current="lineCurrent" :finished="lineFinished" :label="t('c_personal.mdl_steps_title')" />
+                <ul class="frame-list">
+                    <li v-for="row in steps" :key="row.key" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ stepLabel(row) }}</span>
+                            <span class="frame-row-s">{{ t('c_personal.mdl_count', { done: row.done, total: row.total }) }}</span>
+                            <span v-if="row.state === 'waiting'" class="frame-row-s">{{ t('c_personal.mdl_waits_person') }}</span>
+                        </span>
+                        <span class="frame-row-end"><CivicChip :tone="stateTone(row.state)" :icon="stateIcon(row.state)">{{ stateLabel(row.state) }}</CivicChip></span>
+                    </li>
+                </ul>
+            </FrameCard>
 
-            <Card as="section">
-                <template #title>{{ t('c_personal.mdl_closed_title') }}</template>
+            <FrameCard :title="t('c_personal.mdl_closed_title')">
                 <p>{{ t('c_personal.mdl_closed_body') }}</p>
-                <ul>
-                    <li v-for="c in closed" :key="c.id">{{ t('c_personal.mdl_closed_row', { what: typeLabel(c.type), date: day(c.closed_on) }) }}</li>
+                <ul class="frame-list">
+                    <li v-for="c in closed" :key="c.id" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.mdl_closed_row', { what: typeLabel(c.type), date: day(c.closed_on) }) }}</span></span>
+                        <span class="frame-row-end"><CivicChip tone="ok" icon="check">{{ stateLabel('done') }}</CivicChip></span>
+                    </li>
                 </ul>
                 <p>{{ t('c_personal.mdl_judges_ended', { count: judges_ended }) }}</p>
-            </Card>
+            </FrameCard>
 
-            <Card as="section">
-                <template #title>{{ t('c_personal.mdl_cases_title') }}</template>
+            <FrameCard :title="t('c_personal.mdl_cases_title')">
                 <p>{{ t('c_personal.mdl_cases_body') }}</p>
-                <p v-if="cases.total === 0">{{ t('c_personal.mdl_no_cases') }}</p>
-                <DataTable
-                    v-else
-                    :columns="[
-                        { key: 'docket', label: t('c_personal.mdl_col_case') },
-                        { key: 'state', label: t('c_personal.mdl_col_state') },
-                        { key: 'action', label: t('c_personal.mdl_col_action') },
-                    ]"
-                    :rows="cases.rows"
-                    row-key="case_id"
-                >
-                    <template #cell-docket="{ row }">{{ row.docket }} {{ row.title }}</template>
-                    <template #cell-state="{ row }">
-                        <StatusBadge :tone="row.state === 'moved' ? 'success' : 'warning'">{{ t(`c_personal.mdl_case_${row.state}`) }}</StatusBadge>
-                        <span v-if="row.state === 'moved'"> {{ t('c_personal.mdl_case_moved_to', { place: row.to, docket: row.new_docket }) }}</span>
-                    </template>
-                    <template #cell-action="{ row }">
-                        <template v-if="row.state === 'waiting' && viewer_may_order">
-                            <label :for="`mdl-to-${row.case_id}`">{{ t('c_personal.mdl_move_to') }}</label>
-                            <select :id="`mdl-to-${row.case_id}`" v-model="choice[row.case_id]">
-                                <option value="">{{ t('c_personal.mdl_pick_place') }}</option>
-                                <option v-for="c in courtChildren" :key="c.id" :value="c.id">{{ c.name }}</option>
-                            </select>
-                            <label :for="`mdl-why-${row.case_id}`">{{ t('c_personal.mdl_reason') }}</label>
-                            <input :id="`mdl-why-${row.case_id}`" v-model="reason[row.case_id]" type="text" maxlength="2000">
-                            <button type="button" :disabled="busy === row.case_id" @click="move(row)">{{ t('c_personal.mdl_move') }}</button>
-                        </template>
-                        <span v-else-if="row.state === 'waiting'" class="hint">{{ t('c_personal.mdl_only_justices') }}</span>
-                    </template>
-                </DataTable>
-                <p v-if="viewer_may_order && courtChildren.length === 0" class="hint">{{ t('c_personal.mdl_no_working_court') }}</p>
-            </Card>
+                <EmptyState v-if="cases.total === 0" icon="check" :title="t('c_personal.mdl_no_cases')" />
+                <ul v-else class="frame-list">
+                    <li v-for="row in cases.rows" :key="row.case_id" class="frame-row lc-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ row.docket }} {{ row.title }}</span>
+                            <span v-if="row.state === 'moved'" class="frame-row-s">{{ t('c_personal.mdl_case_moved_to', { place: row.to, docket: row.new_docket }) }}</span>
+                            <span v-else-if="row.state === 'waiting' && !viewer_may_order" class="civ-note">{{ t('c_personal.mdl_only_justices') }}</span>
+                            <div v-if="row.state === 'waiting' && viewer_may_order" class="civ-form lc-move">
+                                <label class="field" :for="`mdl-to-${row.case_id}`">
+                                    <span class="field-label">{{ t('c_personal.mdl_move_to') }}</span>
+                                    <select :id="`mdl-to-${row.case_id}`" v-model="choice[row.case_id]" class="field-input">
+                                        <option value="">{{ t('c_personal.mdl_pick_place') }}</option>
+                                        <option v-for="c in courtChildren" :key="c.id" :value="c.id">{{ c.name }}</option>
+                                    </select>
+                                </label>
+                                <label class="field" :for="`mdl-why-${row.case_id}`">
+                                    <span class="field-label">{{ t('c_personal.mdl_reason') }}</span>
+                                    <input :id="`mdl-why-${row.case_id}`" v-model="reason[row.case_id]" class="field-input" type="text" maxlength="2000">
+                                </label>
+                                <div class="civ-actions">
+                                    <button type="button" class="btn btn--primary btn--sm" :disabled="busy === row.case_id" @click="move(row)">{{ t('c_personal.mdl_move') }}</button>
+                                </div>
+                            </div>
+                        </span>
+                        <span class="frame-row-end">
+                            <CivicChip :tone="row.state === 'moved' ? 'ok' : 'warn'" :icon="row.state === 'moved' ? 'check' : 'alert-triangle'">{{ caseLabel(row.state) }}</CivicChip>
+                        </span>
+                    </li>
+                </ul>
+                <p v-if="viewer_may_order && courtChildren.length === 0" class="civ-note">{{ t('c_personal.mdl_no_working_court') }}</p>
+            </FrameCard>
 
-            <Card as="section">
-                <template #title>{{ t('c_personal.mdl_copies_title') }}</template>
+            <FrameCard :title="t('c_personal.mdl_copies_title')">
                 <p>{{ t('c_personal.mdl_copies_body', { place: process.intermediary }) }}</p>
-                <DataTable
-                    :columns="[
-                        { key: 'name', label: t('c_personal.mdl_col_place') },
-                        { key: 'laws', label: t('c_personal.mdl_col_laws') },
-                        { key: 'committees', label: t('c_personal.mdl_col_committees') },
-                        { key: 'orders', label: t('c_personal.mdl_col_orders') },
-                        { key: 'court_records', label: t('c_personal.mdl_col_court') },
-                    ]"
-                    :rows="children"
-                    row-key="id"
-                >
-                    <template #cell-name="{ row }"><Link :href="`${base}?child=${row.id}`" preserve-scroll>{{ row.name }}</Link></template>
-                </DataTable>
+                <ul class="frame-list">
+                    <li v-for="row in children" :key="row.id" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t"><Link :href="`${base}?child=${row.id}`" preserve-scroll>{{ row.name }}</Link></span>
+                            <span class="frame-row-s">
+                                {{ t('c_personal.mdl_col_laws') }}: {{ row.laws }} · {{ t('c_personal.mdl_col_committees') }}: {{ row.committees }} · {{ t('c_personal.mdl_col_orders') }}: {{ row.orders }} · {{ t('c_personal.mdl_col_court') }}: {{ row.court_records }}
+                            </span>
+                        </span>
+                    </li>
+                </ul>
 
                 <template v-if="copies">
-                    <h4>{{ t('c_personal.mdl_copies_of', { place: copies.child }) }}</h4>
-                    <p v-if="copies.rows.length === 0">{{ t('c_personal.mdl_no_copies') }}</p>
-                    <ul>
-                        <li v-for="c in copies.rows" :key="c.id">
-                            <Link :href="`${base}?child=${copies.child_id}&copy=${c.id}`" preserve-scroll>{{ typeLabel(c.type) }}: {{ c.title }}</Link>
+                    <h3 class="civ-section-title">{{ t('c_personal.mdl_copies_of', { place: copies.child }) }}</h3>
+                    <p v-if="copies.rows.length === 0" class="civ-note">{{ t('c_personal.mdl_no_copies') }}</p>
+                    <ul v-else class="frame-list">
+                        <li v-for="c in copies.rows" :key="c.id" class="frame-row">
+                            <span class="frame-row-main"><span class="frame-row-t"><Link :href="`${base}?child=${copies.child_id}&copy=${c.id}`" preserve-scroll>{{ typeLabel(c.type) }}: {{ c.title }}</Link></span></span>
                         </li>
                     </ul>
                 </template>
 
                 <template v-if="copy">
-                    <h4>{{ copy.title }}</h4>
-                    <p class="mark">{{ t('c_personal.mdl_copy_mark', { from: copy.from, holder: copy.held_by, date: day(copy.copied_at) }) }}</p>
-                    <ul>
-                        <li v-for="(h, i) in copy.history" :key="i">{{ day(h.at) }} {{ h.event }}<template v-if="h.title">: {{ h.title }}</template><template v-if="h.status"> ({{ h.status }})</template></li>
+                    <h3 class="civ-section-title">{{ copy.title }}</h3>
+                    <p class="civ-note">{{ t('c_personal.mdl_copy_mark', { from: copy.from, holder: copy.held_by, date: day(copy.copied_at) }) }}</p>
+                    <ul class="frame-list">
+                        <li v-for="(h, i) in copy.history" :key="i" class="frame-row">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ day(h.at) }} {{ plainState(h.event) }}<template v-if="h.title">: {{ h.title }}</template></span>
+                            </span>
+                            <span v-if="h.status" class="frame-row-end"><CivicChip tone="muted">{{ plainState(h.status) }}</CivicChip></span>
+                        </li>
                     </ul>
                 </template>
-            </Card>
+            </FrameCard>
         </template>
 
         <template #about>
             <p>{{ t('c_personal.mdl_about') }}</p>
         </template>
-    </PageScaffold>
+    </CivicPage>
 </template>
 
 <style scoped>
-.hint { color: var(--gov-muted); }
-.mark { font-style: italic; }
-button, select, input { min-block-size: 44px; font: inherit; }
-label { display: block; margin-block-start: .35rem; }
+.lc-row { flex-wrap: wrap; align-items: flex-start; }
+.lc-move { margin-block-start: var(--space-2); max-inline-size: 30rem; }
 </style>

@@ -110,7 +110,8 @@ async function mountLesson(t, { surfaceId, video, videoBaseUrl = null }) {
         'vue-i18n': { useI18n: () => ({ t: (key, fallback) => dict[key] ?? fallback ?? key, locale: Vue.ref('en') }) },
     };
     const cache = new Map();
-    const STUB = /\/(AppShellV2|PageScaffold|Banner|Card|Icon|StatusBadge)\.vue$/;
+    // The community kit (CivicPage and its parts) replaced PageScaffold in the 2026-12-18 redesign.
+    const STUB = /\/(AppShellV2|PageScaffold|CivicPage|CivicSteps|CivicChip|FrameCard|EmptyState|Banner|Card|Icon|StatusBadge)\.vue$/;
     function moduleFor(specifier, importer = rootPath) {
         if (imports[specifier]) {
             if (!cache.has(specifier)) {
