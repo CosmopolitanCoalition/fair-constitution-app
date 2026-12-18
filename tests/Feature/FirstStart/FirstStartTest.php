@@ -95,7 +95,7 @@ class FirstStartTest extends TestCase
         return Request::create($path, 'GET');
     }
 
-    private function run(string $holder): ?object
+    private function runRow(string $holder): ?object
     {
         return DB::table('first_start_runs')->where('holder', $holder)->first();
     }
@@ -141,8 +141,8 @@ class FirstStartTest extends TestCase
         $ann = $this->person('ann@example.test');
         $this->actingAs($ann)->getJson('/api/first-start')->assertOk()->assertJsonPath('mode', 'person');
         $this->actingAs($owner)->getJson('/api/first-start')->assertOk()->assertJsonPath('mode', 'owner');
-        $this->assertNotNull($this->run('person:'.$ann->id));
-        $this->assertNotNull($this->run('person:'.$owner->id));
+        $this->assertNotNull($this->runRow('person:'.$ann->id));
+        $this->assertNotNull($this->runRow('person:'.$owner->id));
         $this->assertFalse(FirstStart::forced(tap($this->guestRequest(), fn ($r) => $r->setUserResolver(fn () => $ann))));
     }
 
