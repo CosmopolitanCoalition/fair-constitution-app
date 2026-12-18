@@ -11,7 +11,7 @@ import threading
 import time
 import wave
 
-from . import wyoming
+from . import speechout, wyoming
 from .config import STATE_DIR, asset, settings
 
 # The PipeWire session of the account that runs the loop. A box with no desktop keeps it up by linger
@@ -140,7 +140,8 @@ def play_wav(wav):
     """Lane voice-satellite (W-0726): plays the bytes of a WAV file through the player's input.
     Nothing is written to disk but the player's process id, which stop_speech reads."""
     os.makedirs(STATE_DIR, exist_ok=True)
-    pr = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", "-i", "pipe:0"], stdin=subprocess.PIPE, env=play_env())
+    # Lane voice-quality: the speaking rate, the level and the volume of the speech (speechout.py).
+    pr = subprocess.Popen(speechout.player("pipe:0", speechout.filter_for_wav(wav)), stdin=subprocess.PIPE, env=play_env())
     try:
         with open(SPEAK_PID, "w") as f:
             f.write(str(pr.pid))
@@ -267,7 +268,8 @@ def speak(text, voice=None, kind=""):
                     w.setframerate(fmt.get("rate", 22050))
                     w.writeframes(pcm)
                 _sent(kind, t)
-                pr = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", SPEAK_WAV], env=play_env())
+                # Lane voice-quality: the speaking rate, the level and the volume of the speech (speechout.py).
+                pr = subprocess.Popen(speechout.player(SPEAK_WAV, speechout.filter_for_pcm(pcm, fmt)), env=play_env())
                 try:
                     with open(SPEAK_PID, "w") as f:
                         f.write(str(pr.pid))

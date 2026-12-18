@@ -39,6 +39,17 @@ DEFAULTS = {
     "stt_warm_up": 1,            # 1 sends one second of quiet to speech to text at start, so the model loads before the first request
     # Seconds one answer of the speech output may take. A timeout is tried once more with twice this time.
     "piper_timeout_s": 30.0,
+    # Lane voice-quality: how the speech of the assistant is played (speechout.py). A choice of the person or the
+    # room, sent by the node with each answer, wins over the two values of this box.
+    "speech_speed": "normal",    # slower, normal, quicker or quick
+    "speech_volume": 100,        # percent, 50 to 150; separate from the volume of music
+    "speech_level": 1,           # 1 raises quiet speech to the level of the box's own sounds; 0 plays it as it is made
+    "speech_target_dbfs": 0.0,   # the level speech is raised to, in dB under full scale; 0 reads it from sounds/acknowledge.wav
+    "speech_boost_max_db": 12.0,  # the most speech is raised
+    # The rate the speech service of this box was started with (VOICE_PIPER_LENGTH_SCALE in .env). 0 takes the
+    # number the node sends, which is right when the loop and the node share one speech service.
+    "piper_length_scale": 0.0,
+    "voice_fetch_timeout_s": 600.0,  # seconds the speech service may take to get a voice it does not have yet
     "followup_s": 6,             # listen without the wake word after a question
     "max_followups": 3,
     "wait_s": 6.0,               # wait for the first word after the wake word

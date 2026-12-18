@@ -47,7 +47,12 @@ services:
     container_name: fc_piper
     networks:
       - fc_network
-    command: --voice ${VOICE_PIPER_VOICE:-en_GB-alan-medium}
+    # Lane voice-quality: VOICE_PIPER_VOICE is the box's own voice. The installer sets a high-quality voice when the
+    # host has the memory (cga_piper_voice in scripts/install/light_lib.sh). VOICE_PIPER_LENGTH_SCALE is the speaking
+    # rate: 1.15 slower, 1.0 normal, 0.88 quicker, 0.78 quick. wyoming-piper reads it only here, at start, so a change
+    # needs the speech service restarted (docker compose up -d piper). The app reads both keys too (config/assistant.php).
+    # A person's or a room's speed is played as a tempo change by the room loop, with no restart.
+    command: --voice ${VOICE_PIPER_VOICE:-en_GB-alan-medium} --length-scale ${VOICE_PIPER_LENGTH_SCALE:-1.0}
     volumes:
       - voice_piper:/data
     ports:

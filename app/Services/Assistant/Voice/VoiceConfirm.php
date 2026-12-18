@@ -180,5 +180,6 @@ class VoiceConfirm
     public static function forget(): void
     {
         self::$roomColumns = null;
+        SpeechStyle::forget();   // lane voice-quality: the speech columns of the rooms are cached the same way
     }
 }

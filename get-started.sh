@@ -962,13 +962,22 @@ configure_host_memory() {
     # the budget, speech leaves the plan: its limits stay as they are and the table says what
     # they can take (print_voice_memory). The box is sized as before.
     n_base=${#A_SVC[@]}
+    # Lane voice-quality: a NEW install (the settings file was made in this run) picks the box's own voice
+    # from host memory (cga_piper_voice): a clearer high-quality voice when the host has the memory, else the
+    # medium voice. A voice .env already holds is never changed, so a box that exists keeps its voice.
+    if [ "${FIRST_RUN:-0}" = "1" ] && [ "${MEM_DRY:-0}" != "1" ] && command -v cga_piper_voice >/dev/null 2>&1 \
+      && [ -z "$(get_env VOICE_PIPER_VOICE | sed 's/#.*//' | tr -d '[:space:]')" ]; then
+      set_env VOICE_PIPER_VOICE "$(cga_piper_voice "$total_mb")"
+    fi
     case "$cfile" in *docker-compose.voice-assistant.yml*) command -v cga_voice_sizes >/dev/null 2>&1 && run_voice=1 ;; esac
     if [ "$run_voice" = "1" ]; then
       voice_model="$(get_env VOICE_WHISPER_MODEL | sed 's/#.*//' | tr -d '[:space:]')"
+      # Lane voice-quality: the box's own voice sizes the text to speech part (a "-high" voice needs more).
+      piper_voice="$(get_env VOICE_PIPER_VOICE | sed 's/#.*//' | tr -d '[:space:]')"
       voice_rows="$(CGA_MEM_WHISPER_FLOOR_MB="$(fpm_set CGA_MEM_WHISPER_FLOOR_MB)" CGA_MEM_WHISPER_NEED_MB="$(fpm_set CGA_MEM_WHISPER_NEED_MB)" \
         CGA_MEM_WHISPER_LIVE_FLOOR_MB="$(fpm_set CGA_MEM_WHISPER_LIVE_FLOOR_MB)" CGA_MEM_WHISPER_LIVE_NEED_MB="$(fpm_set CGA_MEM_WHISPER_LIVE_NEED_MB)" \
         CGA_MEM_PIPER_FLOOR_MB="$(fpm_set CGA_MEM_PIPER_FLOOR_MB)" CGA_MEM_PIPER_NEED_MB="$(fpm_set CGA_MEM_PIPER_NEED_MB)" \
-        cga_voice_sizes "${voice_model:-small-int8}")"
+        cga_voice_sizes "${voice_model:-small-int8}" "${piper_voice:-}")"
       while read -r v_svc v_key v_floor v_need; do
         [ -n "$v_svc" ] || continue
         v_cur="$(mem_to_mb "$(get_env "$v_key" | sed 's/#.*//')")"

@@ -10,7 +10,7 @@ service's own voice, as before.
 import threading
 import time
 
-from . import screen, wyoming
+from . import screen, speechout, wyoming
 from .config import settings
 
 KNOWN = {"names": []}
@@ -36,6 +36,26 @@ def pick(answer):
     if not isinstance(v, str) or not v:
         return None
     return v if not KNOWN["names"] or v in KNOWN["names"] else None
+
+
+def fetch(name):
+    """Lane voice-quality: has the speech service get a voice it does not have yet. wyoming-piper downloads a voice
+    of its own list the first time a request names it (handler.py, ensure_voice_exists, into its data folder).
+    One short sentence is made with a long wait; the voice is then known and the node is told."""
+    try:
+        pcm, _ = wyoming.synthesize("Ready.", name, timeout=speechout.fetch_timeout())
+    except Exception as e:
+        print("the voice %s could not be got: %s" % (name, type(e).__name__), flush=True)
+        return False
+    if not pcm:
+        return False
+    if name not in KNOWN["names"]:
+        KNOWN["names"] = sorted(set(KNOWN["names"]) | {name})
+    try:
+        screen.post("voices", {"voices": KNOWN["names"]})
+    except Exception:
+        pass
+    return True
 
 
 def start():

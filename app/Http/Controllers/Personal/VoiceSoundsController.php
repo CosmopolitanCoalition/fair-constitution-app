@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
+use App\Services\Assistant\Voice\SpeechStyle;
 use App\Services\Assistant\Voice\VoiceConfirm;
 use App\Services\Assistant\Voice\WakeWordReports;
 use App\Services\HomeRooms\HomeRooms;
@@ -11,7 +12,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Lane voice-sounds (W-0731, W-0743) - the Voice sounds settings page.
@@ -20,10 +23,14 @@ use Inertia\Inertia;
  * or off. The head or an adult of a household sets the same two choices for each room. Every member
  * reads the rooms' choices. The page also shows which wake words work on each room box.
  * The room loop reports its wake words here, and the browser of a display reads the sound files here.
+ *
+ * Lane voice-quality: the same page sets how the speech sounds (SpeechStyle). A person picks a speed, a
+ * speech volume and a voice for themselves; the head or an adult sets a speed and a volume for a room.
+ * "Hear it" says one sentence in the chosen voice; the browser plays it at the chosen speed.
  */
 class VoiceSoundsController extends Controller
 {
-    public function __construct(private readonly VoiceConfirm $confirm, private readonly WakeWordReports $wake) {}
+    public function __construct(private readonly VoiceConfirm $confirm, private readonly WakeWordReports $wake, private readonly SpeechStyle $style) {}
 
     public function page(Request $r)
     {
@@ -44,9 +51,43 @@ class VoiceSoundsController extends Controller
         return response()->json($this->state($uid));
     }
 
+    /** Lane voice-quality: the person's own speed, speech volume and voice. Null follows the room and the box. */
+    public function saveSpeech(Request $r): JsonResponse
+    {
+        $d = $r->validate([
+            'speed' => ['present', 'nullable', Rule::in(array_keys(SpeechStyle::SPEEDS))],
+            'volume' => ['present', 'nullable', 'integer', 'between:'.SpeechStyle::VOLUME_MIN.','.SpeechStyle::VOLUME_MAX],
+            'voice' => ['present', 'nullable', Rule::in(SpeechStyle::voiceNames())],
+        ]);
+        $uid = (string) $r->user()->id;
+        $this->style->savePerson($uid, $d['speed'], $d['volume'] !== null ? (int) $d['volume'] : null, $d['voice']);
+
+        return response()->json($this->state($uid));
+    }
+
+    /** Lane voice-quality: one sample sentence in a voice of the list, as a WAV file. */
+    public function hear(Request $r): Response
+    {
+        $d = $r->validate(['voice' => ['nullable', Rule::in(SpeechStyle::voiceNames())]]);
+        try {
+            $wav = $this->style->hear($d['voice'] ?? null);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json(['message' => 'The speech service did not answer. A new voice can take a few minutes to arrive.'], 503);
+        }
+
+        return response($wav, 200, ['Content-Type' => 'audio/wav', 'Cache-Control' => 'no-store']);
+    }
+
     public function saveRoom(Request $r, string $room): JsonResponse
     {
-        $d = $r->validate(['sounds' => 'required|boolean', 'speak_confirmations' => 'required|boolean']);
+        $d = $r->validate([
+            'sounds' => 'required|boolean', 'speak_confirmations' => 'required|boolean',
+            // Lane voice-quality: the room's speed and speech volume. Absent keeps them; null clears them.
+            'speed' => ['sometimes', 'nullable', Rule::in(array_keys(SpeechStyle::SPEEDS))],
+            'volume' => ['sometimes', 'nullable', 'integer', 'between:'.SpeechStyle::VOLUME_MIN.','.SpeechStyle::VOLUME_MAX],
+        ]);
         $uid = (string) $r->user()->id;
         if (! VoiceConfirm::roomsReady()) {
             return response()->json(['message' => 'Rooms are not ready on this node yet.'], 409);
@@ -55,9 +96,16 @@ class VoiceSoundsController extends Controller
         if ($row === null || ! app(HomeRooms::class)->mayEdit($uid, (string) $row->household_id)) {
             return response()->json(['message' => 'Only the head or an adult of the household changes a room.'], 403);
         }
-        DB::table('home_rooms')->where('id', $room)->update([
-            'confirm_sounds' => (bool) $d['sounds'], 'speak_confirmations' => (bool) $d['speak_confirmations'], 'updated_at' => now(),
-        ]);
+        $set = ['confirm_sounds' => (bool) $d['sounds'], 'speak_confirmations' => (bool) $d['speak_confirmations'], 'updated_at' => now()];
+        if (SpeechStyle::roomsReady()) {
+            if (array_key_exists('speed', $d)) {
+                $set['speech_speed'] = $d['speed'];
+            }
+            if (array_key_exists('volume', $d)) {
+                $set['speech_volume'] = $d['volume'] !== null ? (int) $d['volume'] : null;
+            }
+        }
+        DB::table('home_rooms')->where('id', $room)->update($set);
 
         return response()->json($this->state($uid));
     }
@@ -96,6 +144,7 @@ class VoiceSoundsController extends Controller
             'rooms' => $this->rooms($uid),
             'boxes' => $this->wake->view($uid),
             'sounds' => VoiceConfirm::SOUNDS,
+            'speech' => $this->style->view($uid),
         ];
     }
 
@@ -120,12 +169,17 @@ class VoiceSoundsController extends Controller
             $edit[$id] = app(HomeRooms::class)->mayEdit($uid, $id);
         }
 
+        $speech = SpeechStyle::roomsReady();
+        $cols = ['id', 'household_id', 'name', 'speak_confirmations', 'confirm_sounds'];
+
         return DB::table('home_rooms')->whereIn('household_id', $ids)->whereNull('deleted_at')->orderBy('name')->limit(HomeRooms::MAX_ROOMS * 5)
-            ->get(['id', 'household_id', 'name', 'speak_confirmations', 'confirm_sounds'])
+            ->get($speech ? array_merge($cols, ['speech_speed', 'speech_volume']) : $cols)
             ->map(fn ($r) => [
                 'id' => (string) $r->id, 'name' => (string) $r->name, 'household' => (string) ($names[(string) $r->household_id] ?? ''),
                 'may_edit' => $edit[(string) $r->household_id] ?? false,
                 'sounds' => (bool) $r->confirm_sounds, 'speak_confirmations' => (bool) $r->speak_confirmations,
+                'speed' => $speech && isset(SpeechStyle::SPEEDS[(string) ($r->speech_speed ?? '')]) ? (string) $r->speech_speed : null,
+                'volume' => $speech && $r->speech_volume !== null ? (int) $r->speech_volume : null,
             ])->values()->all();
     }
 }
