@@ -94,7 +94,9 @@ async function mount(t, pageFile, props, realExtra = []) {
             const values = name === 'vue' ? Vue
                 : name === '@inertiajs/vue3' ? { Link, Head, useForm, usePage: () => page,
                     router: { get: (...a) => visits.push(a), post: (url, data, options) => posts.push(rec(url, snapshot(data), options)) } }
-                : name === 'vue-i18n' ? { useI18n: () => ({ t: (key, arg, fallback) => (typeof arg === 'string' ? arg : fallback ?? key), n: (v) => String(v) }) }
+                : name === 'vue-i18n' ? { useI18n: () => ({ t: (key, arg, fallback) => (typeof arg === 'string' ? arg : fallback ?? key), te: () => false, n: (v) => String(v) }) }
+                : file === 'lib/csrf' ? { csrfFetch: async () => ({ ok: true, json: async () => ({}) }) }
+                : file === 'composables/useLocaleFormat' ? { useLocaleFormat: () => ({ date: (d) => String(d), number: (v) => String(v) }) }
                 : file === 'lib/plain.js' ? { plainState: (s) => String(s) }
                 : file === 'Components/Ui/HistoryPager.vue' ? { default: Pager }
                 : file === 'Components/Ui/Icon.vue' ? { default: Icon }

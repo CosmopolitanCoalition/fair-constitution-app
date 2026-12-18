@@ -9,9 +9,14 @@
  * treasury an address when this node holds the place.
  */
 import { ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import TradeTabs from '@/Components/Economy/TradeTabs.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -51,113 +56,136 @@ const copy = text => { try { navigator.clipboard.writeText(text); notice.value =
 const statusName = s => t(`c_personal.sec_eco_status_${s}`);
 const reasonName = r => (te(`c_personal.sec_eco_reason_${r}`) ? t(`c_personal.sec_eco_reason_${r}`) : t('c_personal.sec_eco_reason_other'));
 const payable = () => state.value.nodes.filter(n => n.on);
+/* The tone and icon of a payment or address state; the word is statusName(). */
+const STATUS_LOOK = { open: ['ok', 'check'], settled: ['ok', 'check'], held: ['warn', 'clock'], refused: ['warn', 'alert-triangle'], reversed: ['muted', 'arrow-left'], closed: ['muted', 'minus'] };
+const look = s => STATUS_LOOK[s] ?? ['muted', 'minus'];
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.sec_eco_title')">
-        <template #intro>{{ t('c_personal.sec_eco_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="!state.ready" class="settings-notice">{{ t('c_personal.sec_eco_not_ready') }}</p>
+    <div class="frame-page">
+        <SpaceHead space="organizations" :title="t('c_personal.sec_eco_title')" :intro="t('c_personal.sec_eco_intro')" />
+        <TradeTabs active="linked" />
+        <p v-if="notice" role="status" class="lk-notice">{{ notice }}</p>
+        <p v-if="error" role="alert" class="lk-notice lk-notice--error"><Icon name="alert-triangle" size="sm" aria-hidden="true" /> {{ error }}</p>
 
-        <section v-else class="settings-section">
-            <h2>{{ t('c_personal.sec_eco_wallet_title') }}</h2>
-            <p v-if="!state.wallet">{{ t('c_personal.sec_eco_no_wallet') }}</p>
-            <template v-else>
-                <p>{{ t('c_personal.sec_eco_balance', { amount: state.wallet.balance }) }}</p>
-                <p class="muted">{{ t('c_personal.sec_eco_address_help') }}</p>
-                <ul class="sec-eco-list">
-                    <li v-for="a in state.addresses.filter(x => x.kind === 'wallet')" :key="a.handle">
-                        <code>{{ a.address }}</code>
-                        <span class="muted"> {{ statusName(a.status) }}</span>
-                        <Btn v-if="a.status === 'open'" size="sm" variant="ghost" @click="copy(a.address)">{{ t('c_personal.sec_eco_copy') }}</Btn>
+        <EmptyState v-if="!state.ready" icon="info" :title="t('c_personal.sec_eco_not_ready')" />
+
+        <div v-else class="frame-grid">
+            <FrameCard :title="t('c_personal.sec_eco_wallet_title')">
+                <EmptyState v-if="!state.wallet" icon="key" :title="t('c_personal.sec_eco_no_wallet')">
+                    <Link href="/economy/wallet" class="btn btn--primary btn--sm">{{ t('c_economy.home.walletAction', 'Open my wallet') }}</Link>
+                </EmptyState>
+                <template v-else>
+                    <p class="frame-big lk-balance">{{ t('c_personal.sec_eco_balance', { amount: state.wallet.balance }) }}</p>
+                    <p class="lk-muted">{{ t('c_personal.sec_eco_address_help') }}</p>
+                    <ul class="frame-list">
+                        <li v-for="a in state.addresses.filter(x => x.kind === 'wallet')" :key="a.handle" class="frame-row">
+                            <span class="frame-row-main"><code class="lk-code">{{ a.address }}</code></span>
+                            <span class="frame-row-end">
+                                <span class="frame-chip" :class="'frame-chip--' + look(a.status)[0]"><Icon :name="look(a.status)[1]" size="sm" aria-hidden="true" />{{ statusName(a.status) }}</span>
+                                <Btn v-if="a.status === 'open'" size="sm" variant="ghost" @click="copy(a.address)">{{ t('c_personal.sec_eco_copy') }}</Btn>
+                                <Btn v-if="a.status === 'open'" size="sm" variant="ghost" :disabled="busy" @click="closeAddress(a)">{{ t('c_personal.sec_eco_close') }}</Btn>
+                            </span>
+                        </li>
+                    </ul>
+                    <div v-if="!state.addresses.some(x => x.kind === 'wallet' && x.status === 'open')" class="frame-card-foot">
+                        <Btn :disabled="busy" @click="openAddress">{{ t('c_personal.sec_eco_make_address') }}</Btn>
+                    </div>
+                </template>
+            </FrameCard>
+
+            <FrameCard v-if="state.wallet" :title="t('c_personal.sec_eco_pay_title')">
+                <EmptyState v-if="payable().length === 0" icon="globe" :title="t('c_personal.sec_eco_no_nodes')" />
+                <form v-else class="lk-form" @submit.prevent="send">
+                    <Field :label="t('c_personal.sec_eco_node')">
+                        <template #control="{ id }">
+                            <select :id="id" v-model="pay.link_id" class="select">
+                                <option value="">{{ t('c_personal.sec_eco_choose_node') }}</option>
+                                <option v-for="n in payable()" :key="n.link_id" :value="n.link_id">{{ n.node }}</option>
+                            </select>
+                        </template>
+                    </Field>
+                    <Field :label="t('c_personal.sec_eco_to')" :hint="t('c_personal.sec_eco_to_hint')">
+                        <template #control="{ id, describedBy }">
+                            <input :id="id" v-model="pay.to" class="field-input" type="text" autocomplete="off" spellcheck="false" :aria-describedby="describedBy" />
+                        </template>
+                    </Field>
+                    <Field :label="t('c_personal.sec_eco_amount')">
+                        <template #control="{ id }">
+                            <input :id="id" v-model="pay.amount" class="field-input" type="text" inputmode="decimal" autocomplete="off" />
+                        </template>
+                    </Field>
+                    <p class="lk-muted">{{ t('c_personal.sec_eco_held_help') }}</p>
+                    <div class="frame-card-foot"><Btn type="submit" variant="primary" :disabled="busy || !pay.link_id || !pay.to || !pay.amount">{{ t('c_personal.sec_eco_pay') }}</Btn></div>
+                </form>
+            </FrameCard>
+        </div>
+
+        <FrameCard v-if="state.ready && state.wallet" :title="t('c_personal.sec_eco_entries_title')">
+            <p v-if="state.entries.length === 0" class="lk-muted">{{ t('c_personal.sec_eco_no_entries') }}</p>
+            <ul v-else class="frame-list">
+                <li v-for="e in state.entries" :key="e.entry" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ e.direction === 'out' ? t('c_personal.sec_eco_paid', { amount: e.amount }) : t('c_personal.sec_eco_received', { amount: e.amount }) }}</span>
+                        <span class="frame-row-s">{{ e.direction === 'out' ? t('c_personal.sec_eco_to_short') : t('c_personal.sec_eco_from_short') }} <code class="lk-code">{{ e.other }}</code><template v-if="e.node"> {{ t('c_personal.sec_eco_on_node', { node: e.node }) }}</template> · {{ e.sent_at }}</span>
+                        <span v-if="e.reason" class="frame-row-s">{{ reasonName(e.reason) }}</span>
+                        <span v-if="sides[e.entry]" class="frame-row-s">
+                            {{ t('c_personal.sec_eco_here', { amount: sides[e.entry].here.balance }) }}
+                            <template v-if="sides[e.entry].there">{{ t('c_personal.sec_eco_there', { amount: sides[e.entry].there.balance }) }}</template>
+                            <template v-else>{{ t('c_personal.sec_eco_there_unknown') }}</template>
+                        </span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="'frame-chip--' + look(e.status)[0]"><Icon :name="look(e.status)[1]" size="sm" aria-hidden="true" />{{ statusName(e.status) }}</span>
+                        <Btn size="sm" variant="ghost" :disabled="busy" @click="showSides(e)">{{ t('c_personal.sec_eco_sides') }}</Btn>
+                    </span>
+                </li>
+            </ul>
+        </FrameCard>
+
+        <FrameCard v-if="state.ready && state.owner" :title="t('c_personal.sec_eco_owner_title')">
+            <p class="lk-muted">{{ t('c_personal.sec_eco_owner_help') }}</p>
+            <ul class="frame-list">
+                <li v-for="n in state.nodes" :key="n.link_id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ n.node }}</span>
+                        <span v-if="!n.on && !n.scoped" class="frame-row-s">{{ t('c_personal.sec_eco_node_no_scope') }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span v-if="n.on" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" aria-hidden="true" />{{ t('c_personal.sec_eco_node_on') }}</span>
+                        <Btn v-else-if="n.scoped" size="sm" :disabled="busy" @click="share(n)">{{ t('c_personal.sec_eco_switch_on') }}</Btn>
+                    </span>
+                </li>
+            </ul>
+            <h3 class="lk-h3">{{ t('c_personal.sec_eco_treasury_title') }}</h3>
+            <p class="lk-muted">{{ t('c_personal.sec_eco_treasury_help') }}</p>
+            <ul class="frame-list">
+                <li v-for="a in state.addresses.filter(x => x.kind === 'treasury')" :key="a.handle" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ a.place }}</span><code class="lk-code frame-row-s">{{ a.address }}</code></span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="'frame-chip--' + look(a.status)[0]"><Icon :name="look(a.status)[1]" size="sm" aria-hidden="true" />{{ statusName(a.status) }}</span>
                         <Btn v-if="a.status === 'open'" size="sm" variant="ghost" :disabled="busy" @click="closeAddress(a)">{{ t('c_personal.sec_eco_close') }}</Btn>
-                    </li>
-                </ul>
-                <Btn v-if="!state.addresses.some(x => x.kind === 'wallet' && x.status === 'open')" :disabled="busy" @click="openAddress">{{ t('c_personal.sec_eco_make_address') }}</Btn>
-            </template>
-        </section>
-
-        <section v-if="state.ready && state.wallet" class="settings-section">
-            <h2>{{ t('c_personal.sec_eco_pay_title') }}</h2>
-            <p v-if="payable().length === 0" class="muted">{{ t('c_personal.sec_eco_no_nodes') }}</p>
-            <form v-else class="stack" @submit.prevent="send">
-                <Field :label="t('c_personal.sec_eco_node')">
-                    <template #control="{ id }">
-                        <select :id="id" v-model="pay.link_id" class="select">
-                            <option value="">{{ t('c_personal.sec_eco_choose_node') }}</option>
-                            <option v-for="n in payable()" :key="n.link_id" :value="n.link_id">{{ n.node }}</option>
-                        </select>
-                    </template>
-                </Field>
-                <Field :label="t('c_personal.sec_eco_to')" :hint="t('c_personal.sec_eco_to_hint')">
-                    <template #control="{ id, describedBy }">
-                        <input :id="id" v-model="pay.to" class="field-input" type="text" autocomplete="off" spellcheck="false" :aria-describedby="describedBy" />
-                    </template>
-                </Field>
-                <Field :label="t('c_personal.sec_eco_amount')">
-                    <template #control="{ id }">
-                        <input :id="id" v-model="pay.amount" class="field-input" type="text" inputmode="decimal" autocomplete="off" />
-                    </template>
-                </Field>
-                <p class="muted">{{ t('c_personal.sec_eco_held_help') }}</p>
-                <Btn type="submit" variant="primary" :disabled="busy || !pay.link_id || !pay.to || !pay.amount">{{ t('c_personal.sec_eco_pay') }}</Btn>
-            </form>
-        </section>
-
-        <section v-if="state.ready && state.wallet" class="settings-section">
-            <h2>{{ t('c_personal.sec_eco_entries_title') }}</h2>
-            <p v-if="state.entries.length === 0" class="muted">{{ t('c_personal.sec_eco_no_entries') }}</p>
-            <ul v-else class="sec-eco-list">
-                <li v-for="e in state.entries" :key="e.entry">
-                    <strong>{{ e.direction === 'out' ? t('c_personal.sec_eco_paid', { amount: e.amount }) : t('c_personal.sec_eco_received', { amount: e.amount }) }}</strong>
-                    <span> {{ e.direction === 'out' ? t('c_personal.sec_eco_to_short') : t('c_personal.sec_eco_from_short') }} <code>{{ e.other }}</code></span>
-                    <span v-if="e.node" class="muted"> {{ t('c_personal.sec_eco_on_node', { node: e.node }) }}</span>
-                    <span class="muted"> {{ e.sent_at }}</span>
-                    <span> {{ statusName(e.status) }}</span>
-                    <span v-if="e.reason" class="muted"> {{ reasonName(e.reason) }}</span>
-                    <Btn size="sm" variant="ghost" :disabled="busy" @click="showSides(e)">{{ t('c_personal.sec_eco_sides') }}</Btn>
-                    <p v-if="sides[e.entry]" class="muted">
-                        {{ t('c_personal.sec_eco_here', { amount: sides[e.entry].here.balance }) }}
-                        <template v-if="sides[e.entry].there">{{ t('c_personal.sec_eco_there', { amount: sides[e.entry].there.balance }) }}</template>
-                        <template v-else>{{ t('c_personal.sec_eco_there_unknown') }}</template>
-                    </p>
+                    </span>
                 </li>
             </ul>
-        </section>
-
-        <section v-if="state.ready && state.owner" class="settings-section">
-            <h2>{{ t('c_personal.sec_eco_owner_title') }}</h2>
-            <p class="muted">{{ t('c_personal.sec_eco_owner_help') }}</p>
-            <ul class="sec-eco-list">
-                <li v-for="n in state.nodes" :key="n.link_id">
-                    <strong>{{ n.node }}</strong>
-                    <span v-if="n.on"> {{ t('c_personal.sec_eco_node_on') }}</span>
-                    <span v-else-if="!n.scoped" class="muted"> {{ t('c_personal.sec_eco_node_no_scope') }}</span>
-                    <Btn v-else size="sm" :disabled="busy" @click="share(n)">{{ t('c_personal.sec_eco_switch_on') }}</Btn>
-                </li>
-            </ul>
-            <h3>{{ t('c_personal.sec_eco_treasury_title') }}</h3>
-            <p class="muted">{{ t('c_personal.sec_eco_treasury_help') }}</p>
-            <ul class="sec-eco-list">
-                <li v-for="a in state.addresses.filter(x => x.kind === 'treasury')" :key="a.handle">
-                    <span>{{ a.place }}</span> <code>{{ a.address }}</code> <span class="muted">{{ statusName(a.status) }}</span>
-                    <Btn v-if="a.status === 'open'" size="sm" variant="ghost" :disabled="busy" @click="closeAddress(a)">{{ t('c_personal.sec_eco_close') }}</Btn>
-                </li>
-            </ul>
-            <form class="stack" @submit.prevent="openPlace">
+            <form class="lk-form" @submit.prevent="openPlace">
                 <Field :label="t('c_personal.sec_eco_place')" :hint="t('c_personal.sec_eco_place_hint')">
                     <template #control="{ id, describedBy }">
                         <input :id="id" v-model="place" class="field-input" type="text" autocomplete="off" :aria-describedby="describedBy" />
                     </template>
                 </Field>
-                <Btn type="submit" :disabled="busy || !place.trim()">{{ t('c_personal.sec_eco_make_treasury') }}</Btn>
+                <div class="frame-card-foot"><Btn type="submit" :disabled="busy || !place.trim()">{{ t('c_personal.sec_eco_make_treasury') }}</Btn></div>
             </form>
-        </section>
-    </PageScaffold>
+        </FrameCard>
+    </div>
 </template>
 
 <style scoped>
-.sec-eco-list { list-style: none; padding: 0; display: grid; gap: var(--space-2, 0.5rem); }
-.sec-eco-list code { overflow-wrap: anywhere; }
+.lk-notice { margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--status-info); border-radius: var(--radius-md); color: var(--status-info-fg); background: color-mix(in oklch, var(--status-info) 12%, var(--gov-surface)); }
+.lk-notice--error { border-color: var(--status-danger, var(--gov-danger)); color: var(--status-danger-fg, var(--gov-danger)); background: color-mix(in oklch, var(--status-danger, var(--gov-danger)) 12%, var(--gov-surface)); }
+.lk-balance { margin: 0 0 var(--space-2); overflow-wrap: anywhere; }
+.lk-muted { margin: 0 0 var(--space-2); color: var(--gov-fg-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.lk-code { overflow-wrap: anywhere; word-break: break-all; }
+.lk-form { display: flex; flex-direction: column; gap: var(--space-3); margin-block-start: var(--space-3); }
+.lk-h3 { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-base); }
 </style>

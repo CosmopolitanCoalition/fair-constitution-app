@@ -22,21 +22,25 @@ import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import AmendableSetting from '@/Components/Ui/AmendableSetting.vue';
-import Banner from '@/Components/Ui/Banner.vue';
-import Card from '@/Components/Ui/Card.vue';
-import DataTable from '@/Components/Ui/DataTable.vue';
-import FormChip from '@/Components/Ui/FormChip.vue';
-import HardenedChip from '@/Components/Ui/HardenedChip.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import CoDetScale from '@/Components/Organizations/CoDetScale.vue';
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
-import ReferenceText from '@/Components/Ui/ReferenceText.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
-const { t } = useI18n();
+const { t, te } = useI18n();
+/* A stored word in plain words: a catalogue word when one exists, else the word with spaces. Never a raw code. */
+const plain = (group, v) => {
+    if (v === null || v === undefined || v === '') return '—';
+    const key = 'c_orgspace_gov.' + group + '_' + v;
+    if (typeof te === 'function' && te(key)) return t(key);
+    const s = String(v).replaceAll('_', ' ');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+};
 
 const props = defineProps({
     surface: { type: Object, required: true },
@@ -75,203 +79,124 @@ const explorerScale = computed(() => ({
     nextStepAt: thresholds.value.min,
 }));
 
-const appliesColumns = [
-    { key: 'entity', label: t('c_institutions.co_determination.col_entity', 'Entity') },
-    { key: 'kind', label: t('c_institutions.co_determination.col_kind', 'Kind') },
-    { key: 'workers', label: t('c_institutions.co_determination.col_workers', 'Workers'), mono: true, align: 'right' },
-    { key: 'owner_side', label: t('c_institutions.co_determination.col_owner_side', 'Owner side') },
-    { key: 'worker_seats', label: t('c_institutions.co_determination.col_worker_seats', 'Worker seats'), mono: true, align: 'right' },
-    { key: 'state', label: t('c_institutions.co_determination.col_state', 'State') },
-];
-
 const STATE_BADGE = {
-    below: { tone: 'neutral', icon: 'minus', text: t('c_institutions.co_determination.state_below', 'below threshold') },
+    below: { tone: 'muted', icon: 'minus', text: t('c_institutions.co_determination.state_below', 'below threshold') },
     scaling: { tone: 'info', icon: 'users', text: t('c_institutions.co_determination.state_scaling', 'scaling') },
-    parity: { tone: 'success', icon: 'users', text: t('c_institutions.co_determination.state_parity', 'parity') },
+    parity: { tone: 'ok', icon: 'users', text: t('c_institutions.co_determination.state_parity', 'parity') },
 };
 function stateBadge(row) {
     return STATE_BADGE[row.state] ?? STATE_BADGE.below;
 }
+const intro = computed(() => t('c_institutions.co_determination.intro_before', { min: localeFmt.number(props.clk13.value), parity: localeFmt.number(props.clk14.value) })
+    + ' ' + t('c_institutions.co_determination.intro_em', 'co-determination')
+    + t('c_institutions.co_determination.intro_after', '. The same scale applies to private companies, Common Good Corporations, and government departments.'));
 </script>
 
+
 <template>
-    <PageScaffold :surface="surface" :title="focus ? t('c_institutions.co_determination.page_title', { name: focus.entity.name }) : t('c_institutions.co_determination.page_title_generic', 'Worker representation')">
-        <template #intro>
-            {{ t('c_institutions.co_determination.intro_before', { min: localeFmt.number(clk13.value), parity: localeFmt.number(clk14.value) }) }}
-            <em>{{ t('c_institutions.co_determination.intro_em', 'co-determination') }}</em>{{ t('c_institutions.co_determination.intro_after', '. The same scale applies to private companies, Common Good Corporations, and government departments.') }}
-        </template>
+    <div class="frame-page">
+        <OrganizationNav v-if="organization" :organization="organization" current="representation" :intro="intro" />
+        <SpaceHead v-else space="organizations" :title="focus ? t('c_institutions.co_determination.page_title', { name: focus.entity.name }) : t('c_institutions.co_determination.page_title_generic', 'Worker representation')" :intro="intro">
+            <Link v-if="focus" :href="focus.entity.href" class="btn btn--ghost btn--sm">{{ t('c_orgspace_gov.open_entity', { name: focus.entity.name }) }}</Link>
+        </SpaceHead>
 
-        <OrganizationNav v-if="organization" :organization="organization" current="representation" />
-        <p v-else-if="focus"><Link :href="focus.entity.href">{{ t('c_institutions.co_determination.back_to', { name: focus.entity.name }) }}</Link></p>
-
-        <!-- ============================== the CoDetScale explorer ======== -->
-        <Card as="section" :title="focus?.scale ? t('c_institutions.co_determination.scale_title', { name: focus.entity.name }) : t('c_institutions.co_determination.scale_title_generic', 'Explore the representation scale')">
-            <p v-if="focus && !focus.scale" class="gloss" style="margin-block-end: var(--space-3)">
-                {{ t('c_institutions.co_determination.no_board_focus', { name: focus.entity.name }) }}
-            </p>
-            <p v-else-if="!focus" class="gloss" style="margin-block-end: var(--space-3)">
-                {{ t('c_institutions.co_determination.explore_gloss', 'Explore how worker representation changes with headcount, or choose a board from the register below to see its recorded numbers.') }}
-            </p>
-
-            <CoDetScale
-                v-if="focus?.scale"
-                v-bind="focus.scale"
-                :entity-label="focus.entity.name"
-                interactive
-            />
-            <CoDetScale v-else v-bind="explorerScale" interactive />
-        </Card>
-
-        <!-- ===================== composition change → joint chair ======== -->
-        <Card as="section" :title="t('c_institutions.co_determination.chair_title', 'Choosing a chair after board changes')">
-            <p style="margin-block-end: var(--space-2)">
-                <HardenedChip>{{ t('c_institutions.co_determination.chair_chip', 'chair elected jointly by the entire board · Art. III §6') }}</HardenedChip>
-            </p>
-            <p style="margin: 0">
-                {{ t('c_institutions.co_determination.chair_body', 'Any composition change — a seat added by the scale, a vacancy, a transfer — triggers a fresh joint chair election by the entire board. The board is valid only while its composition matches the scale; until the worker-track election and the joint chair election complete, the board cannot act.') }}
-            </p>
-
-            <div v-if="jointChairForm" class="card card--inset" style="margin-block-start: var(--space-3)">
-                <p style="margin-block-end: var(--space-1)">
-                    <FormChip :form-id="jointChairForm.id" :name="jointChairForm.name" :alias="jointChairForm.alias" />
-                </p>
-                <p class="citation" style="margin-block-end: var(--space-2)">
-                    <ReferenceText v-if="jointChairForm.availableTo?.length">{{ t('c_institutions.co_determination.available_to', { list: jointChairForm.availableTo.join(', ') }) }}</ReferenceText>
-                    <template v-if="jointChairForm.availableTo?.length && jointChairForm.citation"> · </template>
-                    <template v-if="jointChairForm.citation">{{ jointChairForm.citation }}</template>
-                </p>
-                <p class="cc-small" style="margin: 0">
-                    {{ t('c_institutions.co_determination.chair_manage_before', 'Manage worker elections and elect the chair in the') }}
-                    <Link v-if="organization" :href="`/organizations/${organization.id}/board-elections`">{{ t('c_institutions.co_determination.chair_workspace', 'Board & elections workspace') }}</Link>
-                    <Link v-else :href="focus?.entity.href ?? '/organizations'">{{ t('c_institutions.co_determination.chair_org_dept', 'organization or department') }}</Link>.
-                </p>
+        <!-- ============================== the representation scale ======== -->
+        <FrameCard :title="focus?.scale ? t('c_institutions.co_determination.scale_title', { name: focus.entity.name }) : t('c_institutions.co_determination.scale_title_generic', 'Explore the representation scale')">
+            <p v-if="focus && !focus.scale" class="og-muted og-first">{{ t('c_institutions.co_determination.no_board_focus', { name: focus.entity.name }) }}</p>
+            <p v-else-if="!focus" class="og-muted og-first">{{ t('c_institutions.co_determination.explore_gloss', 'Explore how worker representation changes with headcount, or choose a board from the register below to see its recorded numbers.') }}</p>
+            <div class="og-scroll">
+                <CoDetScale v-if="focus?.scale" v-bind="focus.scale" :entity-label="focus.entity.name" interactive />
+                <CoDetScale v-else v-bind="explorerScale" interactive />
             </div>
-        </Card>
+        </FrameCard>
 
-        <!-- ============================ the applies-equally table ======== -->
-        <Card as="section" :title="focus ? t('c_institutions.co_determination.applies_title_focus', 'This board’s representation') : t('c_institutions.co_determination.applies_title_all', 'Browse recorded boards')">
-            <p class="citation" style="margin-block-end: var(--space-3)">
-                {{ t('c_institutions.co_determination.applies_cite', 'Worker representation follows the same scale in private enterprises, Common Good Corporations, and executive departments. The numbers below are recorded board values.') }}
-            </p>
-            <p v-if="focus"><Link href="/organizations/co-determination">{{ t('c_institutions.co_determination.compare_boards', 'Compare with other boards') }}</Link></p>
+        <!-- ============================ the boards on record ============== -->
+        <FrameCard :title="focus ? t('c_institutions.co_determination.applies_title_focus', 'This board’s representation') : t('c_institutions.co_determination.applies_title_all', 'Browse recorded boards')"
+            :more="focus ? '/organizations/co-determination' : ''" :more-label="t('c_institutions.co_determination.compare_boards', 'Compare with other boards')">
+            <p class="og-muted og-first">{{ t('c_institutions.co_determination.applies_cite', 'Worker representation follows the same scale in private enterprises, Common Good Corporations, and executive departments. The numbers below are recorded board values.') }}</p>
 
-            <template v-if="appliesTable.length">
-                <DataTable
-                    :columns="appliesColumns"
-                    :rows="appliesTable"
-                    :caption="focus ? t('c_institutions.co_determination.applies_caption_focus', { name: focus.entity.name }) : t('c_institutions.co_determination.applies_caption_all', 'Worker representation — current page of boards')"
-                >
-                    <template #cell-entity="{ row }">
-                        <Link v-if="row.entity.representation_href" :href="row.entity.representation_href">
-                            <strong>{{ row.entity.name }}</strong>
-                        </Link>
-                        <strong v-else>{{ row.entity.name }}</strong>
-                        <StatusBadge
-                            v-if="!row.composition_valid"
-                            tone="warning"
-                            icon="alert-triangle"
-                            style="margin-inline-start: var(--space-2)"
-                        >{{ t('c_institutions.co_determination.composition_invalid', 'composition invalid') }}</StatusBadge>
-                    </template>
-                    <template #cell-workers="{ row }">
-                        <span class="mono">{{ localeFmt.number(row.workers) }}</span>
-                    </template>
-                    <template #cell-owner_side="{ row }">
-                        <template v-if="row.owner_side">
-                            {{ row.owner_side.seats }} · {{ row.owner_side.label }}
-                        </template>
-                        <span v-else class="gloss">—</span>
-                    </template>
-                    <template #cell-worker_seats="{ row }">
-                        <span class="mono">{{ row.worker_seats }}</span>
-                    </template>
-                    <template #cell-state="{ row }">
-                        <StatusBadge :tone="stateBadge(row).tone" :icon="stateBadge(row).icon">
-                            {{ stateBadge(row).text }}
-                        </StatusBadge>
-                        <span
-                            v-if="!row.composition_valid"
-                            class="citation"
-                            style="display: block; margin-block-start: var(--space-1)"
-                        >
-                            {{ t('c_institutions.co_determination.worker_election', 'Worker election') }}
-                            <template v-if="row.election">
-                                <Link :href="row.election.href">{{ t('c_institutions.co_determination.view_record', { status: row.election.status.replaceAll('_', ' ') }) }}</Link>
-                            </template>
-                            <template v-else>{{ t('c_institutions.co_determination.election_required', 'required; no election is recorded yet.') }}</template>
+            <ul v-if="appliesTable.length" class="frame-list">
+                <li v-for="(row, i) in appliesTable" :key="row.entity.href ?? row.entity.name + i" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">
+                            <Link v-if="row.entity.representation_href" :href="row.entity.representation_href">{{ row.entity.name }}</Link>
+                            <template v-else>{{ row.entity.name }}</template>
                         </span>
-                    </template>
-                </DataTable>
-            </template>
+                        <span class="frame-row-s">
+                            {{ plain('kind', row.kind) }}
+                            · {{ t('c_orgspace_gov.workers_n', { n: localeFmt.number(row.workers) }) }}
+                            · {{ t('c_orgspace_gov.worker_seats_n', { n: row.worker_seats }) }}
+                            <template v-if="row.owner_side"> · {{ t('c_orgspace_gov.owner_side_n', { n: row.owner_side.seats, label: row.owner_side.label }) }}</template>
+                        </span>
+                        <span v-if="!row.composition_valid" class="frame-row-s">
+                            <template v-if="row.election">
+                                <Link :href="row.election.href">{{ t('c_orgspace_gov.see_worker_election') }}</Link>
+                            </template>
+                            <template v-else>{{ t('c_orgspace_gov.worker_election_needed') }}</template>
+                        </span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="'frame-chip--' + stateBadge(row).tone"><Icon :name="stateBadge(row).icon" size="sm" />{{ stateBadge(row).text }}</span>
+                        <span v-if="!row.composition_valid" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_orgspace_gov.cannot_act') }}</span>
+                    </span>
+                </li>
+            </ul>
+            <EmptyState v-else icon="users"
+                :title="focus ? t('c_institutions.co_determination.no_board_title_focus', 'No active board is recorded for this entity.') : t('c_institutions.co_determination.no_board_title_all', 'No active boards on this page.')"
+                :body="t('c_orgspace_gov.no_board_body')">
+                <Link href="/organizations" class="btn btn--ghost btn--sm">{{ t('c_institutions.co_determination.choose_org', 'choose an organization') }}</Link>
+            </EmptyState>
 
-            <Banner v-else tone="info" role="status" :title="focus ? t('c_institutions.co_determination.no_board_title_focus', 'No active board is recorded for this entity.') : t('c_institutions.co_determination.no_board_title_all', 'No active boards on this page.')">
-                {{ t('c_institutions.co_determination.no_board_before', 'You can explore the representation scale above or') }}
-                <Link href="/organizations">{{ t('c_institutions.co_determination.choose_org', 'choose an organization') }}</Link>.
-            </Banner>
-
-            <nav v-if="pagination?.previous || pagination?.next" :aria-label="t('c_institutions.co_determination.pages_aria', 'Board register pages')" class="board-pagination">
-                <Link v-if="pagination.previous" :href="pagination.previous" rel="prev">{{ t('c_institutions.co_determination.previous_boards', 'Previous boards') }}</Link>
-                <Link v-if="pagination.next" :href="pagination.next" rel="next">{{ t('c_institutions.co_determination.next_boards', 'Next boards') }}</Link>
+            <nav v-if="pagination?.previous || pagination?.next" :aria-label="t('c_institutions.co_determination.pages_aria', 'Board register pages')" class="og-pages">
+                <Link v-if="pagination.previous" :href="pagination.previous" rel="prev" class="btn btn--ghost btn--sm">{{ t('c_institutions.co_determination.previous_boards', 'Previous boards') }}</Link>
+                <Link v-if="pagination.next" :href="pagination.next" rel="next" class="btn btn--ghost btn--sm">{{ t('c_institutions.co_determination.next_boards', 'Next boards') }}</Link>
             </nav>
-        </Card>
+        </FrameCard>
 
-        <!-- ===================== CLK-13 / CLK-14 amendable cards ========= -->
-        <div class="grid-2">
-            <Card as="section" :title="t('c_institutions.co_determination.first_seat_title', 'First worker seat')">
-                <p style="margin-block-end: var(--space-2)">
-                    <AmendableSetting
-                        :value="localeFmt.number(clk13.value)"
-                        setting-key="worker_rep_min_employees"
-                        :label="t('c_institutions.co_determination.first_seat_amend_label', 'Workers needed for the first board seat')"
-                        :default-value="localeFmt.number(clk13.default)"
-                        :citation="clk13.basis"
-                    />
-                </p>
-                <p class="cc-small" style="margin: 0">
-                    {{ t('c_institutions.co_determination.first_seat_body', { gloss: clk13.bounds_gloss }) }}
-                </p>
-                <p class="citation" style="margin-block-start: var(--space-2)">
-                    <template v-if="clk13.enacted_by">
-                        {{ t('c_institutions.co_determination.enacted_by', { act: clk13.enacted_by.act }) }} ·
-                        <Link :href="clk13.enacted_by.href">{{ t('c_institutions.co_determination.record_link', 'record →') }}</Link>
-                    </template>
-                    <template v-else>{{ t('c_institutions.co_determination.template_default', 'Template default · founding value') }}</template>
-                </p>
-            </Card>
+        <!-- ===================== a change in the board → a new chair ===== -->
+        <FrameCard :title="t('c_institutions.co_determination.chair_title', 'Choosing a chair after board changes')">
+            <p class="og-text">{{ t('c_institutions.co_determination.chair_body', 'Any composition change — a seat added by the scale, a vacancy, a transfer — triggers a fresh joint chair election by the entire board. The board is valid only while its composition matches the scale; until the worker-track election and the joint chair election complete, the board cannot act.') }}</p>
+            <div class="frame-card-foot">
+                <Link v-if="organization" :href="`/organizations/${organization.id}/board-elections`" class="btn btn--ghost btn--sm">{{ t('c_institutions.co_determination.chair_workspace', 'Board & elections workspace') }}</Link>
+                <Link v-else-if="focus?.entity.href" :href="focus.entity.href" class="btn btn--ghost btn--sm">{{ t('c_orgspace_gov.open_entity', { name: focus.entity.name }) }}</Link>
+            </div>
+        </FrameCard>
 
-            <Card as="section" :title="t('c_institutions.co_determination.parity_title', 'Equal worker and owner representation')">
-                <p style="margin-block-end: var(--space-2)">
-                    <AmendableSetting
-                        :value="localeFmt.number(clk14.value)"
-                        setting-key="worker_rep_parity_employees"
-                        :label="t('c_institutions.co_determination.parity_amend_label', 'Workers needed for equal representation')"
-                        :default-value="localeFmt.number(clk14.default)"
-                        :citation="clk14.basis"
-                    />
+        <!-- ===================== the two amendable numbers ================ -->
+        <div class="frame-grid">
+            <FrameCard :title="t('c_institutions.co_determination.first_seat_title', 'First worker seat')">
+                <AmendableSetting :value="localeFmt.number(clk13.value)" setting-key="worker_rep_min_employees" :label="t('c_institutions.co_determination.first_seat_amend_label', 'Workers needed for the first board seat')" :default-value="localeFmt.number(clk13.default)" :citation="clk13.basis" />
+                <p class="og-muted">{{ t('c_institutions.co_determination.first_seat_body', { gloss: clk13.bounds_gloss }) }}</p>
+                <p class="og-muted">
+                    <template v-if="clk13.enacted_by">{{ t('c_institutions.co_determination.enacted_by', { act: clk13.enacted_by.act }) }} · <Link :href="clk13.enacted_by.href">{{ t('c_orgspace_gov.see_record') }}</Link></template>
+                    <template v-else>{{ t('c_orgspace_gov.founding_value') }}</template>
                 </p>
-                <p class="cc-small" style="margin: 0">
-                    {{ t('c_institutions.co_determination.parity_body', { gloss: clk14.bounds_gloss }) }}
+            </FrameCard>
+            <FrameCard :title="t('c_institutions.co_determination.parity_title', 'Equal worker and owner representation')">
+                <AmendableSetting :value="localeFmt.number(clk14.value)" setting-key="worker_rep_parity_employees" :label="t('c_institutions.co_determination.parity_amend_label', 'Workers needed for equal representation')" :default-value="localeFmt.number(clk14.default)" :citation="clk14.basis" />
+                <p class="og-muted">{{ t('c_institutions.co_determination.parity_body', { gloss: clk14.bounds_gloss }) }}</p>
+                <p class="og-muted">
+                    <template v-if="clk14.enacted_by">{{ t('c_institutions.co_determination.enacted_by', { act: clk14.enacted_by.act }) }} · <Link :href="clk14.enacted_by.href">{{ t('c_orgspace_gov.see_record') }}</Link></template>
+                    <template v-else>{{ t('c_orgspace_gov.founding_value') }}</template>
                 </p>
-                <p class="citation" style="margin-block-start: var(--space-2)">
-                    <template v-if="clk14.enacted_by">
-                        {{ t('c_institutions.co_determination.enacted_by', { act: clk14.enacted_by.act }) }} ·
-                        <Link :href="clk14.enacted_by.href">{{ t('c_institutions.co_determination.record_link', 'record →') }}</Link>
-                    </template>
-                    <template v-else>{{ t('c_institutions.co_determination.template_default', 'Template default · founding value') }}</template>
-                </p>
-            </Card>
+            </FrameCard>
         </div>
 
-        <template #about>
-            <p>
-                {{ t('c_institutions.co_determination.about', 'Workers elect representatives to share in their organization’s decisions. This page shows the required worker seats and recorded board composition. Use the explorer to see how representation changes as the workforce grows.') }}
-            </p>
-        </template>
-    </PageScaffold>
+        <p class="og-muted og-about">{{ t('c_institutions.co_determination.about', 'Workers elect representatives to share in their organization’s decisions. This page shows the required worker seats and recorded board composition. Use the explorer to see how representation changes as the workforce grows.') }}</p>
+    </div>
 </template>
 
 <style scoped>
-.board-pagination { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-4); }
-.board-pagination a { display: inline-flex; align-items: center; min-block-size: 44px; padding: .5rem .75rem; border: 1px solid var(--gov-border); border-radius: var(--radius-md, .5rem); }
-.board-pagination a:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 2px; }
+.og-first { margin-block-start: 0; }
+.og-text { margin: 0; }
+.og-muted { margin: var(--space-2) 0 0; color: var(--gov-fg-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.og-about { max-inline-size: 46rem; }
+.og-scroll { overflow-x: auto; max-inline-size: 100%; margin-block-start: var(--space-3); }
+.og-pages { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+.og-pages .btn, .frame-card-foot .btn { min-block-size: var(--frame-target, 2.75rem); }
+.frame-row-t a { color: inherit; }
+.frame-row-s a { font-weight: 600; }
+.frame-row-end { flex-direction: column; align-items: flex-end; }
+@media (max-width: 40rem) { .frame-row-end { flex-direction: row; align-items: center; } }
+.frame-chip { white-space: normal; }
 </style>

@@ -13,10 +13,12 @@ import { computed, reactive, ref, watch } from 'vue';
 import { Link, useForm, useRemember, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import Card from '@/Components/Ui/Card.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
-import WorkTradeNav from '@/Components/Economy/WorkTradeNav.vue';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import TradeTabs from '@/Components/Economy/TradeTabs.vue';
+import { tradeState } from '@/lib/tradeStates.js';
 import SelectionIdentity from '@/Components/Ui/SelectionIdentity.vue';
 
 defineOptions({ layout: AppShellV2 });
@@ -91,37 +93,41 @@ const proposeOn = (agreementId, clauseId) => {
     redline.clause_id = clauseId ?? '';
     redline.post('/economy/redlines', { preserveScroll: true, onSuccess: () => { redline.body = ''; redline.rationale = ''; } });
 };
+const st = (code) => tradeState(code, t);
+const REDLINE_KIND = computed(() => ({ add: t('c_orgspace_trade.redline_add'), edit: t('c_orgspace_trade.redline_edit'), strike: t('c_orgspace_trade.redline_strike') }));
 </script>
 
 <template>
-    <PageScaffold :title="compose ? t('c_economy.resident_agreements.offer_title', 'Offer an agreement') : (agreements[0]?.title ?? t('c_economy.resident_agreements.agreement_fallback', 'Agreement'))">
-        <template #intro>
-            {{ compose ? t('c_economy.resident_agreements.compose_intro', 'Write terms and invite the other people to sign.') : t('c_economy.resident_agreements.review_intro', 'Review the terms, signatures and proposed changes with the other parties.') }}
-        </template>
-        <WorkTradeNav active="agreements" back-href="/economy/agreements" :back-label="t('c_economy.resident_agreements.back_label', 'My agreements')" />
-        <p class="econ-note">{{ t('c_economy.resident_agreements.privacy_note', 'Terms are private to the parties. Every party must sign, and no term may waive a constitutional right.') }}</p>
+    <div class="frame-page">
+        <SpaceHead space="organizations"
+            :title="compose ? t('c_economy.resident_agreements.offer_title', 'Offer an agreement') : (agreements[0]?.title ?? t('c_economy.resident_agreements.agreement_fallback', 'Agreement'))"
+            :intro="compose ? t('c_economy.resident_agreements.compose_intro', 'Write terms and invite the other people to sign.') : t('c_economy.resident_agreements.review_intro', 'Review the terms, signatures and proposed changes with the other parties.')">
+            <Link href="/economy/agreements" class="btn btn--ghost btn--sm">{{ t('c_economy.resident_agreements.back_label', 'My agreements') }}</Link>
+        </SpaceHead>
+        <TradeTabs active="agreements" />
+        <p class="econ-note"><Icon name="lock" size="sm" aria-hidden="true" /> {{ t('c_economy.resident_agreements.privacy_note', 'Terms are private to the parties. Every party must sign, and no term may waive a constitutional right.') }}</p>
 
         <!-- ------------------------------------------------- new agreement -->
-        <Card v-if="compose" as="section" :title="t('c_economy.resident_agreements.terms_parties', 'Terms & parties')">
+        <FrameCard v-if="compose" :title="t('c_economy.resident_agreements.terms_parties', 'Terms & parties')">
             <form class="ra-form" @submit.prevent="submit">
-                <label>{{ t('c_economy.resident_agreements.title_label', 'Title') }}<input v-model="draft.title" type="text" maxlength="200" required /></label>
-                <label>{{ t('c_economy.resident_agreements.terms_label', 'Terms') }}<textarea v-model="draft.terms" rows="3" maxlength="10000" required /></label>
-                <fieldset>
+                <label>{{ t('c_economy.resident_agreements.title_label', 'Title') }}<input v-model="draft.title" class="field-input" type="text" maxlength="200" required /></label>
+                <label>{{ t('c_economy.resident_agreements.terms_label', 'Terms') }}<textarea v-model="draft.terms" class="field-input" rows="3" maxlength="10000" required /></label>
+                <fieldset class="ra-fieldset">
                     <legend>{{ t('c_economy.resident_agreements.other_parties_legend', 'Other parties (all must sign)') }}</legend>
                     <div v-if="selectedParties.length" class="ra-selected">
                         <h3>{{ t('c_economy.resident_agreements.selected_parties', { count: selectedParties.length }) }}</h3>
-                        <ul>
-                            <li v-for="person in selectedParties" :key="person.id">
-                                <SelectionIdentity :person="person" />
-                                <button type="button" :aria-label="t('c_economy.resident_agreements.remove_aria', { name: person.name, id: person.id })" @click="removeParty(person.id)">{{ t('c_economy.resident_agreements.remove', 'Remove') }}</button>
+                        <ul class="frame-list">
+                            <li v-for="person in selectedParties" :key="person.id" class="frame-row">
+                                <span class="frame-row-main"><SelectionIdentity :person="person" /></span>
+                                <button type="button" class="btn btn--ghost btn--sm" :aria-label="t('c_economy.resident_agreements.remove_aria', { name: person.name, id: person.id })" @click="removeParty(person.id)">{{ t('c_economy.resident_agreements.remove', 'Remove') }}</button>
                             </li>
                         </ul>
                     </div>
                     <label for="agreement-party-search">{{ t('c_economy.resident_agreements.find_party_label', 'Find another party by name') }}</label>
                     <div class="ra-search-row">
-                        <input id="agreement-party-search" v-model="searchInput" type="search" maxlength="120"
+                        <input id="agreement-party-search" v-model="searchInput" class="field-input" type="search" maxlength="120"
                             autocomplete="off" aria-describedby="agreement-party-search-hint" @keydown.enter.prevent="searchParties" />
-                        <button type="button" :disabled="searching" @click="searchParties">{{ searching ? t('c_economy.resident_agreements.searching', 'Searching…') : t('c_economy.resident_agreements.search', 'Search') }}</button>
+                        <button type="button" class="btn btn--ghost btn--sm" :disabled="searching" @click="searchParties">{{ searching ? t('c_economy.resident_agreements.searching', 'Searching…') : t('c_economy.resident_agreements.search', 'Search') }}</button>
                     </div>
                     <p id="agreement-party-search-hint" class="econ-note">{{ t('c_economy.resident_agreements.search_hint', 'Enter the beginning of a person\'s name. Selected parties stay selected when you search again.') }}</p>
                     <p v-if="searchError" class="ra-err" role="alert">{{ searchError }}</p>
@@ -139,94 +145,92 @@ const proposeOn = (agreementId, clauseId) => {
                             <Link v-if="party_directory.next" :href="party_directory.next" v-bind="searchOptions()">{{ t('c_economy.resident_agreements.more_people', 'More people') }}</Link>
                         </nav>
                     </div>
-                    <p v-if="draft.errors.signers" class="ra-err">{{ draft.errors.signers }}</p>
+                    <p v-if="draft.errors.signers" class="ra-err" role="alert">{{ draft.errors.signers }}</p>
                 </fieldset>
-                <p v-if="draft.errors.constitution" class="ra-err">{{ draft.errors.constitution }}</p>
-                <button type="submit" :disabled="draft.processing || !draft.signers.length">{{ t('c_economy.resident_agreements.offer_it', 'Offer it') }}</button>
+                <p v-if="draft.errors.constitution" class="ra-err" role="alert">{{ draft.errors.constitution }}</p>
+                <div class="frame-card-foot"><button type="submit" class="btn btn--primary" :disabled="draft.processing || !draft.signers.length">{{ t('c_economy.resident_agreements.offer_it', 'Offer it') }}</button></div>
             </form>
-        </Card>
+        </FrameCard>
+
+        <EmptyState v-if="!compose && !agreements.length" icon="file-text" :title="t('c_economy.agreements.none_in_section', 'No agreements in this section.')">
+            <Link href="/economy/resident-agreements?new=1" class="btn btn--primary btn--sm">{{ t('c_economy.agreements.offer_between_people', 'Offer an agreement between people') }}</Link>
+        </EmptyState>
 
         <!-- ---------------------------------------------------- my agreements -->
-        <Card v-for="a in agreements" :key="a.id" as="section" :title="t('c_economy.resident_agreements.agreement_record', 'Agreement record')">
+        <FrameCard v-for="a in agreements" :key="a.id" :title="t('c_economy.resident_agreements.agreement_record', 'Agreement record')">
             <p class="ra-status">
-                <StatusBadge>{{ a.status }}</StatusBadge>
+                <span v-if="a.status" class="frame-chip" :class="'frame-chip--' + st(a.status).tone"><Icon :name="st(a.status).icon" size="sm" aria-hidden="true" />{{ st(a.status).word }}</span>
                 <span v-if="a.is_initiator" class="econ-note">{{ t('c_economy.resident_agreements.you_offered', '· you offered this') }}</span>
             </p>
 
             <p class="ra-terms">{{ a.terms }}</p>
 
-            <div class="ra-signers">
-                <span v-for="(s, i) in a.signers" :key="i" class="ra-signer" :class="{ signed: s.signed }">
-                    {{ s.signed ? '✓' : '○' }} {{ s.name }}<template v-if="s.is_me">{{ t('c_economy.resident_agreements.you_suffix', ' (you)') }}</template>
-                </span>
-            </div>
+            <ul class="frame-list">
+                <li v-for="(s, i) in a.signers" :key="i" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ s.name }}<template v-if="s.is_me">{{ t('c_economy.resident_agreements.you_suffix', ' (you)') }}</template></span></span>
+                    <span class="frame-chip" :class="s.signed ? 'frame-chip--ok' : 'frame-chip--warn'"><Icon :name="s.signed ? 'check' : 'clock'" size="sm" aria-hidden="true" />{{ s.signed ? t('c_economy.agreements.signed', 'signed') : t('c_economy.agreements.awaiting_signature', 'awaiting signature') }}</span>
+                </li>
+            </ul>
 
-            <button v-if="a.can_sign" class="ra-sign" @click="sign(a.id)">{{ t('c_economy.resident_agreements.sign_agreement', 'Sign this agreement') }}</button>
+            <div v-if="a.can_sign" class="frame-card-foot"><button type="button" class="btn btn--primary" @click="sign(a.id)">{{ t('c_economy.resident_agreements.sign_agreement', 'Sign this agreement') }}</button></div>
 
-            <!-- pending redlines -->
-            <div v-if="a.redlines.length" class="ra-redlines">
+            <div v-if="a.redlines.length" class="ra-block">
                 <h3>{{ t('c_economy.resident_agreements.proposed_changes', 'Proposed changes') }}</h3>
-                <div v-for="r in a.redlines" :key="r.id" class="ra-redline">
-                    <p><strong>{{ r.kind }}</strong>: {{ r.body }}</p>
-                    <p v-if="r.rationale" class="econ-note">{{ t('c_economy.resident_agreements.redline_why', { rationale: r.rationale }) }}</p>
-                    <div class="ra-redline-acts">
-                        <template v-if="r.is_mine">
-                            <button @click="resolve(r.id, 'withdraw')">{{ t('c_economy.resident_agreements.withdraw', 'Withdraw') }}</button>
-                        </template>
-                        <template v-else>
-                            <button @click="resolve(r.id, 'accept')">{{ t('c_economy.resident_agreements.accept_voids', 'Accept (voids signatures)') }}</button>
-                            <button @click="resolve(r.id, 'reject')">{{ t('c_economy.resident_agreements.reject', 'Reject') }}</button>
-                        </template>
-                    </div>
-                </div>
+                <ul class="frame-list">
+                    <li v-for="r in a.redlines" :key="r.id" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="ra-body"><strong>{{ REDLINE_KIND[r.kind] ?? t('c_orgspace_trade.redline_edit') }}</strong>: {{ r.body }}</span>
+                            <span v-if="r.rationale" class="frame-row-s">{{ t('c_economy.resident_agreements.redline_why', { rationale: r.rationale }) }}</span>
+                        </span>
+                        <span class="frame-row-end">
+                            <button v-if="r.is_mine" type="button" class="btn btn--ghost btn--sm" @click="resolve(r.id, 'withdraw')">{{ t('c_economy.resident_agreements.withdraw', 'Withdraw') }}</button>
+                            <template v-else>
+                                <button type="button" class="btn btn--primary btn--sm" @click="resolve(r.id, 'accept')">{{ t('c_economy.resident_agreements.accept_voids', 'Accept (voids signatures)') }}</button>
+                                <button type="button" class="btn btn--ghost btn--sm" @click="resolve(r.id, 'reject')">{{ t('c_economy.resident_agreements.reject', 'Reject') }}</button>
+                            </template>
+                        </span>
+                    </li>
+                </ul>
             </div>
 
-            <!-- propose a redline on a clause -->
             <details class="ra-propose">
                 <summary>{{ t('c_economy.resident_agreements.propose_change', 'Propose a change') }}</summary>
                 <div v-for="c in a.clauses" :key="c.id" class="ra-clause">
                     <p class="econ-note">{{ c.heading || t('c_economy.resident_agreements.clause_fallback', 'Clause') }}: {{ c.body }}</p>
                     <div class="ra-propose-row">
-                        <select v-model="redline.kind" :aria-label="t('c_economy.resident_agreements.kind_of_change_aria', 'Kind of change')"><option value="edit">{{ t('c_economy.resident_agreements.opt_edit', 'Edit') }}</option><option value="strike">{{ t('c_economy.resident_agreements.opt_strike', 'Strike') }}</option></select>
-                        <input v-model="redline.body" type="text" :placeholder="t('c_economy.resident_agreements.your_language_placeholder', 'Your language')" :aria-label="t('c_economy.resident_agreements.proposed_wording_aria', 'Proposed wording')" />
-                        <button @click="proposeOn(a.id, c.id)">{{ t('c_economy.resident_agreements.propose', 'Propose') }}</button>
+                        <select v-model="redline.kind" class="select" :aria-label="t('c_economy.resident_agreements.kind_of_change_aria', 'Kind of change')"><option value="edit">{{ t('c_economy.resident_agreements.opt_edit', 'Edit') }}</option><option value="strike">{{ t('c_economy.resident_agreements.opt_strike', 'Strike') }}</option></select>
+                        <input v-model="redline.body" class="field-input" type="text" :placeholder="t('c_economy.resident_agreements.your_language_placeholder', 'Your language')" :aria-label="t('c_economy.resident_agreements.proposed_wording_aria', 'Proposed wording')" />
+                        <button type="button" class="btn btn--ghost btn--sm" @click="proposeOn(a.id, c.id)">{{ t('c_economy.resident_agreements.propose', 'Propose') }}</button>
                     </div>
                 </div>
-                <p v-if="redline.errors.constitution" class="ra-err">{{ redline.errors.constitution }}</p>
+                <p v-if="redline.errors.constitution" class="ra-err" role="alert">{{ redline.errors.constitution }}</p>
             </details>
-        </Card>
-
-    </PageScaffold>
+        </FrameCard>
+    </div>
 </template>
 
 <style scoped>
-.ra-form { display: flex; flex-direction: column; gap: var(--space-3, 0.75rem); max-inline-size: 40rem; }
-.ra-form label { display: flex; flex-direction: column; gap: var(--space-1, 0.25rem); }
-.ra-form fieldset { min-inline-size: 0; }
-.ra-search-row { display: flex; flex-wrap: wrap; gap: .5rem; }
-.ra-search-row input { flex: 1; min-inline-size: 12rem; }
-.ra-search-row button, .ra-selected button, .ra-search-pages a { display: inline-flex; align-items: center; min-block-size: 44px; padding: .4rem .65rem; }
-.ra-selected { margin-block-end: 1rem; padding: .75rem; border: 1px solid var(--gov-border); border-radius: .4rem; }
-.ra-selected h3 { font-size: 1rem; margin: 0 0 .5rem; }
-.ra-selected ul { list-style: none; margin: 0; padding: 0; }
-.ra-selected li, .ra-search-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
-.ra-search-results { margin-block-start: .75rem; }
-.ra-search-pages { margin-block-start: .75rem; }
-.ra-form button:focus-visible, .ra-search-pages a:focus-visible, .ra-form input:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }
-.ra-check { flex-direction: row !important; align-items: center; gap: var(--space-2, 0.5rem); }
-.ra-status { display: flex; gap: var(--space-2, 0.5rem); align-items: center; }
-.ra-terms { color: var(--gov-fg); }
-.ra-signers { display: flex; flex-wrap: wrap; gap: var(--space-3, 1rem); margin-block: var(--space-3, 0.75rem); }
-.ra-signer { color: var(--gov-fg-muted); }
-.ra-signer.signed { color: var(--gov-success); font-weight: 600; }
-.ra-sign { margin-block: var(--space-2, 0.5rem); }
-.ra-redlines { margin-block-start: var(--space-3, 1rem); border-block-start: 1px solid var(--gov-border); padding-block-start: var(--space-3, 0.75rem); }
-.ra-redline { margin-block-end: var(--space-3, 0.75rem); }
-.ra-redline-acts { display: flex; gap: var(--space-2, 0.5rem); }
-.ra-propose { margin-block-start: var(--space-3, 1rem); }
-.ra-propose-row { display: flex; gap: var(--space-2, 0.5rem); margin-block-end: var(--space-2, 0.5rem); }
-.ra-propose-row input { flex: 1 1 auto; }
-.econ-note { font-size: var(--text-sm, 0.875rem); color: var(--gov-fg-muted); }
-.econ-absent { color: var(--gov-fg-muted); font-style: italic; padding: var(--space-3, 1rem); background: var(--gov-surface-subtle); border-radius: 0.5rem; }
-.ra-err { color: var(--gov-danger); font-size: var(--text-sm, 0.875rem); }
+.ra-form { display: flex; flex-direction: column; gap: var(--space-3); max-inline-size: 40rem; }
+.ra-form label { display: flex; flex-direction: column; gap: var(--space-1); }
+.ra-fieldset { min-inline-size: 0; margin: 0; border: 1px solid var(--gov-border); border-radius: var(--radius-lg); padding: var(--space-3); }
+.ra-search-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ra-search-row .field-input { flex: 1; min-inline-size: min(100%, 12rem); }
+.ra-selected { margin-block-end: var(--space-3); }
+.ra-selected h3 { font-size: var(--text-base); margin: 0 0 var(--space-2); }
+.ra-search-results { margin-block-start: var(--space-3); }
+.ra-search-pages { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-3); }
+.ra-search-pages a { display: inline-flex; align-items: center; min-block-size: var(--frame-target, 2.75rem); padding: var(--space-1) var(--space-3); }
+.ra-check { display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--frame-target, 2.75rem); }
+.ra-check input { inline-size: 1.25rem; block-size: 1.25rem; }
+.ra-status { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0; }
+.ra-terms, .ra-body { overflow-wrap: anywhere; white-space: pre-wrap; }
+.ra-block { margin-block-start: var(--space-3); border-block-start: 1px solid var(--gov-border); padding-block-start: var(--space-3); }
+.ra-block h3 { margin: 0 0 var(--space-2); font-size: var(--text-base); }
+.ra-propose { margin-block-start: var(--space-3); }
+.ra-propose > summary { cursor: pointer; display: flex; align-items: center; min-block-size: var(--frame-target, 2.75rem); font-weight: 600; }
+.ra-propose-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-2); }
+.ra-propose-row .field-input { flex: 1 1 12rem; }
+.econ-note { margin: var(--space-2) 0; font-size: var(--text-sm); color: var(--gov-fg-muted); overflow-wrap: anywhere; }
+.ra-err { margin: 0; color: var(--status-danger-fg, var(--gov-danger)); font-size: var(--text-sm); }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: var(--focus-ring-width, 3px) solid var(--gov-focus); outline-offset: 2px; }
 </style>

@@ -408,7 +408,6 @@ class NavRoleGateParityTest extends TestCase
             'Pages/Legislature/SessionConsole.vue',
             'Pages/Legislature/Settings.vue',
             'Pages/Legislature/SpeakerTools.vue',
-            'Pages/Organizations/Registry.vue',
             'Pages/Organizations/TransfersConversions.vue',
         ];
         sort($recordedGap);

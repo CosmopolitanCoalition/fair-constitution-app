@@ -11,6 +11,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const id = n => `70000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const read = file => readFileSync(new URL('../../resources/js/' + file, import.meta.url), 'utf8');
@@ -54,7 +55,7 @@ async function fixture(t, { canRequestRemoval = true, status = 'active', seats =
         let module;
         if (real.has(file)) module = compile(file);
         else {
-            const values = name === 'vue' ? Vue : name === '@inertiajs/vue3' ? { Link, usePage: () => page,
+            const values = stubFor(name) ? stubFor(name) : name === 'vue' ? Vue : name === '@inertiajs/vue3' ? { Link, usePage: () => page,
                 router: { get: (...args) => visits.push(args), post: (...args) => posts.push(args) },
                 useForm: data => { let defaults = copy(data); const form = Vue.reactive({ ...data, processing: false, errors: {},
                     defaults(next) { defaults = copy(next); }, reset() { Object.assign(form, defaults); }, transform() { return form; },
@@ -66,7 +67,7 @@ async function fixture(t, { canRequestRemoval = true, status = 'active', seats =
         cache.set(file, module); return module;
     }
     const file = 'Pages/Organizations/CgcDetail.vue', module = compile(file); cache.set(file, module); await module.link(dependency); await module.evaluate();
-    const element = (tag, text = '') => Vue.markRaw({ tag, text, children: [], parent: null, props: {}, style: {}, querySelector: () => null, addEventListener() {}, removeEventListener() {} });
+    const element = (tag, text = '') => Vue.markRaw({ tag, text, children: [], parent: null, props: {}, style: {}, options: [], querySelector: () => null, addEventListener() {}, removeEventListener() {} });
     const renderer = Vue.createRenderer({ createElement: element, createText: text => element('#text', text), createComment: text => element('#comment', text),
         insert(el, parent, anchor) { if (el.parent) el.parent.children.splice(el.parent.children.indexOf(el), 1); el.parent = parent; const at = anchor ? parent.children.indexOf(anchor) : -1; at < 0 ? parent.children.push(el) : parent.children.splice(at, 0, el); },
         remove(el) { if (el.parent) el.parent.children.splice(el.parent.children.indexOf(el), 1); },

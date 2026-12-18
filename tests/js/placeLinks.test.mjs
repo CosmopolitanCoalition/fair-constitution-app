@@ -78,7 +78,7 @@ test('the legislature workspace shows the articles and standing rooms links', ()
 test('the household page and the organization page link their contact list and their proceedings', () => {
     assert.match(template(FILES.household), /<GroupContactLink type="household" :id="h\.id" \/>/);
     assert.match(template(FILES.household), /\/household\/\$\{h\.id\}\/proceedings/);
-    assert.match(template(FILES.org), /<GroupContactLink v-if="\$page\.props\.auth\?\.user" type="organization" :id="organization\.id" \/>/);
+    assert.match(template(FILES.org), /<GroupContactLink v-if="\$?page\.props\.auth\?\.user" type="organization" :id="organization\.id" \/>/);
     assert.match(template(FILES.org), /\/organizations\/\$\{organization\.id\}\/proceedings/);
     // The link opens the Contacts page on that list, and shows only when the list is one of the person's sources.
     const link = read(FILES.groupLink);

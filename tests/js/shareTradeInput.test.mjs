@@ -4,7 +4,9 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
-import * as money from '../../resources/js/lib/money.js';
+/* lib/money.js imports through the @ alias, which plain Node cannot load; the page only displays with it. */
+const money = Object.fromEntries(['formatMoney', 'formatQuantity', 'formatCount', 'formatWhen', 'shortId'].map((name) => [name, (value) => String(value ?? '')]));
+import { stubFor } from './lib/enI18nStub.mjs';
 
 async function fixture(t) {
     const priorDocument = globalThis.document;
@@ -16,7 +18,7 @@ async function fixture(t) {
     let form; const requests = [];
     const plain = { setup: (_, { slots }) => () => Vue.h('section', slots.default?.()) };
     await module.link(name => {
-        const values = name === 'vue' ? Vue : name.endsWith('/money.js') ? money : name === '@inertiajs/vue3' ? {
+        const values = stubFor(name) ? stubFor(name) : name === 'vue' ? Vue : name.endsWith('/money.js') ? money : name === '@inertiajs/vue3' ? {
             Link: plain, router: { post() {} }, useForm: initial => {
                 form = Vue.reactive({ ...initial, processing: false, errors: {}, post(url, options) {
                     requests.push({ url, data: { organization_id: form.organization_id, units: form.units, price_per_unit: form.price_per_unit }, options });

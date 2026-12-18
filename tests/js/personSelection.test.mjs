@@ -5,6 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const read = path => readFileSync(new URL('../../resources/js/' + path, import.meta.url), 'utf8');
 const id = n => `50000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -58,7 +59,7 @@ async function fixture(t, kind) {
             const { descriptor } = parse(read('Components/Ui/SelectionIdentity.vue'));
             module = new vm.SourceTextModule(compileScript(descriptor, { id: name, inlineTemplate: true, templateOptions: { compilerOptions: { hoistStatic: false } } }).content, { context });
         } else {
-            const values = name === 'vue' ? Vue : name === '@inertiajs/vue3' ? {
+            const values = stubFor(name) ? stubFor(name) : name === 'vue' ? Vue : name === '@inertiajs/vue3' ? {
                 Link, useForm, useRemember: remember, usePage: () => page,
                 router: { get: (...args) => visits.push(args), post() {}, visit() {} },
             } : name.endsWith('/money.js') ? Object.fromEntries(['formatMoney', 'formatQuantity', 'formatCount', 'formatWhen', 'shortId'].map(name => [name, value => String(value ?? '')]))

@@ -62,7 +62,7 @@ test('the hand-off card shows on a TV or a tablet only', () => {
 test('the organizations page shows the start-or-join card', () => {
     const page = read(REGISTRY);
     assert.match(page, /startCard: \{ type: Object, default: null \}/);
-    assert.match(page, /<Card v-if="startCard" as="section"[^>]*data-card="start-or-join"/);
+    assert.match(page, /<FrameCard v-if="startCard"[^>]*data-card="start-or-join"/);
     assert.match(page, /v-for="o in startCard\.mine"/, 'the organizations the person acts for');
     assert.match(page, /v-for="p in startCard\.plans"/, 'the saved plans');
     assert.match(page, /href="\/setup\/walk\/S2\.7"/, 'the guided steps');

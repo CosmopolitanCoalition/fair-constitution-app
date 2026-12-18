@@ -8,16 +8,18 @@
  */
 import { onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import Card from '@/Components/Ui/Card.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { parseTs } from '@/lib/workspaceApi';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 const props = defineProps({ organizationId: { type: String, required: true } });
 const { t } = useI18n();
+const localeFmt = useLocaleFormat();
 const base = `/organizations/${props.organizationId}/credential-grants`;
 const view = ref(null), busy = ref(false), error = ref(''), notice = ref('');
 const form = reactive({ credential_id: '', member_id: '', days: 30, uses: ['connect'] });
-const when = v => (v ? parseTs(v).toLocaleString(undefined, { dateStyle: 'medium' }) : '');
+const when = v => (v ? localeFmt.dateTime(parseTs(v), { dateStyle: 'medium' }) : '');
 const useLabel = key => t(`c_personal.hrl_use_${key}`);
 
 async function call(method, path, data, done) {
@@ -38,7 +40,7 @@ onMounted(() => call('GET', ''));
 </script>
 
 <template>
-    <Card v-if="view && view.may_grant" as="section" :title="t('c_personal.hrl_ocg_title')">
+    <FrameCard v-if="view && view.may_grant" :title="t('c_personal.hrl_ocg_title')">
         <p class="muted">{{ view.is_agent ? t('c_personal.hrl_ocg_note_agent') : t('c_personal.hrl_ocg_note_staff') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -80,5 +82,14 @@ onMounted(() => call('GET', ''));
                 <button v-if="g.active" type="button" class="btn btn--ghost" :disabled="busy" @click="withdraw(g)">{{ t('c_personal.hrl_ocg_withdraw') }}</button>
             </li>
         </ul>
-    </Card>
+    </FrameCard>
 </template>
+
+<style scoped>
+/* Lane R3: rows put the name first and the action at the row end; long words wrap; a wide table scrolls inside itself. */
+.org-split { justify-content: space-between; flex-wrap: wrap; }
+.org-split > :first-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.org-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.org-scroll { overflow-x: auto; max-inline-size: 100%; }
+:deep(.btn), :deep(input:not([type=checkbox]):not([type=radio])), :deep(select) { min-block-size: var(--frame-target, 2.75rem); }
+</style>

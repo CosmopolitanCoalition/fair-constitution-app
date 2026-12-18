@@ -1,0 +1,48 @@
+/* A vue-i18n stand-in for compiled-page tests: t() reads the real English catalogue
+   (resources/js/i18n/locales/en/<ns>.json), fills {named} values and falls back to the
+   inline default, so a page that moved its words into the catalogue still renders English.
+   Also stands in for the small modules a page imports that the bare vm cannot load. */
+import { readdirSync, readFileSync } from 'node:fs';
+
+let cache = null;
+export function englishCatalogue() {
+    if (cache) return cache;
+    const dir = new URL('../../../resources/js/i18n/locales/en/', import.meta.url);
+    const out = {};
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+        const ns = file.replace(/\.json$/, '');
+        const flat = (obj, prefix) => {
+            for (const [k, v] of Object.entries(obj)) {
+                if (v && typeof v === 'object') flat(v, prefix + k + '.');
+                else out[prefix + k] = v;
+            }
+        };
+        flat(JSON.parse(readFileSync(new URL(file, dir), 'utf8')), ns + '.');
+    }
+    cache = out;
+    return out;
+}
+
+const fill = (text, named) => String(text).replace(/\{(\w+)\}/g, (m, k) => (named && k in named ? String(named[k]) : m));
+
+export function useI18nStub() {
+    const cat = englishCatalogue();
+    const t = (key, a, b) => {
+        const named = (a && typeof a === 'object' ? (a.named ?? a) : null) || (b && typeof b === 'object' ? (b.named ?? b) : null);
+        const fallback = typeof a === 'string' ? a : typeof b === 'string' ? b : key;
+        return fill(key in cat ? cat[key] : fallback, named);
+    };
+    return { t, te: (key) => key in cat, n: (v) => String(v), d: (v) => String(v), locale: { value: 'en' } };
+}
+
+/* Pure page helpers (no imports of their own) load as themselves. */
+const tradeStates = await import(new URL('../../../resources/js/lib/tradeStates.js', import.meta.url));
+
+/** Stubs by module name for the vm loader, or null when the name is not one of them. */
+export function stubFor(name) {
+    if (name.endsWith('/lib/tradeStates.js')) return { ...tradeStates };
+    if (name === 'vue-i18n') return { useI18n: useI18nStub };
+    if (name.endsWith('/lib/csrf') || name === '@/lib/csrf') return { csrfFetch: async () => ({ ok: true, json: async () => ({}) }) };
+    if (name.endsWith('useLocaleFormat')) return { useLocaleFormat: () => ({ date: (d) => String(d), dateTime: (d) => String(d), number: (v) => String(v), time: (d) => String(d) }) };
+    return null;
+}

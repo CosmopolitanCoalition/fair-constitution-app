@@ -5,6 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const read = file => readFileSync(new URL('../../resources/js/' + file, import.meta.url), 'utf8');
 const snapshot = value => JSON.parse(JSON.stringify(value));
@@ -38,7 +39,7 @@ async function fixture(t, overrides = {}) {
         let module;
         if (actual.has(file)) module = compiled(file);
         else {
-            const values = name === 'vue' ? Vue : name === '@inertiajs/vue3' ? { Link, usePage: () => ({ url: '/learn/manage' }),
+            const values = stubFor(name) ? stubFor(name) : name === 'vue' ? Vue : name === '@inertiajs/vue3' ? { Link, usePage: () => ({ url: '/learn/manage' }),
                 router: { get: (...args) => visits.push(args), post: (url, data, options) => posts.push({ url, data: snapshot(data), options }) } }
                 : { default: slots };
             module = new vm.SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context });
@@ -69,7 +70,7 @@ const submit = form => form.props.onSubmit({ preventDefault() {} });
 
 test('an R-23 editor fills the fields and posts F-EDU-002 through /learn/manage', async t => {
     const f = await fixture(t);
-    assert.match(f.text(), /Lesson prose lives in the K-2 source/);
+    assert.match(f.text(), /lesson text and the answer key are written elsewhere/);
     set(f, 'material-module-key', 'committees'); set(f, 'material-title', 'How committees form');
     set(f, 'material-track', 'legislator'); set(f, 'material-surface', 'learn/lesson');
     set(f, 'material-minutes', 6); set(f, 'material-status', 'live'); await flush();
@@ -102,7 +103,7 @@ test('a revise selection posts the revise action and lists existing modules with
 test('a non-editor sees a read-only preview and cannot submit', async t => {
     const f = await fixture(t, { can: { publish: false } });
     assert.match(f.text(), /Read-only preview/);
-    assert.match(f.text(), /requires the authoring body's agent role/);
+    assert.match(f.text(), /Only the representative of the organization that writes the material/);
     assert.equal(f.nodes().find(n => n.tag === 'form'), undefined);
     assert.equal(f.button('Publish module'), undefined);
     assert.match(f.text(), /Taking the floor/); // list still renders for everyone

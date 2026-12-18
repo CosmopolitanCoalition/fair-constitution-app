@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 /* IO-5 — scoped staff delegation controls on the organization detail page
    (operator ruling 2026-09-13 · org-staff-delegation-model = A). Compiled-Vue
@@ -18,7 +19,7 @@ globalThis.document = globalThis.document || { activeElement: null };
 
 async function fixture(t, { manage = true, can = {}, agentSearch = null, delegations = null, pendingMembers = null } = {}) {
     const posts = [], visits = [], deletes = [];
-    const page = Vue.reactive({ url: '/organizations/org1', props: { flash: {}, errors: {} } });
+    const page = Vue.reactive({ url: '/organizations/org1?section=members', props: { flash: {}, errors: {} } });
     const props = Vue.reactive({
         surface: { forms: [
             { id: 'F-ORG-001', name: 'Organization Profile Management', alias: null },
@@ -46,7 +47,7 @@ async function fixture(t, { manage = true, can = {}, agentSearch = null, delegat
         let module;
         if (real.has(file)) module = compile(file);
         else {
-            const values = name === 'vue' ? Vue : name === '@inertiajs/vue3' ? { Link, usePage: () => page,
+            const values = stubFor(name) ? stubFor(name) : name === 'vue' ? Vue : name === '@inertiajs/vue3' ? { Link, usePage: () => page,
                 router: { get: (...args) => visits.push(args), post: (...args) => posts.push(args), delete: (...args) => deletes.push(args) },
                 useForm: data => { let defaults = copy(data); const form = Vue.reactive({ ...data, processing: false, errors: {},
                     defaults(next) { defaults = copy(next); }, reset() { Object.assign(form, defaults); }, transform() { return form; }, post() {}, patch() {} }); return form; } }
