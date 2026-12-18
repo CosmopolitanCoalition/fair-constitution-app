@@ -26093,6 +26093,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. The lab can pass a request to a coding agent program that works only in the working copy and returns a proposal for your approval. Remains: No agent program has run. The agent is not sandboxed: it runs as the box user in the working copy. A read-only box command asked by the agent runs with no card. The agent is not a choice in the assistant brain list."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the owner's signed-in Claude Code on the host answers plain questions through the host bridge, with no model key (main c59fd76a). The operator signed in on Voyager. Run on Voyager as the test owner: two typed questions answered by the program (mode program) in 3.2 s and 2.5 s. One spoken question through the voice loop: PASS, the node step took 3.1 s, play to spoken answer 27.2 s. The program runs one time for each question, with no tools and in an empty folder. Bench tests 70 of 70. Defiant has the code and the database change; no program is set there. Remains: the spoken turn does not record which model answered; the program gets no assistant tools; the program may keep a session file for each turn on the host; OpenAI and a local model are the next two connections."
         }
       ],
       "build": "built_outside",
