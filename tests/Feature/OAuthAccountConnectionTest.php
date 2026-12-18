@@ -62,7 +62,7 @@ class OAuthAccountConnectionTest extends TestCase
         $this->assertStringEndsWith('/connections/services/microsoft/oauth/callback', $q['redirect_uri']);
         // The first stub that matches an address answers, so both token answers are queued here.
         Http::fake(['https://login.microsoftonline.com/*' => Http::sequence()->push($tokenAnswer)->push($renewal ?? [], $renewal ? 200 : 400), 'https://graph.microsoft.com/*' => Http::response(['displayName' => 'A'])]);
-        $this->get('/connections/services/microsoft/oauth/callback?code=the-code&state='.$q['state'])->assertRedirect('/connections/services');
+        $this->get('/connections/services/microsoft/oauth/callback?code=the-code&state='.$q['state'])->assertRedirect('/connections/services/microsoft/setup');
     }
 
     public function test_connecting_stores_the_tokens_sealed_and_calls_use_the_access_token(): void
@@ -106,7 +106,7 @@ class OAuthAccountConnectionTest extends TestCase
         $this->actingAs($u)->putJson('/connections/services/microsoft', ['config' => ['client_id' => 'app-1']])->assertNoContent();
         $this->get('/connections/services/microsoft/oauth/start')->assertRedirect();
         Http::fake(['https://login.microsoftonline.com/*' => Http::response(['access_token' => 'x', 'expires_in' => 60])]);
-        $this->get('/connections/services/microsoft/oauth/callback?code=c&state=wrong')->assertRedirect('/connections/services');
+        $this->get('/connections/services/microsoft/oauth/callback?code=c&state=wrong')->assertRedirect('/connections/services/microsoft/setup');
         $this->assertSame(0, DB::table('user_secrets')->where('kind', 'oauth')->count());
         Http::assertNothingSent();
         $this->assertNull(app(Integrations::class)->client((string) $u->id, 'microsoft'));

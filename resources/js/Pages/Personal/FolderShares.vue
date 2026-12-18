@@ -48,12 +48,12 @@ const size = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.m
 <template>
     <SettingsShell current="folders" :title="t('c_personal.hsh_title')">
         <p class="muted">{{ t('c_personal.hsh_intro') }}</p>
-        <p v-if="!state.ready" class="warn">{{ t('c_personal.hsh_not_ready') }}</p>
-        <p v-else-if="state.problem" class="warn">{{ state.problem }}</p>
+        <p v-if="!state.ready" class="settings-notice settings-notice--error">{{ t('c_personal.hsh_not_ready') }}</p>
+        <p v-else-if="state.problem" class="settings-notice settings-notice--error">{{ state.problem }}</p>
         <p v-if="state.ready && !state.installed" class="muted">{{ t('c_personal.hsh_bundle_note') }}</p>
-        <p v-if="error" class="warn" role="alert">{{ error }}</p>
+        <p v-if="error" class="settings-notice settings-notice--error" role="alert">{{ error }}</p>
 
-        <section class="card">
+        <section class="app-setting-card">
             <h2>{{ t('c_personal.hsh_password_head') }}</h2>
             <p class="muted">{{ t('c_personal.hsh_password_note') }}</p>
             <p v-if="state.username">{{ t('c_personal.hsh_name_is') }} <strong>{{ state.username }}</strong></p>
@@ -70,7 +70,7 @@ const size = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.m
             </div>
         </section>
 
-        <section class="card">
+        <section class="app-setting-card">
             <h2>{{ t('c_personal.hsh_open_head') }}</h2>
             <p v-if="!state.shares || !state.shares.length" class="muted">{{ t('c_personal.hsh_no_shares') }}</p>
             <div v-for="s in state.shares || []" :key="s.name" class="share">
@@ -85,7 +85,7 @@ const size = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.m
             <p class="muted">{{ t('c_personal.hsh_sign_in_note') }}</p>
         </section>
 
-        <section v-if="(state.households || []).length" class="card">
+        <section v-if="(state.households || []).length" class="app-setting-card">
             <h2>{{ t('c_personal.hsh_household_head') }}</h2>
             <div v-for="h in state.households" :key="h.id" class="share">
                 <h3>{{ h.name }}</h3>
@@ -101,7 +101,7 @@ const size = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.m
             </div>
         </section>
 
-        <section class="card">
+        <section class="app-setting-card">
             <h2>{{ t('c_personal.hsh_files_head') }}</h2>
             <p v-if="!(state.files || []).length" class="muted">{{ t('c_personal.hsh_no_files') }}</p>
             <ul>
@@ -116,12 +116,9 @@ const size = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.m
 </template>
 
 <style scoped>
-.card { border: 1px solid var(--border, #ccc); border-radius: 8px; padding: 1rem; margin: 1rem 0; }
 .row { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
 .share { margin: .75rem 0; }
 .shown-key { font-family: monospace; font-size: 1.1rem; max-width: 28rem; }
-.warn { color: var(--danger, #a00); }
-.muted { opacity: .8; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
 code { user-select: all; word-break: break-all; }
 </style>

@@ -48,11 +48,11 @@ const show = (v) => (v === true ? t('c_personal.hsh_yes') : v === false ? t('c_p
 <template>
     <SettingsShell current="own-sync" :title="t('c_personal.hsh_sync_title')">
         <p class="muted">{{ t('c_personal.hsh_sync_intro') }}</p>
-        <p v-if="!state.ready" class="warn">{{ t('c_personal.hsh_not_ready') }}</p>
-        <p v-if="error" class="warn" role="alert">{{ error }}</p>
+        <p v-if="!state.ready" class="settings-notice settings-notice--error">{{ t('c_personal.hsh_not_ready') }}</p>
+        <p v-if="error" class="settings-notice settings-notice--error" role="alert">{{ error }}</p>
         <p v-if="notice" aria-live="polite">{{ notice }}</p>
 
-        <section v-if="(state.cards || []).length" class="card">
+        <section v-if="(state.cards || []).length" class="app-setting-card">
             <h2>{{ t('c_personal.hsh_cards_head') }}</h2>
             <p class="muted">{{ t('c_personal.hsh_cards_note') }}</p>
             <div v-for="c in state.cards" :key="c.id" class="choice">
@@ -65,7 +65,7 @@ const show = (v) => (v === true ? t('c_personal.hsh_yes') : v === false ? t('c_p
             </div>
         </section>
 
-        <section class="card">
+        <section class="app-setting-card">
             <h2>{{ t('c_personal.hsh_links_head') }}</h2>
             <p v-if="!(state.links || []).length" class="muted">{{ t('c_personal.hsh_no_links') }}</p>
             <div v-for="l in state.links || []" :key="l.id" class="link">
@@ -88,9 +88,6 @@ const show = (v) => (v === true ? t('c_personal.hsh_yes') : v === false ? t('c_p
 </template>
 
 <style scoped>
-.card { border: 1px solid var(--border, #ccc); border-radius: 8px; padding: 1rem; margin: 1rem 0; }
 .row { display: flex; gap: .5rem; flex-wrap: wrap; }
 .choice, .link { margin: .75rem 0; }
-.warn { color: var(--danger, #a00); }
-.muted { opacity: .8; }
 </style>

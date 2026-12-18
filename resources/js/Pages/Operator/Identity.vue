@@ -20,8 +20,7 @@ import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import HostNav from '@/Components/Operator/HostNav.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Card from '@/Components/Ui/Card.vue';
@@ -135,10 +134,9 @@ const checkSteps = forwardedChecks.map((c, i) => ({
 </script>
 
 <template>
-    <PageScaffold :surface="surface">
+    <NodeFrame>
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
-        <HostNav current="identity" />
         <template #intro>
             {{ t('c_operator_pages.identity.intro', "The identity layer that lets a server know who you are across the mesh, and lets a citizen’s public standing travel with them onto a server that isn’t home. Two separate identities live here — yours as an operator, and the attested standing of a citizen passing through. They never touch.") }}
         </template>
@@ -432,5 +430,5 @@ const checkSteps = forwardedChecks.map((c, i) => ({
                 </div>
             </div>
         </template>
-    </PageScaffold>
+    </NodeFrame>
 </template>

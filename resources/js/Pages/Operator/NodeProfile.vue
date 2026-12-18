@@ -3,8 +3,7 @@ import { computed } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import HostNav from '@/Components/Operator/HostNav.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -48,11 +47,10 @@ const save = () => form.post('/operator/node', { preserveScroll: true });
 </script>
 
 <template>
-    <PageScaffold :title="t('c_host.node.title', 'Node profile')">
+    <NodeFrame :title="t('c_host.node.title', 'Node profile')">
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
         <template #intro>{{ t('c_host.node.intro', 'Choose which kinds of node this box runs and what each one covers. The Individual kit is always on.') }}</template>
-        <HostNav current="node" />
 
         <Banner v-if="!authed" tone="info">
             {{ t('c_host.node.signin', 'Sign in as the host operator to see and change the node profile.') }}
@@ -82,7 +80,7 @@ const save = () => form.post('/operator/node', { preserveScroll: true });
 
             <Btn type="submit" variant="primary" :disabled="form.processing">{{ t('c_host.node.save', 'Save node profile') }}</Btn>
         </form>
-    </PageScaffold>
+    </NodeFrame>
 </template>
 
 <style scoped>

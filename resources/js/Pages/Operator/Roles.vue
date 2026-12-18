@@ -27,8 +27,7 @@ import { computed, ref } from 'vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import HostNav from '@/Components/Operator/HostNav.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Card from '@/Components/Ui/Card.vue';
@@ -199,10 +198,9 @@ const METERS = [
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_operator_pages.roles.page_title', 'Host capabilities')">
+    <NodeFrame :title="t('c_operator_pages.roles.page_title', 'Host capabilities')">
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
-        <HostNav current="roles" />
         <template #intro>
             {{ t('c_operator_pages.roles.intro', 'A box’s “role” is nothing more than the set of capability channels it runs. Trust here is composable — you add the channels you can serve, one at a time. There are no tiers to climb and no rank to earn.') }}
         </template>
@@ -604,5 +602,5 @@ const METERS = [
                 </p>
             </section>
         </template>
-    </PageScaffold>
+    </NodeFrame>
 </template>

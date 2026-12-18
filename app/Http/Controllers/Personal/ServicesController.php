@@ -65,9 +65,76 @@ class ServicesController extends Controller
             'provider' => $p + ['key' => $provider, 'redirect_uri' => isset($p['oauth']) ? \App\Services\Integrations\OAuthAccounts::redirectUri($p['id']) : null, 'saved' => $r ? [
                 'config' => array_filter($config, fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY), 'secret_id' => $r->secret_id, 'last_status' => $r->last_status,
                 'last_message' => $r->last_message, 'account_connected' => isset($p['oauth']) && app(\App\Services\Integrations\OAuthAccounts::class)->connected($config),
+                'enabled' => (bool) $r->enabled, 'last_checked_at' => $r->last_checked_at, 'label' => is_string($config['_label'] ?? null) ? $config['_label'] : null,
             ] : null],
             'secrets' => app(\App\Services\Credentials\CredentialAccess::class)->usableBy((string) $uid),
+            // Lane R5: the wizard asks who owns the connection first, and shows the signed-in account.
+            'owners' => $this->ownerChoices($request->user(), $p),
+            'account' => isset($p['oauth']) ? $this->accountFacts($config) : null,
+            'syncs' => in_array($p['id'], \App\Services\Integrations\AccountSync::PROVIDERS, true),
         ]);
+    }
+
+    /**
+     * Lane R5: who can own a connection of this service, for the first step of its wizard.
+     * A person's own connection is saved on this page. An organization's account is connected on
+     * the organization's page by an officer (OrgAccounts). A household and the box hold no
+     * connection of a service of this list: the reason is named, so the page states it.
+     * An operator-only service (the box's address lookup, monitoring, network) belongs to the box:
+     * the owner of the box saves it here.
+     *
+     * @return list<array{type: string, id: string, label: string, available: bool, href: ?string, note: ?string}>
+     */
+    private function ownerChoices(\App\Models\User $user, array $p): array
+    {
+        $uid = (string) $user->id;
+        $name = (string) ($user->display_name ?: $user->name);
+        $boxOnly = ! empty(\App\Services\Integrations\SetupRecipes::service($p['id'])['operator_only']);
+        $out = [];
+        if ($boxOnly) {
+            $owner = (bool) $user->is_operator;
+            $out[] = ['type' => 'box', 'id' => '', 'label' => '', 'available' => $owner, 'href' => null, 'note' => $owner ? 'box_here' : 'box_owner_only'];
+            $out[] = ['type' => 'me', 'id' => $uid, 'label' => $name, 'available' => false, 'href' => null, 'note' => 'me_box_only'];
+
+            return $out;
+        }
+        $out[] = ['type' => 'me', 'id' => $uid, 'label' => $name, 'available' => true, 'href' => null, 'note' => 'me_here'];
+        $offered = in_array($p['id'], array_column(rescue(fn () => \App\Services\Organizations\OrgAccounts::services(), [], false), 'id'), true);
+        $orgs = $offered ? rescue(fn () => app(\App\Services\Credentials\CredentialAccess::class)->organizationsManagedBy($uid), [], false) : [];
+        foreach (array_slice($orgs, 0, 12) as $id) {
+            $label = (string) rescue(fn () => app(\App\Services\Credentials\AssetOwners::class)->label('organization', $id), '', false);
+            $out[] = ['type' => 'organization', 'id' => (string) $id, 'label' => $label, 'available' => true, 'href' => '/organizations/'.rawurlencode((string) $id), 'note' => 'org_there'];
+        }
+        if ($orgs === []) {
+            $out[] = ['type' => 'organization', 'id' => '', 'label' => '', 'available' => false, 'href' => null, 'note' => $offered ? 'org_none' : 'org_not_offered'];
+        }
+        $out[] = ['type' => 'household', 'id' => '', 'label' => '', 'available' => false, 'href' => null, 'note' => 'household_not_built'];
+        $out[] = ['type' => 'box', 'id' => '', 'label' => '', 'available' => false, 'href' => null, 'note' => 'box_not_offered'];
+
+        return $out;
+    }
+
+    /**
+     * Lane R5: what the page may say about a signed-in account: when it was signed in, when the
+     * present access runs out (the box renews it before then while the provider allows it) and the
+     * permissions the provider gave. Never a token.
+     *
+     * @return array{since: ?string, expires_at: ?string, scopes: list<string>}|null
+     */
+    private function accountFacts(array $config): ?array
+    {
+        $id = (string) ($config['_token_id'] ?? '');
+        if ($id === '') {
+            return null;
+        }
+        $row = rescue(fn () => DB::table('user_secrets')->where('id', $id)->first(), null, false);
+        if (! $row) {
+            return null;
+        }
+        $details = json_decode((string) ($row->details ?? ''), true) ?: [];
+        $scopes = array_values(array_filter(preg_split('/\s+/', trim((string) ($details['scope'] ?? ''))) ?: []));
+
+        return ['since' => $row->updated_at ?? null, 'expires_at' => $row->expires_at ?? null, 'scopes' => array_slice($scopes, 0, 40)];
     }
 
     /** What Home Assistant offers, so the person picks the TV from a list instead of typing its id. */
@@ -198,7 +265,9 @@ class ServicesController extends Controller
         abort_unless(Integrations::validKey($provider) && isset(Integrations::provider($provider)['oauth']), 404);
         $to = $accounts->begin($request, (string) $request->user()->id, $provider);
 
-        return $to ? redirect()->away($to) : redirect('/connections/services')->with('status', 'Save the service settings first.');
+        $back = \App\Services\Integrations\SetupRecipes::service($provider) !== null ? '/connections/services/'.$provider.'/setup' : '/connections/services';
+
+        return $to ? redirect()->away($to) : redirect($back)->with('status', 'Save the service settings first.');
     }
 
     public function oauthCallback(Request $request, string $provider, \App\Services\Integrations\OAuthAccounts $accounts)
@@ -208,12 +277,19 @@ class ServicesController extends Controller
         if ($organization = app(\App\Services\Organizations\OrgAccounts::class)->callbackFor($request, $provider)) {
             return $organization;
         }
+        // Lane R5: the person comes back to the wizard of the account they started, which shows the result.
+        $key = (string) data_get($request->session()->get('oauth.connect'), 'provider', $provider);
+        $back = Integrations::validKey($key) && Integrations::base($key) === Integrations::base($provider) && \App\Services\Integrations\SetupRecipes::service($key) !== null
+            ? '/connections/services/'.$key.'/setup' : '/connections/services';
         if (! $request->filled('code') || ! $request->filled('state')) {
-            return redirect('/connections/services')->with('status', 'The provider did not approve the connection.');
+            // The provider names its reason in "error_description" (OAuth 2.0). It is shown as the provider's words.
+            $said = mb_substr(trim((string) $request->query('error_description', $request->query('error', ''))), 0, 200);
+
+            return redirect($back)->with('status', 'The provider did not approve the connection.'.($said !== '' ? ' The provider said: '.$said : ''));
         }
         $problem = $accounts->finish($request, (string) $request->user()->id, $provider, (string) $request->query('code'), (string) $request->query('state'));
 
-        return redirect('/connections/services')->with('status', $problem ?? 'The account is connected.');
+        return redirect($back)->with('status', $problem ?? 'The account is connected.');
     }
 
     public function remove(Request $request, string $provider)

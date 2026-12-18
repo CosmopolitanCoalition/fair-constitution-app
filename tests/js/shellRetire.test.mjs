@@ -58,7 +58,8 @@ test('the five moved pages take the default frame and use PageScaffold', () => {
     for (const seg of MOVED) {
         const src = fs.readFileSync(path.join(jsRoot, ...seg), 'utf8');
         assert.doesNotMatch(src, /defineOptions\(\s*\{\s*layout\s*:/, `${seg.join('/')} sets no layout of its own`);
-        assert.match(src, /<PageScaffold[\s>]/, `${seg.join('/')} renders through PageScaffold`);
+        // Lane R5: the box pages (Pages/Operator) render through the box page frame, Node/NodeFrame.
+        assert.match(src, /<(PageScaffold|NodeFrame)[\s>]/, `${seg.join('/')} renders through PageScaffold or NodeFrame`);
     }
 });
 
