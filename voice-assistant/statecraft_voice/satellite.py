@@ -35,7 +35,7 @@ import urllib.error
 import urllib.request
 import uuid
 
-from . import failures, modes
+from . import failures, modes, speechout
 from .config import CONF_DIR, api_key, settings
 
 RATE = 16000
@@ -295,6 +295,7 @@ def ask(pcm, session="", wakeless=False, history=None, tz=""):
         pcm = None
     mark_up()
     modes.take(j)
+    speechout.take(j)   # lane voice-quality: the speed, volume and voice the person or the room chose
     heard = str(j.get("heard") or "")
     if j.get("mode") == "ignored":
         return dict(_failed("server_error"), speech="", fault=None, ignored=True, heard=heard)

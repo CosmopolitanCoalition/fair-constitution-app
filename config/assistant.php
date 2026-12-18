@@ -62,6 +62,10 @@ return [
         'piper_host' => env('VOICE_PIPER_HOST', 'piper'),
         'piper_port' => (int) env('VOICE_PIPER_CONTAINER_PORT', 10200),
         'language' => env('VOICE_LANGUAGE', 'en'),
+        // Lane voice-quality: the voice and the speaking rate the speech service was started with. The compose
+        // file reads the same two keys (docker-compose.voice-assistant.yml), so the node and the service agree.
+        'piper_voice' => env('VOICE_PIPER_VOICE', 'en_GB-alan-medium'),
+        'piper_length_scale' => (float) env('VOICE_PIPER_LENGTH_SCALE', 1.0),
         // The folder of the test phrases. Empty means voice-assistant/testphrases in the repository.
         'phrases_dir' => env('VOICE_PHRASES_DIR'),
     ],

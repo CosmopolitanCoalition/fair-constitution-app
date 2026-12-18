@@ -176,7 +176,18 @@ class SatelliteVoice
     public function speak(string $text, ?string $voice = null): string
     {
         $tts = app()->bound(Synthesizer::class) ? app(Synthesizer::class) : new WyomingSpeech;
-        $out = $voice !== null && $voice !== '' && method_exists($tts, 'synthesizeVoice') ? $tts->synthesizeVoice($text, $voice) : $tts->synthesize($text);
+        if ($voice !== null && $voice !== '' && method_exists($tts, 'synthesizeVoice')) {
+            try {
+                $out = $tts->synthesizeVoice($text, $voice);
+            } catch (\Throwable $e) {
+                // Lane voice-quality: a voice the service cannot give (not downloaded yet, or gone) never leaves the
+                // board silent. The service's own voice says the text.
+                report($e);
+                $out = $tts->synthesize($text);
+            }
+        } else {
+            $out = $tts->synthesize($text);
+        }
 
         return WavFile::bytes((string) $out['pcm'], (int) $out['rate'], (int) $out['width'], (int) $out['channels']);
     }

@@ -31,7 +31,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-from . import apps, audio, failures, listening, modes, rooms, screen, sounds, speaker, voices, wakewords, wyoming
+from . import apps, audio, failures, listening, modes, rooms, screen, sounds, speaker, speechout, voices, wakewords, wyoming
 from .config import STATE_DIR, api_key, asset, settings
 from . import notices  # lane notifier (W-0736)
 from . import satellite  # lane voice-satellite (W-0726)
@@ -192,7 +192,8 @@ def say(text, voice=None, kind=""):
     """Says the text. voice is the voice of the brain that answered (brain-voices lane), or None.
     kind "answer" marks the answer of a request in the log (audio._sent)."""
     SPOKE["text"], SPOKE["t"] = text, time.time()
-    audio.speak(text, voice, kind)
+    # Lane voice-quality: the voice of the brain that answered wins; else the voice the person chose (speechout).
+    audio.speak(text, voice or speechout.voice(voices.KNOWN["names"], fetch=voices.fetch), kind)
 
 
 def echo_of(text, spoken):
@@ -561,6 +562,7 @@ def route(text, wakeless=False):
         code = failures.for_exception(e)
         return {"speech": failures.sentence(code), "follow": False, "window": 0, "fault": code, "ignored": False, "confirm": None}
     modes.take(j)   # assistant-modes lane: every answer carries the mode of the display when it changed
+    speechout.take(j)   # lane voice-quality: the speed, volume and voice the person or the room chose
     if j.get("mode") == "ignored":
         log("route: words without the wake word were not an answer")
         return {"speech": "", "follow": False, "window": 0, "fault": None, "ignored": True, "confirm": None}

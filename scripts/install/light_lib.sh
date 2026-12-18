@@ -193,10 +193,15 @@ cga_app_light_need_mb() { cga_fpm_limit_mb 2; }
 #                 221 MB). At 256 MB a 38-word answer stopped the service (the kernel ended it); at 512 MB the same
 #                 answer held 487 MB at its peak and took 0.8 s. Start need 512. Its largest size is not measured, so the full need is
 #                 the limit it has run under (512 MB).
+#                 A "-high" voice (lane voice-quality) has a model file of 114 to 121 MB in place of 63 MB
+#                 (wyoming_piper/voices.json). Its memory is NOT measured yet: the start need and the full
+#                 need are 1024 MB, twice the medium limit, until a box measures it.
 # CGA_MEM_WHISPER_FLOOR_MB, CGA_MEM_WHISPER_NEED_MB, CGA_MEM_WHISPER_LIVE_FLOOR_MB,
 # CGA_MEM_WHISPER_LIVE_NEED_MB, CGA_MEM_PIPER_FLOOR_MB and CGA_MEM_PIPER_NEED_MB set a size.
+# The second argument is the Piper voice (VOICE_PIPER_VOICE); empty is the compose default, a medium voice.
 cga_voice_sizes() {
-  local model="${1:-small-int8}" wf wn f n
+  local model="${1:-small-int8}" voice="${2:-}" wf wn pf=512 pn=512 f n
+  case "$voice" in *-high) pf=1024; pn=1024 ;; esac
   case "$model" in
     small-int8|'') wf=980; wn=1024 ;;
     *) wf=2048; wn=2048 ;;
@@ -207,9 +212,21 @@ cga_voice_sizes() {
   f=$(cga_fpm_whole "${CGA_MEM_WHISPER_LIVE_FLOOR_MB:-}" 256); n=$(cga_fpm_whole "${CGA_MEM_WHISPER_LIVE_NEED_MB:-}" 512)
   [ "$n" -lt "$f" ] && n=$f
   printf 'whisper_live VOICE_LIVE_MEM %s %s\n' "$f" "$n"
-  f=$(cga_fpm_whole "${CGA_MEM_PIPER_FLOOR_MB:-}" 512); n=$(cga_fpm_whole "${CGA_MEM_PIPER_NEED_MB:-}" 512)
+  f=$(cga_fpm_whole "${CGA_MEM_PIPER_FLOOR_MB:-}" "$pf"); n=$(cga_fpm_whole "${CGA_MEM_PIPER_NEED_MB:-}" "$pn")
   [ "$n" -lt "$f" ] && n=$f
   printf 'piper VOICE_PIPER_MEM %s %s\n' "$f" "$n"
+}
+
+# cga_piper_voice <host MB>: the box's own voice for a new install (lane voice-quality).
+#   A host with at least CGA_PIPER_HIGH_MIN_MB of memory (default 4096: a Pi 5 with 4 GB and up, not a
+#   Pi 3B+ or a 2 GB board) gets en_US-lessac-high, a clearer voice; a smaller host keeps
+#   en_GB-alan-medium. CGA_PIPER_VOICE names the voice and wins. The names are in wyoming_piper/voices.json.
+cga_piper_voice() {
+  local mb="${1:-0}" min
+  if [ -n "${CGA_PIPER_VOICE:-}" ]; then printf '%s' "$CGA_PIPER_VOICE"; return 0; fi
+  min=$(cga_fpm_whole "${CGA_PIPER_HIGH_MIN_MB:-}" 4096)
+  case "$mb" in ''|*[!0-9]*) mb=0 ;; esac
+  if [ "$mb" -ge "$min" ]; then printf 'en_US-lessac-high'; else printf 'en_GB-alan-medium'; fi
 }
 
 # -- THE MEMORY CONTROL OF THE KERNEL ------------------------------------------

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Assistant\Voice\SpeechStyle;
 use App\Services\Assistant\Voice\VoiceConfirm;
 use App\Services\HomeRooms\RoomScreens;
 use Closure;
@@ -17,7 +18,9 @@ use Symfony\Component\HttpFoundation\Response;
  * via "display": the assistant of a display (POST /node/assistant/chat). Only a spoken turn gets the
  * field. The room is the room of the paired screen.
  *
- * The reply is read as it is. Nothing in it changes but the new field. VoiceConfirm decides.
+ * The reply is read as it is. Nothing in it changes but the new fields. VoiceConfirm decides the
+ * "confirm" field. SpeechStyle gives the "speech_style" field (lane voice-quality), when the person or
+ * the room chose a speed, a speech volume or a voice.
  */
 class AttachVoiceConfirm
 {
@@ -52,6 +55,11 @@ class AttachVoiceConfirm
                 $text = $data['fault_text'];
             }
             $data['confirm'] = $confirm->decide($kind, $text, $data, $fault, $confirm->prefs($uid, $room));
+            // Lane voice-quality: the speed, the speech volume and the voice of the person in this room.
+            $style = rescue(fn () => app(SpeechStyle::class)->forReply($uid, $room), [], true);
+            if ($style !== []) {
+                $data['speech_style'] = $style;
+            }
             $response->setData($data);
         } catch (\Throwable $e) {
             // A reply without the field is spoken as before. The request itself never fails here.

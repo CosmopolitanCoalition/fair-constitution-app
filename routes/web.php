@@ -651,6 +651,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings/voice-sounds', [$vsn, 'page'])->name('settings.voice-sounds');
     Route::get('/settings/voice-sounds/data', [$vsn, 'data'])->middleware('throttle:60,1,jv-vsn-data')->name('settings.voice-sounds.data');
     Route::put('/settings/voice-sounds', [$vsn, 'savePerson'])->middleware('throttle:30,1,jv-vsn-save')->name('settings.voice-sounds.save');
+    // Lane voice-quality: the person's speed, speech volume and voice, and one sample sentence in a voice.
+    Route::put('/settings/voice-sounds/speech', [$vsn, 'saveSpeech'])->middleware('throttle:30,1,jv-vsn-speech')->name('settings.voice-sounds.speech');
+    Route::post('/settings/voice-sounds/hear', [$vsn, 'hear'])->middleware('throttle:10,1,jv-vsn-hear')->name('settings.voice-sounds.hear');
     Route::put('/settings/voice-sounds/rooms/{room}', [$vsn, 'saveRoom'])->whereUuid('room')->middleware('throttle:30,1,jv-vsn-room')->name('settings.voice-sounds.room');
     Route::get('/voice-sounds/{name}.wav', [$vsn, 'sound'])->where('name', 'wake|acknowledge|done|error|notice|dictation_start|dictation_end')->middleware('throttle:120,1,jv-vsn-sound')->name('voice-sounds.file');
 });
