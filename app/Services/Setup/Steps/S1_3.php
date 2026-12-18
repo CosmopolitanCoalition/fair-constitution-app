@@ -4,7 +4,7 @@ namespace App\Services\Setup\Steps;
 
 use App\Models\InstanceSettings;
 use App\Models\User;
-use App\Services\Identity\OperatorIdentityService;
+use App\Services\FirstStart\OwnerAccount;
 use App\Services\Node\FirstRun;
 use App\Services\Node\FirstRunLinks;
 use App\Services\Node\ReachDocument;
@@ -14,10 +14,6 @@ use App\Support\SetupRun;
 use App\Support\SetupSteps;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Setup flow S1.3 (W-0773): your account and your box, one page with two halves.
@@ -212,60 +208,16 @@ class S1_3 extends BaseStepPage
         return ($settings?->first_run_owner_id !== null) || FirstRun::anyAccount();
     }
 
-    /** Makes the owner account once and signs the person in. A second request gets 409. */
+    /** Makes the owner account once and signs the person in. A second request gets 409. The one maker is OwnerAccount. */
     private function makeOwner(Request $request, array $data, FirstRun $firstRun): User
     {
-        InstanceSettings::current(); // the settings row exists before the owner field is written
-        $language = (string) (FirstRun::record(InstanceSettings::current())['language'] ?? '');
-        if ($language === '' && $request->hasSession()) {
-            $language = (string) $request->session()->get('locale', '');
-        }
-        if (! in_array($language, \App\Http\Middleware\SetLocale::supported(), true)) {
-            $language = '';
-        }
-
-        $operatorAccount = null;
-        try {
-            $owner = DB::transaction(function () use ($data, $firstRun, $language, &$operatorAccount) {
-                $owner = User::create([
-                    'name' => $data['name'],
-                    'email' => $data['email'],
-                    'password' => Hash::make($data['password']),
-                    'terms_accepted_at' => now(),
-                    'is_operator' => true,
-                ]);
-                // Two visitors can send this form at the same moment. Only one of them writes the owner field.
-                if (! $firstRun->claimOwner((string) $owner->id)) {
-                    throw new \DomainException('owner_taken');
-                }
-                $owner->timezone = $data['timezone'];
-                if ($language !== '') {
-                    $owner->locale = $language;
-                }
-                $owner->save();
-                // The owner also gets the operator account, the same as the founder of a community node.
-                if (Schema::hasTable('operator_accounts')) {
-                    $operatorAccount = app(OperatorIdentityService::class)->register($data['email'], $data['password']);
-                }
-
-                return $owner;
-            });
-        } catch (\DomainException) {
-            throw new HttpResponseException(response()->json(['error' => __('This node already has an owner.')], 409));
-        }
-
-        Auth::login($owner);
-        if ($operatorAccount !== null) {
-            Auth::guard('operator')->login($operatorAccount);
-        }
-        if ($request->hasSession()) {
-            $request->session()->regenerate();
-        }
-        $request->setUserResolver(fn () => $owner);
-        // Lane S1: the answers of the first start (look, sound, assistant, voice) become the owner's own.
-        rescue(fn () => app(\App\Services\FirstStart\FirstStart::class)->adopt($owner), null, false);
-
-        return $owner;
+        return app(OwnerAccount::class)->make($request, [
+            'name' => $data['name'],
+            'sign_in' => 'password',
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'timezone' => $data['timezone'],
+        ]);
     }
 
     /**

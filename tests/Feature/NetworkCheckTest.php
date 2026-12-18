@@ -49,7 +49,7 @@ class NetworkCheckTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_12_140000_owned_credentials', '2026_12_17_140000_create_node_public_access', '2026_12_18_150000_create_node_network_checks'] as $m) {
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_12_140000_owned_credentials', '2026_12_17_140000_create_node_public_access', '2026_12_18_150100_create_node_network_checks'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
