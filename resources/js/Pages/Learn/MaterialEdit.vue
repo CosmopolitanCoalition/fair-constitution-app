@@ -10,11 +10,18 @@ import { reactive, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 
 defineOptions({ layout: AppShellV2 });
 
 const { t } = useI18n();
+/* A module's or track's state in plain words. */
+const stateWord = (v) => (v === 'live'
+    ? t('c_orgspace_gov.mm_state_live', 'Shown to learners')
+    : v === 'draft' ? t('c_orgspace_gov.mm_state_draft', 'Draft') : String(v ?? '').replaceAll('_', ' '));
 
 const props = defineProps({
     surface: { type: Object, required: true },
@@ -57,71 +64,82 @@ function submit() {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_front.material_edit.page_title', 'Edit a training module')">
-        <template #intro>{{ t('c_front.material_edit.intro', 'Revise this module\'s structure. Lesson prose is authored in the K-2 source, not on this form.') }}</template>
+    <div class="frame-page">
+        <SpaceHead space="organizations" :title="t('c_front.material_edit.page_title', 'Edit a training module')" :intro="t('c_orgspace_gov.me_intro', 'Change the details of this module. Each change is filed as a new revision on the public record.')">
+            <Link href="/learn/manage" class="btn btn--ghost btn--sm">{{ t('c_front.material_edit.back_all', 'Back to all modules') }}</Link>
+        </SpaceHead>
 
-        <p class="meta">{{ t('c_front.material_edit.current_revision', { n: module.revision_number }) }} <Link href="/learn/manage">{{ t('c_front.material_edit.back_all', 'Back to all modules') }}</Link></p>
-
-        <p v-if="!can.publish" role="status" class="preview">
-            {{ t('c_front.material_edit.preview', 'Read-only preview. Revising training material requires the authoring body\'s agent role (R-23).') }}
+        <p class="og-chips">
+            <span class="frame-chip frame-chip--muted"><Icon name="file-text" size="sm" />{{ t('c_front.material_edit.current_revision', { n: module.revision_number }) }}</span>
+            <span class="frame-chip" :class="module.status === 'live' ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="module.status === 'live' ? 'check' : 'file-text'" size="sm" />{{ stateWord(module.status) }}</span>
         </p>
 
-        <form v-if="can.publish" class="publish-form" :aria-busy="busy" @submit.prevent="submit">
-            <h2>{{ t('c_front.material_edit.form_h', 'Revise or re-publish this module') }}</h2>
-            <p class="gloss">{{ t('c_front.material_edit.gloss', 'This form writes the module row only. The answer key never rides it.') }}</p>
+        <p v-if="!can.publish" role="status" class="og-note">
+            <Icon name="info" size="sm" />
+            <span>{{ t('c_orgspace_gov.mm_preview', 'Read-only preview. Only the representative of the organization that writes the material can publish or revise it.') }}</span>
+        </p>
 
-            <label for="edit-action">{{ t('c_front.material_edit.action_label', 'Action') }}</label>
-            <select id="edit-action" v-model="form.action">
-                <option value="revise">{{ t('c_front.material_edit.opt_revise', 'Revise (increment revision)') }}</option>
-                <option value="publish">{{ t('c_front.material_edit.opt_publish', 'Publish (reset to revision 1)') }}</option>
-            </select>
+        <FrameCard v-if="can.publish" :title="t('c_front.material_edit.form_h', 'Revise or re-publish this module')">
+            <form class="og-form" :aria-busy="busy" @submit.prevent="submit">
+                <p class="og-muted">{{ t('c_orgspace_gov.mm_gloss', 'This form sets the module details only. The lesson text and the answer key are written elsewhere and never pass through this form.') }}</p>
 
-            <label for="edit-module-key">{{ t('c_front.material_edit.module_key_label', 'Module key') }}</label>
-            <input id="edit-module-key" v-model="form.module_key" maxlength="64" required />
+                <label for="edit-action">{{ t('c_front.material_edit.action_label', 'Action') }}</label>
+                <select id="edit-action" v-model="form.action" class="select">
+                    <option value="revise">{{ t('c_orgspace_gov.me_opt_revise', 'Revise: the revision number goes up by one') }}</option>
+                    <option value="publish">{{ t('c_orgspace_gov.me_opt_publish', 'Publish again: the revision number starts at one') }}</option>
+                </select>
 
-            <label for="edit-title">{{ t('c_front.material_edit.title_label', 'Title') }}</label>
-            <input id="edit-title" v-model="form.title" maxlength="160" required />
+                <label for="edit-module-key">{{ t('c_orgspace_gov.mm_key_label', 'Short name of the module') }}</label>
+                <input id="edit-module-key" v-model="form.module_key" class="input" maxlength="64" required aria-describedby="edit-module-key-hint" />
+                <p id="edit-module-key-hint" class="og-muted">{{ t('c_orgspace_gov.mm_key_hint', 'Lower-case words joined by dashes. It stays the same across revisions.') }}</p>
 
-            <label for="edit-track">{{ t('c_front.material_edit.track_label', 'Track') }}</label>
-            <select id="edit-track" v-model="form.track_key" required>
-                <option value="" disabled>{{ t('c_front.material_edit.select_track', 'Select a track') }}</option>
-                <option v-for="track in tracks" :key="track.key" :value="track.key">{{ track.title }} ({{ track.status }})</option>
-            </select>
+                <label for="edit-title">{{ t('c_front.material_edit.title_label', 'Title') }}</label>
+                <input id="edit-title" v-model="form.title" class="input" maxlength="160" required />
 
-            <label for="edit-surface">{{ t('c_front.material_edit.surface_label', 'Surface') }}</label>
-            <select id="edit-surface" v-model="form.surface_id" required>
-                <option value="" disabled>{{ t('c_front.material_edit.select_surface', 'Select a registered surface') }}</option>
-                <option v-for="s in surfaces" :key="s.id" :value="s.id">{{ s.title }} ({{ s.id }})</option>
-            </select>
+                <label for="edit-track">{{ t('c_front.material_edit.track_label', 'Track') }}</label>
+                <select id="edit-track" v-model="form.track_key" class="select" required>
+                    <option value="" disabled>{{ t('c_front.material_edit.select_track', 'Select a track') }}</option>
+                    <option v-for="track in tracks" :key="track.key" :value="track.key">{{ track.title }} ({{ stateWord(track.status) }})</option>
+                </select>
 
-            <label for="edit-minutes">{{ t('c_front.material_edit.minutes_label', 'Minutes (optional)') }}</label>
-            <input id="edit-minutes" v-model="form.minutes" type="number" min="0" max="65535" />
+                <label for="edit-surface">{{ t('c_orgspace_gov.mm_page_label', 'Page it belongs to') }}</label>
+                <select id="edit-surface" v-model="form.surface_id" class="select" required>
+                    <option value="" disabled>{{ t('c_orgspace_gov.mm_select_page', 'Select a page') }}</option>
+                    <option v-for="s in surfaces" :key="s.id" :value="s.id">{{ s.title }}</option>
+                </select>
 
-            <label for="edit-status">{{ t('c_front.material_edit.status_label', 'Status') }}</label>
-            <select id="edit-status" v-model="form.status">
-                <option value="draft">{{ t('c_front.material_edit.status_draft', 'Draft (not shown to learners; gate not armed)') }}</option>
-                <option value="live">{{ t('c_front.material_edit.status_live', 'Live (shown to learners; arms the role\'s training gate)') }}</option>
-            </select>
+                <label for="edit-minutes">{{ t('c_front.material_edit.minutes_label', 'Minutes (optional)') }}</label>
+                <input id="edit-minutes" v-model="form.minutes" class="input" type="number" min="0" max="65535" inputmode="numeric" />
 
-            <label for="edit-ip">{{ t('c_front.material_edit.ip_label', 'IP dedication reference (optional)') }}</label>
-            <input id="edit-ip" v-model="form.ip_register_entry_id" maxlength="64" />
+                <label for="edit-status">{{ t('c_front.material_edit.status_label', 'Status') }}</label>
+                <select id="edit-status" v-model="form.status" class="select">
+                    <option value="draft">{{ t('c_orgspace_gov.mm_status_draft', 'Draft: learners do not see it yet') }}</option>
+                    <option value="live">{{ t('c_orgspace_gov.mm_status_live', 'Live: learners see it, and the role it trains for asks for it') }}</option>
+                </select>
 
-            <button type="submit" :disabled="busy || !form.module_key.trim() || !form.title.trim() || !form.track_key || !form.surface_id">
-                {{ form.action === 'revise' ? t('c_front.material_edit.submit_revise', 'File revision') : t('c_front.material_edit.submit_republish', 'Re-publish module') }}
-            </button>
-            <p v-if="busy" role="status">{{ t('c_front.material_edit.filing', 'Filing revision…') }}</p>
-            <p v-if="error" role="alert">{{ error }}</p>
-            <p v-if="notice" role="status">{{ notice }}</p>
-        </form>
-    </PageScaffold>
+                <label for="edit-ip">{{ t('c_orgspace_gov.mm_ip_label', 'Public domain record reference (optional)') }}</label>
+                <input id="edit-ip" v-model="form.ip_register_entry_id" class="input" maxlength="64" />
+
+                <div>
+                    <button type="submit" class="btn btn--primary" :disabled="busy || !form.module_key.trim() || !form.title.trim() || !form.track_key || !form.surface_id">{{ form.action === 'revise' ? t('c_front.material_edit.submit_revise', 'File revision') : t('c_front.material_edit.submit_republish', 'Re-publish module') }}</button>
+                </div>
+                <p v-if="busy" class="og-muted" role="status">{{ t('c_front.material_edit.filing', 'Filing revision…') }}</p>
+                <p v-if="error" class="og-err" role="alert">{{ error }}</p>
+                <p v-if="notice" class="og-ok" role="status">{{ notice }}</p>
+            </form>
+        </FrameCard>
+    </div>
 </template>
 
 <style scoped>
-.publish-form { display: grid; gap: .65rem; max-inline-size: 42rem; }
-.preview { border: 1px solid var(--border); padding: .75rem; border-radius: .5rem; }
-button, input, select { min-block-size: 44px; font: inherit; }
-input, select { inline-size: 100%; max-inline-size: 42rem; }
-button { inline-size: fit-content; }
-.meta { font-size: .9rem; }
-.gloss { opacity: .8; }
+.og-muted { margin: 0; color: var(--gov-fg-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.og-err { margin: 0; color: var(--status-danger-fg, var(--gov-fg)); font-weight: 600; }
+.og-ok { margin: 0; color: var(--status-success-fg, var(--gov-fg)); font-weight: 600; }
+.og-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.og-note { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); border: 1px solid var(--status-info); background: color-mix(in oklch, var(--status-info) 12%, var(--gov-surface)); color: var(--status-info-fg, var(--gov-fg)); overflow-wrap: anywhere; }
+.og-form { display: grid; gap: var(--space-2); max-inline-size: 42rem; }
+.og-form .input, .og-form .select { min-block-size: var(--frame-target, 2.75rem); inline-size: 100%; min-inline-size: 0; }
+.btn { min-block-size: var(--frame-target, 2.75rem); }
+.btn:focus-visible { outline: var(--focus-ring-width, 3px) solid var(--gov-focus); outline-offset: 2px; }
+.frame-chip { white-space: normal; }
 </style>

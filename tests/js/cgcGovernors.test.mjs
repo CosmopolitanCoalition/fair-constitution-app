@@ -5,6 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const id = n => `70000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const person = n => ({ id: id(n), name: 'Same Name', profile_href: `/people?who=${id(n)}`, public_handle: n === 1 ? '@first' : null });
@@ -66,7 +67,7 @@ async function fixture(t, kind = 'governors') {
         let module;
         if (actual.has(file)) module = compiled(file);
         else {
-            const values = name === 'vue' ? Vue : name === '@inertiajs/vue3' ? {
+            const values = stubFor(name) ? stubFor(name) : name === 'vue' ? Vue : name === '@inertiajs/vue3' ? {
                 Link, usePage: () => page, useForm, useRemember: remember,
                 router: { get: (...args) => visits.push(args), post: (url, data, options) => posts.push({ url, data: snapshot(data), options }) },
             } : name === 'vue-i18n' ? { useI18n: () => ({ t: (key, arg, fallback) => typeof arg === 'string' ? arg : fallback ?? key }) }

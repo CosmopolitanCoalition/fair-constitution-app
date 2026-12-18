@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 /* F-ORG-002 withdraw / re-endorse controls on the organization detail page
    (operator ruling 2026-09-13). Compiled-Vue test (no jsdom): the real
@@ -40,7 +41,7 @@ async function fixture(t, { manage = true, granted = [] } = {}) {
         let module;
         if (real.has(file)) module = compile(file);
         else {
-            const values = name === 'vue' ? Vue : name === '@inertiajs/vue3' ? { Link, usePage: () => page,
+            const values = stubFor(name) ? stubFor(name) : name === 'vue' ? Vue : name === '@inertiajs/vue3' ? { Link, usePage: () => page,
                 router: { get: (...args) => visits.push(args), post: (...args) => posts.push(args) },
                 useForm: data => { let defaults = copy(data); const form = Vue.reactive({ ...data, processing: false, errors: {},
                     defaults(next) { defaults = copy(next); }, reset() { Object.assign(form, defaults); }, transform() { return form; }, post() {}, patch() {} }); return form; } }
@@ -85,7 +86,7 @@ test('the agent can withdraw an active granted endorsement via the exact route',
 
 test('the agent can re-endorse a withdrawn endorsement via the exact route', async t => {
     const f = await fixture(t, { granted: [withdrawnGrant] });
-    assert.match(f.text(), /withdrawn/);
+    assert.match(f.text(), /withdrawn/i);
     assert.equal(f.button('Withdraw'), undefined, 'no withdraw control on an already-withdrawn row');
     const reEndorse = f.button('Re-endorse');
     assert.ok(reEndorse);

@@ -12,14 +12,17 @@
  * Files go up in pieces (lib/videoUpload.js), so a large film never needs one
  * large request, and an upload that stops goes on from the byte it reached.
  *
- * MaterialManager idiom: PageScaffold, labels bound to ids, role=status/alert
+ * Lane R3: the frame page head, cards and rows; labels bound to ids, role=status/alert
  * live regions, 44 px controls, strings through t().
  */
 import { computed, reactive, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { sendFile, sizeText } from '@/lib/videoUpload';
 
@@ -256,202 +259,189 @@ function toggleHidden(video) {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_front.video_manager.page_title', 'Manage videos')">
-        <template #intro>{{ t('c_front.video_manager.intro', 'Upload a film\'s silent master and its audio and caption tracks, then assign films to surfaces for the Learning Drawer.') }}</template>
+    <div class="frame-page">
+        <SpaceHead space="organizations" :title="t('c_front.video_manager.page_title', 'Manage videos')" :intro="t('c_orgspace_gov.vm_intro', 'Add films with their sound and caption files, and choose the pages that offer each film to learners.')" />
 
-        <p v-if="!can.manage" role="status" class="preview">
-            {{ t('c_personal.vmg_preview', 'You can read this page. Only an operator or the agent of an organization can add, assign, hide or remove films.') }}
+        <p v-if="!can.manage" role="status" class="og-note og-note--info">
+            <Icon name="info" size="sm" /><span>{{ t('c_personal.vmg_preview', 'You can read this page. Only an operator or the agent of an organization can add, assign, hide or remove films.') }}</span>
         </p>
-        <p v-else class="gloss">
-            {{ t('c_personal.vmg_real_files', 'Uploads write real files to the film library on this box.') }}
-        </p>
-
-        <p v-if="notice" role="status" class="notice">{{ notice }}</p>
+        <p v-if="notice" role="status" class="og-note og-note--ok"><Icon name="check" size="sm" /><span>{{ notice }}</span></p>
 
         <!-- Upload form (people who can manage films) -->
-        <form v-if="can.manage" class="vm-form" :aria-busy="busy" @submit.prevent="submit">
-            <h2>{{ t('c_front.video_manager.upload_h', 'Upload a film') }}</h2>
-            <p class="gloss">{{ t('c_front.video_manager.library_root', { path: libraryRoot }) }}</p>
+        <FrameCard v-if="can.manage" :title="t('c_front.video_manager.upload_h', 'Upload a film')">
+            <form class="og-form" :aria-busy="busy" @submit.prevent="submit">
+                <p class="og-muted">{{ t('c_personal.vmg_real_files', 'Uploads write real files to the film library on this box.') }}</p>
+                <p class="og-muted">{{ t('c_front.video_manager.library_root', { path: libraryRoot }) }}</p>
+                <p v-if="limitsLine" class="og-muted">{{ limitsLine }}</p>
 
-            <p v-if="limitsLine" class="gloss">{{ limitsLine }}</p>
+                <label for="vm-target">{{ t('c_personal.vmg_target_label', 'Add files to') }}</label>
+                <select id="vm-target" v-model="form.target" class="select">
+                    <option value="">{{ t('c_personal.vmg_target_new', 'A new film') }}</option>
+                    <option v-for="v in videos" :key="v.id" :value="v.id">{{ v.title_key ? t(v.title_key, v.title) : v.title }}</option>
+                </select>
 
-            <label for="vm-target">{{ t('c_personal.vmg_target_label', 'Add files to') }}</label>
-            <select id="vm-target" v-model="form.target">
-                <option value="">{{ t('c_personal.vmg_target_new', 'A new film') }}</option>
-                <option v-for="v in videos" :key="v.id" :value="v.id">{{ v.title_key ? t(v.title_key, v.title) : v.title }}</option>
-            </select>
+                <template v-if="form.target === ''">
+                    <label for="vm-title">{{ t('c_front.video_manager.title_label', 'Title') }}</label>
+                    <input id="vm-title" v-model="form.title" class="input" maxlength="160" required />
 
-            <template v-if="form.target === ''">
-                <label for="vm-title">{{ t('c_front.video_manager.title_label', 'Title') }}</label>
-                <input id="vm-title" v-model="form.title" maxlength="160" required />
+                    <label for="vm-subject">{{ t('c_front.video_manager.subject_label', 'Subject folder (optional)') }}</label>
+                    <input id="vm-subject" v-model="form.subject" class="input" maxlength="160" aria-describedby="vm-subject-hint" />
+                    <p id="vm-subject-hint" class="og-muted">{{ t('c_front.video_manager.subject_hint', 'Defaults to the title. Letters, digits, spaces and hyphens only. This is the on-disk folder name.') }}</p>
 
-                <label for="vm-subject">{{ t('c_front.video_manager.subject_label', 'Subject folder (optional)') }}</label>
-                <input id="vm-subject" v-model="form.subject" maxlength="160" />
-                <p id="vm-subject-hint" class="gloss">{{ t('c_front.video_manager.subject_hint', 'Defaults to the title. Letters, digits, spaces and hyphens only. This is the on-disk folder name.') }}</p>
+                    <label for="vm-summary">{{ t('c_front.video_manager.summary_label', 'Summary (optional)') }}</label>
+                    <textarea id="vm-summary" v-model="form.summary" class="input" maxlength="2000" rows="2"></textarea>
+                </template>
 
-                <label for="vm-summary">{{ t('c_front.video_manager.summary_label', 'Summary (optional)') }}</label>
-                <textarea id="vm-summary" v-model="form.summary" maxlength="2000" rows="2"></textarea>
-            </template>
+                <label for="vm-master">{{ t('c_front.video_manager.master_label', 'Master film (.mp4, silent)') }}</label>
+                <input id="vm-master" class="input" type="file" accept="video/mp4" aria-describedby="vm-master-hint" @change="onMaster" />
+                <p id="vm-master-hint" class="og-muted">{{ t('c_front.video_manager.master_hint', 'Required when this subject has no master yet.') }}</p>
 
-            <label for="vm-master">{{ t('c_front.video_manager.master_label', 'Master film (.mp4, silent)') }}</label>
-            <input id="vm-master" type="file" accept="video/mp4" @change="onMaster" />
-            <p class="gloss">{{ t('c_front.video_manager.master_hint', 'Required when this subject has no master yet.') }}</p>
+                <label class="og-check">
+                    <input v-model="form.replaceMaster" type="checkbox" />
+                    <span>{{ t('c_front.video_manager.replace_master_label', 'Replace the existing master') }}</span>
+                </label>
 
-            <label class="vm-check">
-                <input v-model="form.replaceMaster" type="checkbox" />
-                {{ t('c_front.video_manager.replace_master_label', 'Replace the existing master') }}
-            </label>
+                <label for="vm-audio">{{ t('c_front.video_manager.audio_label', 'Audio tracks (.m4a)') }}</label>
+                <input id="vm-audio" class="input" type="file" accept=".m4a,audio/mp4" multiple aria-describedby="vm-audio-hint" @change="onAudio" />
+                <p id="vm-audio-hint" class="og-muted">{{ t('c_front.video_manager.audio_hint', 'One file per language. The language is read from the filename, or set it below.') }}</p>
+                <ul v-if="audioTracks.length" class="frame-list">
+                    <li v-for="(track, i) in audioTracks" :key="'a' + i" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ track.name }}</span></span>
+                        <span class="frame-row-end">
+                            <select v-model="track.lang" class="select" :aria-label="t('c_front.video_manager.file_language_label', { file: track.name })">
+                                <option value="">{{ t('c_front.video_manager.select_language', 'Select a language') }}</option>
+                                <option v-for="l in languages" :key="l.code" :value="l.code">{{ l.name }}</option>
+                            </select>
+                        </span>
+                    </li>
+                </ul>
 
-            <label for="vm-audio">{{ t('c_front.video_manager.audio_label', 'Audio tracks (.m4a)') }}</label>
-            <input id="vm-audio" type="file" accept=".m4a,audio/mp4" multiple @change="onAudio" />
-            <p class="gloss">{{ t('c_front.video_manager.audio_hint', 'One file per language. The language is read from the filename, or set it below.') }}</p>
-            <ul v-if="audioTracks.length" class="vm-tracklist">
-                <li v-for="(track, i) in audioTracks" :key="'a' + i" class="vm-trackrow">
-                    <span class="vm-fname">{{ track.name }}</span>
-                    <select v-model="track.lang" :aria-label="t('c_front.video_manager.file_language_label', { file: track.name })">
-                        <option value="">{{ t('c_front.video_manager.select_language', 'Select a language') }}</option>
-                        <option v-for="l in languages" :key="l.code" :value="l.code">{{ l.name }} ({{ l.code }})</option>
-                    </select>
-                </li>
-            </ul>
+                <label for="vm-captions">{{ t('c_front.video_manager.captions_label', 'Caption tracks (.vtt)') }}</label>
+                <input id="vm-captions" class="input" type="file" accept=".vtt,text/vtt" multiple aria-describedby="vm-captions-hint" @change="onCaptions" />
+                <p id="vm-captions-hint" class="og-muted">{{ t('c_front.video_manager.captions_hint', 'One file per language. The language is read from the filename, or set it below.') }}</p>
+                <ul v-if="captionTracks.length" class="frame-list">
+                    <li v-for="(track, i) in captionTracks" :key="'c' + i" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ track.name }}</span></span>
+                        <span class="frame-row-end">
+                            <select v-model="track.lang" class="select" :aria-label="t('c_front.video_manager.file_language_label', { file: track.name })">
+                                <option value="">{{ t('c_front.video_manager.select_language', 'Select a language') }}</option>
+                                <option v-for="l in languages" :key="l.code" :value="l.code">{{ l.name }}</option>
+                            </select>
+                        </span>
+                    </li>
+                </ul>
 
-            <label for="vm-captions">{{ t('c_front.video_manager.captions_label', 'Caption tracks (.vtt)') }}</label>
-            <input id="vm-captions" type="file" accept=".vtt,text/vtt" multiple @change="onCaptions" />
-            <p class="gloss">{{ t('c_front.video_manager.captions_hint', 'One file per language. The language is read from the filename, or set it below.') }}</p>
-            <ul v-if="captionTracks.length" class="vm-tracklist">
-                <li v-for="(track, i) in captionTracks" :key="'c' + i" class="vm-trackrow">
-                    <span class="vm-fname">{{ track.name }}</span>
-                    <select v-model="track.lang" :aria-label="t('c_front.video_manager.file_language_label', { file: track.name })">
-                        <option value="">{{ t('c_front.video_manager.select_language', 'Select a language') }}</option>
-                        <option v-for="l in languages" :key="l.code" :value="l.code">{{ l.name }} ({{ l.code }})</option>
-                    </select>
-                </li>
-            </ul>
+                <fieldset v-if="form.target === ''" class="og-fieldset">
+                    <legend>{{ t('c_orgspace_gov.vm_pages_label', 'Pages that offer this film (optional)') }}</legend>
+                    <label for="vm-surface-search">{{ t('c_orgspace_gov.vm_pages_search', 'Search pages') }}</label>
+                    <input id="vm-surface-search" v-model="surfaceQuery" class="input" type="search" :placeholder="t('c_orgspace_gov.vm_pages_placeholder', 'Type part of a page name')" />
+                    <div class="og-checklist">
+                        <label v-for="s in filteredSurfaces" :key="s.id" class="og-check">
+                            <input v-model="chosenSurfaces" type="checkbox" :value="s.id" />
+                            <span>{{ s.title }}</span>
+                        </label>
+                        <p v-if="!filteredSurfaces.length" class="og-muted">{{ t('c_orgspace_gov.vm_no_pages_match', 'No pages match your search.') }}</p>
+                    </div>
+                </fieldset>
 
-            <fieldset v-if="form.target === ''" class="vm-surfaces">
-                <legend>{{ t('c_front.video_manager.surfaces_label', 'Assign to surfaces (optional)') }}</legend>
-                <label for="vm-surface-search">{{ t('c_front.video_manager.surfaces_search_label', 'Search surfaces') }}</label>
-                <input id="vm-surface-search" v-model="surfaceQuery" type="search" :placeholder="t('c_front.video_manager.surfaces_search_placeholder', 'Filter by name or id')" />
-                <div class="vm-checklist">
-                    <label v-for="s in filteredSurfaces" :key="s.id" class="vm-check">
-                        <input v-model="chosenSurfaces" type="checkbox" :value="s.id" />
-                        {{ s.title }} <code>{{ s.id }}</code>
-                    </label>
-                    <p v-if="!filteredSurfaces.length" class="gloss">{{ t('c_front.video_manager.no_surfaces_match', 'No surfaces match your search.') }}</p>
+                <div><button type="submit" class="btn btn--primary" :disabled="!canSubmit">{{ t('c_front.video_manager.submit', 'Upload film') }}</button></div>
+
+                <div v-if="busy" class="og-progress">
+                    <p role="status" class="og-muted">{{ sending ? t('c_personal.vmg_sending', sending) : t('c_front.video_manager.uploading', 'Uploading film…') }}</p>
+                    <div role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" :aria-label="t('c_front.video_manager.upload_progress', 'Upload progress')" class="frame-bar">
+                        <span :style="{ inlineSize: progress + '%' }"></span>
+                    </div>
+                    <p class="og-muted">{{ t('c_front.video_manager.progress_line', { done: progress }) }}</p>
+                    <div><button type="button" class="btn btn--ghost" @click="stopUpload">{{ t('c_personal.vmg_stop', 'Stop the upload') }}</button></div>
                 </div>
-            </fieldset>
-
-            <button type="submit" :disabled="!canSubmit">{{ t('c_front.video_manager.submit', 'Upload film') }}</button>
-
-            <div v-if="busy" class="vm-progress">
-                <p role="status">{{ sending ? t('c_personal.vmg_sending', sending) : t('c_front.video_manager.uploading', 'Uploading film…') }}</p>
-                <div role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" :aria-label="t('c_front.video_manager.upload_progress', 'Upload progress')" class="vm-bar">
-                    <span class="vm-bar-fill" :style="{ inlineSize: progress + '%' }"></span>
-                </div>
-                <p class="gloss">{{ t('c_front.video_manager.progress_line', { done: progress }) }}</p>
-                <button type="button" @click="stopUpload">{{ t('c_personal.vmg_stop', 'Stop the upload') }}</button>
-            </div>
-            <p v-if="error" role="alert">{{ error }}</p>
-        </form>
+                <p v-if="error" class="og-err" role="alert">{{ error }}</p>
+            </form>
+        </FrameCard>
 
         <!-- Film list (everyone) -->
-        <section class="vm-films" aria-labelledby="vm-films-h">
-            <h2 id="vm-films-h">{{ t('c_front.video_manager.films_h', 'Films in the library') }}</h2>
-            <p v-if="!videos.length" class="gloss">{{ t('c_front.video_manager.no_films', 'No films in the library yet.') }}</p>
-
-            <article v-for="v in videos" :key="v.id" class="vm-film">
-                <h3>
-                    <span class="vm-film-title">{{ v.title_key ? t(v.title_key, v.title) : v.title }}</span>
-                    <span class="vm-badge">{{ v.source === 'upload' ? t('c_front.video_manager.source_upload', 'Upload') : t('c_front.video_manager.source_registry', 'Registry') }}</span>
-                    <span v-if="v.hidden" class="vm-badge">{{ t('c_personal.vmg_hidden_badge', 'Hidden') }}</span>
-                </h3>
-                <p class="meta">
-                    <code>{{ v.id }}</code>
-                    · {{ t('c_front.video_manager.tracks_line', { audio: v.audio, captions: v.captions }) }}
-                    · <span :class="v.available ? 'vm-ok' : 'vm-warn'">{{ v.available ? t('c_front.video_manager.available_yes', 'On this server') : t('c_front.video_manager.available_no', 'Not on this server yet') }}</span>
-                </p>
-                <p class="meta">
-                    <strong>{{ t('c_front.video_manager.assigned_h', 'Assigned surfaces') }}:</strong>
-                    <template v-if="v.assigned && v.assigned.length">
-                        <span v-for="sid in v.assigned" :key="sid" class="vm-assigned">{{ surfaceTitle[sid] || sid }}</span>
-                    </template>
-                    <span v-else class="gloss">{{ t('c_front.video_manager.assigned_none', 'Not assigned to any surface.') }}</span>
-                </p>
-
-                <button v-if="can.manage && assigningId !== v.id" type="button" class="vm-assign-btn" @click="openAssign(v)">
-                    {{ t('c_front.video_manager.assign_button', 'Assign to surfaces') }}
-                </button>
-
-                <div v-if="can.manage && assigningId === v.id" class="vm-assign-editor" :aria-busy="assignBusy">
-                    <h4>{{ t('c_front.video_manager.assign_h', { title: v.title_key ? t(v.title_key, v.title) : v.title }) }}</h4>
-                    <label :for="'vm-assign-search-' + v.id">{{ t('c_front.video_manager.surfaces_search_label', 'Search surfaces') }}</label>
-                    <input :id="'vm-assign-search-' + v.id" v-model="assignQuery" type="search" :placeholder="t('c_front.video_manager.surfaces_search_placeholder', 'Filter by name or id')" />
-                    <div class="vm-checklist">
-                        <label v-for="s in assignFiltered" :key="s.id" class="vm-check">
-                            <input v-model="assignSurfaces" type="checkbox" :value="s.id" />
-                            {{ s.title }} <code>{{ s.id }}</code>
-                        </label>
-                        <p v-if="!assignFiltered.length" class="gloss">{{ t('c_front.video_manager.no_surfaces_match', 'No surfaces match your search.') }}</p>
+        <FrameCard :title="t('c_front.video_manager.films_h', 'Films in the library')">
+            <EmptyState v-if="!videos.length" icon="play" :title="t('c_front.video_manager.no_films', 'No films in the library yet.')" :body="can.manage ? t('c_orgspace_gov.vm_none_body', 'Upload the first film with the form above.') : ''" />
+            <ul v-else class="frame-list">
+                <li v-for="v in videos" :key="v.id" class="og-film">
+                    <div class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ v.title_key ? t(v.title_key, v.title) : v.title }}</span>
+                            <span class="frame-row-s">{{ t('c_front.video_manager.tracks_line', { audio: v.audio, captions: v.captions }) }} · {{ v.source === 'upload' ? t('c_front.video_manager.source_upload', 'Upload') : t('c_orgspace_gov.vm_source_library', 'Came with the library') }}</span>
+                            <span class="frame-row-s">
+                                <template v-if="v.assigned && v.assigned.length">{{ t('c_orgspace_gov.vm_offered_on', 'Offered on:') }} {{ v.assigned.map((sid) => surfaceTitle[sid] || sid).join(', ') }}</template>
+                                <template v-else>{{ t('c_orgspace_gov.vm_offered_none', 'Not offered on any page yet.') }}</template>
+                            </span>
+                        </span>
+                        <span class="frame-row-end">
+                            <span class="frame-chip" :class="v.available ? 'frame-chip--ok' : 'frame-chip--warn'"><Icon :name="v.available ? 'check' : 'clock'" size="sm" />{{ v.available ? t('c_front.video_manager.available_yes', 'On this server') : t('c_front.video_manager.available_no', 'Not on this server yet') }}</span>
+                            <span v-if="v.hidden" class="frame-chip frame-chip--muted"><Icon name="lock" size="sm" />{{ t('c_personal.vmg_hidden_badge', 'Hidden') }}</span>
+                        </span>
                     </div>
-                    <div class="vm-assign-actions">
-                        <button type="button" :disabled="assignBusy" @click="saveAssign(v.id, false)">{{ t('c_front.video_manager.assign_save', 'Save assignments') }}</button>
-                        <button type="button" :disabled="assignBusy" @click="saveAssign(v.id, true)">{{ t('c_front.video_manager.assign_clear', 'Clear all assignments') }}</button>
-                        <button type="button" :disabled="assignBusy" @click="cancelAssign">{{ t('c_front.video_manager.assign_cancel', 'Cancel') }}</button>
-                    </div>
-                    <p v-if="assignBusy" role="status">{{ t('c_front.video_manager.assigning', 'Saving assignments…') }}</p>
-                    <p v-if="assignError" role="alert">{{ assignError }}</p>
-                </div>
 
-                <div v-if="can.manage" class="vm-assign-actions">
-                    <button type="button" :disabled="filmBusy" @click="toggleHidden(v)">
-                        {{ v.hidden ? t('c_personal.vmg_show', 'Show in the library') : t('c_personal.vmg_hide', 'Hide from the library') }}
-                    </button>
-                    <button v-if="v.removable && removingId !== v.id" type="button" :disabled="filmBusy" @click="removingId = v.id">
-                        {{ t('c_personal.vmg_remove', 'Remove film') }}
-                    </button>
-                </div>
-                <p v-if="can.manage && !v.removable" class="gloss">{{ t('c_personal.vmg_library_film', 'This film came with the library. It can be hidden. It cannot be removed.') }}</p>
-                <div v-if="can.manage && removingId === v.id" class="vm-assign-editor" role="group" :aria-label="t('c_personal.vmg_remove', 'Remove film')">
-                    <p>{{ t('c_personal.vmg_remove_ask', 'Remove this film and its files from the box? This cannot be undone.') }}</p>
-                    <div class="vm-assign-actions">
-                        <button type="button" :disabled="filmBusy" @click="removeFilm(v)">{{ t('c_personal.vmg_remove_yes', 'Yes, remove it') }}</button>
-                        <button type="button" :disabled="filmBusy" @click="removingId = null">{{ t('c_personal.vmg_remove_no', 'Keep it') }}</button>
+                    <div v-if="can.manage" class="og-actions">
+                        <button v-if="assigningId !== v.id" type="button" class="btn btn--ghost btn--sm" @click="openAssign(v)">{{ t('c_orgspace_gov.vm_choose_pages', 'Choose pages') }}</button>
+                        <button type="button" class="btn btn--ghost btn--sm" :disabled="filmBusy" @click="toggleHidden(v)">{{ v.hidden ? t('c_personal.vmg_show', 'Show in the library') : t('c_personal.vmg_hide', 'Hide from the library') }}</button>
+                        <button v-if="v.removable && removingId !== v.id" type="button" class="btn btn--ghost btn--sm" :disabled="filmBusy" @click="removingId = v.id">{{ t('c_personal.vmg_remove', 'Remove film') }}</button>
                     </div>
-                </div>
-                <p v-if="filmError[v.id]" role="alert">{{ filmError[v.id] }}</p>
-            </article>
-        </section>
-    </PageScaffold>
+                    <p v-if="can.manage && !v.removable" class="og-muted">{{ t('c_personal.vmg_library_film', 'This film came with the library. It can be hidden. It cannot be removed.') }}</p>
+
+                    <div v-if="can.manage && assigningId === v.id" class="og-inset" :aria-busy="assignBusy">
+                        <h3>{{ t('c_orgspace_gov.vm_choose_pages_for', { title: v.title_key ? t(v.title_key, v.title) : v.title }) }}</h3>
+                        <label :for="'vm-assign-search-' + v.id">{{ t('c_orgspace_gov.vm_pages_search', 'Search pages') }}</label>
+                        <input :id="'vm-assign-search-' + v.id" v-model="assignQuery" class="input" type="search" :placeholder="t('c_orgspace_gov.vm_pages_placeholder', 'Type part of a page name')" />
+                        <div class="og-checklist">
+                            <label v-for="s in assignFiltered" :key="s.id" class="og-check">
+                                <input v-model="assignSurfaces" type="checkbox" :value="s.id" />
+                                <span>{{ s.title }}</span>
+                            </label>
+                            <p v-if="!assignFiltered.length" class="og-muted">{{ t('c_orgspace_gov.vm_no_pages_match', 'No pages match your search.') }}</p>
+                        </div>
+                        <div class="og-actions">
+                            <button type="button" class="btn btn--primary btn--sm" :disabled="assignBusy" @click="saveAssign(v.id, false)">{{ t('c_front.video_manager.assign_save', 'Save assignments') }}</button>
+                            <button type="button" class="btn btn--ghost btn--sm" :disabled="assignBusy" @click="saveAssign(v.id, true)">{{ t('c_front.video_manager.assign_clear', 'Clear all assignments') }}</button>
+                            <button type="button" class="btn btn--ghost btn--sm" :disabled="assignBusy" @click="cancelAssign">{{ t('c_front.video_manager.assign_cancel', 'Cancel') }}</button>
+                        </div>
+                        <p v-if="assignBusy" class="og-muted" role="status">{{ t('c_front.video_manager.assigning', 'Saving assignments…') }}</p>
+                        <p v-if="assignError" class="og-err" role="alert">{{ assignError }}</p>
+                    </div>
+
+                    <div v-if="can.manage && removingId === v.id" class="og-inset" role="group" :aria-label="t('c_personal.vmg_remove', 'Remove film')">
+                        <p class="og-text">{{ t('c_personal.vmg_remove_ask', 'Remove this film and its files from the box? This cannot be undone.') }}</p>
+                        <div class="og-actions">
+                            <button type="button" class="btn btn--primary btn--sm" :disabled="filmBusy" @click="removeFilm(v)">{{ t('c_personal.vmg_remove_yes', 'Yes, remove it') }}</button>
+                            <button type="button" class="btn btn--ghost btn--sm" :disabled="filmBusy" @click="removingId = null">{{ t('c_personal.vmg_remove_no', 'Keep it') }}</button>
+                        </div>
+                    </div>
+                    <p v-if="filmError[v.id]" class="og-err" role="alert">{{ filmError[v.id] }}</p>
+                </li>
+            </ul>
+        </FrameCard>
+    </div>
 </template>
 
 <style scoped>
-.vm-form { display: grid; gap: .55rem; max-inline-size: 46rem; }
-.preview, .notice { border: 1px solid var(--gov-border); padding: .75rem; border-radius: .5rem; }
-button, input, select, textarea { min-block-size: 44px; font: inherit; }
-input, select, textarea { inline-size: 100%; max-inline-size: 46rem; box-sizing: border-box; }
-textarea { min-block-size: 3rem; }
-button { inline-size: fit-content; cursor: pointer; }
-.vm-check { display: flex; gap: .5rem; align-items: center; min-block-size: 44px; }
-.vm-check input { inline-size: auto; min-block-size: auto; }
-.vm-surfaces { border: 1px solid var(--gov-border); border-radius: .5rem; padding: .65rem; min-inline-size: 0; }
-.vm-checklist { display: grid; gap: .15rem; max-block-size: 16rem; overflow: auto; margin-block-start: .35rem; }
-.vm-tracklist { list-style: none; padding: 0; display: grid; gap: .35rem; }
-.vm-trackrow { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
-.vm-fname { overflow-wrap: anywhere; min-inline-size: 0; }
-.vm-trackrow select { inline-size: auto; max-inline-size: 100%; }
-.vm-progress { display: grid; gap: .25rem; }
-.vm-bar { position: relative; block-size: .6rem; background: var(--gov-surface); border-radius: .3rem; overflow: hidden; }
-.vm-bar-fill { display: block; block-size: 100%; background: var(--cc-gold-300); }
-.vm-films { margin-block-start: 1rem; }
-.vm-film { border-block-start: 1px solid var(--gov-border); padding-block: .65rem; }
-.vm-film h3 { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; max-inline-size: 100%; }
-.vm-film-title { min-inline-size: 0; overflow-wrap: anywhere; }
-.vm-badge { font-size: .75rem; text-transform: uppercase; border: 1px solid var(--gov-border); border-radius: .25rem; padding-inline: .35rem; }
-.meta { font-size: .9rem; display: flex; flex-wrap: wrap; gap: .35rem; align-items: baseline; }
-.vm-assigned { border: 1px solid var(--gov-border); border-radius: .25rem; padding-inline: .35rem; font-size: .8rem; }
-.vm-ok { color: var(--gov-success); }
-.vm-warn { color: var(--gov-fg-subtle); }
-.vm-assign-editor { border: 1px solid var(--gov-border); border-radius: .5rem; padding: .65rem; margin-block-start: .5rem; }
-.vm-assign-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-start: .5rem; }
-.gloss { opacity: .8; }
+.og-text { margin: 0; overflow-wrap: anywhere; }
+.og-muted { margin: 0; color: var(--gov-fg-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.og-err { margin: 0; color: var(--status-danger-fg, var(--gov-fg)); font-weight: 600; }
+.og-note { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); border: 1px solid var(--gov-border-strong); overflow-wrap: anywhere; }
+.og-note--ok { border-color: var(--status-success); background: color-mix(in oklch, var(--status-success) 14%, var(--gov-surface)); color: var(--status-success-fg, var(--gov-fg)); }
+.og-note--info { border-color: var(--status-info); background: color-mix(in oklch, var(--status-info) 12%, var(--gov-surface)); color: var(--status-info-fg, var(--gov-fg)); }
+.og-form { display: grid; gap: var(--space-2); max-inline-size: 46rem; }
+.og-form .input, .og-form .select, .og-inset .input { min-block-size: var(--frame-target, 2.75rem); inline-size: 100%; min-inline-size: 0; box-sizing: border-box; }
+.frame-row-end .select { inline-size: auto; max-inline-size: 100%; min-block-size: var(--frame-target, 2.75rem); }
+.og-check { display: flex; gap: var(--space-2); align-items: center; min-block-size: var(--frame-target, 2.75rem); overflow-wrap: anywhere; }
+.og-check input { inline-size: 1.25rem; block-size: 1.25rem; flex: none; }
+.og-fieldset { border: 1px solid var(--gov-border); border-radius: var(--radius-lg); padding: var(--space-3); margin: 0; min-inline-size: 0; display: grid; gap: var(--space-2); }
+.og-fieldset legend { font-weight: 600; padding-inline: var(--space-1); }
+.og-checklist { display: grid; gap: var(--space-1); max-block-size: 16rem; overflow: auto; }
+.og-progress { display: grid; gap: var(--space-1); }
+.og-film { border-block-start: 1px solid var(--gov-border); padding-block: var(--space-2); }
+.og-film:first-child { border-block-start: 0; }
+.og-film > .frame-row { border-block-start: 0; }
+.og-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-1); }
+.og-inset { margin-block-start: var(--space-2); padding: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface-2, var(--gov-surface)); display: grid; gap: var(--space-2); min-inline-size: 0; }
+.og-inset h3 { margin: 0; font-size: var(--text-base); overflow-wrap: anywhere; }
+.btn { min-block-size: var(--frame-target, 2.75rem); }
+.btn:focus-visible, .og-check input:focus-visible { outline: var(--focus-ring-width, 3px) solid var(--gov-focus); outline-offset: 2px; }
+.frame-chip { white-space: normal; }
 </style>

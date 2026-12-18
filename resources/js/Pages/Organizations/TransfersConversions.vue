@@ -23,22 +23,27 @@ import { computed } from 'vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
-import Banner from '@/Components/Ui/Banner.vue';
-import Card from '@/Components/Ui/Card.vue';
-import DataTable from '@/Components/Ui/DataTable.vue';
-import Field from '@/Components/Ui/Field.vue';
-import FormChip from '@/Components/Ui/FormChip.vue';
-import HardenedChip from '@/Components/Ui/HardenedChip.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import LifecycleTracker from '@/Components/Ui/LifecycleTracker.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
-import FormCard from '@/Components/Surface/FormCard.vue';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
-const { t } = useI18n();
+const { t, te } = useI18n();
+/* A stored word in plain words: a catalogue word when one exists, else the word with spaces. Never a raw code. */
+const plain = (group, v) => {
+    if (v === null || v === undefined || v === '') return '—';
+    const key = 'c_orgspace_gov.' + group + '_' + v;
+    if (typeof te === 'function' && te(key)) return t(key);
+    const s = String(v).replaceAll('_', ' ');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+};
+/* The form each act files under. The page used to set it through the shared form card; it rides every post here. */
+const withForm = (id) => (data) => ({ ...data, form_id: id });
 
 const props = defineProps({
     surface: { type: Object, required: true },
@@ -66,18 +71,18 @@ const dissolutionForm = useForm({ reason: '' });
 
 function submitTransfer() {
     if (!props.urls?.transfer) return;
-    transferForm.post(props.urls.transfer, { preserveScroll: true, onSuccess: () => transferForm.reset() });
+    transferForm.transform(withForm('F-ORG-005')).post(props.urls.transfer, { preserveScroll: true, onSuccess: () => transferForm.reset() });
 }
 function consentTransfer(consentUrl) {
     router.post(consentUrl, {}, { preserveScroll: true });
 }
 function submitConversion() {
     if (!props.urls?.conversionRequest) return;
-    conversionForm.post(props.urls.conversionRequest, { preserveScroll: true, onSuccess: () => conversionForm.reset() });
+    conversionForm.transform(withForm('F-ORG-006')).post(props.urls.conversionRequest, { preserveScroll: true, onSuccess: () => conversionForm.reset() });
 }
 function submitDissolution() {
     if (!props.urls?.dissolution) return;
-    dissolutionForm.post(props.urls.dissolution, { preserveScroll: true, onSuccess: () => dissolutionForm.reset() });
+    dissolutionForm.transform(withForm('F-ORG-007')).post(props.urls.dissolution, { preserveScroll: true, onSuccess: () => dissolutionForm.reset() });
 }
 
 /* Lane court-paths: a resident asks the court to dissolve this organization (F-IND-017, kind org_dissolution). */
@@ -95,7 +100,7 @@ const restructureForm = useForm({ to_structure: 'partnership' });
 
 function submitRestructure() {
     if (!props.urls?.restructure) return;
-    restructureForm.post(props.urls.restructure, { preserveScroll: true, onSuccess: () => restructureForm.reset() });
+    restructureForm.transform(withForm('F-ORG-009')).post(props.urls.restructure, { preserveScroll: true, onSuccess: () => restructureForm.reset() });
 }
 function consentRestructure(consentUrl) {
     router.post(consentUrl, {}, { preserveScroll: true });
@@ -105,381 +110,251 @@ function consentRestructure(consentUrl) {
    snapshot read off the conversion status — never computed as policy here. */
 const acquisitionStages = [
     t('c_institutions.transfers_conversions.stage_finding', 'Legislative finding'),
-    t('c_institutions.transfers_conversions.stage_vote', 'Acquisition vote · F-LEG-026'),
+    t('c_orgspace_gov.stage_vote'),
     t('c_institutions.transfers_conversions.stage_compensation', 'Compensation ≥ fair market'),
     t('c_institutions.transfers_conversions.stage_conversion', 'Conversion to CGC'),
     t('c_institutions.transfers_conversions.stage_governors', 'Founding governor seats offered'),
 ];
 
 function transferStatusTone(status) {
-    return { proposed: 'info', consented: 'warning', completed: 'success', abandoned: 'neutral' }[status] ?? 'neutral';
+    return { proposed: 'info', consented: 'warn', completed: 'ok', abandoned: 'muted' }[status] ?? 'muted';
 }
 function consentBadge(at) {
     return at
-        ? { tone: 'success', icon: 'check', text: t('c_institutions.transfers_conversions.consented_at', { at }) }
-        : { tone: 'neutral', icon: 'clock', text: t('c_institutions.transfers_conversions.awaiting_consent', 'awaiting consent') };
+        ? { tone: 'ok', icon: 'check', text: t('c_institutions.transfers_conversions.consented_at', { at }) }
+        : { tone: 'muted', icon: 'clock', text: t('c_institutions.transfers_conversions.awaiting_consent', 'awaiting consent') };
 }
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_institutions.transfers_conversions.page_title', 'Transfers and conversions')">
-        <template #intro>
-            {{ t('c_institutions.transfers_conversions.intro', 'An organization\'s ownership can change five ways, and this page shows all five: sold by mutual agreement, acquired by the legislature when a monopoly is found, converted between public and private, restructured within private hands, or wound down. Only the monopoly path ever overrides the owners\' consent — and it carries a protected compensation floor.') }}
-        </template>
+    <div class="frame-page">
+        <OrganizationNav v-if="focus" :organization="focus" current="ownership" :intro="t('c_orgspace_gov.own_intro')" />
+        <SpaceHead v-else space="organizations" :title="t('c_institutions.transfers_conversions.page_title', 'Transfers and conversions')" :intro="t('c_orgspace_gov.own_intro')" />
 
-        <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
-        <Banner v-if="constitutionError" tone="emergency">{{ constitutionError }}</Banner>
+        <p v-if="flashStatus" class="og-note og-note--ok" role="status"><Icon name="check" size="sm" />{{ flashStatus }}</p>
+        <p v-if="constitutionError" class="og-note og-note--warn" role="alert"><Icon name="alert-triangle" size="sm" />{{ constitutionError }}</p>
 
-        <OrganizationNav v-if="focus" :organization="focus" current="ownership" />
-        <Banner v-else tone="info" role="status" :title="t('c_institutions.transfers_conversions.choose_org_title', 'Choose an organization to manage ownership changes.')">
-            <Link href="/organizations">{{ t('c_institutions.transfers_conversions.find_org_link', 'Find an organization') }}</Link> {{ t('c_institutions.transfers_conversions.choose_org_after', 'and open its Ownership changes workspace.') }}
-        </Banner>
+        <EmptyState v-if="!focus" icon="building" :title="t('c_institutions.transfers_conversions.choose_org_title', 'Choose an organization to manage ownership changes.')" :body="t('c_orgspace_gov.choose_org_body')">
+            <Link href="/organizations" class="btn btn--primary btn--sm">{{ t('c_institutions.transfers_conversions.find_org_link', 'Find an organization') }}</Link>
+        </EmptyState>
 
         <!-- ============================ 1. mutual transfer ============== -->
-        <Card as="section" :title="t('c_institutions.transfers_conversions.transfer_title', 'Mutual transfer — both consents required')">
-            <p>
-                {{ t('c_institutions.transfers_conversions.transfer_body_before', 'Ownership transfers only by mutual consent (') }}<FormChip form-id="F-ORG-005" />{{ t('c_institutions.transfers_conversions.transfer_body_after', ', WF-ORG-06): the current owner initiates and the transferee consents. Both consents must be on record; the engine rejects completion with anything less.') }}
-            </p>
-
-            <DataTable
-                v-if="transfers.length"
-                :columns="[
-                    { key: 'from', label: t('c_institutions.transfers_conversions.col_from', 'From') },
-                    { key: 'to', label: t('c_institutions.transfers_conversions.col_to', 'To') },
-                    { key: 'consents', label: t('c_institutions.transfers_conversions.col_consents', 'Consents') },
-                    { key: 'ffc', label: t('c_institutions.transfers_conversions.col_ffc', 'FF&C sync') },
-                    { key: 'status', label: t('c_institutions.transfers_conversions.col_status', 'Status') },
-                ]"
-                :rows="transfers"
-                row-key="id"
-                :caption="t('c_institutions.transfers_conversions.transfers_caption', 'Ownership transfers')"
-                style="margin-block-start: var(--space-3)"
-            >
-                <template #cell-from="{ row }">
-                    <Link v-if="row.from" :href="row.from.href">{{ row.from.name }}</Link>
-                    <span v-else class="gloss">—</span>
-                </template>
-                <template #cell-to="{ row }">
-                    <span data-no-i18n>{{ row.to.type }} · {{ row.to.name }}</span>
-                </template>
-                <template #cell-consents="{ row }">
-                    <StatusBadge :tone="consentBadge(row.consent_a_at).tone" :icon="consentBadge(row.consent_a_at).icon">
-                        {{ t('c_institutions.transfers_conversions.consent_from', 'from:') }} {{ consentBadge(row.consent_a_at).text }}
-                    </StatusBadge>
-                    <StatusBadge
-                        :tone="consentBadge(row.consent_b_at).tone"
-                        :icon="consentBadge(row.consent_b_at).icon"
-                        style="margin-inline-start: var(--space-1)"
-                    >
-                        {{ t('c_institutions.transfers_conversions.consent_to', 'to:') }} {{ consentBadge(row.consent_b_at).text }}
-                    </StatusBadge>
-                    <div v-if="can.initiateTransfer && row.status === 'proposed' && !row.consent_b_at" style="margin-block-start: var(--space-1)">
-                        <button type="button" class="form-chip" @click="consentTransfer(row.consent_url)">
-                            {{ t('c_institutions.transfers_conversions.consent_transferee', 'Consent as transferee →') }}
+        <FrameCard :title="t('c_institutions.transfers_conversions.transfer_title', 'Mutual transfer — both consents required')">
+            <p class="og-text">{{ t('c_orgspace_gov.transfer_body') }}</p>
+            <ul v-if="transfers.length" class="frame-list">
+                <li v-for="row in transfers" :key="row.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">
+                            <Link v-if="row.from" :href="row.from.href">{{ row.from.name }}</Link><template v-else>—</template>
+                            <Icon name="arrow-right" size="sm" />
+                            {{ row.to.name }} <span class="og-soft">({{ plain('party', row.to.type) }})</span>
+                        </span>
+                        <span class="og-chips">
+                            <span class="frame-chip" :class="'frame-chip--' + consentBadge(row.consent_a_at).tone"><Icon :name="consentBadge(row.consent_a_at).icon" size="sm" />{{ t('c_institutions.transfers_conversions.consent_from', 'from:') }} {{ consentBadge(row.consent_a_at).text }}</span>
+                            <span class="frame-chip" :class="'frame-chip--' + consentBadge(row.consent_b_at).tone"><Icon :name="consentBadge(row.consent_b_at).icon" size="sm" />{{ t('c_institutions.transfers_conversions.consent_to', 'to:') }} {{ consentBadge(row.consent_b_at).text }}</span>
+                        </span>
+                        <span v-if="row.ffc_synced_at" class="frame-row-s">{{ t('c_orgspace_gov.shared_with_boxes', { at: row.ffc_synced_at }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="'frame-chip--' + transferStatusTone(row.status)"><Icon name="file-text" size="sm" />{{ plain('status', row.status) }}</span>
+                        <button v-if="can.initiateTransfer && row.status === 'proposed' && !row.consent_b_at" type="button" class="btn btn--primary btn--sm" @click="consentTransfer(row.consent_url)">
+                            {{ t('c_orgspace_gov.consent_transferee') }}
                         </button>
-                    </div>
-                </template>
-                <template #cell-ffc="{ row }">
-                    <span v-if="row.ffc_synced_at" class="mono">{{ row.ffc_synced_at }}</span>
-                    <span v-else class="citation" data-no-i18n>syncs on federation · Phase F</span>
-                </template>
-                <template #cell-status="{ row }">
-                    <StatusBadge :tone="transferStatusTone(row.status)">{{ row.status }}</StatusBadge>
-                </template>
-            </DataTable>
-            <p v-else class="gloss" style="margin-block-start: var(--space-2)">{{ t('c_institutions.transfers_conversions.no_transfers', 'No transfers on record.') }}</p>
+                    </span>
+                </li>
+            </ul>
+            <p v-else class="og-muted">{{ t('c_institutions.transfers_conversions.no_transfers', 'No transfers on record.') }}</p>
 
-            <div v-if="urls?.transfer" style="margin-block-start: var(--space-4)">
-                <FormCard
-                    :form="surface.forms.find((f) => f.id === 'F-ORG-005')"
-                    :inertia-form="transferForm"
-                    :submit-label="t('c_institutions.transfers_conversions.transfer_submit', 'Initiate transfer')"
-                    :processing-label="t('c_institutions.transfers_conversions.transfer_processing', 'Initiating…')"
-                    @submit="submitTransfer"
-                >
-                    <Field :label="t('c_institutions.transfers_conversions.f_transferee_type', 'Transferee type')" :error="transferForm.errors.to_party_type" required>
-                        <template #control="{ id, describedBy }">
-                            <select :id="id" v-model="transferForm.to_party_type" class="select" required :aria-describedby="describedBy">
-                                <option value="organizations">{{ t('c_institutions.transfers_conversions.opt_organization', 'Organization') }}</option>
-                                <option value="users">{{ t('c_institutions.transfers_conversions.opt_individual', 'Individual') }}</option>
-                            </select>
-                        </template>
-                    </Field>
-                    <Field :label="t('c_institutions.transfers_conversions.f_transferee_id', 'Transferee id')" :hint="t('c_institutions.transfers_conversions.f_transferee_id_hint', 'The receiving organization or individual.')" :error="transferForm.errors.to_party_id" required>
-                        <template #control="{ id, describedBy, invalid }">
-                            <input :id="id" v-model="transferForm.to_party_id" class="field-input" type="text" required :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy" />
-                        </template>
-                    </Field>
-                    <Field :label="t('c_institutions.transfers_conversions.f_terms', 'Terms')" :error="transferForm.errors.terms">
-                        <template #control="{ id, describedBy }">
-                            <textarea :id="id" v-model="transferForm.terms" class="field-input" rows="2" :aria-describedby="describedBy"></textarea>
-                        </template>
-                    </Field>
-                </FormCard>
-            </div>
-        </Card>
+            <form v-if="urls?.transfer" class="og-form" @submit.prevent="submitTransfer">
+                <h3>{{ t('c_institutions.transfers_conversions.transfer_submit', 'Initiate transfer') }}</h3>
+                <input type="hidden" name="form_id" value="F-ORG-005" />
+                <label for="tc-to-type">{{ t('c_institutions.transfers_conversions.f_transferee_type', 'Transferee type') }}</label>
+                <select id="tc-to-type" v-model="transferForm.to_party_type" class="select" required>
+                    <option value="organizations">{{ t('c_institutions.transfers_conversions.opt_organization', 'Organization') }}</option>
+                    <option value="users">{{ t('c_institutions.transfers_conversions.opt_individual', 'Individual') }}</option>
+                </select>
+                <p v-if="transferForm.errors.to_party_type" class="og-err" role="alert">{{ transferForm.errors.to_party_type }}</p>
+                <label for="tc-to-id">{{ t('c_orgspace_gov.transferee_ref') }}</label>
+                <input id="tc-to-id" v-model="transferForm.to_party_id" class="input" type="text" required aria-describedby="tc-to-id-hint" :aria-invalid="transferForm.errors.to_party_id ? 'true' : undefined" />
+                <p id="tc-to-id-hint" class="og-muted">{{ t('c_orgspace_gov.transferee_ref_hint') }}</p>
+                <p v-if="transferForm.errors.to_party_id" class="og-err" role="alert">{{ transferForm.errors.to_party_id }}</p>
+                <label for="tc-terms">{{ t('c_institutions.transfers_conversions.f_terms', 'Terms') }}</label>
+                <textarea id="tc-terms" v-model="transferForm.terms" class="input" rows="2"></textarea>
+                <p v-if="transferForm.errors.terms" class="og-err" role="alert">{{ transferForm.errors.terms }}</p>
+                <div><button type="submit" class="btn btn--primary" :disabled="transferForm.processing">{{ transferForm.processing ? t('c_institutions.transfers_conversions.transfer_processing', 'Initiating…') : t('c_institutions.transfers_conversions.transfer_submit', 'Initiate transfer') }}</button></div>
+            </form>
+        </FrameCard>
 
         <!-- ====================== 2. monopoly acquisition =============== -->
-        <Card as="section" :title="t('c_institutions.transfers_conversions.acquisition_title', 'Monopoly acquisition — the one path that overrides owner consent')">
-            <p>
-                {{ t('c_institutions.transfers_conversions.acquisition_body_before', 'When the legislature finds monopolistic control, it may acquire the enterprise for the public (') }}<FormChip form-id="F-LEG-026" />{{ t('c_institutions.transfers_conversions.acquisition_body_after', ', WF-ORG-07). This is a legislative act at ordinary majority of all serving — the only path that proceeds without owner consent — and the owners are paid at or above fair market value. It is initiated through the bill flow.') }}
-            </p>
-            <p v-if="deepLinks.monopolyAcquisition" class="cluster" style="margin-block-start: var(--space-2)">
-                <Link :href="deepLinks.monopolyAcquisition">{{ t('c_institutions.transfers_conversions.intro_monopoly_bill', 'Introduce a monopoly-acquisition bill →') }}</Link>
-            </p>
+        <FrameCard :title="t('c_institutions.transfers_conversions.acquisition_title', 'Monopoly acquisition — the one path that overrides owner consent')">
+            <p class="og-text">{{ t('c_orgspace_gov.acquisition_body') }}</p>
+            <div v-if="deepLinks.monopolyAcquisition" class="frame-card-foot">
+                <Link :href="deepLinks.monopolyAcquisition" class="btn btn--ghost btn--sm">{{ t('c_orgspace_gov.intro_monopoly_bill') }}</Link>
+            </div>
 
             <template v-if="acquisitions.length">
-                <div
-                    v-for="(acq, i) in acquisitions"
-                    :key="i"
-                    class="card card--inset"
-                    style="margin-block-start: var(--space-3)"
-                >
-                    <p style="margin-block-end: var(--space-2)">
-                        <strong v-if="acq.org" style="color: var(--gov-fg)">{{ acq.org.name }}</strong>
-                        <span v-else class="gloss">{{ t('c_institutions.transfers_conversions.unknown_org', 'unknown organization') }}</span>
+                <section v-for="(acq, i) in acquisitions" :key="i" class="og-inset">
+                    <h3>{{ acq.org ? acq.org.name : t('c_institutions.transfers_conversions.unknown_org', 'unknown organization') }}</h3>
+                    <div class="og-scroll"><LifecycleTracker :stages="acquisitionStages" :current="acquisitionStages[acq.stage_index] ?? acquisitionStages[0]" /></div>
+                    <div v-if="acq.vote">
+                        <p class="og-muted">{{ t('c_orgspace_gov.acquisition_vote_note') }}</p>
+                        <div class="og-scroll"><VoteTally v-bind="acq.vote.tally" :basis="t('c_institutions.transfers_conversions.acquisition_vote_basis', 'Art. III §5 · ordinary majority')" /></div>
+                    </div>
+                    <p v-if="acq.compensation?.fair_market_floor" class="og-chips">
+                        <span class="frame-chip frame-chip--info"><Icon name="shield" size="sm" />{{ t('c_orgspace_gov.floor_protected') }}</span>
+                        <span class="og-muted">{{ t('c_orgspace_gov.compensation_line', { amount: acq.compensation.amount ?? '—', floor: acq.compensation.fair_market_floor }) }}</span>
                     </p>
-                    <LifecycleTracker :stages="acquisitionStages" :current="acquisitionStages[acq.stage_index] ?? acquisitionStages[0]" />
-
-                    <!-- vote stage: ordinary MAJORITY of all serving (owner ruling #13) -->
-                    <div v-if="acq.vote" style="margin-block-start: var(--space-3)">
-                        <p class="citation">
-                            {{ t('c_institutions.transfers_conversions.acquisition_vote_note', 'Acquisition vote — ordinary majority of all serving; the only path overriding owner consent · owner ruling #13.') }}
-                        </p>
-                        <VoteTally v-bind="acq.vote.tally" :basis="t('c_institutions.transfers_conversions.acquisition_vote_basis', 'Art. III §5 · ordinary majority')" />
+                    <div v-if="acq.governor_offers?.length">
+                        <p class="og-muted">{{ t('c_institutions.transfers_conversions.governor_offers_note', 'Founding governor seats offered to the prior board') }}</p>
+                        <ul class="frame-list">
+                            <li v-for="(offer, oi) in acq.governor_offers" :key="offer.user_id ?? oi" class="frame-row">
+                                <span class="frame-row-main"><span class="frame-row-t">{{ t('c_orgspace_gov.prior_member_n', { n: oi + 1 }) }}</span></span>
+                                <span class="frame-row-end"><span class="frame-chip" :class="{ accepted: 'frame-chip--ok', declined: 'frame-chip--muted' }[offer.status] ?? 'frame-chip--info'"><Icon :name="offer.status === 'accepted' ? 'check' : offer.status === 'declined' ? 'x' : 'clock'" size="sm" />{{ plain('offer', offer.status) }}</span></span>
+                            </li>
+                        </ul>
                     </div>
-
-                    <!-- compensation stage: the hardened fair-market floor -->
-                    <div v-if="acq.compensation?.fair_market_floor" class="cluster" style="margin-block-start: var(--space-3); gap: var(--space-2)">
-                        <HardenedChip>{{ t('c_institutions.transfers_conversions.acquisition_floor_chip', 'shareholders paid ≥ fair market — the engine blocks underpayment') }}</HardenedChip>
-                        <span class="cc-small" data-no-i18n>
-                            compensation {{ acq.compensation.amount ?? '—' }} · floor {{ acq.compensation.fair_market_floor }}
-                        </span>
-                    </div>
-
-                    <!-- final stage: governor offers to the prior board -->
-                    <div v-if="acq.governor_offers?.length" style="margin-block-start: var(--space-3)">
-                        <p class="citation">{{ t('c_institutions.transfers_conversions.governor_offers_note', 'Founding governor seats offered to the prior board') }}</p>
-                        <DataTable
-                            :columns="[{ key: 'user_id', label: t('c_institutions.transfers_conversions.col_prior_board', 'Prior board member'), mono: true }, { key: 'status', label: t('c_institutions.transfers_conversions.col_offer', 'Offer') }]"
-                            :rows="acq.governor_offers"
-                            :caption="t('c_institutions.transfers_conversions.governor_offers_caption', 'Founding-governor offers')"
-                        >
-                            <template #cell-status="{ row }">
-                                <StatusBadge :tone="{ accepted: 'success', declined: 'neutral' }[row.status] ?? 'info'">
-                                    {{ row.status }}
-                                </StatusBadge>
-                            </template>
-                        </DataTable>
-                    </div>
-                </div>
+                </section>
             </template>
-            <p v-else class="gloss" style="margin-block-start: var(--space-2)">{{ t('c_institutions.transfers_conversions.no_acquisitions', 'No monopoly acquisitions on record.') }}</p>
-        </Card>
+            <p v-else class="og-muted">{{ t('c_institutions.transfers_conversions.no_acquisitions', 'No monopoly acquisitions on record.') }}</p>
+        </FrameCard>
 
         <!-- ==================== 3. public ↔ private conversion ========== -->
-        <Card as="section" :title="t('c_institutions.transfers_conversions.conversion_title', 'Public ↔ private conversion')">
-            <p>
-                {{ t('c_institutions.transfers_conversions.conversion_body_before', 'A conversion request (') }}<FormChip form-id="F-ORG-006" />{{ t('c_institutions.transfers_conversions.conversion_body_between', ') routes to the legislature — a request, not an act. Both directions are legislature-only; the legislature authorizes the conversion by act (') }}<FormChip form-id="F-LEG-027" />{{ t('c_institutions.transfers_conversions.conversion_body_after', '). Public-domain IP irreversibly stays public — new works after privatization follow private rules.') }}
-            </p>
-            <p v-if="deepLinks.cgcReorgSale" class="cluster" style="margin-block-start: var(--space-2)">
-                <Link :href="deepLinks.cgcReorgSale">{{ t('c_institutions.transfers_conversions.intro_cgc_bill', 'Introduce a CGC reorganization/sale bill →') }}</Link>
-            </p>
-
-            <DataTable
-                v-if="conversions.length"
-                :columns="[
-                    { key: 'org', label: t('c_institutions.transfers_conversions.col_org', 'Organization') },
-                    { key: 'direction', label: t('c_institutions.transfers_conversions.col_direction', 'Direction') },
-                    { key: 'via', label: t('c_institutions.transfers_conversions.col_via', 'Via') },
-                    { key: 'act', label: t('c_institutions.transfers_conversions.col_act', 'Authorizing act') },
-                    { key: 'status', label: t('c_institutions.transfers_conversions.col_status', 'Status') },
-                ]"
-                :rows="conversions"
-                :caption="t('c_institutions.transfers_conversions.conversions_caption', 'Conversions')"
-                style="margin-block-start: var(--space-3)"
-            >
-                <template #cell-org="{ row }">
-                    <Link v-if="row.org" :href="row.org.href">{{ row.org.name }}</Link>
-                    <span v-else class="gloss">—</span>
-                </template>
-                <template #cell-direction="{ row }"><span data-no-i18n>{{ row.direction.replaceAll('_', ' ') }}</span></template>
-                <template #cell-via="{ row }"><span data-no-i18n>{{ row.via.replaceAll('_', ' ') }}</span></template>
-                <template #cell-act="{ row }">
-                    <Link v-if="row.authorizing_act" :href="row.authorizing_act.href">{{ t('c_institutions.transfers_conversions.record_link', 'record →') }}</Link>
-                    <span v-else class="gloss">—</span>
-                </template>
-                <template #cell-status="{ row }"><StatusBadge tone="info">{{ row.status }}</StatusBadge></template>
-            </DataTable>
-            <p v-else class="gloss" style="margin-block-start: var(--space-2)">{{ t('c_institutions.transfers_conversions.no_conversions', 'No conversions on record.') }}</p>
-
-            <div v-if="urls?.conversionRequest" style="margin-block-start: var(--space-4)">
-                <FormCard
-                    :form="surface.forms.find((f) => f.id === 'F-ORG-006')"
-                    :inertia-form="conversionForm"
-                    :submit-label="t('c_institutions.transfers_conversions.conversion_submit', 'File conversion request')"
-                    :processing-label="t('c_institutions.transfers_conversions.conversion_processing', 'Filing…')"
-                    @submit="submitConversion"
-                >
-                    <Field :label="t('c_institutions.transfers_conversions.f_direction', 'Direction')" :error="conversionForm.errors.direction" required>
-                        <template #control="{ id, describedBy }">
-                            <select :id="id" v-model="conversionForm.direction" class="select" required :aria-describedby="describedBy">
-                                <option value="private_to_cgc">{{ t('c_institutions.transfers_conversions.opt_private_to_cgc', 'Private → Common Good Corporation') }}</option>
-                                <option value="cgc_to_private">{{ t('c_institutions.transfers_conversions.opt_cgc_to_private', 'Common Good Corporation → private (sale)') }}</option>
-                            </select>
-                        </template>
-                    </Field>
-                    <Field :label="t('c_institutions.transfers_conversions.f_rationale', 'Rationale')" :error="conversionForm.errors.rationale">
-                        <template #control="{ id, describedBy }">
-                            <textarea :id="id" v-model="conversionForm.rationale" class="field-input" rows="3" :aria-describedby="describedBy"></textarea>
-                        </template>
-                    </Field>
-                </FormCard>
+        <FrameCard :title="t('c_institutions.transfers_conversions.conversion_title', 'Public ↔ private conversion')">
+            <p class="og-text">{{ t('c_orgspace_gov.conversion_body') }}</p>
+            <div v-if="deepLinks.cgcReorgSale" class="frame-card-foot">
+                <Link :href="deepLinks.cgcReorgSale" class="btn btn--ghost btn--sm">{{ t('c_orgspace_gov.intro_cgc_bill') }}</Link>
             </div>
-        </Card>
+            <ul v-if="conversions.length" class="frame-list">
+                <li v-for="(row, i) in conversions" :key="row.id ?? i" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t"><Link v-if="row.org" :href="row.org.href">{{ row.org.name }}</Link><template v-else>—</template></span>
+                        <span class="frame-row-s">{{ plain('direction', row.direction) }} · {{ plain('via', row.via) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip frame-chip--info"><Icon name="file-text" size="sm" />{{ plain('status', row.status) }}</span>
+                        <Link v-if="row.authorizing_act" :href="row.authorizing_act.href" class="btn btn--ghost btn--sm">{{ t('c_orgspace_gov.see_act') }}</Link>
+                    </span>
+                </li>
+            </ul>
+            <p v-else class="og-muted">{{ t('c_institutions.transfers_conversions.no_conversions', 'No conversions on record.') }}</p>
+
+            <form v-if="urls?.conversionRequest" class="og-form" @submit.prevent="submitConversion">
+                <h3>{{ t('c_institutions.transfers_conversions.conversion_submit', 'File conversion request') }}</h3>
+                <input type="hidden" name="form_id" value="F-ORG-006" />
+                <label for="tc-direction">{{ t('c_institutions.transfers_conversions.f_direction', 'Direction') }}</label>
+                <select id="tc-direction" v-model="conversionForm.direction" class="select" required>
+                    <option value="private_to_cgc">{{ t('c_institutions.transfers_conversions.opt_private_to_cgc', 'Private → Common Good Corporation') }}</option>
+                    <option value="cgc_to_private">{{ t('c_institutions.transfers_conversions.opt_cgc_to_private', 'Common Good Corporation → private (sale)') }}</option>
+                </select>
+                <p v-if="conversionForm.errors.direction" class="og-err" role="alert">{{ conversionForm.errors.direction }}</p>
+                <label for="tc-rationale">{{ t('c_institutions.transfers_conversions.f_rationale', 'Rationale') }}</label>
+                <textarea id="tc-rationale" v-model="conversionForm.rationale" class="input" rows="3"></textarea>
+                <p v-if="conversionForm.errors.rationale" class="og-err" role="alert">{{ conversionForm.errors.rationale }}</p>
+                <div><button type="submit" class="btn btn--primary" :disabled="conversionForm.processing">{{ conversionForm.processing ? t('c_institutions.transfers_conversions.conversion_processing', 'Filing…') : t('c_institutions.transfers_conversions.conversion_submit', 'File conversion request') }}</button></div>
+            </form>
+        </FrameCard>
 
         <!-- ============ 4. internal restructuring + dissolution ========= -->
-        <Card as="section" :title="t('c_institutions.transfers_conversions.restructuring_title', 'Internal restructuring and dissolution')">
-            <p>
-                {{ t('c_institutions.transfers_conversions.restructuring_body', 'Internal restructuring needs no legislature — owner consent per the current structure\'s own rules (a partnership change, for instance, requires unanimity of partners). Structure history is preserved on the public record.') }}
-            </p>
-
-            <template v-if="restructurings.length">
-                <DataTable
-                    :columns="[
-                        { key: 'org', label: t('c_institutions.transfers_conversions.col_org', 'Organization') },
-                        { key: 'change', label: t('c_institutions.transfers_conversions.col_change', 'Change') },
-                        { key: 'rule', label: t('c_institutions.transfers_conversions.col_rule', 'Rule applied') },
-                        { key: 'standing', label: t('c_institutions.transfers_conversions.col_consent', 'Consent') },
-                        { key: 'at', label: t('c_institutions.transfers_conversions.col_when', 'When'), mono: true },
-                    ]"
-                    :rows="restructurings"
-                    :caption="t('c_institutions.transfers_conversions.restructurings_caption', 'Internal restructurings')"
-                    style="margin-block-start: var(--space-3)"
-                >
-                    <template #cell-org="{ row }">
-                        <Link v-if="row.org" :href="row.org.href">{{ row.org.name }}</Link>
-                        <span v-else class="gloss">—</span>
-                    </template>
-                    <template #cell-change="{ row }"><span data-no-i18n>{{ row.from_structure }} → {{ row.to_structure }}</span></template>
-                    <template #cell-rule="{ row }">{{ row.rule_applied }}</template>
-                    <template #cell-standing="{ row }">
-                        <template v-if="row.status === 'adopted'">
-                            <StatusBadge tone="success" icon="check">{{ t('c_institutions.transfers_conversions.adopted', 'adopted') }}</StatusBadge>
-                        </template>
+        <FrameCard :title="t('c_institutions.transfers_conversions.restructuring_title', 'Internal restructuring and dissolution')">
+            <p class="og-text">{{ t('c_institutions.transfers_conversions.restructuring_body', 'Internal restructuring needs no legislature — owner consent per the current structure\'s own rules (a partnership change, for instance, requires unanimity of partners). Structure history is preserved on the public record.') }}</p>
+            <ul v-if="restructurings.length" class="frame-list">
+                <li v-for="(row, i) in restructurings" :key="row.id ?? i" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t"><Link v-if="row.org" :href="row.org.href">{{ row.org.name }}</Link><template v-else>—</template></span>
+                        <span class="frame-row-s">{{ plain('structure', row.from_structure) }} <Icon name="arrow-right" size="sm" /> {{ plain('structure', row.to_structure) }}<template v-if="row.at"> · {{ row.at }}</template></span>
+                        <span v-if="row.rule_applied" class="frame-row-s">{{ t('c_orgspace_gov.rule_applied', { rule: plain('rule', row.rule_applied) }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span v-if="row.status === 'adopted'" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_institutions.transfers_conversions.adopted', 'adopted') }}</span>
                         <template v-else>
-                            {{ t('c_institutions.transfers_conversions.holders_consent', { consented: row.consented, holders: row.holders }) }}
-                            <button
-                                v-if="!row.i_consented && row.status === 'proposed'"
-                                type="button"
-                                class="btn btn--secondary btn--sm"
-                                style="margin-inline-start: var(--space-2)"
-                                @click="consentRestructure(row.consent_url)"
-                            >
-                                {{ t('c_institutions.transfers_conversions.consent_btn', 'Consent') }}
-                            </button>
-                            <span v-else-if="row.i_consented" class="gloss"> {{ t('c_institutions.transfers_conversions.yours_on_it', '· yours is on it') }}</span>
+                            <span class="frame-chip frame-chip--info"><Icon name="users" size="sm" />{{ t('c_institutions.transfers_conversions.holders_consent', { consented: row.consented, holders: row.holders }) }}</span>
+                            <button v-if="!row.i_consented && row.status === 'proposed'" type="button" class="btn btn--primary btn--sm" @click="consentRestructure(row.consent_url)">{{ t('c_institutions.transfers_conversions.consent_btn', 'Consent') }}</button>
+                            <span v-else-if="row.i_consented" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_orgspace_gov.you_consented') }}</span>
                         </template>
-                    </template>
-                </DataTable>
-            </template>
-            <p v-else class="gloss" style="margin-block-start: var(--space-2)">
-                {{ t('c_institutions.transfers_conversions.no_restructurings', 'No internal restructurings recorded here — structure history renders on each organization\'s ownership panel.') }}
-            </p>
+                    </span>
+                </li>
+            </ul>
+            <p v-else class="og-muted">{{ t('c_institutions.transfers_conversions.no_restructurings', 'No internal restructurings recorded here — structure history renders on each organization\'s ownership panel.') }}</p>
 
-            <!-- propose a restructuring (owners only — the engine refuses anyone else) -->
-            <FormCard
-                v-if="urls?.restructure"
-                :form="{ id: 'F-ORG-009', name: 'Internal Restructuring' }"
-                :inertia-form="restructureForm"
-                :submit-label="t('c_institutions.transfers_conversions.restructure_submit', 'Propose (F-ORG-009)')"
-                style="margin-block-start: var(--space-3)"
-                @submit="submitRestructure"
-            >
-                <Field :label="t('c_institutions.transfers_conversions.f_target_structure', 'Target structure')" :error="restructureForm.errors.to_structure">
-                    <template #control="{ id, describedBy }">
-                        <select :id="id" v-model="restructureForm.to_structure" :aria-describedby="describedBy">
-                            <option value="stock">{{ t('c_institutions.transfers_conversions.opt_stock', 'Stock') }}</option>
-                            <option value="partnership">{{ t('c_institutions.transfers_conversions.opt_partnership', 'Partnership') }}</option>
-                            <option value="equal_partnership">{{ t('c_institutions.transfers_conversions.opt_equal_partnership', 'Equal partnership') }}</option>
-                            <option value="member_owned">{{ t('c_institutions.transfers_conversions.opt_member_owned', 'Member-owned') }}</option>
-                            <option value="worker_owned">{{ t('c_institutions.transfers_conversions.opt_worker_owned', 'Worker-owned') }}</option>
-                            <option value="nonprofit">{{ t('c_institutions.transfers_conversions.opt_nonprofit', 'Nonprofit') }}</option>
-                        </select>
-                    </template>
-                </Field>
-                <p class="gloss">
-                    {{ t('c_institutions.transfers_conversions.restructure_gloss', 'The consent threshold comes from the current structure\'s own rules — an equal partnership requires unanimity; a stock structure counts voting shares instead. Proposing records your consent. Only stake holders act; the engine refuses anyone else, with the reason.') }}
-                </p>
-            </FormCard>
+            <form v-if="urls?.restructure" class="og-form" @submit.prevent="submitRestructure">
+                <h3>{{ t('c_orgspace_gov.restructure_heading') }}</h3>
+                <input type="hidden" name="form_id" value="F-ORG-009" />
+                <label for="tc-structure">{{ t('c_institutions.transfers_conversions.f_target_structure', 'Target structure') }}</label>
+                <select id="tc-structure" v-model="restructureForm.to_structure" class="select" aria-describedby="tc-structure-hint">
+                    <option value="stock">{{ t('c_institutions.transfers_conversions.opt_stock', 'Stock') }}</option>
+                    <option value="partnership">{{ t('c_institutions.transfers_conversions.opt_partnership', 'Partnership') }}</option>
+                    <option value="equal_partnership">{{ t('c_institutions.transfers_conversions.opt_equal_partnership', 'Equal partnership') }}</option>
+                    <option value="member_owned">{{ t('c_institutions.transfers_conversions.opt_member_owned', 'Member-owned') }}</option>
+                    <option value="worker_owned">{{ t('c_institutions.transfers_conversions.opt_worker_owned', 'Worker-owned') }}</option>
+                    <option value="nonprofit">{{ t('c_institutions.transfers_conversions.opt_nonprofit', 'Nonprofit') }}</option>
+                </select>
+                <p id="tc-structure-hint" class="og-muted">{{ t('c_orgspace_gov.restructure_gloss') }}</p>
+                <p v-if="restructureForm.errors.to_structure" class="og-err" role="alert">{{ restructureForm.errors.to_structure }}</p>
+                <div><button type="submit" class="btn btn--primary" :disabled="restructureForm.processing">{{ t('c_orgspace_gov.restructure_submit') }}</button></div>
+            </form>
 
-            <!-- dissolution -->
-            <div class="card card--inset" style="margin-block-start: var(--space-4)">
-                <p style="margin-block-end: var(--space-2)">
-                    <strong style="color: var(--gov-fg)">{{ t('c_institutions.transfers_conversions.dissolution_strong', 'Dissolution') }}</strong> {{ t('c_institutions.transfers_conversions.dissolution_body_before', '— obligations settled, records archived, the audit chain preserved (') }}<FormChip form-id="F-ORG-007" />)
-                    {{ t('c_personal.cpa_org_paths', 'An organization ends in one of two ways. Its agent dissolves it, or a court orders it after a case.') }}
-                </p>
+            <section class="og-inset">
+                <h3>{{ t('c_institutions.transfers_conversions.dissolution_strong', 'Dissolution') }}</h3>
+                <p class="og-text">{{ t('c_orgspace_gov.dissolution_body') }} {{ t('c_personal.cpa_org_paths', 'An organization ends in one of two ways. Its agent dissolves it, or a court orders it after a case.') }}</p>
+                <ul v-if="dissolutions.length" class="frame-list">
+                    <li v-for="(row, i) in dissolutions" :key="row.org?.href ?? i" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t"><Link :href="row.org.href">{{ row.org.name }}</Link></span>
+                            <span class="frame-row-s">
+                                <template v-if="row.kind === 'judicial'">{{ t('c_personal.cpa_kind_judicial', 'By court order') }}<template v-if="row.case"> · <Link :href="row.case.href">{{ t('c_personal.cpa_case_link', 'case {docket}', { named: { docket: row.case.docket_no } }) }}</Link></template></template>
+                                <template v-else>{{ t('c_personal.cpa_kind_voluntary', 'Voluntary') }}</template>
+                            </span>
+                        </span>
+                        <span class="frame-row-end">
+                            <span class="frame-chip frame-chip--muted"><Icon name="file-text" size="sm" />{{ plain('status', row.status) }}</span>
+                            <Link v-if="row.archived_record_href" :href="row.archived_record_href" class="btn btn--ghost btn--sm">{{ t('c_orgspace_gov.see_archive') }}</Link>
+                        </span>
+                    </li>
+                </ul>
+                <p v-else class="og-muted">{{ t('c_institutions.transfers_conversions.no_dissolutions', 'No dissolutions on record.') }}</p>
 
-                <DataTable
-                    v-if="dissolutions.length"
-                    :columns="[
-                        { key: 'org', label: t('c_institutions.transfers_conversions.col_org', 'Organization') },
-                        { key: 'kind', label: t('c_institutions.transfers_conversions.col_kind', 'Kind') },
-                        { key: 'record', label: t('c_institutions.transfers_conversions.col_archive', 'Archive') },
-                        { key: 'status', label: t('c_institutions.transfers_conversions.col_status', 'Status') },
-                    ]"
-                    :rows="dissolutions"
-                    :caption="t('c_institutions.transfers_conversions.dissolutions_caption', 'Dissolutions')"
-                >
-                    <template #cell-org="{ row }"><Link :href="row.org.href">{{ row.org.name }}</Link></template>
-                    <template #cell-record="{ row }">
-                        <Link v-if="row.archived_record_href" :href="row.archived_record_href">{{ t('c_institutions.transfers_conversions.archived_record_link', 'archived record →') }}</Link>
-                        <span v-else class="gloss">—</span>
-                    </template>
-                    <template #cell-status="{ row }"><StatusBadge tone="neutral">{{ row.status }}</StatusBadge></template>
-                    <template #cell-kind="{ row }">
-                        <template v-if="row.kind === 'judicial'">
-                            {{ t('c_personal.cpa_kind_judicial', 'By court order') }}
-                            <Link v-if="row.case" :href="row.case.href">{{ t('c_personal.cpa_case_link', 'case {docket}', { named: { docket: row.case.docket_no } }) }}</Link>
-                        </template>
-                        <template v-else>{{ t('c_personal.cpa_kind_voluntary', 'Voluntary') }}</template>
-                    </template>
-                </DataTable>
-                <p v-else class="gloss">{{ t('c_institutions.transfers_conversions.no_dissolutions', 'No dissolutions on record.') }}</p>
-
-                <!-- Lane court-paths: ask the court to dissolve this organization. -->
-                <form v-if="judicialDissolution" class="stack" style="gap: var(--space-2); margin-block-start: var(--space-3)" @submit.prevent="submitCourtDissolution">
-                    <strong>{{ t('c_personal.cpa_org_court_heading', 'Ask the court to dissolve this organization') }}</strong>
-                    <p class="gloss">{{ t('c_personal.cpa_org_court_gloss', 'Your case goes to {court}. Only the panel that hears it can order a dissolution.', { named: { court: judicialDissolution.court_name } }) }}</p>
+                <form v-if="judicialDissolution" class="og-form" @submit.prevent="submitCourtDissolution">
+                    <h3>{{ t('c_personal.cpa_org_court_heading', 'Ask the court to dissolve this organization') }}</h3>
+                    <p class="og-muted">{{ t('c_personal.cpa_org_court_gloss', 'Your case goes to {court}. Only the panel that hears it can order a dissolution.', { named: { court: judicialDissolution.court_name } }) }}</p>
                     <label for="cpa-org-title">{{ t('c_personal.cpa_challenge_title', 'Title of your challenge') }}</label>
-                    <input id="cpa-org-title" v-model="courtForm.title" class="field-input" type="text" required maxlength="255" />
+                    <input id="cpa-org-title" v-model="courtForm.title" class="input" type="text" required maxlength="255" />
                     <label for="cpa-org-claim">{{ t('c_personal.cpa_org_court_claim', 'Why the court should dissolve it') }}</label>
-                    <textarea id="cpa-org-claim" v-model="courtForm.statement_of_claim" class="field-input" rows="3"></textarea>
-                    <button type="submit" class="btn" :disabled="courtForm.processing">{{ t('c_personal.cpa_org_court_submit', 'File the case') }}</button>
+                    <textarea id="cpa-org-claim" v-model="courtForm.statement_of_claim" class="input" rows="3"></textarea>
+                    <div><button type="submit" class="btn btn--primary" :disabled="courtForm.processing">{{ t('c_personal.cpa_org_court_submit', 'File the case') }}</button></div>
                 </form>
 
-                <div v-if="urls?.dissolution" style="margin-block-start: var(--space-3)">
-                    <FormCard
-                        :form="surface.forms.find((f) => f.id === 'F-ORG-007')"
-                        :inertia-form="dissolutionForm"
-                        :submit-label="t('c_institutions.transfers_conversions.dissolution_submit', 'Dissolve voluntarily')"
-                        :processing-label="t('c_institutions.transfers_conversions.dissolution_processing', 'Dissolving…')"
-                        @submit="submitDissolution"
-                    >
-                        <Field :label="t('c_institutions.transfers_conversions.f_reason', 'Reason')" :error="dissolutionForm.errors.reason">
-                            <template #control="{ id, describedBy }">
-                                <textarea :id="id" v-model="dissolutionForm.reason" class="field-input" rows="2" :aria-describedby="describedBy"></textarea>
-                            </template>
-                        </Field>
-                    </FormCard>
-                </div>
-            </div>
-        </Card>
+                <form v-if="urls?.dissolution" class="og-form" @submit.prevent="submitDissolution">
+                    <h3>{{ t('c_institutions.transfers_conversions.dissolution_submit', 'Dissolve voluntarily') }}</h3>
+                    <input type="hidden" name="form_id" value="F-ORG-007" />
+                    <label for="tc-reason">{{ t('c_institutions.transfers_conversions.f_reason', 'Reason') }}</label>
+                    <textarea id="tc-reason" v-model="dissolutionForm.reason" class="input" rows="2"></textarea>
+                    <p v-if="dissolutionForm.errors.reason" class="og-err" role="alert">{{ dissolutionForm.errors.reason }}</p>
+                    <div><button type="submit" class="btn btn--primary" :disabled="dissolutionForm.processing">{{ dissolutionForm.processing ? t('c_institutions.transfers_conversions.dissolution_processing', 'Dissolving…') : t('c_institutions.transfers_conversions.dissolution_submit', 'Dissolve voluntarily') }}</button></div>
+                </form>
+            </section>
+        </FrameCard>
 
-        <template #about>
-            <p>
-                {{ t('c_institutions.transfers_conversions.about', 'Four paths, one principle: ownership never moves against its owner\'s will except where the constitution names a public interest (monopoly), and even then at fair-market compensation. Public↔private conversion runs through the legislature; public-domain IP stays public irreversibly (Art. III §5).') }}
-            </p>
-        </template>
-    </PageScaffold>
+        <p class="og-muted og-about">{{ t('c_institutions.transfers_conversions.about', 'Four paths, one principle: ownership never moves against its owner\'s will except where the constitution names a public interest (monopoly), and even then at fair-market compensation. Public↔private conversion runs through the legislature; public-domain IP stays public irreversibly (Art. III §5).') }}</p>
+    </div>
 </template>
+
+<style scoped>
+.og-text { margin: 0 0 var(--space-2); max-inline-size: 60rem; }
+.og-muted { margin: var(--space-2) 0 0; color: var(--gov-fg-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.og-soft { color: var(--gov-fg-muted); font-weight: 400; }
+.og-about { max-inline-size: 46rem; }
+.og-err { margin: var(--space-1) 0 0; color: var(--status-danger-fg, var(--gov-fg)); font-weight: 600; }
+.og-note { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); border: 1px solid var(--gov-border-strong); overflow-wrap: anywhere; }
+.og-note--ok { border-color: var(--status-success); background: color-mix(in oklch, var(--status-success) 14%, var(--gov-surface)); color: var(--status-success-fg, var(--gov-fg)); }
+.og-note--warn { border-color: var(--status-warning); background: color-mix(in oklch, var(--status-warning) 14%, var(--gov-surface)); color: var(--status-warning-fg, var(--gov-fg)); }
+.og-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block: var(--space-1); }
+.og-scroll { overflow-x: auto; max-inline-size: 100%; }
+.og-inset { margin-block-start: var(--space-3); padding: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface-2, var(--gov-surface)); display: grid; gap: var(--space-2); min-inline-size: 0; }
+.og-inset h3, .og-form h3 { margin: 0; font-size: var(--text-base); overflow-wrap: anywhere; }
+.og-form { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); padding-block-start: var(--space-3); border-block-start: 1px solid var(--gov-border); max-inline-size: 36rem; }
+.og-form .input, .og-form .select { min-block-size: var(--frame-target, 2.75rem); inline-size: 100%; }
+.btn { min-block-size: var(--frame-target, 2.75rem); }
+.btn:focus-visible { outline: var(--focus-ring-width, 3px) solid var(--gov-focus); outline-offset: 2px; }
+.frame-row-t { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.frame-chip { white-space: normal; }
+</style>

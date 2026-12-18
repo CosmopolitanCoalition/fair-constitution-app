@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 /* IO-4 — membership review + agent reassignment controls on the organization
    detail page (operator ruling 2026-09-13 · org-membership-agent-rules = A).
@@ -20,7 +21,7 @@ globalThis.document = globalThis.document || { activeElement: null };
 
 async function fixture(t, { manage = true, pendingMembers = null, agentSearch = null } = {}) {
     const posts = [], visits = [];
-    const page = Vue.reactive({ url: '/organizations/org1', props: { flash: {}, errors: {} } });
+    const page = Vue.reactive({ url: '/organizations/org1?section=members', props: { flash: {}, errors: {} } });
     const props = Vue.reactive({
         surface: { forms: [{ id: 'F-ORG-001', name: 'Organization Profile Management', alias: null }, { id: 'F-ORG-002', name: 'Candidate Endorsement Grant', alias: null }] },
         organization: { id: 'org1', name: 'Guild', status: 'active', purpose: '', agent: { name: 'Agent One', is_viewer: true } },
@@ -44,7 +45,7 @@ async function fixture(t, { manage = true, pendingMembers = null, agentSearch = 
         let module;
         if (real.has(file)) module = compile(file);
         else {
-            const values = name === 'vue' ? Vue : name === '@inertiajs/vue3' ? { Link, usePage: () => page,
+            const values = stubFor(name) ? stubFor(name) : name === 'vue' ? Vue : name === '@inertiajs/vue3' ? { Link, usePage: () => page,
                 router: { get: (...args) => visits.push(args), post: (...args) => posts.push(args) },
                 useForm: data => { let defaults = copy(data); const form = Vue.reactive({ ...data, processing: false, errors: {},
                     defaults(next) { defaults = copy(next); }, reset() { Object.assign(form, defaults); }, transform() { return form; }, post() {}, patch() {} }); return form; } }

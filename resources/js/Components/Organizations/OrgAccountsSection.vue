@@ -7,12 +7,14 @@
  */
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import Card from '@/Components/Ui/Card.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { parseTs } from '@/lib/workspaceApi';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 const props = defineProps({ organizationId: { type: String, required: true } });
 const { t } = useI18n();
+const localeFmt = useLocaleFormat();
 const base = `/organizations/${props.organizationId}/accounts`;
 const view = ref(null), loaded = ref(false), closed = ref(false), busy = ref(false), error = ref(''), notice = ref('');
 const form = reactive({ service: '', name: '', config: {}, client_secret: '', uses: ['read', 'post', 'upload', 'stream'] });
@@ -21,7 +23,7 @@ const logs = reactive({}); // the open use logs, by account id
 
 const service = computed(() => (view.value?.services || []).find(s => s.id === form.service) || null);
 const useLabel = key => t(`c_personal.oac_use_${key}`);
-const when = v => (v ? parseTs(v).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
+const when = v => (v ? localeFmt.dateTime(parseTs(v), { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const json = (method, data) => ({ method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
 
 function take(j) {
@@ -87,7 +89,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
 </script>
 
 <template>
-    <Card as="section" :title="t('c_personal.oac_title')">
+    <FrameCard :title="t('c_personal.oac_title')">
         <p v-if="!loaded" class="muted">{{ t('c_personal.oac_loading') }}</p>
         <p v-else-if="closed || !view" class="muted">{{ t('c_personal.oac_members_only') }}</p>
         <div v-else>
@@ -97,7 +99,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
 
             <ul class="settings-list">
                 <li v-for="a in view.accounts" :key="a.id">
-                    <div class="cluster" style="justify-content: space-between">
+                    <div class="cluster org-split">
                         <span><strong>{{ a.name }}</strong> <span class="muted">· {{ a.service_name }}</span></span>
                         <span class="muted">
                             <template v-if="a.connected">{{ t('c_personal.oac_connected_by', { who: a.connected_by || '', when: when(a.connected_at) }) }}</template>
@@ -124,7 +126,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                     </form>
                     <div v-if="logs[a.id]">
                         <h5>{{ t('c_personal.oac_log_title') }}</h5>
-                        <table v-if="logs[a.id].length" class="table">
+                        <div v-if="logs[a.id].length" class="org-scroll"><table class="table">
                             <thead><tr><th>{{ t('c_personal.oac_log_when') }}</th><th>{{ t('c_personal.oac_log_who') }}</th><th>{{ t('c_personal.oac_log_use') }}</th><th>{{ t('c_personal.oac_log_outcome') }}</th></tr></thead>
                             <tbody>
                                 <tr v-for="(e, i) in logs[a.id]" :key="i">
@@ -134,7 +136,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                                     <td>{{ e.outcome === 'ok' ? t('c_personal.oac_log_ok') : t('c_personal.oac_log_refused') }}<span v-if="e.detail" class="muted"> · {{ e.detail }}</span></td>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table></div>
                         <p v-else class="muted">{{ t('c_personal.oac_log_empty') }}</p>
                     </div>
                 </li>
@@ -169,5 +171,14 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                 </template>
             </form>
         </div>
-    </Card>
+    </FrameCard>
 </template>
+
+<style scoped>
+/* Lane R3: rows put the name first and the action at the row end; long words wrap; a wide table scrolls inside itself. */
+.org-split { justify-content: space-between; flex-wrap: wrap; }
+.org-split > :first-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.org-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.org-scroll { overflow-x: auto; max-inline-size: 100%; }
+:deep(.btn), :deep(input:not([type=checkbox]):not([type=radio])), :deep(select) { min-block-size: var(--frame-target, 2.75rem); }
+</style>

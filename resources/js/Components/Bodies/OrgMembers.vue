@@ -5,7 +5,7 @@
  */
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import Card from '@/Components/Ui/Card.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ organizationId: { type: String, required: true } });
@@ -21,7 +21,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <Card v-if="view" as="section" :title="t('c_personal.bhm_members')" data-section="org-members">
+    <FrameCard v-if="view" :title="t('c_personal.bhm_members')" data-section="org-members">
         <p v-if="!view.members.length" class="muted">{{ t('c_personal.bhm_no_members') }}</p>
         <ul v-else class="settings-list">
             <li v-for="m in view.members" :key="m.user_id">
@@ -32,5 +32,14 @@ onMounted(async () => {
             </li>
         </ul>
         <p v-if="view.more" class="muted">{{ t('c_personal.bhm_members_more') }}</p>
-    </Card>
+    </FrameCard>
 </template>
+
+<style scoped>
+/* Lane R3: rows put the name first and the action at the row end; long words wrap; a wide table scrolls inside itself. */
+.org-split { justify-content: space-between; flex-wrap: wrap; }
+.org-split > :first-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.org-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.org-scroll { overflow-x: auto; max-inline-size: 100%; }
+:deep(.btn), :deep(input:not([type=checkbox]):not([type=radio])), :deep(select) { min-block-size: var(--frame-target, 2.75rem); }
+</style>
