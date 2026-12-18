@@ -28,7 +28,9 @@ import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf.js';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
 import AdmChip from '@/Components/Ui/AdmChip.vue';
 import AmendableSetting from '@/Components/Ui/AmendableSetting.vue';
 import Banner from '@/Components/Ui/Banner.vue';
@@ -36,9 +38,6 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Card from '@/Components/Ui/Card.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
-import FormChip from '@/Components/Ui/FormChip.vue';
-import HardenedChip from '@/Components/Ui/HardenedChip.vue';
-import StateStrip from '@/Components/Ui/StateStrip.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
 import { addProtomapsBasemap } from '@/lib/protomapsBasemap.js';
 import { currentLocation } from '@/lib/locationPermission';
@@ -67,6 +66,18 @@ const qualifyingDays = computed(() => props.claim?.qualifying_days ?? 0);
 const isInstant = computed(() => thresholdDays.value === 0);
 const homeName = computed(() => props.claim?.jurisdiction?.name ?? null);
 const isUndeclared = computed(() => props.panel === 'undeclared');
+
+/* The claim's path in words (HomeController::claimMachine). A claim that was replaced
+   or lapsed shows as stopped at its place on the path. */
+const CLAIM_WORD = {
+    declared: () => t('c_civic_frame.res_declared'),
+    ping_monitoring: () => t('c_civic_frame.res_monitoring'),
+    threshold_met: () => t('c_civic_frame.res_threshold_met'),
+    verified: () => t('c_civic_frame.res_verified'),
+    active: () => t('c_civic_frame.res_active'),
+};
+const claimSteps = computed(() => props.machine.map((key) => ({ key, label: CLAIM_WORD[key] ? CLAIM_WORD[key]() : t('c_civic_frame.stage_unknown') })));
+const claimCurrent = computed(() => (props.machine.includes(props.claim?.status) ? props.claim.status : null));
 
 /* The declare form is the page itself before any claim; afterwards it hides
    behind "Change my home". */
@@ -543,13 +554,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <PageScaffold :surface="surface">
+    <CivicPage :surface="surface">
         <template #intro>
             {{ t('c_civic.residency.intro', 'Tell us where you live. That is the only requirement. Once your home is confirmed you belong to every place that contains it, and you can vote and stand for office in each of them.') }}
         </template>
         <template #about>
             <p>
-                {{ t('c_civic.residency.about', { machine: machine.join(' → ') }) }}
+                {{ t('c_civic_frame.res_about') }}
             </p>
         </template>
 
@@ -575,10 +586,10 @@ onBeforeUnmount(() => {
                 {{ t('c_civic.residency.days_checked_meter', { done: qualifyingDays, threshold: thresholdDays }) }}
                 <template #note>{{ t('c_civic.residency.checkin_note', { home: homeName }) }}</template>
             </ThresholdMeter>
-            <p style="margin-block-start: var(--space-3)">
+            <p class="res-gap">
                 {{ t('c_civic.residency.checkin_body', { days: thresholdDays }) }}
             </p>
-            <div class="cluster" style="margin-block-start: var(--space-3)">
+            <div class="civ-actions res-gap">
                 <Btn variant="primary" icon="map-pin" :disabled="locating || pingForm.processing" @click="pingHere">
                     {{ locating ? t('c_civic.residency.finding_you', 'Finding you…') : pingForm.processing ? t('c_civic.residency.recording', 'Recording…') : t('c_civic.residency.check_in_here', 'Check in from here') }}
                 </Btn>
@@ -586,23 +597,23 @@ onBeforeUnmount(() => {
                     {{ t('c_civic.residency.enter_coords', 'Enter coordinates instead') }}
                 </Btn>
             </div>
-            <p v-if="geoError" class="field-error" role="alert" style="margin-block-start: var(--space-2)">{{ geoError }}</p>
-            <form v-if="showManualCoords" novalidate style="margin-block-start: var(--space-3)" @submit.prevent="submitPing">
-                <div class="cluster" style="align-items: flex-end">
+            <p v-if="geoError" class="field-error res-gap-s" role="alert">{{ geoError }}</p>
+            <form v-if="showManualCoords" novalidate class="res-gap" @submit.prevent="submitPing">
+                <div class="civ-actions res-coords">
                     <Field :label="t('c_civic.residency.latitude', 'Latitude')" :error="pingForm.errors.latitude">
                         <template #control="{ id }">
-                            <input :id="id" v-model="pingForm.latitude" class="field-input" type="text" inputmode="decimal" style="inline-size: 9rem" />
+                            <input :id="id" v-model="pingForm.latitude" class="field-input res-coord" type="text" inputmode="decimal" />
                         </template>
                     </Field>
                     <Field :label="t('c_civic.residency.longitude', 'Longitude')" :error="pingForm.errors.longitude">
                         <template #control="{ id }">
-                            <input :id="id" v-model="pingForm.longitude" class="field-input" type="text" inputmode="decimal" style="inline-size: 9rem" />
+                            <input :id="id" v-model="pingForm.longitude" class="field-input res-coord" type="text" inputmode="decimal" />
                         </template>
                     </Field>
                     <Btn type="submit" variant="secondary" :disabled="pingForm.processing">{{ t('c_civic.residency.record_checkin', 'Record check-in') }}</Btn>
                 </div>
             </form>
-            <p class="gloss" style="margin-block-start: var(--space-3)">
+            <p class="civ-note res-gap">
                 {{ t('c_civic.residency.wrong_place', 'Wrong place?') }}
                 <button type="button" class="link-btn" @click="openDeclare">{{ t('c_civic.residency.change_home', 'Change my home') }}</button>
             </p>
@@ -618,7 +629,7 @@ onBeforeUnmount(() => {
                 <template v-else>{{ t('c_civic.residency.checked_in', { home: homeName, days: qualifyingDays }) }}</template>
                 {{ t('c_civic.residency.confirm_belong', 'Confirm and you belong to every place that contains it.') }}
             </p>
-            <div class="cluster" style="margin-block-start: var(--space-3)">
+            <div class="civ-actions res-gap">
                 <Btn variant="primary" icon="check" :disabled="confirmForm.processing" @click="submitConfirm">
                     {{ confirmForm.processing ? t('c_civic.residency.confirming', 'Confirming…') : t('c_civic.residency.yes_home', 'Yes, this is my home') }}
                 </Btn>
@@ -637,10 +648,10 @@ onBeforeUnmount(() => {
                 role="region"
                 :aria-label="t('c_civic.residency.map_of', { home: homeName })"
             ></div>
-            <p style="margin-block-start: var(--space-3)">
+            <p class="res-gap">
                 {{ t('c_civic.residency.belong_count', { count: associations.length, plural: associations.length === 1 ? '' : 's' }) }}
             </p>
-            <div class="cluster" style="margin-block-start: var(--space-2)">
+            <div class="civ-actions res-gap-s">
                 <AdmChip
                     v-for="assoc in associations"
                     :key="assoc.id"
@@ -648,7 +659,7 @@ onBeforeUnmount(() => {
                     :label="assoc.name"
                 />
             </div>
-            <p class="gloss" style="margin-block-start: var(--space-3)">
+            <p class="civ-note res-gap">
                 {{ t('c_civic.residency.moved', 'Moved?') }}
                 <button type="button" class="link-btn" @click="openDeclare">{{ t('c_civic.residency.change_home', 'Change my home') }}</button>
             </p>
@@ -668,7 +679,7 @@ onBeforeUnmount(() => {
                         </template>
                     </p>
 
-                    <div class="cluster" style="margin-block: var(--space-3) var(--space-2)">
+                    <div class="civ-actions res-gap">
                         <Btn
                             type="button"
                             variant="primary"
@@ -681,7 +692,7 @@ onBeforeUnmount(() => {
                         <span class="gloss">{{ t('c_civic.residency.or_click_map', 'or click your home on the map') }}</span>
                     </div>
 
-                    <form v-if="addressLookup" class="stack" style="margin-block-end: var(--space-3)" @submit.prevent="findAddress">
+                    <form v-if="addressLookup" class="stack res-gap-end" @submit.prevent="findAddress">
                         <label for="residency-address">{{ t('c_civic.residency.address_label', 'Or type your address') }}</label>
                         <div class="cluster">
                             <input id="residency-address" v-model="address" class="field-input" name="address" autocomplete="street-address" minlength="4" maxlength="200" required />
@@ -694,7 +705,7 @@ onBeforeUnmount(() => {
                         <p v-if="addressError" class="field-error" role="alert">{{ addressError }}</p>
                     </form>
 
-                    <div class="map-wrap" style="margin-block-end: var(--space-3)">
+                    <div class="map-wrap res-gap-end">
                         <div ref="pickerEl" class="boundary-map" role="region" :aria-label="t('c_civic.residency.map_click', 'Map — click where you live')"></div>
                         <p v-if="basemapMissing" class="map-note">
                             {{ t('c_civic.residency.no_tiles', 'No map tiles are loaded on this box. Use your current location or search by name below.') }}
@@ -705,7 +716,7 @@ onBeforeUnmount(() => {
                     <p v-if="locateError" class="field-error" role="alert">{{ locateError }}</p>
 
                     <div v-if="located" class="locate-preview" role="status">
-                        <p class="cc-small" style="margin-block-end: var(--space-1)">
+                        <p class="cc-small">
                             {{ t('c_civic.residency.home_is_in', 'Your home is in') }} <strong>{{ located.jurisdiction.name }}</strong>{{ t('c_civic.residency.sits_inside', '. It sits inside:') }}
                         </p>
                         <div class="cluster">
@@ -721,7 +732,7 @@ onBeforeUnmount(() => {
                         <span v-if="selected.parent_name" class="citation"> {{ t('c_civic.residency.in_parent', { parent: selected.parent_name }) }}</span>
                     </p>
 
-                    <details class="search-collapse" style="margin-block-end: var(--space-3)">
+                    <details class="search-collapse res-gap-end">
                         <summary>{{ t('c_civic.residency.search_by_name', 'Search by place name instead') }}</summary>
                         <Field
                             :label="t('c_civic.residency.place_name', 'Place name')"
@@ -772,13 +783,13 @@ onBeforeUnmount(() => {
                         </span>
                     </div>
 
-                    <div class="cluster" style="margin-block-start: var(--space-3)">
+                    <div class="civ-actions res-gap">
                         <Btn type="submit" variant="primary" icon="check" :disabled="declareForm.processing || !declareForm.jurisdiction_id">
                             {{ declareForm.processing ? t('c_civic.residency.saving', 'Saving…') : isInstant ? t('c_civic.residency.confirm_my_home', 'Confirm my home') : (isUndeclared ? t('c_civic.residency.declare_my_home', 'Declare my home') : t('c_civic.residency.change_home', 'Change my home')) }}
                         </Btn>
                         <Btn v-if="!isUndeclared" type="button" variant="ghost" @click="showDeclare = false">{{ t('c_civic.residency.keep_current', 'Keep my current home') }}</Btn>
                     </div>
-                    <p class="gloss" style="margin-block-start: var(--space-2)">
+                    <p class="civ-note res-gap-s">
                         <template v-if="isInstant">{{ t('c_civic.residency.instant_note', 'You are confirmed the moment you declare.') }}</template>
                         <template v-else>{{ t('c_civic.residency.monitored_note', { days: thresholdDays }) }}</template>
                     </p>
@@ -790,29 +801,21 @@ onBeforeUnmount(() => {
         <details class="more">
             <summary>{{ t('c_civic.residency.how_works_summary', 'How this works, and the fine print') }}</summary>
             <Card as="section" :title="t('c_civic.residency.claim_title', 'Your residency claim')">
-                <StateStrip :states="machine" :current="claim?.status ?? null" />
-                <p v-if="hasClaim" class="gloss" style="margin-block-start: var(--space-2)">
+                <CivicSteps :steps="claimSteps" :current="claimCurrent" :finished="claim?.status === 'active'" :stopped="['superseded', 'lapsed'].includes(claim?.status)" :label="t('c_civic_frame.res_steps_label')" />
+                <p v-if="hasClaim" class="civ-note res-gap-s">
                     {{ t('c_civic.residency.declared_label', 'Declared:') }}
                     <AdmChip :level="claim.jurisdiction?.adm_level ?? 0" :label="claim.jurisdiction?.name ?? '—'" />
                     · {{ claim.declared_at ? localeFmt.date(new Date(claim.declared_at)) : '—' }}
                 </p>
-                <p style="margin-block-start: var(--space-3)">
+                <p class="res-gap">
                     <AmendableSetting
                         :value="isInstant ? t('c_civic.residency.instant_value', 'instant') : t('c_civic.residency.days_value', { days: thresholdDays })"
                         setting-key="residency_confirmation_days"
-                        citation="CLK-05 · Art. I; Art. V §1"
                     />
                 </p>
-                <p class="cc-small" style="margin-block-start: var(--space-3)">
-                    {{ t('c_civic.residency.decl_word', 'Declaration') }} <FormChip form-id="F-IND-003" /> {{ t('c_civic.residency.checkin_word', '· Check-in') }} <FormChip form-id="F-IND-005" />
-                    {{ t('c_civic.residency.confirm_word', '· Confirmation') }} <FormChip form-id="F-IND-006" /> <HardenedChip />
-                    <span class="citation" style="display: block">
-                        {{ t('c_civic.residency.roles_cite', 'available to R-01 Individual · the confirmation creates verified residency and every jurisdictional association (R-03) · Art. I; Art. V §1') }}
-                    </span>
-                </p>
-                <Banner tone="info" :title="t('c_civic.residency.privacy_title', 'Check-ins are private.')" style="margin-block-start: var(--space-3)">
+                <p class="civ-note res-gap">{{ t('c_civic_frame.res_fine_print') }}</p>
+                <Banner tone="info" class="res-gap" :title="t('c_civic.residency.privacy_title', 'Check-ins are private.')">
                     {{ t('c_civic.residency.privacy_body', 'Locations are encrypted at rest, never shown to anyone, and deleted once you are confirmed. Only the number of days is ever visible.') }}
-                    <span class="citation">{{ t('c_civic.residency.pings_cite', 'location_pings · private · Art. I') }}</span>
                 </Banner>
             </Card>
         </details>
@@ -826,26 +829,31 @@ onBeforeUnmount(() => {
                         {{ granting ? t('c_civic.residency.granting', 'Granting…') : t('c_civic.residency.grant_instantly', 'Grant residency instantly') }}
                     </Btn>
                     <span class="citation">
-                        {{ t('c_civic.residency.grant_targets', { name: devGrantTarget?.name ?? '—' }) }}
+                        {{ t('c_civic_frame.res_grant_targets', { name: devGrantTarget?.name ?? '—' }) }}
                     </span>
                 </div>
-                <p v-if="grantResult" class="gloss" role="status" style="margin-block-start: var(--space-2)">{{ grantResult }}</p>
-                <div class="cluster" style="margin-block-start: var(--space-3)">
+                <p v-if="grantResult" class="civ-note res-gap-s" role="status">{{ grantResult }}</p>
+                <div class="civ-actions res-gap">
                     <Btn variant="gold" size="sm" icon="clock" :disabled="!hasClaim || isInstant || simulating" @click="simulate(30)">
                         {{ simulating ? t('c_civic.residency.simulating', 'Simulating…') : t('c_civic.residency.simulate_30', 'Simulate 30 days of check-ins') }}
                     </Btn>
-                    <span class="citation">{{ t('c_civic.residency.simulate_cite', 'files 30 real F-IND-005 entries on the open claim') }}</span>
+                    <span class="civ-note">{{ t('c_civic_frame.res_simulate_note') }}</span>
                 </div>
-                <p v-if="simulateResult" class="gloss" role="status" style="margin-block-start: var(--space-2)">{{ simulateResult }}</p>
+                <p v-if="simulateResult" class="civ-note res-gap-s" role="status">{{ simulateResult }}</p>
             </Card>
         </details>
-    </PageScaffold>
+    </CivicPage>
 </template>
 
 <style scoped>
+.res-gap { margin-block-start: var(--space-3); }
+.res-gap-s { margin-block-start: var(--space-2); }
+.res-gap-end { margin-block-end: var(--space-3); }
+.res-coords { align-items: flex-end; }
+.res-coord { inline-size: 9rem; }
 .hero :deep(h2) {
-    font-size: 1.5rem;
-    line-height: 1.25;
+    font-size: var(--text-2xl);
+    line-height: var(--lh-2xl);
     text-wrap: balance;
 }
 
@@ -870,7 +878,7 @@ onBeforeUnmount(() => {
     border-radius: var(--radius-md, 8px);
     background: var(--gov-surface);
     border: 1px solid var(--gov-border);
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     pointer-events: none;
     z-index: 500;
 }
