@@ -3029,8 +3029,11 @@ class SetupController extends Controller
      * legislature. Reads directly from the `legislatures` table populated
      * by the autoscale run (sizing phase).
      */
-    public function step3Summary(): JsonResponse
+    public function step3Summary(Request $request): JsonResponse
     {
+        // Lane we-slow-reads: an operator read. The route asks for a session first.
+        abort_unless((bool) $request->user()?->is_operator, 403);
+
         $row = DB::table('legislatures')
             ->whereNull('deleted_at')
             ->selectRaw('count(*) as legislatures, coalesce(sum(type_a_seats + type_b_seats), 0) as total_seats')
@@ -4532,6 +4535,9 @@ class SetupController extends Controller
      */
     public function reviewPopulationGaps(Request $request): JsonResponse
     {
+        // Lane we-slow-reads: an operator read. The route asks for a session first.
+        abort_unless((bool) $request->user()?->is_operator, 403);
+
         $admLevel = (int) $request->query('adm_level', 6);
         $limit    = max(1, min(200, (int) $request->query('limit', 50)));
         $offset   = max(0, (int) $request->query('offset', 0));
@@ -4548,6 +4554,9 @@ class SetupController extends Controller
      */
     public function reviewAggregationDiscrepancies(Request $request): JsonResponse
     {
+        // Lane we-slow-reads: an operator read. The route asks for a session first.
+        abort_unless((bool) $request->user()?->is_operator, 403);
+
         $limit  = max(1, min(200, (int) $request->query('limit', 50)));
         $offset = max(0, (int) $request->query('offset', 0));
 
@@ -4563,6 +4572,9 @@ class SetupController extends Controller
      */
     public function reviewOrphans(Request $request): JsonResponse
     {
+        // Lane we-slow-reads: an operator read. The route asks for a session first.
+        abort_unless((bool) $request->user()?->is_operator, 403);
+
         $admLevel = $request->query('adm_level');
         $admLevel = ($admLevel === null || $admLevel === '') ? null : (int) $admLevel;
         $limit    = max(1, min(200, (int) $request->query('limit', 50)));
@@ -4580,6 +4592,9 @@ class SetupController extends Controller
      */
     public function reviewSovereignTerritories(Request $request): JsonResponse
     {
+        // Lane we-slow-reads: an operator read. The route asks for a session first.
+        abort_unless((bool) $request->user()?->is_operator, 403);
+
         $sovereign = $request->query('sovereign');
         $sovereign = ($sovereign === null || $sovereign === '') ? null : (string) $sovereign;
         $limit     = max(1, min(200, (int) $request->query('limit', 50)));
@@ -4607,6 +4622,9 @@ class SetupController extends Controller
      */
     public function reviewParentAssignmentAudit(Request $request): JsonResponse
     {
+        // Lane we-slow-reads: an operator read. The route asks for a session first.
+        abort_unless((bool) $request->user()?->is_operator, 403);
+
         $strategy = (string) $request->query('strategy', '');
         $limit    = max(1, min(200, (int) $request->query('limit', 50)));
         $offset   = max(0, (int) $request->query('offset', 0));
@@ -4626,6 +4644,9 @@ class SetupController extends Controller
      */
     public function reviewPopulationAssignmentAudit(Request $request): JsonResponse
     {
+        // Lane we-slow-reads: an operator read. The route asks for a session first.
+        abort_unless((bool) $request->user()?->is_operator, 403);
+
         $source = (string) $request->query('source', '');
         $limit  = max(1, min(200, (int) $request->query('limit', 50)));
         $offset = max(0, (int) $request->query('offset', 0));
@@ -4642,8 +4663,11 @@ class SetupController extends Controller
     /**
      * GET /api/setup/wizard/step4/review/{category}/{jurisdiction}/detail
      */
-    public function reviewDetail(string $category, string $jurisdiction): JsonResponse
+    public function reviewDetail(string $category, string $jurisdiction, Request $request): JsonResponse
     {
+        // Lane we-slow-reads: an operator read. The route asks for a session first.
+        abort_unless((bool) $request->user()?->is_operator, 403);
+
         $svc = app(\App\Services\DataReviewService::class);
         $detail = match ($category) {
             'population_gaps'           => $svc->detailForPopulationGap($jurisdiction),

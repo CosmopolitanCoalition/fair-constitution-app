@@ -1781,7 +1781,9 @@ Route::post('/api/setup/wizard/step2/media/source', [\App\Http\Controllers\Setup
 // Setup v2 — download the pre-baked deployment script package (per OS × solo/join).
 Route::get('/api/setup/deploy-package', [SetupController::class, 'deployPackage'])
     ->middleware('auth')->name('api.setup.deploy-package');
-Route::get('/api/setup/wizard/step3/summary', [SetupController::class, 'step3Summary'])->name('api.setup.step3.summary');
+// Lane we-slow-reads: the summary scans every legislature, so it is an operator read with a throttle. No page calls it.
+Route::get('/api/setup/wizard/step3/summary', [SetupController::class, 'step3Summary'])
+    ->middleware(['auth', 'throttle:30,1,wiz-step3-summary'])->name('api.setup.step3.summary');
 Route::post('/api/setup/wizard/step3/complete', [SetupController::class, 'completeStep3'])
     ->middleware('auth')->name('api.setup.step3.complete');
 // Autoscale (2026-07-18) — the Step-3 dashboard's poll target + operator
@@ -1848,25 +1850,29 @@ Route::post('/api/setup/flow/generate', [\App\Http\Controllers\Setup\SetupFlowCo
 // clicks Continue (which fires apportionment). Reviewing after districting
 // would be too late: apportionment + districts already use the populations.
 // No autofix anywhere — operator records decisions, future remediation acts.
+// Lane we-slow-reads: the drills run long queries over the whole map, so they are
+// operator reads with a shared throttle, the same sign-in as the decision write.
+// The founder is signed in from step 1 on, so first setup is not blocked.
 Route::get('/api/setup/wizard/step2/review/population_gaps', [SetupController::class, 'reviewPopulationGaps'])
-    ->name('api.setup.step2.review.population_gaps');
+    ->middleware(['auth', 'throttle:60,1,wiz-review'])->name('api.setup.step2.review.population_gaps');
 Route::get('/api/setup/wizard/step2/review/aggregation_discrepancies', [SetupController::class, 'reviewAggregationDiscrepancies'])
-    ->name('api.setup.step2.review.aggregation_discrepancies');
+    ->middleware(['auth', 'throttle:60,1,wiz-review'])->name('api.setup.step2.review.aggregation_discrepancies');
 Route::get('/api/setup/wizard/step2/review/orphans', [SetupController::class, 'reviewOrphans'])
-    ->name('api.setup.step2.review.orphans');
+    ->middleware(['auth', 'throttle:60,1,wiz-review'])->name('api.setup.step2.review.orphans');
 Route::get('/api/setup/wizard/step2/review/sovereign_territories', [SetupController::class, 'reviewSovereignTerritories'])
-    ->name('api.setup.step2.review.sovereign_territories');
+    ->middleware(['auth', 'throttle:60,1,wiz-review'])->name('api.setup.step2.review.sovereign_territories');
 
 // Phase JK assignment-audit drill endpoints
 Route::get('/api/setup/wizard/step2/review/parent_assignment_audit', [SetupController::class, 'reviewParentAssignmentAudit'])
-    ->name('api.setup.step2.review.parent_assignment_audit');
+    ->middleware(['auth', 'throttle:60,1,wiz-review'])->name('api.setup.step2.review.parent_assignment_audit');
 Route::get('/api/setup/wizard/step2/review/population_assignment_audit', [SetupController::class, 'reviewPopulationAssignmentAudit'])
-    ->name('api.setup.step2.review.population_assignment_audit');
+    ->middleware(['auth', 'throttle:60,1,wiz-review'])->name('api.setup.step2.review.population_assignment_audit');
 
 // Per-row review detail + decision capture (manual resolution, no autofix)
 Route::get('/api/setup/wizard/step2/review/{category}/{jurisdiction}/detail',
     [SetupController::class, 'reviewDetail'])
     ->where(['category' => '[a-z_]+', 'jurisdiction' => '[a-f0-9\-]+'])
+    ->middleware(['auth', 'throttle:60,1,wiz-review'])
     ->name('api.setup.step2.review.detail');
 Route::post('/api/setup/wizard/step2/review/{category}/{jurisdiction}/decision',
     [SetupController::class, 'reviewDecision'])
@@ -2141,7 +2147,8 @@ Route::post('/api/jurisdictions/accept-maps', [JurisdictionController::class, 'a
 Route::post('/api/jurisdictions/{jurisdiction}/activate-legislature', [JurisdictionController::class, 'activateLegislature'])->middleware('auth')->name('jurisdictions.activate-legislature');
 Route::post('/api/jurisdictions/{jurisdiction}/simulate', [JurisdictionController::class, 'simulateJurisdiction'])->middleware('auth')->name('jurisdictions.simulate');
 Route::post('/api/jurisdictions/finish-activations', [JurisdictionController::class, 'finishActivations'])->middleware('auth')->name('jurisdictions.finish-activations');
-Route::get('/api/jurisdictions/activation-status', [JurisdictionController::class, 'activationStatus'])->name('jurisdictions.activation-status');
+// Lane we-slow-reads: the handler already refuses a non-operator. The route now asks for a session and caps the poll (one call each 2.5 s).
+Route::get('/api/jurisdictions/activation-status', [JurisdictionController::class, 'activationStatus'])->middleware(['auth', 'throttle:60,1,jur-activation-status'])->name('jurisdictions.activation-status');
 Route::get('/api/jurisdictions/{jurisdiction}/subtree-progress', [JurisdictionController::class, 'subtreeProgress'])->name('jurisdictions.subtree-progress');
 // W-0253: the boot escape hatch. Seizes and clears a wedged subtree boot.
 Route::post('/api/jurisdictions/{jurisdiction}/reset-subtree-boot', [JurisdictionController::class, 'resetSubtreeBoot'])->middleware('auth')->name('jurisdictions.reset-subtree-boot'); // sec-rails: auth added
