@@ -81,6 +81,8 @@ const hasActions = computed(() => backToSettings.value || !!slots.actions);
 .me-page :is(p, li, td, th, dd, dt, h2, h3, label, .settings-pill) { overflow-wrap: anywhere; }
 .me-page pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-sm); }
 .me-page img, .me-page video { max-inline-size: 100%; }
+.me-prose { white-space: pre-wrap; overflow-wrap: anywhere; }
+.me-thumb { object-fit: cover; border-radius: var(--radius-sm); flex: none; }
 
 /* A table becomes stacked rows on a narrow screen (each cell names its column through data-label). */
 .me-table { inline-size: 100%; border-collapse: collapse; }

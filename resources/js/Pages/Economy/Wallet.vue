@@ -347,10 +347,10 @@ const assetRows = () =>
 .wallet-asset-search label { display: block; margin-block-end: .4rem; }
 .wallet-asset-search > div, .wallet-asset-pages { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 .wallet-asset-search input { flex: 1; min-inline-size: 12rem; }
-.wallet-asset-search button, .wallet-asset-pages a { min-block-size: 44px; padding: .5rem .75rem; }
+.wallet-asset-search button, .wallet-asset-pages a { min-block-size: var(--target-min, 2.75rem); padding: .5rem .75rem; }
 .wallet-asset-pages { margin-block-start: .75rem; }
 .wallet-asset-error { color: var(--gov-danger); font-size: .875rem; }
-.wallet-asset-search button:focus-visible, .wallet-asset-search input:focus-visible, .wallet-asset-pages a:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }
+.wallet-asset-search button:focus-visible, .wallet-asset-search input:focus-visible, .wallet-asset-pages a:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 3px; }
 .econ-stats {
     display: flex;
     flex-wrap: wrap;

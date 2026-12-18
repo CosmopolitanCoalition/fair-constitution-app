@@ -235,7 +235,7 @@ const waiting = computed(() => current.value?.last_run?.status === 'waiting' ? c
 
 onMounted(() => {
     // A narrow screen starts with the list. The chart is one tap away.
-    if (window.matchMedia?.('(max-width: 640px)').matches) view.value = 'list';
+    if (window.matchMedia?.('(max-width: 40rem)').matches) view.value = 'list';
     if (props.selected) open(props.selected);
 });
 </script>
@@ -441,23 +441,22 @@ onMounted(() => {
 .wfe-link { background: none; border: 0; padding: 0.25rem 0; color: var(--link, inherit); text-decoration: underline; cursor: pointer; font: inherit; min-height: 2.75rem; }
 .wfe-field { display: grid; gap: 0.25rem; margin: 0.5rem 0; }
 .wfe-chart-wrap { overflow-x: auto; margin: 0.75rem 0; touch-action: pan-x pan-y; }
-.wfe-chart { max-width: none; font-size: 12px; }
+.wfe-chart { max-width: none; font-size: var(--text-xs); }
 .wfe-box { cursor: pointer; outline: none; }
-.wfe-box rect { fill: var(--surface, #fff); stroke: var(--border, #888); stroke-width: 1.5; }
-.wfe-box:focus-visible rect, .wfe-box.is-chosen rect { stroke: var(--focus, #1a5fb4); stroke-width: 3; }
-.wfe-box.is-ran rect, .wfe-box.is-approved rect, .wfe-box.is-ran_preapproved rect { stroke: var(--ok, #2e7d32); }
-.wfe-box.is-failed rect, .wfe-box.is-rejected rect, .wfe-box.is-expired rect, .wfe-box.is-timeout rect, .wfe-box.is-limit rect { stroke: var(--danger, #b3261e); }
+.wfe-box rect { fill: var(--gov-surface); stroke: var(--gov-border-strong); stroke-width: 1.5; }
+.wfe-box:focus-visible rect, .wfe-box.is-chosen rect { stroke: var(--gov-focus); stroke-width: 3; }
+.wfe-box.is-ran rect, .wfe-box.is-approved rect, .wfe-box.is-ran_preapproved rect { stroke: var(--status-success); stroke-width: 2.5; }
+.wfe-box.is-failed rect, .wfe-box.is-rejected rect, .wfe-box.is-expired rect, .wfe-box.is-timeout rect, .wfe-box.is-limit rect { stroke: var(--status-danger); stroke-width: 2.5; stroke-dasharray: 6 3; }
 .wfe-box.is-waiting rect, .wfe-box.is-skipped rect, .wfe-box.is-dry rect { stroke-dasharray: 5 3; }
-.wfe-box text { fill: var(--text, #222); }
+.wfe-box text { fill: var(--gov-fg); }
 .wfe-box-title { font-weight: 600; }
-.wfe-box-id, .wfe-box-result { font-size: 11px; }
-.wfe-line { fill: none; stroke: var(--muted, #777); stroke-width: 1.5; }
-.wfe-arrow { fill: var(--muted, #777); }
-.wfe-line-label { font-size: 11px; fill: var(--text, #222); }
-.wfe-end { fill: var(--surface-2, #eee); stroke: var(--border, #888); }
+.wfe-box-id, .wfe-box-result { font-size: var(--text-xs); }
+.wfe-line { fill: none; stroke: var(--gov-fg-muted); stroke-width: 1.5; }
+.wfe-arrow { fill: var(--gov-fg-muted); }
+.wfe-line-label { font-size: var(--text-xs); fill: var(--gov-fg); }
+.wfe-end { fill: var(--gov-surface-2, var(--gov-bg)); stroke: var(--gov-border-strong); }
 .wfe-list { display: grid; gap: 0.5rem; }
-.wfe-list li.is-chosen { outline: 2px solid var(--focus, #1a5fb4); outline-offset: 2px; }
-.wfe-arg { border-left: 2px solid var(--border, #ccc); padding-left: 0.5rem; }
+.wfe-list li.is-chosen { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+.wfe-arg { border-inline-start: 2px solid var(--gov-border-strong); padding-left: 0.5rem; }
 .wfe-code { word-break: break-all; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>

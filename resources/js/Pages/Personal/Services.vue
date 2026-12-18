@@ -15,6 +15,7 @@ import { visibleTo } from '@/lib/connectCards';
 import { appInstalled, installApp, installAvailable, secureAddress, setSecureAddressOverride } from '@/lib/installedApp';
 import { useSetupSubmit } from '@/composables/useSetupSubmit';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 
@@ -327,8 +328,9 @@ function addAnother(p) {
                                 <span v-if="a.method !== 'GET'" class="muted">{{ t('c_personal.svc_action_writes') }}</span>
                             </form>
                             <div v-if="answers[p.key]" role="status">
-                                <strong>{{ answers[p.key].name }}: {{ answers[p.key].status }}</strong>
-                                <pre style="overflow: auto; max-block-size: 20rem">{{ answers[p.key].text }}</pre>
+                                <p><strong>{{ answers[p.key].name }}</strong>
+                                    <span class="frame-chip" :class="answers[p.key].ok ? 'frame-chip--ok' : 'frame-chip--warn'"><Icon :name="answers[p.key].ok ? 'check' : 'alert-triangle'" size="sm" />{{ answers[p.key].ok ? t('c_me.svc_answer_ok') : t('c_me.svc_answer_bad') }}</span></p>
+                                <details><summary>{{ t('c_me.svc_answer_full') }}</summary><pre class="svc-answer">{{ answers[p.key].text }}</pre></details>
                             </div>
                         </details>
                     </template>
@@ -409,6 +411,7 @@ function addAnother(p) {
     </MePage>
 </template>
 
+.svc-answer { max-block-size: 20rem; overflow: auto; }
 <style scoped>
 /* Lane many-accounts: the list of a person's accounts of one service. */
 .mac-accounts { list-style: none; padding: 0; }

@@ -240,7 +240,7 @@ const writerKey = (w) => `${w.type}:${w.id}`;
                 </form>
                 <ul class="settings-list">
                     <li v-for="f in editing.files" :key="f.id" class="cluster" style="justify-content: space-between">
-                        <span class="cluster"><img :src="f.url" alt="" width="48" height="48" style="object-fit: cover; border-radius: 4px"><span>{{ f.name }}</span></span>
+                        <span class="cluster"><img :src="f.url" alt="" width="48" height="48" class="me-thumb"><span>{{ f.name }}</span></span>
                         <Btn size="sm" variant="secondary" :disabled="busy" @click="removePicture(f)">{{ t('c_personal.lpo_picture_remove') }}</Btn>
                     </li>
                 </ul>

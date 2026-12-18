@@ -260,7 +260,7 @@ async function removeSite() {
             <ul class="settings-list">
                 <li v-for="f in state.files" :key="f.id" class="cluster" style="justify-content: space-between">
                     <span class="cluster">
-                        <img :src="f.url" alt="" width="48" height="48" style="object-fit: cover; border-radius: 4px">
+                        <img :src="f.url" alt="" width="48" height="48" class="me-thumb">
                         <span>{{ f.name }}</span>
                     </span>
                     <span class="cluster">

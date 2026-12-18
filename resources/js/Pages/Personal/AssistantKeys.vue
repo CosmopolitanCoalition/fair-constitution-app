@@ -217,10 +217,10 @@ const notTold = s => s.to_node && nodeKeys.value.told && nodeKeys.value.told[s.i
                     <div v-if="logs[s.id]">
                         <p class="muted">{{ t('c_personal.aks_log_note') }}</p>
                         <p v-if="!logs[s.id].days.length" class="muted">{{ t('c_personal.aks_log_none') }}</p>
-                        <table v-else class="psa-table">
-                            <thead><tr><th scope="col">{{ t('c_personal.aks_log_day') }}</th><th scope="col">{{ t('c_personal.aks_log_requests') }}</th><th scope="col">{{ t('c_personal.aks_log_tokens') }}</th><th scope="col">{{ t('c_personal.aks_log_stopped') }}</th></tr></thead>
+                        <table v-else class="psa-table me-table">
+                            <thead><tr><th scope="col">{{ t('c_personal.aks_log_day') }}</th><th scope="col">{{ t('c_personal.aks_log_requests') }}</th><th scope="col">{{ t('c_me.aks_text_pieces') }}</th><th scope="col">{{ t('c_personal.aks_log_stopped') }}</th></tr></thead>
                             <tbody>
-                                <tr v-for="d in logs[s.id].days" :key="d.day"><td>{{ d.day }}</td><td>{{ d.requests }}</td><td>{{ d.tokens }}</td><td>{{ d.stopped }}</td></tr>
+                                <tr v-for="d in logs[s.id].days" :key="d.day"><td :data-label="t('c_personal.aks_log_day')">{{ d.day }}</td><td :data-label="t('c_personal.aks_log_requests')">{{ d.requests }}</td><td :data-label="t('c_me.aks_text_pieces')">{{ d.tokens }}</td><td :data-label="t('c_personal.aks_log_stopped')">{{ d.stopped }}</td></tr>
                             </tbody>
                         </table>
                     </div>

@@ -163,13 +163,13 @@ async function flip(kind, id, on, box = null) {
             <h4>{{ t('c_personal.apm_refusals') }}</h4>
             <p v-if="!state.refusals.length" class="muted">{{ t('c_personal.apm_refusals_none') }}</p>
             <div v-else class="tcs-scroll">
-                <table class="psa-table">
-                    <thead><tr><th>{{ t('c_personal.apm_col_when') }}</th><th>{{ t('c_personal.apm_col_what') }}</th><th>{{ t('c_personal.apm_col_why') }}</th></tr></thead>
+                <table class="psa-table me-table">
+                    <thead><tr><th scope="col">{{ t('c_personal.apm_col_when') }}</th><th scope="col">{{ t('c_personal.apm_col_what') }}</th><th scope="col">{{ t('c_personal.apm_col_why') }}</th></tr></thead>
                     <tbody>
                         <tr v-for="(r, i) in state.refusals" :key="i">
-                            <td>{{ when(r.at) }}</td>
-                            <td>{{ r.tool ? toolName(r.tool) : (r.store || t('c_personal.apm_no_tool')) }}</td>
-                            <td>{{ refusedWhy(r.reason) }}<template v-if="r.owner"> {{ t('c_personal.rrl_refusal_owner', { name: r.owner }) }}</template></td>
+                            <td :data-label="t('c_personal.apm_col_when')">{{ when(r.at) }}</td>
+                            <td :data-label="t('c_personal.apm_col_what')">{{ r.tool ? toolName(r.tool) : (r.store || t('c_personal.apm_no_tool')) }}</td>
+                            <td :data-label="t('c_personal.apm_col_why')">{{ refusedWhy(r.reason) }}<template v-if="r.owner"> {{ t('c_personal.rrl_refusal_owner', { name: r.owner }) }}</template></td>
                         </tr>
                     </tbody>
                 </table>
@@ -209,7 +209,7 @@ async function flip(kind, id, on, box = null) {
 
 <style scoped>
 .tcs-tools { padding: 0; list-style: none; }
-.tcs-tools > li { margin-block: 1rem; padding-block-end: 1rem; border-block-end: 1px solid var(--border, currentColor); overflow-wrap: anywhere; }
+.tcs-tools > li { margin-block: 1rem; padding-block-end: 1rem; border-block-end: 1px solid var(--gov-border); overflow-wrap: anywhere; }
 .tcs-tools > li:last-child { border-block-end: 0; }
 .tcs-tools dt { font-weight: 600; }
 .tcs-tools dd { margin-inline-start: 0; margin-block-end: 0.5rem; }

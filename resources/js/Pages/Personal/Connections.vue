@@ -250,7 +250,7 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
             <article v-for="d in pending" :key="d.id">
                 <h3>{{ d.subject }}</h3>
                 <p>{{ t('c_personal.to') }}: {{ JSON.parse(d.to_addresses).join(', ') }}</p>
-                <pre class="psa-pre">{{ d.body }}</pre>
+                <p class="me-prose">{{ d.body }}</p>
                 <Btn variant="primary" :disabled="busy" @click="decide(d.id, 'approve')">{{ t('c_personal.approve') }}</Btn>
                 <Btn variant="secondary" :disabled="busy" @click="decide(d.id, 'reject')">{{ t('c_personal.reject') }}</Btn>
             </article>

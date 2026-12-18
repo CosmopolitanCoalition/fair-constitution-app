@@ -209,5 +209,5 @@ const copy = (url) => navigator.clipboard?.writeText(url).then(() => { notice.va
 </template>
 
 <style scoped>
-.rrl-row { border-block-start: 1px solid var(--color-border, #ddd); padding-block: 0.75rem; }
+.rrl-row { border-block-start: 1px solid var(--gov-border); padding-block: 0.75rem; }
 </style>

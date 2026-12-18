@@ -119,7 +119,7 @@ useSpoken('list', cmd => {
             <article v-if="opened" class="app-setting-card" aria-live="polite">
                 <h3>{{ opened.subject }}</h3>
                 <p class="muted">{{ opened.from_name }} {{ opened.from_email }} · {{ stamp(opened.received_at) }} · {{ accountName(opened.account) }}</p>
-                <pre class="ws-body">{{ opened.body || opened.preview }}</pre>
+                <p class="ws-body">{{ opened.body || opened.preview }}</p>
             </article>
         </section>
 
@@ -130,7 +130,7 @@ useSpoken('list', cmd => {
             <article v-for="d in drafts" :key="d.id" class="ws-draft">
                 <h3>{{ d.subject }} <small>({{ t('c_personal.mail_status_' + d.status) }})</small></h3>
                 <p class="muted">{{ t('c_personal.to') }}: {{ addresses(d) }}</p>
-                <pre class="ws-body">{{ d.body }}</pre>
+                <p class="ws-body">{{ d.body }}</p>
                 <Btn v-if="d.status === 'draft'" variant="secondary" :disabled="busy" @click="ask(d)">{{ t('c_personal.mail_ask') }}</Btn>
                 <template v-if="d.status === 'pending'">
                     <Btn variant="primary" :disabled="busy" @click="run(() => decide(d, 'approve'))">{{ t('c_personal.approve') }}</Btn>
