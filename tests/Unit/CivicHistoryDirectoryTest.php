@@ -9,6 +9,7 @@ use App\Models\Jurisdiction;
 use App\Models\Legislature;
 use App\Models\User;
 use App\Support\CivicHistoryDirectory;
+use App\Support\MediaMeta;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,9 @@ final class CivicHistoryDirectoryTest extends TestCase
         parent::setUp(); $this->original = DB::getDefaultConnection();
         config(['database.connections.civic_history_fixture' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
         DB::setDefaultConnection('civic_history_fixture');
+        // The page frame asks once whether the film-assignment table exists (SurfaceMeta, W-0449,
+        // commit 1a01c3be) and caches the answer. Asked here, so the reads counted below are the page's own.
+        MediaMeta::surfaceOverride('fixture');
         self::assertSame('sqlite', DB::connection()->getDriverName()); self::assertSame(':memory:', DB::connection()->getDatabaseName());
         $s = DB::connection()->getSchemaBuilder();
         $s->create('setting_changes', function (Blueprint $t) {
