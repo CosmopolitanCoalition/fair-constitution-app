@@ -156,7 +156,7 @@ async function finalize() {
 const approvalHtml = computed(() => {
     const base = hostUrl.value.trim().replace(/\/+$/, '')
     const link = base
-        ? `<a href="${base}/federation" target="_blank" rel="noopener" class="underline text-amber-100 hover:text-white">${base}/federation</a>`
+        ? `<a href="${base}/federation" target="_blank" rel="noopener" class="underline text-[var(--status-warning-fg)] hover:text-gov-fg">${base}/federation</a>`
         : t('c_setup.join_host.approval_its_federation_page', 'its <code>/federation</code> page')
     return t('c_setup.join_host.approval_body', { link })
 })
@@ -164,49 +164,49 @@ const approvalHtml = computed(() => {
 
 <template>
     <div class="max-w-2xl mx-auto px-6 py-12 w-full">
-        <h1 class="text-2xl font-semibold text-white mb-2">{{ t('c_setup.join_host.heading', 'Join an existing mesh') }}</h1>
-        <p class="text-gray-400 mb-8">
+        <h1 class="text-2xl font-semibold text-gov-fg mb-2">{{ t('c_setup.join_host.heading', 'Join an existing mesh') }}</h1>
+        <p class="text-gov-fg-muted mb-8">
             {{ t('c_setup.join_host.intro', 'Connect this node to a federation already in play. It syncs the whole game — map foundation, constitution, and institutions — and becomes a read-only mirror. There\'s no institution-building: you\'re playing the same game as the rest of the mesh.') }}
         </p>
 
         <!-- Discover: find a federation with no address up front. -->
-        <div class="mb-8 bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div class="mb-8 bg-gov-surface border border-gov-border rounded-lg p-5">
             <div class="flex items-center justify-between mb-1">
-                <h2 class="text-base font-semibold text-white">{{ t('c_setup.join_host.find_federation', 'Find a federation') }}</h2>
+                <h2 class="text-base font-semibold text-gov-fg">{{ t('c_setup.join_host.find_federation', 'Find a federation') }}</h2>
                 <button type="button" :disabled="discovering" @click="discover"
                     class="bg-emerald-600 hover:bg-emerald-500 disabled:bg-gray-700 text-white px-4 py-1.5 rounded text-sm font-semibold">
                     {{ discovering ? t('c_setup.join_host.btn_searching', 'Searching…') : t('c_setup.join_host.btn_discover', 'Discover') }}
                 </button>
             </div>
-            <p class="text-xs text-gray-500 mb-3">
+            <p class="text-xs text-gov-fg-subtle mb-3">
                 {{ t('c_setup.join_host.discover_help', 'Checks the public front door, and — if you opt in — scans your own local network. No address needed.') }}
             </p>
 
-            <label class="flex items-center gap-2 text-sm text-gray-300 mb-2">
-                <input type="checkbox" v-model="scanLan" class="rounded border-gray-700 bg-gray-950" />
+            <label class="flex items-center gap-2 text-sm text-gov-fg-strong mb-2">
+                <input type="checkbox" v-model="scanLan" class="rounded border-gov-border-strong bg-gov-surface-2" />
                 {{ t('c_setup.join_host.scan_lan', 'Also scan my local network') }}
             </label>
             <label v-if="scanLan" class="block mb-3">
-                <span class="block text-xs text-gray-500 mb-1">{{ t('c_setup.join_host.lan_range', 'Your LAN range (CIDR)') }}</span>
+                <span class="block text-xs text-gov-fg-subtle mb-1">{{ t('c_setup.join_host.lan_range', 'Your LAN range (CIDR)') }}</span>
                 <input v-model="lanCidr" type="text" placeholder="192.168.1.0/24"
-                    class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100 text-sm" />
+                    class="w-full bg-gov-surface-2 border border-gov-border rounded px-3 py-2 text-gov-fg text-sm" />
             </label>
 
-            <div v-if="discoverError" class="text-sm text-red-400 mb-2">{{ discoverError }}</div>
+            <div v-if="discoverError" class="text-sm text-status-danger mb-2">{{ discoverError }}</div>
 
             <ul v-if="federations.length" class="space-y-2">
                 <li v-for="fed in federations" :key="(fed.server_id || fed.url)"
-                    class="flex items-center justify-between gap-3 bg-gray-950 border border-gray-800 rounded px-3 py-2">
+                    class="flex items-center justify-between gap-3 bg-gov-surface-2 border border-gov-border rounded px-3 py-2">
                     <div class="min-w-0">
-                        <div class="text-sm text-gray-100 truncate">{{ fed.name }}</div>
-                        <div class="text-xs text-gray-500 truncate">{{ fed.url }}</div>
+                        <div class="text-sm text-gov-fg truncate">{{ fed.name }}</div>
+                        <div class="text-xs text-gov-fg-subtle truncate">{{ fed.url }}</div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <span class="text-[10px] uppercase tracking-wide rounded px-1.5 py-0.5"
-                            :class="fed.source === 'lan' ? 'bg-sky-900 text-sky-300' : 'bg-gray-800 text-gray-400'">
+                            :class="fed.source === 'lan' ? 'bg-status-info/15 text-status-info' : 'bg-gov-border text-gov-fg-muted'">
                             {{ fed.source === 'lan' ? t('c_setup.join_host.source_lan', 'LAN') : t('c_setup.join_host.source_front_door', 'front door') }}
                         </span>
-                        <span v-if="!fed.accepting_joins" class="text-[10px] text-amber-400">{{ t('c_setup.join_host.not_open', 'not open') }}</span>
+                        <span v-if="!fed.accepting_joins" class="text-[10px] text-status-warning">{{ t('c_setup.join_host.not_open', 'not open') }}</span>
                         <button type="button" @click="choose(fed)"
                             class="bg-sky-700 hover:bg-sky-600 text-white px-3 py-1 rounded text-xs font-semibold">
                             {{ t('c_setup.join_host.use', 'Use') }}
@@ -214,38 +214,38 @@ const approvalHtml = computed(() => {
                     </div>
                 </li>
             </ul>
-            <p v-else-if="discovered && !discovering" class="text-sm text-gray-500">
+            <p v-else-if="discovered && !discovering" class="text-sm text-gov-fg-subtle">
                 {{ t('c_setup.join_host.none_found', 'No federations found. Enter a host URL manually below, or check your network range and try again.') }}
             </p>
         </div>
 
-        <div v-if="server_id" class="mb-6 bg-gray-900 border border-gray-800 rounded-lg p-4">
-            <div class="text-xs text-gray-500 uppercase tracking-wide mb-1">{{ t('c_setup.join_host.mesh_id_label', 'This node\'s mesh id (give it to the host)') }}</div>
-            <code class="text-sky-300 text-sm break-all">{{ server_id }}</code>
+        <div v-if="server_id" class="mb-6 bg-gov-surface border border-gov-border rounded-lg p-4">
+            <div class="text-xs text-gov-fg-subtle uppercase tracking-wide mb-1">{{ t('c_setup.join_host.mesh_id_label', 'This node\'s mesh id (give it to the host)') }}</div>
+            <code class="text-status-info text-sm break-all">{{ server_id }}</code>
         </div>
 
         <label class="block mb-4">
-            <span class="block text-sm text-gray-300 mb-1">{{ t('c_setup.join_host.host_url', 'Host URL') }}</span>
+            <span class="block text-sm text-gov-fg-strong mb-1">{{ t('c_setup.join_host.host_url', 'Host URL') }}</span>
             <input v-model="hostUrl" type="url" :placeholder="t('c_setup.join_host.host_url_ph', 'http://192.168.1.202:8081')"
-                class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100 text-sm" />
+                class="w-full bg-gov-surface-2 border border-gov-border rounded px-3 py-2 text-gov-fg text-sm" />
         </label>
 
         <label class="block mb-6">
-            <span class="block text-sm text-gray-300 mb-1">
+            <span class="block text-sm text-gov-fg-strong mb-1">
                 {{ t('c_setup.join_host.join_key', 'Join key') }}
-                <span class="text-gray-600">{{ t('c_setup.join_host.join_key_optional', '(optional — leave blank to request the host operator\'s approval)') }}</span>
+                <span class="text-gov-fg-subtle">{{ t('c_setup.join_host.join_key_optional', '(optional — leave blank to request the host operator\'s approval)') }}</span>
             </span>
             <input v-model="joinKey" type="text" :placeholder="t('c_setup.join_host.join_key_ph', 'handle.secret')"
-                class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100 text-sm" />
+                class="w-full bg-gov-surface-2 border border-gov-border rounded px-3 py-2 text-gov-fg text-sm" />
         </label>
 
-        <div v-if="error" class="mb-4 text-sm text-red-400">{{ error }}</div>
+        <div v-if="error" class="mb-4 text-sm text-status-danger">{{ error }}</div>
 
-        <div v-if="state === 'pending_host_approval'" class="mb-4 rounded border border-amber-700/40 bg-amber-950/40 p-3 text-sm text-amber-300">
+        <div v-if="state === 'pending_host_approval'" class="mb-4 rounded border border-status-warning/40 bg-status-warning/15 p-3 text-sm text-status-warning">
             <p class="font-medium">{{ t('c_setup.join_host.approval_title', 'Request sent — the host operator must approve it.') }}</p>
-            <p class="mt-1 text-amber-200/90" v-html="approvalHtml"></p>
+            <p class="mt-1 text-[var(--status-warning-fg)]" v-html="approvalHtml"></p>
         </div>
-        <div v-else-if="state === 'syncing'" class="mb-4 text-sm text-sky-300">
+        <div v-else-if="state === 'syncing'" class="mb-4 text-sm text-status-info">
             {{ t('c_setup.join_host.syncing_body', 'Connected — pulling the corpus in the background. Live progress is shown below; this finishes on its own (and resumes if interrupted). You can leave this page.') }}
         </div>
 
@@ -270,10 +270,10 @@ const approvalHtml = computed(() => {
              operator re-kick it. Safe — the job is overlap-guarded, so this is a no-op if it really is running,
              and resumes from the cursor if it isn't. -->
         <button v-if="syncLifecycle === 'running' && isMirror" type="button" @click="submit"
-            class="mt-2 block text-xs text-sky-400 hover:text-sky-300 underline">
+            class="mt-2 block text-xs text-status-info hover:text-gov-fg underline">
             {{ t('c_setup.join_host.resume_nudge', 'Not moving? Resume the sync') }}
         </button>
-        <p v-else-if="isMirror && state !== 'ready'" class="mt-2 text-xs text-gray-500">
+        <p v-else-if="isMirror && state !== 'ready'" class="mt-2 text-xs text-gov-fg-subtle">
             {{ t('c_setup.join_host.already_connected', 'Already connected to a host — this resumes the sync where it left off (no host URL needed).') }}
         </p>
     </div>
