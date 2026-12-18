@@ -19,6 +19,9 @@ use Illuminate\Http\Request;
  */
 class VoiceAssistantApiController extends Controller
 {
+    /** Lane wb-turn-model: a decision, a command or a mode word is answered by the built-in rules, with no model. */
+    private const RULES = \App\Services\Assistant\Brain\BrainRoster::RULES;
+
     public function presence(Request $request, Approvals $approvals): JsonResponse
     {
         // Lane voice-loop (W-0551): the loop also reports its microphone, a failure code and the seconds it waits for a yes or no.
@@ -75,7 +78,7 @@ class VoiceAssistantApiController extends Controller
             // Lane sec-injection (W-0657): the words about to be said are noted, so the assistant's own voice cannot approve a card.
             OwnSpeech::remember($uid, $text);
             if ($one->ready()) {
-                $one->finish($one->begin($uid, $data['message'], 'spoken', $device), $uid, ['text' => $text, 'mode' => 'router', 'tool' => $tool], 'spoken', $device);
+                $one->finish($one->begin($uid, $data['message'], 'spoken', $device), $uid, ['text' => $text, 'mode' => 'router', 'tool' => $tool, 'answered_by' => self::RULES], 'spoken', $device);
             }
         };
         // Lane locked-assistant (W-0608): the last check for a spoken answer that no model made. A room answer never names a locked item.
@@ -110,7 +113,7 @@ class VoiceAssistantApiController extends Controller
                     $keep($moded['reply']['speech']);
                 }
 
-                return response()->json($moded['reply']);
+                return response()->json($moded['reply'] + ['answered_by' => self::RULES]);
             }
             if (is_array($moded)) {
                 $data['message'] = $moded['message'];
@@ -120,7 +123,7 @@ class VoiceAssistantApiController extends Controller
             $said = $sealed($answered['said']);
             $keep($said, $answered['tool']);
 
-            return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false, 'approval_window' => 0] + $voice());
+            return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false, 'approval_window' => 0, 'answered_by' => self::RULES] + $voice());
         }
         $said = $approvals->spoken($uid, $data['message']);
         if ($said === 'Approved.') {
@@ -135,7 +138,7 @@ class VoiceAssistantApiController extends Controller
             $said = $sealed($said);
             $keep($said, $ranTool ?? null);
 
-            return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false] + $voice());
+            return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false, 'answered_by' => self::RULES] + $voice());
         }
         $commands = app(\App\Services\Assistant\VoiceCommands::class);
         $done = $commands->handle($uid, $data['message'], $data['tz'] ?? null);
@@ -143,7 +146,7 @@ class VoiceAssistantApiController extends Controller
             $done = $sealed($done);
             $keep($done);
 
-            return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?'), 'open' => $commands->open] + $voice());
+            return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?'), 'open' => $commands->open, 'answered_by' => self::RULES] + $voice());
         }
         if ($one->ready()) {
             $reply = $one->turn($assistant, $uid, $data['message'], 'spoken', $device);

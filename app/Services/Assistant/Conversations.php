@@ -34,9 +34,11 @@ class Conversations
         $now = now();
         // W-0602: a turn that states a ballot choice, or that a ballot tool answered, is stored as the fixed sentence on both sides.
         $ballot = TurnRedactor::isBallot($message, is_string($reply['tool'] ?? null) ? $reply['tool'] : null);
+        // Lane wb-turn-model: the answer keeps what answered it, where the box has the meta column. Both rows carry the column, so the insert has one shape.
+        $meta = self::answeredMeta($reply);
         DB::table('assistant_messages')->insert([
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'user', 'body' => $ballot ? TurnRedactor::BALLOT : $message, 'mode' => null, 'tool' => null, 'created_at' => $now],
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'assistant', 'body' => $ballot ? TurnRedactor::BALLOT : (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addMicrosecond()],
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'user', 'body' => $ballot ? TurnRedactor::BALLOT : $message, 'mode' => null, 'tool' => null, 'created_at' => $now] + ($meta === null ? [] : ['meta' => null]),
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'assistant', 'body' => $ballot ? TurnRedactor::BALLOT : (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addMicrosecond()] + ($meta === null ? [] : ['meta' => $meta]),
         ]);
         $this->count($conversation->id, $reply['usage'] ?? null, 1);
         if ($this->pending($conversation)->count() > self::COMPACT_AFTER) {
@@ -44,6 +46,22 @@ class Conversations
         }
 
         return $reply;
+    }
+
+    /**
+     * Lane wb-turn-model. The stored facts of an answer that name what answered it, as the meta field
+     * holds them. Null when the reply names nothing or this box has no meta column yet.
+     *
+     * @param  array<string, mixed>  $reply
+     */
+    public static function answeredMeta(array $reply): ?string
+    {
+        $facts = array_filter(OneConversation::answeredFacts($reply), fn ($v) => $v !== null);
+        if ($facts === [] || ! app(OneConversation::class)->ready()) {
+            return null;
+        }
+
+        return json_encode($facts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     /**

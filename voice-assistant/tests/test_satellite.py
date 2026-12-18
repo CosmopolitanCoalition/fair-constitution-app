@@ -161,6 +161,16 @@ class SatelliteTest(unittest.TestCase):
         finally:
             FakeNode.answer = {k: v for k, v in FakeNode.answer.items() if k != "voice"}
 
+    def test_the_answer_carries_the_brain_the_node_names(self):
+        # Lane wb-turn-model: the key of the brain that answered goes on to the log line of the turn.
+        FakeNode.answer = dict(FakeNode.answer, answered_by="program")
+        try:
+            ans = satellite.ask(b"\x00\x01" * 2000, "sess-b")
+        finally:
+            FakeNode.answer = {k: v for k, v in FakeNode.answer.items() if k != "answered_by"}
+        self.assertEqual(ans["answered_by"], "program")
+        self.assertIsNone(satellite.ask(b"\x00\x01" * 2000, "sess-c")["answered_by"])
+
     def test_the_failure_sentences_are_kept_once_and_the_folder_does_not_grow(self):
         satellite.hello()
         satellite.keep_sentences()
@@ -230,6 +240,28 @@ class SatelliteTest(unittest.TestCase):
             FakeNode.answer = dict(FakeNode.answer, mode="command", speech="It is ten past four.", heard="what time is it")
         self.assertTrue(ans["ignored"])
         self.assertEqual(ans["speech"], "")
+
+
+
+class AnsweredByTest(unittest.TestCase):
+    """Lane wb-turn-model: the node names the brain that answered, and the loop puts its key on the time line."""
+
+    def test_a_short_key_is_taken(self):
+        self.assertEqual(satellite.answered_by({"answered_by": "program"}), "program")
+        self.assertEqual(satellite.answered_by({"answered_by": "node"}), "node")
+
+    def test_anything_else_is_left_out(self):
+        for bad in (None, 7, "", "It is ten past four.", "Program", "a" * 21, "own\nkey"):
+            self.assertIsNone(satellite.answered_by({"answered_by": bad}), repr(bad))
+        self.assertIsNone(satellite.answered_by("not a dict"))
+
+    def test_the_time_line_names_the_brain(self):
+        self.assertEqual(satellite.took_line("satellite turn", 3.21, {"answered_by": "program"}), "satellite turn took 3.2 s, answered by program")
+        self.assertEqual(satellite.took_line("route", 0.8, {"answered_by": "rules"}), "route took 0.8 s, answered by rules")
+
+    def test_the_time_line_is_unchanged_with_no_brain(self):
+        self.assertEqual(satellite.took_line("satellite turn", 3.2, {"answered_by": None}), "satellite turn took 3.2 s")
+        self.assertEqual(satellite.took_line("route", 1.0, {}), "route took 1.0 s")
 
 
 if __name__ == "__main__":

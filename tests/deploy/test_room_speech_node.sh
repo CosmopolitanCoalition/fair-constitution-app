@@ -22,6 +22,8 @@
 # The room proof (scripts/ops/room_proof.sh) on a satellite box, Discovery 2026-12-17:
 #   (10) satellite lines  a saved journal of a satellite turn: PASS, and the time of the node's call is
 #                        printed as speech to text and answer on the node.
+#   (10b) the brain     a time line that ends ", answered by KEY": the proof prints "answered by: KEY",
+#                        for a satellite line and for the "route took" line of a full box.
 #   (11) --feed           settings.json says satellite: the phrase is made by the node through the speak call
 #                        with the saved key (the key is never printed), played, and the proof passes.
 #   (12) --feed, unit     the unit sets STATECRAFT_VOICE_MODE=satellite and settings.json says full: the node
@@ -334,6 +336,29 @@ assert_contains "the answer of the node to speech" "$J10/out.txt" "answer of the
 assert_contains "play to spoken answer" "$J10/out.txt" "play to spoken answer: 9.01 s"
 assert_absent "the local recording line is not called speech to text" "$J10/out.txt" "speech to text: 0.0 s"
 assert_absent "no words of the request" "$J10/out.txt" "what time"
+assert_absent "no brain is named when the line names none" "$J10/out.txt" "answered by"
+
+echo "(10b) the brain that answered"
+sed 's/satellite turn took 3.2 s$/satellite turn took 3.2 s, answered by program/' "$J10/turn.txt" > "$J10/turn_by.txt"
+out=$(sh "$PROOF" --file "$J10/turn_by.txt" --played '2026-12-17 10:00:00.000'); rc=$?
+printf '%s\n' "$out" > "$J10/out_by.txt"
+assert_eq "a satellite turn with the brain passes: exit 0" "$rc" "0"
+assert_eq "it prints PASS last" "$(tail -n 1 "$J10/out_by.txt")" "PASS"
+assert_contains "the node's call keeps its time" "$J10/out_by.txt" "speech to text and answer on the node: 3.2 s"
+assert_contains "the brain is printed" "$J10/out_by.txt" "answered by: program"
+assert_absent "no words of the request" "$J10/out_by.txt" "what time"
+cat > "$J10/full.txt" <<'TXT'
+2026-12-17T10:00:01.200000+0000 voyager python[811]: wake word heard (hey_jarvis)
+2026-12-17T10:00:03.210000+0000 voyager python[811]: transcript: what time is it
+2026-12-17T10:00:04.000000+0000 voyager python[811]: route: model, 5 words
+2026-12-17T10:00:04.010000+0000 voyager python[811]: route took 0.8 s, answered by node
+2026-12-17T10:00:05.010000+0000 voyager python[811]: answer sent to the speaker: 5 words
+TXT
+out=$(sh "$PROOF" --file "$J10/full.txt" --since '2026-12-17 10:00:00'); rc=$?
+printf '%s\n' "$out" > "$J10/out_full.txt"
+assert_eq "a full box turn with the brain passes: exit 0" "$rc" "0"
+assert_contains "the brain of a full box is printed" "$J10/out_full.txt" "answered by: node"
+assert_absent "no words of the request on a full box" "$J10/out_full.txt" "what time"
 
 # make_feed_ws: a box that runs the voice loop in satellite mode, with the PipeWire stubs of
 # test_room_headless.sh (15). The venv python is the python3 of this machine, and the code folder is

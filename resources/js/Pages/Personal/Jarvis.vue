@@ -4,6 +4,7 @@ import { nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
+import { answeredLabel } from '@/lib/answeredBy';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 
@@ -77,6 +78,8 @@ const saveGuide = () => run(async () => {
 useSpoken('chat', () => fresh());
 useSpoken('draft', text => { draft.value = `${draft.value} ${text}`.trim(); });
 const when = m => parseTs(m.created_at).toLocaleTimeString(locale.value, { timeStyle: 'short' });
+// Lane wb-turn-model: the small label under an answer that names what answered it.
+const byLabel = m => answeredLabel(m, t);
 </script>
 
 <template>
@@ -126,6 +129,7 @@ const when = m => parseTs(m.created_at).toLocaleTimeString(locale.value, { timeS
                     <div v-for="m in messages" :key="m.id" class="jv-msg" :class="m.role">
                         <span class="muted">{{ m.role === 'user' ? t('c_personal.jarvis_you') : 'Jarvis' }} · {{ when(m) }}</span>
                         <p>{{ m.body }}</p>
+                        <small v-if="byLabel(m)" class="muted jv-by">{{ byLabel(m) }}</small>
                     </div>
                 </div>
                 <form class="jv-form" @submit.prevent="send">
@@ -171,4 +175,5 @@ const when = m => parseTs(m.created_at).toLocaleTimeString(locale.value, { timeS
 .jv-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .jv-settings { display: grid; gap: 0.75rem; padding: 0.75rem; border: 1px solid var(--gov-border); border-radius: 0.5rem; }
 .jv-summary { white-space: pre-wrap; }
+.jv-by { display: block; font-size: 0.8em; }
 </style>

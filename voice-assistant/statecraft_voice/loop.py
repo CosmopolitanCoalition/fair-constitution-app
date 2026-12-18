@@ -577,7 +577,7 @@ def route(text, wakeless=False):
     code = j.get("fault") if j.get("fault") in failures.SENTENCES else None
     return {"speech": speech, "follow": bool(j.get("follow")), "window": int(j.get("approval_window") or 0), "fault": code, "ignored": False,
             "confirm": j.get("confirm") if isinstance(j.get("confirm"), dict) else None,
-            "voice": voices.pick(j)}
+            "voice": voices.pick(j), "answered_by": satellite.answered_by(j)}
 
 
 def turn(mic, first, window=0):
@@ -673,7 +673,7 @@ def turn(mic, first, window=0):
     if reply is None:
         t_rt = time.time()
         ans = route(text, wakeless=bool(window))
-        log("route took %.1f s" % (time.time() - t_rt))
+        log(satellite.took_line("route", time.time() - t_rt, ans))
         steps.mark("route")
     return answer_out(ans, text, done)
 
@@ -713,7 +713,7 @@ def satellite_turn(heard, window, done):
     zone = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1]
     ans = satellite.ask(pcm, SESSION["id"], wakeless=bool(window), history=list(HISTORY), tz=zone)
     pcm = None
-    log("satellite turn took %.1f s" % (time.time() - t_rt))
+    log(satellite.took_line("satellite turn", time.time() - t_rt, ans))
     heard_text = ans.get("heard") or ""
     if heard_text:
         log("transcript: %s" % " ".join(heard_text.split()))

@@ -301,7 +301,21 @@ def ask(pcm, session="", wakeless=False, history=None, tz=""):
     code = j.get("fault") if j.get("fault") in failures.SENTENCES else None
     return {"speech": (j.get("speech") or "").strip(), "follow": bool(j.get("follow")), "window": int(j.get("approval_window") or 0),
             "fault": code, "ignored": False, "confirm": j.get("confirm") if isinstance(j.get("confirm"), dict) else None,
-            "voice": _voice_of(j), "heard": heard, "open": j.get("open")}
+            "voice": _voice_of(j), "heard": heard, "open": j.get("open"), "answered_by": answered_by(j)}
+
+
+def answered_by(answer):
+    """Lane wb-turn-model: the short key of the brain that answered, as the node names it, or None.
+    Only a short key of lower case letters and underscores is taken, so no words of the answer reach the log."""
+    v = answer.get("answered_by") if isinstance(answer, dict) else None
+    return v if isinstance(v, str) and re.fullmatch(r"[a-z_]{1,20}", v) else None
+
+
+def took_line(name, seconds, ans):
+    """The log line of the time of one turn, with the key of the brain that answered when the node named one.
+    scripts/ops/room_proof.sh reads it: "satellite turn took 3.2 s, answered by program"."""
+    by = ans.get("answered_by") if isinstance(ans, dict) else None
+    return "%s took %.1f s" % (name, seconds) + (", answered by %s" % by if by else "")
 
 
 def _voice_of(answer):

@@ -93,9 +93,11 @@ class ConversationsApiController extends Controller
         // W-0602: a ballot choice is stored as the fixed sentence on both sides.
         $ballot = \App\Services\Assistant\TurnRedactor::isBallot($said, is_string($reply['tool'] ?? null) ? $reply['tool'] : null);
         $mark = \App\Services\Assistant\TurnRedactor::BALLOT;
+        // Lane wb-turn-model: the answer keeps what answered it, where the box has the meta column.
+        $meta = \App\Services\Assistant\Conversations::answeredMeta($reply);
         DB::table('assistant_messages')->insert([
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversationId, 'user_id' => $userId, 'role' => 'user', 'body' => $ballot ? $mark : $said, 'mode' => null, 'tool' => null, 'created_at' => $now],
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversationId, 'user_id' => $userId, 'role' => 'assistant', 'body' => $ballot ? $mark : (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addSecond()],
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversationId, 'user_id' => $userId, 'role' => 'user', 'body' => $ballot ? $mark : $said, 'mode' => null, 'tool' => null, 'created_at' => $now] + ($meta === null ? [] : ['meta' => null]),
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversationId, 'user_id' => $userId, 'role' => 'assistant', 'body' => $ballot ? $mark : (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addSecond()] + ($meta === null ? [] : ['meta' => $meta]),
         ]);
         DB::table('assistant_conversations')->where('id', $conversationId)->update(['updated_at' => now()]);
     }

@@ -257,6 +257,23 @@ class VoiceSatelliteTest extends TestCase
             ->assertJsonPath('speech', 'Once upon a time there was a node. Shall I go on?');
     }
 
+    public function test_the_answer_names_the_brain_that_answered_and_the_turn_keeps_it(): void
+    {
+        // Lane wb-turn-model: a satellite turn says which brain answered, and the stored answer keeps it without its words.
+        $ann = $this->person('ann@example.test');
+        $board = $this->pairBoard($ann);
+        $got = new \ArrayObject;
+        $this->fakeEars('What is the capital of France?', $got);
+        $this->mock(AssistantService::class, fn ($m) => $m->shouldReceive('reply')->andReturn(['text' => 'Paris.', 'mode' => 'program', 'tool' => null, 'denied' => null, 'answered_by' => 'program', 'answered_model' => null]));
+
+        $utt = str_repeat('2', 32);
+        $this->piece($board['key'], $utt, 0, str_repeat("\x02\x00", 1000))->assertStatus(202);
+        $this->postJson('/api/v1/assistant/satellite/turn', ['utterance' => $utt, 'session' => 'sess-by'], $this->bearer($board['key']))
+            ->assertOk()->assertJsonPath('answered_by', 'program')->assertJsonPath('speech', 'Paris.');
+        $meta = json_decode((string) DB::table('assistant_messages')->where('user_id', $ann->id)->where('role', 'assistant')->value('meta'), true);
+        $this->assertSame(['answered_by' => 'program'], $meta);
+    }
+
     public function test_speech_to_text_that_is_down_is_said_in_one_sentence_and_silence_is_ignored(): void
     {
         $ann = $this->person('ann@example.test');

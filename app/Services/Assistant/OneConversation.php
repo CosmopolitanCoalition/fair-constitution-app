@@ -175,6 +175,9 @@ class OneConversation
     public function finish(array $turn, string $userId, array $reply, string $channel, array $device): array
     {
         $conversation = $turn['conversation'] ?? null;
+        // Lane wb-turn-model: an answer that did not pass AssistantService::reply (a maintenance action, the item in front,
+        // a refused picture) was made by fixed code, so the built-in rules answered it.
+        $reply += ['answered_by' => Brain\BrainRoster::RULES, 'answered_model' => null];
         // Lane locked-assistant (W-0608). Where the locked area is closed, an answer that names a locked item is
         // replaced before it is stored or sent. A turn that read a locked item on the person's own unlocked
         // device goes back to that device whole, and is stored as a fixed sentence no other screen can read back.
@@ -205,7 +208,7 @@ class OneConversation
                 // Only the id of an approval request is kept. Its title and detail stay with the request.
                 'approval_id' => ! $ballot && is_string($reply['approval']['id'] ?? null) ? $reply['approval']['id'] : null,
                 'picture' => isset($reply['picture']) ? ['seen' => (bool) ($reply['picture']['seen'] ?? false), 'kept' => (bool) ($reply['picture']['kept'] ?? false)] : null,
-            ], fn ($v) => $v !== null);
+            ] + self::answeredFacts($reply), fn ($v) => $v !== null);
             $answerId = $this->insert($conversation, $userId, 'assistant', $ballot ? TurnRedactor::BALLOT : ($usedLocked ? \App\Services\Assistant\Locked\LockedAnswers::STORED : (string) ($reply['text'] ?? '')), $channel, $device, $facts,
                 is_string($reply['mode'] ?? null) ? $reply['mode'] : null, $tool);
             $usage = is_array($reply['usage'] ?? null) ? $reply['usage'] : [];
@@ -324,6 +327,11 @@ class OneConversation
             if (! empty($facts['ran'])) {
                 $turn['ran'] = true;
             }
+            // Lane wb-turn-model: what answered this turn, a brain key and the model name where the brain knew it.
+            if ($m->role === 'assistant' && is_string($facts['answered_by'] ?? null)) {
+                $turn['answered_by'] = $facts['answered_by'];
+                $turn['answered_model'] = is_string($facts['answered_model'] ?? null) ? $facts['answered_model'] : null;
+            }
             if (is_array($facts['picture'] ?? null)) {
                 // Whether the model saw the shared picture, and whether the person kept it. The picture itself is never here.
                 $turn['picture'] = ['seen' => ! empty($facts['picture']['seen']), 'kept' => ! empty($facts['picture']['kept']) ? true : null, 'keep_problem' => null];
@@ -361,6 +369,26 @@ class OneConversation
         // Lane sec-injection (W-0657): the tool an answer used is kept with it, so the next turn knows that answer may repeat outside text.
         return $q->orderByDesc('created_at')->orderByDesc('seq')->limit(self::HISTORY)->get(['role', 'body', 'tool'])
             ->reverse()->map(fn ($m) => ['role' => (string) $m->role, 'text' => (string) $m->body, 'tool' => $m->tool !== null ? (string) $m->tool : null])->values()->all();
+    }
+
+    /**
+     * Lane wb-turn-model. The facts about what answered a turn that are stored with it: the brain key
+     * (AssistantService::ANSWERED_BY) and the model name. A value of another form is left out, so no
+     * prompt, answer, key or token can reach this field.
+     *
+     * @param  array<string, mixed>  $reply
+     * @return array{answered_by?: ?string, answered_model?: ?string}
+     */
+    public static function answeredFacts(array $reply): array
+    {
+        $by = $reply['answered_by'] ?? null;
+        if (! is_string($by) || ! in_array($by, AssistantService::ANSWERED_BY, true)) {
+            return [];
+        }
+        $model = $reply['answered_model'] ?? null;
+        $model = is_string($model) && preg_match('/^[A-Za-z0-9._:\/@+\- ]{1,120}$/', $model) === 1 ? $model : null;
+
+        return ['answered_by' => $by, 'answered_model' => $model];
     }
 
     private function fresh(string $userId): object
