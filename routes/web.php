@@ -1667,6 +1667,19 @@ Route::get('/setup/step/{n}', [SetupController::class, 'step'])
     ->where('n', '[0-6]')
     ->name('setup.step');
 
+// Lane S1: the first start, a full-screen flow outside the app shell (FirstStartController has the contract).
+Route::get('/first-start', [\App\Http\Controllers\FirstStart\FirstStartController::class, 'page'])->name('first-start');
+Route::prefix('api/first-start')->group(function () {
+    $fst = \App\Http\Controllers\FirstStart\FirstStartController::class;
+    Route::get('/', [$fst, 'state'])->middleware('throttle:120,1,fst-read')->name('api.first-start');
+    Route::put('/answer', [$fst, 'answer'])->middleware('throttle:120,1,fst-answer')->name('api.first-start.answer');
+    Route::put('/position', [$fst, 'position'])->middleware('throttle:240,1,fst-position')->name('api.first-start.position');
+    Route::post('/finish', [$fst, 'finish'])->middleware('throttle:30,1,fst-finish')->name('api.first-start.finish');
+    Route::post('/speak', [$fst, 'speak'])->middleware('throttle:60,1,fst-speak')->name('api.first-start.speak');
+    Route::get('/steps/{step}', [$fst, 'stepData'])->where('step', '[a-z][a-z0-9-]{0,39}')->middleware('throttle:120,1,fst-step-read')->name('api.first-start.step');
+    Route::put('/steps/{step}', [$fst, 'stepSave'])->where('step', '[a-z][a-z0-9-]{0,39}')->middleware('throttle:120,1,fst-step-save')->name('api.first-start.step.save');
+});
+
 // W-0559 - the personal first run of a new node: what the box is for, the check, the owner account, the name, the finish page.
 Route::get('/setup/personal/{step?}', [\App\Http\Controllers\Setup\PersonalFirstRunController::class, 'page'])->where('step', '[a-z]+')->name('setup.personal');
 Route::post('/api/setup/personal/purpose', [\App\Http\Controllers\Setup\PersonalFirstRunController::class, 'purpose'])->middleware('throttle:30,1,fno-purpose')->name('api.setup.personal.purpose');

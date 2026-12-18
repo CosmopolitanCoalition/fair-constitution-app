@@ -262,6 +262,8 @@ class S1_3 extends BaseStepPage
             $request->session()->regenerate();
         }
         $request->setUserResolver(fn () => $owner);
+        // Lane S1: the answers of the first start (look, sound, assistant, voice) become the owner's own.
+        rescue(fn () => app(\App\Services\FirstStart\FirstStart::class)->adopt($owner), null, false);
 
         return $owner;
     }

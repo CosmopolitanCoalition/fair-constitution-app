@@ -50,6 +50,8 @@ class RedirectIfSetupIncomplete
         // Setup flow wave V1 (W-0774): the home with the Finish setting up card, Settings with
         // its Setup tile, and the node pages a setup step opens.
         'node', 'settings', 'workspace',
+        // Lane S1: the first start comes before the setup path.
+        'first-start',
         // Public read surfaces (operator ruling 2026-09-10).
         'simworld', 'building', 'economy', 'executives', 'departments', 'committees',
         'learn', 'support', 'videos', 'launchpad', 'tour', 'atlas', 'coverage', 'coverage-ops', 'system',
@@ -84,6 +86,12 @@ class RedirectIfSetupIncomplete
             || str_contains((string) $request->header('Accept'), 'text/html');
         if (! $wantsHtml || ! $request->isMethod('GET')) {
             return $next($request);
+        }
+
+        // Lane S1: a box with no account yet. Every page address leads to the first start until its
+        // box run ends; then the setup path below takes over.
+        if (! \App\Services\FirstStart\FirstStart::openPath($request) && \App\Services\FirstStart\FirstStart::forced($request)) {
+            return redirect(\App\Services\FirstStart\FirstStart::PATH);
         }
 
         if ($this->allowed($request)) {

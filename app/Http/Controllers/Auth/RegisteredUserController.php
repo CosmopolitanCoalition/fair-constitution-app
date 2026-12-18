@@ -117,6 +117,11 @@ class RegisteredUserController extends Controller
         } catch (\Throwable) {
             // The account exists. A missing assistant setting never stops the sign-up.
         }
+        // Lane S1: a new person on a box that has an owner gets the short first start (language, seeing and
+        // hearing, assistant). Its end opens S1.5 or the home page, as above.
+        if (\App\Services\FirstStart\FirstStart::available()) {
+            $landing = \App\Services\FirstStart\FirstStart::PATH;
+        }
 
         return redirect()->intended($landing)->with('status', 'Account created — your Individual record now exists.');
     }
