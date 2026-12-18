@@ -1083,7 +1083,7 @@ ACCOUNT_SHEET = json.loads(r'''[
     "https://developers.cloudflare.com/fundamentals/api/get-started/create-token/"
    ]
   ],
-  "enter": "http://192.168.1.210:8080/connections/services",
+  "enter": "http://192.168.1.210:8080/connections/services/cloudflare/setup",
   "note": "Card: Cloudflare. If a permission is missing, the Test button on the card names it."
  },
  {
@@ -1108,7 +1108,7 @@ ACCOUNT_SHEET = json.loads(r'''[
     "https://support.google.com/cloud/answer/6158849"
    ]
   ],
-  "enter": "http://192.168.1.210:8080/connections/services",
+  "enter": "http://192.168.1.210:8080/connections/services/google/setup",
   "note": "Card: Google account. Needs item 2 first. Permissions asked: calendar read, contacts read, Gmail read."
  },
  {
@@ -1129,7 +1129,7 @@ ACCOUNT_SHEET = json.loads(r'''[
     "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app"
    ]
   ],
-  "enter": "http://192.168.1.210:8080/connections/services",
+  "enter": "http://192.168.1.210:8080/connections/services/microsoft/setup",
   "note": "Card: Microsoft account. Needs item 2 first."
  },
  {
@@ -1150,7 +1150,7 @@ ACCOUNT_SHEET = json.loads(r'''[
     "https://www.twilio.com/docs/iam/api"
    ]
   ],
-  "enter": "http://192.168.1.210:8080/connections/services",
+  "enter": "http://192.168.1.210:8080/connections/services/texts/setup",
   "note": "Card: Text messages (Twilio)."
  },
  {
@@ -1171,29 +1171,13 @@ ACCOUNT_SHEET = json.loads(r'''[
     "https://platform.openai.com/docs/quickstart"
    ]
   ],
-  "enter": "http://192.168.1.210:8080/connections/services",
+  "enter": "http://192.168.1.210:8080/connections/services/model/setup",
   "note": "Card: Assistant model."
- },
- {
-  "n": "8. Stream keys (when you broadcast a room)",
-  "why": "A live room is sent out to a streaming service.",
-  "items": [
-   "For each service: the stream address (RTMP URL)",
-   "For each service: the stream key"
-  ],
-  "get": [
-   [
-    "YouTube help: live stream with an encoder",
-    "https://support.google.com/youtube/answer/2907883"
-   ],
-   [
-    "Twitch help: stream key",
-    "https://help.twitch.tv/s/article/twitch-stream-key-faq"
-   ]
-  ],
-  "enter": "",
-  "note": "Not needed yet. The desk gives the page link when the broadcast test starts."
- },
+ }
+]''')
+
+
+ACCOUNT_LATER = json.loads(r'''[
  {
   "n": "Later, not now",
   "why": "These wait for later fleets. Do not collect them yet.",
@@ -1213,6 +1197,67 @@ ACCOUNT_SHEET = json.loads(r'''[
   "note": ""
  }
 ]''')
+# One row for each outside service the code can connect (operator order 2026-12-18: each service on its own,
+# never a lumped row). Read from resources/connectors/*.json, so the items are the fields the page asks for.
+NODE_URL = 'http://192.168.1.210:8080'
+PUBLIC_URL = 'https://statecraft.jdsileo.com'
+CONSOLES = {
+ 'discord': ['Discord developer portal', 'https://discord.com/developers/applications'],
+ 'discord_bot': ['Discord developer portal', 'https://discord.com/developers/applications'],
+ 'facebook': ['Meta for Developers: your apps', 'https://developers.facebook.com/apps'],
+ 'instagram': ['Meta for Developers: your apps', 'https://developers.facebook.com/apps'],
+ 'threads': ['Meta for Developers: your apps', 'https://developers.facebook.com/apps'],
+ 'whatsapp': ['Meta for Developers: your apps', 'https://developers.facebook.com/apps'],
+ 'linkedin': ['LinkedIn developers: your apps', 'https://www.linkedin.com/developers/apps'],
+ 'twitch': ['Twitch developer console', 'https://dev.twitch.tv/console/apps'],
+ 'tiktok': ['TikTok for Developers', 'https://developers.tiktok.com/'],
+ 'x': ['X developer portal', 'https://developer.x.com/en/portal/dashboard'],
+ 'pinterest': ['Pinterest developers: your apps', 'https://developers.pinterest.com/apps/'],
+ 'restream': ['Restream developers: your apps', 'https://developers.restream.io/apps'],
+ 'youtube': ['Google Cloud console: Credentials', 'https://console.cloud.google.com/apis/credentials'],
+ 'bluesky': ['Bluesky: app passwords', 'https://bsky.app/settings/app-passwords'],
+ 'telegram': ['Telegram help: make a bot with BotFather', 'https://core.telegram.org/bots#how-do-i-create-a-bot'],
+}
+SERVICE_ORDER = ['youtube_key', 'twitch_key', 'facebook_key', 'rtmp', 'restream', 'youtube', 'twitch', 'facebook', 'instagram', 'threads',
+                 'x', 'linkedin', 'tiktok', 'reddit', 'bluesky', 'mastodon', 'pinterest', 'discord', 'discord_hook', 'discord_bot',
+                 'telegram', 'whatsapp', 'obs']
+
+
+def service_rows():
+    import glob
+    root = os.path.normpath(os.path.join(_HERE, '..', '..', '..', '..', 'resources', 'connectors'))
+    found = {}
+    for f in glob.glob(os.path.join(root, '*.json')):
+        t = json.load(open(f, encoding='utf-8'))
+        if t.get('group') in ('social', 'messaging') or t.get('id') in SERVICE_ORDER:
+            found[t['id']] = t
+    ids = [i for i in SERVICE_ORDER if i in found] + sorted(i for i in found if i not in SERVICE_ORDER)
+    rows = []
+    for sid in ids:
+        t = found[sid]
+        items = [f.get('label', f['key']) + ('' if f.get('required') else ' (optional)') for f in t.get('fields', [])]
+        if t.get('secret'):
+            items.append(t['secret'])
+        how = []
+        if t.get('oauth'):
+            how.append('In the app at the provider add this return address (redirect URI): ' + PUBLIC_URL + '/connections/services/' + sid + '/oauth/callback')
+            sc = (t['oauth'].get('scopes') or '').replace(',', ' ').split()
+            if sc:
+                how.append('Permissions the app asks for: ' + ', '.join(sc))
+            how.append('Enter the items on the page, then click Sign in on that page.')
+        get = []
+        if sid in CONSOLES:
+            get.append(CONSOLES[sid])
+        if t.get('docs'):
+            get.append(['Provider help page', t['docs']])
+        kind = 'Messaging' if t.get('group') == 'messaging' else 'Streaming and social'
+        rows.append({'n': t['name'], 'why': kind + '. ' + (t.get('does') or ''), 'items': items, 'how': how, 'get': get,
+                     'enter': NODE_URL + '/connections/services/' + sid + '/setup',
+                     'note': 'Needs the web name (item 2) first.' if t.get('oauth') else 'Needs no web name. It can be entered now.'})
+    return rows
+
+
+ACCOUNT_SHEET = ACCOUNT_SHEET + service_rows() + ACCOUNT_LATER
 
 
 def load_needs():
