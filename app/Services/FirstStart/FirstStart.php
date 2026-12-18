@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Services\FirstStart;
+
+use App\Models\InstanceSettings;
+use App\Models\User;
+use App\Services\Household\HomeHousehold;
+use App\Services\Household\HouseholdKit;
+use App\Services\Node\FirstRun;
+use App\Services\Node\NodeKits;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
+
+/**
+ * First start, the screens "Your name", "First person", "Your home" and "Your box is ready".
+ * Each job has one owner and this class only joins them:
+ *   the owner account     OwnerAccount::make
+ *   the household of one  HomeHousehold::ensure (rename through HouseholdKit::rename)
+ *   what you want         FirstStartUses::apply
+ *   your places           PersonPlaces::save
+ *   the box record        FirstRun (instance_settings.first_run)
+ */
+class FirstStart
+{
+    /** The answers of "Your home". */
+    public const MEMBER = ['live', 'guest', 'nohome'];
+
+    public function __construct(
+        private readonly OwnerAccount $owners,
+        private readonly FirstRun $firstRun,
+    ) {}
+
+    /**
+     * Who may call the first-start reads before signing in: the first visitor of a box with no
+     * account. After that, a signed-in person.
+     */
+    public static function mayRead(Request $request): bool
+    {
+        return $request->user() !== null || FirstRun::firstVisitor();
+    }
+
+    /** The facts the "Who" screen opens with. Reads only. */
+    public function whoProps(Request $request): array
+    {
+        $settings = FirstRun::available() ? FirstRun::peek() : null;
+
+        return [
+            'has_owner' => ! OwnerAccount::open(),
+            'signed_in' => $request->user() !== null,
+            'box_name' => $settings !== null && FirstRun::named($settings) ? (string) $settings->instance_name : '',
+            'sign_in_ways' => OwnerAccount::SIGN_IN,
+        ];
+    }
+
+    /**
+     * "Your name" and "First person": makes the first person and owner, and names the box.
+     * Only while the box has no owner. The box name is the person's own text.
+     *
+     * @param  array{name: string, box_name: string, sign_in: string, email?: ?string, password?: ?string, timezone?: ?string}  $data
+     * @return array{user_id: string, name: string, box_name: string, sign_in: string, placeholder_email: bool}
+     */
+    public function who(Request $request, array $data): array
+    {
+        if (FirstRun::wizardRunning()) {
+            throw new HttpResponseException(response()->json(['error' => __('The community setup is running on this box.')], 409));
+        }
+        $owner = $this->owners->make($request, $data);
+
+        $settings = InstanceSettings::current();
+        $boxName = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $data['box_name']) ?? ''), 0, 120);
+        if ($settings->instance_name !== $boxName) {
+            $settings->instance_name = $boxName;
+            $settings->save();
+        }
+        if (FirstRun::available()) {
+            $this->firstRun->remember(['owner_sign_in' => (string) $data['sign_in']]);
+            $this->firstRun->profileDone(InstanceSettings::current());
+        }
+
+        return [
+            'user_id' => (string) $owner->id,
+            'name' => (string) $owner->name,
+            'box_name' => $boxName,
+            'sign_in' => (string) $data['sign_in'],
+            'placeholder_email' => OwnerAccount::placeholderEmail((string) $owner->email),
+        ];
+    }
+
+    /**
+     * "Your home": the person's household of one, made once (ruling 2026-11-02: Individual is
+     * the default, Community is optional). A person who lives here may name it.
+     *
+     * @return array{member: string, household: array{id: string, name: string}, just_you: bool}
+     */
+    public function home(User $user, string $member, ?string $householdName = null): array
+    {
+        $homes = app(HomeHousehold::class);
+        $household = $homes->ensure((string) $user->id);
+
+        $name = trim((string) $householdName);
+        if ($member === 'live' && $name !== '' && $name !== (string) $household->name) {
+            $problem = app(HouseholdKit::class)->rename((string) $user->id, (string) $household->id, $name);
+            if ($problem !== null) {
+                throw new HttpResponseException(response()->json(['error' => __($problem)], 422));
+            }
+            $household = $homes->ensure((string) $user->id);
+        }
+
+        if ($this->isOwner($user)) {
+            $this->firstRun->remember(['member' => $member]);
+        }
+
+        return [
+            'member' => $member,
+            'household' => ['id' => (string) $household->id, 'name' => (string) $household->name],
+            'just_you' => rescue(fn () => $homes->justYou((string) $household->id), true, false),
+        ];
+    }
+
+    /**
+     * "Your box is ready": what is on inside the box. Reads only.
+     *
+     * @return array<string, mixed>
+     */
+    public function summary(User $user): array
+    {
+        $settings = FirstRun::available() ? FirstRun::peek() : null;
+        $record = $settings === null ? [] : FirstRun::record($settings);
+        $uses = FirstStartUses::stored();
+        $kits = array_values(array_map(fn ($r) => $r['id'], array_filter(app(NodeKits::class)->rows(), fn ($r) => $r['on'] && empty($r['dormant']))));
+        $household = rescue(fn () => app(HomeHousehold::class)->ensure((string) $user->id), null, false);
+
+        return [
+            'box_name' => $settings !== null && FirstRun::named($settings) ? (string) $settings->instance_name : '',
+            'person' => (string) $user->name,
+            'sign_in' => (string) ($record['owner_sign_in'] ?? ''),
+            'uses' => $uses,
+            'steps' => FirstStartUses::steps($uses),
+            'kits_on' => $kits,
+            'household' => $household === null ? null : ['id' => (string) $household->id, 'name' => (string) $household->name],
+            'places' => app(PersonPlaces::class)->list($user),
+            'box_place' => $record['box_place'] ?? null,
+        ];
+    }
+
+    /** True when the person is the owner of this box. */
+    public function isOwner(User $user): bool
+    {
+        if (! FirstRun::available()) {
+            return (bool) $user->is_operator;
+        }
+        $settings = FirstRun::peek();
+
+        return $settings !== null && (string) $settings->first_run_owner_id === (string) $user->id;
+    }
+}
