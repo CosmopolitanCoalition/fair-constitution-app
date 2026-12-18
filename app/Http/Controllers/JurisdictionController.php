@@ -473,14 +473,14 @@ class JurisdictionController extends Controller
                 'childCount'       => $childCount,
                 'parent_name'      => $jurisdiction->parent?->name,
             ]),
-            // W-0828: made-up data for a place with no legislature, while the display demo is
-            // active. A real legislature always wins. Built in memory, nothing is written.
+            // W-0828: made-up data for a place with no seated chamber, while the display demo is
+            // active. A seated chamber always wins. A forming legislature with no members does not hide it. Built in memory, nothing is written.
             'demo' => \App\Services\Demo\Display\DemoDisplayPages::forPlacePage([
                 'id'                 => (string) $jurisdiction->id,
                 'name'               => (string) $jurisdiction->name,
                 'population'         => $jurisdiction->population !== null ? (int) $jurisdiction->population : null,
                 'official_languages' => (array) ($jurisdiction->official_languages ?? []),
-            ], $legislatureId !== null),
+            ], $chamberSeated),
         ];
     }
 

@@ -156,17 +156,18 @@ class DemoDisplayPagesTest extends TestCase
         $this->assertSame($demo, DemoDisplayPages::forPlacePage($this->place(), false));
     }
 
-    public function test_a_place_with_a_real_legislature_gives_null(): void
+    public function test_a_place_with_a_seated_chamber_gives_null_and_a_forming_one_does_not(): void
     {
         $this->turnOn();
         $this->assertNull(DemoDisplayPages::forPlacePage($this->place(), true));
 
-        // The node home names the place and links to it, without made-up data.
+        // A forming legislature with no members is not a standing government. The demo still shows.
         DB::table('legislatures')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->placeId, 'created_at' => now(), 'updated_at' => now()]);
         $home = DemoDisplayPages::forNodeHome();
         $this->assertSame('Lisbon', $home['place']['name']);
         $this->assertSame('/jurisdictions/lisbon', $home['place']['href']);
-        $this->assertNull($home['demo']);
+        $this->assertNotNull($home['demo']);
+        $this->assertNotNull(DemoDisplayPages::forPlacePage($this->place(), false));
     }
 
     public function test_switch_off_gives_null(): void
@@ -254,7 +255,7 @@ class DemoDisplayPagesTest extends TestCase
     {
         $place = file_get_contents(app_path('Http/Controllers/JurisdictionController.php'));
         $this->assertMatchesRegularExpression('/\'demo\' => \\\\App\\\\Services\\\\Demo\\\\Display\\\\DemoDisplayPages::forPlacePage\(\[/', $place);
-        $this->assertStringContainsString('], $legislatureId !== null),', $place);
+        $this->assertStringContainsString('], $chamberSeated),', $place);
 
         $home = file_get_contents(app_path('Http/Controllers/Civic/HomeController.php'));
         $this->assertStringContainsString("'demo' => \\App\\Services\\Demo\\Display\\DemoDisplayPages::forNodeHome(),", $home);

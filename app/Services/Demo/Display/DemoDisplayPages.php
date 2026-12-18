@@ -21,15 +21,15 @@ final class DemoDisplayPages
     private function __construct() {}
 
     /**
-     * The `demo` prop of a place page. Null when the demo is not active or the place has a real
-     * legislature.
+     * The `demo` prop of a place page. Null when the demo is not active or the place has a seated
+     * chamber.
      *
      * @param  array{id: string, name: string, population?: ?int, official_languages?: list<string>}  $place
      * @return array<string, mixed>|null
      */
-    public static function forPlacePage(array $place, bool $hasRealLegislature): ?array
+    public static function forPlacePage(array $place, bool $chamberSeated): ?array
     {
-        if ($hasRealLegislature || ! DemoDisplayMode::active()) {
+        if ($chamberSeated || ! DemoDisplayMode::active()) {
             return null;
         }
 
@@ -52,12 +52,12 @@ final class DemoDisplayPages
         if ($place === null) {
             return ['place' => null, 'demo' => null, 'load_href' => self::LOAD_PLACE_HREF];
         }
-        // A place with a real legislature shows its real page. The block then only links to it.
-        $hasLegislature = self::hasLegislature($place['id']);
+        // The demo is active only while no member is seated anywhere on the node.
+        // A forming legislature with no members does not hide the made-up data.
 
         return [
             'place' => ['id' => $place['id'], 'name' => $place['name'], 'href' => self::placeHref($place['id'])],
-            'demo' => $hasLegislature ? null : DemoDisplay::forPlace($place, self::nodeSeed()),
+            'demo' => DemoDisplay::forPlace($place, self::nodeSeed()),
             'load_href' => self::LOAD_PLACE_HREF,
         ];
     }
@@ -69,16 +69,6 @@ final class DemoDisplayPages
             return (string) (DB::table('instance_settings')->whereNull('deleted_at')->orderBy('created_at')->value('server_id') ?? '');
         } catch (Throwable) {
             return '';
-        }
-    }
-
-    private static function hasLegislature(string $placeId): bool
-    {
-        try {
-            return DB::table('legislatures')->where('jurisdiction_id', $placeId)->whereNull('deleted_at')->exists();
-        } catch (Throwable) {
-            // A missing table holds no rows.
-            return false;
         }
     }
 
