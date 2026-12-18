@@ -1234,6 +1234,8 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::post('/kits', [\App\Http\Controllers\Node\NodeKitsController::class, 'set'])->middleware('throttle:30,1,jv-node-kits')->name('node.kits.set');
     // W-0494 - the node operator runs the Community kit as the simulation or as a real community.
     Route::post('/community-mode', [\App\Http\Controllers\Node\CommunityModeController::class, 'set'])->middleware('throttle:30,1,jv-node-community-mode')->name('node.community-mode.set');
+    // W-0828 - the node operator turns the display-only community demo on or off.
+    Route::post('/community-demo', [\App\Http\Controllers\Node\DemoDisplayController::class, 'set'])->middleware('throttle:30,1,jv-node-community-demo')->name('node.community-demo.set');
     // W-0564 - the coding agent as the assistant brain. Anyone signed in opens the page. Only the node owner sees and saves its settings and its runs.
     Route::get('/assistant/agent', [\App\Http\Controllers\Node\CodingAgentController::class, 'page'])->name('node.assistant.agent');
     Route::get('/assistant/agent/data', [\App\Http\Controllers\Node\CodingAgentController::class, 'data'])->middleware('throttle:60,1,jv-node-agent-data')->name('node.assistant.agent.data');

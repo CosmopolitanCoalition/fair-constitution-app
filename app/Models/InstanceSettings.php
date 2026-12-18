@@ -79,6 +79,7 @@ class InstanceSettings extends Model
         'node_scopes',                    // W-0490 — free-form scope per kit
         'first_run',                      // W-0559 — answers of the personal first run
         'first_run_owner_id',             // W-0559 — the node owner, written once by the first account
+        'community_demo_on',              // W-0828 - the display-only community demo (App\Support\DemoDisplayMode)
     ];
 
     protected $casts = [
@@ -104,6 +105,7 @@ class InstanceSettings extends Model
         'node_scopes' => 'array',
         'first_run' => 'array',
         'demo_time_skew_tolerated' => 'boolean',
+        'community_demo_on' => 'boolean',
     ];
 
     /**

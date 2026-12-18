@@ -122,6 +122,8 @@ class HandleInertiaRequests extends Middleware
             },
             // W-0494 - simulation or real community, and whether this page shows the simulation banner.
             'communityMode' => fn () => \App\Support\CommunityMode::shared($request->path()),
+            // W-0828 - the display-only community demo, and whether this page shows its banner.
+            'demoDisplay' => fn () => \App\Support\DemoDisplayMode::shared($request->path()),
             'instance' => $shellInstance,
             // Atlas and federation have their own `instance` page payload.
             // Navigation must retain the box's mode on those pages too.

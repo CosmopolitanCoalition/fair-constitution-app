@@ -10,7 +10,7 @@ import { csrfFetch } from '@/lib/csrf';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 
-const props = defineProps({ node: Object, kits: Array, counts: Object, can_switch: Boolean, community: { type: Object, default: () => ({ on: false, mode: null }) }, node_kind: { type: String, default: 'full' } });
+const props = defineProps({ node: Object, kits: Array, counts: Object, can_switch: Boolean, community: { type: Object, default: () => ({ on: false, mode: null }) }, demo_display: { type: Object, default: () => ({ on: false, active: false, government: false }) }, node_kind: { type: String, default: 'full' } });
 const { t } = useI18n();
 const kitBusy = ref(false), kitError = ref(''), kitNotice = ref('');
 
@@ -50,6 +50,26 @@ async function setMode(mode) {
         modeDraw.value += 1;
     } finally {
         modeBusy.value = false;
+    }
+}
+/* W-0828: the node operator turns the display-only demo on or off. The node refuses "on" while
+   a real government stands. The page is read again after a save. */
+const demoBusy = ref(false), demoError = ref(''), demoNotice = ref(''), demoDraw = ref(0);
+async function setDemo(event) {
+    const on = event.target.checked;
+    demoBusy.value = true; demoError.value = ''; demoNotice.value = '';
+    try {
+        const r = await csrfFetch('/node/community-demo', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ on }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || '');
+        demoNotice.value = on ? t('c_personal.demo_display_saved_on') : t('c_personal.demo_display_saved_off');
+        router.reload();
+    } catch (e) {
+        demoError.value = e.message || t('c_personal.demo_display_failed');
+        // The choice was not saved, so the control is drawn again from the saved state.
+        demoDraw.value += 1;
+    } finally {
+        demoBusy.value = false;
     }
 }
 const reach = useNodeChoices('reach', { value: 'tunnel' });
@@ -141,6 +161,21 @@ const cards = [
                 </label>
             </fieldset>
             <p class="muted">{{ t('c_personal.cmo_keeps_data') }}</p>
+        </section>
+
+        <!-- W-0828: shown while the Community kit is on. Everyone reads the state. Only the operator changes it. -->
+        <section v-if="community.on" id="node-community-demo" class="app-setting-card" aria-labelledby="node-community-demo-title">
+            <h2 id="node-community-demo-title">{{ t('c_personal.demo_display_title') }}</h2>
+            <p>{{ t('c_personal.demo_display_body') }}</p>
+            <p v-if="!can_switch" class="muted">{{ t('c_personal.demo_display_only_operator') }}</p>
+            <p v-if="demo_display.government" class="muted">{{ t('c_personal.demo_display_refused') }}</p>
+            <p v-if="demoError" role="alert">{{ demoError }}</p>
+            <p v-if="demoNotice" role="status">{{ demoNotice }}</p>
+            <CheckboxField :key="demoDraw" :model-value="demo_display.on" :disabled="!can_switch || demoBusy || (demo_display.government && !demo_display.on)" @change="setDemo($event)">
+                <strong>{{ t('c_personal.demo_display_toggle') }}</strong>
+            </CheckboxField>
+            <p class="muted">{{ demo_display.active ? t('c_personal.demo_display_state_active') : t('c_personal.demo_display_state_off') }}</p>
+            <p class="muted">{{ t('c_personal.demo_display_keeps_nothing') }}</p>
         </section>
 
         <section class="app-setting-card" aria-labelledby="node-reach">
