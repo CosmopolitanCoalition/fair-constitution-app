@@ -28,6 +28,14 @@
    This file holds data and plain functions only, so a test runs it with no browser.
    ============================================================================ */
 
+/**
+ * Lane F2: the page that sets a person's home place, opened from "Set your home" on the Community
+ * home. Today it is the residency page. Lane build/wn-who-where adds the place step of first start
+ * (Components/FirstStart/WhereStep.vue, /first-start/where/...); when that lane is on main, change
+ * this one value to its address.
+ */
+export const SET_HOME_HREF = '/civic/residency';
+
 /** The five spaces, in the order the navigation shows them. */
 export const SPACE_IDS = ['me', 'household', 'organizations', 'community', 'box'];
 
@@ -288,7 +296,7 @@ export const SPACES = [
         id: 'box', icon: 'box', labelKey: 'c_frame.space_box', label: 'This box', shortKey: 'c_frame.space_box_short', owner: true,
         pages: [
             ['home', '/spaces/box', 'c_frame.pg_box_home', 'Box home'],
-            ['setup', '/spaces/box/setup', 'c_frame.pg_box_setup', 'Setup checklist'],
+            ['setup', '/spaces/box/setup', 'c_frame.pg_box_setup', 'Box setup'],
             ['settings', '/settings?group=box', 'c_frame.pg_box_settings', 'Box settings'],
             ['health', '/node/health', 'c_frame.pg_box_health', 'Health'],
             ['keys', '/keys?owner=box', 'c_frame.pg_keys', 'Accounts and keys'],

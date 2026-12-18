@@ -56,9 +56,10 @@ test('the shell header reads pairedScreen through this function', async () => {
     const shell = await read('resources/js/Layouts/AppShellV2.vue');
     assert.match(shell, /import \{ pairedScreenTitle \} from '@\/Layouts\/pairedScreen\.js';/);
     assert.match(shell, /pairedScreenTitle\(page\.props\.pairedScreen, appName\.value, t\)/);
-    // The wordmark shows the header name, not the bare node name.
-    // Lane F1: the brand mark stands before the name, and the link carries the name when the text is hidden.
-    assert.match(shell, /<a class="wordmark" href="\/workspace" :aria-label="headerName">\s*<StatecraftLogo class="frame-logo" \/>\s*<span>\{\{ headerName \}\}<\/span>/);
+    // Lane F2: the header row shows the logo and the box name; the long name of a paired screen is
+    // the link's name and title, and a line of the person menu, so it never squeezes the page title.
+    assert.match(shell, /<a class="wordmark" href="\/workspace" :aria-label="headerName" :title="headerName">\s*<StatecraftLogo class="frame-logo" \/>\s*<span class="frame-boxname">\{\{ appName \}\}<\/span>/);
+    assert.match(shell, /<p v-if="pairedName" class="citation frame-paired" data-paired-screen>/);
     const share = await read('app/Http/Middleware/HandleInertiaRequests.php');
     assert.match(share, /'pairedScreen' => fn \(\) => app\(\\App\\Services\\Devices\\PairedScreen::class\)->shared\(\$request\)/);
 });

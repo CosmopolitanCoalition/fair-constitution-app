@@ -17,7 +17,9 @@ import { initialsOf } from '@/lib/spaces.js';
 
 const props = defineProps({
     is_owner: { type: Boolean, default: false },
-    box: { type: Object, default: () => ({ name: '', setup_complete: false }) },
+    box: { type: Object, default: () => ({ name: '' }) },
+    /** Lane F2: the box setup count ({ closed, total, done }) from the one owner, SetupProgress. Null for a person who is not the owner. */
+    setup: { type: Object, default: null },
     storage: { type: Object, default: null },
     people: { type: Object, default: () => ({ count: 0, list: [] }) },
     peers: { type: Array, default: () => [] },
@@ -43,11 +45,19 @@ const backupLine = computed(() => {
 
         <div class="frame-grid">
             <FrameCard :title="t('c_frame.pg_box_setup')" more="/spaces/box/setup" :more-label="t('c_frame.open')">
-                <p class="frame-row-t">
-                    <span class="frame-chip" :class="box.setup_complete ? 'frame-chip--ok' : 'frame-chip--warn'">
-                        <Icon :name="box.setup_complete ? 'check' : 'list-checks'" size="sm" />{{ box.setup_complete ? t('c_frame.box_setup_done') : t('c_frame.box_setup_open') }}
-                    </span>
-                </p>
+                <template v-if="setup">
+                    <p class="frame-row-t">
+                        <span class="frame-chip" :class="setup.done ? 'frame-chip--ok' : 'frame-chip--warn'">
+                            <Icon :name="setup.done ? 'check' : 'list-checks'" size="sm" />{{ setup.done ? t('c_frame.setup_box_done') : t('c_frame.setup_box_open') }}
+                        </span>
+                    </p>
+                    <div class="frame-bar" :class="{ 'frame-bar--ok': setup.done }" role="progressbar" aria-valuemin="0" :aria-valuemax="setup.total" :aria-valuenow="setup.closed"
+                         :aria-label="t('c_frame.setup_count', { done: setup.closed, total: setup.total })">
+                        <span :style="{ inlineSize: (setup.total ? Math.round((setup.closed / setup.total) * 100) : 0) + '%' }"></span>
+                    </div>
+                    <p class="frame-row-s">{{ t('c_frame.setup_count', { done: setup.closed, total: setup.total }) }}</p>
+                </template>
+                <p v-else class="frame-row-s">{{ t('c_frame.setup_box_owner_only') }}</p>
             </FrameCard>
 
             <FrameCard :title="t('c_frame.box_storage')">

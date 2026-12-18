@@ -128,16 +128,22 @@ test('the header shows the person and never a role', () => {
     assert.doesNotMatch(shell, /<JarvisBar/);
 });
 
-test('the frame shows the real logo from one owner, its shapes unaltered', () => {
+test('the frame shows the real logo from one owner, the same shapes as the approved design', () => {
     const logo = readFileSync('resources/js/Components/Brand/StatecraftLogo.vue', 'utf8');
-    const source = readFileSync('mockups/assets/img/social-square-purple.svg', 'utf8');
-    const shapes = source.match(/<(?:ellipse|path)[^>]*><\/(?:ellipse|path)>/g) || [];
-    assert.equal(shapes.length, 19);
-    assert.equal(logo.includes('<rect'), false, 'the square ground is left out');
+    const design = readFileSync('public/design/first-start/index.html', 'utf8');
+    // Lane F2: the artwork (the olive branches, the rotunda, its rings and rays) is copied from the
+    // design's sc-olive symbol and sc-art group, shape for shape.
+    const olive = design.match(/<symbol id="sc-olive".*?<\/symbol>/s)[0];
+    const art = design.match(/<g id="sc-art">.*?<\/g>(?=<clipPath)/s)[0];
+    const shapes = [...olive.matchAll(/<path [^>]*><\/path>/g), ...art.matchAll(/<(?:ellipse|path)[^>]*><\/(?:ellipse|path)>/g)].map((m) => m[0]);
+    assert.ok(shapes.length > 30, 'the design has the artwork');
     for (const shape of shapes) assert.ok(logo.includes(shape), 'the logo keeps ' + shape.slice(0, 40));
-    // The design's emblem stays: a purple circle and a gold ring.
-    assert.match(logo, /<circle cx="24" cy="24" r="21" fill="#643264" \/>/);
+    assert.equal(logo.includes('<rect'), false, 'no square ground');
+    // The design's emblem: a purple circle, the clipped artwork at the design's scale, a gold ring.
+    assert.match(logo, /<circle cx="24" cy="24" r="21" fill="#643264"\/>/);
+    assert.match(logo, /transform="translate\(24 24\) scale\(0\.1696\) translate\(-148 -142\)"/);
     assert.match(logo, /stroke="var\(--gov-gold\)"/);
+    assert.match(logo, /useId\(\)/, 'ids are made per instance');
     const shell = readFileSync('resources/js/Layouts/AppShellV2.vue', 'utf8');
     assert.match(shell, /import StatecraftLogo from '@\/Components\/Brand\/StatecraftLogo\.vue'/);
     assert.match(shell, /<StatecraftLogo /);

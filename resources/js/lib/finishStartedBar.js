@@ -46,3 +46,36 @@ export function barShows(data, url = '') {
     const state = stepState(data);
     return state !== null && !CLOSED.includes(state);
 }
+
+/* Lane F2 (the one frame, design public/design/frame): the bar is a notice of the frame's notice
+ * slot. It is small, one at a time, and shows in the Me space only, so the pages of the other
+ * spaces are never pushed down by it. 'Not now' keeps it away for that person: the step is marked
+ * skipped on the node, and the choice is also kept on this device, per person, so the notice stays
+ * away even when the node cannot save the mark. */
+
+/** The space where the notice shows. */
+export const NOTICE_SPACE = 'me';
+
+/** The device key that keeps 'Not now' for one person. */
+export const DISMISS_PREFIX = 'cga.notice.aboutYou.';
+
+function store() {
+    try { return globalThis.localStorage ?? null; } catch { return null; }
+}
+
+/** True when this person said 'Not now' on this device. */
+export function dismissed(person, storage = store()) {
+    if (!person || !storage) return false;
+    try { return storage.getItem(DISMISS_PREFIX + person) === '1'; } catch { return false; }
+}
+
+/** Keep 'Not now' for this person on this device. */
+export function rememberDismissed(person, storage = store()) {
+    if (!person || !storage) return;
+    try { storage.setItem(DISMISS_PREFIX + person, '1'); } catch { /* storage is closed: the node mark still holds */ }
+}
+
+/** True when the notice shows: the Me space, not dismissed, and the bar rules hold. */
+export function noticeShows(data, url = '', space = NOTICE_SPACE, isDismissed = false) {
+    return space === NOTICE_SPACE && !isDismissed && barShows(data, url);
+}

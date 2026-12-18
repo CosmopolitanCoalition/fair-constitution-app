@@ -68,6 +68,8 @@ import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
 import { spaceById, spaceHome, spaceOfUrl, pathOf } from '@/lib/spaces.js';
 import { useFrameNotices } from '@/lib/frameNotices.js';
 import { useAssistant } from '@/composables/useAssistant';
+// Lane F2: Messages opens from the header, so no button floats over the page.
+import * as messenger from '@/lib/messengerStore.js';
 // Setup flow S1.5 (W-0776): the 'Finish getting started' bar on every signed-in page.
 import FinishStartedBar from '@/Components/Setup/FinishStartedBar.vue';
 import { useCarVoice } from '@/Layouts/carVoice.js';
@@ -166,7 +168,12 @@ const mainClass = computed(() => ({
 /* --------------------------------------------------------------- identity */
 const appName = computed(() => instance.value.name || t('app.name'));
 /* A screen paired to this node names itself with the node: "Discovery, a screen of Voyager". */
-const headerName = computed(() => pairedScreenTitle(page.props.pairedScreen, appName.value, t) || appName.value);
+/* Lane F2: the header shows the logo and the box name. The name of a paired screen is long, so it
+   sits in the person menu (and the logo's title), never in the header row beside the page title. */
+const pairedName = computed(() => pairedScreenTitle(page.props.pairedScreen, appName.value, t));
+const headerName = computed(() => pairedName.value || appName.value);
+const messagesOpen = messenger.panelOpen;
+const messagesUnread = messenger.unreadTotal;
 
 /* The person in the header (lane F1): the name and the initials from the shared `frame` prop.
    No role badge: a civic office shows in the Community space, under "Your offices". */
@@ -355,9 +362,9 @@ onBeforeUnmount(() => {
                     <Icon name="arrow-left" size="sm" />
                 </button>
 
-                <a class="wordmark" href="/workspace" :aria-label="headerName">
+                <a class="wordmark" href="/workspace" :aria-label="headerName" :title="headerName">
                     <StatecraftLogo class="frame-logo" />
-                    <span>{{ headerName }}</span>
+                    <span class="frame-boxname">{{ appName }}</span>
                 </a>
 
                 <!-- Where the person is: the space and the page. -->
@@ -431,8 +438,14 @@ onBeforeUnmount(() => {
                             </div>
                         </details>
 
+                        <!-- Messages: the conversations and the call window open from the frame, never from a button over the page. -->
+                        <button type="button" class="frame-icon-btn frame-messages" :aria-pressed="messagesOpen" :aria-label="t('c_frame.messages')" :title="t('c_frame.messages')" @click="messenger.togglePanel()">
+                            <Icon name="message-square" size="sm" />
+                            <span v-if="messagesUnread > 0" class="frame-dot">{{ messagesUnread }}</span>
+                        </button>
+
                         <!-- Accounts and keys: every outside account and key in one place. -->
-                        <Link href="/keys" class="frame-icon-btn" :aria-label="t('c_frame.pg_keys')" :title="t('c_frame.pg_keys')"
+                        <Link href="/keys" class="frame-icon-btn frame-keys" :aria-label="t('c_frame.pg_keys')" :title="t('c_frame.pg_keys')"
                               :aria-current="pathOf(page.url ?? '/') === '/keys' ? 'page' : undefined">
                             <Icon name="key" size="sm" />
                         </Link>
@@ -452,6 +465,9 @@ onBeforeUnmount(() => {
                             </summary>
                             <div class="popover-panel">
                                 <span class="eyebrow">{{ person?.name }}</span>
+                                <p v-if="pairedName" class="citation frame-paired" data-paired-screen>
+                                    {{ pairedName }}
+                                </p>
                                 <p v-if="user.email" class="citation" style="margin-block: var(--space-1) var(--space-2)">
                                     {{ user.email }}
                                 </p>
@@ -464,8 +480,13 @@ onBeforeUnmount(() => {
                                     </select>
                                 </label>
                                 <DeviceControls v-if="page.props.kiosk" />
+                                <!-- The mode of a shared display (Jarvis/ModeChip) is drawn here, not over the page. -->
+                                <div id="frame-mode-slot" class="frame-mode-slot"></div>
                                 <Btn as="a" href="/settings" variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="sliders">
                                     {{ t('c_gap_shell_operator.app_shell_v2.settings', 'Settings') }}
+                                </Btn>
+                                <Btn variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="message-square" @click="messenger.togglePanel()">
+                                    {{ t('c_frame.messages') }}
                                 </Btn>
                                 <Btn as="a" href="/keys" variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="key">
                                     {{ t('c_frame.pg_keys') }}
@@ -517,7 +538,7 @@ onBeforeUnmount(() => {
                 <EmergencyBanner :emergencies="activeEmergencies" />
                 <SchemaUpdateBanner />
                 <AccountNotice v-if="user" />
-                <FinishStartedBar v-if="user" :url="page.url" :person="String(user.id)" />
+                <FinishStartedBar v-if="user" :url="page.url" :person="String(user.id)" :space="spaceId" />
                 <DemoSessionBanner />
                 <SimulationBanner />
                 <DemoDisplayBanner />
@@ -544,7 +565,7 @@ onBeforeUnmount(() => {
                 :audit-seq="auditSeq"
             />
 
-            <DockHost />
+            <DockHost header-launch />
 
             <!-- The assistant drawer: on every page, opened from the header. -->
             <AssistantDrawer />

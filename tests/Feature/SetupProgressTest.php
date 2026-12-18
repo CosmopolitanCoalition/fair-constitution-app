@@ -268,6 +268,17 @@ class SetupProgressTest extends TestCase
         $step = $json['stages'][0]['steps'][0];
         $this->assertSame(['id', 'state', 'kind', 'asked', 'repeat', 'summary', 'built', 'href'], array_keys($step));
         $this->assertSame('/setup/stage/T1.1', $step['href']);
+        // Lane F2: the one count of setup progress. The box half (T1.2, T1.4, T2.1) and the person
+        // half (T1.1, T1.2, T1.3), each closed over total. The This box home reads the same box count.
+        $this->assertSame(['closed' => 1, 'total' => 3, 'done' => false], $json['progress']['box']);
+        $this->assertSame(['closed' => 1, 'total' => 3, 'done' => false], $json['progress']['person']);
+    }
+
+    public function test_the_tally_counts_done_and_skipped_as_closed(): void
+    {
+        $this->assertSame(['closed' => 0, 'total' => 0, 'done' => false], SetupProgress::tally([]));
+        $this->assertSame(['closed' => 2, 'total' => 3, 'done' => false], SetupProgress::tally(['done', 'skipped', 'parked']));
+        $this->assertSame(['closed' => 2, 'total' => 2, 'done' => true], SetupProgress::tally(['done', 'skipped']));
     }
 
     public function test_a_later_person_gets_own_rows_only(): void
@@ -284,6 +295,9 @@ class SetupProgressTest extends TestCase
         $this->assertSame('parked', $states['T1.3']);
         $this->assertSame(['T1'], array_column($json['stages'], 'id'));
         $this->assertSame('parked', $json['stages'][0]['state']);
+        // Lane F2: a later person has no box half; the person half counts own rows only.
+        $this->assertSame(['closed' => 0, 'total' => 0, 'done' => false], $json['progress']['box']);
+        $this->assertSame(['closed' => 0, 'total' => 3, 'done' => false], $json['progress']['person']);
     }
 
     public function test_mark_refuses_a_required_step_and_stores_skipped_for_an_offered_step(): void

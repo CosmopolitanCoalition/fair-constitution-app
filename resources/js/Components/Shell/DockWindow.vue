@@ -15,6 +15,10 @@ import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { useCall } from '@/lib/callSession.js';
 import * as store from '@/lib/messengerStore.js';
 
+const props = defineProps({
+    /** Lane F2: false when the frame's header holds the Messages button. The collapsed pill then shows only for a call. */
+    launcher: { type: Boolean, default: true },
+});
 const { t, locale } = useI18n();
 const call = useCall();
 const page = usePage();
@@ -202,7 +206,7 @@ onMounted(() => { void store.start(); });
         </section>
 
         <!-- Collapsed: one pill. It carries the call's mic and Leave when a call is on. -->
-        <div v-else class="dock-win__pill">
+        <div v-else-if="callOn || props.launcher" class="dock-win__pill">
             <template v-if="callOn">
                 <span class="dock-win__dot" :class="'dock-win__dot--' + status" aria-hidden="true"></span>
                 <span class="dock-win__pill-title">{{ session.title || t('c_dock.call_default', 'Live call') }}</span>
@@ -216,7 +220,7 @@ onMounted(() => { void store.start(); });
                     <PhoneOff :size="14" aria-hidden="true" />
                 </button>
             </template>
-            <button type="button" class="btn btn--secondary btn--sm dock-win__launch" :aria-expanded="false" :aria-label="callOn ? t('c_dock.expand', 'Expand call panel') : t('c_dock.messages', 'Messages')" @click="openWindow">
+            <button v-if="callOn || props.launcher" type="button" class="btn btn--secondary btn--sm dock-win__launch" :aria-expanded="false" :aria-label="callOn ? t('c_dock.expand', 'Expand call panel') : t('c_dock.messages', 'Messages')" @click="openWindow">
                 <component :is="callOn ? ChevronUp : MessageSquare" :size="16" aria-hidden="true" />
                 <template v-if="!callOn">{{ t('c_dock.messages', 'Messages') }}</template>
                 <span v-if="store.unreadTotal.value" class="dock-win__badge" :aria-label="t('c_dock.unread', { count: store.unreadTotal.value })">{{ store.unreadTotal.value }}</span>

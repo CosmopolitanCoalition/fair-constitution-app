@@ -14,18 +14,23 @@ const memo = { person: null, closed: false, cached: null };
  * from an invite lands where the link pointed; this bar leads them to S1.5 from that page.
  * 'Not now' marks the step skipped. Once closed, the bar asks nothing again in this page session
  * for the same person. Another signed-in person starts with no memo.
+ *
+ * Lane F2: the bar is the 'About you' notice of the frame's notice slot. It is small, shows in the
+ * Me space only, and 'Not now' keeps it away for that person on this device as well as on the node.
  */
 import { onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
-import { BAR_HREF, MARK_URL, STEPS_URL, barShows, quietPage } from '@/lib/finishStartedBar.js';
+import { BAR_HREF, MARK_URL, NOTICE_SPACE, STEPS_URL, barShows, dismissed, noticeShows, quietPage, rememberDismissed } from '@/lib/finishStartedBar.js';
 
 const props = defineProps({
     // The address of the page, for the pages where the bar never shows.
     url: { type: String, default: '' },
     // The id of the signed-in person. The memo of another person is never used.
     person: { type: String, default: '' },
+    // The space of the page (lib/spaces.js). The notice shows in the Me space only.
+    space: { type: String, default: NOTICE_SPACE },
 });
 const { t } = useI18n();
 const data = ref(null);
@@ -34,7 +39,7 @@ const failed = ref(false);
 const shown = ref(false);
 
 function decide() {
-    shown.value = !memo.closed && barShows(data.value, props.url);
+    shown.value = !memo.closed && noticeShows(data.value, props.url, props.space, dismissed(props.person));
 }
 
 /** Starts the memo again when the signed-in person is not the person it belongs to. */
@@ -50,7 +55,8 @@ function ownMemo() {
 
 async function load() {
     ownMemo();
-    if (memo.closed) { shown.value = false; return; }
+    if (memo.closed || dismissed(props.person)) { shown.value = false; return; }
+    if (props.space !== NOTICE_SPACE) { shown.value = false; return; }
     if (quietPage(props.url)) {
         // The step may be answered on this page. The next page reads the state again.
         memo.cached = null;
@@ -79,12 +85,15 @@ async function notNow() {
     if (memo.person !== props.person) { load(); return; }
     busy.value = true; failed.value = false;
     const person = props.person;
+    // The notice goes away at once and stays away for this person on this device.
+    rememberDismissed(person);
+    if (memo.person === person) memo.closed = true;
+    shown.value = false;
     try {
         const r = await csrfFetch(MARK_URL, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ state: 'skipped' }) }, t);
         if (!r.ok) throw new Error('mark');
-        if (memo.person === person) memo.closed = true;
-        shown.value = false;
     } catch {
+        // The node did not save the mark. The device keeps 'Not now', so the notice stays away.
         failed.value = true;
     } finally {
         busy.value = false;
@@ -92,26 +101,16 @@ async function notNow() {
 }
 
 onMounted(load);
-watch(() => [props.url, props.person], load);
+watch(() => [props.url, props.person, props.space], load);
 </script>
 
 <template>
-    <div v-if="shown" class="finish-started-bar" role="region" :aria-label="t('c_setuppersonal.bar_title')">
-        <p class="finish-started-bar__text">
-            <strong>{{ t('c_setuppersonal.bar_title') }}</strong>
+    <div v-if="shown" class="frame-notice frame-notice--small" role="region" :aria-label="t('c_frame.setup_you_name')">
+        <p>
+            <strong>{{ t('c_frame.setup_you_name') }}.</strong>
             {{ t('c_setuppersonal.bar_body') }}
         </p>
-        <div class="cluster">
-            <Link :href="BAR_HREF" class="btn btn--primary">{{ t('c_setuppersonal.bar_open') }}</Link>
-            <button type="button" class="btn btn--ghost" :disabled="busy" @click="notNow">{{ t('c_setuppersonal.bar_not_now') }}</button>
-        </div>
-        <p v-if="failed" role="alert" class="finish-started-bar__error">{{ t('c_setuppersonal.bar_failed') }}</p>
+        <Link :href="BAR_HREF" class="btn btn--primary btn--sm">{{ t('c_setuppersonal.bar_open') }}</Link>
+        <button type="button" class="btn btn--ghost btn--sm" :disabled="busy" @click="notNow">{{ t('c_setuppersonal.bar_not_now') }}</button>
     </div>
 </template>
-
-<style scoped>
-.finish-started-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2, 0.5rem);
-    padding: var(--space-2, 0.5rem) var(--space-4, 1rem); border-bottom: 1px solid var(--border, currentColor); }
-.finish-started-bar__text { margin: 0; }
-.finish-started-bar__error { margin: 0; width: 100%; }
-</style>

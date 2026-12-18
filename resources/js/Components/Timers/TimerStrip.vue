@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.tmr-strip { position: fixed; left: 0.75rem; bottom: 0.75rem; z-index: 900; display: grid; gap: 0.35rem; }
+.tmr-strip { position: fixed; inset-inline-start: calc(var(--shell-rail-w, 0rem) + 0.75rem); bottom: calc(var(--frame-foot-h, 0rem) + 0.75rem); z-index: 900; display: grid; gap: 0.35rem; }
 .tmr-chip { display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; min-height: 2.75rem; padding: 0.4rem 0.9rem; border-radius: 0.75rem;
     border: 2px solid var(--gov-border-strong, currentColor); background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); text-decoration: none; font-size: 1rem; }
 .tmr-chip:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 1px; }
