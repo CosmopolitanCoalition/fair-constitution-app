@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Απαιτούνται {threshold} · {pct}%",
   "signature_meter.label": "Υπογραφές αναφοράς — όριο {threshold}",
   "signature_meter.signatures": "{count} υπογραφές",
-  "signature_meter.threshold_note": "όριο {threshold} = {pct}% του πληθυσμού · CLK-17",
   "signature_meter.threshold_reached": "Το όριο υπερβήθηκε",
   "stage_bars.empty": "Δεν υπάρχει τίποτα προς δημιουργία — αυτό θα συμπληρωθεί μόλις ο κόσμος έχει όρια.",
   "stage_bars.to_review": "{count} προς έλεγχο",

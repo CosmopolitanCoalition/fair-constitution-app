@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "ต้องการ {threshold} · {pct}%",
   "signature_meter.label": "ลายเซ็นในคำร้อง — เกณฑ์ขั้นต่ำ {threshold}",
   "signature_meter.signatures": "ลายเซ็น {count} ราย",
-  "signature_meter.threshold_note": "เกณฑ์ขั้นต่ำ {threshold} = {pct}% ของประชากร · CLK-17",
   "signature_meter.threshold_reached": "ถึงเกณฑ์ขั้นต่ำแล้ว",
   "stage_bars.empty": "ยังไม่มีอะไรให้สร้าง — ส่วนนี้จะปรากฏเมื่อโลกมีเขตแดน",
   "stage_bars.to_review": "รอการตรวจสอบ {count} รายการ",

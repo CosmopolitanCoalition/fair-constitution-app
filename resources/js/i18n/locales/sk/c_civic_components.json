@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Potrebných {threshold} · {pct}%",
   "signature_meter.label": "Podpisy petície — prah {threshold}",
   "signature_meter.signatures": "{count} podpisov",
-  "signature_meter.threshold_note": "prah {threshold} = {pct}% populácie · CLK-17",
   "signature_meter.threshold_reached": "Prah dosiahnutý",
   "stage_bars.empty": "Zatiaľ nie je čo stavať — toto sa vyplní, keď bude svet mať hranice.",
   "stage_bars.to_review": "{count} na kontrolu",

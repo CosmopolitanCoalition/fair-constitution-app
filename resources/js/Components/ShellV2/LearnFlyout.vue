@@ -141,7 +141,7 @@ const videoIsDefault = computed(() =>
             <Link class="form-chip" :href="videoHref"><Icon name="play" size="sm" /> {{ text('video_library', 'Video library') }}</Link>
         </nav>
         <!-- LE-3: honest note when the deep-linked film is the demo fallback. -->
-        <p v-if="videoIsDefault" class="gloss ld-video-note">{{ text('lesson_video_demo_note', 'This lesson uses the demo recording; a lesson-specific video is planned.') }}</p>
+        <p v-if="videoIsDefault" class="gloss ld-video-note">{{ text('lesson_video_demo_note', 'This lesson shows the general demo recording, not a video made for this lesson.') }}</p>
         <!-- The learn sentence (authored) — or the module fallback line. -->
         <p v-if="education" class="ld-learn">{{ t(education.learn) }}</p>
         <p v-else-if="!pageLearn" class="gloss">{{ about }}</p>

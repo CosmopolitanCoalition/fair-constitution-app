@@ -88,7 +88,7 @@ class RoomDirectoryController extends Controller
             };
             $page = $query->orderBy('id')->cursorPaginate(20, $columns, cursor: $cursor);
             foreach ($page->items() as $record) {
-                $detail = ucfirst(str_replace('_', ' ', $record->status));
+                $detail = \App\Support\StatusWords::word((string) $record->status);
                 if ($section === 'chambers') {
                     $rows[] = ['id' => $record->id, 'title' => __(':place chamber', ['place' => $place->name]), 'detail' => $detail,
                         'href' => '/rooms/chamber/'.$record->id];
@@ -99,7 +99,7 @@ class RoomDirectoryController extends Controller
                     $meeting = CommitteeMeeting::query()->where('committee_id', $record->id)
                         ->orderByDesc('scheduled_for')->orderByDesc('id')->first(['id', 'status']);
                     $rows[] = ['id' => $record->id, 'title' => $record->name, 'detail' => $meeting
-                        ? __('Latest meeting · :status', ['status' => ucfirst($meeting->status)]) : __('No meeting scheduled'),
+                        ? __('Latest meeting · :status', ['status' => \App\Support\StatusWords::word((string) $meeting->status)]) : __('No meeting scheduled'),
                         'href' => $meeting ? '/rooms/committee/'.$meeting->id : '/committees/'.$record->id,
                         'action' => $meeting ? __('Open room') : __('Committee record')];
                 }

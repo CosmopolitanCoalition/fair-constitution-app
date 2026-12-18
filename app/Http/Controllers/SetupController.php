@@ -1016,7 +1016,7 @@ class SetupController extends Controller
         // (setup_completed_at) and still authors its founding rules until the community part ends.
         if (SetupLadder::communityDone(InstanceSettings::current())) {
             return response()->json([
-                'error' => __('The constitution is authored at founding. Once setup is complete, settings change only through an act of a legislature (F-LEG-031).'),
+                'error' => __('The constitution is authored at founding. Once setup is complete, settings change only through an act of a legislature.'),
             ], 409);
         }
 

@@ -5,5 +5,16 @@
     "live_halls": "Live halls",
     "messages": "Messages",
     "title": "Community",
-    "association_scope": "Showing discussions from your residency associations."
+    "association_scope": "Showing discussions from your residency associations.",
+    "person_picker.placeholder": "Type a name",
+    "person_picker.searching": "Searching…",
+    "person_picker.failed": "The search did not load. Try again.",
+    "person_picker.none": "No person found",
+    "person_picker.count": "{count} people found",
+    "person_picker.more": "More people match. Type more of the name.",
+    "person_picker.results": "People found",
+    "person_picker.chosen": "Chosen",
+    "person_picker.remove": "Remove {name}",
+    "person_picker.remove_short": "Remove",
+    "person_picker.change": "Change"
 }

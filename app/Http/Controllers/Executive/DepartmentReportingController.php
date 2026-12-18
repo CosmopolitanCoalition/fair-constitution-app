@@ -93,7 +93,7 @@ class DepartmentReportingController extends Controller
 
         return back()->with(
             'status',
-            __('Rule filed (F-BOG-001) — in force, published for comment. Rules implement; they cannot exceed the charter and enabling acts. An emergency-enabled rule expires with the power (CLK-03).')
+            __('Rule filed — in force, published for comment. Rules implement; they cannot exceed the charter and enabling acts. An emergency-enabled rule expires with the power.')
         );
     }
 
@@ -116,7 +116,7 @@ class DepartmentReportingController extends Controller
 
         return back()->with(
             'status',
-            __('Report filed (F-BOG-002) — to the executive and the legislature, published to the public record (WF-SYS-03).')
+            __('Report filed — to the executive and the legislature, published to the public record.')
         );
     }
 

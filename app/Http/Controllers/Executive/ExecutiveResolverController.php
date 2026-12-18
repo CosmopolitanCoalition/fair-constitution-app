@@ -57,7 +57,7 @@ class ExecutiveResolverController extends Controller
         if ($executiveId === null) {
             return redirect('/civic')->with(
                 'status',
-                __('No executive office in your association chain yet — offices form when a legislature delegates one · F-LEG-014.')
+                __('No executive office in your association chain yet — offices form when a legislature delegates one.')
             );
         }
 
@@ -102,7 +102,7 @@ class ExecutiveResolverController extends Controller
         if ($executiveId === null) {
             return redirect('/civic')->with(
                 'status',
-                __('No executive office in your association chain yet — F-LEG-014.')
+                __('No executive office in your association chain yet.')
             );
         }
 

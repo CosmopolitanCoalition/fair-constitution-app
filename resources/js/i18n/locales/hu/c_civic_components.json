@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} szükséges · {pct}%",
   "signature_meter.label": "Petíció aláírásai — küszöb {threshold}",
   "signature_meter.signatures": "{count} aláírás",
-  "signature_meter.threshold_note": "küszöb {threshold} = a lakosság {pct}%é · CLK-17",
   "signature_meter.threshold_reached": "Küszöb elérve",
   "stage_bars.empty": "Még nincs mit építeni — ez akkor töltődik fel, ha a világnak már vannak határai.",
   "stage_bars.to_review": "{count} felülvizsgálandó",

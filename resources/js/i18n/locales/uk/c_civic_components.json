@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Потрібно {threshold} · {pct}%",
   "signature_meter.label": "Підписи під петицією — поріг {threshold}",
   "signature_meter.signatures": "{count} підписів",
-  "signature_meter.threshold_note": "поріг {threshold} = {pct}% населення · CLK-17",
   "signature_meter.threshold_reached": "Поріг досягнуто",
   "stage_bars.empty": "Поки що немає чого будувати — це заповниться, коли світ матиме межі.",
   "stage_bars.to_review": "{count} на перегляд",

@@ -194,7 +194,7 @@ class OversightService
     ): RemovalProceeding {
         if (! in_array($kind, RemovalProceeding::ACTIVE_KINDS, true)) {
             throw new ConstitutionalViolation(
-                __('Proceeding kind [:kind] has no seated subjects in Phase C — judge/executive removal activates when those institutions seat (removal parity preserved in the enum).', ['kind' => $kind]),
+                __('Proceeding kind [:kind] has no seated subjects yet. Judge and executive removal opens when those institutions are seated.', ['kind' => $kind]),
                 'Art. II §3 · deferred'
             );
         }

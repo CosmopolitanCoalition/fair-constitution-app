@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} inahitajika · {pct}%",
   "signature_meter.label": "Sahihi za ombi — kiwango cha chini {threshold}",
   "signature_meter.signatures": "Sahihi {count}",
-  "signature_meter.threshold_note": "kiwango cha chini {threshold} = {pct}% ya idadi ya watu · CLK-17",
   "signature_meter.threshold_reached": "Kiwango cha chini kimefikiwa",
   "stage_bars.empty": "Hakuna cha kujenga bado — sehemu hii itajaa pindi dunia itakapokuwa na mipaka.",
   "stage_bars.to_review": "{count} ya kupitia",

@@ -84,7 +84,7 @@ class ChamberController extends Controller
         abort_unless(
             $request->user() !== null && (string) $member->user_id === (string) $request->user()->getKey(),
             403,
-            __('The oath is taken by the seated member themself (F-LEG-001).')
+            __('The oath is taken by the seated member themself.')
         );
 
         $this->engine->file('F-LEG-001', $request->user(), [
@@ -92,7 +92,7 @@ class ChamberController extends Controller
             'jurisdiction_id' => (string) $member->legislature?->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Oath taken — you are seated (F-LEG-001 · Art. II §1). The public record carries the entry.'));
+        return back()->with('status', __('Oath taken — you are seated (Art. II §1). The public record carries the entry.'));
     }
 
     // -------------------------------------------------------------------------
@@ -141,7 +141,7 @@ class ChamberController extends Controller
                 'seated_on'       => $member->seated_on?->toDateString(),
                 'term_ends_on'    => $member->term_ends_on?->toDateString(),
                 'note'            => $member->status === LegislatureMember::STATUS_ELECTED
-                    ? 'elected — oath pending (F-LEG-001)'
+                    ? __('elected — oath pending')
                     : null,
                 'endorsements'    => $candidacies
                     ->where('race_id', $member->elected_in_race_id)
@@ -308,7 +308,7 @@ class ChamberController extends Controller
             [
                 'form_id' => 'F-LEG-009',
                 'name'    => __('Committee creation acts'),
-                'desc'    => __('Committees by supermajority; faction-independent assignment follows (F-SPK-005).'),
+                'desc'    => __('Committees by supermajority; faction-independent assignment follows.'),
                 'basis'   => 'Art. II §4',
                 'done_at' => $committees > 0 ? 'done' : null,
                 'note'    => $committees > 0 ? __(':count committee(s)', ['count' => $committees]) : null,

@@ -98,7 +98,7 @@ class OrgConversionService
 
         if ($org === null || $org->is_cgc) {
             throw new ConstitutionalViolation(
-                __('F-LEG-026 targets a private organization (a CGC cannot be acquired).'),
+                __('A public acquisition act names a private organization (a Common Good Corporation cannot be acquired).'),
                 'CGA Forms Catalog (F-LEG-026)'
             );
         }
@@ -338,11 +338,11 @@ class OrgConversionService
         $branch = (string) ($payload['branch'] ?? '');
 
         if ($org === null || ! $org->is_cgc) {
-            throw new ConstitutionalViolation(__('F-LEG-027 targets a Common Good Corporation.'), 'CGA Forms Catalog (F-LEG-027)');
+            throw new ConstitutionalViolation(__('This act names a Common Good Corporation.'), 'CGA Forms Catalog (F-LEG-027)');
         }
 
         if (! in_array($branch, ['reorganize', 'dissolve', 'sell'], true)) {
-            throw new ConstitutionalViolation(__('Unknown F-LEG-027 branch [:branch].', ['branch' => $branch]), 'CGA Forms Catalog (F-LEG-027)');
+            throw new ConstitutionalViolation(__('Unknown kind of Common Good Corporation act [:branch].', ['branch' => $branch]), 'CGA Forms Catalog (F-LEG-027)');
         }
 
         // CONSTITUTIONAL PIN (Art. III §5): a sale can never reach the IP
@@ -525,7 +525,7 @@ class OrgConversionService
                 return ['org_conversions', (string) $conversion->id];
             })(),
 
-            default => throw new ConstitutionalViolation(__('Unknown F-LEG-027 branch.'), 'CGA Forms Catalog (F-LEG-027)'),
+            default => throw new ConstitutionalViolation(__('Unknown kind of Common Good Corporation act.'), 'CGA Forms Catalog (F-LEG-027)'),
         };
     }
 }

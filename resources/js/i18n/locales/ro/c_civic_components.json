@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Necesită {threshold} · {pct}%",
   "signature_meter.label": "Semnături pentru petiție — prag {threshold}",
   "signature_meter.signatures": "{count} semnături",
-  "signature_meter.threshold_note": "prag {threshold} = {pct}% din populație · CLK-17",
   "signature_meter.threshold_reached": "Prag atins",
   "stage_bars.empty": "Nu există nimic de construit încă — acest câmp se completează odată ce lumea are granițe.",
   "stage_bars.to_review": "{count} de revizuit",

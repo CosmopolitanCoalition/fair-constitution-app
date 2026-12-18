@@ -157,8 +157,7 @@ class ChallengeController extends Controller
 
         return back()->with(
             'status',
-            'Constitutional finding recorded — a contradiction opens the remedy step; no contradiction '
-            .'dismisses the challenge (F-JDG-004 · Art. IV §5).'
+            __('Constitutional finding recorded — a contradiction opens the remedy step; no contradiction dismisses the challenge (Art. IV §5).')
         );
     }
 
@@ -184,8 +183,7 @@ class ChallengeController extends Controller
 
         return back()->with(
             'status',
-            'Remedy recommended — the legislative window is open; the timeframe (CLK-12) and the override '
-            .'window (CLK-11) run from now (F-JDG-005 · Art. IV §5).'
+            __('Remedy recommended — the legislative window is open; the remedy timeframe and the override window run from now (Art. IV §5).')
         );
     }
 
@@ -207,8 +205,7 @@ class ChallengeController extends Controller
 
         return back()->with(
             'status',
-            'Override vote opened — a supermajority of all serving members, recorded within the veto window, '
-            .'overrules the finding; the law then stands unchanged (F-LEG-035 · Art. IV §5.4).'
+            __('Override vote opened — a supermajority of all serving members, recorded within the veto window, overrules the finding; the law then stands unchanged (Art. IV §5.4).')
         );
     }
 
@@ -230,8 +227,7 @@ class ChallengeController extends Controller
 
         return back()->with(
             'status',
-            'Judicial remedy applied — the offending law is brought into constitutional order; the prior '
-            .'version is preserved in history (F-JDG-006 · Art. IV §5.5).'
+            __('Judicial remedy applied — the offending law is brought into constitutional order; the prior version is preserved in history (Art. IV §5.5).')
         );
     }
 

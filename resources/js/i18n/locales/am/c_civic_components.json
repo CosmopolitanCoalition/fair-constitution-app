@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} ያስፈልጋል · {pct}%",
   "signature_meter.label": "የአቤቱታ ፊርማዎች — የዝቅተኛው ገደብ {threshold}",
   "signature_meter.signatures": "{count} ፊርማዎች",
-  "signature_meter.threshold_note": "ዝቅተኛው ገደብ {threshold} = የሕዝቡ {pct}% · CLK-17",
   "signature_meter.threshold_reached": "ዝቅተኛው ገደብ ተሟልቷል",
   "stage_bars.empty": "ገና የሚገነባ ነገር የለም — ዓለሙ ድንበሮች ሲኖሩት ይህ ይሞላል።",
   "stage_bars.to_review": "{count} ለመገምገም",

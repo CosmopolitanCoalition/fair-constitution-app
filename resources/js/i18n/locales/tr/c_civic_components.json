@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} gerekiyor · {pct}%",
   "signature_meter.label": "Dilekçe imzaları — eşik {threshold}",
   "signature_meter.signatures": "{count} imza",
-  "signature_meter.threshold_note": "eşik {threshold} = nüfusun {pct}%'si · CLK-17",
   "signature_meter.threshold_reached": "Eşiğe ulaşıldı",
   "stage_bars.empty": "Henüz inşa edilecek bir şey yok — dünya sınırları belirlendiğinde burası dolacaktır.",
   "stage_bars.to_review": "İncelenecek {count}",

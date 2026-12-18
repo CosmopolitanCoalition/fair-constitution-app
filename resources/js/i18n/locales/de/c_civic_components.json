@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} benötigt · {pct}%",
   "signature_meter.label": "Petition-Unterschriften — Schwellenwert {threshold}",
   "signature_meter.signatures": "{count} Unterschriften",
-  "signature_meter.threshold_note": "Schwellenwert {threshold} = {pct}% der Bevölkerung · CLK-17",
   "signature_meter.threshold_reached": "Schwellenwert erreicht",
   "stage_bars.empty": "Noch nichts zu bauen — dies wird ausgefüllt, sobald die Welt Grenzen hat.",
   "stage_bars.to_review": "{count} zur Prüfung",

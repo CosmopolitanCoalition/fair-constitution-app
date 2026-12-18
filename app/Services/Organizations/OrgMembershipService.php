@@ -311,7 +311,7 @@ class OrgMembershipService
 
             if ($org === null || $org->status !== Organization::STATUS_ACTIVE) {
                 throw new ConstitutionalViolation(
-                    __('F-IND-014 targets an unknown or inactive organization.'),
+                    __('Worker registration names an unknown or inactive organization.'),
                     'CGA Forms Catalog (F-IND-014)'
                 );
             }
@@ -322,7 +322,7 @@ class OrgMembershipService
         if ($employerType === OrgWorker::EMPLOYER_DEPARTMENTS) {
             if (! Schema::hasTable('departments') || DB::table('departments')->where('id', $employerId)->whereNull('deleted_at')->doesntExist()) {
                 throw new ConstitutionalViolation(
-                    __('F-IND-014 targets an unknown department.'),
+                    __('Worker registration names an unknown department.'),
                     'CGA Forms Catalog (F-IND-014)'
                 );
             }

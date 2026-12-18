@@ -341,7 +341,7 @@ class PetitionService
 
         if ($fresh->status !== Petition::STATUS_THRESHOLD_REACHED) {
             throw new ConstitutionalViolation(
-                __('F-ELB-005 audits a petition at its threshold (status: :status).', ['status' => $fresh->status]),
+                __('The signature audit runs on a petition at its threshold (status: :status).', ['status' => $fresh->status]),
                 'Art. II §6'
             );
         }
@@ -430,7 +430,7 @@ class PetitionService
             body: $passed
                 ? sprintf(
                     'Valid signatures (%d) meet the threshold of %d. The petition now awaits constitutional '
-                    .'review — the judiciary is forming (Phase E, F-JDG-008); the petition holds at this '
+                    .'review by the court; the petition holds at this '
                     .'stage because the kill-path is constitutional, not skippable.',
                     $valid,
                     (int) $fresh->threshold_count
@@ -467,7 +467,7 @@ class PetitionService
 
         if ($fresh->status !== Petition::STATUS_CONSTITUTIONAL_REVIEW) {
             throw new ConstitutionalViolation(
-                __('Only a petition holding at constitutional review can be stub-validated (status: :status).', ['status' => $fresh->status]),
+                __('Only a petition holding at constitutional review can pass it without a seated court (status: :status).', ['status' => $fresh->status]),
                 'Art. II §6 · deferred'
             );
         }
@@ -478,7 +478,7 @@ class PetitionService
         // still stub-advance; an operating court means use the real review.
         if ($this->hasActiveCourt((string) $fresh->jurisdiction_id)) {
             throw new ConstitutionalViolation(
-                __('An active court hears this petition\'s constitutional review — use F-JDG-008, never the Phase C stub (the stub survives only for forming-court jurisdictions).'),
+                __('An active court hears this petition\'s constitutional review. File the review through that court.'),
                 'Art. II §6'
             );
         }

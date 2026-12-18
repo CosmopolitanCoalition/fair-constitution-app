@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} dibutuhake · {pct}%",
   "signature_meter.label": "Tanda tangan petisi — ambang batas {threshold}",
   "signature_meter.signatures": "{count} tanda tangan",
-  "signature_meter.threshold_note": "ambang batas {threshold} = {pct}% populasi · CLK-17",
   "signature_meter.threshold_reached": "Ambang batas tercapai",
   "stage_bars.empty": "Durung ana sing bisa dibangun — iki bakal isi yen donya wis duwe wates.",
   "stage_bars.to_review": "{count} sing kudu ditinjau",

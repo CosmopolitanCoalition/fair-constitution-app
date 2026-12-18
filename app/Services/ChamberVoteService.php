@@ -1048,7 +1048,7 @@ class ChamberVoteService
     public static function assertMemberMayCast(bool $isSpeaker, string $voteMethod, string $viaForm): void
     {
         if ($isSpeaker && $voteMethod === ChamberVote::METHOD_YES_NO && $viaForm !== 'F-SPK-004') {
-            throw new ConstitutionalViolation(__('The Speaker votes only to break ties (F-SPK-004) — they remain a serving member and stay in every denominator.'),
+            throw new ConstitutionalViolation(__('The Speaker votes only to break ties — they remain a serving member and stay in every denominator.'),
                 'Art. II §3'
             );
         }

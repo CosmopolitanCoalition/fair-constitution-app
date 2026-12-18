@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} අවශ්‍යයි · {pct}%",
   "signature_meter.label": "පෙත්සම් අත්සන් — සීමාව {threshold}",
   "signature_meter.signatures": "අත්සන් {count}",
-  "signature_meter.threshold_note": "සීමාව {threshold} = ජනගහනයෙන් {pct}% · CLK-17",
   "signature_meter.threshold_reached": "සීමාව සම්පූර්ණයි",
   "stage_bars.empty": "තවමත් ගොඩනැගීමට කිසිවක් නැත — ලෝකයට සීමාවන් ලැබුණු පසු මෙය පිරවේ.",
   "stage_bars.to_review": "සමාලෝචනය කිරීමට {count}",

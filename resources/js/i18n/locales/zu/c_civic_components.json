@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Kudingeka {threshold} · {pct}%",
   "signature_meter.label": "Izibopho zesicelo — umngcele {threshold}",
   "signature_meter.signatures": "Izibopho {count}",
-  "signature_meter.threshold_note": "umngcele {threshold} = {pct}% zabantu · CLK-17",
   "signature_meter.threshold_reached": "Umngcele ufinyelelele",
   "stage_bars.empty": "Ayikho into yokuyakha okwamanje — lokhu kuzogcwala lapho umhlaba usebanamngcele.",
   "stage_bars.to_review": "{count} okumele kubuyekizwe",

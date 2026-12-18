@@ -1275,8 +1275,8 @@ class TypeBMapController extends Controller
         $when = ! empty($g->created_at) ? \Illuminate\Support\Carbon::parse($g->created_at)->format('Y-m-d') : '';
 
         return $when !== ''
-            ? __(':status grouping · :when', ['status' => ucfirst((string) $g->status), 'when' => $when])
-            : __(':status grouping', ['status' => ucfirst((string) $g->status)]);
+            ? __(':status grouping · :when', ['status' => \App\Support\StatusWords::word((string) $g->status), 'when' => $when])
+            : __(':status grouping', ['status' => \App\Support\StatusWords::word((string) $g->status)]);
     }
 
     /** The chamber's groupings as rows (active, then drafts, then archived). */

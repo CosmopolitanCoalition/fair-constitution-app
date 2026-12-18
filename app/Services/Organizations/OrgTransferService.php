@@ -31,7 +31,7 @@ class OrgTransferService
     {
         if ($org->is_cgc) {
             throw new ConstitutionalViolation(
-                __('CGC ownership never transfers privately — reorganization/sale is a legislative act (F-LEG-027).'),
+                __('CGC ownership never transfers privately — reorganization/sale is a legislative act.'),
                 'Art. III §5'
             );
         }
@@ -183,7 +183,7 @@ class OrgTransferService
 
         if ($agentId === null || (string) $agentId !== (string) $actor->getKey()) {
             throw new ConstitutionalViolation(
-                __('Only the transferee organization\'s agent may consent on its behalf (R-23).'),
+                __('Only the transferee organization\'s agent may consent on its behalf.'),
                 'CGA Forms Catalog (F-ORG-005)'
             );
         }

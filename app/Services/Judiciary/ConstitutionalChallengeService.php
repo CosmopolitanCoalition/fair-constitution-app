@@ -101,7 +101,7 @@ class ConstitutionalChallengeService
 
         if ($law === null) {
             throw new ConstitutionalViolation(
-                __('F-IND-016 names the law it challenges (challenged_law_id).'),
+                __('A constitutional challenge names the law it challenges.'),
                 'Art. IV §5'
             );
         }
@@ -130,7 +130,7 @@ class ConstitutionalChallengeService
 
         if ($claimText === '') {
             throw new ConstitutionalViolation(
-                __('F-IND-016 records the asserted contradiction (claim_text).'),
+                __('A constitutional challenge states the contradiction it asserts.'),
                 'Art. IV §5'
             );
         }

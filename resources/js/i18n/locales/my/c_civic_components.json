@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} လိုအပ်သည် · {pct}%",
   "signature_meter.label": "အသနားခံစာ လက်မှတ်များ — သတ်မှတ်ချက် {threshold}",
   "signature_meter.signatures": "လက်မှတ် {count} ခု",
-  "signature_meter.threshold_note": "သတ်မှတ်ချက် {threshold} = လူဦးရေ၏ {pct}% · CLK-17",
   "signature_meter.threshold_reached": "သတ်မှတ်ချက် ပြည့်မီသည်",
   "stage_bars.empty": "တည်ဆောက်ရန် ဘာမှမရှိသေးပါ — ကမ္ဘာ့နယ်နိမိတ်များ သတ်မှတ်ပြီးပါက ဤနေရာတွင် ပေါ်လာမည်ဖြစ်သည်။",
   "stage_bars.to_review": "ပြန်လည်စစ်ဆေးရန် {count}",

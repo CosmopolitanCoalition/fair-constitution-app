@@ -54,7 +54,7 @@
   "signature_meter.compact_note": "{threshold} needed · {pct}%",
   "signature_meter.label": "Petition signatures — threshold {threshold}",
   "signature_meter.signatures": "{count} signatures",
-  "signature_meter.threshold_note": "threshold {threshold} = {pct}% of population · CLK-17",
+  "signature_meter.threshold_note": "{threshold} signatures needed. That is {pct}% of residents when the petition opened.",
   "signature_meter.threshold_reached": "Threshold reached",
   "stage_bars.empty": "Nothing to build yet — this fills in once the world has boundaries.",
   "stage_bars.to_review": "{count} to review",

@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "مطلوب {threshold} · {pct}%",
   "signature_meter.label": "توقيعات العريضة — الحد الأدنى {threshold}",
   "signature_meter.signatures": "{count} توقيع",
-  "signature_meter.threshold_note": "الحد الأدنى {threshold} = {pct}% من السكان · CLK-17",
   "signature_meter.threshold_reached": "تم الوصول للحد الأدنى",
   "stage_bars.empty": "لا يوجد شيء لبنائه بعد — سيتم ملء هذا الجزء بمجرد تحديد حدود العالم.",
   "stage_bars.to_review": "{count} للمراجعة",

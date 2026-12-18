@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Потребни {threshold} · {pct}%",
   "signature_meter.label": "Потписи на петиција — праг {threshold}",
   "signature_meter.signatures": "{count} потписи",
-  "signature_meter.threshold_note": "праг {threshold} = {pct}% од населението · CLK-17",
   "signature_meter.threshold_reached": "Достигнат праг",
   "stage_bars.empty": "Нема што да се гради — ова ќе се пополни штом светот ќе има граници.",
   "stage_bars.to_review": "{count} за преглед",

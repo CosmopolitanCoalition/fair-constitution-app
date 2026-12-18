@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} 必要 · {pct}%",
   "signature_meter.label": "請願署名 — 閾値 {threshold}",
   "signature_meter.signatures": "{count} 署名",
-  "signature_meter.threshold_note": "閾値 {threshold} = 人口の {pct}% · CLK-17",
   "signature_meter.threshold_reached": "閾値に到達",
   "stage_bars.empty": "構築するものはありません。世界の境界が設定されるとここに表示されます。",
   "stage_bars.to_review": "要確認 {count} 件",

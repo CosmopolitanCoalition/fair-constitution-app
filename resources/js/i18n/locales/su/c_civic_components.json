@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} diperlukeun · {pct}%",
   "signature_meter.label": "Tanda tangan petisi — ambang batas {threshold}",
   "signature_meter.signatures": "{count} tanda tangan",
-  "signature_meter.threshold_note": "ambang batas {threshold} = {pct}% populasi · CLK-17",
   "signature_meter.threshold_reached": "Ambang batas kahontal",
   "stage_bars.empty": "Tacan aya nu bisa diwangun — ieu bakal kacepeng saatos dunya gaduh wates.",
   "stage_bars.to_review": "{count} kedah ditinjau",

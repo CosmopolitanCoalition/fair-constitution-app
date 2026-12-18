@@ -652,7 +652,7 @@ class ExecutiveFormationService
 
         if ($proposal === null) {
             throw new ConstitutionalViolation(
-                __('The conversion process has no resolvable F-LEG-015 act payload.'),
+                __('The conversion process has no act to read.'),
                 'Art. III §3 · as implemented'
             );
         }

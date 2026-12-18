@@ -2061,6 +2061,9 @@ Route::middleware('auth')->group(function () {
     // Open a direct message with someone you found through their public acts.
     Route::post('/people/{user}/message', [\App\Http\Controllers\Social\PersonProfileController::class, 'message'])
         ->whereUuid('user')->name('people.message');
+    // Lane R6: the people search of a nomination form (public names of residents only, read only).
+    Route::get('/nominations/{jurisdiction}/people', \App\Http\Controllers\Civic\NomineeSearchController::class)
+        ->whereUuid('jurisdiction')->middleware('throttle:60,1,nominee-search')->name('nominations.people');
 });
 
 // ── The achievements page — the full catalog over the sealed ledger (K-2) ───────────────

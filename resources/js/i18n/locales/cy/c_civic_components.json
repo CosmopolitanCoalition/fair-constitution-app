@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} angenrheg · {pct}%",
   "signature_meter.label": "Llofnodion deiseb — trothwy {threshold}",
   "signature_meter.signatures": "{count} llofnod",
-  "signature_meter.threshold_note": "trothwy {threshold} = {pct}% o'r poblogaeth · CLK-17",
   "signature_meter.threshold_reached": "Trothwy wedi'i cyrraedd",
   "stage_bars.empty": "Dim i'w adeiladu eto — bydd hyn yn llenwi unwaith y bydd gan y byd ffiniau.",
   "stage_bars.to_review": "{count} i'w adolygu",

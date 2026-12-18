@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Se necesitan {threshold} · {pct}%",
   "signature_meter.label": "Firmas de la petición — umbral {threshold}",
   "signature_meter.signatures": "{count} firmas",
-  "signature_meter.threshold_note": "umbral {threshold} = {pct}% de la población · CLK-17",
   "signature_meter.threshold_reached": "Umbral alcanzado",
   "stage_bars.empty": "Nada que construir aún; esto se completará una vez que el mundo tenga límites.",
   "stage_bars.to_review": "{count} para revisar",

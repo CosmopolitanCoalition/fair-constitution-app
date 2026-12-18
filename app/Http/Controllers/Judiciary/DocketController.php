@@ -250,7 +250,7 @@ class DocketController extends Controller
 
             if ($clientId === null) {
                 return back()->withErrors([
-                    'constitution' => __('F-ADV-001 names the client by registered name or email — ":client" did not resolve to a resident.', ['client' => $client]),
+                    'constitution' => __('A case filing names the client by registered name or email. ":client" did not match a resident.', ['client' => $client]),
                 ]);
             }
 
@@ -266,7 +266,7 @@ class DocketController extends Controller
 
             return back()->with(
                 'status',
-                __('Case filed on behalf of your client — a docket number is assigned (F-ADV-001 · Art. IV §4).')
+                __('Case filed on behalf of your client — a docket number is assigned (Art. IV §4).')
             );
         }
 
@@ -285,7 +285,7 @@ class DocketController extends Controller
 
         return back()->with(
             'status',
-            __('Filing accepted for review — a docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (F-IND-017 → F-JDG-001 · Art. IV §4).')
+            __('Filing accepted for review — a docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4).')
         );
     }
 
@@ -385,7 +385,7 @@ class DocketController extends Controller
         $panel = $case->panel;
 
         if ($panel === null) {
-            return __('Pending acceptance (F-JDG-001)');
+            return __('Pending acceptance');
         }
 
         if ($panel->is_en_banc) {

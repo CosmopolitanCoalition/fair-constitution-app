@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "דרוש {threshold} · {pct}%",
   "signature_meter.label": "חתימות על עצומה — רף {threshold}",
   "signature_meter.signatures": "{count} חתימות",
-  "signature_meter.threshold_note": "רף {threshold} = {pct}% מהאוכלוסייה · CLK-17",
   "signature_meter.threshold_reached": "הרף הושג",
   "stage_bars.empty": "אין עדיין מה לבנות — זה יתמלא ברגע שלעולם יהיו גבולות.",
   "stage_bars.to_review": "{count} לבדיקה",

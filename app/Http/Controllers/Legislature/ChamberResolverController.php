@@ -95,7 +95,7 @@ class ChamberResolverController extends Controller
             'mapperHref'    => '/legislatures',
             'can'           => ['takeOath' => false, 'oathMemberId' => null, 'isMember' => false],
             'empty'         => [
-                'note' => __('No active legislature in your association chain — jurisdictions activate at critical population · CLK-06.'),
+                'note' => __('No active legislature in your association chain — jurisdictions activate at critical population.'),
             ],
         ]);
     }

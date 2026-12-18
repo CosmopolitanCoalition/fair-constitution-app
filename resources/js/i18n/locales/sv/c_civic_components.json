@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} behövs · {pct}%",
   "signature_meter.label": "Signaturer till petition — tröskel {threshold}",
   "signature_meter.signatures": "{count} signaturer",
-  "signature_meter.threshold_note": "tröskel {threshold} = {pct}% av befolkningen · CLK-17",
   "signature_meter.threshold_reached": "Tröskel nådd",
   "stage_bars.empty": "Inget att bygga än — detta fylls i när världen har gränser.",
   "stage_bars.to_review": "{count} att granska",

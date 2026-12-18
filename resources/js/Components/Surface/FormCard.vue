@@ -13,14 +13,14 @@
  *       <Field label="Jurisdiction" :error="form.errors.jurisdiction_id">…</Field>
  *   </FormCard>
  *
- * Renders: Card → h2 with the canonical action name, a readable role and
- * citation line, the default slot (Fields), and a submit
- * Btn bound to the Inertia form's `processing`.
+ * Renders: Card → h2 with the canonical action name, a plain sentence that
+ * says who files it, a folded "Reference" line (form id and citation, for
+ * auditors), the default slot (Fields), and a submit Btn bound to the
+ * Inertia form's `processing`.
  */
 import { computed, onMounted, useId } from 'vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Card from '@/Components/Ui/Card.vue';
-import ReferenceText from '@/Components/Ui/ReferenceText.vue';
 import { useI18n } from 'vue-i18n';
 import { referenceLabel } from '@/lib/referenceLabels.js';
 
@@ -45,6 +45,8 @@ const headingId = useId();
 const { t } = useI18n();
 const roleLabel = (id) => referenceLabel(id, { translate: (key, fallback) => t(key, fallback) });
 const formLabel = computed(() => referenceLabel(props.form.id, { name: props.form.name, translate: (key, fallback) => t(key, fallback) }));
+const whoFiles = computed(() => (props.form.availableTo ?? []).map(roleLabel).join(', '));
+const referenceLine = computed(() => [props.form.id, props.form.citation].filter(Boolean).join(' · '));
 
 /* The canonical form_id rides every submission of this Inertia form.
    transform() merges it at serialization time, so pages keep their useForm
@@ -68,11 +70,13 @@ function onSubmit() {
             </h2>
         </template>
 
-        <p v-if="form.availableTo?.length || form.citation" class="citation" style="margin-block-end: var(--space-3)">
-            <template v-if="form.availableTo?.length">{{ t('c_references.filed_by', 'Filed by') }} {{ form.availableTo.map(roleLabel).join(', ') }}</template>
-            <template v-if="form.availableTo?.length && form.citation"> · </template>
-            <ReferenceText v-if="form.citation">{{ form.citation }}</ReferenceText>
+        <p v-if="whoFiles" class="gloss" style="margin-block-end: var(--space-2)">
+            {{ t('c_references.who_files', 'Who files this: {who}.', { named: { who: whoFiles } }) }}
         </p>
+        <details v-if="referenceLine" class="form-card-ref" style="margin-block-end: var(--space-3)">
+            <summary class="citation">{{ t('c_references.reference', 'Reference') }}</summary>
+            <span class="citation" data-no-i18n>{{ referenceLine }}</span>
+        </details>
 
         <form novalidate @submit.prevent="onSubmit">
             <input type="hidden" name="form_id" :value="form.id" />

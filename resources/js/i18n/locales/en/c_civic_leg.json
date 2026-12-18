@@ -295,7 +295,7 @@
   "ov_no_office_reader": "Complaints cannot be handled until the chamber creates the office by a majority vote. A seated member proposes it.",
   "ov_office_form": "Create the oversight office",
   "ov_nominees": "Staff to nominate (optional)",
-  "ov_nominees_hint": "One account number on each line. Each nominee needs a majority vote of the chamber, and serves 10 years.",
+  "ov_nominees_hint": "Type a name and pick the person. You can pick several. Each nominee needs a majority vote of the chamber, and serves 10 years.",
   "ov_intake_note": "Any resident or member may file a complaint about a serving member. The list of complaints is public.",
   "ov_subject": "Member the complaint is about",
   "ov_choose": "Choose a member",

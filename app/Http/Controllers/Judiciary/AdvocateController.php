@@ -42,19 +42,19 @@ class AdvocateController extends Controller
     {
         return [
             'F-ADV-001' => [
-                'label' => __('Case filing — on behalf of client (F-ADV-001)'),
+                'label' => __('Case filing — on behalf of client'),
                 'hint' => __('Your client retains you; the retainer is recorded with the filing.'),
             ],
             'F-ADV-002' => [
-                'label' => __('Motion filing (F-ADV-002)'),
+                'label' => __('Motion filing'),
                 'hint' => __('Motions are ruled on with written reasons, on the public record.'),
             ],
             'F-ADV-003' => [
-                'label' => __('Evidence submission (F-ADV-003)'),
+                'label' => __('Evidence submission'),
                 'hint' => __('Evidence attaches to the case’s open docket.'),
             ],
             'F-ADV-004' => [
-                'label' => __('Brief / argument filing (F-ADV-004)'),
+                'label' => __('Brief / argument filing'),
                 'hint' => __('Briefs are accepted until deliberation begins.'),
             ],
         ];
@@ -64,11 +64,11 @@ class AdvocateController extends Controller
     private function stateLabels(): array
     {
         return [
-            CourtCase::STATUS_FILED => [__('Filed'), 'neutral', __('Awaiting acceptance and panel assignment (F-JDG-001)')],
-            CourtCase::STATUS_ACCEPTED => [__('Accepted'), 'info', __('Accepted — panel assignment with conflict screening is next (F-JDG-001)')],
-            CourtCase::STATUS_PANELED => [__('Paneled'), 'info', __('Panel seated — motions and evidence accepted (F-ADV-002 / F-ADV-003)')],
-            CourtCase::STATUS_JURY_EMPANELED => [__('Jury selection'), 'info', __('Voir dire under way — challenge motions only (F-ADV-002)')],
-            CourtCase::STATUS_HEARD => [__('Evidence docket'), 'info', __('Evidence docket open — submissions accepted (F-ADV-003)')],
+            CourtCase::STATUS_FILED => [__('Filed'), 'neutral', __('Awaiting acceptance and panel assignment')],
+            CourtCase::STATUS_ACCEPTED => [__('Accepted'), 'info', __('Accepted — panel assignment with conflict screening is next')],
+            CourtCase::STATUS_PANELED => [__('Paneled'), 'info', __('Panel seated — motions and evidence accepted')],
+            CourtCase::STATUS_JURY_EMPANELED => [__('Jury selection'), 'info', __('Voir dire under way — challenge motions only')],
+            CourtCase::STATUS_HEARD => [__('Evidence docket'), 'info', __('Evidence docket open — submissions accepted')],
             CourtCase::STATUS_DELIBERATION => [__('Deliberation'), 'neutral', __('In deliberation — no filings accepted; await judgement')],
             CourtCase::STATUS_DECIDED => [__('Decided'), 'success', __('Judgement entered — opinions and sentencing follow (court action)')],
             CourtCase::STATUS_SENTENCED => [__('Sentenced'), 'success', __('Sentenced — the order is on the public record')],
@@ -94,7 +94,7 @@ class AdvocateController extends Controller
 
         return back()->with(
             'status',
-            __('Registered as an advocate — your R-21 bar record is on file (F-IND-015 · Art. IV §4).')
+            __('Registered as an advocate — your bar record is on file (Art. IV §4).')
         );
     }
 
@@ -126,7 +126,7 @@ class AdvocateController extends Controller
             'composer' => fn () => $this->composerProps(),
             'composer_cases' => Inertia::optional(fn () => $casePage('composer')['cases']->map(fn (CourtCase $case) => [
                 'id' => (string) $case->id, 'title' => $case->title, 'docket_no' => $case->docket_no,
-                'status' => $case->status, 'state' => $this->stateLabels()[$case->status][0] ?? ucfirst((string) $case->status), 'href' => $case->shortPath(), // lane qr-short-links: the short address
+                'status' => $case->status, 'state' => $this->stateLabels()[$case->status][0] ?? \App\Support\StatusWords::word((string) $case->status), 'href' => $case->shortPath(), // lane qr-short-links: the short address
             ])->all()),
             'composer_case_pages' => Inertia::optional(fn () => $casePage('composer')['pagination']),
             'registerTargetId' => $context['targetId'],
@@ -193,13 +193,13 @@ class AdvocateController extends Controller
     {
         return $cases->map(function (CourtCase $case) {
             [$stateLabel, $stateTone, $nextAction] = $this->stateLabels()[$case->status]
-                ?? [ucfirst((string) $case->status), 'neutral', __('Awaiting court action')];
+                ?? [\App\Support\StatusWords::word((string) $case->status), 'neutral', __('Awaiting court action')];
 
             return [
                 'id' => (string) $case->id,
                 'docket_no' => $case->docket_no,
                 'title' => $case->title,
-                'kind' => ucfirst((string) $case->kind),
+                'kind' => __(ucfirst(str_replace('_', ' ', (string) $case->kind))),
                 'court' => $case->judiciary?->court_name ?? '—',
                 'panel' => $this->panelSummary($case),
                 'state' => $stateLabel,

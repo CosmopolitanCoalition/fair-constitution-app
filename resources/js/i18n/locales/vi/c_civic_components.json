@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Cần {threshold} · {pct}%",
   "signature_meter.label": "Chữ ký kiến nghị — ngưỡng {threshold}",
   "signature_meter.signatures": "{count} chữ ký",
-  "signature_meter.threshold_note": "ngưỡng {threshold} = {pct}% dân số · CLK-17",
   "signature_meter.threshold_reached": "Đã đạt ngưỡng",
   "stage_bars.empty": "Chưa có gì để xây dựng — phần này sẽ hiển thị khi thế giới có ranh giới.",
   "stage_bars.to_review": "{count} mục cần xem xét",

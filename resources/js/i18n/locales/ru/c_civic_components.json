@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Требуется {threshold} · {pct}%",
   "signature_meter.label": "Подписи под петицией — порог {threshold}",
   "signature_meter.signatures": "{count} подписей",
-  "signature_meter.threshold_note": "порог {threshold} = {pct}% населения · CLK-17",
   "signature_meter.threshold_reached": "Порог достигнут",
   "stage_bars.empty": "Пока нечего создавать — данные появятся после определения границ мира.",
   "stage_bars.to_review": "{count} на проверку",

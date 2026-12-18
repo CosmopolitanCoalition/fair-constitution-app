@@ -531,10 +531,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "ui.lesson_video_demo_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "ui.minutes": {
     "status": "machine",
     "provider": "ollama"

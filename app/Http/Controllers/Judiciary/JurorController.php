@@ -140,7 +140,7 @@ class JurorController extends Controller
             $request->user() !== null
                 && (string) $summons->user_id === (string) $request->user()->getKey(),
             403,
-            __('You can answer only your own jury screening (R-22 of this summons).')
+            __('You can answer only your own jury screening.')
         );
 
         abort_unless(
@@ -185,8 +185,8 @@ class JurorController extends Controller
         return back()->with(
             'status',
             $flagged
-                ? __('Screening answers recorded — flagged for voir dire review (Art. IV §4 · WF-JUD-04). A panel judge follows up; if a conflict is confirmed you are excused without penalty and the draw selects a replacement.')
-                : __('Screening answers recorded — no conflicts declared (Art. IV §4 · WF-JUD-04). You remain in the panel pool; empanelment is confirmed at voir dire.')
+                ? __('Screening answers recorded — flagged for voir dire review (Art. IV §4). A panel judge follows up; if a conflict is confirmed you are excused without penalty and the draw selects a replacement.')
+                : __('Screening answers recorded — no conflicts declared (Art. IV §4). You remain in the panel pool; empanelment is confirmed at voir dire.')
         );
     }
 

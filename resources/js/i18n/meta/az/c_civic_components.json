@@ -207,10 +207,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "signature_meter.threshold_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "signature_meter.threshold_reached": {
     "status": "machine",
     "provider": "ollama"

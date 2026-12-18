@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} જરૂરી · {pct}%",
   "signature_meter.label": "અરજી સહીઓ — મર્યાદા {threshold}",
   "signature_meter.signatures": "{count} સહીઓ",
-  "signature_meter.threshold_note": "મર્યાદા {threshold} = વસ્તીના {pct}% · CLK-17",
   "signature_meter.threshold_reached": "મર્યાદા પૂર્ણ થઈ",
   "stage_bars.empty": "હજી કંઈ બનાવવાનું નથી — જ્યારે વિશ્વની સીમાઓ નક્કી થશે ત્યારે આ ભરાશે.",
   "stage_bars.to_review": "સમીક્ષા માટે {count}",

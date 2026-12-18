@@ -87,14 +87,27 @@ const leftCaption = computed(() => {
 
 const rightCaption = computed(() => {
     if (props.thresholdClass === 'committee_majority') {
-        return t('c_institution_components.vote_tally.right_committee', 'needs {req} of {serving} — all members, not those present · {basis}', { named: { req: props.requiredYes, serving: props.serving, basis: props.basis } });
+        return t('c_institution_components.vote_tally.right_committee', 'needs {req} of {serving}. Every member counts, not only those present.', { named: { req: props.requiredYes, serving: props.serving } });
     }
     if (isSupermajority.value || props.thresholdClass === 'rcv') {
         /* Display of the server snapshot — the formula gloss is composed
            from snapshotted numbers, never computed here. */
-        return t('c_institution_components.vote_tally.right_supermajority', 'needs ceil({serving} × 2/3) = {req} of {serving} · Art. VII', { named: { serving: props.serving, req: props.requiredYes } });
+        return t('c_institution_components.vote_tally.right_supermajority', 'needs {req} of {serving}. That is two thirds of all serving members.', { named: { serving: props.serving, req: props.requiredYes } });
     }
-    return t('c_institution_components.vote_tally.right_majority', 'needs {req} of {serving} · {basis}', { named: { req: props.requiredYes, serving: props.serving, basis: props.basis } });
+    return t('c_institution_components.vote_tally.right_majority', 'needs {req} of {serving}. That is a majority of all serving members.', { named: { req: props.requiredYes, serving: props.serving } });
+});
+
+/* The folded "Reference" line for auditors: the rule's citation and formula. */
+const referenceLine = computed(() => {
+    if (props.mode === 'bicameral') return combinedCitation.value;
+    const parts = [];
+    if (isSupermajority.value || props.thresholdClass === 'rcv') {
+        parts.push(`ceil(${props.serving} × 2/3) = ${props.requiredYes}`, 'Art. VII');
+    } else if (props.basis) {
+        parts.push(props.basis);
+    }
+    if (props.outcome === 'tied_broken' || props.speakerTiebreak) parts.push('F-SPK-004 · Art. II §3');
+    return parts.join(' · ');
 });
 
 const outcomeBadge = computed(() => {
@@ -114,8 +127,8 @@ const outcomeBadge = computed(() => {
 
 const tiebreakLine = computed(() => {
     if (props.outcome !== 'tied_broken' && !props.speakerTiebreak) return null;
-    /* The mockup record: "4–4 → Speaker broke the tie (F-SPK-004)". */
-    return `${yes.value - 1}–${no.value} → Speaker broke the tie · F-SPK-004 · Art. II §3 (Tie-Breaking Vote)`;
+    /* The tie before the Speaker's vote, in a plain sentence. The form id sits in the Reference line. */
+    return t('c_institution_components.vote_tally.tiebreak_line', 'The vote was tied {yes}–{no}. The Speaker broke the tie.', { named: { yes: yes.value - 1, no: no.value } });
 });
 
 /* -------------------------------------------------------- bicameral ---- */
@@ -162,9 +175,9 @@ function kindAgreement(kind) {
 
 function kindRightCaption(kind) {
     if (isSupermajority.value) {
-        return t('c_institution_components.vote_tally.kind_right_supermajority', 'needs ceil({serving} × 2/3) = {req} · Art. V §3 · ledger #q7', { named: { serving: kind.serving, req: kind.requiredYes } });
+        return t('c_institution_components.vote_tally.kind_right_supermajority', 'needs {req}. That is two thirds of all serving members of this kind.', { named: { serving: kind.serving, req: kind.requiredYes } });
     }
-    return t('c_institution_components.vote_tally.kind_right_majority', 'needs {req} · Art. V §3 · ledger #q7', { named: { req: kind.requiredYes } });
+    return t('c_institution_components.vote_tally.kind_right_majority', 'needs {req}. That is a majority of all serving members of this kind.', { named: { req: kind.requiredYes } });
 }
 
 /* ---------------------------------------------------------- casting ---- */
@@ -205,7 +218,7 @@ function cast(value) {
 
             <div class="cluster">
                 <StatusBadge :tone="outcomeBadge.tone" :icon="outcomeBadge.icon">{{ outcomeBadge.text }}</StatusBadge>
-                <span v-if="tiebreakLine" class="citation" data-no-i18n>{{ tiebreakLine }}</span>
+                <span v-if="tiebreakLine" class="gloss">{{ tiebreakLine }}</span>
             </div>
         </template>
 
@@ -258,9 +271,13 @@ function cast(value) {
 
             <Banner v-if="combined" :tone="combined.tone" :icon="combined.icon" role="status" :title="combined.title">
                 {{ combined.body }}
-                <span class="citation" data-no-i18n>{{ combinedCitation }}</span>
             </Banner>
         </template>
+
+        <details v-if="referenceLine" class="tally-ref">
+            <summary class="citation">{{ t('c_institution_components.vote_tally.reference', 'Reference') }}</summary>
+            <span class="citation" data-no-i18n>{{ referenceLine }}</span>
+        </details>
 
         <!-- ================================================= CASTING ==== -->
         <div v-if="canCast && outcome === 'pending'" class="stack" style="gap: var(--space-2)">

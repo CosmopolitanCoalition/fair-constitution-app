@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "ត្រូវការ {threshold} · {pct}%",
   "signature_meter.label": "ហត្ថលេខាលើញត្តិ — កម្រិតកំណត់ {threshold}",
   "signature_meter.signatures": "ហត្ថលេខា {count}",
-  "signature_meter.threshold_note": "កម្រិតកំណត់ {threshold} = {pct}% នៃចំនួនប្រជាជន · CLK-17",
   "signature_meter.threshold_reached": "ដល់កម្រិតកំណត់ហើយ",
   "stage_bars.empty": "មិនទាន់មានអ្វីត្រូវបង្កើតនៅឡើយទេ — ផ្នែកនេះនឹងបំពេញនៅពេលពិភពលោកមានព្រំដែន។",
   "stage_bars.to_review": "ត្រូវពិនិត្យ {count}",

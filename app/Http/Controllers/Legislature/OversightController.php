@@ -138,6 +138,8 @@ class OversightController extends Controller
                 'createOffice' => "/legislatures/{$legislature->id}/admin-office", // NOT YET REGISTERED (reported)
                 'proceedings'  => "/legislatures/{$legislature->id}/removal-proceedings",
                 'vacancies'    => "/legislatures/{$legislature->id}/vacancies",
+                // The people search of the staff nomination field: residents of the chamber's place.
+                'nomineeSearch' => "/nominations/{$legislature->jurisdiction_id}/people",
             ],
         ]);
     }
@@ -166,7 +168,7 @@ class OversightController extends Controller
 
         if ($office === null) {
             return back()->withErrors([
-                'constitution' => __('No administrative office exists — the chamber creates one by majority act (F-LEG-013) before intake can docket (Art. II §2).'),
+                'constitution' => __('No administrative office exists — the chamber creates one by majority act before intake can docket (Art. II §2).'),
             ]);
         }
 
@@ -187,7 +189,7 @@ class OversightController extends Controller
 
         return back()->with(
             'status',
-            __('Complaint docketed as :code — intake is open to any resident; the docket is public (I-ADM).', ['code' => $investigation->code])
+            __('Complaint docketed as :code — intake is open to any resident; the docket is public.', ['code' => $investigation->code])
         );
     }
 
@@ -202,7 +204,7 @@ class OversightController extends Controller
      */
     public function referInvestigation(Request $request, MisconductInvestigation $investigation): RedirectResponse
     {
-        abort_unless($this->isAdminStaff($request->user()), 403, __('Investigations are run by administrative-office staff (R-29).'));
+        abort_unless($this->isAdminStaff($request->user()), 403, __('Investigations are run by administrative-office staff.'));
 
         if ((string) $request->input('action', 'findings') === 'investigate') {
             if ($investigation->status !== MisconductInvestigation::STATUS_INTAKE) {
@@ -229,7 +231,7 @@ class OversightController extends Controller
                 );
             });
 
-            return back()->with('status', __('Investigation :code is now investigating (I-ADM).', ['code' => $investigation->code]));
+            return back()->with('status', __('Investigation :code is now investigating.', ['code' => $investigation->code]));
         }
 
         $validated = $request->validate([
@@ -246,7 +248,7 @@ class OversightController extends Controller
         );
 
         return back()->with('status', $investigation->status === MisconductInvestigation::STATUS_REFERRED
-            ? __('Findings published — :code referred to a removal proceeding (F-SPK-007 designates the presider next).', ['code' => $investigation->code])
+            ? __('Findings published. :code is referred to a removal proceeding. The presider is designated next.', ['code' => $investigation->code])
             : __('Findings published — :code closed with no finding; the record stands.', ['code' => $investigation->code]));
     }
 
@@ -266,7 +268,7 @@ class OversightController extends Controller
 
         return back()->with(
             'status',
-            __('Administrative office creation act filed (F-LEG-013) — majority vote open; staff nominees follow the appointment-consent pipeline.')
+            __('Administrative office creation act filed — majority vote open; staff nominees follow the appointment-consent pipeline.')
         );
     }
 
@@ -298,7 +300,7 @@ class OversightController extends Controller
                     'presider_member_id' => $validated['presider_member_id'],
                 ]);
 
-                return back()->with('status', __('Presider designated (F-SPK-007) — the engine blocks the subject from presiding.'));
+                return back()->with('status', __('Presider designated — the engine blocks the subject from presiding.'));
 
             case 'open_vote':
                 $validated = $request->validate(['proceeding_id' => ['required', 'uuid']]);
@@ -311,7 +313,7 @@ class OversightController extends Controller
 
                 return back()->with(
                     'status',
-                    __('Removal vote opened (F-LEG-022) — supermajority of ALL serving; vacancies stay in the denominator (Art. VII).')
+                    __('Removal vote opened — supermajority of ALL serving; vacancies stay in the denominator (Art. VII).')
                 );
 
             case 'cast':
@@ -328,7 +330,7 @@ class OversightController extends Controller
                     'explanation'     => $validated['explanation'] ?? null,
                 ]);
 
-                return back()->with('status', __('Removal vote cast recorded (F-LEG-022) — published with your name · Art. II §2.'));
+                return back()->with('status', __('Removal vote cast recorded — published with your name · Art. II §2.'));
         }
 
         $validated = $request->validate([
@@ -346,7 +348,7 @@ class OversightController extends Controller
 
         return back()->with(
             'status',
-            __('Removal proceeding opened (F-SPK-007) — the Speaker presides, never over their own case (Art. II §3).')
+            __('Removal proceeding opened — the Speaker presides, never over their own case (Art. II §3).')
         );
     }
 
@@ -374,7 +376,7 @@ class OversightController extends Controller
 
         return back()->with(
             'status',
-            __('Vacancy declared (F-LEG-036) — countback queued (Art. II §5 → WF-ELE-03).')
+            __('Vacancy declared — countback queued (Art. II §5).')
             . ($vacancyId !== null ? __(' Track it at /vacancies/:id.', ['id' => $vacancyId]) : '')
         );
     }

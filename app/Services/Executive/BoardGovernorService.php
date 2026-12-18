@@ -76,7 +76,7 @@ class BoardGovernorService
         if ((string) $nominator->executive_id !== (string) $department->executive_id
             || $nominator->status !== ExecutiveMember::STATUS_SEATED || $nominator->role !== ExecutiveMember::ROLE_PRINCIPAL) {
             throw new ConstitutionalViolation(
-                __('F-EXE-001 is filed by a seated principal of the OVERSEEING executive (R-14/15/16).'),
+                __('A nomination is filed by a seated principal of the overseeing executive.'),
                 'Art. III §4'
             );
         }
@@ -378,7 +378,7 @@ class BoardGovernorService
         if ((string) $requester->executive_id !== $overseeingExecutiveId
             || $requester->status !== ExecutiveMember::STATUS_SEATED || $requester->role !== ExecutiveMember::ROLE_PRINCIPAL) {
             throw new ConstitutionalViolation(
-                __('F-EXE-003 is filed by a seated principal of the OVERSEEING executive (good-faith finding).'),
+                __('A removal request is filed by a seated principal of the overseeing executive (good-faith finding).'),
                 'Art. III §4'
             );
         }
@@ -625,7 +625,7 @@ class BoardGovernorService
     private function assertNomineeAssociation(string $userId, string $jurisdictionId): void
     {
         if (! Str::isUuid($userId)) {
-            throw new ConstitutionalViolation(__('F-EXE-001 names an existing nominee.'), 'Art. I');
+            throw new ConstitutionalViolation(__('The nomination names a person who has an account.'), 'Art. I');
         }
         $associated = DB::table('residency_confirmations')
             ->where('user_id', $userId)
@@ -635,7 +635,7 @@ class BoardGovernorService
 
         if (! $associated || ! User::query()->whereKey($userId)->exists()) {
             throw new ConstitutionalViolation(
-                __('F-EXE-001 nominee holds no active association with the jurisdiction — association is the ONLY eligibility check (Art. I; neutrality is a duty of office).'),
+                __('The nominee holds no active association with the jurisdiction. Association is the only eligibility check (Art. I; neutrality is a duty of office).'),
                 'Art. I'
             );
         }

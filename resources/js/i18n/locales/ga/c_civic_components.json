@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} uait · {pct}%",
   "signature_meter.label": "Sínithe achainí — riocht {threshold}",
   "signature_meter.signatures": "{count} sínithe",
-  "signature_meter.threshold_note": "riocht {threshold} = {pct}% den phobal · CLK-17",
   "signature_meter.threshold_reached": "Sroichte an riocht",
   "stage_bars.empty": "Níl aon rud le tógáil fós — líonfar é seo nuair a bheidh teorainneacha ag an domhan.",
   "stage_bars.to_review": "{count} le déanú athbhreithne",

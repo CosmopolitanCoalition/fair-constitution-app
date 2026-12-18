@@ -185,7 +185,7 @@ class CommitteeController extends Controller
 
         return back()->with(
             'status',
-            __("Committee creation act filed (F-LEG-009) — the supermajority vote is open; the committee exists only on adoption · Art. II §4.")
+            __("Committee creation act filed — the supermajority vote is open; the committee exists only on adoption · Art. II §4.")
         );
     }
 
@@ -205,7 +205,7 @@ class CommitteeController extends Controller
 
         return back()->with(
             'status',
-            __('Committee preferences recorded (F-LEG-010) — input to the assignment algorithm; re-submittable until a run consumes them.')
+            __('Committee preferences recorded — input to the assignment algorithm; re-submittable until a run consumes them.')
         );
     }
 
@@ -254,7 +254,7 @@ class CommitteeController extends Controller
 
         return back()->with(
             'status',
-            __('Assignment run complete (F-SPK-005) — :placements placement(s), :contests contested seat(s) resolved by normalized vote share (ledger #q2).', ['placements' => $placements, 'contests' => $contests])
+            __('Assignment run complete — :placements placement(s), :contests contested seat(s) resolved by normalized vote share.', ['placements' => $placements, 'contests' => $contests])
         );
     }
 
@@ -269,7 +269,7 @@ class CommitteeController extends Controller
 
         return back()->with(
             'status',
-            __('Chair balloting opened for :name — whole-legislature ranked-choice vote (F-LEG-011); candidates are the committee\'s seated members.', ['name' => $committee->name])
+            __('Chair balloting opened for :name — whole-legislature ranked-choice vote; candidates are the committee\'s seated members.', ['name' => $committee->name])
         );
     }
 
@@ -392,7 +392,7 @@ class CommitteeController extends Controller
             'chair_unavailable' => (bool) ($validated['chair_unavailable'] ?? false),
         ]);
 
-        return back()->with('status', __('Committee meeting called (F-CHR-001).'));
+        return back()->with('status', __('Committee meeting called.'));
     }
 
     /** F-CHR-002 — Committee Agenda Setting. */
@@ -411,7 +411,7 @@ class CommitteeController extends Controller
             'chair_unavailable' => (bool) ($validated['chair_unavailable'] ?? false),
         ]);
 
-        return back()->with('status', __('Meeting agenda set (F-CHR-002).'));
+        return back()->with('status', __('Meeting agenda set.'));
     }
 
     /** F-CHR-005 — Committee Meeting Open (gavel in; scheduled → open). */
@@ -427,7 +427,7 @@ class CommitteeController extends Controller
             'chair_unavailable' => (bool) ($validated['chair_unavailable'] ?? false),
         ]);
 
-        return back()->with('status', __('Committee meeting opened (F-CHR-005) — the hearing floor is live.'));
+        return back()->with('status', __('Committee meeting opened — the hearing floor is live.'));
     }
 
     /** F-CHR-006 — Committee Meeting Adjournment + Minutes (open → adjourned). */
@@ -447,7 +447,7 @@ class CommitteeController extends Controller
             'chair_unavailable' => (bool) ($validated['chair_unavailable'] ?? false),
         ]);
 
-        return back()->with('status', __('Committee meeting adjourned (F-CHR-006) — minutes sealed into the public record.'));
+        return back()->with('status', __('Committee meeting adjourned — minutes sealed into the public record.'));
     }
 
     /**
@@ -464,7 +464,7 @@ class CommitteeController extends Controller
 
         return back()->with(
             'status',
-            __('Bill referred to the floor (F-CHR-003) — the floor vote is open at the act\'s threshold class.')
+            __('Bill referred to the floor — the floor vote is open at the act\'s threshold class.')
         );
     }
 
@@ -487,7 +487,7 @@ class CommitteeController extends Controller
             'chair_unavailable' => (bool) ($validated['chair_unavailable'] ?? false),
         ]);
 
-        return back()->with('status', __('Committee report filed (F-CHR-004) — sealed into the public record (WF-SYS-03).'));
+        return back()->with('status', __('Committee report filed — sealed into the public record.'));
     }
 
     /**
@@ -526,7 +526,7 @@ class CommitteeController extends Controller
             );
         });
 
-        return back()->with('status', __('Testimony entered verbatim into the immutable public record · WF-LEG-08 · WF-SYS-03.'));
+        return back()->with('status', __('Testimony entered verbatim into the immutable public record.'));
     }
 
     // =========================================================================
@@ -692,7 +692,7 @@ class CommitteeController extends Controller
             'extras'          => $extras,
             'share_formula'   => $m > 0
                 ? ($extras > 0
-                    ? __(':p committee seat(s) ÷ :m serving member(s) = :base placement(s) each + :extras extra to the highest normalized vote share (ledger #q2)', ['p' => $p, 'm' => $m, 'base' => $base, 'extras' => $extras])
+                    ? __(':p committee seat(s) ÷ :m serving member(s) = :base placement(s) each + :extras extra to the highest normalized vote share', ['p' => $p, 'm' => $m, 'base' => $base, 'extras' => $extras])
                     : __(':p committee seat(s) ÷ :m serving member(s) = :base placement(s) each', ['p' => $p, 'm' => $m, 'base' => $base]))
                 : '—',
         ];

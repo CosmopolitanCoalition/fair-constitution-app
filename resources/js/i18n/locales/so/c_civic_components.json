@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} ayaa loo baahan yahay · {pct}%",
   "signature_meter.label": "Saxiixyada codsiga — xadka {threshold}",
   "signature_meter.signatures": "{count} saxiix",
-  "signature_meter.threshold_note": "xadka {threshold} = {pct}% ee dadweynaha · CLK-17",
   "signature_meter.threshold_reached": "Xadkii waa la gaaray",
   "stage_bars.empty": "Wali wax la dhiso ma jiraan — tani waxay buuxsamaysaa marka dunidu xuduud yeelato.",
   "stage_bars.to_review": "{count} oo dib loo eegayo",

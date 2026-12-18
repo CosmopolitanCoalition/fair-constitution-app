@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} প্রয়োজন · {pct}%",
   "signature_meter.label": "আবেদন স্বাক্ষর — সীমা {threshold}",
   "signature_meter.signatures": "{count} স্বাক্ষর",
-  "signature_meter.threshold_note": "সীমা {threshold} = জনসংখ্যার {pct}% · CLK-17",
   "signature_meter.threshold_reached": "সীমা পূর্ণ হয়েছে",
   "stage_bars.empty": "এখনই তৈরি করার কিছু নেই — বিশ্বের সীমানা নির্ধারিত হলে এটি পূর্ণ হবে।",
   "stage_bars.to_review": "{count}টি পর্যালোচনা করতে হবে",

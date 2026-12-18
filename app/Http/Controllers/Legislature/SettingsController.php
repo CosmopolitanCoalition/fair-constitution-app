@@ -97,25 +97,25 @@ class SettingsController extends Controller
     private function meta(): array
     {
         return [
-        'election_interval_months'          => __('5-year default · CLK-01'),
+        'election_interval_months'          => __('5-year default'),
         'voting_method'                     => __('PR-STV with Droop quota'),
-        'legislature_min_seats'             => __('floor 5 · CLK-08'),
-        'legislature_max_seats'             => __('ceiling 9 — mandatory subdivision above · CLK-07'),
-        'special_election_min_days'         => __('CLK-04'),
-        'special_election_max_days'         => __('CLK-04'),
+        'legislature_min_seats'             => __('floor 5'),
+        'legislature_max_seats'             => __('ceiling 9 — mandatory subdivision above'),
+        'special_election_min_days'         => __('the special-election window'),
+        'special_election_max_days'         => __('the special-election window'),
         'supermajority_numerator'           => __('with denominator: the supermajority fraction'),
         'supermajority_denominator'         => __('ceil(serving × n/d) of all serving'),
-        'max_days_between_meetings'         => __('CLK-02'),
-        'emergency_powers_max_days'         => __('CLK-03'),
-        'civil_appointment_years'           => __('CLK-09'),
-        'judicial_appointment_years'        => __('CLK-09 · lockstep'),
-        'residency_confirmation_days'       => __('CLK-05 threshold'),
-        'initiative_petition_threshold_pct' => __('% of jurisdiction population · CLK-17'),
+        'max_days_between_meetings'         => __('longest gap between meetings'),
+        'emergency_powers_max_days'         => __('hardened ceiling of 90 days'),
+        'civil_appointment_years'           => __('appointment term length'),
+        'judicial_appointment_years'        => __('in lockstep with civil appointments'),
+        'residency_confirmation_days'       => __('days of presence that confirm residency'),
+        'initiative_petition_threshold_pct' => __('% of jurisdiction population'),
         'judiciary_is_elected'              => __('appointed is the default'),
-        'worker_rep_min_employees'          => __('first worker board seat · CLK-13'),
-        'worker_rep_parity_employees'       => __('worker/shareholder parity · CLK-14'),
+        'worker_rep_min_employees'          => __('first worker board seat'),
+        'worker_rep_parity_employees'       => __('worker/shareholder parity'),
         'type_b_seats_per_child'            => __('equal seats per constituent · the Type B ladder starts here'),
-        'critical_population_threshold'     => __('residents that boot a place · CLK-06'),
+        'critical_population_threshold'     => __('residents that boot a place'),
         'activation_tier_enabled'           => __('activation curve on (1) or off (0)'),
         'activation_tier_k'                 => __('activation curve k · threshold = clamp(ceil(k · P^(1/exponent)), floor, cap)'),
         'activation_tier_exponent'          => __('activation curve exponent'),
@@ -206,7 +206,7 @@ class SettingsController extends Controller
                 return back()->withErrors(['constitution' => $violation->getMessage().' ('.$violation->citation.')']);
             }
 
-            return back()->with('status', __('The age of majority act is filed (F-LEG-047). It takes effect only when the chamber adopts it.'));
+            return back()->with('status', __('The age of majority act is filed. It takes effect only when the chamber adopts it.'));
         }
 
         try {
@@ -226,7 +226,7 @@ class SettingsController extends Controller
 
         return back()->with(
             'status',
-            __('Amendment bill introduced (F-LEG-031) for :key — it takes effect only when the chamber enacts it at a peg-quorum floor vote. Track it on the amendments ledger.', ['key' => $validated['setting_key']]),
+            __('Amendment bill introduced for :key — it takes effect only when the chamber enacts it at a peg-quorum floor vote. Track it on the amendments ledger.', ['key' => $validated['setting_key']]),
         );
     }
 

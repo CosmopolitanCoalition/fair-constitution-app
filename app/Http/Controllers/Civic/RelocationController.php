@@ -114,7 +114,7 @@ class RelocationController extends Controller
 
         return back()->with(
             'status',
-            __('Marked as travel — nothing changes. Your residency and every association in your chain stay active; the system only asks again if a new sustained pattern forms (Art. V §1 · CLK-05).')
+            __('Marked as travel — nothing changes. Your residency and every association in your chain stay active; the system only asks again if a new sustained pattern forms (Art. V §1).')
         );
     }
 

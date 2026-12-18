@@ -147,6 +147,8 @@ class DepartmentController extends Controller
                 'nominate' => $viewerIsMember && $this->hasVacantGovernorSeat($board),
                 'requestRemoval' => $viewerIsMember,
             ],
+            // The people search of the nomination form: residents of the department's place.
+            'nomineeSearchUrl' => $department->jurisdiction_id !== null ? '/nominations/'.$department->jurisdiction_id.'/people' : null,
         ]);
     }
 
@@ -167,7 +169,7 @@ class DepartmentController extends Controller
 
         return back()->with(
             'status',
-            __('Governor nominated (F-EXE-001) — the dossier is published and the F-LEG-020 consent vote is open in the legislature (majority of all serving).')
+            __('Governor nominated — the dossier is published and the consent vote is open in the legislature (majority of all serving).')
         );
     }
 
@@ -182,7 +184,7 @@ class DepartmentController extends Controller
 
         return back()->with(
             'status',
-            __('Removal requested (F-EXE-003) — grounds published; the legislature decides by ordinary majority of all serving (hiring and firing — never the supermajority machinery).')
+            __('Removal requested — grounds published; the legislature decides by ordinary majority of all serving (hiring and firing — never the supermajority machinery).')
         );
     }
 
@@ -602,14 +604,14 @@ class DepartmentController extends Controller
             || ($vote !== null && $vote->status === ChamberVote::STATUS_CLOSED && $vote->outcome === ChamberVote::OUTCOME_ADOPTED);
 
         return [
-            ['label' => __('Nomination dossier · F-EXE-001'), 'icon' => 'file-text', 'state' => 'done'],
+            ['label' => __('Nomination dossier'), 'icon' => 'file-text', 'state' => 'done'],
             [
-                'label' => __('Consent vote · F-LEG-020'),
+                'label' => __('Consent vote'),
                 'icon' => 'landmark',
                 'state' => $consented ? 'done' : ($vote !== null && $vote->status === ChamberVote::STATUS_OPEN ? 'active' : 'pending'),
             ],
             [
-                'label' => __('Seated · R-18'),
+                'label' => __('Seated'),
                 'icon' => 'check',
                 'state' => $seated ? 'done' : ($consented ? 'active' : 'pending'),
             ],

@@ -542,7 +542,7 @@ class ReferendumService
     {
         if ($law->origin !== Law::ORIGIN_REFERENDUM) {
             throw new ConstitutionalViolation(
-                __('F-LEG-034 modifies referendum-passed acts only — other laws amend through the bill path.'),
+                __('Only an act passed by referendum changes this way. Other laws are amended through a bill.'),
                 'Art. II §6'
             );
         }

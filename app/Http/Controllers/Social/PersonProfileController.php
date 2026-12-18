@@ -458,7 +458,7 @@ class PersonProfileController extends Controller
                 'election_id' => (string) $c->election_id,
                 'race_label' => $c->race !== null
                     ? ElectionController::raceLabel($c->race)
-                    : ($c->election?->jurisdiction?->name ?? 'Awaiting race binding (F-ELB-002)'),
+                    : ($c->election?->jurisdiction?->name ?? __('Awaiting race binding')),
                 'status' => $c->status,
             ])
             ->values()

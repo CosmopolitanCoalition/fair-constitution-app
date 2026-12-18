@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Necessari {threshold} · {pct}%",
   "signature_meter.label": "Firme della petizione — soglia {threshold}",
   "signature_meter.signatures": "{count} firme",
-  "signature_meter.threshold_note": "soglia {threshold} = {pct}% della popolazione · CLK-17",
   "signature_meter.threshold_reached": "Soglia raggiunta",
   "stage_bars.empty": "Nulla da costruire: i dati appariranno una volta definiti i confini del mondo.",
   "stage_bars.to_review": "{count} da revisionare",

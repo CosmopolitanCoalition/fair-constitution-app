@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} தேவை · {pct}%",
   "signature_meter.label": "மனு கையொப்பங்கள் — வரம்பு {threshold}",
   "signature_meter.signatures": "{count} கையொப்பங்கள்",
-  "signature_meter.threshold_note": "வரம்பு {threshold} = மக்கள் தொகையில் {pct}% · CLK-17",
   "signature_meter.threshold_reached": "வரம்பு எட்டப்பட்டது",
   "stage_bars.empty": "இன்னும் உருவாக்க எதுவுமில்லை — உலகிற்கு எல்லைகள் வந்தவுடன் இது நிரப்பப்படும்.",
   "stage_bars.to_review": "ஆய்வு செய்ய {count}",

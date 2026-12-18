@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} nødvendige · {pct}%",
   "signature_meter.label": "Underskrifter til andragende — tærskel {threshold}",
   "signature_meter.signatures": "{count} underskrifter",
-  "signature_meter.threshold_note": "tærskel {threshold} = {pct}% af befolkningen · CLK-17",
   "signature_meter.threshold_reached": "Tærskel nået",
   "stage_bars.empty": "Intet at bygge endnu — dette udfyldes, når verden har grænser.",
   "stage_bars.to_review": "{count} til gennemsyn",

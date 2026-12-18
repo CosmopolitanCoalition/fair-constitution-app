@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} ആവശ്യമാണ് · {pct}%",
   "signature_meter.label": "ഹർജി ഒപ്പുകൾ — പരിധി {threshold}",
   "signature_meter.signatures": "{count} ഒപ്പുകൾ",
-  "signature_meter.threshold_note": "പരിധി {threshold} = ജനസംഖ്യയുടെ {pct}% · CLK-17",
   "signature_meter.threshold_reached": "പരിധിയിലെത്തി",
   "stage_bars.empty": "ഇതുവരെ നിർമ്മിക്കാൻ ഒന്നുമില്ല — ലോകത്തിന് അതിരുകൾ ലഭിക്കുമ്പോൾ ഇത് പൂരിപ്പിക്കും.",
   "stage_bars.to_review": "പരിശോധിക്കാൻ {count}",

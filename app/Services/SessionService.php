@@ -181,7 +181,7 @@ class SessionService
     {
         if ($session->status !== LegislatureSession::STATUS_FAILED_QUORUM) {
             throw new ConstitutionalViolation(
-                __('Attendance compulsion follows a failed quorum count (WF-LEG-20).'),
+                __('Attendance compulsion follows a failed quorum count.'),
                 'Art. II §2'
             );
         }

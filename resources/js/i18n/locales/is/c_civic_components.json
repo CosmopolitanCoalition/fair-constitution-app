@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} vantar · {pct}%",
   "signature_meter.label": "Undirritanir á áskorun — mörk {threshold}",
   "signature_meter.signatures": "{count} undirritanir",
-  "signature_meter.threshold_note": "mörk {threshold} = {pct}% af íbúafjölda · CLK-17",
   "signature_meter.threshold_reached": "Mörkum náð",
   "stage_bars.empty": "Ekkert til að byggja enn — þetta fyllist þegar heimurinn hefur landamæri.",
   "stage_bars.to_review": "{count} til að yfirfara",

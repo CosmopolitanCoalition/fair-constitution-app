@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "ຕ້ອງການ {threshold} · {pct}%",
   "signature_meter.label": "ລາຍເຊັນຄຳຮ້ອງ — ເກນ {threshold}",
   "signature_meter.signatures": "ລາຍເຊັນ {count}",
-  "signature_meter.threshold_note": "ເກນ {threshold} = {pct}% ຂອງປະຊາກອນ · CLK-17",
   "signature_meter.threshold_reached": "ຮອດເກນທີ່ກຳນົດ",
   "stage_bars.empty": "ຍັງບໍ່ມີສິ່ງທີ່ຈະສ້າງ — ຂໍ້ມູນນີ້ຈະປາກົດຂຶ້ນເມື່ອໂລກມີຂອບເຂດ.",
   "stage_bars.to_review": "ລໍຖ້າການກວດສອບ {count}",

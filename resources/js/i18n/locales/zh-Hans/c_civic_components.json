@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "需要 {threshold} · {pct}%",
   "signature_meter.label": "请愿签名 — 门槛 {threshold}",
   "signature_meter.signatures": "{count} 个签名",
-  "signature_meter.threshold_note": "门槛 {threshold} = 人口的 {pct}% · CLK-17",
   "signature_meter.threshold_reached": "已达门槛",
   "stage_bars.empty": "尚无构建内容 — 世界划定边界后将填充此处。",
   "stage_bars.to_review": "待审核 {count}",

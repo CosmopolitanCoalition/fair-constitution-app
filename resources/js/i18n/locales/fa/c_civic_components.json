@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} مورد نیاز · {pct}%",
   "signature_meter.label": "امضاهای طومار — حد نصاب {threshold}",
   "signature_meter.signatures": "{count} امضا",
-  "signature_meter.threshold_note": "حد نصاب {threshold} = {pct}% از جمعیت · CLK-17",
   "signature_meter.threshold_reached": "حد نصاب تکمیل شد",
   "stage_bars.empty": "هنوز چیزی برای ساخت وجود ندارد — این بخش پس از تعیین مرزهای جهان پر می‌شود.",
   "stage_bars.to_review": "{count} مورد برای بررسی",

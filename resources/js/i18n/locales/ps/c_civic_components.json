@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} اړین دي · {pct}%",
   "signature_meter.label": "د غوښتنلیک لاسخونو حد {threshold}",
   "signature_meter.signatures": "{count} لاسخونه",
-  "signature_meter.threshold_note": "حد {threshold} = د نفوس {pct}% · CLK-17",
   "signature_meter.threshold_reached": "حد ته ورسېد",
   "stage_bars.empty": "تر اوسه د جوړولو لپاره هیڅ نشته — دا به هغه وخت ډک شي کله چې نړۍ سرحدونه ولري.",
   "stage_bars.to_review": "د بیاکتنې لپاره {count}",

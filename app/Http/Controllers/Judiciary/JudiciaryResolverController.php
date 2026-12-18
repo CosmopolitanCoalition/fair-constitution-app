@@ -48,7 +48,7 @@ class JudiciaryResolverController extends Controller
         if ($judiciaryId === null) {
             return redirect('/civic')->with(
                 'status',
-                __('No court in your association chain yet — judiciaries form when a legislature creates one · F-LEG-017.')
+                __('No court in your association chain yet — judiciaries form when a legislature creates one.')
             );
         }
 
@@ -78,7 +78,7 @@ class JudiciaryResolverController extends Controller
 
         return redirect('/judiciary/docket')->with(
             'status',
-            __('You have no active jury summons — jurors are drawn per case from the residency pool (F-JDG-002).')
+            __('You have no active jury summons — jurors are drawn per case from the residency pool.')
         );
     }
 

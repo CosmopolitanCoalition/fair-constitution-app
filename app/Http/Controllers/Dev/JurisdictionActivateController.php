@@ -70,7 +70,7 @@ class JurisdictionActivateController extends Controller
 
             $activation->activate($jur);
 
-            return back()->with('status', "Activated {$jur->name} — the WF-JUR-01 pipeline ran.");
+            return back()->with('status', __('Activated :name. The activation steps ran.', ['name' => $jur->name]));
         } catch (RuntimeException $e) {
             return back()->withErrors(['activate' => $e->getMessage()]);
         }
