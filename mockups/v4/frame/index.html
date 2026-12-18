@@ -463,7 +463,11 @@ svg.i { width:1.25em; height:1.25em; flex:none; fill:none; stroke:currentColor; 
   .device *, .device *::before, .device *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
   .orb[data-state="listening"] .ring { border-width:4px; }
   .confirm .timer { display:none; }
+  #stage.arrive { animation:none; }
 }
+/* Arriving from the first start: a short fade in. */
+#stage.arrive { animation:arrive .5s cubic-bezier(0,0,.2,1); }
+@keyframes arrive { from { opacity:0; } }
 
 /* =========================================================================
    Reviewer bar (not part of the product)
@@ -1363,6 +1367,15 @@ document.addEventListener('keydown', e => {
    Reviewer bar: screen class, colours, text size, person, assistant
    ====================================================================== */
 const R = { screen:'auto', theme:'dark', text:'m' };
+/* The first start hands over its choices in the address: ?theme=dark|light|cb-dark|cb-light|hc&text=s|m|l|xl&from=first-start */
+(function () {
+  try {
+    const q = new URLSearchParams(location.search);
+    if (['dark', 'light', 'cb-dark', 'cb-light', 'hc'].includes(q.get('theme'))) R.theme = q.get('theme');
+    if (['s', 'm', 'l', 'xl'].includes(q.get('text'))) R.text = q.get('text');
+    if (q.get('from') === 'first-start') document.getElementById('stage').classList.add('arrive');
+  } catch (e) { /* an old browser keeps the defaults */ }
+})();
 const SIZES = { touch:[1024, 600], monitor:[1920, 1080], tv:[1920, 1080], phone:[390, 844] };
 function detect() {
   const w = innerWidth, h = innerHeight;
