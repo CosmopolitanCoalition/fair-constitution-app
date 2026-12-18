@@ -229,7 +229,7 @@ class RecordTranslationTest extends TestCase
         $this->assertSame(0, $result['filled']);
         $this->assertSame(2, $this->pending('es'));
         $catalog = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_personal.json')), true);
-        $this->assertSame('Public records are shown in the language they were written in. This node does not translate them yet.', $catalog['rtr_promise_none']);
+        $this->assertSame('Public records are shown in the language they were written in. This box does not translate them yet.', $catalog['rtr_promise_none']);
         foreach (['js/Pages/Auth/Register.vue', 'js/Pages/Civic/MyRecord.vue'] as $page) {
             $this->assertStringNotContainsString('Records are translated per your selection', (string) file_get_contents(resource_path($page)));
         }

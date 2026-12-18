@@ -587,7 +587,7 @@
   "residency.address_label": "Or type your address",
   "residency.address_check": "Check address",
   "residency.address_checking": "Checking…",
-  "residency.address_privacy": "The address is sent to the lookup service this node uses. It is not stored here. Only the point is kept.",
+  "residency.address_privacy": "The address is sent to the lookup service this box uses. It is not stored here. Only the point is kept.",
   "residency.address_none": "No place matches that address. Check the spelling, or click your home on the map.",
   "residency.address_failed": "The address could not be checked."
 }

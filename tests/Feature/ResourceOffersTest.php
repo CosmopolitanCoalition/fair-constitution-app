@@ -147,7 +147,7 @@ class ResourceOffersTest extends TestCase
             ->assertJsonPath('chart.nodes.0.kind', 'community')->assertJsonPath('chart.nodes.0.label', 'Elm node')
             ->assertJsonPath('chart.nodes.0.my_side', 'requester');
         $this->postJson('/node/offers', ['resource' => 'storage', 'amount' => self::GIB, 'audience_kind' => 'community', 'on' => false])
-            ->assertStatus(422)->assertJsonPath('message', 'Only the owner of this node can change what it offers.');
+            ->assertStatus(422)->assertJsonPath('message', 'Only the owner of this box can change what it offers.');
         $this->assertSame(1, DB::table('resource_offers')->count());
     }
 
@@ -157,7 +157,7 @@ class ResourceOffersTest extends TestCase
 
         // Before the first measurement nothing can be switched on. An offer that is off is kept.
         $this->actingAs($op)->postJson('/node/offers', ['resource' => 'storage', 'amount' => self::GIB, 'audience_kind' => 'community', 'on' => true])
-            ->assertStatus(422)->assertJsonPath('message', 'This node has not been measured yet. Run the measurement first, then switch the offer on.');
+            ->assertStatus(422)->assertJsonPath('message', 'This box has not been measured yet. Run the measurement first, then switch the offer on.');
         $this->assertSame(0, DB::table('resource_offers')->count());
         $this->getJson('/node/offers')->assertOk()->assertJsonPath('measured_at', null)->assertJsonPath('spare.disk.spare', null);
 

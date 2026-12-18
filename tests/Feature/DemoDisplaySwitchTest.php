@@ -245,9 +245,9 @@ class DemoDisplaySwitchTest extends TestCase
         $this->assertTrue(DemoDisplayMode::standingGovernment());
         $this->actingAs($this->person('op@example.test', true))->postJson('/node/community-demo', ['on' => true])
             ->assertStatus(422)
-            ->assertJsonPath('message', 'This node has a real government. The display demo cannot be turned on.')
+            ->assertJsonPath('message', 'This box has a real government. The display demo cannot be turned on.')
             ->assertJsonPath('demoDisplay.on', false);
         $this->assertFalse($this->stored());
-        $this->assertSame(['ok' => false, 'on' => false, 'error' => 'This node has a real government. The display demo cannot be turned on.'], DemoDisplayMode::set(true, null));
+        $this->assertSame(['ok' => false, 'on' => false, 'error' => 'This box has a real government. The display demo cannot be turned on.'], DemoDisplayMode::set(true, null));
     }
 }

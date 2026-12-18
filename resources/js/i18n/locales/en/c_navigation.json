@@ -56,14 +56,14 @@
   "market": "Work & trade",
   "marketplace": "The open market",
   "material-manager": "Manage training material",
-  "my-node": "My node",
+  "my-node": "My box",
   "my-record": "My profile",
   "node-assistant": "Assistant",
   "node-assistant-surfaces": "Assistant surfaces",
   "node-assistant-tools": "Assistant tools",
   "node-bundles": "Tools to add",
   "node-data": "Datastores and permissions",
-  "node-home": "This node",
+  "node-home": "This box",
   "node-sharing": "Links and peers",
   "onboarding": "Create your account",
   "open-ballot": "Open ballot",
@@ -102,7 +102,7 @@
   "section_help": "Learn & help",
   "section_market": "Market",
   "section_me": "Me & my account",
-  "section_mynode": "My node",
+  "section_mynode": "My box",
   "section_node": "Run a node",
   "section_organizations": "Organizations",
   "section_places": "Places & their processes",
@@ -149,5 +149,5 @@
   "workspace-voice": "Voice",
   "workspace-receptionist": "Receptionist",
   "workspace-security": "Sign-in security",
-  "node-people": "Accounts on this node"
+  "node-people": "Accounts on this box"
 }

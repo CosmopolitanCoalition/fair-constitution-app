@@ -681,7 +681,7 @@
   "election_detail.empty_due_tz": "· shown in your timezone",
   "election_detail.empty_explore_title": "Explore elections",
   "election_detail.empty_interval": "The configured election interval is {months} months.",
-  "election_detail.empty_none_for": "No open election was found for {name}.",
+  "election_detail.empty_none_for": "Nothing is on the ballot in {name} at the moment. Choose another place, or come back when the next election opens.",
   "election_detail.empty_none_title": "No open election",
   "election_detail.explore_another": "Explore elections in another place →",
   "election_detail.finalist_across": "finalist places across all districts",
