@@ -76,7 +76,11 @@ test('every page of the registry is listed on exactly one space home', () => {
     }
     for (const [pageId, spaces] of listed) assert.equal(spaces.length, 1, pageId + ' is listed in ' + spaces.join(', '));
     const shown = PAGES.filter((p) => p.href && !p.href.startsWith('tour:') && p.sitemap !== false && SPACE_IDS.includes(spaceOfUrl(p.href)));
-    for (const p of shown) assert.ok(listed.has(p.id), p.id + ' is on no space home');
+    // The Learn page has one entry, the Learn button of the header (operator 2026-12-18), so no home lists it.
+    for (const p of shown) {
+        if (p.href === '/learn') assert.equal(listed.has(p.id), false, 'Learn is listed only in the header');
+        else assert.ok(listed.has(p.id), p.id + ' is on no space home');
+    }
 });
 
 test('the pages the navigation names sit in their own space, and the first page is the home', () => {
@@ -124,13 +128,16 @@ test('the header shows the person and never a role', () => {
     assert.doesNotMatch(shell, /<JarvisBar/);
 });
 
-test('the frame shows the real logo from one owner, the files unaltered', () => {
-    const fs = { readFileSync };
-    const brand = 'resources/js/Components/Brand/';
-    for (const name of ['logo-gold-white.svg', 'logo-gold-purple.svg']) {
-        assert.equal(fs.readFileSync(brand + name, 'utf8'), fs.readFileSync('mockups/assets/img/' + name, 'utf8'), name + ' is unaltered');
-    }
-    const shell = fs.readFileSync('resources/js/Layouts/AppShellV2.vue', 'utf8');
+test('the frame shows the real logo from one owner, its shapes unaltered', () => {
+    const logo = readFileSync('resources/js/Components/Brand/StatecraftLogo.vue', 'utf8');
+    const source = readFileSync('mockups/assets/img/logo-gold-white.svg', 'utf8');
+    const shapes = source.match(/<(?:ellipse|path)[^>]*><\/(?:ellipse|path)>/g) || [];
+    assert.equal(shapes.length, 19);
+    for (const shape of shapes) assert.ok(logo.includes(shape), 'the logo keeps ' + shape.slice(0, 40));
+    // The design's emblem stays: a purple circle and a gold ring.
+    assert.match(logo, /fill="var\(--gov-primary\)"/);
+    assert.match(logo, /stroke="var\(--gov-gold\)"/);
+    const shell = readFileSync('resources/js/Layouts/AppShellV2.vue', 'utf8');
     assert.match(shell, /import StatecraftLogo from '@\/Components\/Brand\/StatecraftLogo\.vue'/);
     assert.match(shell, /<StatecraftLogo /);
 });

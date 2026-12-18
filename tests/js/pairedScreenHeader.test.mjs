@@ -57,7 +57,8 @@ test('the shell header reads pairedScreen through this function', async () => {
     assert.match(shell, /import \{ pairedScreenTitle \} from '@\/Layouts\/pairedScreen\.js';/);
     assert.match(shell, /pairedScreenTitle\(page\.props\.pairedScreen, appName\.value, t\)/);
     // The wordmark shows the header name, not the bare node name.
-    assert.match(shell, /<a class="wordmark" href="\/workspace">\s*<span>\{\{ headerName \}\}<\/span>/);
+    // Lane F1: the brand mark stands before the name, and the link carries the name when the text is hidden.
+    assert.match(shell, /<a class="wordmark" href="\/workspace" :aria-label="headerName">\s*<StatecraftLogo class="frame-logo" \/>\s*<span>\{\{ headerName \}\}<\/span>/);
     const share = await read('app/Http/Middleware/HandleInertiaRequests.php');
     assert.match(share, /'pairedScreen' => fn \(\) => app\(\\App\\Services\\Devices\\PairedScreen::class\)->shared\(\$request\)/);
 });

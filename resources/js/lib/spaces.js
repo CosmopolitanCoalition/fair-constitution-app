@@ -344,8 +344,9 @@ export function currentSpacePage(id, url) {
 export function registryPagesOf(id, pages, areas) {
     const groups = [];
     for (const area of areas) {
+        // The Learn button of the header is the one Learn entry of the frame, so its page is not listed again here.
         const items = pages.filter((p) => p.area === area.key && p.href && !p.href.startsWith('tour:') && p.sitemap !== false
-            && spaceOfUrl(p.href) === id);
+            && p.href !== '/learn' && spaceOfUrl(p.href) === id);
         if (items.length) groups.push({ key: area.key, title: area.title, titleKey: area.titleKey ?? 'c_navigation.section_' + area.key, items });
     }
     return groups;
