@@ -10,7 +10,7 @@
  * Slots: #intro (one line), #actions (buttons at the end of the head), #tabs (the one local row of
  * tabs or filters a page may keep), #about (the Learn flyout of the frame) and the page body.
  *
- * `compact` gives the short head: a page whose working card must fit the first screen uses it.
+ * `compact` gives the short head (the intro wraps to two lines at most): a page whose working card must fit the first screen uses it.
  *
  * `settings` keeps the shared form look of the Settings pages (.settings scope of settings.css and
  * surface.css) in one column, so a settings page reads the same as before without its side list.
@@ -18,26 +18,36 @@
 import { computed, inject, useSlots } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { pathOf } from '@/lib/spaces.js';
+import { pageById } from '@/registry/surfaces.js';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
 import LearnContent from '@/Components/Surface/LearnContent.vue';
 import ReferenceText from '@/Components/Ui/ReferenceText.vue';
 
 const props = defineProps({
-    /** The h1. Without it the page's registry title (the `surface` page prop) is used. */
+    /** The h1. Without it: the `surface` page prop, then the page registry row named by `page`,
+        then the page name the frame shows. A page always has an h1. */
     title: { type: String, default: null },
+    /** The id of this page in the page registry, for example 'workspace-tasks'. */
+    page: { type: String, default: '' },
     /** A Settings page: one column in the shared settings look, and a link back to Settings. */
     settings: { type: Boolean, default: false },
     /** The registry SurfaceMeta, when a page passes one by hand. */
     surface: { type: Object, default: null },
-    /** A short head (a smaller h1, a one-line intro, tight gaps), for a page whose working card must
+    /** A short head (a smaller h1, an intro of at most two lines, tight gaps), for a page whose working card must
         start high, such as a step of the provider wizard on a TV-class screen. */
     compact: { type: Boolean, default: false },
 });
 const { t } = useI18n({ useScope: 'global' });
 const slots = useSlots();
 const injected = inject('cga:surface', null);
-const pageTitle = computed(() => props.title ?? (props.surface ?? injected?.value)?.title ?? '');
+const frameTitle = inject('cga:page-title', null);
+const registry = computed(() => { try { return props.page ? pageById(props.page) : null; } catch { return null; } });
+const pageTitle = computed(() => props.title
+    || (props.surface ?? injected?.value)?.title
+    || (registry.value ? t(registry.value.labelKey, registry.value.label) : '')
+    || frameTitle?.value
+    || '');
 const page = usePage();
 /* The link back to Settings shows on every settings page but Settings itself. */
 const backToSettings = computed(() => props.settings && pathOf(page.url ?? '/') !== '/settings');
@@ -72,13 +82,14 @@ const hasActions = computed(() => backToSettings.value || !!slots.actions);
 /* The Me pages (lane R1). Every value is a shared token, so theme, contrast, scheme, text size and
    the screen class (data-screen) carry through. These rules are read only by pages of the Me space. */
 
-/* The short head (prop compact): one row, a smaller h1, a one-line intro and tight gaps, so the
+/* The short head (prop compact): one row, a smaller h1, an intro of at most two lines and tight gaps, so the
    working card starts high on every screen class, a TV with a large root font included. */
 .me-page--compact { gap: var(--space-3); }
 .me-page--compact .frame-page-head { align-items: center; gap: var(--space-2) var(--space-4); }
 .me-page--compact .frame-eyebrow { margin: 0; }
 .me-page--compact .frame-page-head h1, [data-screen="tv"] .me-page--compact .frame-page-head h1 { font-size: var(--text-2xl); }
-.me-page--compact .frame-intro { font-size: var(--text-base); margin: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+/* The intro wraps to two lines before it is cut, so a sentence is read whole on a monitor. */
+.me-page--compact .frame-intro { font-size: var(--text-base); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .me-page--compact .settings.me-page-settings, .me-page--compact .settings-body { gap: var(--space-3); }
 
 /* One column: the settings look without the side list (settings.css gives .settings two columns). */

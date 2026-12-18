@@ -85,7 +85,7 @@ useSpoken('list', cmd => {
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-tasks">
         <template #intro>{{ t('c_personal.tasks_intro') }}</template>
         <template #actions>
             <a href="#add-task" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.tasks_add') }}</a>
@@ -93,7 +93,7 @@ useSpoken('list', cmd => {
         </template>
         <template #tabs>
             <div class="me-seg" role="group" :aria-label="t('c_personal.tasks_show')">
-                <Btn v-for="st in ['open', 'done']" :key="st" size="sm" :variant="filter.status === st ? 'primary' : 'secondary'" :pressed="filter.status === st" :disabled="busy" @click="filter.status = st">
+                <Btn v-for="st in ['open', 'done']" :key="st" :variant="filter.status === st ? 'primary' : 'secondary'" :pressed="filter.status === st" :disabled="busy" @click="filter.status = st">
                     <Icon v-if="filter.status === st" name="check" size="sm" />{{ t('c_personal.tasks_' + st) }}
                 </Btn>
             </div>

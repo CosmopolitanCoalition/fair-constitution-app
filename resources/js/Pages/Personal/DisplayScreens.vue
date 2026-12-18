@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
 .lay-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-block-end: 1px solid var(--gov-border); }
 .lay-num { font-weight: 700; min-inline-size: 1.75rem; block-size: 1.75rem; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--gov-surface-2, var(--gov-bg)); }
 .lay-tile.on .lay-num { background: var(--gov-gold); color: var(--gov-bg); }
-.lay-name { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.lay-name { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; font-weight: 600; }
 .lay-pick { max-inline-size: 12rem; min-block-size: var(--frame-target); }
 .lay-frame { flex: 1 1 auto; inline-size: 100%; min-block-size: 0; border: 0; background: var(--gov-surface); }
 .lay-note { margin: 0; padding: var(--space-1) var(--space-2); font-size: var(--text-sm); color: var(--gov-fg-muted); }

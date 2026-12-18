@@ -116,7 +116,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
 </script>
 
 <template>
-    <NodeFrame>
+    <NodeFrame page="operator-versioning">
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
         <template #intro>

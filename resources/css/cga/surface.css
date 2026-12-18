@@ -64,6 +64,11 @@
 .settings ul, .app-setting-card ul:where(:not([class]), .settings-list), .settings-card ul:where(:not([class]), .settings-list) { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
 .settings ul > li, .app-setting-card ul:where(:not([class]), .settings-list) > li, .settings-card ul:where(:not([class]), .settings-list) > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4);
   border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface-subtle); }
+/* One card level only: a list that draws its own items (the wizard's owners and steps, the copy
+   list, the tiles, the rows of the frame) keeps them. Its items never take the row card above too. */
+.settings :is(.wz-owners, .wz-steps, .wz-copy-list, .me-tiles) > li { display: block; padding: 0; border: 0; border-radius: 0; background: none; }
+.settings .frame-list > li { border: 0; border-block-start: 1px solid var(--gov-border); border-radius: 0; background: none; padding-inline: 0; }
+.settings .frame-list > li:first-child { border-block-start: 0; }
 .settings ul > li > .btn:first-of-type, .app-setting-card ul:where(:not([class]), .settings-list) > li > .btn:first-of-type, .settings-card ul:where(:not([class]), .settings-list) > li > .btn:first-of-type { margin-inline-start: auto; }
 .settings ul > li > .app-setting-card, .settings ul > li > form,
 .app-setting-card ul:where(:not([class]), .settings-list) > li > .app-setting-card, .app-setting-card ul:where(:not([class]), .settings-list) > li > form,

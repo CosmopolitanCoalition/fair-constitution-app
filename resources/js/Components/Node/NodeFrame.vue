@@ -26,7 +26,8 @@ const props = defineProps({
 const { t } = useI18n();
 const injected = inject('cga:surface', null);
 const registry = computed(() => { try { return props.page ? pageById(props.page) : null; } catch { return null; } });
-const pageTitle = computed(() => props.title ?? injected?.value?.title ?? (registry.value ? t(registry.value.labelKey, registry.value.label) : ''));
+const frameTitle = inject('cga:page-title', null);
+const pageTitle = computed(() => props.title || injected?.value?.title || (registry.value ? t(registry.value.labelKey, registry.value.label) : '') || frameTitle?.value || '');
 const box = spaceById('box');
 </script>
 

@@ -93,7 +93,7 @@ watch(library, () => load(path.value)); // folders-books lane
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-media">
         <template #intro>{{ t('c_personal.md_intro') }}</template>
         <template v-if="!onMain" #actions>
             <!-- Lane media-details (W-0727): posters, plots and people from an online catalogue. -->

@@ -29,7 +29,7 @@ const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-voice">
         <template #intro>{{ t('c_personal.voice_intro') }}</template>
         <div class="frame-grid">
             <section class="frame-card" aria-labelledby="vs">

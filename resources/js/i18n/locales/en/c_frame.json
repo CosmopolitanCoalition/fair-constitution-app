@@ -214,5 +214,12 @@
   "setup_count": "{done} of {total} steps closed",
   "messages": "Messages",
   "paired_screen": "This screen",
-  "notice_not_now": "Not now"
+  "notice_not_now": "Not now",
+  "place_row_label": "Place",
+  "place_row_more": "More",
+  "setup_row_label": "Setup",
+  "setup_row_text": "Setup: {done} of {total} steps done",
+  "setup_row_continue": "Continue",
+  "setup_row_all": "All steps",
+  "setup_row_hide": "Hide"
 }

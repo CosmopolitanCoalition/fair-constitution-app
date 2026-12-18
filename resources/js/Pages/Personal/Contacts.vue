@@ -130,7 +130,7 @@ useSpoken('list', cmd => {
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-contacts">
         <template #intro>{{ t('c_personal.crm_intro') }}</template>
         <template #actions><a href="#new-contact" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.crm_add') }}</a></template>
 

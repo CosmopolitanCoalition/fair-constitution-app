@@ -34,7 +34,8 @@ const props = defineProps({
 const { t } = useI18n({ useScope: 'global' });
 const injected = inject('cga:surface', null);
 const meta = computed(() => props.surface ?? injected?.value ?? null);
-const pageTitle = computed(() => props.title ?? meta.value?.title ?? '');
+const frameTitle = inject('cga:page-title', null);
+const pageTitle = computed(() => props.title || meta.value?.title || frameTitle?.value || '');
 
 /* The surface module is a code word ('electoral', 'jurisdictions'); the eyebrow says the area in plain words. */
 const AREAS = {

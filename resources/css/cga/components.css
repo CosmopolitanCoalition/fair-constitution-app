@@ -358,12 +358,14 @@ button.card strong { color: var(--gov-fg); }
 .about-surface[open] > summary { border-block-end: 1px solid var(--gov-border); }
 .about-surface-body { padding: var(--space-4); font-size: var(--text-sm); }
 
-/* Buttons */
+/* Buttons. Button text is never smaller than body text, on every screen class: a TV or a large root
+   font makes the block large (--frame-target), and the words grow with it. A small button is small
+   by its padding and its block, never by its text. max() also follows a page that sets a larger body. */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   padding-block: var(--space-2); padding-inline: var(--space-4);
   border-radius: var(--radius-md); border: 1px solid transparent;
-  font-family: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium);
+  font-family: inherit; font-size: max(var(--text-base), 1em); font-weight: var(--weight-medium);
   line-height: var(--lh-sm); cursor: pointer; text-decoration: none;
   background: transparent; color: var(--gov-fg-strong);
   transition: background-color var(--dur) var(--ease-standard), border-color var(--dur) var(--ease-standard), color var(--dur) var(--ease-standard);
@@ -379,7 +381,7 @@ button.card strong { color: var(--gov-fg); }
 .btn--gold:hover { background: var(--cc-gold-400); }
 .btn--danger { background: color-mix(in oklch, var(--status-danger) 24%, var(--gov-bg)); border-color: color-mix(in oklch, var(--status-danger) 55%, transparent); color: var(--status-danger-fg); }
 .btn--danger:hover { background: color-mix(in oklch, var(--status-danger) 36%, var(--gov-bg)); }
-.btn--sm { padding-block: var(--space-1); padding-inline: var(--space-2); font-size: var(--text-xs); min-block-size: 1.5rem; }
+.btn--sm { padding-block: var(--space-1); padding-inline: var(--space-3); min-block-size: 2rem; }
 /* A whole row that opens a thing (Ui/Btn variant "row"): the shared button without its button look. */
 .btn.btn--row {
   justify-content: flex-start; text-align: start; white-space: normal; font-size: inherit; font-weight: inherit; color: inherit;
@@ -398,7 +400,7 @@ li:first-child > .btn.btn--row.frame-row { border-block-start: 0; }
   background: var(--gov-surface-2); color: var(--gov-fg);
   border: 1px solid var(--gov-border-strong); border-radius: var(--radius-md);
   padding-block: var(--space-2); padding-inline: var(--space-3);
-  font-family: inherit; font-size: var(--text-sm); line-height: var(--lh-sm);
+  font-family: inherit; font-size: max(var(--text-base), 1em); line-height: var(--lh-sm);
   inline-size: 100%;
   /* selects with long option text must never widen past their container */
   max-inline-size: 100%; min-inline-size: 0;
