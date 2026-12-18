@@ -109,7 +109,7 @@ class VoiceAssistantApiController extends Controller
             }
         };
         // Lane locked-assistant (W-0608): the last check for a spoken answer that no model made. A room answer never names a locked item.
-        $sealed = fn (string $text): string => (string) rescue(fn () => app(\App\Services\Assistant\Locked\LockedAnswers::class)->seal($uid, ['text' => $text])['text'], \App\Services\Assistant\Locked\LockedAnswers::CLOSED, false);
+        $sealed = fn (string $text): string => \App\Services\Assistant\CommandTurn::seal($uid, $text);
         // Lane brain-voices (W-0732): every spoken answer names the voice of the brain that holds the conversation, read after the answer.
         // The display is also marked as running, so its household's local model stays loaded (W-0744).
         $voice = function () use ($uid, $request, $one): array {
@@ -167,13 +167,13 @@ class VoiceAssistantApiController extends Controller
 
             return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false, 'answered_by' => self::RULES] + $voice());
         }
-        $commands = app(\App\Services\Assistant\VoiceCommands::class);
-        $done = $commands->handle($uid, $data['message'], $data['tz'] ?? null);
-        if ($done !== null) {
-            $done = $sealed($done);
+        // Lane wj-typed-acts: the fixed commands run through their one owner, the same one a typed turn uses.
+        $command = app(\App\Services\Assistant\CommandTurn::class)->run($uid, $data['message'], $data['tz'] ?? null);
+        if ($command !== null) {
+            $done = $command['said'];
             $keep($done);
 
-            return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?'), 'open' => $commands->open, 'answered_by' => self::RULES] + $voice());
+            return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?'), 'open' => $command['open'], 'answered_by' => self::RULES] + $voice());
         }
         if ($one->ready()) {
             $reply = $one->turn($assistant, $uid, $data['message'], 'spoken', $device);

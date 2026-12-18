@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Http;
  *
  * One turn goes through these steps, in this order:
  *  1. A guest on a shared display is marked. A guest gets no screen, no picture, no memory and no coding agent.
+ *  1a. A typed turn the caller marked ('commands') runs the fixed commands first (CommandTurn, lane wj-typed-acts),
+ *     the same ones a spoken turn runs, so a command acts the same on every brain.
  *  2. The brain is chosen: the owner's coding agent (W-0564) or a model. The keyset (AssistantKeyset)
  *     chooses the model and its key. The node's own model (NodeModelKey) is the last source, with its daily number.
  *  3. A memory phrase is answered with no model call (Memories).
@@ -137,6 +139,13 @@ class AssistantService
         // A picture of the screen is taken out of the conversation facts here. A guest turn never carries one.
         $picture = $this->guest === null && is_array($chat['picture'] ?? null) && is_string($chat['picture']['type'] ?? null) && is_string($chat['picture']['data'] ?? null) ? $chat['picture'] : null;
         unset($chat['picture']);
+        // Lane wj-typed-acts: a typed turn runs the fixed commands first, through the one owner the spoken turn uses,
+        // so "add milk to my list" or "set a timer for ten minutes" acts the same on every brain. The caller marks the
+        // turn ('commands'). A guest, a member's turn on a shared display and a turn with a picture do not run them.
+        if (($chat['commands'] ?? false) === true && $this->guest === null && $this->display === null && $picture === null
+            && ($command = rescue(fn () => app(CommandTurn::class)->typed($userId, $message), null)) !== null) {
+            return $this->answered($command, Brain\BrainRoster::RULES);
+        }
         // The brain for this turn (W-0564). The owner's coding agent answers when the owner chose it.
         // A guest turn never goes to it. A turn with a picture stays with the model: the agent takes no pictures.
         $choice = is_string($chat['brain'] ?? null) ? $chat['brain'] : null;
@@ -263,6 +272,9 @@ class AssistantService
     /**
      * Lane wb-agent. One question answered by the owner's agent program: the same standing instructions
      * a model gets, the recent messages, and for a spoken turn the words that keep the answer short.
+     * Lane wj-typed-acts: the program gets the same tool list a model gets (toolSchemas), and every tool
+     * it asks for runs through runTool, so the permission check, the approval card and the outside-text
+     * rule apply as they do for a model.
      *
      * @param  list<array{role: string, text: string}>  $history
      * @param  array<string, mixed>  $chat
@@ -276,7 +288,10 @@ class AssistantService
             'history' => $this->recentMessages($history),
             'message' => $message,
             'spoken' => ($chat['channel'] ?? null) === 'spoken',
-        ], fn (): array => ['text' => 'The program takes no tools.', 'denied' => 'not-offered']);
+            'tools' => $this->toolSchemas($userId),
+            // Lane sec-injection (W-0657): outside text is already in the context when the screen shows text or an earlier answer used a tool.
+            'outside' => ReadContent::atStart($this->screen, $history),
+        ], fn (string $name, array $args, bool $afterRead = false): array => $this->runTool($userId, $name, $args, 'program', $afterRead));
     }
 
     /**
@@ -553,7 +568,10 @@ class AssistantService
         // It is a rule of the person's notes, so it is read only while the assistant may read that store.
         $first = $this->access->reads($userId, 'assistant_memory') ? app(\App\Services\Assistant\Upkeep\ConversationUpkeep::class)->firstBlock($userId) : '';
 
-        return $first.'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->rightNow($userId).$this->guide($userId).$this->remembered($userId, $message)
+        return $first.'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'
+            // Lane wj-typed-acts: an action no tool of the turn can do is answered with the page where the person does it.
+            ."\nWhen no tool you have can do what the person asks, say so in one plain sentence and name the page where they can do it, with its address:\n".ActionPages::promptLines()
+            .$this->rightNow($userId).$this->guide($userId).$this->remembered($userId, $message)
             .(trim((string) ($chat['role'] ?? '')) !== '' ? "\n\nYour role in this conversation, set by the person:\n".mb_substr(trim((string) $chat['role']), 0, 2000) : '')
             .(trim((string) ($chat['summary'] ?? '')) !== '' ? "\n\nSummary of the earlier part of this conversation:\n".mb_substr(trim((string) $chat['summary']), 0, 6000) : '');
     }
@@ -693,7 +711,10 @@ class AssistantService
         // On a shared display the household's switches apply too. The briefing passes the check as a tool of its own.
         $d = $this->access->call($userId, $toolId, 'assistant', $this->display);
         if (! $d['allowed']) {
-            return ['text' => $d['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => $d['reason']];
+            // Lane wj-typed-acts: a refused tool that makes a record names the page where the person can make it themselves.
+            $page = ActionPages::forTool($toolId);
+
+            return ['text' => trim($d['text'].' '.ActionPages::sentence($toolId)), 'mode' => $mode, 'tool' => $toolId, 'denied' => $d['reason']] + ($page !== null ? ['page' => $page] : []);
         }
         if ($toolId === 'briefing') {
             return $this->briefing($userId, $mode);

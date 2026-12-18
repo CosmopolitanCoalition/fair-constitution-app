@@ -290,6 +290,8 @@ export function useAssistant() {
             if (data.confirm) slot.confirm = data.confirm;
             // Lane wi-voice-state-card: the record the turn made or changed, for the confirmation card.
             if (data.result) slot.result = data.result;
+            // Lane wj-typed-acts: an action no brain could do names the page where the person does it. Only a path of this node.
+            if (typeof data.page?.link === 'string' && /^\/(?!\/)/.test(data.page.link)) slot.page = { title: String(data.page.title || data.page.link), link: data.page.link };
             // A tool that needs a yes: the request rides with the reply, and the drawer shows its card.
             if (data.denied === 'approval-pending' && data.approval?.id) slot.approval = data.approval;
             // What became of a shared picture: whether the model saw it, and where it is when the person kept it.

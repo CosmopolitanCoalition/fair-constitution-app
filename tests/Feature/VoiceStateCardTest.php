@@ -164,7 +164,8 @@ class VoiceStateCardTest extends TestCase
         $bo = $this->person('bo@example.test');
         $out = $this->actingAs($ann)->postJson('/node/assistant/chat', ['message' => 'add a task call the bank'])->assertOk()->json();
         $id = (string) DB::table('personal_tasks')->where('user_id', $ann->id)->value('id');
-        $this->assertSame(['kind' => 'task', 'id' => $id, 'title' => 'call the bank', 'list' => 'Tasks', 'link' => '/workspace/tasks'], $out['result']);
+        // Lane wj-typed-acts: a typed turn runs the task command first, as a spoken turn does, so the title is written as the command writes it.
+        $this->assertSame(['kind' => 'task', 'id' => $id, 'title' => 'Call the bank', 'list' => 'Tasks', 'link' => '/workspace/tasks'], $out['result']);
 
         // Another person cannot take it back. The owner can, through the route the task page uses.
         $this->actingAs($bo)->deleteJson("/workspace/api/tasks/$id")->assertNotFound();

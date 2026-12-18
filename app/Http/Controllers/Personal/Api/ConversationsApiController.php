@@ -68,7 +68,8 @@ class ConversationsApiController extends Controller
         \App\Support\DisplaySession::refuseGuestWrite($r);
         $c = $this->own($r, $id);
         $d = $r->validate(['message' => 'required|string|max:2000']);
-        $reply = $conversations->turn($c, (string) $r->user()->id, $d['message']);
+        // Lane wj-typed-acts: a typed Talk message runs the fixed commands first, as a spoken turn does.
+        $reply = $conversations->turn($c, (string) $r->user()->id, $d['message'], true);
         // W-0602: a ballot choice never becomes the title of a conversation.
         $ballot = \App\Services\Assistant\TurnRedactor::isBallot($d['message'], is_string($reply['tool'] ?? null) ? $reply['tool'] : null);
         if (str_starts_with($c->title, 'New conversation') && ! $ballot) {

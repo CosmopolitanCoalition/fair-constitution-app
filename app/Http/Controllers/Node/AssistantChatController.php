@@ -98,7 +98,8 @@ class AssistantChatController extends Controller
             // the person's main node (AssistantService::relaysToMain). Only the words and the short history go. A locked
             // display ($keeps false) never sends one. A guest turn returned above. A turn with a picture does not reach this line.
             // An approval card of any tool that acts on the item in front names that item.
-            return $done($front->card($uid, $data['screen'] ?? null, $assistant->reply($uid, $data['message'], $history, ['screen' => $data['screen'] ?? null, 'display_household' => $display, 'relay' => $keeps] + $carried)));
+            // Lane wj-typed-acts: the turn runs the fixed commands first ('commands'), through the one owner the spoken turn uses.
+            return $done($front->card($uid, $data['screen'] ?? null, $assistant->reply($uid, $data['message'], $history, ['screen' => $data['screen'] ?? null, 'display_household' => $display, 'relay' => $keeps, 'commands' => true] + $carried)));
         }
 
         // A locked display shares no picture either.

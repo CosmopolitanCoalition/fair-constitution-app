@@ -120,7 +120,8 @@ class AssistantFirstLoginTest extends TestCase
         $this->assertSame(2, app(NodeAssistant::class)->used($new->id));
         // A set request still runs by phrase.
         $task = $this->actingAs($new)->postJson('/node/assistant/chat', ['message' => 'Add a task buy milk'])->assertOk()->json();
-        $this->assertSame('router', $task['mode']);
+        // Lane wj-typed-acts: a typed command runs the task command first, as a spoken one does.
+        $this->assertSame('command', $task['mode']);
         $this->assertSame('tasks', $task['tool']);
         // The number is per person: another person still gets the model.
         $this->assertSame('model', $this->actingAs($other)->postJson('/node/assistant/chat', ['message' => 'Tell me something about tides'])->assertOk()->json('mode'));
@@ -135,7 +136,8 @@ class AssistantFirstLoginTest extends TestCase
         Http::fake();
 
         $task = $this->actingAs($new)->postJson('/node/assistant/chat', ['message' => 'Add a task buy milk'])->assertOk()->json();
-        $this->assertSame('router', $task['mode']);
+        // Lane wj-typed-acts: a typed command runs the task command first, as a spoken one does.
+        $this->assertSame('command', $task['mode']);
         $this->assertSame('tasks', $task['tool']);
         $free = $this->actingAs($new)->postJson('/node/assistant/chat', ['message' => 'Tell me something about tides'])->assertOk()->json();
         $this->assertSame('router', $free['mode']);

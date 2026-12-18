@@ -138,6 +138,7 @@ function onKey(e) { if (e.key === 'Escape') close(); }
                     <p v-if="m.failed && !m.decision" class="field-error" role="alert">{{ t('c_personal.dra_failed') }}</p>
                 </section>
                 <ResultCard v-if="m.result && !m.pending" :result="m.result" class="drawer-result" @close="m.result = null" />
+                <p v-if="m.page && !m.pending" class="muted drawer-pictured"><Link :href="m.page.link">{{ m.page.title }}</Link></p>
                 <p v-if="m.pictured" class="muted drawer-pictured">{{ t('c_personal.shr_sent') }}</p>
                 <p v-if="m.picture?.kept" class="muted drawer-pictured">{{ t('c_personal.shr_kept') }} <Link href="/workspace/screen-pictures">{{ t('c_personal.shr_kept_open') }}</Link></p>
                 <p v-else-if="m.picture?.keep_problem" class="field-error">{{ m.picture.keep_problem }}</p>
