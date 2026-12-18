@@ -21,7 +21,9 @@
 # On a voice satellite (mode satellite in settings.json, or STATECRAFT_VOICE_MODE=satellite in the unit)
 # the box has no piper: the node makes the phrase through the satellite speak call, with the saved voice key.
 # A satellite turn has one more line, "satellite turn took N s" (speech to text and the answer on the node),
-# and its times are printed under that name.
+# and its times are printed under that name. That line, and the line "route took N s" of a full box, ends
+# with ", answered by KEY" when the node named the brain that answered (rules, local, own, subkey, node,
+# program, agent). The proof then prints one line "answered by: KEY". It prints the key only.
 # A null sound output is made, and its monitor is linked to the input of the voice loop with pw-link.
 # The link is added next to the link of the microphone, so the microphone stays linked. The phrase is
 # played to the null output, so the loop hears it as if it came from the microphone. When the answer is
@@ -58,7 +60,7 @@ while [ $# -gt 0 ]; do
     --wake) wake="${2:-}"; shift ;;
     --request) request="${2:-}"; shift ;;
     --gap) gap="${2:-}"; shift ;;
-    -h|--help) sed -n '2,43p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,45p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "room_proof: unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -146,6 +148,8 @@ analyse() {
     doy = int((153 * mp + 2) / 5) + d - 1
     return (era * 146097 + yoe * 365 + int(yoe / 4) - int(yoe / 100) + doy) * 86400 + h * 3600 + mi * 60 + sec
   }
+  # The key of the brain that answered, from ", answered by KEY" at the end of a time line. Only a short key is taken.
+  function byof(m,   k) { if (match(m, /, answered by [a-z_]+$/)) { k = substr(m, RSTART + 14); return (length(k) <= 20) ? k : "" } return "" }
   function span(a, b) { return (a == "" || b == "") ? "not seen" : sprintf("%.2f s", b - a) }
   BEGIN { p = (played != "") ? secs(played) : "" }
   /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]/ {
@@ -161,7 +165,9 @@ analyse() {
     # A voice satellite: the node does speech to text and the answer in one call. The loop logs the time of
     # that call before the transcript the node sent back. The local "speech to text finished" line of a
     # satellite only marks the end of the recording.
-    else if (msg ~ /^satellite turn took [0-9.]+ s/) { if (seq == 1 && node == "") { node = msg; sub(/^satellite turn took /, "", node); sub(/ s.*$/, "", node) } }
+    else if (msg ~ /^satellite turn took [0-9.]+ s/) { if (seq == 1 && node == "") { node = msg; sub(/^satellite turn took /, "", node); sub(/ s.*$/, "", node) }; if (seq == 1) by = byof(msg) }
+    # A full box: the time of the call to the node, after the transcript. Either line may name the brain that answered.
+    else if (msg ~ /^route took [0-9.]+ s/)      { if (seq == 2 && by == "") by = byof(msg) }
     else if (msg ~ /^transcript: /)              { s++; if (seq == 1) { seq = 2; tt = ts; ready = ts } }
     else if (msg ~ /^route: /)                   { if (seq == 2) ready = ts }
     else if (msg ~ /^answer sent to the speaker: [0-9]+ words/) { a++; if (seq == 2) { seq = 3; tsp = ts } }
@@ -181,6 +187,7 @@ analyse() {
       }
       printf "  play to spoken answer: %s\n", span(p, tsp)
     }
+    if (by != "") printf "answered by: %s\n", by
     bad = ""
     if (!w) bad = bad " no wake word;"
     if (!s) bad = bad " no transcript;"

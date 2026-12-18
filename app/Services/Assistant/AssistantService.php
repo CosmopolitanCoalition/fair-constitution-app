@@ -62,8 +62,46 @@ class AssistantService
         // Lane brain-voices (W-0732): a spoken or typed switch of the brain of the conversation, the brief a
         // carry switch passes on, and the offer of another connection when the brain in use cannot answer.
         // BrainSwitch decides those. The turn itself is answered by answerTurn below.
-        return app(Brain\BrainSwitch::class)->around($userId, trim($message), $history, $chat,
+        $reply = app(Brain\BrainSwitch::class)->around($userId, trim($message), $history, $chat,
             fn (array $h, array $c): array => $this->answerTurn($userId, $message, $h, $c));
+
+        // Lane wb-turn-model: every answer names what answered it. A switch line or an offer that BrainSwitch makes is the rules.
+        return $reply + ['answered_by' => Brain\BrainRoster::RULES, 'answered_model' => null];
+    }
+
+    /** The brain keys that may name what answered a turn: the BrainRoster keys, without the id of a shared key, and the coding agent. */
+    public const ANSWERED_BY = [Brain\BrainRoster::RULES, Brain\BrainRoster::LOCAL, Brain\BrainRoster::OWN, 'subkey', Brain\BrainRoster::NODE, Brain\BrainRoster::PROGRAM, 'agent'];
+
+    /**
+     * Lane wb-turn-model. Marks what answered a turn: a short brain key and, where the brain knows it, the model name.
+     * A mark that is already there stays. Only the key and the model name are added: never a key value, a prompt or the answer.
+     *
+     * @param  array<string, mixed>  $reply
+     * @return array<string, mixed>
+     */
+    private function answered(array $reply, string $by, ?string $model = null): array
+    {
+        $model = is_string($model) ? mb_substr(trim($model), 0, 120) : '';
+
+        return $reply + ['answered_by' => $by, 'answered_model' => $model !== '' ? $model : null];
+    }
+
+    /**
+     * The brain key of a model connection the keyset or the node gave.
+     *
+     * @param  array<string, mixed>  $llm
+     */
+    private static function brainOf(array $llm): string
+    {
+        if (! empty($llm['node'])) {
+            return Brain\BrainRoster::NODE;
+        }
+
+        return match ($llm['source'] ?? null) {
+            'self_hosted' => Brain\BrainRoster::LOCAL,
+            'subkey' => 'subkey',
+            default => Brain\BrainRoster::OWN,
+        };
     }
 
     /**
@@ -77,7 +115,7 @@ class AssistantService
     {
         $message = trim($message);
         if ($message === '') {
-            return $this->out('Say or type something and I will try to help.', 'router');
+            return $this->answered($this->out('Say or type something and I will try to help.', 'router'), Brain\BrainRoster::RULES);
         }
         $this->guest = is_string($chat['guest_household'] ?? null) && $chat['guest_household'] !== '' ? $chat['guest_household'] : null;
         $this->display = $this->guest === null && is_string($chat['display_household'] ?? null) && $chat['display_household'] !== '' ? $chat['display_household'] : null;
@@ -98,12 +136,12 @@ class AssistantService
         $viaProgram = ! $viaAgent && $this->guest === null && $picture === null && $this->programTakes($userId, $choice, $llm, $node);
         // A memory phrase is answered here, with no model call and no agent run. It uses none of the day's requests.
         if (($memory = $this->memoryPhrase($userId, $message, $viaAgent || $viaProgram || $llm !== null)) !== null) {
-            return $memory;
+            return $this->answered($memory, Brain\BrainRoster::RULES);
         }
         if ($viaAgent) {
             // The turn is filed for the queue here. The web process starts no program.
             if (($filed = app(CodingAgent::class)->file($userId, $message, $history, $chat)) !== null) {
-                return $filed;
+                return $this->answered($filed, 'agent');
             }
             // The agent did not take the turn after all, so a model is chosen now.
             [$llm, $node] = $this->model($userId, $choice);
@@ -111,31 +149,31 @@ class AssistantService
         // A picture goes to the model only when the chosen model takes pictures (W-0566).
         // With no such model the person gets a plain answer and no model is asked.
         if ($picture !== null && ! ($llm['vision'] ?? false)) {
-            return ['text' => match (true) {
+            return $this->answered(['text' => match (true) {
                 $llm !== null => 'The model in use cannot see pictures. I can still read the text of this page. To let me see pictures, connect a model that takes pictures and mark it so under Connected services.',
                 $this->held === 'quota' => 'You have used today\'s requests on the model this node shares, so I cannot look at a picture now.',
                 $this->stopped !== null => $this->stopped,
                 default => 'No model is connected to this node, so I cannot look at a picture.',
-            }, 'mode' => 'router', 'tool' => null, 'denied' => 'no-vision'];
+            }, 'mode' => 'router', 'tool' => null, 'denied' => 'no-vision'], Brain\BrainRoster::RULES);
         }
         if ($viaProgram) {
             // A tool phrase runs its tool, as it does with no model. Every other question goes to the program.
             $routed = $this->viaRouter($userId, $message);
             if (($routed['tool'] ?? null) !== null || ($routed['denied'] ?? null) !== null) {
-                return $routed;
+                return $this->answered($routed, Brain\BrainRoster::RULES);
             }
 
-            return $this->viaProgram($userId, $message, $history, $chat);
+            return $this->answered($this->viaProgram($userId, $message, $history, $chat), Brain\BrainRoster::PROGRAM);
         }
         if ($llm !== null && $node && $this->guest === null) {
             // One request on the node's model is counted for the person.
             app(NodeAssistant::class)->count($userId);
         }
         if ($llm !== null) {
-            return $this->viaModel($userId, $message, $history, $llm, $chat, $picture);
+            return $this->answered($this->viaModel($userId, $message, $history, $llm, $chat, $picture), self::brainOf($llm), is_string($llm['model'] ?? null) ? $llm['model'] : null);
         }
 
-        return $this->viaRouter($userId, $message);
+        return $this->answered($this->viaRouter($userId, $message), Brain\BrainRoster::RULES);
     }
 
     /**
@@ -511,11 +549,13 @@ class AssistantService
                 // The person's one conversation keeps no secret value and no ballot choice (W-0588).
                 $body = TurnRedactor::isBallot('', is_string($reply['tool'] ?? null) ? $reply['tool'] : null) ? TurnRedactor::BALLOT : mb_substr(TurnRedactor::text($body), 0, 8000);
             }
+            // Lane wb-turn-model: the late answer names the coding agent as what answered, where the box has the meta column.
+            $meta = app(OneConversation::class)->ready() ? ['meta' => json_encode(['answered_by' => 'agent'])] : [];
             DB::table('assistant_messages')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'conversation_id' => $run->conversation_id, 'user_id' => $userId,
-                'role' => 'assistant', 'body' => $body, 'mode' => 'agent', 'tool' => $reply['tool'] ?? null, 'created_at' => now()]);
+                'role' => 'assistant', 'body' => $body, 'mode' => 'agent', 'tool' => $reply['tool'] ?? null, 'created_at' => now()] + $meta);
         }
 
-        return $reply;
+        return $this->answered($reply, 'agent');
     }
 
     /**
