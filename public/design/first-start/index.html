@@ -227,6 +227,12 @@ html[data-device="monitor"] a.brand:hover span { text-decoration:underline; text
 /* Stage */
 .stage-wrap { grid-area:stage; position:relative; min-height:0; }
 .stage { position:absolute; inset:0; overflow:auto; padding:var(--space-8) var(--space-10); display:flex; flex-direction:column; justify-content:safe center; }
+/* Thin scroll bars in the theme colours on every scroller (no arrow buttons). */
+.stage, .cap, #tap { scrollbar-width:thin; scrollbar-color:var(--gov-border-strong) transparent; }
+.stage::-webkit-scrollbar, .cap::-webkit-scrollbar, #tap::-webkit-scrollbar { width:6px; height:6px; }
+.stage::-webkit-scrollbar-thumb, .cap::-webkit-scrollbar-thumb, #tap::-webkit-scrollbar-thumb { background:var(--gov-border-strong); border-radius:3px; }
+.stage::-webkit-scrollbar-track, .cap::-webkit-scrollbar-track, #tap::-webkit-scrollbar-track { background:transparent; }
+.stage::-webkit-scrollbar-button, .cap::-webkit-scrollbar-button, #tap::-webkit-scrollbar-button { display:none; }
 .screen { width:100%; max-width:46rem; margin-inline:auto; }
 .screen.in-next { animation:innext .45s var(--ease-out); }
 .screen.in-back { animation:inback .45s var(--ease-out); }
@@ -349,7 +355,7 @@ ol.steps { margin:var(--space-3) 0 0; padding-inline-start:1.4em; display:grid; 
 .chip button { width:2.2em; height:2.2em; border-radius:50%; border:0; background:transparent; cursor:pointer; display:grid; place-items:center; }
 
 /* Welcome hero */
-#app.hero { grid-template-areas:"top" "asst" "stage" "nav"; grid-template-columns:1fr; grid-template-rows:auto auto 1fr auto; }
+#app.hero { grid-template-areas:"top" "asst" "stage" "nav"; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto auto minmax(0, 1fr) auto; }
 #app.hero .asst { border:0; background:none; padding:var(--space-8) var(--space-6) 0; }
 #app.hero .orb { width:13rem; height:13rem; }
 #app.hero .cap { max-width:34ch; }
@@ -441,7 +447,7 @@ html[data-device="tv"] .tiles { grid-template-columns:repeat(3, minmax(0,1fr)); 
    html.strip = also short and wide (a phone on its side): the assistant shares
                 the top row, so the choice keeps most of the height. */
 html.cpt #app, html.cpt #app.hero { grid-template-areas:"top" "asst" "stage" "nav"; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto auto minmax(0, 1fr) auto; --top-py:var(--space-2); }
-html.cpt.strip #app, html.cpt.strip #app.hero { grid-template-areas:"asst top" "stage stage" "nav nav"; grid-template-columns:minmax(0, 1fr) auto; --snd-h:max(44px, calc(var(--target) * .7)); }
+html.cpt.strip #app, html.cpt.strip #app.hero { grid-template-areas:"asst top" "stage stage" "nav nav"; grid-template-columns:minmax(0, 1fr) auto; grid-template-rows:auto minmax(0, 1fr) auto; --snd-h:max(44px, calc(var(--target) * .7)); }
 /* A phone on its side at a large text size: the words beside the orb need the room more than the progress line. */
 html.cpt.strip.tight .prog { display:none; }
 html.cpt #app .top { padding-inline-start:var(--space-3); gap:var(--space-3); }
