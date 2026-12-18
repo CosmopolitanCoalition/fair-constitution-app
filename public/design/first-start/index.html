@@ -2,14 +2,17 @@
 <html lang="en" data-device="monitor" data-mode="dark" data-scheme="standard">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Statecraft first start (design mockup)</title>
 <meta name="description" content="Clickable design mockup of the Statecraft first-start welcome. Not product code.">
 <style>
 /* ==========================================================================
    Statecraft first start: a clickable design mockup. Static file, no network.
    Token values copied from resources/css/cga/tokens.css and theme-light.css.
-   Reviewer: press R to show or hide the reviewer bar.
+   Reviewer: press R (or the small Review tab on touch screens) to show or
+   hide the reviewer bar. The layout follows the real window: it re-flows on
+   rotation and on any size, with no fixed device sizes unless the reviewer
+   bar asks for one.
    ========================================================================== */
 :root {
   --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif, 'Apple Color Emoji', 'Noto Color Emoji';
@@ -131,6 +134,7 @@ html[data-mode="light"][data-contrast="high"] {
 }
 
 /* Screen classes. The root text size sets every rem size. */
+html[data-device="phone"]   { --base-px:16px; --target:3rem; }
 html[data-device="small"]   { --base-px:17px; --target:3.5rem; }
 html[data-device="monitor"] { --base-px:16px; --target:3rem; }
 html[data-device="tv"]      { --base-px:24px; --target:3.25rem; }
@@ -147,13 +151,20 @@ html[data-device="tv"] :focus-visible { outline-width:5px; outline-offset:5px; b
 
 /* ------------------------------------------------------------------ APP GRID */
 #app {
-  position:relative; width:100%; height:100%; overflow:hidden; background:var(--gov-bg);
+  position:relative; width:100%; height:100vh; height:100dvh; overflow:hidden; background:var(--gov-bg);
   display:grid;
   grid-template-areas:"top top" "asst stage" "asst nav";
-  grid-template-columns:minmax(18rem, 34%) 1fr;
-  grid-template-rows:auto 1fr auto;
+  grid-template-columns:minmax(18rem, 34%) minmax(0, 1fr);
+  grid-template-rows:auto minmax(0, 1fr) auto;
+  /* Notches and home bars: the grid keeps clear of them, the background fills them. */
+  padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  /* The two sound buttons sit in the top-right corner of every screen. */
+  --snd-h:max(44px, calc(var(--target) * .85));
+  --top-py:var(--space-3);
+  --top-reserve:calc(2 * var(--snd-h) + var(--space-2) + var(--space-3) + var(--space-3));
 }
-#app.framed { position:absolute; left:50%; top:50%; transform-origin:center; box-shadow:0 30px 80px rgba(0,0,0,.6); border-radius:6px; }
+#app.framed { position:absolute; left:50%; top:50%; padding:0; transform-origin:center; box-shadow:0 30px 80px rgba(0,0,0,.6); border-radius:6px; }
+body.leaving #app { opacity:0; transition:opacity .45s var(--ease-out); }
 .aura { position:absolute; inset:-20%; pointer-events:none; z-index:0;
   background:
     radial-gradient(40% 45% at 22% 30%, var(--aura-1), transparent 70%),
@@ -163,9 +174,24 @@ html[data-device="tv"] :focus-visible { outline-width:5px; outline-offset:5px; b
 #app > :not(.aura) { position:relative; z-index:1; }
 
 /* Top bar */
-.top { grid-area:top; display:flex; align-items:center; gap:var(--space-6); padding:var(--space-3) var(--space-6); border-bottom:1px solid var(--gov-border); }
+.top { grid-area:top; display:flex; align-items:center; gap:var(--space-6); min-width:0;
+  padding-block:var(--top-py); padding-inline:var(--space-6) var(--top-reserve);
+  min-height:calc(var(--snd-h) + 2 * var(--top-py)); border-bottom:1px solid var(--gov-border); }
+
+/* Sound buttons: music, and all sound. Always on screen, from Tap to begin on. */
+.snd { position:absolute; z-index:30; display:flex; gap:var(--space-2);
+  top:calc(env(safe-area-inset-top, 0px) + var(--top-py)); inset-inline-end:calc(env(safe-area-inset-right, 0px) + var(--space-3)); }
+#app.framed .snd { top:var(--top-py); inset-inline-end:var(--space-3); }
+#app > .snd { position:absolute; z-index:30; }
+.snd-b { width:var(--snd-h); height:var(--snd-h); padding:0; display:grid; place-items:center; border-radius:50%; cursor:pointer;
+  border:1.5px solid var(--gov-border-strong); background:color-mix(in oklch, var(--gov-surface) 80%, transparent); color:var(--gov-fg); }
+.snd-b .ic { width:1.4em; height:1.4em; }
+.snd-b[aria-checked="false"] { color:var(--gov-fg-muted); border-style:dashed; }
+html[data-device="monitor"] .snd-b:hover { border-color:var(--gov-gold); }
 .brand { display:flex; align-items:center; gap:var(--space-2); font-family:var(--font-display); font-size:var(--text-xl); letter-spacing:.01em; white-space:nowrap; }
-.brand svg { width:1.6em; height:1.6em; }
+.brand svg { width:1.6em; height:1.6em; flex:none; }
+a.brand { color:inherit; text-decoration:none; border-radius:var(--radius-md); min-height:2.75rem; }
+html[data-device="monitor"] a.brand:hover span { text-decoration:underline; text-underline-offset:.2em; }
 .prog { flex:1; display:flex; align-items:center; gap:var(--space-3); min-width:0; color:var(--gov-fg-muted); font-size:var(--text-sm); }
 .prog-bar { flex:1; max-width:22rem; height:.3rem; border-radius:var(--radius-full); background:var(--gov-border); overflow:hidden; }
 .prog-bar span { display:block; height:100%; width:0; background:var(--gov-gold); border-radius:inherit; transition:width .5s var(--ease-out); }
@@ -219,6 +245,7 @@ h2 { margin:var(--space-8) 0 var(--space-3); font-size:var(--text-lg); font-weig
 .opts { display:grid; gap:var(--space-3); grid-template-columns:repeat(var(--cols), minmax(0,1fr)); margin:var(--space-6) 0 0; }
 .opts.one { --cols:1; }
 .opts.three { --cols:3; }
+.opts.four { --cols:4; }
 .opt, .sw { position:relative; display:flex; align-items:center; gap:var(--space-4); width:100%; min-height:var(--target);
   padding:var(--space-4) var(--space-5); text-align:start; color:var(--gov-fg); background:var(--gov-surface);
   border:2px solid var(--gov-border); border-radius:var(--radius-xl); cursor:pointer;
@@ -283,7 +310,7 @@ html[data-device="monitor"] .opt[aria-checked="true"]:hover { border-color:var(-
   background:var(--gov-surface-2); color:var(--gov-fg); font-size:var(--text-lg); }
 .inp:focus-visible { outline-offset:2px; }
 .inp.big { font-size:var(--text-2xl); min-height:calc(var(--target) * 1.3); }
-.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-4); }
+.grid2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap:var(--space-4); }
 .grid3 { display:grid; grid-template-columns:1.2fr 1.4fr 1fr auto; gap:var(--space-3); align-items:end; }
 .grid3 .field { margin-top:0; }
 
@@ -300,7 +327,7 @@ html[data-device="monitor"] .opt[aria-checked="true"]:hover { border-color:var(-
 .checks small { color:var(--gov-fg-muted); font-size:var(--text-sm); }
 dl.details { display:grid; grid-template-columns:auto 1fr; gap:var(--space-2) var(--space-5); margin:var(--space-4) 0 0; font-size:var(--text-sm); }
 dl.details dt { color:var(--gov-fg-muted); }
-dl.details dd { margin:0; font-family:ui-monospace, Menlo, Consolas, monospace; }
+dl.details dd { margin:0; font-family:ui-monospace, Menlo, Consolas, monospace; overflow-wrap:anywhere; }
 ol.steps { margin:var(--space-3) 0 0; padding-inline-start:1.4em; display:grid; gap:var(--space-2); }
 
 /* Breadcrumb of places */
@@ -336,12 +363,14 @@ ol.steps { margin:var(--space-3) 0 0; padding-inline-start:1.4em; display:grid; 
 .hero-h { font-size:var(--text-3xl); font-weight:600; }
 
 /* Tap to begin */
-#tap { position:absolute; inset:0; grid-area:1 / 1 / -1 / -1; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-6); text-align:center;
+/* Covers the whole window, notch and home bar included; scrolls only if the window is tiny. */
+#app > #tap { position:absolute; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:var(--space-5); text-align:center;
+  overflow:auto; padding:calc(env(safe-area-inset-top, 0px) + var(--snd-h) + var(--space-4)) calc(env(safe-area-inset-right, 0px) + var(--space-4)) calc(env(safe-area-inset-bottom, 0px) + var(--space-4)) calc(env(safe-area-inset-left, 0px) + var(--space-4));
   background:radial-gradient(60% 60% at 50% 40%, color-mix(in oklch, var(--gov-primary) 45%, var(--gov-bg)), var(--gov-bg)); cursor:pointer; }
-#tap[hidden] { display:none; }
-#tap .emblem { width:8rem; height:8rem; animation:breathe 5s ease-in-out infinite; }
-#tap .word { margin:0; font-family:var(--font-display); font-size:var(--text-6xl); line-height:1; }
-#tap .btn { font-size:var(--text-xl); padding:0 2.2em; min-height:calc(var(--target) * 1.2); }
+#app > #tap[hidden] { display:none; }
+#tap .emblem { flex:none; width:8rem; height:8rem; width:min(8rem, 22vh); height:min(8rem, 22vh); width:min(8rem, 22dvh); height:min(8rem, 22dvh); animation:breathe 5s ease-in-out infinite; }
+#tap .word { margin:0; font-family:var(--font-display); font-size:min(var(--text-6xl), 15vw); line-height:1; }
+#tap .btn { font-size:var(--text-xl); padding:0 2.2em; min-height:calc(var(--target) * 1.2); max-width:100%; flex:none; }
 #tap p.small { margin:0; color:var(--gov-fg-muted); font-size:var(--text-sm); }
 
 /* Planned mark */
@@ -365,7 +394,8 @@ html.no-pm .pm { display:none; }
 /* ------------------------------------------------- SMALL TOUCH (1024 x 600)
    Short and wide: a narrow assistant column, tight bars, big targets, no hover. */
 html[data-device="small"] #app { grid-template-columns:15rem 1fr; }
-html[data-device="small"] .top { padding:var(--space-2) var(--space-4); gap:var(--space-4); }
+html[data-device="small"] #app { --top-py:var(--space-2); }
+html[data-device="small"] .top { padding-inline-start:var(--space-4); gap:var(--space-4); }
 html[data-device="small"] .brand span { display:none; }
 html[data-device="small"] .asst { padding:var(--space-4); gap:var(--space-3); justify-content:flex-start; padding-top:var(--space-8); }
 html[data-device="small"] .orb { width:5.5rem; height:5.5rem; }
@@ -383,20 +413,12 @@ html[data-device="small"] #app.hero .orb { width:7rem; height:7rem; }
 html[data-device="small"] #app.hero .asst { padding-top:var(--space-4); }
 html[data-device="small"] .hello { font-size:var(--text-4xl); }
 html[data-device="small"] .tiles { grid-template-columns:repeat(2, minmax(0,1fr)); }
-@media (max-aspect-ratio: 1/1) {
-  html[data-device="small"] #app:not(.framed) { grid-template-areas:"top" "asst" "stage" "nav"; grid-template-columns:1fr; grid-template-rows:auto auto 1fr auto; }
-  html[data-device="small"] #app:not(.framed) .asst { flex-direction:row; text-align:start; padding:var(--space-3) var(--space-4); border:0; border-bottom:1px solid var(--gov-border); }
-  html[data-device="small"] #app:not(.framed) .orb { width:3.5rem; height:3.5rem; }
-  html[data-device="small"] #app:not(.framed) .cap { font-size:var(--text-lg); min-height:0; max-width:none; }
-  html[data-device="small"] #app:not(.framed) .cap-who { display:none; }
-  html[data-device="small"] #app:not(.framed) .opts { --cols:1; }
-}
 
 /* ------------------------------------------------------- TV (three metres)
    Arrow keys and Enter. Big type, strong focus, few items, the assistant large. */
 html[data-device="tv"] #app { grid-template-columns:30% 1fr; }
 html[data-device="tv"] #app.hero { grid-template-columns:1fr; }
-html[data-device="tv"] .top { padding:var(--space-3) var(--space-8); }
+html[data-device="tv"] .top { padding-inline-start:var(--space-8); }
 html[data-device="tv"] .prog-bar { height:.4rem; }
 html[data-device="tv"] .orb { width:9rem; height:9rem; }
 html[data-device="tv"] .cap { font-size:var(--text-2xl); max-width:18ch; }
@@ -412,8 +434,82 @@ html[data-device="tv"] .hint-tv { display:flex; }
 html[data-device="tv"] .vbtn { font-size:var(--text-sm); }
 html[data-device="tv"] .tiles { grid-template-columns:repeat(3, minmax(0,1fr)); }
 
+/* ---------------------------------------- FLUID: narrow or short windows
+   The script sets these from the real window (or the reviewer's device frame),
+   measured in rem, so a larger text size counts as a smaller screen.
+   html.cpt   = narrow or short: the assistant sits above the choice, one column.
+   html.strip = also short and wide (a phone on its side): the assistant shares
+                the top row, so the choice keeps most of the height. */
+html.cpt #app, html.cpt #app.hero { grid-template-areas:"top" "asst" "stage" "nav"; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto auto minmax(0, 1fr) auto; --top-py:var(--space-2); }
+html.cpt.strip #app, html.cpt.strip #app.hero { grid-template-areas:"asst top" "stage stage" "nav nav"; grid-template-columns:minmax(0, 1fr) auto; --snd-h:max(44px, calc(var(--target) * .7)); }
+/* A phone on its side at a large text size: the words beside the orb need the room more than the progress line. */
+html.cpt.strip.tight .prog { display:none; }
+html.cpt #app .top { padding-inline-start:var(--space-3); gap:var(--space-3); }
+html.cpt .brand span { display:none; }
+html.cpt .brand svg { width:1.4em; height:1.4em; }
+html.cpt .vbtn { padding:0 var(--space-3); }
+html.cpt .vbtn span { display:none; }
+html.cpt .prog { gap:var(--space-2); min-width:0; }
+html.cpt .prog-bar { flex:1 1 3rem; min-width:0; }
+html.cpt .prog-ch { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+html.cpt.strip .prog { flex:none; }
+html.cpt.strip .prog-bar { flex:none; width:4rem; }
+html.cpt.strip .prog-ch { display:none; }
+html.cpt #app .asst, html.cpt #app.hero .asst { flex-direction:row; justify-content:flex-start; align-items:center; gap:var(--space-3); min-width:0;
+  padding:var(--space-2) var(--space-4); text-align:start; border:0; border-bottom:1px solid var(--gov-border);
+  background:color-mix(in oklch, var(--gov-surface) 45%, transparent); }
+html.cpt #app .orb, html.cpt #app.hero .orb { width:2.75rem; height:2.75rem; }
+html.cpt .cap-who { display:none; }
+html.cpt #app .cap, html.cpt #app.hero .cap { flex:1; min-width:0; min-height:0; max-width:none; font-size:var(--text-base); line-height:1.35; max-height:calc(4 * 1.35em); overflow-y:auto; }
+html.cpt.strip #app .cap, html.cpt.strip #app.hero .cap { font-size:var(--text-sm); max-height:calc(3 * 1.35em); }
+/* The welcome keeps a larger orb above its words when there is height for it. */
+html.cpt:not(.strip) #app.hero .asst { flex-direction:column; text-align:center; border:0; background:none; padding:var(--space-4) var(--space-4) 0; }
+html.cpt:not(.strip) #app.hero .orb { width:min(6rem, 14vh); height:min(6rem, 14vh); width:min(6rem, 14dvh); height:min(6rem, 14dvh); }
+html.cpt:not(.strip) #app.hero .cap { flex:none; max-width:34ch; }
+html.cpt #app .stage { padding:var(--space-4) var(--space-4) var(--space-5); justify-content:flex-start; }
+html.cpt #app.hero .stage { padding-top:var(--space-3); }
+html.cpt:not(.no-pm) #app.hero .stage { padding-top:2.75rem; }
+html.cpt:not(.no-pm) .eyebrow { padding-inline-end:9rem; }
+html.cpt .pm { top:var(--space-2); inset-inline-end:var(--space-3); max-width:calc(100% - var(--space-6)); }
+html.cpt h1 { font-size:var(--text-2xl); }
+html.cpt .hero-h { font-size:var(--text-2xl); }
+html.cpt .lede { font-size:var(--text-base); margin-top:var(--space-2); }
+html.cpt h2 { margin-top:var(--space-5); }
+html.cpt .hello { font-size:var(--text-4xl); }
+html.cpt.strip .hello { font-size:var(--text-3xl); }
+html.cpt .opts, html.cpt .opts.three, html.cpt .opts.four { --cols:1; margin-top:var(--space-4); gap:var(--space-2); }
+html.cpt .opts.tight { grid-template-columns:repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); }
+html.cpt .opt, html.cpt .sw { padding:var(--space-3) var(--space-4); gap:var(--space-3); }
+html.cpt .opt-ic { width:2.25em; height:2.25em; }
+html.cpt .opt-t { font-size:var(--text-base); }
+html.cpt .opt-check { width:1.5em; height:1.5em; }
+html.cpt .grid3 { grid-template-columns:minmax(0, 1fr); }
+html.cpt .grid3 .field + .field { margin-top:var(--space-3); }
+html.cpt .grid3 > .btn { justify-self:start; }
+html.cpt:not(.strip) dl.details { grid-template-columns:minmax(0, 1fr); gap:0; }
+html.cpt:not(.strip) dl.details dd { margin-bottom:var(--space-2); }
+html.cpt .panel { padding:var(--space-4); }
+html.cpt .tiles { grid-template-columns:repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); padding:var(--space-3); }
+html.cpt .home-top { flex-wrap:wrap; padding:var(--space-2) var(--space-3); }
+html.cpt #app .nav { flex-wrap:wrap; gap:var(--space-2); padding:var(--space-2) var(--space-3); }
+html.cpt .nav .btn { font-size:var(--text-base); padding:0 1.1em; min-width:var(--target); }
+html.cpt .nav .btn-text { padding-inline:.6em; }
+html.cpt #bBack { padding:0; }
+html.cpt #bBack span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+html.cpt #bNext { margin-inline-start:auto; }
+html.cpt #app.hero #bNext { margin-inline:auto; }
+html.cpt .hint-tv { display:none; }
+html.cpt #tap { gap:var(--space-4); }
+
+/* Reviewer tab: on touch screens only, where there is no R key. */
+#rvToggle { display:none; position:fixed; right:0; top:50%; transform:translateY(-50%); z-index:99; padding:10px 5px 10px 7px; cursor:pointer;
+  border:1px solid #3a3a46; border-right:0; border-radius:8px 0 0 8px; background:rgba(20,20,26,.72); color:#f1f1f4; opacity:.6;
+  font:600 11px/1 system-ui, sans-serif; writing-mode:vertical-rl; letter-spacing:.06em; }
+@media (pointer: coarse) { #rvToggle { display:block; } }
+#rvToggle[hidden] { display:none; }
+
 /* Reviewer bar (fixed px: it does not scale with the screen class) */
-#rv { position:fixed; top:8px; right:8px; z-index:100; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; max-width:640px;
+#rv { position:fixed; top:8px; right:8px; z-index:100; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; max-width:min(640px, calc(100vw - 16px)); max-height:calc(100vh - 16px); overflow:auto;
   padding:8px 10px; border-radius:8px; background:rgba(20,20,26,.94); color:#f1f1f4; border:1px solid #3a3a46; font:12px/1.3 system-ui, sans-serif; box-shadow:0 8px 24px rgba(0,0,0,.5); }
 #rv[hidden] { display:none; }
 #rv b { color:#e4ba56; font-weight:600; }
@@ -431,21 +527,27 @@ html[data-device="tv"] .tiles { grid-template-columns:repeat(3, minmax(0,1fr)); 
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><!-- The Statecraft logo artwork: logo-gold-white.svg from mockups/assets/img (its page background left out), with olive-gold.svg in its image slot. --><symbol id="sc-olive" viewBox="0 0 466.2 395.8"><g transform="translate(1.889225,-2.1891937)"><g><g><g><g><path d="M35.8,244l1.2,1c-1.3-9-2-18.8,0.6-27.4c3.9-13.8,8.8-27.2,11.3-41.5c2-11.1,4.3-23.6,3-34.3 c-1.5,5.8-3,11.5-6.2,16.5c-12.1,18.7-24.5,40.7-16,64.5c-0.2,0.3-0.5,0.6-0.8,0.4c-3.4-7.9-4.2-16.8-6.4-25.2 c-5.9-22.3-23-41-18-66.8c-2.7,5.6-3.7,11.9-5.1,18c-3,15.8,0,32.5,4.3,47.1C9,214.4,26.7,227.4,35.8,244z" style="fill: rgb(214, 157, 54);"></path><path d="M31.2,128.2c4-8.2,10.5-16,18.3-21.8c17.2-13,36-29.8,36.3-51.8C80,70.4,62.7,77,51.2,87.8 c-6.1,5.7-10.8,12.6-13.5,19.8l-0.4-0.3c1.4-6.4,4.1-12.1,6-18.3c5-16.8,4.1-36.9,20.5-48.2C55.4,43,48.3,48.4,42,55.4l0,0 C28.7,70.1,29.9,91.8,31.6,111C32.2,117,31.9,122.1,31.2,128.2z" style="fill: rgb(214, 157, 54);"></path><path d="M51.2,80.3c9.2-8.6,19.8-15,27.6-25.2c9.3-12.3,17.4-26.1,29.6-36.7c-16.5,6.4-34.3,13-45,30 C57.1,58.3,56.1,70,51.2,80.3z" style="fill: rgb(214, 157, 54);"></path><path d="M58.1,123.8c4-8.1,6.5-17.3,7.6-26.2c-1.5,3.8-3.8,7.3-7,10.3C45.3,120.6,29.6,133,26.6,151 c-0.4,2.6-0.7,5.2-1.4,7.7c-0.6,0.3-0.6-0.4-0.8-0.6l1.7-22.2c1.6-21.7-9.8-45.8,2.7-64.9c-0.4-0.1-0.7,0.3-1,0.4 c-11.4,14.5-19,30.5-19,50c0,24.1,13.9,41,15.6,63.6C28,161.4,47.8,144.6,58.1,123.8z" style="fill: rgb(214, 157, 54);"></path><path d="M31.6,271.9C44.5,282.1,59.9,290,71.7,299c-2.3-5.9-6.1-11.3-7.6-17.4c-6.9-27.9-3.1-60.3-15-86.1 c2.2,14.7-3.6,27.7-4.9,41.7c-1.1,11.5,0.9,22.7,5.4,32.3c1.3,2.9,3.7,5.4,4.4,8.4c-4.3-3.9-7.4-8.8-10.3-13.6 c-13.9-22.5-43-37.1-45-64.5l0,0c-1,12.2,0.1,25.1,4.1,35.9C8.3,250.5,19.1,262,31.6,271.9z" style="fill: rgb(214, 157, 54);"></path><path d="M207,345.8c-22.5,0-42.7,10.9-62.4,19.1c-17.9,7.4-41.6,6-57.5-5c7.8,9.8,18.3,15.9,29.2,20 c20.1,8,43.6,1.9,60.8-9.1c12.3-7.9,22.9-19.1,37.6-19.1c23.7,0,48.6,24.3,69.9,46.3c3.3-2.7,6.8-5.5,9.5-8.6 C271.8,368.2,240.3,345.8,207,345.8z" style="fill: rgb(214, 157, 54);"></path><path d="M166.8,348.2c3.5-0.9,7.7-0.6,10.9-1.8c-13.4-2.7-26.3-6.8-36.7-16.3c-14.9-13.6-28.1-28.1-44-38.7 c12.5,16.8,16,41.2,38.8,49.7c4,1.5,8.7,1.8,12.2,4c-4.4,0.7-8.2-0.7-12.3-1.6c-29.4-6.3-65.2,1.8-87.2-23.2 c8.3,16.4,25.5,29.3,42.1,34.7C116.1,363.6,142.8,354.1,166.8,348.2z" style="fill: rgb(214, 157, 54);"></path><path d="M117.6,335.9c-19.1-15.4-22-38.5-30.5-58.7c-5.3-12.6-13.9-23.9-23.1-34.9c10.1,20.2,5.7,46.2,18.8,65.2 c4.1,6,9.8,11.7,15.1,16.4l-0.2,0.3c-4.8-2.2-9.1-5.6-13.5-9.2c-22.9-19.1-57.4-21.5-71.1-52.6l0,0c3.7,22.8,21.8,43,41.4,55.8 C73.1,330.4,97,329.1,117.6,335.9z" style="fill: rgb(214, 157, 54);"></path></g><g><path d="M383.7,55.1c7.8,10.3,18.4,16.6,27.6,25.2c-4.9-10.3-5.9-22-12.1-31.9c-10.7-17-28.5-23.6-45-30 C366.2,29,374.3,42.7,383.7,55.1z" style="fill: rgb(214, 157, 54);"></path><path d="M419.2,89c1.8,6.1,4.5,11.9,6,18.3l-0.4,0.3c-2.7-7.2-7.4-14.1-13.5-19.8c-11.5-10.9-28.8-17.4-34.5-33.3 c0.3,22.1,19.1,38.9,36.3,51.8c7.7,5.8,14.3,13.6,18.3,21.8c-0.7-6.1-1-11.2-0.4-17.1c1.8-19.3,2.9-40.9-10.3-55.6l0,0 c-6.3-7-13.4-12.5-21.8-14.6C415.1,52.1,414.2,72.2,419.2,89z" style="fill: rgb(214, 157, 54);"></path><path d="M436.4,135.8l1.7,22.2c-0.2,0.2-0.2,0.8-0.8,0.6c-0.7-2.5-1-5.1-1.4-7.7c-3-17.9-18.8-30.4-32.1-43.1 c-3.2-3-5.5-6.5-7-10.3c1.1,8.9,3.6,18.1,7.6,26.2c10.3,20.8,30.1,37.6,33.7,61.3c1.7-22.7,15.6-39.5,15.6-63.6 c0-19.5-7.6-35.5-19-50c-0.3-0.2-0.6-0.5-1-0.4C446.2,90.1,434.7,114.2,436.4,135.8z" style="fill: rgb(214, 157, 54);"></path><path d="M440,197.9c-2.2,8.4-3,17.4-6.4,25.2c-0.3,0.2-0.6-0.2-0.8-0.4c8.5-23.8-3.9-45.7-16-64.5 c-3.2-4.9-4.7-10.7-6.2-16.5c-1.3,10.8,1,23.2,3,34.3c2.6,14.3,7.4,27.7,11.3,41.5c2.6,8.6,1.9,18.3,0.6,27.4l1.2-1 c9-16.6,26.8-29.6,32.2-47.8c4.3-14.5,7.3-31.3,4.3-47.1l0,0c-1.4-6.1-2.5-12.4-5.1-18C463,156.9,445.9,175.6,440,197.9z" style="fill: rgb(214, 157, 54);"></path><path d="M317.8,364.9c-19.8-8.2-39.9-19.1-62.4-19.1c-33.2,0-64.8,22.5-86.9,43.6c2.7,3.1,6.2,6,9.5,8.6 c21.2-21.9,46.2-46.3,69.9-46.3c14.7,0,25.3,11.2,37.6,19.1c17.1,10.9,40.6,17.1,60.8,9.1c10.8-4.1,21.3-10.2,29.2-20 C359.5,370.8,335.7,372.3,317.8,364.9z" style="fill: rgb(214, 157, 54);"></path><path d="M463.9,199.6L463.9,199.6L463.9,199.6z" style="fill: rgb(214, 157, 54);"></path><path d="M418.9,264.1c-3,4.8-6,9.8-10.3,13.6c0.7-2.9,3.1-5.5,4.4-8.4c4.5-9.7,6.5-20.8,5.4-32.3 c-1.4-14-7.2-27-4.9-41.7c-12,25.8-8.1,58.2-15,86.1c-1.5,6.2-5.3,11.6-7.6,17.4c11.8-9,27.2-16.9,40.1-27.1 c12.5-9.8,23.3-21.4,29-36.4c4.1-10.8,5.1-23.7,4.1-35.9C462,227,432.8,241.6,418.9,264.1z" style="fill: rgb(214, 157, 54);"></path><path d="M378.1,315c-4.4,3.6-8.7,7-13.5,9.2l-0.2-0.3c5.3-4.8,11-10.5,15.1-16.4c13.1-19,8.7-45.1,18.8-65.2 c-9.2,11-17.8,22.3-23.1,34.9c-8.5,20.2-11.4,43.3-30.5,58.7c20.6-6.8,44.5-5.5,63-17.6c19.5-12.8,37.6-33,41.4-55.8 C435.5,293.5,401.1,295.9,378.1,315z" style="fill: rgb(214, 157, 54);"></path><path d="M449.2,262.4L449.2,262.4L449.2,262.4z" style="fill: rgb(214, 157, 54);"></path><path d="M326.8,343.6c-4.1,0.9-7.9,2.2-12.3,1.6c3.5-2.2,8.1-2.5,12.2-4c22.8-8.6,26.3-33,38.8-49.7 c-15.9,10.6-29.1,25.1-44,38.7c-10.4,9.5-23.3,13.5-36.7,16.3c3.2,1.2,7.4,0.9,10.9,1.8c24.1,6,50.7,15.4,76.3,6.9 c16.5-5.5,33.7-18.4,42.1-34.7C392,345.4,356.1,337.4,326.8,343.6z" style="fill: rgb(214, 157, 54);"></path></g></g></g></g></g></symbol><symbol id="sc-logo-w" viewBox="-0.5 -0.5 229 200"><g><ellipse cx="113.9" cy="85" rx="75" ry="75" fill="#d69d36" stroke="none"></ellipse><ellipse cx="114.4" cy="85" rx="75" ry="75" fill="none" stroke="#ffffff" stroke-width="2"></ellipse><use href="#sc-olive" x="7.699999999999999" y="9.5" width="212.4" height="180"/><ellipse cx="114.4" cy="85" rx="27" ry="27" fill="none" stroke="#ffffff" stroke-width="2"></ellipse><ellipse cx="114.4" cy="85" rx="39" ry="39" fill="none" stroke="#ffffff" stroke-width="2"></ellipse><ellipse cx="112.4" cy="85" rx="51" ry="51" fill="none" stroke="#ffffff" stroke-width="2"></ellipse><ellipse cx="114.4" cy="85" rx="15" ry="15" fill="#ffffff" stroke="#ffffff" stroke-width="2"></ellipse><ellipse cx="114.4" cy="85" rx="63" ry="63" fill="none" stroke="#ffffff" stroke-width="2"></ellipse><path d="M 103.79 74.39 L 61.37 31.97" fill="none" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"></path><path d="M 109.66 70.77 L 90.68 13.85" fill="none" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"></path><path d="M 119.14 70.77 L 138.12 13.85" fill="none" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"></path><path d="M 125.01 74.39 L 167.43 31.97" fill="none" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"></path><path d="M 128.63 80.26 L 185.55 61.28" fill="none" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"></path><path d="M 128.63 89.74 L 185.55 108.72" fill="none" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"></path><path d="M 167.43 138.03 L 125.01 95.61" fill="none" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"></path><path d="M 138.12 156.15 L 119.14 99.23" fill="none" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"></path><path d="M 90.68 156.15 L 109.66 99.23" fill="none" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"></path><path d="M 61.37 138.03 L 103.79 95.61" fill="none" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"></path><path d="M 100.17 89.74 L 43.25 108.72" fill="none" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"></path><path d="M 100.17 80.26 L 43.25 61.28" fill="none" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"></path></g></symbol></defs></svg>
 
 <div id="app" aria-label="Statecraft setup">
   <div class="aura" aria-hidden="true"></div>
 
   <header class="top">
-    <div class="brand">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="var(--gov-primary)"/><circle cx="24" cy="24" r="21" fill="none" stroke="var(--gov-gold)" stroke-width="2.5"/><path d="M11 24h26M24 11c6 6 6 20 0 26M24 11c-6 6-6 20 0 26" fill="none" stroke="var(--gov-primary-fg)" stroke-width="2" stroke-linecap="round"/></svg>
+    <a class="brand" href="../index.html" title="All designs" aria-label="Statecraft. Back to all designs">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="21" fill="var(--gov-primary)"/><circle cx="24" cy="24" r="21" fill="none" stroke="var(--gov-gold)" stroke-width="2.5"/><svg x="10" y="11.78" width="28" height="24.45" viewBox="-0.5 -0.5 229 200"><use href="#sc-logo-w"/></svg></svg>
       <span>Statecraft</span>
-    </div>
+    </a>
     <div class="prog">
       <div class="prog-bar" id="progbar" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
       <span class="prog-ch" id="progch"></span>
     </div>
     <button type="button" class="vbtn" id="vbtn" role="switch" aria-checked="true" data-act="voice" data-k="voice"></button>
   </header>
+
+  <div class="snd" id="snd" role="group" aria-label="Sound">
+    <button type="button" class="snd-b" id="bMusic" role="switch" data-act="music" data-k="music"></button>
+    <button type="button" class="snd-b" id="bSound" role="switch" data-act="mute" data-k="mute"></button>
+  </div>
 
   <aside class="asst" aria-label="Your assistant">
     <div class="orb" id="orb" data-state="idle" aria-hidden="true">
@@ -483,21 +585,23 @@ html[data-device="tv"] .tiles { grid-template-columns:repeat(3, minmax(0,1fr)); 
   </footer>
 
   <div id="tap" role="dialog" aria-modal="true" aria-labelledby="tapword">
-    <svg class="emblem" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="var(--gov-primary)"/><circle cx="24" cy="24" r="21" fill="none" stroke="var(--gov-gold)" stroke-width="2"/><path d="M11 24h26M24 11c6 6 6 20 0 26M24 11c-6 6-6 20 0 26" fill="none" stroke="var(--gov-primary-fg)" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="emblem" viewBox="0 0 48 48" role="img" aria-label="Statecraft logo"><circle cx="24" cy="24" r="21" fill="var(--gov-primary)"/><circle cx="24" cy="24" r="21" fill="none" stroke="var(--gov-gold)" stroke-width="2"/><svg x="10" y="11.78" width="28" height="24.45" viewBox="-0.5 -0.5 229 200"><use href="#sc-logo-w"/></svg></svg>
     <p class="word" id="tapword">Statecraft</p>
     <button type="button" class="btn btn-primary" id="tapbtn">Tap to begin</button>
-    <p class="small">Or press OK. Sound and a voice will start.</p>
+    <p class="small" id="tapnote">Or press OK. Sound and a voice will start.</p>
   </div>
 </div>
 
-<aside id="rv" aria-label="Reviewer tools">
+<button type="button" id="rvToggle" aria-controls="rv" aria-expanded="false" title="Reviewer tools (R)">Review</button>
+<aside id="rv" aria-label="Reviewer tools" hidden>
   <b>Reviewer</b>
-  <label>Screen <select id="rvDev"><option value="auto">Auto</option><option value="small">Small touch 1024x600</option><option value="monitor">Monitor 1920x1080</option><option value="tv">TV 1920x1080</option></select></label>
-  <label><input type="checkbox" id="rvFit" checked> Show at device size</label>
+  <label>Screen <select id="rvDev"><option value="auto">Auto (this window)</option><option value="phone">Phone upright 390x844</option><option value="small">Small touch 1024x600</option><option value="monitor">Monitor 1920x1080</option><option value="tv">TV 1920x1080</option></select></label>
+  <label><input type="checkbox" id="rvFit"> Show at device size</label>
   <label>Jump <select id="rvJump"></select></label>
   <label><input type="checkbox" id="rvPm" checked> Planned marks</label>
   <button type="button" id="rvReset">Reset</button>
-  <span class="k">R hides this bar. Arrows and Enter drive the flow. Esc goes back.</span>
+  <button type="button" id="rvHide">Hide</button>
+  <span class="k">R shows and hides this bar. Arrows and Enter drive the flow. Esc goes back.</span>
 </aside>
 
 <script>
@@ -525,6 +629,9 @@ var ICON = {
   mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 5M22 9l-5 5"/>',
   captions: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/>',
   music: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  musicOff: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path d="M3 3l18 18"/>',
+  talk: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 5.5a4 4 0 0 1 0 5M19.5 3.5a7 7 0 0 1 0 9"/>',
+  talkOff: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16.5 5l5 5M21.5 5l-5 5"/>',
   sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
   group: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A5 5 0 0 1 21 19"/>',
@@ -597,9 +704,27 @@ var BACKUPS = [
 ];
 
 /* -------------------------------------------------------------------- state */
+/* Remembered on this device only: the sound choices, and how far the flow got
+   (the design index reads "started" and "finished" to label its first card). */
+var SND_KEY = 'sc.design.firststart.sound', SEEN_KEY = 'sc.design.seen';
+function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } }
+function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function loadSnd() { try { var v = JSON.parse(stored(SND_KEY) || 'null'); if (v && typeof v === 'object') return v; } catch (e) { /* bad value */ } return {}; }
+function saveSnd() { store(SND_KEY, JSON.stringify({ music: state.music, mute: state.mute, sounds: state.sounds })); }
+/* The answers so far, so stepping out and back in continues where it stopped. */
+var FLOW_KEY = 'sc.design.firststart.flow';
+function saveFlow() { if (state.started && hist.length) { try { store(FLOW_KEY, JSON.stringify({ state: state, hist: hist })); } catch (e) { /* too big or blocked */ } } }
+function loadFlow() {
+  if (stored(SEEN_KEY) !== 'started') return null;
+  try { var f = JSON.parse(stored(FLOW_KEY) || 'null'); if (f && f.state && f.hist && f.hist.length && SCREENS[f.hist[f.hist.length - 1].id]) return f; } catch (e) { /* bad value */ }
+  return null;
+}
+function markSeen(v) { if (stored(SEEN_KEY) !== 'finished' || v === 'finished') store(SEEN_KEY, v); }
 function freshState() {
+  var p = loadSnd();
   return {
-    started: false, voice: true, sounds: true, captions: true,
+    started: false, voice: true, sounds: p.sounds !== false, captions: true,
+    music: p.music !== false, mute: p.mute === true,
     lang: 'en', langMore: false, theme: 'device', scheme: 'standard', contrast: false, textScale: 1,
     assistant: null, voiceChar: 'calm', rate: 1,
     start: null,
@@ -634,6 +759,13 @@ function applyLook() {
   root.style.setProperty('--text-scale', String(state.textScale));
   root.lang = 'en';
 }
+/* The frame mockup takes the same choices in its address. */
+function frameUrl() {
+  var cb = state.scheme !== 'standard';
+  var theme = state.contrast ? 'hc' : (cb ? 'cb-' : '') + resolvedMode();
+  var text = state.textScale >= 1.3 ? 'xl' : state.textScale > 1 ? 'l' : 'm';
+  return '../frame/index.html?theme=' + theme + '&text=' + text + '&from=first-start#/me/home';
+}
 LIGHTQ.addEventListener && LIGHTQ.addEventListener('change', applyLook);
 
 /* -------------------------------------------------------------------- sound */
@@ -645,7 +777,7 @@ function audioInit() {
   try { ac = new AC(); } catch (e) { ac = null; }
 }
 function chime() {
-  if (!ac || !state.sounds) return;
+  if (!ac || !state.sounds || state.mute) return;
   var t = ac.currentTime + 0.05;
   var out = ac.createGain(); out.gain.value = 0.2; out.connect(ac.destination);
   var dl = ac.createDelay(1); dl.delayTime.value = 0.3;
@@ -664,7 +796,7 @@ function chime() {
   });
 }
 function ambientStart() {
-  if (!ac || !state.sounds || amb) return;
+  if (!ac || !state.music || state.mute || amb) return;
   var t = ac.currentTime;
   var master = ac.createGain(); master.gain.setValueAtTime(0.0001, t); master.gain.linearRampToValueAtTime(0.05, t + 3);
   var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1000; lp.Q.value = 0.4;
@@ -688,7 +820,7 @@ function ambientStop(fade) {
   amb = null;
 }
 function blip() {
-  if (!ac || !state.sounds) return;
+  if (!ac || !state.sounds || state.mute) return;
   var t = ac.currentTime;
   var o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(1320, t + 0.06);
   var g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.04, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
@@ -707,7 +839,7 @@ function pickVoice() {
   return vs[CHARS[state.voiceChar].idx % vs.length];
 }
 function speak(text, force) {
-  if (!synth || !state.started || !(state.voice || force)) return;
+  if (!synth || !state.started || state.mute || !(state.voice || force)) return;
   try { synth.cancel(); } catch (e) { return; }
   var u = new SpeechSynthesisUtterance(text);
   u.lang = 'en'; u.rate = state.rate; u.pitch = CHARS[state.voiceChar].pitch;
@@ -726,13 +858,41 @@ function say(text, quiet) {
 }
 function applyCaptions() {
   /* Captions can be hidden only while the voice is on: with no voice they are the only channel. */
-  document.getElementById('cap').classList.toggle('off', !state.captions && state.voice);
+  document.getElementById('cap').classList.toggle('off', !state.captions && state.voice && !state.mute);
 }
 function updateVoiceBtn() {
-  var b = document.getElementById('vbtn');
-  b.setAttribute('aria-checked', String(state.voice));
-  b.innerHTML = ic(state.voice ? 'speaker' : 'mute') + '<span>' + (state.voice ? 'Voice on' : 'Voice off') + '</span>';
+  var b = document.getElementById('vbtn'), on = state.voice && !state.mute;
+  b.setAttribute('aria-checked', String(on));
+  b.innerHTML = ic(on ? 'talk' : 'talkOff') + '<span>' + (on ? 'Voice on' : 'Voice off') + '</span>';
   b.setAttribute('aria-label', 'Assistant voice');
+  b.title = on ? 'The assistant speaks. Select to stop.' : 'The assistant is quiet. Select to let it speak.';
+}
+/* Music and all sound: two buttons in the top corner of every screen. */
+var musicByUser = false;
+function updateSnd() {
+  var m = document.getElementById('bMusic'), s = document.getElementById('bSound');
+  var mOn = state.music && !state.mute, sOn = !state.mute;
+  m.setAttribute('aria-checked', String(mOn)); m.setAttribute('aria-label', 'Music');
+  m.title = mOn ? 'Music is on. Select to turn it off.' : 'Music is off. Select to turn it on.';
+  m.innerHTML = ic(mOn ? 'music' : 'musicOff');
+  s.setAttribute('aria-checked', String(sOn)); s.setAttribute('aria-label', 'All sound');
+  s.title = sOn ? 'Sound is on: chimes, voice and music. Select to turn all sound off.' : 'All sound is off. Select to turn it on.';
+  s.innerHTML = ic(sOn ? 'speaker' : 'mute');
+  document.getElementById('tapnote').textContent = state.mute ? 'Or press OK. All sound is off.' :
+    state.music ? 'Or press OK. Sound and a voice will start.' : 'Or press OK. Music is off.';
+  document.getElementById('tapbtn').textContent = !state.started && loadFlow() ? 'Tap to continue' : 'Tap to begin';
+}
+function soundChanged() {
+  saveSnd();
+  if (state.mute || !state.music) ambientStop(0.4);
+  if (state.mute) hush();
+  if (state.started && state.music && !state.mute) {
+    audioInit();
+    if (ac && ac.state === 'suspended') ac.resume();
+    ambientStart();
+  }
+  updateSnd(); updateVoiceBtn(); applyCaptions();
+  var c = cur(); if (state.started && c && c.id === 'hearing') rerender();
 }
 
 /* ---------------------------------------------------------- screen helpers */
@@ -842,7 +1002,7 @@ var SCREENS = {
       var html = list.map(function (l) { return opt({ f: 'lang', v: l[0], checked: state.lang === l[0], title: '<span lang="' + l[0] + '">' + l[1] + '</span>', cls: 'compact' }); }).join('');
       if (tv && !state.langMore) html += '<button type="button" class="opt compact" data-act="langMore" data-k="langMore"><span class="opt-tx"><span class="opt-t">More languages</span></span><span class="opt-ic">' + ic('plus') + '</span></button>';
       var cur = LANGS.filter(function (l) { return l[0] === state.lang; })[0];
-      return head('Your way', 'Pick your language', 'For the screens and for the voice.') + group(html, 'three') +
+      return head('Your way', 'Pick your language', 'For the screens and for the voice.') + group(html, 'three tight') +
         '<p class="note">' + ic('globe') + '<span>Statecraft speaks 76 languages. You can search them all here.' +
         (state.lang !== 'en' && cur ? ' This preview stays in English. In Statecraft every screen and the voice change to ' + cur[1] + '.' : '') + '</span></p>';
     }
@@ -887,11 +1047,13 @@ var SCREENS = {
   hearing: {
     title: 'Sounds and words', optional: true,
     planned: ['Planned', 'Not part of setup today.'],
-    say: function () { return 'Do you want soft sounds? And should my words show on the screen while I speak?'; },
+    say: function () { return 'Do you want music and soft sounds? And should my words show on the screen while I speak?'; },
     view: function () {
-      return head('Seeing and hearing', 'Sounds and words', 'You can change these at any time.') +
-        sw('sounds', 'Soft sounds', 'A gentle tone when you choose something.', 'music') +
-        sw('captions', 'Show my words', 'What I say is written beside me. With the voice off, words always show.', 'captions');
+      return head('Seeing and hearing', 'Sounds and words', 'You can change these at any time. The two buttons at the top turn the music, or all sound, off at once.') +
+        sw('music', 'Music', 'A quiet tone in the background.', 'music') +
+        sw('sounds', 'Soft sounds', 'A gentle tone when you choose something.', 'wave') +
+        sw('captions', 'Show my words', 'What I say is written beside me. With the voice off, words always show.', 'captions') +
+        (state.mute ? '<p class="note">' + ic('mute') + '<span>All sound is off for now. Turn music or soft sounds on here, or use the sound button at the top.</span></p>' : '');
     }
   },
   assistant: {
@@ -917,7 +1079,7 @@ var SCREENS = {
       var r = [[0.85, 'Slower'], [1, 'Normal'], [1.15, 'Faster']];
       return head('Your way', 'Pick a voice', null) +
         group(c.map(function (x) { return opt({ f: 'voiceChar', v: x[0], checked: state.voiceChar === x[0], icon: 'wave', title: x[1], desc: x[2] }); }).join(''), 'three') +
-        '<h2 id="spd">Speed</h2><div class="opts three" role="radiogroup" aria-labelledby="spd" style="margin-top:0">' +
+        '<h2 id="spd">Speed</h2><div class="opts three tight" role="radiogroup" aria-labelledby="spd" style="margin-top:0">' +
         r.map(function (x) { return opt({ f: 'rate', v: x[0], num: true, checked: state.rate === x[0], title: x[1], cls: 'compact' }); }).join('') + '</div>' +
         '<div class="row"><button type="button" class="btn btn-ghost" data-act="hear" data-k="hear">' + ic('speaker') + 'Hear it</button></div>';
     }
@@ -1067,7 +1229,7 @@ var SCREENS = {
     skipTo: function (ctx) { return ctx.loc > 0 ? 'places' : 'ready'; },
     view: function (ctx) {
       var w = state.where, add = ctx.loc > 0;
-      var lbl = add ? '<h2 id="lbl">This place is</h2><div class="opts" role="radiogroup" aria-labelledby="lbl" style="--cols:4;margin-top:0">' +
+      var lbl = add ? '<h2 id="lbl">This place is</h2><div class="opts four tight" role="radiogroup" aria-labelledby="lbl" style="margin-top:0">' +
         ['Household', 'Business', 'Work', 'Other'].map(function (x) { return opt({ f: 'where.label', v: x, checked: w.label === x, title: x, cls: 'compact' }); }).join('') + '</div>' : '';
       var modes = [['current', 'pin', 'Use where I am now', 'The box finds itself.'], ['address', 'keyboard', 'Type an address', 'A street and a town.'],
         ['coords', 'target', 'Give coordinates', 'Two numbers from a map.']];
@@ -1206,7 +1368,8 @@ var SCREENS = {
   done: {
     title: 'Done', next: 'Go to my home',
     planned: ['Partly built', 'The home page is built. A home that fits each use is not.'],
-    say: function () { var n = who(); return 'All done' + (n ? ', ' + n : '') + '. Here is your home. I am here whenever you need me.'; },
+    say: function () { var n = who(); return 'All done' + (n ? ', ' + n : '') + '. Choose Go to my home and I will take you there. I am here whenever you need me.'; },
+    enter: function () { markSeen('finished'); },
     view: function () {
       var T = {
         assistant: ['sparkle', 'Good morning', '3 things on today.'], household: ['home', 'Household', 'Shopping list: 4 items.'],
@@ -1219,7 +1382,7 @@ var SCREENS = {
       return head('Done', "You're all set" + (n ? ', ' + esc(n) : ''), 'Your home fits what you picked.') +
         '<div class="home" role="img" aria-label="Preview of your home with ' + uses.length + ' parts"><div class="home-top">' + ic('home') + '<b>Home</b><small>' + esc(place) + '</small></div>' +
         '<div class="tiles">' + uses.map(function (u) { var t = T[u]; return '<div class="tile">' + ic(t[0]) + '<b>' + esc(t[1]) + '</b><small>' + t[2] + '</small></div>'; }).join('') + '</div></div>' +
-        '<p class="note">' + ic('board') + '<span>This is a simple preview. The full home frame is designed on a separate page.</span></p>' +
+        '<p class="note">' + ic('board') + '<span>Go to my home opens your home, with the look you chose here.</span></p>' +
         '<div class="row"><button type="button" class="btn btn-text" data-act="reset" data-k="reset">Start over</button></div>';
     }
   }
@@ -1253,7 +1416,7 @@ function go(id, ctx, dir) {
 function tryNext() {
   var c = cur(); if (!c) return;
   var S = SCREENS[c.id];
-  if (c.id === 'done') { say('This is where your home opens. Its full design is on a separate page.'); return; }
+  if (c.id === 'done') { goHome(); return; }
   if (S.valid && !S.valid(c.ctx)) { say(S.need || 'Pick one to go on.'); flashNext(); return; }
   if (S.leave) S.leave(c.ctx);
   blip();
@@ -1264,6 +1427,15 @@ function skip() {
   if (!S.optional) return;
   if (S.skip) S.skip(c.ctx);
   go(S.skipTo ? S.skipTo(c.ctx) : nextOf(c.id, c.ctx));
+}
+/* The last step opens the home frame with a short fade, carrying the look across. */
+function goHome() {
+  markSeen('finished'); store(FLOW_KEY, null);
+  hush(); ambientStop(0.4);
+  var url = frameUrl();
+  if (RM.matches) { location.href = url; return; }
+  document.body.classList.add('leaving');
+  setTimeout(function () { location.href = url; }, 450);
 }
 function back() {
   if (hist.length <= 1) return;
@@ -1280,21 +1452,29 @@ function render(dir) {
   visit++;
   var c = cur(), S = SCREENS[c.id];
   if (S.enter) S.enter(c.ctx);
-  if (c.id !== 'welcome') ambientStop(2.5);
+  if (c.id !== 'welcome' && !musicByUser) ambientStop(2.5);
   app.classList.toggle('hero', !!S.hero);
   stage.innerHTML = '<section class="screen ' + (dir === 'back' ? 'in-back' : dir === 'still' ? '' : 'in-next') + '" aria-labelledby="scr-h">' + S.view(c.ctx) + '</section>';
   stage.scrollTop = 0;
   drawChrome();
   say(S.say(c.ctx));
   focusEntry();
+  saveFlow();
 }
 function rerender() {
   var c = cur(), S = SCREENS[c.id];
   var a = document.activeElement, key = a && a.dataset ? a.dataset.k : null, st = stage.scrollTop;
+  var bind = a && a.dataset && stage.contains(a) ? a.dataset.bind : null, sel = null;
+  try { if (bind && a.selectionStart != null) sel = [a.selectionStart, a.selectionEnd]; } catch (e) { /* select has none */ }
   stage.innerHTML = '<section class="screen" aria-labelledby="scr-h">' + S.view(c.ctx) + '</section>';
   stage.scrollTop = st;
   drawChrome();
   if (key) { var el = app.querySelector('[data-k="' + key.replace(/"/g, '\\"') + '"]'); if (el) el.focus({ preventScroll: true }); }
+  else if (bind) {
+    var inp = stage.querySelector('[data-bind="' + bind + '"]');
+    if (inp) { inp.focus({ preventScroll: true }); if (sel && inp.setSelectionRange) { try { inp.setSelectionRange(sel[0], sel[1]); } catch (e) { /* not a text field */ } } }
+  }
+  saveFlow();
 }
 function drawChrome() {
   var c = cur(), S = SCREENS[c.id];
@@ -1302,7 +1482,7 @@ function drawChrome() {
   bB.innerHTML = ic('back') + '<span>Back</span>';
   bB.hidden = hist.length <= 1;
   bN.innerHTML = '<span>' + (S.next || 'Next') + '</span>' + ic('next');
-  var ok = c.id === 'done' ? false : (!S.valid || S.valid(c.ctx));
+  var ok = !S.valid || S.valid(c.ctx);
   bN.setAttribute('aria-disabled', String(!ok));
   bS.hidden = !S.optional;
   var p = pathNow(), i = p.indexOf(c.id);
@@ -1316,6 +1496,7 @@ function drawChrome() {
   var pm = document.getElementById('pm');
   pm.innerHTML = S.planned ? '<button type="button" data-act="pmnote" data-k="pm" aria-expanded="' + state.pmNote + '" title="Design status">' + S.planned[0] + '</button>' + (state.pmNote ? '<p>Today in the product: ' + S.planned[1] + '</p>' : '') : '';
   updateVoiceBtn();
+  updateSnd();
   applyCaptions();
   document.getElementById('rvJump').value = c.id;
 }
@@ -1337,11 +1518,16 @@ var REACT = {
 };
 function after(f) {
   if (f === 'theme' || f === 'scheme' || f === 'contrast' || f === 'textScale') applyLook();
+  if (f === 'textScale') applyDevice();
+  if (f === 'music' || f === 'sounds') {
+    if (getPath(f) && state.mute) state.mute = false;
+    if (f === 'music' && state.music) musicByUser = true;
+    soundChanged();
+  }
   if (f === 'assistant') {
     if (state.assistant === 'voice') state.voice = true;
     if (state.assistant === 'quiet') { state.voice = false; hush(); }
   }
-  if (f === 'sounds' && !state.sounds) ambientStop(0.5);
   if (f === 'where.mode' && state.where.mode === 'current' && !state.where.found) {
     var wd = state.where; wd.locating = true; orb.dataset.state = 'busy';
     setTimeout(function () {
@@ -1354,14 +1540,20 @@ function after(f) {
 var ACT = {
   next: tryNext, back: back, skip: skip,
   voice: function () {
-    state.voice = !state.voice;
-    if (!state.voice) hush();
+    if (state.voice && !state.mute) { state.voice = false; hush(); }
+    else { state.voice = true; if (state.mute) { state.mute = false; soundChanged(); } }
     if (state.assistant === 'voice' && !state.voice) state.assistant = 'quiet';
     else if (state.assistant === 'quiet' && state.voice) state.assistant = 'voice';
     drawChrome();
     if (cur().id === 'assistant') rerender();
     if (state.voice) speak(capTxt.textContent);
   },
+  music: function () {
+    if (state.music && !state.mute) state.music = false;
+    else { state.music = true; state.mute = false; musicByUser = true; }
+    soundChanged();
+  },
+  mute: function () { state.mute = !state.mute; soundChanged(); if (!state.mute) blip(); },
   set: function (d) {
     var v = d.num ? Number(d.v) : d.v;
     setPath(d.f, v); blip(); after(d.f); rerender();
@@ -1378,7 +1570,9 @@ var ACT = {
   },
   acct: function (d) { var i = state.accounts.indexOf(d.v); if (i === -1) state.accounts.push(d.v); else state.accounts.splice(i, 1); blip(); rerender(); },
   langMore: function () { state.langMore = true; rerender(); var el = stage.querySelectorAll('.opt')[5]; if (el) el.focus(); },
-  hear: function () { speak('Hello' + (who() ? ', ' + who() : '') + '. This is how I sound.', true); },
+  hear: function () {
+    if (state.mute) { say('All sound is off. Turn it on with the sound button at the top to hear me.', true); return; }
+    speak('Hello' + (who() ? ', ' + who() : '') + '. This is how I sound.', true); },
   ask: function (d, el) {
     var f = state.find;
     if (!(f.chosen || f.address.trim().length > 2)) { say('Pick a box first, or type its address.'); return; }
@@ -1413,11 +1607,11 @@ app.addEventListener('click', function (e) {
 });
 app.addEventListener('input', function (e) {
   var el = e.target;
-  if (el.dataset && el.dataset.bind) { setPath(el.dataset.bind, el.value); drawChrome(); }
+  if (el.dataset && el.dataset.bind) { setPath(el.dataset.bind, el.value); drawChrome(); saveFlow(); }
 });
 app.addEventListener('change', function (e) {
   var el = e.target;
-  if (el.tagName === 'SELECT' && el.dataset.bind) setPath(el.dataset.bind, el.value);
+  if (el.tagName === 'SELECT' && el.dataset.bind) { setPath(el.dataset.bind, el.value); saveFlow(); }
 });
 
 /* ------------------------------------------------- keys: arrows drive all */
@@ -1454,7 +1648,7 @@ document.addEventListener('keydown', function (e) {
   var typing = t && t.tagName === 'INPUT' && t.type !== 'checkbox';
   if ((e.key === 'r' || e.key === 'R') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { toggleRv(); e.preventDefault(); return; }
   if (!state.started) {
-    if ((e.key === 'Enter' || e.key === ' ') && t !== document.getElementById('tapbtn') && !(t.closest && t.closest('#rv'))) { e.preventDefault(); begin(); }
+    if ((e.key === 'Enter' || e.key === ' ') && t !== document.getElementById('tapbtn') && !(t.closest && t.closest('#rv, #rvToggle, #snd, .brand'))) { e.preventDefault(); begin(); }
     return;
   }
   if (t.closest && t.closest('#rv')) return;
@@ -1480,11 +1674,27 @@ var tap = document.getElementById('tap');
 function begin() {
   if (state.started) return;
   state.started = true;
+  markSeen('started');
   audioInit();
   if (ac && ac.state === 'suspended') ac.resume();
   chime();
-  setTimeout(ambientStart, 500);
+  setTimeout(function () { if (cur() && cur().id === 'welcome') ambientStart(); }, 500);
   tap.hidden = true;
+  var f = loadFlow();
+  if (f) {
+    /* Continue: the saved answers, minus any search or check that was running. */
+    var keep = { music: state.music, mute: state.mute, sounds: state.sounds };
+    var fs = freshState();
+    Object.keys(f.state).forEach(function (k) { if (k in fs) fs[k] = f.state[k]; });
+    state = fs; state.started = true; state.music = keep.music; state.mute = keep.mute; state.sounds = keep.sounds;
+    state.find.searching = false; if (!state.find.approved) state.find.asked = false;
+    state.reach.checking = false;
+    if (state.where) state.where.locating = false;
+    hist = f.hist;
+    applyLook(); applyDevice();
+    render('next');
+    return;
+  }
   hist = [];
   hist.push({ id: 'welcome', ctx: {} });
   render('next');
@@ -1493,26 +1703,32 @@ function begin() {
 }
 tap.addEventListener('click', begin);
 function reset() {
-  hush(); ambientStop(0.3);
+  hush(); ambientStop(0.3); store(FLOW_KEY, null);
   var keepDev = forcedDev;
   state = freshState(); hist = []; visit++;
-  applyLook(); forcedDev = keepDev;
+  applyLook(); forcedDev = keepDev; musicByUser = false; applyDevice();
   tap.hidden = false; capTxt.textContent = '';
+  updateSnd(); updateVoiceBtn();
   stage.innerHTML = ''; app.classList.remove('hero');
   document.getElementById('tapbtn').focus();
 }
 
-/* ------------------------------------------------------ screen class, frame */
-var DIMS = { small: [1024, 600], monitor: [1920, 1080], tv: [1920, 1080] };
+/* ------------------------------------------------------ screen class, frame
+   Auto (the default) follows the real window, like the frame mockup: the
+   class picks sizes and targets, and the layout re-flows on every resize and
+   rotation without losing the step or the answers. */
+var DIMS = { phone: [390, 844], small: [1024, 600], monitor: [1920, 1080], tv: [1920, 1080] };
 function detect() {
   var w = window.innerWidth, h = window.innerHeight, ua = navigator.userAgent;
   if (/SMART-TV|SmartTV|Tizen|Web0S|webOS|BRAVIA|AFT[A-Z]|CrKey|GoogleTV|HbbTV/i.test(ua)) return 'tv';
   var fine = matchMedia('(pointer: fine)').matches, coarse = matchMedia('(pointer: coarse)').matches;
   if (!fine && !coarse && w >= 1280) return 'tv';
+  if (Math.min(w, h) < 600) return 'phone';
   if (coarse && !fine) return Math.max(w, h) <= 1366 ? 'small' : 'monitor';
   if (w <= 1100 && h <= 700) return 'small';
   return 'monitor';
 }
+var lastVW = 0, lastVH = 0;
 function applyDevice() {
   var dev = forcedDev === 'auto' ? detect() : forcedDev;
   var changed = root.dataset.device !== dev;
@@ -1520,18 +1736,46 @@ function applyDevice() {
   var fit = forcedDev !== 'auto' && document.getElementById('rvFit').checked;
   document.body.classList.toggle('framed', fit);
   app.classList.toggle('framed', fit);
+  var w = fit ? DIMS[dev][0] : window.innerWidth, h = fit ? DIMS[dev][1] : window.innerHeight;
   if (fit) {
-    var d = DIMS[dev], s = Math.min(window.innerWidth / d[0], window.innerHeight / d[1], 1) * 0.98;
-    app.style.width = d[0] + 'px'; app.style.height = d[1] + 'px';
+    var s = Math.min(window.innerWidth / w, window.innerHeight / h, 1) * 0.98;
+    app.style.width = w + 'px'; app.style.height = h + 'px';
     app.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
   } else { app.style.width = ''; app.style.height = ''; app.style.transform = ''; }
+  /* Measured in rem, so a larger text size counts as a smaller screen. */
+  var px = parseFloat(getComputedStyle(root).fontSize) || 16, wr = w / px, hr = h / px;
+  var cpt = wr < 52 || hr < 30, strip = cpt && hr < 34 && w > h * 1.15;
+  var flowed = root.classList.contains('cpt') !== cpt || root.classList.contains('strip') !== strip;
+  root.classList.toggle('cpt', cpt);
+  root.classList.toggle('strip', strip);
+  root.classList.toggle('tight', strip && wr < 34);
+  lastVW = window.innerWidth; lastVH = window.innerHeight;
   if (changed && state.started && cur()) rerender();
+  else if (flowed) { var a = document.activeElement; if (a && stage.contains(a)) a.scrollIntoView({ block: 'nearest' }); }
 }
-window.addEventListener('resize', applyDevice);
+function onResize() {
+  /* A phone keyboard opening shrinks only the height while a field has focus:
+     keep the layout still so the field and the keyboard stay put. */
+  var a = document.activeElement;
+  var editing = a && app.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'SELECT');
+  if (editing && window.innerWidth === lastVW && window.innerHeight < lastVH) return;
+  applyDevice();
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', function () { setTimeout(applyDevice, 150); });
 
-/* ---------------------------------------------------------- reviewer bar */
+/* ---------------------------------------------------------- reviewer bar
+   Hidden until R is pressed, or the small Review tab on a touch screen. */
 var rv = document.getElementById('rv');
-function toggleRv() { rv.hidden = !rv.hidden; }
+var rvT = document.getElementById('rvToggle');
+function toggleRv(force, focusIt) {
+  rv.hidden = force != null ? !force : !rv.hidden;
+  rvT.hidden = !rv.hidden;
+  rvT.setAttribute('aria-expanded', String(!rv.hidden));
+  if (!rv.hidden && focusIt) document.getElementById('rvDev').focus();
+}
+rvT.addEventListener('click', function () { toggleRv(true, true); });
+document.getElementById('rvHide').addEventListener('click', function () { toggleRv(false); if (getComputedStyle(rvT).display !== 'none') rvT.focus(); });
 document.getElementById('rvDev').addEventListener('change', function (e) { forcedDev = e.target.value; applyDevice(); });
 document.getElementById('rvFit').addEventListener('change', applyDevice);
 document.getElementById('rvPm').addEventListener('change', function (e) { root.classList.toggle('no-pm', !e.target.checked); });
@@ -1539,7 +1783,7 @@ document.getElementById('rvReset').addEventListener('click', reset);
 var jump = document.getElementById('rvJump');
 jump.innerHTML = ORDER.map(function (id) { return '<option value="' + id + '">' + SCREENS[id].title + '</option>'; }).join('');
 jump.addEventListener('change', function (e) {
-  if (!state.started) { state.started = true; tap.hidden = true; audioInit(); }
+  if (!state.started) { state.started = true; tap.hidden = true; audioInit(); markSeen('started'); }
   var id = e.target.value;
   if (id === 'find') state.start = 'join';
   if (id === 'restore' || id === 'restorepick') state.start = 'restore';
@@ -1554,7 +1798,10 @@ if (synth && synth.addEventListener) synth.addEventListener('voiceschanged', fun
 applyLook();
 applyDevice();
 updateVoiceBtn();
-document.getElementById('tapbtn').focus();
+updateSnd();
+/* Coming back with Back from the frame: show the page again, not the fade. */
+window.addEventListener('pageshow', function () { document.body.classList.remove('leaving'); });
+document.getElementById('tapbtn').focus({ preventScroll: true });
 })();
 </script>
 </body>
