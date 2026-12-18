@@ -69,8 +69,11 @@ class AssistantService
         return $reply + ['answered_by' => Brain\BrainRoster::RULES, 'answered_model' => null];
     }
 
-    /** The brain keys that may name what answered a turn: the BrainRoster keys, without the id of a shared key, and the coding agent. */
-    public const ANSWERED_BY = [Brain\BrainRoster::RULES, Brain\BrainRoster::LOCAL, Brain\BrainRoster::OWN, 'subkey', Brain\BrainRoster::NODE, Brain\BrainRoster::PROGRAM, 'agent'];
+    /** Lane typed-relay: the brain key of an answer the person's main node gave. */
+    public const MAIN = 'main';
+
+    /** The brain keys that may name what answered a turn: the BrainRoster keys, without the id of a shared key, the coding agent and the main node. */
+    public const ANSWERED_BY = [Brain\BrainRoster::RULES, Brain\BrainRoster::LOCAL, Brain\BrainRoster::OWN, 'subkey', Brain\BrainRoster::NODE, Brain\BrainRoster::PROGRAM, 'agent', self::MAIN];
 
     /**
      * Lane wb-turn-model. Marks what answered a turn: a short brain key and, where the brain knows it, the model name.
@@ -172,8 +175,64 @@ class AssistantService
         if ($llm !== null) {
             return $this->answered($this->viaModel($userId, $message, $history, $llm, $chat, $picture), self::brainOf($llm), is_string($llm['model'] ?? null) ? $llm['model'] : null);
         }
+        $routed = $this->viaRouter($userId, $message);
+        // Lane typed-relay: a satellite with no model for this person sends the question to the main node.
+        if ($this->relaysToMain($routed, $choice, $chat)) {
+            return $this->viaMain($userId, $message, $history, $routed);
+        }
 
-        return $this->answered($this->viaRouter($userId, $message), Brain\BrainRoster::RULES);
+        return $this->answered($routed, Brain\BrainRoster::RULES);
+    }
+
+    /**
+     * Lane typed-relay. Does this turn go to the person's main node? Only when all of these hold:
+     *  - the caller marked the turn as one that may leave this box (chat 'relay', set by the drawer's
+     *    typed turn on a person's own screen; never for a guest, a locked display or a picture),
+     *  - the fixed rules could not answer it (no tool ran and nothing was refused),
+     *  - no model of this box answers the person: no own key, no local model, no node model held back
+     *    or spent, and the conversation did not choose the rules or one named connection,
+     *  - this box is a satellite and its owner did not choose "this box" (VoiceRelay::typedGoesToMain).
+     * The coding agent and the agent program were already passed over before this point.
+     *
+     * @param  array<string, mixed>  $routed
+     * @param  array<string, mixed>  $chat
+     */
+    private function relaysToMain(array $routed, ?string $choice, array $chat): bool
+    {
+        return ($chat['relay'] ?? false) === true
+            && $this->guest === null
+            && $this->held === null && $this->stopped === null
+            && ($routed['tool'] ?? null) === null && ($routed['denied'] ?? null) === null && ($routed['mode'] ?? null) === 'router'
+            && $choice !== Brain\BrainRoster::RULES && ! Brain\BrainRoster::named($choice)
+            && \App\Services\Satellite\VoiceRelay::typedGoesToMain();
+    }
+
+    /**
+     * Lane typed-relay. Asks the main node over the own-box link and returns its answer, marked "main",
+     * with the main node's own key as answered_via and its model name. When the main node does not
+     * answer, the rules' answer of this box stands, with a note that says so.
+     *
+     * @param  list<array{role: string, text: string}>  $history
+     * @param  array<string, mixed>  $routed
+     * @return array<string, mixed>
+     */
+    private function viaMain(string $userId, string $message, array $history, array $routed): array
+    {
+        $user = \App\Models\User::query()->find($userId);
+        // A person with no own-box link to a main node gets the rules' answer, with no note: there is no main node to name.
+        if ($user === null || app(\App\Services\Satellite\OwnBox::class)->mainLink($user) === null) {
+            return $this->answered($routed, Brain\BrainRoster::RULES);
+        }
+        // One try within the timeout of config satellite.typed.timeout_s. No retry.
+        $answer = rescue(fn () => app(\App\Services\Satellite\VoiceRelay::class)->typed($user, $message, $history), null, false);
+        if (! is_array($answer)) {
+            return $this->answered($routed + ['relay_note' => 'main_unreachable'], Brain\BrainRoster::RULES);
+        }
+        $via = $answer['answered_by'];
+        $model = $answer['answered_model'];
+        unset($answer['answered_by'], $answer['answered_model']);
+
+        return $this->answered($answer + ['answered_via' => $via !== self::MAIN ? $via : null], self::MAIN, $model);
     }
 
     /**

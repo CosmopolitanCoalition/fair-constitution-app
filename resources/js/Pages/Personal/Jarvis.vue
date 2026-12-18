@@ -4,7 +4,7 @@ import { nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
-import { answeredLabel } from '@/lib/answeredBy';
+import { answeredLabel, relayNote } from '@/lib/answeredBy';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 
@@ -130,6 +130,7 @@ const byLabel = m => answeredLabel(m, t);
                         <span class="muted">{{ m.role === 'user' ? t('c_personal.jarvis_you') : 'Jarvis' }} · {{ when(m) }}</span>
                         <p>{{ m.body }}</p>
                         <small v-if="byLabel(m)" class="muted jv-by">{{ byLabel(m) }}</small>
+                        <small v-if="relayNote(m, t)" class="muted jv-by">{{ relayNote(m, t) }}</small>
                     </div>
                 </div>
                 <form class="jv-form" @submit.prevent="send">

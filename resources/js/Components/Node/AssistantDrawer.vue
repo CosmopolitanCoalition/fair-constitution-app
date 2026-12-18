@@ -10,6 +10,7 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import BallotCards from '@/Components/Assistant/BallotCards.vue';
 import ConversationMeter from '@/Components/Assistant/ConversationMeter.vue'; // Lane convo-upkeep (W-0631)
 import { useVoiceConfirmSounds } from '@/composables/useVoiceConfirmSounds.js'; // Lane voice-sounds (W-0731)
+import { relayNote } from '@/lib/answeredBy'; // Lane typed-relay
 
 const { t } = useI18n();
 const page = usePage();
@@ -113,6 +114,7 @@ function onKey(e) { if (e.key === 'Escape') close(); }
             <div v-for="m in thread" :key="m.id" class="drawer-msg" :class="'drawer-msg--' + m.role">
                 <span class="muted">{{ m.role === 'user' ? t('c_node.drawer.you', 'You') : t('c_node.drawer.assistant', 'Assistant') }}<template v-if="origin(m)"> · {{ origin(m) }}</template></span>
                 <p>{{ m.pending ? t('c_node.drawer.working', 'Working on it...') : m.text }}</p>
+                <p v-if="!m.pending && relayNote(m, t)" class="muted drawer-pictured" role="status">{{ relayNote(m, t) }}</p>
                 <!-- A tool that needs a yes. The person decides here, and the tool's answer joins the thread. -->
                 <section v-if="m.approval" class="drawer-approval" :aria-label="t('c_personal.dra_card')">
                     <p class="drawer-approval-head">

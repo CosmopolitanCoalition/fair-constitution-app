@@ -281,6 +281,10 @@ export function useAssistant() {
             // stored copy now. The node stores the same sentence in their place.
             if (/^blt_/.test(data.tool || '')) mine.text = 'A ballot choice. It is not kept in the conversation.';
             slot.denied = data.denied;
+            // Lane typed-relay: what answered, and the note when the main box did not answer (lib/answeredBy.js).
+            if (data.answered_by) slot.answered_by = data.answered_by;
+            if (data.answered_model) slot.answered_model = data.answered_model;
+            if (data.relay_note) slot.relay_note = data.relay_note;
             // Lane voice-sounds (W-0731): a spoken turn says how to confirm it: a sound, a sentence or both (lib/voiceSounds.js).
             if (data.confirm) slot.confirm = data.confirm;
             // A tool that needs a yes: the request rides with the reply, and the drawer shows its card.

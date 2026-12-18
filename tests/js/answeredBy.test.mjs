@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { ANSWERED_BY, answeredBy, answeredLabel } from '../../resources/js/lib/answeredBy.js';
+import { ANSWERED_BY, answeredBy, answeredLabel, relayNote } from '../../resources/js/lib/answeredBy.js';
 
 const en = JSON.parse(await readFile(new URL('../../resources/js/i18n/locales/en/c_personal.json', import.meta.url), 'utf8'));
 const t = (key, args = {}) => {
@@ -40,4 +40,20 @@ test('the label is plain words, with the model name when known', () => {
     assert.equal(answeredLabel({ role: 'assistant', answered_by: 'rules' }, t), 'Answered by the built-in rules');
     assert.equal(answeredLabel({ role: 'assistant', meta: '{"answered_by":"node","answered_model":"test-model-7b"}' }, t), 'Answered by the model this node shares (test-model-7b)');
     assert.equal(answeredLabel({ role: 'assistant', answered_by: 'program' }, t), 'Answered by the agent program on this box');
+});
+
+// Lane typed-relay: a satellite box sent a typed question to the person's main box.
+test('an answer of the main box is labelled, with its model name', () => {
+    assert.ok(ANSWERED_BY.includes('main'));
+    assert.equal(answeredLabel({ role: 'assistant', answered_by: 'main' }, t), 'Answered by your main box');
+    assert.equal(answeredLabel({ role: 'assistant', meta: '{"answered_by":"main","answered_model":"claude-code","answered_via":"program"}' }, t), 'Answered by your main box (claude-code)');
+});
+
+test('the note says when the main box did not answer, and only then', () => {
+    assert.equal(relayNote({ role: 'assistant', answered_by: 'rules', relay_note: 'main_unreachable' }, t), 'Your main box did not answer, so this box answered by itself.');
+    assert.equal(relayNote({ role: 'assistant', meta: '{"answered_by":"rules","relay_note":"main_unreachable"}' }, t), 'Your main box did not answer, so this box answered by itself.');
+    assert.equal(relayNote({ role: 'assistant', answered_by: 'main' }, t), '');
+    assert.equal(relayNote({ role: 'assistant', relay_note: 'Paris' }, t), '');
+    assert.equal(relayNote({ role: 'user', relay_note: 'main_unreachable' }, t), '');
+    assert.equal(relayNote({ role: 'assistant', meta: '{broken' }, t), '');
 });

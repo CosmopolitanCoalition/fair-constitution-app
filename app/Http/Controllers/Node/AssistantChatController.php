@@ -94,8 +94,11 @@ class AssistantChatController extends Controller
                 return $done($about);
             }
 
+            // Lane typed-relay: on a satellite with no model for the person, a question the rules cannot answer may go to
+            // the person's main node (AssistantService::relaysToMain). Only the words and the short history go. A locked
+            // display ($keeps false) never sends one. A guest turn returned above. A turn with a picture does not reach this line.
             // An approval card of any tool that acts on the item in front names that item.
-            return $done($front->card($uid, $data['screen'] ?? null, $assistant->reply($uid, $data['message'], $history, ['screen' => $data['screen'] ?? null, 'display_household' => $display] + $carried)));
+            return $done($front->card($uid, $data['screen'] ?? null, $assistant->reply($uid, $data['message'], $history, ['screen' => $data['screen'] ?? null, 'display_household' => $display, 'relay' => $keeps] + $carried)));
         }
 
         // A locked display shares no picture either.
