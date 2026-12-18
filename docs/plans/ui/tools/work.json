@@ -24968,6 +24968,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: on the real helper box the node page lists what runs here and what comes from the main box. Media stream and communities are listed as from the main box, but no code carries them yet. Spoken turns answer on the helper itself because the automatic choice resolves to 'here' on an 8 GB box."
         }
       ],
       "build": "built_outside",
@@ -25727,6 +25731,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F6 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: setup pages 1 to 3 walked in Edge on a fresh Vinculum with no console error. Defect found on the box's own screen: the setup pages used dark-only colours and the headings were invisible on a light theme device. Fixed on all setup pages (main ef935821, JS tests 66 of 66). Not yet seen on a light theme screen: every box has finished setup, so the pages redirect."
         }
       ],
       "build": "built_outside",
@@ -26097,6 +26105,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17: the owner's signed-in Claude Code on the host answers plain questions through the host bridge, with no model key (main c59fd76a). The operator signed in on Voyager. Run on Voyager as the test owner: two typed questions answered by the program (mode program) in 3.2 s and 2.5 s. One spoken question through the voice loop: PASS, the node step took 3.1 s, play to spoken answer 27.2 s. The program runs one time for each question, with no tools and in an empty folder. Bench tests 70 of 70. Defiant has the code and the database change; no program is set there. Remains: the spoken turn does not record which model answered; the program gets no assistant tools; the program may keep a session file for each turn on the host; OpenAI and a local model are the next two connections."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17, later: each answer now records which model answered (keys rules, local, own, subkey, node, program, agent) on the turn row, typed and spoken; the Talk page shows a label and the room proof prints it. Proven on Voyager: a spoken question printed 'answered by: program'. The first spoken turn after a restart took 34.9 s at the node; the next took 2.9 s, play to spoken answer 13.0 s. Bench tests 64 of 64."
         }
       ],
       "build": "built_outside",
@@ -29028,6 +29040,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: first real two-box link. Vinculum (helper box, Pi 5) was set up, the node connection was approved on both boxes after the digits matched, and Voyager approved it as its own box. All by plain home network addresses. Results on the two boxes: a task and an event made on the helper reach the main box; a task made on the main box reaches the helper; edits follow both ways and the later change wins; the same field edited on both gives one card on each box; the scheduler on the helper runs the catch-up by itself; no page answered 500. Defects found and fixed on main 5a017884 (bench 47 of 47): the setup walk led to three steps with no page (404), and a deleted task did not reach the other box. Not built: sign-in of the main box's people on the helper, media from the main box, relay of a typed assistant question. Flag left open: 'changed here since the last sync' counts items that were only received. Needs the same email on both boxes for the owner."
         }
       ],
       "build": "built_outside",
@@ -36437,6 +36453,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17: added from the operator's order of 2026-12-17."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: design read from the code, then built in three lanes. Lane 1 (switch, refusal when a government stands, banner, card on the node page) and lane 2 (in-memory generator from the real population, names by the languages of the place, text through keys) are merged on main a683d297; bench tests 16 of 16 and 18 of 18. Lane 3 (the place page and the community home page) is in build. Choices made by the desk with the safe default: a place with no population number shows the minimum chamber of 5 with a note; the switch is its own control; a flip writes no audit row. Not yet seen on a box."
         }
       ]
     },
@@ -36468,6 +36488,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17: built and run on Discovery (main 2d5818f0). The wake word runs on Discovery; speech to text and text to speech run on Voyager through the signed-in satellite calls. Install took 198 s. Memory 434 to 493 of 904 MB with the screen. Defect found and fixed: the speech services of a node were on a different internal network than the app, so the node answered 503; they are on the app's network now. Software-fed proof PASS one time (wake word 1.65 s, text to speech 0.97 s). Not good yet: the recording ran to its 60 s limit because the real microphone stayed linked and the room had sound, so the turn took 98 s. A second proof heard no wake word. Open: a proof that mutes the real microphone, and a spoken test by the operator in a quiet room."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17, later: the voice code with the answered-by line is on Discovery and its voice service restarted (active). Still open: a proof with the real microphone muted, and a spoken test by the operator in a quiet room."
         }
       ]
     }
