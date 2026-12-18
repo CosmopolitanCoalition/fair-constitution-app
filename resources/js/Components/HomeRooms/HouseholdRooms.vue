@@ -19,7 +19,6 @@ import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
 import HhStatus from '@/Components/Household/HhStatus.vue';
 
 const { t } = useI18n();
@@ -83,14 +82,14 @@ onMounted(() => call('', 'GET'));
                 <FrameCard v-for="room in h.rooms" :key="room.id" :title="room.name">
                     <p class="hh-actions">
                         <span class="hh-note">{{ roomLine(room) }}</span>
-                        <span v-if="room.quiet_now" class="frame-chip frame-chip--info"><HomeIcon name="mute" />{{ t('c_personal.rmb_quiet_now') }}</span>
-                        <span v-if="room.no_listening" class="frame-chip frame-chip--muted"><HomeIcon name="mic-off" />{{ t('c_hhpages.rm_no_listening_short') }}</span>
+                        <span v-if="room.quiet_now" class="frame-chip frame-chip--info"><Icon name="mute" />{{ t('c_personal.rmb_quiet_now') }}</span>
+                        <span v-if="room.no_listening" class="frame-chip frame-chip--muted"><Icon name="mic-off" />{{ t('c_hhpages.rm_no_listening_short') }}</span>
                         <span v-if="room.no_camera" class="frame-chip frame-chip--muted"><Icon name="x" size="sm" />{{ t('c_hhpages.rm_no_camera_short') }}</span>
                     </p>
 
                     <ul v-if="room.devices.length" class="frame-list">
                         <li v-for="d in room.devices" :key="d.id" class="frame-row">
-                            <span class="hh-lead" aria-hidden="true"><HomeIcon :name="KIND_ICON[d.kind] || 'box'" /></span>
+                            <span class="hh-lead" aria-hidden="true"><Icon :name="KIND_ICON[d.kind] || 'box'" /></span>
                             <span class="frame-row-main">
                                 <span class="frame-row-t">{{ d.name }}</span>
                                 <span class="frame-row-s">{{ t(`c_personal.rmb_kind_${d.kind}`) }}</span>

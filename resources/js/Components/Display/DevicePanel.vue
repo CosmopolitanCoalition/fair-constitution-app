@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import { wapi } from '@/lib/workspaceApi';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 
 const { t, te } = useI18n();
@@ -55,16 +55,16 @@ const ICON = { light: 'light', switch: 'plug', fan: 'fan', media_player: 'tv' };
 
 <template>
     <div class="dvp">
-        <p v-if="error" role="alert" class="hh-msg hh-msg--error"><HomeIcon name="alert-triangle" /><span>{{ error }}</span></p>
+        <p v-if="error" role="alert" class="hh-msg hh-msg--error"><Icon name="alert-triangle" /><span>{{ error }}</span></p>
         <EmptyState v-if="loaded && !direct.length && !home.length" icon="home" :title="t('c_personal.scp_dev_none')">
             <a href="/connections/services" class="btn btn--secondary btn--sm">{{ t('c_personal.scp_dev_connect') }}</a>
         </EmptyState>
         <ul class="frame-list">
             <li v-for="d in direct" :key="d.key" class="frame-row">
-                <span class="hh-lead" aria-hidden="true"><HomeIcon name="plug" /></span>
+                <span class="hh-lead" aria-hidden="true"><Icon name="plug" /></span>
                 <span class="frame-row-main"><span class="frame-row-t">{{ d.name }}</span><span class="frame-row-s">{{ d.kind }}</span></span>
                 <span class="frame-row-end hh-transport">
-                    <button v-if="d.on" type="button" class="btn btn--secondary" :disabled="busy" @click="act(d, 'on')"><HomeIcon name="power" />{{ t('c_personal.dev_on') }}</button>
+                    <button v-if="d.on" type="button" class="btn btn--secondary" :disabled="busy" @click="act(d, 'on')"><Icon name="power" />{{ t('c_personal.dev_on') }}</button>
                     <button v-if="d.off" type="button" class="btn btn--secondary" :disabled="busy" @click="act(d, 'off')">{{ t('c_personal.dev_off') }}</button>
                     <label v-if="d.level" class="dvp-level">
                         <span>{{ t('c_personal.scp_dev_level') }}</span>
@@ -74,10 +74,10 @@ const ICON = { light: 'light', switch: 'plug', fan: 'fan', media_player: 'tv' };
                 </span>
             </li>
             <li v-for="d in home" :key="d.entity_id" class="frame-row">
-                <span class="hh-lead" aria-hidden="true"><HomeIcon :name="ICON[kindOf(d)] || 'power'" /></span>
+                <span class="hh-lead" aria-hidden="true"><Icon :name="ICON[kindOf(d)] || 'power'" /></span>
                 <span class="frame-row-main"><span class="frame-row-t">{{ d.name }}</span><span class="frame-row-s">{{ stateWord(d.state) }}</span></span>
                 <span class="frame-row-end hh-transport">
-                    <button type="button" class="btn btn--secondary" :disabled="busy" @click="homeAct(d, 'turn_on')"><HomeIcon name="power" />{{ t('c_personal.dev_on') }}</button>
+                    <button type="button" class="btn btn--secondary" :disabled="busy" @click="homeAct(d, 'turn_on')"><Icon name="power" />{{ t('c_personal.dev_on') }}</button>
                     <button type="button" class="btn btn--secondary" :disabled="busy" @click="homeAct(d, 'turn_off')">{{ t('c_personal.dev_off') }}</button>
                     <label v-if="homeHasLevel(d)" class="dvp-level">
                         <span>{{ t('c_personal.scp_dev_level') }}</span>

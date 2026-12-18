@@ -13,7 +13,6 @@ import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
 import HhStatus from '@/Components/Household/HhStatus.vue';
 import '../../../css/cga/household.css';
 import { appInstalled, installAvailable, installApp } from '@/lib/installedApp';
@@ -154,7 +153,7 @@ const levelWord = l => (te(`c_hhpages.level_${l}`) ? t(`c_hhpages.level_${l}`) :
                     <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.ifc_pair_next') }}</Btn>
                 </form>
                 <form v-else class="hh-stack" @submit.prevent="approve">
-                    <p class="hh-actions"><strong>{{ t('c_personal.ifc_pair_found', { name: found.name }) }}</strong> <span class="frame-chip frame-chip--info"><HomeIcon :name="KIND_ICON[found.kind] || 'monitor'" />{{ t(`c_personal.ifc_kind_${found.kind}`) }}</span></p>
+                    <p class="hh-actions"><strong>{{ t('c_personal.ifc_pair_found', { name: found.name }) }}</strong> <span class="frame-chip frame-chip--info"><Icon :name="KIND_ICON[found.kind] || 'monitor'" />{{ t(`c_personal.ifc_kind_${found.kind}`) }}</span></p>
                     <p class="hh-note">{{ t('c_personal.ifc_pair_found_note') }}</p>
                     <Field :label="t('c_personal.ifc_pair_name')"><template #control="{ id }"><input :id="id" v-model="pair.name" type="text" maxlength="80" autocomplete="off" class="field-input"></template></Field>
                     <fieldset class="hh-fieldset">
@@ -204,7 +203,7 @@ const levelWord = l => (te(`c_hhpages.level_${l}`) ? t(`c_hhpages.level_${l}`) :
             <EmptyState v-if="!state.devices.length" icon="box" :title="t('c_personal.ifc_devices_none')" :body="t('c_hhpages.ifc_devices_none_body')" />
             <ul v-else class="frame-list">
                 <li v-for="d in state.devices" :key="d.id" class="frame-row">
-                    <span class="hh-lead" aria-hidden="true"><HomeIcon :name="KIND_ICON[d.kind] || 'monitor'" /></span>
+                    <span class="hh-lead" aria-hidden="true"><Icon :name="KIND_ICON[d.kind] || 'monitor'" /></span>
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ d.name }}</span>
                         <span class="frame-row-s">{{ t(`c_personal.ifc_kind_${d.kind}`) }} · {{ t(`c_personal.ifc_allow_${d.allowed}`) }}<template v-if="d.layout === 'car'"> · {{ t('c_personal.dvs_layout_car') }}</template></span>
@@ -216,7 +215,7 @@ const levelWord = l => (te(`c_hhpages.level_${l}`) ? t(`c_hhpages.level_${l}`) :
                         <span v-else class="frame-chip frame-chip--warn"><Icon name="home" size="sm" />{{ t('c_personal.prs_no_room') }}</span>
                         <span v-if="!d.collected" class="frame-chip frame-chip--info"><Icon name="clock" size="sm" />{{ t('c_personal.ifc_device_waiting') }}</span>
                         <!-- Lane voice-satellite (W-0726): a board that sends its spoken requests to the node as audio. -->
-                        <span v-if="d.satellite" class="frame-chip frame-chip--muted" :title="t('c_personal.vst_badge_hint')"><HomeIcon name="mic" />{{ t('c_personal.vst_badge') }}</span>
+                        <span v-if="d.satellite" class="frame-chip frame-chip--muted" :title="t('c_personal.vst_badge_hint')"><Icon name="mic" />{{ t('c_personal.vst_badge') }}</span>
                     </span>
                     <span class="frame-row-end">
                         <Btn v-if="d.mine" variant="ghost" :disabled="busy" @click="removeDevice(d)">{{ t('c_personal.ifc_device_remove') }}</Btn>
@@ -263,7 +262,7 @@ const levelWord = l => (te(`c_hhpages.level_${l}`) ? t(`c_hhpages.level_${l}`) :
                 <EmptyState v-if="!state.notify.length" icon="bell" :title="t('c_personal.phn_devices_none')" />
                 <ul v-else class="frame-list">
                     <li v-for="d in state.notify" :key="d.id" class="frame-row">
-                        <span class="hh-lead" aria-hidden="true"><HomeIcon name="phone" /></span>
+                        <span class="hh-lead" aria-hidden="true"><Icon name="phone" /></span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ d.name || t('c_personal.phn_device_unnamed') }}</span>
                             <span class="frame-row-s">{{ t('c_personal.phn_device_added', { when: when(d.added_at) }) }}</span>

@@ -38,7 +38,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
         </EmptyState>
         <div class="frame-grid">
             <section class="frame-card" aria-labelledby="ph-st">
-                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="users" size="sm" /></span><h2 id="ph-st">{{ t('c_personal.ph_status') }}</h2></div>
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="phone" size="sm" /></span><h2 id="ph-st">{{ t('c_personal.ph_status') }}</h2></div>
                 <p class="ph-state">
                     <span class="frame-chip" :class="'frame-chip--' + look(status?.state).tone"><Icon :name="look(status?.state).icon" size="sm" />{{ status ? look(status.state).word : t('c_personal.ph_unknown') }}</span>
                     <span v-if="status?.peer" class="ph-peer">{{ status.peer }}</span>
@@ -53,7 +53,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
                 </div>
             </section>
             <section class="frame-card" aria-labelledby="ph-dial">
-                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="grip-vertical" size="sm" /></span><h2 id="ph-dial">{{ t('c_personal.ph_dial') }}</h2></div>
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="phone" size="sm" /></span><h2 id="ph-dial">{{ t('c_personal.ph_dial') }}</h2></div>
                 <Field :label="t('c_personal.tx_to')">
                     <template #control="{ id }"><input :id="id" class="field-input" v-model="number" maxlength="16" inputmode="tel"></template>
                 </Field>

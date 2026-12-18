@@ -16,7 +16,7 @@ import '../../../css/cga/household.css';
 import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import HhStatus from '@/Components/Household/HhStatus.vue';
 import { SCREEN, loadSound, player, saveChoices, setOutput } from '@/lib/player';
 import { csrfFetch } from '@/lib/csrf';
@@ -77,31 +77,31 @@ onMounted(async () => { await loadSound(true); ready.value = true; });
                     <li>
                         <label class="hh-choice">
                             <input type="radio" name="mdp-output" :value="SCREEN" :checked="sound.output === SCREEN" @change="choose(SCREEN)">
-                            <span class="hh-lead" aria-hidden="true"><HomeIcon name="monitor" /></span>
+                            <span class="hh-lead" aria-hidden="true"><Icon name="monitor" /></span>
                             <span class="frame-row-main">
                                 <span class="frame-row-t">{{ t('c_personal.mdp_this_screen') }}</span>
                                 <span class="frame-row-s">{{ t('c_personal.mdp_this_screen_note') }}</span>
                             </span>
-                            <span v-if="sound.output === SCREEN" class="frame-chip frame-chip--ok"><HomeIcon name="audio" />{{ t('c_hhpages.snd_plays_here') }}</span>
+                            <span v-if="sound.output === SCREEN" class="frame-chip frame-chip--ok"><Icon name="audio" />{{ t('c_hhpages.snd_plays_here') }}</span>
                         </label>
                     </li>
                     <li v-for="s in sound.speakers" :key="s.id" class="hh-speaker">
                         <label class="hh-choice">
                             <input type="radio" name="mdp-output" :value="s.id" :checked="sound.output === s.id" @change="choose(s.id)">
-                            <span class="hh-lead" aria-hidden="true"><HomeIcon name="speaker" /></span>
+                            <span class="hh-lead" aria-hidden="true"><Icon name="speaker" /></span>
                             <span class="frame-row-main">
                                 <span class="frame-row-t">{{ s.name }}</span>
                                 <span class="frame-row-s">{{ s.source }}<template v-if="s.group"> · {{ t('c_personal.mdp_group', { n: s.members }) }}</template><template v-if="s.title"> · {{ s.title }}</template></span>
                             </span>
-                            <span v-if="s.state" class="frame-chip" :class="playing(s) ? 'frame-chip--ok' : 'frame-chip--muted'"><HomeIcon :name="STATE_MARK[s.state] || 'info'" />{{ stateWord(s) }}</span>
-                            <span v-if="sound.output === s.id" class="frame-chip frame-chip--ok"><HomeIcon name="audio" />{{ t('c_hhpages.snd_plays_here') }}</span>
+                            <span v-if="s.state" class="frame-chip" :class="playing(s) ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="STATE_MARK[s.state] || 'info'" />{{ stateWord(s) }}</span>
+                            <span v-if="sound.output === s.id" class="frame-chip frame-chip--ok"><Icon name="audio" />{{ t('c_hhpages.snd_plays_here') }}</span>
                         </label>
                         <div class="hh-transport" role="group" :aria-label="t('c_hhpages.snd_controls_of', { name: s.name })">
-                            <Btn v-if="playing(s)" variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_pause_on', { name: s.name })" @click="act(s, 'pause')"><HomeIcon name="pause" /><span>{{ t('c_personal.mdp_pause') }}</span></Btn>
-                            <Btn v-else variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_play_on', { name: s.name })" @click="act(s, 'play')"><HomeIcon name="play" /><span>{{ t('c_personal.mdp_play') }}</span></Btn>
-                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_next_on', { name: s.name })" :title="t('c_personal.ws_next')" @click="act(s, 'next')"><HomeIcon name="next" /></Btn>
-                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_quieter_on', { name: s.name })" :title="t('c_personal.mdp_quieter')" @click="act(s, 'volume_down')"><HomeIcon name="volume-down" /></Btn>
-                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_louder_on', { name: s.name })" :title="t('c_personal.mdp_louder')" @click="act(s, 'volume_up')"><HomeIcon name="volume-up" /></Btn>
+                            <Btn v-if="playing(s)" variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_pause_on', { name: s.name })" @click="act(s, 'pause')"><Icon name="pause" /><span>{{ t('c_personal.mdp_pause') }}</span></Btn>
+                            <Btn v-else variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_play_on', { name: s.name })" @click="act(s, 'play')"><Icon name="play" /><span>{{ t('c_personal.mdp_play') }}</span></Btn>
+                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_next_on', { name: s.name })" :title="t('c_personal.ws_next')" @click="act(s, 'next')"><Icon name="next" /></Btn>
+                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_quieter_on', { name: s.name })" :title="t('c_personal.mdp_quieter')" @click="act(s, 'volume_down')"><Icon name="volume-down" /></Btn>
+                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_louder_on', { name: s.name })" :title="t('c_personal.mdp_louder')" @click="act(s, 'volume_up')"><Icon name="volume-up" /></Btn>
                         </div>
                     </li>
                 </ul>
@@ -143,7 +143,7 @@ onMounted(async () => { await loadSound(true); ready.value = true; });
                 <p class="hh-note">{{ t('c_personal.mdp_voice_body') }}</p>
                 <ul class="frame-list">
                     <li v-for="k in SAY" :key="k" class="frame-row">
-                        <span class="hh-lead" aria-hidden="true"><HomeIcon name="mic" /></span>
+                        <span class="hh-lead" aria-hidden="true"><Icon name="mic" /></span>
                         <span class="frame-row-main"><span class="frame-row-t">{{ t(`c_hhpages.snd_say_${k}`, { name: sayName }) }}</span></span>
                     </li>
                 </ul>

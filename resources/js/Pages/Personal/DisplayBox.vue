@@ -16,7 +16,7 @@ import { useI18n } from 'vue-i18n';
 import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import HhStatus from '@/Components/Household/HhStatus.vue';
 import '../../../css/cga/household.css';
 import { csrfFetch } from '@/lib/csrf';
@@ -180,16 +180,16 @@ onMounted(async () => {
             <FrameCard :title="t('c_personal.dbx_drives_title')">
                 <p class="hh-note">{{ t('c_personal.dbx_drives_note') }}</p>
                 <div class="hh-actions">
-                    <Btn variant="secondary" :disabled="driveBusy" @click="loadDrives"><HomeIcon name="refresh-cw" />{{ t('c_personal.dbx_refresh') }}</Btn>
+                    <Btn variant="secondary" :disabled="driveBusy" @click="loadDrives"><Icon name="refresh-cw" />{{ t('c_personal.dbx_refresh') }}</Btn>
                     <CheckboxField v-if="manager" v-model="write">{{ t('c_personal.dbx_drive_write') }}</CheckboxField>
                 </div>
                 <HhStatus :notice="driveMsg" :error="driveErr" />
                 <EmptyState v-if="!drives.length" icon="box" :title="t('c_personal.dbx_drives_none')" />
                 <ul v-else class="frame-list">
                     <li v-for="d in drives" :key="d.id" class="frame-row">
-                        <span class="hh-lead" aria-hidden="true"><HomeIcon name="usb" /></span>
+                        <span class="hh-lead" aria-hidden="true"><Icon name="usb" /></span>
                         <span class="frame-row-main"><span class="frame-row-t">{{ driveName(d) }}</span><span class="frame-row-s">{{ sizeText(d.size) }}</span></span>
-                        <span class="frame-chip" :class="`frame-chip--${driveState(d)[1]}`"><HomeIcon :name="driveState(d)[0]" />{{ driveState(d)[2] }}</span>
+                        <span class="frame-chip" :class="`frame-chip--${driveState(d)[1]}`"><Icon :name="driveState(d)[0]" />{{ driveState(d)[2] }}</span>
                         <span class="frame-row-end">
                             <Btn v-if="manager" variant="primary" :disabled="driveBusy" @click="openDrive(d)">{{ t('c_personal.dbx_drive_open') }}</Btn>
                             <Btn variant="secondary" :disabled="driveBusy" @click="eject(d)">{{ t('c_personal.dbx_drive_eject') }}</Btn>
@@ -202,17 +202,17 @@ onMounted(async () => {
             <FrameCard :title="t('c_personal.dbx_bt_title')">
                 <p class="hh-note">{{ canPair ? t('c_personal.dbx_bt_how') : t('c_personal.dbx_bt_guest') }}</p>
                 <div class="hh-actions">
-                    <Btn v-if="canPair" variant="primary" :disabled="scanning" @click="scan"><HomeIcon name="bluetooth" />{{ scanning ? t('c_personal.dbx_bt_scanning') : t('c_personal.dbx_bt_scan') }}</Btn>
-                    <Btn variant="secondary" :disabled="scanning" @click="loadDevices"><HomeIcon name="refresh-cw" />{{ t('c_personal.dbx_refresh') }}</Btn>
+                    <Btn v-if="canPair" variant="primary" :disabled="scanning" @click="scan"><Icon name="bluetooth" />{{ scanning ? t('c_personal.dbx_bt_scanning') : t('c_personal.dbx_bt_scan') }}</Btn>
+                    <Btn variant="secondary" :disabled="scanning" @click="loadDevices"><Icon name="refresh-cw" />{{ t('c_personal.dbx_refresh') }}</Btn>
                 </div>
                 <BoxPinPairing v-if="pairing" :key="pairing.address" :device="pairing" @done="pairDone" />
                 <HhStatus :notice="btMsg" :error="btErr" />
                 <EmptyState v-if="!devices.length" icon="box" :title="t('c_personal.dbx_bt_none')" />
                 <ul v-else class="frame-list">
                     <li v-for="d in devices" :key="d.address" class="frame-row">
-                        <span class="hh-lead" aria-hidden="true"><HomeIcon :name="BT_ICON[d.kind] || 'bluetooth'" /></span>
+                        <span class="hh-lead" aria-hidden="true"><Icon :name="BT_ICON[d.kind] || 'bluetooth'" /></span>
                         <span class="frame-row-main"><span class="frame-row-t">{{ d.name }}</span><span class="frame-row-s">{{ kindLabel(d.kind) }}</span></span>
-                        <span class="frame-chip" :class="`frame-chip--${btState(d)[1]}`"><HomeIcon :name="btState(d)[0]" />{{ btState(d)[2] }}</span>
+                        <span class="frame-chip" :class="`frame-chip--${btState(d)[1]}`"><Icon :name="btState(d)[0]" />{{ btState(d)[2] }}</span>
                         <span class="frame-row-end">
                             <Btn v-if="!d.paired && canPair" variant="primary" :disabled="!!btBusy || !!pairing" @click="act(d, 'pair')">{{ t('c_personal.dbx_bt_pair') }}</Btn>
                             <Btn v-if="d.paired && !d.connected && canConnect(d)" variant="secondary" :disabled="!!btBusy" @click="act(d, 'connect')">{{ t('c_personal.dbx_bt_connect') }}</Btn>

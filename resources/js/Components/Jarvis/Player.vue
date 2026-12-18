@@ -11,6 +11,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import NowPlaying from '@/Components/Jarvis/NowPlaying.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import { SCREEN, closePlayer, forgetPosition, loadOffer, loadSound, mediaSrc, onSpeaker, playOnSpeaker, player, saveChoices, savePosition, setAutoplay, setOutput, speakerAct, stepItem, subsSrc } from '@/lib/player';
 import { saveGate, tracked } from '@/lib/playPosition';
 // Lane player-gaps (W-0745, W-0730): a copy for a file the browser cannot decode, and the media keys of the system.
@@ -449,8 +450,8 @@ onBeforeUnmount(() => {
             <div class="plb">
                 <button type="button" @click="resume">{{ t('c_personal.mdp_play') }}</button>
                 <button type="button" @click="pause">{{ t('c_personal.mdp_pause') }}</button>
-                <button type="button" @click="toSpeaker('volume_down')">{{ t('c_personal.mdp_quieter') }}</button>
-                <button type="button" @click="toSpeaker('volume_up')">{{ t('c_personal.mdp_louder') }}</button>
+                <button type="button" class="frame-icon-btn" :aria-label="t('c_personal.mdp_quieter')" :title="t('c_personal.mdp_quieter')" @click="toSpeaker('volume_down')"><Icon name="volume-down" /></button>
+                <button type="button" class="frame-icon-btn" :aria-label="t('c_personal.mdp_louder')" :title="t('c_personal.mdp_louder')" @click="toSpeaker('volume_up')"><Icon name="volume-up" /></button>
             </div>
         </div>
         <img v-else-if="!isVideo && !isAudio" :src="mediaSrc(player.item)" :alt="player.item.name">
@@ -469,8 +470,8 @@ onBeforeUnmount(() => {
                 <button ref="playBtn" type="button" class="main" @click="toggle">{{ player.playing ? t('c_personal.mdp_pause') : t('c_personal.mdp_play') }}</button>
                 <button type="button" @click="seek(30)">{{ t('c_personal.mdp_fwd30') }}</button>
                 <button type="button" @click="stepItem(1)">{{ t('c_personal.ws_next') }}</button>
-                <button type="button" @click="setVolume(volume - 0.1)">{{ t('c_personal.mdp_quieter') }}</button>
-                <button type="button" @click="setVolume(volume + 0.1)">{{ t('c_personal.mdp_louder') }}</button>
+                <button type="button" class="frame-icon-btn" :aria-label="t('c_personal.mdp_quieter')" :title="t('c_personal.mdp_quieter')" @click="setVolume(volume - 0.1)"><Icon name="volume-down" /></button>
+                <button type="button" class="frame-icon-btn" :aria-label="t('c_personal.mdp_louder')" :title="t('c_personal.mdp_louder')" @click="setVolume(volume + 0.1)"><Icon name="volume-up" /></button>
                 <button type="button" :aria-pressed="muted" @click="mute(!muted)">{{ t('c_personal.mdp_mute') }}</button>
                 <button v-if="tracks.captions.length" type="button" :aria-pressed="player.subs" @click="subs(!player.subs)">{{ t('c_personal.pl_subs') }}</button>
                 <button type="button" @click="setFull(false)">{{ t('c_personal.mdp_leave_full') }}</button>
@@ -517,6 +518,8 @@ onBeforeUnmount(() => {
 .pl.mini video, .pl.mini img { flex: none; max-height: 14rem; }
 .pl audio { width: 100%; }
 .plr p { margin: 0 0 0.5rem; }
+.plb .frame-icon-btn { padding-inline: 0.6rem; min-width: 2.6rem; justify-content: center; }
+.pl.full .plb button.frame-icon-btn { min-width: 4rem; }
 .plb { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; }
 .plf { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem 1.25rem 1.1rem; background: var(--cc-black); }
 .plf .plt { margin: 0; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }

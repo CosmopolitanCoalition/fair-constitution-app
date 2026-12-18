@@ -7,7 +7,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { micView } from '@/lib/voiceLoopState';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 
 const props = defineProps({ voice: { type: Object, default: null } });
 const { t } = useI18n();
@@ -19,7 +19,7 @@ const mark = computed(() => (bad.value ? 'alert-triangle' : view.value?.open ? '
 
 <template>
     <div v-if="view" class="vlp" :class="{ open: view.open, bad }" role="status" aria-live="polite" :aria-label="t('c_personal.vlp_group')" :data-state="view.key">
-        <span class="dot" aria-hidden="true"><HomeIcon :name="mark" /></span>
+        <span class="dot" aria-hidden="true"><Icon :name="mark" /></span>
         <span class="vlp-line">{{ line }}</span>
         <span v-if="view.fault" class="why">{{ t(`c_personal.vlp_fault_${view.fault}`) }}</span>
     </div>

@@ -183,7 +183,7 @@ onMounted(() => go(at.value));
 </script>
 
 <template>
-    <MePage settings :title="w('title', { name })">
+    <MePage settings compact :title="w('title', { name })">
         <template v-if="!isNode && provider?.does" #intro>{{ provider.does }}</template>
         <div class="wz">
             <p v-if="!steps.length" class="wz-msg wz-msg--bad" role="alert"><Icon name="alert-triangle" size="sm" />{{ w('unknown') }}</p>

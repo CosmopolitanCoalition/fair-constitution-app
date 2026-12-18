@@ -233,7 +233,7 @@ onBeforeUnmount(() => clearInterval(timer));
                     </EmptyState>
                     <ul v-else class="frame-list">
                         <li v-for="r in rows" :key="r.id">
-                            <Btn class="me-rowbtn frame-row dmx-row" :aria-current="current?.id === r.id ? 'true' : undefined" :disabled="busy" @click="openRow(r.id)">
+                            <Btn variant="row" class="frame-row dmx-row" :aria-current="current?.id === r.id ? 'true' : undefined" :disabled="busy" @click="openRow(r.id)">
                                 <span class="avatar" aria-hidden="true"><Icon v-if="r.kind === 'group'" name="users" size="sm" /><template v-else>{{ initialsOf(r.title || '?') }}</template></span>
                                 <span class="frame-row-main">
                                     <span class="frame-row-t">{{ r.title || t('c_personal.dmx_no_name') }}</span>

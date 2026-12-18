@@ -1,10 +1,10 @@
 <script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { computed, ref } from 'vue';
-import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import HostNav from '@/Components/Operator/HostNav.vue';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import SyncProgress from '@/Components/Federation/SyncProgress.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
@@ -156,16 +156,10 @@ const forgetBrokerCred = (domain) => {
 </script>
 
 <template>
-    <Head :title="t('c_jurisdictions.federation.head_title', 'Host connections and access')" />
-
-    <div class="mx-auto max-w-5xl space-y-6 p-6">
-        <header>
-            <h1 class="text-2xl font-semibold" style="color: var(--gov-fg-strong)">{{ t('c_jurisdictions.federation.page_title', 'Host connections and access') }}</h1>
-            <p class="mt-1 max-w-2xl text-sm" style="color: var(--gov-fg-muted)">
-                {{ t('c_jurisdictions.federation.header_body', 'Connect this host to the network, manage invitations and access requests, and verify peer connections. For the current peer list and synchronization record, open Peers and sync.') }}
-            </p>
-        </header>
-        <HostNav current="federation" />
+    <div class="frame-page sp-community space-y-6">
+        <SpaceHead space="community"
+            :title="t('c_jurisdictions.federation.page_title', 'Host connections and access')"
+            :intro="t('c_jurisdictions.federation.header_body', 'Connect this host to the network, manage invitations and access requests, and verify peer connections. For the current peer list and synchronization record, open Peers and sync.')" />
 
         <!-- This instance's identity -->
         <section class="rounded-lg border border-slate-200 bg-white p-5">

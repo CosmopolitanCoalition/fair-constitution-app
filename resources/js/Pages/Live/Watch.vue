@@ -7,7 +7,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 
 const props = defineProps({ broadcast: { type: Object, required: true } });
 const { t } = useI18n();
@@ -55,7 +55,7 @@ onBeforeUnmount(() => { hls?.destroy(); clearTimeout(timer); clearInterval(check
             <h1>{{ broadcast.title }}</h1>
             <p class="lwt-state">
                 <span class="frame-chip" :class="state === 'playing' ? 'frame-chip--ok' : state === 'ended' ? 'frame-chip--muted' : 'frame-chip--info'">
-                    <HomeIcon :name="state === 'playing' ? 'radio' : state === 'ended' ? 'stop' : 'pause'" />{{ state === 'playing' ? tx('watch_live', 'Live') : state === 'ended' ? tx('watch_ended_short', 'Ended') : tx('watch_waiting_short', 'Waiting to start') }}
+                    <Icon :name="state === 'playing' ? 'radio' : state === 'ended' ? 'stop' : 'pause'" />{{ state === 'playing' ? tx('watch_live', 'Live') : state === 'ended' ? tx('watch_ended_short', 'Ended') : tx('watch_waiting_short', 'Waiting to start') }}
                 </span>
             </p>
         </header>

@@ -11,7 +11,6 @@ import { useI18n } from 'vue-i18n';
 import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Icon from '@/Components/Ui/Icon.vue';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
 import HhStatus from '@/Components/Household/HhStatus.vue';
 import '../../../css/cga/household.css';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -122,9 +121,9 @@ const sourceLabel = m => t(`c_personal.amd_source_${m.source === 'household' ? '
                     <p class="hh-actions">
                         <span class="frame-chip frame-chip--muted"><Icon :name="m.source === 'household' ? 'users' : m.source === 'person' ? 'user' : 'box'" size="sm" />{{ sourceLabel(m) }}</span>
                         <span v-if="state.display && state.display.current === m.key" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.amd_on_here') }}</span>
-                        <span v-if="state.display && state.display.default === m.key" class="frame-chip frame-chip--info"><HomeIcon name="house" />{{ t('c_personal.amd_default_here') }}</span>
+                        <span v-if="state.display && state.display.default === m.key" class="frame-chip frame-chip--info"><Icon name="house" />{{ t('c_personal.amd_default_here') }}</span>
                     </p>
-                    <p class="amd-say"><HomeIcon name="mic" /> {{ t('c_personal.amd_say', { name: m.name.toLowerCase() }) }}</p>
+                    <p class="amd-say"><Icon name="mic" /> {{ t('c_personal.amd_say', { name: m.name.toLowerCase() }) }}</p>
                     <p v-if="m.primed.length" class="hh-note">{{ t('c_personal.amd_words') }} {{ m.primed.join(', ') }}</p>
                     <div v-if="!state.guest" class="hh-actions">
                         <Btn v-if="state.display" variant="primary" size="sm" :disabled="busy" @click="useHere(m)">{{ t('c_personal.amd_use_here') }}</Btn>

@@ -15,7 +15,6 @@ import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
 import HhStatus from '@/Components/Household/HhStatus.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import '../../../css/cga/household.css';
@@ -111,7 +110,7 @@ const when = (s) => { const d = new Date(Number(s) * 1000); return Number.isNaN(
                     </template></Field>
                 </div>
                 <div class="hh-actions">
-                    <Btn variant="secondary" :disabled="hearing" :aria-label="t('c_personal.vsn_hear_label')" @click="hear"><HomeIcon name="play" />{{ t('c_personal.vsn_hear_it') }}</Btn>
+                    <Btn variant="secondary" :disabled="hearing" :aria-label="t('c_personal.vsn_hear_label')" @click="hear"><Icon name="play" />{{ t('c_personal.vsn_hear_it') }}</Btn>
                     <Btn variant="primary" :disabled="busy" @click="saveSpeech">{{ t('c_personal.vsn_save_speech') }}</Btn>
                 </div>
             </FrameCard>
@@ -124,7 +123,7 @@ const when = (s) => { const d = new Date(Number(s) * 1000); return Number.isNaN(
             </EmptyState>
             <ul v-else class="frame-list">
                 <li v-for="r in state.rooms" :key="r.id" class="frame-row">
-                    <span class="hh-lead" aria-hidden="true"><HomeIcon name="house" /></span>
+                    <span class="hh-lead" aria-hidden="true"><Icon name="house" /></span>
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ r.name }}</span>
                         <span v-if="r.household" class="frame-row-s">{{ r.household }}</span>
@@ -159,7 +158,7 @@ const when = (s) => { const d = new Date(Number(s) * 1000); return Number.isNaN(
                     <li v-for="s in state.sounds" :key="s" class="frame-row">
                         <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.vsn_sound_' + s) }}</span></span>
                         <span class="frame-row-end">
-                            <Btn variant="secondary" :aria-label="t('c_personal.vsn_play', { name: t('c_personal.vsn_sound_' + s) })" @click="playSound(s)"><HomeIcon name="play" />{{ t('c_personal.vsn_play_short') }}</Btn>
+                            <Btn variant="secondary" :aria-label="t('c_personal.vsn_play', { name: t('c_personal.vsn_sound_' + s) })" @click="playSound(s)"><Icon name="play" />{{ t('c_personal.vsn_play_short') }}</Btn>
                         </span>
                     </li>
                 </ul>
@@ -167,11 +166,11 @@ const when = (s) => { const d = new Date(Number(s) * 1000); return Number.isNaN(
 
             <FrameCard :title="t('c_personal.vsn_wake')">
                 <p class="hh-note">{{ t('c_personal.vsn_wake_note') }}</p>
-                <p><Btn variant="secondary" :disabled="busy" @click="refresh"><HomeIcon name="refresh-cw" />{{ t('c_personal.vsn_refresh') }}</Btn></p>
+                <p><Btn variant="secondary" :disabled="busy" @click="refresh"><Icon name="refresh-cw" />{{ t('c_personal.vsn_refresh') }}</Btn></p>
                 <EmptyState v-if="!state.boxes.length" icon="box" :title="t('c_personal.vsn_wake_none')" />
                 <ul v-else class="frame-list">
                     <li v-for="(b, i) in state.boxes" :key="i" class="frame-row">
-                        <span class="hh-lead" aria-hidden="true"><HomeIcon :name="b.active.length ? 'mic' : 'mic-off'" /></span>
+                        <span class="hh-lead" aria-hidden="true"><Icon :name="b.active.length ? 'mic' : 'mic-off'" /></span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ b.box || t('c_personal.vsn_box_unnamed') }}</span>
                             <span class="frame-row-s">{{ t('c_personal.vsn_reported', { when: when(b.at) }) }}</span>

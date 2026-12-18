@@ -2,6 +2,7 @@
 /**
  * Ui/Btn — thin wrapper over the ported .btn classes.
  * `as` accepts 'button', 'a', or a component (e.g. Inertia Link).
+ * Variant `row`: a whole row that opens a thing, without the button look (lanes R1 and R2).
  */
 import { computed } from 'vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -10,7 +11,7 @@ const props = defineProps({
     variant: {
         type: String,
         default: null,
-        validator: (v) => ['primary', 'secondary', 'ghost', 'gold', 'danger'].includes(v),
+        validator: (v) => ['primary', 'secondary', 'ghost', 'gold', 'danger', 'row'].includes(v),
     },
     size: {
         type: String,

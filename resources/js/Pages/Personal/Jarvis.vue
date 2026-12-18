@@ -98,7 +98,7 @@ const byLabel = m => answeredLabel(m, t);
                 <EmptyState v-if="!conversations.length" icon="sparkles" :title="t('c_me.jv_none')" :body="t('c_me.jv_none_body')" />
                 <ul v-else class="frame-list">
                     <li v-for="c in conversations" :key="c.id" class="frame-row" :class="{ on: current?.id === c.id }">
-                        <Btn class="me-rowbtn jv-pick" :aria-current="current?.id === c.id ? 'true' : undefined" @click="run(() => open(c.id))">
+                        <Btn variant="row" class="jv-pick" :aria-current="current?.id === c.id ? 'true' : undefined" @click="run(() => open(c.id))">
                             <span class="frame-row-main">
                                 <span class="frame-row-t">{{ c.title }}</span>
                                 <span v-if="c.channel === 'voice'" class="frame-row-s">{{ t('c_me.jv_spoken') }}</span>

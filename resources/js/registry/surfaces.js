@@ -77,9 +77,9 @@ const PAGE_ROWS = [
     { id: 'workspace-devices', label: 'Home and TV', icon: 'sliders', href: '/workspace/devices', area: 'workspace' },
     { id: 'workspace-texts', label: 'Texts', icon: 'message-square', href: '/workspace/texts', area: 'workspace' },
     { id: 'workspace-messages', label: 'Messages', icon: 'message-square', href: '/messages', area: 'workspace' },
-    { id: 'workspace-phone', label: 'Phone', icon: 'users', href: '/workspace/phone', area: 'workspace' },
-    { id: 'workspace-media', label: 'Media', icon: 'globe', href: '/workspace/media', area: 'workspace' },
-    { id: 'workspace-music', label: 'Music', icon: 'globe', href: '/workspace/music', area: 'workspace', labelKey: 'c_personal.mus_title' },
+    { id: 'workspace-phone', label: 'Phone', icon: 'phone', href: '/workspace/phone', area: 'workspace' },
+    { id: 'workspace-media', label: 'Media', icon: 'film', href: '/workspace/media', area: 'workspace' },
+    { id: 'workspace-music', label: 'Music', icon: 'music', href: '/workspace/music', area: 'workspace', labelKey: 'c_personal.mus_title' },
     { id: 'workspace-timers', label: 'Timers and alarms', icon: 'clock', href: '/workspace/timers', area: 'workspace', labelKey: 'c_personal.tmr_title' },
     // Lanes workout-model (W-0625) and workout-mode (W-0628): the workouts page and workout mode for the TV and the phone.
     { id: 'workspace-workouts', label: 'Workouts', icon: 'list-checks', href: '/workspace/workouts', area: 'workspace', labelKey: 'c_personal.wkm_title' },
@@ -90,22 +90,22 @@ const PAGE_ROWS = [
     { id: 'workspace-content-glossary', label: 'Translation glossary', icon: 'file-text', href: '/workspace/content/glossary', area: 'workspace', labelKey: 'c_personal.ttr_glossary_title' },
     { id: 'workspace-content-board', label: 'Content board', icon: 'list-checks', href: '/workspace/content/board', area: 'workspace', labelKey: 'c_personal.cbd_title' },
     { id: 'workspace-posts', label: 'Outside posts', icon: 'list-checks', href: '/workspace/posts', area: 'workspace', labelKey: 'c_personal.opq_title' },
-    { id: 'workspace-media-details', label: 'Media details', icon: 'globe', href: '/workspace/media/details', area: 'workspace', labelKey: 'c_personal.mdt_title' },
+    { id: 'workspace-media-details', label: 'Media details', icon: 'film', href: '/workspace/media/details', area: 'workspace', labelKey: 'c_personal.mdt_title' },
     { id: 'workspace-jarvis', label: 'Jarvis', icon: 'message-square', href: '/workspace/jarvis', area: 'workspace' },
     { id: 'workspace-questions', label: 'Questions', icon: 'list-checks', href: '/workspace/questions', area: 'workspace' },
     { id: 'workspace-notes', label: 'Notes', icon: 'list-checks', href: '/workspace/notes', area: 'workspace' },
     { id: 'workspace-labels', label: 'Labels, tags and projects', icon: 'list-checks', href: '/labels', area: 'workspace', labelKey: 'c_personal.lbl_title' },
-    { id: 'workspace-inbox', label: 'Inbox', icon: 'message-square', href: '/workspace/inbox', area: 'workspace' },
+    { id: 'workspace-inbox', label: 'Inbox', icon: 'mail', href: '/workspace/inbox', area: 'workspace' },
     { id: 'workspace-receptionist', label: 'Receptionist', icon: 'users', href: '/workspace/receptionist', area: 'workspace' },
     { id: 'workspace-routines', label: 'Routines', icon: 'clock', href: '/workspace/routines', area: 'workspace', labelKey: 'c_personal.prg_routines' },
     { id: 'workspace-routine-editor', label: 'Workflow editor', icon: 'clock', href: '/workspace/routines/editor', area: 'workspace', labelKey: 'c_personal.wfe_title' },
-    { id: 'workspace-screen-pictures', label: 'Kept screen pictures', icon: 'file-text', href: '/workspace/screen-pictures', area: 'workspace', labelKey: 'c_personal.prg_screen_pictures' },
+    { id: 'workspace-screen-pictures', label: 'Kept screen pictures', icon: 'image', href: '/workspace/screen-pictures', area: 'workspace', labelKey: 'c_personal.prg_screen_pictures' },
     { id: 'posts', label: 'Posts', icon: 'message-square', href: '/posts', area: 'workspace', labelKey: 'c_personal.cpo_nav' },
     { id: 'outside', label: 'People outside the mesh', icon: 'users', href: '/outside', area: 'workspace', labelKey: 'c_personal.olc_nav' },
     /* The page a phone opens when a person shares something to this app. */
     { id: 'share-in', label: 'Shared with this app', icon: 'plus', href: '/share-in', area: 'workspace', labelKey: 'c_personal.prg_share_in', sitemap: false },
     /* ---- Settings */
-    { id: 'settings-home', label: 'Settings home', icon: 'sliders', href: '/settings', area: 'settings', labelKey: 'c_personal.set_nav_home' },
+    { id: 'settings-home', label: 'Settings home', icon: 'gear', href: '/settings', area: 'settings', labelKey: 'c_personal.set_nav_home' },
     /* The settings tab of the profile page. It is the same page as my-record, opened on another tab. */
     { id: 'profile-settings', label: 'Profile', icon: 'user', href: '/civic/record?tab=settings', area: 'settings', labelKey: 'c_personal.set_nav_profile' },
     { id: 'household', label: 'Household', icon: 'home', href: '/household', area: 'settings', labelKey: 'c_personal.set_nav_household', kit: 'household' },
@@ -123,7 +123,7 @@ const PAGE_ROWS = [
     { id: 'settings-tools', label: 'Assistant tools', icon: 'list-checks', href: '/settings/tools', area: 'settings', labelKey: 'c_personal.set_nav_tools' },
     { id: 'settings-memory', label: 'Memory', icon: 'file-text', href: '/settings/memory', area: 'settings', labelKey: 'c_personal.set_nav_memory' },
     { id: 'workspace-security', label: 'Sign-in security', icon: 'lock', href: '/connections/security', area: 'settings' },
-    { id: 'workspace-services', label: 'Connected services', icon: 'globe', href: '/connections/services', area: 'settings' },
+    { id: 'workspace-services', label: 'Connected services', icon: 'gear', href: '/connections/services', area: 'settings' },
     // Lane pay-connections (W-0750): payment handles, the owner's own payment provider, pay buttons and reports.
     { id: 'workspace-payments', label: 'Payments', icon: 'globe', href: '/connections/payments', area: 'settings', labelKey: 'c_personal.pay_title' },
     { id: 'workspace-connections', label: 'Connections', icon: 'lock', href: '/connections', area: 'settings' },
@@ -659,6 +659,7 @@ export const WORKSPACE_TILES = TILE_MENU.map((page) => ({
     href: pageHref(page),
     label: pageById(page).label,
     labelKey: pageById(page).labelKey,
+    icon: pageById(page).icon || 'arrow-right',
 }));
 
 /** Lane body-homes (W-0624): the kinds of the bodies menu, with the addresses read from the rows. */

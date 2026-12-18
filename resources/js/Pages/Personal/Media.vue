@@ -86,7 +86,7 @@ useSpoken('media', a => {
 });
 // Lane R1: each entry has a mark and a word for its kind, so the kind never rests on a picture alone.
 const kindOf = it => (it.dir ? 'folder' : it.kind === 'audio' ? 'audio' : it.kind === 'image' ? 'image' : 'video');
-const KIND_ICON = { folder: 'book-open', audio: 'play', image: 'file-text', video: 'play' };
+const KIND_ICON = { folder: 'folder', audio: 'music', image: 'image', video: 'film' };
 const folderName = computed(() => crumbs.value.length ? crumbs.value[crumbs.value.length - 1] : t('c_me.md_root'));
 onMounted(() => load());
 watch(library, () => load(path.value)); // folders-books lane
@@ -144,7 +144,7 @@ watch(library, () => load(path.value)); // folders-books lane
             </ul>
             <ul v-else class="frame-list">
                 <li v-for="it in items" :key="it.path" class="frame-row">
-                    <Btn class="me-rowbtn md-row-btn" @click="pick(it)">
+                    <Btn variant="row" class="md-row-btn" @click="pick(it)">
                         <span class="frame-mk sp-me" aria-hidden="true"><Icon :name="KIND_ICON[kindOf(it)]" size="sm" /></span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ it.name }}</span>

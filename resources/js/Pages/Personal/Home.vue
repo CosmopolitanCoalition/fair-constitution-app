@@ -19,7 +19,7 @@ import { useDeviceMode } from '@/lib/deviceMode';
 import { homeLargeTiles, homeShowsCommunity, homeTilesFor } from '@/lib/homeTiles';
 import { nextPollDelay } from '@/lib/pollBackoff';
 import { parseTs } from '@/lib/workspaceApi';
-import { WORKSPACE_TILES, pageById, pageHref } from '@/registry/surfaces.js';
+import { WORKSPACE_TILES, pageHref } from '@/registry/surfaces.js';
 import Icon from '@/Components/Ui/Icon.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
@@ -38,11 +38,11 @@ const { mode } = useDeviceMode();
 
 /* The tiles and every address come from the page registry (registry/surfaces.js, TILE_MENU). */
 const tiles = computed(() => homeTilesFor(mode.value, WORKSPACE_TILES, page.props.nodeKits?.off_paths)
-    .map((tile) => ({ ...tile, icon: pageById(tile.id).icon || 'arrow-right', space: spaceOfUrl(tile.href) === 'none' ? 'me' : spaceOfUrl(tile.href) })));
+    .map((tile) => ({ ...tile, space: spaceOfUrl(tile.href) === 'none' ? 'me' : spaceOfUrl(tile.href) })));
 /* Lane R1: the three counts of "Right now", each a row that opens its page. */
 const counts = computed(() => props.now ? [
     { key: 'tasks', n: props.now.tasks_open, label: t('c_personal.home_tasks', { n: props.now.tasks_open }), href: pageHref('workspace-tasks'), icon: 'list-checks' },
-    { key: 'mail', n: props.now.mail_unread, label: t('c_personal.home_mail', { n: props.now.mail_unread }), href: pageHref('workspace-inbox'), icon: 'file-text' },
+    { key: 'mail', n: props.now.mail_unread, label: t('c_personal.home_mail', { n: props.now.mail_unread }), href: pageHref('workspace-inbox'), icon: 'mail' },
     { key: 'questions', n: props.now.questions, label: t('c_personal.home_questions', { n: props.now.questions }), href: pageHref('workspace-questions'), icon: 'info' },
 ] : []);
 const large = computed(() => homeLargeTiles(mode.value));

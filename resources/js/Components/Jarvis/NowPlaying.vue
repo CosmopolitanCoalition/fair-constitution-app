@@ -13,7 +13,7 @@ import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { sayToPage } from '@/lib/spokenAct';
 import { loadNow, onSpeaker, player, speakerAct } from '@/lib/player';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 
 const { t } = useI18n();
 const page = usePage();
@@ -52,11 +52,11 @@ onBeforeUnmount(() => clearInterval(timer));
 
 <template>
     <aside v-if="local || speaker" class="np" :aria-label="t('c_personal.mdp_strip')">
-        <span class="np-mark" aria-hidden="true"><HomeIcon :name="onSpeakerNow ? 'speaker' : 'monitor'" /></span>
+        <span class="np-mark" aria-hidden="true"><Icon :name="onSpeakerNow ? 'speaker' : 'monitor'" /></span>
         <p role="status" class="np-text"><strong>{{ title }}</strong><span>{{ playing ? t('c_personal.mdp_state_playing') : t('c_personal.mdp_state_paused') }} · {{ where }}</span></p>
         <div class="np-btns">
-            <button type="button" :aria-label="playing ? t('c_personal.mdp_pause') : t('c_personal.mdp_play')" @click="toggle"><HomeIcon :name="playing ? 'pause' : 'play'" /><span class="np-word">{{ playing ? t('c_personal.mdp_pause') : t('c_personal.mdp_play') }}</span></button>
-            <button type="button" :aria-label="t('c_personal.ws_next')" @click="next"><HomeIcon name="next" /></button>
+            <button type="button" :aria-label="playing ? t('c_personal.mdp_pause') : t('c_personal.mdp_play')" @click="toggle"><Icon :name="playing ? 'pause' : 'play'" /><span class="np-word">{{ playing ? t('c_personal.mdp_pause') : t('c_personal.mdp_play') }}</span></button>
+            <button type="button" :aria-label="t('c_personal.ws_next')" @click="next"><Icon name="next" /></button>
             <button v-if="local" type="button" @click="open">{{ t('c_personal.mdp_strip_open') }}</button>
         </div>
     </aside>

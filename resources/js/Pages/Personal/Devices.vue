@@ -14,7 +14,7 @@ import '../../../css/cga/household.css';
 import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import HhStatus from '@/Components/Household/HhStatus.vue';
 import { wapi } from '@/lib/workspaceApi';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -51,7 +51,7 @@ const mark = d => (away(d) ? 'alert-triangle' : d.state === 'playing' ? 'play' :
 <template>
     <div class="frame-page hh-page">
         <SpaceHead space="household" :title="t('c_hhpages.dev_title')" :intro="t('c_personal.dev_intro')">
-            <Btn variant="ghost" size="sm" :disabled="busy" @click="load"><HomeIcon name="refresh-cw" />{{ t('c_hhpages.refresh') }}</Btn>
+            <Btn variant="ghost" size="sm" :disabled="busy" @click="load"><Icon name="refresh-cw" />{{ t('c_hhpages.refresh') }}</Btn>
         </SpaceHead>
         <p v-if="!loaded" class="hh-note" role="status">{{ t('c_hhpages.loading') }}</p>
 
@@ -65,37 +65,37 @@ const mark = d => (away(d) ? 'alert-triangle' : d.state === 'playing' ? 'play' :
                 <FrameCard v-for="[dom, list] in groups" :key="dom" :title="label(dom)">
                     <ul class="frame-list">
                         <li v-for="d in list" :key="d.entity_id" class="frame-row">
-                            <span class="hh-lead" :class="{ 'hh-lead--on': isOn(d) }" aria-hidden="true"><HomeIcon :name="ICON[dom] || 'power'" /></span>
+                            <span class="hh-lead" :class="{ 'hh-lead--on': isOn(d) }" aria-hidden="true"><Icon :name="ICON[dom] || 'power'" /></span>
                             <span class="frame-row-main">
                                 <span class="frame-row-t">{{ d.name }}</span>
                                 <span v-if="dom === 'climate'" class="frame-row-s">{{ t('c_hhpages.dev_temp', { now: d.attributes.current_temperature ?? '?', set: d.attributes.temperature ?? '?' }) }}</span>
                                 <span v-if="dom === 'media_player' && d.attributes.source" class="frame-row-s">{{ d.attributes.source }}</span>
                             </span>
-                            <span v-if="dom !== 'scene'" class="frame-chip" :class="`frame-chip--${tone(d)}`"><HomeIcon :name="mark(d)" />{{ stateWord(d.state) }}</span>
+                            <span v-if="dom !== 'scene'" class="frame-chip" :class="`frame-chip--${tone(d)}`"><Icon :name="mark(d)" />{{ stateWord(d.state) }}</span>
                             <div class="frame-row-end hh-transport">
                                 <template v-if="dom === 'media_player'">
-                                    <Btn variant="secondary" :disabled="busy" :aria-pressed="isOn(d)" @click="run(act(d, isOn(d) ? 'turn_off' : 'turn_on'))"><HomeIcon name="power" />{{ isOn(d) ? t('c_personal.dev_off') : t('c_personal.dev_on') }}</Btn>
-                                    <Btn variant="secondary" :disabled="busy" :aria-label="d.state === 'playing' ? t('c_personal.psa_pause') : t('c_personal.psa_play')" @click="run(act(d, d.state === 'playing' ? 'media_pause' : 'media_play'))"><HomeIcon :name="d.state === 'playing' ? 'pause' : 'play'" /></Btn>
-                                    <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.dev_vol_down')" :title="t('c_personal.dev_vol_down')" @click="run(act(d, 'volume_down'))"><HomeIcon name="volume-down" /></Btn>
-                                    <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.dev_vol_up')" :title="t('c_personal.dev_vol_up')" @click="run(act(d, 'volume_up'))"><HomeIcon name="volume-up" /></Btn>
-                                    <Btn variant="secondary" :disabled="busy" :aria-pressed="!!d.attributes.is_volume_muted" @click="run(act(d, 'volume_mute', { is_volume_muted: !d.attributes.is_volume_muted }))"><HomeIcon name="mute" />{{ d.attributes.is_volume_muted ? t('c_personal.dev_muted') : t('c_personal.dev_mute') }}</Btn>
+                                    <Btn variant="secondary" :disabled="busy" :aria-pressed="isOn(d)" @click="run(act(d, isOn(d) ? 'turn_off' : 'turn_on'))"><Icon name="power" />{{ isOn(d) ? t('c_personal.dev_off') : t('c_personal.dev_on') }}</Btn>
+                                    <Btn variant="secondary" :disabled="busy" :aria-label="d.state === 'playing' ? t('c_personal.psa_pause') : t('c_personal.psa_play')" @click="run(act(d, d.state === 'playing' ? 'media_pause' : 'media_play'))"><Icon :name="d.state === 'playing' ? 'pause' : 'play'" /></Btn>
+                                    <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.dev_vol_down')" :title="t('c_personal.dev_vol_down')" @click="run(act(d, 'volume_down'))"><Icon name="volume-down" /></Btn>
+                                    <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.dev_vol_up')" :title="t('c_personal.dev_vol_up')" @click="run(act(d, 'volume_up'))"><Icon name="volume-up" /></Btn>
+                                    <Btn variant="secondary" :disabled="busy" :aria-pressed="!!d.attributes.is_volume_muted" @click="run(act(d, 'volume_mute', { is_volume_muted: !d.attributes.is_volume_muted }))"><Icon name="mute" />{{ d.attributes.is_volume_muted ? t('c_personal.dev_muted') : t('c_personal.dev_mute') }}</Btn>
                                 </template>
                                 <template v-else-if="dom === 'climate'">
-                                    <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.psa_temp_down')" :title="t('c_personal.psa_temp_down')" @click="run(act(d, 'set_temperature', { temperature: (d.attributes.temperature || 20) - 1 }))"><HomeIcon name="minus" /></Btn>
-                                    <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.psa_temp_up')" :title="t('c_personal.psa_temp_up')" @click="run(act(d, 'set_temperature', { temperature: (d.attributes.temperature || 20) + 1 }))"><HomeIcon name="plus" /></Btn>
+                                    <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.psa_temp_down')" :title="t('c_personal.psa_temp_down')" @click="run(act(d, 'set_temperature', { temperature: (d.attributes.temperature || 20) - 1 }))"><Icon name="minus" /></Btn>
+                                    <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.psa_temp_up')" :title="t('c_personal.psa_temp_up')" @click="run(act(d, 'set_temperature', { temperature: (d.attributes.temperature || 20) + 1 }))"><Icon name="plus" /></Btn>
                                 </template>
                                 <template v-else-if="dom === 'cover'">
                                     <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'open_cover'))">{{ t('c_personal.dev_open') }}</Btn>
                                     <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'close_cover'))">{{ t('c_personal.dev_close') }}</Btn>
                                 </template>
                                 <template v-else-if="dom === 'lock'">
-                                    <Btn variant="secondary" :disabled="busy || d.state === 'locked'" @click="run(act(d, 'lock'))"><HomeIcon name="lock-home" />{{ t('c_personal.dev_lock') }}</Btn>
+                                    <Btn variant="secondary" :disabled="busy || d.state === 'locked'" @click="run(act(d, 'lock'))"><Icon name="lock-home" />{{ t('c_personal.dev_lock') }}</Btn>
                                 </template>
                                 <template v-else-if="dom === 'scene'">
-                                    <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'turn_on'))"><HomeIcon name="scene" />{{ t('c_personal.dev_run') }}</Btn>
+                                    <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'turn_on'))"><Icon name="scene" />{{ t('c_personal.dev_run') }}</Btn>
                                 </template>
                                 <template v-else>
-                                    <Btn variant="secondary" :disabled="busy || away(d)" :aria-pressed="isOn(d)" @click="run(act(d, isOn(d) ? 'turn_off' : 'turn_on'))"><HomeIcon name="power" />{{ isOn(d) ? t('c_hhpages.dev_turn_off') : t('c_hhpages.dev_turn_on') }}</Btn>
+                                    <Btn variant="secondary" :disabled="busy || away(d)" :aria-pressed="isOn(d)" @click="run(act(d, isOn(d) ? 'turn_off' : 'turn_on'))"><Icon name="power" />{{ isOn(d) ? t('c_hhpages.dev_turn_off') : t('c_hhpages.dev_turn_on') }}</Btn>
                                 </template>
                             </div>
                             <Field v-if="dom === 'media_player' && d.attributes.source_list?.length" class="hh-full" :label="t('c_hhpages.dev_source_of', { name: d.name })"><template #control="{ id }">

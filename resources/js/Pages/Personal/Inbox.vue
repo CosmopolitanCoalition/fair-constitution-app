@@ -104,14 +104,14 @@ useSpoken('list', cmd => {
 
         <div class="mail-layout" :class="{ 'mail-layout--open': opened }">
             <section class="frame-card" aria-labelledby="mail-list">
-                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="file-text" size="sm" /></span><h2 id="mail-list">{{ t('c_personal.mail_messages') }}</h2></div>
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="mail" size="sm" /></span><h2 id="mail-list">{{ t('c_personal.mail_messages') }}</h2></div>
                 <p class="muted">{{ t('c_personal.mail_totals', { unread: counts.total.unread, flagged: counts.total.flagged, due: counts.total.due }) }}</p>
-                <EmptyState v-if="!messages.length" icon="file-text" :title="t('c_personal.mail_none')" :body="counts.data.length ? '' : t('c_me.mail_none_body')">
+                <EmptyState v-if="!messages.length" icon="mail" :title="t('c_personal.mail_none')" :body="counts.data.length ? '' : t('c_me.mail_none_body')">
                     <a v-if="!counts.data.length" href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_personal.svc_goto') }}</a>
                 </EmptyState>
                 <ul v-else class="frame-list">
                     <li v-for="m in messages" :key="m.id" class="frame-row mail-row" :class="{ 'is-unread': !m.is_read }">
-                        <Btn class="me-rowbtn mail-open" :aria-current="opened?.id === m.id ? 'true' : undefined" :disabled="busy" @click="read(m)">
+                        <Btn variant="row" class="mail-open" :aria-current="opened?.id === m.id ? 'true' : undefined" :disabled="busy" @click="read(m)">
                             <span class="frame-row-main">
                                 <span class="frame-row-t">{{ m.subject || t('c_personal.mail_no_subject') }}</span>
                                 <span class="frame-row-s">{{ m.from_name || m.from_email }} · {{ stamp(m.received_at) }} · {{ accountName(m.account) }}</span>

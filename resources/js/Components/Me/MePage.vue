@@ -10,6 +10,8 @@
  * Slots: #intro (one line), #actions (buttons at the end of the head), #tabs (the one local row of
  * tabs or filters a page may keep), #about (the Learn flyout of the frame) and the page body.
  *
+ * `compact` gives the short head: a page whose working card must fit the first screen uses it.
+ *
  * `settings` keeps the shared form look of the Settings pages (.settings scope of settings.css and
  * surface.css) in one column, so a settings page reads the same as before without its side list.
  */
@@ -28,6 +30,9 @@ const props = defineProps({
     settings: { type: Boolean, default: false },
     /** The registry SurfaceMeta, when a page passes one by hand. */
     surface: { type: Object, default: null },
+    /** A short head (a smaller h1, a one-line intro, tight gaps), for a page whose working card must
+        start high, such as a step of the provider wizard on a TV-class screen. */
+    compact: { type: Boolean, default: false },
 });
 const { t } = useI18n({ useScope: 'global' });
 const slots = useSlots();
@@ -41,7 +46,7 @@ const hasActions = computed(() => backToSettings.value || !!slots.actions);
 
 <template>
     <Head :title="pageTitle" />
-    <div class="frame-page me-page sp-me">
+    <div class="frame-page me-page sp-me" :class="{ 'me-page--compact': compact }">
         <header class="frame-page-head">
             <div class="frame-ph-text">
                 <p class="frame-eyebrow"><span class="frame-dotmark" aria-hidden="true"></span>{{ t('c_frame.space_me', 'Me') }}</p>
@@ -67,8 +72,17 @@ const hasActions = computed(() => backToSettings.value || !!slots.actions);
 /* The Me pages (lane R1). Every value is a shared token, so theme, contrast, scheme, text size and
    the screen class (data-screen) carry through. These rules are read only by pages of the Me space. */
 
+/* The short head (prop compact): one row, a smaller h1, a one-line intro and tight gaps, so the
+   working card starts high on every screen class, a TV with a large root font included. */
+.me-page--compact { gap: var(--space-3); }
+.me-page--compact .frame-page-head { align-items: center; gap: var(--space-2) var(--space-4); }
+.me-page--compact .frame-eyebrow { margin: 0; }
+.me-page--compact .frame-page-head h1, [data-screen="tv"] .me-page--compact .frame-page-head h1 { font-size: var(--text-2xl); }
+.me-page--compact .frame-intro { font-size: var(--text-base); margin: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.me-page--compact .settings.me-page-settings, .me-page--compact .settings-body { gap: var(--space-3); }
+
 /* One column: the settings look without the side list (settings.css gives .settings two columns). */
-.me-page .settings.me-page-settings { grid-template-columns: minmax(0, 1fr); zoom: normal; }
+.me-page .settings.me-page-settings { grid-template-columns: minmax(0, 1fr); }
 .me-page-body { display: grid; gap: var(--space-5); min-inline-size: 0; }
 .me-page-body > *, .me-page .settings-body > * { min-inline-size: 0; }
 
@@ -95,15 +109,6 @@ const hasActions = computed(() => backToSettings.value || !!slots.actions);
   .me-table :is(td, th) { border: 0; padding: var(--space-1) 0; }
   .me-table td[data-label]::before { content: attr(data-label); display: block; font-size: var(--text-xs); color: var(--gov-fg-muted); font-weight: 600; }
 }
-
-/* A whole row that opens a thing: the shared button (Ui/Btn) without its button look. */
-.me-page .btn.me-rowbtn {
-  justify-content: flex-start; text-align: start; white-space: normal; font-size: inherit; font-weight: inherit; color: inherit;
-  border: 0; padding: var(--space-1) var(--space-2); min-block-size: var(--frame-target, 2.75rem);
-}
-.me-page .btn.me-rowbtn.frame-row { inline-size: 100%; border-radius: 0; border-block-start: 1px solid var(--gov-border); padding-block: var(--space-2); }
-.me-page li:first-child > .btn.me-rowbtn.frame-row { border-block-start: 0; }
-.me-page .btn.me-rowbtn:hover { background: color-mix(in oklch, var(--gov-fg) 5%, transparent); }
 
 /* A row whose action sits at the row end; the frame row (frame.css) holds the look. */
 .me-row-check { display: flex; align-items: center; gap: var(--space-3); flex: 1; min-inline-size: 0; }

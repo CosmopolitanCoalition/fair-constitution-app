@@ -13,7 +13,6 @@ import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
 import HhStatus from '@/Components/Household/HhStatus.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import '../../../css/cga/household.css';
@@ -95,7 +94,7 @@ onBeforeUnmount(() => clearInterval(poll));
         <!-- The key of the broadcast just started. Shown until the page closes or the broadcast ends. -->
         <FrameCard v-if="fresh" :title="t('c_personal.pbr_paste_title')">
             <p class="hh-actions">
-                <span class="frame-chip" :class="freshRow && freshRow.status === 'live' ? 'frame-chip--ok' : 'frame-chip--info'"><HomeIcon :name="freshRow && freshRow.status === 'live' ? 'radio' : 'pause'" />{{ freshRow ? stateWord(freshRow) : t('c_personal.pbr_state_waiting') }}</span>
+                <span class="frame-chip" :class="freshRow && freshRow.status === 'live' ? 'frame-chip--ok' : 'frame-chip--info'"><Icon :name="freshRow && freshRow.status === 'live' ? 'radio' : 'pause'" />{{ freshRow ? stateWord(freshRow) : t('c_personal.pbr_state_waiting') }}</span>
             </p>
             <p class="hh-msg hh-msg--ok"><Icon name="key" size="sm" /><strong>{{ t('c_personal.pbr_once') }}</strong></p>
             <ol class="hh-steps">
@@ -141,7 +140,7 @@ onBeforeUnmount(() => clearInterval(poll));
                         </p>
                     </fieldset>
                     <p class="hh-note">{{ t('c_personal.pbr_start_note') }}</p>
-                    <div class="hh-actions"><Btn type="submit" variant="primary" :disabled="!canStart"><HomeIcon name="radio" />{{ t('c_personal.pbr_start') }}</Btn></div>
+                    <div class="hh-actions"><Btn type="submit" variant="primary" :disabled="!canStart"><Icon name="radio" />{{ t('c_personal.pbr_start') }}</Btn></div>
                 </form>
             </FrameCard>
 
@@ -149,16 +148,16 @@ onBeforeUnmount(() => clearInterval(poll));
                 <EmptyState v-if="!state.running.length" icon="info" :title="t('c_personal.pbr_running_none')" />
                 <ul v-else class="frame-list">
                     <li v-for="b in state.running" :key="b.id" class="frame-row">
-                        <span class="hh-lead" aria-hidden="true"><HomeIcon name="radio" /></span>
+                        <span class="hh-lead" aria-hidden="true"><Icon name="radio" /></span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ b.title }}</span>
                             <span class="frame-row-s">{{ b.source === 'push' ? t('c_personal.pbr_from_tool') : t('c_personal.pbr_from_room') }} · {{ t('c_personal.pbr_goes_to', { places: places(b) }) }}</span>
                             <span class="frame-row-s">{{ t('c_personal.pbr_started', { when: when(b.started_at) }) }}</span>
                         </span>
-                        <span class="frame-chip" :class="b.status === 'live' ? 'frame-chip--ok' : 'frame-chip--info'"><HomeIcon :name="b.status === 'live' ? 'radio' : 'pause'" />{{ stateWord(b) }}</span>
+                        <span class="frame-chip" :class="b.status === 'live' ? 'frame-chip--ok' : 'frame-chip--info'"><Icon :name="b.status === 'live' ? 'radio' : 'pause'" />{{ stateWord(b) }}</span>
                         <span class="frame-row-end">
                             <a v-if="b.watch_url" class="btn btn--secondary" :href="b.watch_url" target="_blank" rel="noopener">{{ t('c_personal.pbr_watch') }}</a>
-                            <Btn variant="danger" :disabled="busy" @click="end(b)"><HomeIcon name="stop" />{{ t('c_personal.pbr_end') }}</Btn>
+                            <Btn variant="danger" :disabled="busy" @click="end(b)"><Icon name="stop" />{{ t('c_personal.pbr_end') }}</Btn>
                         </span>
                     </li>
                 </ul>

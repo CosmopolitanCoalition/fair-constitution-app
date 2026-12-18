@@ -151,7 +151,7 @@ useSpoken('list', cmd => {
             </EmptyState>
             <ul v-else class="frame-list">
                 <li v-for="c in contacts" :key="c.id" class="frame-row crm-row">
-                    <Btn class="me-rowbtn crm-open" :aria-current="open?.contact.id === c.id ? 'true' : undefined" :disabled="busy" @click="show(c.id)">
+                    <Btn variant="row" class="crm-open" :aria-current="open?.contact.id === c.id ? 'true' : undefined" :disabled="busy" @click="show(c.id)">
                         <span class="avatar" aria-hidden="true">{{ initialsOf(c.name) }}</span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ c.name }}</span>

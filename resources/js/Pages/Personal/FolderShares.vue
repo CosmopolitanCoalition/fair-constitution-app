@@ -12,7 +12,6 @@ import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
 import HhStatus from '@/Components/Household/HhStatus.vue';
 import '../../../css/cga/household.css';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -77,7 +76,7 @@ const size = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.m
             <FrameCard :title="t('c_personal.hsh_open_head')">
                 <EmptyState v-if="!state.shares || !state.shares.length" icon="box" :title="t('c_personal.hsh_no_shares')" />
                 <div v-for="s in state.shares || []" :key="s.name" class="hh-stack fsh-share">
-                    <p class="hh-actions"><HomeIcon name="folder" /><strong>{{ s.comment }}</strong>
+                    <p class="hh-actions"><Icon name="folder" /><strong>{{ s.comment }}</strong>
                         <span class="frame-chip" :class="s.writes ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="s.writes ? 'check' : 'lock'" size="sm" />{{ s.writes ? t('c_personal.hsh_can_write') : t('c_personal.hsh_read_only') }}</span>
                     </p>
                     <dl class="fsh-dl">
@@ -93,7 +92,7 @@ const size = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.m
         <FrameCard v-if="(state.households || []).length" :title="t('c_personal.hsh_household_head')">
             <ul class="frame-list">
                 <li v-for="h in state.households" :key="h.id" class="frame-row">
-                    <span class="hh-lead" aria-hidden="true"><HomeIcon name="house" /></span>
+                    <span class="hh-lead" aria-hidden="true"><Icon name="house" /></span>
                     <span class="frame-row-main"><span class="frame-row-t">{{ h.name }}</span></span>
                     <span v-if="!h.can_change" class="frame-chip frame-chip--muted"><Icon name="lock" size="sm" />{{ t('c_personal.hsh_head_only') }}</span>
                     <div class="hh-full hh-form">

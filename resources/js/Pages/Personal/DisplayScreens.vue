@@ -12,7 +12,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import Icon from '@/Components/Ui/Icon.vue';
-import HomeIcon from '@/Components/Household/HomeIcon.vue';
 import HhStatus from '@/Components/Household/HhStatus.vue';
 import '../../../css/cga/household.css';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -145,12 +144,12 @@ onBeforeUnmount(() => {
 
         <div v-if="!guest" class="lay-bar" role="toolbar" :aria-label="t('c_personal.lay_layouts')">
             <Btn v-for="l in offered" :key="l.id" :variant="l.id === state.layout ? 'primary' : 'secondary'" :disabled="!l.fits || busy"
-                :aria-pressed="l.id === state.layout" @click="setLayout(l.id)"><HomeIcon name="layout" />{{ layoutName(l.id) }}</Btn>
+                :aria-pressed="l.id === state.layout" @click="setLayout(l.id)"><Icon name="layout" />{{ layoutName(l.id) }}</Btn>
             <Btn variant="ghost" :disabled="!state.can_go_back || busy" @click="back"><Icon name="arrow-left" />{{ t('c_personal.lay_back') }}</Btn>
-            <Btn variant="ghost" @click="undo"><HomeIcon name="undo" />{{ t('c_personal.lay_undo') }}</Btn>
+            <Btn variant="ghost" @click="undo"><Icon name="undo" />{{ t('c_personal.lay_undo') }}</Btn>
         </div>
         <p v-if="!guest && tooBig.length" class="hh-note">{{ t('c_personal.lay_too_big', { names: tooBig.map(l => layoutName(l.id)).join(', ') }) }}</p>
-        <p v-if="!guest" class="hh-note"><HomeIcon name="mic" /> {{ t('c_personal.lay_say') }}</p>
+        <p v-if="!guest" class="hh-note"><Icon name="mic" /> {{ t('c_personal.lay_say') }}</p>
 
         <div ref="grid" class="lay-grid" :style="gridStyle(current)">
             <section v-for="(tile, i) in state.tiles" :key="i" class="lay-tile" :class="{ on: i === state.focus }" :style="tileStyle(state.layout, i)"
