@@ -74,9 +74,9 @@ const TIMING_LABELS = {
 }
 function timingLabel(p) { return TIMING_LABELS[p] ?? p }
 function timingTone(p) {
-    if (p === 'lane.between_claims') return 'text-amber-300'
-    if (p.startsWith('claim.')) return 'text-gray-200 font-medium'
-    return 'text-gray-400'
+    if (p === 'lane.between_claims') return 'text-status-warning'
+    if (p.startsWith('claim.')) return 'text-gov-fg-strong font-medium'
+    return 'text-gov-fg-muted'
 }
 function timingBar(p) { return p === 'lane.between_claims' ? 'bg-amber-500/70' : 'bg-blue-500/70' }
 
@@ -123,9 +123,9 @@ function laneLevel(w) {
     return 'normal'
 }
 const laneTone = {
-    normal: { dot: 'bg-blue-400', label: 'text-gray-200', clock: 'text-gray-400', bar: 'bg-blue-500', pulse: 'bg-blue-500/60' },
-    amber:  { dot: 'bg-amber-400', label: 'text-amber-200', clock: 'text-amber-400', bar: 'bg-amber-500', pulse: 'bg-amber-500/60' },
-    red:    { dot: 'bg-red-400',   label: 'text-red-200',   clock: 'text-red-400',   bar: 'bg-red-500',   pulse: 'bg-red-500/60' },
+    normal: { dot: 'bg-blue-400', label: 'text-gov-fg-strong', clock: 'text-gov-fg-muted', bar: 'bg-blue-500', pulse: 'bg-blue-500/60' },
+    amber:  { dot: 'bg-amber-400', label: 'text-[var(--status-warning-fg)]', clock: 'text-status-warning', bar: 'bg-amber-500', pulse: 'bg-amber-500/60' },
+    red:    { dot: 'bg-red-400',   label: 'text-[var(--status-danger-fg)]',   clock: 'text-status-danger',   bar: 'bg-red-500',   pulse: 'bg-red-500/60' },
 }
 function admLabel(a) {
     const labels = [
@@ -249,37 +249,37 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
         <SetupStepper :current="4" :completed="settings.setup_step_completed" :steps="settings.ladder" />
 
         <header class="mt-8 mb-6">
-            <h1 class="text-3xl font-bold text-white mb-2">{{ t('c_setup.step4_scale_up.heading', 'Scale Up Institutions') }}</h1>
-            <p class="text-gray-300 leading-relaxed">
+            <h1 class="text-3xl font-bold text-gov-fg mb-2">{{ t('c_setup.step4_scale_up.heading', 'Scale Up Institutions') }}</h1>
+            <p class="text-gov-fg-strong leading-relaxed">
                 {{ t('c_setup.step4_scale_up.intro', 'Every legislature receives its institutions. The shell set lands first in set-based batches: executive, court, election board, public square and halls, public treasury. Then one lane per legislature schedules its founding election and its races, and files the committees and departments as system acts. Halt, resume and roll back at any time. Continue locks the result.') }}
             </p>
         </header>
 
         <!-- Summary tiles -->
         <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
-            <div class="bg-gray-900 border border-gray-800 rounded-lg p-4">
-                <div class="text-gray-400 text-xs uppercase tracking-wide">{{ t('c_setup.step4_scale_up.tile_legislatures', 'Legislatures') }}</div>
-                <div class="text-white text-2xl font-semibold mt-1 tabular-nums">{{ n(summary.legislatures) }}</div>
+            <div class="bg-gov-surface border border-gov-border rounded-lg p-4">
+                <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step4_scale_up.tile_legislatures', 'Legislatures') }}</div>
+                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ n(summary.legislatures) }}</div>
             </div>
-            <div class="bg-gray-900 border border-gray-800 rounded-lg p-4">
-                <div class="text-gray-400 text-xs uppercase tracking-wide">{{ t('c_setup.step4_scale_up.tile_founded', 'Founded') }}</div>
-                <div class="text-white text-2xl font-semibold mt-1 tabular-nums">{{ n(ledger.units_done) }}</div>
-                <div class="text-gray-400 text-xs mt-1">{{ t('c_setup.step4_scale_up.in_review', { n: n(ledger.review) }) }}</div>
+            <div class="bg-gov-surface border border-gov-border rounded-lg p-4">
+                <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step4_scale_up.tile_founded', 'Founded') }}</div>
+                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ n(ledger.units_done) }}</div>
+                <div class="text-gov-fg-muted text-xs mt-1">{{ t('c_setup.step4_scale_up.in_review', { n: n(ledger.review) }) }}</div>
             </div>
-            <div class="bg-gray-900 border border-gray-800 rounded-lg p-4">
-                <div class="text-gray-400 text-xs uppercase tracking-wide">{{ t('c_setup.step4_scale_up.tile_rate', 'Rate') }}</div>
-                <div class="text-white text-2xl font-semibold mt-1 tabular-nums">{{ run?.rate_per_h != null ? n(run.rate_per_h) : '—' }}</div>
-                <div class="text-gray-400 text-xs mt-1">{{ run?.rate_per_h != null ? run.rate_label : t('c_setup.step4_scale_up.measuring', 'measuring') }}</div>
+            <div class="bg-gov-surface border border-gov-border rounded-lg p-4">
+                <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step4_scale_up.tile_rate', 'Rate') }}</div>
+                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ run?.rate_per_h != null ? n(run.rate_per_h) : '—' }}</div>
+                <div class="text-gov-fg-muted text-xs mt-1">{{ run?.rate_per_h != null ? run.rate_label : t('c_setup.step4_scale_up.measuring', 'measuring') }}</div>
             </div>
-            <div class="bg-gray-900 border border-gray-800 rounded-lg p-4">
-                <div class="text-gray-400 text-xs uppercase tracking-wide">{{ t('c_setup.step4_scale_up.tile_elapsed', 'Elapsed') }}</div>
-                <div class="text-white text-2xl font-semibold mt-1 tabular-nums">{{ fmtSecs(run?.elapsed_s) }}</div>
-                <div class="text-gray-400 text-xs mt-1">{{ t('c_setup.step4_scale_up.eta', { eta: run?.eta_s != null ? fmtSecs(run.eta_s) : t('c_setup.step4_scale_up.eta_measuring', '— (measuring)') }) }}</div>
+            <div class="bg-gov-surface border border-gov-border rounded-lg p-4">
+                <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step4_scale_up.tile_elapsed', 'Elapsed') }}</div>
+                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ fmtSecs(run?.elapsed_s) }}</div>
+                <div class="text-gov-fg-muted text-xs mt-1">{{ t('c_setup.step4_scale_up.eta', { eta: run?.eta_s != null ? fmtSecs(run.eta_s) : t('c_setup.step4_scale_up.eta_measuring', '— (measuring)') }) }}</div>
             </div>
-            <div class="bg-gray-900 border border-gray-800 rounded-lg p-4">
-                <div class="text-gray-400 text-xs uppercase tracking-wide">{{ t('c_setup.step4_scale_up.tile_lanes', 'Lanes') }}</div>
-                <div class="text-white text-2xl font-semibold mt-1 tabular-nums">{{ run ? `${run.lanes} / ${run.pool}` : '—' }}</div>
-                <div class="text-gray-400 text-xs mt-1">{{ t('c_setup.step4_scale_up.derived_from_host', 'derived from this host') }}</div>
+            <div class="bg-gov-surface border border-gov-border rounded-lg p-4">
+                <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step4_scale_up.tile_lanes', 'Lanes') }}</div>
+                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ run ? `${run.lanes} / ${run.pool}` : '—' }}</div>
+                <div class="text-gov-fg-muted text-xs mt-1">{{ t('c_setup.step4_scale_up.derived_from_host', 'derived from this host') }}</div>
             </div>
         </section>
 
@@ -287,28 +287,28 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
         <section
             class="rounded-lg p-5 mb-6 border"
             :class="{
-                'bg-blue-900/20 border-blue-800/50': runLive,
-                'bg-amber-900/20 border-amber-800/50': runHalted,
-                'bg-emerald-900/20 border-emerald-800/50': runDone,
-                'bg-gray-900 border-gray-800': !run,
+                'bg-status-info/15 border-status-info/50': runLive,
+                'bg-status-warning/15 border-status-warning/50': runHalted,
+                'bg-status-success/15 border-status-success/50': runDone,
+                'bg-gov-surface border-gov-border': !run,
             }"
         >
             <div class="flex items-start justify-between gap-4 flex-wrap">
                 <div>
-                    <div class="text-white font-semibold">
+                    <div class="text-gov-fg font-semibold">
                         <span v-if="!run">{{ t('c_setup.step4_scale_up.no_run', 'No Step 4 run yet') }}</span>
                         <span v-else>{{ t('c_setup.step4_scale_up.run_label', 'Run') }} {{ run.id.slice(0, 8) }} · {{ run.status }}<span v-if="run.phase && run.status === 'running'"> · {{ run.phase }}</span><span v-if="run.halt_requested && run.status !== 'halted'"> · {{ t('c_setup.step4_scale_up.halting', 'halting') }}</span></span>
                     </div>
-                    <div class="text-gray-400 text-sm mt-1" v-if="run">
+                    <div class="text-gov-fg-muted text-sm mt-1" v-if="run">
                         <span v-if="!run.ledger_seeded">{{ t('c_setup.step4_scale_up.building_worklist', { seeded: n(seeded), total: n(totalLeg) }) }}</span>
                         <span v-else>
                             {{ t('c_setup.step4_scale_up.ledger_summary', { shells: n(ledger.shells_done), units: n(ledger.units_done), running: n((ledger.shells_running ?? 0) + (ledger.units_running ?? 0)), review: n(ledger.review) }) }}
                         </span>
                     </div>
-                    <div class="text-gray-400 text-xs mt-1" v-if="run?.baseline?.elapsed_seconds != null">
+                    <div class="text-gov-fg-muted text-xs mt-1" v-if="run?.baseline?.elapsed_seconds != null">
                         {{ t('c_setup.step4_scale_up.baseline', { elapsed: fmtSecs(run.baseline.elapsed_seconds), units: n(run.baseline.units_done), lanes: run.baseline.lanes }) }}
                     </div>
-                    <div class="text-amber-300 text-xs mt-1" v-if="data?.maps_running">{{ t('c_setup.step4_scale_up.maps_running', 'The district maps are still being drawn. Step 4 starts when the map run is done.') }}</div>
+                    <div class="text-status-warning text-xs mt-1" v-if="data?.maps_running">{{ t('c_setup.step4_scale_up.maps_running', 'The district maps are still being drawn. Step 4 starts when the map run is done.') }}</div>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button v-if="canStart" type="button" :disabled="busy !== '' || data?.maps_running || locked" @click="start"
@@ -344,10 +344,10 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
             </div>
 
             <!-- Segmented per-layer bars (the Step 3 idiom) -->
-            <div v-if="layers.length" class="mt-4 border-t border-gray-700/50 pt-3">
+            <div v-if="layers.length" class="mt-4 border-t border-gov-border-strong/50 pt-3">
                 <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-2">
-                    <div class="text-gray-400 text-xs uppercase tracking-wide">{{ t('c_setup.step4_scale_up.by_layer', 'By layer') }}</div>
-                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-gray-400">
+                    <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step4_scale_up.by_layer', 'By layer') }}</div>
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-gov-fg-muted">
                         <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-emerald-500"></span>{{ t('c_setup.step4_scale_up.legend_founded', 'Founded') }}</span>
                         <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-sky-500"></span>{{ t('c_setup.step4_scale_up.legend_shelled', 'Shelled') }}</span>
                         <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-amber-500"></span>{{ t('c_setup.step4_scale_up.legend_review', 'Review') }}</span>
@@ -356,16 +356,16 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
                 <div class="space-y-2">
                     <div v-for="l in layers" :key="l.key">
                         <div class="flex justify-between text-xs mb-0.5"
-                             :class="l.status === 'done' ? 'text-gray-400' : 'text-gray-400'">
+                             :class="l.status === 'done' ? 'text-gov-fg-muted' : 'text-gov-fg-muted'">
                             <span>
                                 <span v-if="l.status === 'done'" class="text-emerald-500 mr-1">✓</span>
                                 <span v-else-if="l.status === 'running'" class="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse mr-1"></span>
                                 {{ l.label }}
-                                <span v-if="l.review" class="text-amber-400 ml-1">· {{ t('c_setup.step4_scale_up.n_review', { n: n(l.review) }) }}</span>
+                                <span v-if="l.review" class="text-status-warning ml-1">· {{ t('c_setup.step4_scale_up.n_review', { n: n(l.review) }) }}</span>
                             </span>
                             <span class="tabular-nums">{{ layerHeadline(l) }}</span>
                         </div>
-                        <div class="h-1.5 bg-gray-800 rounded overflow-hidden flex" :title="layerTitle(l)">
+                        <div class="h-1.5 bg-gov-border rounded overflow-hidden flex" :title="layerTitle(l)">
                             <div class="h-full bg-emerald-500 transition-all duration-700" :style="{ width: pct(l.seated, l.work) + '%' }"></div>
                             <div class="h-full bg-sky-500 transition-all duration-700"     :style="{ width: pct(l.shelled, l.work) + '%' }"></div>
                             <div class="h-full bg-amber-500 transition-all duration-700"   :style="{ width: pct(l.review, l.work) + '%' }"></div>
@@ -375,20 +375,20 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
             </div>
         </section>
 
-        <div v-if="error" class="bg-red-900/30 border border-red-800 rounded p-4 text-sm text-red-200 mb-6">{{ error }}</div>
-        <div v-if="notice" class="bg-gray-800/60 border border-gray-700 rounded p-3 text-sm text-gray-200 mb-6">{{ notice }}</div>
+        <div v-if="error" class="bg-status-danger/15 border border-status-danger rounded p-4 text-sm text-[var(--status-danger-fg)] mb-6">{{ error }}</div>
+        <div v-if="notice" class="bg-gov-border/60 border border-gov-border-strong rounded p-3 text-sm text-gov-fg-strong mb-6">{{ notice }}</div>
 
         <!-- Lane strip: grouped, breadcrumbed, warn-coloured -->
-        <section v-if="lanes.length" class="bg-gray-900 border border-gray-800 rounded-lg p-5 mb-6">
-            <h2 class="text-white font-semibold mb-3">{{ t('c_setup.step4_scale_up.lanes_heading', 'Lanes') }}
-                <span class="text-gray-400 font-normal text-sm">{{ t('c_setup.step4_scale_up.lanes_sub', { live: lanes.length, pool: run?.pool ?? '—' }) }}</span>
+        <section v-if="lanes.length" class="bg-gov-surface border border-gov-border rounded-lg p-5 mb-6">
+            <h2 class="text-gov-fg font-semibold mb-3">{{ t('c_setup.step4_scale_up.lanes_heading', 'Lanes') }}
+                <span class="text-gov-fg-muted font-normal text-sm">{{ t('c_setup.step4_scale_up.lanes_sub', { live: lanes.length, pool: run?.pool ?? '—' }) }}</span>
             </h2>
             <div class="space-y-3">
                 <div v-for="grp in laneSections" :key="grp.key">
-                    <div class="text-gray-400 text-[11px] uppercase tracking-wide mb-1">{{ grp.title }} <span class="text-gray-600">({{ grp.list.length }})</span></div>
+                    <div class="text-gov-fg-muted text-[11px] uppercase tracking-wide mb-1">{{ grp.title }} <span class="text-gov-fg-subtle">({{ grp.list.length }})</span></div>
                     <ul class="space-y-1.5">
                         <li v-for="w in grp.list" :key="w.id"
-                            class="text-xs bg-gray-800/60 rounded px-2.5 py-2"
+                            class="text-xs bg-gov-border/60 rounded px-2.5 py-2"
                             :class="{ 'ring-1 ring-amber-700/60': laneLevel(w) === 'amber', 'ring-1 ring-red-700/70': laneLevel(w) === 'red' }">
                             <div class="flex items-center justify-between gap-3">
                                 <span class="flex items-center gap-2 min-w-0">
@@ -397,22 +397,22 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
                                     <!-- Unit lane: the legislature it is founding, linked, with its layer -->
                                     <span v-if="w.claim_type === 'unit' && w.leg_name" class="truncate min-w-0" :class="laneTone[laneLevel(w)].label">
                                         <a :href="`/legislatures/${w.leg_slug || ''}`" target="_blank" class="font-medium underline-offset-2 hover:underline">{{ w.leg_name }}</a>
-                                        <span v-if="w.adm_level != null" class="text-gray-400 ml-1">{{ admLabel(w.adm_level) }}</span>
-                                        <span class="text-gray-400"> · {{ t('c_setup.step4_scale_up.founding', 'founding') }}</span>
+                                        <span v-if="w.adm_level != null" class="text-gov-fg-muted ml-1">{{ admLabel(w.adm_level) }}</span>
+                                        <span class="text-gov-fg-muted"> · {{ t('c_setup.step4_scale_up.founding', 'founding') }}</span>
                                     </span>
                                     <!-- Shell lane: the batch -->
                                     <span v-else-if="w.claim_type === 'shell_batch'" class="font-medium truncate" :class="laneTone[laneLevel(w)].label">
-                                        {{ t('c_setup.step4_scale_up.shell_batch', 'Shell batch') }}<span v-if="shellCount(w)" class="text-gray-400"> {{ t('c_setup.step4_scale_up.shell_places', { count: shellCount(w) }) }}</span>
+                                        {{ t('c_setup.step4_scale_up.shell_batch', 'Shell batch') }}<span v-if="shellCount(w)" class="text-gov-fg-muted"> {{ t('c_setup.step4_scale_up.shell_places', { count: shellCount(w) }) }}</span>
                                     </span>
-                                    <span v-else class="text-gray-400 italic">{{ t('c_setup.step4_scale_up.between_claims', 'between claims') }}</span>
+                                    <span v-else class="text-gov-fg-muted italic">{{ t('c_setup.step4_scale_up.between_claims', 'between claims') }}</span>
                                 </span>
                                 <span class="flex items-center gap-2 tabular-nums shrink-0" :class="laneTone[laneLevel(w)].clock">
                                     <span v-if="w.claim_type">{{ fmtSecs(laneSecs(w)) }} {{ t('c_setup.step4_scale_up.on_claim', 'on claim') }}<span v-if="laneLevel(w) !== 'normal'"> ({{ laneLevel(w) }})</span></span>
-                                    <span class="text-gray-600">· {{ t('c_setup.step4_scale_up.n_done', { n: n(w.claims_done) }) }}</span>
-                                    <span class="font-mono text-gray-600">{{ w.id }}</span>
+                                    <span class="text-gov-fg-subtle">· {{ t('c_setup.step4_scale_up.n_done', { n: n(w.claims_done) }) }}</span>
+                                    <span class="font-mono text-gov-fg-subtle">{{ w.id }}</span>
                                 </span>
                             </div>
-                            <div class="h-1 bg-gray-900 rounded overflow-hidden mt-1.5">
+                            <div class="h-1 bg-gov-surface rounded overflow-hidden mt-1.5">
                                 <div v-if="w.claim_type" class="h-full w-1/4 rounded animate-pulse" :class="laneTone[laneLevel(w)].pulse"></div>
                                 <div v-else class="h-full w-0"></div>
                             </div>
@@ -423,32 +423,32 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
         </section>
 
         <!-- Timing: where the time goes, across all lanes -->
-        <section v-if="SHOW_TIMINGS && timings.length" class="bg-gray-900 border border-gray-800 rounded-lg p-5 mb-6">
-            <h2 class="text-white font-semibold mb-1">{{ t('c_setup.step4_scale_up.timing_heading', 'Timing') }}
-                <span class="text-gray-400 font-normal text-sm">{{ t('c_setup.step4_scale_up.timing_sub', 'where the time goes · avg per part, total across all lanes') }}</span>
+        <section v-if="SHOW_TIMINGS && timings.length" class="bg-gov-surface border border-gov-border rounded-lg p-5 mb-6">
+            <h2 class="text-gov-fg font-semibold mb-1">{{ t('c_setup.step4_scale_up.timing_heading', 'Timing') }}
+                <span class="text-gov-fg-muted font-normal text-sm">{{ t('c_setup.step4_scale_up.timing_sub', 'where the time goes · avg per part, total across all lanes') }}</span>
             </h2>
-            <p class="text-gray-400 text-xs mb-3" v-html="t('c_setup.step4_scale_up.timing_note', 'The bar is each part\'s share of total lane-seconds. Watch <span class=&quot;text-amber-300&quot;>Between claims</span>: a lane that sits idle is a lane not working.')"></p>
+            <p class="text-gov-fg-muted text-xs mb-3" v-html="t('c_setup.step4_scale_up.timing_note', 'The bar is each part\'s share of total lane-seconds. Watch <span class=&quot;text-status-warning&quot;>Between claims</span>: a lane that sits idle is a lane not working.')"></p>
             <div class="space-y-1 text-xs">
                 <div v-for="tm in timings" :key="tm.part" class="flex items-center gap-3">
                     <span class="w-52 shrink-0 truncate" :class="timingTone(tm.part)">{{ timingLabel(tm.part) }}</span>
-                    <span class="w-20 text-right tabular-nums text-gray-300">{{ t('c_setup.step4_scale_up.ms_value', '{n} ms', { named: { n: tm.avg_ms } }) }}</span>
-                    <span class="w-24 text-right tabular-nums text-gray-400 hidden md:inline">{{ t('c_setup.step4_scale_up.max_ms', 'max {n} ms', { named: { n: tm.max_ms } }) }}</span>
-                    <span class="w-20 text-right tabular-nums text-gray-400 hidden md:inline">{{ n(tm.count) }}×</span>
-                    <div class="flex-1 h-2 bg-gray-800 rounded overflow-hidden">
+                    <span class="w-20 text-right tabular-nums text-gov-fg-strong">{{ t('c_setup.step4_scale_up.ms_value', '{n} ms', { named: { n: tm.avg_ms } }) }}</span>
+                    <span class="w-24 text-right tabular-nums text-gov-fg-muted hidden md:inline">{{ t('c_setup.step4_scale_up.max_ms', 'max {n} ms', { named: { n: tm.max_ms } }) }}</span>
+                    <span class="w-20 text-right tabular-nums text-gov-fg-muted hidden md:inline">{{ n(tm.count) }}×</span>
+                    <div class="flex-1 h-2 bg-gov-border rounded overflow-hidden">
                         <div class="h-full transition-all duration-700" :class="timingBar(tm.part)" :style="{ width: pct(tm.total_s, timingMax) + '%' }"></div>
                     </div>
-                    <span class="w-16 text-right tabular-nums text-gray-400">{{ n(tm.total_s) }}s</span>
+                    <span class="w-16 text-right tabular-nums text-gov-fg-muted">{{ n(tm.total_s) }}s</span>
                 </div>
             </div>
         </section>
 
         <!-- Review drilldown -->
-        <section v-if="review.length" class="bg-amber-900/10 border border-amber-900/40 rounded-lg p-5 mb-6">
-            <h2 class="text-amber-200 font-semibold mb-3">{{ t('c_setup.step4_scale_up.review_heading', 'Review') }} <span class="text-amber-400/70 font-normal text-sm">{{ t('c_setup.step4_scale_up.review_sub', { n: n(ledger.review) }) }}</span></h2>
+        <section v-if="review.length" class="bg-status-warning/15 border border-status-warning/40 rounded-lg p-5 mb-6">
+            <h2 class="text-[var(--status-warning-fg)] font-semibold mb-3">{{ t('c_setup.step4_scale_up.review_heading', 'Review') }} <span class="text-status-warning/70 font-normal text-sm">{{ t('c_setup.step4_scale_up.review_sub', { n: n(ledger.review) }) }}</span></h2>
             <div class="space-y-1 text-xs">
-                <div v-for="r in review" :key="r.legislature_id" class="flex gap-3 text-gray-300">
-                    <a :href="`/legislatures/${r.slug || r.legislature_id}`" target="_blank" class="text-blue-300 hover:underline shrink-0">{{ r.name }} <span class="text-gray-400">{{ admLabel(r.adm_level) }}</span></a>
-                    <span class="text-gray-400 truncate">{{ r.reason }}</span>
+                <div v-for="r in review" :key="r.legislature_id" class="flex gap-3 text-gov-fg-strong">
+                    <a :href="`/legislatures/${r.slug || r.legislature_id}`" target="_blank" class="text-status-info hover:underline shrink-0">{{ r.name }} <span class="text-gov-fg-muted">{{ admLabel(r.adm_level) }}</span></a>
+                    <span class="text-gov-fg-muted truncate">{{ r.reason }}</span>
                 </div>
             </div>
         </section>
@@ -456,7 +456,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
         <!-- The simulate choice: stored by the lock, read by the Step 5 start (sandbox worlds only) -->
         <section v-if="isDevWorld" class="bg-violet-900/10 border border-violet-900/40 rounded-lg p-5 mb-6">
             <h2 class="text-violet-200 font-semibold mb-1">{{ t('c_setup.step4_scale_up.sim_heading', 'Simulation') }}</h2>
-            <p class="text-gray-400 text-xs mb-3">{{ t('c_setup.step4_scale_up.sim_intro', 'Sandbox world only. The lock stores these choices. Step 5 (Simulate) opens when the box is checked.') }}</p>
+            <p class="text-gov-fg-muted text-xs mb-3">{{ t('c_setup.step4_scale_up.sim_intro', 'Sandbox world only. The lock stores these choices. Step 5 (Simulate) opens when the box is checked.') }}</p>
 
             <label class="flex items-center gap-2 text-sm text-violet-200 select-none cursor-pointer">
                 <input type="checkbox" v-model="simulate" class="accent-violet-500" />
@@ -465,37 +465,37 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
 
             <div v-if="simulate" class="mt-4 space-y-4">
                 <div>
-                    <label for="sim-dial" class="block text-sm text-gray-200 mb-1.5">{{ t('c_setup.step4_scale_up.sim_dial_label', 'Population to simulate') }}</label>
+                    <label for="sim-dial" class="block text-sm text-gov-fg-strong mb-1.5">{{ t('c_setup.step4_scale_up.sim_dial_label', 'Population to simulate') }}</label>
                     <div class="flex items-center gap-3">
                         <input id="sim-dial" type="number" min="0" max="100" step="0.01" inputmode="decimal"
                                :value="dial" @change="commitDial"
-                               class="w-28 bg-gray-800 border border-gray-700 rounded px-3 py-1.5 text-sm text-white tabular-nums focus:outline-none focus:border-violet-500" />
-                        <span class="text-gray-300 text-sm">%</span>
+                               class="w-28 bg-gov-border border border-gov-border-strong rounded px-3 py-1.5 text-sm text-gov-fg tabular-nums focus:outline-none focus:border-violet-500" />
+                        <span class="text-gov-fg-strong text-sm">%</span>
                         <input type="range" min="0" :max="SLIDER_STEPS" step="1" :value="sliderPos" @input="onSlide"
                                :aria-label="t('c_setup.step4_scale_up.sim_dial_slider_aria', 'Population to simulate, sliding scale')"
                                class="flex-1 min-w-0 accent-violet-500" />
                     </div>
-                    <p class="text-gray-400 text-xs mt-1.5">
+                    <p class="text-gov-fg-muted text-xs mt-1.5">
                         <span v-if="dialOneIn">{{ t('c_setup.step4_scale_up.sim_dial_one_in', { n: n(dialOneIn) }) }}</span>
                         <span v-else>{{ t('c_setup.step4_scale_up.sim_dial_zero', 'No sample. Each place mints only the people its elections need.') }}</span>
                         {{ t('c_setup.step4_scale_up.sim_dial_cap', { cap: n(settings.sim_leaf_cap) }) }}
                     </p>
-                    <p v-if="dial >= 1" class="text-amber-300 text-xs mt-1">{{ t('c_setup.step4_scale_up.sim_dial_high', 'A high dial mints many more people and rows. Check the free disk before you lock.') }}</p>
+                    <p v-if="dial >= 1" class="text-status-warning text-xs mt-1">{{ t('c_setup.step4_scale_up.sim_dial_high', 'A high dial mints many more people and rows. Check the free disk before you lock.') }}</p>
                 </div>
 
-                <label class="flex items-start gap-2 text-sm text-gray-200 select-none cursor-pointer">
+                <label class="flex items-start gap-2 text-sm text-gov-fg-strong select-none cursor-pointer">
                     <input type="checkbox" v-model="rosterFloor" class="accent-violet-500 mt-0.5" />
                     <span>
                         {{ t('c_setup.step4_scale_up.sim_floor_label', 'Override the dial where it leaves a place with too few people to simulate') }}
-                        <span class="block text-gray-400 text-xs mt-0.5">{{ t('c_setup.step4_scale_up.sim_floor_help', 'Checked: that place mints the people its election needs, never more than its real population. Not checked: that place goes to review.') }}</span>
-                        <span class="block text-gray-400 text-xs mt-0.5">{{ t('c_setup.step4_scale_up.sim_ceiling_note', 'A place with zero population mints nobody. A place with fewer residents than its election needs closes with no election. Step 5 counts both.') }}</span>
+                        <span class="block text-gov-fg-muted text-xs mt-0.5">{{ t('c_setup.step4_scale_up.sim_floor_help', 'Checked: that place mints the people its election needs, never more than its real population. Not checked: that place goes to review.') }}</span>
+                        <span class="block text-gov-fg-muted text-xs mt-0.5">{{ t('c_setup.step4_scale_up.sim_ceiling_note', 'A place with zero population mints nobody. A place with fewer residents than its election needs closes with no election. Step 5 counts both.') }}</span>
                     </span>
                 </label>
             </div>
         </section>
 
-        <div class="flex justify-between pt-4 border-t border-gray-800 mt-4">
-            <a href="/setup/step/3" class="text-gray-400 hover:text-gray-200 text-sm px-2 py-2">{{ t('c_setup.step4_scale_up.back', '← Back') }}</a>
+        <div class="flex justify-between pt-4 border-t border-gov-border mt-4">
+            <a href="/setup/step/3" class="text-gov-fg-muted hover:text-gov-fg-strong text-sm px-2 py-2">{{ t('c_setup.step4_scale_up.back', '← Back') }}</a>
             <button
                 type="button"
                 :disabled="busy !== '' || (!runDone && !locked)"

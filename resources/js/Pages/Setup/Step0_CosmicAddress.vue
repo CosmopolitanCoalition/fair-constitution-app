@@ -104,11 +104,11 @@ const canSubmit = computed(() =>
             <SetupStepper :current="0" :completed="settings.setup_step_completed" :steps="settings.ladder" />
 
             <header class="mt-8 mb-6">
-                <h1 class="text-3xl font-bold text-white mb-2">
+                <h1 class="text-3xl font-bold text-gov-fg mb-2">
                     {{ t('c_setup.step0_cosmic_address.welcome', 'Welcome to the Cosmopolitan Coalition') }}
                 </h1>
-                <p class="text-gray-300 leading-relaxed" v-html="t('c_setup.step0_cosmic_address.intro', 'This is the Cosmopolitan Governance App — a federated, open-source platform implementing <em>A Fair Constitution</em>. It models every institution the Template defines (residency, elections, legislatures, executives, judiciaries, organizations) as interactive, automatable software, from neighborhood scale up to planetary scale and beyond.')"></p>
-                <p class="text-gray-400 text-sm mt-3">
+                <p class="text-gov-fg-strong leading-relaxed" v-html="t('c_setup.step0_cosmic_address.intro', 'This is the Cosmopolitan Governance App — a federated, open-source platform implementing <em>A Fair Constitution</em>. It models every institution the Template defines (residency, elections, legislatures, executives, judiciaries, organizations) as interactive, automatable software, from neighborhood scale up to planetary scale and beyond.')"></p>
+                <p class="text-gov-fg-muted text-sm mt-3">
                     {{ t('c_setup.step0_cosmic_address.set_address', 'Let\'s set your cosmic address — the anchor your instance will federate under.') }}
                 </p>
             </header>
@@ -120,14 +120,14 @@ const canSubmit = computed(() =>
                  reason to expose it again later in the wizard. -->
             <ImportBackupPanel :title="t('c_setup.step0_cosmic_address.restore_title', 'Or restore from a backup')" :disabled="submitting" />
 
-            <section class="bg-gray-900 border border-gray-800 rounded-lg p-6 space-y-6">
+            <section class="bg-gov-surface border border-gov-border rounded-lg p-6 space-y-6">
                 <div v-if="nameIsSet">
-                    <p class="block text-sm font-semibold text-gray-200 mb-2">{{ t('c_personal.frs_box_name_set') }}</p>
-                    <p class="text-gray-100">{{ instanceName }}</p>
-                    <p class="text-xs text-gray-400 mt-1">{{ t('c_personal.frs_box_name_set_note') }}</p>
+                    <p class="block text-sm font-semibold text-gov-fg-strong mb-2">{{ t('c_personal.frs_box_name_set') }}</p>
+                    <p class="text-gov-fg">{{ instanceName }}</p>
+                    <p class="text-xs text-gov-fg-muted mt-1">{{ t('c_personal.frs_box_name_set_note') }}</p>
                 </div>
                 <div v-else>
-                    <label for="instance-name" class="block text-sm font-semibold text-gray-200 mb-2">
+                    <label for="instance-name" class="block text-sm font-semibold text-gov-fg-strong mb-2">
                         {{ t('c_setup.step0_cosmic_address.instance_name', 'Instance Name') }}
                     </label>
                     <input
@@ -135,79 +135,79 @@ const canSubmit = computed(() =>
                         v-model="instanceName"
                         type="text"
                         :placeholder="t('c_setup.step0_cosmic_address.instance_name_placeholder', 'e.g. Earth Prime, Midgard, Starfall')"
-                        class="w-full bg-gray-950 border border-gray-700 rounded-md px-3 py-2 text-gray-100 focus:border-blue-500 focus:outline-none"
+                        class="w-full bg-gov-surface-2 border border-gov-border-strong rounded-md px-3 py-2 text-gov-fg focus:border-blue-500 focus:outline-none"
                     />
-                    <p class="text-xs text-gray-400 mt-1">
+                    <p class="text-xs text-gov-fg-muted mt-1">
                         {{ t('c_setup.step0_cosmic_address.instance_name_help', 'A friendly label for this install — shown in nav and federation directories.') }}
                     </p>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-200 mb-2">
+                    <label class="block text-sm font-semibold text-gov-fg-strong mb-2">
                         {{ t('c_setup.step0_cosmic_address.cosmic_address', 'Cosmic Address') }}
                     </label>
                     <CosmicAddressPicker
                         v-model="cosmicAddressId"
                         @path-change="onPathChange"
                     />
-                    <p class="text-xs text-gray-400 mt-2 truncate" :title="pathBreadcrumb">
+                    <p class="text-xs text-gov-fg-muted mt-2 truncate" :title="pathBreadcrumb">
                         {{ pathBreadcrumb }}
                     </p>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-200 mb-2">
+                    <label class="block text-sm font-semibold text-gov-fg-strong mb-2">
                         {{ t('c_setup.step0_cosmic_address.time_mode', 'Time Mode') }}
                     </label>
                     <div class="flex gap-3">
                         <label
                             :class="[
                                 'flex-1 border rounded-md p-3 cursor-pointer',
-                                timeMode === 'real' ? 'border-blue-500 bg-blue-900/30' : 'border-gray-700 bg-gray-950',
+                                timeMode === 'real' ? 'border-status-info bg-status-info/15' : 'border-gov-border-strong bg-gov-surface-2',
                             ]"
                         >
                             <input type="radio" value="real" v-model="timeMode" class="sr-only" />
-                            <div class="font-medium text-gray-100">{{ t('c_setup.step0_cosmic_address.real_time', 'Real-time') }}</div>
-                            <p class="text-xs text-gray-400 mt-1">{{ t('c_setup.step0_cosmic_address.real_time_help', 'Elections on wall-clock — 5-year default cycle.') }}</p>
+                            <div class="font-medium text-gov-fg">{{ t('c_setup.step0_cosmic_address.real_time', 'Real-time') }}</div>
+                            <p class="text-xs text-gov-fg-muted mt-1">{{ t('c_setup.step0_cosmic_address.real_time_help', 'Elections on wall-clock — 5-year default cycle.') }}</p>
                         </label>
                         <label
                             :class="[
                                 'flex-1 border rounded-md p-3 cursor-pointer',
-                                timeMode === 'accelerated' ? 'border-blue-500 bg-blue-900/30' : 'border-gray-700 bg-gray-950',
+                                timeMode === 'accelerated' ? 'border-status-info bg-status-info/15' : 'border-gov-border-strong bg-gov-surface-2',
                             ]"
                         >
                             <input type="radio" value="accelerated" v-model="timeMode" class="sr-only" />
-                            <div class="font-medium text-gray-100">{{ t('c_setup.step0_cosmic_address.accelerated', 'Accelerated') }}</div>
-                            <p class="text-xs text-gray-400 mt-1">{{ t('c_setup.step0_cosmic_address.accelerated_help', 'Compressed simulation — pick seconds per simulated year.') }}</p>
+                            <div class="font-medium text-gov-fg">{{ t('c_setup.step0_cosmic_address.accelerated', 'Accelerated') }}</div>
+                            <p class="text-xs text-gov-fg-muted mt-1">{{ t('c_setup.step0_cosmic_address.accelerated_help', 'Compressed simulation — pick seconds per simulated year.') }}</p>
                         </label>
                     </div>
 
-                    <div v-if="timeMode === 'accelerated'" class="mt-3 bg-gray-950 border border-gray-800 rounded-md p-3">
-                        <label class="block text-xs text-gray-400 mb-1">
+                    <div v-if="timeMode === 'accelerated'" class="mt-3 bg-gov-surface-2 border border-gov-border rounded-md p-3">
+                        <label class="block text-xs text-gov-fg-muted mb-1">
                             {{ t('c_setup.step0_cosmic_address.seconds_per_year', 'Seconds per simulated year') }}
                         </label>
                         <div class="flex items-center gap-2">
                             <select
                                 v-model.number="timeScaleSeconds"
                                 :aria-label="t('c_setup.step0_cosmic_address.seconds_per_year', 'Seconds per simulated year')"
-                                class="bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-100"
+                                class="bg-gov-surface border border-gov-border-strong rounded-md px-3 py-2 text-sm text-gov-fg"
                             >
                                 <option v-for="p in TIME_SCALE_PRESETS" :key="p.seconds" :value="p.seconds">
                                     {{ p.label }}
                                 </option>
                             </select>
-                            <span class="text-xs text-gray-400">
+                            <span class="text-xs text-gov-fg-muted">
                                 {{ t('c_setup.step0_cosmic_address.cycle_label', { cycle: electionCycleText }) }}
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <div v-if="submitError" class="text-sm text-red-400 bg-red-900/30 border border-red-800 rounded p-2">
+                <div v-if="submitError" class="text-sm text-status-danger bg-status-danger/15 border border-status-danger rounded p-2">
                     {{ submitError }}
                 </div>
 
-                <div class="flex justify-end pt-2 border-t border-gray-800">
+                <div class="flex justify-end pt-2 border-t border-gov-border">
                     <button
                         type="button"
                         :disabled="!canSubmit || submitting"

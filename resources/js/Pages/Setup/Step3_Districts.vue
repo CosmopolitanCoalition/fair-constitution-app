@@ -92,7 +92,7 @@ function qpop(n) {
     return String(n)
 }
 function qnum(n) { return localeFmt.number(Number(n || 0)) }
-const Q_DOT = { good: 'text-emerald-400', warn: 'text-amber-400', bad: 'text-red-400', muted: 'text-gray-400' }
+const Q_DOT = { good: 'text-status-success', warn: 'text-status-warning', bad: 'text-status-danger', muted: 'text-gov-fg-muted' }
 const Q_LADDER = ['shortest', 'box', 'community_cells', 'vertical_strips', 'horizontal_strips', 'components', 'mask', 'unrecorded']
 const Q_METHOD_LABELS = { shortest: t('c_setup.step3_districts.method_shortest', 'Shortest split-line'), box: t('c_setup.step3_districts.method_box', 'Box'), community_cells: t('c_setup.step3_districts.method_community_cells', 'Community cells'), vertical_strips: t('c_setup.step3_districts.method_vertical_strips', 'Vertical strips'), horizontal_strips: t('c_setup.step3_districts.method_horizontal_strips', 'Horizontal strips'), components: t('c_setup.step3_districts.method_components', 'Whole components'), mask: t('c_setup.step3_districts.method_mask', 'Mask'), unrecorded: t('c_setup.step3_districts.method_unrecorded', 'Unrecorded') }
 // The card's two columns as data — one statistic per line, every section
@@ -175,7 +175,7 @@ const qualityColumns = computed(() => {
                     title: t('c_setup.step3_districts.sec_equality', 'Population Equality'),
                     sub: t('c_setup.step3_districts.sub_districts', { n: qnum(a.equality.district_count) }),
                     tip: t('c_setup.step3_districts.tip_a_equality', 'Measures how evenly each district\'s population-per-seat matches the ideal "one person, one vote" standard. Lower deviation means each vote carries more equal weight. Includes every composite district on the planet; at-large single districts have no deviation by construction.'),
-                    rightLabel: t('c_setup.step3_districts.right_avg', 'Avg'), rightValue: `${a.equality.avg_pct}%`, rightClass: 'text-emerald-400',
+                    rightLabel: t('c_setup.step3_districts.right_avg', 'Avg'), rightValue: `${a.equality.avg_pct}%`, rightClass: 'text-status-success',
                     rows: [
                         popRow('good', t('c_setup.step3_districts.row_eq_good', 'Good (≤5%):'), a.equality.good_count, a.equality.district_count, a.equality.good_pop, a.equality.pop),
                         popRow('warn', t('c_setup.step3_districts.row_eq_ok', 'OK (5–10%):'), a.equality.ok_count, a.equality.district_count, a.equality.ok_pop, a.equality.pop),
@@ -194,7 +194,7 @@ const qualityColumns = computed(() => {
                 {
                     title: t('c_setup.step3_districts.sec_compactness', 'Shape Compactness'),
                     tip: t('c_setup.step3_districts.tip_a_compactness', 'Measures whether the district\'s outer boundary is compact or irregular using the Convex Hull Ratio: district area divided by the area of its convex hull (1.0 = perfectly convex).'),
-                    rightLabel: t('c_setup.step3_districts.right_mean', 'Mean'), rightValue: a.compactness.mean.toFixed(3), rightClass: 'text-gray-200',
+                    rightLabel: t('c_setup.step3_districts.right_mean', 'Mean'), rightValue: a.compactness.mean.toFixed(3), rightClass: 'text-gov-fg-strong',
                     rows: [
                         popRow('good', t('c_setup.step3_districts.row_compact', 'Compact (≥0.70):'), a.compactness.compact_count, a.compactness.count, a.compactness.compact_pop, a.compactness.pop),
                         popRow('warn', t('c_setup.step3_districts.row_moderate', 'Moderate (0.50–0.70):'), a.compactness.moderate_count, a.compactness.count, a.compactness.moderate_pop, a.compactness.pop),
@@ -357,9 +357,9 @@ function laneLevel(w) {
     return 'normal'
 }
 const laneTone = {
-    normal: { label: 'text-gray-200',  clock: 'text-gray-400',  dot: 'bg-blue-400',  bar: 'bg-blue-500',  pulse: 'bg-blue-800' },
-    amber:  { label: 'text-amber-300', clock: 'text-amber-400', dot: 'bg-amber-400', bar: 'bg-amber-500', pulse: 'bg-amber-700' },
-    red:    { label: 'text-red-300',   clock: 'text-red-400',   dot: 'bg-red-400',   bar: 'bg-red-500',   pulse: 'bg-red-700' },
+    normal: { label: 'text-gov-fg-strong',  clock: 'text-gov-fg-muted',  dot: 'bg-blue-400',  bar: 'bg-blue-500',  pulse: 'bg-blue-800' },
+    amber:  { label: 'text-status-warning', clock: 'text-status-warning', dot: 'bg-amber-400', bar: 'bg-amber-500', pulse: 'bg-amber-700' },
+    red:    { label: 'text-status-danger',   clock: 'text-status-danger',   dot: 'bg-red-400',   bar: 'bg-red-500',   pulse: 'bg-red-700' },
 }
 function laneTitle(w) {
     const warn = laneWarn.value
@@ -920,10 +920,10 @@ onBeforeUnmount(() => {
             <SetupStepper :current="3" :completed="settings.setup_step_completed" :steps="settings.ladder" />
 
             <header class="mt-8 mb-6">
-                <h1 class="text-3xl font-bold text-white mb-2">
+                <h1 class="text-3xl font-bold text-gov-fg mb-2">
                     {{ t('c_setup.step3_districts.heading', 'Build Your Districts') }}
                 </h1>
-                <p class="text-gray-300 leading-relaxed" v-html="t('c_setup.step3_districts.intro', 'Accepting the map data kicked off the <strong>full-scale build</strong>: every jurisdiction gets a legislature sized by the cube-root law, and every legislature gets a founding district map — real mixed-autoseed sweeps for jurisdictions with constituents, single at-large councils for the leaves. You can walk away; the run self-heals from any crash within minutes and this page tracks it live.')"></p>
+                <p class="text-gov-fg-strong leading-relaxed" v-html="t('c_setup.step3_districts.intro', 'Accepting the map data kicked off the <strong>full-scale build</strong>: every jurisdiction gets a legislature sized by the cube-root law, and every legislature gets a founding district map — real mixed-autoseed sweeps for jurisdictions with constituents, single at-large councils for the leaves. You can walk away; the run self-heals from any crash within minutes and this page tracks it live.')"></p>
             </header>
 
             <!-- Autoscale run dashboard -->
@@ -931,10 +931,10 @@ onBeforeUnmount(() => {
                 v-if="run"
                 class="rounded-lg p-5 mb-6 border"
                 :class="{
-                    'bg-blue-900/20 border-blue-800/50': runActive,
-                    'bg-emerald-900/20 border-emerald-800/50': run.status === 'done',
-                    'bg-amber-900/20 border-amber-800/50': run.status === 'halted',
-                    'bg-red-900/20 border-red-800/50': run.status === 'failed',
+                    'bg-status-info/15 border-status-info/50': runActive,
+                    'bg-status-success/15 border-status-success/50': run.status === 'done',
+                    'bg-status-warning/15 border-status-warning/50': run.status === 'halted',
+                    'bg-status-danger/15 border-status-danger/50': run.status === 'failed',
                 }"
             >
                 <!-- The phase title and the queued/sizing/precompute/mapping
@@ -946,18 +946,18 @@ onBeforeUnmount(() => {
                 <!-- Headline counters -->
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm mb-4">
                     <div>
-                        <div class="text-gray-400 text-xs uppercase tracking-wide">{{ t('c_setup.step3_districts.legislatures_sized', 'Legislatures sized') }}</div>
-                        <div class="text-white text-lg font-semibold mt-1 tabular-nums">{{ localeFmt.number((run.sized_parents + run.sized_leaves)) }}</div>
+                        <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step3_districts.legislatures_sized', 'Legislatures sized') }}</div>
+                        <div class="text-gov-fg text-lg font-semibold mt-1 tabular-nums">{{ localeFmt.number((run.sized_parents + run.sized_leaves)) }}</div>
                     </div>
                     <div>
-                        <div class="text-gray-400 text-xs uppercase tracking-wide">{{ t('c_setup.step3_districts.sweep_rate', 'Sweep rate') }}</div>
-                        <div class="text-white text-lg font-semibold mt-1 tabular-nums">
+                        <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step3_districts.sweep_rate', 'Sweep rate') }}</div>
+                        <div class="text-gov-fg text-lg font-semibold mt-1 tabular-nums">
                             {{ run.sweeps_per_hour != null && run.sweeps_per_hour > 0 ? `${localeFmt.number(run.sweeps_per_hour)}/h` : '—' }}
                         </div>
                     </div>
                     <div>
-                        <div class="text-gray-400 text-xs uppercase tracking-wide">{{ t('c_setup.step3_districts.eta', 'ETA') }}</div>
-                        <div class="text-white text-lg font-semibold mt-1 tabular-nums">{{ fmtEta(run.eta_seconds) }}</div>
+                        <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step3_districts.eta', 'ETA') }}</div>
+                        <div class="text-gov-fg text-lg font-semibold mt-1 tabular-nums">{{ fmtEta(run.eta_seconds) }}</div>
                     </div>
                 </div>
 
@@ -974,7 +974,7 @@ onBeforeUnmount(() => {
                          finished pass, and showing 100% mid-walk was ruled
                          misinformation. -->
                     <div v-if="parentsPassActive">
-                        <div class="flex justify-between text-xs text-gray-400 mb-1">
+                        <div class="flex justify-between text-xs text-gov-fg-muted mb-1">
                             <span>{{ t('c_setup.step3_districts.sizing_pass', 'Sizing pass — parent legislatures (re-verifies every parent)') }}</span>
                             <span class="tabular-nums">
                                 {{ localeFmt.number(run.sized_parents) }} / {{ localeFmt.number(run.parents_total) }}
@@ -983,27 +983,27 @@ onBeforeUnmount(() => {
                                 <span v-if="sizingElapsed != null"> · {{ fmtEta(sizingElapsed) }} {{ t('c_setup.step3_districts.elapsed', 'elapsed') }}</span>
                             </span>
                         </div>
-                        <div class="h-2 bg-gray-800 rounded overflow-hidden">
+                        <div class="h-2 bg-gov-border rounded overflow-hidden">
                             <div class="h-full bg-amber-500 transition-all" :style="{ width: pct(run.sized_parents, run.parents_total) + '%' }"></div>
                         </div>
                     </div>
                     <!-- Founding-map mint: the step between sizing and the
                          mapping flip. Bar appears the moment maps exist. -->
                     <div v-if="run.status === 'sizing' && run.maps_minted > 0 && run.maps_total">
-                        <div class="flex justify-between text-xs text-gray-400 mb-1">
+                        <div class="flex justify-between text-xs text-gov-fg-muted mb-1">
                             <span>{{ t('c_setup.step3_districts.founding_maps_minted', 'Founding maps minted (one per legislature)') }}</span>
                             <span class="tabular-nums">{{ localeFmt.number(run.maps_minted) }} / {{ localeFmt.number(run.maps_total) }}{{ barTiming('mint', run.maps_minted, run.maps_total) }}</span>
                         </div>
-                        <div class="h-2 bg-gray-800 rounded overflow-hidden">
+                        <div class="h-2 bg-gov-border rounded overflow-hidden">
                             <div class="h-full bg-sky-500 transition-all" :style="{ width: pct(run.maps_minted, run.maps_total) + '%' }"></div>
                         </div>
                     </div>
                     <div v-if="run.sized_live != null && run.sizing_total && !parentsPassActive">
-                        <div class="flex justify-between text-xs text-gray-400 mb-1">
+                        <div class="flex justify-between text-xs text-gov-fg-muted mb-1">
                             <span>{{ t('c_setup.step3_districts.legislature_rows', 'Legislature rows in database') }}</span>
                             <span class="tabular-nums">{{ shown('sized_live', run.sized_live) }} / {{ localeFmt.number(run.sizing_total) }}</span>
                         </div>
-                        <div class="h-2 bg-gray-800 rounded overflow-hidden">
+                        <div class="h-2 bg-gov-border rounded overflow-hidden">
                             <div class="h-full bg-emerald-500 transition-all" :style="{ width: pct(run.sized_live, run.sizing_total) + '%' }"></div>
                         </div>
                     </div>
@@ -1013,7 +1013,7 @@ onBeforeUnmount(() => {
                          so the single bar counts every scope on the planet
                          and moves at the true machine rate. -->
                     <div>
-                        <div class="flex justify-between text-xs text-gray-400 mb-1">
+                        <div class="flex justify-between text-xs text-gov-fg-muted mb-1">
                             <span>{{ t('c_setup.step3_districts.scopes', 'Scopes') }}</span>
                             <!-- Total counts every future scope too: an
                                  unmaterialized sweep map holds at least its
@@ -1023,7 +1023,7 @@ onBeforeUnmount(() => {
                                  materialize their sub-scopes. -->
                             <span class="tabular-nums">{{ localeFmt.number(((run.singles_done ?? 0) + layers.reduce((s, l) => s + (l.scopes_done ?? 0), 0))) }} / {{ localeFmt.number(layers.reduce((s, l) => s + (l.units_total ?? Math.max(l.scopes_total ?? 0, l.total ?? 0)), 0)) }}{{ barTiming('all_scopes', (run.singles_done ?? 0) + layers.reduce((s, l) => s + (l.scopes_done ?? 0), 0), layers.reduce((s, l) => s + (l.units_total ?? Math.max(l.scopes_total ?? 0, l.total ?? 0)), 0)) }}</span>
                         </div>
-                        <div class="h-2 bg-gray-800 rounded overflow-hidden">
+                        <div class="h-2 bg-gov-border rounded overflow-hidden">
                             <div class="h-full bg-blue-500 transition-all" :style="{ width: pct((run.singles_done ?? 0) + layers.reduce((s, l) => s + (l.scopes_done ?? 0), 0), layers.reduce((s, l) => s + (l.units_total ?? Math.max(l.scopes_total ?? 0, l.total ?? 0)), 0)) + '%' }"></div>
                         </div>
                     </div>
@@ -1039,10 +1039,10 @@ onBeforeUnmount(() => {
                      differs (trivials, then composites with their panel map
                      last, then line-splits); the picture always fills left to
                      right. -->
-                <div v-if="layers.length" class="mt-4 border-t border-gray-700/50 pt-3">
+                <div v-if="layers.length" class="mt-4 border-t border-gov-border-strong/50 pt-3">
                     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-2">
-                        <div class="text-gray-400 text-xs uppercase tracking-wide">{{ t('c_setup.step3_districts.by_layer', 'By layer') }}</div>
-                        <div class="flex flex-wrap items-center gap-3 text-[11px] text-gray-400">
+                        <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step3_districts.by_layer', 'By layer') }}</div>
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] text-gov-fg-muted">
                             <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-teal-500"></span>{{ t('c_setup.step3_districts.legend_at_large', 'At-Large District Maps') }}</span>
                             <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-violet-500"></span>{{ t('c_setup.step3_districts.legend_constituent_split', 'Constituent-Split Maps') }}</span>
                             <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-pink-500"></span>{{ t('c_setup.step3_districts.legend_constituent_panel', 'Constituent Panel Maps') }}</span>
@@ -1052,12 +1052,12 @@ onBeforeUnmount(() => {
                     <div class="space-y-2">
                         <div v-for="l in layers" :key="l.key">
                             <div class="flex justify-between text-xs mb-0.5"
-                                 :class="l.status === 'done' ? 'text-gray-400' : 'text-gray-400'">
+                                 :class="l.status === 'done' ? 'text-gov-fg-muted' : 'text-gov-fg-muted'">
                                 <span>
                                     <span v-if="l.status === 'done'" class="text-emerald-500 mr-1">✓</span>
                                     <span v-else-if="l.status === 'running'" class="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse mr-1"></span>
                                     {{ layerLabel(l) }}
-                                    <span v-if="l.review" class="text-amber-400 ml-1">· {{ t('c_setup.step3_districts.n_review', { n: l.review }) }}</span>
+                                    <span v-if="l.review" class="text-status-warning ml-1">· {{ t('c_setup.step3_districts.n_review', { n: l.review }) }}</span>
                                 </span>
                                 <span class="tabular-nums">
                                     <template v-if="l.units_total != null">{{ shown(`layer:${l.key}`, l.units_done) }} / {{ localeFmt.number(l.units_total) }}{{ l.status === 'running' ? barTiming(`layer:${l.key}`, l.units_done, l.units_total) : '' }}</template>
@@ -1065,14 +1065,14 @@ onBeforeUnmount(() => {
                                     <template v-else>{{ shown(`layer:${l.key}`, l.done) }} / {{ localeFmt.number(l.total) }}{{ l.status === 'running' ? barTiming(`layer:${l.key}`, l.done, l.total) : '' }}</template>
                                 </span>
                             </div>
-                            <div v-if="l.units_total != null" class="h-1.5 bg-gray-800 rounded overflow-hidden flex"
+                            <div v-if="l.units_total != null" class="h-1.5 bg-gov-border rounded overflow-hidden flex"
                                  :title="t('c_setup.step3_districts.layer_bar_title', { trivialDone: localeFmt.number(l.trivial_done), trivialTotal: localeFmt.number(l.trivial_total), compDone: localeFmt.number(l.comp_done), compTotal: localeFmt.number(l.comp_total), panelDone: localeFmt.number((l.panel_done ?? 0)), panelTotal: localeFmt.number((l.panel_total ?? 0)), lineDone: localeFmt.number(l.line_done), lineTotal: localeFmt.number(l.line_total) })">
                                 <div class="h-full bg-teal-500 transition-all"   :style="{ width: pct(l.trivial_done, l.units_total) + '%' }"></div>
                                 <div class="h-full bg-violet-500 transition-all" :style="{ width: pct(l.comp_done, l.units_total) + '%' }"></div>
                                 <div class="h-full bg-pink-500 transition-all"   :style="{ width: pct(l.panel_done ?? 0, l.units_total) + '%' }"></div>
                                 <div class="h-full bg-sky-500 transition-all"    :style="{ width: pct(l.line_done, l.units_total) + '%' }"></div>
                             </div>
-                            <div v-else class="h-1.5 bg-gray-800 rounded overflow-hidden">
+                            <div v-else class="h-1.5 bg-gov-border rounded overflow-hidden">
                                 <div class="h-full transition-all"
                                      :class="l.kind === 'single' ? 'bg-teal-500' : 'bg-blue-500'"
                                      :style="{ width: pct(l.scopes_total ? l.scopes_done : l.done, l.scopes_total || l.total) + '%' }"></div>
@@ -1082,11 +1082,11 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- Drift is always wrong (operator ruling 2026-07-26, 0e9eda0). -->
-                <p v-if="run.drifted_done > 0" class="text-amber-300 text-xs mt-3">
+                <p v-if="run.drifted_done > 0" class="text-status-warning text-xs mt-3">
                     {{ t('c_setup.step3_districts.drift_note', { n: localeFmt.number(run.drifted_done), net: (run.net_drift > 0 ? '+' : '') + localeFmt.number(run.net_drift) }) }}
                 </p>
 
-                <p v-if="run.last_error" class="text-red-300 text-xs mt-3 font-mono break-all">
+                <p v-if="run.last_error" class="text-status-danger text-xs mt-3 font-mono break-all">
                     {{ t('c_setup.step3_districts.last_error', { error: run.last_error }) }}
                 </p>
 
@@ -1105,15 +1105,15 @@ onBeforeUnmount(() => {
                      come from the payload. Auto-kill is the unattended
                      dial: a lane past N minutes on one claim is killed and
                      its scope parks in review. Stored on the run. -->
-                <div v-if="run.status !== 'done' && run.status !== 'failed'" class="mt-4 border-t border-gray-700/50 pt-3">
+                <div v-if="run.status !== 'done' && run.status !== 'failed'" class="mt-4 border-t border-gov-border-strong/50 pt-3">
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
                         <!-- One label per control: the label owns the
                              checkbox only; the minutes input carries its
                              own accessible name. -->
-                        <div class="flex items-center gap-2 text-gray-300 select-none">
+                        <div class="flex items-center gap-2 text-gov-fg-strong select-none">
                             <label class="flex items-center gap-2">
                                 <input type="checkbox"
-                                       class="rounded border-gray-600 bg-gray-800"
+                                       class="rounded border-gov-border-strong bg-gov-border"
                                        :checked="autoKillOn"
                                        :disabled="autoKillBusy"
                                        @change="toggleAutoKill($event.target.checked)" />
@@ -1121,22 +1121,22 @@ onBeforeUnmount(() => {
                             </label>
                             <input type="number" min="1" max="1440" step="1"
                                    :aria-label="t('c_setup.step3_districts.autokill_minutes_aria', 'Auto-kill minutes on one claim')"
-                                   class="w-16 rounded bg-gray-800 border border-gray-700 px-1.5 py-0.5 text-gray-100 tabular-nums disabled:opacity-50"
+                                   class="w-16 rounded bg-gov-border border border-gov-border-strong px-1.5 py-0.5 text-gov-fg tabular-nums disabled:opacity-50"
                                    v-model.number="autoKillMinutes"
                                    :placeholder="autoKillDefaultMinutes"
                                    :disabled="!autoKillOn || autoKillBusy"
                                    @change="saveAutoKill" />
                             <span>{{ t('c_setup.step3_districts.autokill_min_on_claim', 'min on one claim') }}</span>
-                            <span v-if="autoKillBusy" class="text-gray-400">{{ t('c_setup.step3_districts.autokill_saving', 'saving') }}</span>
-                            <span v-else-if="run.auto_kill_minutes != null" class="text-emerald-400">{{ t('c_setup.step3_districts.autokill_on', { n: run.auto_kill_minutes }) }}</span>
-                            <span v-else class="text-gray-400">{{ t('c_setup.step3_districts.autokill_off', 'off') }}</span>
+                            <span v-if="autoKillBusy" class="text-gov-fg-muted">{{ t('c_setup.step3_districts.autokill_saving', 'saving') }}</span>
+                            <span v-else-if="run.auto_kill_minutes != null" class="text-status-success">{{ t('c_setup.step3_districts.autokill_on', { n: run.auto_kill_minutes }) }}</span>
+                            <span v-else class="text-gov-fg-muted">{{ t('c_setup.step3_districts.autokill_off', 'off') }}</span>
                         </div>
                         <!-- Workers count (moved here 2026-09-04): beside the
                              auto-kill control, not a headline stat. -->
-                        <div v-if="run.workers_target" class="flex items-center gap-1.5 text-gray-300">
-                            <span class="text-gray-400 uppercase tracking-wide">{{ t('c_setup.step3_districts.workers', 'Workers') }}</span>
-                            <span class="tabular-nums font-semibold text-gray-100">{{ run.workers }}<span class="text-gray-400 font-normal">/{{ run.workers_target }}</span></span>
-                            <span v-if="run.paused_until" class="text-amber-300">{{ t('c_setup.step3_districts.paused_pg', 'paused (pg recovering)') }}</span>
+                        <div v-if="run.workers_target" class="flex items-center gap-1.5 text-gov-fg-strong">
+                            <span class="text-gov-fg-muted uppercase tracking-wide">{{ t('c_setup.step3_districts.workers', 'Workers') }}</span>
+                            <span class="tabular-nums font-semibold text-gov-fg">{{ run.workers }}<span class="text-gov-fg-muted font-normal">/{{ run.workers_target }}</span></span>
+                            <span v-if="run.paused_until" class="text-status-warning">{{ t('c_setup.step3_districts.paused_pg', 'paused (pg recovering)') }}</span>
                         </div>
                         <!-- Run controls (moved here 2026-09-04): Halt / Resume /
                              Rewind share the row with workers + auto-kill. -->
@@ -1145,18 +1145,18 @@ onBeforeUnmount(() => {
                                 v-if="runActive && !run.halt_requested"
                                 @click="haltRun"
                                 :disabled="actionBusy"
-                                class="px-3 py-1 rounded border border-amber-700 text-amber-300 hover:bg-amber-900/40 transition-colors"
+                                class="px-3 py-1 rounded border border-amber-700 text-status-warning hover:bg-status-warning/25 transition-colors"
                             >
                                 {{ t('c_setup.step3_districts.btn_halt', 'Halt') }}
                             </button>
-                            <span v-else-if="runActive && run.halt_requested" class="text-amber-300 italic">
+                            <span v-else-if="runActive && run.halt_requested" class="text-status-warning italic">
                                 {{ t('c_setup.step3_districts.halting_boundary', 'halting at the next boundary…') }}
                             </span>
                             <button
                                 v-if="run.status === 'halted'"
                                 @click="resumeRun(false)"
                                 :disabled="actionBusy"
-                                class="px-3 py-1 rounded border border-emerald-700 text-emerald-300 hover:bg-emerald-900/40 transition-colors"
+                                class="px-3 py-1 rounded border border-emerald-700 text-status-success hover:bg-status-success/25 transition-colors"
                             >
                                 {{ t('c_setup.step3_districts.btn_resume', 'Resume') }}
                             </button>
@@ -1164,20 +1164,20 @@ onBeforeUnmount(() => {
                                 v-if="run.status === 'halted'"
                                 @click="rewindRun"
                                 :disabled="actionBusy"
-                                class="px-3 py-1 rounded border border-rose-700 text-rose-300 hover:bg-rose-900/40 transition-colors"
+                                class="px-3 py-1 rounded border border-rose-700 text-status-danger hover:bg-status-danger/25 transition-colors"
                                 :title="t('c_setup.step3_districts.rewind_title', 'Delete generated maps and re-mint fresh founding drafts (sizing + precompute kept)')"
                             >
                                 {{ t('c_setup.step3_districts.btn_rewind', 'Rewind mapping') }}
                             </button>
                         </div>
                     </div>
-                    <p v-if="laneWarn" class="text-gray-400 mt-1.5">
+                    <p v-if="laneWarn" class="text-gov-fg-muted mt-1.5">
                         {{ t('c_setup.step3_districts.lane_warn_note', { amber: fmtEta(laneWarn[0]), red: fmtEta(laneWarn[1]) }) }}
                     </p>
-                    <p v-if="autoKillError" class="text-red-300 text-xs mt-1">{{ autoKillError }}</p>
+                    <p v-if="autoKillError" class="text-status-danger text-xs mt-1">{{ autoKillError }}</p>
                 </div>
 
-                <div v-if="autoscale.workers_detail?.length" class="mt-4 border-t border-gray-700/50 pt-3">
+                <div v-if="autoscale.workers_detail?.length" class="mt-4 border-t border-gov-border-strong/50 pt-3">
                     <!-- Workers heading + per-group titles removed (operator
                          order 2026-09-04): the lanes speak for themselves; the
                          grouping order is kept, the labels dropped. -->
@@ -1195,7 +1195,7 @@ onBeforeUnmount(() => {
                              then confirm; "kill requested" once the lane
                              holds the flag. -->
                         <li v-for="w in grp.list" :key="w.id"
-                            class="text-xs bg-gray-800/60 rounded px-2.5 py-2"
+                            class="text-xs bg-gov-border/60 rounded px-2.5 py-2"
                             :class="{ 'ring-1 ring-amber-700/60': laneLevel(w) === 'amber', 'ring-1 ring-red-700/70': laneLevel(w) === 'red' }"
                             :title="laneTitle(w)">
                             <div class="flex items-center justify-between mb-1">
@@ -1209,27 +1209,27 @@ onBeforeUnmount(() => {
                                          work phase from the claim label. -->
                                     <span v-if="w.scope_slug" class="truncate min-w-0" :class="laneTone[laneLevel(w)].label">
                                         <template v-if="w.map_slug && w.map_name && w.map_name !== w.scope_name">
-                                            <a :href="`/legislatures/${w.map_slug}`" target="_blank" class="text-gray-400 hover:text-gray-200 underline-offset-2 hover:underline">{{ w.map_name }}</a><span class="text-gray-600"> › </span>
+                                            <a :href="`/legislatures/${w.map_slug}`" target="_blank" class="text-gov-fg-muted hover:text-gov-fg-strong underline-offset-2 hover:underline">{{ w.map_name }}</a><span class="text-gov-fg-subtle"> › </span>
                                         </template>
                                         <a :href="`/legislatures/${w.scope_slug}`" target="_blank" class="font-medium underline-offset-2 hover:underline">{{ w.scope_name }}</a>
-                                        <span v-if="w.adm_level != null" class="text-gray-400 ml-1">{{ admLabel(w.adm_level) }}</span>
-                                        <span v-if="lanePhase(w)" class="text-gray-400"> · {{ lanePhase(w) }}</span>
+                                        <span v-if="w.adm_level != null" class="text-gov-fg-muted ml-1">{{ admLabel(w.adm_level) }}</span>
+                                        <span v-if="lanePhase(w)" class="text-gov-fg-muted"> · {{ lanePhase(w) }}</span>
                                     </span>
                                     <span v-else-if="w.claim_label" class="font-medium truncate" :class="laneTone[laneLevel(w)].label">{{ w.claim_label }}</span>
-                                    <span v-else class="text-gray-400 italic">{{ idleCause }}</span>
+                                    <span v-else class="text-gov-fg-muted italic">{{ idleCause }}</span>
                                 </span>
                                 <span class="flex items-center gap-2 tabular-nums shrink-0 ml-3" :class="laneTone[laneLevel(w)].clock">
                                     <template v-if="w.claim_label">
                                         <span>{{ workerElapsed(w) }} {{ t('c_setup.step3_districts.on_claim', 'on claim') }}<span v-if="laneLevel(w) !== 'normal'"> {{ t('c_setup.step3_districts.lane_warning_paren', { level: laneLevel(w) }) }}</span></span>
-                                        <span v-if="killState(w) === 'requested'" class="text-red-300 italic">{{ t('c_setup.step3_districts.kill_requested', 'kill requested') }}</span>
+                                        <span v-if="killState(w) === 'requested'" class="text-status-danger italic">{{ t('c_setup.step3_districts.kill_requested', 'kill requested') }}</span>
                                         <button v-else
                                                 type="button"
                                                 @click="killLane(w)"
                                                 :disabled="killState(w) === 'pending' || run.status === 'done' || run.status === 'failed'"
                                                 class="px-2 py-0.5 rounded border transition-colors disabled:opacity-50"
                                                 :class="killState(w) === 'armed'
-                                                    ? 'border-red-500 bg-red-900/50 text-red-100'
-                                                    : 'border-gray-600 text-gray-300 hover:border-red-600 hover:text-red-200'"
+                                                    ? 'border-status-danger bg-status-danger/15 text-[var(--status-danger-fg)]'
+                                                    : 'border-gov-border-strong text-gov-fg-strong hover:border-red-600 hover:text-[var(--status-danger-fg)]'"
                                                 :title="killState(w) === 'armed'
                                                     ? t('c_setup.step3_districts.kill_title_armed', 'Click again to kill this lane. The scope parks in review.')
                                                     : t('c_setup.step3_districts.kill_title_idle', 'Kill this lane at its next boundary. Two clicks.')">
@@ -1237,10 +1237,10 @@ onBeforeUnmount(() => {
                                         </button>
                                         <span>·</span>
                                     </template>
-                                    <span class="font-mono text-gray-400">{{ w.id }}</span>
+                                    <span class="font-mono text-gov-fg-muted">{{ w.id }}</span>
                                 </span>
                             </div>
-                            <div class="h-1.5 bg-gray-900 rounded overflow-hidden">
+                            <div class="h-1.5 bg-gov-surface rounded overflow-hidden">
                                 <div v-if="batchFill(w) !== null"
                                      class="h-full rounded transition-all duration-700"
                                      :class="laneTone[laneLevel(w)].bar"
@@ -1260,9 +1260,9 @@ onBeforeUnmount(() => {
                      redundant. -->
 
                 <!-- Review list -->
-                <div v-if="reviewItems.length" class="mt-4 border-t border-gray-700/50 pt-3">
+                <div v-if="reviewItems.length" class="mt-4 border-t border-gov-border-strong/50 pt-3">
                     <div class="flex items-center justify-between mb-2">
-                        <div class="text-amber-300 text-xs uppercase tracking-wide">
+                        <div class="text-status-warning text-xs uppercase tracking-wide">
                             {{ t('c_setup.step3_districts.needs_attention', { n: localeFmt.number(reviewCount) }) }}
                         </div>
                         <div class="flex items-center gap-2">
@@ -1274,7 +1274,7 @@ onBeforeUnmount(() => {
                                 v-if="runActive"
                                 @click="requeueReview()"
                                 :disabled="actionBusy"
-                                class="text-xs px-2 py-1 rounded border border-amber-700 text-amber-200 hover:bg-amber-900/40 transition-colors disabled:opacity-50"
+                                class="text-xs px-2 py-1 rounded border border-amber-700 text-[var(--status-warning-fg)] hover:bg-status-warning/25 transition-colors disabled:opacity-50"
                             >
                                 {{ t('c_setup.step3_districts.requeue_all', 'Requeue all') }}
                             </button>
@@ -1282,7 +1282,7 @@ onBeforeUnmount(() => {
                                 v-else
                                 @click="resumeRun(true)"
                                 :disabled="actionBusy"
-                                class="text-xs px-2 py-1 rounded border border-gray-600 text-gray-300 hover:bg-gray-800 transition-colors"
+                                class="text-xs px-2 py-1 rounded border border-gov-border-strong text-gov-fg-strong hover:bg-gov-border transition-colors"
                             >
                                 {{ t('c_setup.step3_districts.retry_all_review', 'Retry all review items') }}
                             </button>
@@ -1290,7 +1290,7 @@ onBeforeUnmount(() => {
                     </div>
                     <div class="max-h-64 overflow-y-auto">
                         <table class="w-full text-xs text-left">
-                            <thead class="text-gray-400 uppercase">
+                            <thead class="text-gov-fg-muted uppercase">
                                 <tr>
                                     <th class="py-1 pr-2">{{ t('c_setup.step3_districts.th_legislature', 'Legislature') }}</th>
                                     <th class="py-1 pr-2">{{ t('c_setup.step3_districts.th_kind', 'Kind') }}</th>
@@ -1299,23 +1299,23 @@ onBeforeUnmount(() => {
                                     <th class="py-1 text-right">{{ t('c_setup.step3_districts.th_action', 'Action') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="text-gray-300">
-                                <tr v-for="it in reviewItems" :key="it.legislature_id" class="border-t border-gray-800">
+                            <tbody class="text-gov-fg-strong">
+                                <tr v-for="it in reviewItems" :key="it.legislature_id" class="border-t border-gov-border">
                                     <td class="py-1.5 pr-2 whitespace-nowrap">
                                         <a :href="`/legislatures/${it.jurisdiction_slug}`" target="_blank"
-                                           class="text-amber-300 hover:text-amber-100 underline-offset-2 hover:underline">
+                                           class="text-status-warning hover:text-[var(--status-warning-fg)] underline-offset-2 hover:underline">
                                             {{ it.jurisdiction_name }}
                                         </a>
-                                        <span class="text-gray-400"> {{ admLabel(it.adm_level) }}</span>
+                                        <span class="text-gov-fg-muted"> {{ admLabel(it.adm_level) }}</span>
                                     </td>
                                     <td class="py-1.5 pr-2">{{ it.kind === 'sweep' ? t('c_setup.step3_districts.kind_sweep', 'sweep') : t('c_setup.step3_districts.kind_single', 'single') }}</td>
                                     <td class="py-1.5 pr-2">{{ it.status }}</td>
-                                    <td class="py-1.5 pr-2 text-gray-400">{{ it.reason || '—' }}</td>
+                                    <td class="py-1.5 pr-2 text-gov-fg-muted">{{ it.reason || '—' }}</td>
                                     <td class="py-1.5 pl-2 text-right whitespace-nowrap">
                                         <button
                                             @click="requeueReview([it.legislature_id])"
                                             :disabled="actionBusy || rowBusy === it.legislature_id"
-                                            class="text-[11px] px-2 py-0.5 rounded border border-amber-700 text-amber-200 hover:bg-amber-900/40 transition-colors disabled:opacity-50"
+                                            class="text-[11px] px-2 py-0.5 rounded border border-amber-700 text-[var(--status-warning-fg)] hover:bg-status-warning/25 transition-colors disabled:opacity-50"
                                         >
                                             {{ rowBusy === it.legislature_id ? t('c_setup.step3_districts.requeuing', 'Requeuing…') : t('c_setup.step3_districts.requeue', 'Requeue') }}
                                         </button>
@@ -1330,9 +1330,9 @@ onBeforeUnmount(() => {
                      completed map whose NET seat total misses the budget,
                      clickable straight into its mapper like the review list.
                      Pure bonus-lift maps net to zero and never appear here. -->
-                <div v-if="driftItems.length" class="mt-4 border-t border-gray-700/50 pt-3">
+                <div v-if="driftItems.length" class="mt-4 border-t border-gov-border-strong/50 pt-3">
                     <div class="flex items-center justify-between mb-2">
-                        <div class="text-rose-300 text-xs uppercase tracking-wide">
+                        <div class="text-status-danger text-xs uppercase tracking-wide">
                             {{ t('c_setup.step3_districts.completed_drift', { n: localeFmt.number(driftCount) }) }}
                         </div>
                         <!-- Recheck all recomputes every drifted map's seated total
@@ -1342,14 +1342,14 @@ onBeforeUnmount(() => {
                         <button
                             @click="recheckDrift()"
                             :disabled="actionBusy"
-                            class="text-xs px-2 py-1 rounded border border-rose-700 text-rose-200 hover:bg-rose-900/40 transition-colors disabled:opacity-50"
+                            class="text-xs px-2 py-1 rounded border border-rose-700 text-[var(--status-danger-fg)] hover:bg-status-danger/25 transition-colors disabled:opacity-50"
                         >
                             {{ t('c_setup.step3_districts.recheck_all', 'Recheck all') }}
                         </button>
                     </div>
                     <div class="max-h-64 overflow-y-auto">
                         <table class="w-full text-xs text-left">
-                            <thead class="text-gray-400 uppercase">
+                            <thead class="text-gov-fg-muted uppercase">
                                 <tr>
                                     <th class="py-1 pr-2">{{ t('c_setup.step3_districts.th_legislature', 'Legislature') }}</th>
                                     <th class="py-1 pr-2">{{ t('c_setup.step3_districts.th_expected', 'Expected') }}</th>
@@ -1358,26 +1358,26 @@ onBeforeUnmount(() => {
                                     <th class="py-1 text-right">{{ t('c_setup.step3_districts.th_action', 'Action') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="text-gray-300">
-                                <tr v-for="it in driftItems" :key="it.legislature_id" class="border-t border-gray-800">
+                            <tbody class="text-gov-fg-strong">
+                                <tr v-for="it in driftItems" :key="it.legislature_id" class="border-t border-gov-border">
                                     <td class="py-1.5 pr-2 whitespace-nowrap">
                                         <a :href="it.map_id ? `/legislatures/${it.jurisdiction_slug}/districts?map=${it.map_id}` : `/legislatures/${it.jurisdiction_slug}`"
                                            target="_blank"
-                                           class="text-rose-300 hover:text-rose-100 underline-offset-2 hover:underline">
+                                           class="text-status-danger hover:text-[var(--status-danger-fg)] underline-offset-2 hover:underline">
                                             {{ it.jurisdiction_name }}
                                         </a>
-                                        <span class="text-gray-400"> {{ admLabel(it.adm_level) }}</span>
+                                        <span class="text-gov-fg-muted"> {{ admLabel(it.adm_level) }}</span>
                                     </td>
                                     <td class="py-1.5 pr-2">{{ it.seats_expected }}</td>
                                     <td class="py-1.5 pr-2">{{ it.seats_seated }}</td>
-                                    <td class="py-1.5 pr-2" :class="it.drift > 0 ? 'text-amber-300' : 'text-rose-300'">
+                                    <td class="py-1.5 pr-2" :class="it.drift > 0 ? 'text-status-warning' : 'text-status-danger'">
                                         {{ it.drift > 0 ? '+' + it.drift : it.drift }}
                                     </td>
                                     <td class="py-1.5 pl-2 text-right whitespace-nowrap">
                                         <button
                                             @click="recheckDrift([it.legislature_id])"
                                             :disabled="actionBusy || rowBusy === it.legislature_id"
-                                            class="text-[11px] px-2 py-0.5 rounded border border-rose-700 text-rose-200 hover:bg-rose-900/40 transition-colors disabled:opacity-50"
+                                            class="text-[11px] px-2 py-0.5 rounded border border-rose-700 text-[var(--status-danger-fg)] hover:bg-status-danger/25 transition-colors disabled:opacity-50"
                                         >
                                             {{ rowBusy === it.legislature_id ? t('c_setup.step3_districts.rechecking', 'Rechecking…') : t('c_setup.step3_districts.recheck', 'Recheck') }}
                                         </button>
@@ -1389,7 +1389,7 @@ onBeforeUnmount(() => {
                 </div>
             </section>
 
-            <div v-else-if="autoscaleError" class="bg-red-900/30 border border-red-800 rounded p-4 text-sm text-red-200 mb-6">
+            <div v-else-if="autoscaleError" class="bg-status-danger/15 border border-status-danger rounded p-4 text-sm text-[var(--status-danger-fg)] mb-6">
                 {{ autoscaleError }}
             </div>
 
@@ -1397,43 +1397,43 @@ onBeforeUnmount(() => {
                  accept gate verifies, live. -->
             <section
                 v-else-if="worldBuild"
-                class="rounded-lg p-5 mb-6 border bg-gray-900/60 border-gray-800"
+                class="rounded-lg p-5 mb-6 border bg-gov-surface/60 border-gov-border"
             >
                 <div class="flex items-center justify-between gap-3 mb-3">
-                    <h2 class="font-semibold text-white">{{ t('c_setup.step3_districts.world_build', 'World build') }}</h2>
+                    <h2 class="font-semibold text-gov-fg">{{ t('c_setup.step3_districts.world_build', 'World build') }}</h2>
                     <span
-                        :class="worldBuild.status === 'complete' ? 'text-emerald-400' : 'text-blue-300'"
+                        :class="worldBuild.status === 'complete' ? 'text-status-success' : 'text-status-info'"
                         class="text-xs uppercase tracking-wide"
                     >{{ worldBuild.status }}</span>
                 </div>
                 <div v-if="worldBuild.report" class="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
-                    <div class="bg-gray-800/60 rounded p-3">
-                        <div class="text-gray-400 text-xs uppercase mb-1">{{ t('c_setup.step3_districts.wb_apportionment', 'Apportionment') }}</div>
-                        <div class="text-white">{{ localeFmt.number(worldBuild.report.apportionment.done) }} / {{ localeFmt.number(worldBuild.report.apportionment.total) }}</div>
-                        <div v-if="worldBuild.report.apportionment.refusals > 0" class="text-amber-300 text-xs mt-1">{{ t('c_setup.step3_districts.wb_gate_refusals', { n: worldBuild.report.apportionment.refusals }) }}</div>
+                    <div class="bg-gov-border/60 rounded p-3">
+                        <div class="text-gov-fg-muted text-xs uppercase mb-1">{{ t('c_setup.step3_districts.wb_apportionment', 'Apportionment') }}</div>
+                        <div class="text-gov-fg">{{ localeFmt.number(worldBuild.report.apportionment.done) }} / {{ localeFmt.number(worldBuild.report.apportionment.total) }}</div>
+                        <div v-if="worldBuild.report.apportionment.refusals > 0" class="text-status-warning text-xs mt-1">{{ t('c_setup.step3_districts.wb_gate_refusals', { n: worldBuild.report.apportionment.refusals }) }}</div>
                     </div>
-                    <div class="bg-gray-800/60 rounded p-3">
-                        <div class="text-gray-400 text-xs uppercase mb-1">{{ t('c_setup.step3_districts.wb_borders', 'Borders precomputed') }}</div>
-                        <div class="text-white">{{ localeFmt.number((worldBuild.report.adjacency.total - worldBuild.report.adjacency.open)) }} / {{ localeFmt.number(worldBuild.report.adjacency.total) }}</div>
+                    <div class="bg-gov-border/60 rounded p-3">
+                        <div class="text-gov-fg-muted text-xs uppercase mb-1">{{ t('c_setup.step3_districts.wb_borders', 'Borders precomputed') }}</div>
+                        <div class="text-gov-fg">{{ localeFmt.number((worldBuild.report.adjacency.total - worldBuild.report.adjacency.open)) }} / {{ localeFmt.number(worldBuild.report.adjacency.total) }}</div>
                     </div>
-                    <div class="bg-gray-800/60 rounded p-3">
-                        <div class="text-gray-400 text-xs uppercase mb-1">{{ t('c_setup.step3_districts.wb_founding_maps', 'Founding maps') }}</div>
-                        <div class="text-white">{{ worldBuild.report.maps.unstamped === 0 ? t('c_setup.step3_districts.wb_all_stamped', 'all stamped') : t('c_setup.step3_districts.wb_n_unstamped', { n: localeFmt.number(worldBuild.report.maps.unstamped) }) }}</div>
+                    <div class="bg-gov-border/60 rounded p-3">
+                        <div class="text-gov-fg-muted text-xs uppercase mb-1">{{ t('c_setup.step3_districts.wb_founding_maps', 'Founding maps') }}</div>
+                        <div class="text-gov-fg">{{ worldBuild.report.maps.unstamped === 0 ? t('c_setup.step3_districts.wb_all_stamped', 'all stamped') : t('c_setup.step3_districts.wb_n_unstamped', { n: localeFmt.number(worldBuild.report.maps.unstamped) }) }}</div>
                     </div>
-                    <div class="bg-gray-800/60 rounded p-3">
-                        <div class="text-gray-400 text-xs uppercase mb-1">{{ t('c_setup.step3_districts.wb_legislatures', 'Legislatures') }}</div>
-                        <div class="text-white">{{ worldBuild.report.legislatures.missing_headers === 0 ? t('c_setup.step3_districts.wb_all_covered', 'all covered') : t('c_setup.step3_districts.wb_n_uncovered', { n: localeFmt.number(worldBuild.report.legislatures.missing_headers) }) }}</div>
+                    <div class="bg-gov-border/60 rounded p-3">
+                        <div class="text-gov-fg-muted text-xs uppercase mb-1">{{ t('c_setup.step3_districts.wb_legislatures', 'Legislatures') }}</div>
+                        <div class="text-gov-fg">{{ worldBuild.report.legislatures.missing_headers === 0 ? t('c_setup.step3_districts.wb_all_covered', 'all covered') : t('c_setup.step3_districts.wb_n_uncovered', { n: localeFmt.number(worldBuild.report.legislatures.missing_headers) }) }}</div>
                     </div>
-                    <div class="bg-gray-800/60 rounded p-3">
-                        <div class="text-gray-400 text-xs uppercase mb-1">{{ t('c_setup.step3_districts.wb_block_keys', 'Block keys') }}</div>
-                        <div class="text-white">{{ worldBuild.report.block_keys_missing === 0 ? t('c_setup.step3_districts.wb_stamped', 'stamped') : t('c_setup.step3_districts.wb_n_missing', { n: localeFmt.number(worldBuild.report.block_keys_missing) }) }}</div>
+                    <div class="bg-gov-border/60 rounded p-3">
+                        <div class="text-gov-fg-muted text-xs uppercase mb-1">{{ t('c_setup.step3_districts.wb_block_keys', 'Block keys') }}</div>
+                        <div class="text-gov-fg">{{ worldBuild.report.block_keys_missing === 0 ? t('c_setup.step3_districts.wb_stamped', 'stamped') : t('c_setup.step3_districts.wb_n_missing', { n: localeFmt.number(worldBuild.report.block_keys_missing) }) }}</div>
                     </div>
-                    <div class="bg-gray-800/60 rounded p-3">
-                        <div class="text-gray-400 text-xs uppercase mb-1">{{ t('c_setup.step3_districts.wb_board', 'Bootstrap board') }}</div>
-                        <div class="text-white">{{ worldBuild.report.board ? t('c_setup.step3_districts.wb_seated', 'seated') : t('c_setup.step3_districts.wb_missing', 'missing') }}</div>
+                    <div class="bg-gov-border/60 rounded p-3">
+                        <div class="text-gov-fg-muted text-xs uppercase mb-1">{{ t('c_setup.step3_districts.wb_board', 'Bootstrap board') }}</div>
+                        <div class="text-gov-fg">{{ worldBuild.report.board ? t('c_setup.step3_districts.wb_seated', 'seated') : t('c_setup.step3_districts.wb_missing', 'missing') }}</div>
                     </div>
                 </div>
-                <p v-if="worldBuild.status === 'complete'" class="text-emerald-300 text-sm mt-3">
+                <p v-if="worldBuild.status === 'complete'" class="text-status-success text-sm mt-3">
                     {{ t('c_setup.step3_districts.wb_complete', 'Phase 2 is complete. Accepting the map data starts the drawing immediately.') }}
                 </p>
             </section>
@@ -1445,11 +1445,11 @@ onBeforeUnmount(() => {
                  row by the done flip (MapQualityStatsJob) or by
                  `autoscale:quality-stats`; the poll only reads it. -->
             <section v-if="run && (run.status === 'done' || quality)"
-                     class="rounded-lg mb-6 border bg-gray-900 border-gray-800">
+                     class="rounded-lg mb-6 border bg-gov-surface border-gov-border">
                 <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 pt-4 pb-2">
                     <div class="flex items-baseline gap-3">
-                        <h2 class="text-cyan-400 text-xs font-bold uppercase tracking-wide">{{ t('c_setup.step3_districts.map_quality', 'Map Quality') }}</h2>
-                        <span v-if="quality" class="text-gray-400 text-[10px]">{{ t('c_setup.step3_districts.quality_computed', { date: localeFmt.dateTime(new Date(qualityAt)), sec: quality.seconds }) }}</span>
+                        <h2 class="text-status-info text-xs font-bold uppercase tracking-wide">{{ t('c_setup.step3_districts.map_quality', 'Map Quality') }}</h2>
+                        <span v-if="quality" class="text-gov-fg-muted text-[10px]">{{ t('c_setup.step3_districts.quality_computed', { date: localeFmt.dateTime(new Date(qualityAt)), sec: quality.seconds }) }}</span>
                     </div>
                     <!-- Layer tabs: all layers, then one tab per layer. -->
                     <div v-if="quality" class="flex flex-wrap items-center gap-1">
@@ -1457,22 +1457,22 @@ onBeforeUnmount(() => {
                                 @click="qualityTab = t.key"
                                 class="px-2 py-0.5 rounded text-[11px] border transition-colors"
                                 :class="qualityTab === t.key
-                                    ? 'bg-cyan-900/40 border-cyan-700 text-cyan-200'
-                                    : 'bg-gray-800/60 border-gray-700 text-gray-400 hover:text-gray-200'">
+                                    ? 'bg-status-info/15 border-status-info text-[var(--status-info-fg)]'
+                                    : 'bg-gov-border/60 border-gov-border-strong text-gov-fg-muted hover:text-gov-fg-strong'">
                             {{ t.label }}
                         </button>
                     </div>
                 </div>
-                <div v-if="!quality" class="px-5 pb-4 text-gray-400 text-xs">
+                <div v-if="!quality" class="px-5 pb-4 text-gov-fg-muted text-xs">
                     {{ t('c_setup.step3_districts.quality_computing', 'Computing the planet-wide statistics — they appear here when the job finishes.') }}
                 </div>
                 <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 px-5 pb-5 text-xs">
                     <div v-for="col in qualityColumns" :key="col.title" class="space-y-3">
                         <!-- Column header: the map class, then one total per line. -->
-                        <div class="flex items-start justify-between gap-3 border-b border-gray-800 pb-1">
-                            <div class="text-gray-200 font-semibold">{{ col.title }}</div>
+                        <div class="flex items-start justify-between gap-3 border-b border-gov-border pb-1">
+                            <div class="text-gov-fg-strong font-semibold">{{ col.title }}</div>
                             <div class="text-end shrink-0">
-                                <div v-for="m in col.meta" :key="m" class="text-gray-400 tabular-nums">{{ m }}</div>
+                                <div v-for="m in col.meta" :key="m" class="text-gov-fg-muted tabular-nums">{{ m }}</div>
                             </div>
                         </div>
                         <!-- Sections: label with hover tooltip (the map view's pattern), an
@@ -1480,24 +1480,24 @@ onBeforeUnmount(() => {
                         <div v-for="sec in col.sections" :key="sec.title">
                             <div class="flex items-baseline justify-between gap-2 mb-0.5">
                                 <div class="relative group inline-flex items-center gap-1">
-                                    <span class="text-gray-400 text-[10px] uppercase font-semibold">{{ sec.title }}</span>
-                                    <span v-if="sec.sub" class="text-gray-600 normal-case font-normal text-[10px]">{{ sec.sub }}</span>
-                                    <span class="text-gray-600 text-[9px] cursor-help select-none ms-0.5">?</span>
+                                    <span class="text-gov-fg-muted text-[10px] uppercase font-semibold">{{ sec.title }}</span>
+                                    <span v-if="sec.sub" class="text-gov-fg-subtle normal-case font-normal text-[10px]">{{ sec.sub }}</span>
+                                    <span class="text-gov-fg-subtle text-[9px] cursor-help select-none ms-0.5">?</span>
                                     <div class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-64 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug hidden group-hover:block shadow-lg">
                                         {{ sec.tip }}
                                     </div>
                                 </div>
                                 <span v-if="sec.rightLabel" class="text-[10px] whitespace-nowrap">
-                                    <span class="text-gray-400">{{ sec.rightLabel }}</span>
+                                    <span class="text-gov-fg-muted">{{ sec.rightLabel }}</span>
                                     <span :class="sec.rightClass" class="font-semibold">{{ sec.rightValue }}</span>
                                 </span>
                             </div>
                             <div class="space-y-0.5">
                                 <div v-for="row in sec.rows" :key="row.label" class="flex items-baseline gap-1" :class="row.indent ? 'ps-4' : ''">
                                     <span :class="Q_DOT[row.dot]">&#9632;</span>
-                                    <span class="text-gray-400 whitespace-nowrap">{{ row.label }}</span>
-                                    <span class="text-gray-200">{{ row.value }}</span>
-                                    <span v-if="row.right" class="text-gray-400 ms-auto whitespace-nowrap">{{ row.right }}</span>
+                                    <span class="text-gov-fg-muted whitespace-nowrap">{{ row.label }}</span>
+                                    <span class="text-gov-fg-strong">{{ row.value }}</span>
+                                    <span v-if="row.right" class="text-gov-fg-muted ms-auto whitespace-nowrap">{{ row.right }}</span>
                                 </div>
                             </div>
                         </div>
@@ -1505,8 +1505,8 @@ onBeforeUnmount(() => {
                 </div>
             </section>
 
-            <section class="bg-gray-900 border border-gray-800 rounded-lg p-6 space-y-4">
-                <div v-if="!mapperHref" class="bg-amber-900/30 border border-amber-800 rounded p-4 text-sm text-amber-200">
+            <section class="bg-gov-surface border border-gov-border rounded-lg p-6 space-y-4">
+                <div v-if="!mapperHref" class="bg-status-warning/15 border border-status-warning rounded p-4 text-sm text-[var(--status-warning-fg)]">
                     <div class="font-semibold mb-1">{{ t('c_setup.step3_districts.no_root_title', 'No root legislature found.') }}</div>
                     <p>{{ t('c_setup.step3_districts.no_root_body', 'Step 1 must finish loading at least ADM0 data before districts can be drawn. Go back to the map-data step to verify.') }}</p>
                 </div>
@@ -1514,8 +1514,8 @@ onBeforeUnmount(() => {
                 <div v-else>
                     <!-- Intro paragraph + bullet list removed (operator order
                          2026-09-04): extraneous; the controls below remain. -->
-                    <div class="flex items-center justify-between gap-4 pt-3 border-t border-gray-800">
-                        <a href="/setup/step/2" class="text-gray-400 hover:text-gray-200 text-sm px-2 py-2">
+                    <div class="flex items-center justify-between gap-4 pt-3 border-t border-gov-border">
+                        <a href="/setup/step/2" class="text-gov-fg-muted hover:text-gov-fg-strong text-sm px-2 py-2">
                             {{ t('c_setup.step3_districts.back', '← Back') }}
                         </a>
                         <div class="flex items-center gap-3">
@@ -1536,7 +1536,7 @@ onBeforeUnmount(() => {
                             </button>
                         </div>
                     </div>
-                    <div v-if="continueError" class="mt-3 bg-red-900/30 border border-red-800 rounded p-3 text-sm text-red-200">{{ continueError }}</div>
+                    <div v-if="continueError" class="mt-3 bg-status-danger/15 border border-status-danger rounded p-3 text-sm text-[var(--status-danger-fg)]">{{ continueError }}</div>
                 </div>
             </section>
     </div>

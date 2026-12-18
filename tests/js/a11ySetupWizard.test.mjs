@@ -125,7 +125,7 @@ test('step 2 controls row can shrink below the viewport at 375 px', () => {
     assert.ok(!/min-w-\[16rem\]"/.test(s.replace('sm:min-w-[16rem]', '')),
         'step 2 blurb still has an unconditional min-w-[16rem]');
     assert.match(s, /sm:min-w-\[16rem\]/, 'step 2 blurb min-width is not gated behind sm:');
-    assert.match(s, /class="bg-gray-800 border border-gray-700 text-gray-200 text-sm rounded-md px-3 py-2 max-w-full min-w-0"/,
+    assert.match(s, /class="bg-gov-border border border-gov-border-strong text-gov-fg-strong text-sm rounded-md px-3 py-2 max-w-full min-w-0"/,
         'step 2 run-mode select is missing max-w-full / min-w-0');
 });
 
