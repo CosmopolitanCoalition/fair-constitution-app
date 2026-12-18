@@ -12,6 +12,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { sourceLabelKey, toggleSource } from '@/lib/feedSources';
 
@@ -50,8 +51,8 @@ onMounted(async () => {
 </script>
 
 <template>
-    <section class="app-setting-card" aria-labelledby="fsr-sources">
-        <h3 id="fsr-sources">{{ t('c_personal.fsr_title') }}</h3>
+    <section class="frame-card" aria-labelledby="fsr-sources">
+        <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sliders" size="sm" /></span><h2 id="fsr-sources">{{ t('c_personal.fsr_title') }}</h2></div>
         <p class="muted">{{ t('c_personal.fsr_hint') }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
         <div class="cluster" role="group" :aria-label="t('c_personal.fsr_title')">

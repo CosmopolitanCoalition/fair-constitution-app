@@ -5,12 +5,14 @@
  * Every slide is drawn in its order, one slide per landscape page (16 by 9). The Export PDF
  * button opens the print dialog of the browser. There the person chooses "Save as PDF". The PDF
  * is made on the person's own device from this page. No outside service takes part.
- * This page has no menus around it, so only the slides are printed.
+ * This page has no menus around it, and the head card is hidden in print, so only the slides
+ * are printed.
  */
 import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import DeckSlide from '@/Components/Media/DeckSlide.vue';
 
 defineOptions({ layout: null });
@@ -25,17 +27,19 @@ function exportPdf() {
 </script>
 
 <template>
+    <Head :title="deck.name" />
     <main class="dck-print">
-        <div class="dck-print__bar">
-            <h1>{{ deck.name }}</h1>
+        <header class="frame-card dck-print__bar">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="file-text" size="sm" /></span><h1>{{ deck.name }}</h1></div>
             <p>{{ t('c_personal.dck_print_intro') }}</p>
             <p>{{ t('c_personal.dck_print_how') }}</p>
-            <p class="dck-print__actions">
-                <Btn variant="primary" @click="exportPdf">{{ t('c_personal.dck_export_pdf') }}</Btn>
-                <Link :href="back">{{ t('c_personal.dck_back_to_deck') }}</Link>
-            </p>
-            <p>{{ t('c_personal.dck_slide_count', { n: slides.length }) }}</p>
-        </div>
+            <p class="dck-print__count"><span class="frame-chip frame-chip--muted"><Icon name="image" size="sm" />{{ t('c_personal.dck_slide_count', { n: slides.length }) }}</span></p>
+            <div class="frame-card-foot">
+                <Btn variant="primary" :disabled="!slides.length" @click="exportPdf"><Icon name="file-text" size="sm" />{{ t('c_personal.dck_export_pdf') }}</Btn>
+                <Link :href="back" class="btn btn--ghost"><Icon name="arrow-left" size="sm" />{{ t('c_personal.dck_back_to_deck') }}</Link>
+            </div>
+        </header>
+        <p v-if="!slides.length" class="dck-print__empty">{{ t('c_personal.dck_empty') }}</p>
         <section v-for="(s, i) in slides" :key="s.id" class="dck-print__page" :aria-label="t('c_personal.dck_slide_n', { n: i + 1 })">
             <DeckSlide :slide="s" />
         </section>
@@ -46,14 +50,17 @@ function exportPdf() {
 /* A named page: the landscape size applies to the slides only, and never leaks to the print of
    another page after the person leaves this one (the style stays loaded in the app). */
 @page dck-slide { size: 297mm 167mm; margin: 0; }
-.dck-print { max-width: 60rem; margin: 0 auto; padding: 1rem; }
-.dck-print__bar { margin-bottom: 1.5rem; }
-.dck-print__actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
-.dck-print__page { margin-bottom: 1.5rem; }
+.dck-print { max-inline-size: 60rem; margin: 0 auto; padding: var(--space-4); display: grid; gap: var(--space-5); }
+.dck-print__bar h1 { margin: 0; font-size: var(--text-2xl); flex: 1; overflow-wrap: anywhere; }
+.dck-print__bar p { margin: 0 0 var(--space-2); overflow-wrap: anywhere; }
+.dck-print__count { margin: 0; }
+.dck-print__empty { margin: 0; }
+.dck-print :is(a, button):focus-visible { outline: var(--focus-ring-width, 3px) solid var(--gov-focus); outline-offset: var(--focus-ring-offset, 2px); }
+@media (max-width: 40rem) { .dck-print { padding: var(--space-2); } }
 @media print {
-    html, body { margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
-    .dck-print { max-width: none; margin: 0; padding: 0; }
-    .dck-print__bar { display: none !important; }
+    html, body { margin: 0 !important; padding: 0 !important; background: none !important; }
+    .dck-print { display: block; max-inline-size: none; margin: 0; padding: 0; }
+    .dck-print__bar, .dck-print__empty { display: none !important; }
     .dck-print__page {
         page: dck-slide;
         width: 297mm; height: 167mm; margin: 0; overflow: hidden;

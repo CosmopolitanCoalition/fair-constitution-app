@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Nobody is in this circle yet. Add a person by their email address.",
+  "cpo_empty_body": "Write a post above and choose who reads it. Posts of the people and groups you belong to show here too.",
+  "cpo_empty_sources_body": "Choose Every source, or another source, to see more posts.",
+  "lpo_following_none_body": "Open an article of a writer you like and press Follow on its page. Their new articles then show here.",
+  "lpo_none_body": "Start an article with a title. It stays a draft that only you read until you publish it.",
+  "lpo_not_ready_t": "Articles are not ready",
+  "mdc_empty_uses": "Leave it empty to use {n}.",
+  "mdc_held_none_body": "A node shows here after it fetches a picture or a video of one of your posts.",
+  "olc_channels_none_b": "Add a mail account or a telephone service below. Then messages from people outside the mesh come in here.",
+  "olc_channels_none_t": "No channels yet",
+  "olc_no_account_b": "Connect a mail account under Services. Then add it here as a channel.",
+  "olc_none_t": "No threads yet",
+  "opq_add": "Add",
+  "opq_no_posts_body": "Write a post above and save it. It waits here for its approval and its time.",
+  "share_none_body": "A conversation starts when you write to a person or a room under Messages.",
+  "sit_analytics_none_t": "No analytics connected",
+  "sit_no_pictures_b": "Add a picture below. Then a picture block can show it.",
+  "sit_no_pictures_t": "No pictures yet",
+  "sites_no_owner_b": "You have no profile, household or organization that can have a site here.",
+  "sites_no_owner_t": "No site to make",
+  "sites_not_ready_t": "Sites are not ready"
+}

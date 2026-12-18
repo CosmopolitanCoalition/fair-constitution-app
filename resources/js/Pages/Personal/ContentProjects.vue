@@ -13,6 +13,8 @@ import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ ready: Boolean, projects: Array, organizations: Array });
@@ -54,19 +56,56 @@ async function create() {
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 
-function toggleArchived() { showArchived.value = !showArchived.value; load(); }
+function showList(archived) {
+    if (showArchived.value === archived) return;
+    showArchived.value = archived;
+    load();
+}
 </script>
 
 <template>
-    <MePage :title="t('c_personal.mwk_projects_title')">
+    <MePage page="workspace-content" :title="t('c_personal.mwk_projects_title')">
         <template #intro>{{ t('c_personal.mwk_projects_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="!ready" role="status" class="settings-notice">{{ t('c_personal.mwk_not_ready') }}</p>
+        <template #actions>
+            <a href="#mwk-new" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_me_content.projects_new') }}</a>
+            <!-- Lane content-board (W-0639): the projects by stage, on every device. -->
+            <Link href="/workspace/content/board" class="btn btn--ghost btn--sm"><Icon name="list-checks" size="sm" />{{ t('c_personal.cbd_open_board') }}</Link>
+            <Link href="/workspace/content/glossary" class="btn btn--ghost btn--sm"><Icon name="languages" size="sm" />{{ t('c_personal.ttr_glossary_title') }}</Link>
+        </template>
+        <template #tabs>
+            <div class="me-seg" role="group" :aria-label="t('c_me_content.projects_show')">
+                <Btn :variant="!showArchived ? 'primary' : 'secondary'" :pressed="!showArchived" @click="showList(false)"><Icon v-if="!showArchived" name="check" size="sm" />{{ t('c_me_content.tab_current') }}</Btn>
+                <Btn :variant="showArchived ? 'primary' : 'secondary'" :pressed="showArchived" @click="showList(true)"><Icon v-if="showArchived" name="check" size="sm" />{{ t('c_me_content.tab_archived') }}</Btn>
+            </div>
+        </template>
 
-        <section class="app-setting-card" aria-labelledby="mwk-new">
-            <h3 id="mwk-new">{{ t('c_personal.mwk_new_title') }}</h3>
-            <form class="stack" @submit.prevent="create">
+        <p v-if="notice" role="status" class="settings-notice"><Icon name="check" size="sm" /> {{ notice }}</p>
+        <p v-if="error" role="alert" class="settings-notice settings-notice--error"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
+        <p v-if="!ready" role="status" class="frame-notice"><Icon name="info" size="sm" />{{ t('c_personal.mwk_not_ready') }}</p>
+
+        <section class="frame-card" aria-labelledby="mwk-list">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="film" size="sm" /></span><h2 id="mwk-list">{{ showArchived ? t('c_personal.mwk_archived_title') : t('c_personal.mwk_list_title') }}</h2></div>
+            <EmptyState v-if="!st.projects.length" icon="film" :title="t('c_personal.mwk_no_projects')" :body="showArchived ? t('c_me_content.projects_none_archived') : t('c_me_content.projects_none_body')">
+                <a v-if="!showArchived && ready" href="#mwk-new" class="btn btn--ghost btn--sm">{{ t('c_me_content.projects_new') }}</a>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="p in st.projects" :key="p.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <Link :href="`/workspace/content/${p.id}`" class="frame-row-t">{{ p.name }}</Link>
+                        <span v-if="!p.organization" class="frame-row-s">{{ t('c_personal.mwk_owned_by', { name: ownerName(p) }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span v-if="p.organization" class="frame-owner"><span class="frame-mk sp-organizations" aria-hidden="true"><Icon name="building" size="sm" /></span>{{ t('c_personal.mwk_owned_by', { name: ownerName(p) }) }}</span>
+                        <span v-if="!p.can_manage" class="frame-chip frame-chip--muted"><Icon name="lock" size="sm" />{{ t('c_personal.mwk_read_only') }}</span>
+                        <Link :href="`/workspace/content/${p.id}`" class="btn btn--ghost btn--sm" :aria-label="t('c_me_content.open_named', { name: p.name })">{{ t('c_me_content.open') }}</Link>
+                    </span>
+                </li>
+            </ul>
+        </section>
+
+        <section id="mwk-new" class="frame-card" aria-labelledby="mwk-new-h" tabindex="-1">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="mwk-new-h">{{ t('c_personal.mwk_new_title') }}</h2></div>
+            <form class="me-form" @submit.prevent="create">
                 <Field :label="t('c_personal.mwk_name')">
                     <template #control="{ id, describedBy }">
                         <input :id="id" v-model="form.name" class="field-input" type="text" maxlength="160" autocomplete="off" required :aria-describedby="describedBy">
@@ -74,32 +113,13 @@ function toggleArchived() { showArchived.value = !showArchived.value; load(); }
                 </Field>
                 <Field v-if="owners.length > 1" :label="t('c_personal.mwk_owner')" :hint="t('c_personal.mwk_owner_hint')">
                     <template #control="{ id, describedBy }">
-                        <select :id="id" v-model="form.owner" class="field-input" :aria-describedby="describedBy">
+                        <select :id="id" v-model="form.owner" class="select" :aria-describedby="describedBy">
                             <option v-for="o in owners" :key="o.value" :value="o.value">{{ o.label }}</option>
                         </select>
                     </template>
                 </Field>
-                <div class="cluster">
-                    <Btn type="submit" variant="primary" :disabled="busy || !ready">{{ t('c_personal.mwk_make') }}</Btn>
-                </div>
+                <div><Btn type="submit" variant="primary" :disabled="busy || !ready">{{ t('c_personal.mwk_make') }}</Btn></div>
             </form>
-        </section>
-
-        <section class="app-setting-card" aria-labelledby="mwk-list">
-            <h3 id="mwk-list">{{ showArchived ? t('c_personal.mwk_archived_title') : t('c_personal.mwk_list_title') }}</h3>
-            <div class="cluster">
-                <!-- Lane content-board (W-0639): the projects by stage, on every device. -->
-                <Link href="/workspace/content/board">{{ t('c_personal.cbd_open_board') }}</Link>
-                <Btn variant="ghost" @click="toggleArchived">{{ showArchived ? t('c_personal.mwk_show_active') : t('c_personal.mwk_show_archived') }}</Btn>
-            </div>
-            <p v-if="!st.projects.length" class="muted">{{ t('c_personal.mwk_no_projects') }}</p>
-            <ul v-else>
-                <li v-for="p in st.projects" :key="p.id">
-                    <Link :href="`/workspace/content/${p.id}`">{{ p.name }}</Link>
-                    <span class="muted"> {{ t('c_personal.mwk_owned_by', { name: ownerName(p) }) }}</span>
-                    <span v-if="!p.can_manage" class="settings-pill">{{ t('c_personal.mwk_read_only') }}</span>
-                </li>
-            </ul>
         </section>
     </MePage>
 </template>

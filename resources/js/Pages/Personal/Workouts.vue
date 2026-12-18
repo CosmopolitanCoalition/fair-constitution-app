@@ -8,15 +8,17 @@
  * link field: the person pastes the address of a public video, and the link opens in a new tab.
  * Sessions and sets are the person's own. The server decides who sees what.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { csrfFetch } from '@/lib/csrf';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const st = ref({ exercises: [], programs: [], history: [], running: null, can_change: true });
 const error = ref(''), notice = ref(''), busy = ref(false);
 const canChange = computed(() => st.value.can_change !== false);
@@ -42,8 +44,8 @@ const open = ref(null); // the program read from the server
 const edit = ref(null); // the program being written
 const blankExercise = () => ({ exercise_id: '', name: '', sets: 3, reps: 10, weight_kg: null, seconds: null, rest_seconds: 60, note: '' });
 const newProgram = () => { open.value = null; edit.value = { id: null, name: '', description: '', days: [{ name: t('c_personal.wkm_day_n', { n: 1 }), exercises: [blankExercise()] }] }; };
-const openProgram = id => act(async () => { open.value = (await api(`/workspace/workouts/programs/${id}`)).program; edit.value = null; });
-const editProgram = () => { edit.value = JSON.parse(JSON.stringify(open.value)); };
+const openProgram = id => act(async () => { open.value = (await api(`/workspace/workouts/programs/${id}`)).program; edit.value = null; goTo('wkm-open'); });
+const editProgram = () => { edit.value = JSON.parse(JSON.stringify(open.value)); goTo('wkm-edit'); };
 const addDay = () => edit.value.days.push({ name: t('c_personal.wkm_day_n', { n: edit.value.days.length + 1 }), exercises: [] });
 const dropDay = i => edit.value.days.splice(i, 1);
 const addExercise = day => day.exercises.push(blankExercise());
@@ -108,7 +110,7 @@ const finish = state => act(async () => { await api(`/workspace/workouts/session
 
 /* ── History ──────────────────────────────────────────────────────────────────────────────── */
 const past = ref(null);
-const openSession = id => act(async () => { past.value = (await api(`/workspace/workouts/sessions/${id}`)).session; });
+const openSession = id => act(async () => { past.value = (await api(`/workspace/workouts/sessions/${id}`)).session; goTo('wkm-past'); });
 const deleteSession = s => {
     if (!window.confirm(t('c_personal.wkm_session_delete_confirm'))) return;
     act(async () => { await api(`/workspace/workouts/sessions/${s.id}`, 'DELETE'); past.value = null; await reload(); }, t('c_personal.wkm_deleted'));
@@ -146,228 +148,294 @@ const plan = e => [
     e.seconds !== null ? t('c_personal.wkm_plan_seconds', { n: e.seconds }) : null,
     e.rest_seconds !== null ? t('c_personal.wkm_plan_rest', { n: e.rest_seconds }) : null,
 ].filter(Boolean).join(', ');
-const when = s => (s ? new Date(s).toLocaleString() : '');
+const when = s => (s ? new Date(s).toLocaleString(locale.value || undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const stateWord = s => t(`c_personal.wkm_state_${s}`);
+// Lane R1c: each state has a mark and a word, never a colour alone.
+const STATE_LOOK = { running: ['frame-chip--info', 'play'], done: ['frame-chip--ok', 'check'], stopped: ['frame-chip--muted', 'x'] };
+const stateLook = s => STATE_LOOK[s] ?? ['frame-chip--muted', 'info'];
+const setText = s => [t('c_personal.wkm_set_n', { n: s.set_number }), s.reps !== null ? t('c_personal.wkm_plan_reps', { n: s.reps }) : null,
+    s.weight_kg !== null ? t('c_personal.wkm_plan_kg', { n: s.weight_kg }) : null, s.seconds !== null ? t('c_personal.wkm_plan_seconds', { n: s.seconds }) : null].filter(Boolean).join(' · ');
+const linkOpen = ref({}); // the exercises whose video link field is open
+const goTo = async id => { await nextTick(); document.getElementById(id)?.scrollIntoView({ block: 'start' }); document.getElementById(id)?.focus?.(); };
+const newProgramHere = () => { newProgram(); goTo('wkm-edit'); };
 
 onMounted(load);
 </script>
 
 <template>
-    <MePage :title="t('c_personal.wkm_title')">
+    <MePage page="workspace-workouts">
         <template #intro>{{ t('c_personal.wkm_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-        <p v-if="!canChange" role="status" class="settings-notice">{{ t('c_personal.wkm_guest') }}</p>
-
-        <!-- The running workout -->
-        <section class="app-setting-card" aria-labelledby="wkm-now">
-            <h2 id="wkm-now">{{ t('c_personal.wkm_now_title') }}</h2>
+        <template #actions>
             <!-- Lane workout-mode (W-0628): the big screen for the TV and the phone. -->
-            <p><a class="btn btn--primary" href="/workspace/workouts/live">{{ t('c_personal.wkt_open_mode') }}</a></p>
-            <template v-if="st.running">
-                <p><strong>{{ st.running.day_name }}</strong><span v-if="st.running.program_name" class="muted"> · {{ st.running.program_name }}</span></p>
-                <p class="muted">{{ t('c_personal.wkm_started_at', { when: when(st.running.started_at) }) }}</p>
-                <ol v-if="st.running.sets.length" class="ws-list">
-                    <li v-for="s in st.running.sets" :key="s.id">
-                        {{ s.name }} · {{ t('c_personal.wkm_set_n', { n: s.set_number }) }}<span v-if="s.reps !== null"> · {{ t('c_personal.wkm_plan_reps', { n: s.reps }) }}</span><span v-if="s.weight_kg !== null"> · {{ t('c_personal.wkm_plan_kg', { n: s.weight_kg }) }}</span><span v-if="s.seconds !== null"> · {{ t('c_personal.wkm_plan_seconds', { n: s.seconds }) }}</span>
-                    </li>
-                </ol>
-                <p v-else class="muted">{{ t('c_personal.wkm_no_sets') }}</p>
-                <form v-if="canChange" class="cluster" @submit.prevent="recordSet">
-                    <Field :label="t('c_personal.wkm_exercise')">
-                        <template #control="{ id }"><input :id="id" v-model="setForm.name" class="field-input" list="wkm-exercise-names" maxlength="120" required></template>
-                    </Field>
-                    <Field :label="t('c_personal.wkm_reps')">
-                        <template #control="{ id }"><input :id="id" v-model="setForm.reps" type="number" min="0" max="1000" class="field-input"></template>
-                    </Field>
-                    <Field :label="t('c_personal.wkm_weight')">
-                        <template #control="{ id }"><input :id="id" v-model="setForm.weight_kg" type="number" min="0" max="1000" step="0.5" class="field-input"></template>
-                    </Field>
-                    <Field :label="t('c_personal.wkm_seconds')">
-                        <template #control="{ id }"><input :id="id" v-model="setForm.seconds" type="number" min="0" max="86400" class="field-input"></template>
-                    </Field>
-                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.wkm_record_set') }}</Btn>
-                </form>
-                <div v-if="canChange" class="cluster">
-                    <Btn variant="secondary" :disabled="busy" @click="finish('done')">{{ t('c_personal.wkm_finish') }}</Btn>
-                    <Btn variant="secondary" :disabled="busy" @click="finish('stopped')">{{ t('c_personal.wkm_stop') }}</Btn>
-                </div>
-            </template>
-            <template v-else>
-                <p class="muted">{{ t('c_personal.wkm_none_running') }}</p>
-                <form v-if="canChange" class="cluster" @submit.prevent="startFree">
-                    <Field :label="t('c_personal.wkm_free_name')">
-                        <template #control="{ id }"><input :id="id" v-model="freeName" class="field-input" maxlength="80"></template>
-                    </Field>
-                    <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.wkm_start_free') }}</Btn>
-                </form>
-            </template>
-        </section>
+            <a class="btn btn--primary btn--sm" href="/workspace/workouts/live"><Icon name="play" size="sm" />{{ t('c_personal.wkt_open_mode') }}</a>
+            <Btn v-if="canChange" variant="ghost" size="sm" :disabled="busy" @click="newProgramHere"><Icon name="plus" size="sm" />{{ t('c_personal.wkm_new_program') }}</Btn>
+        </template>
 
-        <!-- Programs -->
-        <section class="app-setting-card" aria-labelledby="wkm-programs">
-            <h2 id="wkm-programs">{{ t('c_personal.wkm_programs_title') }}</h2>
-            <p class="muted">{{ t('c_personal.wkm_programs_hint') }}</p>
-            <p v-if="!st.programs.length" class="muted">{{ t('c_personal.wkm_programs_none') }}</p>
-            <ul class="ws-list">
-                <li v-for="p in st.programs" :key="p.id">
-                    <strong>{{ p.name }}</strong>
-                    <span class="muted"> · {{ t('c_personal.wkm_days_count', { n: p.days }) }}</span>
-                    <span v-if="!p.own" class="muted"> · {{ t('c_personal.wkm_shared_by', { name: p.owner }) }}</span>
-                    <div class="cluster">
-                        <Btn variant="secondary" :disabled="busy" @click="openProgram(p.id)">{{ t('c_personal.wkm_open') }}</Btn>
-                        <Btn v-if="canChange" variant="secondary" :disabled="busy" @click="copyProgram(p.id)">{{ t('c_personal.wkm_copy') }}</Btn>
-                        <a class="btn btn--secondary" :href="exportUrl(p.id)" download>{{ t('c_personal.wkm_export') }}</a>
-                        <Btn v-if="p.own && canChange" variant="danger" :disabled="busy" @click="deleteProgram(p)">{{ t('c_personal.wkm_delete') }}</Btn>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok wkm-msg"><Icon name="check" size="sm" />{{ notice }}</p>
+        <p v-if="error" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
+        <p v-if="!canChange" role="status" class="frame-chip frame-chip--muted wkm-msg"><Icon name="lock" size="sm" />{{ t('c_personal.wkm_guest') }}</p>
+
+        <div class="frame-grid">
+            <!-- The running workout -->
+            <section class="frame-card" aria-labelledby="wkm-now">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="play" size="sm" /></span><h2 id="wkm-now">{{ t('c_personal.wkm_now_title') }}</h2></div>
+                <template v-if="st.running">
+                    <ul class="frame-list">
+                        <li class="frame-row">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ st.running.day_name }}</span>
+                                <span class="frame-row-s"><template v-if="st.running.program_name">{{ st.running.program_name }} · </template>{{ t('c_personal.wkm_started_at', { when: when(st.running.started_at) }) }}</span>
+                            </span>
+                            <span class="frame-row-end"><span class="frame-chip frame-chip--info"><Icon name="play" size="sm" />{{ stateWord('running') }}</span></span>
+                        </li>
+                        <li v-for="s in st.running.sets" :key="s.id" class="frame-row">
+                            <span class="frame-row-main"><span class="frame-row-t">{{ s.name }}</span><span class="frame-row-s">{{ setText(s) }}</span></span>
+                        </li>
+                    </ul>
+                    <p v-if="!st.running.sets.length" class="muted">{{ t('c_personal.wkm_no_sets') }}</p>
+                    <form v-if="canChange" class="me-form wkm-set-form" @submit.prevent="recordSet">
+                        <Field :label="t('c_personal.wkm_exercise')">
+                            <template #control="{ id }"><input :id="id" v-model="setForm.name" class="field-input" list="wkm-exercise-names" maxlength="120" required></template>
+                        </Field>
+                        <div class="me-form-pair">
+                            <Field :label="t('c_personal.wkm_reps')">
+                                <template #control="{ id }"><input :id="id" v-model="setForm.reps" type="number" min="0" max="1000" inputmode="numeric" class="field-input"></template>
+                            </Field>
+                            <Field :label="t('c_personal.wkm_weight')">
+                                <template #control="{ id }"><input :id="id" v-model="setForm.weight_kg" type="number" min="0" max="1000" step="0.5" inputmode="decimal" class="field-input"></template>
+                            </Field>
+                            <Field :label="t('c_personal.wkm_seconds')">
+                                <template #control="{ id }"><input :id="id" v-model="setForm.seconds" type="number" min="0" max="86400" inputmode="numeric" class="field-input"></template>
+                            </Field>
+                        </div>
+                        <div><Btn type="submit" variant="primary" :disabled="busy"><Icon name="plus" size="sm" />{{ t('c_personal.wkm_record_set') }}</Btn></div>
+                    </form>
+                    <div v-if="canChange" class="frame-card-foot">
+                        <Btn variant="secondary" :disabled="busy" @click="finish('done')"><Icon name="check" size="sm" />{{ t('c_personal.wkm_finish') }}</Btn>
+                        <Btn variant="ghost" :disabled="busy" @click="finish('stopped')"><Icon name="x" size="sm" />{{ t('c_personal.wkm_stop') }}</Btn>
                     </div>
-                </li>
-            </ul>
-            <div v-if="canChange" class="cluster">
-                <Btn variant="primary" :disabled="busy" @click="newProgram">{{ t('c_personal.wkm_new_program') }}</Btn>
-            </div>
-            <form v-if="canChange" class="cluster" @submit.prevent="importProgram">
-                <Field :label="t('c_personal.wkm_import_file')" :hint="t('c_personal.wkm_import_hint')">
-                    <template #control="{ id, describedBy }"><input :id="id" ref="importFile" type="file" accept=".json,application/json" class="field-input" :aria-describedby="describedBy"></template>
-                </Field>
-                <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.wkm_import') }}</Btn>
-            </form>
-        </section>
+                </template>
+                <template v-else>
+                    <EmptyState icon="play" :title="t('c_personal.wkm_none_running')" :body="t('c_me_workouts.none_running_body')">
+                        <a class="btn btn--ghost btn--sm" href="/workspace/workouts/live">{{ t('c_personal.wkt_open_mode') }}</a>
+                    </EmptyState>
+                    <form v-if="canChange" class="me-form" @submit.prevent="startFree">
+                        <Field :label="t('c_personal.wkm_free_name')">
+                            <template #control="{ id }"><input :id="id" v-model="freeName" class="field-input" maxlength="80"></template>
+                        </Field>
+                        <div><Btn type="submit" variant="secondary" :disabled="busy"><Icon name="play" size="sm" />{{ t('c_personal.wkm_start_free') }}</Btn></div>
+                    </form>
+                </template>
+            </section>
+
+            <!-- Programs -->
+            <section class="frame-card" aria-labelledby="wkm-programs">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="list-checks" size="sm" /></span><h2 id="wkm-programs">{{ t('c_personal.wkm_programs_title') }}</h2></div>
+                <p class="muted">{{ t('c_personal.wkm_programs_hint') }}</p>
+                <EmptyState v-if="!st.programs.length" icon="list-checks" :title="t('c_me_workouts.programs_none_title')" :body="t('c_personal.wkm_programs_none')">
+                    <Btn v-if="canChange" variant="ghost" size="sm" :disabled="busy" @click="newProgramHere">{{ t('c_personal.wkm_new_program') }}</Btn>
+                </EmptyState>
+                <ul v-else class="frame-list">
+                    <li v-for="p in st.programs" :key="p.id" class="frame-row wkm-wrap">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ p.name }}</span>
+                            <span class="frame-row-s">{{ t('c_personal.wkm_days_count', { n: p.days }) }}<template v-if="!p.own"> · {{ t('c_personal.wkm_shared_by', { name: p.owner }) }}</template></span>
+                        </span>
+                        <span class="frame-row-end">
+                            <span v-if="!p.own" class="frame-chip frame-chip--muted"><Icon name="users" size="sm" />{{ t('c_me_workouts.shared_with_you') }}</span>
+                            <Btn variant="secondary" size="sm" :disabled="busy" @click="openProgram(p.id)">{{ t('c_personal.wkm_open') }}<span class="visually-hidden"> {{ p.name }}</span></Btn>
+                            <Btn v-if="canChange" variant="ghost" size="sm" :disabled="busy" @click="copyProgram(p.id)"><Icon name="copy" size="sm" />{{ t('c_personal.wkm_copy') }}<span class="visually-hidden"> {{ p.name }}</span></Btn>
+                            <a class="btn btn--ghost btn--sm" :href="exportUrl(p.id)" download>{{ t('c_personal.wkm_export') }}<span class="visually-hidden"> {{ p.name }}</span></a>
+                            <Btn v-if="p.own && canChange" variant="danger" size="sm" :disabled="busy" @click="deleteProgram(p)">{{ t('c_personal.wkm_delete') }}<span class="visually-hidden"> {{ p.name }}</span></Btn>
+                        </span>
+                    </li>
+                </ul>
+                <form v-if="canChange" class="me-form wkm-gap" @submit.prevent="importProgram">
+                    <Field :label="t('c_personal.wkm_import_file')" :hint="t('c_personal.wkm_import_hint')">
+                        <template #control="{ id, describedBy }"><input :id="id" ref="importFile" type="file" accept=".json,application/json" class="field-input" :aria-describedby="describedBy"></template>
+                    </Field>
+                    <div><Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.wkm_import') }}</Btn></div>
+                </form>
+            </section>
+        </div>
 
         <!-- One program, read -->
-        <section v-if="open && !edit" class="app-setting-card" aria-labelledby="wkm-open">
-            <h2 id="wkm-open">{{ open.name }}</h2>
+        <section v-if="open && !edit" class="frame-card" aria-labelledby="wkm-open">
+            <div class="frame-card-head">
+                <span class="frame-mk sp-me" aria-hidden="true"><Icon name="file-text" size="sm" /></span>
+                <h2 id="wkm-open" tabindex="-1">{{ open.name }}</h2>
+                <Btn variant="ghost" size="sm" @click="open = null"><Icon name="x" size="sm" />{{ t('c_personal.wkm_close') }}</Btn>
+            </div>
             <p v-if="!open.own" class="muted">{{ t('c_personal.wkm_shared_by', { name: open.owner }) }}</p>
-            <p v-if="open.description">{{ open.description }}</p>
-            <div v-for="d in open.days" :key="d.id" class="stack">
-                <h3>{{ d.name }}</h3>
-                <ol class="ws-list">
-                    <li v-for="e in d.exercises" :key="e.id"><strong>{{ e.name }}</strong> · {{ plan(e) }}<span v-if="e.note" class="muted"> · {{ e.note }}</span></li>
-                </ol>
-                <Btn v-if="canChange" variant="secondary" :disabled="busy" @click="startDay(open.id, d.id)">{{ t('c_personal.wkm_start_day', { name: d.name }) }}</Btn>
+            <p v-if="open.description" class="me-prose">{{ open.description }}</p>
+            <div class="frame-grid">
+                <section v-for="d in open.days" :key="d.id" class="wkm-day" :aria-label="d.name">
+                    <h3>{{ d.name }}</h3>
+                    <ol class="frame-list">
+                        <li v-for="e in d.exercises" :key="e.id" class="frame-row">
+                            <span class="frame-row-main"><span class="frame-row-t">{{ e.name }}</span><span class="frame-row-s">{{ plan(e) }}<template v-if="e.note"> · {{ e.note }}</template></span></span>
+                        </li>
+                    </ol>
+                    <p v-if="!d.exercises.length" class="muted">{{ t('c_me_workouts.day_empty') }}</p>
+                    <div><Btn v-if="canChange" variant="primary" size="sm" :disabled="busy" @click="startDay(open.id, d.id)"><Icon name="play" size="sm" />{{ t('c_personal.wkm_start_day', { name: d.name }) }}</Btn></div>
+                </section>
             </div>
-            <div class="cluster">
-                <Btn v-if="open.own && canChange" variant="secondary" :disabled="busy" @click="editProgram">{{ t('c_personal.wkm_edit') }}</Btn>
-                <Btn variant="secondary" @click="open = null">{{ t('c_personal.wkm_close') }}</Btn>
+            <div class="frame-card-foot">
+                <Btn v-if="open.own && canChange" variant="secondary" :disabled="busy" @click="editProgram"><Icon name="sliders" size="sm" />{{ t('c_personal.wkm_edit') }}</Btn>
+                <WhoCanSee v-if="open.own && canChange" kind="program" :id="open.id" />
             </div>
-            <WhoCanSee v-if="open.own && canChange" kind="program" :id="open.id" />
         </section>
 
-        <!-- One program, written by hand -->
-        <section v-if="edit" class="app-setting-card" aria-labelledby="wkm-edit">
-            <h2 id="wkm-edit">{{ edit.id ? t('c_personal.wkm_edit_title') : t('c_personal.wkm_new_program') }}</h2>
-            <form class="stack" @submit.prevent="saveProgram">
-                <Field :label="t('c_personal.wkm_program_name')" required>
-                    <template #control="{ id }"><input :id="id" v-model="edit.name" class="field-input" maxlength="120" required></template>
-                </Field>
-                <Field :label="t('c_personal.wkm_program_description')">
-                    <template #control="{ id }"><textarea :id="id" v-model="edit.description" class="field-input" maxlength="600" rows="2" /></template>
-                </Field>
-                <fieldset v-for="(d, di) in edit.days" :key="di" class="stack">
-                    <legend>{{ t('c_personal.wkm_day_n', { n: di + 1 }) }}</legend>
-                    <Field :label="t('c_personal.wkm_day_name')">
-                        <template #control="{ id }"><input :id="id" v-model="d.name" class="field-input" maxlength="80"></template>
+        <!-- One program, written by hand: the days on one side, the program and its save on the other. -->
+        <section v-if="edit" class="frame-card" aria-labelledby="wkm-edit">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sliders" size="sm" /></span><h2 id="wkm-edit" tabindex="-1">{{ edit.id ? t('c_personal.wkm_edit_title') : t('c_personal.wkm_new_program') }}</h2></div>
+            <form class="wkm-editor" @submit.prevent="saveProgram">
+                <div class="wkm-editor-main">
+                    <fieldset v-for="(d, di) in edit.days" :key="di" class="wkm-day">
+                        <legend>{{ t('c_personal.wkm_day_n', { n: di + 1 }) }}</legend>
+                        <Field :label="t('c_personal.wkm_day_name')">
+                            <template #control="{ id }"><input :id="id" v-model="d.name" class="field-input" maxlength="80"></template>
+                        </Field>
+                        <ol class="wkm-ex-list">
+                            <li v-for="(e, ei) in d.exercises" :key="ei" class="wkm-ex">
+                                <p class="wkm-ex-head">{{ t('c_me_workouts.exercise_n', { n: ei + 1 }) }}<template v-if="e.name">: {{ e.name }}</template></p>
+                                <Field :label="t('c_personal.wkm_exercise')">
+                                    <template #control="{ id }"><input :id="id" v-model="e.name" class="field-input" list="wkm-exercise-names" maxlength="120" required @change="pickName(e)"></template>
+                                </Field>
+                                <div class="wkm-ex-nums">
+                                    <Field :label="t('c_personal.wkm_sets')">
+                                        <template #control="{ id }"><input :id="id" v-model="e.sets" type="number" min="1" max="20" inputmode="numeric" class="field-input" required></template>
+                                    </Field>
+                                    <Field :label="t('c_personal.wkm_reps')">
+                                        <template #control="{ id }"><input :id="id" v-model="e.reps" type="number" min="0" max="1000" inputmode="numeric" class="field-input"></template>
+                                    </Field>
+                                    <Field :label="t('c_personal.wkm_weight')">
+                                        <template #control="{ id }"><input :id="id" v-model="e.weight_kg" type="number" min="0" max="1000" step="0.5" inputmode="decimal" class="field-input"></template>
+                                    </Field>
+                                    <Field :label="t('c_personal.wkm_seconds')">
+                                        <template #control="{ id }"><input :id="id" v-model="e.seconds" type="number" min="0" max="86400" inputmode="numeric" class="field-input"></template>
+                                    </Field>
+                                    <Field :label="t('c_personal.wkm_rest')">
+                                        <template #control="{ id }"><input :id="id" v-model="e.rest_seconds" type="number" min="0" max="3600" inputmode="numeric" class="field-input"></template>
+                                    </Field>
+                                </div>
+                                <Field :label="t('c_personal.wkm_note')">
+                                    <template #control="{ id }"><input :id="id" v-model="e.note" class="field-input" maxlength="200"></template>
+                                </Field>
+                                <div class="frame-card-foot">
+                                    <Btn variant="secondary" size="sm" :disabled="ei === 0" :aria-label="t('c_personal.wkm_move_up_named', { name: e.name })" @click="move(d.exercises, ei, -1)"><Icon name="arrow-up" size="sm" />{{ t('c_personal.wkm_move_up') }}</Btn>
+                                    <Btn variant="secondary" size="sm" :disabled="ei === d.exercises.length - 1" :aria-label="t('c_personal.wkm_move_down_named', { name: e.name })" @click="move(d.exercises, ei, 1)"><Icon name="arrow-down" size="sm" />{{ t('c_personal.wkm_move_down') }}</Btn>
+                                    <Btn variant="ghost" size="sm" :aria-label="t('c_personal.wkm_remove_named', { name: e.name })" @click="dropExercise(d, ei)"><Icon name="x" size="sm" />{{ t('c_personal.wkm_remove') }}</Btn>
+                                </div>
+                            </li>
+                        </ol>
+                        <p v-if="!d.exercises.length" class="muted">{{ t('c_me_workouts.day_empty') }}</p>
+                        <div class="frame-card-foot">
+                            <Btn variant="secondary" size="sm" :disabled="d.exercises.length >= 30" @click="addExercise(d)"><Icon name="plus" size="sm" />{{ t('c_personal.wkm_add_exercise') }}</Btn>
+                            <Btn variant="ghost" size="sm" :disabled="edit.days.length <= 1" @click="dropDay(di)"><Icon name="x" size="sm" />{{ t('c_personal.wkm_remove_day') }}</Btn>
+                        </div>
+                    </fieldset>
+                </div>
+                <div class="wkm-editor-side" role="group" :aria-label="t('c_me_workouts.program_controls')">
+                    <Field :label="t('c_personal.wkm_program_name')" required>
+                        <template #control="{ id }"><input :id="id" v-model="edit.name" class="field-input" maxlength="120" required></template>
                     </Field>
-                    <div v-for="(e, ei) in d.exercises" :key="ei" class="cluster">
-                        <Field :label="t('c_personal.wkm_exercise')">
-                            <template #control="{ id }"><input :id="id" v-model="e.name" class="field-input" list="wkm-exercise-names" maxlength="120" required @change="pickName(e)"></template>
-                        </Field>
-                        <Field :label="t('c_personal.wkm_sets')">
-                            <template #control="{ id }"><input :id="id" v-model="e.sets" type="number" min="1" max="20" class="field-input" required></template>
-                        </Field>
-                        <Field :label="t('c_personal.wkm_reps')">
-                            <template #control="{ id }"><input :id="id" v-model="e.reps" type="number" min="0" max="1000" class="field-input"></template>
-                        </Field>
-                        <Field :label="t('c_personal.wkm_weight')">
-                            <template #control="{ id }"><input :id="id" v-model="e.weight_kg" type="number" min="0" max="1000" step="0.5" class="field-input"></template>
-                        </Field>
-                        <Field :label="t('c_personal.wkm_seconds')">
-                            <template #control="{ id }"><input :id="id" v-model="e.seconds" type="number" min="0" max="86400" class="field-input"></template>
-                        </Field>
-                        <Field :label="t('c_personal.wkm_rest')">
-                            <template #control="{ id }"><input :id="id" v-model="e.rest_seconds" type="number" min="0" max="3600" class="field-input"></template>
-                        </Field>
-                        <Field :label="t('c_personal.wkm_note')">
-                            <template #control="{ id }"><input :id="id" v-model="e.note" class="field-input" maxlength="200"></template>
-                        </Field>
-                        <Btn variant="secondary" :disabled="ei === 0" :aria-label="t('c_personal.wkm_move_up_named', { name: e.name })" @click="move(d.exercises, ei, -1)">{{ t('c_personal.wkm_move_up') }}</Btn>
-                        <Btn variant="secondary" :disabled="ei === d.exercises.length - 1" :aria-label="t('c_personal.wkm_move_down_named', { name: e.name })" @click="move(d.exercises, ei, 1)">{{ t('c_personal.wkm_move_down') }}</Btn>
-                        <Btn variant="secondary" :aria-label="t('c_personal.wkm_remove_named', { name: e.name })" @click="dropExercise(d, ei)">{{ t('c_personal.wkm_remove') }}</Btn>
-                    </div>
-                    <div class="cluster">
-                        <Btn variant="secondary" :disabled="d.exercises.length >= 30" @click="addExercise(d)">{{ t('c_personal.wkm_add_exercise') }}</Btn>
-                        <Btn variant="secondary" :disabled="edit.days.length <= 1" @click="dropDay(di)">{{ t('c_personal.wkm_remove_day') }}</Btn>
-                    </div>
-                </fieldset>
-                <div class="cluster">
-                    <Btn variant="secondary" :disabled="edit.days.length >= 14" @click="addDay">{{ t('c_personal.wkm_add_day') }}</Btn>
-                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.wkm_save') }}</Btn>
-                    <Btn variant="secondary" @click="edit = null">{{ t('c_personal.wkm_cancel') }}</Btn>
+                    <Field :label="t('c_personal.wkm_program_description')">
+                        <template #control="{ id }"><textarea :id="id" v-model="edit.description" class="field-input" maxlength="600" rows="3" /></template>
+                    </Field>
+                    <p class="frame-row-s">{{ t('c_personal.wkm_days_count', { n: edit.days.length }) }}</p>
+                    <Btn variant="secondary" :disabled="edit.days.length >= 14" @click="addDay"><Icon name="plus" size="sm" />{{ t('c_personal.wkm_add_day') }}</Btn>
+                    <Btn type="submit" variant="primary" :disabled="busy"><Icon name="check" size="sm" />{{ t('c_personal.wkm_save') }}</Btn>
+                    <Btn variant="ghost" @click="edit = null">{{ t('c_personal.wkm_cancel') }}</Btn>
                 </div>
             </form>
         </section>
 
-        <!-- History -->
-        <section class="app-setting-card" aria-labelledby="wkm-history">
-            <h2 id="wkm-history">{{ t('c_personal.wkm_history_title') }}</h2>
-            <p class="muted">{{ t('c_personal.wkm_history_private') }}</p>
-            <p v-if="!st.history.length" class="muted">{{ t('c_personal.wkm_history_none') }}</p>
-            <ul class="ws-list">
-                <li v-for="s in st.history" :key="s.id">
-                    <strong>{{ s.day_name }}</strong><span v-if="s.program_name" class="muted"> · {{ s.program_name }}</span>
-                    · {{ when(s.started_at) }} · {{ stateWord(s.state) }} · {{ t('c_personal.wkm_sets_count', { n: s.sets }) }}
-                    <div class="cluster">
-                        <Btn variant="secondary" :disabled="busy" @click="openSession(s.id)">{{ t('c_personal.wkm_open') }}</Btn>
-                        <Btn v-if="canChange" variant="danger" :disabled="busy" @click="deleteSession(s)">{{ t('c_personal.wkm_delete') }}</Btn>
-                    </div>
-                </li>
-            </ul>
-            <div v-if="past">
-                <h3>{{ past.day_name }} · {{ when(past.started_at) }}</h3>
-                <ol class="ws-list">
-                    <li v-for="s in past.sets" :key="s.id">
-                        {{ s.name }} · {{ t('c_personal.wkm_set_n', { n: s.set_number }) }}<span v-if="s.reps !== null"> · {{ t('c_personal.wkm_plan_reps', { n: s.reps }) }}</span><span v-if="s.weight_kg !== null"> · {{ t('c_personal.wkm_plan_kg', { n: s.weight_kg }) }}</span><span v-if="s.seconds !== null"> · {{ t('c_personal.wkm_plan_seconds', { n: s.seconds }) }}</span>
+        <div class="frame-grid">
+            <!-- History -->
+            <section class="frame-card" aria-labelledby="wkm-history">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="clock" size="sm" /></span><h2 id="wkm-history">{{ t('c_personal.wkm_history_title') }}</h2></div>
+                <p class="muted">{{ t('c_personal.wkm_history_private') }}</p>
+                <EmptyState v-if="!st.history.length" icon="clock" :title="t('c_personal.wkm_history_none')" :body="t('c_me_workouts.history_none_body')" />
+                <ul v-else class="frame-list">
+                    <li v-for="s in st.history" :key="s.id" class="frame-row wkm-wrap">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ s.day_name }}</span>
+                            <span class="frame-row-s"><template v-if="s.program_name">{{ s.program_name }} · </template>{{ when(s.started_at) }} · {{ t('c_personal.wkm_sets_count', { n: s.sets }) }}</span>
+                        </span>
+                        <span class="frame-row-end">
+                            <span class="frame-chip" :class="stateLook(s.state)[0]"><Icon :name="stateLook(s.state)[1]" size="sm" />{{ stateWord(s.state) }}</span>
+                            <Btn variant="secondary" size="sm" :disabled="busy" @click="openSession(s.id)">{{ t('c_personal.wkm_open') }}<span class="visually-hidden"> {{ s.day_name }}</span></Btn>
+                            <Btn v-if="canChange" variant="danger" size="sm" :disabled="busy" @click="deleteSession(s)">{{ t('c_personal.wkm_delete') }}<span class="visually-hidden"> {{ s.day_name }}</span></Btn>
+                        </span>
                     </li>
-                </ol>
-                <Btn variant="secondary" @click="past = null">{{ t('c_personal.wkm_close') }}</Btn>
-            </div>
-        </section>
+                </ul>
+                <div v-if="past" class="wkm-gap">
+                    <h3 id="wkm-past" tabindex="-1">{{ past.day_name }} · {{ when(past.started_at) }}</h3>
+                    <ol class="frame-list">
+                        <li v-for="s in past.sets" :key="s.id" class="frame-row">
+                            <span class="frame-row-main"><span class="frame-row-t">{{ s.name }}</span><span class="frame-row-s">{{ setText(s) }}</span></span>
+                        </li>
+                    </ol>
+                    <p v-if="!past.sets?.length" class="muted">{{ t('c_personal.wkm_no_sets') }}</p>
+                    <div class="frame-card-foot"><Btn variant="ghost" size="sm" @click="past = null"><Icon name="x" size="sm" />{{ t('c_personal.wkm_close') }}</Btn></div>
+                </div>
+            </section>
 
-        <!-- The exercise list -->
-        <section class="app-setting-card" aria-labelledby="wkm-library">
-            <h2 id="wkm-library">{{ t('c_personal.wkm_library_title') }}</h2>
-            <p class="muted">{{ t('c_personal.wkm_library_hint') }}</p>
-            <Field :label="t('c_personal.wkm_search')">
-                <template #control="{ id }"><input :id="id" v-model="q" type="search" class="field-input" maxlength="80"></template>
-            </Field>
-            <ul class="ws-list">
-                <li v-for="x in shown" :key="x.id">
-                    <strong>{{ x.name }}</strong><span v-if="x.own" class="muted"> · {{ t('c_personal.wkm_yours') }}</span>
-                    <div class="muted">{{ t('c_personal.wkm_muscles') }}: {{ x.muscles || t('c_personal.wkm_not_given') }} · {{ t('c_personal.wkm_equipment') }}: {{ x.equipment || t('c_personal.wkm_not_given') }} · {{ t(`c_personal.wkm_measure_${x.measure}`) }}</div>
-                    <p v-if="x.description">{{ x.description }}</p>
-                    <p v-if="safeLink(x.link)"><a :href="safeLink(x.link)" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">{{ t('c_personal.wkm_open_video') }}</a></p>
-                    <!-- Lane workout-mode (W-0630): the person's progress on this exercise. -->
-                    <p><a :href="`/workspace/workouts/exercises/${x.id}`">{{ t('c_personal.wkt_progress_link') }}</a></p>
-                    <form v-if="canChange" class="cluster" @submit.prevent="saveLink(x)">
-                        <Field :label="t('c_personal.wkm_link')" :hint="t('c_personal.wkm_link_hint')">
-                            <template #control="{ id, describedBy }"><input :id="id" type="url" class="field-input" maxlength="500" placeholder="https://"
-                                    :value="linkDraft[x.id] ?? (x.link || '')" :aria-describedby="describedBy" @input="linkDraft[x.id] = $event.target.value"></template>
-                        </Field>
-                        <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.wkm_save_link') }}</Btn>
-                        <Btn v-if="x.own" variant="danger" :disabled="busy" @click="dropOwn(x)">{{ t('c_personal.wkm_delete') }}</Btn>
-                    </form>
-                </li>
-            </ul>
-            <form v-if="canChange" class="stack" @submit.prevent="addOwn">
-                <h3>{{ t('c_personal.wkm_add_own') }}</h3>
+            <!-- The exercise list -->
+            <section class="frame-card" aria-labelledby="wkm-library">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="book-open" size="sm" /></span><h2 id="wkm-library">{{ t('c_personal.wkm_library_title') }}</h2></div>
+                <p class="muted">{{ t('c_personal.wkm_library_hint') }}</p>
+                <Field :label="t('c_personal.wkm_search')">
+                    <template #control="{ id }"><input :id="id" v-model="q" type="search" class="field-input" maxlength="80"></template>
+                </Field>
+                <EmptyState v-if="!shown.length" icon="search" :title="q ? t('c_me_workouts.search_none') : t('c_me_workouts.library_none')" :body="t('c_me_workouts.library_none_body')">
+                    <a v-if="canChange" href="#wkm-add-own" class="btn btn--ghost btn--sm">{{ t('c_personal.wkm_add_own') }}</a>
+                </EmptyState>
+                <ul v-else class="frame-list">
+                    <li v-for="x in shown" :key="x.id" class="frame-row wkm-wrap wkm-top">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ x.name }}</span>
+                            <span class="frame-row-s">{{ t('c_personal.wkm_muscles') }}: {{ x.muscles || t('c_personal.wkm_not_given') }} · {{ t('c_personal.wkm_equipment') }}: {{ x.equipment || t('c_personal.wkm_not_given') }} · {{ t(`c_personal.wkm_measure_${x.measure}`) }}</span>
+                            <span v-if="x.description" class="me-prose">{{ x.description }}</span>
+                            <form v-if="canChange && linkOpen[x.id]" class="me-form wkm-gap" @submit.prevent="saveLink(x).then(() => { linkOpen[x.id] = !!error; })">
+                                <Field :label="t('c_personal.wkm_link')" :hint="t('c_personal.wkm_link_hint')">
+                                    <template #control="{ id, describedBy }"><input :id="id" type="url" class="field-input" maxlength="500" placeholder="https://"
+                                            :value="linkDraft[x.id] ?? (x.link || '')" :aria-describedby="describedBy" @input="linkDraft[x.id] = $event.target.value"></template>
+                                </Field>
+                                <div class="frame-card-foot">
+                                    <Btn type="submit" variant="primary" size="sm" :disabled="busy">{{ t('c_personal.wkm_save_link') }}</Btn>
+                                    <Btn variant="ghost" size="sm" @click="linkOpen[x.id] = false">{{ t('c_personal.wkm_cancel') }}</Btn>
+                                </div>
+                            </form>
+                        </span>
+                        <span class="frame-row-end">
+                            <span v-if="x.own" class="frame-chip"><Icon name="user" size="sm" />{{ t('c_personal.wkm_yours') }}</span>
+                            <a v-if="safeLink(x.link)" class="btn btn--ghost btn--sm" :href="safeLink(x.link)" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><Icon name="external-link" size="sm" />{{ t('c_personal.wkm_open_video') }}<span class="visually-hidden"> {{ x.name }}</span></a>
+                            <!-- Lane workout-mode (W-0630): the person's progress on this exercise. -->
+                            <a class="btn btn--secondary btn--sm" :href="`/workspace/workouts/exercises/${x.id}`"><Icon name="bar-chart" size="sm" />{{ t('c_personal.wkt_progress_link') }}<span class="visually-hidden"> {{ x.name }}</span></a>
+                            <Btn v-if="canChange && !linkOpen[x.id]" variant="ghost" size="sm" @click="linkOpen[x.id] = true">{{ t('c_me_workouts.video_link') }}<span class="visually-hidden"> {{ x.name }}</span></Btn>
+                            <Btn v-if="x.own && canChange" variant="danger" size="sm" :disabled="busy" @click="dropOwn(x)">{{ t('c_personal.wkm_delete') }}<span class="visually-hidden"> {{ x.name }}</span></Btn>
+                        </span>
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <section v-if="canChange" class="frame-card" aria-labelledby="wkm-add-own">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="wkm-add-own">{{ t('c_personal.wkm_add_own') }}</h2></div>
+            <form class="me-form" @submit.prevent="addOwn">
                 <Field :label="t('c_personal.wkm_exercise_name')" required>
                     <template #control="{ id }"><input :id="id" v-model="newEx.name" class="field-input" maxlength="120" required></template>
                 </Field>
-                <Field :label="t('c_personal.wkm_muscles')">
-                    <template #control="{ id }"><input :id="id" v-model="newEx.muscles" class="field-input" maxlength="200"></template>
-                </Field>
-                <Field :label="t('c_personal.wkm_equipment')">
-                    <template #control="{ id }"><input :id="id" v-model="newEx.equipment" class="field-input" maxlength="120"></template>
-                </Field>
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.wkm_muscles')">
+                        <template #control="{ id }"><input :id="id" v-model="newEx.muscles" class="field-input" maxlength="200"></template>
+                    </Field>
+                    <Field :label="t('c_personal.wkm_equipment')">
+                        <template #control="{ id }"><input :id="id" v-model="newEx.equipment" class="field-input" maxlength="120"></template>
+                    </Field>
+                </div>
                 <Field :label="t('c_personal.wkm_measure')">
                     <template #control="{ id }"><select :id="id" v-model="newEx.measure" class="select">
                             <option value="reps">{{ t('c_personal.wkm_measure_reps') }}</option>
@@ -377,7 +445,7 @@ onMounted(load);
                 <Field :label="t('c_personal.wkm_description')">
                     <template #control="{ id }"><textarea :id="id" v-model="newEx.description" class="field-input" maxlength="600" rows="2" /></template>
                 </Field>
-                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.wkm_add') }}</Btn>
+                <div><Btn type="submit" variant="primary" :disabled="busy"><Icon name="plus" size="sm" />{{ t('c_personal.wkm_add') }}</Btn></div>
             </form>
         </section>
 
@@ -386,3 +454,25 @@ onMounted(load);
         </datalist>
     </MePage>
 </template>
+
+<style scoped>
+.wkm-msg { justify-self: start; }
+.muted { color: var(--gov-fg-muted); }
+.wkm-wrap { flex-wrap: wrap; }
+.wkm-top { align-items: flex-start; }
+.wkm-gap { margin-block-start: var(--space-4); }
+.wkm-day { display: grid; gap: var(--space-2); align-content: start; min-inline-size: 0; border: 1px solid var(--gov-border); border-radius: var(--radius-lg); padding: var(--space-3); margin: 0; }
+.wkm-day h3, .wkm-day legend { margin: 0; font-size: var(--text-lg); font-weight: 600; overflow-wrap: anywhere; }
+/* The editor: the days being written, and beside them the program and its save. One column on a phone. */
+.wkm-editor { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); align-items: start; }
+.wkm-editor-main { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.wkm-editor-side { display: grid; gap: var(--space-3); position: sticky; inset-block-start: var(--space-4); padding: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface-2, var(--gov-surface)); }
+.wkm-ex-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.wkm-ex { display: grid; gap: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--gov-border); }
+.wkm-ex-head { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.wkm-ex-nums { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); }
+@media (max-width: 52rem) {
+  .wkm-editor { grid-template-columns: minmax(0, 1fr); }
+  .wkm-editor-side { position: static; }
+}
+</style>

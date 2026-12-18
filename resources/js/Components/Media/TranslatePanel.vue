@@ -12,13 +12,15 @@ import { onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { languageName } from '@/lib/messageLanguage.js';
 
 // refresh: the count of finished jobs of the project. A new finished job reads the list again.
 const props = defineProps({ projectId: { type: String, required: true }, active: { type: Boolean, default: true }, refresh: { type: Number, default: 0 } });
 const emit = defineEmits(['queued']);
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const st = ref(null); // { sources, translations, can_manage, has_model, owner_kind }
 const busy = ref(false), error = ref(''), notice = ref('');
 const fileInput = ref(null);
@@ -74,8 +76,8 @@ defineExpose({ load });
 </script>
 
 <template>
-    <section class="app-setting-card" aria-labelledby="ttr-title">
-        <h3 id="ttr-title">{{ t('c_personal.ttr_title') }}</h3>
+    <section class="frame-card" aria-labelledby="ttr-title">
+        <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="languages" size="sm" /></span><h2 id="ttr-title">{{ t('c_personal.ttr_title') }}</h2></div>
         <p class="muted">{{ t('c_personal.ttr_intro') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -83,7 +85,7 @@ defineExpose({ load });
             <p v-if="st.can_manage && !st.has_model" role="status" class="settings-notice">{{ st.owner_kind === 'organization' ? t('c_personal.ttr_no_model_org') : t('c_personal.ttr_no_model') }}</p>
 
             <div v-if="st.can_manage && active" class="stack">
-                <h4>{{ t('c_personal.ttr_add_title') }}</h4>
+                <h3>{{ t('c_personal.ttr_add_title') }}</h3>
                 <Field :label="t('c_personal.ttr_file')" :hint="t('c_personal.ttr_file_hint')">
                     <template #control="{ id, describedBy }">
                         <input :id="id" ref="fileInput" type="file" accept=".srt,.vtt,.txt,text/plain,text/vtt" :aria-describedby="describedBy">
@@ -98,11 +100,11 @@ defineExpose({ load });
             </div>
 
             <div v-if="st.can_manage && active && st.sources.length" class="stack">
-                <h4>{{ t('c_personal.ttr_start_title') }}</h4>
+                <h3>{{ t('c_personal.ttr_start_title') }}</h3>
                 <Field :label="t('c_personal.ttr_source')">
                     <template #control="{ id, describedBy }">
                         <select :id="id" v-model="form.item_id" class="field-input" :aria-describedby="describedBy">
-                            <option v-for="s in st.sources" :key="s.id" :value="s.id">{{ s.lang ? `${s.name} (${s.lang})` : s.name }}</option>
+                            <option v-for="s in st.sources" :key="s.id" :value="s.id">{{ s.lang ? `${s.name} (${languageName(s.lang, locale)})` : s.name }}</option>
                         </select>
                     </template>
                 </Field>
@@ -122,12 +124,12 @@ defineExpose({ load });
                 </div>
             </div>
 
-            <h4>{{ t('c_personal.ttr_list_title') }}</h4>
+            <h3>{{ t('c_personal.ttr_list_title') }}</h3>
             <p v-if="!st.translations.length" class="muted">{{ t('c_personal.ttr_none') }}</p>
             <ul v-else>
                 <li v-for="tr in st.translations" :key="tr.id">
                     <Link :href="`${base()}/translations/${tr.id}`">{{ tr.name }}</Link>
-                    <span v-if="tr.lang" class="settings-pill">{{ tr.lang }}</span>
+                    <span v-if="tr.lang" class="frame-chip"><Icon name="languages" size="sm" />{{ languageName(tr.lang, locale) }}</span>
                     <span class="settings-pill">{{ tr.review === 'reviewed' ? t('c_personal.ttr_reviewed') : t('c_personal.ttr_machine') }}</span>
                     <span v-if="tr.flags" class="muted"> {{ t('c_personal.ttr_flag_count', { n: tr.flags }) }}</span>
                 </li>

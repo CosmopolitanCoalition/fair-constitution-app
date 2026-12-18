@@ -4,6 +4,9 @@
  * A reply is held first. It is sent only when the person presses Send. The lower half sets up the
  * channels: the mail account that is already connected, and a telephone service named by a stored
  * credential. A credential is chosen by its name. Its secret is never on this page.
+ *
+ * Lane R1 (redesign): the threads and the open thread side by side on a wide screen, one column
+ * on a phone; every state in a chip with an icon and a word.
  */
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -12,6 +15,8 @@ import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import PhoneNumbers from '@/Components/Outside/PhoneNumbers.vue';
 
 const props = defineProps({ threads: Array, channels: Array, credentials: Array, accounts: Array, choices: Object, phone: Object });
@@ -63,140 +68,190 @@ onMounted(() => {
 });
 const addMail = () => call('/channels', 'POST', { kind: 'email', account: mail.value.account }, t('c_personal.olc_channel_saved'));
 const savePhone = () => call('/channels', 'POST', { kind: 'telephone', ...phone.value, signing_secret_id: phone.value.signing_secret_id || null }, t('c_personal.olc_channel_saved')).then(j => { if (j) phone.value = blankPhone(); });
-const editPhone = c => { phone.value = { id: c.id, label: c.label, secret_id: c.secret_id || '', signing_secret_id: c.signing_secret_id || '', config: { ...c.settings } }; };
+const editPhone = c => {
+    phone.value = { id: c.id, label: c.label, secret_id: c.secret_id || '', signing_secret_id: c.signing_secret_id || '', config: { ...c.settings } };
+    document.getElementById('olc-phone')?.scrollIntoView?.({ block: 'start' });
+};
 const remove = c => call(`/channels/${c.id}`, 'DELETE', null, t('c_personal.olc_channel_removed'));
 const when = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getTime()) ? localeFmt.dateTime(d) : ''; };
 const who = th => th.name || th.address;
 const hasKind = kind => state.value.channels.some(c => c.kind === kind && c.enabled);
 const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
+const kindIcon = kind => (kind === 'telephone' ? 'phone' : 'mail');
+// The look of a message state: a chip class and an icon. The word comes from the catalogue.
+const STATUS_LOOK = {
+    pending: ['warn', 'clock'], failed: ['warn', 'alert-triangle'], needs_service: ['warn', 'alert-triangle'],
+    sent: ['ok', 'check'], approved: ['info', 'check'], rejected: ['muted', 'x'], received: ['muted', 'mail'],
+};
+const statusChip = s => `frame-chip--${(STATUS_LOOK[s] || ['muted'])[0]}`;
+const statusIcon = s => (STATUS_LOOK[s] || ['muted', 'info'])[1];
+const channelReady = c => c.state === 'ready';
 </script>
 
 <template>
-    <MePage settings :title="t('c_personal.olc_title')">
+    <MePage page="outside" :title="t('c_personal.olc_title')">
         <template #intro>{{ t('c_personal.olc_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <template #actions>
+            <a href="#olc-channels" class="btn btn--ghost btn--sm"><Icon name="gear" size="sm" />{{ t('c_personal.olc_channels') }}</a>
+        </template>
 
-        <section class="app-setting-card" aria-labelledby="olc-threads">
-            <h3 id="olc-threads">{{ t('c_personal.olc_threads') }}</h3>
-            <p v-if="!state.threads.length" class="muted">{{ t('c_personal.olc_none') }}</p>
-            <ul class="settings-list">
-                <li v-for="th in state.threads" :key="th.id" class="cluster" style="justify-content: space-between">
-                    <span>
-                        <Btn variant="secondary" :disabled="busy" :aria-current="open?.thread?.id === th.id ? 'true' : undefined" @click="show(th)">{{ who(th) }}</Btn>
-                        <span class="settings-pill">{{ t(`c_personal.olc_kind_${th.kind}`) }}</span>
-                        <span v-if="th.contact_id" class="muted"> · {{ t('c_personal.olc_in_contacts') }}</span>
-                        <span v-if="th.unread" class="settings-pill">{{ t('c_personal.olc_unread', { n: th.unread }) }}</span>
-                        <span v-if="th.waiting" class="settings-pill">{{ t('c_personal.olc_waiting', { n: th.waiting }) }}</span>
-                    </span>
-                    <span class="muted">{{ th.last_preview }} <span v-if="th.last_at">· {{ when(th.last_at) }}</span></span>
-                </li>
-            </ul>
-        </section>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok olc-note"><Icon name="check" size="sm" />{{ notice }}</p>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
 
-        <section v-if="open" class="app-setting-card" aria-labelledby="olc-open">
-            <h3 id="olc-open">{{ who(open.thread) }} <span class="muted">{{ open.thread.address }}</span></h3>
-            <p v-if="open.thread.contact_id"><a href="/workspace/contacts">{{ t('c_personal.olc_open_contact') }}</a></p>
-            <p v-else class="muted">{{ t('c_personal.olc_no_contact') }}</p>
-            <ul class="settings-list">
-                <li v-for="m in open.messages" :key="m.id" :class="m.direction === 'out' ? 'olc-out' : ''">
-                    <span class="muted">{{ m.direction === 'out' ? t('c_personal.olc_you') : who(open.thread) }} · {{ when(m.created_at) }}</span>
-                    <template v-if="m.kind === 'call'">
-                        <p>{{ callText(m) }}</p>
-                        <p v-if="m.status === 'voicemail'"><audio controls preload="none" :src="`/outside/phone/voicemail/${m.id}`" :aria-label="t('c_personal.twl_voicemail_play')"></audio></p>
-                    </template>
-                    <template v-else>
-                        <p v-if="m.subject"><strong>{{ m.subject }}</strong></p>
-                        <p class="olc-body">{{ m.body }}</p>
-                        <p v-if="m.direction === 'out'" class="cluster">
-                            <span class="settings-pill">{{ t(`c_personal.olc_status_${m.status}`) }}</span>
-                            <span v-if="m.error" class="muted">{{ m.error }}</span>
-                            <template v-if="m.status === 'pending' || m.status === 'failed'">
-                                <Btn variant="primary" :disabled="busy" @click="send(m)">{{ m.status === 'failed' ? t('c_personal.olc_send_again') : t('c_personal.olc_send') }}</Btn>
-                                <Btn variant="ghost" :disabled="busy" @click="discard(m)">{{ t('c_personal.olc_discard') }}</Btn>
-                            </template>
-                        </p>
-                    </template>
-                </li>
-            </ul>
-            <form @submit.prevent="hold">
-                <Field :label="t('c_personal.olc_reply')">
-                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="reply" required maxlength="5000" rows="3"></textarea></template>
-                </Field>
-                <p class="muted">{{ t('c_personal.olc_reply_note') }}</p>
-                <div class="cluster">
-                    <Btn type="submit" variant="primary" :disabled="busy || !hasKind(open.thread.kind)">{{ t('c_personal.olc_hold') }}</Btn>
-                    <Btn v-if="openIsPhone" variant="secondary" :disabled="busy" @click="ring">{{ t('c_personal.olc_call') }}</Btn>
-                </div>
-                <p v-if="!hasKind(open.thread.kind)" class="muted">{{ t('c_personal.olc_need_channel') }}</p>
-            </form>
-        </section>
-
-        <section class="app-setting-card" aria-labelledby="olc-channels">
-            <h3 id="olc-channels">{{ t('c_personal.olc_channels') }}</h3>
-            <p class="muted">{{ t('c_personal.olc_channels_note') }}</p>
-            <ul class="settings-list">
-                <li v-for="c in state.channels" :key="c.id">
-                    <div class="cluster" style="justify-content: space-between">
-                        <span><strong>{{ c.label }}</strong> <span class="settings-pill">{{ t(`c_personal.olc_kind_${c.kind}`) }}</span> <span class="muted">{{ t(`c_personal.olc_state_${c.state}`) }}</span></span>
-                        <span class="cluster">
-                            <a v-if="isTwilio(c)" class="btn btn--secondary" href="#twl-phone">{{ t('c_personal.olc_change') }}</a>
-                            <Btn v-else-if="c.kind === 'telephone'" variant="secondary" :disabled="busy" @click="editPhone(c)">{{ t('c_personal.olc_change') }}</Btn>
-                            <Btn variant="ghost" :disabled="busy" @click="remove(c)">{{ t('c_personal.olc_remove') }}</Btn>
+        <div class="olc-layout" :class="{ 'olc-layout--open': open }">
+            <section class="frame-card" aria-labelledby="olc-threads">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="message-square" size="sm" /></span><h2 id="olc-threads">{{ t('c_personal.olc_threads') }}</h2></div>
+                <EmptyState v-if="!state.threads.length" icon="message-square" :title="t('c_me_posts.olc_none_t')" :body="t('c_personal.olc_none')">
+                    <a href="#olc-channels" class="btn btn--ghost btn--sm">{{ t('c_personal.olc_channels') }}</a>
+                </EmptyState>
+                <ul v-else class="frame-list">
+                    <li v-for="th in state.threads" :key="th.id" class="frame-row olc-row">
+                        <Btn variant="row" class="olc-open" :disabled="busy" :aria-current="open?.thread?.id === th.id ? 'true' : undefined" @click="show(th)">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ who(th) }}</span>
+                                <span v-if="th.last_preview || th.last_at" class="frame-row-s">{{ th.last_preview }}<template v-if="th.last_preview && th.last_at"> · </template>{{ th.last_at ? when(th.last_at) : '' }}</span>
+                            </span>
+                        </Btn>
+                        <span class="frame-row-end">
+                            <span class="frame-chip frame-chip--muted"><Icon :name="kindIcon(th.kind)" size="sm" />{{ t(`c_personal.olc_kind_${th.kind}`) }}</span>
+                            <span v-if="th.contact_id" class="frame-chip frame-chip--muted"><Icon name="user" size="sm" />{{ t('c_personal.olc_in_contacts') }}</span>
+                            <span v-if="th.unread" class="frame-chip frame-chip--info"><Icon name="bell" size="sm" />{{ t('c_personal.olc_unread', { n: th.unread }) }}</span>
+                            <span v-if="th.waiting" class="frame-chip frame-chip--warn"><Icon name="clock" size="sm" />{{ t('c_personal.olc_waiting', { n: th.waiting }) }}</span>
                         </span>
-                    </div>
-                    <p v-if="c.credential" class="muted">{{ t('c_personal.olc_uses_credential', { name: c.credential }) }}</p>
-                    <Field v-if="c.hook_url" :label="t('c_personal.olc_hook')">
-                        <template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="c.hook_url" @focus="$event.target.select()"></template>
+                    </li>
+                </ul>
+            </section>
+
+            <section v-if="open" class="frame-card" aria-labelledby="olc-open" aria-live="polite">
+                <div class="frame-card-head">
+                    <span class="frame-mk sp-me" aria-hidden="true"><Icon :name="kindIcon(open.thread.kind)" size="sm" /></span>
+                    <h2 id="olc-open">{{ who(open.thread) }}</h2>
+                </div>
+                <p class="muted">{{ open.thread.address }}
+                    <template v-if="open.thread.contact_id"> · <a href="/workspace/contacts">{{ t('c_personal.olc_open_contact') }}</a></template>
+                    <template v-else> · {{ t('c_personal.olc_no_contact') }}</template>
+                </p>
+                <ul class="frame-list">
+                    <li v-for="m in open.messages" :key="m.id" class="frame-row olc-msg" :class="{ 'olc-msg--out': m.direction === 'out' }">
+                        <span class="frame-row-main">
+                            <span class="frame-row-s">{{ m.direction === 'out' ? t('c_personal.olc_you') : who(open.thread) }} · {{ when(m.created_at) }}</span>
+                            <template v-if="m.kind === 'call'">
+                                <span>{{ callText(m) }}</span>
+                                <audio v-if="m.status === 'voicemail'" controls preload="none" :src="`/outside/phone/voicemail/${m.id}`" :aria-label="t('c_personal.twl_voicemail_play')"></audio>
+                            </template>
+                            <template v-else>
+                                <span v-if="m.subject" class="frame-row-t">{{ m.subject }}</span>
+                                <span class="me-prose">{{ m.body }}</span>
+                                <span v-if="m.error" class="frame-row-s">{{ m.error }}</span>
+                            </template>
+                        </span>
+                        <span v-if="m.kind !== 'call' && m.direction === 'out'" class="frame-row-end">
+                            <span class="frame-chip" :class="statusChip(m.status)"><Icon :name="statusIcon(m.status)" size="sm" />{{ t(`c_personal.olc_status_${m.status}`) }}</span>
+                            <template v-if="m.status === 'pending' || m.status === 'failed'">
+                                <Btn variant="primary" size="sm" :disabled="busy" @click="send(m)">{{ m.status === 'failed' ? t('c_personal.olc_send_again') : t('c_personal.olc_send') }}</Btn>
+                                <Btn variant="ghost" size="sm" :disabled="busy" @click="discard(m)">{{ t('c_personal.olc_discard') }}</Btn>
+                            </template>
+                        </span>
+                    </li>
+                </ul>
+                <form class="me-form olc-reply" @submit.prevent="hold">
+                    <Field :label="t('c_personal.olc_reply')" :hint="t('c_personal.olc_reply_note')">
+                        <template #control="{ id, describedBy }"><textarea :id="id" class="field-input" v-model="reply" required maxlength="5000" rows="3" :aria-describedby="describedBy"></textarea></template>
                     </Field>
-                    <p v-if="c.hook_url" class="muted">{{ t('c_personal.olc_hook_note') }}</p>
+                    <p v-if="!hasKind(open.thread.kind)" class="muted">{{ t('c_personal.olc_need_channel') }} <a href="#olc-channels">{{ t('c_personal.olc_channels') }}</a></p>
+                    <div class="frame-card-foot">
+                        <Btn type="submit" variant="primary" :disabled="busy || !hasKind(open.thread.kind)">{{ t('c_personal.olc_hold') }}</Btn>
+                        <Btn v-if="openIsPhone" variant="secondary" :disabled="busy" @click="ring"><Icon name="phone" size="sm" />{{ t('c_personal.olc_call') }}</Btn>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <section class="frame-card" aria-labelledby="olc-channels">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="gear" size="sm" /></span><h2 id="olc-channels">{{ t('c_personal.olc_channels') }}</h2></div>
+            <p class="muted">{{ t('c_personal.olc_channels_note') }}</p>
+            <EmptyState v-if="!state.channels.length" icon="mail" :title="t('c_me_posts.olc_channels_none_t')" :body="t('c_me_posts.olc_channels_none_b')" />
+            <ul v-else class="frame-list">
+                <li v-for="c in state.channels" :key="c.id" class="frame-row olc-chan">
+                    <div class="frame-row-main">
+                        <span class="frame-row-t">{{ c.label }}</span>
+                        <span v-if="c.credential" class="frame-row-s">{{ t('c_personal.olc_uses_credential', { name: c.credential }) }}</span>
+                        <Field v-if="c.hook_url" :label="t('c_personal.olc_hook')" :hint="t('c_personal.olc_hook_note')">
+                            <template #control="{ id, describedBy }"><input :id="id" class="field-input" type="text" readonly :value="c.hook_url" :aria-describedby="describedBy" @focus="$event.target.select()"></template>
+                        </Field>
+                    </div>
+                    <span class="frame-row-end">
+                        <span class="frame-chip frame-chip--muted"><Icon :name="kindIcon(c.kind)" size="sm" />{{ t(`c_personal.olc_kind_${c.kind}`) }}</span>
+                        <span class="frame-chip" :class="channelReady(c) ? 'frame-chip--ok' : 'frame-chip--warn'"><Icon :name="channelReady(c) ? 'check' : 'alert-triangle'" size="sm" />{{ t(`c_personal.olc_state_${c.state}`) }}</span>
+                        <a v-if="isTwilio(c)" class="btn btn--secondary btn--sm" href="#twl-title">{{ t('c_personal.olc_change') }}</a>
+                        <Btn v-else-if="c.kind === 'telephone'" variant="secondary" size="sm" :disabled="busy" @click="editPhone(c)">{{ t('c_personal.olc_change') }}</Btn>
+                        <Btn variant="ghost" size="sm" :disabled="busy" @click="remove(c)">{{ t('c_personal.olc_remove') }}</Btn>
+                    </span>
                 </li>
             </ul>
+        </section>
 
-            <form @submit.prevent="addMail">
-                <h4>{{ t('c_personal.olc_add_mail') }}</h4>
-                <p v-if="!state.accounts.length" class="muted">{{ t('c_personal.olc_no_account') }} <a href="/connections/services">{{ t('c_personal.svc_goto') }}</a></p>
-                <template v-else>
+        <div class="frame-grid">
+            <section class="frame-card" aria-labelledby="olc-mail">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="mail" size="sm" /></span><h2 id="olc-mail">{{ t('c_personal.olc_add_mail') }}</h2></div>
+                <EmptyState v-if="!state.accounts.length" icon="mail" :title="t('c_personal.olc_no_account')" :body="t('c_me_posts.olc_no_account_b')">
+                    <a href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_personal.svc_goto') }}</a>
+                </EmptyState>
+                <form v-else class="me-form" @submit.prevent="addMail">
                     <p class="muted">{{ t('c_personal.olc_mail_note') }}</p>
                     <Field :label="t('c_personal.olc_account')">
                         <template #control="{ id }"><select :id="id" class="select" v-model="mail.account" required><option value="" disabled>{{ t('c_personal.olc_choose') }}</option><option v-for="a in state.accounts" :key="a" :value="a">{{ a }}</option></select></template>
                     </Field>
-                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.olc_add') }}</Btn>
-                </template>
-            </form>
+                    <div><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.olc_add') }}</Btn></div>
+                </form>
+            </section>
 
-            <form @submit.prevent="savePhone">
-                <h4>{{ phone.id ? t('c_personal.olc_change_phone') : t('c_personal.olc_add_phone') }}</h4>
-                <p class="muted">{{ t('c_personal.olc_phone_note') }} <a href="/connections">{{ t('c_personal.olc_goto_credentials') }}</a></p>
-                <p class="muted">{{ t('c_personal.twl_use_twilio') }} <a href="#twl-phone">{{ t('c_personal.twl_title') }}</a></p>
+            <!-- Lane twilio-calls (W-0622): Twilio numbers, call rules, recent calls and voicemail. -->
+            <section class="frame-card" aria-labelledby="twl-title">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="phone" size="sm" /></span><h2 id="twl-title">{{ t('c_personal.twl_title') }}</h2></div>
+                <PhoneNumbers :phone="props.phone || {}" @changed="reload" />
+            </section>
+        </div>
+
+        <section id="olc-phone" class="frame-card" aria-labelledby="olc-phone-h">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="phone" size="sm" /></span><h2 id="olc-phone-h">{{ phone.id ? t('c_personal.olc_change_phone') : t('c_personal.olc_add_phone') }}</h2></div>
+            <p class="muted">{{ t('c_personal.olc_phone_note') }} <a href="/connections">{{ t('c_personal.olc_goto_credentials') }}</a></p>
+            <p class="muted">{{ t('c_personal.twl_use_twilio') }} <a href="#twl-title">{{ t('c_personal.twl_title') }}</a></p>
+            <form class="me-form" @submit.prevent="savePhone">
                 <Field :label="t('c_personal.olc_f_provider')">
                     <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.provider" type="text" maxlength="60" autocomplete="off"></template>
                 </Field>
                 <Field :label="t('c_personal.olc_f_send_url')">
                     <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.send_url" type="url" required maxlength="300" autocomplete="off"></template>
                 </Field>
-                <Field :label="t('c_personal.olc_f_from')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.from_number" type="tel" required maxlength="20" placeholder="+15555550100" autocomplete="off"></template>
-                </Field>
-                <Field :label="t('c_personal.olc_f_credential')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="phone.secret_id" required><option value="" disabled>{{ t('c_personal.olc_choose') }}</option><option v-for="c in state.credentials" :key="c.id" :value="c.id">{{ c.name }} · {{ c.owner }}</option></select></template>
-                </Field>
-                <Field :label="t('c_personal.olc_f_auth')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="phone.config.auth"><option v-for="a in choices?.auth || []" :key="a" :value="a">{{ t(`c_personal.olc_auth_${a}`) }}</option></select></template>
-                </Field>
-                <Field v-if="phone.config.auth === 'basic'" :label="t('c_personal.olc_f_auth_user')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.auth_user" type="text" maxlength="120" autocomplete="off"></template>
-                </Field>
-                <Field v-if="phone.config.auth === 'header'" :label="t('c_personal.olc_f_auth_header')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.auth_header" type="text" maxlength="60" autocomplete="off"></template>
-                </Field>
-                <Field :label="t('c_personal.olc_f_scheme')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="phone.config.sig_scheme"><option v-for="s in choices?.schemes || []" :key="s" :value="s">{{ t(`c_personal.olc_scheme_${s}`) }}</option></select></template>
-                </Field>
-                <Field :label="t('c_personal.olc_f_sig_header')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.sig_header" type="text" maxlength="60" autocomplete="off"></template>
-                </Field>
-                <p><Btn variant="ghost" :aria-expanded="more" @click="more = !more">{{ t('c_personal.olc_more') }}</Btn></p>
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.olc_f_from')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.from_number" type="tel" required maxlength="20" placeholder="+15555550100" autocomplete="off"></template>
+                    </Field>
+                    <Field :label="t('c_personal.olc_f_credential')">
+                        <template #control="{ id }"><select :id="id" class="select" v-model="phone.secret_id" required><option value="" disabled>{{ t('c_personal.olc_choose') }}</option><option v-for="c in state.credentials" :key="c.id" :value="c.id">{{ c.name }} · {{ c.owner }}</option></select></template>
+                    </Field>
+                </div>
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.olc_f_auth')">
+                        <template #control="{ id }"><select :id="id" class="select" v-model="phone.config.auth"><option v-for="a in choices?.auth || []" :key="a" :value="a">{{ t(`c_personal.olc_auth_${a}`) }}</option></select></template>
+                    </Field>
+                    <Field v-if="phone.config.auth === 'basic'" :label="t('c_personal.olc_f_auth_user')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.auth_user" type="text" maxlength="120" autocomplete="off"></template>
+                    </Field>
+                    <Field v-if="phone.config.auth === 'header'" :label="t('c_personal.olc_f_auth_header')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.auth_header" type="text" maxlength="60" autocomplete="off"></template>
+                    </Field>
+                </div>
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.olc_f_scheme')">
+                        <template #control="{ id }"><select :id="id" class="select" v-model="phone.config.sig_scheme"><option v-for="s in choices?.schemes || []" :key="s" :value="s">{{ t(`c_personal.olc_scheme_${s}`) }}</option></select></template>
+                    </Field>
+                    <Field :label="t('c_personal.olc_f_sig_header')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.sig_header" type="text" maxlength="60" autocomplete="off"></template>
+                    </Field>
+                </div>
+                <div><Btn variant="ghost" :aria-expanded="more" @click="more = !more"><Icon :name="more ? 'chevron-down' : 'chevron-right'" size="sm" />{{ t('c_personal.olc_more') }}</Btn></div>
                 <template v-if="more">
                     <p class="muted">{{ t('c_personal.olc_more_note') }}</p>
                     <Field :label="t('c_personal.olc_f_label')">
@@ -205,50 +260,59 @@ const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
                     <Field :label="t('c_personal.olc_f_signing')">
                         <template #control="{ id }"><select :id="id" class="select" v-model="phone.signing_secret_id"><option value="">{{ t('c_personal.olc_same_credential') }}</option><option v-for="c in state.credentials" :key="c.id" :value="c.id">{{ c.name }} · {{ c.owner }}</option></select></template>
                     </Field>
-                    <Field :label="t('c_personal.olc_f_sig_prefix')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.sig_prefix" type="text" maxlength="20" autocomplete="off"></template>
-                    </Field>
-                    <Field :label="t('c_personal.olc_f_format')">
-                        <template #control="{ id }"><select :id="id" class="select" v-model="phone.config.format"><option v-for="f in choices?.formats || []" :key="f" :value="f">{{ t(`c_personal.olc_format_${f}`) }}</option></select></template>
-                    </Field>
-                    <Field :label="t('c_personal.olc_f_to_field')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.to_field" type="text" maxlength="60" autocomplete="off"></template>
-                    </Field>
-                    <Field :label="t('c_personal.olc_f_from_field')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.from_field" type="text" maxlength="60" autocomplete="off"></template>
-                    </Field>
-                    <Field :label="t('c_personal.olc_f_text_field')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.text_field" type="text" maxlength="60" autocomplete="off"></template>
-                    </Field>
-                    <Field :label="t('c_personal.olc_f_in_from')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_from" type="text" maxlength="60" autocomplete="off"></template>
-                    </Field>
-                    <Field :label="t('c_personal.olc_f_in_text')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_text" type="text" maxlength="60" autocomplete="off"></template>
-                    </Field>
-                    <Field :label="t('c_personal.olc_f_in_id')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_id" type="text" maxlength="60" autocomplete="off"></template>
-                    </Field>
-                    <Field :label="t('c_personal.olc_f_in_name')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_name" type="text" maxlength="60" autocomplete="off"></template>
-                    </Field>
+                    <div class="me-form-pair">
+                        <Field :label="t('c_personal.olc_f_sig_prefix')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.sig_prefix" type="text" maxlength="20" autocomplete="off"></template>
+                        </Field>
+                        <Field :label="t('c_personal.olc_f_format')">
+                            <template #control="{ id }"><select :id="id" class="select" v-model="phone.config.format"><option v-for="f in choices?.formats || []" :key="f" :value="f">{{ t(`c_personal.olc_format_${f}`) }}</option></select></template>
+                        </Field>
+                    </div>
+                    <div class="me-form-pair">
+                        <Field :label="t('c_personal.olc_f_to_field')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.to_field" type="text" maxlength="60" autocomplete="off"></template>
+                        </Field>
+                        <Field :label="t('c_personal.olc_f_from_field')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.from_field" type="text" maxlength="60" autocomplete="off"></template>
+                        </Field>
+                        <Field :label="t('c_personal.olc_f_text_field')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.text_field" type="text" maxlength="60" autocomplete="off"></template>
+                        </Field>
+                    </div>
+                    <div class="me-form-pair">
+                        <Field :label="t('c_personal.olc_f_in_from')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_from" type="text" maxlength="60" autocomplete="off"></template>
+                        </Field>
+                        <Field :label="t('c_personal.olc_f_in_text')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_text" type="text" maxlength="60" autocomplete="off"></template>
+                        </Field>
+                        <Field :label="t('c_personal.olc_f_in_id')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_id" type="text" maxlength="60" autocomplete="off"></template>
+                        </Field>
+                        <Field :label="t('c_personal.olc_f_in_name')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_name" type="text" maxlength="60" autocomplete="off"></template>
+                        </Field>
+                    </div>
                 </template>
-                <div class="cluster">
+                <div class="frame-card-foot">
                     <Btn type="submit" variant="primary" :disabled="busy">{{ phone.id ? t('c_personal.olc_save') : t('c_personal.olc_add') }}</Btn>
                     <Btn v-if="phone.id" variant="ghost" @click="phone = blankPhone()">{{ t('c_personal.olc_cancel') }}</Btn>
                 </div>
             </form>
         </section>
-
-        <!-- Lane twilio-calls (W-0622): Twilio numbers, call rules, recent calls and voicemail. -->
-        <section class="app-setting-card" aria-labelledby="twl-title">
-            <h3 id="twl-title">{{ t('c_personal.twl_title') }}</h3>
-            <PhoneNumbers :phone="props.phone || {}" @changed="reload" />
-        </section>
     </MePage>
 </template>
 
 <style scoped>
-.olc-out { text-align: end; }
-.olc-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+:deep(.muted) { color: var(--gov-fg-muted); }
+.olc-note { justify-self: start; }
+.olc-layout { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 64rem) { .olc-layout--open { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+.olc-row, .olc-msg, .olc-chan { flex-wrap: wrap; align-items: flex-start; }
+.olc-open { flex: 1 1 16rem; min-inline-size: 0; display: flex; text-align: start; min-block-size: var(--frame-target, 2.75rem); }
+.olc-open[aria-current] .frame-row-t { text-decoration: underline; }
+.olc-chan .frame-row-main { flex: 1 1 16rem; gap: var(--space-2); }
+.olc-msg .frame-row-main { flex: 1 1 16rem; gap: var(--space-1); }
+.olc-msg--out { padding-inline-start: var(--space-4); border-inline-start: 3px solid var(--gov-border); }
+.olc-reply { margin-block-start: var(--space-4); }
 </style>

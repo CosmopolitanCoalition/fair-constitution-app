@@ -10,6 +10,9 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
+import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { chartPoints } from '@/lib/workoutMode.js';
 
 const props = defineProps({ exercise_id: { type: String, required: true } });
@@ -52,50 +55,63 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
 
 <template>
     <MePage :title="data?.exercise?.name || t('c_personal.wkt_progress_title')">
-        <p v-if="error" class="wkt-error" role="alert">{{ error }}</p>
-        <p><a href="/workspace/workouts">{{ t('c_personal.wkt_to_workouts') }}</a></p>
+        <template #intro>{{ data ? t('c_personal.wkt_progress_window', { n: data.window }) + ' ' + t('c_personal.wkt_private') : t('c_me_workouts.progress_intro') }}</template>
+        <template #actions>
+            <a href="/workspace/workouts" class="btn btn--ghost btn--sm"><Icon name="arrow-left" size="sm" />{{ t('c_personal.wkt_to_workouts') }}</a>
+            <a href="/workspace/workouts/live" class="btn btn--secondary btn--sm"><Icon name="play" size="sm" />{{ t('c_personal.wkt_open_mode') }}</a>
+        </template>
+
+        <p v-if="error" class="field-error" role="alert"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
+        <p v-if="!data && busy" class="muted" role="status">{{ t('c_me_workouts.loading') }}</p>
+
         <template v-if="data">
-            <p class="muted">{{ t('c_personal.wkt_progress_window', { n: data.window }) }} {{ t('c_personal.wkt_private') }}</p>
-            <p v-if="!points.length" class="muted">{{ t('c_personal.wkt_progress_none') }}</p>
-            <div v-else class="wkt-charts">
-                <figure v-for="c in charts" :key="c.key" class="app-setting-card wkt-chart">
-                    <figcaption><strong>{{ c.title }}</strong></figcaption>
-                    <p v-if="!c.points.length" class="muted">{{ t('c_personal.wkt_chart_empty') }}</p>
-                    <svg v-else :viewBox="`0 0 ${W} ${H}`" role="img" :aria-label="t('c_personal.wkt_chart_label', { what: c.title, min: c.min, max: c.max, unit: c.unit })">
-                        <line :x1="0" :y1="H - 1" :x2="W" :y2="H - 1" class="wkt-axis" />
-                        <polyline v-if="c.points.length > 1" :points="line(c)" class="wkt-line" fill="none" />
-                        <circle v-for="p in c.points" :key="p.i" :cx="p.x" :cy="p.y" r="4" class="wkt-dot">
-                            <title>{{ when(points[p.i].date) }}: {{ p.v }} {{ c.unit }}</title>
-                        </circle>
-                    </svg>
-                    <p v-if="c.points.length" class="muted">{{ t('c_personal.wkt_chart_range', { min: c.min, max: c.max, unit: c.unit }) }}</p>
-                </figure>
+            <EmptyState v-if="!points.length" icon="bar-chart" :title="t('c_me_workouts.progress_none_title')" :body="t('c_personal.wkt_progress_none')">
+                <a href="/workspace/workouts/live" class="btn btn--ghost btn--sm">{{ t('c_personal.wkt_open_mode') }}</a>
+            </EmptyState>
+            <div v-else class="frame-grid">
+                <section v-for="c in charts" :key="c.key" class="frame-card" :aria-labelledby="'wx-chart-' + c.key">
+                    <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="bar-chart" size="sm" /></span><h2 :id="'wx-chart-' + c.key">{{ c.title }}</h2></div>
+                    <EmptyState v-if="!c.points.length" icon="bar-chart" :title="t('c_personal.wkt_chart_empty')" />
+                    <template v-else>
+                        <svg class="wx-chart" :viewBox="`0 0 ${W} ${H}`" role="img" :aria-label="t('c_personal.wkt_chart_label', { what: c.title, min: c.min, max: c.max, unit: c.unit })">
+                            <line :x1="0" :y1="H - 1" :x2="W" :y2="H - 1" class="wx-axis" />
+                            <polyline v-if="c.points.length > 1" :points="line(c)" class="wx-line" fill="none" />
+                            <circle v-for="p in c.points" :key="p.i" :cx="p.x" :cy="p.y" r="4" class="wx-dot">
+                                <title>{{ when(points[p.i].date) }}: {{ p.v }} {{ c.unit }}</title>
+                            </circle>
+                        </svg>
+                        <p class="frame-row-s">{{ t('c_personal.wkt_chart_range', { min: c.min, max: c.max, unit: c.unit }) }}</p>
+                    </template>
+                </section>
             </div>
-            <section v-if="points.length" class="app-setting-card" aria-labelledby="wkt-by-date">
-                <h2 id="wkt-by-date">{{ t('c_personal.wkt_by_date') }}</h2>
-                <ul class="ws-list">
-                    <li v-for="p in newestFirst" :key="p.session_id">
-                        <strong>{{ when(p.date) }}</strong> · {{ p.day_name }}
-                        <span v-if="p.top_weight_kg !== null"> · {{ t('c_personal.wkt_top_weight', { n: p.top_weight_kg }) }}</span>
-                        · {{ t('c_personal.wkt_total_reps', { n: p.total_reps }) }}
-                        <ol class="wkt-sets">
-                            <li v-for="(s, i) in p.sets" :key="i">{{ t('c_personal.wkt_set_n', { n: s.set_number }) }}<span v-if="setLine(s)"> · {{ setLine(s) }}</span></li>
-                        </ol>
+
+            <section v-if="points.length" class="frame-card" aria-labelledby="wx-by-date">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="list-checks" size="sm" /></span><h2 id="wx-by-date">{{ t('c_personal.wkt_by_date') }}</h2></div>
+                <ul class="frame-list">
+                    <li v-for="p in newestFirst" :key="p.session_id" class="frame-row wx-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ when(p.date) }} · {{ p.day_name }}</span>
+                            <span class="frame-row-s"><template v-if="p.top_weight_kg !== null">{{ t('c_personal.wkt_top_weight', { n: p.top_weight_kg }) }} · </template>{{ t('c_personal.wkt_total_reps', { n: p.total_reps }) }}</span>
+                            <ol class="wx-sets">
+                                <li v-for="(s, i) in p.sets" :key="i">{{ t('c_personal.wkt_set_n', { n: s.set_number }) }}<template v-if="setLine(s)"> · {{ setLine(s) }}</template></li>
+                            </ol>
+                        </span>
                     </li>
                 </ul>
+                <div v-if="data.more" class="frame-card-foot">
+                    <Btn variant="secondary" :disabled="busy" @click="load(data.next_window)"><Icon name="clock" size="sm" />{{ t('c_personal.wkt_more') }}</Btn>
+                </div>
             </section>
-            <button v-if="data.more" type="button" class="btn btn--secondary" :disabled="busy" @click="load(data.next_window)">{{ t('c_personal.wkt_more') }}</button>
         </template>
     </MePage>
 </template>
 
 <style scoped>
-.wkt-charts { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
-.wkt-chart { margin: 0; }
-.wkt-chart svg { width: 100%; height: auto; max-height: 14rem; }
-.wkt-axis { stroke: var(--gov-border-strong, currentColor); stroke-width: 1; }
-.wkt-line { stroke: var(--gov-primary, currentColor); stroke-width: 2.5; }
-.wkt-dot { fill: var(--gov-primary, currentColor); }
-.wkt-sets { margin: 0.25rem 0 0.5rem 1.25rem; }
-.wkt-error { font-weight: 700; }
+.wx-chart { inline-size: 100%; block-size: auto; max-block-size: 14rem; }
+.wx-axis { stroke: var(--gov-border); stroke-width: 1; }
+.wx-line { stroke: var(--gov-gold); stroke-width: 2.5; }
+.wx-dot { fill: var(--gov-gold); }
+.wx-row { align-items: flex-start; }
+.wx-sets { margin: var(--space-1) 0 0; padding-inline-start: var(--space-5); color: var(--gov-fg-muted); font-size: var(--text-sm); }
+.muted { color: var(--gov-fg-muted); }
 </style>

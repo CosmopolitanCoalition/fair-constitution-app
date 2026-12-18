@@ -14,6 +14,8 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useDraft } from '@/composables/useDraft';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 // Lane posts-reach: files in posts, and posts from linked nodes.
 import PostFiles from '@/Components/Posts/PostFiles.vue';
 import LinkedPosts from '@/Components/Posts/LinkedPosts.vue';
@@ -196,48 +198,62 @@ const addCircle = () => circleCall('', 'POST', { name: newCircle.value }).then(o
 const addMember = c => circleCall(`/${c.id}/members`, 'POST', { email: circleEmail.value[c.id] || '' }).then(ok => { if (ok) circleEmail.value[c.id] = ''; });
 const dropMember = (c, m) => circleCall(`/${c.id}/members/${m.user_id}`, 'DELETE');
 const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
+// Lane R1: the mark of each audience, beside its word.
+const SCOPE_ICON = { me: 'lock', household: 'home', organization: 'building', circle: 'users', community: 'landmark', public: 'globe' };
+const scopeIcon = scope => SCOPE_ICON[scope] || 'users';
 </script>
 
 <template>
-    <MePage settings :title="t('c_personal.cpo_title')">
+    <MePage page="posts" :title="t('c_personal.cpo_title')">
         <template #intro>{{ t('c_personal.cpo_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <template #actions>
+            <a href="#cpo-write" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.cpo_write') }}</a>
+            <a href="#cpo-circles" class="btn btn--ghost btn--sm"><Icon name="users" size="sm" />{{ t('c_personal.cpo_circles') }}</a>
+        </template>
 
-        <section class="app-setting-card" aria-labelledby="cpo-write">
-            <h3 id="cpo-write">{{ t('c_personal.cpo_write') }}</h3>
-            <form @submit.prevent="send">
-                <p v-if="unsent.restored.value" role="status" class="muted">{{ t('c_personal.drf_restored') }}
-                    <Btn variant="ghost" @click="unsent.discard()">{{ t('c_personal.drf_discard') }}</Btn>
-                </p>
-                <Field :label="t('c_personal.cpo_body')">
-                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="draft.body" @blur="unsent.leave()" required rows="3" maxlength="20000"></textarea></template>
-                </Field>
-                <Field :label="t('c_personal.cpo_who')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="draft.audience"><option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option></select></template>
-                </Field>
-                <p v-if="draft.audience.startsWith('community:')" class="muted">{{ t('c_personal.cpo_community_note') }}</p>
-                <Field :label="t('c_personal.prc_files')">
-                    <template #control="{ id }"><input :id="id" ref="fileInput" type="file" class="field-input" multiple :accept="accept" @change="chosen = Array.from($event.target.files || [])"></template>
-                </Field>
-                <p class="muted">{{ t('c_personal.prc_files_hint', { n: props.fileLimits?.max_pictures ?? 0, pic: props.fileLimits?.picture_max_mb ?? 0, media: props.fileLimits?.media_max_mb ?? 0 }) }}</p>
-                <Btn type="submit" variant="primary" :disabled="busy || !draft.body.trim()">{{ t('c_personal.cpo_post') }}</Btn>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok cpo-note"><Icon name="check" size="sm" />{{ notice }}</p>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+
+        <section class="frame-card" aria-labelledby="cpo-write">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="message-square" size="sm" /></span><h2 id="cpo-write">{{ t('c_personal.cpo_write') }}</h2></div>
+            <form class="cpo-compose" @submit.prevent="send">
+                <div class="cpo-compose-text">
+                    <p v-if="unsent.restored.value" role="status" class="muted">{{ t('c_personal.drf_restored') }}
+                        <Btn variant="ghost" size="sm" @click="unsent.discard()">{{ t('c_personal.drf_discard') }}</Btn>
+                    </p>
+                    <Field :label="t('c_personal.cpo_body')">
+                        <template #control="{ id }"><textarea :id="id" class="field-input" v-model="draft.body" @blur="unsent.leave()" required rows="6" maxlength="20000"></textarea></template>
+                    </Field>
+                </div>
+                <div class="cpo-compose-controls">
+                    <Field :label="t('c_personal.cpo_who')">
+                        <template #control="{ id }"><select :id="id" class="select" v-model="draft.audience"><option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option></select></template>
+                    </Field>
+                    <p v-if="draft.audience.startsWith('community:')" class="muted">{{ t('c_personal.cpo_community_note') }}</p>
+                    <Field :label="t('c_personal.prc_files')" :hint="t('c_personal.prc_files_hint', { n: props.fileLimits?.max_pictures ?? 0, pic: props.fileLimits?.picture_max_mb ?? 0, media: props.fileLimits?.media_max_mb ?? 0 })">
+                        <template #control="{ id, describedBy }"><input :id="id" ref="fileInput" type="file" class="field-input" multiple :accept="accept" :aria-describedby="describedBy" @change="chosen = Array.from($event.target.files || [])"></template>
+                    </Field>
+                    <div><Btn type="submit" variant="primary" :disabled="busy || !draft.body.trim()">{{ t('c_personal.cpo_post') }}</Btn></div>
+                </div>
             </form>
         </section>
 
-        <section v-if="reports.length" class="app-setting-card settings-tile--open" aria-labelledby="cpo-reports">
-            <h3 id="cpo-reports">{{ t('c_personal.cpo_reports') }}</h3>
+        <section v-if="reports.length" class="frame-card" aria-labelledby="cpo-reports">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="flag" size="sm" /></span><h2 id="cpo-reports">{{ t('c_personal.cpo_reports') }}</h2></div>
             <p class="muted">{{ t('c_personal.cpo_reports_hint') }}</p>
-            <ul class="settings-list">
-                <li v-for="r in reports" :key="r.id">
-                    <p><strong>{{ r.author }}</strong> <span class="settings-pill">{{ t(`c_personal.cpo_plain_${r.scope}`) }}</span></p>
-                    <p style="white-space: pre-wrap">{{ r.body }}</p>
-                    <p class="muted">{{ t('c_personal.cpo_report_reason', { reason: r.reason }) }}</p>
-                    <div class="cluster">
-                        <Btn v-if="r.scope !== 'community'" variant="secondary" :disabled="busy" @click="decide(r, 'take_down')">{{ t('c_personal.cpo_take_down') }}</Btn>
-                        <Btn variant="ghost" :disabled="busy" @click="decide(r, 'dismiss')">{{ t('c_personal.cpo_dismiss') }}</Btn>
+            <ul class="frame-list">
+                <li v-for="r in reports" :key="r.id" class="frame-row cpo-row">
+                    <div class="frame-row-main">
+                        <span class="frame-row-t">{{ r.author }}</span>
+                        <span class="me-prose">{{ r.body }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.cpo_report_reason', { reason: r.reason }) }}</span>
+                        <span v-if="r.scope === 'community'" class="frame-row-s">{{ t('c_personal.cpo_community_no_removal') }}</span>
                     </div>
-                    <p v-if="r.scope === 'community'" class="muted">{{ t('c_personal.cpo_community_no_removal') }}</p>
+                    <span class="frame-row-end">
+                        <span class="frame-chip frame-chip--muted"><Icon :name="scopeIcon(r.scope)" size="sm" />{{ t(`c_personal.cpo_plain_${r.scope}`) }}</span>
+                        <Btn v-if="r.scope !== 'community'" variant="secondary" size="sm" :disabled="busy" @click="decide(r, 'take_down')">{{ t('c_personal.cpo_take_down') }}</Btn>
+                        <Btn variant="ghost" size="sm" :disabled="busy" @click="decide(r, 'dismiss')">{{ t('c_personal.cpo_dismiss') }}</Btn>
+                    </span>
                 </li>
             </ul>
         </section>
@@ -245,100 +261,136 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
         <!-- Lane feed-sources (W-0752): the sources of the feed, combined with the view below. -->
         <FeedSourceChips v-model="sources" @loaded="onSourcesLoaded" />
         <PostKindViews v-model="view" :sources="sourceParam" />
-        <section v-show="view === 'all'" class="app-setting-card" aria-labelledby="cpo-feed">
-            <h3 id="cpo-feed">{{ t('c_personal.cpo_feed') }}</h3>
+        <section v-show="view === 'all'" class="frame-card" aria-labelledby="cpo-feed">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="list-checks" size="sm" /></span><h2 id="cpo-feed">{{ t('c_personal.cpo_feed') }}</h2></div>
             <p v-if="lastHidden" role="status" class="muted">{{ t('c_personal.cpo_hidden') }}
-                <Btn variant="ghost" :disabled="busy" @click="unhide">{{ t('c_personal.cpo_undo') }}</Btn>
+                <Btn variant="ghost" size="sm" :disabled="busy" @click="unhide">{{ t('c_personal.cpo_undo') }}</Btn>
             </p>
             <p v-for="q in quiet" :key="q.key" class="muted" role="status">{{ t('c_personal.fsr_quiet', { name: q.name || t(`c_personal.fsr_plain_${q.type}`), days: newDays }) }}</p>
-            <p v-if="!posts.length && sources.length" class="muted">{{ t('c_personal.fsr_empty') }}</p>
-            <p v-else-if="!posts.length" class="muted">{{ t('c_personal.cpo_empty') }}</p>
-            <article v-for="p in posts" :key="p.id" class="settings-tile" :aria-label="t('c_personal.cpo_post_by', { name: p.author })">
-                <p><strong>{{ p.author }}</strong><span v-if="p.mine" class="muted"> · {{ t('c_personal.hh_you') }}</span>
-                    <span class="settings-pill">{{ audienceLabel(p) }}</span> <span class="muted">{{ when(p.at) }}</span></p>
-                <p v-if="p.taken_down" class="settings-notice settings-notice--error">{{ t('c_personal.cpo_taken_down') }}</p>
-                <p v-if="p.article"><a :href="p.article.url"><strong>{{ p.article.title }}</strong></a>
-                    <span v-if="p.article.draft" class="settings-pill">{{ t('c_personal.lpo_state_draft') }}</span>
-                    <span v-if="p.article.edited" class="muted"> {{ t('c_personal.lpo_edited') }}</span></p>
-                <p style="white-space: pre-wrap">{{ p.body }}</p>
-                <PostFiles :files="p.files || []" :post-id="p.id" :mine="p.mine" @changed="place" />
-                <p v-if="p.in_square" class="muted">{{ t('c_personal.cpo_in_square') }}</p>
-                <div class="cluster">
-                    <Btn v-for="k in props.reactions" :key="k" variant="ghost" :pressed="p.my_reaction === k" :disabled="busy" @click="react(p, k)">
-                        {{ t(`c_personal.cpo_react_${k}`) }}<span v-if="p.reactions[k]"> {{ p.reactions[k] }}</span>
-                    </Btn>
-                    <Btn variant="secondary" :disabled="busy" :aria-expanded="!!open[p.id]" @click="toggle(p)">{{ t('c_personal.cpo_replies', { n: p.replies }) }}</Btn>
-                    <template v-if="p.mine">
-                        <select v-if="narrower(p).length" class="select" :disabled="busy" :aria-label="t('c_personal.cpo_narrow')" @change="narrow(p, $event.target.value); $event.target.value = ''">
-                            <option value="">{{ t('c_personal.cpo_narrow') }}</option>
-                            <option v-for="o in narrower(p)" :key="o.value" :value="o.value">{{ o.label }}</option>
-                        </select>
-                        <Btn variant="ghost" :disabled="busy" @click="remove(p)">{{ t('c_personal.cpo_delete') }}</Btn>
-                    </template>
-                    <template v-else>
-                        <Btn variant="ghost" :disabled="busy" @click="hide(p)">{{ t('c_personal.cpo_hide') }}</Btn>
-                        <Btn variant="ghost" :disabled="busy" @click="reportText[p.id] = reportText[p.id] ?? ''">{{ t('c_personal.cpo_report') }}</Btn>
-                    </template>
-                </div>
-                <form v-if="reportText[p.id] !== undefined" @submit.prevent="report(p)">
-                    <Field :label="t('c_personal.cpo_report_why')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="reportText[p.id]" required maxlength="500"></template>
-                    </Field>
-                    <p class="muted">{{ t('c_personal.cpo_report_note') }}</p>
-                    <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.cpo_report_send') }}</Btn>
-                </form>
-                <div v-if="open[p.id]">
-                    <ul class="settings-list">
-                        <li v-for="r in open[p.id].replies" :key="r.id">
-                            <p><strong>{{ r.author }}</strong> <span class="muted">{{ when(r.at) }}</span></p>
-                            <p style="white-space: pre-wrap">{{ r.body }}</p>
-                            <div class="cluster">
-                                <Btn v-for="k in props.reactions" :key="k" variant="ghost" :pressed="r.my_reaction === k" :disabled="busy" @click="call(`/${r.id}/react`, 'POST', { kind: r.my_reaction === k ? '' : k }).then(j => { if (j) open[p.id] = j; })">
-                                    {{ t(`c_personal.cpo_react_${k}`) }}<span v-if="r.reactions[k]"> {{ r.reactions[k] }}</span>
-                                </Btn>
-                                <Btn v-if="r.mine || p.mine" variant="ghost" :disabled="busy" @click="remove(r, p)">{{ t('c_personal.cpo_delete') }}</Btn>
-                            </div>
-                        </li>
-                    </ul>
-                    <form @submit.prevent="reply(p)">
-                        <Field :label="t('c_personal.cpo_reply')">
-                            <template #control="{ id }"><textarea :id="id" class="field-input" v-model="replyText[p.id]" required rows="2" maxlength="20000"></textarea></template>
-                        </Field>
-                        <p class="muted">{{ t('c_personal.cpo_reply_note') }}</p>
-                        <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.cpo_reply_send') }}</Btn>
-                    </form>
-                </div>
-            </article>
-            <Btn v-if="next" variant="secondary" :disabled="busy" @click="more">{{ t('c_personal.cpo_more') }}</Btn>
+            <EmptyState v-if="!posts.length && sources.length" icon="message-square" :title="t('c_personal.fsr_empty')" :body="t('c_me_posts.cpo_empty_sources_body')" />
+            <EmptyState v-else-if="!posts.length" icon="message-square" :title="t('c_personal.cpo_empty')" :body="t('c_me_posts.cpo_empty_body')">
+                <a href="#cpo-write" class="btn btn--ghost btn--sm">{{ t('c_personal.cpo_write') }}</a>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="p in posts" :key="p.id" class="frame-row cpo-post">
+                    <article class="cpo-post-in" :aria-label="t('c_personal.cpo_post_by', { name: p.author })">
+                        <div class="cpo-post-head">
+                            <span class="frame-row-t">{{ p.author }}</span>
+                            <span v-if="p.mine" class="frame-chip frame-chip--muted"><Icon name="user" size="sm" />{{ t('c_personal.hh_you') }}</span>
+                            <span class="frame-chip frame-chip--muted"><Icon :name="scopeIcon(p.scope)" size="sm" />{{ audienceLabel(p) }}</span>
+                            <span class="frame-row-s">{{ when(p.at) }}</span>
+                        </div>
+                        <p v-if="p.taken_down" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.cpo_taken_down') }}</p>
+                        <p v-if="p.article" class="cpo-article"><a :href="p.article.url"><strong>{{ p.article.title }}</strong></a>
+                            <span v-if="p.article.draft" class="frame-chip frame-chip--muted"><Icon name="file-text" size="sm" />{{ t('c_personal.lpo_state_draft') }}</span>
+                            <span v-if="p.article.edited" class="frame-row-s">{{ t('c_personal.lpo_edited') }}</span></p>
+                        <p class="me-prose">{{ p.body }}</p>
+                        <PostFiles :files="p.files || []" :post-id="p.id" :mine="p.mine" @changed="place" />
+                        <p v-if="p.in_square" class="frame-row-s"><Icon name="landmark" size="sm" /> {{ t('c_personal.cpo_in_square') }}</p>
+                        <div class="frame-card-foot cpo-actions">
+                            <Btn v-for="k in props.reactions" :key="k" variant="ghost" size="sm" :pressed="p.my_reaction === k" :disabled="busy" @click="react(p, k)">
+                                <Icon v-if="p.my_reaction === k" name="check" size="sm" />{{ t(`c_personal.cpo_react_${k}`) }}<span v-if="p.reactions[k]"> {{ p.reactions[k] }}</span>
+                            </Btn>
+                            <Btn variant="secondary" size="sm" :disabled="busy" :aria-expanded="!!open[p.id]" @click="toggle(p)"><Icon :name="open[p.id] ? 'chevron-down' : 'chevron-right'" size="sm" />{{ t('c_personal.cpo_replies', { n: p.replies }) }}</Btn>
+                            <template v-if="p.mine">
+                                <select v-if="narrower(p).length" class="select cpo-narrow" :disabled="busy" :aria-label="t('c_personal.cpo_narrow')" @change="narrow(p, $event.target.value); $event.target.value = ''">
+                                    <option value="">{{ t('c_personal.cpo_narrow') }}</option>
+                                    <option v-for="o in narrower(p)" :key="o.value" :value="o.value">{{ o.label }}</option>
+                                </select>
+                                <Btn variant="ghost" size="sm" :disabled="busy" @click="remove(p)">{{ t('c_personal.cpo_delete') }}</Btn>
+                            </template>
+                            <template v-else>
+                                <Btn variant="ghost" size="sm" :disabled="busy" @click="hide(p)">{{ t('c_personal.cpo_hide') }}</Btn>
+                                <Btn variant="ghost" size="sm" :disabled="busy" :aria-expanded="reportText[p.id] !== undefined" @click="reportText[p.id] = reportText[p.id] ?? ''"><Icon name="flag" size="sm" />{{ t('c_personal.cpo_report') }}</Btn>
+                            </template>
+                        </div>
+                        <form v-if="reportText[p.id] !== undefined" class="me-form" @submit.prevent="report(p)">
+                            <Field :label="t('c_personal.cpo_report_why')" :hint="t('c_personal.cpo_report_note')">
+                                <template #control="{ id, describedBy }"><input :id="id" class="field-input" v-model="reportText[p.id]" required maxlength="500" :aria-describedby="describedBy"></template>
+                            </Field>
+                            <div><Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.cpo_report_send') }}</Btn></div>
+                        </form>
+                        <div v-if="open[p.id]" class="cpo-replies">
+                            <ul class="frame-list">
+                                <li v-for="r in open[p.id].replies" :key="r.id" class="frame-row cpo-row">
+                                    <div class="frame-row-main">
+                                        <span class="frame-row-t">{{ r.author }} <span class="frame-row-s">{{ when(r.at) }}</span></span>
+                                        <span class="me-prose">{{ r.body }}</span>
+                                    </div>
+                                    <span class="frame-row-end">
+                                        <Btn v-for="k in props.reactions" :key="k" variant="ghost" size="sm" :pressed="r.my_reaction === k" :disabled="busy" @click="call(`/${r.id}/react`, 'POST', { kind: r.my_reaction === k ? '' : k }).then(j => { if (j) open[p.id] = j; })">
+                                            <Icon v-if="r.my_reaction === k" name="check" size="sm" />{{ t(`c_personal.cpo_react_${k}`) }}<span v-if="r.reactions[k]"> {{ r.reactions[k] }}</span>
+                                        </Btn>
+                                        <Btn v-if="r.mine || p.mine" variant="ghost" size="sm" :disabled="busy" @click="remove(r, p)">{{ t('c_personal.cpo_delete') }}</Btn>
+                                    </span>
+                                </li>
+                            </ul>
+                            <form class="me-form" @submit.prevent="reply(p)">
+                                <Field :label="t('c_personal.cpo_reply')" :hint="t('c_personal.cpo_reply_note')">
+                                    <template #control="{ id, describedBy }"><textarea :id="id" class="field-input" v-model="replyText[p.id]" required rows="2" maxlength="20000" :aria-describedby="describedBy"></textarea></template>
+                                </Field>
+                                <div><Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.cpo_reply_send') }}</Btn></div>
+                            </form>
+                        </div>
+                    </article>
+                </li>
+            </ul>
+            <div v-if="next" class="frame-card-foot"><Btn variant="secondary" :disabled="busy" @click="more">{{ t('c_personal.cpo_more') }}</Btn></div>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="cpo-circles">
-            <h3 id="cpo-circles">{{ t('c_personal.cpo_circles') }}</h3>
+        <section class="frame-card" aria-labelledby="cpo-circles">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="users" size="sm" /></span><h2 id="cpo-circles">{{ t('c_personal.cpo_circles') }}</h2></div>
             <p class="muted">{{ t('c_personal.cpo_circles_hint') }}</p>
-            <div v-for="c in circles" :key="c.id" class="settings-tile">
-                <h4>{{ c.name }}</h4>
-                <ul class="settings-list">
-                    <li v-for="m in c.members" :key="m.user_id" class="cluster" style="justify-content: space-between">
-                        <span>{{ m.name }}</span>
-                        <Btn variant="ghost" :disabled="busy" @click="dropMember(c, m)">{{ t('c_personal.cpo_circle_remove') }}</Btn>
-                    </li>
-                </ul>
-                <form class="cluster" @submit.prevent="addMember(c)">
-                    <Field :label="t('c_personal.cpo_circle_email')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="circleEmail[c.id]" type="email" required maxlength="255"></template>
-                    </Field>
-                    <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.cpo_circle_add') }}</Btn>
-                    <Btn variant="ghost" :disabled="busy" @click="dropCircle(c)">{{ t('c_personal.cpo_circle_delete') }}</Btn>
-                </form>
+            <div class="frame-grid">
+                <section v-for="c in circles" :key="c.id" class="cpo-circle" :aria-labelledby="`cpo-c-${c.id}`">
+                    <h3 :id="`cpo-c-${c.id}`">{{ c.name }}</h3>
+                    <p v-if="!c.members.length" class="muted">{{ t('c_me_posts.cpo_circle_empty') }}</p>
+                    <ul v-else class="frame-list">
+                        <li v-for="m in c.members" :key="m.user_id" class="frame-row">
+                            <span class="frame-row-main"><span class="frame-row-t">{{ m.name }}</span></span>
+                            <span class="frame-row-end"><Btn variant="ghost" size="sm" :disabled="busy" @click="dropMember(c, m)">{{ t('c_personal.cpo_circle_remove') }}</Btn></span>
+                        </li>
+                    </ul>
+                    <form class="me-form" @submit.prevent="addMember(c)">
+                        <Field :label="t('c_personal.cpo_circle_email')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="circleEmail[c.id]" type="email" required maxlength="255"></template>
+                        </Field>
+                        <div class="frame-card-foot">
+                            <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.cpo_circle_add') }}</Btn>
+                            <Btn variant="ghost" :disabled="busy" @click="dropCircle(c)">{{ t('c_personal.cpo_circle_delete') }}</Btn>
+                        </div>
+                    </form>
+                </section>
             </div>
-            <form class="cluster" @submit.prevent="addCircle">
+            <form class="me-form cpo-new-circle" @submit.prevent="addCircle">
                 <Field :label="t('c_personal.cpo_circle_name')">
                     <template #control="{ id }"><input :id="id" class="field-input" v-model="newCircle" required maxlength="80"></template>
                 </Field>
-                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.cpo_circle_make') }}</Btn>
+                <div><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.cpo_circle_make') }}</Btn></div>
             </form>
         </section>
 
         <LinkedPosts :circles="circles" />
     </MePage>
 </template>
+
+<style scoped>
+:deep(.muted) { color: var(--gov-fg-muted); }
+.cpo-note { justify-self: start; }
+/* The editor: the words on one side, who reads them and the files on the other; one column on a phone. */
+.cpo-compose { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.cpo-compose-text, .cpo-compose-controls { display: grid; gap: var(--space-3); min-inline-size: 0; }
+@media (min-width: 56rem) { .cpo-compose { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.cpo-row { flex-wrap: wrap; align-items: flex-start; }
+.cpo-row .frame-row-main { flex: 1 1 16rem; gap: var(--space-1); }
+.cpo-post { display: block; padding-block: var(--space-3); }
+.cpo-post-in { display: grid; gap: var(--space-2); min-inline-size: 0; }
+.cpo-post-in p { margin: 0; }
+.cpo-post-head, .cpo-article { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.cpo-actions { margin-block-start: 0; align-items: center; }
+.cpo-narrow { inline-size: auto; max-inline-size: 100%; }
+.cpo-replies { display: grid; gap: var(--space-3); padding-inline-start: var(--space-4); border-inline-start: 3px solid var(--gov-border); }
+.cpo-circle { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); min-inline-size: 0; }
+.cpo-circle h3 { margin: 0; font-size: var(--text-base); overflow-wrap: anywhere; }
+.cpo-new-circle { margin-block-start: var(--space-4); }
+</style>

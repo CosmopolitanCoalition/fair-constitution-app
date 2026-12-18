@@ -6,6 +6,9 @@
  * "To here", pick the shape (a clip, a vertical or square variant, or a short of 60 seconds at
  * most) and the crop position, then queue the cut. The media worker makes it step by step.
  * Each cut plays here with its caption files, which were cut to the same range.
+ *
+ * Two zones: the master with its player and range (the thing), and the cut controls (shape, crop,
+ * queue). One column on a narrow screen. Every control is a button or a field: no drag.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -14,12 +17,16 @@ import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import RadioGroup from '@/Components/Ui/RadioGroup.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import ContentJobList from '@/Components/Media/ContentJobList.vue';
+import { languageName } from '@/lib/messageLanguage.js';
 import { csrfFetch } from '@/lib/csrf';
-import { MWK_OPEN, mwkDuration } from '@/lib/mediaWorker';
+import { MWK_OPEN } from '@/lib/mediaWorker';
 import { CROP_WORDS, CUT_SHAPES, SHORT_FRAMES, cutCropValue, cutFormatTime, cutKindFor, cutParseTime, cutRangeProblem } from '@/lib/cuts';
 
 const props = defineProps({ project: Object, items: Array, kinds: Array, limits: Object });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const p = ref({ ...props.project });
 const items = ref([...(props.items || [])]);
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -71,7 +78,8 @@ watch(masterId, () => {
 const fileUrl = i => `${base.value}/items/${i.id}/file`;
 const captionUrl = c => `${base.value}/items/${c.id}/captions.vtt`;
 const shapeName = f => (f?.cut ? t(`c_personal.cut_shape_${String(f.cut).replace('cut_', '')}`) : '');
-const dur = s => mwkDuration(t, s);
+// A caption track is named by its language in words, never by its code.
+const trackLabel = c => (c.lang ? languageName(c.lang, locale.value) : t('c_personal.cut_captions'));
 
 function fromHere() { if (player.value) startText.value = cutFormatTime(player.value.currentTime); }
 function toHere() { if (player.value) endText.value = cutFormatTime(player.value.currentTime); }
@@ -133,64 +141,84 @@ onBeforeUnmount(() => clearInterval(timer));
 <template>
     <MePage :title="t('c_personal.cut_title', { name: p.name })">
         <template #intro>{{ t('c_personal.cut_intro') }}</template>
-        <template #actions><Link :href="base" class="btn btn--ghost btn--sm">{{ t('c_personal.cut_back_to_project') }}</Link></template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="!p.worker_on" role="status" class="settings-notice">{{ t('c_personal.cut_worker_off') }}</p>
-        <p v-if="!p.can_manage" class="muted">{{ t('c_personal.cut_read_only') }}</p>
+        <template #actions><Link :href="base" class="btn btn--ghost btn--sm"><Icon name="arrow-left" size="sm" />{{ t('c_personal.cut_back_to_project') }}</Link></template>
+        <p v-if="notice" role="status" class="settings-notice"><Icon name="check" size="sm" /> {{ notice }}</p>
+        <p v-if="error" role="alert" class="settings-notice settings-notice--error"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
+        <p v-if="!p.worker_on" role="status" class="frame-notice"><Icon name="power" size="sm" />{{ t('c_personal.cut_worker_off') }}</p>
+        <p v-if="!p.can_manage" class="frame-row-s"><span class="frame-chip frame-chip--muted"><Icon name="lock" size="sm" />{{ t('c_me_content.read_only') }}</span> {{ t('c_personal.cut_read_only') }}</p>
 
-        <section class="app-setting-card" aria-labelledby="cut-make">
-            <h3 id="cut-make">{{ t('c_personal.cut_make_title') }}</h3>
-            <p v-if="!masters.length" class="muted">{{ t('c_personal.cut_no_master') }}</p>
-            <div v-else class="stack">
-                <Field :label="t('c_personal.cut_master')">
-                    <template #control="{ id, describedBy }">
-                        <select :id="id" v-model="masterId" class="field-input" :aria-describedby="describedBy">
-                            <option v-for="m in masters" :key="m.id" :value="m.id">{{ m.name }}</option>
-                        </select>
-                    </template>
-                </Field>
-                <video v-if="master" ref="player" :key="master.id" controls preload="metadata" playsinline class="cut-player" :src="fileUrl(master)">
-                    <track v-for="c in captionsOf(master.id)" :key="c.id" kind="subtitles" :srclang="c.lang || 'und'" :label="c.lang || t('c_personal.cut_captions')" :src="captionUrl(c)">
+        <section v-if="!masters.length" class="frame-card" aria-labelledby="cut-make">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="film" size="sm" /></span><h2 id="cut-make">{{ t('c_personal.cut_make_title') }}</h2></div>
+            <EmptyState icon="film" :title="t('c_me_content.cuts_no_master_title')" :body="t('c_personal.cut_no_master')">
+                <Link :href="base" class="btn btn--ghost btn--sm">{{ t('c_personal.cut_back_to_project') }}</Link>
+            </EmptyState>
+        </section>
+
+        <div v-else class="cut-zones">
+            <section class="frame-card cut-zone-main" aria-labelledby="cut-make">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="film" size="sm" /></span><h2 id="cut-make">{{ t('c_personal.cut_make_title') }}</h2></div>
+                <div class="me-form cut-form">
+                    <Field :label="t('c_personal.cut_master')">
+                        <template #control="{ id, describedBy }">
+                            <select :id="id" v-model="masterId" class="select" :aria-describedby="describedBy">
+                                <option v-for="m in masters" :key="m.id" :value="m.id">{{ m.name }}</option>
+                            </select>
+                        </template>
+                    </Field>
+                </div>
+                <video v-if="master" ref="player" :key="master.id" :aria-label="master.name" controls preload="metadata" playsinline class="cut-player" :src="fileUrl(master)">
+                    <track v-for="c in captionsOf(master.id)" :key="c.id" kind="subtitles" :srclang="c.lang || 'und'" :label="trackLabel(c)" :src="captionUrl(c)">
                 </video>
-                <p v-if="length !== null" class="muted">{{ t('c_personal.cut_master_length', { length: cutFormatTime(length) }) }}</p>
+                <p v-if="length !== null" class="frame-row-s">{{ t('c_personal.cut_master_length', { length: cutFormatTime(length) }) }}</p>
 
                 <template v-if="p.can_manage">
-                    <div class="cluster">
-                        <Field :label="t('c_personal.cut_start')" :hint="t('c_personal.cut_time_hint')">
-                            <template #control="{ id, describedBy }">
-                                <input :id="id" v-model="startText" class="field-input" type="text" inputmode="decimal" autocomplete="off" :aria-describedby="describedBy">
-                            </template>
-                        </Field>
-                        <Btn variant="secondary" size="sm" :disabled="busy" @click="fromHere">{{ t('c_personal.cut_from_here') }}</Btn>
-                        <Field :label="t('c_personal.cut_end')" :hint="t('c_personal.cut_time_hint')">
-                            <template #control="{ id, describedBy }">
-                                <input :id="id" v-model="endText" class="field-input" type="text" inputmode="decimal" autocomplete="off" :aria-describedby="describedBy">
-                            </template>
-                        </Field>
-                        <Btn variant="secondary" size="sm" :disabled="busy" @click="toHere">{{ t('c_personal.cut_to_here') }}</Btn>
-                        <Btn variant="ghost" size="sm" :disabled="start === null" @click="playFrom">{{ t('c_personal.cut_play_from_start') }}</Btn>
+                    <h3 class="cut-sub">{{ t('c_me_content.cuts_range') }}</h3>
+                    <div class="cut-range">
+                        <div class="cut-time">
+                            <Field :label="t('c_personal.cut_start')" :hint="t('c_personal.cut_time_hint')">
+                                <template #control="{ id, describedBy }">
+                                    <input :id="id" v-model="startText" class="field-input" type="text" inputmode="decimal" autocomplete="off" :aria-describedby="describedBy">
+                                </template>
+                            </Field>
+                            <Btn variant="secondary" size="sm" :disabled="busy" @click="fromHere"><Icon name="flag" size="sm" />{{ t('c_personal.cut_from_here') }}</Btn>
+                        </div>
+                        <div class="cut-time">
+                            <Field :label="t('c_personal.cut_end')" :hint="t('c_personal.cut_time_hint')">
+                                <template #control="{ id, describedBy }">
+                                    <input :id="id" v-model="endText" class="field-input" type="text" inputmode="decimal" autocomplete="off" :aria-describedby="describedBy">
+                                </template>
+                            </Field>
+                            <Btn variant="secondary" size="sm" :disabled="busy" @click="toHere"><Icon name="flag" size="sm" />{{ t('c_personal.cut_to_here') }}</Btn>
+                        </div>
                     </div>
-                    <p v-if="span !== null" class="muted">{{ t('c_personal.cut_span', { length: cutFormatTime(span) }) }}</p>
-                    <p v-if="problemText" role="status" class="settings-notice">{{ problemText }}</p>
+                    <div class="me-seg">
+                        <Btn variant="ghost" size="sm" :disabled="start === null" @click="playFrom"><Icon name="play" size="sm" />{{ t('c_personal.cut_play_from_start') }}</Btn>
+                    </div>
+                    <p v-if="span !== null" class="frame-row-s">{{ t('c_personal.cut_span', { length: cutFormatTime(span) }) }}</p>
+                    <p v-if="problemText" role="status" class="frame-notice"><Icon name="alert-triangle" size="sm" />{{ problemText }}</p>
+                </template>
+            </section>
 
-                    <fieldset class="stack">
+            <section v-if="p.can_manage" class="frame-card cut-zone-side" aria-labelledby="cut-shape-h">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sliders" size="sm" /></span><h2 id="cut-shape-h">{{ t('c_me_content.cuts_controls') }}</h2></div>
+                <div class="me-form">
+                    <fieldset class="cut-fieldset">
                         <legend>{{ t('c_personal.cut_shape') }}</legend>
                         <RadioGroup v-model="shape" name="cut-shape" :label="t('c_personal.cut_shape')" :options="shapeOptions" />
                     </fieldset>
 
                     <Field v-if="shape === 'short'" :label="t('c_personal.cut_frame')">
                         <template #control="{ id, describedBy }">
-                            <select :id="id" v-model="frame" class="field-input" :aria-describedby="describedBy">
+                            <select :id="id" v-model="frame" class="select" :aria-describedby="describedBy">
                                 <option v-for="f in SHORT_FRAMES" :key="f" :value="f">{{ t(`c_personal.cut_frame_${f}`) }}</option>
                             </select>
                         </template>
                     </Field>
 
-                    <div v-if="crops" class="cluster">
+                    <template v-if="crops">
                         <Field :label="t('c_personal.cut_crop')" :hint="t('c_personal.cut_crop_hint')">
                             <template #control="{ id, describedBy }">
-                                <select :id="id" v-model="cropWord" class="field-input" :aria-describedby="describedBy">
+                                <select :id="id" v-model="cropWord" class="select" :aria-describedby="describedBy">
                                     <option v-for="w in CROP_WORDS" :key="w" :value="w">{{ t(`c_personal.cut_crop_${w}`) }}</option>
                                     <option value="number">{{ t('c_personal.cut_crop_number') }}</option>
                                 </select>
@@ -201,49 +229,34 @@ onBeforeUnmount(() => clearInterval(timer));
                                 <input :id="id" v-model="cropNumber" class="field-input" type="number" min="0" max="100" step="1" :aria-describedby="describedBy">
                             </template>
                         </Field>
-                    </div>
+                    </template>
 
-                    <div class="cluster">
-                        <Btn variant="primary" :disabled="busy || p.status !== 'active'" @click="queue">{{ t('c_personal.cut_queue') }}</Btn>
-                    </div>
-                    <p v-if="p.status !== 'active'" class="muted">{{ t('c_personal.cut_archived') }}</p>
-                </template>
-            </div>
+                    <div><Btn variant="primary" :disabled="busy || p.status !== 'active'" @click="queue"><Icon name="film" size="sm" />{{ t('c_personal.cut_queue') }}</Btn></div>
+                    <p v-if="p.status !== 'active'" class="frame-row-s">{{ t('c_personal.cut_archived') }}</p>
+                </div>
+            </section>
+        </div>
+
+        <section class="frame-card" aria-labelledby="cut-jobs">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="refresh-cw" size="sm" /></span><h2 id="cut-jobs">{{ t('c_personal.cut_jobs_title') }}</h2></div>
+            <EmptyState v-if="!cutJobs.length" icon="refresh-cw" :title="t('c_personal.cut_no_jobs')" :body="t('c_me_content.cuts_jobs_none_body')" />
+            <ContentJobList v-else :jobs="cutJobs" :can-manage="!!p.can_manage" :busy="busy" @action="jobAction" />
         </section>
 
-        <section class="app-setting-card" aria-labelledby="cut-jobs">
-            <h3 id="cut-jobs">{{ t('c_personal.cut_jobs_title') }}</h3>
-            <p v-if="!cutJobs.length" class="muted">{{ t('c_personal.cut_no_jobs') }}</p>
-            <ul v-else>
-                <li v-for="j in cutJobs" :key="j.id">
-                    <strong>{{ j.label }}</strong>
-                    <span class="settings-pill">{{ t(`c_personal.mwk_state_${j.state}`) }}</span>
-                    <span> {{ t('c_personal.mwk_steps', { done: j.progress.steps_done, total: j.progress.steps_total }) }}</span>
-                    <span v-if="j.progress.elapsed_seconds !== null"> · {{ t('c_personal.mwk_elapsed', { time: dur(j.progress.elapsed_seconds) }) }}</span>
-                    <span v-if="MWK_OPEN.includes(j.state)"> · {{ j.progress.left_seconds === null ? t('c_personal.mwk_left_unknown') : t('c_personal.mwk_left', { time: dur(j.progress.left_seconds) }) }}</span>
-                    <progress :value="j.progress.steps_done" :max="j.progress.steps_total" :aria-label="t('c_personal.mwk_steps', { done: j.progress.steps_done, total: j.progress.steps_total })" />
-                    <p v-if="j.error" class="settings-notice settings-notice--error">{{ j.error }}</p>
-                    <div v-if="p.can_manage" class="cluster">
-                        <Btn v-if="['queued', 'running'].includes(j.state)" variant="secondary" size="sm" :disabled="busy" @click="jobAction(j, 'pause')">{{ t('c_personal.mwk_job_pause') }}</Btn>
-                        <Btn v-if="['paused', 'failed'].includes(j.state)" variant="secondary" size="sm" :disabled="busy" @click="jobAction(j, 'resume')">{{ t('c_personal.mwk_job_resume') }}</Btn>
-                        <Btn v-if="['queued', 'running', 'paused', 'failed'].includes(j.state)" variant="ghost" size="sm" :disabled="busy" @click="jobAction(j, 'cancel')">{{ t('c_personal.mwk_job_cancel') }}</Btn>
-                    </div>
-                </li>
-            </ul>
-        </section>
-
-        <section class="app-setting-card" aria-labelledby="cut-list">
-            <h3 id="cut-list">{{ t('c_personal.cut_list_title') }}</h3>
-            <p v-if="!cuts.length" class="muted">{{ t('c_personal.cut_none') }}</p>
-            <ul v-else class="stack">
-                <li v-for="c in cuts" :key="c.id">
-                    <strong>{{ c.name }}</strong>
-                    <span v-if="c.facts.cut" class="settings-pill">{{ shapeName(c.facts) }}</span>
-                    <span v-if="c.facts.start !== undefined" class="muted"> {{ t('c_personal.cut_range', { from: cutFormatTime(c.facts.start), to: cutFormatTime(c.facts.end) }) }}</span>
-                    <video controls preload="none" playsinline class="cut-player" :src="fileUrl(c)">
-                        <track v-for="cap in captionsOf(c.id)" :key="cap.id" kind="subtitles" :srclang="cap.lang || 'und'" :label="cap.lang || t('c_personal.cut_captions')" :src="captionUrl(cap)">
+        <section class="frame-card" aria-labelledby="cut-list">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="play" size="sm" /></span><h2 id="cut-list">{{ t('c_personal.cut_list_title') }}</h2></div>
+            <EmptyState v-if="!cuts.length" icon="film" :title="t('c_personal.cut_none')" :body="t('c_me_content.cuts_none_body')" />
+            <ul v-else class="frame-list">
+                <li v-for="c in cuts" :key="c.id" class="frame-row cut-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ c.name }}</span>
+                        <span v-if="c.facts.start !== undefined" class="frame-row-s">{{ t('c_personal.cut_range', { from: cutFormatTime(c.facts.start), to: cutFormatTime(c.facts.end) }) }}</span>
+                        <span class="frame-row-s">{{ captionsOf(c.id).length ? t('c_personal.cut_captions_count', { n: captionsOf(c.id).length }) : t('c_personal.cut_no_captions') }}</span>
+                    </span>
+                    <span v-if="c.facts.cut" class="frame-row-end"><span class="frame-chip"><Icon name="film" size="sm" />{{ shapeName(c.facts) }}</span></span>
+                    <video controls preload="none" playsinline class="cut-player cut-wide" :src="fileUrl(c)" :aria-label="c.name">
+                        <track v-for="cap in captionsOf(c.id)" :key="cap.id" kind="subtitles" :srclang="cap.lang || 'und'" :label="trackLabel(cap)" :src="captionUrl(cap)">
                     </video>
-                    <p class="muted">{{ captionsOf(c.id).length ? t('c_personal.cut_captions_count', { n: captionsOf(c.id).length }) : t('c_personal.cut_no_captions') }}</p>
                 </li>
             </ul>
         </section>
@@ -251,5 +264,18 @@ onBeforeUnmount(() => clearInterval(timer));
 </template>
 
 <style scoped>
-.cut-player { width: 100%; max-width: 40rem; max-height: 60vh; background: var(--surface-sunken); }
+/* Two zones: the master and its range (the thing), and the cut controls. One column when narrow. */
+.cut-zones { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+.cut-zone-main { flex: 3 1 min(100%, 30rem); min-inline-size: 0; display: grid; gap: var(--space-3); }
+.cut-zone-side { flex: 1 1 min(100%, 18rem); min-inline-size: 0; }
+.cut-form { max-inline-size: none; }
+.cut-player { inline-size: 100%; max-block-size: 60vh; background: var(--surface-sunken, var(--gov-surface-2)); border-radius: var(--radius-lg); }
+.cut-sub { margin: 0; font-size: var(--text-base); }
+.cut-range { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.cut-time { display: grid; gap: var(--space-2); align-content: start; }
+.cut-time .btn { justify-self: start; }
+.cut-fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.cut-fieldset legend { font-weight: 600; padding: 0; margin-block-end: var(--space-2); }
+.cut-row { flex-wrap: wrap; }
+.cut-wide { flex-basis: 100%; max-inline-size: 40rem; }
 </style>
