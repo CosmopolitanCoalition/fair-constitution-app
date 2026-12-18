@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Jobs\Node\TellPeersNewAddressJob;
 use App\Services\Node\PublicAccess;
 use App\Services\Node\SelfAddress;
+use App\Services\Reach\NetworkCheck;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -90,6 +91,10 @@ class PublicAccessController extends Controller
     private function state(Request $r): array
     {
         // first-run-links (W-0613): the address this node gives other nodes, the saved one first.
-        return $this->access->state((bool) $r->user()->is_operator) + ['stated_address' => SelfAddress::url()];
+        // Lane S2 (wn-reach-check): the newest network check, readable by anyone signed in.
+        return $this->access->state((bool) $r->user()->is_operator) + [
+            'stated_address' => SelfAddress::url(),
+            'network_check' => app(NetworkCheck::class)->latest(),
+        ];
     }
 }

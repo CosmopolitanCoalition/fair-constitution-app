@@ -137,6 +137,7 @@ class NodePublicAccessTest extends TestCase
         $this->actingAs($pat)->getJson('/node/reach/data')->assertOk()->assertJsonPath('can_manage', false)->assertJsonPath('host', null);
         $this->actingAs($pat)->postJson('/node/reach', ['method' => 'tunnel', 'host' => 'home.example.test', 'token' => $this->tunnelToken()])->assertForbidden();
         $this->actingAs($pat)->deleteJson('/node/reach')->assertForbidden();
+        $this->actingAs($pat)->postJson('/node/reach/address-check')->assertForbidden();
         $this->actingAs($pat)->postJson('/node/reach/check')->assertForbidden();
         $this->assertSame(0, DB::table('node_public_access')->count());
         $this->assertSame(0, DB::table('user_secrets')->count());
@@ -147,6 +148,7 @@ class NodePublicAccessTest extends TestCase
     {
         $this->getJson('/node/reach/data')->assertUnauthorized();
         $this->postJson('/node/reach', ['method' => 'tunnel', 'host' => 'home.example.test'])->assertUnauthorized();
+        $this->postJson('/node/reach/address-check')->assertUnauthorized();
         $this->postJson('/node/reach/check')->assertUnauthorized();
     }
 
@@ -181,9 +183,9 @@ class NodePublicAccessTest extends TestCase
 
         // The route gives the same answer and the page data keeps it.
         $this->mode = 'this_node';
-        $this->actingAs($op)->postJson('/node/reach/check')->assertOk()->assertJsonPath('checked.status', 'reachable')->assertJsonPath('last_check.status', 'reachable');
+        $this->actingAs($op)->postJson('/node/reach/address-check')->assertOk()->assertJsonPath('checked.status', 'reachable')->assertJsonPath('last_check.status', 'reachable');
         $this->mode = 'tunnel_down';
-        $this->actingAs($op)->postJson('/node/reach/check')->assertOk()->assertJsonPath('checked.status', 'not_reachable')->assertJsonPath('checked.detail', '530');
+        $this->actingAs($op)->postJson('/node/reach/address-check')->assertOk()->assertJsonPath('checked.status', 'not_reachable')->assertJsonPath('checked.detail', '530');
     }
 
     public function test_an_unsafe_address_is_refused_and_is_never_called(): void
@@ -195,12 +197,12 @@ class NodePublicAccessTest extends TestCase
 
         // A saved row that holds such an address is refused again at the check. No request is made.
         DB::table('node_public_access')->insert(['id' => (string) Str::uuid(), 'method' => 'address', 'public_host' => '169.254.169.254', 'created_at' => now(), 'updated_at' => now()]);
-        $this->actingAs($op)->postJson('/node/reach/check')->assertOk()->assertJsonPath('checked.status', 'refused');
+        $this->actingAs($op)->postJson('/node/reach/address-check')->assertOk()->assertJsonPath('checked.status', 'refused');
         $this->assertSame('refused', DB::table('node_public_access')->value('last_check_status'));
 
         // With no address saved the check says so.
         DB::table('node_public_access')->delete();
-        $this->actingAs($op)->postJson('/node/reach/check')->assertOk()->assertJsonPath('checked.status', 'no_address');
+        $this->actingAs($op)->postJson('/node/reach/address-check')->assertOk()->assertJsonPath('checked.status', 'no_address');
         Http::assertNothingSent();
     }
 

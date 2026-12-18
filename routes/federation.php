@@ -183,6 +183,10 @@ Route::post('/assistant-relay', [\App\Http\Controllers\Federation\AssistantRelay
     ->middleware(['federation.signed', 'throttle:240,1,sbk-relay']);
 
 // first-run-links (W-0613) - a pinned peer posts its signed reach document after its outside address changed. This node keeps it and sends the next delivery to the new address.
+// Lane S2 (wn-reach-check) - a pinned peer asks this node to try its ports 80 and 443 from outside. Only the caller's own address is tried.
+Route::post('/reach-probe', [\App\Http\Controllers\Federation\ReachProbeController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:6,1,wn-reach-probe']);
+
 Route::post('/reach-notice', [\App\Http\Controllers\Federation\ReachNoticeController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:30,1,jv-frl-reach-notice']);
 
