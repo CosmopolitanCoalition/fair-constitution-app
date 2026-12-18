@@ -109,7 +109,7 @@ class FirstStartWhoWhereTest extends TestCase
         $this->flushSession();
     }
 
-    private function settings(): object
+    private function settings(): ?object
     {
         return DB::table('instance_settings')->first();
     }
@@ -288,8 +288,9 @@ class FirstStartWhoWhereTest extends TestCase
         $this->assertFalse(Schema::hasColumn('person_places', 'lat'), 'coordinates are never stored');
         $this->assertSame(['mode' => 'place', 'label' => 'Home', 'jurisdiction_id' => self::J_HOOD], $this->firstRun()['box_place']);
 
-        // Saving again replaces the list; it never grows by itself.
-        $this->postJson('/first-start/places', ['places' => [['label' => 'Home', 'mode' => 'place', 'jurisdiction_id' => self::J_HOOD]]])->assertOk();
+        // Saving again replaces the list; it never grows by itself. The same home files no second claim.
+        $this->postJson('/first-start/places', ['places' => [['label' => 'Home', 'mode' => 'place', 'jurisdiction_id' => self::J_HOOD]]])->assertOk()
+            ->assertJsonPath('residency', 'kept');
         $this->assertSame(1, DB::table('person_places')->where('user_id', (string) $owner->id)->count());
     }
 

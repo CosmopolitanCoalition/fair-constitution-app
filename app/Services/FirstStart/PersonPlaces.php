@@ -105,6 +105,9 @@ class PersonPlaces
             }
         }
 
+        // The home saved before. The same home saved again (Back, then on) files no second residency claim.
+        $before = DB::table('person_places')->where('user_id', (string) $user->id)->where('is_home', true)->value('jurisdiction_id');
+
         DB::transaction(function () use ($user, $rows) {
             DB::table('person_places')->where('user_id', (string) $user->id)->delete();
             if ($rows !== []) {
@@ -113,7 +116,12 @@ class PersonPlaces
         });
 
         $this->rememberBoxPlace($user, $rows[0] ?? null);
-        $residency = $homeIndex === null ? 'none' : $this->fileHome($user, (string) $rows[$homeIndex]['jurisdiction_id']);
+        $home = $homeIndex === null ? null : (string) $rows[$homeIndex]['jurisdiction_id'];
+        $residency = match (true) {
+            $home === null => 'none',
+            $before !== null && (string) $before === $home => 'kept',
+            default => $this->fileHome($user, $home),
+        };
 
         return [
             'places' => array_map(fn ($r) => $this->shape($r, $chains[$r['id']] ?? null), $rows),
