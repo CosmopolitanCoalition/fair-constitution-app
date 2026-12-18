@@ -43,7 +43,7 @@ function pageFor(name) {
     if (!cache.has(name)) {
         const loader = pages[`../${name}.vue`]
         cache.set(name, loader
-            ? defineAsyncComponent({ loader, loadingComponent: { render: () => h('p', { class: 'p-4 text-slate-300' }, t('c_rehearsal.loading')) } })
+            ? defineAsyncComponent({ loader, loadingComponent: { render: () => h('p', { class: 'p-4 text-gov-fg-strong' }, t('c_rehearsal.loading')) } })
             : null)
     }
     return cache.get(name)
@@ -74,9 +74,9 @@ function clockText(seconds) {
 <template>
     <div class="mx-auto w-full" :style="frameStyle">
         <section v-for="entry in entries" :key="entry.id" class="mb-8" :aria-label="t('c_rehearsal.bar_step', { id: entry.id })">
-            <div v-if="task && showsDownloads(entry.id)" class="mb-3 rounded border border-slate-700 bg-slate-900 p-4 text-slate-100" data-downloads>
+            <div v-if="task && showsDownloads(entry.id)" class="mb-3 rounded border border-gov-border-strong bg-gov-surface p-4 text-gov-fg" data-downloads>
                 <h2 class="font-semibold">{{ t('c_rehearsal.dl_title') }}</h2>
-                <p class="text-sm text-amber-200">{{ t('c_rehearsal.dl_sample') }}</p>
+                <p class="text-sm text-[var(--status-warning-fg)]">{{ t('c_rehearsal.dl_sample') }}</p>
                 <p class="mt-2 text-sm font-semibold">{{ t(task.label) }}</p>
                 <div class="mt-1 h-3 w-full rounded bg-slate-700" role="progressbar" :aria-valuenow="task.percent" aria-valuemin="0" aria-valuemax="100" :aria-label="t(task.label)">
                     <div class="h-3 rounded bg-emerald-500" :style="{ width: task.percent + '%' }"></div>
@@ -89,30 +89,30 @@ function clockText(seconds) {
                 </p>
                 <p v-if="task.state !== 'done'" class="mt-1 text-sm">{{ t('c_rehearsal.dl_go_on') }}</p>
                 <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                    <button v-if="task.state === 'running'" type="button" class="rounded border border-slate-600 px-2 py-1" @click="emit('halt')">{{ t('c_rehearsal.clk_halt') }}</button>
-                    <button v-else-if="task.state !== 'done'" type="button" class="rounded border border-slate-600 px-2 py-1" @click="emit('resume')">{{ t('c_rehearsal.clk_resume') }}</button>
+                    <button v-if="task.state === 'running'" type="button" class="rounded border border-gov-border-strong px-2 py-1" @click="emit('halt')">{{ t('c_rehearsal.clk_halt') }}</button>
+                    <button v-else-if="task.state !== 'done'" type="button" class="rounded border border-gov-border-strong px-2 py-1" @click="emit('resume')">{{ t('c_rehearsal.clk_resume') }}</button>
                 </div>
             </div>
 
-            <article v-if="!stageOpen(entry.id, task)" class="rounded border border-slate-700 bg-slate-900 p-4 text-slate-100" data-stage-waits>
-                <p class="text-xs uppercase tracking-wide text-slate-400">{{ entry.id }}</p>
+            <article v-if="!stageOpen(entry.id, task)" class="rounded border border-gov-border-strong bg-gov-surface p-4 text-gov-fg" data-stage-waits>
+                <p class="text-xs uppercase tracking-wide text-gov-fg-muted">{{ entry.id }}</p>
                 <p class="mt-1">{{ t('c_rehearsal.dl_stage8_waits') }}</p>
-                <button type="button" class="mt-2 rounded border border-slate-600 px-2 py-1 text-sm" @click="emit('jump', 'done')">{{ t('c_rehearsal.dl_jump_done') }}</button>
+                <button type="button" class="mt-2 rounded border border-gov-border-strong px-2 py-1 text-sm" @click="emit('jump', 'done')">{{ t('c_rehearsal.dl_jump_done') }}</button>
             </article>
 
             <template v-else-if="entry.target">
                 <component :is="pageFor(entry.target.component)" v-if="pageFor(entry.target.component)" v-bind="entry.target.props" />
-                <p v-else class="p-4 text-red-300">{{ t('c_rehearsal.missing_page', { name: entry.target.component }) }}</p>
+                <p v-else class="p-4 text-status-danger">{{ t('c_rehearsal.missing_page', { name: entry.target.component }) }}</p>
             </template>
 
-            <article v-else-if="entry.card" class="rounded border border-slate-700 bg-slate-900 p-4 text-slate-100">
-                <p class="text-xs uppercase tracking-wide text-slate-400">{{ entry.card.id }} {{ t(entry.card.stage_key) }}</p>
+            <article v-else-if="entry.card" class="rounded border border-gov-border-strong bg-gov-surface p-4 text-gov-fg">
+                <p class="text-xs uppercase tracking-wide text-gov-fg-muted">{{ entry.card.id }} {{ t(entry.card.stage_key) }}</p>
                 <h1 class="mt-1 text-xl font-semibold">{{ t(entry.card.title_key) }}</h1>
-                <p class="mt-1 inline-block rounded bg-amber-900/60 px-2 py-0.5 text-xs text-amber-200">
+                <p class="mt-1 inline-block rounded bg-status-warning/15 px-2 py-0.5 text-xs text-[var(--status-warning-fg)]">
                     {{ entry.card.mark === 'terminal' ? t('c_rehearsal.card_terminal') : t('c_rehearsal.card_not_built') }}
                 </p>
                 <p class="mt-3">{{ t(entry.card.text_key) }}</p>
-                <p class="mt-2 text-sm text-slate-400">
+                <p class="mt-2 text-sm text-gov-fg-muted">
                     {{ t('c_rehearsal.card_kind', { kind: words('kind', entry.card.kind) }) }}.
                     {{ t('c_rehearsal.card_asked', { who: words('asked', entry.card.asked) }) }}.
                     {{ t('c_rehearsal.card_repeat', { repeat: words('repeat', entry.card.repeat) }) }}.
@@ -127,20 +127,20 @@ function clockText(seconds) {
                     <h2 class="font-semibold">{{ t('c_rehearsal.card_lines') }}</h2>
                     <pre v-if="Object.keys(entry.card.lines).length" class="mt-1 overflow-x-auto rounded bg-black p-3 font-mono text-xs text-emerald-200"><template v-for="(line, k) in entry.card.lines" :key="k">{{ line }}
 </template></pre>
-                    <p v-else class="text-slate-400">{{ t('c_rehearsal.card_no_lines') }}</p>
+                    <p v-else class="text-gov-fg-muted">{{ t('c_rehearsal.card_no_lines') }}</p>
                 </div>
             </article>
 
-            <div v-if="stageOpen(entry.id, task) && typedLines(entry.id).length" class="mt-3 rounded border border-slate-700 bg-slate-900 p-4 text-slate-100" data-typed-answers>
+            <div v-if="stageOpen(entry.id, task) && typedLines(entry.id).length" class="mt-3 rounded border border-gov-border-strong bg-gov-surface p-4 text-gov-fg" data-typed-answers>
                 <h2 class="font-semibold">{{ t('c_rehearsal.typed_title') }}</h2>
                 <ul class="ml-5 list-disc text-sm">
                     <li v-for="line in typedLines(entry.id)" :key="line.key">{{ t('c_rehearsal.typed_line', { key: line.label, value: line.value }) }}</li>
                 </ul>
             </div>
 
-            <div v-if="task && showsSampleTask(entry.id)" class="mt-3 rounded border border-slate-700 bg-slate-900 p-4 text-slate-100">
+            <div v-if="task && showsSampleTask(entry.id)" class="mt-3 rounded border border-gov-border-strong bg-gov-surface p-4 text-gov-fg">
                 <h2 class="font-semibold">{{ t(task.label) }}</h2>
-                <p class="text-sm text-amber-200">{{ t('c_rehearsal.clk_sizes') }}</p>
+                <p class="text-sm text-[var(--status-warning-fg)]">{{ t('c_rehearsal.clk_sizes') }}</p>
                 <div class="mt-2 h-3 w-full rounded bg-slate-700" role="progressbar" :aria-valuenow="task.percent" aria-valuemin="0" aria-valuemax="100" :aria-label="t(task.label)">
                     <div class="h-3 rounded bg-emerald-500" :style="{ width: task.percent + '%' }"></div>
                 </div>
@@ -151,10 +151,10 @@ function clockText(seconds) {
                     {{ t('c_rehearsal.clk_eta', { t: clockText(task.eta_s) }) }}.
                 </p>
                 <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                    <button v-if="task.state === 'running'" type="button" class="rounded border border-slate-600 px-2 py-1" @click="emit('halt')">{{ t('c_rehearsal.clk_halt') }}</button>
-                    <button v-else-if="task.state !== 'done'" type="button" class="rounded border border-slate-600 px-2 py-1" @click="emit('resume')">{{ t('c_rehearsal.clk_resume') }}</button>
+                    <button v-if="task.state === 'running'" type="button" class="rounded border border-gov-border-strong px-2 py-1" @click="emit('halt')">{{ t('c_rehearsal.clk_halt') }}</button>
+                    <button v-else-if="task.state !== 'done'" type="button" class="rounded border border-gov-border-strong px-2 py-1" @click="emit('resume')">{{ t('c_rehearsal.clk_resume') }}</button>
                     <span>{{ t('c_rehearsal.clk_jump') }}</span>
-                    <button v-for="(_, j) in CLOCK_JUMPS" :key="j" type="button" class="rounded border border-slate-600 px-2 py-1" @click="emit('jump', j)">{{ t('c_rehearsal.jump_' + j) }}</button>
+                    <button v-for="(_, j) in CLOCK_JUMPS" :key="j" type="button" class="rounded border border-gov-border-strong px-2 py-1" @click="emit('jump', j)">{{ t('c_rehearsal.jump_' + j) }}</button>
                 </div>
             </div>
         </section>

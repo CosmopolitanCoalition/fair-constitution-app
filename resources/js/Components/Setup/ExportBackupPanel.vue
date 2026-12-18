@@ -166,10 +166,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <section class="bg-gray-900 border border-gray-800 rounded-lg p-6 mb-6">
-        <h2 class="text-white font-semibold mb-2">{{ title }}</h2>
-        <p class="text-gray-400 text-xs mb-4">
-            {{ t('c_setup_components.export_backup_panel.about_1', 'Build a portable') }} <code class="text-gray-300" data-no-i18n>.tar.gz</code> {{ t('c_setup_components.export_backup_panel.about_2', 'snapshot of this instance — every table that\'s part of the FK-downstream graph of jurisdictions, plus settings and rasters. Restoring this bundle on another instance via Step 0\'s') }} <em>{{ t('c_setup_components.export_backup_panel.about_restore_link', 'Restore from a backup') }}</em> {{ t('c_setup_components.export_backup_panel.about_3', 'panel reproduces the full state, including district maps. Runs async via Horizon; large exports (full rasters) take 20–40 minutes.') }}
+    <section class="bg-gov-surface border border-gov-border rounded-lg p-6 mb-6">
+        <h2 class="text-gov-fg font-semibold mb-2">{{ title }}</h2>
+        <p class="text-gov-fg-muted text-xs mb-4">
+            {{ t('c_setup_components.export_backup_panel.about_1', 'Build a portable') }} <code class="text-gov-fg-strong" data-no-i18n>.tar.gz</code> {{ t('c_setup_components.export_backup_panel.about_2', 'snapshot of this instance — every table that\'s part of the FK-downstream graph of jurisdictions, plus settings and rasters. Restoring this bundle on another instance via Step 0\'s') }} <em>{{ t('c_setup_components.export_backup_panel.about_restore_link', 'Restore from a backup') }}</em> {{ t('c_setup_components.export_backup_panel.about_3', 'panel reproduces the full state, including district maps. Runs async via Horizon; large exports (full rasters) take 20–40 minutes.') }}
         </p>
 
         <div class="flex items-center gap-3 mb-3">
@@ -180,21 +180,21 @@ onBeforeUnmount(() => {
                            text-white px-4 py-1.5 rounded text-sm font-semibold">
                 {{ exportStarting ? t('c_setup_components.export_backup_panel.starting', 'Starting…') : t('c_setup_components.export_backup_panel.start_full_export', 'Start full export') }}
             </button>
-            <span v-if="exportError" class="text-xs text-red-400">{{ exportError }}</span>
+            <span v-if="exportError" class="text-xs text-status-danger">{{ exportError }}</span>
         </div>
 
         <!-- In-progress + completed list -->
-        <div v-if="exportsList.length" class="rounded border border-gray-800 bg-gray-950/40">
-            <div class="px-3 py-2 text-xs text-gray-400 border-b border-gray-800">
+        <div v-if="exportsList.length" class="rounded border border-gov-border bg-gov-surface-2/40">
+            <div class="px-3 py-2 text-xs text-gov-fg-muted border-b border-gov-border">
                 {{ t('c_setup_components.export_backup_panel.recent_exports', 'Recent exports') }}
             </div>
-            <div class="divide-y divide-gray-800">
+            <div class="divide-y divide-gov-border">
                 <div v-for="e in exportsList" :key="e.export_id"
                      class="px-3 py-2 text-xs">
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0 flex-1">
-                            <div class="font-mono text-gray-300 truncate">{{ e.export_id }}</div>
-                            <div class="text-[10px] text-gray-400">
+                            <div class="font-mono text-gov-fg-strong truncate">{{ e.export_id }}</div>
+                            <div class="text-[10px] text-gov-fg-muted">
                                 {{ t('c_setup_components.export_backup_panel.started', 'started') }} {{ formatRelative(e.started_at) }}
                                 <template v-if="e.completed_at">
                                     · {{ t('c_setup_components.export_backup_panel.finished', 'finished') }} {{ formatRelative(e.completed_at) }}
@@ -203,7 +203,7 @@ onBeforeUnmount(() => {
                                     · {{ formatBytes(e.size_bytes) }}
                                 </template>
                             </div>
-                            <div v-if="e.error" class="text-[10px] text-red-400 mt-0.5">{{ e.error }}</div>
+                            <div v-if="e.error" class="text-[10px] text-status-danger mt-0.5">{{ e.error }}</div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <span v-if="e.status === 'running'"
@@ -223,24 +223,24 @@ onBeforeUnmount(() => {
                                 {{ t('c_setup_components.export_backup_panel.status_halted', 'halted') }}
                             </span>
                             <span v-else
-                                  class="text-[10px] px-2 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700">
+                                  class="text-[10px] px-2 py-0.5 rounded bg-gov-border text-gov-fg-muted border border-gov-border-strong">
                                 {{ e.status }}
                             </span>
                             <a v-if="e.archive_filename"
                                :href="`/api/export/jurisdictions/download/${e.archive_filename}`"
-                               class="text-[11px] text-blue-400 hover:text-blue-300">
+                               class="text-[11px] text-status-info hover:text-status-info">
                                 ⬇ {{ t('c_setup_components.export_backup_panel.download', 'download') }}
                             </a>
                             <button v-if="e.status === 'running'"
                                     type="button"
                                     @click="haltExport(e.export_id)"
-                                    class="text-[11px] px-2 py-0.5 rounded bg-amber-900/50 border border-amber-700 text-amber-200 hover:bg-amber-900">
+                                    class="text-[11px] px-2 py-0.5 rounded bg-status-warning/15 border border-status-warning text-[var(--status-warning-fg)] hover:bg-amber-900">
                                 ⏹ {{ t('c_setup_components.export_backup_panel.halt', 'halt') }}
                             </button>
                             <button v-if="e.status !== 'running'"
                                     type="button"
                                     @click="deleteExport(e.export_id)"
-                                    class="text-[11px] text-gray-400 hover:text-red-400">
+                                    class="text-[11px] text-gov-fg-muted hover:text-status-danger">
                                 {{ t('c_setup_components.export_backup_panel.delete', 'delete') }}
                             </button>
                         </div>
@@ -248,11 +248,11 @@ onBeforeUnmount(() => {
 
                     <!-- Live progress bar — running entries with a progress snapshot. -->
                     <div v-if="e.status === 'running' && e.progress" class="mt-2">
-                        <div class="h-1.5 bg-gray-800 rounded overflow-hidden">
+                        <div class="h-1.5 bg-gov-border rounded overflow-hidden">
                             <div class="h-1.5 bg-blue-600 transition-all duration-300"
                                  :style="{ width: (exportPercent(e) ?? 5) + '%' }"></div>
                         </div>
-                        <div class="text-[10px] text-gray-400 mt-1 flex flex-wrap gap-x-3">
+                        <div class="text-[10px] text-gov-fg-muted mt-1 flex flex-wrap gap-x-3">
                             <span v-if="exportPercent(e) != null">
                                 {{ exportPercent(e).toFixed(1) }}%
                             </span>
@@ -265,7 +265,7 @@ onBeforeUnmount(() => {
                             <span v-if="e.progress.eta_seconds != null && e.progress.eta_seconds > 0">
                                 {{ t('c_setup_components.export_backup_panel.eta_label', 'ETA:') }} {{ formatEta(e.progress.eta_seconds) }}
                             </span>
-                            <span v-if="e.progress.phase === 'compressing'" class="text-amber-300">
+                            <span v-if="e.progress.phase === 'compressing'" class="text-status-warning">
                                 {{ t('c_setup_components.export_backup_panel.compressing_archive', 'compressing archive…') }}
                             </span>
                         </div>

@@ -172,7 +172,7 @@ onUnmounted(() => {
         </div>
 
         <div class="px-3 py-4">
-            <h1 v-if="rehearsal.view === 'all'" class="mb-4 text-xl font-semibold text-white">{{ t('c_rehearsal.sheet_title') }}</h1>
+            <h1 v-if="rehearsal.view === 'all'" class="mb-4 text-xl font-semibold text-gov-fg">{{ t('c_rehearsal.sheet_title') }}</h1>
             <RehearsalSheet
                 :entries="entries"
                 :answers="answers"
@@ -182,7 +182,7 @@ onUnmounted(() => {
                 @halt="go({ state: 'halted' })"
                 @resume="go({ state: 'running' })"
             />
-            <p v-if="rehearsal.view !== 'all' && !rehearsal.next_url" class="mt-4 text-center text-slate-400">{{ t('c_rehearsal.last_step') }}</p>
+            <p v-if="rehearsal.view !== 'all' && !rehearsal.next_url" class="mt-4 text-center text-gov-fg-muted">{{ t('c_rehearsal.last_step') }}</p>
         </div>
     </div>
 </template>

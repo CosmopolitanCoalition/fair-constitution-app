@@ -215,17 +215,17 @@ function statusColor(b) {
 }
 
 function trackColor(b) {
-    if (!b) return 'bg-gray-800'
-    if (b.status === 'done')    return 'bg-emerald-950'
-    if (b.status === 'running') return 'bg-blue-950'
-    return 'bg-gray-950/50'   // pending: muted, lower contrast than running
+    if (!b) return 'bg-gov-border'
+    if (b.status === 'done')    return 'bg-status-success/15'
+    if (b.status === 'running') return 'bg-status-info/15'
+    return 'bg-gov-surface-2/50'   // pending: muted, lower contrast than running
 }
 
 // P.1.1: pending bars get dimmer text so the operator can scan and tell at a
 // glance which steps haven't started yet without reading the status word.
 function labelColor(b) {
-    if (!b || b.status === 'pending') return 'text-gray-400'
-    return 'text-gray-200'
+    if (!b || b.status === 'pending') return 'text-gov-fg-muted'
+    return 'text-gov-fg-strong'
 }
 
 // ── Derived ────────────────────────────────────────────────────────────────
@@ -394,14 +394,14 @@ const hasAny = computed(() =>
     <div v-if="hasAny" class="space-y-5">
         <!-- ── Boundaries (geoBoundaries) ─────────────────────────────── -->
         <section v-if="gbBars.length" class="space-y-2">
-            <header class="flex items-baseline justify-between text-xs text-gray-400 uppercase tracking-wider gap-3">
+            <header class="flex items-baseline justify-between text-xs text-gov-fg-muted uppercase tracking-wider gap-3">
                 <span>{{ t('c_setup_components.stacked_progress_bars.sec_boundaries', 'Boundaries') }}</span>
                 <div class="flex items-baseline gap-3 normal-case tracking-normal">
-                    <span v-if="gbElapsed !== null" class="text-gray-400 text-[11px] tabular-nums">
+                    <span v-if="gbElapsed !== null" class="text-gov-fg-muted text-[11px] tabular-nums">
                         {{ t('c_setup_components.stacked_progress_bars.total', 'total') }} {{ fmtDuration(gbElapsed) }}
                     </span>
-                    <span v-if="gbDoneCount" class="text-gray-400 text-[11px] tabular-nums">{{ gbDoneCount }} {{ t('c_setup_components.stacked_progress_bars.files_done', 'files done') }}</span>
-                    <span v-if="phase === 'geoboundaries' && isRunning" class="text-blue-400">
+                    <span v-if="gbDoneCount" class="text-gov-fg-muted text-[11px] tabular-nums">{{ gbDoneCount }} {{ t('c_setup_components.stacked_progress_bars.files_done', 'files done') }}</span>
+                    <span v-if="phase === 'geoboundaries' && isRunning" class="text-status-info">
                         {{ t('c_setup_components.stacked_progress_bars.in_progress', 'in progress') }}
                     </span>
                 </div>
@@ -409,11 +409,11 @@ const hasAny = computed(() =>
             <div class="space-y-1.5">
                 <div v-for="b in visibleGbBars" :key="b.key"
                      class="rounded border px-3 py-2"
-                     :class="[trackColor(b), b.status === 'pending' ? 'border-gray-800/60' : 'border-gray-800']">
+                     :class="[trackColor(b), b.status === 'pending' ? 'border-gov-border/60' : 'border-gov-border']">
                     <div class="flex items-baseline justify-between mb-1 gap-2">
                         <div class="text-sm truncate" :class="labelColor(b)">{{ b.label }}</div>
                         <div class="text-xs tabular-nums shrink-0"
-                             :class="b.status === 'pending' ? 'text-gray-600' : 'text-gray-400'">
+                             :class="b.status === 'pending' ? 'text-gov-fg-subtle' : 'text-gov-fg-muted'">
                             <template v-if="b.status === 'pending'">
                                 {{ fmtNum(b.total) }} {{ b.unit || t('c_setup_components.stacked_progress_bars.features', 'features') }} {{ t('c_setup_components.stacked_progress_bars.expected', 'expected') }}
                             </template>
@@ -425,11 +425,11 @@ const hasAny = computed(() =>
                                      the generic word "features" so the count reads as the
                                      plural of the unit actually being counted. -->
                                 {{ fmtNum(tweened(b)) }} / {{ fmtNum(b.total) }} {{ b.unit || t('c_setup_components.stacked_progress_bars.features', 'features') }}
-                                <span class="text-gray-400">({{ tweenedPct(b) }}%)</span>
+                                <span class="text-gov-fg-muted">({{ tweenedPct(b) }}%)</span>
                             </template>
                         </div>
                     </div>
-                    <div class="h-1.5 rounded-full bg-gray-900/80 overflow-hidden">
+                    <div class="h-1.5 rounded-full bg-gov-surface/80 overflow-hidden">
                         <div class="h-full transition-[width] duration-500"
                              :class="statusColor(b)"
                              :style="{ width: tweenedPct(b) + '%' }"></div>
@@ -443,23 +443,23 @@ const hasAny = computed(() =>
                          + percentage treatment the headline bar uses;
                          otherwise fall back to the raw sub_phase string. -->
                     <div v-if="b.status === 'running' && activeSubPhase"
-                         class="mt-1 text-[10px] text-gray-400 tabular-nums">
-                        <span class="text-gray-400">{{ t('c_setup_components.stacked_progress_bars.currently', 'currently') }}</span>
-                        <span class="text-gray-300 ml-1">{{ activeIso }}</span>
-                        <span class="text-gray-400 ml-1">·</span>
+                         class="mt-1 text-[10px] text-gov-fg-muted tabular-nums">
+                        <span class="text-gov-fg-muted">{{ t('c_setup_components.stacked_progress_bars.currently', 'currently') }}</span>
+                        <span class="text-gov-fg-strong ml-1">{{ activeIso }}</span>
+                        <span class="text-gov-fg-muted ml-1">·</span>
                         <template v-if="activeProgressCurrent != null && activeProgressTotal != null">
                             <span class="ml-1 capitalize">{{ activeProgressUnit || t('c_setup_components.stacked_progress_bars.features', 'features') }}</span>
                             <span class="ml-1">{{ fmtNum(_tweened['current:progress'] ?? activeProgressCurrent) }}</span>
-                            <span class="text-gray-400 ml-1">{{ t('c_setup_components.stacked_progress_bars.of', 'of') }}</span>
+                            <span class="text-gov-fg-muted ml-1">{{ t('c_setup_components.stacked_progress_bars.of', 'of') }}</span>
                             <span class="ml-1">{{ fmtNum(activeProgressTotal) }}</span>
-                            <span class="text-gray-400 ml-1">({{ activeProgressPct }}%)</span>
+                            <span class="text-gov-fg-muted ml-1">({{ activeProgressPct }}%)</span>
                         </template>
                         <template v-else>
                             <span class="ml-1">{{ activeSubPhase }}</span>
                         </template>
                     </div>
                     <div class="flex items-baseline justify-between mt-1 text-[10px] tabular-nums"
-                         :class="b.status === 'pending' ? 'text-gray-600' : 'text-gray-400'">
+                         :class="b.status === 'pending' ? 'text-gov-fg-subtle' : 'text-gov-fg-muted'">
                         <span v-if="b.status === 'pending'">{{ t('c_setup_components.stacked_progress_bars.queued', 'queued') }}</span>
                         <span v-else>{{ t('c_setup_components.stacked_progress_bars.elapsed', 'elapsed') }} {{ fmtDuration(elapsedSeconds(b)) }}</span>
                         <span v-if="b.status === 'running' && etaSeconds(b)">
@@ -475,13 +475,13 @@ const hasAny = computed(() =>
 
         <!-- ── Population (WorldPop) ─────────────────────────────── -->
         <section v-if="wpSummary || wpCountryBars.length" class="space-y-2">
-            <header class="flex items-baseline justify-between text-xs text-gray-400 uppercase tracking-wider gap-3">
+            <header class="flex items-baseline justify-between text-xs text-gov-fg-muted uppercase tracking-wider gap-3">
                 <span>{{ t('c_setup_components.stacked_progress_bars.sec_population', 'Population') }}</span>
                 <div class="flex items-baseline gap-3 normal-case tracking-normal">
-                    <span v-if="wpElapsed !== null" class="text-gray-400 text-[11px] tabular-nums">
+                    <span v-if="wpElapsed !== null" class="text-gov-fg-muted text-[11px] tabular-nums">
                         {{ t('c_setup_components.stacked_progress_bars.total', 'total') }} {{ fmtDuration(wpElapsed) }}
                     </span>
-                    <span v-if="phase === 'worldpop' && isRunning" class="text-blue-400">
+                    <span v-if="phase === 'worldpop' && isRunning" class="text-status-info">
                         {{ t('c_setup_components.stacked_progress_bars.in_progress', 'in progress') }}
                     </span>
                 </div>
@@ -489,52 +489,52 @@ const hasAny = computed(() =>
 
             <!-- Country progress summary (X of Y countries done) -->
             <div v-if="wpSummary"
-                 class="rounded border border-gray-800 px-3 py-2 bg-gray-900/40">
+                 class="rounded border border-gov-border px-3 py-2 bg-gov-surface/40">
                 <div class="flex items-baseline justify-between mb-1 gap-2">
-                    <div class="text-sm text-gray-200">
+                    <div class="text-sm text-gov-fg-strong">
                         {{ t('c_setup_components.stacked_progress_bars.countries', 'Countries') }}
-                        <span v-if="wpSummary.current_iso" class="text-gray-400 ml-2 text-xs">
+                        <span v-if="wpSummary.current_iso" class="text-gov-fg-muted ml-2 text-xs">
                             {{ t('c_setup_components.stacked_progress_bars.currently', 'currently') }} {{ wpSummary.current_iso }}
                         </span>
                     </div>
-                    <div class="text-xs text-gray-400 tabular-nums shrink-0">
+                    <div class="text-xs text-gov-fg-muted tabular-nums shrink-0">
                         <!-- P.1.1: tweened summary count + percentage so the
                              "Countries 215 → 216" step animates over 1.4 s
                              with ease-out, matching the per-bar smoothing. -->
                         {{ fmtNum(_tweened['wp:summary'] ?? wpSummary.done) }}
                         / {{ fmtNum(wpSummary.total) }}
-                        <span class="text-gray-400">({{ wpSummaryPctTweened }}%)</span>
+                        <span class="text-gov-fg-muted">({{ wpSummaryPctTweened }}%)</span>
                     </div>
                 </div>
-                <div class="h-2 rounded-full bg-gray-900/80 overflow-hidden">
+                <div class="h-2 rounded-full bg-gov-surface/80 overflow-hidden">
                     <div class="h-full bg-blue-500 transition-[width] duration-500"
                          :style="{ width: wpSummaryPctTweened + '%' }"></div>
                 </div>
             </div>
 
             <!-- Current country's per-step bars (load + per-ADM) -->
-            <div v-if="wpCountryBars.length" class="space-y-1.5 ml-3 border-l-2 border-gray-800 pl-3">
+            <div v-if="wpCountryBars.length" class="space-y-1.5 ml-3 border-l-2 border-gov-border pl-3">
                 <div v-for="b in visibleWpCountryBars" :key="b.key"
-                     class="rounded border border-gray-800 px-3 py-2"
+                     class="rounded border border-gov-border px-3 py-2"
                      :class="trackColor(b)">
                     <div class="flex items-baseline justify-between mb-1 gap-2">
-                        <div class="text-sm text-gray-200 truncate">{{ b.label }}</div>
-                        <div class="text-xs text-gray-400 tabular-nums shrink-0">
+                        <div class="text-sm text-gov-fg-strong truncate">{{ b.label }}</div>
+                        <div class="text-xs text-gov-fg-muted tabular-nums shrink-0">
                             <template v-if="b.total">
                                 {{ fmtNum(b.current) }} / {{ fmtNum(b.total) }}
-                                <span class="text-gray-400">({{ pct(b) }}%)</span>
+                                <span class="text-gov-fg-muted">({{ pct(b) }}%)</span>
                             </template>
                             <template v-else>
-                                <span class="text-gray-400">—</span>
+                                <span class="text-gov-fg-muted">—</span>
                             </template>
                         </div>
                     </div>
-                    <div class="h-1.5 rounded-full bg-gray-900/80 overflow-hidden">
+                    <div class="h-1.5 rounded-full bg-gov-surface/80 overflow-hidden">
                         <div class="h-full transition-[width] duration-500"
                              :class="statusColor(b)"
                              :style="{ width: (b.total ? pct(b) : (b.status === 'running' ? 60 : 100)) + '%' }"></div>
                     </div>
-                    <div class="flex items-baseline justify-between mt-1 text-[10px] text-gray-400 tabular-nums">
+                    <div class="flex items-baseline justify-between mt-1 text-[10px] text-gov-fg-muted tabular-nums">
                         <span>{{ t('c_setup_components.stacked_progress_bars.elapsed', 'elapsed') }} {{ fmtDuration(elapsedSeconds(b)) }}</span>
                         <span v-if="b.status === 'running' && etaSeconds(b)">
                             {{ t('c_setup_components.stacked_progress_bars.eta', 'eta') }} {{ fmtDuration(etaSeconds(b)) }}
@@ -554,13 +554,13 @@ const hasAny = computed(() =>
              section since both are flat bar lists with consistent
              tween / elapsed / eta semantics. -->
         <section v-if="cleanupBars.length" class="space-y-2">
-            <header class="flex items-baseline justify-between text-xs text-gray-400 uppercase tracking-wider gap-3">
+            <header class="flex items-baseline justify-between text-xs text-gov-fg-muted uppercase tracking-wider gap-3">
                 <span>{{ t('c_setup_components.stacked_progress_bars.sec_cleanup', 'Cleanup') }}</span>
                 <div class="flex items-baseline gap-3 normal-case tracking-normal">
-                    <span v-if="cleanupElapsed !== null" class="text-gray-400 text-[11px] tabular-nums">
+                    <span v-if="cleanupElapsed !== null" class="text-gov-fg-muted text-[11px] tabular-nums">
                         {{ t('c_setup_components.stacked_progress_bars.total', 'total') }} {{ fmtDuration(cleanupElapsed) }}
                     </span>
-                    <span v-if="phase === 'cleanup' && isRunning" class="text-blue-400">
+                    <span v-if="phase === 'cleanup' && isRunning" class="text-status-info">
                         {{ t('c_setup_components.stacked_progress_bars.in_progress', 'in progress') }}
                     </span>
                 </div>
@@ -568,27 +568,27 @@ const hasAny = computed(() =>
             <div class="space-y-1.5">
                 <div v-for="b in visibleCleanupBars" :key="b.key"
                      class="rounded border px-3 py-2"
-                     :class="[trackColor(b), b.status === 'pending' ? 'border-gray-800/60' : 'border-gray-800']">
+                     :class="[trackColor(b), b.status === 'pending' ? 'border-gov-border/60' : 'border-gov-border']">
                     <div class="flex items-baseline justify-between mb-1 gap-2">
                         <div class="text-sm truncate" :class="labelColor(b)">{{ b.label }}</div>
                         <div class="text-xs tabular-nums shrink-0"
-                             :class="b.status === 'pending' ? 'text-gray-600' : 'text-gray-400'">
+                             :class="b.status === 'pending' ? 'text-gov-fg-subtle' : 'text-gov-fg-muted'">
                             <template v-if="b.status === 'pending'">
                                 {{ fmtNum(b.total) }} {{ b.unit || t('c_setup_components.stacked_progress_bars.features', 'features') }} {{ t('c_setup_components.stacked_progress_bars.expected', 'expected') }}
                             </template>
                             <template v-else-if="b.total">
                                 {{ fmtNum(tweened(b)) }} / {{ fmtNum(b.total) }} {{ b.unit || t('c_setup_components.stacked_progress_bars.features', 'features') }}
-                                <span class="text-gray-400">({{ tweenedPct(b) }}%)</span>
+                                <span class="text-gov-fg-muted">({{ tweenedPct(b) }}%)</span>
                             </template>
                             <template v-else>
                                 <!-- topological fallback's "passes" bar reads as 1 / 1 once
                                      the SQL UPDATE returns; before then we show a generic
                                      working-spinner indicator. -->
-                                <span class="text-gray-400">{{ b.status === 'running' ? t('c_setup_components.stacked_progress_bars.running', 'running…') : '—' }}</span>
+                                <span class="text-gov-fg-muted">{{ b.status === 'running' ? t('c_setup_components.stacked_progress_bars.running', 'running…') : '—' }}</span>
                             </template>
                         </div>
                     </div>
-                    <div class="h-1.5 rounded-full bg-gray-900/80 overflow-hidden">
+                    <div class="h-1.5 rounded-full bg-gov-surface/80 overflow-hidden">
                         <div class="h-full transition-[width] duration-500"
                              :class="statusColor(b)"
                              :style="{ width: (b.total ? tweenedPct(b) : (b.status === 'running' ? 60 : 100)) + '%' }"></div>
@@ -597,14 +597,14 @@ const hasAny = computed(() =>
                          operator sees motion through the 232 countries without waiting
                          for the headline counter to tick. -->
                     <div v-if="b.status === 'running' && b.key === 'cleanup:t3_correction' && activeIso"
-                         class="mt-1 text-[10px] text-gray-400 tabular-nums">
-                        <span class="text-gray-400">{{ t('c_setup_components.stacked_progress_bars.currently', 'currently') }}</span>
-                        <span class="text-gray-300 ml-1">{{ activeIso }}</span>
-                        <span v-if="activeSubPhase" class="text-gray-400 ml-1">·</span>
+                         class="mt-1 text-[10px] text-gov-fg-muted tabular-nums">
+                        <span class="text-gov-fg-muted">{{ t('c_setup_components.stacked_progress_bars.currently', 'currently') }}</span>
+                        <span class="text-gov-fg-strong ml-1">{{ activeIso }}</span>
+                        <span v-if="activeSubPhase" class="text-gov-fg-muted ml-1">·</span>
                         <span v-if="activeSubPhase" class="ml-1">{{ activeSubPhase }}</span>
                     </div>
                     <div class="flex items-baseline justify-between mt-1 text-[10px] tabular-nums"
-                         :class="b.status === 'pending' ? 'text-gray-600' : 'text-gray-400'">
+                         :class="b.status === 'pending' ? 'text-gov-fg-subtle' : 'text-gov-fg-muted'">
                         <span v-if="b.status === 'pending'">{{ t('c_setup_components.stacked_progress_bars.queued', 'queued') }}</span>
                         <span v-else>{{ t('c_setup_components.stacked_progress_bars.elapsed', 'elapsed') }} {{ fmtDuration(elapsedSeconds(b)) }}</span>
                         <span v-if="b.status === 'running' && etaSeconds(b)">
@@ -619,7 +619,7 @@ const hasAny = computed(() =>
         </section>
     </div>
 
-    <div v-else class="text-xs text-gray-400 italic">
+    <div v-else class="text-xs text-gov-fg-muted italic">
         {{ t('c_setup_components.stacked_progress_bars.waiting_etl', 'Waiting for the ETL to start…') }}
     </div>
 </template>

@@ -74,10 +74,10 @@ function clear() {
 </script>
 
 <template>
-    <aside class="w-full rounded border border-slate-700 bg-slate-900 p-3 text-sm text-slate-100" :aria-label="t('c_rehearsal.nt_title')">
+    <aside class="w-full rounded border border-gov-border-strong bg-gov-surface p-3 text-sm text-gov-fg" :aria-label="t('c_rehearsal.nt_title')">
         <div class="mb-2 flex items-center justify-between">
-            <h2 class="font-semibold">{{ t('c_rehearsal.nt_title') }} <span class="text-slate-400">{{ step }}</span></h2>
-            <button type="button" class="rounded border border-slate-600 px-2 py-1" @click="emit('close')">{{ t('c_rehearsal.nt_close') }}</button>
+            <h2 class="font-semibold">{{ t('c_rehearsal.nt_title') }} <span class="text-gov-fg-muted">{{ step }}</span></h2>
+            <button type="button" class="rounded border border-gov-border-strong px-2 py-1" @click="emit('close')">{{ t('c_rehearsal.nt_close') }}</button>
         </div>
 
         <fieldset class="mb-2">
@@ -90,21 +90,21 @@ function clear() {
 
         <label class="mb-2 block">
             <span class="mb-1 block">{{ t('c_rehearsal.nt_text') }}</span>
-            <textarea v-model="text" rows="3" class="w-full rounded bg-slate-800 p-2"></textarea>
+            <textarea v-model="text" rows="3" class="w-full rounded bg-gov-border p-2"></textarea>
         </label>
 
         <div class="flex flex-wrap gap-2">
-            <button type="button" class="rounded border border-emerald-500 px-2 py-1 text-emerald-200" @click="save">{{ t('c_rehearsal.nt_save') }}</button>
-            <button type="button" class="rounded border border-slate-600 px-2 py-1" @click="copy">{{ t('c_rehearsal.nt_copy') }}</button>
-            <button type="button" class="rounded border border-red-500 px-2 py-1 text-red-200" @click="clear">{{ t('c_rehearsal.nt_clear') }}</button>
+            <button type="button" class="rounded border border-emerald-500 px-2 py-1 text-[var(--status-success-fg)]" @click="save">{{ t('c_rehearsal.nt_save') }}</button>
+            <button type="button" class="rounded border border-gov-border-strong px-2 py-1" @click="copy">{{ t('c_rehearsal.nt_copy') }}</button>
+            <button type="button" class="rounded border border-red-500 px-2 py-1 text-[var(--status-danger-fg)]" @click="clear">{{ t('c_rehearsal.nt_clear') }}</button>
         </div>
 
-        <p v-if="message" class="mt-2 text-amber-200" role="status">{{ message }}</p>
-        <p v-if="!Object.keys(notes).length" class="mt-2 text-slate-400">{{ t('c_rehearsal.nt_none') }}</p>
+        <p v-if="message" class="mt-2 text-[var(--status-warning-fg)]" role="status">{{ message }}</p>
+        <p v-if="!Object.keys(notes).length" class="mt-2 text-gov-fg-muted">{{ t('c_rehearsal.nt_none') }}</p>
 
         <label v-if="block" class="mt-2 block">
             <span class="mb-1 block">{{ t('c_rehearsal.nt_block') }}</span>
-            <textarea :value="block" readonly rows="6" class="w-full rounded bg-slate-800 p-2 font-mono text-xs"></textarea>
+            <textarea :value="block" readonly rows="6" class="w-full rounded bg-gov-border p-2 font-mono text-xs"></textarea>
         </label>
     </aside>
 </template>

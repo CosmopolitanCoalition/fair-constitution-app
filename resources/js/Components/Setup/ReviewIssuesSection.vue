@@ -13,9 +13,9 @@ const props = defineProps({
 // ── Severity styling ─────────────────────────────────────────────────────────
 
 const severityTone = computed(() => ({
-    low:    { pill: 'bg-emerald-900/40 border-emerald-700 text-emerald-200', icon: '✓' },
-    medium: { pill: 'bg-amber-900/40 border-amber-700 text-amber-200',       icon: '⚠' },
-    high:   { pill: 'bg-red-900/40 border-red-700 text-red-200',             icon: '✗' },
+    low:    { pill: 'bg-status-success/15 border-status-success text-[var(--status-success-fg)]', icon: '✓' },
+    medium: { pill: 'bg-status-warning/15 border-status-warning text-[var(--status-warning-fg)]',       icon: '⚠' },
+    high:   { pill: 'bg-status-danger/15 border-status-danger text-[var(--status-danger-fg)]',             icon: '✗' },
 }[props.review?.severity ?? 'low']))
 
 // ── Category metadata ────────────────────────────────────────────────────────
@@ -253,17 +253,17 @@ function admLabel(lvl) {
 </script>
 
 <template>
-    <section class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+    <section class="bg-gov-surface border border-gov-border rounded-lg p-6">
         <div class="flex items-start justify-between gap-4 mb-4">
             <div>
-                <h2 class="text-white font-semibold mb-1">{{ t('c_setup_components.review_issues_section.heading', 'Data quality review') }}</h2>
-                <p class="text-gray-400 text-sm">
+                <h2 class="text-gov-fg font-semibold mb-1">{{ t('c_setup_components.review_issues_section.heading', 'Data quality review') }}</h2>
+                <p class="text-gov-fg-muted text-sm">
                     {{ t('c_setup_components.review_issues_section.etl_surfaced', 'The ETL surfaced') }}
                     <span
                         v-if="visibleCategories.length"
-                        class="text-white font-mono"
+                        class="text-gov-fg font-mono"
                     >{{ fmtInt(totalIssues) }}</span>
-                    <span v-else class="text-emerald-300 font-mono">{{ t('c_setup_components.review_issues_section.no', 'no') }}</span>
+                    <span v-else class="text-status-success font-mono">{{ t('c_setup_components.review_issues_section.no', 'no') }}</span>
                     {{ t('c_setup_components.review_issues_section.potential_issue', 'potential issue') }}{{ totalIssues === 1 ? '' : 's' }}
                     <span v-if="visibleCategories.length">{{ t('c_setup_components.review_issues_section.across', 'across') }} {{ visibleCategories.length }} {{ visibleCategories.length === 1 ? t('c_setup_components.review_issues_section.category', 'category') : t('c_setup_components.review_issues_section.categories', 'categories') }}</span>.
                     {{ t('c_setup_components.review_issues_section.review_them', 'Review them below or accept and finish setup — issues are informational, not blocking.') }}
@@ -281,16 +281,16 @@ function admLabel(lvl) {
         <!-- Coverage line -->
         <div
             v-if="review?.totals"
-            class="text-xs font-mono text-gray-400 mb-4"
+            class="text-xs font-mono text-gov-fg-muted mb-4"
         >
             {{ t('c_setup_components.review_issues_section.coverage_line', { withPop: fmtInt(review.totals.with_population), total: fmtInt(review.totals.jurisdictions) }) }}
-            (<span class="text-emerald-400">{{ review.totals.pct_with_population }}%</span>)
+            (<span class="text-status-success">{{ review.totals.pct_with_population }}%</span>)
         </div>
 
         <!-- Empty state -->
         <div
             v-if="!visibleCategories.length"
-            class="text-emerald-300 text-sm py-6 text-center bg-emerald-900/20 border border-emerald-800 rounded"
+            class="text-status-success text-sm py-6 text-center bg-status-success/15 border border-status-success rounded"
         >
             ✓ {{ t('c_setup_components.review_issues_section.empty_state', 'No data quality issues detected. Ready to finish setup.') }}
         </div>
@@ -300,33 +300,33 @@ function admLabel(lvl) {
             <div
                 v-for="cat in visibleCategories"
                 :key="cat.key"
-                class="border rounded-md overflow-hidden bg-gray-950"
-                :class="acknowledged[cat.key] ? 'border-emerald-900/60' : 'border-gray-800'"
+                class="border rounded-md overflow-hidden bg-gov-surface-2"
+                :class="acknowledged[cat.key] ? 'border-emerald-900/60' : 'border-gov-border'"
             >
                 <!-- Header row (clickable to expand) -->
                 <button
                     type="button"
                     @click="toggleExpand(cat)"
-                    class="w-full text-left p-3 flex items-center justify-between gap-3 hover:bg-gray-900/50 transition-colors"
+                    class="w-full text-left p-3 flex items-center justify-between gap-3 hover:bg-gov-surface/50 transition-colors"
                     :disabled="acknowledged[cat.key]"
                 >
                     <div class="flex items-center gap-3 min-w-0">
                         <span class="text-xl">{{ cat.icon }}</span>
                         <div class="min-w-0">
-                            <div class="text-white font-semibold text-sm flex items-center gap-2">
+                            <div class="text-gov-fg font-semibold text-sm flex items-center gap-2">
                                 {{ cat.title }}
                                 <span
                                     v-if="acknowledged[cat.key]"
-                                    class="text-emerald-400 font-mono text-[10px]"
+                                    class="text-status-success font-mono text-[10px]"
                                 >✓ {{ t('c_setup_components.review_issues_section.acknowledged', 'acknowledged') }}</span>
                             </div>
-                            <div class="text-gray-400 text-xs">
+                            <div class="text-gov-fg-muted text-xs">
                                 {{ fmtInt(cat.count) }} {{ cat.count === 1 ? t('c_setup_components.review_issues_section.row', 'row') : t('c_setup_components.review_issues_section.rows', 'rows') }}
                             </div>
                         </div>
                     </div>
                     <span
-                        class="text-gray-400 text-lg font-mono leading-none"
+                        class="text-gov-fg-muted text-lg font-mono leading-none"
                         :class="{ 'rotate-90': expanded[cat.key] }"
                         style="transition: transform 200ms"
                     >▸</span>
@@ -335,10 +335,10 @@ function admLabel(lvl) {
                 <!-- Expanded content -->
                 <div
                     v-if="expanded[cat.key] && !acknowledged[cat.key]"
-                    class="border-t border-gray-800 p-3 space-y-3"
+                    class="border-t border-gov-border p-3 space-y-3"
                 >
                     <!-- Why this matters -->
-                    <p class="text-gray-400 text-xs leading-relaxed">{{ cat.why }}</p>
+                    <p class="text-gov-fg-muted text-xs leading-relaxed">{{ cat.why }}</p>
 
                     <!-- Per-level breakdown chips for population_gaps + orphans -->
                     <div v-if="cat.byLevel?.length" class="flex flex-wrap gap-1.5">
@@ -349,24 +349,24 @@ function admLabel(lvl) {
                             @click="changeLevel(cat, lvl.adm_level)"
                             class="text-[10px] font-mono px-2 py-1 rounded border"
                             :class="(filterLevel[cat.key] ?? cat.defaultLevel) === lvl.adm_level
-                                ? 'bg-blue-900/40 border-blue-700 text-blue-200'
-                                : 'bg-gray-900 border-gray-800 text-gray-400 hover:border-gray-700'"
+                                ? 'bg-status-info/15 border-status-info text-[var(--status-info-fg)]'
+                                : 'bg-gov-surface border-gov-border text-gov-fg-muted hover:border-gov-border-strong'"
                         >
                             {{ admLabel(lvl.adm_level) }}
-                            <span class="text-gray-600">·</span>
+                            <span class="text-gov-fg-subtle">·</span>
                             {{ fmtInt(lvl.without_pop ?? lvl.count) }}
                         </button>
                     </div>
 
                     <!-- Top-ISO chips for orphans -->
                     <div v-if="cat.topIso?.length" class="flex flex-wrap gap-1.5">
-                        <span class="text-[10px] font-mono text-gray-400 self-center">{{ t('c_setup_components.review_issues_section.top_countries', 'Top countries:') }}</span>
+                        <span class="text-[10px] font-mono text-gov-fg-muted self-center">{{ t('c_setup_components.review_issues_section.top_countries', 'Top countries:') }}</span>
                         <span
                             v-for="iso in cat.topIso"
                             :key="iso.iso_code"
-                            class="text-[10px] font-mono px-2 py-1 rounded border bg-gray-900 border-gray-800 text-gray-300"
+                            class="text-[10px] font-mono px-2 py-1 rounded border bg-gov-surface border-gov-border text-gov-fg-strong"
                         >
-                            {{ iso.iso_code }} <span class="text-gray-600">·</span> {{ fmtInt(iso.count) }}
+                            {{ iso.iso_code }} <span class="text-gov-fg-subtle">·</span> {{ fmtInt(iso.count) }}
                         </span>
                     </div>
 
@@ -380,8 +380,8 @@ function admLabel(lvl) {
                             @click="changeSovereign(cat, null)"
                             class="text-[10px] font-mono px-2 py-1 rounded border"
                             :class="!filterSov[cat.key]
-                                ? 'bg-blue-900/40 border-blue-700 text-blue-200'
-                                : 'bg-gray-900 border-gray-800 text-gray-400 hover:border-gray-700'"
+                                ? 'bg-status-info/15 border-status-info text-[var(--status-info-fg)]'
+                                : 'bg-gov-surface border-gov-border text-gov-fg-muted hover:border-gov-border-strong'"
                         >{{ t('c_setup_components.review_issues_section.all', 'All') }} ({{ fmtInt(cat.count) }})</button>
                         <button
                             v-for="(n, sov) in cat.bySovereign"
@@ -390,9 +390,9 @@ function admLabel(lvl) {
                             @click="changeSovereign(cat, sov)"
                             class="text-[10px] font-mono px-2 py-1 rounded border"
                             :class="filterSov[cat.key] === sov
-                                ? 'bg-blue-900/40 border-blue-700 text-blue-200'
-                                : 'bg-gray-900 border-gray-800 text-gray-400 hover:border-gray-700'"
-                        >{{ sov }} <span class="text-gray-600">·</span> {{ fmtInt(n) }}</button>
+                                ? 'bg-status-info/15 border-status-info text-[var(--status-info-fg)]'
+                                : 'bg-gov-surface border-gov-border text-gov-fg-muted hover:border-gov-border-strong'"
+                        >{{ sov }} <span class="text-gov-fg-subtle">·</span> {{ fmtInt(n) }}</button>
                     </div>
 
                     <!-- Strategy filter for parent_assignment_audit (Phase J) -->
@@ -400,7 +400,7 @@ function admLabel(lvl) {
                         v-if="cat.key === 'parent_assignment_audit' && Object.keys(cat.byStrategy).length"
                         class="flex flex-wrap gap-1.5"
                     >
-                        <span class="text-[10px] font-mono text-gray-400 self-center">
+                        <span class="text-[10px] font-mono text-gov-fg-muted self-center">
                             {{ t('c_setup_components.review_issues_section.click_strategy', 'Click a strategy to drill into rows resolved that way:') }}
                         </span>
                         <button
@@ -410,9 +410,9 @@ function admLabel(lvl) {
                             @click="changeStrategy(cat, strat)"
                             class="text-[10px] font-mono px-2 py-1 rounded border"
                             :class="filterStrategy[cat.key] === strat
-                                ? 'bg-blue-900/40 border-blue-700 text-blue-200'
-                                : 'bg-gray-900 border-gray-800 text-gray-400 hover:border-gray-700'"
-                        >{{ STRATEGY_LABELS[strat] || strat }} <span class="text-gray-600">·</span> {{ fmtInt(n) }}</button>
+                                ? 'bg-status-info/15 border-status-info text-[var(--status-info-fg)]'
+                                : 'bg-gov-surface border-gov-border text-gov-fg-muted hover:border-gov-border-strong'"
+                        >{{ STRATEGY_LABELS[strat] || strat }} <span class="text-gov-fg-subtle">·</span> {{ fmtInt(n) }}</button>
                     </div>
 
                     <!-- Source filter for population_assignment_audit (Phase K) -->
@@ -420,7 +420,7 @@ function admLabel(lvl) {
                         v-if="cat.key === 'population_assignment_audit' && Object.keys(cat.bySource).length"
                         class="flex flex-wrap gap-1.5"
                     >
-                        <span class="text-[10px] font-mono text-gray-400 self-center">
+                        <span class="text-[10px] font-mono text-gov-fg-muted self-center">
                             {{ t('c_setup_components.review_issues_section.click_source', 'Click a source to drill into rows whose population came from it:') }}
                         </span>
                         <button
@@ -430,22 +430,22 @@ function admLabel(lvl) {
                             @click="changeSource(cat, src)"
                             class="text-[10px] font-mono px-2 py-1 rounded border"
                             :class="filterSource[cat.key] === src
-                                ? 'bg-blue-900/40 border-blue-700 text-blue-200'
-                                : 'bg-gray-900 border-gray-800 text-gray-400 hover:border-gray-700'"
-                        >{{ SOURCE_LABELS[src] || src }} <span class="text-gray-600">·</span> {{ fmtInt(n) }}</button>
+                                ? 'bg-status-info/15 border-status-info text-[var(--status-info-fg)]'
+                                : 'bg-gov-surface border-gov-border text-gov-fg-muted hover:border-gov-border-strong'"
+                        >{{ SOURCE_LABELS[src] || src }} <span class="text-gov-fg-subtle">·</span> {{ fmtInt(n) }}</button>
                     </div>
 
                     <!-- Loading / error -->
-                    <div v-if="loading[cat.key]" class="text-gray-400 text-xs italic">{{ t('c_setup_components.review_issues_section.loading_rows', 'Loading rows…') }}</div>
-                    <div v-if="fetchError[cat.key]" class="text-red-400 text-xs">{{ fetchError[cat.key] }}</div>
+                    <div v-if="loading[cat.key]" class="text-gov-fg-muted text-xs italic">{{ t('c_setup_components.review_issues_section.loading_rows', 'Loading rows…') }}</div>
+                    <div v-if="fetchError[cat.key]" class="text-status-danger text-xs">{{ fetchError[cat.key] }}</div>
 
                     <!-- Row table — click any row to expand for full detail + decision form -->
                     <div
                         v-if="fetchedRows[cat.key]?.length"
-                        class="bg-black/40 border border-gray-800 rounded overflow-x-auto"
+                        class="bg-gov-surface-2 border border-gov-border rounded overflow-x-auto"
                     >
-                        <table class="w-full text-xs font-mono text-gray-300">
-                            <thead class="text-gray-400 text-[10px] uppercase">
+                        <table class="w-full text-xs font-mono text-gov-fg-strong">
+                            <thead class="text-gov-fg-muted text-[10px] uppercase">
                                 <tr>
                                     <th class="w-6 px-1 py-1.5"></th>
                                     <th class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_name', 'Name') }}</th>
@@ -460,14 +460,14 @@ function admLabel(lvl) {
                             <tbody>
                                 <template v-for="row in fetchedRows[cat.key]" :key="row.id">
                                     <tr
-                                        class="border-t border-gray-900 hover:bg-gray-900/40 cursor-pointer"
-                                        :class="{ 'bg-blue-900/20': expandedRow[cat.key] === row.id }"
+                                        class="border-t border-gov-border hover:bg-gov-surface/40 cursor-pointer"
+                                        :class="{ 'bg-status-info/15': expandedRow[cat.key] === row.id }"
                                         @click="toggleRow(cat, row.id)"
                                     >
                                         <td class="px-1 py-1 text-center">
                                             <span
-                                                class="text-gray-400 inline-block leading-none"
-                                                :class="{ 'rotate-90 text-gray-200': expandedRow[cat.key] === row.id }"
+                                                class="text-gov-fg-muted inline-block leading-none"
+                                                :class="{ 'rotate-90 text-gov-fg-strong': expandedRow[cat.key] === row.id }"
                                                 style="transition: transform 150ms"
                                             >▸</span>
                                         </td>
@@ -475,26 +475,26 @@ function admLabel(lvl) {
                                             {{ row.name }}
                                             <span
                                                 v-if="isRowDecided(cat.key, row.id)"
-                                                class="text-emerald-400 text-[10px] ml-1"
+                                                class="text-status-success text-[10px] ml-1"
                                                 :title="t('c_setup_components.review_issues_section.decision_saved_title', 'Decision saved this session')"
                                             >✓</span>
                                         </td>
-                                        <td class="px-2 py-1 text-gray-400">{{ row.iso_code }}</td>
-                                        <td class="px-2 py-1 text-gray-400">{{ admLabel(row.adm_level) }}</td>
+                                        <td class="px-2 py-1 text-gov-fg-muted">{{ row.iso_code }}</td>
+                                        <td class="px-2 py-1 text-gov-fg-muted">{{ admLabel(row.adm_level) }}</td>
                                         <td class="px-2 py-1 text-right" v-if="cat.key === 'aggregation_discrepancies'">
                                             {{ fmtInt(row.delta) }}
                                         </td>
                                         <td
                                             class="px-2 py-1 text-right"
-                                            :class="(row.delta_pct ?? 0) < 0 ? 'text-red-400' : 'text-amber-300'"
+                                            :class="(row.delta_pct ?? 0) < 0 ? 'text-status-danger' : 'text-status-warning'"
                                             v-if="cat.key === 'aggregation_discrepancies'"
                                         >
                                             {{ row.delta_pct }}%
                                         </td>
-                                        <td class="px-2 py-1 text-right text-gray-400" v-if="cat.key !== 'aggregation_discrepancies'">
+                                        <td class="px-2 py-1 text-right text-gov-fg-muted" v-if="cat.key !== 'aggregation_discrepancies'">
                                             {{ row.population != null ? fmtInt(row.population) : '—' }}
                                         </td>
-                                        <td class="px-2 py-1 text-right text-gray-400" v-if="cat.key !== 'aggregation_discrepancies'">
+                                        <td class="px-2 py-1 text-right text-gov-fg-muted" v-if="cat.key !== 'aggregation_discrepancies'">
                                             {{ row.area_km2 != null ? fmtInt(row.area_km2) : '—' }}
                                         </td>
                                     </tr>
@@ -504,7 +504,7 @@ function admLabel(lvl) {
                                     >
                                         <td
                                             :colspan="cat.key === 'aggregation_discrepancies' ? 6 : 6"
-                                            class="px-2 py-2 bg-gray-950"
+                                            class="px-2 py-2 bg-gov-surface-2"
                                         >
                                             <RowDetailPanel
                                                 :category="cat.key"
@@ -520,7 +520,7 @@ function admLabel(lvl) {
 
                     <!-- Pagination + actions -->
                     <div class="flex items-center justify-between gap-3 pt-1">
-                        <div class="text-[10px] font-mono text-gray-400">
+                        <div class="text-[10px] font-mono text-gov-fg-muted">
                             <template v-if="fetchedRows[cat.key]?.length">
                                 {{ t('c_setup_components.review_issues_section.showing', { shown: fetchedRows[cat.key].length, total: fmtInt(totals[cat.key]) }) }}
                             </template>
@@ -531,14 +531,14 @@ function admLabel(lvl) {
                                 type="button"
                                 @click="loadRows(cat, true)"
                                 :disabled="loading[cat.key]"
-                                class="text-xs px-3 py-1 rounded border bg-gray-900 border-gray-700 text-gray-200 hover:bg-gray-800 disabled:opacity-50"
+                                class="text-xs px-3 py-1 rounded border bg-gov-surface border-gov-border-strong text-gov-fg-strong hover:bg-gov-border disabled:opacity-50"
                             >
                                 {{ t('c_setup_components.review_issues_section.load_more', 'Load 50 more') }}
                             </button>
                             <button
                                 type="button"
                                 @click="acknowledge(cat)"
-                                class="text-xs px-3 py-1 rounded border bg-emerald-900/30 border-emerald-800 text-emerald-200 hover:bg-emerald-900/60"
+                                class="text-xs px-3 py-1 rounded border bg-status-success/15 border-status-success text-[var(--status-success-fg)] hover:bg-status-success/25"
                                 :title="t('c_setup_components.review_issues_section.mark_reviewed_title', 'Collapse this card and mark it as reviewed for this session. Persistence lands in Phase J.')"
                             >
                                 {{ t('c_setup_components.review_issues_section.mark_reviewed', 'Mark reviewed') }}

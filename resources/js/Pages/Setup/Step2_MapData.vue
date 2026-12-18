@@ -1083,34 +1083,34 @@ onBeforeUnmount(() => {
             <SetupStepper :current="2" :completed="settings.setup_step_completed" :steps="settings.ladder" />
 
             <header class="mt-8 mb-6">
-                <h1 class="text-3xl font-bold text-white mb-2">
+                <h1 class="text-3xl font-bold text-gov-fg mb-2">
                     {{ t('c_setup.step2_map_data.heading', 'Load Boundaries + Population Data') }}
                 </h1>
-                <p class="text-gray-400 text-sm">
+                <p class="text-gov-fg-muted text-sm">
                     {{ t('c_setup.step2_map_data.intro', 'Point at your map data, then run the ETL pipeline. Progress streams live from the ETL container. Once the run completes, review any flagged discrepancies before continuing to districting.') }}
                 </p>
                 <!-- map-sources lane (W-0610): a linked node may already hold the map. -->
-                <p class="text-gray-400 text-sm mt-2">
-                    <a href="/settings/runs-where#map-data" class="underline hover:text-gray-200">{{ t('c_personal.msr_setup_link', 'Another node may already hold the map. Open Settings, What runs where, Map data to copy it from a node you are linked to.') }}</a>
+                <p class="text-gov-fg-muted text-sm mt-2">
+                    <a href="/settings/runs-where#map-data" class="underline hover:text-gov-fg-strong">{{ t('c_personal.msr_setup_link', 'Another node may already hold the map. Open Settings, What runs where, Map data to copy it from a node you are linked to.') }}</a>
                 </p>
                 <!-- Lane setup-flow (W-0611): the ordered flow that checks, locks, then maps. -->
-                <p class="text-sm mt-2"><a href="/setup/flow" class="text-blue-300 hover:text-blue-200 underline">{{ t('c_personal.sfl_entry_link') }}</a></p>
+                <p class="text-sm mt-2"><a href="/setup/flow" class="text-status-info hover:text-[var(--status-info-fg)] underline">{{ t('c_personal.sfl_entry_link') }}</a></p>
             </header>
 
             <!-- Your map data (detected inventory at the REAL container path) -->
-            <section class="bg-gray-900 border border-gray-800 rounded-lg p-6 mb-6">
+            <section class="bg-gov-surface border border-gov-border rounded-lg p-6 mb-6">
                 <div class="flex items-baseline justify-between mb-1">
-                    <h2 class="text-white font-semibold">{{ t('c_setup.step2_map_data.section1_heading', '1. Your Map Data & Source') }}</h2>
+                    <h2 class="text-gov-fg font-semibold">{{ t('c_setup.step2_map_data.section1_heading', '1. Your Map Data & Source') }}</h2>
                     <button
                         type="button"
                         @click="fetchSources"
                         :disabled="sourcesLoading"
-                        class="text-xs text-gray-400 hover:text-gray-200 disabled:opacity-50"
+                        class="text-xs text-gov-fg-muted hover:text-gov-fg-strong disabled:opacity-50"
                     >
                         {{ sourcesLoading ? t('c_setup.step2_map_data.checking', 'Checking…') : t('c_setup.step2_map_data.recheck', 'Re-check ↻') }}
                     </button>
                 </div>
-                <p class="text-gray-400 text-xs mb-4" v-html="t('c_setup.step2_map_data.etl_reads_from', { mount: sources?.archive_mount || '/archive' })"></p>
+                <p class="text-gov-fg-muted text-xs mb-4" v-html="t('c_setup.step2_map_data.etl_reads_from', { mount: sources?.archive_mount || '/archive' })"></p>
 
                 <!-- Half-applied archive: .env points at a real folder but the
                      containers haven't been recreated, so /archive is still
@@ -1119,25 +1119,25 @@ onBeforeUnmount(() => {
                      reuses the old mount. Recreation via `up -d` is required. -->
                 <div
                     v-if="sources?.archive_empty"
-                    class="mb-4 rounded-md border border-sky-700 bg-sky-900/20 px-4 py-3 text-sky-100 text-sm"
+                    class="mb-4 rounded-md border border-status-info bg-status-info/15 px-4 py-3 text-[var(--status-info-fg)] text-sm"
                 >
-                    <p class="font-semibold text-sky-200">{{ t('c_setup.step2_map_data.empty_title', 'Your folder is mounted and empty') }}</p>
-                    <p class="mt-1 text-sky-100/90" v-html="t('c_setup.step2_map_data.empty_body', { path: sources.archive_env_path })"></p>
+                    <p class="font-semibold text-[var(--status-info-fg)]">{{ t('c_setup.step2_map_data.empty_title', 'Your folder is mounted and empty') }}</p>
+                    <p class="mt-1 text-[var(--status-info-fg)]" v-html="t('c_setup.step2_map_data.empty_body', { path: sources.archive_env_path })"></p>
                 </div>
                 <div
                     v-else-if="sources?.apply_pending"
-                    class="mb-4 rounded-md border border-amber-600 bg-amber-900/30 px-4 py-3 text-amber-100 text-sm"
+                    class="mb-4 rounded-md border border-status-warning bg-status-warning/15 px-4 py-3 text-[var(--status-warning-fg)] text-sm"
                 >
                     <div class="flex items-start gap-2">
-                        <span class="text-amber-300 text-base leading-none mt-0.5">⚠</span>
+                        <span class="text-status-warning text-base leading-none mt-0.5">⚠</span>
                         <div class="flex-1">
-                            <p class="font-semibold text-amber-200">
+                            <p class="font-semibold text-[var(--status-warning-fg)]">
                                 {{ t('c_setup.step2_map_data.apply_pending_title', 'Your folder isn\'t loaded yet') }}
                             </p>
-                            <p class="mt-1 text-amber-100/90" v-html="t('c_setup.step2_map_data.apply_pending_body', { path: sources.archive_env_path || t('c_setup.step2_map_data.your_folder', 'your folder') })"></p>
+                            <p class="mt-1 text-[var(--status-warning-fg)]" v-html="t('c_setup.step2_map_data.apply_pending_body', { path: sources.archive_env_path || t('c_setup.step2_map_data.your_folder', 'your folder') })"></p>
                             <div class="mt-2 flex items-center gap-3 flex-wrap">
                                 <code
-                                    class="select-all inline-block px-2.5 py-1.5 rounded bg-gray-950 border border-amber-700/60 text-emerald-300 font-mono text-xs"
+                                    class="select-all inline-block px-2.5 py-1.5 rounded bg-gov-surface-2 border border-amber-700/60 text-status-success font-mono text-xs"
                                     data-no-i18n
                                 >docker compose up -d</code>
                                 <button
@@ -1153,99 +1153,99 @@ onBeforeUnmount(() => {
                     </div>
                 </div>
 
-                <div v-if="sourcesError" class="mb-3 text-sm text-red-400">{{ sourcesError }}</div>
+                <div v-if="sourcesError" class="mb-3 text-sm text-status-danger">{{ sourcesError }}</div>
 
-                <div v-if="sourcesLoading && !sources" class="text-gray-400 text-sm italic">
+                <div v-if="sourcesLoading && !sources" class="text-gov-fg-muted text-sm italic">
                     {{ t('c_setup.step2_map_data.reading_mount', 'Reading the archive mount…') }}
                 </div>
 
                 <template v-else-if="sources">
                     <div
                         v-if="!sources.archive_present"
-                        class="mb-4 rounded-md border border-amber-800/70 bg-amber-900/20 px-3 py-2 text-amber-200 text-xs"
+                        class="mb-4 rounded-md border border-status-warning/70 bg-status-warning/15 px-3 py-2 text-[var(--status-warning-fg)] text-xs"
                         v-html="t('c_setup.step2_map_data.mount_not_present', { mount: sources.archive_mount })"
                     ></div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <!-- geoBoundaries -->
-                        <div class="rounded-md border border-gray-800 bg-gray-950/60 p-3">
+                        <div class="rounded-md border border-gov-border bg-gov-surface-2/60 p-3">
                             <div class="flex items-center gap-2 mb-1">
                                 <span
                                     class="inline-block w-2 h-2 rounded-full"
                                     :class="sources.datasets.geoboundaries.present ? 'bg-emerald-400' : 'bg-gray-600'"
                                 ></span>
-                                <span class="text-white text-sm font-semibold">
+                                <span class="text-gov-fg text-sm font-semibold">
                                     {{ sources.datasets.geoboundaries.label }}
                                 </span>
                             </div>
-                            <div class="text-xs" :class="sources.datasets.geoboundaries.present ? 'text-emerald-300' : 'text-gray-400'">
+                            <div class="text-xs" :class="sources.datasets.geoboundaries.present ? 'text-status-success' : 'text-gov-fg-muted'">
                                 <template v-if="sources.datasets.geoboundaries.present">
                                     {{ t('c_setup.step2_map_data.countries_detected', { n: sources.datasets.geoboundaries.countries }) }}
                                 </template>
                                 <template v-else>{{ t('c_setup.step2_map_data.not_detected', 'Not detected') }}</template>
                             </div>
-                            <div class="text-gray-600 text-[11px] font-mono mt-1 break-all">
+                            <div class="text-gov-fg-subtle text-[11px] font-mono mt-1 break-all">
                                 {{ sources.datasets.geoboundaries.path }}
                             </div>
                         </div>
 
                         <!-- WorldPop -->
-                        <div class="rounded-md border border-gray-800 bg-gray-950/60 p-3">
+                        <div class="rounded-md border border-gov-border bg-gov-surface-2/60 p-3">
                             <div class="flex items-center gap-2 mb-1">
                                 <span
                                     class="inline-block w-2 h-2 rounded-full"
                                     :class="sources.datasets.worldpop.present ? 'bg-emerald-400' : 'bg-gray-600'"
                                 ></span>
-                                <span class="text-white text-sm font-semibold">
+                                <span class="text-gov-fg text-sm font-semibold">
                                     {{ sources.datasets.worldpop.label }}
                                 </span>
                             </div>
-                            <div class="text-xs" :class="sources.datasets.worldpop.present ? 'text-emerald-300' : 'text-gray-400'">
+                            <div class="text-xs" :class="sources.datasets.worldpop.present ? 'text-status-success' : 'text-gov-fg-muted'">
                                 <template v-if="sources.datasets.worldpop.present">
                                     {{ t('c_setup.step2_map_data.countries_detected', { n: sources.datasets.worldpop.countries }) }}
                                 </template>
                                 <template v-else>{{ t('c_setup.step2_map_data.not_detected', 'Not detected') }}</template>
                             </div>
-                            <div class="text-gray-600 text-[11px] font-mono mt-1 break-all">
+                            <div class="text-gov-fg-subtle text-[11px] font-mono mt-1 break-all">
                                 {{ sources.datasets.worldpop.path }}
                             </div>
                         </div>
 
                         <!-- Protomaps -->
-                        <div class="rounded-md border border-gray-800 bg-gray-950/60 p-3">
+                        <div class="rounded-md border border-gov-border bg-gov-surface-2/60 p-3">
                             <div class="flex items-center gap-2 mb-1">
                                 <span
                                     class="inline-block w-2 h-2 rounded-full"
                                     :class="sources.datasets.protomaps.present ? 'bg-emerald-400' : 'bg-gray-600'"
                                 ></span>
-                                <span class="text-white text-sm font-semibold">
+                                <span class="text-gov-fg text-sm font-semibold">
                                     {{ sources.datasets.protomaps.label }}
                                 </span>
                             </div>
-                            <div class="text-xs" :class="sources.datasets.protomaps.present ? 'text-emerald-300' : 'text-gray-400'">
+                            <div class="text-xs" :class="sources.datasets.protomaps.present ? 'text-status-success' : 'text-gov-fg-muted'">
                                 <template v-if="sources.datasets.protomaps.present">
                                     {{ t('c_setup.step2_map_data.basemap_files', { n: sources.datasets.protomaps.files.length }) }}
                                 </template>
                                 <template v-else>{{ t('c_setup.step2_map_data.not_detected_optional', 'Not detected (optional)') }}</template>
                             </div>
-                            <div class="text-gray-600 text-[11px] font-mono mt-1 break-all">
+                            <div class="text-gov-fg-subtle text-[11px] font-mono mt-1 break-all">
                                 {{ sources.datasets.protomaps.path }}
                             </div>
                         </div>
 
                         <!-- Video library (W-0448) — self-hosted Coalition films.
                              Shown once at least one film's master is on disk. -->
-                        <div v-if="mediaHasFilms" class="rounded-md border border-gray-800 bg-gray-950/60 p-3">
+                        <div v-if="mediaHasFilms" class="rounded-md border border-gov-border bg-gov-surface-2/60 p-3">
                             <div class="flex items-center gap-2 mb-1">
                                 <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
-                                <span class="text-white text-sm font-semibold">
+                                <span class="text-gov-fg text-sm font-semibold">
                                     {{ t('c_setup.step2_media.card_title', 'Video library (Coalition films)') }}
                                 </span>
                             </div>
-                            <div class="text-xs text-emerald-300">
+                            <div class="text-xs text-status-success">
                                 {{ t('c_setup.step2_media.card_films', { n: media.inventory.subjects_with_master, total: media.inventory.subjects_total }) }}
                             </div>
-                            <div class="text-gray-400 text-[11px] mt-1">
+                            <div class="text-gov-fg-muted text-[11px] mt-1">
                                 {{ t('c_setup.step2_media.card_tracks', { a: media.inventory.audio_tracks, c: media.inventory.caption_tracks }) }}
                             </div>
                         </div>
@@ -1253,34 +1253,34 @@ onBeforeUnmount(() => {
                 </template>
 
                 <!-- Lane atlas-boot (W-0718): the map background. The local file, a web tile service, or both. -->
-                <div class="mt-5 pt-5 border-t border-gray-800">
+                <div class="mt-5 pt-5 border-t border-gov-border">
                     <BasemapChoiceForm :can-edit="true" />
                 </div>
 
                 <!-- LOCAL FOLDER override -->
-                <div class="mt-5 pt-5 border-t border-gray-800">
-                    <h3 class="text-white text-sm font-semibold mb-1">{{ t('c_setup.step2_map_data.local_folder_heading', 'Point at a local folder') }}</h3>
-                    <p class="text-gray-400 text-xs mb-3" v-html="t('c_setup.step2_map_data.local_folder_help', 'If your map files live somewhere else on this computer, enter that folder here. It\'s written to <code class=&quot;text-sky-300&quot;>ARCHIVE_PATH</code> in your <code>.env</code> so the container remounts <code>/archive</code> from it. On Windows, use your host path (e.g. <code class=&quot;text-emerald-300&quot;>D:\\fair-constitution-map-files</code>).')"></p>
+                <div class="mt-5 pt-5 border-t border-gov-border">
+                    <h3 class="text-gov-fg text-sm font-semibold mb-1">{{ t('c_setup.step2_map_data.local_folder_heading', 'Point at a local folder') }}</h3>
+                    <p class="text-gov-fg-muted text-xs mb-3" v-html="t('c_setup.step2_map_data.local_folder_help', 'If your map files live somewhere else on this computer, enter that folder here. It\'s written to <code class=&quot;text-status-info&quot;>ARCHIVE_PATH</code> in your <code>.env</code> so the container remounts <code>/archive</code> from it. On Windows, use your host path (e.g. <code class=&quot;text-status-success&quot;>D:\\fair-constitution-map-files</code>).')"></p>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <label class="block">
-                            <span class="text-gray-300 text-xs">{{ t('c_setup.step2_map_data.archive_path_label', 'Map data folder (ARCHIVE_PATH)') }}</span>
+                            <span class="text-gov-fg-strong text-xs">{{ t('c_setup.step2_map_data.archive_path_label', 'Map data folder (ARCHIVE_PATH)') }}</span>
                             <input
                                 type="text"
                                 v-model="archivePathInput"
                                 :placeholder="t('c_setup.step2_map_data.archive_path_ph', 'D:\\fair-constitution-map-files')"
-                                class="mt-1 w-full px-2 py-1.5 rounded bg-gray-950 border border-gray-700
-                                       text-gray-200 text-xs font-mono focus:border-blue-500 focus:outline-none"
+                                class="mt-1 w-full px-2 py-1.5 rounded bg-gov-surface-2 border border-gov-border-strong
+                                       text-gov-fg-strong text-xs font-mono focus:border-blue-500 focus:outline-none"
                             />
                         </label>
                         <label class="block">
-                            <span class="text-gray-300 text-xs">{{ t('c_setup.step2_map_data.protomaps_path_label', 'Basemap tiles folder (PROTOMAPS_DIR, optional)') }}</span>
+                            <span class="text-gov-fg-strong text-xs">{{ t('c_setup.step2_map_data.protomaps_path_label', 'Basemap tiles folder (PROTOMAPS_DIR, optional)') }}</span>
                             <input
                                 type="text"
                                 v-model="protomapsPathInput"
                                 :placeholder="t('c_setup.step2_map_data.protomaps_path_ph', 'D:\\fair-constitution-map-files\\protomaps')"
-                                class="mt-1 w-full px-2 py-1.5 rounded bg-gray-950 border border-gray-700
-                                       text-gray-200 text-xs font-mono focus:border-blue-500 focus:outline-none"
+                                class="mt-1 w-full px-2 py-1.5 rounded bg-gov-surface-2 border border-gov-border-strong
+                                       text-gov-fg-strong text-xs font-mono focus:border-blue-500 focus:outline-none"
                             />
                         </label>
                     </div>
@@ -1294,16 +1294,16 @@ onBeforeUnmount(() => {
                         >
                             {{ savingArchivePath ? t('c_setup.step2_map_data.saving', 'Saving…') : t('c_setup.step2_map_data.save_folder', 'Save folder path') }}
                         </button>
-                        <span v-if="archivePathError" class="text-red-400 text-xs">{{ archivePathError }}</span>
+                        <span v-if="archivePathError" class="text-status-danger text-xs">{{ archivePathError }}</span>
                     </div>
                     <div
                         v-if="archivePathMessage"
-                        class="mt-3 rounded-md border border-emerald-800/70 bg-emerald-900/20 px-3 py-2 text-emerald-200 text-xs"
+                        class="mt-3 rounded-md border border-status-success/70 bg-status-success/15 px-3 py-2 text-[var(--status-success-fg)] text-xs"
                     >
                         <p>{{ archivePathMessage }}</p>
                         <div v-if="archivePathCommand" class="mt-2 flex items-center gap-3 flex-wrap">
                             <code
-                                class="select-all inline-block px-2.5 py-1.5 rounded bg-gray-950 border border-emerald-700/60 text-emerald-300 font-mono text-xs"
+                                class="select-all inline-block px-2.5 py-1.5 rounded bg-gov-surface-2 border border-emerald-700/60 text-status-success font-mono text-xs"
                             >{{ archivePathCommand }}</code>
                             <button
                                 type="button"
@@ -1320,69 +1320,69 @@ onBeforeUnmount(() => {
                  inventory and the source chooser are the same subject — what
                  data you have and where it comes from — so they read as one
                  step. Inventory first, then the chooser that acts on it. -->
-            <div class="mt-8 pt-6 border-t border-gray-800">
-                <h3 class="text-white font-semibold mb-4">{{ t('c_setup.step2_map_data.data_source_heading', 'Data source') }}</h3>
+            <div class="mt-8 pt-6 border-t border-gov-border">
+                <h3 class="text-gov-fg font-semibold mb-4">{{ t('c_setup.step2_map_data.data_source_heading', 'Data source') }}</h3>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <!-- Local Archive (default) — bind-mounted /archive folder -->
                     <label
                         class="flex items-start gap-3 p-4 rounded-md border cursor-pointer transition-colors"
-                        :class="source === 'archive' ? 'border-blue-500 bg-blue-900/20' : 'border-gray-800 hover:border-gray-700'"
+                        :class="source === 'archive' ? 'border-status-info bg-status-info/15' : 'border-gov-border hover:border-gov-border-strong'"
                     >
                         <input type="radio" value="archive" v-model="source"
                                class="mt-1" :disabled="runOptionsDisabled" />
                         <div class="flex-1">
-                            <div class="text-white font-semibold text-sm">{{ t('c_setup.step2_map_data.source_archive_title', 'Local Archive (default)') }}</div>
-                            <div class="text-gray-400 text-xs mt-1" v-html="t('c_setup.step2_map_data.source_archive_desc', { mount: sources?.archive_mount || '/archive' })"></div>
+                            <div class="text-gov-fg font-semibold text-sm">{{ t('c_setup.step2_map_data.source_archive_title', 'Local Archive (default)') }}</div>
+                            <div class="text-gov-fg-muted text-xs mt-1" v-html="t('c_setup.step2_map_data.source_archive_desc', { mount: sources?.archive_mount || '/archive' })"></div>
                         </div>
                     </label>
 
                     <!-- Custom Folder (P.8) — operator-supplied container path -->
                     <label
                         class="flex items-start gap-3 p-4 rounded-md border cursor-pointer transition-colors"
-                        :class="source === 'folder' ? 'border-blue-500 bg-blue-900/20' : 'border-gray-800 hover:border-gray-700'"
+                        :class="source === 'folder' ? 'border-status-info bg-status-info/15' : 'border-gov-border hover:border-gov-border-strong'"
                     >
                         <input type="radio" value="folder" v-model="source"
                                class="mt-1" :disabled="runOptionsDisabled" />
                         <div class="flex-1">
-                            <div class="text-white font-semibold text-sm">{{ t('c_setup.step2_map_data.source_folder_title', 'Custom Folder') }}</div>
-                            <div class="text-gray-400 text-xs mt-1" v-html="t('c_setup.step2_map_data.source_folder_desc', 'Ingest a specific <em>container</em> path — an alternate snapshot or a sub-directory of <code>/archive</code>. (To point at a different folder on your computer, use &quot;Point at a local folder&quot; above instead.)')"></div>
+                            <div class="text-gov-fg font-semibold text-sm">{{ t('c_setup.step2_map_data.source_folder_title', 'Custom Folder') }}</div>
+                            <div class="text-gov-fg-muted text-xs mt-1" v-html="t('c_setup.step2_map_data.source_folder_desc', 'Ingest a specific <em>container</em> path — an alternate snapshot or a sub-directory of <code>/archive</code>. (To point at a different folder on your computer, use &quot;Point at a local folder&quot; above instead.)')"></div>
                             <input v-if="source === 'folder'"
                                    type="text"
                                    v-model="customDataRoot"
                                    :placeholder="t('c_setup.step2_map_data.custom_root_ph', '/archive/snapshots/2026-05')"
                                    :disabled="runOptionsDisabled"
-                                   class="mt-2 w-full px-2 py-1 rounded bg-gray-950 border border-gray-700
-                                          text-gray-200 text-xs font-mono focus:border-blue-500 focus:outline-none" />
+                                   class="mt-2 w-full px-2 py-1 rounded bg-gov-surface-2 border border-gov-border-strong
+                                          text-gov-fg-strong text-xs font-mono focus:border-blue-500 focus:outline-none" />
                         </div>
                     </label>
 
                     <!-- Download from official sources (now wired) -->
                     <label
                         class="flex items-start gap-3 p-4 rounded-md border cursor-pointer transition-colors"
-                        :class="source === 'download' ? 'border-blue-500 bg-blue-900/20' : 'border-gray-800 hover:border-gray-700'"
+                        :class="source === 'download' ? 'border-status-info bg-status-info/15' : 'border-gov-border hover:border-gov-border-strong'"
                     >
                         <input type="radio" value="download" v-model="source"
                                class="mt-1" :disabled="runOptionsDisabled" />
                         <div class="flex-1">
-                            <div class="text-white font-semibold text-sm">{{ t('c_setup.step2_map_data.source_download_title', 'Download from official sources') }}</div>
-                            <div class="text-gray-400 text-xs mt-1" v-html="t('c_setup.step2_map_data.source_download_desc', 'Fetch the open datasets straight from their official repos, then ingest. Fetches <strong>all countries</strong> — the full-world archive the multithreaded engine ingests.')"></div>
+                            <div class="text-gov-fg font-semibold text-sm">{{ t('c_setup.step2_map_data.source_download_title', 'Download from official sources') }}</div>
+                            <div class="text-gov-fg-muted text-xs mt-1" v-html="t('c_setup.step2_map_data.source_download_desc', 'Fetch the open datasets straight from their official repos, then ingest. Fetches <strong>all countries</strong> — the full-world archive the multithreaded engine ingests.')"></div>
 
                             <div v-if="source === 'download'" class="mt-3 space-y-3">
                                 <!-- geoBoundaries -->
                                 <div>
-                                    <label class="flex items-start gap-2 text-gray-200 text-xs">
+                                    <label class="flex items-start gap-2 text-gov-fg-strong text-xs">
                                         <input type="checkbox" v-model="downloadGeoboundaries"
                                                :disabled="runOptionsDisabled" class="mt-0.5" />
-                                        <span v-html="t('c_setup.step2_map_data.dl_geoboundaries', 'Jurisdiction boundaries — <strong>geoBoundaries</strong> <span class=&quot;block text-gray-400&quot;>github.com/wmgeolab/geoBoundaries (CC BY 4.0)</span>')"></span>
+                                        <span v-html="t('c_setup.step2_map_data.dl_geoboundaries', 'Jurisdiction boundaries — <strong>geoBoundaries</strong> <span class=&quot;block text-gov-fg-muted&quot;>github.com/wmgeolab/geoBoundaries (CC BY 4.0)</span>')"></span>
                                     </label>
                                     <div v-if="downloadGeoboundaries" class="mt-2 ml-6">
                                         <label class="block">
-                                            <span class="text-gray-400 text-[11px]">{{ t('c_setup.step2_map_data.release_product', 'Release product') }}</span>
+                                            <span class="text-gov-fg-muted text-[11px]">{{ t('c_setup.step2_map_data.release_product', 'Release product') }}</span>
                                             <select
                                                 v-model="gbRelease"
                                                 :disabled="runOptionsDisabled"
-                                                class="mt-1 w-full max-w-xs bg-gray-950 border border-gray-700 rounded px-2 py-1 text-xs text-gray-100 focus:border-blue-500 focus:outline-none"
+                                                class="mt-1 w-full max-w-xs bg-gov-surface-2 border border-gov-border-strong rounded px-2 py-1 text-xs text-gov-fg focus:border-blue-500 focus:outline-none"
                                             >
                                                 <option value="gbOpen">{{ t('c_setup.step2_map_data.gb_open', 'gbOpen — open license, recommended') }}</option>
                                                 <option value="gbHumanitarian">{{ t('c_setup.step2_map_data.gb_humanitarian', 'gbHumanitarian — humanitarian use') }}</option>
@@ -1394,18 +1394,18 @@ onBeforeUnmount(() => {
 
                                 <!-- WorldPop -->
                                 <div>
-                                    <label class="flex items-start gap-2 text-gray-200 text-xs">
+                                    <label class="flex items-start gap-2 text-gov-fg-strong text-xs">
                                         <input type="checkbox" v-model="downloadWorldpop"
                                                :disabled="runOptionsDisabled" class="mt-0.5" />
-                                        <span v-html="t('c_setup.step2_map_data.dl_worldpop', 'Population — <strong>WorldPop</strong> <span class=&quot;block text-gray-400&quot;>data.worldpop.org (CC BY 4.0) · pulls boundaries too (needed to attribute population)</span>')"></span>
+                                        <span v-html="t('c_setup.step2_map_data.dl_worldpop', 'Population — <strong>WorldPop</strong> <span class=&quot;block text-gov-fg-muted&quot;>data.worldpop.org (CC BY 4.0) · pulls boundaries too (needed to attribute population)</span>')"></span>
                                     </label>
                                     <div v-if="downloadWorldpop" class="mt-2 ml-6 grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         <label class="block">
-                                            <span class="text-gray-400 text-[11px]">{{ t('c_setup.step2_map_data.wp_year', 'Year') }}</span>
+                                            <span class="text-gov-fg-muted text-[11px]">{{ t('c_setup.step2_map_data.wp_year', 'Year') }}</span>
                                             <select
                                                 v-model="wpYear"
                                                 :disabled="runOptionsDisabled"
-                                                class="mt-1 w-full bg-gray-950 border border-gray-700 rounded px-2 py-1 text-xs text-gray-100 focus:border-blue-500 focus:outline-none"
+                                                class="mt-1 w-full bg-gov-surface-2 border border-gov-border-strong rounded px-2 py-1 text-xs text-gov-fg focus:border-blue-500 focus:outline-none"
                                             >
                                                 <option value="2020">2020</option>
                                                 <option value="2023">2023</option>
@@ -1413,28 +1413,28 @@ onBeforeUnmount(() => {
                                             </select>
                                         </label>
                                         <label class="block">
-                                            <span class="text-gray-400 text-[11px]">{{ t('c_setup.step2_map_data.wp_resolution', 'Resolution') }}</span>
+                                            <span class="text-gov-fg-muted text-[11px]">{{ t('c_setup.step2_map_data.wp_resolution', 'Resolution') }}</span>
                                             <select
                                                 v-model="wpResolution"
                                                 :disabled="runOptionsDisabled"
-                                                class="mt-1 w-full bg-gray-950 border border-gray-700 rounded px-2 py-1 text-xs text-gray-100 focus:border-blue-500 focus:outline-none"
+                                                class="mt-1 w-full bg-gov-surface-2 border border-gov-border-strong rounded px-2 py-1 text-xs text-gov-fg focus:border-blue-500 focus:outline-none"
                                             >
                                                 <option value="100m">{{ t('c_setup.step2_map_data.wp_res_100m', '100m — fine (larger)') }}</option>
                                                 <option value="1km">{{ t('c_setup.step2_map_data.wp_res_1km', '1km — coarse (smaller)') }}</option>
                                             </select>
                                         </label>
                                         <label class="block">
-                                            <span class="text-gray-400 text-[11px]">{{ t('c_setup.step2_map_data.wp_variant', 'Variant') }}</span>
+                                            <span class="text-gov-fg-muted text-[11px]">{{ t('c_setup.step2_map_data.wp_variant', 'Variant') }}</span>
                                             <select
                                                 v-model="wpVariant"
                                                 :disabled="runOptionsDisabled"
-                                                class="mt-1 w-full bg-gray-950 border border-gray-700 rounded px-2 py-1 text-xs text-gray-100 focus:border-blue-500 focus:outline-none"
+                                                class="mt-1 w-full bg-gov-surface-2 border border-gov-border-strong rounded px-2 py-1 text-xs text-gov-fg focus:border-blue-500 focus:outline-none"
                                             >
                                                 <option value="constrained">{{ t('c_setup.step2_map_data.wp_var_constrained', 'Constrained — built-area masked') }}</option>
                                                 <option value="unconstrained">{{ t('c_setup.step2_map_data.wp_var_unconstrained', 'Unconstrained — full extent') }}</option>
                                             </select>
                                         </label>
-                                        <label class="flex items-center gap-2 text-gray-300 text-xs self-end pb-1">
+                                        <label class="flex items-center gap-2 text-gov-fg-strong text-xs self-end pb-1">
                                             <input type="checkbox" v-model="wpUnAdjusted"
                                                    :disabled="runOptionsDisabled" />
                                             <span>{{ t('c_setup.step2_map_data.wp_unadjusted', 'Un-adjusted (not UN-matched totals)') }}</span>
@@ -1444,19 +1444,19 @@ onBeforeUnmount(() => {
 
                                 <!-- Protomaps -->
                                 <div>
-                                    <label class="flex items-start gap-2 text-gray-200 text-xs">
+                                    <label class="flex items-start gap-2 text-gov-fg-strong text-xs">
                                         <input type="checkbox" v-model="downloadProtomaps"
                                                :disabled="runOptionsDisabled" class="mt-0.5" />
-                                        <span v-html="t('c_setup.step2_map_data.dl_protomaps', 'Basemap tiles — <strong>Protomaps</strong> <span class=&quot;block text-gray-400&quot;>maps.protomaps.com · vector planet basemap for the map background</span>')"></span>
+                                        <span v-html="t('c_setup.step2_map_data.dl_protomaps', 'Basemap tiles — <strong>Protomaps</strong> <span class=&quot;block text-gov-fg-muted&quot;>maps.protomaps.com · vector planet basemap for the map background</span>')"></span>
                                     </label>
                                     <div v-if="downloadProtomaps"
-                                         class="mt-2 ml-6 rounded border border-amber-800/70 bg-amber-900/20 px-2.5 py-1.5 text-amber-200 text-[11px]"
+                                         class="mt-2 ml-6 rounded border border-status-warning/70 bg-status-warning/15 px-2.5 py-1.5 text-[var(--status-warning-fg)] text-[11px]"
                                          v-html="t('c_setup.step2_map_data.protomaps_warning', 'Heads up: the Protomaps planet build is <strong>~100&nbsp;GB</strong> and takes a long time to download. Only fetch it if you want the full-world basemap.')"></div>
                                 </div>
 
                                 <p
                                     v-if="parsedCountries.length === 0"
-                                    class="text-amber-300 text-[11px] rounded border border-amber-800/70 bg-amber-900/20 px-2.5 py-1.5"
+                                    class="text-status-warning text-[11px] rounded border border-status-warning/70 bg-status-warning/15 px-2.5 py-1.5"
                                     v-html="t('c_setup.step2_map_data.no_scope_warning', '<strong>No country scope set</strong> — this downloads <strong>ALL countries</strong> (the whole world). Expect <strong>14&nbsp;GB+</strong> of boundary + population data and <strong>hours</strong> of download time. To limit it, enter an ISO3 list in Run Options below (e.g. NZL,USA).')"
                                 ></p>
                             </div>
@@ -1466,13 +1466,13 @@ onBeforeUnmount(() => {
                     <!-- Browser Upload (placeholder for future) -->
                     <label
                         class="flex items-start gap-3 p-4 rounded-md border cursor-not-allowed opacity-60"
-                        :class="source === 'upload' ? 'border-blue-500 bg-blue-900/20' : 'border-gray-800'"
+                        :class="source === 'upload' ? 'border-status-info bg-status-info/15' : 'border-gov-border'"
                     >
                         <input type="radio" value="upload" v-model="source"
                                class="mt-1" disabled />
                         <div class="flex-1">
-                            <div class="text-white font-semibold text-sm">{{ t('c_setup.step2_map_data.source_upload_title', 'Browser Upload (planned)') }}</div>
-                            <div class="text-gray-400 text-xs mt-1">
+                            <div class="text-gov-fg font-semibold text-sm">{{ t('c_setup.step2_map_data.source_upload_title', 'Browser Upload (planned)') }}</div>
+                            <div class="text-gov-fg-muted text-xs mt-1">
                                 {{ t('c_setup.step2_map_data.source_upload_desc', 'Upload a tarball or folder from this browser. Multipart upload handler not yet wired.') }}
                             </div>
                         </div>
@@ -1485,17 +1485,17 @@ onBeforeUnmount(() => {
                      then start. It sat in the Ingestion block before, which
                      asked you to scroll past the thing you were configuring to
                      find the button that acts on it. -->
-                <div class="mt-6 pt-5 border-t border-gray-800 flex items-center justify-between gap-3 flex-wrap">
-                    <p class="text-gray-400 text-xs flex-1 min-w-0 sm:min-w-[16rem]">
+                <div class="mt-6 pt-5 border-t border-gov-border flex items-center justify-between gap-3 flex-wrap">
+                    <p class="text-gov-fg-muted text-xs flex-1 min-w-0 sm:min-w-[16rem]">
                         {{ t('c_setup.step2_map_data.pull_engine_blurb', 'Multithreaded pull engine — a pool of workers ingests countries in parallel with live per-worker view, halt/resume, and incremental commits. Failures flag for review; they never sink the run.') }}
                     </p>
                     <div class="flex items-center gap-3 flex-wrap min-w-0 max-w-full">
-                        <span v-if="submitError" class="text-red-400 text-sm">{{ submitError }}</span>
+                        <span v-if="submitError" class="text-status-danger text-sm">{{ submitError }}</span>
                         <select
                             v-if="enginePull"
                             v-model="rewindTarget"
                             :disabled="submitting"
-                            class="bg-gray-800 border border-gray-700 text-gray-200 text-sm rounded-md px-3 py-2 max-w-full min-w-0"
+                            class="bg-gov-border border border-gov-border-strong text-gov-fg-strong text-sm rounded-md px-3 py-2 max-w-full min-w-0"
                             :aria-label="t('c_setup.step2_map_data.run_mode_aria', 'Run mode — fresh run or rewind to a completed phase')"
                         >
                             <option v-for="o in rewindOptions" :key="o.v" :value="o.v" :disabled="!o.enabled">
@@ -1518,48 +1518,48 @@ onBeforeUnmount(() => {
                  Learning Drawer. Website download or local-folder copy, driven
                  by the same resumable run engine as the geodata pull; the
                  controls SEIZE (halt / resume / retry). -->
-            <section class="bg-gray-900 border border-gray-800 rounded-lg p-6 mb-6">
+            <section class="bg-gov-surface border border-gov-border rounded-lg p-6 mb-6">
                 <div class="flex items-baseline justify-between mb-1">
-                    <h2 class="text-white font-semibold">{{ t('c_setup.step2_media.heading', 'Video library') }}</h2>
-                    <button type="button" @click="fetchMedia" class="text-xs text-gray-400 hover:text-gray-200">
+                    <h2 class="text-gov-fg font-semibold">{{ t('c_setup.step2_media.heading', 'Video library') }}</h2>
+                    <button type="button" @click="fetchMedia" class="text-xs text-gov-fg-muted hover:text-gov-fg-strong">
                         {{ t('c_setup.step2_media.recheck', 'Re-check') }}
                     </button>
                 </div>
-                <p class="text-gray-400 text-xs mb-1">
+                <p class="text-gov-fg-muted text-xs mb-1">
                     {{ t('c_setup.step2_media.help', 'Coalition films for the Learning Drawer, self-hosted. Pull them into your local library from the website, or copy them from a folder on this computer.') }}
                 </p>
-                <p class="text-gray-400 text-xs mb-4">
+                <p class="text-gov-fg-muted text-xs mb-4">
                     {{ t('c_setup.step2_media.size_line', 'All 61 films total about 54.8 GB (video, audio and captions).') }}
                 </p>
 
                 <!-- Source -->
                 <div class="mb-4">
-                    <span class="block text-gray-300 text-xs mb-1">{{ t('c_setup.step2_media.source_label', 'Where to pull from') }}</span>
+                    <span class="block text-gov-fg-strong text-xs mb-1">{{ t('c_setup.step2_media.source_label', 'Where to pull from') }}</span>
                     <div class="flex flex-wrap gap-4">
-                        <label class="flex items-center gap-2 text-gray-200 text-sm">
+                        <label class="flex items-center gap-2 text-gov-fg-strong text-sm">
                             <input type="radio" value="web" v-model="mediaSource" :disabled="mediaPullActive" />
                             <span>{{ t('c_setup.step2_media.source_web', 'Download from the website') }}</span>
                         </label>
-                        <label class="flex items-center gap-2 text-gray-200 text-sm">
+                        <label class="flex items-center gap-2 text-gov-fg-strong text-sm">
                             <input type="radio" value="folder" v-model="mediaSource" :disabled="mediaPullActive" />
                             <span>{{ t('c_setup.step2_media.source_folder', 'Copy from a local folder') }}</span>
                         </label>
                     </div>
                     <label v-if="mediaSource === 'folder'" class="block mt-2 max-w-md">
-                        <span class="text-gray-300 text-xs">{{ t('c_setup.step2_media.from_label', 'Source folder to copy from') }}</span>
+                        <span class="text-gov-fg-strong text-xs">{{ t('c_setup.step2_media.from_label', 'Source folder to copy from') }}</span>
                         <input type="text" v-model="mediaFrom" :disabled="mediaPullActive"
                                :placeholder="t('c_setup.step2_media.from_ph', '/media-source')"
-                               class="mt-1 w-full px-2 py-1.5 rounded bg-gray-950 border border-gray-700 text-gray-200 text-xs font-mono focus:border-blue-500 focus:outline-none" />
+                               class="mt-1 w-full px-2 py-1.5 rounded bg-gov-surface-2 border border-gov-border-strong text-gov-fg-strong text-xs font-mono focus:border-blue-500 focus:outline-none" />
                     </label>
                     <!-- The download address: a setting, the public website by default. -->
                     <div v-if="mediaSource === 'web'" class="mt-2 max-w-xl">
                         <label class="block">
-                            <span class="text-gray-300 text-xs">{{ t('c_personal.vin_source_label') }}</span>
+                            <span class="text-gov-fg-strong text-xs">{{ t('c_personal.vin_source_label') }}</span>
                             <input type="text" inputmode="url" v-model="mediaSourceUrlInput" :disabled="mediaPullActive"
                                    :placeholder="media?.source_url_default || ''"
-                                   class="mt-1 w-full px-2 py-1.5 rounded bg-gray-950 border border-gray-700 text-gray-200 text-xs font-mono focus:border-blue-500 focus:outline-none" />
+                                   class="mt-1 w-full px-2 py-1.5 rounded bg-gov-surface-2 border border-gov-border-strong text-gov-fg-strong text-xs font-mono focus:border-blue-500 focus:outline-none" />
                         </label>
-                        <p class="text-gray-400 text-[11px] mt-1">{{ t('c_personal.vin_source_help') }}</p>
+                        <p class="text-gov-fg-muted text-[11px] mt-1">{{ t('c_personal.vin_source_help') }}</p>
                         <div class="flex items-center gap-2 flex-wrap mt-2">
                             <button type="button" @click="saveMediaSource(false)" :disabled="mediaSourceBusy || mediaPullActive"
                                     class="bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:text-gray-400 text-white text-xs px-3 py-1.5 rounded-md transition-colors">
@@ -1567,11 +1567,11 @@ onBeforeUnmount(() => {
                             </button>
                             <button v-if="media && media.source_url !== media.source_url_default" type="button"
                                     @click="saveMediaSource(true)" :disabled="mediaSourceBusy || mediaPullActive"
-                                    class="text-xs text-gray-300 hover:text-white underline">
+                                    class="text-xs text-gov-fg-strong hover:text-gov-fg underline">
                                 {{ t('c_personal.vin_source_reset') }}
                             </button>
-                            <span v-if="mediaSourceNote" class="text-emerald-300 text-xs" role="status">{{ mediaSourceNote }}</span>
-                            <span v-if="mediaSourceError" class="text-red-400 text-xs" role="alert">{{ mediaSourceError }}</span>
+                            <span v-if="mediaSourceNote" class="text-status-success text-xs" role="status">{{ mediaSourceNote }}</span>
+                            <span v-if="mediaSourceError" class="text-status-danger text-xs" role="alert">{{ mediaSourceError }}</span>
                         </div>
                     </div>
                 </div>
@@ -1579,21 +1579,21 @@ onBeforeUnmount(() => {
                 <!-- Subject picker -->
                 <div class="mb-4">
                     <div class="flex flex-wrap gap-4 mb-1">
-                        <label class="flex items-center gap-2 text-gray-200 text-sm">
+                        <label class="flex items-center gap-2 text-gov-fg-strong text-sm">
                             <input type="radio" value="all" v-model="mediaSubjectMode" :disabled="mediaPullActive" />
                             <span>{{ t('c_setup.step2_media.subject_all', 'All films (default)') }}</span>
                         </label>
-                        <label class="flex items-center gap-2 text-gray-200 text-sm">
+                        <label class="flex items-center gap-2 text-gov-fg-strong text-sm">
                             <input type="radio" value="pick" v-model="mediaSubjectMode" :disabled="mediaPullActive" />
                             <span>{{ t('c_setup.step2_media.subject_pick', 'Choose films') }}</span>
                         </label>
                     </div>
                     <select v-if="mediaSubjectMode === 'pick'" multiple v-model="mediaSelected" :disabled="mediaPullActive"
                             :aria-label="t('c_setup.step2_media.subject_label', 'Films to pull')"
-                            class="w-full max-w-md h-40 bg-gray-950 border border-gray-700 rounded px-2 py-1 text-xs text-gray-100 focus:border-blue-500 focus:outline-none">
+                            class="w-full max-w-md h-40 bg-gov-surface-2 border border-gov-border-strong rounded px-2 py-1 text-xs text-gov-fg focus:border-blue-500 focus:outline-none">
                         <option v-for="f in (media?.films || [])" :key="f.subject" :value="f.subject">{{ f.title }}</option>
                     </select>
-                    <p class="text-gray-400 text-[11px] mt-1">{{ t('c_setup.step2_media.subject_hint', 'Leave on all films to pull the whole library.') }}</p>
+                    <p class="text-gov-fg-muted text-[11px] mt-1">{{ t('c_setup.step2_media.subject_hint', 'Leave on all films to pull the whole library.') }}</p>
                 </div>
 
                 <!-- Download + controls -->
@@ -1603,29 +1603,29 @@ onBeforeUnmount(() => {
                         {{ mediaBusy ? t('c_setup.step2_media.starting', 'Starting…') : t('c_setup.step2_media.download', 'Download') }}
                     </button>
                     <button v-if="mediaPull && mediaPull.status === 'running'" type="button" @click="mediaControl('halt')"
-                            class="px-3 py-2 rounded text-sm font-semibold border border-red-700 text-red-200 hover:bg-red-900/40">
+                            class="px-3 py-2 rounded text-sm font-semibold border border-red-700 text-[var(--status-danger-fg)] hover:bg-status-danger/25">
                         {{ t('c_setup.step2_media.halt', 'Halt') }}
                     </button>
                     <!-- Resume also shows on a running run that holds stalled items (a lane
                          killed mid-file): the control heals the state it recovers from. -->
                     <button v-if="mediaPull && (mediaPull.status === 'halted' || (mediaPull.status === 'running' && mediaPull.items_stale > 0))" type="button" @click="mediaControl('resume')"
-                            class="px-3 py-2 rounded text-sm font-semibold border border-emerald-700 text-emerald-200 hover:bg-emerald-900/40">
+                            class="px-3 py-2 rounded text-sm font-semibold border border-emerald-700 text-[var(--status-success-fg)] hover:bg-status-success/25">
                         {{ t('c_setup.step2_media.resume', 'Resume') }}
                     </button>
                     <button v-if="mediaPull && mediaPull.items_failed > 0" type="button" @click="mediaControl('retry_failed')"
-                            class="px-3 py-2 rounded text-sm font-semibold border border-amber-700 text-amber-200 hover:bg-amber-900/40">
+                            class="px-3 py-2 rounded text-sm font-semibold border border-amber-700 text-[var(--status-warning-fg)] hover:bg-status-warning/25">
                         {{ t('c_setup.step2_media.retry_failed', 'Retry failed') }}
                     </button>
-                    <span v-if="mediaError" class="text-red-400 text-xs">{{ mediaError }}</span>
+                    <span v-if="mediaError" class="text-status-danger text-xs">{{ mediaError }}</span>
                 </div>
 
                 <!-- Progress -->
                 <div v-if="mediaPull" class="mb-4">
                     <div class="flex items-center justify-between text-xs mb-1">
-                        <span class="text-gray-300">
+                        <span class="text-gov-fg-strong">
                             {{ t('c_setup.step2_media.progress_files', { done: mediaPull.items_done, total: mediaPull.items_total }) }}
                         </span>
-                        <span class="text-gray-400">
+                        <span class="text-gov-fg-muted">
                             {{ mediaPull.status === 'running' ? t('c_setup.step2_media.status_running', 'running')
                                 : mediaPull.status === 'halted' ? t('c_setup.step2_media.status_halted', 'halted')
                                 : mediaPull.status === 'failed' ? t('c_setup.step2_media.status_failed', 'some files failed')
@@ -1637,10 +1637,10 @@ onBeforeUnmount(() => {
                          :aria-valuemin="0"
                          :aria-valuemax="mediaPull.items_total"
                          :aria-label="t('c_setup.step2_media.progress_label', 'Video library download progress')"
-                         class="h-2 w-full rounded bg-gray-800 overflow-hidden">
+                         class="h-2 w-full rounded bg-gov-border overflow-hidden">
                         <div class="h-full bg-emerald-500" :style="{ width: mediaProgressPct + '%' }"></div>
                     </div>
-                    <div class="flex items-center gap-3 flex-wrap text-[11px] text-gray-400 mt-1">
+                    <div class="flex items-center gap-3 flex-wrap text-[11px] text-gov-fg-muted mt-1">
                         <span v-if="mediaPull.bytes_total_estimate > 0">
                             {{ t(mediaPull.estimate_exact ? 'c_personal.vin_bytes_of' : 'c_personal.vin_bytes_of_about', { done: mediaHumanBytes(mediaPull.bytes_done), total: mediaHumanBytes(mediaPull.bytes_total_estimate) }) }}
                         </span>
@@ -1650,15 +1650,15 @@ onBeforeUnmount(() => {
                             {{ t('c_personal.vin_rate', { rate: mediaHumanBytes(mediaPull.rate_bps) }) }}
                         </span>
                         <span v-if="mediaEtaLabel">{{ mediaEtaLabel }}</span>
-                        <span v-if="mediaPull.items_failed > 0" class="text-amber-300">
+                        <span v-if="mediaPull.items_failed > 0" class="text-status-warning">
                             {{ t('c_setup.step2_media.progress_failed', { n: mediaPull.items_failed }) }}
                         </span>
                     </div>
 
                     <div v-if="mediaPull.current && mediaPull.current.length" class="mt-3">
-                        <p class="text-gray-300 text-xs mb-1">{{ t('c_setup.step2_media.current_heading', 'Downloading now') }}</p>
+                        <p class="text-gov-fg-strong text-xs mb-1">{{ t('c_setup.step2_media.current_heading', 'Downloading now') }}</p>
                         <ul class="space-y-0.5">
-                            <li v-for="(c, i) in mediaPull.current" :key="i" class="text-[11px] text-gray-400 font-mono break-all">
+                            <li v-for="(c, i) in mediaPull.current" :key="i" class="text-[11px] text-gov-fg-muted font-mono break-all">
                                 {{ t('c_setup.step2_media.current_item', { subject: c.subject, kind: c.kind }) }}
                                 <span v-if="c.track_name"> {{ c.track_name }} </span>
                                 <span v-if="c.bytes_expected">{{ mediaHumanBytes(c.bytes_done) }} / {{ mediaHumanBytes(c.bytes_expected) }} ({{ mediaItemPct(c) }}%)</span>
@@ -1666,7 +1666,7 @@ onBeforeUnmount(() => {
                                 <div v-if="c.bytes_expected" role="progressbar"
                                      :aria-valuenow="mediaItemPct(c)" aria-valuemin="0" aria-valuemax="100"
                                      :aria-label="t('c_personal.vin_file_progress', { subject: c.subject })"
-                                     class="h-1 w-full rounded bg-gray-800 overflow-hidden mt-0.5">
+                                     class="h-1 w-full rounded bg-gov-border overflow-hidden mt-0.5">
                                     <div class="h-full bg-emerald-500" :style="{ width: mediaItemPct(c) + '%' }"></div>
                                 </div>
                             </li>
@@ -1674,48 +1674,48 @@ onBeforeUnmount(() => {
                     </div>
                 </div>
 
-                <p v-if="mediaPull && mediaPull.status === 'halted'" class="text-amber-200 text-xs mb-4" role="status">
+                <p v-if="mediaPull && mediaPull.status === 'halted'" class="text-[var(--status-warning-fg)] text-xs mb-4" role="status">
                     {{ t('c_personal.vin_halted_note') }}
                 </p>
 
                 <!-- The presence check: which films and tracks are on this box. -->
-                <div class="pt-4 border-t border-gray-800 mb-4">
+                <div class="pt-4 border-t border-gov-border mb-4">
                     <div class="flex items-center justify-between gap-3 flex-wrap mb-1">
-                        <h3 class="text-white text-sm font-semibold">{{ t('c_personal.vin_check_title') }}</h3>
+                        <h3 class="text-gov-fg text-sm font-semibold">{{ t('c_personal.vin_check_title') }}</h3>
                         <button type="button" @click="runMediaCheck" :disabled="mediaCheckBusy"
                                 class="bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:text-gray-400 text-white text-xs px-3 py-1.5 rounded-md transition-colors">
                             {{ mediaCheckBusy ? t('c_personal.vin_check_busy') : t('c_personal.vin_check_button') }}
                         </button>
                     </div>
-                    <p class="text-gray-400 text-xs mb-2">{{ t('c_personal.vin_check_help') }}</p>
-                    <p v-if="mediaCheckError" class="text-red-400 text-xs" role="alert">{{ mediaCheckError }}</p>
+                    <p class="text-gov-fg-muted text-xs mb-2">{{ t('c_personal.vin_check_help') }}</p>
+                    <p v-if="mediaCheckError" class="text-status-danger text-xs" role="alert">{{ mediaCheckError }}</p>
 
                     <div v-if="mediaCheck" role="status">
-                        <p class="text-gray-200 text-xs">
+                        <p class="text-gov-fg-strong text-xs">
                             {{ t('c_personal.vin_check_films', { done: mediaCheck.totals.films_complete, total: mediaCheck.totals.films }) }}
                             {{ t('c_personal.vin_check_files', { present: mediaCheck.totals.files_present, total: mediaCheck.totals.files_expected }) }}
                         </p>
-                        <p v-if="mediaCheck.totals.files_missing + mediaCheck.totals.files_damaged === 0" class="text-emerald-300 text-xs mt-1">
+                        <p v-if="mediaCheck.totals.files_missing + mediaCheck.totals.files_damaged === 0" class="text-status-success text-xs mt-1">
                             {{ t('c_personal.vin_check_all_good') }}
                         </p>
-                        <p v-else class="text-amber-200 text-xs mt-1">
+                        <p v-else class="text-[var(--status-warning-fg)] text-xs mt-1">
                             {{ t('c_personal.vin_check_problems', { missing: mediaCheck.totals.files_missing, damaged: mediaCheck.totals.files_damaged }) }}
                         </p>
-                        <p v-if="!mediaCheck.recorded" class="text-gray-400 text-[11px] mt-1">{{ t('c_personal.vin_check_no_record') }}</p>
+                        <p v-if="!mediaCheck.recorded" class="text-gov-fg-muted text-[11px] mt-1">{{ t('c_personal.vin_check_no_record') }}</p>
 
                         <ul v-if="mediaCheckOpen.length" class="mt-2 space-y-1 max-h-64 overflow-y-auto">
-                            <li v-for="f in mediaCheckOpen" :key="f.subject" class="text-[11px] text-gray-300 border border-gray-800 rounded px-2 py-1">
-                                <span class="text-gray-100 font-semibold">{{ f.title }}</span>
+                            <li v-for="f in mediaCheckOpen" :key="f.subject" class="text-[11px] text-gov-fg-strong border border-gov-border rounded px-2 py-1">
+                                <span class="text-gov-fg font-semibold">{{ f.title }}</span>
                                 <span class="ml-2">{{ t('c_personal.vin_check_video', { state: mediaFileStateLabel(f.master) }) }}</span>
                                 <span class="ml-2">{{ t('c_personal.vin_check_audio', { present: f.audio.present, total: f.audio.expected }) }}</span>
                                 <span class="ml-2">{{ t('c_personal.vin_check_captions', { present: f.captions.present, total: f.captions.expected }) }}</span>
-                                <p v-if="f.audio.missing.length" class="text-gray-400 break-words">
+                                <p v-if="f.audio.missing.length" class="text-gov-fg-muted break-words">
                                     {{ t('c_personal.vin_check_audio_missing', { names: f.audio.missing.join(', ') }) }}
                                 </p>
-                                <p v-if="f.captions.missing.length" class="text-gray-400 break-words">
+                                <p v-if="f.captions.missing.length" class="text-gov-fg-muted break-words">
                                     {{ t('c_personal.vin_check_captions_missing', { names: f.captions.missing.join(', ') }) }}
                                 </p>
-                                <p v-if="f.audio.damaged.length || f.captions.damaged.length" class="text-amber-200 break-words">
+                                <p v-if="f.audio.damaged.length || f.captions.damaged.length" class="text-[var(--status-warning-fg)] break-words">
                                     {{ t('c_personal.vin_check_damaged', { names: f.audio.damaged.concat(f.captions.damaged).join(', ') }) }}
                                 </p>
                             </li>
@@ -1724,23 +1724,23 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- Local library folder -->
-                <div class="pt-4 border-t border-gray-800">
-                    <h3 class="text-white text-sm font-semibold mb-1">{{ t('c_setup.step2_media.folder_heading', 'Local library folder') }}</h3>
-                    <p class="text-gray-400 text-xs mb-3">
+                <div class="pt-4 border-t border-gov-border">
+                    <h3 class="text-gov-fg text-sm font-semibold mb-1">{{ t('c_setup.step2_media.folder_heading', 'Local library folder') }}</h3>
+                    <p class="text-gov-fg-muted text-xs mb-3">
                         {{ t('c_setup.step2_media.folder_help', 'MEDIA_DIR is the Subjects folder the app serves films from. MEDIA_SOURCE_DIR is an optional read-only folder a local copy is pulled from.') }}
                     </p>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <label class="block">
-                            <span class="text-gray-300 text-xs">{{ t('c_setup.step2_media.media_dir_label', 'Library folder (MEDIA_DIR)') }}</span>
+                            <span class="text-gov-fg-strong text-xs">{{ t('c_setup.step2_media.media_dir_label', 'Library folder (MEDIA_DIR)') }}</span>
                             <input type="text" v-model="mediaDirInput"
                                    :placeholder="t('c_setup.step2_media.media_dir_ph', 'E:/Subjects')"
-                                   class="mt-1 w-full px-2 py-1.5 rounded bg-gray-950 border border-gray-700 text-gray-200 text-xs font-mono focus:border-blue-500 focus:outline-none" />
+                                   class="mt-1 w-full px-2 py-1.5 rounded bg-gov-surface-2 border border-gov-border-strong text-gov-fg-strong text-xs font-mono focus:border-blue-500 focus:outline-none" />
                         </label>
                         <label class="block">
-                            <span class="text-gray-300 text-xs">{{ t('c_setup.step2_media.media_source_label', 'Local source folder (MEDIA_SOURCE_DIR, optional)') }}</span>
+                            <span class="text-gov-fg-strong text-xs">{{ t('c_setup.step2_media.media_source_label', 'Local source folder (MEDIA_SOURCE_DIR, optional)') }}</span>
                             <input type="text" v-model="mediaSourceDirInput"
                                    :placeholder="t('c_setup.step2_media.media_source_ph', '/media-source')"
-                                   class="mt-1 w-full px-2 py-1.5 rounded bg-gray-950 border border-gray-700 text-gray-200 text-xs font-mono focus:border-blue-500 focus:outline-none" />
+                                   class="mt-1 w-full px-2 py-1.5 rounded bg-gov-surface-2 border border-gov-border-strong text-gov-fg-strong text-xs font-mono focus:border-blue-500 focus:outline-none" />
                         </label>
                     </div>
                     <div class="mt-3 flex items-center gap-3">
@@ -1748,12 +1748,12 @@ onBeforeUnmount(() => {
                                 class="bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 text-white px-4 py-1.5 rounded-md text-sm font-semibold transition-colors">
                             {{ savingMediaDir ? t('c_setup.step2_media.saving', 'Saving…') : t('c_setup.step2_media.save_folder', 'Save folder path') }}
                         </button>
-                        <span v-if="mediaDirError" class="text-red-400 text-xs">{{ mediaDirError }}</span>
+                        <span v-if="mediaDirError" class="text-status-danger text-xs">{{ mediaDirError }}</span>
                     </div>
-                    <div v-if="mediaDirMessage" class="mt-3 rounded-md border border-emerald-800/70 bg-emerald-900/20 px-3 py-2 text-emerald-200 text-xs">
+                    <div v-if="mediaDirMessage" class="mt-3 rounded-md border border-status-success/70 bg-status-success/15 px-3 py-2 text-[var(--status-success-fg)] text-xs">
                         <p>{{ mediaDirMessage }}</p>
                         <div v-if="mediaDirCommand" class="mt-2 flex items-center gap-3 flex-wrap">
-                            <code class="select-all inline-block px-2.5 py-1.5 rounded bg-gray-950 border border-emerald-700/60 text-emerald-300 font-mono text-xs" data-no-i18n>{{ mediaDirCommand }}</code>
+                            <code class="select-all inline-block px-2.5 py-1.5 rounded bg-gov-surface-2 border border-emerald-700/60 text-status-success font-mono text-xs" data-no-i18n>{{ mediaDirCommand }}</code>
                             <button type="button" @click="fetchMedia"
                                     class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded-md text-xs font-semibold transition-colors">
                                 {{ t('c_setup.step2_media.recheck', 'Re-check') }}
@@ -1791,56 +1791,56 @@ onBeforeUnmount(() => {
                  scheduler container is not running; the page says so instead
                  of rendering "import finished" over an empty planet. -->
             <section v-if="lifecycle === 'handoff'"
-                     class="bg-gray-900 border border-sky-900 rounded-lg p-6 mb-6">
+                     class="bg-gov-surface border border-sky-900 rounded-lg p-6 mb-6">
                 <div class="flex items-baseline justify-between mb-1">
-                    <h2 class="text-white font-semibold">{{ t('c_setup.step2_map_data.handoff_heading', '2. Download complete — waiting for the ingest engine') }}</h2>
-                    <span class="text-[11px]" :class="handoffLate ? 'text-amber-400' : 'text-sky-400'">
+                    <h2 class="text-gov-fg font-semibold">{{ t('c_setup.step2_map_data.handoff_heading', '2. Download complete — waiting for the ingest engine') }}</h2>
+                    <span class="text-[11px]" :class="handoffLate ? 'text-status-warning' : 'text-status-info'">
                         {{ handoffLate ? t('c_setup.step2_map_data.handoff_late', 'late') : t('c_setup.step2_map_data.handoff_handing_off', 'handing off') }}
                     </span>
                 </div>
-                <p class="text-gray-400 text-xs mb-3">
+                <p class="text-gov-fg-muted text-xs mb-3">
                     {{ t('c_setup.step2_map_data.handoff_body', { wait: handoffWaitLabel }) }}
                 </p>
                 <div v-if="handoffLate"
-                     class="mb-3 rounded-md border border-amber-800/70 bg-amber-900/20 px-3 py-2 text-xs text-amber-200 leading-relaxed"
-                     v-html="t('c_setup.step2_map_data.handoff_late_note', 'The handoff has waited more than two minutes. The scheduler container is not consuming it. On the server run <code class=&quot;text-amber-100&quot;>docker compose ps scheduler</code> and <code class=&quot;text-amber-100&quot;>docker compose logs --tail 50 scheduler</code>. A restart loop there means its memory cap is below its need: update the app, run the installer again, then <code class=&quot;text-amber-100&quot;>docker compose up -d scheduler</code>. The handoff marker stays on disk and the run starts on the first surviving tick.')"></div>
+                     class="mb-3 rounded-md border border-status-warning/70 bg-status-warning/15 px-3 py-2 text-xs text-[var(--status-warning-fg)] leading-relaxed"
+                     v-html="t('c_setup.step2_map_data.handoff_late_note', 'The handoff has waited more than two minutes. The scheduler container is not consuming it. On the server run <code class=&quot;text-[var(--status-warning-fg)]&quot;>docker compose ps scheduler</code> and <code class=&quot;text-[var(--status-warning-fg)]&quot;>docker compose logs --tail 50 scheduler</code>. A restart loop there means its memory cap is below its need: update the app, run the installer again, then <code class=&quot;text-[var(--status-warning-fg)]&quot;>docker compose up -d scheduler</code>. The handoff marker stays on disk and the run starts on the first surviving tick.')"></div>
                 <StackedProgressBars :bars="bars" :current="current" :lifecycle="lifecycle" />
             </section>
 
             <section v-if="isRunning && !pullRunActive"
-                     class="bg-gray-900 border border-emerald-900 rounded-lg p-6 mb-6">
+                     class="bg-gov-surface border border-emerald-900 rounded-lg p-6 mb-6">
                 <div class="flex items-baseline justify-between mb-1">
-                    <h2 class="text-white font-semibold">{{ t('c_setup.step2_map_data.live_heading', '2. Download & Ingestion — live') }}</h2>
+                    <h2 class="text-gov-fg font-semibold">{{ t('c_setup.step2_map_data.live_heading', '2. Download & Ingestion — live') }}</h2>
                     <div class="flex items-center gap-2">
-                        <span class="text-[11px]" :class="downloadPaused ? 'text-amber-400' : 'text-emerald-400'">
+                        <span class="text-[11px]" :class="downloadPaused ? 'text-status-warning' : 'text-status-success'">
                             {{ downloadPaused ? t('c_setup.step2_map_data.status_paused', 'paused') : t('c_setup.step2_map_data.status_running', 'running') }}
                         </span>
                         <button v-if="!downloadPaused" type="button" @click="sendControl('pause')"
                                 :disabled="pendingControl.pause"
-                                class="px-2.5 py-1 rounded text-[11px] font-semibold border border-amber-700 text-amber-200 hover:bg-amber-900/40 disabled:opacity-50">
+                                class="px-2.5 py-1 rounded text-[11px] font-semibold border border-amber-700 text-[var(--status-warning-fg)] hover:bg-status-warning/25 disabled:opacity-50">
                             {{ pendingControl.pause ? t('c_setup.step2_map_data.btn_pausing', 'Pausing…') : t('c_setup.step2_map_data.btn_pause', 'Pause') }}
                         </button>
                         <button v-else type="button" @click="sendControl('resume')"
                                 :disabled="pendingControl.resume"
-                                class="px-2.5 py-1 rounded text-[11px] font-semibold border border-emerald-700 text-emerald-200 hover:bg-emerald-900/40 disabled:opacity-50">
+                                class="px-2.5 py-1 rounded text-[11px] font-semibold border border-emerald-700 text-[var(--status-success-fg)] hover:bg-status-success/25 disabled:opacity-50">
                             {{ pendingControl.resume ? t('c_setup.step2_map_data.btn_resuming', 'Resuming…') : t('c_setup.step2_map_data.btn_resume', 'Resume') }}
                         </button>
                         <button type="button" @click="sendControl('halt')"
                                 :disabled="pendingControl.halt"
-                                class="px-2.5 py-1 rounded text-[11px] font-semibold border border-red-700 text-red-200 hover:bg-red-900/40 disabled:opacity-50">
+                                class="px-2.5 py-1 rounded text-[11px] font-semibold border border-red-700 text-[var(--status-danger-fg)] hover:bg-status-danger/25 disabled:opacity-50">
                             {{ pendingControl.halt ? t('c_setup.step2_map_data.btn_halting', 'Halting…') : t('c_setup.step2_map_data.btn_halt', 'Halt') }}
                         </button>
                     </div>
                 </div>
-                <p class="text-gray-400 text-xs mb-4">
+                <p class="text-gov-fg-muted text-xs mb-4">
                     {{ t('c_setup.step2_map_data.live_blurb', 'Fetching from the official hosts on parallel lanes, then ingesting. Every bar is written by the engine itself — nothing here is fabricated.') }}
                 </p>
                 <StackedProgressBars :bars="bars" :current="current" :lifecycle="lifecycle" />
-                <div v-if="current?.sub_phase" class="mt-3 text-xs text-gray-400">
-                    <span class="text-gray-400">{{ t('c_setup.step2_map_data.now', 'now:') }}</span>
+                <div v-if="current?.sub_phase" class="mt-3 text-xs text-gov-fg-muted">
+                    <span class="text-gov-fg-muted">{{ t('c_setup.step2_map_data.now', 'now:') }}</span>
                     {{ current.name || current.iso_code }} — {{ current.sub_phase }}
                 </div>
-                <div v-if="logBuffer.length" class="mt-3 max-h-40 overflow-y-auto rounded bg-gray-950 border border-gray-800 p-2 font-mono text-[11px] text-gray-400 leading-snug">
+                <div v-if="logBuffer.length" class="mt-3 max-h-40 overflow-y-auto rounded bg-gov-surface-2 border border-gov-border p-2 font-mono text-[11px] text-gov-fg-muted leading-snug">
                     <div v-for="(ln, i) in logBuffer.slice(-14)" :key="i">{{ ln }}</div>
                 </div>
             </section>
@@ -1860,14 +1860,14 @@ onBeforeUnmount(() => {
                  click Continue. Continue triggers apportionment.
                  P.1.1: the legacy inline ReviewIssuesSection moved into the
                  viewer's drill-down panels; Step 2 now just links over. -->
-            <section v-if="lifecycle === 'done'" class="bg-gray-900 border border-gray-800 rounded-lg p-6 mb-6">
+            <section v-if="lifecycle === 'done'" class="bg-gov-surface border border-gov-border rounded-lg p-6 mb-6">
                 <div class="flex items-baseline justify-between mb-3">
-                    <h2 class="text-white font-semibold">{{ t('c_setup.step2_map_data.review_heading', '4. Review & Accept') }}</h2>
+                    <h2 class="text-gov-fg font-semibold">{{ t('c_setup.step2_map_data.review_heading', '4. Review & Accept') }}</h2>
                 </div>
-                <p class="text-gray-400 text-xs mb-3">
+                <p class="text-gov-fg-muted text-xs mb-3">
                     {{ t('c_setup.step2_map_data.review_body', 'The import finished. Open the jurisdiction viewer to inspect boundaries, populations, raster overlays, dual-footprint relationships, and the map health checks — then accept the map data there (planet scope). Click Continue below once accepted — that triggers apportionment.') }}
                 </p>
-                <p class="text-gray-400 text-[11px] mb-3" v-html="t('c_setup.step2_map_data.review_repair_note', 'Accepting closes the repair window, so work anything you intend to repair <span class=&quot;text-gray-400&quot;>before</span> you accept.')"></p>
+                <p class="text-gov-fg-muted text-[11px] mb-3" v-html="t('c_setup.step2_map_data.review_repair_note', 'Accepting closes the repair window, so work anything you intend to repair <span class=&quot;text-gov-fg-muted&quot;>before</span> you accept.')"></p>
 
                 <!-- THE WORLD BUILD, VISIBLE (operator order 2026-09-19, the ETL
                      paradigm's VISIBLE law). After the ETL, the world is sized,
@@ -1875,37 +1875,37 @@ onBeforeUnmount(() => {
                      it, and this is what Continue is blocked behind. Every bar is
                      a real done / total from WorldBuildVerifier — never fabricated. -->
                 <div v-if="worldBuildView" class="mb-4 rounded-md border p-3"
-                     :class="worldBuildView.complete ? 'border-emerald-800/60 bg-emerald-950/20' : 'border-sky-800/60 bg-sky-950/20'">
+                     :class="worldBuildView.complete ? 'border-status-success/60 bg-status-success/15' : 'border-status-info/60 bg-status-info/15'">
                     <div class="flex items-baseline justify-between mb-2 gap-3 flex-wrap">
-                        <span class="text-white text-sm font-semibold">
+                        <span class="text-gov-fg text-sm font-semibold">
                             <span v-if="worldBuildView.building" class="inline-block w-2 h-2 rounded-full bg-sky-400 animate-pulse mr-1.5 align-middle"></span>
                             {{ worldBuildView.complete
                                 ? t('c_setup.step2_map_data.wb_complete', 'World build complete — click Continue')
                                 : t('c_setup.step2_map_data.wb_building', 'Building the world — sizing legislatures, drawing maps') }}
                         </span>
-                        <span v-if="worldBuildView.building" class="text-[11px] text-sky-300/80">{{ t('c_setup.step2_map_data.wb_gate_note', 'Continue unlocks when this finishes') }}</span>
+                        <span v-if="worldBuildView.building" class="text-[11px] text-status-info/80">{{ t('c_setup.step2_map_data.wb_gate_note', 'Continue unlocks when this finishes') }}</span>
                     </div>
                     <div v-for="p in worldBuildView.phases" :key="p.key" class="mb-2 last:mb-0">
                         <div class="flex items-baseline justify-between text-[11px] mb-0.5">
-                            <span class="text-gray-300">{{ p.label }}</span>
-                            <span class="text-gray-400 font-mono tabular-nums">{{ p.done.toLocaleString() }} / {{ p.total.toLocaleString() }} ({{ p.pct }}%)</span>
+                            <span class="text-gov-fg-strong">{{ p.label }}</span>
+                            <span class="text-gov-fg-muted font-mono tabular-nums">{{ p.done.toLocaleString() }} / {{ p.total.toLocaleString() }} ({{ p.pct }}%)</span>
                         </div>
-                        <div class="h-1.5 rounded bg-gray-800 overflow-hidden">
+                        <div class="h-1.5 rounded bg-gov-border overflow-hidden">
                             <div class="h-full transition-all" :class="p.pct >= 100 ? 'bg-emerald-500' : 'bg-sky-500'" :style="{ width: p.pct + '%' }"></div>
                         </div>
                     </div>
                     <ul v-if="worldBuildView.checklist.length" class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
-                        <li v-for="(c, i) in worldBuildView.checklist" :key="i" :class="c.warn ? 'text-red-300' : 'text-gray-400'">
+                        <li v-for="(c, i) in worldBuildView.checklist" :key="i" :class="c.warn ? 'text-status-danger' : 'text-gov-fg-muted'">
                             {{ c.label }}: <span class="font-mono tabular-nums">{{ c.count.toLocaleString() }}</span>
                         </li>
                     </ul>
-                    <p v-if="worldBuildView.failed && worldBuildView.lastError" class="mt-2 text-[11px] text-red-300 font-mono break-all">{{ worldBuildView.lastError }}</p>
+                    <p v-if="worldBuildView.failed && worldBuildView.lastError" class="mt-2 text-[11px] text-status-danger font-mono break-all">{{ worldBuildView.lastError }}</p>
                 </div>
 
                 <!-- The map health scan, sitting directly above the findings it
                      produced. It ran as part of the pull, but it is measurement,
                      not ingestion — so it belongs to this section. -->
-                <div v-if="scanState?.detectors?.length" class="mb-4 pb-4 border-b border-gray-800">
+                <div v-if="scanState?.detectors?.length" class="mb-4 pb-4 border-b border-gov-border">
                     <ScanDetectorBars :detectors="scanState.detectors" />
                 </div>
 
@@ -1915,10 +1915,10 @@ onBeforeUnmount(() => {
                      stay open — so the count is worth watching from here. -->
                 <div v-if="flagState.loaded" class="mb-3">
                     <div v-if="flagState.open > 0"
-                         class="rounded-md border border-amber-800/70 bg-amber-900/20 px-3 py-2 text-xs text-amber-200 flex items-center gap-2 flex-wrap">
+                         class="rounded-md border border-status-warning/70 bg-status-warning/15 px-3 py-2 text-xs text-[var(--status-warning-fg)] flex items-center gap-2 flex-wrap">
                         <span class="relative group inline-flex items-center gap-1">
                             ⚑ {{ t('c_setup.step2_map_data.flag_count', { n: flagState.open, s: flagState.open === 1 ? '' : 's' }) }}
-                            <span class="text-amber-400/70 text-[10px] cursor-help select-none">?</span>
+                            <span class="text-status-warning/70 text-[10px] cursor-help select-none">?</span>
 
                             <!-- The count alone reads as "the import failed N times",
                                  which it almost never means. At world scale most of
@@ -1946,7 +1946,7 @@ onBeforeUnmount(() => {
                             {{ t('c_setup.step2_map_data.flags_info', { n: flagState.info }) }}
                         </span>
                     </div>
-                    <div v-else class="text-xs text-emerald-300">
+                    <div v-else class="text-xs text-status-success">
                         {{ t('c_setup.step2_map_data.map_health_clear', '✓ Map health clear — no open flags.') }}
                     </div>
                 </div>
@@ -1957,17 +1957,17 @@ onBeforeUnmount(() => {
                      drops you out of setup and back at the top of the wizard. -->
                 <div class="flex items-center gap-3">
                     <a href="/jurisdictions" target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-2 px-3 py-1.5 rounded border bg-blue-900/40 border-blue-700 text-blue-200 hover:bg-blue-900/70 text-sm">
+                       class="inline-flex items-center gap-2 px-3 py-1.5 rounded border bg-status-info/15 border-status-info text-[var(--status-info-fg)] hover:bg-status-info/25 text-sm">
                         {{ t('c_setup.step2_map_data.review_viewer_link', 'Review in Jurisdiction Viewer ↗') }}
                     </a>
-                    <span class="text-gray-400 text-xs">
+                    <span class="text-gov-fg-muted text-xs">
                         {{ t('c_setup.step2_map_data.review_viewer_note', 'Opens in a new tab — setup stays where it is. Accept with the button at the bottom of this page.') }}
                     </span>
                 </div>
             </section>
 
-            <div class="flex justify-between pt-4 border-t border-gray-800 mt-4">
-                <a href="/setup/step/1" class="text-gray-400 hover:text-gray-200 text-sm px-2 py-2">
+            <div class="flex justify-between pt-4 border-t border-gov-border mt-4">
+                <a href="/setup/step/1" class="text-gov-fg-muted hover:text-gov-fg-strong text-sm px-2 py-2">
                     {{ t('c_setup.step2_map_data.back', '← Back') }}
                 </a>
                 <div class="flex flex-col items-end gap-1">
@@ -1981,10 +1981,10 @@ onBeforeUnmount(() => {
                          the dropdown beside it chooses what acceptance STARTS. -->
                     <div v-if="!mapAccepted" class="flex flex-col items-end gap-1.5">
                         <select v-model="scaleMode" :aria-label="t('c_setup.step2_map_data.activation_mode_aria', 'Activation mode')"
-                                class="bg-gray-800 border border-gray-700 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                                class="bg-gov-border border border-gov-border-strong rounded px-3 py-1.5 text-xs text-gov-fg focus:outline-none focus:border-emerald-500">
                             <option v-for="o in MODE_OPTS" :key="o.v" :value="o.v">{{ o.t }}</option>
                         </select>
-                        <span class="text-[11px] text-gray-400 max-w-md text-right">
+                        <span class="text-[11px] text-gov-fg-muted max-w-md text-right">
                             {{ scaleMode === 'eager'
                                 ? t('c_setup.step2_map_data.mode_desc_eager', 'PREBUILD only: every legislature sized, every map drawn, institution shells provisioned. Simulated people, orgs & bills is the separate Dev option at the end of Step 4.')
                                 : scaleMode === 'population'
@@ -2004,7 +2004,7 @@ onBeforeUnmount(() => {
                     >
                         {{ continueLabel }}
                     </button>
-                    <span v-if="apportioning" class="text-xs text-gray-400 italic">
+                    <span v-if="apportioning" class="text-xs text-gov-fg-muted italic">
                         {{ t('c_setup.step2_map_data.apportioning_note', 'Running cube-root apportionment across the jurisdiction tree…') }}
                     </span>
                     <!-- THE RE-HOOK: visible once accepted — starts (or resumes)
@@ -2015,22 +2015,22 @@ onBeforeUnmount(() => {
                                 class="text-xs px-3 py-1.5 rounded border border-violet-600 text-violet-200 hover:bg-violet-900/40 disabled:opacity-50">
                             {{ rehooking ? t('c_setup.step2_map_data.btn_starting', 'Starting…') : t('c_setup.step2_map_data.btn_start_planet', 'Start planet-wide generation →') }}
                         </button>
-                        <span v-if="rehookMsg" class="text-xs text-gray-400">{{ rehookMsg }}</span>
+                        <span v-if="rehookMsg" class="text-xs text-gov-fg-muted">{{ rehookMsg }}</span>
                     </div>
                     <!-- Map-acceptance gate 422: guidance, not failure — the
                          operator just hasn't accepted the map data yet. -->
                     <div v-if="acceptanceRequired"
-                         class="rounded-md border border-amber-800/70 bg-amber-900/20 px-3 py-2 text-xs text-amber-200 max-w-sm text-right">
+                         class="rounded-md border border-status-warning/70 bg-status-warning/15 px-3 py-2 text-xs text-[var(--status-warning-fg)] max-w-sm text-right">
                         <p>{{ advanceError }}</p>
                         <!-- No duplicate Accept here any more: the button
                              directly above IS the accept-then-continue control
                              whenever the map is unaccepted. -->
                         <a href="/jurisdictions" target="_blank" rel="noopener"
-                           class="inline-block mt-1.5 px-2 py-1 rounded border bg-blue-900/40 border-blue-700 text-blue-200 hover:bg-blue-900/70">
+                           class="inline-block mt-1.5 px-2 py-1 rounded border bg-status-info/15 border-status-info text-[var(--status-info-fg)] hover:bg-status-info/25">
                             {{ t('c_setup.step2_map_data.review_first', 'Review first ↗') }}
                         </a>
                     </div>
-                    <span v-else-if="advanceError" class="text-xs text-red-400 max-w-sm text-right">
+                    <span v-else-if="advanceError" class="text-xs text-status-danger max-w-sm text-right">
                         {{ advanceError }}
                     </span>
                 </div>

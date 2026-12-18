@@ -87,26 +87,26 @@ const schemaCardOk   = computed(() => status.value.schema_state === 'up_to_date'
     <Head><title>{{ t('c_setup.bootstrap.page_title', 'Set up this node') }}</title></Head>
     <div class="max-w-3xl mx-auto w-full px-6 py-12 space-y-8">
         <header>
-            <h1 class="text-3xl font-bold text-white">{{ t('c_setup.bootstrap.page_title', 'Set up this node') }}</h1>
-            <p class="text-gray-400 mt-2">
+            <h1 class="text-3xl font-bold text-gov-fg">{{ t('c_setup.bootstrap.page_title', 'Set up this node') }}</h1>
+            <p class="text-gov-fg-muted mt-2">
                 {{ t('c_setup.bootstrap.intro', 'First, set up the database. Then you\'ll choose whether to start a new world or join an existing mesh — and, if you\'re starting fresh, create your operator account.') }}
             </p>
         </header>
 
         <!-- ─── Schema ─── -->
-        <section class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <section class="bg-gov-surface border border-gov-border rounded-lg p-6">
             <div class="flex items-center justify-between mb-3">
-                <h2 class="text-xl font-semibold text-white">{{ t('c_setup.bootstrap.db_heading', '1 · Database') }}</h2>
-                <span v-if="schemaCardOk" class="text-emerald-400 text-sm">{{ t('c_setup.bootstrap.ready', '✓ Ready') }}</span>
-                <span v-else class="text-amber-400 text-sm">{{ t('c_setup.bootstrap.setup_required', 'Setup required') }}</span>
+                <h2 class="text-xl font-semibold text-gov-fg">{{ t('c_setup.bootstrap.db_heading', '1 · Database') }}</h2>
+                <span v-if="schemaCardOk" class="text-status-success text-sm">{{ t('c_setup.bootstrap.ready', '✓ Ready') }}</span>
+                <span v-else class="text-status-warning text-sm">{{ t('c_setup.bootstrap.setup_required', 'Setup required') }}</span>
             </div>
 
-            <p class="text-gray-300">{{ schemaCardLabel }}</p>
+            <p class="text-gov-fg-strong">{{ schemaCardLabel }}</p>
 
             <!-- Update details are for operators diagnosing an EXISTING box; a fresh install never shows internals. -->
             <div v-if="status.schema_state === 'pending' && status.pending_count > 0" class="mt-3">
-                <details class="text-sm text-gray-400">
-                    <summary class="cursor-pointer hover:text-white select-none">
+                <details class="text-sm text-gov-fg-muted">
+                    <summary class="cursor-pointer hover:text-gov-fg select-none">
                         {{ t('c_setup.bootstrap.show_update_details', { count: status.pending_count }) }}
                     </summary>
                     <ul class="mt-2 ml-4 space-y-1 font-mono text-xs">
@@ -126,7 +126,7 @@ const schemaCardOk   = computed(() => status.value.schema_state === 'up_to_date'
                     : (isFreshInstall ? t('c_setup.bootstrap.btn_setup_db', 'Set up the database') : t('c_setup.bootstrap.btn_apply_updates', 'Apply schema updates')) }}
             </button>
 
-            <p v-if="status.etl_running" class="mt-2 text-xs text-amber-400">
+            <p v-if="status.etl_running" class="mt-2 text-xs text-status-warning">
                 {{ t('c_setup.bootstrap.etl_disabled', 'Disabled while an ETL run is in progress.') }}
             </p>
 

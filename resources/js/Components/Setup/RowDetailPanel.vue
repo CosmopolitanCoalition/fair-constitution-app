@@ -151,33 +151,33 @@ watch(
 </script>
 
 <template>
-    <div class="bg-gray-900 border-l-2 border-blue-500/60 rounded p-3 space-y-3">
-        <div v-if="loading" class="text-gray-400 text-xs italic">{{ t('c_setup_components.row_detail_panel.loading_detail', 'Loading detail…') }}</div>
-        <div v-if="error && !loading" class="text-red-400 text-xs">{{ error }}</div>
+    <div class="bg-gov-surface border-l-2 border-blue-500/60 rounded p-3 space-y-3">
+        <div v-if="loading" class="text-gov-fg-muted text-xs italic">{{ t('c_setup_components.row_detail_panel.loading_detail', 'Loading detail…') }}</div>
+        <div v-if="error && !loading" class="text-status-danger text-xs">{{ error }}</div>
 
         <template v-if="detail && !loading">
             <!-- ── Population gaps ─────────────────────────────────────────── -->
             <template v-if="category === 'population_gaps'">
                 <div class="grid grid-cols-2 gap-2 text-xs font-mono">
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</div>
-                    <div class="text-gray-200">{{ detail.row.name }}</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.label_iso_level', 'ISO / Level') }}</div>
-                    <div class="text-gray-200">{{ detail.row.iso_code }} · {{ admLabel(detail.row.adm_level) }}</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.label_parent', 'Parent') }}</div>
-                    <div class="text-gray-200">
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</div>
+                    <div class="text-gov-fg-strong">{{ detail.row.name }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_iso_level', 'ISO / Level') }}</div>
+                    <div class="text-gov-fg-strong">{{ detail.row.iso_code }} · {{ admLabel(detail.row.adm_level) }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_parent', 'Parent') }}</div>
+                    <div class="text-gov-fg-strong">
                         {{ detail.row.parent_name || '—' }}
-                        <span v-if="detail.row.parent_iso" class="text-gray-400">({{ detail.row.parent_iso }} · {{ admLabel(detail.row.parent_adm_level) }})</span>
+                        <span v-if="detail.row.parent_iso" class="text-gov-fg-muted">({{ detail.row.parent_iso }} · {{ admLabel(detail.row.parent_adm_level) }})</span>
                     </div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</div>
-                    <div class="text-gray-200">{{ fmtInt(detail.row.area_km2) }}</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.label_source', 'Source') }}</div>
-                    <div class="text-gray-200">{{ detail.row.source }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</div>
+                    <div class="text-gov-fg-strong">{{ fmtInt(detail.row.area_km2) }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_source', 'Source') }}</div>
+                    <div class="text-gov-fg-strong">{{ detail.row.source }}</div>
                 </div>
 
                 <div v-if="detail.siblings?.length">
-                    <div class="text-gray-400 text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.siblings_at_level', 'Siblings at this level') }}</div>
+                    <div class="text-gov-fg-muted text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.siblings_at_level', 'Siblings at this level') }}</div>
                     <table class="w-full text-xs font-mono">
-                        <thead class="text-gray-600 text-[10px] uppercase">
+                        <thead class="text-gov-fg-subtle text-[10px] uppercase">
                             <tr>
                                 <th class="text-left py-1">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</th>
                                 <th class="text-right py-1">{{ t('c_setup_components.row_detail_panel.label_population', 'Population') }}</th>
@@ -185,10 +185,10 @@ watch(
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="s in detail.siblings" :key="s.id" class="border-t border-gray-800">
-                                <td class="py-1 text-gray-300 truncate max-w-[220px]">{{ s.name }}</td>
-                                <td class="py-1 text-right" :class="s.population > 0 ? 'text-emerald-300' : 'text-gray-400'">{{ fmtInt(s.population) }}</td>
-                                <td class="py-1 text-right text-gray-400">{{ fmtInt(s.area_km2) }}</td>
+                            <tr v-for="s in detail.siblings" :key="s.id" class="border-t border-gov-border">
+                                <td class="py-1 text-gov-fg-strong truncate max-w-[220px]">{{ s.name }}</td>
+                                <td class="py-1 text-right" :class="s.population > 0 ? 'text-status-success' : 'text-gov-fg-muted'">{{ fmtInt(s.population) }}</td>
+                                <td class="py-1 text-right text-gov-fg-muted">{{ fmtInt(s.area_km2) }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -198,27 +198,27 @@ watch(
             <!-- ── Aggregation discrepancies ─────────────────────────────── -->
             <template v-else-if="category === 'aggregation_discrepancies'">
                 <div class="grid grid-cols-2 gap-2 text-xs font-mono">
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.label_country', 'Country') }}</div>
-                    <div class="text-gray-200">{{ detail.parent.name }} ({{ detail.parent.iso_code }})</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.national_population', 'National population') }}</div>
-                    <div class="text-gray-200">{{ fmtInt(detail.rollup.parent_pop) }}</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.children_sum', 'Children sum') }}</div>
-                    <div class="text-gray-200">{{ fmtInt(detail.rollup.children_sum) }}</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.delta', 'Delta') }}</div>
-                    <div :class="(detail.rollup.delta_pct ?? 0) < 0 ? 'text-red-400' : 'text-amber-300'">
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_country', 'Country') }}</div>
+                    <div class="text-gov-fg-strong">{{ detail.parent.name }} ({{ detail.parent.iso_code }})</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.national_population', 'National population') }}</div>
+                    <div class="text-gov-fg-strong">{{ fmtInt(detail.rollup.parent_pop) }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.children_sum', 'Children sum') }}</div>
+                    <div class="text-gov-fg-strong">{{ fmtInt(detail.rollup.children_sum) }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.delta', 'Delta') }}</div>
+                    <div :class="(detail.rollup.delta_pct ?? 0) < 0 ? 'text-status-danger' : 'text-status-warning'">
                         {{ fmtInt(detail.rollup.delta) }}
-                        <span class="text-gray-600">·</span>
+                        <span class="text-gov-fg-subtle">·</span>
                         {{ detail.rollup.delta_pct }}%
                     </div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.children', 'Children') }}</div>
-                    <div class="text-gray-200">{{ t('c_setup_components.row_detail_panel.children_have_pop', { withPop: detail.rollup.children_with_pop, total: detail.rollup.child_count }) }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.children', 'Children') }}</div>
+                    <div class="text-gov-fg-strong">{{ t('c_setup_components.row_detail_panel.children_have_pop', { withPop: detail.rollup.children_with_pop, total: detail.rollup.child_count }) }}</div>
                 </div>
 
                 <div>
-                    <div class="text-gray-400 text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.children_largest_first', 'Children (largest first)') }}</div>
-                    <div class="bg-black/40 rounded max-h-60 overflow-y-auto">
+                    <div class="text-gov-fg-muted text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.children_largest_first', 'Children (largest first)') }}</div>
+                    <div class="bg-gov-surface-2 rounded max-h-60 overflow-y-auto">
                         <table class="w-full text-xs font-mono">
-                            <thead class="text-gray-600 text-[10px] uppercase sticky top-0 bg-black/80">
+                            <thead class="text-gov-fg-subtle text-[10px] uppercase sticky top-0 bg-gov-surface-2">
                                 <tr>
                                     <th class="text-left py-1 px-2">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</th>
                                     <th class="text-right py-1 px-2">{{ t('c_setup_components.row_detail_panel.label_population', 'Population') }}</th>
@@ -226,10 +226,10 @@ watch(
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="c in detail.children" :key="c.id" class="border-t border-gray-800">
-                                    <td class="py-1 px-2 text-gray-300 truncate max-w-[220px]">{{ c.name }}</td>
-                                    <td class="py-1 px-2 text-right" :class="c.population > 0 ? 'text-emerald-300' : 'text-red-400'">{{ fmtInt(c.population) }}</td>
-                                    <td class="py-1 px-2 text-right text-gray-400">{{ fmtInt(c.area_km2) }}</td>
+                                <tr v-for="c in detail.children" :key="c.id" class="border-t border-gov-border">
+                                    <td class="py-1 px-2 text-gov-fg-strong truncate max-w-[220px]">{{ c.name }}</td>
+                                    <td class="py-1 px-2 text-right" :class="c.population > 0 ? 'text-status-success' : 'text-status-danger'">{{ fmtInt(c.population) }}</td>
+                                    <td class="py-1 px-2 text-right text-gov-fg-muted">{{ fmtInt(c.area_km2) }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -240,53 +240,53 @@ watch(
             <!-- ── Orphans ─────────────────────────────────────────────────── -->
             <template v-else-if="category === 'orphans'">
                 <div class="grid grid-cols-2 gap-2 text-xs font-mono">
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</div>
-                    <div class="text-gray-200">{{ detail.row.name }}</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.label_iso_level', 'ISO / Level') }}</div>
-                    <div class="text-gray-200">{{ detail.row.iso_code }} · {{ admLabel(detail.row.adm_level) }}</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.label_population', 'Population') }}</div>
-                    <div class="text-gray-200">{{ fmtInt(detail.row.population) }}</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</div>
-                    <div class="text-gray-200">{{ fmtInt(detail.row.area_km2) }}</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.label_source', 'Source') }}</div>
-                    <div class="text-gray-200">{{ detail.row.source }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</div>
+                    <div class="text-gov-fg-strong">{{ detail.row.name }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_iso_level', 'ISO / Level') }}</div>
+                    <div class="text-gov-fg-strong">{{ detail.row.iso_code }} · {{ admLabel(detail.row.adm_level) }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_population', 'Population') }}</div>
+                    <div class="text-gov-fg-strong">{{ fmtInt(detail.row.population) }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</div>
+                    <div class="text-gov-fg-strong">{{ fmtInt(detail.row.area_km2) }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_source', 'Source') }}</div>
+                    <div class="text-gov-fg-strong">{{ detail.row.source }}</div>
                 </div>
 
                 <div v-if="detail.spatial_candidates?.length">
-                    <div class="text-gray-400 text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.spatial_candidates', 'Spatial overlap candidates (largest overlap first)') }}</div>
+                    <div class="text-gov-fg-muted text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.spatial_candidates', 'Spatial overlap candidates (largest overlap first)') }}</div>
                     <div class="space-y-1">
                         <div
                             v-for="c in detail.spatial_candidates"
                             :key="'sp-' + c.id"
-                            class="bg-black/40 border border-gray-800 rounded px-2 py-1 text-xs font-mono flex items-center justify-between"
+                            class="bg-gov-surface-2 border border-gov-border rounded px-2 py-1 text-xs font-mono flex items-center justify-between"
                         >
-                            <div class="text-gray-200 truncate">
+                            <div class="text-gov-fg-strong truncate">
                                 {{ c.name }}
-                                <span class="text-gray-400">· {{ c.iso_code }} · {{ admLabel(c.adm_level) }}</span>
+                                <span class="text-gov-fg-muted">· {{ c.iso_code }} · {{ admLabel(c.adm_level) }}</span>
                             </div>
-                            <div class="text-emerald-300/80 whitespace-nowrap">
+                            <div class="text-status-success/80 whitespace-nowrap">
                                 {{ fmtInt(c.overlap_km2) }} {{ t('c_setup_components.row_detail_panel.km2_overlap', 'km² overlap') }}
                             </div>
                         </div>
                     </div>
                 </div>
-                <div v-else class="text-amber-300/70 text-xs italic">
+                <div v-else class="text-status-warning/70 text-xs italic">
                     {{ t('c_setup_components.row_detail_panel.no_spatial_candidates', 'No spatial overlap candidates found at lower levels with a matching ISO or sovereign.') }}
                 </div>
 
                 <div v-if="detail.centroid_candidates?.length">
-                    <div class="text-gray-400 text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.centroid_candidates', 'Nearest-centroid candidates') }}</div>
+                    <div class="text-gov-fg-muted text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.centroid_candidates', 'Nearest-centroid candidates') }}</div>
                     <div class="space-y-1">
                         <div
                             v-for="c in detail.centroid_candidates"
                             :key="'cn-' + c.id"
-                            class="bg-black/40 border border-gray-800 rounded px-2 py-1 text-xs font-mono flex items-center justify-between"
+                            class="bg-gov-surface-2 border border-gov-border rounded px-2 py-1 text-xs font-mono flex items-center justify-between"
                         >
-                            <div class="text-gray-200 truncate">
+                            <div class="text-gov-fg-strong truncate">
                                 {{ c.name }}
-                                <span class="text-gray-400">· {{ c.iso_code }} · {{ admLabel(c.adm_level) }}</span>
+                                <span class="text-gov-fg-muted">· {{ c.iso_code }} · {{ admLabel(c.adm_level) }}</span>
                             </div>
-                            <div class="text-blue-300/80 whitespace-nowrap">
+                            <div class="text-status-info/80 whitespace-nowrap">
                                 {{ fmtInt(c.distance_km) }} {{ t('c_setup_components.row_detail_panel.km', 'km') }}
                             </div>
                         </div>
@@ -297,40 +297,40 @@ watch(
             <!-- ── Sovereign-territory candidates ──────────────────────── -->
             <template v-else-if="category === 'sovereign_territories'">
                 <div class="grid grid-cols-2 gap-2 text-xs font-mono">
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.territory_name', 'Territory name') }}</div>
-                    <div class="text-gray-200">{{ detail.row.name }}</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.tagged_under_sovereign', 'Tagged under sovereign') }}</div>
-                    <div class="text-gray-200">{{ detail.sovereign }}</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.inferred_territory_iso', 'Inferred territory ISO') }}</div>
-                    <div class="text-gray-200">{{ detail.territory_iso }}</div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.children_at_row', 'Children at this row') }}</div>
-                    <div class="text-gray-200">
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.territory_name', 'Territory name') }}</div>
+                    <div class="text-gov-fg-strong">{{ detail.row.name }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.tagged_under_sovereign', 'Tagged under sovereign') }}</div>
+                    <div class="text-gov-fg-strong">{{ detail.sovereign }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.inferred_territory_iso', 'Inferred territory ISO') }}</div>
+                    <div class="text-gov-fg-strong">{{ detail.territory_iso }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.children_at_row', 'Children at this row') }}</div>
+                    <div class="text-gov-fg-strong">
                         {{ fmtInt(detail.row.child_count) }}
-                        <span class="text-gray-400" v-if="detail.row.children_at_zero != null">
+                        <span class="text-gov-fg-muted" v-if="detail.row.children_at_zero != null">
                             {{ t('c_setup_components.row_detail_panel.incl_at_zero', { n: fmtInt(detail.row.children_at_zero) }) }}
                         </span>
                     </div>
-                    <div class="text-gray-400">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</div>
-                    <div class="text-gray-200">{{ fmtInt(detail.row.area_km2) }}</div>
+                    <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</div>
+                    <div class="text-gov-fg-strong">{{ fmtInt(detail.row.area_km2) }}</div>
                 </div>
 
-                <div class="bg-black/40 border border-gray-800 rounded p-2 text-xs font-mono">
-                    <div class="text-gray-400 text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.worldpop_availability', 'WorldPop raster availability') }}</div>
-                    <div v-if="detail.raster_available === true" class="text-emerald-300">
-                        ✓ {{ t('c_setup_components.row_detail_panel.found_at', 'Found at') }} <span class="text-gray-300">{{ detail.raster_path_hint }}</span>
+                <div class="bg-gov-surface-2 border border-gov-border rounded p-2 text-xs font-mono">
+                    <div class="text-gov-fg-muted text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.worldpop_availability', 'WorldPop raster availability') }}</div>
+                    <div v-if="detail.raster_available === true" class="text-status-success">
+                        ✓ {{ t('c_setup_components.row_detail_panel.found_at', 'Found at') }} <span class="text-gov-fg-strong">{{ detail.raster_path_hint }}</span>
                     </div>
-                    <div v-else-if="detail.raster_available === false" class="text-red-400">
-                        ✗ {{ t('c_setup_components.row_detail_panel.not_found_at', 'Not found at') }} <span class="text-gray-300">{{ detail.raster_path_hint }}</span>
+                    <div v-else-if="detail.raster_available === false" class="text-status-danger">
+                        ✗ {{ t('c_setup_components.row_detail_panel.not_found_at', 'Not found at') }} <span class="text-gov-fg-strong">{{ detail.raster_path_hint }}</span>
                     </div>
-                    <div v-else class="text-gray-400 italic">
+                    <div v-else class="text-gov-fg-muted italic">
                         {{ t('c_setup_components.row_detail_panel.archive_not_visible', 'Archive not visible from PHP — check manually inside the etl container.') }}
                     </div>
                 </div>
 
                 <div v-if="detail.siblings?.length">
-                    <div class="text-gray-400 text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.siblings_under_sovereign', { sovereign: detail.sovereign }) }}</div>
+                    <div class="text-gov-fg-muted text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.siblings_under_sovereign', { sovereign: detail.sovereign }) }}</div>
                     <table class="w-full text-xs font-mono">
-                        <thead class="text-gray-600 text-[10px] uppercase">
+                        <thead class="text-gov-fg-subtle text-[10px] uppercase">
                             <tr>
                                 <th class="text-left py-1">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</th>
                                 <th class="text-right py-1">{{ t('c_setup_components.row_detail_panel.label_population', 'Population') }}</th>
@@ -338,10 +338,10 @@ watch(
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="s in detail.siblings" :key="s.id" class="border-t border-gray-800">
-                                <td class="py-1 text-gray-300 truncate max-w-[220px]">{{ s.name }}</td>
-                                <td class="py-1 text-right text-emerald-300">{{ fmtInt(s.population) }}</td>
-                                <td class="py-1 text-right text-gray-400">{{ fmtInt(s.area_km2) }}</td>
+                            <tr v-for="s in detail.siblings" :key="s.id" class="border-t border-gov-border">
+                                <td class="py-1 text-gov-fg-strong truncate max-w-[220px]">{{ s.name }}</td>
+                                <td class="py-1 text-right text-status-success">{{ fmtInt(s.population) }}</td>
+                                <td class="py-1 text-right text-gov-fg-muted">{{ fmtInt(s.area_km2) }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -349,12 +349,12 @@ watch(
             </template>
 
             <!-- ── Decision form (shared across categories) ────────────── -->
-            <div class="border-t border-gray-800 pt-3 mt-3 space-y-2">
-                <div class="text-gray-300 text-xs font-semibold flex items-center justify-between">
+            <div class="border-t border-gov-border pt-3 mt-3 space-y-2">
+                <div class="text-gov-fg-strong text-xs font-semibold flex items-center justify-between">
                     <span>{{ t('c_setup_components.row_detail_panel.your_decision', 'Your decision') }}</span>
                     <span
                         v-if="detail.decision"
-                        class="text-[10px] font-mono text-gray-400"
+                        class="text-[10px] font-mono text-gov-fg-muted"
                     >
                         {{ t('c_setup_components.row_detail_panel.last_saved', 'Last saved:') }} {{ localeFmt.dateTime(new Date(detail.decision.updated_at)) }}
                     </span>
@@ -364,7 +364,7 @@ watch(
                     <label
                         v-for="(label, value) in decisionOptions"
                         :key="value"
-                        class="flex items-start gap-2 text-xs cursor-pointer hover:bg-gray-950 rounded px-1 py-0.5"
+                        class="flex items-start gap-2 text-xs cursor-pointer hover:bg-gov-surface-2 rounded px-1 py-0.5"
                     >
                         <input
                             type="radio"
@@ -372,7 +372,7 @@ watch(
                             v-model="decision"
                             class="mt-0.5"
                         />
-                        <span class="text-gray-200">{{ label }}</span>
+                        <span class="text-gov-fg-strong">{{ label }}</span>
                     </label>
                 </div>
 
@@ -381,11 +381,11 @@ watch(
                     rows="2"
                     :aria-label="t('c_setup_components.row_detail_panel.note_aria', 'Decision note')"
                     :placeholder="t('c_setup_components.row_detail_panel.note_placeholder', 'Optional note — what did you decide and why?')"
-                    class="w-full bg-gray-950 border border-gray-800 rounded px-2 py-1 text-xs font-mono text-gray-200 placeholder-gray-600 focus:border-blue-700 focus:outline-none"
+                    class="w-full bg-gov-surface-2 border border-gov-border rounded px-2 py-1 text-xs font-mono text-gov-fg-strong placeholder-gray-600 focus:border-blue-700 focus:outline-none"
                 />
 
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-mono text-gray-400">
+                    <span class="text-[10px] font-mono text-gov-fg-muted">
                         {{ t('c_setup_components.row_detail_panel.no_autofix', 'No autofix — saving records your decision for later review or remediation.') }}
                     </span>
                     <button

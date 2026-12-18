@@ -275,32 +275,32 @@ function continueNext() {
 <template>
     <div class="max-w-3xl mx-auto w-full px-6 py-12 space-y-8">
         <header>
-            <h1 class="text-3xl font-bold text-white">{{ t('c_setup.operator_setup.heading', 'Set up your node') }}</h1>
-            <p class="text-gray-400 mt-2">
+            <h1 class="text-3xl font-bold text-gov-fg">{{ t('c_setup.operator_setup.heading', 'Set up your node') }}</h1>
+            <p class="text-gov-fg-muted mt-2">
                 {{ t('c_setup.operator_setup.intro', 'Five steps: claim your account, name the instance, pick a role, finish its setup, and you\'re set. You\'re the founding operator, so every role is yours to switch on directly.') }}
             </p>
         </header>
 
         <!-- ── 0 · Claim your account ── -->
-        <section class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+        <section class="bg-gov-surface border border-gov-border rounded-lg p-6">
             <div class="flex items-center justify-between mb-3">
-                <h2 class="text-xl font-semibold text-white">{{ t('c_setup.operator_setup.claim_heading', '0 · Claim your account') }}</h2>
-                <span v-if="hasFounder" class="text-emerald-400 text-sm">{{ t('c_setup.operator_setup.claimed', '✓ Claimed') }}</span>
+                <h2 class="text-xl font-semibold text-gov-fg">{{ t('c_setup.operator_setup.claim_heading', '0 · Claim your account') }}</h2>
+                <span v-if="hasFounder" class="text-status-success text-sm">{{ t('c_setup.operator_setup.claimed', '✓ Claimed') }}</span>
             </div>
 
             <template v-if="!hasFounder">
-                <p class="text-gray-400 text-sm mb-4" v-html="t('c_setup.operator_setup.path_a', '<strong class=&quot;text-gray-200&quot;>Path A — a fresh local account.</strong> Your physical-operator credentials; the password works on this box only.')"></p>
+                <p class="text-gov-fg-muted text-sm mb-4" v-html="t('c_setup.operator_setup.path_a', '<strong class=&quot;text-gov-fg-strong&quot;>Path A — a fresh local account.</strong> Your physical-operator credentials; the password works on this box only.')"></p>
                 <div class="space-y-3">
                     <input v-model="founderName" type="text" :aria-label="t('c_setup.operator_setup.field_name', 'Your name')" :placeholder="t('c_setup.operator_setup.field_name', 'Your name')"
-                        class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100 text-sm" />
+                        class="w-full bg-gov-surface-2 border border-gov-border rounded px-3 py-2 text-gov-fg text-sm" />
                     <input v-model="founderEmail" type="email" :aria-label="t('c_setup.operator_setup.field_email', 'Email')" :placeholder="t('c_setup.operator_setup.field_email', 'Email')"
-                        class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100 text-sm" />
+                        class="w-full bg-gov-surface-2 border border-gov-border rounded px-3 py-2 text-gov-fg text-sm" />
                     <input v-model="founderPassword" type="password" :aria-label="t('c_setup.operator_setup.field_password', 'Password')" :placeholder="t('c_setup.operator_setup.field_password_placeholder', 'Password (8+ characters)')"
-                        class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100 text-sm" />
+                        class="w-full bg-gov-surface-2 border border-gov-border rounded px-3 py-2 text-gov-fg text-sm" />
                     <input v-model="founderPasswordConfirm" type="password" :aria-label="t('c_setup.operator_setup.field_confirm_password', 'Confirm password')" :placeholder="t('c_setup.operator_setup.field_confirm_password', 'Confirm password')"
-                        class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100 text-sm" />
+                        class="w-full bg-gov-surface-2 border border-gov-border rounded px-3 py-2 text-gov-fg text-sm" />
                 </div>
-                <div v-if="founderError" class="mt-3 text-sm text-red-400">{{ founderError }}</div>
+                <div v-if="founderError" class="mt-3 text-sm text-status-danger">{{ founderError }}</div>
                 <button :disabled="!canCreateFounder || creatingFounder" @click="createFounder"
                     class="mt-4 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded-md transition">
                     {{ creatingFounder ? t('c_setup.operator_setup.btn_creating', 'Creating…') : t('c_setup.operator_setup.btn_create_account', 'Create operator account') }}
@@ -310,65 +310,65 @@ function continueNext() {
                      deliberately requires an operator session, so TRUE pre-account
                      linking has no backend; this card states the boundary honestly
                      rather than simulating the flow. -->
-                <div class="mt-4 bg-gray-950 border border-gray-800 rounded p-4">
-                    <p class="text-gray-300 text-sm font-medium mb-1">
+                <div class="mt-4 bg-gov-surface-2 border border-gov-border rounded p-4">
+                    <p class="text-gov-fg-strong text-sm font-medium mb-1">
                         {{ t('c_setup.operator_setup.path_b_title', 'Path B — link an existing mesh identity') }}
                     </p>
-                    <p class="text-gray-500 text-xs" v-html="t('c_setup.operator_setup.path_b_body', 'Already an operator elsewhere on the mesh? You can recognise yourself across boxes by <strong>device-key possession</strong> — a key your identity already trusts signs a one-time proof; no password is ever replayed between boxes. On this box: claim the account above first, then link the mesh identity from <a href=&quot;/operator/identity&quot; class=&quot;text-blue-400 hover:text-blue-300 underline&quot;>Identity → devices</a> — only the Ed25519 public key enrols; the secret never leaves your device.')"></p>
+                    <p class="text-gov-fg-subtle text-xs" v-html="t('c_setup.operator_setup.path_b_body', 'Already an operator elsewhere on the mesh? You can recognise yourself across boxes by <strong>device-key possession</strong> — a key your identity already trusts signs a one-time proof; no password is ever replayed between boxes. On this box: claim the account above first, then link the mesh identity from <a href=&quot;/operator/identity&quot; class=&quot;text-status-info hover:text-status-info underline&quot;>Identity → devices</a> — only the Ed25519 public key enrols; the secret never leaves your device.')"></p>
                 </div>
             </template>
-            <p v-else-if="owner_from_first_run" class="text-gray-400 text-sm" data-owner-from-first-run>{{ t('c_setupdata.op_owner_made') }}</p>
-            <p v-else class="text-gray-400 text-sm" v-html="t('c_setup.operator_setup.account_claimed', 'Account claimed. Linking a mesh identity by device key lives on <a href=&quot;/operator/identity&quot; class=&quot;text-blue-400 hover:text-blue-300 underline&quot;>the Identity page</a>.')"></p>
+            <p v-else-if="owner_from_first_run" class="text-gov-fg-muted text-sm" data-owner-from-first-run>{{ t('c_setupdata.op_owner_made') }}</p>
+            <p v-else class="text-gov-fg-muted text-sm" v-html="t('c_setup.operator_setup.account_claimed', 'Account claimed. Linking a mesh identity by device key lives on <a href=&quot;/operator/identity&quot; class=&quot;text-status-info hover:text-status-info underline&quot;>the Identity page</a>.')"></p>
         </section>
 
         <template v-if="hasFounder">
             <!-- ── 1 · Name the instance ── -->
-            <section class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+            <section class="bg-gov-surface border border-gov-border rounded-lg p-6">
                 <div class="flex items-center justify-between mb-3">
-                    <h2 class="text-xl font-semibold text-white">{{ t('c_setup.operator_setup.name_heading', '1 · Name the instance') }}</h2>
-                    <span v-if="profileSaved" class="text-emerald-400 text-sm">{{ t('c_setup.operator_setup.saved', '✓ Saved') }}</span>
+                    <h2 class="text-xl font-semibold text-gov-fg">{{ t('c_setup.operator_setup.name_heading', '1 · Name the instance') }}</h2>
+                    <span v-if="profileSaved" class="text-status-success text-sm">{{ t('c_setup.operator_setup.saved', '✓ Saved') }}</span>
                 </div>
 
                 <div v-if="nameIsSet" class="mb-4">
-                    <span class="block text-xs text-gray-400 mb-1">{{ t('c_personal.frs_box_name_set') }}</span>
-                    <span class="block text-gray-100 text-sm">{{ instanceName }}</span>
-                    <span class="block text-xs text-gray-500 mt-1">{{ t('c_personal.frs_box_name_set_note') }}</span>
+                    <span class="block text-xs text-gov-fg-muted mb-1">{{ t('c_personal.frs_box_name_set') }}</span>
+                    <span class="block text-gov-fg text-sm">{{ instanceName }}</span>
+                    <span class="block text-xs text-gov-fg-subtle mt-1">{{ t('c_personal.frs_box_name_set_note') }}</span>
                 </div>
                 <label v-else class="block mb-4">
-                    <span class="block text-xs text-gray-400 mb-1">{{ t('c_setup.operator_setup.node_name', 'Node name (optional)') }}</span>
+                    <span class="block text-xs text-gov-fg-muted mb-1">{{ t('c_setup.operator_setup.node_name', 'Node name (optional)') }}</span>
                     <input v-model="instanceName" type="text" :placeholder="t('c_setup.operator_setup.node_name_placeholder', 'e.g. Home node')"
-                        class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100 text-sm" />
+                        class="w-full bg-gov-surface-2 border border-gov-border rounded px-3 py-2 text-gov-fg text-sm" />
                 </label>
 
-                <p class="text-gray-400 text-sm mb-3">{{ t('c_setup.operator_setup.reach_question', 'Who should be able to reach this node?') }}</p>
+                <p class="text-gov-fg-muted text-sm mb-3">{{ t('c_setup.operator_setup.reach_question', 'Who should be able to reach this node?') }}</p>
                 <div class="space-y-2">
-                    <label class="flex items-start gap-3 bg-gray-950 border rounded p-3 cursor-pointer"
-                        :class="reach === 'solo' ? 'border-emerald-600' : 'border-gray-800'">
+                    <label class="flex items-start gap-3 bg-gov-surface-2 border rounded p-3 cursor-pointer"
+                        :class="reach === 'solo' ? 'border-emerald-600' : 'border-gov-border'">
                         <input type="radio" value="solo" v-model="reach" class="mt-1" />
                         <span>
-                            <span class="block text-gray-100 text-sm font-medium">{{ t('c_setup.operator_setup.reach_solo_title', 'Just me, for now') }}</span>
-                            <span class="block text-gray-500 text-xs">
+                            <span class="block text-gov-fg text-sm font-medium">{{ t('c_setup.operator_setup.reach_solo_title', 'Just me, for now') }}</span>
+                            <span class="block text-gov-fg-subtle text-xs">
                                 {{ t('c_setup.operator_setup.reach_solo_body', 'Runs on this computer. No address needed — you can open it to others later when you\'re ready to accept peers.') }}
                             </span>
                         </span>
                     </label>
-                    <label class="flex items-start gap-3 bg-gray-950 border rounded p-3 cursor-pointer"
-                        :class="reach === 'open' ? 'border-emerald-600' : 'border-gray-800'">
+                    <label class="flex items-start gap-3 bg-gov-surface-2 border rounded p-3 cursor-pointer"
+                        :class="reach === 'open' ? 'border-emerald-600' : 'border-gov-border'">
                         <input type="radio" value="open" v-model="reach" class="mt-1" />
                         <span class="flex-1">
-                            <span class="block text-gray-100 text-sm font-medium">{{ t('c_setup.operator_setup.reach_open_title', 'Let other computers / people connect') }}</span>
-                            <span class="block text-gray-500 text-xs mb-2">
+                            <span class="block text-gov-fg text-sm font-medium">{{ t('c_setup.operator_setup.reach_open_title', 'Let other computers / people connect') }}</span>
+                            <span class="block text-gov-fg-subtle text-xs mb-2">
                                 {{ t('c_setup.operator_setup.reach_open_body', 'Set the address peers dial to reach this box.') }}
                             </span>
                             <template v-if="reach === 'open'">
                                 <input v-model="selfUrl" type="url" :placeholder="t('c_setup.operator_setup.self_url_ph', 'http://192.168.1.20:8080')"
-                                    class="w-full bg-gray-900 border border-gray-800 rounded px-3 py-2 text-gray-100 text-sm" />
+                                    class="w-full bg-gov-surface border border-gov-border rounded px-3 py-2 text-gov-fg text-sm" />
                                 <div class="flex items-center gap-2 mt-2">
                                     <button type="button" @click="useDetected"
-                                        class="text-xs text-blue-400 hover:text-blue-300">
+                                        class="text-xs text-status-info hover:text-status-info">
                                         {{ t('c_setup.operator_setup.use_browser_address', { origin: detectedOrigin }) }}
                                     </button>
-                                    <span v-if="detectedIsLocalhost" class="text-xs text-amber-400">
+                                    <span v-if="detectedIsLocalhost" class="text-xs text-status-warning">
                                         {{ t('c_setup.operator_setup.localhost_warning', '— localhost only works on this computer; use your LAN/public address for real peers.') }}
                                     </span>
                                 </div>
@@ -377,8 +377,8 @@ function continueNext() {
                     </label>
                 </div>
 
-                <div v-if="profileError" class="mt-3 text-sm text-red-400">{{ profileError }}</div>
-                <div v-if="restartRequired" class="mt-3 text-xs text-amber-400 bg-amber-900/20 border border-amber-800/50 rounded p-2" v-html="t('c_setup.operator_setup.restart_required', 'The address changed. Re-run the start command (<code class=&quot;text-amber-300&quot;>docker compose up -d</code>) so the containers pick it up before peers join.')"></div>
+                <div v-if="profileError" class="mt-3 text-sm text-status-danger">{{ profileError }}</div>
+                <div v-if="restartRequired" class="mt-3 text-xs text-status-warning bg-status-warning/15 border border-status-warning/50 rounded p-2" v-html="t('c_setup.operator_setup.restart_required', 'The address changed. Re-run the start command (<code class=&quot;text-status-warning&quot;>docker compose up -d</code>) so the containers pick it up before peers join.')"></div>
 
                 <!-- type="button" is explicit: a <button> with no type defaults
                      to submit, which would navigate (full reload) the moment
@@ -393,39 +393,39 @@ function continueNext() {
             <!-- W-0779: the founding self-assert closes when setup_completed_at is set. A personal box
                  that finished its personal part keeps this page open for its community, but the
                  roles endpoint refuses there, so the role buttons are not shown. -->
-            <section v-if="!founding" class="bg-gray-900 border border-gray-800 rounded-lg p-6" data-roles-closed>
-                <h2 class="text-xl font-semibold text-white mb-3">{{ t('c_setup.operator_setup.role_heading', '2 · Pick a role') }}</h2>
-                <p class="text-gray-400 text-sm mb-3">{{ t('c_setupdata.op_roles_closed') }}</p>
-                <a href="/operator/roles" class="inline-flex items-center gap-1 text-sm text-blue-400 hover:text-blue-300 underline">
+            <section v-if="!founding" class="bg-gov-surface border border-gov-border rounded-lg p-6" data-roles-closed>
+                <h2 class="text-xl font-semibold text-gov-fg mb-3">{{ t('c_setup.operator_setup.role_heading', '2 · Pick a role') }}</h2>
+                <p class="text-gov-fg-muted text-sm mb-3">{{ t('c_setupdata.op_roles_closed') }}</p>
+                <a href="/operator/roles" class="inline-flex items-center gap-1 text-sm text-status-info hover:text-status-info underline">
                     {{ t('c_setupdata.op_roles_closed_link') }}
                 </a>
             </section>
 
             <!-- ── 2 · Pick a role ── -->
-            <section v-if="founding" class="bg-gray-900 border border-gray-800 rounded-lg p-6">
-                <h2 class="text-xl font-semibold text-white mb-3">{{ t('c_setup.operator_setup.role_heading', '2 · Pick a role') }}</h2>
-                <p class="text-gray-400 text-sm mb-4">
+            <section v-if="founding" class="bg-gov-surface border border-gov-border rounded-lg p-6">
+                <h2 class="text-xl font-semibold text-gov-fg mb-3">{{ t('c_setup.operator_setup.role_heading', '2 · Pick a role') }}</h2>
+                <p class="text-gov-fg-muted text-sm mb-4">
                     {{ t('c_setup.operator_setup.role_intro', 'A role is a friendly grouping over the capability channels — no new power. Roles are infrastructure duties, not citizen privilege (they buy no vote or seat). As the founding operator you self-assert directly; once a government seats, governed roles return to shared consent for later changes.') }}
                 </p>
                 <div class="grid sm:grid-cols-2 gap-4 mb-2">
                     <div v-for="role in NAMED_ROLES" :key="role.key"
-                        class="bg-gray-950 border rounded p-4 flex flex-col gap-2"
-                        :class="roleEstablished(role) ? 'border-emerald-600' : 'border-gray-800'">
+                        class="bg-gov-surface-2 border rounded p-4 flex flex-col gap-2"
+                        :class="roleEstablished(role) ? 'border-emerald-600' : 'border-gov-border'">
                         <div class="flex items-center justify-between">
-                            <span class="text-gray-100 text-sm font-semibold">{{ role.label }}</span>
-                            <span v-if="roleEstablished(role)" class="text-emerald-400 text-xs">{{ t('c_setup.operator_setup.role_established', '✓ Established') }}</span>
-                            <span v-else-if="role.recommended" class="text-amber-300 text-xs">{{ t('c_setup.operator_setup.role_recommended', 'Recommended') }}</span>
+                            <span class="text-gov-fg text-sm font-semibold">{{ role.label }}</span>
+                            <span v-if="roleEstablished(role)" class="text-status-success text-xs">{{ t('c_setup.operator_setup.role_established', '✓ Established') }}</span>
+                            <span v-else-if="role.recommended" class="text-status-warning text-xs">{{ t('c_setup.operator_setup.role_recommended', 'Recommended') }}</span>
                         </div>
-                        <p class="text-gray-400 text-xs">{{ role.what }}</p>
-                        <p class="text-gray-500 text-xs"><strong class="text-gray-400">{{ t('c_setup.operator_setup.your_duty', 'Your duty:') }}</strong> {{ role.duty }}</p>
-                        <p class="text-gray-500 text-xs">
-                            <code v-for="cap in role.channels" :key="cap" class="text-gray-300 mr-1">{{ cap }}</code>
+                        <p class="text-gov-fg-muted text-xs">{{ role.what }}</p>
+                        <p class="text-gov-fg-subtle text-xs"><strong class="text-gov-fg-muted">{{ t('c_setup.operator_setup.your_duty', 'Your duty:') }}</strong> {{ role.duty }}</p>
+                        <p class="text-gov-fg-subtle text-xs">
+                            <code v-for="cap in role.channels" :key="cap" class="text-gov-fg-strong mr-1">{{ cap }}</code>
                         </p>
-                        <p class="text-gray-500 text-xs italic">{{ role.consent }}</p>
+                        <p class="text-gov-fg-subtle text-xs italic">{{ role.consent }}</p>
                         <button v-if="!roleEstablished(role)"
                             :disabled="establishingAll || !!establishingCap || !channels.length"
                             @click="chooseRole(role)"
-                            class="mt-auto px-3 py-1.5 bg-gray-800 hover:bg-gray-700 disabled:bg-gray-800/50 disabled:text-gray-600 text-gray-100 text-xs rounded transition">
+                            class="mt-auto px-3 py-1.5 bg-gov-border hover:bg-gov-border-strong disabled:bg-gray-800/50 disabled:text-gray-600 text-gov-fg text-xs rounded transition">
                             {{ t('c_setup.operator_setup.choose_role', { role: role.label }) }}
                         </button>
                     </div>
@@ -433,16 +433,16 @@ function continueNext() {
             </section>
 
             <!-- ── 3 · Role-specific setup (the channel substrate) ── -->
-            <section v-if="founding" class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+            <section v-if="founding" class="bg-gov-surface border border-gov-border rounded-lg p-6">
                 <div class="flex items-center justify-between mb-3">
-                    <h2 class="text-xl font-semibold text-white">{{ t('c_setup.operator_setup.channels_heading', '3 · Role-specific setup') }}</h2>
-                    <span class="text-gray-500 text-xs">{{ t('c_setup.operator_setup.channels_on', { active: activeChannels, total: channels.length }) }}</span>
+                    <h2 class="text-xl font-semibold text-gov-fg">{{ t('c_setup.operator_setup.channels_heading', '3 · Role-specific setup') }}</h2>
+                    <span class="text-gov-fg-subtle text-xs">{{ t('c_setup.operator_setup.channels_on', { active: activeChannels, total: channels.length }) }}</span>
                 </div>
-                <p class="text-gray-400 text-sm mb-4">
+                <p class="text-gov-fg-muted text-sm mb-4">
                     {{ t('c_setup.operator_setup.channels_intro', 'The channels beneath the role cards — turn any on individually, and finish the infrastructure config where a channel needs it.') }}
                 </p>
 
-                <div v-if="rolesError" class="mb-3 text-sm text-red-400 bg-red-900/20 border border-red-800/50 rounded p-2">
+                <div v-if="rolesError" class="mb-3 text-sm text-status-danger bg-status-danger/15 border border-status-danger/50 rounded p-2">
                     {{ rolesError }}
                 </div>
 
@@ -455,70 +455,70 @@ function continueNext() {
 
                 <ul v-if="channels.length" class="space-y-2 mb-4">
                     <li v-for="c in channels" :key="c.capability"
-                        class="flex items-center gap-3 bg-gray-950 border border-gray-800 rounded px-3 py-2">
-                        <span :class="c.established ? 'text-emerald-400' : 'text-gray-600'">●</span>
+                        class="flex items-center gap-3 bg-gov-surface-2 border border-gov-border rounded px-3 py-2">
+                        <span :class="c.established ? 'text-status-success' : 'text-gov-fg-subtle'">●</span>
                         <span class="flex-1 min-w-0">
-                            <code class="text-gray-300 text-xs">{{ c.capability }}</code>
-                            <span class="text-gray-500 text-xs"> — {{ c.label }}</span>
+                            <code class="text-gov-fg-strong text-xs">{{ c.capability }}</code>
+                            <span class="text-gov-fg-subtle text-xs"> — {{ c.label }}</span>
                         </span>
-                        <span v-if="c.established" class="text-emerald-400 text-xs whitespace-nowrap">{{ t('c_setup.operator_setup.channel_on', 'On') }}</span>
+                        <span v-if="c.established" class="text-status-success text-xs whitespace-nowrap">{{ t('c_setup.operator_setup.channel_on', 'On') }}</span>
                         <button v-else :disabled="establishingAll || !!establishingCap"
                             @click="turnOnChannel(c.capability)"
-                            class="px-3 py-1 bg-gray-800 hover:bg-gray-700 disabled:bg-gray-800/50 disabled:text-gray-600 text-gray-100 text-xs rounded whitespace-nowrap transition">
+                            class="px-3 py-1 bg-gov-border hover:bg-gov-border-strong disabled:bg-gray-800/50 disabled:text-gray-600 text-gov-fg text-xs rounded whitespace-nowrap transition">
                             {{ establishingCap === c.capability ? t('c_setup.operator_setup.btn_turning_on', 'Turning on…') : t('c_setup.operator_setup.btn_turn_on', 'Turn on') }}
                         </button>
                     </li>
                 </ul>
-                <p v-else class="text-gray-500 text-sm mb-4">
+                <p v-else class="text-gov-fg-subtle text-sm mb-4">
                     {{ t('c_setup.operator_setup.channels_locked', 'Roles become available once the operator account above is created.') }}
                 </p>
 
                 <!-- Channels that are on but still need infra config to actually work. -->
                 <div v-if="needsSetup.length"
-                    class="mb-4 text-xs bg-amber-900/20 border border-amber-800/50 rounded p-3 space-y-2">
-                    <p class="text-amber-300 font-medium">{{ t('c_setup.operator_setup.needs_setup_title', 'Some roles still need setup before they work:') }}</p>
+                    class="mb-4 text-xs bg-status-warning/15 border border-status-warning/50 rounded p-3 space-y-2">
+                    <p class="text-status-warning font-medium">{{ t('c_setup.operator_setup.needs_setup_title', 'Some roles still need setup before they work:') }}</p>
                     <ul class="space-y-1.5">
                         <li v-for="c in needsSetup" :key="c.capability" class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                            <code class="text-amber-200">{{ c.capability }}</code>
-                            <span class="text-amber-400/80">— {{ c.what || t('c_setup.operator_setup.needs_configuration', 'needs configuration') }}</span>
+                            <code class="text-[var(--status-warning-fg)]">{{ c.capability }}</code>
+                            <span class="text-status-warning/80">— {{ c.what || t('c_setup.operator_setup.needs_configuration', 'needs configuration') }}</span>
                             <a :href="configHref(c.capability)"
-                                class="text-blue-400 hover:text-blue-300 underline whitespace-nowrap">
+                                class="text-status-info hover:text-status-info underline whitespace-nowrap">
                                 {{ configLabel(c.capability) }} →
                             </a>
                         </li>
                     </ul>
-                    <p class="text-amber-400/70">
+                    <p class="text-status-warning/70">
                         {{ t('c_setup.operator_setup.needs_setup_note', 'Infrastructure config comes next — you can turn a role on now and finish its setup there.') }}
                     </p>
                 </div>
 
                 <a href="/operator/roles"
-                    class="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-300">
+                    class="inline-flex items-center gap-1 text-xs text-gov-fg-subtle hover:text-gov-fg-strong">
                     {{ t('c_setup.operator_setup.full_console', 'Prefer the full console? Open the operator console →') }}
                 </a>
             </section>
 
             <!-- ── 4 · You're set — share + continue ── -->
-            <section class="bg-gray-900 border border-gray-800 rounded-lg p-6">
-                <h2 class="text-lg font-semibold text-white mb-3">{{ t('c_setup.operator_setup.share_heading', '4 · You\'re set — share this deployment') }}</h2>
-                <p class="text-gray-400 text-sm mb-4">
+            <section class="bg-gov-surface border border-gov-border rounded-lg p-6">
+                <h2 class="text-lg font-semibold text-gov-fg mb-3">{{ t('c_setup.operator_setup.share_heading', '4 · You\'re set — share this deployment') }}</h2>
+                <p class="text-gov-fg-muted text-sm mb-4">
                     {{ t('c_setup.operator_setup.share_intro', 'Hand a colleague a one-file start script. Solo = they found their own world; Join = they mirror this one (needs your node address set above).') }}
                 </p>
                 <div class="grid sm:grid-cols-2 gap-4">
-                    <div class="bg-gray-950 border border-gray-800 rounded p-4">
-                        <div class="text-emerald-400 text-xs font-semibold uppercase mb-2">{{ t('c_setup.operator_setup.share_solo', 'Solo') }}</div>
+                    <div class="bg-gov-surface-2 border border-gov-border rounded p-4">
+                        <div class="text-status-success text-xs font-semibold uppercase mb-2">{{ t('c_setup.operator_setup.share_solo', 'Solo') }}</div>
                         <div class="flex flex-wrap gap-2">
-                            <button @click="downloadPackage('windows','solo')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-100 text-xs rounded" data-no-i18n>Windows</button>
-                            <button @click="downloadPackage('unix','solo')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-100 text-xs rounded" data-no-i18n>macOS / Linux</button>
+                            <button @click="downloadPackage('windows','solo')" class="px-3 py-1.5 bg-gov-border hover:bg-gov-border-strong text-gov-fg text-xs rounded" data-no-i18n>Windows</button>
+                            <button @click="downloadPackage('unix','solo')" class="px-3 py-1.5 bg-gov-border hover:bg-gov-border-strong text-gov-fg text-xs rounded" data-no-i18n>macOS / Linux</button>
                         </div>
                     </div>
-                    <div class="bg-gray-950 border border-gray-800 rounded p-4">
-                        <div class="text-sky-400 text-xs font-semibold uppercase mb-2">{{ t('c_setup.operator_setup.share_join', 'Join') }}</div>
+                    <div class="bg-gov-surface-2 border border-gov-border rounded p-4">
+                        <div class="text-status-info text-xs font-semibold uppercase mb-2">{{ t('c_setup.operator_setup.share_join', 'Join') }}</div>
                         <div class="flex flex-wrap gap-2">
-                            <button @click="downloadPackage('windows','join')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-100 text-xs rounded" data-no-i18n>Windows</button>
-                            <button @click="downloadPackage('unix','join')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-100 text-xs rounded" data-no-i18n>macOS / Linux</button>
+                            <button @click="downloadPackage('windows','join')" class="px-3 py-1.5 bg-gov-border hover:bg-gov-border-strong text-gov-fg text-xs rounded" data-no-i18n>Windows</button>
+                            <button @click="downloadPackage('unix','join')" class="px-3 py-1.5 bg-gov-border hover:bg-gov-border-strong text-gov-fg text-xs rounded" data-no-i18n>macOS / Linux</button>
                         </div>
-                        <p v-if="reach !== 'open' || !selfUrl.trim()" class="text-xs text-amber-400 mt-2">
+                        <p v-if="reach !== 'open' || !selfUrl.trim()" class="text-xs text-status-warning mt-2">
                             {{ t('c_setup.operator_setup.share_join_warning', 'Set a reachable node address above first, or the join script won\'t know where to dial.') }}
                         </p>
                     </div>

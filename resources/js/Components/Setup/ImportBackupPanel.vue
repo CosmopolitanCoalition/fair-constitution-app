@@ -142,10 +142,10 @@ function startImport() {
 </script>
 
 <template>
-    <section class="bg-gray-900 border border-gray-800 rounded-lg p-6 mb-6">
-        <h2 class="text-white font-semibold mb-2">{{ title }}</h2>
-        <p class="text-gray-400 text-xs mb-4">
-            {{ t('c_setup_components.import_backup_panel.about_1', 'Already have a') }} <code class="text-gray-300" data-no-i18n>.tar.gz</code> {{ t('c_setup_components.import_backup_panel.about_2', 'exported from another instance? Upload it here to skip ahead. The backend validates the manifest\'s schema version before restoring — older snapshots are refused with a clear message. After a successful restore you\'ll land on whichever wizard step matches the bundle\'s saved progress (so a backup taken at Step 3 drops you back at Step 3).') }}
+    <section class="bg-gov-surface border border-gov-border rounded-lg p-6 mb-6">
+        <h2 class="text-gov-fg font-semibold mb-2">{{ title }}</h2>
+        <p class="text-gov-fg-muted text-xs mb-4">
+            {{ t('c_setup_components.import_backup_panel.about_1', 'Already have a') }} <code class="text-gov-fg-strong" data-no-i18n>.tar.gz</code> {{ t('c_setup_components.import_backup_panel.about_2', 'exported from another instance? Upload it here to skip ahead. The backend validates the manifest\'s schema version before restoring — older snapshots are refused with a clear message. After a successful restore you\'ll land on whichever wizard step matches the bundle\'s saved progress (so a backup taken at Step 3 drops you back at Step 3).') }}
         </p>
 
         <!-- Table picker — collapsed by default. Most operators want "everything",
@@ -153,36 +153,36 @@ function startImport() {
         <div v-if="availableTables.length" class="mb-3">
             <button type="button"
                     @click="showTablePicker = !showTablePicker"
-                    class="text-[11px] text-gray-400 hover:text-gray-200 underline">
+                    class="text-[11px] text-gov-fg-muted hover:text-gov-fg-strong underline">
                 {{ showTablePicker ? t('c_setup_components.import_backup_panel.hide', 'Hide') : t('c_setup_components.import_backup_panel.choose_tables', 'Choose which tables to restore') }}
                 ({{ selectedTables.length }} / {{ availableTables.length }})
             </button>
             <div v-if="showTablePicker"
-                 class="mt-2 rounded border border-gray-800 bg-gray-950/40 p-3">
+                 class="mt-2 rounded border border-gov-border bg-gov-surface-2/40 p-3">
                 <div class="flex items-center gap-2 mb-2">
                     <button type="button" @click="selectAll"
                             :disabled="allSelected"
-                            class="text-[10px] px-2 py-0.5 rounded border bg-gray-800 border-gray-700 text-gray-300 hover:text-white disabled:opacity-50">
+                            class="text-[10px] px-2 py-0.5 rounded border bg-gov-border border-gov-border-strong text-gov-fg-strong hover:text-gov-fg disabled:opacity-50">
                         {{ t('c_setup_components.import_backup_panel.all', 'All') }}
                     </button>
                     <button type="button" @click="selectNone"
                             :disabled="noneSelected"
-                            class="text-[10px] px-2 py-0.5 rounded border bg-gray-800 border-gray-700 text-gray-300 hover:text-white disabled:opacity-50">
+                            class="text-[10px] px-2 py-0.5 rounded border bg-gov-border border-gov-border-strong text-gov-fg-strong hover:text-gov-fg disabled:opacity-50">
                         {{ t('c_setup_components.import_backup_panel.none', 'None') }}
                     </button>
-                    <span class="text-[10px] text-gray-400 italic ml-2">
+                    <span class="text-[10px] text-gov-fg-muted italic ml-2">
                         {{ t('c_setup_components.import_backup_panel.picker_note', 'Only tables actually present in the uploaded bundle get restored — un-selected tables on this instance are left alone.') }}
                     </span>
                 </div>
                 <div class="grid grid-cols-2 gap-x-3 gap-y-1">
                     <label v-for="t in availableTables" :key="t"
-                           class="flex items-center gap-2 text-[11px] text-gray-200">
+                           class="flex items-center gap-2 text-[11px] text-gov-fg-strong">
                         <input type="checkbox"
                                :value="t"
                                :checked="selectedTables.includes(t)"
                                @change="toggleTable(t)"
                                :disabled="disabled || importing" />
-                        <code class="text-[10px] text-gray-300">{{ t }}</code>
+                        <code class="text-[10px] text-gov-fg-strong">{{ t }}</code>
                     </label>
                 </div>
             </div>
@@ -194,9 +194,9 @@ function startImport() {
                    :aria-label="t('c_setup_components.import_backup_panel.file_aria', 'Choose a backup archive to import')"
                    @change="onImportFile"
                    :disabled="disabled || importing"
-                   class="text-xs text-gray-300 file:mr-3 file:px-3 file:py-1.5 file:rounded
-                          file:border file:border-gray-700 file:bg-gray-800 file:text-gray-200
-                          file:hover:bg-gray-700 file:cursor-pointer
+                   class="text-xs text-gov-fg-strong file:mr-3 file:px-3 file:py-1.5 file:rounded
+                          file:border file:border-gov-border-strong file:bg-gov-border file:text-gov-fg-strong
+                          file:hover:bg-gov-border-strong file:cursor-pointer
                           disabled:opacity-50 disabled:cursor-not-allowed" />
             <button type="button"
                     @click="startImport"
@@ -205,18 +205,18 @@ function startImport() {
                            text-white px-4 py-1.5 rounded text-sm font-semibold">
                 {{ importing ? (importPhase === 'uploading' ? t('c_setup_components.import_backup_panel.uploading', 'Uploading…') : t('c_setup_components.import_backup_panel.restoring', 'Restoring…')) : t('c_setup_components.import_backup_panel.upload_restore', 'Upload & restore') }}
             </button>
-            <span v-if="importFile && !importing" class="text-xs text-gray-400">
+            <span v-if="importFile && !importing" class="text-xs text-gov-fg-muted">
                 {{ formatFile(importFile) }}
             </span>
         </div>
 
         <!-- Upload progress bar — only during upload phase. -->
         <div v-if="importing" class="mt-3">
-            <div class="h-2 bg-gray-800 rounded overflow-hidden">
+            <div class="h-2 bg-gov-border rounded overflow-hidden">
                 <div class="h-2 bg-emerald-700 transition-all duration-200"
                      :style="{ width: importPhase === 'uploading' ? (importProgress + '%') : '100%' }"></div>
             </div>
-            <div class="text-[11px] text-gray-400 mt-1">
+            <div class="text-[11px] text-gov-fg-muted mt-1">
                 <template v-if="importPhase === 'uploading'">
                     {{ t('c_setup_components.import_backup_panel.uploading', 'Uploading…') }} {{ importProgress }}%
                 </template>
@@ -226,10 +226,10 @@ function startImport() {
             </div>
         </div>
 
-        <div v-if="importPhase === 'done' && !importing" class="mt-3 text-xs text-emerald-300">
+        <div v-if="importPhase === 'done' && !importing" class="mt-3 text-xs text-status-success">
             {{ t('c_setup_components.import_backup_panel.restore_complete', 'Restore complete. Continuing…') }}
         </div>
-        <div v-if="importError" class="mt-3 text-xs text-red-400">
+        <div v-if="importError" class="mt-3 text-xs text-status-danger">
             {{ importError }}
         </div>
     </section>
