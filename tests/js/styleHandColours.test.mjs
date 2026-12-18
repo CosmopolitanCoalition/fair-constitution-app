@@ -36,12 +36,8 @@ const ALLOWED = {
         reason: 'Leaflet layer style: the pin of the picked place (Wong vermilion) and the outline of the place (Wong sky blue) on the map.',
         colours: { '#d55e00': 2, '#56b4e9': 2 },
     },
-    // The path is built in two parts: NavRoleGateParityTest reads a whole page path in a tests/js
-    // file as 'this test mounts the page', and this test only scans its colours.
-    [['resources/js/Pages/Elections', 'ElectionDetail.vue'].join('/')]: {
-        reason: 'Leaflet layer style: the district outline and fill on the election map (Wong sky blue).',
-        colours: { '#56b4e9': 2 },
-    },
+    // Lane R4: ElectionDetail's map outline now reads the theme's --status-info at draw time, so
+    // its two literal colours and their entry are gone.
     'resources/js/Components/Setup/MiniMap.vue': {
         reason: 'Leaflet layer style: the outline and fill of the chosen place on the set-up map.',
         colours: { '#60a5fa': 1, '#1e293b': 1 },
