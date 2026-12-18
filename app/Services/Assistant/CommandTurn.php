@@ -27,18 +27,25 @@ class CommandTurn
     public const TOOLS = ['tasks' => 'tasks', 'timers' => \App\Services\Timers\SpokenTimers::TOOL, 'watches' => \App\Services\Watches\SpokenWatches::TOOL];
 
     /**
+     * Lane wl-assistant-faults: the steps a typed turn runs. They make or change the person's own records (tasks, timers,
+     * watches). Page words, device words, screen and player words of a typed turn stay with their tools (show_page,
+     * pac_device and the others), which give the typed answer, the drawer link and the approval card.
+     */
+    public const TYPED_STEPS = ['watches', 'timers', 'tasks'];
+
+    /**
      * Runs the commands on the words. Null when no command knows them: the turn then goes on to a brain.
      * said is the sealed answer ('' means done, nothing to say). open is a web address the room display
      * opens. by is the name of the step that answered, tool its catalog tool, result the record it made.
      *
      * @return array{said: string, open: ?string, by: ?string, tool: ?string, result: ?array<string, mixed>}|null
      */
-    public function run(string $userId, string $words, ?string $tz): ?array
+    public function run(string $userId, string $words, ?string $tz, ?array $only = null): ?array
     {
         $commands = app(VoiceCommands::class);
         $made = app(TurnResult::class);
         $before = $made->last();
-        $said = $commands->handle($userId, $words, $tz);
+        $said = $commands->handle($userId, $words, $tz, $only);
         if ($said === null) {
             return null;
         }
@@ -57,7 +64,7 @@ class CommandTurn
     public function typed(string $userId, string $words): ?array
     {
         $tz = rescue(fn () => DB::table('users')->where('id', $userId)->value('timezone'), null, false);
-        $done = $this->run($userId, $words, is_string($tz) && $tz !== '' ? $tz : null);
+        $done = $this->run($userId, $words, is_string($tz) && $tz !== '' ? $tz : null, self::TYPED_STEPS);
         if ($done === null) {
             return null;
         }
