@@ -3,16 +3,18 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import { civicWords } from '@/Components/Community/civicWords.js';
 import CandidateRow from '@/Components/Electoral/CandidateRow.vue';
 import FinalistLine from '@/Components/Electoral/FinalistLine.vue';
 import PhaseBanner from '@/Components/Electoral/PhaseBanner.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
 import Field from '@/Components/Ui/Field.vue';
 import FilterBar from '@/Components/Ui/FilterBar.vue';
-import Stat from '@/Components/Ui/Stat.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { useAnnounce } from '@/composables/useAnnounce';
 import { useJourneyNudge } from '@/composables/useJourneyNudge';
@@ -43,6 +45,9 @@ const approvalOpen = computed(() => phase.value === 'approval');
 const finalistX = computed(() => props.race?.finalist_count ?? 0);
 const path = computed(() => `/elections/${props.race?.election_id}/open-ballot`);
 const standingStatuses = ['validated', 'in_pool', 'finalist'];
+const words = civicWords(t);
+const stageSteps = computed(() => words.electionStages());
+const stageNow = computed(() => ({ approval: 'open', ranked: 'ranked', certifying: 'count' }[phase.value] ?? null));
 
 // Only this page's switches are delivered; the private total covers the whole race.
 // Serialize mutations so an Inertia visit cannot cancel another approval request.
@@ -132,16 +137,19 @@ function loadEndorsements(candidateId, url = null) {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="race ? t('c_elections.open.title_race', 'Open ballot — {race}', { named: { race: race.label } }) : t('c_elections.open.title', 'Open ballot')">
+    <CivicPage :surface="surface" :title="race ? t('c_elections.open.title_race', 'Open ballot — {race}', { named: { race: race.label } }) : t('c_elections.open.title', 'Open ballot')">
         <template #intro>
             {{ t('c_elections.open.intro', 'Approve the candidates you trust. You can change your mind until the phase closes. The top finalists then go on the ranked ballot, where write-ins stay open.') }}
+        </template>
+        <template v-if="race" #actions>
+            <Link :href="`/elections/${race.election_id}`" class="btn btn--ghost">{{ t('c_civic_frame.ballot_back_election') }}</Link>
         </template>
         <template #about>
             <p>{{ t('c_elections.open.about', 'Approval counts and ranks update daily and freeze at the finalist cutoff. Individual approvals remain secret. You can search every candidate in this race without loading the whole ballot at once.') }}</p>
         </template>
         <Banner v-if="nudge.show.value" tone="info">
             {{ t('c_elections.open.nudge', 'First time voting here? Explore how the election works.') }}
-            <span class="cluster" style="margin-block-start: var(--space-1)">
+            <span class="civ-actions">
                 <Btn :as="Link" :href="nudge.href" variant="secondary" size="sm">{{ t('c_elections.open.take_journey', 'Take the journey') }}</Btn>
                 <Btn variant="ghost" size="sm" @click="nudge.dismiss()">{{ t('c_elections.open.dismiss', 'Dismiss') }}</Btn>
             </span>
@@ -157,27 +165,27 @@ function loadEndorsements(candidateId, url = null) {
             rankedBallot: `/elections/${race.election_id}/ranked-ballot?race=${race.id}`,
             results: `/elections/${race.election_id}/results?race=${race.id}`,
         } : {}" />
-        <Card v-if="!race" as="section" :title="t('c_elections.open.no_races_title', 'No races yet')">
-            <p class="gloss">{{ t('c_elections.open.no_races_body', 'The election board has not finished preparing this election\'s races.') }}</p>
-        </Card>
+        <EmptyState v-if="!race" icon="vote" :title="t('c_elections.open.no_races_title', 'No races yet')"
+                    :body="t('c_elections.open.no_races_body', 'The election board has not finished preparing this election\'s races.')">
+            <Link href="/elections" class="btn btn--ghost btn--sm">{{ t('c_frame.pg_civ_elections') }}</Link>
+        </EmptyState>
         <template v-else>
-            <Card v-if="races.length" as="section">
-                <div class="cluster" style="justify-content: space-between; align-items: center">
-                    <p style="margin: 0"><strong>{{ inFootprint ? t('c_elections.open.your_race', 'Your race:') : t('c_elections.open.viewing', 'Viewing:') }}</strong> {{ race.label }}.</p>
-                    <label class="cluster" style="gap: var(--space-2); align-items: center">
-                        <span class="gloss">{{ t('c_elections.open.see_another', 'See another race') }}</span>
-                        <select class="select" :value="race.id" :disabled="busy" @change="switchRace($event.target.value)">
-                            <option v-for="option in races" :key="option.id" :value="option.id">{{ option.label }}</option>
-                        </select>
-                    </label>
-                </div>
-            </Card>
-            <div class="cluster" style="gap: var(--space-6)">
-                <Stat :value="stats.seats" :label="t('c_elections.open.stat_seats', 'seats in this race')" />
-                <Stat :value="stats.finalistPlaces" :label="t('c_elections.open.stat_finalist_places', 'finalist places')" accent />
-                <Stat :value="stats.validatedCandidates" :label="t('c_elections.open.stat_candidates', 'candidates in this race')" />
-                <Stat :value="myActiveApprovals" :label="t('c_elections.open.stat_my_approvals', 'your active approvals across this race')" />
-            </div>
+            <FrameCard :title="t('c_civic_frame.el_where')">
+                <CivicSteps :steps="stageSteps" :current="stageNow" :label="t('c_civic_frame.el_steps_label')" />
+                <p class="frame-card-foot"><strong>{{ inFootprint ? t('c_elections.open.your_race', 'Your race:') : t('c_elections.open.viewing', 'Viewing:') }}</strong>&nbsp;{{ race.label }}</p>
+                <label v-if="races.length > 1" class="civ-actions frame-card-foot">
+                    <span class="civ-note">{{ t('c_elections.open.see_another', 'See another race') }}</span>
+                    <select class="select" :value="race.id" :disabled="busy" @change="switchRace($event.target.value)">
+                        <option v-for="option in races" :key="option.id" :value="option.id">{{ option.label }}</option>
+                    </select>
+                </label>
+                <dl class="civ-stats frame-card-foot">
+                    <div><dt>{{ t('c_elections.open.stat_seats', 'seats in this race') }}</dt><dd>{{ stats.seats }}</dd></div>
+                    <div><dt>{{ t('c_elections.open.stat_finalist_places', 'finalist places') }}</dt><dd>{{ stats.finalistPlaces }}</dd></div>
+                    <div><dt>{{ t('c_elections.open.stat_candidates', 'candidates in this race') }}</dt><dd>{{ stats.validatedCandidates }}</dd></div>
+                    <div><dt>{{ t('c_elections.open.stat_my_approvals', 'your active approvals across this race') }}</dt><dd>{{ myActiveApprovals }}</dd></div>
+                </dl>
+            </FrameCard>
             <Banner tone="info" :title="t('c_elections.open.secret_title', 'Your approvals are secret.')">
                 {{ t('c_elections.open.secret_body', 'Public counts update daily. Your approval appears immediately in your switch and personal total. It does not change the public count until the next update.') }}
             </Banner>
@@ -199,7 +207,7 @@ function loadEndorsements(candidateId, url = null) {
                             </select>
                         </template>
                     </Field>
-                    <div class="cluster">
+                    <div class="civ-actions">
                         <label><input v-model="filters.incumbents" type="checkbox" /> {{ t('c_elections.open.filter_incumbents', 'Current officeholders') }}</label>
                         <label><input v-model="filters.approved" type="checkbox" /> {{ t('c_elections.open.filter_approved', 'My active approvals') }}</label>
                         <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_elections.open.search_btn', 'Search') }}</Btn>
@@ -209,10 +217,10 @@ function loadEndorsements(candidateId, url = null) {
             </form>
 
             <p role="status" aria-live="polite">{{ saving ? t('c_elections.open.saving', 'Saving your approval…') : loading ? t('c_elections.open.loading', 'Loading…') : t('c_elections.open.page_count', '{n} candidates on this page. Search and page through the entire race.', { named: { n: standings.length } }) }}</p>
-            <Card as="section" style="padding: 0" :aria-busy="busy">
-                <div style="padding-block: var(--space-4) 0; padding-inline: var(--space-6)">
-                    <h2>{{ t('c_elections.open.standings', 'Standings') }} <span class="citation">{{ approvalOpen ? t('c_elections.open.updated_daily', 'Updated daily · as of {when}', { named: { when: race.asOf ?? t('c_elections.open.first_update_pending', 'the first update is pending') } }) : t('c_elections.open.frozen_cutoff', 'Frozen at the finalist cutoff') }}</span></h2>
-                    <p v-if="approvable" class="gloss">{{ t('c_elections.open.toggle_hint', 'Toggle a candidate\'s switch to save or withdraw your approval.') }}</p>
+            <section class="frame-card ob-standings" :aria-busy="busy" aria-labelledby="ob-standings-h">
+                <div class="ob-pad">
+                    <h2 id="ob-standings-h" class="civ-section-title">{{ t('c_elections.open.standings', 'Standings') }} <span class="civ-note">{{ approvalOpen ? t('c_elections.open.updated_daily', 'Updated daily · as of {when}', { named: { when: race.asOf ?? t('c_elections.open.first_update_pending', 'the first update is pending') } }) : t('c_elections.open.frozen_cutoff', 'Frozen at the finalist cutoff') }}</span></h2>
+                    <p v-if="approvable" class="civ-note">{{ t('c_elections.open.toggle_hint', 'Toggle a candidate\'s switch to save or withdraw your approval.') }}</p>
                 </div>
                 <template v-for="row in standings" :key="row.candidacy_id">
                     <FinalistLine v-if="row.candidacy_id === lineBeforeId" :count="finalistX" />
@@ -227,13 +235,13 @@ function loadEndorsements(candidateId, url = null) {
                             </Btn>
                         </template>
                     </CandidateRow>
-                    <div v-if="detailsFor === row.candidacy_id" class="stack" style="padding: var(--space-4) var(--space-6)">
+                    <div v-if="detailsFor === row.candidacy_id" class="stack ob-pad">
                         <h3>{{ t('c_elections.open.orgs_endorsing', 'Organizations endorsing {name}', { named: { name: row.candidacy.name } }) }}</h3>
                         <template v-if="endorsementDetails?.candidateId === row.candidacy_id">
                             <p v-if="endorsementDetails.notice" role="status">{{ endorsementDetails.notice }}</p>
                             <ul><li v-for="org in endorsementDetails.organizations" :key="org.id"><Link :href="`/organizations/${org.id}`">{{ org.name }}</Link></li></ul>
                             <p v-if="!endorsementDetails.organizations.length" class="gloss">{{ t('c_elections.open.no_org_endorsements', 'No active public organization endorsements.') }}</p>
-                            <nav class="cluster" :aria-label="t('c_elections.open.endorsement_pages', 'Organization endorsement pages')">
+                            <nav class="civ-actions" :aria-label="t('c_elections.open.endorsement_pages', 'Organization endorsement pages')">
                                 <Btn v-if="endorsementDetails.previous" :disabled="busy" @click="loadEndorsements(row.candidacy_id, endorsementDetails.previous)">{{ t('c_elections.open.prev_orgs', 'Previous organizations') }}</Btn>
                                 <Btn v-if="endorsementDetails.next" :disabled="busy" @click="loadEndorsements(row.candidacy_id, endorsementDetails.next)">{{ t('c_elections.open.next_orgs', 'Next organizations') }}</Btn>
                             </nav>
@@ -242,20 +250,26 @@ function loadEndorsements(candidateId, url = null) {
                     </div>
                 </template>
                 <FinalistLine v-if="lineAtEnd" :count="finalistX" />
-                <div v-if="!standings.length" style="padding: var(--space-4) var(--space-6)">
-                    <p class="gloss">{{ stats.validatedCandidates ? t('c_elections.open.no_match_page', 'No candidates on this page match your search.') : t('c_elections.open.no_candidates', 'No validated candidates yet. Any associated resident can stand.') }}</p>
+                <div v-if="!standings.length" class="ob-pad">
+                    <p class="civ-note">{{ stats.validatedCandidates ? t('c_elections.open.no_match_page', 'No candidates on this page match your search.') : t('c_elections.open.no_candidates', 'No validated candidates yet. Any associated resident can stand.') }}</p>
                     <Btn v-if="stats.validatedCandidates" :disabled="busy" @click="clearFilters">{{ t('c_elections.open.show_first_all', 'Show first page of all candidates') }}</Btn>
                 </div>
-                <nav class="cluster" :aria-label="t('c_elections.open.candidate_pages', 'Candidate pages')" style="padding: var(--space-4) var(--space-6)">
+                <nav class="civ-actions ob-pad" :aria-label="t('c_elections.open.candidate_pages', 'Candidate pages')">
                     <Btn v-if="pagination.previous" :disabled="busy" @click="visit(pagination.previous)">{{ t('c_elections.open.prev_candidates', 'Previous candidates') }}</Btn>
                     <Btn v-if="pagination.next" :disabled="busy" @click="visit(pagination.next)">{{ t('c_elections.open.next_candidates', 'Next candidates') }}</Btn>
                     <Btn v-if="pagination.previous" variant="ghost" :disabled="busy" @click="firstPage">{{ t('c_elections.open.first_page', 'First page') }}</Btn>
                 </nav>
-            </Card>
-            <Card v-if="approvalOpen" as="section" :title="t('c_elections.open.stand_title', 'Stand for office')">
-                <p class="cc-small">{{ t('c_elections.open.stand_body', 'Any associated resident may register. Registration stays open until the finalist cutoff.') }}</p>
-                <Btn :as="Link" :href="`/elections/${race.election_id}/candidacy`" variant="primary" icon="user">{{ t('c_elections.open.register_btn', 'Register candidacy') }}</Btn>
-            </Card>
+            </section>
+            <FrameCard v-if="approvalOpen" :title="t('c_elections.open.stand_title', 'Stand for office')">
+                <p class="civ-note">{{ t('c_elections.open.stand_body', 'Any associated resident may register. Registration stays open until the finalist cutoff.') }}</p>
+                <p class="frame-card-foot"><Btn :as="Link" :href="`/elections/${race.election_id}/candidacy`" variant="primary" icon="user">{{ t('c_elections.open.register_btn', 'Register candidacy') }}</Btn></p>
+            </FrameCard>
         </template>
-    </PageScaffold>
+    </CivicPage>
 </template>
+
+<style scoped>
+/* The standings card holds full-width candidate rows; only its head and foot take the card's padding. */
+.ob-standings { padding: 0; overflow: hidden; }
+.ob-pad { padding: var(--space-4); }
+</style>

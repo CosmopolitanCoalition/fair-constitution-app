@@ -45,8 +45,31 @@ export function civicWords(t) {
         seated: () => t('c_civic_frame.est_seated'),
     };
 
+    const CANDIDACY = {
+        registered: () => t('c_civic_frame.cand_registered'),
+        validated: () => t('c_civic_frame.cand_validated'),
+        in_pool: () => t('c_civic_frame.cand_in_pool'),
+        finalist: () => t('c_civic_frame.cand_finalist'),
+        elected: () => t('c_civic_frame.cand_elected'),
+        rejected: () => t('c_civic_frame.cand_rejected'),
+        withdrawn: () => t('c_civic_frame.cand_withdrawn'),
+        non_finalist: () => t('c_civic_frame.cand_non_finalist'),
+        defeated: () => t('c_civic_frame.cand_defeated'),
+    };
+
+    const ORG_TYPE = {
+        political_party: () => t('c_civic_frame.org_political_party'),
+        business: () => t('c_civic_frame.org_business'),
+        nonprofit: () => t('c_civic_frame.org_nonprofit'),
+        common_good_corp: () => t('c_civic_frame.org_common_good_corp'),
+        informal: () => t('c_civic_frame.org_informal'),
+    };
+
     return {
+        /** An organization type in words; a value that is not a type code passes through as it is. */
+        orgType: (s) => (Object.prototype.hasOwnProperty.call(ORG_TYPE, s) ? ORG_TYPE[s]() : s),
         electionStatus: (s) => pick(ELECTION_STATUS, s),
+        candidacy: (s) => pick(CANDIDACY, s),
         phase: (p) => pick(PHASE, p),
         step: (s) => pick(STEP, s),
         /** The five stages the design draws, in order: [{ key, label }]. */
