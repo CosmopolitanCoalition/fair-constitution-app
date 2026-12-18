@@ -14,7 +14,9 @@ use App\Services\Federation\PeerSignatureV2;
 use App\Services\OwnSync\FieldMerge;
 use App\Services\OwnSync\OwnSync;
 use App\Services\OwnSync\OwnSyncStores;
+use App\Services\Satellite\CatchUp;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as OutgoingRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -60,6 +62,12 @@ class OwnSyncTest extends TestCase
     private string $annB = '';
 
     private OwnSync $bSync;
+
+    /** True while home is out of reach: a request to A fails as a lost connection. */
+    private bool $aDown = false;
+
+    /** A step run once when B's message for this store reaches the network, after B read what to send. */
+    private ?array $duringSend = null;
 
     protected function setUp(): void
     {
@@ -135,6 +143,14 @@ class OwnSyncTest extends TestCase
         Http::fake(function (OutgoingRequest $req) {
             if (! str_starts_with($req->url(), self::A_URL)) {
                 return Http::response(['state' => 'ok'], 200);
+            }
+            if ($this->aDown) {
+                throw new ConnectionException('Home is out of reach.');
+            }
+            if ($this->duringSend !== null && ($req->data()['store'] ?? null) === $this->duringSend[0]) {
+                $step = $this->duringSend[1];
+                $this->duringSend = null;
+                $step();
             }
             $server = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'];
             foreach (['X-Federation-Server-Id', 'X-Federation-Timestamp', 'X-Federation-Signature', PeerSignatureV2::NONCE_HEADER, PeerSignatureV2::AUDIENCE_HEADER] as $h) {
@@ -235,13 +251,13 @@ class OwnSyncTest extends TestCase
             $t->softDeletesTz();
         });
         foreach (['peer_refusals', 'join_approval_settings', 'consent_grants', 'consent_entries', 'join_link_events', 'peer_links', 'join_requests',
-            'own_sync_peers', 'own_sync_conflicts', 'own_sync_fields', 'folder_share_settings', 'folder_share_logins'] as $table) {
+            'own_sync_peers', 'own_sync_conflicts', 'own_sync_fields', 'own_sync_held', 'folder_share_settings', 'folder_share_logins'] as $table) {
             Schema::dropIfExists($table);
         }
         $migrations = ['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_13_120000_create_households',
             '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_26_120000_peer_contact_times', '2027_01_07_170000_create_folder_shares_and_own_sync'];
         // Lane satellite-node (W-0723): own-sync runs only over an own-box link; the column comes from this lane's migration.
-        $after = ['2027_01_08_130000_satellite_node'];
+        $after = ['2027_01_08_130000_satellite_node', '2026_12_18_180000_create_own_sync_held'];
         if ($isA) {
             $migrations = array_merge($migrations, ['2026_12_14_100000_household_decision_rule_and_successor', '2026_12_15_110000_household_relationship_roles_and_link_invites',
                 '2026_12_18_110000_create_consent_ledger', '2026_12_25_160000_join_approval', '2027_01_05_130000_create_peer_refusals']);
@@ -564,5 +580,167 @@ class OwnSyncTest extends TestCase
 
         // The car box says so in plain words.
         $this->assertSame('Your other node refused the sync. Check the link on both nodes.', $this->syncFromB());
+    }
+
+    // ── What waits to be sent (the two-box defect of 2026-12-17) ────────────────────────────
+
+    /** What the car box page shows as "changed here since the last sync", per store. */
+    private function waitingOnB(): array
+    {
+        return $this->onB(fn () => app(CatchUp::class)->status(User::query()->findOrFail($this->annB))['waiting']);
+    }
+
+    /** What home would send to the car box, by the same rule as its answer. Home keeps no cursor for it. */
+    private function waitingOnA(string $store): int
+    {
+        return app(OwnSync::class)->waiting($store, (string) $this->annA->id, null, $this->b['server_id'], 100);
+    }
+
+    /**
+     * The item ids of the own-sync messages after the first $skip recorded requests: what B sent
+     * ("sent") and what A answered ("answered").
+     *
+     * @return array{sent: list<string>, answered: list<string>}
+     */
+    private function moved(int $skip = 0): array
+    {
+        $out = ['sent' => [], 'answered' => []];
+        foreach (Http::recorded()->slice($skip) as [$req, $res]) {
+            if (! str_starts_with($req->url(), self::A_URL.OwnSync::WIRE_PATH)) {
+                continue;
+            }
+            foreach ((array) ($req->data()['items'] ?? []) as $i) {
+                $out['sent'][] = (string) $i['id'];
+            }
+            foreach ((array) $res->json('items') as $i) {
+                $out['answered'][] = (string) $i['id'];
+            }
+        }
+
+        return $out;
+    }
+
+    public function test_an_event_and_a_task_received_from_home_are_not_counted_or_sent_back_by_the_car_box(): void
+    {
+        $this->allowOnA();
+        $event = $this->addEvent((string) $this->annA->id, 'Parents evening');
+        $task = $this->addTask((string) $this->annA->id, 'Pay the school trip');
+
+        $first = $this->syncFromB();
+        $this->assertSame(2, $first['received']);
+        // Nothing changed in the car: the page counts nothing.
+        $this->assertSame(['calendar' => 0, 'tasks' => 0], $this->waitingOnB());
+
+        // The next run sends nothing back. Home may repeat items of the last two seconds before its
+        // cursor (the overlap); they change nothing in the car.
+        $this->travel(10)->seconds();
+        $skip = Http::recorded()->count();
+        $second = $this->syncFromB();
+        $this->assertSame(0, $second['sent']);
+        $this->assertSame(0, $second['received']);
+        $this->assertSame([], $this->moved($skip)['sent']);
+        $this->assertSame(['calendar' => 0, 'tasks' => 0], $this->waitingOnB());
+        $this->assertSame('Parents evening', $this->onB(fn () => DB::table('personal_events')->where('id', $event)->value('title')));
+        $this->assertSame('Pay the school trip', $this->onB(fn () => DB::table('personal_tasks')->where('id', $task)->value('title')));
+    }
+
+    public function test_a_change_in_the_car_in_the_same_second_as_a_receive_is_counted_and_sent(): void
+    {
+        $this->allowOnA();
+        $this->travel(1)->seconds(); // The clock stands still, so the edits below fall in the second of the receive.
+        $event = $this->addEvent((string) $this->annA->id, 'Parents evening');
+        $task = $this->addTask((string) $this->annA->id, 'Pay the school trip');
+        $this->syncFromB();
+
+        $this->onB(fn () => $this->edit('personal_events', $event, ['location' => 'School hall']));
+        $this->onB(fn () => $this->edit('personal_tasks', $task, ['status' => 'done']));
+        $this->assertSame(['calendar' => 1, 'tasks' => 1], $this->waitingOnB());
+
+        $skip = Http::recorded()->count();
+        $result = $this->syncFromB();
+        $this->assertSame(2, $result['sent']);
+        $this->assertSame('School hall', DB::table('personal_events')->where('id', $event)->value('location'));
+        $this->assertSame('done', DB::table('personal_tasks')->where('id', $task)->value('status'));
+        // Home took both changes and does not answer with them again.
+        $this->assertSame([], $this->moved($skip)['answered']);
+        $this->assertSame(['calendar' => 0, 'tasks' => 0], $this->waitingOnB());
+    }
+
+    public function test_home_does_not_answer_with_what_it_just_received_and_still_sends_its_own_change(): void
+    {
+        $this->allowOnA();
+        $this->travel(1)->seconds();
+        [$event, $task] = $this->onB(fn () => [$this->addEvent($this->annB, 'Dentist'), $this->addTask($this->annB, 'Buy tyres')]);
+
+        $skip = Http::recorded()->count();
+        $this->syncFromB();
+        $moved = $this->moved($skip);
+        $this->assertEqualsCanonicalizing([$event, $task], $moved['sent']);
+        $this->assertSame([], $moved['answered']);
+        $this->assertSame(0, $this->waitingOnA('calendar'));
+        $this->assertSame(0, $this->waitingOnA('tasks'));
+        // Another node of the person has not got the items: home still sends them there.
+        $third = (string) Str::uuid();
+        $this->assertSame([$event], array_column(app(OwnSync::class)->outgoing('calendar', (string) $this->annA->id, null, $third)[0], 'id'));
+        $this->assertSame([$task], array_column(app(OwnSync::class)->outgoing('tasks', (string) $this->annA->id, null, $third)[0], 'id'));
+
+        // A change at home in the same second counts, and the next answer carries it.
+        $this->edit('personal_events', $event, ['title' => 'Dentist, moved']);
+        $this->edit('personal_tasks', $task, ['notes' => 'Winter tyres']);
+        $this->assertSame(1, $this->waitingOnA('calendar'));
+        $this->assertSame(1, $this->waitingOnA('tasks'));
+        $this->travel(5)->seconds();
+        $this->syncFromB();
+        $this->assertSame('Dentist, moved', $this->onB(fn () => DB::table('personal_events')->where('id', $event)->value('title')));
+        $this->assertSame('Winter tyres', $this->onB(fn () => DB::table('personal_tasks')->where('id', $task)->value('notes')));
+        $this->assertSame(['calendar' => 0, 'tasks' => 0], $this->waitingOnB());
+        $this->assertSame(0, $this->openCards());
+    }
+
+    public function test_a_change_made_while_a_sync_runs_is_not_lost(): void
+    {
+        $this->allowOnA();
+        $this->travel(1)->seconds();
+        $event = $this->addEvent((string) $this->annA->id, 'Parents evening');
+        $task = $this->addTask((string) $this->annA->id, 'Pay the school trip');
+        $this->syncFromB();
+
+        // The next run has read what to send. Before its message for each store leaves, Ann edits that
+        // store in the car, in the same second. The run moves its cursor past the item as it was read.
+        $this->duringSend = ['calendar', fn () => $this->edit('personal_events', $event, ['title' => 'Parents evening, 7 pm'])];
+        $this->syncFromB();
+        $this->assertNull($this->duringSend, 'The edit ran during the calendar message.');
+        $this->duringSend = ['tasks', fn () => $this->edit('personal_tasks', $task, ['title' => 'Pay the trip by Friday'])];
+        $this->syncFromB();
+        $this->assertNull($this->duringSend, 'The edit ran during the tasks message.');
+        $this->assertSame('Pay the school trip', DB::table('personal_tasks')->where('id', $task)->value('title'));
+
+        // The task edit waits; the event edit went with the tasks run, which read the calendar again.
+        $this->assertSame(['calendar' => 0, 'tasks' => 1], $this->waitingOnB());
+        $this->assertSame('Parents evening, 7 pm', DB::table('personal_events')->where('id', $event)->value('title'));
+        $this->syncFromB();
+        $this->assertSame('Pay the trip by Friday', DB::table('personal_tasks')->where('id', $task)->value('title'));
+        $this->assertSame(['calendar' => 0, 'tasks' => 0], $this->waitingOnB());
+    }
+
+    public function test_a_failed_send_keeps_the_items_waiting_and_the_next_run_sends_them(): void
+    {
+        $this->allowOnA();
+        $this->travel(1)->seconds();
+        $event = $this->addEvent((string) $this->annA->id, 'Parents evening');
+        $this->syncFromB();
+        // In the car: a change to the received event and a new task. Then home is out of reach.
+        $this->onB(fn () => $this->edit('personal_events', $event, ['notes' => 'Bring the form']));
+        $task = $this->onB(fn () => $this->addTask($this->annB, 'Buy tyres'));
+        $this->aDown = true;
+        $this->assertSame('Your other node did not answer. Nothing was lost. Try again when it is in reach.', $this->syncFromB());
+        $this->assertSame(['calendar' => 1, 'tasks' => 1], $this->waitingOnB());
+
+        $this->aDown = false;
+        $this->travel(5)->seconds();
+        $this->assertSame(2, $this->syncFromB()['sent']);
+        $this->assertSame('Bring the form', DB::table('personal_events')->where('id', $event)->value('notes'));
+        $this->assertSame('Buy tyres', DB::table('personal_tasks')->where('id', $task)->value('title'));
+        $this->assertSame(['calendar' => 0, 'tasks' => 0], $this->waitingOnB());
     }
 }

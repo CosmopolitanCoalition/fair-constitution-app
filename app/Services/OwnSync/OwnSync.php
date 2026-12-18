@@ -30,6 +30,13 @@ use Illuminate\Support\Str;
  *
  * Before a field is compared, a change made on this node since the last sync is first given its
  * own count on the clock, so a local change is never overwritten by an older one.
+ *
+ * Storing a received item gives it a new change time here. So each item the other node holds is
+ * recorded with its change time and the hash of its values, per other node (own_sync_held): after
+ * it is stored from that node, and after it is sent to that node. While both still match, the item
+ * is not sent to that node again and not counted as changed here. Any change here moves the time
+ * or the values, so it is sent. The cursors still pass an item only after the other node took the
+ * page, and a failed send records nothing.
  */
 class OwnSync
 {
@@ -51,6 +58,9 @@ class OwnSync
     private const DIRECTIONS = ['incoming', 'outgoing'];
 
     private ?string $self = null;
+
+    /** @var array<string, bool> per connection: true when own_sync_held exists */
+    private array $heldTable = [];
 
     public function __construct(
         private readonly OwnSyncStores $stores,
@@ -110,7 +120,8 @@ class OwnSync
                 $from[$side] = isset($cursors[$side][$store]) ? OwnSyncStores::backoff($cursors[$side][$store], self::OVERLAP_SECONDS) : null;
             }
             for ($round = 0; $round < self::MAX_ROUNDS; $round++) {
-                [$items, $next] = $this->outgoing($store, $owner, $from['mine']);
+                // An item the other node already holds as it is here is read but not sent.
+                [$items, $next, $full, $held] = $this->outgoing($store, $owner, $from['mine'], (string) $peer->server_id);
                 try {
                     $response = $this->client->post((string) $peer->url, self::WIRE_PATH, [
                         'link' => (string) $link->wire_id, 'store' => $store, 'items' => $items, 'ack' => $from['theirs'],
@@ -132,16 +143,22 @@ class OwnSync
                     $cursors['mine'][$store] = $next;
                 }
                 $total['sent'] += count($items);
+                // The other node holds each sent item as it was read. A change made here since the read
+                // differs from that record, so the next run sends it.
+                $this->noteHeld($store, $owner, (string) $peer->server_id, $held);
                 $back = is_array($answer['items'] ?? null) ? array_values(array_slice($answer['items'], 0, self::PAGE)) : [];
                 $merged = $this->merge($store, $owner, $back, (string) $peer->server_id, $this->peerName($peer));
                 $total['received'] += $merged['items'];
                 $total['conflicts'] += $merged['conflicts'];
-                if ($back !== [] && OwnSyncStores::isCursor($answer['cursor'] ?? null)) {
+                // The other node read items after its cursor, sent or not. With no "read" it is an older
+                // node that gives the cursor it was asked from, so only items move the cursor.
+                $read = $back !== [] || ($answer['read'] ?? false) === true;
+                if ($read && OwnSyncStores::isCursor($answer['cursor'] ?? null)) {
                     $from['theirs'] = (string) $answer['cursor'];
                     $cursors['theirs'][$store] = (string) $answer['cursor'];
                 }
                 $this->saveCursors($state->id, $cursors);
-                if (count($items) < self::PAGE && empty($answer['more'])) {
+                if (! $full && empty($answer['more'])) {
                     break;
                 }
             }
@@ -196,10 +213,11 @@ class OwnSync
 
         $merged = DB::transaction(fn () => $this->merge($store, $owner, $items, (string) $peer->server_id, $this->peerName($peer)));
         $this->peerRow($owner, $link);
-        [$back, $cursor] = $this->outgoing($store, $owner, is_string($ack) ? $ack : null);
+        // The items just stored from the other node are not sent back to it.
+        [$back, $cursor, $full] = $this->outgoing($store, $owner, is_string($ack) ? $ack : null, (string) $peer->server_id);
 
         return [200, ['state' => 'ok', 'merged' => $merged['items'], 'conflicts' => $merged['conflicts'], 'items' => $back,
-            'cursor' => $cursor ?? $ack, 'more' => count($back) >= self::PAGE]];
+            'cursor' => $cursor ?? $ack, 'read' => $cursor !== null, 'more' => $full]];
     }
 
     // ── The person's cards ───────────────────────────────────────────────────────────────────
@@ -264,6 +282,8 @@ class OwnSync
             $clock = FieldMerge::bump(FieldMerge::join($local['clock'], $remoteClock), $this->self());
             $this->stores->update($store, (string) $item->id, [$field => $value]);
             $this->saveField($store, $owner, (string) $item->id, $field, FieldMerge::hash($value), $clock);
+            // The choice is a change here. It goes to every other node, even one that sent this value.
+            $this->forgetHeld($store, (string) $item->id);
             // Every open card of this field closes: the chosen value has seen all of them.
             DB::table('own_sync_conflicts')->where('store', $store)->where('item_id', $item->id)->where('field', $field)->where('status', 'open')
                 ->update(['status' => 'closed', 'resolved_at' => now(), 'updated_at' => now()]);
@@ -342,6 +362,14 @@ class OwnSync
             if ($remote === []) {
                 continue;
             }
+            // The full item as the other node holds it, when every field came. Null when one is missing.
+            $sent = null;
+            if (count($remote) === count($fields)) {
+                $sent = [];
+                foreach (array_keys($fields) as $field) {
+                    $sent[$field] = $remote[$field]['value'];
+                }
+            }
 
             $row = $this->stores->find($store, $ownerId, $id);
             if ($row === null) {
@@ -353,6 +381,7 @@ class OwnSync
                     foreach ($remote as $field => $r) {
                         $this->saveField($store, $ownerId, $id, $field, $r['hash'], $r['clock']);
                     }
+                    $this->noteReceived($store, $ownerId, $id, $fromServer, $sent);
                     $this->feed($ownerId, $store, $id, 'added');
                     $changed++;
                 }
@@ -361,9 +390,14 @@ class OwnSync
             }
 
             $take = [];
+            // True while every field here ends with the value and the clock of the other node.
+            $same = $sent !== null;
             foreach ($remote as $field => $r) {
                 $local = $this->localField($store, $ownerId, $row, $field);
                 $decision = FieldMerge::decide($local, $r);
+                if (! in_array($decision['action'], [FieldMerge::TAKE, FieldMerge::AGREE], true) || $decision['clock'] !== $r['clock']) {
+                    $same = false;
+                }
                 switch ($decision['action']) {
                     case FieldMerge::TAKE:
                         $take[$field] = $r['value'];
@@ -393,8 +427,12 @@ class OwnSync
             }
             if ($take !== []) {
                 $this->stores->update($store, $id, $take);
+                $this->noteReceived($store, $ownerId, $id, $fromServer, $same ? $sent : null);
                 $this->feed($ownerId, $store, $id, 'changed');
                 $changed++;
+            } elseif (! $same) {
+                // This node holds something the other node does not have. The item must go to it.
+                $this->noteReceived($store, $ownerId, $id, $fromServer, null);
             }
         }
 
@@ -402,30 +440,161 @@ class OwnSync
     }
 
     /**
-     * The items of the person changed after the cursor, with each field's value and clock.
-     * A field changed on this node since its clock was written gets one more count first.
-     *
-     * @return array{0: list<array<string, mixed>>, 1: ?string}  the items, and the cursor after the last one
+     * After a received item is stored: records the item as the other node holds it, so it is not
+     * sent back to that node and not counted as changed here. The record is read from the stored
+     * row and kept only when the row equals the values the other node sent. A change the person
+     * made here at the same time makes the two differ, so that change is still sent. $sent null
+     * means this node holds something the other node does not have, and any record is removed.
      */
-    public function outgoing(string $store, string $ownerId, ?string $cursor): array
+    private function noteReceived(string $store, string $ownerId, string $itemId, string $fromServer, ?array $sent): void
+    {
+        if (! Str::isUuid($fromServer) || ! $this->heldReady()) {
+            return;
+        }
+        $row = $sent !== null ? $this->stores->find($store, $ownerId, $itemId) : null;
+        $hash = $row !== null ? $this->itemHash($store, $row) : null;
+        if ($row === null || ! hash_equals(FieldMerge::hash($sent), (string) $hash)) {
+            DB::table('own_sync_held')->where(['store' => $store, 'item_id' => $itemId, 'peer_server_id' => strtolower($fromServer)])->delete();
+
+            return;
+        }
+        $this->saveHeld($store, $ownerId, $itemId, $fromServer, (string) OwnSyncStores::normal('time', $row->updated_at), (string) $hash);
+    }
+
+    /**
+     * After the other node took a page: records each sent item as it was read before the send.
+     * The record is never read again from the row, so a change made during the send is not hidden.
+     *
+     * @param  list<array{id: string, at: string, hash: string}>  $held
+     */
+    private function noteHeld(string $store, string $ownerId, string $peer, array $held): void
+    {
+        if (! Str::isUuid($peer) || ! $this->heldReady()) {
+            return;
+        }
+        foreach ($held as $h) {
+            $this->saveHeld($store, $ownerId, $h['id'], $peer, $h['at'], $h['hash']);
+        }
+    }
+
+    private function saveHeld(string $store, string $ownerId, string $itemId, string $peer, string $at, string $hash): void
+    {
+        $key = ['store' => $store, 'item_id' => $itemId, 'peer_server_id' => strtolower($peer)];
+        $values = ['owner_user_id' => $ownerId, 'item_changed_at' => $at, 'hash' => $hash, 'updated_at' => now()];
+        if (DB::table('own_sync_held')->where($key)->update($values) === 0) {
+            DB::table('own_sync_held')->insert($values + $key + ['id' => (string) Str::uuid(), 'created_at' => now()]);
+        }
+    }
+
+    /** Removes the records of one item for every other node: the item changed here. */
+    private function forgetHeld(string $store, string $itemId): void
+    {
+        if ($this->heldReady()) {
+            DB::table('own_sync_held')->where('store', $store)->where('item_id', $itemId)->delete();
+        }
+    }
+
+    /**
+     * The rows that the other node does not hold yet. A row whose change time and values are still
+     * those recorded for that node (when it was received from there or sent there) is left out.
+     *
+     * @param  list<object>  $rows
+     * @return list<object>
+     */
+    private function notHeldBy(string $store, array $rows, ?string $peer): array
+    {
+        if ($rows === [] || $peer === null || ! Str::isUuid($peer) || ! $this->heldReady()) {
+            return $rows;
+        }
+        $kept = DB::table('own_sync_held')->where('store', $store)->where('peer_server_id', strtolower($peer))
+            ->whereIn('item_id', array_map(fn ($r) => (string) $r->id, $rows))->get(['item_id', 'item_changed_at', 'hash'])
+            ->keyBy(fn ($k) => strtolower((string) $k->item_id));
+
+        return array_values(array_filter($rows, function ($row) use ($kept, $store) {
+            $k = $kept->get(strtolower((string) $row->id));
+
+            return $k === null || (string) $k->item_changed_at !== (string) OwnSyncStores::normal('time', $row->updated_at)
+                || ! hash_equals((string) $k->hash, $this->itemHash($store, $row));
+        }));
+    }
+
+    /**
+     * The rows after the cursor that the other node does not hold yet.
+     *
+     * @return array{0: list<object>, 1: ?string, 2: bool}  the rows, the cursor after the last row read, and true when the page was full
+     */
+    private function pending(string $store, string $ownerId, ?string $cursor, ?string $peer): array
+    {
+        $rows = $this->stores->after($store, $ownerId, $cursor, self::PAGE);
+        $next = $rows === [] ? null : OwnSyncStores::cursorOf($rows[count($rows) - 1]);
+
+        return [$this->notHeldBy($store, $rows, $peer), $next, count($rows) >= self::PAGE];
+    }
+
+    /**
+     * How many items wait to be sent to the other node, by the same rule as a run: read from a
+     * little before the saved cursor, less the items that node holds as they are here. At most
+     * $limit + 1, so the page can show "more than". Reads only.
+     */
+    public function waiting(string $store, string $ownerId, ?string $saved, ?string $peer, int $limit): int
     {
         if (! $this->stores->has($store)) {
-            return [[], null];
+            return 0;
         }
-        $rows = $this->stores->after($store, $ownerId, $cursor, self::PAGE);
+        $cursor = OwnSyncStores::isCursor($saved) ? OwnSyncStores::backoff((string) $saved, self::OVERLAP_SECONDS) : null;
+        $count = 0;
+        for ($page = 0; $page < self::MAX_ROUNDS; $page++) {
+            [$rows, $next, $full] = $this->pending($store, $ownerId, $cursor, $peer);
+            $count += count($rows);
+            if ($count > $limit || ! $full || $next === null) {
+                break;
+            }
+            $cursor = $next;
+        }
+
+        return min($count, $limit + 1);
+    }
+
+    private function itemHash(string $store, object $row): string
+    {
+        return FieldMerge::hash($this->stores->values($store, $row));
+    }
+
+    private function heldReady(): bool
+    {
+        return $this->heldTable[DB::getDefaultConnection()] ??= Schema::hasTable('own_sync_held');
+    }
+
+    /**
+     * The items of the person changed after the cursor, with each field's value and clock.
+     * A field changed on this node since its clock was written gets one more count first.
+     * With $peer, an item that node already holds as it is here is read but not sent.
+     *
+     * The fourth part is each item as it was read (id, change time, hash), for noteHeld after a send.
+     *
+     * @return array{0: list<array<string, mixed>>, 1: ?string, 2: bool, 3: list<array{id: string, at: string, hash: string}>}  the items, the cursor after the last item read, true when more may follow, and the items as read
+     */
+    public function outgoing(string $store, string $ownerId, ?string $cursor, ?string $peer = null): array
+    {
+        if (! $this->stores->has($store)) {
+            return [[], null, false, []];
+        }
+        [$rows, $next, $full] = $this->pending($store, $ownerId, $cursor, $peer);
         $items = [];
-        $next = null;
+        $held = [];
         foreach ($rows as $row) {
             $fields = [];
+            $values = [];
             foreach (array_keys(OwnSyncStores::STORES[$store]['fields']) as $field) {
                 $local = $this->localField($store, $ownerId, $row, $field);
                 $fields[$field] = ['v' => $local['value'], 'c' => $local['clock']];
+                $values[$field] = $local['value'];
             }
             $items[] = ['id' => (string) $row->id, 'fields' => $fields];
-            $next = OwnSyncStores::cursorOf($row);
+            $held[] = ['id' => (string) $row->id, 'at' => (string) OwnSyncStores::normal('time', $row->updated_at), 'hash' => FieldMerge::hash($values)];
         }
 
-        return [$items, $next];
+        return [$items, $next, $full, $held];
     }
 
     /**
