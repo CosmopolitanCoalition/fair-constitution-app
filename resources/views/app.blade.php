@@ -17,6 +17,10 @@
     // first paint already has the right colours. "Follow the device" and a guest write nothing:
     // the style sheet then reads what the device asks for.
     $themeStamp = \App\Support\ThemeChoice::stamp(data_get($page ?? [], 'props.theme'));
+    // Lane A0: contrast, colour scheme and text size go on the root the same way (App\Support\Appearance).
+    // The theme stays the one above, so the root and the browser-bar colour agree.
+    $lookAttributes = \App\Support\Appearance::rootAttributes(data_get($page ?? [], 'props.appearance'));
+    unset($lookAttributes['data-theme']);
     // The colour of the browser bar around the page, one per theme. resources/js/lib/theme.js holds the same two values.
     $themeBar = ['dark' => '#101827', 'light' => '#f7f3f7'];
 
@@ -29,13 +33,37 @@
         $preloadFonts = [];
     }
 @endphp
-<html lang="{{ $locale }}" dir="{{ $dir }}"@if ($themeStamp) data-theme="{{ $themeStamp }}"@endif>
+<html lang="{{ $locale }}" dir="{{ $dir }}"@if ($themeStamp) data-theme="{{ $themeStamp }}"@endif @foreach ($lookAttributes as $name => $value) {{ $name }}="{{ $value }}"@endforeach>
     <head>
         <meta charset="utf-8" />
         {{-- No maximum-scale: disabling pinch-zoom fails WCAG 2.1 AA 1.4.4
              (axe meta-viewport). The viewer must be able to zoom the page. --}}
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="csrf-token" content="{{ csrf_token() }}" />
+        {{-- Lane A0: before the first paint, the look this browser keeps (resources/js/composables/useAppearance.js,
+             key cga.appearance) applies to every field the person did not choose on the server, and the screen
+             class this device keeps (key cga.deviceMode) goes on the root. A shared display keeps no look of its own.
+             The same rules are in useAppearance.js (resolveAppearance, screenClassOf). --}}
+        <script>
+            (function () {
+                try {
+                    var d = document.documentElement, s = window.localStorage;
+                    var lists = { theme: ['light', 'dark', 'device'], contrast: ['normal', 'high'], scheme: ['standard', 'blue-orange', 'magenta-teal', 'shades'], text: ['normal', 'large', 'largest'] };
+                    if (d.getAttribute('data-appearance-display') !== 'true') {
+                        var kept = JSON.parse(s.getItem('cga.appearance') || 'null') || {};
+                        var chosen = (d.getAttribute('data-appearance-chosen') || '').split(' ');
+                        for (var f in lists) {
+                            if (chosen.indexOf(f) !== -1 || lists[f].indexOf(kept[f]) === -1) continue;
+                            if (f === 'theme') { if (kept.theme === 'device') d.removeAttribute('data-theme'); else d.setAttribute('data-theme', kept.theme); }
+                            else d.setAttribute('data-' + f, kept[f]);
+                        }
+                    }
+                    var mode = s.getItem('cga.deviceMode');
+                    var screen = { phone: 'touch', tablet: 'touch', car: 'touch', desktop: 'monitor', tv: 'tv' }[mode];
+                    if (screen) { d.setAttribute('data-device', mode); d.setAttribute('data-screen', screen); }
+                } catch (e) { /* storage is closed: the server values stay */ }
+            })();
+        </script>
         {{-- One tag per device setting. A chosen theme writes its colour in both. --}}
         <meta name="theme-color" data-theme-bar="dark" media="(prefers-color-scheme: dark)" content="{{ $themeBar[$themeStamp ?? 'dark'] }}" />
         <meta name="theme-color" data-theme-bar="light" media="(prefers-color-scheme: light)" content="{{ $themeBar[$themeStamp ?? 'light'] }}" />

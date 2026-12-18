@@ -17,6 +17,19 @@ import { computed, readonly, ref } from 'vue';
 export const DEVICE_MODES = ['phone', 'tablet', 'desktop', 'tv', 'car'];
 export const DEVICE_MODE_KEY = 'cga.deviceMode';
 
+/**
+ * Lane A0: the three screen classes the design names. Each device mode belongs to one class:
+ * phone, tablet and car are touch, desktop is monitor, tv is tv. The class is stamped on the
+ * root as `data-screen` beside `data-device`, so a rule that cares only for the class reads one value.
+ */
+export const SCREEN_CLASSES = ['touch', 'monitor', 'tv'];
+const MODE_SCREEN = { phone: 'touch', tablet: 'touch', car: 'touch', desktop: 'monitor', tv: 'tv' };
+
+/** The screen class of a device mode. An unknown mode is a monitor. */
+export function screenClassOf(value) {
+    return MODE_SCREEN[value] || 'monitor';
+}
+
 const TV_AGENT = /\b(smart-?tv|tizen|web0s|webos|aft[a-z]|crkey|bravia|android tv|googletv|hbbtv|roku|appletv|viera|netcast)\b/i;
 const CAR_AGENT = /\b(android automotive|qtcarbrowser|carplay|automotive)\b/i;
 
@@ -28,7 +41,8 @@ export function detectDeviceMode(facts = {}) {
     const width = Number(facts.width) || 0;
     const agent = String(facts.agent || '');
     if (facts.car || CAR_AGENT.test(agent)) return 'car';
-    if (TV_AGENT.test(agent)) return 'tv';
+    // A paired display marked as a TV (the kiosk session), or a television browser.
+    if (facts.tv || TV_AGENT.test(agent)) return 'tv';
     // A large screen with no pointer that can hover and no touch is driven by a remote.
     if (width >= 1280 && facts.fine === false && facts.coarse === false) return 'tv';
     if (width > 0 && width < 600) return 'phone';
@@ -39,6 +53,8 @@ export function detectDeviceMode(facts = {}) {
 const detected = ref('desktop');
 const chosen = ref(null);
 const carSession = ref(false);
+/* Lane A0: a paired display marked as a TV. It is a detection fact: a choice made by hand on the device still wins. */
+const tvDisplay = ref(false);
 /* The setup rehearsal layout picker (W-0769, design R4). It lasts for this page only and is never
  * written to storage, so the person's real choice on this device stays as it was. */
 const override = ref(null);
@@ -55,11 +71,14 @@ function readFacts() {
         hover: match('(any-hover: hover)'),
         agent: window.navigator?.userAgent || '',
         car: carSession.value,
+        tv: tvDisplay.value,
     };
 }
 
 function stamp() {
-    if (typeof document !== 'undefined') document.documentElement.dataset.device = mode.value;
+    if (typeof document === 'undefined') return;
+    document.documentElement.dataset.device = mode.value;
+    document.documentElement.dataset.screen = screenClassOf(mode.value);
 }
 
 function refresh() {
@@ -99,6 +118,12 @@ export function ensureDeviceMode() {
     if (!started) startDeviceMode();
 }
 
+/** Lane A0: mark this screen as a paired TV display (true) or not. Detection runs again at once. */
+export function setTvDisplay(on) {
+    tvDisplay.value = !!on;
+    if (started) refresh();
+}
+
 /** Set the mode by hand on this device. `null` returns to the detected mode. */
 export function setDeviceMode(value) {
     chosen.value = DEVICE_MODES.includes(value) ? value : null;
@@ -121,6 +146,8 @@ export function setDeviceModeOverride(value) {
 export function useDeviceMode() {
     return {
         mode: readonly(mode),
+        /** Lane A0: touch, monitor or tv. */
+        screenClass: computed(() => screenClassOf(mode.value)),
         detected: readonly(detected),
         chosen: readonly(chosen),
         /** True on a screen paired with the car layout. The choice by hand does not apply there. */

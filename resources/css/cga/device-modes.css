@@ -45,9 +45,10 @@
   --ui-scale: 1.25;
 }
 
-/* The scale moves the root text size. Every rem size on the page follows it. */
+/* The scale moves the root text size. Every rem size on the page follows it.
+   The person's text size (--text-scale, cga/appearance.css) multiplies it. */
 html[data-device] {
-  font-size: calc(100% * var(--ui-scale));
+  font-size: calc(100% * var(--ui-scale) * var(--text-scale, 1));
 }
 
 /* --------------------------------------------- 2. SHARED CLASSES USE THE TARGET

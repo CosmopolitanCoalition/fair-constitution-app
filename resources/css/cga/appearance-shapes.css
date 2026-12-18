@@ -1,0 +1,41 @@
+/* ==========================================================================
+   cga/appearance-shapes.css - lane A0: rules that read the appearance attributes.
+   Tokens are in cga/appearance.css. Colours come from tokens only.
+
+   1. Shades and shapes (data-scheme="shades"): every state also shows a shape,
+      so no state is told by colour alone. The shared state components get a
+      mark before their word and a border style of their own:
+        done / live / passed  ✓  solid edge
+        waiting / warning     !  dashed edge
+        danger / refused      ✕  double edge
+        information / vote    i  dotted edge
+      A badge that already draws its own icon keeps it and gets no second mark.
+      The mark is decoration: its spoken text is empty, the word carries it.
+   2. The focus ring: one rule, sized by the screen class tokens.
+   ========================================================================== */
+
+/* 1. Shades and shapes */
+:root[data-scheme='shades'] :where(.badge--success, .pill--live, .pill--pass):not(:has(svg))::before { content: "✓"; content: "✓" / ""; font-weight: var(--weight-bold); }
+:root[data-scheme='shades'] :where(.badge--warning, .pill--wait):not(:has(svg))::before { content: "!"; content: "!" / ""; font-weight: var(--weight-bold); }
+:root[data-scheme='shades'] :where(.badge--danger):not(:has(svg))::before { content: "✕"; content: "✕" / ""; font-weight: var(--weight-bold); }
+:root[data-scheme='shades'] :where(.badge--info, .pill--vote):not(:has(svg))::before { content: "i"; content: "i" / ""; font-weight: var(--weight-bold); font-style: italic; }
+
+:root[data-scheme='shades'] :where(.badge--success, .pill--live, .pill--pass, .settings-pill--ok) { border-style: solid; border-width: 2px; }
+:root[data-scheme='shades'] :where(.badge--warning, .pill--wait, .settings-pill--warn) { border-style: dashed; border-width: 2px; }
+:root[data-scheme='shades'] :where(.badge--danger) { border-style: double; border-width: 3px; }
+:root[data-scheme='shades'] :where(.badge--info, .pill--vote) { border-style: dotted; border-width: 2px; }
+
+/* A chosen option in a group of choices: a thicker edge beside its check mark. */
+:root[data-scheme='shades'] :where([role='radio'][aria-checked='true'], [aria-pressed='true']) { border-width: 3px; }
+
+/* 2. The focus ring. The shared rule (components.css) draws --ring-focus; the
+      screen class sets its width (cga/appearance.css). A TV adds an outline
+      seen from three metres; high contrast adds an outline on every class. */
+:root[data-screen='tv'] :focus-visible {
+  outline: var(--focus-ring-width) solid var(--gov-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+:root[data-contrast='high'] :focus-visible {
+  outline: var(--focus-ring-width) solid var(--gov-focus);
+  outline-offset: var(--focus-ring-offset);
+}

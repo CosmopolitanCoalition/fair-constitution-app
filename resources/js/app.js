@@ -9,7 +9,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import DeviceShell from '@/Layouts/DeviceShell.vue';
 import NavigationProgress from '@/Components/Shell/NavigationProgress.vue';
 import { i18n, loadLocale } from '@/i18n/index.js';
-import { applyTheme } from '@/lib/theme.js';
+import { startAppearance, syncAppearance } from '@/composables/useAppearance.js';
 
 /* The catalogs are fetched, not bundled (see i18n/index.js). Load English (the
    fallback) and the page's locale BEFORE the first paint so a French reader
@@ -64,12 +64,14 @@ createInertiaApp({
             .use(i18n)
             .mount(el);
 
-        /* The theme (W-0583). The server wrote the person's choice on the root
-           element before the first paint. This keeps it right after that: a page
-           change carries the `theme` prop again, so sign-in, sign-out and a
-           choice made on another device show with no reload. */
-        applyTheme(props.initialPage?.props?.theme);
-        router.on('success', (event) => applyTheme(event.detail.page?.props?.theme));
+        /* How the app looks (W-0583 theme, lane A0 contrast, colour scheme, text size,
+           screen class). The server wrote the values on the root element before the
+           first paint, and the inline script in app.blade.php added the copy this
+           browser keeps. This keeps them right after that: a page change carries the
+           `appearance` prop again, so sign-in, sign-out and a choice made on another
+           device show with no reload. It also starts the device mode and TV focus. */
+        startAppearance(props.initialPage?.props);
+        router.on('success', (event) => syncAppearance(event.detail.page?.props));
 
         document.getElementById('initial-page-loading')?.remove();
         // The phone app (W-0548): the badge, a tapped notification and sign-out. The signed-in person is read from the page each time.
