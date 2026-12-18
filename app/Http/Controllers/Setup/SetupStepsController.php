@@ -57,6 +57,8 @@ class SetupStepsController extends Controller
             'personal_done' => $personal,
             'community_done' => $community,
             'continue' => $card['continue'],
+            // Lane F2: the one count of setup progress, the box half and the person half.
+            'progress' => $card['progress'],
             'stages' => $card['stages'],
         ]);
     }

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { compileScript, parse } from '@vue/compiler-sfc';
-import { BAR_HREF, MARK_URL, STEPS_URL, barShows, quietPage, stepState } from '../../resources/js/lib/finishStartedBar.js';
+import { BAR_HREF, DISMISS_PREFIX, MARK_URL, NOTICE_SPACE, STEPS_URL, barShows, dismissed, noticeShows, quietPage, rememberDismissed, stepState } from '../../resources/js/lib/finishStartedBar.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
@@ -56,6 +56,39 @@ test('the bar rules: open until S1.5 is done or skipped, never on a setup page',
     }
     assert.equal(quietPage('/setupx'), false);
     assert.equal(quietPage('/workspace?x=1'), false);
+});
+
+test('lane F2: the notice shows in the Me space only, and Not now is kept per person on the device', () => {
+    assert.equal(NOTICE_SPACE, 'me');
+    assert.equal(noticeShows(answer('not_started'), '/workspace', 'me', false), true);
+    for (const space of ['household', 'organizations', 'community', 'box']) {
+        assert.equal(noticeShows(answer('not_started'), '/workspace', space, false), false, space);
+    }
+    assert.equal(noticeShows(answer('not_started'), '/workspace', 'me', true), false, 'dismissed');
+    assert.equal(noticeShows(answer('done'), '/workspace', 'me', false), false);
+    const kept = new Map();
+    const storage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
+    assert.equal(dismissed('ann', storage), false);
+    rememberDismissed('ann', storage);
+    assert.equal(kept.get(DISMISS_PREFIX + 'ann'), '1');
+    assert.equal(dismissed('ann', storage), true);
+    assert.equal(dismissed('bo', storage), false, 'another person is asked as before');
+    assert.equal(dismissed('', storage), false);
+    // A closed store never throws.
+    const closed = { getItem() { throw new Error('closed'); }, setItem() { throw new Error('closed'); } };
+    assert.equal(dismissed('ann', closed), false);
+    rememberDismissed('ann', closed);
+});
+
+test('lane F2: the bar is a small notice of the frame slot, not a full row', () => {
+    const bar = read(BAR);
+    assert.match(bar, /class="frame-notice frame-notice--small"/);
+    assert.doesNotMatch(bar, /finish-started-bar/);
+    assert.match(bar, /rememberDismissed\(person\)/);
+    const shell = read('resources/js/Layouts/AppShellV2.vue');
+    assert.match(shell, /<FinishStartedBar v-if="user" :url="page\.url" :person="String\(user\.id\)" :space="spaceId" \/>/);
+    const css = read('resources/css/cga/frame.css');
+    assert.match(css, /\.frame-notice--small \{/);
 });
 
 test('the files compile and every key is in the English catalogue', () => {
@@ -149,7 +182,7 @@ test('the bar shows on an invite destination while S1.5 is open', async () => {
         assert.equal(fetches.length, 1);
         assert.equal(fetches[0][0], '/api/setup/steps');
         const text = textOf(rootEl);
-        assert.match(text, /c_setuppersonal\.bar_title/);
+        assert.match(text, /c_frame\.setup_you_name/);
         const link = (function find(el) { return el.tag === 'a' ? el : el.children.map(find).find(Boolean); })(rootEl);
         assert.equal(link?.props.href, '/setup/walk/S1.5');
     } finally {
@@ -160,7 +193,7 @@ test('the bar shows on an invite destination while S1.5 is open', async () => {
 test('the bar stays hidden when S1.5 is done', async () => {
     const { rootEl, app } = await mountBar('done', '/households/abc');
     try {
-        assert.doesNotMatch(textOf(rootEl), /bar_title/);
+        assert.doesNotMatch(textOf(rootEl), /setup_you_name/);
     } finally {
         app.unmount();
     }
@@ -170,7 +203,7 @@ test('the bar stays hidden on the step page itself and asks nothing there', asyn
     const { rootEl, app, fetches } = await mountBar('not_started', '/setup/walk/S1.5');
     try {
         assert.equal(fetches.length, 0);
-        assert.doesNotMatch(textOf(rootEl), /bar_title/);
+        assert.doesNotMatch(textOf(rootEl), /setup_you_name/);
     } finally {
         app.unmount();
     }
@@ -217,9 +250,12 @@ async function mountBarFor(states, url) {
 const findAll = (el, pred) => [...(pred(el) ? [el] : []), ...el.children.flatMap((c) => findAll(c, pred))];
 
 test('the bar memo belongs to one person: Not now closes it for that person only', async () => {
+    // Lane F2: a device store, so 'Not now' is kept per person on this device.
+    const kept = new Map();
+    globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
     const { rootEl, app, fetches, marks, person, settle } = await mountBarFor({ ann: 'not_started', bo: 'not_started' }, '/households/abc');
     try {
-        assert.match(textOf(rootEl), /bar_title/);
+        assert.match(textOf(rootEl), /setup_you_name/);
         const notNow = findAll(rootEl, (el) => el.tag === 'button' && /bar_not_now/.test(textOf(el)))[0];
         assert.ok(notNow, 'the Not now button');
         await notNow.props.onClick();
@@ -227,20 +263,24 @@ test('the bar memo belongs to one person: Not now closes it for that person only
         assert.equal(marks.length, 1);
         assert.equal(marks[0][0], '/api/setup/steps/S1.5/state');
         assert.equal(JSON.parse(marks[0][1].body).state, 'skipped');
-        assert.doesNotMatch(textOf(rootEl), /bar_title/, 'closed for Ann');
+        assert.doesNotMatch(textOf(rootEl), /setup_you_name/, 'closed for Ann');
 
         // Another person signs in on the same screen: the memo of Ann is not used.
         person.value = 'bo';
         await settle();
         assert.equal(fetches.at(-1)[2], 'bo', 'the steps are read again for Bo');
-        assert.match(textOf(rootEl), /bar_title/, 'open for Bo');
+        assert.match(textOf(rootEl), /setup_you_name/, 'open for Bo');
 
-        // Ann again: her memo was started again, so the steps are read again for her.
+        // Ann again: her 'Not now' is kept on this device, so nothing is asked and nothing shows.
+        const before = fetches.length;
         person.value = 'ann';
         await settle();
-        assert.equal(fetches.at(-1)[2], 'ann');
+        assert.equal(fetches.length, before, 'no read for Ann');
+        assert.doesNotMatch(textOf(rootEl), /setup_you_name/, 'still closed for Ann');
+        assert.equal(kept.get('cga.notice.aboutYou.ann'), '1');
     } finally {
         app.unmount();
+        delete globalThis.localStorage;
     }
 });
 

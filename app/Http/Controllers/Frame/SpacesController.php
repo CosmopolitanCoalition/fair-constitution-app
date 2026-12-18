@@ -11,7 +11,9 @@ use App\Services\Credentials\AssetOwners;
 use App\Services\Frame\AccountsAndKeys;
 use App\Services\Node\NodeKits;
 use App\Services\Notifier\Notifier;
+use App\Services\Setup\SetupProgress;
 use App\Support\DisplaySession;
+use App\Support\SetupContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -143,7 +145,10 @@ class SpacesController extends Controller
 
         return Inertia::render('Frame/BoxHome', [
             'is_owner' => $owner,
-            'box' => ['name' => $settings?->instance_name ?: config('app.name'), 'setup_complete' => (bool) ($settings?->setup_completed_at ?? false)],
+            'box' => ['name' => $settings?->instance_name ?: config('app.name')],
+            // Lane F2: the box setup count from the one owner of setup progress (SetupProgress), the
+            // same count the Finish setting up card shows. Only the owner sees the box steps.
+            'setup' => $owner ? rescue(fn () => app(SetupProgress::class)->progress(SetupContext::real($request), $request->user())['box'] ?? null, null, false) : null,
             'storage' => $free !== false && $total ? ['free' => (int) $free, 'total' => (int) $total] : null,
             'people' => ['count' => $people, 'list' => $peopleList],
             'peers' => $peers,

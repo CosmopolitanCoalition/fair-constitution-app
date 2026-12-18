@@ -54,6 +54,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); window.rem
 </script>
 
 <template>
+    <Teleport defer to="#frame-mode-slot">
     <div v-if="mode" class="amd" :class="{ dict: mode.dictation }">
         <button type="button" class="amd-chip" :aria-expanded="open" :aria-label="t('c_personal.amd_chip_label', { name: mode.name })" @click="open = !open">
             {{ mode.dictation ? t('c_personal.amd_dictating') : mode.name }}
@@ -71,10 +72,12 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); window.rem
             <button type="button" @click="kept = ''">{{ t('c_personal.amd_clear') }}</button>
         </p>
     </div>
+    </Teleport>
 </template>
 
 <style scoped>
-.amd { position: fixed; z-index: 89; inset-inline-start: 1rem; bottom: 1rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; max-width: min(30rem, 90vw); }
+.amd { display: flex; flex-direction: column; align-items: stretch; gap: 0.4rem; margin-block: 0.25rem; }
+.amd-chip { inline-size: 100%; text-align: start; }
 .amd button { min-height: 2.6rem; padding: 0.3rem 0.9rem; border-radius: 0.75rem; border: 1px solid var(--gov-border, currentColor); background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); font: inherit; cursor: pointer; }
 .amd button:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 2px; }
 .amd.dict .amd-chip { outline: 2px dashed var(--gov-focus, Highlight); outline-offset: 2px; }

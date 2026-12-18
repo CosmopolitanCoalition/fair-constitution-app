@@ -13,7 +13,7 @@ onMounted(() => btn.value?.focus())
 
 <template>
     <div class="fs-tap" role="dialog" aria-modal="true" aria-labelledby="fs-tap-word" @click.self="props.flow.begin()">
-        <StatecraftLogo :ring="2" />
+        <StatecraftLogo />
         <p id="fs-tap-word" class="word">{{ t('c_firststart.brand') }}</p>
         <button ref="btn" type="button" class="fs-btn fs-btn--primary" @click="props.flow.begin()">{{ t('c_firststart.tap_begin') }}</button>
         <p class="small">{{ props.flow.sound.all ? t('c_firststart.tap_note') : t('c_firststart.tap_note_silent') }}</p>

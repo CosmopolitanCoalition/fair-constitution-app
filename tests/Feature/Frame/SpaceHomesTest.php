@@ -157,7 +157,10 @@ class SpaceHomesTest extends TestCase
             $this->actingAs($who)->get('/spaces/community')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Frame/CommunityHome', false)
                 ->has('places')->has('offices')->has('elections'));
             $this->actingAs($who)->get('/spaces/box')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Frame/BoxHome', false)
-                ->where('is_owner', (bool) $who->is_operator)->has('box')->has('people'));
+                ->where('is_owner', (bool) $who->is_operator)->has('box')->has('people')
+                // Lane F2: the box setup count comes from SetupProgress, the one owner; the old stamp flag is gone.
+                ->missing('box.setup_complete')
+                ->where('setup', fn ($setup) => $who->is_operator ? ($setup === null || collect($setup)->has(['closed', 'total', 'done'])) : $setup === null));
             $this->actingAs($who)->get('/spaces/box/setup')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Frame/BoxSetup', false));
         }
     }

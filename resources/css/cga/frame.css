@@ -18,9 +18,13 @@
   --sp-box: var(--cc-gray-600);
   --frame-target: var(--target-min, 2.75rem);
   --frame-rail-w: 15rem;
+  /* Lane F2: the room the fixed parts of the frame take, so floating parts and windows start
+     under the header and end above the touch bar (Shell/DockHost, the floating indicators). */
+  --frame-head-h: calc(var(--frame-target) + var(--space-2) + 1.25rem);
+  --frame-foot-h: 0rem;
 }
-[data-screen="touch"] { --frame-target: 3rem; }
-[data-screen="tv"] { --frame-target: 3.5rem; }
+[data-screen="touch"] { --frame-target: 3rem; --frame-foot-h: calc(var(--frame-target) * 1.5 + 0.5rem + env(safe-area-inset-bottom, 0px)); }
+[data-screen="tv"] { --frame-target: 3.5rem; --frame-head-h: calc(var(--frame-target) * 2 + 4rem); }
 
 .sp-me { --sp: var(--sp-me); }
 .sp-household { --sp: var(--sp-household); }
@@ -39,6 +43,14 @@
 /* ---------------------------------------------------------------- 1. HEADER */
 .frame-head .hdr-row { gap: var(--space-3); flex-wrap: nowrap; min-block-size: calc(var(--frame-target) + var(--space-2)); }
 .frame-head .wordmark { font-size: var(--text-sm); white-space: nowrap; display: inline-flex; align-items: center; gap: var(--space-2); }
+/* Lane F2: the brand is the logo and the box name. It gives way first: the box name truncates and
+   hides on a narrow header, so the space and page title keep their room. The name of a paired
+   screen is in the person menu. */
+.frame-head .wordmark { flex: 0 100 auto; min-inline-size: 2rem; overflow: hidden; }
+.frame-boxname { overflow: hidden; text-overflow: ellipsis; max-inline-size: 12rem; }
+.frame-head .frame-crumb { flex: 1 1 auto; }
+.frame-paired { margin-block: 0 var(--space-2); overflow-wrap: anywhere; }
+@media (max-width: 75rem) { .frame-boxname { display: none; } }
 
 /* The brand mark (Components/Brand/StatecraftLogo.vue): the design's emblem with the real logo inside. */
 .brand-logo { display: inline-block; flex: none; block-size: 2rem; inline-size: 2rem; }
@@ -103,8 +115,13 @@
   .frame-head .wordmark > span:not(.brand-logo), .frame-pname, .frame-head .cmdbar-lbl { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .frame-person { padding: .2rem; }
   .frame-space-name { display: none; }
+  /* Lane F2: on a phone the header keeps the page title. Messages and Accounts and keys are in the
+     person menu; the logo gives way to the back button. */
+  .frame-messages, .frame-keys, .frame-back ~ .wordmark { display: none; }
+  .frame-head .hdr-row { gap: var(--space-2); }
 }
-[data-screen="touch"] .frame-head .wordmark > span:not(.brand-logo) { display: none; }
+[data-screen="touch"] .frame-head .wordmark > span:not(.brand-logo),
+[data-screen="tv"] .frame-head .wordmark > .frame-boxname { display: none; }
 
 /* --------------------------------------------------------- 2. THE NAVIGATION
    SpaceNav (.frame-spaces) owns its place in every form. The shell dock of
@@ -218,6 +235,20 @@
   background: color-mix(in oklch, var(--status-warning) 16%, var(--gov-surface)); color: var(--status-warning-fg);
 }
 .frame-notice p { margin: 0; flex: 1; min-inline-size: 14rem; }
+/* Lane F2: the slot is a thin row, empty when no notice shows. A small notice is one line. */
+.frame-notice-slot:not(:has(> :not(:empty))) { display: none; }
+.frame-notice--small { padding: .3rem .4rem .3rem var(--space-3); gap: var(--space-2); font-size: var(--text-sm); }
+.frame-notice--small p { min-inline-size: 10rem; }
+.frame-notice--small .btn { min-block-size: 2.25rem; }
+
+/* Lane F2: the person menu holds the mode of a shared display (Jarvis/ModeChip). */
+.frame-mode-slot:empty { display: none; }
+
+/* Lane F2: the parts that float while something runs (the voice loop, the timers, music, a call)
+   read these two values, so they stand clear of the rail on a monitor and above the bar on a touch
+   screen. Their own rules are scoped in their components (unlayered), so they read the values. */
+.app-shell--frame { --shell-rail-w: var(--frame-rail-w); }
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell.app-shell--v2.app-shell--frame { --shell-rail-w: 0rem; --cmdbar-h: var(--frame-foot-h); }
 
 /* ------------------------------------------------------- 4. SPACE PAGES */
 .frame-page { display: flex; flex-direction: column; gap: var(--space-5); }
@@ -303,6 +334,24 @@ a.frame-row:hover .frame-row-t { text-decoration: underline; }
 .fc-stage-top { display: flex; align-items: center; gap: var(--space-2); }
 .fc-stage-top .fc-stage-name { flex: 1; font-weight: 600; }
 .fc-stage-card details > summary { cursor: pointer; font-size: var(--text-sm); color: var(--gov-fg-muted); min-block-size: calc(var(--frame-target) * .8); display: flex; align-items: center; }
+
+/* Lane F2: narrow screens. A row wraps its end chips under the title; a chip may wrap its words;
+   the page head and the progress lines never cut text off. */
+@media (max-width: 40rem) {
+  .frame-row { flex-wrap: wrap; }
+  .frame-row-end { flex-basis: 100%; justify-content: flex-start; }
+  .frame-chip { white-space: normal; }
+  .frame-page-head .frame-ph-text { min-inline-size: 0; }
+  .frame-page-head h1 { font-size: var(--text-2xl); overflow-wrap: anywhere; }
+  .frame-intro { font-size: var(--text-base); }
+  .finish-progress { flex-wrap: wrap; }
+  .frame-card { padding: var(--space-3); }
+}
+.frame-card-head h2, .frame-row-s, .frame-empty p, .frame-empty h3 { overflow-wrap: anywhere; }
+/* The page ends above every fixed part: on a monitor the floating parts stand on the page's bottom
+   padding, never on the last card. */
+.app-shell--frame > .main-content { padding-block-end: calc(var(--frame-foot-h) + var(--space-8, 2.5rem)); }
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame > .main-content { padding-block-end: var(--space-8, 2.5rem); }
 
 @media print {
   .frame-spaces, .frame-tools, .frame-back { display: none !important; }

@@ -39,7 +39,7 @@
   "pg_civ_square": "The square",
   "pg_civ_records": "Records",
   "pg_box_home": "Box home",
-  "pg_box_setup": "Setup checklist",
+  "pg_box_setup": "Box setup",
   "pg_box_settings": "Box settings",
   "pg_box_health": "Health",
   "back": "Back",
@@ -157,8 +157,6 @@
   "civ_status_cancelled": "Cancelled",
   "box_intro_owner": "You own this box. Its setup, its people, its links and its copies are here.",
   "box_intro_reader": "The box that keeps your data. Only its owner changes what is here.",
-  "box_setup_done": "Setup is done",
-  "box_setup_open": "Setup is still open",
   "box_storage": "Storage",
   "box_storage_free": "free of {total} GB",
   "box_storage_used": "{pct} percent used",
@@ -193,5 +191,13 @@
   "set_search_hint": "Search settings, for example: voice",
   "set_found": "{n} settings found",
   "set_none": "No setting found. Try another word, for example: sound, screen or copy.",
-  "set_state": "At a glance"
+  "set_state": "At a glance",
+  "setup_box_done": "Box setup is done",
+  "setup_box_open": "Box setup is still open",
+  "setup_box_owner_only": "Only the owner of this box sees its setup steps.",
+  "setup_you_name": "About you",
+  "setup_count": "{done} of {total} steps closed",
+  "messages": "Messages",
+  "paired_screen": "This screen",
+  "notice_not_now": "Not now"
 }

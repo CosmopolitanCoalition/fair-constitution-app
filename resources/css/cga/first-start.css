@@ -45,7 +45,7 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overscroll-behavio
 .fs-top { grid-area: top; display: flex; align-items: center; gap: 1rem; min-width: 0;
   padding: .6rem 1.5rem; padding-inline-end: 8rem; border-bottom: 1px solid var(--gov-border); }
 .fs-brand { display: flex; align-items: center; gap: .5rem; font-family: var(--font-display); font-size: 1.25rem; white-space: nowrap; }
-.fs-brand .sc-logo { width: 1.6em; height: 1.6em; flex: none; }
+.fs-brand .brand-logo { width: 1.6em; height: 1.6em; flex: none; }
 .fs-prog { flex: 1; display: flex; align-items: center; gap: .75rem; min-width: 0; color: var(--gov-fg-muted); font-size: .875rem; }
 .fs-prog-bar { flex: 1; max-width: 22rem; height: .3rem; border-radius: 999px; background: var(--gov-border); overflow: hidden; }
 .fs-prog-bar span { display: block; height: 100%; background: var(--gov-gold); border-radius: inherit; transition: width .5s ease-out; }
@@ -183,7 +183,7 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overscroll-behavio
 .fs-tap { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
   padding: 1.5rem; text-align: center; cursor: pointer;
   background: radial-gradient(60% 60% at 50% 40%, color-mix(in oklch, var(--gov-primary) 45%, var(--gov-bg)), var(--gov-bg)); }
-.fs-tap .sc-logo { width: min(8rem, 22vh); height: min(8rem, 22vh); animation: fs-breathe 5s ease-in-out infinite; }
+.fs-tap .brand-logo { width: min(8rem, 22vh); height: min(8rem, 22vh); animation: fs-breathe 5s ease-in-out infinite; }
 .fs-tap .word { margin: 0; font-family: var(--font-display); font-size: clamp(2.5rem, 1.5rem + 5vw, 3.75rem); line-height: 1; }
 .fs-tap .fs-btn { font-size: 1.25rem; padding: 0 2.2em; min-height: calc(var(--fs-target) * 1.2); }
 .fs-tap p.small { margin: 0; color: var(--gov-fg-muted); font-size: .875rem; }
