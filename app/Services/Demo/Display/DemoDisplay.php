@@ -4,7 +4,6 @@ namespace App\Services\Demo\Display;
 
 use App\Services\ActivationService;
 use App\Services\Demo\HashChainRandom;
-use App\Services\Demo\PersonaFactory;
 
 /**
  * Made-up government data for one place, for a display-only demo (W-0828).
@@ -27,7 +26,7 @@ use App\Services\Demo\PersonaFactory;
  *  ],
  *  'executive' => [
  *      'head' => ['name' => string, 'role_key' => string],
- *      'ministers' => [['name' => string, 'role_key' => string], ...], // 4 to 6
+ *      'ministers' => [['name' => string, 'role_key' => string, 'department_key' => string], ...], // 4 to 6
  *  ],
  *  'court' => ['judges' => [['name' => string], ...]],            // 5, 7 or 9
  *  'organizations' => [                                           // 3 to 5
@@ -39,6 +38,8 @@ use App\Services\Demo\PersonaFactory;
  *
  * An organization name needs words such as "Cooperative", so it is returned as a key plus
  * params (place or family), never as assembled English text.
+ *
+ * Person names come from DemoNames, in the place's own languages and name order.
  */
 final class DemoDisplay
 {
@@ -115,22 +116,25 @@ final class DemoDisplay
 
         $seed = $nodeSeed.'|'.$id;
         $rng = new HashChainRandom($seed.':display');
-        // Names come from PersonaFactory in index order. A repeat is skipped, so no name appears
+        // Names come from DemoNames in index order. A repeat is skipped, so no name appears
         // twice in one result. The loop is bounded.
         $index = 0;
         $used = [];
-        $nextName = function () use ($seed, $languages, &$index, &$used): string {
+        $lastFamily = '';
+        $nextName = function () use ($seed, $languages, &$index, &$used, &$lastFamily): string {
             for ($i = 0; $i < self::NAME_ATTEMPTS; $i++) {
-                $name = PersonaFactory::make($seed, $languages, 'town', $index++)['name'];
-                if (! isset($used[$name])) {
-                    $used[$name] = true;
+                $person = DemoNames::make($seed, $languages, $index++);
+                if (! isset($used[$person['name']])) {
+                    $used[$person['name']] = true;
+                    $lastFamily = $person['family'];
 
-                    return $name;
+                    return $person['name'];
                 }
             }
-            // Not reached in practice: the corpus holds far more names than one result uses.
+            // Not reached in practice: the lists hold far more names than one result uses.
             $name = '#'.$index++;
             $used[$name] = true;
+            $lastFamily = $name;
 
             return $name;
         };
@@ -165,7 +169,11 @@ final class DemoDisplay
 
         $head = ['name' => $nextName(), 'role_key' => self::HEAD_ROLE_KEY];
         $ministerKeys = self::pick(self::MINISTER_ROLE_KEYS, $rng->between(4, 6), $rng);
-        $ministers = array_map(fn (string $k) => ['name' => $nextName(), 'role_key' => $k], $ministerKeys);
+        $ministers = array_map(fn (string $k) => [
+            'name' => $nextName(),
+            'role_key' => $k,
+            'department_key' => self::departmentKey($k),
+        ], $ministerKeys);
 
         $judgeCount = [5, 7, 9][$rng->between(0, 2)];
         $judges = [];
@@ -176,7 +184,12 @@ final class DemoDisplay
         $organizations = [];
         foreach (self::pick(array_keys(self::ORG_TYPES), $rng->between(3, 5), $rng) as $typeKey) {
             [$nameKey, $param] = self::ORG_TYPES[$typeKey];
-            $value = $param === 'place' ? $name : self::familyOf($nextName());
+            if ($param === 'place') {
+                $value = $name;
+            } else {
+                $nextName();
+                $value = $lastFamily;
+            }
             $organizations[] = ['name_key' => $nameKey, 'name_params' => [$param => $value], 'type_key' => $typeKey];
         }
 
@@ -274,12 +287,10 @@ final class DemoDisplay
         return array_slice($items, 0, min($count, count($items)));
     }
 
-    /** The family part of a generated name: the text after the first space. */
-    private static function familyOf(string $name): string
+    /** The department a minister leads: demo_role_minister_finance gives demo_dept_finance. */
+    public static function departmentKey(string $roleKey): string
     {
-        $at = strpos($name, ' ');
-
-        return $at === false ? $name : substr($name, $at + 1);
+        return 'demo_dept_'.substr($roleKey, strlen('demo_role_minister_'));
     }
 
     /**

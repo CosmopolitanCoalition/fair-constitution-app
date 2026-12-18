@@ -70,3 +70,32 @@ export function districtsLeftOut(legislature) {
     const listed = Array.isArray(legislature?.districts) ? legislature.districts.length : 0;
     return Math.max(0, total - listed);
 }
+
+/** The rows a list shows before "show all" is pressed. */
+export const PREVIEW_ROWS = 10;
+
+/**
+ * What one capped list shows.
+ * `rows` are the rows the node sent. `leftOut` is what the node did not send (its `more` count).
+ * Folded, the list shows the first `preview` rows and a "show all" control when rows are hidden.
+ * Open, it shows every row sent. The "and n more" line shows only when no sent row is hidden,
+ * so the two counts never show at once.
+ */
+export function listView(rows, open, leftOut = 0, preview = PREVIEW_ROWS) {
+    const all = Array.isArray(rows) ? rows : [];
+    const cut = Math.max(1, Number(preview) || PREVIEW_ROWS);
+    const shown = open || all.length <= cut ? all : all.slice(0, cut);
+    const hidden = all.length - shown.length;
+    const more = Number(leftOut);
+    return {
+        shown,
+        hidden,
+        canToggle: all.length > cut,
+        more: hidden === 0 && Number.isFinite(more) && more > 0 ? more : 0,
+    };
+}
+
+/** The text of the "show all" control: "Show all {n}" folded, "Show fewer" open. */
+export function toggleText(open, total, t, num = plainNumber) {
+    return open ? t(`${NS}.demo_show_fewer`) : t(`${NS}.demo_show_all`, { n: num(Number(total ?? 0)) });
+}

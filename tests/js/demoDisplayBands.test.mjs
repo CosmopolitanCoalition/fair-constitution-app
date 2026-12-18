@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import {
-    activityLine, daysAgoText, demoKey, demoText, districtsLeftOut, formatParams, isDemoKey, moreText, organizationName, organizationType,
+    activityLine, daysAgoText, demoKey, demoText, districtsLeftOut, formatParams, isDemoKey, listView, moreText, organizationName, organizationType,
+    PREVIEW_ROWS, toggleText,
 } from '../../resources/js/lib/demoDisplay.js';
 
 const en = JSON.parse(await readFile(new URL('../../resources/js/i18n/locales/en/c_demo.json', import.meta.url), 'utf8'));
@@ -98,4 +99,36 @@ test('both pages render the bands only when the node sends demo data', () => {
     assert.match(jurisdictionHome, /<DemoDisplayBands v-if="demo" :demo="demo" \/>/);
     assert.match(civicHome, /<DemoDisplayBands v-if="demo\.demo" :demo="demo\.demo" \/>/);
     assert.match(civicHome, /demo_home_no_place/);
+});
+
+test('show all: folded shows the preview, open shows every sent row, "and n more" only when nothing sent is hidden', () => {
+    const rows = Array.from({ length: 40 }, (_, i) => ({ n: i + 1 }));
+    const folded = listView(rows, false, 1960);
+    assert.equal(folded.shown.length, PREVIEW_ROWS);
+    assert.equal(folded.hidden, 40 - PREVIEW_ROWS);
+    assert.equal(folded.canToggle, true);
+    assert.equal(folded.more, 0);
+    const open = listView(rows, true, 1960);
+    assert.equal(open.shown.length, 40);
+    assert.equal(open.hidden, 0);
+    assert.equal(open.canToggle, true);
+    assert.equal(open.more, 1960);
+    const short = listView(rows.slice(0, 5), false, 0);
+    assert.equal(short.shown.length, 5);
+    assert.equal(short.canToggle, false);
+    assert.equal(short.more, 0);
+    assert.deepEqual(listView(null, false, 3), { shown: [], hidden: 0, canToggle: false, more: 3 });
+    assert.equal(toggleText(false, 40, t, grouped), 'Show all 40');
+    assert.equal(toggleText(true, 40, t, grouped), 'Show fewer');
+});
+
+test('the bands open their lists with a button, list departments, and still link nowhere', () => {
+    assert.match(vue, /<button v-if="memberList\.canToggle" type="button"/);
+    assert.match(vue, /<button v-if="districtList\.canToggle" type="button"/);
+    assert.match(vue, /:aria-expanded=/);
+    assert.match(vue, /m\.department_key/);
+    for (const k of ['finance', 'health', 'education', 'transport', 'environment', 'housing', 'justice', 'culture']) {
+        assert.equal(typeof en[`demo_dept_${k}`], 'string', k);
+        assert.equal(typeof en[`demo_role_minister_${k}`], 'string', k);
+    }
 });
