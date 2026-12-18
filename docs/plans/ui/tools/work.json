@@ -36512,6 +36512,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17, night: two gaps of the two-box check are closed on main 3b2e32ac and on all four boxes. (1) A typed question on a helper box with no model goes to the main box over the signed relay (bench 65 of 65). Proven live: two questions typed on Vinculum were answered by the question program on Voyager, marked answered by main through the program. Only the typed text and the last 12 chat lines cross. (2) An item only received in a sync is no longer counted as changed here and is not sent back (new table own_sync_held, bench 41 of 41). Proven live: a task made on Voyager reached Vinculum by Vinculum's own scheduled run in under a minute, and the waiting count stayed 0. Still not built: sign-in of the main box's people on the helper, and media from the main box."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17, night: media from the main box is built for the owner's own library, on main ada89ff1 and on all four boxes (bench 41 of 41). The helper's Media page has a choice This box / Main box. Proven live: a generated 5 s test tone in a test library of the test owner on Voyager was listed on Vinculum, fetched whole (200) and by range (206), and played in Edge from Vinculum's Media page with the sound read straight from Voyager. The play address lives 6 hours and names one file. Test set-up left on the boxes: folder storage/app/test-media and the test owner's media connection on Voyager; paired screen 'Desk check (Edge on the laptop)' on Vinculum. Not built, waits for the operator: sign-in of the main box's people on the helper (rubric helper-box-sign-in) and play away from home (rubric helper-box-media-away). Not tested: video, and a helper page on https that opens an http main box address."
         }
       ]
     }
