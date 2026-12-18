@@ -113,7 +113,9 @@ final class CorrectedElectionRecertificationTest extends TestCase
             DB::connection()->getSchemaBuilder()->create($name, function (Blueprint $t) use ($columns): void {
                 $t->string('id')->primary();
                 foreach (array_filter(explode(' ', $columns)) as $column) {
-                    $t->text($column)->nullable();
+                    // elections.voting_method is NOT NULL DEFAULT 'stv_droop' in the schema
+                    // (database/schema/pgsql-schema.sql); certification reads it (commit faaae724f).
+                    $column === 'voting_method' ? $t->text($column)->default('stv_droop') : $t->text($column)->nullable();
                 }
                 $t->timestamps();
                 $t->softDeletes();

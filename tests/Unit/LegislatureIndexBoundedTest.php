@@ -31,7 +31,8 @@ class LegislatureIndexBoundedTest extends TestCase
     {
         $index = $this->body('index');
 
-        $this->assertStringContainsString("Cache::remember(", $index, 'the total is cached, never a live count per request');
+        // The total is a durable snapshot in the database (commit c7a6c15e6), never a live count per request.
+        $this->assertStringContainsString('DurableSnapshot::remember(', $index, 'the total is cached, never a live count per request');
         $this->assertStringContainsString("'legislatures.index.total'", $index);
         $this->assertStringContainsString('$this->hubRows()', $index, 'rows come from the level walk');
         $this->assertSame(2, substr_count($index, 'legislature_id IN ({$placeholders})'), 'both election picks are bounded by the hub ids');
