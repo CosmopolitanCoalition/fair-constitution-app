@@ -16,6 +16,7 @@
  * surface.css) in one column, so a settings page reads the same as before without its side list.
  */
 import { computed, inject, useSlots } from 'vue';
+import { claimFrameTitle } from '@/lib/frameTitle.js';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { pathOf } from '@/lib/spaces.js';
 import { pageById } from '@/registry/surfaces.js';
@@ -43,6 +44,9 @@ const slots = useSlots();
 const injected = inject('cga:surface', null);
 const frameTitle = inject('cga:page-title', null);
 const registry = computed(() => { try { return props.page ? pageById(props.page) : null; } catch { return null; } });
+claimFrameTitle(() => props.title
+    || (props.surface ?? injected?.value)?.title
+    || (registry.value ? t(registry.value.labelKey, registry.value.label) : ''));
 const pageTitle = computed(() => props.title
     || (props.surface ?? injected?.value)?.title
     || (registry.value ? t(registry.value.labelKey, registry.value.label) : '')

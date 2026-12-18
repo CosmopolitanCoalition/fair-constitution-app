@@ -9,6 +9,7 @@
  * and the intro, then the page. A page gives its id in the page registry as `page`.
  */
 import { computed, inject } from 'vue';
+import { claimFrameTitle } from '@/lib/frameTitle.js';
 import { Head, Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import ReferenceText from '@/Components/Ui/ReferenceText.vue';
@@ -28,6 +29,7 @@ const injected = inject('cga:surface', null);
 const registry = computed(() => { try { return props.page ? pageById(props.page) : null; } catch { return null; } });
 const frameTitle = inject('cga:page-title', null);
 const pageTitle = computed(() => props.title || injected?.value?.title || (registry.value ? t(registry.value.labelKey, registry.value.label) : '') || frameTitle?.value || '');
+claimFrameTitle(() => props.title || injected?.value?.title || (registry.value ? t(registry.value.labelKey, registry.value.label) : ''));
 const box = spaceById('box');
 </script>
 

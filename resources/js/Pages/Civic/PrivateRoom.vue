@@ -127,7 +127,7 @@ useLiveRoom({
             <div class="frame-empty">
                 <span class="frame-empty-art" aria-hidden="true"><Icon name="lock" size="sm" /></span>
                 <div>
-                    <p class="civ-note civ-note--muted">{{ t('c_civic.private_room.locked_body', 'You need an invite to join. Ask whoever shared it to send you a fresh link.') }}</p>
+                    <p class="civ-note" style="color: var(--gov-fg-muted)">{{ t('c_civic.private_room.locked_body', 'You need an invite to join. Ask whoever shared it to send you a fresh link.') }}</p>
                     <div class="frame-card-foot"><Link href="/civic/rooms" class="btn btn--secondary btn--sm">{{ t('c_civic.private_room.back_to_messages', 'Back to your messages') }}</Link></div>
                 </div>
             </div>
@@ -238,7 +238,6 @@ useLiveRoom({
 </template>
 
 <style scoped>
-.civ-note--muted { color: var(--gov-fg-muted); }
 .pr-state { margin-block-end: var(--space-3); }
 .pr-empty { text-align: center; padding: var(--space-4); }
 .msg-composer textarea { inline-size: 100%; }

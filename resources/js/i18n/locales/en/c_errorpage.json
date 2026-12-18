@@ -1,0 +1,17 @@
+{
+  "missing_title": "This page is not here",
+  "missing_body": "The address may be old, or it may have a typing mistake.",
+  "missing_next": "Go back to the home of this space and open the page from its menu.",
+  "closed_title": "This page is closed to you",
+  "closed_body": "You can see that it exists, but you may not open it.",
+  "closed_who": "Only the people it is for may open it: for example the owner of this box, a member of the household or organization it belongs to, or the holder of an office. Ask one of them to add you.",
+  "broken_title": "Something went wrong on this box",
+  "broken_body": "It is the box's fault, not yours.",
+  "busy_title": "This box is busy or being updated",
+  "busy_body": "It is the box's fault, not yours. It will be back soon.",
+  "try_again_note": "Try again in a minute. If it keeps happening, tell the owner of this box.",
+  "try_again": "Try again",
+  "back_home": "Go to the home page",
+  "back_to": "Back to {name}",
+  "sign_in": "Sign in"
+}

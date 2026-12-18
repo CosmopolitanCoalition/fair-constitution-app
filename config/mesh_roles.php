@@ -20,7 +20,7 @@ return [
 
     'record_keeper' => [
         'label' => 'Record Keeper',
-        'what' => 'Hold the data backbone — mirror the record read-only and host the geodata.',
+        'what' => 'Hold the data backbone: mirror the record read-only and host the geodata.',
         'duty' => 'Keep a faithful read-only copy of the mesh and serve its heavy data to peers.',
         'channels' => ['mirror', 'etl'],
         'petition' => null,

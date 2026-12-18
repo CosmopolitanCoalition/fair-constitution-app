@@ -18,6 +18,7 @@
  * pages never wire those manually.
  */
 import { computed, inject } from 'vue';
+import { claimFrameTitle } from '@/lib/frameTitle.js';
 import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import LearnContent from '@/Components/Surface/LearnContent.vue';
@@ -41,6 +42,7 @@ const injected = inject('cga:surface', null);
 const meta = computed(() => props.surface ?? injected?.value ?? null);
 
 const pageTitle = computed(() => props.title ?? meta.value?.title ?? '');
+claimFrameTitle(() => pageTitle.value);
 /* The module is a code word ('electoral'); an unknown module shows no area. */
 const eyebrow = computed(() => areaWord(meta.value?.module, t) || null);
 </script>

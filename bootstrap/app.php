@@ -210,4 +210,38 @@ return Application::configure(basePath: dirname(__DIR__))
                 'constitution' => $e->getMessage().' ('.$e->citationForAPerson().')',
             ]);
         });
+
+        // Polish lane two: a missing, closed or failed page is a page in plain words, never bare text.
+        // A page request (a browser, or an Inertia visit) gets the Error page: in the frame for a
+        // signed-in person, a plain styled page for a guest (resources/js/Pages/Error.vue). A JSON
+        // caller keeps the JSON answer. A 500 keeps the debug page while app.debug is on. If the page
+        // cannot be drawn, the original answer stands. The status code never changes.
+        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response, \Throwable $e, Request $request) {
+            $status = $response->getStatusCode();
+            if (! in_array($status, [403, 404, 500, 503], true)) {
+                return $response;
+            }
+            $inertia = $request->hasHeader('X-Inertia');
+            if (! $inertia && ($request->expectsJson() || ! $request->isMethod('GET'))) {
+                return $response;
+            }
+            if ($status === 500 && config('app.debug')) {
+                return $response;
+            }
+            // A 403 may say who may open the page, when the refusal names it in words for a person.
+            $reason = '';
+            if ($status === 403 && $e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
+                $message = trim($e->getMessage());
+                if ($message !== '' && $message !== 'This action is unauthorized.' && $message !== 'Forbidden') {
+                    $reason = $message;
+                }
+            }
+            try {
+                return \Inertia\Inertia::render('Error', ['status' => $status, 'reason' => $reason])
+                    ->toResponse($request)
+                    ->setStatusCode($status);
+            } catch (\Throwable) {
+                return $response;
+            }
+        });
     })->create();

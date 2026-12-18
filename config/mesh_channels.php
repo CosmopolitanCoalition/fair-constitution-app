@@ -16,7 +16,7 @@ return [
     ],
     'mirror' => [
         'label' => 'Mirror',
-        'what' => 'Mirror a cluster read-only (authoritative for nothing) — a cold standby.',
+        'what' => 'Mirror a cluster read-only (authoritative for nothing), a cold standby.',
     ],
     'etl' => [
         'label' => 'Geodata / ETL',

@@ -38,7 +38,7 @@ test('no label for an older row, the person, an unknown key or broken facts', ()
 
 test('the label is plain words, with the model name when known', () => {
     assert.equal(answeredLabel({ role: 'assistant', answered_by: 'rules' }, t), 'Answered by the built-in rules');
-    assert.equal(answeredLabel({ role: 'assistant', meta: '{"answered_by":"node","answered_model":"test-model-7b"}' }, t), 'Answered by the model this node shares (test-model-7b)');
+    assert.equal(answeredLabel({ role: 'assistant', meta: '{"answered_by":"node","answered_model":"test-model-7b"}' }, t), 'Answered by the model this box shares (test-model-7b)');
     assert.equal(answeredLabel({ role: 'assistant', answered_by: 'program' }, t), 'Answered by the agent program on this box');
 });
 

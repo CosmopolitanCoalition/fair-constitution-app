@@ -19,6 +19,8 @@ const more = ref(false)
 const loading = ref(true)
 // The short list keeps its order while the person picks, so a pick never moves the list under the finger.
 const first = ref(null)
+// Next with no change keeps the language the screen shows (the summary lists it).
+props.flow.confirm?.(() => (current.value ? { locale: current.value } : null))
 
 onMounted(async () => {
     try {

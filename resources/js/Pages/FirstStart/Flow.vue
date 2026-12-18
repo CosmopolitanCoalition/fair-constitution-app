@@ -180,6 +180,17 @@ function show(id, direction) {
     keepPosition(id)
 }
 
+/* A screen that shows a default (light or dark, colours, text size, words and volume, voice, language)
+   registers the values it shows (flow.confirm). Next on that screen with no answer yet keeps those values
+   as the answer, so the summary lists a default the person confirmed too. Skip keeps nothing. */
+const confirmers = {}
+async function keepShownDefault(id) {
+    if (answers[id] !== undefined || typeof confirmers[id] !== 'function') return
+    const values = confirmers[id]()
+    if (!values) return
+    try { await saveAnswer(id, values) } catch { /* the error line shows; the move goes on */ }
+}
+
 async function goNext(fromStep = false) {
     if (busy.value) return
     // A screen with its own buttons goes on only when it says so (flow.next). The nav Next presses its button.
@@ -195,6 +206,7 @@ async function goNext(fromStep = false) {
         return
     }
     blip()
+    await keepShownDefault(at.value)
     const id = nextStep(at.value, answers, mode)
     if (id) show(id, 'next')
     else await finish()
@@ -248,6 +260,7 @@ const flow = computed(() => {
         get signedIn() { return signedIn.value },
         boxName: props.box_name,
         answer: (values) => saveAnswer(id, values),
+        confirm: (fn) => { confirmers[id] = fn },
         data: () => api('GET', '/api/first-start/steps/' + id),
         say,
         blip,

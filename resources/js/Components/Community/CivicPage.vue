@@ -16,6 +16,7 @@
  *   </CivicPage>
  */
 import { computed, inject } from 'vue';
+import { claimFrameTitle } from '@/lib/frameTitle.js';
 import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import LearnContent from '@/Components/Surface/LearnContent.vue';
@@ -37,6 +38,7 @@ const injected = inject('cga:surface', null);
 const meta = computed(() => props.surface ?? injected?.value ?? null);
 const frameTitle = inject('cga:page-title', null);
 const pageTitle = computed(() => props.title || meta.value?.title || frameTitle?.value || '');
+claimFrameTitle(() => props.title || meta.value?.title || '');
 
 /* The surface module is a code word ('electoral', 'jurisdictions'); the eyebrow says the area in plain words (lib/areaWords). */
 const areaLabel = computed(() => {

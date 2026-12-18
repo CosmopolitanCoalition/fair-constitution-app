@@ -59,7 +59,7 @@ test('the values become the root attributes', () => {
     assert.equal(attrs.get('data-scheme'), 'standard');
 });
 
-test('the screen class follows the device mode, and a paired TV display is a TV', () => {
+test('the screen class follows the device mode; a paired display follows its real screen', () => {
     assert.equal(screenClassOf('phone'), 'touch');
     assert.equal(screenClassOf('tablet'), 'touch');
     assert.equal(screenClassOf('car'), 'touch');
@@ -69,6 +69,12 @@ test('the screen class follows the device mode, and a paired TV display is a TV'
     assert.equal(detectDeviceMode({ width: 1024, height: 600, coarse: true, fine: false }), 'tablet');
     assert.equal(detectDeviceMode({ width: 1920, coarse: false, fine: true, tv: true }), 'tv');
     assert.equal(detectDeviceMode({ width: 1920, coarse: false, fine: true }), 'desktop');
+    // A laptop paired as a display is a monitor; a 7-inch touch screen is touch; a remote-driven screen is a TV.
+    assert.equal(screenClassOf(detectDeviceMode({ width: 1366, coarse: false, fine: true, display: true })), 'monitor');
+    assert.equal(screenClassOf(detectDeviceMode({ width: 1024, height: 600, coarse: true, fine: false, display: true })), 'touch');
+    assert.equal(detectDeviceMode({ width: 1920, coarse: false, fine: false, display: true }), 'tv');
+    assert.equal(detectDeviceMode({ width: 1024, coarse: false, fine: false, display: true }), 'tv');
+    assert.equal(detectDeviceMode({ width: 1920, coarse: false, fine: true, display: true, agent: 'Mozilla/5.0 (SMART-TV; Tizen 6.0)' }), 'tv');
 });
 
 test('TV focus acts on a TV screen only', () => {

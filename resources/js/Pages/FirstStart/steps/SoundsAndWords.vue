@@ -14,6 +14,8 @@ const v = reactive({
     captions: props.flow.mine?.captions !== false,
     volume: Number(props.flow.mine?.volume) || 100,
 })
+// Next with no change keeps what the screen shows (the summary lists it).
+props.flow.confirm?.(() => ({ sounds: props.flow.sound.all, captions: v.captions, volume: v.volume }))
 
 async function save() {
     props.flow.blip()
