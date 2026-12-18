@@ -57,6 +57,28 @@ export function civicWords(t) {
         defeated: () => t('c_civic_frame.cand_defeated'),
     };
 
+    const PETITION = {
+        created: () => t('c_civic_frame.pet_created'),
+        gathering: () => t('c_civic_frame.pet_gathering'),
+        threshold_reached: () => t('c_civic_frame.pet_threshold_reached'),
+        signature_audit: () => t('c_civic_frame.pet_signature_audit'),
+        constitutional_review: () => t('c_civic_frame.pet_constitutional_review'),
+        validated: () => t('c_civic_frame.pet_validated'),
+        on_ballot: () => t('c_civic_frame.pet_on_ballot'),
+        adopted: () => t('c_civic_frame.pet_adopted'),
+        rejected: () => t('c_civic_frame.pet_rejected'),
+        invalidated: () => t('c_civic_frame.pet_invalidated'),
+    };
+
+    const VACANCY = {
+        detected: () => t('c_civic_frame.vac_detected'),
+        declared: () => t('c_civic_frame.vac_declared'),
+        countback_running: () => t('c_civic_frame.vac_countback_running'),
+        filled: () => t('c_civic_frame.vac_filled'),
+        countback_failed: () => t('c_civic_frame.vac_countback_failed'),
+        special_election_scheduled: () => t('c_civic_frame.vac_special_election_scheduled'),
+    };
+
     const ORG_TYPE = {
         political_party: () => t('c_civic_frame.org_political_party'),
         business: () => t('c_civic_frame.org_business'),
@@ -70,6 +92,8 @@ export function civicWords(t) {
         orgType: (s) => (Object.prototype.hasOwnProperty.call(ORG_TYPE, s) ? ORG_TYPE[s]() : s),
         electionStatus: (s) => pick(ELECTION_STATUS, s),
         candidacy: (s) => pick(CANDIDACY, s),
+        petition: (s) => pick(PETITION, s),
+        vacancy: (s) => pick(VACANCY, s),
         phase: (p) => pick(PHASE, p),
         step: (s) => pick(STEP, s),
         /** The five stages the design draws, in order: [{ key, label }]. */
