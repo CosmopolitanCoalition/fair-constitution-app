@@ -84,7 +84,7 @@ onBeforeUnmount(() => clearInterval(timer));
 <template>
     <MePage :title="t('c_personal.mdt_title')">
         <template #intro>{{ t('c_personal.mdt_intro') }}</template>
-        <p><Link href="/workspace/media">{{ t('c_personal.mdt_back') }}</Link></p>
+        <template #actions><Link href="/workspace/media" class="btn btn--ghost btn--sm">{{ t('c_personal.mdt_back') }}</Link></template>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
         <p v-if="notice" role="status" class="muted">{{ notice }}</p>
 

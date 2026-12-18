@@ -148,7 +148,7 @@ async function removeSite() {
 <template>
     <MePage settings :title="t('c_personal.sit_editor_title', { title: state.title })">
         <template #intro>{{ t('c_personal.sit_editor_intro', { owner: state.owner.label }) }}</template>
-        <p><Link href="/settings/sites">{{ t('c_personal.sit_back') }}</Link></p>
+        <template #actions><Link href="/settings/sites" class="btn btn--ghost btn--sm">{{ t('c_personal.sit_back') }}</Link></template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 

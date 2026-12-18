@@ -68,7 +68,7 @@ onMounted(load);
 <template>
     <MePage :title="t('c_personal.ttr_glossary_title')">
         <template #intro>{{ t('c_personal.ttr_glossary_intro') }}</template>
-        <p><Link href="/workspace/content">{{ t('c_personal.mwk_back_to_list') }}</Link></p>
+        <template #actions><Link href="/workspace/content" class="btn btn--ghost btn--sm">{{ t('c_personal.mwk_back_to_list') }}</Link></template>
         <p v-if="!ready" role="status" class="settings-notice">{{ t('c_personal.ttr_not_ready') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>

@@ -100,7 +100,7 @@ onBeforeUnmount(() => clearInterval(timer));
 <template>
     <MePage :title="p.name">
         <template #intro>{{ t('c_personal.mwk_project_intro') }}</template>
-        <p><Link href="/workspace/content">{{ t('c_personal.mwk_back_to_list') }}</Link></p>
+        <template #actions><Link href="/workspace/content" class="btn btn--ghost btn--sm">{{ t('c_personal.mwk_back_to_list') }}</Link></template>
         <!-- Lane cuts-formats (W-0636): the cut page of the project. -->
         <p><Link :href="`${base}/cuts`">{{ t('c_personal.cut_open_page') }}</Link></p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>

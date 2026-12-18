@@ -208,10 +208,10 @@ function pick(entry) {
 .dck-editor { display: grid; grid-template-columns: minmax(16rem, 1fr) 2fr; gap: var(--space-4, 1rem); align-items: start; }
 @media (max-width: 900px) { .dck-editor { grid-template-columns: 1fr; } }
 .dck-list { padding-left: 0; list-style: none; display: grid; gap: 0.5rem; }
-.dck-list li { border: 1px solid var(--gov-border, #cccccc); border-radius: var(--radius-sm, 4px); padding: 0.5rem; }
-.dck-list__on { border-color: var(--gov-primary, #1d4ed8) !important; }
+.dck-list li { border: 1px solid var(--gov-border); border-radius: var(--radius-sm); padding: 0.5rem; }
+.dck-list__on { border-color: var(--gov-gold) !important; box-shadow: inset 0 0 0 1px var(--gov-gold); }
 .dck-list__pick { display: block; width: 100%; height: auto; text-align: left; white-space: normal; min-height: var(--target-min, 2.75rem); }
-.dck-list__pick:focus-visible { outline: 3px solid var(--gov-focus, #ffbf47); }
+.dck-list__pick:focus-visible { outline: 3px solid var(--gov-focus); }
 .dck-list__heading { display: block; font-weight: 600; }
 .dck-notes { white-space: pre-line; }
 </style>
