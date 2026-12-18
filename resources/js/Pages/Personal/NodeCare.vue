@@ -271,7 +271,7 @@ function runDrill() {
 <style scoped>
 .nwc-list { margin: 0 0 0.75rem; padding-inline-start: 1.25rem; }
 .nwc-form { margin-block: 0.75rem; }
-.nwc-item { border-block-start: 1px solid var(--color-border, #ddd); padding-block: 0.5rem; }
+.nwc-item { border-block-start: 1px solid var(--gov-border); padding-block: 0.5rem; }
 .nwc-table { width: 100%; border-collapse: collapse; margin-block: 0.5rem; }
 .nwc-table th, .nwc-table td { text-align: start; padding: 0.25rem 0.5rem; overflow-wrap: anywhere; }
 .nwc-result { margin-block: 0.75rem; }

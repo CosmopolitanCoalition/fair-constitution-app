@@ -69,6 +69,7 @@
         },
         "cloudflare": {
             "page": "token",
+            "console": "https://dash.cloudflare.com/profile/api-tokens",
             "tiles": [],
             "later_more": true,
             "steps": [
@@ -102,6 +103,7 @@
         },
         "microsoft": {
             "page": "provider_app",
+            "console": "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
             "tiles": [
                 "calendar_mail"
             ],
@@ -139,6 +141,7 @@
         },
         "google": {
             "page": "provider_app",
+            "console": "https://console.cloud.google.com/apis/credentials",
             "tiles": [
                 "calendar_mail"
             ],
@@ -232,6 +235,7 @@
         },
         "texts": {
             "page": "token",
+            "console": "https://console.twilio.com/",
             "tiles": [
                 "phone_texts"
             ],
@@ -429,6 +433,7 @@
         },
         "discord": {
             "page": "provider_app",
+            "console": "https://discord.com/developers/applications",
             "tiles": [
                 "posts_streams",
                 "community"
@@ -463,6 +468,7 @@
         },
         "discord_bot": {
             "page": "token",
+            "console": "https://discord.com/developers/applications",
             "tiles": [
                 "posts_streams",
                 "community"
@@ -521,6 +527,7 @@
         },
         "facebook": {
             "page": "provider_app",
+            "console": "https://developers.facebook.com/apps/",
             "tiles": [
                 "posts_streams"
             ],
@@ -661,6 +668,7 @@
         },
         "instagram": {
             "page": "provider_app",
+            "console": "https://developers.facebook.com/apps/",
             "tiles": [
                 "posts_streams"
             ],
@@ -751,6 +759,7 @@
         },
         "linkedin": {
             "page": "provider_app",
+            "console": "https://www.linkedin.com/developers/apps",
             "tiles": [
                 "posts_streams"
             ],
@@ -819,6 +828,7 @@
         },
         "microsoft_app": {
             "page": "provider_app",
+            "console": "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
             "tiles": [
                 "calendar_mail"
             ],
@@ -904,6 +914,7 @@
         },
         "pinterest": {
             "page": "provider_app",
+            "console": "https://developers.pinterest.com/apps/",
             "tiles": [
                 "posts_streams"
             ],
@@ -937,6 +948,7 @@
         },
         "reddit": {
             "page": "provider_app",
+            "console": "https://www.reddit.com/prefs/apps",
             "tiles": [
                 "posts_streams"
             ],
@@ -1153,6 +1165,7 @@
         },
         "threads": {
             "page": "provider_app",
+            "console": "https://developers.facebook.com/apps/",
             "tiles": [
                 "posts_streams"
             ],
@@ -1186,6 +1199,7 @@
         },
         "tiktok": {
             "page": "provider_app",
+            "console": "https://developers.tiktok.com/apps/",
             "tiles": [
                 "posts_streams"
             ],
@@ -1219,6 +1233,7 @@
         },
         "twitch": {
             "page": "provider_app",
+            "console": "https://dev.twitch.tv/console/apps",
             "tiles": [
                 "posts_streams"
             ],
@@ -1313,6 +1328,7 @@
         },
         "whatsapp": {
             "page": "token",
+            "console": "https://developers.facebook.com/apps/",
             "tiles": [
                 "phone_texts"
             ],
@@ -1365,6 +1381,7 @@
         },
         "x": {
             "page": "provider_app",
+            "console": "https://developer.x.com/en/portal/dashboard",
             "tiles": [
                 "posts_streams"
             ],
@@ -1398,6 +1415,7 @@
         },
         "youtube": {
             "page": "provider_app",
+            "console": "https://console.cloud.google.com/apis/credentials",
             "tiles": [
                 "posts_streams"
             ],
@@ -1459,6 +1477,7 @@
         },
         "tmdb": {
             "page": "token",
+            "console": "https://www.themoviedb.org/settings/api",
             "tiles": [
                 "films_music"
             ],

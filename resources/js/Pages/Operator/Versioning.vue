@@ -19,8 +19,7 @@ import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import HostNav from '@/Components/Operator/HostNav.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Card from '@/Components/Ui/Card.vue';
@@ -117,10 +116,9 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
 </script>
 
 <template>
-    <PageScaffold :surface="surface">
+    <NodeFrame>
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
-        <HostNav current="versioning" />
         <template #intro>
             {{ t('c_operator_pages.versioning.intro', 'How a version changes hands across the mesh — what this node runs, what every peer advertises, and the open proposals waiting on consent. Every constitutional change is screened by the hardened filter first, then agreed by the people who actually hold the power.') }}
         </template>
@@ -300,5 +298,5 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                 {{ t('c_operator_pages.versioning.about', 'This console renders the versioning truth held by the upgrade-agreement service — it never re-implements a meter or moves a version itself. Proposals are driven through the mesh services; a regressive constitutional bump can never pass the hardened filter, no matter who consents.') }}
             </p>
         </template>
-    </PageScaffold>
+    </NodeFrame>
 </template>

@@ -63,16 +63,30 @@ class AccountsAndKeys
     }
 
     /**
-     * The services a person can add, in the order of the catalogue, each with its setup page.
+     * The services a person can add, each with its own wizard (its setup page): the built-in list and
+     * the connector templates, every service with a guided setup. Lane R5: each one carries its group
+     * (ConnectorTemplates::GROUPS) so the page lists them by kind. Operator-only services are listed
+     * for the owner of the box only.
      *
-     * @return list<array{id: string, name: string, does: string, href: string}>
+     * @return list<array{id: string, name: string, does: string, group: string, href: string}>
      */
-    public static function addable(): array
+    public static function addable(bool $owner = false): array
     {
-        return array_map(fn ($p) => [
-            'id' => (string) $p['id'], 'name' => (string) $p['name'], 'does' => (string) ($p['does'] ?? ''),
-            'href' => '/connections/services/'.rawurlencode((string) $p['id']).'/setup',
-        ], Integrations::catalog());
+        $groups = ['microsoft' => 'accounts', 'google' => 'accounts', 'texts' => 'messaging', 'zabbix' => 'infra', 'cloudflare' => 'infra', 'n8n' => 'infra'];
+        $out = [];
+        foreach (array_merge(Integrations::catalog(), \App\Services\Integrations\ConnectorTemplates::all()) as $p) {
+            $recipe = \App\Services\Integrations\SetupRecipes::service((string) $p['id']);
+            if (! \App\Services\Integrations\SetupRecipes::visibleTo($recipe, $owner, false)) {
+                continue;
+            }
+            $out[] = [
+                'id' => (string) $p['id'], 'name' => (string) $p['name'], 'does' => (string) ($p['does'] ?? ''),
+                'group' => (string) ($p['group'] ?? $groups[$p['id']] ?? 'home'),
+                'href' => '/connections/services/'.rawurlencode((string) $p['id']).'/setup',
+            ];
+        }
+
+        return $out;
     }
 
     /** The person's connected services (user_integrations). */
@@ -161,7 +175,8 @@ class AccountsAndKeys
         $out = [];
         foreach (array_slice($ids, 0, 20) as $id) {
             $label = rescue(fn () => $this->owners->label('organization', $id), 'Organization', false);
-            $out[] = $this->row('org:'.$id, 'org_accounts', null, null, 'organization', $label, 'info', '/organizations/'.rawurlencode($id).'/accounts');
+            // Lane R5: the organization's page holds its accounts section (OrgAccountsSection). The /accounts address answers data, not a page.
+            $out[] = $this->row('org:'.$id, 'org_accounts', null, null, 'organization', $label, 'info', '/organizations/'.rawurlencode($id));
         }
 
         return $out;

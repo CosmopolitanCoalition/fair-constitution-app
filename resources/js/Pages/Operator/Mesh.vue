@@ -23,8 +23,7 @@ import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import HostNav from '@/Components/Operator/HostNav.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Card from '@/Components/Ui/Card.vue';
@@ -148,10 +147,9 @@ const syncColumns = [
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_operator_pages.mesh.page_title', 'Peers and sync')">
+    <NodeFrame :title="t('c_operator_pages.mesh.page_title', 'Peers and sync')">
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
-        <HostNav current="mesh" />
         <p><Link href="/operator/federation">{{ t('c_operator_pages.mesh.open_controls', 'Open connection, invitation, and access controls') }}</Link></p>
         <template #intro>
             {{ t('c_operator_pages.mesh.intro', 'How your node finds its peers, carries their records, and survives a hostile network — the federation layer the citizen game rides on.') }}
@@ -393,5 +391,5 @@ const syncColumns = [
                 {{ t('c_operator_pages.mesh.about', "This console reads the mesh as it is — peers from the handshake registry, our advertised transports, the live peerage gates, and the last 25 entries of the append-only sync ledger. Every join, sync and departure it shows was recorded by the federation services; the page changes nothing. Cluster join is infrastructure, not a constitutional act: it grants no vote, no seat, and no authority over any place's record.") }}
             </p>
         </template>
-    </PageScaffold>
+    </NodeFrame>
 </template>

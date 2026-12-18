@@ -18,8 +18,7 @@ import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import HostNav from '@/Components/Operator/HostNav.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -70,10 +69,9 @@ const fmtEpoch = (n) => (n ? localeFmt.date(new Date(n * 1000)) : '—');
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_operator_pages.dns.page_title', 'DNS & certificates')">
+    <NodeFrame :title="t('c_operator_pages.dns.page_title', 'DNS & certificates')">
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
-        <HostNav current="dns" />
         <template #intro>
             {{ t('c_operator_pages.dns.intro', 'Real names and real certificates for mesh nodes: an authority grants, a broker writes the record and proves the name, and the node serves on a real cert. The token that writes DNS is sealed on the broker box — write-only, encrypted, never shown to anyone again.') }}
         </template>
@@ -271,5 +269,5 @@ const fmtEpoch = (n) => (n ? localeFmt.date(new Date(n * 1000)) : '—');
                 <a href="/operator/mesh">{{ t('c_operator_pages.dns.about_link', 'the server mesh') }}</a>{{ t('c_operator_pages.dns.about_after', '.') }}
             </p>
         </template>
-    </PageScaffold>
+    </NodeFrame>
 </template>

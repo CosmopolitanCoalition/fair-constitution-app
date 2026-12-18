@@ -11,8 +11,7 @@ const localeFmt = useLocaleFormat();
  * is logged" is shown, not asserted.
  */
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import HostNav from '@/Components/Operator/HostNav.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Card from '@/Components/Ui/Card.vue';
@@ -49,10 +48,9 @@ const legalBases = [
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_operator_pages.moderation.page_title', 'Moderation & the legal floor')">
+    <NodeFrame :title="t('c_operator_pages.moderation.page_title', 'Moderation & the legal floor')">
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
-        <HostNav current="moderation" />
         <template #intro>
             {{ t('c_operator_pages.moderation.intro', "The operator holds no power to remove on viewpoint — hosting buys no say. Below the flip an operator can only relay narrow protections, everything logged; the moment a government seats itself, removal authority passes to judges and the operator's relay leg closes automatically.") }}
         </template>
@@ -188,5 +186,5 @@ const legalBases = [
                 <a href="/civic/square">{{ t('c_operator_pages.moderation.about_link', 'the public square') }}</a>{{ t('c_operator_pages.moderation.about_after', '.') }}
             </p>
         </template>
-    </PageScaffold>
+    </NodeFrame>
 </template>
