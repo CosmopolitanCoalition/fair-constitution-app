@@ -148,7 +148,7 @@ class PostCopySettings
             return 'This node is not ready for these settings yet.';
         }
         if (! ($by->is_operator ?? false)) {
-            return 'Only the owner of this node can change these settings.';
+            return __('Only the owner of this node can change these settings.');
         }
         $clean = [];
         foreach (self::KEYS as $key) {
