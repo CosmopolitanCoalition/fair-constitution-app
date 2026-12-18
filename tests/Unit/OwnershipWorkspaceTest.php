@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use ReflectionProperty;
+use App\Support\MediaMeta;
 use Tests\TestCase;
 
 /** Explicit SQLite memory fixtures; no migrations, live records, or write actions. */
@@ -28,6 +29,9 @@ final class OwnershipWorkspaceTest extends TestCase
             'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '',
         ]]);
         DB::setDefaultConnection('ownership_workspace_fixture');
+        // The page frame asks once whether the film-assignment table exists (SurfaceMeta, W-0449,
+        // commit 1a01c3be) and caches the answer. Asked here, so the reads counted below are the page's own.
+        MediaMeta::surfaceOverride('fixture');
         self::assertSame('sqlite', DB::connection()->getDriverName());
         self::assertSame(':memory:', DB::connection()->getDatabaseName());
         $engine = $this->createMock(ConstitutionalEngine::class);

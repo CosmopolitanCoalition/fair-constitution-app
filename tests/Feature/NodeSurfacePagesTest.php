@@ -251,11 +251,18 @@ class NodeSurfacePagesTest extends TestCase
     public function test_every_route_in_these_groups_needs_a_sign_in(): void
     {
         $groups = ['node' => 0, 'settings' => 0, 'household' => 0, 'connections' => 0, 'workspace' => 0];
+        // Public on purpose. The claim link of a household person record opens for a person with no
+        // account yet (W-0789, commit 38624853, routes/setup_v2/people.php). A new one is added here on purpose.
+        $public = ['GET|HEAD household/claim/{code}'];
         $nodeWrites = [];
         foreach (Route::getRoutes() as $route) {
             $uri = trim($route->uri(), '/');
             $group = explode('/', $uri)[0];
             if (! isset($groups[$group])) {
+                continue;
+            }
+            if (in_array(implode('|', $route->methods()).' '.$uri, $public, true)) {
+                $this->assertNotContains('auth', $route->gatherMiddleware(), "/$uri is listed as public but needs a sign-in.");
                 continue;
             }
             $groups[$group]++;

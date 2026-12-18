@@ -141,8 +141,12 @@ class SetupAutoscaleProgressTest extends TestCase
 
         // The lease strip is NOT cached: it is one indexed read per lane
         // and its clock must tick every poll.
-        $laneReads = count(array_filter($sql, fn ($s) => str_contains($s, 'autoscale_worker_leases')));
-        $this->assertSame(2, $laneReads);
+        // Only the data reads count. The lane-control column probe
+        // (AutoscaleRunControl::laneControlColumnsPresent) asks the schema on
+        // every poll while the columns are absent, as this fixture has them;
+        // those schema queries name the table too and are not lease reads.
+        $laneReads = array_values(array_filter($sql, fn ($s) => str_contains($s, 'from "autoscale_worker_leases"')));
+        $this->assertCount(2, $laneReads, implode("\n", $laneReads));
     }
 
     public function test_sizing_phase_counters_run_once_across_two_polls(): void
