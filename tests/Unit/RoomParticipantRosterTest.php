@@ -71,7 +71,9 @@ final class RoomParticipantRosterTest extends TestCase
         $leg = (new Legislature())->forceFill(['id' => 'leg', 'speaker_id' => 'seat125']);
         DB::enableQueryLog();
         $rows = $this->roster->forInstitution($leg, ['@user125:fixture', '@user124:fixture', '@unknown:remote']);
-        self::assertSame(['speaker', 'legislator', 'guest'], array_column($rows, 'role'));
+        // A signed-in person with no office in the room is a 'visitor'. 'guest' is a call guest with no
+        // account (W-0784, commit 9a4c88a2, RoomParticipantRoster).
+        self::assertSame(['speaker', 'legislator', 'visitor'], array_column($rows, 'role'));
         self::assertSame('Public user125', $rows[0]['display_name']);
         self::assertArrayNotHasKey('user_id', $rows[0]);
         self::assertStringNotContainsString('SECRET', json_encode($rows));
@@ -81,7 +83,7 @@ final class RoomParticipantRosterTest extends TestCase
         DB::disableQueryLog();
         DB::table('legislature_members')->where('id', 'seat125')->update(['status' => 'term_ended']);
         $rows = $this->roster->forInstitution($leg, ['@user125:fixture']);
-        self::assertSame('guest', $rows[0]['role']);
+        self::assertSame('visitor', $rows[0]['role']);
     }
 
     public function test_court_resolves_current_judges_parties_counsel_and_jurors_only_for_selected_case(): void
@@ -100,12 +102,12 @@ final class RoomParticipantRosterTest extends TestCase
         $this->row('jury_members', 'juror', ['jury_id' => 'jury', 'user_id' => 'juror', 'screening_status' => 'empaneled', 'seat_no' => 2]);
         $case = (new CourtCase())->forceFill(['id' => 'case']);
         $rows = $this->roster->forInstitution($case, array_map(fn ($id) => '@'.$id.':fixture', ['judge', 'party', 'counsel', 'juror', 'former', 'elsewhere']));
-        self::assertSame(['presiding_judge', 'defense', 'advocate', 'juror', 'guest', 'guest'], array_column($rows, 'role'));
+        self::assertSame(['presiding_judge', 'defense', 'advocate', 'juror', 'visitor', 'visitor'], array_column($rows, 'role'));
         DB::table('case_parties')->where('id', 'client')->update(['status' => 'withdrawn']);
         DB::table('juries')->where('id', 'jury')->update(['status' => 'discharged']);
         DB::table('panels')->where('id', 'panel')->update(['status' => 'dissolved']);
-        self::assertSame('guest', $this->roster->forInstitution($case, ['@judge:fixture'])[0]['role']);
-        self::assertSame(['guest', 'guest'], array_column($this->roster->forInstitution($case, ['@counsel:fixture', '@juror:fixture']), 'role'));
+        self::assertSame('visitor', $this->roster->forInstitution($case, ['@judge:fixture'])[0]['role']);
+        self::assertSame(['visitor', 'visitor'], array_column($this->roster->forInstitution($case, ['@counsel:fixture', '@juror:fixture']), 'role'));
     }
 
     public function test_public_endpoint_derives_room_ignores_client_roles_and_rejects_private_or_wrong_institution(): void
@@ -116,7 +118,7 @@ final class RoomParticipantRosterTest extends TestCase
         $leg = (new Legislature())->forceFill(['id' => 'leg', 'jurisdiction_id' => 'poland']);
         $result = $this->controller->chamber($this->request('viewer', ['handles' => ['@member:fixture'], 'role' => 'speaker', 'room_id' => '!other:fixture', 'jurisdiction_id' => 'elsewhere']), $leg)->getData(true);
         self::assertSame('!leg:fixture', $result['roomId']);
-        self::assertSame('guest', $result['roster'][0]['role']);
+        self::assertSame('visitor', $result['roster'][0]['role']);
         foreach ([['is_public' => '0'], ['is_encrypted' => '1'], ['entity_id' => 'other']] as $change) {
             DB::table('matrix_rooms')->update(['is_public' => '1', 'is_encrypted' => '0', 'entity_id' => 'leg', ...$change]);
             $this->denied(fn () => $this->controller->chamber($this->request('viewer'), $leg));
@@ -134,7 +136,7 @@ final class RoomParticipantRosterTest extends TestCase
         $board = (new Board())->forceFill(['id' => 'board', 'chair_seat_id' => 'chair', 'status' => 'active']);
         foreach ([null, 'outsider', 'former', 'other'] as $viewer) $this->denied(fn () => $this->controller->board($this->request($viewer), $board));
         $result = $this->controller->board($this->request('member', ['handles' => ['@member:fixture', '@former:fixture']]), $board)->getData(true);
-        self::assertSame(['chair', 'guest'], array_column($result['roster'], 'role'));
+        self::assertSame(['chair', 'visitor'], array_column($result['roster'], 'role'));
         DB::table('board_seats')->where('id', 'chair')->update(['status' => 'removed']);
         $this->denied(fn () => $this->controller->board($this->request('member'), $board));
     }
@@ -151,7 +153,7 @@ final class RoomParticipantRosterTest extends TestCase
         DB::disableQueryLog();
         $this->identity('deleted');
         DB::table('matrix_identities')->update(['deleted_at' => '2026-09-12']);
-        self::assertSame([['handle' => '@deleted:fixture', 'display_name' => null, 'role' => 'guest', 'seat' => null]],
+        self::assertSame([['handle' => '@deleted:fixture', 'display_name' => null, 'role' => 'visitor', 'seat' => null]],
             $this->roster->forInstitution(new Legislature(), ['@deleted:fixture']));
     }
 

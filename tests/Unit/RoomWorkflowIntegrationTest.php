@@ -172,7 +172,8 @@ final class RoomWorkflowIntegrationTest extends TestCase
         $this->act('chamber', 'member', 'raise', $this->mx('speaker'));
         $queued = $this->page('chamber', 'member')['floorControls'];
         self::assertTrue($queued['myHandRaised']); self::assertFalse($queued['canPreside']);
-        self::assertSame([['handle' => $member['identity'], 'display_name' => 'Public member']], $queued['queue']);
+        // Each queue row says whether the hand is a call guest with no account (W-0782, commit 9a4c88a2).
+        self::assertSame([['handle' => $member['identity'], 'display_name' => 'Public member', 'guest' => false]], $queued['queue']);
         $this->denied(fn () => $this->act('chamber', 'member', 'recognize'));
         $this->act('chamber', 'speaker', 'recognize', $member['identity']);
         $speaking = $this->snapshot('chamber_speaking', 'chamber', 'speaker', ['speaker', 'member']);
@@ -250,7 +251,8 @@ final class RoomWorkflowIntegrationTest extends TestCase
         DB::table('legislature_members')->where('id', $this->id('speaker-seat'))->update(['status' => 'term_ended']);
         $this->denied(fn () => $this->act('chamber', 'speaker', 'recognize'));
         self::assertFalse($this->page('chamber', 'speaker')['floorControls']['canPreside']);
-        self::assertSame('guest', $this->roster('chamber', 'member', ['speaker'])['roster'][0]['role']);
+        // No office in this room: a 'visitor'. 'guest' is a call guest with no account (W-0784, commit 9a4c88a2).
+        self::assertSame('visitor', $this->roster('chamber', 'member', ['speaker'])['roster'][0]['role']);
         DB::table('panel_judges')->where('id', $this->id('judge-seat'))->update(['screening_result' => 'recused']);
         $this->denied(fn () => $this->act('court', 'judge', 'yield'));
         DB::table('cases')->where('id', $this->id('court'))->update(['status' => 'closed']);
