@@ -126,11 +126,7 @@
 .wz-copy-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .wz-copy-list code { display: inline-block; padding: .1rem .4rem; border-radius: var(--radius-sm); background: var(--gov-bg); border: 1px solid var(--gov-border); overflow-wrap: anywhere; }
 
-/* A key field: plain text, hidden by a font mark until the person shows it. Never a password field. */
-.wz-secret { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: stretch; }
-.wz-secret .field-input { flex: 1 1 14rem; min-inline-size: 0; }
-.wz-secret input.is-hidden { -webkit-text-security: disc; font-family: var(--font-mono); }
-.wz-secret input.is-hidden:placeholder-shown { -webkit-text-security: none; font-family: inherit; }
+/* A key field: cga/secret-field.css, imported by Wizard/SecretInput and by each page that draws one. */
 
 /* Who owns the connection: one choice per card. */
 .wz-owners { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }

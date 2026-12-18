@@ -435,7 +435,6 @@ function addAnother(p) {
 
 <style scoped>
 /* A row wraps on a narrow screen, so its actions go under the text. */
-.frame-row { flex-wrap: wrap; }
 .svc-note { white-space: normal; justify-self: start; }
 .svc-open { border-color: var(--gov-primary); }
 .svc-open .frame-card-head { flex-wrap: wrap; }

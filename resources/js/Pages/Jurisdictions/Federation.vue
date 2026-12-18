@@ -9,7 +9,7 @@ const localeFmt = useLocaleFormat();
  * governed flow (Art. V §7).
  */
 import { computed, ref } from 'vue';
-import '../../../css/cga/box-space.css'; // lane R5b: the key field (.wz-secret)
+import '../../../css/cga/secret-field.css'; // the key field (.wz-secret)
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';

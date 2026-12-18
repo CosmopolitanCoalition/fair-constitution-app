@@ -27,8 +27,8 @@ const props = defineProps({
     surface: { type: Object, default: null },
     /** The h1 and the window title. */
     title: { type: String, default: null },
-    /** The area in plain words; the default is read from the surface module. */
-    area: { type: String, default: null },
+    /** The area in plain words; the default is read from the surface module. False: no area (the page title already names it). */
+    area: { type: [String, Boolean], default: null },
 });
 
 const { t } = useI18n({ useScope: 'global' });
@@ -58,6 +58,7 @@ const AREAS = {
     economy: () => t('c_civic_frame.area_money'),
 };
 const areaLabel = computed(() => {
+    if (props.area === false) return '';
     if (props.area) return props.area;
     const mod = meta.value?.module ?? '';
     return Object.prototype.hasOwnProperty.call(AREAS, mod) ? AREAS[mod]() : '';

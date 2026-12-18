@@ -4122,6 +4122,7 @@
   "rrl_tie_link_until": "works until {when}",
   "rrl_tie_link_note": "Send this link to the person. It works once, and only for the email address you entered.",
   "rrl_tie_link_copy": "Copy link",
+  "rrl_tie_link_qr_label": "Invite link for {name}",
   "rrl_tie_link_cancel": "Cancel link",
   "rrl_tie_words_title": "Your words",
   "rrl_tie_words_body": "Everyone starts with friend, partner, parent, child, coworker and the household words. Add your own words here.",

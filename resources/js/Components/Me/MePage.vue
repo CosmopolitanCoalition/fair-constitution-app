@@ -82,6 +82,9 @@ const hasActions = computed(() => backToSettings.value || !!slots.actions);
 /* The Me pages (lane R1). Every value is a shared token, so theme, contrast, scheme, text size and
    the screen class (data-screen) carry through. These rules are read only by pages of the Me space. */
 
+/* A quiet line on any Me page: the muted text colour. */
+.me-page .muted { color: var(--gov-fg-muted); }
+
 /* The short head (prop compact): one row, a smaller h1, an intro of at most two lines and tight gaps, so the
    working card starts high on every screen class, a TV with a large root font included. */
 .me-page--compact { gap: var(--space-3); }

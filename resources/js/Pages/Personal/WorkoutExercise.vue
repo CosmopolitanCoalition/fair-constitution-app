@@ -113,5 +113,4 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
 .wx-dot { fill: var(--gov-gold); }
 .wx-row { align-items: flex-start; }
 .wx-sets { margin: var(--space-1) 0 0; padding-inline-start: var(--space-5); color: var(--gov-fg-muted); font-size: var(--text-sm); }
-.muted { color: var(--gov-fg-muted); }
 </style>

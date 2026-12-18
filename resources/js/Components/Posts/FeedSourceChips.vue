@@ -54,7 +54,7 @@ onMounted(async () => {
     <section class="frame-card" aria-labelledby="fsr-sources">
         <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sliders" size="sm" /></span><h2 id="fsr-sources">{{ t('c_personal.fsr_title') }}</h2></div>
         <p class="muted">{{ t('c_personal.fsr_hint') }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <p v-if="error" role="alert"><span class="frame-chip frame-chip--danger"><Icon name="alert-triangle" size="sm" />{{ error }}</span></p>
         <div class="cluster" role="group" :aria-label="t('c_personal.fsr_title')">
             <Btn :variant="chosen.length ? 'secondary' : 'primary'" :pressed="!chosen.length" @click="every">{{ t('c_personal.fsr_every') }}</Btn>
             <Btn v-for="s in list" :key="s.key" :variant="chosen.includes(s.key) ? 'primary' : 'secondary'" :pressed="chosen.includes(s.key)" @click="pick(s.key)">
