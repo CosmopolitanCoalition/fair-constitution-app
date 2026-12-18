@@ -1,0 +1,55 @@
+/* Lane start-point (S3): the shared look of the start-point step components. Shared tokens only
+   (resources/css/cga/tokens.css). Large targets: every control is at least --target-min high, a
+   choice tile at least twice that, so a finger, a mouse and a TV remote all work. */
+.fs-step { display: flex; flex-direction: column; gap: var(--space-5); max-width: 46rem; margin-inline: auto; color: var(--gov-fg); }
+.fs-kicker { margin: 0; font-size: var(--text-sm); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--gov-fg-muted); }
+.fs-title { margin: 0; font-size: var(--text-3xl); font-weight: var(--weight-semibold); line-height: 1.2; }
+.fs-lead { margin: 0; font-size: var(--text-lg); color: var(--gov-fg-muted); }
+
+.fs-choices { display: flex; flex-direction: column; gap: var(--space-3); }
+.fs-choice {
+    display: flex; align-items: center; gap: var(--space-4); width: 100%; min-height: calc(var(--target-min) * 2);
+    padding: var(--space-4) var(--space-5); text-align: start; font: inherit; color: inherit; cursor: pointer;
+    background: var(--gov-surface); border: 2px solid var(--gov-border); border-radius: var(--radius-lg);
+}
+.fs-choice:hover { border-color: var(--gov-border-strong); }
+.fs-choice[aria-checked='true'] { border-color: var(--gov-primary); background: var(--gov-surface-2); }
+.fs-choice:focus-visible, .fs-btn:focus-visible, .fs-input:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.fs-choice[aria-disabled='true'] { opacity: .6; cursor: not-allowed; }
+.fs-choice-mark {
+    flex: none; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-full); border: 2px solid var(--gov-border-strong);
+}
+.fs-choice[aria-checked='true'] .fs-choice-mark { border-color: var(--gov-primary); background: radial-gradient(circle, var(--gov-primary) 45%, transparent 50%); }
+.fs-choice-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.fs-choice-title { font-size: var(--text-xl); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+.fs-choice-desc { font-size: var(--text-base); color: var(--gov-fg-muted); overflow-wrap: anywhere; }
+
+.fs-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.fs-btn {
+    min-height: var(--target-min); min-width: var(--target-min); padding: var(--space-2) var(--space-5);
+    font: inherit; font-size: var(--text-lg); color: var(--gov-fg); cursor: pointer;
+    background: var(--gov-surface); border: 2px solid var(--gov-border-strong); border-radius: var(--radius-lg);
+}
+.fs-btn-primary { background: var(--gov-primary); border-color: var(--gov-primary); color: var(--gov-primary-fg); }
+.fs-btn-primary:hover { background: var(--gov-primary-hover); }
+.fs-btn-text { border-color: transparent; background: transparent; color: var(--gov-link); text-decoration: underline; }
+.fs-btn:disabled, .fs-btn[aria-disabled='true'] { opacity: .55; cursor: not-allowed; }
+
+.fs-field { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-lg); }
+.fs-input {
+    min-height: var(--target-min); padding: var(--space-2) var(--space-3); font: inherit; color: var(--gov-fg);
+    background: var(--gov-surface); border: 2px solid var(--gov-border-strong); border-radius: var(--radius-lg);
+}
+.fs-hint { font-size: var(--text-sm); color: var(--gov-fg-muted); }
+
+.fs-panel { padding: var(--space-4) var(--space-5); border: 2px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface); font-size: var(--text-lg); }
+.fs-panel-ok { border-color: var(--status-success); }
+.fs-panel-bad { border-color: var(--status-danger); }
+.fs-digits { font-family: var(--font-mono); font-size: var(--text-3xl); letter-spacing: var(--tracking-wide); margin: var(--space-3) 0; overflow-wrap: anywhere; }
+
+.fs-bar { height: 1rem; border-radius: var(--radius-full); background: var(--gov-surface-2); overflow: hidden; border: 1px solid var(--gov-border); }
+.fs-bar-fill { height: 100%; background: var(--gov-primary); transition: width var(--dur) var(--ease-standard); }
+.fs-list { margin: 0; padding-inline-start: var(--space-5); font-size: var(--text-base); }
+.fs-check { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--text-lg); min-height: var(--target-min); }
+.fs-check input { width: 1.5rem; height: 1.5rem; flex: none; margin-top: .15rem; }
+.fs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

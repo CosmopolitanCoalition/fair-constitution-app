@@ -40,6 +40,7 @@
 @import './cga/dev-bar.css' layer(components);
 @import './cga/device-modes.css' layer(components);
 @import './cga/appearance-shapes.css' layer(components);
+@import './cga/first-start.css' layer(components);
 @import './cga/frame.css' layer(components);
 
 /* Semantic governance tokens → Tailwind utilities (bg-gov-surface,

@@ -35,6 +35,9 @@ class PersonalFirstRunController extends Controller
         if (! FirstRun::available()) {
             return redirect('/setup'); // the database update comes first
         }
+        if (\App\Services\FirstStart\FirstStart::forced($request)) {
+            return redirect(\App\Services\FirstStart\FirstStart::PATH); // lane S1: the first start comes first
+        }
         $settings = InstanceSettings::current();
         if ($settings->isSetupComplete()) {
             return redirect('/');

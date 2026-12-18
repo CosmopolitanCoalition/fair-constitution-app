@@ -153,6 +153,14 @@ class NodeConnect
         ];
     }
 
+    /** One request as the page shows it, or null (lane start-point, S3: the first-start screen reads its own request). */
+    public function one(string $id, bool $operator): ?array
+    {
+        $row = $this->row($id);
+
+        return $row === null ? null : $this->shape($row, $operator);
+    }
+
     // ── Actions of the owner ─────────────────────────────────────────────────────────────────
 
     /** The owner allows links to other nodes. The node makes its key when it has none. */
@@ -172,8 +180,12 @@ class NodeConnect
         return null;
     }
 
-    /** The owner enters the address of another node. This node reads its document and sends the request. */
-    public function start(User $by, bool $operator, string $address): ?string
+    /**
+     * The owner enters the address of another node. This node reads its document and sends the request.
+     * $by is null only on the first-start screen of a box that has no account yet (lane start-point, S3):
+     * the first visitor of such a box holds the owner's rights, so the caller passes $operator true.
+     */
+    public function start(?User $by, bool $operator, string $address): ?string
     {
         if (! $operator) {
             return 'Only the owner of this node can connect it to another node.';
@@ -233,7 +245,7 @@ class NodeConnect
             'id' => $id, 'wire_id' => $id, 'direction' => 'outgoing', 'peer_server_id' => $serverId,
             'peer_name' => mb_substr((string) ($opened['document']['name'] ?: parse_url($base, PHP_URL_HOST) ?: $base), 0, 160),
             'peer_url' => $base, 'peer_public_key' => $key, 'fingerprint' => $fingerprint, 'status' => 'pending',
-            'started_by_user_id' => (string) $by->id, 'owed' => 'request', 'created_at' => now(), 'updated_at' => now(),
+            'started_by_user_id' => $by !== null ? (string) $by->id : null, 'owed' => 'request', 'created_at' => now(), 'updated_at' => now(),
         ]);
         $this->deliver($id);
 
@@ -250,8 +262,11 @@ class NodeConnect
         return null;
     }
 
-    /** The owner says the digits match. The link starts when the other owner has said the same. */
-    public function confirm(User $by, bool $operator, string $id): ?string
+    /**
+     * The owner says the digits match. The link starts when the other owner has said the same.
+     * $by is null only on the first-start screen of a box that has no account yet (see start()).
+     */
+    public function confirm(?User $by, bool $operator, string $id): ?string
     {
         $row = $this->row($id);
         if ($row === null || ! $operator) {
@@ -271,8 +286,8 @@ class NodeConnect
             return 'The key of this node changed, so the numbers changed. Start again.';
         }
         $changed = DB::table('node_connections')->where('id', $row->id)->where('status', 'pending')->whereNull('confirmed_here_at')->update([
-            'confirmed_here_at' => now(), 'confirmed_by_user_id' => (string) $by->id,
-            'confirmed_by_name' => mb_substr((string) (($by->display_name ?? null) ?: $by->name), 0, 160),
+            'confirmed_here_at' => now(), 'confirmed_by_user_id' => $by !== null ? (string) $by->id : null,
+            'confirmed_by_name' => $by !== null ? mb_substr((string) (($by->display_name ?? null) ?: $by->name), 0, 160) : null,
             'owed' => 'confirm', 'updated_at' => now(),
         ]);
         if ($changed !== 1) {

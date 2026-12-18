@@ -177,6 +177,7 @@ export const SPACE_RULES = [
     ['/reach-check', 'box'],
     ['/machines', 'box'],
     ['/setup', 'box'],
+    ['/first-start', 'box'],
     ['/operator', 'box'],
     ['/horizon', 'box'],
     ['/assistant', 'box'],

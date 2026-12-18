@@ -79,6 +79,7 @@ import { startDeviceMode, useDeviceMode } from '@/lib/deviceMode.js';
 import { PAGES, PLAYER_NAV, SITEMAP } from '@/registry/surfaces.js';
 import { startContinue } from '@/composables/useContinue';
 import { LOCALES, persistLocale, setLocale } from '@/i18n/index.js';
+import BackToFirstStart from '@/Components/FirstStart/BackToFirstStart.vue';
 import { observePseudoDom, syncPseudoDom } from '@/lib/pseudoDom.js';
 
 const props = defineProps({
@@ -537,6 +538,7 @@ onBeforeUnmount(() => {
             <div v-if="!lean" class="shell-banners frame-notice-slot" style="flex-shrink: 0">
                 <EmergencyBanner :emergencies="activeEmergencies" />
                 <SchemaUpdateBanner />
+                <BackToFirstStart v-if="user" :url="page.url" />
                 <AccountNotice v-if="user" />
                 <FinishStartedBar v-if="user" :url="page.url" :person="String(user.id)" :space="spaceId" />
                 <DemoSessionBanner />

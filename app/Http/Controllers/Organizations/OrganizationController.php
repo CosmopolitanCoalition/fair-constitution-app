@@ -178,11 +178,12 @@ class OrganizationController extends Controller
      * the registry page, in the person's home place (the declared place, not a place above it). A person with no home place yet keeps
      * the plan (name, type, money tiles) and starts it later from the Finish card. A started
      * organization keeps its money tiles through OrgMoneyTiles::choose, which the Finish card reads.
+     * The first start (Steps\OrgStartStep) passes the ownership structure the person picked.
      *
      * @param  list<string>  $tiles
      * @return array{organization_id: ?string, parked: bool, message: ?string, refused?: bool}
      */
-    public function startFromCard(\App\Models\User $user, string $name, string $type, array $tiles): array
+    public function startFromCard(\App\Models\User $user, string $name, string $type, array $tiles, ?string $structure = null): array
     {
         $tiles = array_values(array_intersect(self::MONEY_TILES, $tiles));
         if (in_array('none', $tiles, true)) {
@@ -212,7 +213,7 @@ class OrganizationController extends Controller
             $message = __('An organization needs a home place first. Your plan is saved. Start it from the Finish card after you pick your home place.');
         } else {
             $result = $this->engine->file('F-IND-012', $user, [
-                'type' => $type, 'structure' => null, 'name' => $name, 'jurisdiction_id' => $place, 'purpose' => null,
+                'type' => $type, 'structure' => in_array($structure, Organization::STRUCTURES, true) ? $structure : null, 'name' => $name, 'jurisdiction_id' => $place, 'purpose' => null,
             ]);
             $orgId = isset($result->recorded['organization_id']) ? (string) $result->recorded['organization_id'] : null;
         }

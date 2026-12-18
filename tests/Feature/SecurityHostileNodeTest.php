@@ -102,6 +102,8 @@ class SecurityHostileNodeTest extends TestCase
         ['POST', '/api/federation/relay', 'pinned', 'Relay over an approved link.'],
         ['POST', '/api/federation/assistant-relay', 'pinned', 'Model calls under a shared key, with limits. Throttled.'],
         ['POST', '/api/federation/reach-notice', 'pinned', 'Signed reach document; the address moves only where SelfAddress::mayMove allows.'],
+        // Lane S2 (wn-reach-check).
+        ['POST', '/api/federation/reach-probe', 'pinned', 'Tries only the caller\'s own public address, only ports 80 and 443, only the open check path. Throttled.'],
         ['POST', '/api/federation/household-vote', 'pinned', 'Household proposals for members of this node. Throttled.'],
         ['POST', '/api/federation/resource-offer', 'pinned', 'Offers under a link. Twice changes nothing. Throttled.'],
         // Lane profile-card (W-0679).

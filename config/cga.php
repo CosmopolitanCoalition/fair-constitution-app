@@ -475,6 +475,21 @@ return [
     ))),
 
     /*
+    | Lane start-point (S3): the start point of the first start (App\Services\FirstStart).
+    |   find_seconds      the longest one home-network search runs (2 to 30)
+    |   max_subnets       the most /24 ranges one search reads (1 to 4)
+    |   backup_roots      the folders searched for a backup on an attached drive, besides the
+    |                     backup folder of this box. Each is read at most three folders deep.
+    |   upload_max_mb     the largest backup archive a person may pick as a file
+    */
+    'first_start' => [
+        'find_seconds' => (int) env('CGA_FIRST_START_FIND_SECONDS', 10),
+        'max_subnets' => (int) env('CGA_FIRST_START_MAX_SUBNETS', 2),
+        'backup_roots' => array_values(array_filter(array_map('trim', explode(',', (string) env('CGA_FIRST_START_BACKUP_ROOTS', '/media,/mnt'))))),
+        'upload_max_mb' => (int) env('CGA_FIRST_START_UPLOAD_MAX_MB', 1024),
+    ],
+
+    /*
     | Geodata origin (Phase G, G3c — decision N3). The upstream that serves the
     | signed geospatial-dataset MANIFEST channel (WorldPop rasters + geoBoundaries
     | — large + license-bound, so deliberately OFF the audit-tail sync a mirror
@@ -548,6 +563,21 @@ return [
         'hop_limit' => (int) env('CGA_REACH_HOP_LIMIT', 8),
         'time_limit_seconds' => (float) env('CGA_REACH_TIME_LIMIT_SECONDS', 4),
         'hop_timeout_seconds' => (float) env('CGA_REACH_HOP_TIMEOUT_SECONDS', 2),
+    ],
+
+    /*
+    | Lane S2 (wn-reach-check) - the network check on the reach page.
+    | echo_url: a neutral address that answers with the public address it sees, as plain text.
+    |   The request carries no data of the person. Empty turns this one check off.
+    | timeout_seconds: the longest one outside request of the check waits.
+    | peer_limit: how many linked nodes are asked to try ports 80 and 443 from outside.
+    | stale_minutes: a run older than this that never ended does not block a new run.
+    */
+    'network_check' => [
+        'echo_url' => (string) env('CGA_NETWORK_CHECK_ECHO_URL', 'https://api.ipify.org'),
+        'timeout_seconds' => (float) env('CGA_NETWORK_CHECK_TIMEOUT_SECONDS', 5),
+        'peer_limit' => (int) env('CGA_NETWORK_CHECK_PEER_LIMIT', 2),
+        'stale_minutes' => (int) env('CGA_NETWORK_CHECK_STALE_MINUTES', 5),
     ],
 
     /*

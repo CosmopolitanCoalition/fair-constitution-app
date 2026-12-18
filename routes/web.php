@@ -1300,14 +1300,18 @@ Route::middleware('auth')->prefix('node/update')->group(function () {
 });
 // Lane voice-loop (W-0551) - the newest speech accuracy measurement of the room voice loop, for the system page. Read only.
 Route::middleware('auth')->get('/node/health/voice-accuracy', [\App\Http\Controllers\Node\VoiceAccuracyController::class, 'latest'])->middleware('throttle:60,1,vlp-accuracy')->name('node.health.voice-accuracy');
-// W-0539 - reach this node from outside: anyone signed in reads the page, the node operator saves the address and the tunnel token and starts the check. The last line is the open path the check asks for.
+// W-0539 - reach this node from outside: anyone signed in reads the page, the node operator saves the address and the tunnel token and starts the address check. The last line is the open path the check asks for.
 Route::middleware('auth')->prefix('node/reach')->group(function () {
     $p = \App\Http\Controllers\Node\PublicAccessController::class;
     Route::get('/', [$p, 'page'])->name('node.reach');
     Route::get('/data', [$p, 'data'])->middleware('throttle:60,1,jv-node-reach-data')->name('node.reach.data');
     Route::post('/', [$p, 'save'])->middleware('throttle:20,1,jv-node-reach-save')->name('node.reach.save');
     Route::delete('/', [$p, 'forget'])->middleware('throttle:20,1,jv-node-reach-save')->name('node.reach.forget');
-    Route::post('/check', [$p, 'check'])->middleware('throttle:6,1,jv-node-reach-check')->name('node.reach.check');
+    Route::post('/address-check', [$p, 'check'])->middleware('throttle:6,1,jv-node-reach-check')->name('node.reach.address-check');
+    // Lane S2 (wn-reach-check) - the network check: the node operator starts a run on the queue, anyone signed in reads it.
+    $nc = \App\Http\Controllers\Node\NetworkCheckController::class;
+    Route::post('/check', [$nc, 'start'])->middleware('throttle:6,1,wn-reach-net-check')->name('node.reach.check');
+    Route::get('/check/{id}', [$nc, 'show'])->whereUuid('id')->middleware('throttle:120,1,wn-reach-net-read')->name('node.reach.check.show');
 });
 Route::get('/reach-check', [\App\Http\Controllers\Node\PublicAccessController::class, 'answer'])->middleware('throttle:30,1,jv-reach-check')->name('reach.check');
 
@@ -1678,6 +1682,19 @@ Route::get('/setup', [SetupController::class, 'index'])->name('setup.index');
 Route::get('/setup/step/{n}', [SetupController::class, 'step'])
     ->where('n', '[0-6]')
     ->name('setup.step');
+
+// Lane S1: the first start, a full-screen flow outside the app shell (FirstStartController has the contract).
+Route::get('/first-start', [\App\Http\Controllers\FirstStart\FirstStartController::class, 'page'])->name('first-start');
+Route::prefix('api/first-start')->group(function () {
+    $fst = \App\Http\Controllers\FirstStart\FirstStartController::class;
+    Route::get('/', [$fst, 'state'])->middleware('throttle:120,1,fst-read')->name('api.first-start');
+    Route::put('/answer', [$fst, 'answer'])->middleware('throttle:120,1,fst-answer')->name('api.first-start.answer');
+    Route::put('/position', [$fst, 'position'])->middleware('throttle:240,1,fst-position')->name('api.first-start.position');
+    Route::post('/finish', [$fst, 'finish'])->middleware('throttle:30,1,fst-finish')->name('api.first-start.finish');
+    Route::post('/speak', [$fst, 'speak'])->middleware('throttle:60,1,fst-speak')->name('api.first-start.speak');
+    Route::get('/steps/{step}', [$fst, 'stepData'])->where('step', '[a-z][a-z0-9-]{0,39}')->middleware('throttle:120,1,fst-step-read')->name('api.first-start.step');
+    Route::put('/steps/{step}', [$fst, 'stepSave'])->where('step', '[a-z][a-z0-9-]{0,39}')->middleware('throttle:120,1,fst-step-save')->name('api.first-start.step.save');
+});
 
 // W-0559 - the personal first run of a new node: what the box is for, the check, the owner account, the name, the finish page.
 Route::get('/setup/personal/{step?}', [\App\Http\Controllers\Setup\PersonalFirstRunController::class, 'page'])->where('step', '[a-z]+')->name('setup.personal');
