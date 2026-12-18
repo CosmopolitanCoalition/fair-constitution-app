@@ -11,14 +11,18 @@
  * and lights up with real playback the moment CGA_MEDIA_BASE_URL is set.
  *
  * The registered surface connects playback guidance to the Learn flyout.
+ *
+ * Lane R1 redesign: a lean-back page for a TV as well as a phone. One head; the player card; the
+ * films as large rows with a clear Play at the row end. The arrow keys of a TV reach every row
+ * (lib/tvFocus.js). A film's state is a chip with a mark and a word.
  */
 import { ref, computed, reactive, watch } from 'vue';
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import MePage from '@/Components/Me/MePage.vue';
-import Banner from '@/Components/Ui/Banner.vue';
-import Card from '@/Components/Ui/Card.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import MultiTrackVideoPlayer from '@/Components/Media/MultiTrackVideoPlayer.vue';
 
@@ -112,10 +116,10 @@ function pick(id) {
     syncUrl(id);
     document.getElementById('featured')?.scrollIntoView({ block: 'nearest' });
 }
+const titleOf = (v) => t(v.title_key, v.title);
 </script>
 
 <template>
-    <Head :title="t('c_front.video_library.head_title', 'Video library')" />
     <MePage page="videos" :surface="surface">
         <template #intro>
             {{ t('c_front.video_library.intro', 'Choose a film and the audio and subtitle languages you prefer.') }}
@@ -126,15 +130,15 @@ function pick(id) {
             <p>{{ t('c_front.video_library.about_2_before', 'To review language coverage, open the') }} <Link href="/system/translations">{{ t('c_front.video_library.translation_workspace', 'translation workspace') }}</Link>{{ t('c_front.video_library.about_2_after', '.') }}</p>
         </template>
 
-        <!-- The sample-library banner (operator, 2026-09-16): these films come
-             from the Coalition website and stand in until the app's own films
-             are recorded; the banner says so on every visit. -->
-        <Banner tone="info" :title="t('c_front.video_library.sample_banner_title', 'Sample videos')">
-            {{ t('c_front.video_library.sample_banner', 'These films are samples from the Cosmopolitan Coalition website. They show how the player works: one film, narrated and captioned in many languages. The app\'s own films will replace them.') }}
-        </Banner>
+        <!-- The sample-library note (operator, 2026-09-16): these films come from the Coalition
+             website; the page says so on every visit. -->
+        <p class="frame-chip frame-chip--info vl-note"><Icon name="info" size="sm" />{{ t('c_me_routines.vl_sample') }}</p>
 
-        <!-- Featured player -->
-        <div id="featured">
+        <section id="featured" class="frame-card" aria-labelledby="vl-now">
+            <div class="frame-card-head">
+                <span class="frame-mk sp-me" aria-hidden="true"><Icon name="play" size="sm" /></span>
+                <h2 id="vl-now">{{ current ? titleOf(current) : t('c_me_routines.vl_now') }}</h2>
+            </div>
             <MultiTrackVideoPlayer
                 v-if="current"
                 :video="current"
@@ -145,64 +149,52 @@ function pick(id) {
                 :prefs-endpoint="prefsEndpoint"
                 @change="onPlayerChange"
             />
-            <Card v-else><p class="gloss">{{ t('c_front.video_library.empty', 'The video catalog is empty.') }}</p></Card>
-        </div>
-
-        <!-- Library list -->
-        <section aria-labelledby="lib-h">
-            <h2 id="lib-h">{{ t('c_front.video_library.films_h', 'Films') }}</h2>
-            <p class="page-intro">{{ t('c_front.video_library.count_line', { n: pager.total || videos.length }) }}</p>
-            <div class="lesson-list">
-                <button
-                    v-for="v in videos"
-                    :key="v.id"
-                    type="button"
-                    class="ticket-row"
-                    :aria-current="v.id === currentId ? 'true' : undefined"
-                    style="inline-size: 100%; text-align: start; cursor: pointer"
-                    @click="pick(v.id)"
-                >
-                    <span class="tk-n">{{ v.seconds ? fmt(v.seconds) : '—' }}</span>
-                    <span class="tk-title">
-                        {{ t(v.title_key, v.title) }}
-                        <Icon v-if="v.id === currentId" name="play" size="sm" />
-                        <!-- W-0449: an honest "not available" tag when a media
-                             host is configured but this film's master is not on
-                             the server yet. Hidden in poster mode (no baseUrl). -->
-                        <span
-                            v-if="baseUrl && v.available === false"
-                            class="tk-unavailable"
-                            :title="t('c_front.video_library.unavailable_hint', 'This film is not on this server yet.')"
-                        >{{ t('c_front.video_library.unavailable', 'Not available yet') }}</span>
-                    </span>
-                    <span class="tk-meta">{{ t('c_front.video_library.track_meta', { audio: v.audio_count ?? 0, captions: v.captions_count ?? 0 }) }}</span>
-                </button>
-            </div>
-            <nav v-if="hasPages" class="rqp-pager" :aria-label="t('c_personal.rqp_videos_pages', 'Pages of the film list')">
-                <Link v-if="hasPrevPage" class="btn" :href="pageHref(pager.page - 1)">{{ t('c_personal.rqp_videos_prev', 'Previous page') }}</Link>
-                <span>{{ t('c_personal.rqp_videos_page', { page: pager.page, pages: pager.pages }, 'Page {page} of {pages}') }}</span>
-                <Link v-if="hasNextPage" class="btn" :href="pageHref(pager.page + 1)">{{ t('c_personal.rqp_videos_next', 'Next page') }}</Link>
-            </nav>
+            <EmptyState v-else icon="film" :title="t('c_front.video_library.empty', 'The video catalog is empty.')" :body="t('c_me_routines.vl_empty_body')">
+                <Link href="/learn" class="btn btn--ghost btn--sm"><Icon name="graduation-cap" size="sm" />{{ t('c_me_routines.vl_to_learn') }}</Link>
+            </EmptyState>
         </section>
 
+        <section v-if="videos.length" class="frame-card" aria-labelledby="lib-h">
+            <div class="frame-card-head">
+                <span class="frame-mk sp-me" aria-hidden="true"><Icon name="film" size="sm" /></span>
+                <h2 id="lib-h">{{ t('c_front.video_library.films_h', 'Films') }}</h2>
+                <span class="frame-row-s">{{ t('c_me_routines.vl_count', { n: pager.total || videos.length }) }}</span>
+            </div>
+            <ul class="frame-list vl-list">
+                <li v-for="v in videos" :key="v.id" class="frame-row vl-row" :class="{ 'is-now': v.id === currentId }" :aria-current="v.id === currentId ? 'true' : undefined">
+                    <span class="frame-mk sp-me vl-mark" aria-hidden="true"><Icon :name="v.id === currentId ? 'play' : 'film'" size="sm" /></span>
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ titleOf(v) }}</span>
+                        <span class="frame-row-s">
+                            <template v-if="v.seconds">{{ fmt(v.seconds) }} · </template>{{ t('c_front.video_library.track_meta', { audio: v.audio_count ?? 0, captions: v.captions_count ?? 0 }) }}
+                        </span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span v-if="v.id === currentId" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_me_routines.vl_playing') }}</span>
+                        <!-- W-0449: an honest tag when a media host is configured but this film's master is
+                             not on the server yet. Hidden in poster mode (no baseUrl). -->
+                        <span v-if="baseUrl && v.available === false" class="frame-chip frame-chip--warn" :title="t('c_front.video_library.unavailable_hint', 'This film is not on this server yet.')"><Icon name="alert-triangle" size="sm" />{{ t('c_me_routines.vl_unavailable') }}</span>
+                        <Btn :variant="v.id === currentId ? 'secondary' : 'primary'" :aria-label="t('c_me_routines.vl_play_one', { name: titleOf(v) })" @click="pick(v.id)"><Icon name="play" size="sm" />{{ t('c_me_routines.vl_play') }}</Btn>
+                    </span>
+                </li>
+            </ul>
+            <nav v-if="hasPages" class="frame-card-foot vl-pager" :aria-label="t('c_personal.rqp_videos_pages', 'Pages of the film list')">
+                <Link v-if="hasPrevPage" class="btn btn--secondary" :href="pageHref(pager.page - 1)"><Icon name="chevron-left" size="sm" />{{ t('c_personal.rqp_videos_prev', 'Previous page') }}</Link>
+                <span class="vl-page">{{ t('c_personal.rqp_videos_page', { page: pager.page, pages: pager.pages }, 'Page {page} of {pages}') }}</span>
+                <Link v-if="hasNextPage" class="btn btn--secondary" :href="pageHref(pager.page + 1)">{{ t('c_personal.rqp_videos_next', 'Next page') }}<Icon name="chevron-right" size="sm" /></Link>
+            </nav>
+        </section>
     </MePage>
 </template>
 
 <style scoped>
-/* The page links under the film list. */
-.rqp-pager {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3, .75rem);
-    margin-block-start: var(--space-3, .75rem);
-}
-/* W-0449: the honest "not available yet" tag in the film list. */
-.tk-unavailable {
-    margin-inline-start: var(--space-2, .5rem);
-    font-size: var(--text-xs, .75rem);
-    color: var(--gov-fg-subtle);
-    border: 1px solid var(--gov-border);
-    border-radius: var(--radius-sm, .25rem);
-    padding-inline: .35rem;
-}
+.vl-note { margin: 0; }
+/* Lean-back rows: a large target on a TV, the play action at the row end. */
+.vl-row { flex-wrap: wrap; min-block-size: calc(var(--frame-target, 2.75rem) * 1.3); }
+.vl-row .frame-row-main { flex: 1 1 14rem; }
+.vl-row.is-now { box-shadow: inset 4px 0 0 var(--gov-focus); padding-inline-start: var(--space-3); }
+.vl-mark { flex: none; }
+.vl-pager { align-items: center; justify-content: space-between; }
+.vl-page { font-weight: 600; }
+:global([data-screen="tv"]) .vl-row { min-block-size: calc(var(--frame-target, 2.75rem) * 1.6); }
 </style>

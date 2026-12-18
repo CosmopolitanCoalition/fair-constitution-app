@@ -14,6 +14,8 @@ import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { opqByDay, opqDataUrl, opqIsoFromLocal, opqLocalInput, opqTextLeft } from '@/lib/outsidePosts.js';
 
@@ -186,6 +188,14 @@ async function saveRules() {
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 
+// Lane R1: the look of each queue state, a chip class and an icon beside the word.
+const STATE_LOOK = {
+    draft: ['muted', 'file-text'], waiting: ['warn', 'clock'], approved: ['info', 'check'], sending: ['info', 'refresh-cw'],
+    sent: ['ok', 'check'], failed: ['warn', 'alert-triangle'], cancelled: ['muted', 'x'],
+};
+const stateChip = s => `frame-chip--${(STATE_LOOK[s] || ['muted'])[0]}`;
+const stateIcon = s => (STATE_LOOK[s] || ['muted', 'info'])[1];
+
 async function resetRules(p) {
     busy.value = true; error.value = ''; notice.value = '';
     try {
@@ -197,174 +207,186 @@ async function resetRules(p) {
 </script>
 
 <template>
-    <MePage :title="t('c_personal.opq_title')">
+    <MePage page="workspace-posts" :title="t('c_personal.opq_title')">
         <template #intro>{{ t('c_personal.opq_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="queue.ready === false" role="status" class="settings-notice">{{ t('c_personal.opq_not_ready') }}</p>
-
-        <div class="opq-bar">
-            <Field v-if="ownerChoices.length > 1" :label="t('c_personal.opq_owner')">
+        <template #actions>
+            <Btn variant="primary" size="sm" :disabled="busy" @click="startNew"><Icon name="plus" size="sm" />{{ t('c_personal.opq_new_title') }}</Btn>
+            <Btn variant="ghost" size="sm" :disabled="busy" @click="load"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.opq_refresh') }}</Btn>
+        </template>
+        <template v-if="ownerChoices.length > 1" #tabs>
+            <Field :label="t('c_personal.opq_owner')">
                 <template #control="{ id, describedBy }">
                     <select :id="id" v-model="owner" class="field-input" :aria-describedby="describedBy" @change="chooseOwner">
                         <option v-for="o in ownerChoices" :key="o.value" :value="o.value">{{ o.label }}</option>
                     </select>
                 </template>
             </Field>
-            <p v-if="!queue.can_approve" class="muted">{{ t('c_personal.opq_approve_officers') }}</p>
-        </div>
+        </template>
 
-        <section class="app-setting-card" aria-labelledby="opq-form">
-            <h3 id="opq-form">{{ editing ? t('c_personal.opq_edit_title') : t('c_personal.opq_new_title') }}</h3>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok opq-note"><Icon name="check" size="sm" />{{ notice }}</p>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+        <p v-if="queue.ready === false" role="status" class="frame-chip frame-chip--warn opq-note"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.opq_not_ready') }}</p>
+        <p v-if="!queue.can_approve" class="muted"><Icon name="lock" size="sm" /> {{ t('c_personal.opq_approve_officers') }}</p>
+
+        <section class="frame-card" aria-labelledby="opq-form">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="file-text" size="sm" /></span><h2 id="opq-form">{{ editing ? t('c_personal.opq_edit_title') : t('c_personal.opq_new_title') }}</h2></div>
             <p v-if="!accounts.length" class="muted">
                 {{ t('c_personal.opq_no_accounts') }}
                 <Link href="/connections">{{ t('c_personal.opq_connections_link') }}</Link>
             </p>
-            <form class="stack" @submit.prevent="save">
-                <Field :label="t('c_personal.opq_account')">
-                    <template #control="{ id, describedBy }">
-                        <select :id="id" v-model="form.account" class="field-input" :aria-describedby="describedBy">
-                            <option value="">{{ t('c_personal.opq_account_none') }}</option>
-                            <option v-for="a in accounts" :key="`${a.kind}:${a.ref}`" :value="`${a.kind}:${a.ref}`">{{ a.label }}</option>
-                        </select>
-                    </template>
-                </Field>
-                <p v-if="platform && !platform.has_sender" class="muted">{{ t('c_personal.opq_no_sender', { name: platform.name }) }}</p>
-                <Field v-for="f in (rules?.fields || [])" :key="f.key" :label="f.label">
-                    <template #control="{ id, describedBy }">
-                        <input :id="id" v-model="form.fields[f.key]" class="field-input" type="text" :maxlength="2000" autocomplete="off" :aria-describedby="describedBy">
-                    </template>
-                </Field>
-                <Field :label="t('c_personal.opq_text')">
-                    <template #control="{ id, describedBy }">
-                        <textarea :id="id" v-model="form.body" class="field-input" rows="6" :aria-describedby="describedBy" />
-                    </template>
-                </Field>
-                <p v-if="textLeft !== null" :class="textLeft < 0 ? 'opq-over' : 'muted'" aria-live="polite">
-                    {{ textLeft < 0 ? t('c_personal.opq_text_over', { n: -textLeft }) : t('c_personal.opq_text_left', { n: textLeft }) }}
-                </p>
-                <Field :label="t('c_personal.opq_time')" :hint="t('c_personal.opq_time_hint')">
-                    <template #control="{ id, describedBy }">
-                        <input :id="id" v-model="form.publish_local" class="field-input" type="datetime-local" :aria-describedby="describedBy">
-                    </template>
-                </Field>
-
-                <fieldset class="opq-files">
-                    <legend>{{ t('c_personal.opq_files') }}</legend>
-                    <p v-if="!form.attachments.length" class="muted">{{ t('c_personal.opq_files_none') }}</p>
-                    <ul v-else>
-                        <li v-for="(f, i) in form.attachments" :key="`${f.source}:${f.item_id || f.path}`">
-                            {{ f.name || f.path }}
-                            <span v-if="f.kind" class="muted"> {{ t(`c_personal.opq_kind_${f.kind}`) }}</span>
-                            <Btn variant="ghost" @click="removeFile(i)">{{ t('c_personal.opq_file_remove') }}</Btn>
-                        </li>
-                    </ul>
-                    <div class="cluster">
-                        <Btn variant="ghost" @click="loadItems">{{ t('c_personal.opq_file_from_project') }}</Btn>
-                    </div>
-                    <ul v-if="projectItems.length" class="opq-items">
-                        <li v-for="item in projectItems" :key="item.item_id">
-                            <Btn variant="ghost" @click="addItem(item)">{{ t('c_personal.opq_file_add', { name: item.name, project: item.project_name }) }}</Btn>
-                        </li>
-                    </ul>
-                    <Field :label="t('c_personal.opq_file_path')" :hint="t('c_personal.opq_file_path_hint')">
+            <form class="opq-editor" @submit.prevent="save">
+                <!-- The post itself: its words and the fields the platform asks for. -->
+                <div class="opq-zone">
+                    <Field v-for="f in (rules?.fields || [])" :key="f.key" :label="f.label">
                         <template #control="{ id, describedBy }">
-                            <input :id="id" v-model="pathInput" class="field-input" type="text" maxlength="1000" autocomplete="off" :aria-describedby="describedBy">
+                            <input :id="id" v-model="form.fields[f.key]" class="field-input" type="text" :maxlength="2000" autocomplete="off" :aria-describedby="describedBy">
                         </template>
                     </Field>
-                    <div class="cluster">
-                        <Btn variant="ghost" @click="addPath">{{ t('c_personal.opq_file_add_path') }}</Btn>
+                    <Field :label="t('c_personal.opq_text')">
+                        <template #control="{ id, describedBy }">
+                            <textarea :id="id" v-model="form.body" class="field-input" rows="8" :aria-describedby="describedBy" />
+                        </template>
+                    </Field>
+                    <p v-if="textLeft !== null" :class="textLeft < 0 ? 'field-error' : 'muted'" aria-live="polite">
+                        {{ textLeft < 0 ? t('c_personal.opq_text_over', { n: -textLeft }) : t('c_personal.opq_text_left', { n: textLeft }) }}
+                    </p>
+                    <div v-if="problems.length" role="alert" class="field-error opq-problems">
+                        <p>{{ t('c_personal.opq_problems_h', { n: problems.length }) }}</p>
+                        <ul>
+                            <li v-for="(p, i) in problems" :key="i">{{ p }}</li>
+                        </ul>
                     </div>
-                </fieldset>
-
-                <div v-if="problems.length" role="alert" class="settings-notice settings-notice--error">
-                    <p>{{ t('c_personal.opq_problems_h', { n: problems.length }) }}</p>
-                    <ul>
-                        <li v-for="(p, i) in problems" :key="i">{{ p }}</li>
-                    </ul>
                 </div>
-                <div class="cluster">
-                    <Btn type="submit" variant="primary" :disabled="busy || queue.ready === false">{{ editing ? t('c_personal.opq_save') : t('c_personal.opq_save_new') }}</Btn>
-                    <Btn variant="ghost" :disabled="busy" @click="check">{{ t('c_personal.opq_check') }}</Btn>
-                    <Btn v-if="editing" variant="ghost" :disabled="busy" @click="startNew">{{ t('c_personal.opq_cancel_edit') }}</Btn>
+
+                <!-- Its controls: where it goes, when, and its files. -->
+                <div class="opq-zone">
+                    <Field :label="t('c_personal.opq_account')">
+                        <template #control="{ id, describedBy }">
+                            <select :id="id" v-model="form.account" class="field-input" :aria-describedby="describedBy">
+                                <option value="">{{ t('c_personal.opq_account_none') }}</option>
+                                <option v-for="a in accounts" :key="`${a.kind}:${a.ref}`" :value="`${a.kind}:${a.ref}`">{{ a.label }}</option>
+                            </select>
+                        </template>
+                    </Field>
+                    <p v-if="platform && !platform.has_sender" class="muted">{{ t('c_personal.opq_no_sender', { name: platform.name }) }}</p>
+                    <Field :label="t('c_personal.opq_time')" :hint="t('c_personal.opq_time_hint')">
+                        <template #control="{ id, describedBy }">
+                            <input :id="id" v-model="form.publish_local" class="field-input" type="datetime-local" :aria-describedby="describedBy">
+                        </template>
+                    </Field>
+
+                    <fieldset class="opq-files">
+                        <legend>{{ t('c_personal.opq_files') }}</legend>
+                        <p v-if="!form.attachments.length" class="muted">{{ t('c_personal.opq_files_none') }}</p>
+                        <ul v-else class="frame-list">
+                            <li v-for="(f, i) in form.attachments" :key="`${f.source}:${f.item_id || f.path}`" class="frame-row">
+                                <span class="frame-row-main">
+                                    <span class="frame-row-t">{{ f.name || f.path }}</span>
+                                    <span v-if="f.kind" class="frame-row-s">{{ t(`c_personal.opq_kind_${f.kind}`) }}</span>
+                                </span>
+                                <span class="frame-row-end"><Btn variant="ghost" size="sm" @click="removeFile(i)">{{ t('c_personal.opq_file_remove') }}</Btn></span>
+                            </li>
+                        </ul>
+                        <div><Btn variant="secondary" size="sm" @click="loadItems"><Icon name="folder" size="sm" />{{ t('c_personal.opq_file_from_project') }}</Btn></div>
+                        <ul v-if="projectItems.length" class="frame-list">
+                            <li v-for="item in projectItems" :key="item.item_id" class="frame-row">
+                                <span class="frame-row-main"><span class="frame-row-t">{{ item.name }}</span><span class="frame-row-s">{{ item.project_name }}</span></span>
+                                <span class="frame-row-end"><Btn variant="ghost" size="sm" :aria-label="t('c_personal.opq_file_add', { name: item.name, project: item.project_name })" @click="addItem(item)"><Icon name="plus" size="sm" />{{ t('c_me_posts.opq_add') }}</Btn></span>
+                            </li>
+                        </ul>
+                        <Field :label="t('c_personal.opq_file_path')" :hint="t('c_personal.opq_file_path_hint')">
+                            <template #control="{ id, describedBy }">
+                                <input :id="id" v-model="pathInput" class="field-input" type="text" maxlength="1000" autocomplete="off" :aria-describedby="describedBy">
+                            </template>
+                        </Field>
+                        <div><Btn variant="ghost" size="sm" @click="addPath">{{ t('c_personal.opq_file_add_path') }}</Btn></div>
+                    </fieldset>
+
+                    <div class="frame-card-foot">
+                        <Btn type="submit" variant="primary" :disabled="busy || queue.ready === false">{{ editing ? t('c_personal.opq_save') : t('c_personal.opq_save_new') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy" @click="check">{{ t('c_personal.opq_check') }}</Btn>
+                        <Btn v-if="editing" variant="ghost" :disabled="busy" @click="startNew">{{ t('c_personal.opq_cancel_edit') }}</Btn>
+                    </div>
                 </div>
             </form>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="opq-queue">
-            <h3 id="opq-queue">{{ t('c_personal.opq_queue_title') }}</h3>
-            <div class="cluster">
-                <Btn variant="ghost" :disabled="busy" @click="load">{{ t('c_personal.opq_refresh') }}</Btn>
-            </div>
-            <p v-if="!days.length" class="muted">{{ t('c_personal.opq_no_posts') }}</p>
-            <section v-for="g in days" :key="g.day || 'none'" class="opq-day" :aria-label="dayText(g.day)">
-                <h4>{{ dayText(g.day) }}</h4>
-                <ul class="opq-posts">
-                    <li v-for="p in g.posts" :key="p.id" class="opq-post">
-                        <div class="opq-post-head">
-                            <span class="settings-pill" :class="`opq-state--${p.state}`">{{ t(`c_personal.opq_state_${p.state}`) }}</span>
-                            <strong>{{ accountLabel(p) }}</strong>
-                            <span class="muted">{{ timeText(p.publish_at) }}</span>
+        <section class="frame-card" aria-labelledby="opq-queue">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="clock" size="sm" /></span><h2 id="opq-queue">{{ t('c_personal.opq_queue_title') }}</h2></div>
+            <EmptyState v-if="!days.length" icon="clock" :title="t('c_personal.opq_no_posts')" :body="t('c_me_posts.opq_no_posts_body')" />
+            <section v-for="g in days" :key="g.day || 'none'" class="opq-day" :aria-labelledby="`opq-d-${g.day || 'none'}`">
+                <h3 :id="`opq-d-${g.day || 'none'}`">{{ dayText(g.day) }}</h3>
+                <ul class="frame-list">
+                    <li v-for="p in g.posts" :key="p.id" class="frame-row opq-post">
+                        <div class="frame-row-main">
+                            <span class="frame-row-t">{{ accountLabel(p) }}</span>
+                            <span class="frame-row-s">{{ timeText(p.publish_at) }}<template v-if="p.attachments.length"> · {{ t('c_personal.opq_file_count', { n: p.attachments.length }) }}</template></span>
+                            <span class="me-prose">{{ p.body }}</span>
+                            <span v-if="p.approved_at" class="frame-row-s">{{ t('c_personal.opq_approved_by', { name: p.approved_by_name || t('c_personal.opq_someone'), time: timeText(p.approved_at) }) }}</span>
+                            <a v-if="p.state === 'sent' && p.outside_url" :href="p.outside_url" rel="noopener noreferrer" target="_blank">{{ t('c_personal.opq_sent_view') }}</a>
+                            <span v-if="p.failure" class="field-error">{{ p.failure }}</span>
+                            <ul v-if="p.problems.length && p.state !== 'approved'" class="field-error opq-problems">
+                                <li v-for="(x, i) in p.problems" :key="i">{{ x }}</li>
+                            </ul>
+                            <span v-if="!p.has_sender && p.state !== 'sent'" class="frame-row-s">{{ t('c_personal.opq_no_sender', { name: p.platform_name }) }}</span>
                         </div>
-                        <p class="opq-body">{{ p.body }}</p>
-                        <p v-if="p.attachments.length" class="muted">{{ t('c_personal.opq_file_count', { n: p.attachments.length }) }}</p>
-                        <p v-if="p.approved_at" class="muted">
-                            {{ t('c_personal.opq_approved_by', { name: p.approved_by_name || t('c_personal.opq_someone'), time: timeText(p.approved_at) }) }}
-                        </p>
-                        <p v-if="p.state === 'sent' && p.outside_url"><a :href="p.outside_url" rel="noopener noreferrer" target="_blank">{{ t('c_personal.opq_sent_view') }}</a></p>
-                        <p v-if="p.failure" class="opq-over">{{ p.failure }}</p>
-                        <ul v-if="p.problems.length && p.state !== 'approved'" class="opq-over">
-                            <li v-for="(x, i) in p.problems" :key="i">{{ x }}</li>
-                        </ul>
-                        <p v-if="!p.has_sender && p.state !== 'sent'" class="muted">{{ t('c_personal.opq_no_sender', { name: p.platform_name }) }}</p>
-                        <div class="cluster">
-                            <Btn v-if="p.can_edit" variant="ghost" :disabled="busy" @click="startEdit(p)">{{ t('c_personal.opq_edit') }}</Btn>
-                            <Btn v-if="p.state === 'draft' && !queue.can_approve" variant="ghost" :disabled="busy" @click="act(p, 'ask')">{{ t('c_personal.opq_ask') }}</Btn>
-                            <Btn v-if="p.can_approve" variant="primary" :disabled="busy" @click="act(p, 'approve')">{{ t('c_personal.opq_approve') }}</Btn>
-                            <Btn v-if="p.can_edit" variant="ghost" :disabled="busy" @click="act(p, 'cancel')">{{ t('c_personal.opq_cancel') }}</Btn>
-                        </div>
+                        <span class="frame-row-end">
+                            <span class="frame-chip" :class="stateChip(p.state)"><Icon :name="stateIcon(p.state)" size="sm" />{{ t(`c_personal.opq_state_${p.state}`) }}</span>
+                            <Btn v-if="p.can_edit" variant="ghost" size="sm" :disabled="busy" @click="startEdit(p)">{{ t('c_personal.opq_edit') }}</Btn>
+                            <Btn v-if="p.state === 'draft' && !queue.can_approve" variant="secondary" size="sm" :disabled="busy" @click="act(p, 'ask')">{{ t('c_personal.opq_ask') }}</Btn>
+                            <Btn v-if="p.can_approve" variant="primary" size="sm" :disabled="busy" @click="act(p, 'approve')">{{ t('c_personal.opq_approve') }}</Btn>
+                            <Btn v-if="p.can_edit" variant="ghost" size="sm" :disabled="busy" @click="act(p, 'cancel')">{{ t('c_personal.opq_cancel') }}</Btn>
+                        </span>
                     </li>
                 </ul>
             </section>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="opq-rules">
-            <h3 id="opq-rules">{{ t('c_personal.opq_rules_title') }}</h3>
+        <section class="frame-card" aria-labelledby="opq-rules">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sliders" size="sm" /></span><h2 id="opq-rules">{{ t('c_personal.opq_rules_title') }}</h2></div>
             <p class="muted">{{ t('c_personal.opq_rules_intro') }}</p>
-            <ul class="opq-rules">
-                <li v-for="p in platforms" :key="p.key">
-                    <strong>{{ p.name }}</strong>
-                    <span class="muted"> {{ p.has_sender ? t('c_personal.opq_rules_sender_yes') : t('c_personal.opq_rules_sender_no') }}</span>
-                    <span v-if="p.rules.changed" class="settings-pill">{{ t('c_personal.opq_rules_changed') }}</span>
-                    <p class="muted">{{ t('c_personal.opq_rules_line', { text: p.rules.text_max ?? '-', files: p.rules.files_max ?? '-', formats: (p.rules.formats || []).join(', ') || '-' }) }}</p>
-                    <div v-if="is_operator" class="cluster">
-                        <Btn variant="ghost" :disabled="busy" @click="editRules(p)">{{ t('c_personal.opq_rules_edit') }}</Btn>
-                        <Btn v-if="p.rules.changed" variant="ghost" :disabled="busy" @click="resetRules(p)">{{ t('c_personal.opq_rules_reset') }}</Btn>
+            <ul class="frame-list">
+                <li v-for="p in platforms" :key="p.key" class="frame-row opq-post">
+                    <div class="frame-row-main">
+                        <span class="frame-row-t">{{ p.name }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.opq_rules_line', { text: p.rules.text_max ?? '-', files: p.rules.files_max ?? '-', formats: (p.rules.formats || []).join(', ') || '-' }) }}</span>
+                        <form v-if="is_operator && ruleEdit === p.key" class="me-form opq-rule-form" @submit.prevent="saveRules">
+                            <div class="me-form-pair">
+                                <Field :label="t('c_personal.opq_rules_text_max')">
+                                    <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.text_max" class="field-input" type="number" min="0" :aria-describedby="describedBy"></template>
+                                </Field>
+                                <Field :label="t('c_personal.opq_rules_files_max')">
+                                    <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.files_max" class="field-input" type="number" min="0" :aria-describedby="describedBy"></template>
+                                </Field>
+                            </div>
+                            <Field :label="t('c_personal.opq_rules_formats')" :hint="t('c_personal.opq_rules_formats_hint')">
+                                <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.formats" class="field-input" type="text" autocomplete="off" :aria-describedby="describedBy"></template>
+                            </Field>
+                            <div class="me-form-pair">
+                                <Field :label="t('c_personal.opq_rules_image_mb')">
+                                    <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.image_mb" class="field-input" type="number" min="0" step="any" :aria-describedby="describedBy"></template>
+                                </Field>
+                                <Field :label="t('c_personal.opq_rules_video_mb')">
+                                    <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.video_mb" class="field-input" type="number" min="0" step="any" :aria-describedby="describedBy"></template>
+                                </Field>
+                                <Field :label="t('c_personal.opq_rules_video_seconds')">
+                                    <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.video_max_seconds" class="field-input" type="number" min="0" :aria-describedby="describedBy"></template>
+                                </Field>
+                            </div>
+                            <div class="frame-card-foot">
+                                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.opq_rules_save') }}</Btn>
+                                <Btn variant="ghost" :disabled="busy" @click="ruleEdit = null">{{ t('c_personal.opq_cancel_edit') }}</Btn>
+                            </div>
+                        </form>
                     </div>
-                    <form v-if="is_operator && ruleEdit === p.key" class="stack" @submit.prevent="saveRules">
-                        <Field :label="t('c_personal.opq_rules_text_max')">
-                            <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.text_max" class="field-input" type="number" min="0" :aria-describedby="describedBy"></template>
-                        </Field>
-                        <Field :label="t('c_personal.opq_rules_files_max')">
-                            <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.files_max" class="field-input" type="number" min="0" :aria-describedby="describedBy"></template>
-                        </Field>
-                        <Field :label="t('c_personal.opq_rules_formats')" :hint="t('c_personal.opq_rules_formats_hint')">
-                            <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.formats" class="field-input" type="text" autocomplete="off" :aria-describedby="describedBy"></template>
-                        </Field>
-                        <Field :label="t('c_personal.opq_rules_image_mb')">
-                            <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.image_mb" class="field-input" type="number" min="0" step="any" :aria-describedby="describedBy"></template>
-                        </Field>
-                        <Field :label="t('c_personal.opq_rules_video_mb')">
-                            <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.video_mb" class="field-input" type="number" min="0" step="any" :aria-describedby="describedBy"></template>
-                        </Field>
-                        <Field :label="t('c_personal.opq_rules_video_seconds')">
-                            <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.video_max_seconds" class="field-input" type="number" min="0" :aria-describedby="describedBy"></template>
-                        </Field>
-                        <div class="cluster">
-                            <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.opq_rules_save') }}</Btn>
-                            <Btn variant="ghost" :disabled="busy" @click="ruleEdit = null">{{ t('c_personal.opq_cancel_edit') }}</Btn>
-                        </div>
-                    </form>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="p.has_sender ? 'frame-chip--ok' : 'frame-chip--warn'"><Icon :name="p.has_sender ? 'check' : 'alert-triangle'" size="sm" />{{ p.has_sender ? t('c_personal.opq_rules_sender_yes') : t('c_personal.opq_rules_sender_no') }}</span>
+                        <span v-if="p.rules.changed" class="frame-chip frame-chip--info"><Icon name="sliders" size="sm" />{{ t('c_personal.opq_rules_changed') }}</span>
+                        <template v-if="is_operator">
+                            <Btn variant="ghost" size="sm" :disabled="busy" :aria-expanded="ruleEdit === p.key" @click="editRules(p)">{{ t('c_personal.opq_rules_edit') }}</Btn>
+                            <Btn v-if="p.rules.changed" variant="ghost" size="sm" :disabled="busy" @click="resetRules(p)">{{ t('c_personal.opq_rules_reset') }}</Btn>
+                        </template>
+                    </span>
                 </li>
             </ul>
         </section>
@@ -372,15 +394,18 @@ async function resetRules(p) {
 </template>
 
 <style scoped>
-.opq-bar { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: end; margin-bottom: 1rem; }
-.opq-files { border: 1px solid var(--gov-border); border-radius: var(--radius-md); padding: 0.75rem; display: grid; gap: 0.5rem; }
-.opq-items, .opq-posts, .opq-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-.opq-day h4 { margin: 1rem 0 0.5rem; }
-.opq-post { padding: 0.6rem 0.75rem; border-radius: 0.4rem; background: var(--surface-2); display: grid; gap: 0.35rem; }
-.opq-post-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.opq-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
-.opq-over { color: var(--danger); }
-.opq-state--failed { border-color: var(--danger); }
-.opq-state--sent { border-color: var(--status-success); }
-[data-device='tv'] .opq-post { font-size: 1.2rem; padding: 1rem; }
+:deep(.muted) { color: var(--gov-fg-muted); }
+.opq-note { justify-self: start; }
+/* The editor: the post on one side, its controls on the other; one column under 56rem. */
+.opq-editor { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 56rem) { .opq-editor { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.opq-zone { display: grid; gap: var(--space-3); min-inline-size: 0; }
+.opq-zone p { margin: 0; }
+.opq-files { border: 1px solid var(--gov-border); border-radius: var(--radius-md); padding: var(--space-3); display: grid; gap: var(--space-2); margin: 0; min-inline-size: 0; }
+.opq-problems { margin: 0; }
+.opq-problems ul, ul.opq-problems { margin: 0; padding-inline-start: var(--space-5); }
+.opq-day h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-base); }
+.opq-post { flex-wrap: wrap; align-items: flex-start; }
+.opq-post .frame-row-main { flex: 1 1 18rem; gap: var(--space-1); }
+.opq-rule-form { margin-block-start: var(--space-3); }
 </style>

@@ -7,16 +7,22 @@
  * shows the real counts, the time spent and the time left once it can be measured. Each item shows
  * its poster, plot and people. "Wrong match" lets the person pick another result or clear it.
  * With no key the page says so, and the library works as before.
+ *
+ * Lane R1 redesign: one head with the kind filter as its one row of tabs; the lookup card; the items
+ * as rows with the poster at the start and the actions at the row end.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const lang = () => (locale.value === 'en-XA' ? 'en' : locale.value);
 const run = ref({ state: 'none', found: 0, looked: 0, left: 0, elapsed: null, seconds_left: null, resume_at: null, message: null, key: true, folder: true, provider: { name: '', kinds: [], attribution: null } });
 const list = ref({ total: 0, items: [] });
 const canChange = ref(true);
@@ -26,6 +32,12 @@ const fixing = ref(null), q = ref(''), results = ref(null);
 let timer = null;
 
 const active = computed(() => ['finding', 'looking', 'waiting'].includes(run.value.state));
+const KINDS = [
+    { k: '', icon: 'layout' },
+    { k: 'film', icon: 'film' },
+    { k: 'show', icon: 'tv' },
+    { k: 'album', icon: 'music' },
+];
 
 const JSON_HEAD = { Accept: 'application/json', 'Content-Type': 'application/json' };
 async function api(path, method = 'GET', body = null) {
@@ -70,8 +82,17 @@ function span(sec) {
     const s = Math.max(0, Math.round(Number(sec) || 0));
     return s >= 60 ? t('c_personal.mdt_minutes', { m: Math.floor(s / 60), s: s % 60 }) : t('c_personal.mdt_seconds', { s });
 }
-const resumeAt = computed(() => run.value.resume_at ? new Date(run.value.resume_at).toLocaleTimeString() : '');
+const resumeAt = computed(() => run.value.resume_at ? new Date(run.value.resume_at).toLocaleTimeString(lang()) : '');
 const canLookUp = it => run.value.provider.kinds.includes(it.kind);
+// The chip of the run and of an item: a word and a mark, never a colour alone.
+const runChip = computed(() => {
+    const s = run.value.state;
+    if (s === 'done') return { tone: 'ok', icon: 'check' };
+    if (s === 'failed') return { tone: 'warn', icon: 'alert-triangle' };
+    if (active.value) return { tone: 'info', icon: 'clock' };
+    return { tone: 'muted', icon: 'info' };
+});
+const itemChip = s => (s === 'matched' || s === 'picked' ? { tone: 'ok', icon: 'check' } : s === 'failed' || s === 'none' ? { tone: 'warn', icon: 'alert-triangle' } : { tone: 'muted', icon: s === 'pending' ? 'clock' : 'x' });
 
 onMounted(() => {
     refresh();
@@ -82,89 +103,103 @@ onBeforeUnmount(() => clearInterval(timer));
 </script>
 
 <template>
-    <MePage :title="t('c_personal.mdt_title')">
+    <MePage page="workspace-media-details" :title="t('c_personal.mdt_title')">
         <template #intro>{{ t('c_personal.mdt_intro') }}</template>
-        <template #actions><Link href="/workspace/media" class="btn btn--ghost btn--sm">{{ t('c_personal.mdt_back') }}</Link></template>
-        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-        <p v-if="notice" role="status" class="muted">{{ notice }}</p>
-
-        <section class="app-setting-card" aria-labelledby="mdt-run">
-            <h2 id="mdt-run">{{ t('c_personal.mdt_run_h') }}</h2>
-            <p v-if="!run.key">
-                {{ t('c_personal.mdt_no_key', { name: run.provider.name }) }}
-                <a href="/connections/services/tmdb/setup">{{ t('c_personal.mdt_add_key') }}</a>
-            </p>
-            <p v-if="!run.folder">
-                {{ t('c_personal.mdt_no_folder') }} <a href="/connections/services">{{ t('c_personal.mdt_connect') }}</a>
-            </p>
-            <p role="status">
-                {{ run.state === 'waiting' ? t('c_personal.mdt_state_waiting', { time: resumeAt }) : t(`c_personal.mdt_state_${run.state}`) }}
-                <span v-if="run.message"> {{ run.message }}</span>
-            </p>
-            <ul class="mdt-facts">
-                <li>{{ t('c_personal.mdt_found', { n: run.found }) }}</li>
-                <li>{{ t('c_personal.mdt_looked', { n: run.looked }) }}</li>
-                <li>{{ t('c_personal.mdt_left', { n: run.left }) }}</li>
-                <li v-if="run.elapsed !== null">{{ t('c_personal.mdt_elapsed', { t: span(run.elapsed) }) }}</li>
-                <li v-if="run.left > 0">{{ run.seconds_left === null ? t('c_personal.mdt_time_left_unknown') : t('c_personal.mdt_time_left', { t: span(run.seconds_left) }) }}</li>
-            </ul>
-            <div class="cluster">
-                <Btn variant="primary" :disabled="busy || !canChange || !run.key || !run.folder" @click="start">{{ t('c_personal.mdt_start') }}</Btn>
-                <Btn v-if="active" variant="secondary" :disabled="busy || !canChange" @click="stop">{{ t('c_personal.mdt_stop') }}</Btn>
-            </div>
-        </section>
-
-        <section class="app-setting-card" aria-labelledby="mdt-list">
-            <h2 id="mdt-list">{{ t('c_personal.mdt_list_h') }}</h2>
-            <div class="cluster" role="group">
-                <Btn v-for="k in ['', 'film', 'show', 'album']" :key="k" variant="secondary" :pressed="kind === k" @click="setKind(k)">
-                    {{ t(`c_personal.mdt_kind_${k || 'all'}`) }}
+        <template #actions>
+            <Btn v-if="!active" variant="primary" size="sm" :disabled="busy || !canChange || !run.key || !run.folder" @click="start"><Icon name="play" size="sm" />{{ t('c_personal.mdt_start') }}</Btn>
+            <Btn v-else variant="secondary" size="sm" :disabled="busy || !canChange" @click="stop"><Icon name="stop" size="sm" />{{ t('c_personal.mdt_stop') }}</Btn>
+            <Link href="/workspace/media" class="btn btn--ghost btn--sm"><Icon name="arrow-left" size="sm" />{{ t('c_personal.mdt_back') }}</Link>
+        </template>
+        <template #tabs>
+            <div class="me-seg" role="group" :aria-label="t('c_personal.mdt_list_h')">
+                <Btn v-for="x in KINDS" :key="x.k" :variant="kind === x.k ? 'primary' : 'secondary'" :pressed="kind === x.k" :disabled="busy" @click="setKind(x.k)">
+                    <Icon :name="kind === x.k ? 'check' : x.icon" size="sm" />{{ t(`c_personal.mdt_kind_${x.k || 'all'}`) }}
                 </Btn>
             </div>
-            <p v-if="kind === 'album'" class="muted">{{ t('c_personal.mdt_album_note') }}</p>
-            <p v-if="!list.items.length" class="muted">{{ t('c_personal.mdt_none') }}</p>
-            <ul class="mdt-items">
-                <li v-for="it in list.items" :key="it.id" class="mdt-item">
-                    <img v-if="it.poster" :src="it.poster" :alt="t('c_personal.mdt_poster_alt', { name: it.title || it.name })" loading="lazy" class="mdt-poster">
-                    <div class="mdt-body">
-                        <h3>{{ it.title || it.query }}<span v-if="it.year || it.query_year"> ({{ it.year || it.query_year }})</span></h3>
-                        <p class="muted">{{ it.path }} · {{ t(`c_personal.mdt_st_${it.state}`) }}</p>
-                        <p v-if="it.artist">{{ t('c_personal.mdt_artist') }}: {{ it.artist }}</p>
-                        <p v-if="it.plot">{{ it.plot }}</p>
-                        <p v-if="it.people.length">
+        </template>
+
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok mdt-note"><Icon name="check" size="sm" />{{ notice }}</p>
+
+        <section class="frame-card" aria-labelledby="mdt-run">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="refresh-cw" size="sm" /></span><h2 id="mdt-run">{{ t('c_personal.mdt_run_h') }}</h2></div>
+            <EmptyState v-if="!run.key" icon="key" :title="t('c_me_routines.mdt_no_key_t')" :body="t('c_personal.mdt_no_key', { name: run.provider.name })">
+                <Link href="/connections/services/tmdb/setup" class="btn btn--ghost btn--sm"><Icon name="key" size="sm" />{{ t('c_personal.mdt_add_key') }}</Link>
+            </EmptyState>
+            <EmptyState v-if="!run.folder" icon="folder" :title="t('c_personal.mdt_no_folder')" :body="t('c_me_routines.mdt_no_folder_body')">
+                <Link href="/connections/services" class="btn btn--ghost btn--sm"><Icon name="plug" size="sm" />{{ t('c_personal.mdt_connect') }}</Link>
+            </EmptyState>
+            <p role="status" class="frame-chip" :class="`frame-chip--${runChip.tone}`">
+                <Icon :name="runChip.icon" size="sm" />{{ run.state === 'waiting' ? t('c_personal.mdt_state_waiting', { time: resumeAt }) : t(`c_personal.mdt_state_${run.state}`) }}
+            </p>
+            <p v-if="run.message" class="frame-row-s">{{ run.message }}</p>
+            <ul class="me-counts">
+                <li class="frame-chip frame-chip--muted"><Icon name="folder" size="sm" />{{ t('c_personal.mdt_found', { n: run.found }) }}</li>
+                <li class="frame-chip frame-chip--muted"><Icon name="check" size="sm" />{{ t('c_personal.mdt_looked', { n: run.looked }) }}</li>
+                <li class="frame-chip frame-chip--muted"><Icon name="list-checks" size="sm" />{{ t('c_personal.mdt_left', { n: run.left }) }}</li>
+                <li v-if="run.elapsed !== null" class="frame-chip frame-chip--muted"><Icon name="clock" size="sm" />{{ t('c_personal.mdt_elapsed', { t: span(run.elapsed) }) }}</li>
+                <li v-if="run.left > 0" class="frame-chip frame-chip--muted"><Icon name="clock" size="sm" />{{ run.seconds_left === null ? t('c_personal.mdt_time_left_unknown') : t('c_personal.mdt_time_left', { t: span(run.seconds_left) }) }}</li>
+            </ul>
+        </section>
+
+        <section class="frame-card" aria-labelledby="mdt-list">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="film" size="sm" /></span><h2 id="mdt-list">{{ t('c_personal.mdt_list_h') }}</h2></div>
+            <p v-if="kind === 'album'" class="frame-row-s">{{ t('c_personal.mdt_album_note') }}</p>
+            <EmptyState v-if="!list.items.length" icon="film" :title="t('c_me_routines.mdt_none_t')" :body="t('c_personal.mdt_none')">
+                <Btn v-if="canChange && run.key && run.folder && !active" variant="ghost" size="sm" :disabled="busy" @click="start"><Icon name="play" size="sm" />{{ t('c_personal.mdt_start') }}</Btn>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="it in list.items" :key="it.id" class="frame-row mdt-row">
+                    <img v-if="it.poster" :src="it.poster" :alt="t('c_personal.mdt_poster_alt', { name: it.title || it.name })" loading="lazy" class="me-thumb mdt-poster">
+                    <span v-else class="frame-mk sp-me mdt-poster mdt-noposter" aria-hidden="true"><Icon :name="it.kind === 'album' ? 'music' : it.kind === 'show' ? 'tv' : 'film'" size="sm" /></span>
+                    <div class="frame-row-main">
+                        <span class="frame-row-t">{{ it.title || it.query }}<template v-if="it.year || it.query_year"> ({{ it.year || it.query_year }})</template></span>
+                        <span class="frame-row-s">{{ it.path }}</span>
+                        <span v-if="it.artist" class="frame-row-s">{{ t('c_personal.mdt_artist') }}: {{ it.artist }}</span>
+                        <p v-if="it.plot" class="mdt-plot">{{ it.plot }}</p>
+                        <p v-if="it.people.length" class="frame-row-s">
                             {{ t('c_personal.mdt_people') }}:
                             {{ it.people.map(p => p.role ? `${p.name} (${p.role})` : p.name).join(', ') }}
                         </p>
-                        <div v-if="canChange && canLookUp(it) && run.key" class="cluster">
-                            <Btn v-if="fixing !== it.id" variant="secondary" :disabled="busy" @click="openFix(it)">{{ t('c_personal.mdt_wrong') }}</Btn>
-                            <Btn v-if="it.state !== 'cleared' && it.state !== 'pending'" variant="secondary" :disabled="busy" @click="clear(it)">{{ t('c_personal.mdt_clear') }}</Btn>
-                        </div>
                         <div v-if="fixing === it.id" class="mdt-fix">
-                            <form class="cluster" role="search" @submit.prevent="search(it)">
+                            <form class="mdt-form" role="search" @submit.prevent="search(it)">
                                 <Field :label="t('c_personal.mdt_search_label')">
                                     <template #control="{ id }"><input :id="id" v-model="q" type="search" class="field-input" maxlength="200"></template>
                                 </Field>
-                                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.mdt_search') }}</Btn>
+                                <Btn type="submit" variant="primary" :disabled="busy"><Icon name="search" size="sm" />{{ t('c_personal.mdt_search') }}</Btn>
                                 <Btn variant="secondary" @click="closeFix">{{ t('c_personal.mdt_cancel') }}</Btn>
                             </form>
-                            <p v-if="results && !results.length" class="muted">{{ t('c_personal.mdt_no_results') }}</p>
-                            <ul v-if="results && results.length" class="ws-list">
-                                <li v-for="r in results" :key="r.ref">
-                                    <strong>{{ r.title }}</strong><span v-if="r.year"> ({{ r.year }})</span>
-                                    <span v-if="r.summary" class="muted"> {{ r.summary }}</span>
-                                    <Btn variant="secondary" :disabled="busy" @click="use(it, r.ref)">{{ t('c_personal.mdt_use') }}</Btn>
+                            <p v-if="results && !results.length" class="frame-row-s">{{ t('c_personal.mdt_no_results') }}</p>
+                            <ul v-if="results && results.length" class="frame-list">
+                                <li v-for="r in results" :key="r.ref" class="frame-row mdt-row">
+                                    <span class="frame-row-main">
+                                        <span class="frame-row-t">{{ r.title }}<template v-if="r.year"> ({{ r.year }})</template></span>
+                                        <span v-if="r.summary" class="frame-row-s">{{ r.summary }}</span>
+                                    </span>
+                                    <span class="frame-row-end">
+                                        <Btn variant="secondary" size="sm" :disabled="busy" :aria-label="t('c_me_routines.mdt_use_one', { name: r.title })" @click="use(it, r.ref)"><Icon name="check" size="sm" />{{ t('c_personal.mdt_use') }}</Btn>
+                                    </span>
                                 </li>
                             </ul>
                         </div>
                     </div>
+                    <div class="frame-row-end">
+                        <span class="frame-chip" :class="`frame-chip--${itemChip(it.state).tone}`"><Icon :name="itemChip(it.state).icon" size="sm" />{{ t(`c_personal.mdt_st_${it.state}`) }}</span>
+                        <template v-if="canChange && canLookUp(it) && run.key">
+                            <Btn v-if="fixing !== it.id" variant="secondary" size="sm" :disabled="busy" :aria-label="t('c_me_routines.mdt_wrong_one', { name: it.title || it.query })" @click="openFix(it)"><Icon name="search" size="sm" />{{ t('c_personal.mdt_wrong') }}</Btn>
+                            <Btn v-if="it.state !== 'cleared' && it.state !== 'pending'" variant="ghost" size="sm" :disabled="busy" :aria-label="t('c_me_routines.mdt_clear_one', { name: it.title || it.query })" @click="clear(it)"><Icon name="x" size="sm" />{{ t('c_personal.mdt_clear') }}</Btn>
+                        </template>
+                    </div>
                 </li>
             </ul>
-            <Btn v-if="list.items.length < list.total" variant="secondary" :disabled="busy" @click="act(() => load(true))">{{ t('c_personal.mdt_more') }}</Btn>
+            <div v-if="list.items.length < list.total" class="frame-card-foot">
+                <Btn variant="secondary" :disabled="busy" @click="act(() => load(true))"><Icon name="chevron-down" size="sm" />{{ t('c_personal.mdt_more') }}</Btn>
+            </div>
         </section>
 
         <!-- The catalogue's terms ask for this line on the page that shows its details. -->
-        <section v-if="run.provider.attribution" class="app-setting-card" aria-labelledby="mdt-credit">
-            <h2 id="mdt-credit">{{ t('c_personal.mdt_attribution_h') }}</h2>
+        <section v-if="run.provider.attribution" class="frame-card" aria-labelledby="mdt-credit">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="info" size="sm" /></span><h2 id="mdt-credit">{{ t('c_personal.mdt_attribution_h') }}</h2></div>
             <p>
                 {{ run.provider.attribution.text }}
                 <a v-if="run.provider.attribution.link" :href="run.provider.attribution.link" rel="noopener noreferrer" target="_blank">{{ run.provider.name }}</a>
@@ -174,11 +209,14 @@ onBeforeUnmount(() => clearInterval(timer));
 </template>
 
 <style scoped>
-.mdt-facts { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
-.mdt-items { list-style: none; padding: 0; display: grid; gap: 1rem; }
-.mdt-item { display: flex; gap: 1rem; align-items: flex-start; }
-.mdt-poster { width: 6rem; border-radius: 0.5rem; flex: none; }
-.mdt-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.mdt-body h3 { margin: 0 0 0.25rem; }
-.mdt-fix { margin-top: 0.5rem; }
+.mdt-note { margin: 0; }
+.mdt-row { align-items: flex-start; flex-wrap: wrap; }
+.mdt-row > .frame-row-main { flex: 1 1 16rem; gap: var(--space-1); }
+.mdt-poster { inline-size: 5rem; }
+.mdt-noposter { block-size: 5rem; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); flex: none; }
+.mdt-plot { margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
+.mdt-fix { margin-block-start: var(--space-3); padding-block-start: var(--space-3); border-block-start: 1px solid var(--gov-border); }
+.mdt-form { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; }
+.mdt-form .field { flex: 1 1 14rem; margin: 0; }
+@media (max-width: 40rem) { .mdt-poster, .mdt-noposter { inline-size: 3.5rem; block-size: auto; } }
 </style>

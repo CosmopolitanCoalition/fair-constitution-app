@@ -14,6 +14,7 @@ import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import PostFiles from '@/Components/Posts/PostFiles.vue';
 
@@ -53,8 +54,8 @@ onMounted(() => call('/linked', 'GET'));
 </script>
 
 <template>
-    <section class="app-setting-card" aria-labelledby="prc-linked">
-        <h3 id="prc-linked">{{ t('c_personal.prc_linked_title') }}</h3>
+    <section class="frame-card" aria-labelledby="prc-linked">
+        <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 id="prc-linked">{{ t('c_personal.prc_linked_title') }}</h2></div>
         <p class="muted">{{ t('c_personal.prc_linked_intro') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -68,11 +69,11 @@ onMounted(() => call('/linked', 'GET'));
             <PostFiles :files="p.files || []" />
         </article>
 
-        <h4>{{ t('c_personal.prc_circle_people_title') }}</h4>
+        <h3>{{ t('c_personal.prc_circle_people_title') }}</h3>
         <p class="muted">{{ t('c_personal.prc_circle_people_intro') }}</p>
         <p v-if="!people.length" class="muted">{{ t('c_personal.prc_no_people') }}</p>
         <div v-for="c in (people.length ? props.circles : [])" :key="c.id" class="settings-tile">
-            <h5>{{ c.name }}</h5>
+            <h4>{{ c.name }}</h4>
             <ul class="settings-list">
                 <li v-for="p in (inCircle[c.id] || [])" :key="p.link_id" class="cluster" style="justify-content: space-between">
                     <span>{{ t('c_personal.prc_person_on_node', { name: p.name, node: p.node || t('c_personal.prc_other_node') }) }}</span>

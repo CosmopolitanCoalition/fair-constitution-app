@@ -3,6 +3,9 @@
  * The page another app shares into (W-0548). The phone's share sheet opens it with a title, a text
  * and a link. The person edits the text, then keeps it as a note or sends it as a message.
  * Nothing is saved until the person presses a button. The shared words leave the address bar at once.
+ *
+ * Lane R1 (redesign): two zones. The shared words on one side, where they go on the other; one
+ * column on a phone.
  */
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -10,6 +13,8 @@ import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 
 const props = defineProps({ shared: Object });
 const { t } = useI18n();
@@ -67,44 +72,60 @@ const send = () => act(async () => {
 </script>
 
 <template>
-    <MePage settings :title="t('c_personal.phn_share_title')">
+    <MePage page="share-in" :title="t('c_personal.phn_share_title')">
         <template #intro>{{ t('c_personal.phn_share_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">
-            {{ notice }}
-            <a v-if="noteHref" :href="noteHref">{{ t('c_personal.phn_share_open_notes') }}</a>
-            <a v-if="sentHref" :href="sentHref">{{ t('c_personal.phn_share_open_chat') }}</a>
-        </p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
-        <section class="app-setting-card" aria-labelledby="phn-share-what">
-            <h2 id="phn-share-what">{{ t('c_personal.phn_share_what') }}</h2>
-            <Field :label="t('c_personal.phn_share_field_title')">
-                <template #control="{ id }"><input :id="id" class="field-input" v-model="title" type="text" maxlength="200" autocomplete="off" @input="remember"></template>
-            </Field>
-            <Field :label="t('c_personal.phn_share_field_text')">
-                <template #control="{ id }"><textarea :id="id" class="field-input" v-model="text" rows="6" maxlength="8000" required @input="remember" /></template>
-            </Field>
-        </section>
+        <div v-if="notice" role="status" class="shr-done">
+            <span class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</span>
+            <a v-if="noteHref" :href="noteHref" class="btn btn--secondary btn--sm">{{ t('c_personal.phn_share_open_notes') }}</a>
+            <a v-if="sentHref" :href="sentHref" class="btn btn--secondary btn--sm">{{ t('c_personal.phn_share_open_chat') }}</a>
+        </div>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
 
-        <section class="app-setting-card" aria-labelledby="phn-share-note">
-            <h2 id="phn-share-note">{{ t('c_personal.phn_share_note_title') }}</h2>
-            <p>{{ t('c_personal.phn_share_note_body') }}</p>
-            <div class="cluster"><Btn variant="primary" :disabled="busy || !text.trim()" @click="saveNote">{{ t('c_personal.phn_share_note_button') }}</Btn></div>
-        </section>
+        <div class="shr-zones">
+            <section class="frame-card" aria-labelledby="phn-share-what">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="file-text" size="sm" /></span><h2 id="phn-share-what">{{ t('c_personal.phn_share_what') }}</h2></div>
+                <div class="me-form">
+                    <Field :label="t('c_personal.phn_share_field_title')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="title" type="text" maxlength="200" autocomplete="off" @input="remember"></template>
+                    </Field>
+                    <Field :label="t('c_personal.phn_share_field_text')">
+                        <template #control="{ id }"><textarea :id="id" class="field-input" v-model="text" rows="8" maxlength="8000" required @input="remember" /></template>
+                    </Field>
+                </div>
+            </section>
 
-        <section class="app-setting-card" aria-labelledby="phn-share-message">
-            <h2 id="phn-share-message">{{ t('c_personal.phn_share_message_title') }}</h2>
-            <p>{{ t('c_personal.phn_share_message_body') }}</p>
-            <div v-if="conversations === null" class="cluster"><Btn variant="secondary" :disabled="busy || !text.trim()" @click="loadConversations">{{ t('c_personal.phn_share_message_pick') }}</Btn></div>
-            <p v-else-if="!conversations.length" class="muted">{{ t('c_personal.phn_share_message_none') }} <a href="/civic/rooms">{{ t('c_personal.phn_share_message_rooms') }}</a></p>
-            <form v-else @submit.prevent="send">
-                <Field :label="t('c_personal.phn_share_message_to')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="chosen" required>
-                            <option v-for="c in conversations" :key="c.key" :value="c.key">{{ c.title }}</option>
-                        </select></template>
-                </Field>
-                <div class="cluster"><Btn type="submit" variant="primary" :disabled="busy || !text.trim() || !chosen">{{ t('c_personal.phn_share_message_send') }}</Btn></div>
-            </form>
-        </section>
+            <div class="shr-where">
+                <section class="frame-card" aria-labelledby="phn-share-note">
+                    <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="book-open" size="sm" /></span><h2 id="phn-share-note">{{ t('c_personal.phn_share_note_title') }}</h2></div>
+                    <p>{{ t('c_personal.phn_share_note_body') }}</p>
+                    <div class="frame-card-foot"><Btn variant="primary" :disabled="busy || !text.trim()" @click="saveNote">{{ t('c_personal.phn_share_note_button') }}</Btn></div>
+                </section>
+
+                <section class="frame-card" aria-labelledby="phn-share-message">
+                    <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="message-square" size="sm" /></span><h2 id="phn-share-message">{{ t('c_personal.phn_share_message_title') }}</h2></div>
+                    <p>{{ t('c_personal.phn_share_message_body') }}</p>
+                    <div v-if="conversations === null" class="frame-card-foot"><Btn variant="secondary" :disabled="busy || !text.trim()" @click="loadConversations">{{ t('c_personal.phn_share_message_pick') }}</Btn></div>
+                    <EmptyState v-else-if="!conversations.length" icon="message-square" :title="t('c_personal.phn_share_message_none')" :body="t('c_me_posts.share_none_body')">
+                        <a href="/civic/rooms" class="btn btn--ghost btn--sm">{{ t('c_personal.phn_share_message_rooms') }}</a>
+                    </EmptyState>
+                    <form v-else class="me-form" @submit.prevent="send">
+                        <Field :label="t('c_personal.phn_share_message_to')">
+                            <template #control="{ id }"><select :id="id" class="select" v-model="chosen" required>
+                                    <option v-for="c in conversations" :key="c.key" :value="c.key">{{ c.title }}</option>
+                                </select></template>
+                        </Field>
+                        <div><Btn type="submit" variant="primary" :disabled="busy || !text.trim() || !chosen">{{ t('c_personal.phn_share_message_send') }}</Btn></div>
+                    </form>
+                </section>
+            </div>
+        </div>
     </MePage>
 </template>
+
+<style scoped>
+.shr-done { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.shr-zones { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.shr-where { display: grid; gap: var(--space-4); min-inline-size: 0; }
+@media (min-width: 56rem) { .shr-zones { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+</style>

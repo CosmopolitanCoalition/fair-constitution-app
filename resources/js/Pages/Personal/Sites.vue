@@ -3,6 +3,9 @@
  * Lane sites (W-0748): the list of sites a person edits. A site extends the profile of its owner:
  * the person, a household they head, an organization they act for, or the community of this node
  * for the node operator. An owner with no site gets a short form to make one.
+ *
+ * Lane R1 (redesign): one card per owner, the site as a row with its state in a chip and the
+ * action at the row end. One column on a phone.
  */
 import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -11,6 +14,8 @@ import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 
 const props = defineProps({ view: Object });
 const { t } = useI18n();
@@ -19,6 +24,9 @@ const busy = ref(false), error = ref('');
 const forms = ref({}); // owner key -> { slug, title }
 const key = (o) => `${o.type}:${o.id}`;
 const form = (o) => (forms.value[key(o)] ??= { slug: '', title: o.label || '' });
+// The mark of each kind of owner.
+const OWNER_ICON = { user: 'user', household: 'home', organization: 'building', community: 'users' };
+const ownerIcon = (o) => OWNER_ICON[o.type] || 'globe';
 
 async function make(o) {
     busy.value = true; error.value = '';
@@ -33,27 +41,47 @@ async function make(o) {
 </script>
 
 <template>
-    <MePage settings :title="t('c_personal.sit_title')">
+    <MePage page="settings-sites" :title="t('c_personal.sit_title')">
         <template #intro>{{ t('c_personal.sit_intro') }}</template>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="!state.ready" class="muted">{{ t('c_personal.sit_not_ready') }}</p>
+        <template #actions>
+            <Link href="/settings" class="btn btn--ghost btn--sm"><Icon name="sliders" size="sm" />{{ t('c_me.all_settings') }}</Link>
+        </template>
 
-        <section v-for="row in state.owners" :key="key(row.owner)" class="app-setting-card" :aria-label="row.owner.label">
-            <h3>{{ row.owner.label }} <span class="settings-pill">{{ t(`c_personal.sit_owner_${row.owner.type}`) }}</span></h3>
-            <template v-if="row.site">
-                <p>
-                    <strong>{{ row.site.title }}</strong>
-                    <span class="settings-pill">{{ t(row.site.published ? 'c_personal.sit_state_published' : 'c_personal.sit_state_draft') }}</span>
-                </p>
-                <p v-if="row.site.published" class="muted">{{ t('c_personal.sit_public_at') }} <a :href="row.site.address" target="_blank" rel="noopener">{{ row.site.address }}</a></p>
-                <Btn :as="Link" variant="primary" :href="`/settings/sites/${row.site.id}`">{{ t('c_personal.sit_edit') }}</Btn>
-            </template>
-            <form v-else-if="state.ready" @submit.prevent="make(row.owner)">
-                <p class="muted">{{ t('c_personal.sit_none_yet') }}</p>
-                <Field :id="`sit-title-${key(row.owner)}`" :label="t('c_personal.sit_f_site_title')"><template #control="{ id }"><input :id="id" v-model="form(row.owner).title" type="text" maxlength="120" required class="field-input"></template></Field>
-                <Field :id="`sit-slug-${key(row.owner)}`" :label="t('c_personal.sit_f_slug')" :hint="t('c_personal.sit_slug_hint')"><template #control="{ id }"><input :id="id" v-model="form(row.owner).slug" type="text" maxlength="40" pattern="[a-z0-9][a-z0-9-]{1,38}[a-z0-9]" autocomplete="off" spellcheck="false" required class="field-input"></template></Field>
-                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_make') }}</Btn>
-            </form>
-        </section>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+        <EmptyState v-if="!state.ready" icon="globe" :title="t('c_me_posts.sites_not_ready_t')" :body="t('c_personal.sit_not_ready')" />
+        <EmptyState v-else-if="!(state.owners || []).length" icon="globe" :title="t('c_me_posts.sites_no_owner_t')" :body="t('c_me_posts.sites_no_owner_b')" />
+
+        <div class="frame-grid">
+            <section v-for="row in state.owners" :key="key(row.owner)" class="frame-card" :aria-labelledby="`sit-o-${key(row.owner)}`">
+                <div class="frame-card-head">
+                    <span class="frame-mk sp-me" aria-hidden="true"><Icon :name="ownerIcon(row.owner)" size="sm" /></span>
+                    <h2 :id="`sit-o-${key(row.owner)}`">{{ row.owner.label }}</h2>
+                    <span class="frame-chip frame-chip--muted"><Icon :name="ownerIcon(row.owner)" size="sm" />{{ t(`c_personal.sit_owner_${row.owner.type}`) }}</span>
+                </div>
+                <ul v-if="row.site" class="frame-list">
+                    <li class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ row.site.title }}</span>
+                            <span v-if="row.site.published" class="frame-row-s">{{ t('c_personal.sit_public_at') }} <a :href="row.site.address" target="_blank" rel="noopener">{{ row.site.address }}</a></span>
+                        </span>
+                        <span class="frame-row-end">
+                            <span v-if="row.site.published" class="frame-chip frame-chip--ok"><Icon name="globe" size="sm" />{{ t('c_personal.sit_state_published') }}</span>
+                            <span v-else class="frame-chip frame-chip--muted"><Icon name="file-text" size="sm" />{{ t('c_personal.sit_state_draft') }}</span>
+                            <Btn :as="Link" variant="primary" size="sm" :href="`/settings/sites/${row.site.id}`">{{ t('c_personal.sit_edit') }}</Btn>
+                        </span>
+                    </li>
+                </ul>
+                <form v-else-if="state.ready" class="me-form" @submit.prevent="make(row.owner)">
+                    <p class="muted">{{ t('c_personal.sit_none_yet') }}</p>
+                    <Field :id="`sit-title-${key(row.owner)}`" :label="t('c_personal.sit_f_site_title')"><template #control="{ id }"><input :id="id" v-model="form(row.owner).title" class="field-input" type="text" maxlength="120" required></template></Field>
+                    <Field :id="`sit-slug-${key(row.owner)}`" :label="t('c_personal.sit_f_slug')" :hint="t('c_personal.sit_slug_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="form(row.owner).slug" class="field-input" type="text" maxlength="40" pattern="[a-z0-9][a-z0-9-]{1,38}[a-z0-9]" autocomplete="off" spellcheck="false" required :aria-describedby="describedBy"></template></Field>
+                    <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_make') }}</Btn></div>
+                </form>
+            </section>
+        </div>
     </MePage>
 </template>
+
+<style scoped>
+:deep(.muted) { color: var(--gov-fg-muted); }
+</style>

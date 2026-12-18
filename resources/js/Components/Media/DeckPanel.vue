@@ -11,6 +11,7 @@ import { onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 
@@ -69,8 +70,8 @@ onMounted(load);
 </script>
 
 <template>
-    <section class="app-setting-card" aria-labelledby="dck-panel">
-        <h3 id="dck-panel">{{ t('c_personal.dck_title') }}</h3>
+    <section class="frame-card" aria-labelledby="dck-panel">
+        <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="image" size="sm" /></span><h2 id="dck-panel">{{ t('c_personal.dck_title') }}</h2></div>
         <p class="muted">{{ t('c_personal.dck_intro') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -100,7 +101,7 @@ onMounted(load);
             </ul>
 
             <form v-if="st.can_manage && st.ready && active" class="stack" @submit.prevent="build">
-                <h4>{{ t('c_personal.dck_build_title') }}</h4>
+                <h3>{{ t('c_personal.dck_build_title') }}</h3>
                 <Field :label="t('c_personal.dck_concept')" :hint="t('c_personal.dck_concept_hint')">
                     <template #control="{ id, describedBy }">
                         <textarea :id="id" v-model="form.concept" class="field-input" rows="5" maxlength="2000" required :aria-describedby="describedBy" />

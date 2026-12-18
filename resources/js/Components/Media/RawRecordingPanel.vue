@@ -10,12 +10,14 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import { languageName } from '@/lib/messageLanguage.js';
 import { csrfFetch } from '@/lib/csrf';
 import { rrcRecordings, rrcStamp, rrcToggle } from '@/lib/rawRecording';
 
 const props = defineProps({ project: { type: Object, required: true } });
 const emit = defineEmits(['changed']);
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const statuses = ref({}); // recording id -> status
 const review = ref(null); // the open list of repeated lines
@@ -80,14 +82,14 @@ onBeforeUnmount(() => clearInterval(timer));
 </script>
 
 <template>
-    <section v-if="rrcRecordings(project.items).length" class="app-setting-card" aria-labelledby="rrc-title">
-        <h3 id="rrc-title">{{ t('c_personal.rrc_title') }}</h3>
+    <section v-if="rrcRecordings(project.items).length" class="frame-card" aria-labelledby="rrc-title">
+        <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="mic" size="sm" /></span><h2 id="rrc-title">{{ t('c_personal.rrc_title') }}</h2></div>
         <p class="muted">{{ t('c_personal.rrc_intro') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
         <div v-for="rec in rrcRecordings(project.items)" :key="rec.id" class="stack">
-            <h4>{{ rec.name }}</h4>
+            <h3>{{ rec.name }}</h3>
             <template v-if="statuses[rec.id]">
                 <div v-if="statuses[rec.id].can_manage && project.status === 'active'" class="cluster">
                     <Btn variant="primary" :disabled="busy || statuses[rec.id].preparing" @click="prepare(rec)">{{ t('c_personal.rrc_prepare') }}</Btn>
@@ -101,7 +103,7 @@ onBeforeUnmount(() => clearInterval(timer));
                         <span v-if="s.needs && s.state === 'waiting'" class="muted"> {{ s.needs }}</span>
                         <p v-if="s.job && s.job.error && s.state === 'failed'" class="settings-notice settings-notice--error">{{ s.job.error }}</p>
                         <ul v-if="s.items.length">
-                            <li v-for="i in s.items" :key="i.id" class="muted">{{ i.name }}<span v-if="i.lang"> ({{ i.lang }})</span></li>
+                            <li v-for="i in s.items" :key="i.id" class="muted">{{ i.name }}<span v-if="i.lang"> ({{ languageName(i.lang, locale) }})</span></li>
                         </ul>
                         <div class="cluster">
                             <Btn v-if="s.stage === 'takes' && statuses[rec.id].takes_item_id" variant="secondary" size="sm" :disabled="busy" @click="openReview(statuses[rec.id].takes_item_id)">{{ t('c_personal.rrc_read_takes') }}</Btn>
@@ -114,7 +116,7 @@ onBeforeUnmount(() => clearInterval(timer));
         </div>
 
         <div v-if="review" class="stack" aria-labelledby="rrc-review">
-            <h4 id="rrc-review">{{ t('c_personal.rrc_review_title') }}</h4>
+            <h3 id="rrc-review">{{ t('c_personal.rrc_review_title') }}</h3>
             <p class="muted">{{ review.accepted ? t('c_personal.rrc_review_accepted') : t('c_personal.rrc_review_intro') }}</p>
             <p v-if="!review.lines.length" class="muted">{{ t('c_personal.rrc_review_empty') }}</p>
             <ul v-else>

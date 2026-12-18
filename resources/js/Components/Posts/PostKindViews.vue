@@ -16,6 +16,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import PostFiles from '@/Components/Posts/PostFiles.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -136,8 +137,8 @@ onBeforeUnmount(() => { if (listening && typeof document !== 'undefined') docume
 </script>
 
 <template>
-    <section class="app-setting-card" aria-labelledby="pkd-views">
-        <h3 id="pkd-views">{{ t('c_personal.pkd_views') }}</h3>
+    <section class="frame-card" aria-labelledby="pkd-views">
+        <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="film" size="sm" /></span><h2 id="pkd-views">{{ t('c_personal.pkd_views') }}</h2></div>
         <div class="cluster" role="group" :aria-label="t('c_personal.pkd_views')">
             <Btn v-for="name in POST_VIEWS" :key="name" :variant="view === name ? 'primary' : 'secondary'" :pressed="view === name" @click="choose(name)">
                 {{ t(`c_personal.pkd_view_${name}`) }}

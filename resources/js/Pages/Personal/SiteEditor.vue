@@ -16,6 +16,9 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import RadioGroup from '@/Components/Ui/RadioGroup.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 
 const props = defineProps({ site: Object });
 const { t } = useI18n();
@@ -128,6 +131,12 @@ async function checkHost(h) {
 const setShare = (h, share) => call(`/hosts/${h.id}`, 'PUT', { share }, t('c_personal.sit_saved'));
 const removeHost = (h) => { if (window.confirm(t('c_personal.sit_host_remove_confirm', { host: h.host }))) call(`/hosts/${h.id}`, 'DELETE', null, t('c_personal.sit_host_removed')); };
 
+// Lane R1: the two ways a host name is shared, for the radio group and the select of each host.
+const shareChoices = computed(() => [
+    { value: 'private', label: t('c_personal.sit_share_private') },
+    { value: 'tree', label: t('c_personal.sit_share_tree') },
+]);
+
 /* Analytics */
 const analyticsChoice = ref(state.value.analytics?.current || '');
 const saveAnalytics = () => call('/analytics', 'PUT', { integration_id: analyticsChoice.value || null }, t('c_personal.sit_saved'));
@@ -146,195 +155,243 @@ async function removeSite() {
 </script>
 
 <template>
-    <MePage settings :title="t('c_personal.sit_editor_title', { title: state.title })">
+    <MePage :title="t('c_personal.sit_editor_title', { title: state.title })">
         <template #intro>{{ t('c_personal.sit_editor_intro', { owner: state.owner.label }) }}</template>
-        <template #actions><Link href="/settings/sites" class="btn btn--ghost btn--sm">{{ t('c_personal.sit_back') }}</Link></template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <template #actions>
+            <Btn as="a" :href="previewHref" target="_blank" rel="noopener" variant="secondary" size="sm"><Icon name="external-link" size="sm" />{{ t('c_personal.sit_preview') }}</Btn>
+            <Link href="/settings/sites" class="btn btn--ghost btn--sm"><Icon name="arrow-left" size="sm" />{{ t('c_personal.sit_back') }}</Link>
+        </template>
 
-        <section class="app-setting-card" aria-labelledby="sit-publish">
-            <h3 id="sit-publish">
-                {{ t('c_personal.sit_publish_title') }}
-                <span class="settings-pill">{{ t(state.published ? 'c_personal.sit_state_published' : 'c_personal.sit_state_draft') }}</span>
-            </h3>
-            <p class="muted">{{ t('c_personal.sit_publish_note') }}</p>
-            <p v-if="state.changed" class="muted">{{ t('c_personal.sit_changed_note') }}</p>
-            <p v-if="state.published">{{ t('c_personal.sit_public_at') }} <a :href="state.address" target="_blank" rel="noopener">{{ state.address }}</a></p>
-            <div class="cluster">
-                <Btn as="a" :href="previewHref" target="_blank" rel="noopener" variant="secondary">{{ t('c_personal.sit_preview') }}</Btn>
-                <Btn variant="primary" :disabled="busy" @click="publish">{{ t(state.published ? 'c_personal.sit_publish_again' : 'c_personal.sit_publish') }}</Btn>
-                <Btn v-if="state.published" variant="secondary" @click="unpublish">{{ t('c_personal.sit_unpublish') }}</Btn>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok sit-note"><Icon name="check" size="sm" />{{ notice }}</p>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+
+        <div class="sit-editor">
+            <!-- The thing being edited: one page of the site and its blocks. -->
+            <section class="frame-card sit-zone" aria-labelledby="sit-page">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="file-text" size="sm" /></span><h2 id="sit-page">{{ t('c_personal.sit_page_title') }}</h2></div>
+                <Field id="sit-pick" :label="t('c_personal.sit_f_pick_page')"><template #control="{ id }"><select :id="id" :value="editing?.id" class="select" @change="pick($event.target.value)">
+                    <option v-for="p in state.pages" :key="p.id" :value="p.id">{{ p.title }}</option>
+                </select></template></Field>
+                <template v-if="editing">
+                    <div class="me-form-pair">
+                        <Field id="sit-p-title" :label="t('c_personal.sit_f_page_title')"><template #control="{ id }"><input :id="id" v-model="editing.title" class="field-input" type="text" maxlength="120" required></template></Field>
+                        <Field id="sit-p-slug" :label="t('c_personal.sit_f_page_slug')" :hint="t('c_personal.sit_page_slug_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="editing.slug" class="field-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" required :aria-describedby="describedBy"></template></Field>
+                    </div>
+
+                    <p v-if="editing.blocks.length === 0" class="muted">{{ t('c_personal.sit_no_blocks') }}</p>
+                    <ol v-else class="sit-blocks">
+                        <li v-for="(b, i) in editing.blocks" :key="b.id || `new-${i}`" class="sit-block" :aria-label="t(kindLabelKey(b.kind))">
+                            <div class="sit-block-head">
+                                <h3>{{ i + 1 }}. {{ t(kindLabelKey(b.kind)) }}</h3>
+                                <span class="frame-row-end">
+                                    <Btn size="sm" variant="ghost" :disabled="i === 0" @click="moveBlock(i, -1)"><Icon name="arrow-up" size="sm" />{{ t('c_personal.sit_move_up') }}</Btn>
+                                    <Btn size="sm" variant="ghost" :disabled="i === editing.blocks.length - 1" @click="moveBlock(i, 1)"><Icon name="arrow-down" size="sm" />{{ t('c_personal.sit_move_down') }}</Btn>
+                                    <Btn size="sm" variant="secondary" @click="removeBlock(i)">{{ t('c_personal.sit_block_remove') }}</Btn>
+                                </span>
+                            </div>
+                            <BlockForm v-model:block="editing.blocks[i]" :files="state.files" :pages="state.pages" :uid="`${editing.id}-${i}`" />
+                        </li>
+                    </ol>
+
+                    <div class="sit-add">
+                        <Field id="sit-add-kind" :label="t('c_personal.sit_f_add_block')"><template #control="{ id }"><select :id="id" v-model="addKind" class="select">
+                            <option v-for="k in state.kinds.filter((x) => x in BLOCK_KINDS)" :key="k" :value="k">{{ t(kindLabelKey(k)) }}</option>
+                        </select></template></Field>
+                        <Btn variant="secondary" :disabled="editing.blocks.length >= state.limits.blocks" @click="addBlock"><Icon name="plus" size="sm" />{{ t('c_personal.sit_block_add') }}</Btn>
+                    </div>
+                    <div class="frame-card-foot">
+                        <Btn variant="primary" :disabled="busy" @click="savePage">{{ t('c_personal.sit_page_save') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy || state.pages.length <= 1" @click="removePage">{{ t('c_personal.sit_page_remove') }}</Btn>
+                    </div>
+                </template>
+            </section>
+
+            <!-- Its controls: publishing, the menu of pages and the pictures. -->
+            <div class="sit-zone">
+                <section class="frame-card" aria-labelledby="sit-publish">
+                    <div class="frame-card-head">
+                        <span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span>
+                        <h2 id="sit-publish">{{ t('c_personal.sit_publish_title') }}</h2>
+                        <span v-if="state.published" class="frame-chip frame-chip--ok"><Icon name="globe" size="sm" />{{ t('c_personal.sit_state_published') }}</span>
+                        <span v-else class="frame-chip frame-chip--muted"><Icon name="file-text" size="sm" />{{ t('c_personal.sit_state_draft') }}</span>
+                    </div>
+                    <p class="muted">{{ t('c_personal.sit_publish_note') }}</p>
+                    <p v-if="state.changed" class="frame-chip frame-chip--warn sit-note"><Icon name="clock" size="sm" />{{ t('c_personal.sit_changed_note') }}</p>
+                    <p v-if="state.published">{{ t('c_personal.sit_public_at') }} <a :href="state.address" target="_blank" rel="noopener">{{ state.address }}</a></p>
+                    <div class="frame-card-foot">
+                        <Btn variant="primary" :disabled="busy" @click="publish">{{ t(state.published ? 'c_personal.sit_publish_again' : 'c_personal.sit_publish') }}</Btn>
+                        <Btn v-if="state.published" variant="secondary" :disabled="busy" @click="unpublish">{{ t('c_personal.sit_unpublish') }}</Btn>
+                    </div>
+                </section>
+
+                <section class="frame-card" aria-labelledby="sit-menu">
+                    <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="menu" size="sm" /></span><h2 id="sit-menu">{{ t('c_personal.sit_menu_title') }}</h2></div>
+                    <p class="muted">{{ t('c_personal.sit_menu_note') }}</p>
+                    <ol v-if="menu.length" class="frame-list">
+                        <li v-for="(id, i) in menu" :key="id" class="frame-row sit-row">
+                            <span class="frame-row-main"><span class="frame-row-t">{{ i + 1 }}. {{ pagesById[id]?.title }}</span></span>
+                            <span class="frame-row-end">
+                                <Btn size="sm" variant="ghost" :disabled="i === 0" @click="moveInMenu(i, -1)"><Icon name="arrow-up" size="sm" />{{ t('c_personal.sit_move_up') }}</Btn>
+                                <Btn size="sm" variant="ghost" :disabled="i === menu.length - 1" @click="moveInMenu(i, 1)"><Icon name="arrow-down" size="sm" />{{ t('c_personal.sit_move_down') }}</Btn>
+                                <Btn size="sm" variant="secondary" @click="removeFromMenu(id)">{{ t('c_personal.sit_menu_hide') }}</Btn>
+                            </span>
+                        </li>
+                    </ol>
+                    <ul v-if="offMenu.length" class="frame-list">
+                        <li v-for="p in offMenu" :key="p.id" class="frame-row sit-row">
+                            <span class="frame-row-main"><span class="frame-row-s">{{ t('c_personal.sit_not_in_menu', { title: p.title }) }}</span></span>
+                            <span class="frame-row-end"><Btn size="sm" variant="secondary" @click="addToMenu(p.id)">{{ t('c_personal.sit_menu_show') }}</Btn></span>
+                        </li>
+                    </ul>
+                    <form class="me-form sit-gap" @submit.prevent="saveMenu">
+                        <Field id="sit-front" :label="t('c_personal.sit_f_front')"><template #control="{ id }"><select :id="id" v-model="front" class="select">
+                            <option v-for="p in state.pages" :key="p.id" :value="p.id">{{ p.title }}</option>
+                        </select></template></Field>
+                        <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_menu_save') }}</Btn></div>
+                    </form>
+                    <form class="me-form sit-gap" @submit.prevent="addPage">
+                        <Field id="sit-new-page" :label="t('c_personal.sit_f_new_page')"><template #control="{ id }"><input :id="id" v-model="newPage.title" class="field-input" type="text" maxlength="120" required></template></Field>
+                        <div><Btn variant="secondary" type="submit" :disabled="busy || state.pages.length >= state.limits.pages"><Icon name="plus" size="sm" />{{ t('c_personal.sit_page_add') }}</Btn></div>
+                    </form>
+                </section>
+
+                <section class="frame-card" aria-labelledby="sit-pictures">
+                    <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="image" size="sm" /></span><h2 id="sit-pictures">{{ t('c_personal.sit_pictures_title') }}</h2></div>
+                    <p class="muted">{{ t('c_personal.sit_pictures_note', { mb: state.limits.picture_max_mb }) }}</p>
+                    <EmptyState v-if="state.files.length === 0" icon="image" :title="t('c_me_posts.sit_no_pictures_t')" :body="t('c_me_posts.sit_no_pictures_b')" />
+                    <ul v-else class="frame-list">
+                        <li v-for="f in state.files" :key="f.id" class="frame-row sit-row">
+                            <img :src="f.url" alt="" width="48" height="48" class="me-thumb">
+                            <span class="frame-row-main"><span class="frame-row-t">{{ f.name }}</span></span>
+                            <span class="frame-row-end">
+                                <CheckboxField :model-value="f.in_media" @update:model-value="setInMedia(f, $event)">{{ t('c_personal.sit_in_media') }}</CheckboxField>
+                                <Btn size="sm" variant="ghost" :disabled="busy" @click="removePicture(f)">{{ t('c_personal.sit_picture_remove') }}</Btn>
+                            </span>
+                        </li>
+                    </ul>
+                    <form class="me-form sit-gap" @submit.prevent="addPicture">
+                        <Field id="sit-upload" :label="t('c_personal.sit_f_upload')"><template #control="{ id }"><input :id="id" ref="upload" class="field-input" type="file" accept="image/jpeg,image/png,image/gif,image/webp"></template></Field>
+                        <CheckboxField v-model="uploadInMedia">{{ t('c_personal.sit_in_media') }}</CheckboxField>
+                        <div><Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.sit_picture_add') }}</Btn></div>
+                    </form>
+                </section>
             </div>
-        </section>
+        </div>
 
-        <section class="app-setting-card" aria-labelledby="sit-settings">
-            <h3 id="sit-settings">{{ t('c_personal.sit_settings_title') }}</h3>
-            <form @submit.prevent="saveSettings">
-                <Field id="sit-s-title" :label="t('c_personal.sit_f_site_title')"><template #control="{ id }"><input :id="id" v-model="settings.title" type="text" maxlength="120" required class="field-input"></template></Field>
-                <Field id="sit-s-desc" :label="t('c_personal.sit_f_description')" :hint="t('c_personal.sit_description_hint')"><template #control="{ id }"><textarea :id="id" v-model="settings.description" rows="2" maxlength="300" class="field-input"></textarea></template></Field>
-                <Field id="sit-s-slug" :label="t('c_personal.sit_f_slug')" :hint="t('c_personal.sit_slug_hint')"><template #control="{ id }"><input :id="id" v-model="settings.slug" type="text" maxlength="40" autocomplete="off" spellcheck="false" required class="field-input"></template></Field>
-                <Field id="sit-s-theme" :label="t('c_personal.sit_f_theme')"><template #control="{ id }"><select :id="id" v-model="settings.theme" class="select">
-                    <option v-for="th in state.themes" :key="th" :value="th">{{ t(`c_personal.sit_theme_${th}`) }}</option>
-                </select></template></Field>
-                <Field id="sit-s-accent" :label="t('c_personal.sit_f_accent')"><template #control="{ id }"><select :id="id" v-model="settings.accent" class="select">
-                    <option v-for="a in state.accents" :key="a" :value="a">{{ t(`c_personal.sit_accent_${a}`) }}</option>
-                </select></template></Field>
-                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_save') }}</Btn>
-            </form>
-        </section>
+        <div class="frame-grid">
+            <section class="frame-card" aria-labelledby="sit-settings">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sliders" size="sm" /></span><h2 id="sit-settings">{{ t('c_personal.sit_settings_title') }}</h2></div>
+                <form class="me-form" @submit.prevent="saveSettings">
+                    <Field id="sit-s-title" :label="t('c_personal.sit_f_site_title')"><template #control="{ id }"><input :id="id" v-model="settings.title" class="field-input" type="text" maxlength="120" required></template></Field>
+                    <Field id="sit-s-desc" :label="t('c_personal.sit_f_description')" :hint="t('c_personal.sit_description_hint')"><template #control="{ id, describedBy }"><textarea :id="id" v-model="settings.description" class="field-input" rows="2" maxlength="300" :aria-describedby="describedBy"></textarea></template></Field>
+                    <Field id="sit-s-slug" :label="t('c_personal.sit_f_slug')" :hint="t('c_personal.sit_slug_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="settings.slug" class="field-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" required :aria-describedby="describedBy"></template></Field>
+                    <div class="me-form-pair">
+                        <Field id="sit-s-theme" :label="t('c_personal.sit_f_theme')"><template #control="{ id }"><select :id="id" v-model="settings.theme" class="select">
+                            <option v-for="th in state.themes" :key="th" :value="th">{{ t(`c_personal.sit_theme_${th}`) }}</option>
+                        </select></template></Field>
+                        <Field id="sit-s-accent" :label="t('c_personal.sit_f_accent')"><template #control="{ id }"><select :id="id" v-model="settings.accent" class="select">
+                            <option v-for="a in state.accents" :key="a" :value="a">{{ t(`c_personal.sit_accent_${a}`) }}</option>
+                        </select></template></Field>
+                    </div>
+                    <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_save') }}</Btn></div>
+                </form>
+            </section>
 
-        <section class="app-setting-card" aria-labelledby="sit-menu">
-            <h3 id="sit-menu">{{ t('c_personal.sit_menu_title') }}</h3>
-            <p class="muted">{{ t('c_personal.sit_menu_note') }}</p>
-            <ol class="settings-list">
-                <li v-for="(id, i) in menu" :key="id" class="cluster" style="justify-content: space-between">
-                    <span>{{ pagesById[id]?.title }}</span>
-                    <span class="cluster">
-                        <Btn size="sm" variant="ghost" :disabled="i === 0" @click="moveInMenu(i, -1)">{{ t('c_personal.sit_move_up') }}</Btn>
-                        <Btn size="sm" variant="ghost" :disabled="i === menu.length - 1" @click="moveInMenu(i, 1)">{{ t('c_personal.sit_move_down') }}</Btn>
-                        <Btn size="sm" variant="secondary" @click="removeFromMenu(id)">{{ t('c_personal.sit_menu_hide') }}</Btn>
-                    </span>
-                </li>
-            </ol>
-            <ul v-if="offMenu.length" class="settings-list">
-                <li v-for="p in offMenu" :key="p.id" class="cluster" style="justify-content: space-between">
-                    <span class="muted">{{ t('c_personal.sit_not_in_menu', { title: p.title }) }}</span>
-                    <Btn size="sm" variant="secondary" @click="addToMenu(p.id)">{{ t('c_personal.sit_menu_show') }}</Btn>
-                </li>
-            </ul>
-            <Field id="sit-front" :label="t('c_personal.sit_f_front')"><template #control="{ id }"><select :id="id" v-model="front" class="select">
-                <option v-for="p in state.pages" :key="p.id" :value="p.id">{{ p.title }}</option>
-            </select></template></Field>
-            <Btn variant="primary" :disabled="busy" @click="saveMenu">{{ t('c_personal.sit_menu_save') }}</Btn>
-
-            <form class="cluster" @submit.prevent="addPage">
-                <Field id="sit-new-page" :label="t('c_personal.sit_f_new_page')"><template #control="{ id }"><input :id="id" v-model="newPage.title" type="text" maxlength="120" required class="field-input"></template></Field>
-                <Btn variant="secondary" type="submit" :disabled="busy || state.pages.length >= state.limits.pages">{{ t('c_personal.sit_page_add') }}</Btn>
-            </form>
-        </section>
-
-        <section class="app-setting-card" aria-labelledby="sit-page">
-            <h3 id="sit-page">{{ t('c_personal.sit_page_title') }}</h3>
-            <Field id="sit-pick" :label="t('c_personal.sit_f_pick_page')"><template #control="{ id }"><select :id="id" :value="editing?.id" class="select" @change="pick($event.target.value)">
-                <option v-for="p in state.pages" :key="p.id" :value="p.id">{{ p.title }}</option>
-            </select></template></Field>
-            <template v-if="editing">
-                <Field id="sit-p-title" :label="t('c_personal.sit_f_page_title')"><template #control="{ id }"><input :id="id" v-model="editing.title" type="text" maxlength="120" required class="field-input"></template></Field>
-                <Field id="sit-p-slug" :label="t('c_personal.sit_f_page_slug')" :hint="t('c_personal.sit_page_slug_hint')"><template #control="{ id }"><input :id="id" v-model="editing.slug" type="text" maxlength="40" autocomplete="off" spellcheck="false" required class="field-input"></template></Field>
-
-                <p v-if="editing.blocks.length === 0" class="muted">{{ t('c_personal.sit_no_blocks') }}</p>
-                <article v-for="(b, i) in editing.blocks" :key="b.id || `new-${i}`" class="app-setting-card" :aria-label="t(kindLabelKey(b.kind))">
-                    <h4 class="cluster" style="justify-content: space-between">
-                        <span>{{ i + 1 }}. {{ t(kindLabelKey(b.kind)) }}</span>
-                        <span class="cluster">
-                            <Btn size="sm" variant="ghost" :disabled="i === 0" @click="moveBlock(i, -1)">{{ t('c_personal.sit_move_up') }}</Btn>
-                            <Btn size="sm" variant="ghost" :disabled="i === editing.blocks.length - 1" @click="moveBlock(i, 1)">{{ t('c_personal.sit_move_down') }}</Btn>
-                            <Btn size="sm" variant="secondary" @click="removeBlock(i)">{{ t('c_personal.sit_block_remove') }}</Btn>
-                        </span>
-                    </h4>
-                    <BlockForm v-model:block="editing.blocks[i]" :files="state.files" :pages="state.pages" :uid="`${editing.id}-${i}`" />
-                </article>
-
-                <div class="cluster">
-                    <Field id="sit-add-kind" :label="t('c_personal.sit_f_add_block')"><template #control="{ id }"><select :id="id" v-model="addKind" class="select">
-                        <option v-for="k in state.kinds.filter((x) => x in BLOCK_KINDS)" :key="k" :value="k">{{ t(kindLabelKey(k)) }}</option>
+            <section class="frame-card" aria-labelledby="sit-analytics">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="bar-chart" size="sm" /></span><h2 id="sit-analytics">{{ t('c_personal.sit_analytics_title') }}</h2></div>
+                <p class="muted">{{ t('c_personal.sit_analytics_note') }}</p>
+                <EmptyState v-if="state.analytics.choices.length === 0" icon="bar-chart" :title="t('c_me_posts.sit_analytics_none_t')" :body="t('c_personal.sit_analytics_none')">
+                    <Link href="/connections/services/site_analytics/setup" class="btn btn--ghost btn--sm">{{ t('c_personal.sit_analytics_connect') }}</Link>
+                </EmptyState>
+                <form v-else class="me-form" @submit.prevent="saveAnalytics">
+                    <Field id="sit-analytics-pick" :label="t('c_personal.sit_f_analytics')"><template #control="{ id }"><select :id="id" v-model="analyticsChoice" class="select">
+                        <option value="">{{ t('c_personal.sit_analytics_off') }}</option>
+                        <option v-for="c in state.analytics.choices" :key="c.id" :value="c.id" :disabled="!c.valid">{{ c.valid ? c.label : t('c_personal.sit_analytics_invalid', { label: c.label }) }}</option>
                     </select></template></Field>
-                    <Btn variant="secondary" :disabled="editing.blocks.length >= state.limits.blocks" @click="addBlock">{{ t('c_personal.sit_block_add') }}</Btn>
-                </div>
-                <div class="cluster">
-                    <Btn variant="primary" :disabled="busy" @click="savePage">{{ t('c_personal.sit_page_save') }}</Btn>
-                    <Btn variant="secondary" :disabled="busy || state.pages.length <= 1" @click="removePage">{{ t('c_personal.sit_page_remove') }}</Btn>
-                </div>
-            </template>
-        </section>
+                    <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_save') }}</Btn></div>
+                </form>
+                <p v-if="state.analytics.active" class="frame-chip frame-chip--ok sit-note"><Icon name="check" size="sm" />{{ t('c_personal.sit_analytics_active') }}</p>
+            </section>
+        </div>
 
-        <section class="app-setting-card" aria-labelledby="sit-pictures">
-            <h3 id="sit-pictures">{{ t('c_personal.sit_pictures_title') }}</h3>
-            <p class="muted">{{ t('c_personal.sit_pictures_note', { mb: state.limits.picture_max_mb }) }}</p>
-            <form @submit.prevent="addPicture">
-                <Field id="sit-upload" :label="t('c_personal.sit_f_upload')"><template #control="{ id }"><input :id="id" ref="upload" type="file" accept="image/jpeg,image/png,image/gif,image/webp" class="field-input"></template></Field>
-                <CheckboxField v-model="uploadInMedia">{{ t('c_personal.sit_in_media') }}</CheckboxField>
-                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.sit_picture_add') }}</Btn>
-            </form>
-            <p v-if="state.files.length === 0" class="muted">{{ t('c_personal.sit_no_pictures_yet') }}</p>
-            <ul class="settings-list">
-                <li v-for="f in state.files" :key="f.id" class="cluster" style="justify-content: space-between">
-                    <span class="cluster">
-                        <img :src="f.url" alt="" width="48" height="48" class="me-thumb">
-                        <span>{{ f.name }}</span>
-                    </span>
-                    <span class="cluster">
-                        <CheckboxField :model-value="f.in_media" @update:model-value="setInMedia(f, $event)">{{ t('c_personal.sit_in_media') }}</CheckboxField>
-                        <Btn size="sm" variant="secondary" :disabled="busy" @click="removePicture(f)">{{ t('c_personal.sit_picture_remove') }}</Btn>
+        <section class="frame-card" aria-labelledby="sit-hosts">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 id="sit-hosts">{{ t('c_personal.sit_hosts_title') }}</h2></div>
+            <p class="muted">{{ t('c_personal.sit_hosts_note') }}</p>
+            <p v-if="!state.host_target" class="frame-chip frame-chip--warn sit-note"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.sit_hosts_no_address') }}</p>
+            <ul v-if="state.hosts.length" class="frame-list">
+                <li v-for="h in state.hosts" :key="h.id" class="frame-row sit-host">
+                    <div class="frame-row-main">
+                        <h3 class="frame-row-t">{{ h.host }}</h3>
+                        <p v-if="h.state === 'verified'">{{ t('c_personal.sit_host_opens') }} <a :href="h.address" target="_blank" rel="noopener">{{ h.address }}</a></p>
+                        <p v-if="h.note" class="muted">{{ h.note }}</p>
+                        <p v-if="checked[h.id]" role="status">{{ checked[h.id] }}</p>
+                        <div v-if="h.pointing" class="sit-records">
+                            <p>{{ t('c_personal.sit_record_point') }}</p>
+                            <div class="me-form-pair">
+                                <Field :id="`sit-pt-${h.id}`" :label="t('c_personal.sit_record_type')"><template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="h.pointing.type"></template></Field>
+                                <Field :id="`sit-ph-${h.id}`" :label="t('c_personal.sit_record_host')"><template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="h.pointing.host"></template></Field>
+                                <Field :id="`sit-pv-${h.id}`" :label="t('c_personal.sit_record_value')"><template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="h.pointing.value"></template></Field>
+                            </div>
+                        </div>
+                        <div v-if="h.proof" class="sit-records">
+                            <p>{{ t('c_personal.sit_record_proof') }}</p>
+                            <div class="me-form-pair">
+                                <Field :id="`sit-xh-${h.id}`" :label="t('c_personal.sit_record_host')"><template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="h.proof.host"></template></Field>
+                                <Field :id="`sit-xv-${h.id}`" :label="t('c_personal.sit_record_value')"><template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="h.proof.value"></template></Field>
+                            </div>
+                        </div>
+                        <p v-else class="muted">{{ t('c_personal.sit_record_owned') }}</p>
+                        <Field :id="`sit-share-${h.id}`" :label="t('c_personal.sit_f_share')"><template #control="{ id }"><select :id="id" :value="h.share" class="select" @change="setShare(h, $event.target.value)">
+                            <option v-for="c in shareChoices" :key="c.value" :value="c.value">{{ c.label }}</option>
+                        </select></template></Field>
+                    </div>
+                    <span class="frame-row-end">
+                        <span v-if="h.state === 'verified'" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.sit_host_verified') }}</span>
+                        <span v-else class="frame-chip frame-chip--warn"><Icon name="clock" size="sm" />{{ t('c_personal.sit_host_pending') }}</span>
+                        <Btn variant="primary" size="sm" :disabled="busy" @click="checkHost(h)">{{ t('c_personal.sit_host_check') }}</Btn>
+                        <Btn variant="ghost" size="sm" :disabled="busy" @click="removeHost(h)">{{ t('c_personal.sit_host_remove') }}</Btn>
                     </span>
                 </li>
             </ul>
-        </section>
-
-        <section class="app-setting-card" aria-labelledby="sit-hosts">
-            <h3 id="sit-hosts">{{ t('c_personal.sit_hosts_title') }}</h3>
-            <p class="muted">{{ t('c_personal.sit_hosts_note') }}</p>
-            <p v-if="!state.host_target" class="muted">{{ t('c_personal.sit_hosts_no_address') }}</p>
-            <form @submit.prevent="addHost">
-                <Field id="sit-host" :label="t('c_personal.sit_f_host')"><template #control="{ id }"><input :id="id" v-model="host.host" type="text" maxlength="253" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.sit_host_sample')" class="field-input"></template></Field>
-                <fieldset>
+            <form class="me-form sit-gap" @submit.prevent="addHost">
+                <Field id="sit-host" :label="t('c_personal.sit_f_host')"><template #control="{ id }"><input :id="id" v-model="host.host" class="field-input" type="text" maxlength="253" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.sit_host_sample')"></template></Field>
+                <fieldset class="sit-group">
                     <legend>{{ t('c_personal.sit_f_share') }}</legend>
-                    <label class="checkbox"><input v-model="host.share" type="radio" value="private"> <span>{{ t('c_personal.sit_share_private') }}</span></label>
-                    <label class="checkbox"><input v-model="host.share" type="radio" value="tree"> <span>{{ t('c_personal.sit_share_tree') }}</span></label>
+                    <RadioGroup v-model="host.share" :options="shareChoices" />
                 </fieldset>
-                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.sit_host_add') }}</Btn>
+                <div><Btn variant="secondary" type="submit" :disabled="busy"><Icon name="plus" size="sm" />{{ t('c_personal.sit_host_add') }}</Btn></div>
             </form>
-            <article v-for="h in state.hosts" :key="h.id" class="app-setting-card" :aria-label="h.host">
-                <h4>
-                    {{ h.host }}
-                    <span class="settings-pill">{{ t(h.state === 'verified' ? 'c_personal.sit_host_verified' : 'c_personal.sit_host_pending') }}</span>
-                </h4>
-                <p v-if="h.state === 'verified'">{{ t('c_personal.sit_host_opens') }} <a :href="h.address" target="_blank" rel="noopener">{{ h.address }}</a></p>
-                <p v-if="h.note" class="muted">{{ h.note }}</p>
-                <p v-if="checked[h.id]" role="status">{{ checked[h.id] }}</p>
-                <div v-if="h.pointing">
-                    <p>{{ t('c_personal.sit_record_point') }}</p>
-                    <Field :id="`sit-pt-${h.id}`" :label="t('c_personal.sit_record_type')"><template #control="{ id }"><input :id="id" type="text" readonly :value="h.pointing.type" class="field-input"></template></Field>
-                    <Field :id="`sit-ph-${h.id}`" :label="t('c_personal.sit_record_host')"><template #control="{ id }"><input :id="id" type="text" readonly :value="h.pointing.host" class="field-input"></template></Field>
-                    <Field :id="`sit-pv-${h.id}`" :label="t('c_personal.sit_record_value')"><template #control="{ id }"><input :id="id" type="text" readonly :value="h.pointing.value" class="field-input"></template></Field>
-                </div>
-                <div v-if="h.proof">
-                    <p>{{ t('c_personal.sit_record_proof') }}</p>
-                    <Field :id="`sit-xh-${h.id}`" :label="t('c_personal.sit_record_host')"><template #control="{ id }"><input :id="id" type="text" readonly :value="h.proof.host" class="field-input"></template></Field>
-                    <Field :id="`sit-xv-${h.id}`" :label="t('c_personal.sit_record_value')"><template #control="{ id }"><input :id="id" type="text" readonly :value="h.proof.value" class="field-input"></template></Field>
-                </div>
-                <p v-else class="muted">{{ t('c_personal.sit_record_owned') }}</p>
-                <Field :id="`sit-share-${h.id}`" :label="t('c_personal.sit_f_share')"><template #control="{ id }"><select :id="id" :value="h.share" class="select" @change="setShare(h, $event.target.value)">
-                    <option value="private">{{ t('c_personal.sit_share_private') }}</option>
-                    <option value="tree">{{ t('c_personal.sit_share_tree') }}</option>
-                </select></template></Field>
-                <div class="cluster">
-                    <Btn variant="primary" :disabled="busy" @click="checkHost(h)">{{ t('c_personal.sit_host_check') }}</Btn>
-                    <Btn variant="secondary" :disabled="busy" @click="removeHost(h)">{{ t('c_personal.sit_host_remove') }}</Btn>
-                </div>
-            </article>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="sit-analytics">
-            <h3 id="sit-analytics">{{ t('c_personal.sit_analytics_title') }}</h3>
-            <p class="muted">{{ t('c_personal.sit_analytics_note') }}</p>
-            <p v-if="state.analytics.choices.length === 0" class="muted">
-                {{ t('c_personal.sit_analytics_none') }} <Link href="/connections/services/site_analytics/setup">{{ t('c_personal.sit_analytics_connect') }}</Link>
-            </p>
-            <form v-else @submit.prevent="saveAnalytics">
-                <Field id="sit-analytics-pick" :label="t('c_personal.sit_f_analytics')"><template #control="{ id }"><select :id="id" v-model="analyticsChoice" class="select">
-                    <option value="">{{ t('c_personal.sit_analytics_off') }}</option>
-                    <option v-for="c in state.analytics.choices" :key="c.id" :value="c.id" :disabled="!c.valid">{{ c.valid ? c.label : t('c_personal.sit_analytics_invalid', { label: c.label }) }}</option>
-                </select></template></Field>
-                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_save') }}</Btn>
-            </form>
-            <p v-if="state.analytics.active" class="muted">{{ t('c_personal.sit_analytics_active') }}</p>
-        </section>
-
-        <section class="app-setting-card" aria-labelledby="sit-remove">
-            <h3 id="sit-remove">{{ t('c_personal.sit_remove_title') }}</h3>
+        <section class="frame-card" aria-labelledby="sit-remove">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="alert-triangle" size="sm" /></span><h2 id="sit-remove">{{ t('c_personal.sit_remove_title') }}</h2></div>
             <p class="muted">{{ t('c_personal.sit_remove_note') }}</p>
-            <Btn variant="danger" :disabled="busy" @click="removeSite">{{ t('c_personal.sit_remove') }}</Btn>
+            <div><Btn variant="danger" :disabled="busy" @click="removeSite">{{ t('c_personal.sit_remove') }}</Btn></div>
         </section>
     </MePage>
 </template>
+
+<style scoped>
+:deep(.muted) { color: var(--gov-fg-muted); }
+.sit-note { justify-self: start; }
+/* The editor: the page being edited on one side, its controls on the other; one column under 64rem. */
+.sit-editor { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 64rem) { .sit-editor { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.sit-zone { display: grid; gap: var(--space-4); min-inline-size: 0; align-content: start; }
+section.sit-zone { gap: var(--space-3); }
+.sit-zone p, .sit-host p { margin: 0; }
+.sit-blocks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.sit-block { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); min-inline-size: 0; }
+.sit-block-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; }
+.sit-block-head h3 { margin: 0; font-size: var(--text-base); }
+.sit-add { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-end; }
+.sit-row, .sit-host { flex-wrap: wrap; }
+.sit-row .frame-row-main { flex: 1 1 10rem; }
+.sit-host { align-items: flex-start; }
+.sit-host .frame-row-main { flex: 1 1 20rem; gap: var(--space-2); }
+.sit-host h3 { margin: 0; font-size: var(--text-base); }
+.sit-records { display: grid; gap: var(--space-2); }
+.sit-gap { margin-block-start: var(--space-4); }
+.sit-group { border: 1px solid var(--gov-border); border-radius: var(--radius-lg); padding: var(--space-3); margin: 0; min-inline-size: 0; }
+.sit-group legend { font-weight: 600; padding-inline: var(--space-1); }
+</style>

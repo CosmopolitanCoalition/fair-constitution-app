@@ -6,18 +6,24 @@
  * say how much mail is unread, add a task, or start a scene in the person's own Home Assistant.
  * A step may also use a tool of the assistant, with fixed values (W-0601). A tool step that changes
  * something asks the person first, unless they approved that exact step here in advance.
+ *
+ * Lane R1 redesign: one head (MePage); the person's routines first as rows with Run at the row end;
+ * then the form, the templates and the import, each in its own card.
  */
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, nextTick } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const props = defineProps({ routines: Array, kinds: Array, max_steps: Number, home_assistant: Boolean, timezone: String, tools: { type: Array, default: () => [] }, tool_values_max: { type: Number, default: 8 } });
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const lang = () => (locale.value === 'en-XA' ? 'en' : locale.value);
 const list = ref(props.routines);
 const busy = ref(false), error = ref(''), notice = ref('');
 const said = ref({}); // routine id -> what the last run on this page said
@@ -71,18 +77,21 @@ async function save() {
     const done = await (f.id ? call(`/${f.id}`, 'PATCH', body) : call('', 'POST', body));
     if (done) { notice.value = t('c_personal.vrt_saved'); form.value = blank(); }
 }
+const toForm = async () => { await nextTick(); const el = document.getElementById('vrt-form'); el?.scrollIntoView({ behavior: 'smooth' }); el?.querySelector('input')?.focus({ preventScroll: true }); };
 const edit = r => {
     form.value = { id: r.id, name: r.name, phrase: r.phrase || '', steps: r.steps.map(s => ({ kind: s.kind, text: s.text || '', tool: s.tool || '', args: { ...(s.args || {}) }, pre_approved: !!s.pre_approved,
         // A tool with no list of values keeps its values as name and value rows.
         free: s.kind === 'tool' && !toolsById.value[s.tool]?.args ? Object.entries(s.args || {}).map(([name, value]) => ({ name, value: String(value) })) : [] })), run_at: r.run_at || '', days: [...r.days], enabled: r.enabled };
-    document.getElementById('vrt-form')?.scrollIntoView({ behavior: 'smooth' });
+    toForm();
 };
 const remove = async r => { if (await call(`/${r.id}`, 'DELETE')) { notice.value = t('c_personal.vrt_removed'); if (form.value.id === r.id) form.value = blank(); } };
 const runNow = async r => { const j = await call(`/${r.id}/run`, 'POST'); if (j) said.value = { ...said.value, [r.id]: j.said }; };
 const addStep = () => { if (form.value.steps.length < props.max_steps) form.value.steps.push(blankStep()); };
 const decide = async (r, approve) => { const j = await call(`/runs/${r.last_run.id}/decide`, 'POST', { approve }); if (j) notice.value = t(approve ? 'c_personal.rtn_approved' : 'c_personal.rtn_refused'); };
 const checkAgain = () => call('/check', 'POST');
-const valueWords = s => Object.entries(s.args || {}).map(([k, v]) => `${k}: ${v === true ? t('c_personal.rtn_yes') : v}`).join(', ');
+// A value in words: the label the tool gives it when the tool is known, never the bare value name alone.
+const argLabel = (s, k) => toolsById.value[s.tool]?.args?.find(d => d.name === k)?.label || k;
+const valueWords = s => Object.entries(s.args || {}).map(([k, v]) => `${argLabel(s, k)}: ${v === true ? t('c_personal.rtn_yes') : v}`).join(', ');
 const isWaiting = r => r.last_run?.status === 'waiting' && r.last_run.approval;
 // A run may have been approved on another screen. The page looks once when it opens.
 onMounted(() => { if (list.value.some(r => r.last_run?.status === 'waiting')) checkAgain(); });
@@ -95,7 +104,8 @@ const moveStep = (i, by) => {
 const stepWords = s => {
     if (s.kind === 'tool') {
         const values = valueWords(s);
-        return values ? t('c_personal.rtn_step_tool_with', { tool: s.tool_name || s.tool, values }) : t('c_personal.rtn_step_tool', { tool: s.tool_name || s.tool });
+        const tool = s.tool_name || toolsById.value[s.tool]?.name || s.tool;
+        return values ? t('c_personal.rtn_step_tool_with', { tool, values }) : t('c_personal.rtn_step_tool', { tool });
     }
     return s.text ? t(`c_personal.vrt_step_${s.kind}_with`, { text: s.text }) : t(`c_personal.vrt_kind_${s.kind}`);
 };
@@ -154,168 +164,98 @@ const whenWords = r => {
     const days = r.days.length ? r.days.map(d => t(`c_personal.vrt_day_${d}`)).join(', ') : t('c_personal.vrt_every_day');
     return t('c_personal.vrt_when_at', { time: r.run_at, days });
 };
+const expires = r => new Date(r.last_run.approval.expires_at).toLocaleTimeString(lang(), { hour: '2-digit', minute: '2-digit' });
 </script>
 
 <template>
-    <MePage :title="t('c_personal.vrt_title')">
+    <MePage page="workspace-routines" :title="t('c_personal.vrt_title')">
         <template #intro>{{ t('c_personal.vrt_intro') }}</template>
-        <p><Link href="/workspace/tasks">{{ t('c_personal.vrt_to_tasks') }}</Link></p>
-        <!-- Lane workflow-editor (W-0755): the editor builds routines with branches, waits and questions. -->
-        <p><Link href="/workspace/routines/editor">{{ t('c_personal.wfe_open_editor') }}</Link></p>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
+        <template #actions>
+            <Btn variant="primary" size="sm" @click="reset(); toForm()"><Icon name="plus" size="sm" />{{ t('c_personal.vrt_new_title') }}</Btn>
+            <Link href="/workspace/routines/editor" class="btn btn--secondary btn--sm"><Icon name="pencil" size="sm" />{{ t('c_personal.wfe_title') }}</Link>
+            <Link href="/workspace/tasks" class="btn btn--ghost btn--sm"><Icon name="list-checks" size="sm" />{{ t('c_personal.vrt_to_tasks') }}</Link>
+        </template>
+
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok rtn-note"><Icon name="check" size="sm" />{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
 
-        <!-- Lane routine-pack (W-0677): the built-in templates. Step one picks a template, step two fills its places and adds it. -->
-        <section class="app-setting-card" aria-labelledby="rpk-templates">
-            <h2 id="rpk-templates">{{ t('c_personal.rpk_templates_title') }}</h2>
-            <p class="muted">{{ t('c_personal.rpk_templates_intro') }}</p>
-            <template v-if="!picked">
-                <ul class="vrt-list">
-                    <li v-for="tpl in templates" :key="tpl.id">
-                        <h3>{{ t(`c_personal.rpk_tpl_${tpl.id}`) }}</h3>
-                        <p>{{ t(`c_personal.rpk_tpl_${tpl.id}_about`) }}</p>
-                        <ol>
-                            <li v-for="(s, i) in tpl.steps" :key="i">{{ s.tool_name || s.label || t(`c_personal.vrt_kind_${s.kind}`) }}</li>
-                        </ol>
-                        <Btn variant="secondary" :disabled="busy" @click="pickTemplate(tpl)">{{ t('c_personal.rpk_use') }}</Btn>
-                    </li>
-                </ul>
-            </template>
-            <form v-else @submit.prevent="addTemplate">
-                <h3>{{ t('c_personal.rpk_step_two', { name: t(`c_personal.rpk_tpl_${picked.id}`) }) }}</h3>
-                <p class="muted">{{ t('c_personal.rpk_step_two_hint') }}</p>
-                <Field :label="t('c_personal.vrt_name')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="pickForm.name" required maxlength="80"></template>
-                </Field>
-                <template v-for="f in picked.fills" :key="f.key">
-                    <Field :label="t(`c_personal.rpk_fill_${f.kind}`)" :hint="t(`c_personal.rpk_fill_${f.kind}_hint`)">
-                        <template #control="{ id, describedBy }">
-                            <input :id="id" class="field-input" :type="fillInput(f.kind)" v-model="pickForm.values[f.key]" maxlength="300" autocomplete="off" :aria-describedby="describedBy"
-                                :required="f.kind === 'time' || f.kind === 'minutes'" v-bind="bounds(f.kind)">
-                        </template>
-                    </Field>
-                </template>
-                <p v-if="picked.run_at" class="muted">{{ t('c_personal.vrt_time_hint', { zone: timezone }) }}</p>
-                <p class="muted">{{ t('c_personal.rpk_asks_first') }}</p>
-                <div class="cluster">
-                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.rpk_add') }}</Btn>
-                    <Btn variant="secondary" :disabled="busy" @click="picked = null">{{ t('c_personal.vrt_cancel') }}</Btn>
-                </div>
-            </form>
-        </section>
+        <section class="frame-card" aria-labelledby="vrt-mine">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="clock" size="sm" /></span><h2 id="vrt-mine">{{ t('c_personal.vrt_mine') }}</h2></div>
+            <EmptyState v-if="!list.length" icon="clock" :title="t('c_personal.wfe_none')" :body="t('c_me_routines.rtn_none_body')">
+                <Btn variant="primary" size="sm" @click="toForm"><Icon name="plus" size="sm" />{{ t('c_personal.vrt_new_title') }}</Btn>
+                <a href="#rpk-templates" class="btn btn--ghost btn--sm">{{ t('c_personal.rpk_templates_title') }}</a>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="r in list" :key="r.id" class="frame-row rtn-row">
+                    <div class="frame-row-main">
+                        <span class="frame-row-t">{{ r.name }}</span>
+                        <span class="frame-row-s">{{ whenWords(r) }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.vrt_say_name', { name: r.name }) }}<template v-if="r.phrase"> {{ t('c_personal.vrt_say_phrase', { phrase: r.phrase }) }}</template></span>
 
-        <!-- Lane routine-pack (W-0677): the flows of a feature package come in as routines, switched off, with a report. -->
-        <section class="app-setting-card" aria-labelledby="rpk-import">
-            <h2 id="rpk-import">{{ t('c_personal.rpk_import_title') }}</h2>
-            <p class="muted">{{ t('c_personal.rpk_import_intro') }}</p>
-            <Field :label="t('c_personal.rpk_import_file')">
-                <template #control="{ id }"><input :id="id" type="file" accept="application/json,.json" :disabled="busy" @change="importPackage"></template>
-            </Field>
-            <Field :label="t('c_personal.rpk_import_paste')">
-                <template #control="{ id }"><textarea :id="id" class="field-input" v-model="packText" rows="4" maxlength="262144" autocomplete="off"></textarea></template>
-            </Field>
-            <Btn variant="secondary" :disabled="busy || !packText" @click="importPackage()">{{ t('c_personal.rpk_import_go') }}</Btn>
-            <div v-if="packReport" class="rpk-report" role="region" :aria-label="t('c_personal.rpk_report_title')">
-                <h3>{{ t('c_personal.rpk_report_title') }}</h3>
-                <p class="muted">{{ t('c_personal.rpk_report_features', { n: packReport.features }) }}</p>
-                <article v-for="f in packReport.flows" :key="f.key + (f.routine_id || '')" class="rpk-flow">
-                    <h4>{{ f.name }} <span v-if="f.group" class="settings-pill">{{ t(`c_personal.rpk_group_${f.group}`) }}</span></h4>
-                    <p v-if="f.problem" class="field-error">{{ f.problem }}</p>
-                    <p v-if="f.trigger">{{ f.trigger }}</p>
-                    <ol v-if="f.lines.length">
-                        <li v-for="l in f.lines" :key="l.n">
-                            <strong>{{ l.state === 'marked' ? t('c_personal.rpk_line_marked') : t('c_personal.rpk_line_mapped') }}</strong> {{ l.label }}<template v-if="l.reason">. {{ l.reason }}</template>
-                        </li>
-                    </ol>
-                    <ul v-if="f.left_out.length">
-                        <li v-for="(w, i) in f.left_out" :key="i">{{ w }}</li>
-                    </ul>
-                    <template v-if="f.fills.length">
-                        <p>{{ t('c_personal.rpk_taken_out') }}</p>
-                        <ul>
-                            <li v-for="x in f.fills" :key="x.key">{{ t(`c_personal.rpk_fill_${x.kind}`) }}: {{ x.where }}<template v-if="!x.open"> ({{ t('c_personal.rpk_fill_closed') }})</template></li>
-                        </ul>
-                    </template>
-                    <form v-if="f.routine_id && f.fills.some(x => x.open)" @submit.prevent="fillRoutine(f)">
-                        <p>{{ t('c_personal.rpk_fills_intro') }}</p>
-                        <template v-for="x in f.fills.filter(y => y.open)" :key="x.key">
-                            <p v-if="x.kind === 'secret'" class="muted">{{ t('c_personal.rpk_fill_secret_note', { where: x.where }) }}</p>
-                            <Field v-else :label="t(`c_personal.rpk_fill_${x.kind}`)" :hint="x.where">
-                                <template #control="{ id, describedBy }">
-                                    <input :id="id" class="field-input" :type="fillInput(x.kind)" v-model="fillForms[f.routine_id][x.key]" maxlength="300" autocomplete="off" :aria-describedby="describedBy">
-                                </template>
-                            </Field>
-                        </template>
-                        <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.rpk_fill_save') }}</Btn>
-                    </form>
-                    <p v-if="f.routine_id"><Link :href="`/workspace/routines/editor?id=${f.routine_id}`">{{ t('c_personal.rpk_open_editor') }}</Link></p>
-                </article>
-            </div>
-        </section>
+                        <details class="rtn-more">
+                            <summary>{{ t('c_me_routines.rtn_steps_n', { n: r.steps.length }) }}</summary>
+                            <ol class="rtn-steps">
+                                <li v-for="(s, i) in r.steps" :key="i">
+                                    {{ stepWords(s) }}
+                                    <span v-if="s.kind === 'tool' && s.pre_approved" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.rtn_pre_pill') }}</span>
+                                    <span v-if="s.kind === 'tool' && !toolsById[s.tool]" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.rtn_lost_pill') }}</span>
+                                </li>
+                            </ol>
+                        </details>
 
-        <section class="app-setting-card" aria-labelledby="vrt-mine">
-            <h2 id="vrt-mine">{{ t('c_personal.vrt_mine') }}</h2>
-            <p v-if="!list.length" class="muted">{{ t('c_personal.vrt_none') }}</p>
-            <ul class="vrt-list">
-                <li v-for="r in list" :key="r.id">
-                    <h3>{{ r.name }} <span v-if="!r.enabled" class="settings-pill">{{ t('c_personal.vrt_off') }}</span></h3>
-                    <p>{{ t('c_personal.vrt_say_name', { name: r.name }) }}<template v-if="r.phrase"> {{ t('c_personal.vrt_say_phrase', { phrase: r.phrase }) }}</template></p>
-                    <p>{{ whenWords(r) }}</p>
-                    <ol>
-                        <li v-for="(s, i) in r.steps" :key="i">
-                            {{ stepWords(s) }}
-                            <span v-if="s.kind === 'tool' && s.pre_approved" class="settings-pill">{{ t('c_personal.rtn_pre_pill') }}</span>
-                            <span v-if="s.kind === 'tool' && !toolsById[s.tool]" class="settings-pill">{{ t('c_personal.rtn_lost_pill') }}</span>
-                        </li>
-                    </ol>
-                    <div v-if="isWaiting(r)" class="rtn-card" role="group" :aria-label="t('c_personal.rtn_wait_title')">
-                        <h4>{{ t('c_personal.rtn_wait_title') }}</h4>
-                        <p>{{ t('c_personal.rtn_wait_intro') }}</p>
-                        <p class="rtn-detail">{{ r.last_run.approval.detail }}</p>
-                        <p class="muted">{{ t('c_personal.rtn_wait_until', { time: new Date(r.last_run.approval.expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }) }}</p>
-                        <div class="cluster">
-                            <Btn variant="primary" :disabled="busy" @click="decide(r, true)">{{ t('c_personal.rtn_approve') }}</Btn>
-                            <Btn variant="secondary" :disabled="busy" @click="decide(r, false)">{{ t('c_personal.rtn_refuse') }}</Btn>
+                        <div v-if="isWaiting(r)" class="rtn-wait" role="group" :aria-label="t('c_personal.rtn_wait_title')">
+                            <h3>{{ t('c_personal.rtn_wait_title') }}</h3>
+                            <p>{{ t('c_personal.rtn_wait_intro') }}</p>
+                            <p class="me-prose">{{ r.last_run.approval.detail }}</p>
+                            <p class="frame-row-s">{{ t('c_personal.rtn_wait_until', { time: expires(r) }) }}</p>
+                            <div class="frame-card-foot">
+                                <Btn variant="primary" :disabled="busy" @click="decide(r, true)"><Icon name="check" size="sm" />{{ t('c_personal.rtn_approve') }}</Btn>
+                                <Btn variant="secondary" :disabled="busy" @click="decide(r, false)"><Icon name="x" size="sm" />{{ t('c_personal.rtn_refuse') }}</Btn>
+                            </div>
                         </div>
+
+                        <details v-if="r.last_run && r.last_run.steps.length" class="rtn-more">
+                            <summary>{{ t('c_personal.rtn_record_title', { state: t(`c_personal.rtn_state_${r.last_run.status}`) }) }}</summary>
+                            <ol class="rtn-steps">
+                                <li v-for="x in r.last_run.steps" :key="x.position" :value="x.position + 1">
+                                    <strong>{{ t(`c_personal.rtn_outcome_${x.outcome}`) }}</strong>
+                                    <template v-if="x.tool_name"> {{ x.tool_name }}.</template>
+                                    <template v-if="x.said"> {{ x.said }}</template>
+                                </li>
+                            </ol>
+                            <Btn v-if="r.last_run.status === 'waiting' || r.last_run.status === 'resuming'" variant="secondary" size="sm" :disabled="busy" @click="checkAgain"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.rtn_check') }}</Btn>
+                        </details>
+                        <p v-if="said[r.id] || r.last_said" class="frame-row-s" role="status">{{ t('c_personal.vrt_last_said', { text: said[r.id] || r.last_said }) }}</p>
                     </div>
-                    <details v-if="r.last_run && r.last_run.steps.length">
-                        <summary>{{ t('c_personal.rtn_record_title', { state: t(`c_personal.rtn_state_${r.last_run.status}`) }) }}</summary>
-                        <ol>
-                            <li v-for="x in r.last_run.steps" :key="x.position" :value="x.position + 1">
-                                <strong>{{ t(`c_personal.rtn_outcome_${x.outcome}`) }}</strong>
-                                <template v-if="x.tool_name"> {{ x.tool_name }}.</template>
-                                <template v-if="x.said"> {{ x.said }}</template>
-                            </li>
-                        </ol>
-                        <Btn v-if="r.last_run.status === 'waiting' || r.last_run.status === 'resuming'" variant="secondary" :disabled="busy" @click="checkAgain">{{ t('c_personal.rtn_check') }}</Btn>
-                    </details>
-                    <p v-if="said[r.id] || r.last_said" class="muted" role="status">{{ t('c_personal.vrt_last_said', { text: said[r.id] || r.last_said }) }}</p>
-                    <div class="cluster">
-                        <Btn variant="primary" :disabled="busy" @click="runNow(r)">{{ t('c_personal.vrt_run') }}</Btn>
-                        <Btn v-if="!r.is_flow" variant="secondary" :disabled="busy" @click="edit(r)">{{ t('c_personal.vrt_change') }}</Btn>
-                        <Link v-else :href="`/workspace/routines/editor?id=${r.id}`" :aria-label="t('c_personal.wfe_flow_note')">{{ t('c_personal.wfe_flow_note') }}</Link>
-                        <Btn variant="secondary" :disabled="busy" @click="remove(r)">{{ t('c_personal.ws_remove') }}</Btn>
+                    <div class="frame-row-end">
+                        <span v-if="!r.enabled" class="frame-chip frame-chip--muted"><Icon name="power" size="sm" />{{ t('c_personal.vrt_off') }}</span>
+                        <span v-if="isWaiting(r)" class="frame-chip frame-chip--warn"><Icon name="clock" size="sm" />{{ t('c_personal.rtn_state_waiting') }}</span>
+                        <Btn variant="primary" size="sm" :disabled="busy" :aria-label="t('c_me_routines.rtn_run_one', { name: r.name })" @click="runNow(r)"><Icon name="play" size="sm" />{{ t('c_personal.vrt_run') }}</Btn>
+                        <Btn v-if="!r.is_flow" variant="secondary" size="sm" :disabled="busy" :aria-label="t('c_me_routines.rtn_change_one', { name: r.name })" @click="edit(r)"><Icon name="pencil" size="sm" />{{ t('c_personal.vrt_change') }}</Btn>
+                        <Link v-else :href="`/workspace/routines/editor?id=${r.id}`" class="btn btn--secondary btn--sm" :aria-label="t('c_personal.wfe_flow_note')"><Icon name="pencil" size="sm" />{{ t('c_me_routines.rtn_in_editor') }}</Link>
+                        <Btn variant="ghost" size="sm" :disabled="busy" :aria-label="t('c_me_routines.rtn_remove_one', { name: r.name })" @click="remove(r)"><Icon name="trash" size="sm" />{{ t('c_personal.ws_remove') }}</Btn>
                     </div>
                 </li>
             </ul>
         </section>
 
-        <section id="vrt-form" class="app-setting-card" aria-labelledby="vrt-edit">
-            <h2 id="vrt-edit">{{ form.id ? t('c_personal.vrt_edit_title') : t('c_personal.vrt_new_title') }}</h2>
-            <form @submit.prevent="save">
-                <Field :label="t('c_personal.vrt_name')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.name" required maxlength="80" :placeholder="t('c_personal.vrt_name_example')"></template>
-                </Field>
-                <Field :label="t('c_personal.vrt_phrase')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.phrase" maxlength="80" :placeholder="t('c_personal.vrt_phrase_example')"></template>
-                </Field>
-                <p class="muted">{{ t('c_personal.vrt_phrase_hint') }}</p>
+        <section id="vrt-form" class="frame-card" aria-labelledby="vrt-edit">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon :name="form.id ? 'pencil' : 'plus'" size="sm" /></span><h2 id="vrt-edit">{{ form.id ? t('c_personal.vrt_edit_title') : t('c_personal.vrt_new_title') }}</h2></div>
+            <form class="rtn-form" @submit.prevent="save">
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.vrt_name')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.name" required maxlength="80" :placeholder="t('c_personal.vrt_name_example')"></template>
+                    </Field>
+                    <Field :label="t('c_personal.vrt_phrase')" :hint="t('c_personal.vrt_phrase_hint')">
+                        <template #control="{ id, describedBy }"><input :id="id" class="field-input" v-model="form.phrase" maxlength="80" :placeholder="t('c_personal.vrt_phrase_example')" :aria-describedby="describedBy"></template>
+                    </Field>
+                </div>
 
-                <fieldset>
+                <fieldset class="rtn-set">
                     <legend>{{ t('c_personal.vrt_steps') }}</legend>
-                    <p class="muted">{{ t('c_personal.vrt_steps_hint') }}</p>
-                    <ol class="vrt-steps">
-                        <li v-for="(s, i) in form.steps" :key="i">
+                    <p class="frame-row-s">{{ t('c_personal.vrt_steps_hint') }}</p>
+                    <ol class="rtn-edit-steps">
+                        <li v-for="(s, i) in form.steps" :key="i" class="rtn-edit-step">
                             <Field :label="t('c_personal.vrt_step_n', { n: i + 1 })">
                                 <template #control="{ id }"><select :id="id" class="select" v-model="s.kind"><option v-for="k in kinds" :key="k.id" :value="k.id">{{ t(`c_personal.vrt_kind_${k.id}`) }}</option><option v-if="tools.length || s.kind === 'tool'" value="tool">{{ t('c_personal.rtn_kind_tool') }}</option></select></template>
                             </Field>
@@ -333,89 +273,198 @@ const whenWords = r => {
                                 </Field>
                                 <p v-if="s.tool && !toolOf(s)" class="field-error">{{ t('c_personal.rtn_tool_lost_hint') }}</p>
                                 <template v-if="toolOf(s)">
-                                    <p class="muted">{{ toolOf(s).does }} {{ t('c_personal.rtn_reads', { what: toolOf(s).reads }) }} {{ t('c_personal.rtn_writes', { what: toolOf(s).writes }) }}</p>
+                                    <p class="frame-row-s">{{ toolOf(s).does }} {{ t('c_personal.rtn_reads', { what: toolOf(s).reads }) }} {{ t('c_personal.rtn_writes', { what: toolOf(s).writes }) }}</p>
                                     <!-- The advance approval is for exact values. A changed value removes it, and the person ticks the box again. -->
-                                    <div @input="s.pre_approved = false" @change="s.pre_approved = false">
-                                    <template v-if="toolOf(s).args">
-                                        <template v-for="def in toolOf(s).args" :key="def.name">
-                                            <CheckboxField v-if="def.type === 'flag'" v-model="s.args[def.name]">{{ def.label }}</CheckboxField>
-                                            <Field v-else-if="showsValue(s, def)" :label="def.label">
-                                                <template #control="{ id }">
-                                                    <select v-if="def.type === 'choice'" :id="id" class="select" v-model="s.args[def.name]" :required="!!def.required">
-                                                        <option v-if="!def.required" value="">{{ t('c_personal.rtn_no_choice') }}</option>
-                                                        <option v-for="o in def.options" :key="o" :value="o">{{ o }}</option>
-                                                    </select>
-                                                    <input v-else-if="def.type === 'integer'" :id="id" class="field-input" type="number" v-model.number="s.args[def.name]" :min="def.min" :max="def.max" :required="!!def.required">
-                                                    <input v-else :id="id" class="field-input" v-model="s.args[def.name]" maxlength="300" :required="!!def.required || !!def.needed_when">
-                                                </template>
-                                            </Field>
+                                    <div class="rtn-values" @input="s.pre_approved = false" @change="s.pre_approved = false">
+                                        <template v-if="toolOf(s).args">
+                                            <template v-for="def in toolOf(s).args" :key="def.name">
+                                                <CheckboxField v-if="def.type === 'flag'" v-model="s.args[def.name]">{{ def.label }}</CheckboxField>
+                                                <Field v-else-if="showsValue(s, def)" :label="def.label">
+                                                    <template #control="{ id }">
+                                                        <select v-if="def.type === 'choice'" :id="id" class="select" v-model="s.args[def.name]" :required="!!def.required">
+                                                            <option v-if="!def.required" value="">{{ t('c_personal.rtn_no_choice') }}</option>
+                                                            <option v-for="o in def.options" :key="o" :value="o">{{ o }}</option>
+                                                        </select>
+                                                        <input v-else-if="def.type === 'integer'" :id="id" class="field-input" type="number" v-model.number="s.args[def.name]" :min="def.min" :max="def.max" :required="!!def.required">
+                                                        <input v-else :id="id" class="field-input" v-model="s.args[def.name]" maxlength="300" :required="!!def.required || !!def.needed_when">
+                                                    </template>
+                                                </Field>
+                                            </template>
                                         </template>
-                                    </template>
-                                    <template v-else>
-                                        <p class="muted">{{ t('c_personal.rtn_free_hint') }}</p>
-                                        <div v-for="(row, n) in s.free" :key="n" class="cluster">
-                                            <Field :label="t('c_personal.rtn_free_name')">
-                                                <template #control="{ id }"><input :id="id" class="field-input" v-model="row.name" maxlength="40" pattern="[a-z][a-z0-9_]*"></template>
-                                            </Field>
-                                            <Field :label="t('c_personal.rtn_free_value')">
-                                                <template #control="{ id }"><input :id="id" class="field-input" v-model="row.value" maxlength="300"></template>
-                                            </Field>
-                                            <Btn variant="secondary" @click="s.free.splice(n, 1); s.pre_approved = false">{{ t('c_personal.rtn_free_remove') }}</Btn>
-                                        </div>
-                                        <Btn variant="secondary" :disabled="s.free.length >= tool_values_max" @click="s.free.push({ name: '', value: '' })">{{ t('c_personal.rtn_free_add') }}</Btn>
-                                    </template>
+                                        <template v-else>
+                                            <p class="frame-row-s">{{ t('c_personal.rtn_free_hint') }}</p>
+                                            <div v-for="(row, n) in s.free" :key="n" class="me-form-pair rtn-free">
+                                                <Field :label="t('c_personal.rtn_free_name')">
+                                                    <template #control="{ id }"><input :id="id" class="field-input" v-model="row.name" maxlength="40" pattern="[a-z][a-z0-9_]*"></template>
+                                                </Field>
+                                                <Field :label="t('c_personal.rtn_free_value')">
+                                                    <template #control="{ id }"><input :id="id" class="field-input" v-model="row.value" maxlength="300"></template>
+                                                </Field>
+                                                <div><Btn variant="ghost" size="sm" @click="s.free.splice(n, 1); s.pre_approved = false"><Icon name="trash" size="sm" />{{ t('c_personal.rtn_free_remove') }}</Btn></div>
+                                            </div>
+                                            <div><Btn variant="secondary" size="sm" :disabled="s.free.length >= tool_values_max" @click="s.free.push({ name: '', value: '' })"><Icon name="plus" size="sm" />{{ t('c_personal.rtn_free_add') }}</Btn></div>
+                                        </template>
                                     </div>
-                                    <p v-if="!stepChanges(s)" class="muted">{{ t('c_personal.rtn_runs_freely') }}</p>
+                                    <p v-if="!stepChanges(s)" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.rtn_runs_freely') }}</p>
                                     <template v-else-if="toolOf(s).can_pre_approve">
                                         <CheckboxField v-model="s.pre_approved">{{ t('c_personal.rtn_pre_approve') }}</CheckboxField>
-                                        <p class="muted">{{ s.pre_approved ? t('c_personal.rtn_pre_on_hint') : t('c_personal.rtn_asks_hint') }}</p>
+                                        <p class="frame-row-s">{{ s.pre_approved ? t('c_personal.rtn_pre_on_hint') : t('c_personal.rtn_asks_hint') }}</p>
                                     </template>
-                                    <p v-else class="muted">{{ t('c_personal.rtn_always_asks') }}</p>
+                                    <p v-else class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.rtn_always_asks') }}</p>
                                 </template>
                             </template>
                             <Field v-if="needsWords(s.kind)" :label="t(`c_personal.vrt_words_${s.kind}`)">
                                 <template #control="{ id }"><input :id="id" class="field-input" v-model="s.text" required maxlength="300"></template>
                             </Field>
-                            <p v-if="s.kind === 'scene' && !home_assistant" class="muted">{{ t('c_personal.vrt_scene_needs') }} <Link href="/connections/services">{{ t('c_personal.vrt_scene_connect') }}</Link></p>
-                            <div class="cluster">
-                                <Btn variant="secondary" :disabled="i === 0" @click="moveStep(i, -1)">{{ t('c_personal.vrt_up') }}</Btn>
-                                <Btn variant="secondary" :disabled="i === form.steps.length - 1" @click="moveStep(i, 1)">{{ t('c_personal.vrt_down') }}</Btn>
-                                <Btn variant="secondary" :disabled="form.steps.length === 1" @click="dropStep(i)">{{ t('c_personal.vrt_step_remove') }}</Btn>
+                            <p v-if="s.kind === 'scene' && !home_assistant" class="frame-row-s">{{ t('c_personal.vrt_scene_needs') }} <Link href="/connections/services">{{ t('c_personal.vrt_scene_connect') }}</Link></p>
+                            <div class="frame-card-foot">
+                                <Btn variant="secondary" size="sm" :disabled="i === 0" @click="moveStep(i, -1)"><Icon name="arrow-up" size="sm" />{{ t('c_personal.vrt_up') }}</Btn>
+                                <Btn variant="secondary" size="sm" :disabled="i === form.steps.length - 1" @click="moveStep(i, 1)"><Icon name="arrow-down" size="sm" />{{ t('c_personal.vrt_down') }}</Btn>
+                                <Btn variant="ghost" size="sm" :disabled="form.steps.length === 1" @click="dropStep(i)"><Icon name="trash" size="sm" />{{ t('c_personal.vrt_step_remove') }}</Btn>
                             </div>
                         </li>
                     </ol>
-                    <Btn variant="secondary" :disabled="form.steps.length >= max_steps" @click="addStep">{{ t('c_personal.vrt_step_add') }}</Btn>
+                    <Btn variant="secondary" :disabled="form.steps.length >= max_steps" @click="addStep"><Icon name="plus" size="sm" />{{ t('c_personal.vrt_step_add') }}</Btn>
                 </fieldset>
 
-                <fieldset>
+                <fieldset class="rtn-set">
                     <legend>{{ t('c_personal.vrt_time_title') }}</legend>
-                    <Field :label="t('c_personal.vrt_time')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.run_at" type="time"></template>
+                    <Field :label="t('c_personal.vrt_time')" :hint="t('c_personal.vrt_time_hint', { zone: timezone })">
+                        <template #control="{ id, describedBy }"><input :id="id" class="field-input rtn-time" v-model="form.run_at" type="time" :aria-describedby="describedBy"></template>
                     </Field>
-                    <p class="muted">{{ t('c_personal.vrt_time_hint', { zone: timezone }) }}</p>
-                    <div v-if="form.run_at" class="cluster">
+                    <div v-if="form.run_at" class="me-seg" role="group" :aria-label="t('c_personal.wfe_days')">
                         <CheckboxField v-for="d in DAYS" :key="d" :model-value="form.days.includes(d)" @update:model-value="on => { form.days = on ? [...form.days, d] : form.days.filter(x => x !== d); }">{{ t(`c_personal.vrt_day_${d}`) }}</CheckboxField>
                     </div>
-                    <p v-if="form.run_at" class="muted">{{ t('c_personal.vrt_days_hint') }}</p>
+                    <p v-if="form.run_at" class="frame-row-s">{{ t('c_personal.vrt_days_hint') }}</p>
                 </fieldset>
 
                 <CheckboxField v-model="form.enabled">{{ t('c_personal.vrt_enabled') }}</CheckboxField>
-                <div class="cluster">
-                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.vrt_save') }}</Btn>
+                <div class="frame-card-foot">
+                    <Btn type="submit" variant="primary" :disabled="busy"><Icon name="check" size="sm" />{{ t('c_personal.vrt_save') }}</Btn>
                     <Btn v-if="form.id" variant="secondary" :disabled="busy" @click="reset">{{ t('c_personal.vrt_cancel') }}</Btn>
                 </div>
             </form>
+        </section>
+
+        <!-- Lane routine-pack (W-0677): the built-in templates. Step one picks a template, step two fills its places and adds it. -->
+        <section id="rpk-templates" class="frame-card" aria-labelledby="rpk-templates-h">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sparkles" size="sm" /></span><h2 id="rpk-templates-h">{{ t('c_personal.rpk_templates_title') }}</h2></div>
+            <p class="frame-row-s">{{ t('c_personal.rpk_templates_intro') }}</p>
+            <template v-if="!picked">
+                <EmptyState v-if="!templates.length" icon="sparkles" :title="t('c_me_routines.rpk_none')" :body="t('c_me_routines.rpk_none_body')" />
+                <ul v-else class="frame-list">
+                    <li v-for="tpl in templates" :key="tpl.id" class="frame-row rtn-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ t(`c_personal.rpk_tpl_${tpl.id}`) }}</span>
+                            <span class="frame-row-s">{{ t(`c_personal.rpk_tpl_${tpl.id}_about`) }}</span>
+                            <span class="frame-row-s">{{ t('c_me_routines.rpk_steps', { steps: tpl.steps.map(s => s.tool_name || s.label || t(`c_personal.vrt_kind_${s.kind}`)).join(' · ') }) }}</span>
+                        </span>
+                        <span class="frame-row-end">
+                            <Btn variant="secondary" size="sm" :disabled="busy" :aria-label="t('c_me_routines.rpk_use_one', { name: t(`c_personal.rpk_tpl_${tpl.id}`) })" @click="pickTemplate(tpl)"><Icon name="plus" size="sm" />{{ t('c_personal.rpk_use') }}</Btn>
+                        </span>
+                    </li>
+                </ul>
+            </template>
+            <form v-else class="rtn-form" @submit.prevent="addTemplate">
+                <h3>{{ t('c_personal.rpk_step_two', { name: t(`c_personal.rpk_tpl_${picked.id}`) }) }}</h3>
+                <p class="frame-row-s">{{ t('c_personal.rpk_step_two_hint') }}</p>
+                <Field :label="t('c_personal.vrt_name')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="pickForm.name" required maxlength="80"></template>
+                </Field>
+                <template v-for="f in picked.fills" :key="f.key">
+                    <Field :label="t(`c_personal.rpk_fill_${f.kind}`)" :hint="t(`c_personal.rpk_fill_${f.kind}_hint`)">
+                        <template #control="{ id, describedBy }">
+                            <input :id="id" class="field-input" :type="fillInput(f.kind)" v-model="pickForm.values[f.key]" maxlength="300" autocomplete="off" :aria-describedby="describedBy"
+                                :required="f.kind === 'time' || f.kind === 'minutes'" v-bind="bounds(f.kind)">
+                        </template>
+                    </Field>
+                </template>
+                <p v-if="picked.run_at" class="frame-row-s">{{ t('c_personal.vrt_time_hint', { zone: timezone }) }}</p>
+                <p class="frame-row-s">{{ t('c_personal.rpk_asks_first') }}</p>
+                <div class="frame-card-foot">
+                    <Btn type="submit" variant="primary" :disabled="busy"><Icon name="check" size="sm" />{{ t('c_personal.rpk_add') }}</Btn>
+                    <Btn variant="secondary" :disabled="busy" @click="picked = null">{{ t('c_personal.vrt_cancel') }}</Btn>
+                </div>
+            </form>
+        </section>
+
+        <!-- Lane routine-pack (W-0677): the flows of a feature package come in as routines, switched off, with a report. -->
+        <section class="frame-card" aria-labelledby="rpk-import">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="folder" size="sm" /></span><h2 id="rpk-import">{{ t('c_personal.rpk_import_title') }}</h2></div>
+            <p class="frame-row-s">{{ t('c_personal.rpk_import_intro') }}</p>
+            <div class="rtn-form">
+                <Field :label="t('c_personal.rpk_import_file')">
+                    <template #control="{ id }"><input :id="id" type="file" accept="application/json,.json" class="field-input" :disabled="busy" @change="importPackage"></template>
+                </Field>
+                <Field :label="t('c_personal.rpk_import_paste')">
+                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="packText" rows="4" maxlength="262144" autocomplete="off"></textarea></template>
+                </Field>
+                <div><Btn variant="secondary" :disabled="busy || !packText" @click="importPackage()">{{ t('c_personal.rpk_import_go') }}</Btn></div>
+            </div>
+            <div v-if="packReport" class="rpk-report" role="region" :aria-label="t('c_personal.rpk_report_title')">
+                <h3>{{ t('c_personal.rpk_report_title') }}</h3>
+                <p class="frame-row-s">{{ t('c_personal.rpk_report_features', { n: packReport.features }) }}</p>
+                <ul class="frame-list">
+                    <li v-for="f in packReport.flows" :key="f.key + (f.routine_id || '')" class="frame-row rtn-row">
+                        <div class="frame-row-main">
+                            <span class="frame-row-t">{{ f.name }}</span>
+                            <p v-if="f.problem" class="field-error">{{ f.problem }}</p>
+                            <p v-if="f.trigger" class="frame-row-s">{{ f.trigger }}</p>
+                            <ol v-if="f.lines.length" class="rtn-steps">
+                                <li v-for="l in f.lines" :key="l.n">
+                                    <span v-if="l.state === 'marked'" class="frame-chip frame-chip--warn"><Icon name="pencil" size="sm" />{{ t('c_personal.rpk_line_marked') }}</span>
+                                    <span v-else class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.rpk_line_mapped') }}</span>
+                                    {{ l.label }}<template v-if="l.reason">. {{ l.reason }}</template>
+                                </li>
+                            </ol>
+                            <ul v-if="f.left_out.length" class="rtn-steps">
+                                <li v-for="(w, i) in f.left_out" :key="i">{{ w }}</li>
+                            </ul>
+                            <template v-if="f.fills.length">
+                                <p class="frame-row-s">{{ t('c_personal.rpk_taken_out') }}</p>
+                                <ul class="rtn-steps">
+                                    <li v-for="x in f.fills" :key="x.key">{{ t(`c_personal.rpk_fill_${x.kind}`) }}: {{ x.where }}<template v-if="!x.open"> ({{ t('c_personal.rpk_fill_closed') }})</template></li>
+                                </ul>
+                            </template>
+                            <form v-if="f.routine_id && f.fills.some(x => x.open)" class="rtn-form" @submit.prevent="fillRoutine(f)">
+                                <p>{{ t('c_personal.rpk_fills_intro') }}</p>
+                                <template v-for="x in f.fills.filter(y => y.open)" :key="x.key">
+                                    <p v-if="x.kind === 'secret'" class="frame-row-s">{{ t('c_personal.rpk_fill_secret_note', { where: x.where }) }}</p>
+                                    <Field v-else :label="t(`c_personal.rpk_fill_${x.kind}`)" :hint="x.where">
+                                        <template #control="{ id, describedBy }">
+                                            <input :id="id" class="field-input" :type="fillInput(x.kind)" v-model="fillForms[f.routine_id][x.key]" maxlength="300" autocomplete="off" :aria-describedby="describedBy">
+                                        </template>
+                                    </Field>
+                                </template>
+                                <div><Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.rpk_fill_save') }}</Btn></div>
+                            </form>
+                        </div>
+                        <div class="frame-row-end">
+                            <span v-if="f.group" class="frame-chip frame-chip--info"><Icon name="box" size="sm" />{{ t(`c_personal.rpk_group_${f.group}`) }}</span>
+                            <Link v-if="f.routine_id" :href="`/workspace/routines/editor?id=${f.routine_id}`" class="btn btn--secondary btn--sm"><Icon name="pencil" size="sm" />{{ t('c_personal.rpk_open_editor') }}</Link>
+                        </div>
+                    </li>
+                </ul>
+            </div>
         </section>
     </MePage>
 </template>
 
 <style scoped>
-.vrt-list, .vrt-steps { padding: 0; list-style: none; }
-.vrt-list > li, .vrt-steps > li { margin-block: 1rem; padding-block-end: 1rem; border-block-end: 1px solid var(--gov-border); overflow-wrap: anywhere; }
-.vrt-list > li:last-child, .vrt-steps > li:last-child { border-block-end: 0; }
-.rtn-card { margin-block: 0.75rem; padding: 0.75rem 1rem; border: 2px solid var(--gov-border); border-radius: 0.5rem; }
-.rtn-detail { white-space: pre-line; overflow-wrap: anywhere; }
-/* Lane routine-pack (W-0677). */
-.rpk-report { margin-block-start: 1rem; }
-.rpk-flow { margin-block: 1rem; padding-block-end: 1rem; border-block-end: 1px solid var(--gov-border); overflow-wrap: anywhere; }
+.rtn-row { align-items: flex-start; flex-wrap: wrap; }
+.rtn-row > .frame-row-main { flex: 1 1 18rem; gap: var(--space-1); }
+.rtn-note { margin: 0; }
+.rtn-more summary { cursor: pointer; min-block-size: var(--frame-target); display: flex; align-items: center; font-weight: 600; }
+.rtn-steps { margin: 0; padding-inline-start: var(--space-5); display: grid; gap: var(--space-1); overflow-wrap: anywhere; }
+.rtn-wait { margin-block: var(--space-2); padding: var(--space-3); border: 2px solid var(--status-warning); border-radius: var(--radius-lg); }
+.rtn-wait h3 { margin: 0 0 var(--space-2); font-size: var(--text-base); }
+.rtn-form { display: grid; gap: var(--space-3); max-inline-size: 48rem; }
+.rtn-set { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-3); min-inline-size: 0; }
+.rtn-set legend { font-weight: 600; font-size: var(--text-lg); padding: 0; margin-block-end: var(--space-2); }
+.rtn-edit-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.rtn-edit-step { display: grid; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); overflow-wrap: anywhere; }
+.rtn-values { display: grid; gap: var(--space-3); }
+.rtn-free { align-items: end; }
+.rtn-time { max-inline-size: 12rem; }
+.rpk-report { margin-block-start: var(--space-4); }
 </style>
