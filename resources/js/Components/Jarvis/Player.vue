@@ -202,7 +202,8 @@ function ready() {
 async function loadTracks(item) {
     tracks.value = { captions: [], audio: [] };
     inside.value = []; audioPick.value = 'main'; dubSrc.value = '';
-    if (item?.kind !== 'video') return;
+    // An item with its own address (a drive of the display box, a file of the main box) has no track files on this node.
+    if (item?.kind !== 'video' || item.src) return;
     try {
         const r = await fetch(`/workspace/media/tracks?path=${encodeURIComponent(item.path)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
         if (r.ok && player.item?.path === item.path) {

@@ -36,4 +36,12 @@ return [
         // The most earlier lines of the conversation that go with the question.
         'history' => (int) env('SATELLITE_TYPED_HISTORY', 12),
     ],
+
+    // Lane main-media: a helper box lists and plays the owner's own library on the main box.
+    'media' => [
+        // Seconds the helper box waits for the main box. It does not try again.
+        'timeout_s' => (int) env('SATELLITE_MEDIA_TIMEOUT_S', 8),
+        // Hours the address of one file stays open on the main box.
+        'play_hours' => (float) env('SATELLITE_MEDIA_PLAY_HOURS', 6),
+    ],
 ];

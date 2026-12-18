@@ -30,6 +30,9 @@ class PersonalMediaFolder
     /** Hours a speaker address stays open. */
     private const OUT_HOURS = 6;
 
+    /** The path of a tokened address on this node. The token follows it. */
+    public const OUT_PATH = '/sound/out/';
+
     public function __construct(private readonly Integrations $integrations) {}
 
     /** The real path of the person's media folder, or null when none is connected or readable. */
@@ -201,10 +204,56 @@ class PersonalMediaFolder
      */
     public function outAddress(string $userId, string $rel): string
     {
-        $token = Str::random(48);
-        Cache::put('mdp:out:'.$token, ['user' => $userId, 'path' => $rel], now()->addHours(self::OUT_HOURS));
+        return url(self::OUT_PATH.$this->outToken($userId, $rel, self::OUT_HOURS * 3600));
+    }
 
-        return url('/sound/out/'.$token);
+    /**
+     * The random word of a tokened address for one file of one person. The address opens that file
+     * only, and only for the given number of seconds. MediaController::out serves it.
+     */
+    public function outToken(string $userId, string $rel, int $seconds): string
+    {
+        $token = Str::random(48);
+        Cache::put('mdp:out:'.$token, ['user' => $userId, 'path' => trim(str_replace('\\', '/', $rel), '/')], now()->addSeconds(max(1, $seconds)));
+
+        return $token;
+    }
+
+    /**
+     * Lane main-media: one folder of the person's library, in the shape the Media page lists.
+     * Only folders and the sound and video files a tokened address can serve are listed. Links,
+     * hidden names and any other file are left out. Null when the path leaves the folder or is
+     * not a folder.
+     *
+     * @return list<array{art: null, name: string, dir: bool, path: string, kind: string, size: ?int}>|null
+     */
+    public function listing(string $root, string $rel): ?array
+    {
+        $dir = $this->resolve($root, $rel);
+        if ($dir === null || ! is_dir($dir)) {
+            return null;
+        }
+        $rel = trim(str_replace('\\', '/', $rel), '/');
+        $items = [];
+        foreach (array_slice(@scandir($dir) ?: [], 0, 1000) as $name) {
+            if ($name === '' || $name[0] === '.') {
+                continue;
+            }
+            $full = $dir.DIRECTORY_SEPARATOR.$name;
+            if (is_link($full)) {
+                continue;
+            }
+            $isDir = is_dir($full);
+            $kind = $isDir ? 'folder' : self::kind($name);
+            if ($kind === null || (! $isDir && ! is_file($full))) {
+                continue;
+            }
+            $items[] = ['art' => null, 'name' => $name, 'dir' => $isDir, 'path' => ltrim($rel.'/'.$name, '/'), 'kind' => $kind,
+                'size' => $isDir ? null : (int) @filesize($full)];
+        }
+        usort($items, fn ($a, $b) => [$b['dir'], strtolower($a['name'])] <=> [$a['dir'], strtolower($b['name'])]);
+
+        return $items;
     }
 
     /** The real path behind a speaker address, or null when the address is unknown, old or leaves the folder. */

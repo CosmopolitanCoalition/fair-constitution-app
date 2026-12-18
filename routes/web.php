@@ -994,6 +994,9 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/media/browse', [$md, 'browse'])->middleware('throttle:120,1,jv-media-browse')->name('workspace.media.browse');
     Route::get('/media/stream', [$md, 'stream'])->name('workspace.media.stream');
     Route::get('/media/subtitles', [$md, 'subtitles'])->name('workspace.media.subtitles');
+    // Lane main-media: on a helper box, the owner lists and plays their own library on the main box. The service refuses anybody else.
+    Route::get('/media/main/browse', [\App\Http\Controllers\Personal\MainBoxMediaController::class, 'browse'])->middleware('throttle:120,1,sat-main-media-browse')->name('workspace.media.main.browse');
+    Route::post('/media/main/play', [\App\Http\Controllers\Personal\MainBoxMediaController::class, 'play'])->middleware('throttle:60,1,sat-main-media-play')->name('workspace.media.main.play');
     Route::get('/questions', [$w, 'questions'])->name('workspace.questions');
     // The one list of work, readable from anywhere by a signed-in person.
     Route::get('/rubric', fn () => response()->file(base_path('docs/plans/ui/tools/app_progress_rubric.html'), ['Content-Type' => 'text/html; charset=utf-8']))->name('workspace.rubric');

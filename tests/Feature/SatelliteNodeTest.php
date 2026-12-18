@@ -24,7 +24,10 @@ use App\Services\Links\JoinLinks;
 use App\Services\Node\NodeKits;
 use App\Services\OwnSync\OwnSync;
 use App\Services\OwnSync\OwnSyncStores;
+use App\Http\Controllers\Personal\MainBoxMediaController;
+use App\Services\Media\PersonalMediaFolder;
 use App\Services\Satellite\CatchUp;
+use App\Services\Satellite\MainMedia;
 use App\Services\Satellite\NodeKind;
 use App\Services\Satellite\OwnBox;
 use App\Services\Satellite\VoiceRelay;
@@ -32,6 +35,7 @@ use App\Support\LightInstall;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as OutgoingRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -86,6 +90,9 @@ class SatelliteNodeTest extends TestCase
 
     /** How many requests reached A. */
     private int $aCalls = 0;
+
+    /** How many requests were sent to A, reached or not. */
+    private int $aAttempts = 0;
 
     protected function setUp(): void
     {
@@ -161,6 +168,7 @@ class SatelliteNodeTest extends TestCase
             if (! str_starts_with($req->url(), self::A_URL)) {
                 return Http::response(['state' => 'ok'], 200);
             }
+            $this->aAttempts++;
             if ($this->aDown) {
                 throw new ConnectionException('The main node is out of reach.');
             }
@@ -185,6 +193,9 @@ class SatelliteNodeTest extends TestCase
 
     protected function tearDown(): void
     {
+        if ($this->mediaBase !== '') {
+            $this->removeTree($this->mediaBase);
+        }
         DB::setDefaultConnection($this->a);
         DB::purge('node_b');
         parent::tearDown();
@@ -848,5 +859,257 @@ class SatelliteNodeTest extends TestCase
         $this->assertSame(['answered_by' => 'main', 'answered_model' => null], OneConversation::answeredFacts(['answered_by' => 'main', 'answered_via' => 'Paris']));
         $this->assertSame(['answered_by' => 'main', 'answered_model' => null], OneConversation::answeredFacts(['answered_by' => 'main', 'answered_via' => 'main']));
         $this->assertSame(['answered_by' => 'rules', 'answered_model' => null], OneConversation::answeredFacts(['answered_by' => 'rules', 'relay_note' => 'Paris']));
+    }
+
+    // ── (g) The owner's own media library of the main box, on the satellite (lane main-media) ─────
+
+    /** The folder that holds the test libraries. Removed after each test. */
+    private string $mediaBase = '';
+
+    /** Bo's id on the main node. */
+    private string $boA = '';
+
+    /**
+     * Ann and Bo each connect a media folder on the main node. Ann's holds two playable files, a
+     * folder, a hidden file and a text file. Bo's holds one film Ann must never reach.
+     */
+    private function mediaLibraries(bool $annHasOne = true): void
+    {
+        (require base_path('database/migrations/2026_12_03_140000_create_user_integrations_table.php'))->up();
+        $this->mediaBase = sys_get_temp_dir().DIRECTORY_SEPARATOR.'mmb_'.Str::random(10);
+        $ann = $this->mediaBase.DIRECTORY_SEPARATOR.'ann';
+        $bo = $this->mediaBase.DIRECTORY_SEPARATOR.'bo';
+        foreach ([$ann.'/Films/Old', $ann.'/Music', $bo.'/Secret'] as $d) {
+            mkdir(str_replace('/', DIRECTORY_SEPARATOR, $d), 0777, true);
+        }
+        file_put_contents($ann.'/Films/Film.mp4', 'FILM-BYTES-0123456789');
+        file_put_contents($ann.'/Music/Song.mp3', 'SONG-BYTES');
+        file_put_contents($ann.'/Films/notes.txt', 'not media');
+        file_put_contents($ann.'/Films/.hidden.mp4', 'hidden');
+        file_put_contents($bo.'/Secret/bo.mp4', 'BO-ONLY');
+        // A link inside Ann's folder that leads to Bo's folder. Where the host cannot make one, the rest still runs.
+        @symlink($bo, $ann.DIRECTORY_SEPARATOR.'Films'.DIRECTORY_SEPARATOR.'to-bo');
+
+        $this->boA = (string) $this->person('bo@example.test')->id;
+        $rows = [[$this->boA, $bo]];
+        if ($annHasOne) {
+            $rows[] = [(string) $this->annA->id, $ann];
+        }
+        foreach ($rows as [$user, $root]) {
+            DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $user, 'provider' => 'media',
+                'config' => json_encode(['root_path' => $root]), 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+        }
+    }
+
+    private function removeTree(string $dir): void
+    {
+        foreach (@scandir($dir) ?: [] as $name) {
+            if ($name === '.' || $name === '..') {
+                continue;
+            }
+            $full = $dir.DIRECTORY_SEPARATOR.$name;
+            if (is_link($full) || ! is_dir($full)) {
+                @unlink($full) || @rmdir($full);
+            } else {
+                $this->removeTree($full);
+            }
+        }
+        @rmdir($dir);
+    }
+
+    /** The satellite's service, signing with the satellite's key. */
+    private function bMedia(): MainMedia
+    {
+        return new MainMedia($this->bClient, app(PersonalMediaFolder::class));
+    }
+
+    /** @return array{0: int, 1: array<string, mixed>} */
+    private function listOnB(string $path): array
+    {
+        return $this->onB(fn () => $this->bMedia()->list(User::query()->findOrFail($this->annB), $path));
+    }
+
+    /** @return array{0: int, 1: array<string, mixed>} */
+    private function playOnB(string $path): array
+    {
+        return $this->onB(fn () => $this->bMedia()->play(User::query()->findOrFail($this->annB), $path));
+    }
+
+    private function wireOnB(): string
+    {
+        return (string) $this->onB(fn () => DB::table('peer_links')->where('direction', 'outgoing')->where('status', 'active')->value('wire_id'));
+    }
+
+    public function test_the_satellite_lists_the_owners_library_on_the_main_box_under_the_grant(): void
+    {
+        $this->mediaLibraries();
+        $this->join();
+
+        [$status, $top] = $this->listOnB('');
+        $this->assertSame(200, $status, json_encode($top));
+        $this->assertSame('', $top['path']);
+        $this->assertSame([['Films', true, 'folder'], ['Music', true, 'folder']], array_map(fn ($i) => [$i['name'], $i['dir'], $i['kind']], $top['items']));
+
+        // The same shape the Media page lists. Hidden names, links and files a player cannot open are left out.
+        [$status, $films] = $this->listOnB('Films');
+        $this->assertSame(200, $status);
+        $this->assertSame('Films', $films['path']);
+        $this->assertSame([
+            ['art' => null, 'name' => 'Old', 'dir' => true, 'path' => 'Films/Old', 'kind' => 'folder', 'size' => null],
+            ['art' => null, 'name' => 'Film.mp4', 'dir' => false, 'path' => 'Films/Film.mp4', 'kind' => 'video', 'size' => 21],
+        ], $films['items']);
+        $this->assertStringNotContainsString('BO-ONLY', json_encode($films));
+
+        // Exactly the link, the op and the path crossed.
+        $bodies = Http::recorded(fn (OutgoingRequest $req) => str_ends_with($req->url(), MainMedia::WIRE_PATH))->map(fn ($pair) => json_decode($pair[0]->body(), true))->values()->all();
+        $keys = array_keys($bodies[1]);
+        sort($keys);
+        $this->assertSame(['link', 'op', 'path'], $keys);
+
+        // The main box answers Ann's own satellite only while the grant stands.
+        DB::table('consent_grants')->where('what_id', 'media_library')->update(['status' => 'withdrawn']);
+        [$status, $refused] = $this->listOnB('');
+        $this->assertSame(403, $status);
+        $this->assertSame('c_personal.mmb_refused', $refused['message_key']);
+    }
+
+    public function test_the_main_box_refuses_an_unsigned_unknown_or_inactive_link_and_a_path_outside_the_library(): void
+    {
+        $this->mediaLibraries();
+        $this->join();
+        $body = ['link' => (string) Str::uuid(), 'op' => 'list', 'path' => ''];
+
+        // No signature.
+        $this->assertContains($this->postJson(MainMedia::WIRE_PATH, $body)->getStatusCode(), [401, 403]);
+        // Signed by the satellite, under a link that does not exist.
+        $this->assertSame(403, $this->bClient->post(self::A_URL, MainMedia::WIRE_PATH, $body)->status());
+        // A request this route does not know.
+        $wire = $this->wireOnB();
+        $this->assertSame(422, $this->bClient->post(self::A_URL, MainMedia::WIRE_PATH, ['link' => $wire, 'op' => 'delete', 'path' => ''])->status());
+
+        // Path traversal, an absolute path and a link that leads outside are refused by the one helper of the local page.
+        foreach (['../bo/Secret', 'Films/../../bo/Secret', '..', $this->mediaBase.DIRECTORY_SEPARATOR.'bo', 'Films/to-bo', "Films\0"] as $path) {
+            $res = $this->bClient->post(self::A_URL, MainMedia::WIRE_PATH, ['link' => $wire, 'op' => 'list', 'path' => $path]);
+            $this->assertSame(404, $res->status(), $path);
+            $this->assertStringNotContainsString('bo.mp4', $res->body());
+        }
+        [$status, $out] = $this->listOnB('../bo/Secret');
+        $this->assertSame(404, $status);
+        $this->assertSame('c_personal.mmb_not_found', $out['message_key']);
+
+        // The link is ended on the main box: refused.
+        DB::table('peer_links')->where('direction', 'incoming')->update(['status' => 'ended']);
+        $this->assertSame(403, $this->bClient->post(self::A_URL, MainMedia::WIRE_PATH, ['link' => $wire, 'op' => 'list', 'path' => ''])->status());
+    }
+
+    public function test_another_persons_library_is_never_reachable(): void
+    {
+        // Ann has no library on the main box. Bo has one.
+        $this->mediaLibraries(false);
+        $this->join();
+        $wire = $this->wireOnB();
+
+        // A body that names Bo changes nothing: the link names the person.
+        $res = $this->bClient->post(self::A_URL, MainMedia::WIRE_PATH, ['link' => $wire, 'op' => 'list', 'path' => 'Secret', 'user' => $this->boA, 'person' => $this->boA]);
+        $this->assertSame(409, $res->status());
+        $this->assertSame('no_library', $res->json('state'));
+        $this->assertStringNotContainsString('bo.mp4', $res->body());
+        $play = $this->bClient->post(self::A_URL, MainMedia::WIRE_PATH, ['link' => $wire, 'op' => 'play', 'path' => 'Secret/bo.mp4', 'user' => $this->boA]);
+        $this->assertSame(409, $play->status());
+        $this->assertArrayNotHasKey('address', (array) $play->json());
+
+        [$status, $out] = $this->listOnB('Secret');
+        $this->assertSame(409, $status);
+        $this->assertSame('c_personal.mmb_no_library', $out['message_key']);
+
+        // A link of Ann that is not an own-box link reads nothing.
+        DB::table('peer_links')->where('direction', 'incoming')->update(['own_box' => false]);
+        $this->assertSame('not_own_box', $this->bClient->post(self::A_URL, MainMedia::WIRE_PATH, ['link' => $wire, 'op' => 'list', 'path' => ''])->json('state'));
+    }
+
+    public function test_the_play_address_opens_that_one_file_on_the_main_box_and_ends(): void
+    {
+        $this->mediaLibraries();
+        $this->join();
+        config(['satellite.media.play_hours' => 6]);
+
+        [$status, $out] = $this->playOnB('Films/Film.mp4');
+        $this->assertSame(200, $status, json_encode($out));
+        $this->assertSame('video', $out['kind']);
+        $this->assertSame('Film.mp4', $out['name']);
+        // The address is the main box as the satellite reaches it: the link's peer address.
+        $this->assertMatchesRegularExpression('#^'.preg_quote(self::A_URL, '#').'/sound/out/[A-Za-z0-9]{48}$#', $out['address']);
+        $path = substr($out['address'], strlen(self::A_URL));
+
+        // The main box serves the file itself, and answers a byte range itself.
+        $res = $this->get($path);
+        $res->assertOk();
+        $this->assertSame(realpath($this->mediaBase.'/ann/Films/Film.mp4'), $res->baseResponse->getFile()->getRealPath());
+        $range = $this->get($path, ['Range' => 'bytes=0-3']);
+        $this->assertSame(206, $range->getStatusCode());
+        $this->assertSame('bytes 0-3/21', $range->headers->get('Content-Range'));
+
+        // The address opens only that file: another token, a changed token or another file are refused.
+        [, $song] = $this->playOnB('Music/Song.mp3');
+        $this->assertNotSame($out['address'], $song['address']);
+        $this->assertSame(realpath($this->mediaBase.'/ann/Music/Song.mp3'), $this->get(substr($song['address'], strlen(self::A_URL)))->baseResponse->getFile()->getRealPath());
+        $this->get('/sound/out/'.str_repeat('x', 48))->assertNotFound();
+        foreach (['Films/notes.txt', 'Films', '../bo/Secret/bo.mp4', 'Films/to-bo/Secret/bo.mp4', 'Films/Missing.mp4', ''] as $other) {
+            [$status, $refused] = $this->playOnB($other);
+            $this->assertContains($status, [404, 422], $other);
+            $this->assertArrayNotHasKey('address', $refused);
+        }
+
+        // After the lifetime the address is closed.
+        $this->travel(6 * 60 + 1)->minutes();
+        $this->get($path)->assertNotFound();
+    }
+
+    public function test_on_the_satellite_only_the_owner_reaches_the_main_box_media_and_a_silent_main_box_is_said_plainly(): void
+    {
+        $this->mediaLibraries();
+        $media = $this->onB(fn () => $this->bMedia());
+        app()->instance(MainMedia::class, $media);
+
+        // Before the join the owner has no main box link: refused, and nothing is sent.
+        $annB = $this->onB(fn () => User::query()->findOrFail($this->annB));
+        $this->onB(fn () => $this->actingAs($annB)->getJson('/workspace/media/main/browse')->assertForbidden()->assertJsonPath('message_key', 'c_personal.mmb_not_owner'));
+        app('auth')->forgetGuards();
+
+        $this->join();
+        $calls = $this->aCalls;
+
+        // Another person signed in on the satellite: 403 for the list and the address.
+        $bo = $this->onB(fn () => $this->person('bo-car@example.test'));
+        $this->onB(fn () => $this->actingAs($bo)->getJson('/workspace/media/main/browse?path=Films')->assertForbidden());
+        $this->onB(fn () => $this->actingAs($bo)->postJson('/workspace/media/main/play', ['path' => 'Films/Film.mp4'])->assertForbidden());
+        app('auth')->forgetGuards();
+        $this->assertSame($calls, $this->aCalls, 'Nothing reached the main box for another person.');
+
+        // The owner, through the satellite's controller.
+        $req = Request::create('/workspace/media/main/browse', 'GET', ['path' => 'Films']);
+        $req->setUserResolver(fn () => $annB);
+        $list = $this->onB(fn () => (new MainBoxMediaController($media))->browse($req));
+        $this->assertSame(200, $list->getStatusCode());
+        $this->assertSame('Films/Film.mp4', $list->getData(true)['items'][1]['path']);
+        $req = Request::create('/workspace/media/main/play', 'POST', ['path' => 'Films/Film.mp4']);
+        $req->setUserResolver(fn () => $annB);
+        $play = $this->onB(fn () => (new MainBoxMediaController($media))->play($req));
+        $this->assertSame(200, $play->getStatusCode());
+        $this->assertStringStartsWith(self::A_URL.'/sound/out/', $play->getData(true)['address']);
+
+        // The main box is out of reach: one try, and a plain sentence.
+        $this->aDown = true;
+        $before = $this->aAttempts;
+        $this->onB(fn () => $this->actingAs($annB)->getJson('/workspace/media/main/browse?path=Films')
+            ->assertStatus(504)->assertJsonPath('message_key', 'c_personal.mmb_no_answer')->assertJsonPath('message', 'The main box did not answer. Try again later.'));
+        app('auth')->forgetGuards();
+        $this->assertSame($before + 1, $this->aAttempts, 'One try, no loop.');
+
+        // The Media page offers the main box only on the satellite with the link.
+        $this->assertSame(['name' => 'Home box'], $this->onB(fn () => MainMedia::offer($annB)));
+        $this->assertNull($this->onB(fn () => MainMedia::offer($bo)));
+        $this->assertNull(MainMedia::offer($this->annA), 'A full node offers no main box.');
+        $this->actingAs($this->annA)->get('/workspace/media')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Personal/Media')->where('main_box', null));
     }
 }
