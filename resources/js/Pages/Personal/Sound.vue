@@ -4,11 +4,20 @@
  * and speaker groups. The speakers come from the services the person connected. With none
  * connected, the page says what to connect. The person also sets the language of the sound
  * track and of the captions that the player uses when a video has them.
+ *
+ * Lane R2: the page sits in the one frame (Household space). Each place sound can go is one row:
+ * the choice on the left, the speaker's own controls at the row end, its state in a word and a mark.
+ * The phrases for the assistant use the person's own speaker names, never an invented room.
  */
 import { computed, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import '../../../css/cga/household.css';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import HomeIcon from '@/Components/Household/HomeIcon.vue';
+import HhStatus from '@/Components/Household/HhStatus.vue';
 import { SCREEN, loadSound, player, saveChoices, setOutput } from '@/lib/player';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -46,87 +55,99 @@ async function act(speaker, action) {
         else await loadSound(true);
     } catch (e) { fail(e.message); } finally { busy.value = false; }
 }
+const STATE_MARK = { playing: 'play', paused: 'pause', idle: 'check', off: 'power' };
 const stateWord = s => (s.state ? t(`c_personal.mdp_state_${s.state}`) : '');
+const playing = s => s.state === 'playing';
+// The first real speaker name gives the example phrases. With none, the phrase names the speaker in words.
+const sayName = computed(() => sound.value.speakers?.[0]?.name || t('c_hhpages.snd_say_your_speaker'));
+const SAY = ['play', 'pause', 'next', 'volume'];
 onMounted(async () => { await loadSound(true); ready.value = true; });
 </script>
 
 <template>
-    <SettingsShell current="sound" :title="t('c_personal.mdp_title')">
-        <template #intro>{{ t('c_personal.mdp_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="ready && !sound.canChange" role="status" class="settings-notice">{{ t('c_personal.mdp_guest') }}</p>
+    <div class="frame-page hh-page">
+        <SpaceHead space="household" :title="t('c_personal.mdp_title')" :intro="t('c_personal.mdp_intro')" />
+        <HhStatus :notice="notice" :error="error" :info="ready && !sound.canChange ? t('c_personal.mdp_guest') : ''" />
 
-        <section class="app-setting-card" aria-labelledby="mdp-out">
-            <h2 id="mdp-out">{{ t('c_personal.mdp_out_title') }}</h2>
-            <p>{{ t('c_personal.mdp_out_body') }}</p>
-            <fieldset :disabled="busy || !sound.canChange">
-                <legend>{{ t('c_personal.mdp_output') }}</legend>
-                <label class="mdp-row">
-                    <input type="radio" name="mdp-output" :value="SCREEN" :checked="sound.output === SCREEN" @change="choose(SCREEN)">
-                    <span><strong>{{ t('c_personal.mdp_this_screen') }}</strong><br><span class="muted">{{ t('c_personal.mdp_this_screen_note') }}</span></span>
-                </label>
-                <div v-for="s in sound.speakers" :key="s.id" class="mdp-row">
-                    <label>
-                        <input type="radio" name="mdp-output" :value="s.id" :checked="sound.output === s.id" @change="choose(s.id)">
-                        <span>
-                            <strong>{{ s.name }}</strong>
-                            <span v-if="s.group" class="settings-pill">{{ t('c_personal.mdp_group', { n: s.members }) }}</span>
-                            <br><span class="muted">{{ s.source }}<template v-if="s.state"> · {{ stateWord(s) }}</template><template v-if="s.title"> · {{ s.title }}</template></span>
-                        </span>
-                    </label>
-                    <span class="cluster">
-                        <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_play_on', { name: s.name })" @click="act(s, 'play')">{{ t('c_personal.mdp_play') }}</Btn>
-                        <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_pause_on', { name: s.name })" @click="act(s, 'pause')">{{ t('c_personal.mdp_pause') }}</Btn>
-                    </span>
-                </div>
+        <FrameCard :title="t('c_personal.mdp_out_title')">
+            <p class="hh-note">{{ t('c_personal.mdp_out_body') }}</p>
+            <fieldset class="hh-fieldset" :disabled="busy || !sound.canChange">
+                <legend class="hh-sr">{{ t('c_personal.mdp_output') }}</legend>
+                <ul class="hh-choice-list">
+                    <li>
+                        <label class="hh-choice">
+                            <input type="radio" name="mdp-output" :value="SCREEN" :checked="sound.output === SCREEN" @change="choose(SCREEN)">
+                            <span class="hh-lead" aria-hidden="true"><HomeIcon name="monitor" /></span>
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ t('c_personal.mdp_this_screen') }}</span>
+                                <span class="frame-row-s">{{ t('c_personal.mdp_this_screen_note') }}</span>
+                            </span>
+                            <span v-if="sound.output === SCREEN" class="frame-chip frame-chip--ok"><HomeIcon name="audio" />{{ t('c_hhpages.snd_plays_here') }}</span>
+                        </label>
+                    </li>
+                    <li v-for="s in sound.speakers" :key="s.id" class="hh-speaker">
+                        <label class="hh-choice">
+                            <input type="radio" name="mdp-output" :value="s.id" :checked="sound.output === s.id" @change="choose(s.id)">
+                            <span class="hh-lead" aria-hidden="true"><HomeIcon name="speaker" /></span>
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ s.name }}</span>
+                                <span class="frame-row-s">{{ s.source }}<template v-if="s.group"> · {{ t('c_personal.mdp_group', { n: s.members }) }}</template><template v-if="s.title"> · {{ s.title }}</template></span>
+                            </span>
+                            <span v-if="s.state" class="frame-chip" :class="playing(s) ? 'frame-chip--ok' : 'frame-chip--muted'"><HomeIcon :name="STATE_MARK[s.state] || 'info'" />{{ stateWord(s) }}</span>
+                            <span v-if="sound.output === s.id" class="frame-chip frame-chip--ok"><HomeIcon name="audio" />{{ t('c_hhpages.snd_plays_here') }}</span>
+                        </label>
+                        <div class="hh-transport" role="group" :aria-label="t('c_hhpages.snd_controls_of', { name: s.name })">
+                            <Btn v-if="playing(s)" variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_pause_on', { name: s.name })" @click="act(s, 'pause')"><HomeIcon name="pause" /><span>{{ t('c_personal.mdp_pause') }}</span></Btn>
+                            <Btn v-else variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_play_on', { name: s.name })" @click="act(s, 'play')"><HomeIcon name="play" /><span>{{ t('c_personal.mdp_play') }}</span></Btn>
+                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_next_on', { name: s.name })" :title="t('c_personal.ws_next')" @click="act(s, 'next')"><HomeIcon name="next" /></Btn>
+                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_quieter_on', { name: s.name })" :title="t('c_personal.mdp_quieter')" @click="act(s, 'volume_down')"><HomeIcon name="volume-down" /></Btn>
+                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_louder_on', { name: s.name })" :title="t('c_personal.mdp_louder')" @click="act(s, 'volume_up')"><HomeIcon name="volume-up" /></Btn>
+                        </div>
+                    </li>
+                </ul>
             </fieldset>
             <!-- With no service connected, the page says what to connect. -->
-            <div v-if="ready && !sound.connected" class="mdp-none">
-                <p><strong>{{ t('c_personal.mdp_none_title') }}</strong></p>
-                <p>{{ t('c_personal.mdp_none_body') }}</p>
-                <ul>
+            <EmptyState v-if="ready && !sound.connected" icon="info" :title="t('c_personal.mdp_none_title')" :body="t('c_personal.mdp_none_body')">
+                <ul class="hh-bullets">
                     <li>{{ t('c_personal.mdp_none_ha') }}</li>
                     <li>{{ t('c_personal.mdp_none_direct') }}</li>
                 </ul>
-                <p><Link class="btn btn--primary" href="/connections/services">{{ t('c_personal.svc_goto') }}</Link></p>
-            </div>
-            <p v-else-if="ready && !sound.speakers.length" class="muted">{{ t('c_personal.mdp_none_found') }}</p>
-        </section>
+                <Link class="btn btn--primary btn--sm" href="/connections/services">{{ t('c_personal.svc_goto') }}</Link>
+            </EmptyState>
+            <EmptyState v-else-if="ready && !sound.speakers.length" icon="alert-triangle" :title="t('c_personal.mdp_none_found')" />
+            <p v-if="!ready" class="hh-note" role="status">{{ t('c_hhpages.loading') }}</p>
+        </FrameCard>
 
-        <section class="app-setting-card" aria-labelledby="mdp-tracks">
-            <h2 id="mdp-tracks">{{ t('c_personal.mdp_tracks_title') }}</h2>
-            <p>{{ t('c_personal.mdp_tracks_body') }}</p>
-            <Field :label="t('c_personal.mdp_audio')">
-                <template #control="{ id }"><select :id="id" class="select" :value="sound.audio || ''" :disabled="!sound.canChange" @change="keep({ audio: $event.target.value || null })">
-                        <option value="">{{ t('c_personal.mdp_audio_main') }}</option>
-                        <option v-for="[code, name] in LANGUAGES" :key="code" :value="code">{{ name }}</option>
-                    </select></template>
-            </Field>
-            <Field :label="t('c_personal.mdp_captions')">
-                <template #control="{ id }"><select :id="id" class="select" :value="sound.cap || ''" :disabled="!sound.canChange" @change="keep({ cap: $event.target.value || null })">
-                        <option value="">{{ t('c_personal.mdp_cap_first') }}</option>
-                        <option v-for="[code, name] in LANGUAGES" :key="code" :value="code">{{ name }}</option>
-                    </select></template>
-            </Field>
-            <CheckboxField :model-value="!!player.subs" :disabled="!sound.canChange" @update:model-value="on => keep({ captionsOn: on })">{{ t('c_personal.mdp_cap_on') }}</CheckboxField>
-            <p class="muted">{{ t('c_personal.mdp_tracks_note') }}</p>
-        </section>
+        <div class="frame-grid">
+            <FrameCard :title="t('c_personal.mdp_tracks_title')">
+                <p class="hh-note">{{ t('c_personal.mdp_tracks_body') }}</p>
+                <div class="hh-stack">
+                    <Field :label="t('c_personal.mdp_audio')">
+                        <template #control="{ id }"><select :id="id" class="select" :value="sound.audio || ''" :disabled="!sound.canChange" @change="keep({ audio: $event.target.value || null })">
+                                <option value="">{{ t('c_personal.mdp_audio_main') }}</option>
+                                <option v-for="[code, name] in LANGUAGES" :key="code" :value="code">{{ name }}</option>
+                            </select></template>
+                    </Field>
+                    <Field :label="t('c_personal.mdp_captions')">
+                        <template #control="{ id }"><select :id="id" class="select" :value="sound.cap || ''" :disabled="!sound.canChange" @change="keep({ cap: $event.target.value || null })">
+                                <option value="">{{ t('c_personal.mdp_cap_first') }}</option>
+                                <option v-for="[code, name] in LANGUAGES" :key="code" :value="code">{{ name }}</option>
+                            </select></template>
+                    </Field>
+                    <CheckboxField :model-value="!!player.subs" :disabled="!sound.canChange" @update:model-value="on => keep({ captionsOn: on })">{{ t('c_personal.mdp_cap_on') }}</CheckboxField>
+                </div>
+                <p class="hh-note">{{ t('c_personal.mdp_tracks_note') }}</p>
+            </FrameCard>
 
-        <section class="app-setting-card" aria-labelledby="mdp-voice">
-            <h2 id="mdp-voice">{{ t('c_personal.mdp_voice_title') }}</h2>
-            <p>{{ t('c_personal.mdp_voice_body') }}</p>
-            <ul>
-                <li v-for="n in 4" :key="n">{{ t(`c_personal.mdp_voice_${n}`) }}</li>
-            </ul>
-            <p><Link href="/settings/tools">{{ t('c_personal.mdp_voice_tools') }}</Link></p>
-        </section>
-    </SettingsShell>
+            <FrameCard :title="t('c_personal.mdp_voice_title')" more="/settings/tools" :more-label="t('c_personal.mdp_voice_tools')">
+                <p class="hh-note">{{ t('c_personal.mdp_voice_body') }}</p>
+                <ul class="frame-list">
+                    <li v-for="k in SAY" :key="k" class="frame-row">
+                        <span class="hh-lead" aria-hidden="true"><HomeIcon name="mic" /></span>
+                        <span class="frame-row-main"><span class="frame-row-t">{{ t(`c_hhpages.snd_say_${k}`, { name: sayName }) }}</span></span>
+                    </li>
+                </ul>
+            </FrameCard>
+        </div>
+    </div>
 </template>
-
-<style scoped>
-.mdp-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block: 0.5rem; }
-.mdp-row label, label.mdp-row { display: flex; align-items: flex-start; gap: 0.6rem; justify-content: flex-start; }
-.mdp-row input[type="radio"] { margin-top: 0.3rem; inline-size: 1.25rem; block-size: 1.25rem; }
-.mdp-none { margin-top: 0.75rem; padding: 0.75rem 1rem; border-radius: 0.75rem; border: 1px solid var(--gov-border-strong, currentColor); }
-</style>

@@ -118,6 +118,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', remoteKeys));
         <DisplayAlerts />
         <SpeakerPrompt v-if="kiosk" :people="people" @unlock="unlockFor" /><!-- Lane people-at-screen (W-0538) -->
         <header>
+            <p class="gst-eyebrow"><span aria-hidden="true"></span>{{ t('c_frame.space_household') }}</p>
             <h1>{{ t('c_personal.gst_title') }}</h1>
             <p v-if="!kiosk" class="page-intro">{{ t('c_personal.gst_not_display') }}</p>
             <p v-else-if="mode === 'locked'" class="page-intro">{{ t('c_personal.gst_locked') }}</p>
@@ -180,25 +181,32 @@ onBeforeUnmount(() => window.removeEventListener('keydown', remoteKeys));
 </template>
 
 <style scoped>
-.gst-page { min-height: 100vh; max-inline-size: 60rem; margin-inline: auto; padding: var(--space-12, 3rem) var(--space-4, 1rem); }
-.gst-tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; }
-.gst-tile { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; inline-size: 100%; min-block-size: 10rem; padding: 1rem; font: inherit; font-size: 1.15rem;
-    cursor: pointer; border-radius: 1rem; border: 2px solid var(--gov-border, currentColor); background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); }
-.gst-tile:hover:not(:disabled) { border-color: var(--gov-border-strong, currentColor); }
-.gst-tile:focus-visible { outline: 4px solid var(--gov-focus, Highlight); outline-offset: 3px; border-color: var(--gov-border-strong, currentColor); }
+/* Lane R2: the locked screen keeps no frame (nothing else is reachable while it is locked), and draws
+   with the frame's tokens: sizes follow the text size and the screen class, colours follow the theme. */
+.gst-page { min-block-size: 100dvh; max-inline-size: 60rem; margin-inline: auto; padding: var(--space-7) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); overflow-wrap: anywhere; }
+.gst-page h1 { margin: 0; font-size: var(--text-3xl); line-height: 1.2; }
+[data-screen="tv"] .gst-page h1 { font-size: var(--text-4xl); }
+.gst-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--space-4); }
+[data-screen="tv"] .gst-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gst-tile { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); inline-size: 100%; min-block-size: calc(var(--frame-target, 3rem) * 3.4); padding: var(--space-4); font: inherit; font-size: var(--text-lg);
+    cursor: pointer; border-radius: var(--radius-xl); border: 2px solid var(--gov-border); background: var(--gov-surface); color: var(--gov-fg); }
+.gst-tile:hover:not(:disabled) { border-color: var(--gov-border-strong); }
+.gst-tile:focus-visible { outline: 4px solid var(--gov-focus); outline-offset: 3px; border-color: var(--gov-gold); }
 .gst-tile:disabled { opacity: 0.6; cursor: default; }
-.gst-tile small { opacity: 0.8; }
-.gst-initial { display: grid; place-items: center; inline-size: 4rem; block-size: 4rem; border-radius: 50%; font-size: 1.8rem; font-weight: 700;
-    background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); }
+.gst-tile small { color: var(--gov-fg-muted); font-size: var(--text-sm); }
+.gst-initial { display: grid; place-items: center; inline-size: 4rem; block-size: 4rem; border-radius: var(--radius-full); font-size: var(--text-2xl); font-weight: 700;
+    background: var(--sp-household, var(--gov-primary)); color: var(--brand-on-purple, var(--gov-primary-fg)); }
 /* The PIN pad: large keys for a finger at arm's length and for a remote. */
-.dsp-pad { inline-size: min(100%, 22rem); margin-block: 1rem; }
-.dsp-dots { min-block-size: 3rem; margin: 0 0 0.75rem; font-size: 2rem; letter-spacing: 0.4em; text-align: center;
-    border-block-end: 2px solid var(--gov-border, currentColor); }
-.dsp-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
-.dsp-key { min-block-size: 4.5rem; padding: 0.5rem; font: inherit; font-size: 1.8rem; font-weight: 600; cursor: pointer; border-radius: 0.75rem;
-    border: 2px solid var(--gov-border, currentColor); background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); }
-.dsp-key--ok { font-size: 1.15rem; background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); }
-.dsp-key:focus-visible, .dsp-big:focus-visible { outline: 4px solid var(--gov-focus, Highlight); outline-offset: 3px; }
+.dsp-pad { inline-size: min(100%, 22rem); margin-block: var(--space-4); }
+.dsp-dots { min-block-size: 3rem; margin: 0 0 var(--space-3); font-size: var(--text-3xl); letter-spacing: 0.4em; text-align: center;
+    border-block-end: 2px solid var(--gov-border); }
+.dsp-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+.dsp-key { min-block-size: calc(var(--frame-target, 3rem) * 1.5); padding: var(--space-2); font: inherit; font-size: var(--text-3xl); font-weight: 600; cursor: pointer; border-radius: var(--radius-lg);
+    border: 2px solid var(--gov-border); background: var(--gov-surface); color: var(--gov-fg); }
+.dsp-key--ok { font-size: var(--text-lg); background: var(--gov-primary); color: var(--gov-primary-fg); border-color: var(--gov-primary); }
+.dsp-key:focus-visible, .dsp-big:focus-visible { outline: 4px solid var(--gov-focus); outline-offset: 3px; }
 .dsp-key:disabled { opacity: 0.5; cursor: default; }
-.dsp-big { display: inline-flex; align-items: center; min-block-size: 3.5rem; padding-inline: 1.5rem; font-size: 1.15rem; }
+.dsp-big { display: inline-flex; align-items: center; min-block-size: calc(var(--frame-target, 3rem) * 1.15); padding-inline: var(--space-5); font-size: var(--text-lg); }
+.gst-eyebrow { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gov-fg-muted); }
+.gst-eyebrow span { inline-size: .7rem; block-size: .7rem; border-radius: var(--radius-full); background: var(--sp-household, var(--gov-gold)); }
 </style>
