@@ -54,6 +54,7 @@ import DemoDisplayBanner from '@/Components/Shell/DemoDisplayBanner.vue';
 // resources/js/Components for the day it returns.
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import StatecraftLogo from '@/Components/Brand/StatecraftLogo.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import CmdBar from '@/Components/ShellV2/CmdBar.vue';
 import AssistantDrawer from '@/Components/Node/AssistantDrawer.vue';
@@ -354,7 +355,8 @@ onBeforeUnmount(() => {
                     <Icon name="arrow-left" size="sm" />
                 </button>
 
-                <a class="wordmark" href="/workspace">
+                <a class="wordmark" href="/workspace" :aria-label="headerName">
+                    <StatecraftLogo class="frame-logo" />
                     <span>{{ headerName }}</span>
                 </a>
 

@@ -38,7 +38,19 @@
 
 /* ---------------------------------------------------------------- 1. HEADER */
 .frame-head .hdr-row { gap: var(--space-3); flex-wrap: nowrap; min-block-size: calc(var(--frame-target) + var(--space-2)); }
-.frame-head .wordmark { font-size: var(--text-sm); white-space: nowrap; }
+.frame-head .wordmark { font-size: var(--text-sm); white-space: nowrap; display: inline-flex; align-items: center; gap: var(--space-2); }
+
+/* The brand mark (Components/Brand/StatecraftLogo.vue). The dark-ground file on a dark theme,
+   the light-ground file on a light theme; the files themselves are never changed. */
+.brand-logo { display: inline-flex; flex: none; block-size: 2rem; aspect-ratio: 229 / 200; }
+.brand-logo img { block-size: 100%; inline-size: 100%; }
+.brand-logo--auto .brand-logo-light { display: none; }
+:root[data-theme="light"] .brand-logo--auto .brand-logo-dark { display: none; }
+:root[data-theme="light"] .brand-logo--auto .brand-logo-light { display: block; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .brand-logo--auto .brand-logo-dark { display: none; }
+  :root:not([data-theme]) .brand-logo--auto .brand-logo-light { display: block; }
+}
 .frame-crumb { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
 .frame-where { display: flex; flex-direction: column; min-inline-size: 0; line-height: 1.25; }
 .frame-space-name { font-size: var(--text-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gov-fg-muted); }
@@ -96,11 +108,11 @@
 
 /* A narrow screen keeps the page name and the buttons. */
 @media (max-width: 40rem) {
-  .frame-head .wordmark, .frame-pname, .frame-head .cmdbar-lbl { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .frame-head .wordmark > span:not(.brand-logo), .frame-pname, .frame-head .cmdbar-lbl { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .frame-person { padding: .2rem; }
   .frame-space-name { display: none; }
 }
-[data-screen="touch"] .frame-head .wordmark { display: none; }
+[data-screen="touch"] .frame-head .wordmark > span:not(.brand-logo) { display: none; }
 
 /* --------------------------------------------------------- 2. THE NAVIGATION
    SpaceNav (.frame-spaces) owns its place in every form. The shell dock of

@@ -123,3 +123,14 @@ test('the header shows the person and never a role', () => {
     assert.match(shell, /<SpaceNav v-if="!lean && user"/);
     assert.doesNotMatch(shell, /<JarvisBar/);
 });
+
+test('the frame shows the real logo from one owner, the files unaltered', () => {
+    const fs = { readFileSync };
+    const brand = 'resources/js/Components/Brand/';
+    for (const name of ['logo-gold-white.svg', 'logo-gold-purple.svg']) {
+        assert.equal(fs.readFileSync(brand + name, 'utf8'), fs.readFileSync('mockups/assets/img/' + name, 'utf8'), name + ' is unaltered');
+    }
+    const shell = fs.readFileSync('resources/js/Layouts/AppShellV2.vue', 'utf8');
+    assert.match(shell, /import StatecraftLogo from '@\/Components\/Brand\/StatecraftLogo\.vue'/);
+    assert.match(shell, /<StatecraftLogo /);
+});
