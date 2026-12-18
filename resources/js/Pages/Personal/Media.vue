@@ -130,12 +130,12 @@ watch(library, () => load(path.value)); // folders-books lane
             </EmptyState>
             <ul v-else-if="tiles" class="md-tiles">
                 <li v-for="it in items" :key="it.path" class="md-tile">
-                    <button type="button" class="md-tile-btn" @click="pick(it)">
+                    <Btn class="md-tile-btn" @click="pick(it)">
                         <img v-if="!onMain && (it.art || it.kind === 'image')" :src="mediaSrc(it.art ? { path: it.art } : it)" alt="" loading="lazy">
                         <span v-else class="md-art" aria-hidden="true"><Icon :name="KIND_ICON[kindOf(it)]" /></span>
                         <span class="md-name">{{ it.name }}</span>
                         <span class="frame-row-s">{{ t('c_me.md_kind_' + kindOf(it)) }}<template v-if="it.play === 'convert'"> · {{ t('c_personal.plg_copy_mark') }}</template></span>
-                    </button>
+                    </Btn>
                     <div class="md-tile-tools">
                         <ItemLabels v-if="!it.dir && !onMain" kind="media" :item-key="it.path" @changed="labelId && load('')" />
                         <GroupingMove v-if="!onMain" kind="media_library" :item="it.path" :current="it.library" :groupings="libraries" :label="it.name" @moved="load(path)" />
@@ -144,14 +144,14 @@ watch(library, () => load(path.value)); // folders-books lane
             </ul>
             <ul v-else class="frame-list">
                 <li v-for="it in items" :key="it.path" class="frame-row">
-                    <button type="button" class="md-row-btn" @click="pick(it)">
+                    <Btn class="me-rowbtn md-row-btn" @click="pick(it)">
                         <span class="frame-mk sp-me" aria-hidden="true"><Icon :name="KIND_ICON[kindOf(it)]" size="sm" /></span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ it.name }}</span>
                             <!-- Lane player-gaps (W-0745): the browser cannot decode this file. It plays from a copy the media worker makes. -->
                             <span class="frame-row-s">{{ t('c_me.md_kind_' + kindOf(it)) }}<template v-if="it.play === 'convert'"> · {{ t('c_personal.plg_copy_mark') }}</template></span>
                         </span>
-                    </button>
+                    </Btn>
                     <span class="frame-row-end">
                         <ItemLabels v-if="!it.dir && !onMain" kind="media" :item-key="it.path" @changed="labelId && load('')" />
                         <GroupingMove v-if="!onMain" kind="media_library" :item="it.path" :current="it.library" :groupings="libraries" :label="it.name" @moved="load(path)" />
@@ -169,9 +169,9 @@ watch(library, () => load(path.value)); // folders-books lane
 .md-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: var(--space-3); }
 [data-screen="tv"] .md-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .md-tile { display: grid; gap: var(--space-1); min-inline-size: 0; }
-.md-tile-btn { display: grid; gap: var(--space-1); justify-items: start; text-align: start; inline-size: 100%; padding: var(--space-2); border: 1px solid var(--gov-border); border-radius: var(--radius-lg);
-    background: var(--gov-surface-2, var(--gov-surface)); color: var(--gov-fg); font: inherit; cursor: pointer; min-block-size: var(--frame-target, 2.75rem); }
-.md-tile-btn:hover { border-color: var(--gov-fg-muted); }
+.md-tile .btn.md-tile-btn { display: grid; gap: var(--space-1); justify-items: start; text-align: start; inline-size: 100%; padding: var(--space-2); border: 1px solid var(--gov-border); border-radius: var(--radius-lg);
+    background: var(--gov-surface-2, var(--gov-surface)); color: var(--gov-fg); font: inherit; cursor: pointer; min-block-size: var(--frame-target, 2.75rem); white-space: normal; }
+.md-tile .btn.md-tile-btn:hover { border-color: var(--gov-fg-muted); }
 .md-tile-btn img, .md-art { inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); }
 .md-art { display: grid; place-items: center; background: color-mix(in oklch, var(--gov-gold) 14%, var(--gov-surface)); color: var(--gov-gold); }
 .md-art :deep(svg) { inline-size: 2.5rem; block-size: 2.5rem; }

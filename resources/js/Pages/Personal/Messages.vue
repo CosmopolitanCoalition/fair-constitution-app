@@ -233,7 +233,7 @@ onBeforeUnmount(() => clearInterval(timer));
                     </EmptyState>
                     <ul v-else class="frame-list">
                         <li v-for="r in rows" :key="r.id">
-                            <button type="button" class="frame-row dmx-row" :aria-current="current?.id === r.id ? 'true' : undefined" :disabled="busy" @click="openRow(r.id)">
+                            <Btn class="me-rowbtn frame-row dmx-row" :aria-current="current?.id === r.id ? 'true' : undefined" :disabled="busy" @click="openRow(r.id)">
                                 <span class="avatar" aria-hidden="true"><Icon v-if="r.kind === 'group'" name="users" size="sm" /><template v-else>{{ initialsOf(r.title || '?') }}</template></span>
                                 <span class="frame-row-main">
                                     <span class="frame-row-t">{{ r.title || t('c_personal.dmx_no_name') }}</span>
@@ -244,7 +244,7 @@ onBeforeUnmount(() => clearInterval(timer));
                                     <span v-if="r.unread && !r.muted" class="frame-chip frame-chip--info"><Icon name="bell" size="sm" />{{ t('c_personal.dmx_unread', { n: r.unread }) }}</span>
                                     <span v-if="r.muted" class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_personal.dmx_muted') }}</span>
                                 </span>
-                            </button>
+                            </Btn>
                         </li>
                         <li v-for="o in other" :key="o.key">
                             <a class="frame-row dmx-row" :href="o.href">

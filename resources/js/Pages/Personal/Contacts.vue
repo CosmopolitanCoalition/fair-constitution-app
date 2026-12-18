@@ -151,13 +151,13 @@ useSpoken('list', cmd => {
             </EmptyState>
             <ul v-else class="frame-list">
                 <li v-for="c in contacts" :key="c.id" class="frame-row crm-row">
-                    <button type="button" class="crm-open" :aria-current="open?.contact.id === c.id ? 'true' : undefined" :disabled="busy" @click="show(c.id)">
+                    <Btn class="me-rowbtn crm-open" :aria-current="open?.contact.id === c.id ? 'true' : undefined" :disabled="busy" @click="show(c.id)">
                         <span class="avatar" aria-hidden="true">{{ initialsOf(c.name) }}</span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ c.name }}</span>
                             <span class="frame-row-s">{{ [c.organization, c.phone, c.email].filter(Boolean).join(' · ') }}<template v-if="sourceOf(c)"> · {{ sourceOf(c) }}</template><template v-if="c.external_source && c.user_id === me"> · {{ t('c_personal.mac_from', { account: accountName(c.external_source) }) }}</template></span>
                         </span>
-                    </button>
+                    </Btn>
                     <span class="frame-row-end">
                         <span v-if="c.contact_class !== 'standard'" class="frame-chip"><Icon name="info" size="sm" />{{ t('c_personal.crm_class_' + c.contact_class) }}</span>
                         <ItemLabels kind="contact" :item-key="c.id" @changed="labelId && search()" />

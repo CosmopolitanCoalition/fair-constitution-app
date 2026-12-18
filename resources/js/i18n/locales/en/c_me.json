@@ -68,5 +68,10 @@
   "mail_write": "Write a mail",
   "notes_none_body": "Write a note below, or ask your assistant to take one.",
   "notes_pinned": "Pinned",
-  "crm_none_body": "Add a person below, or connect an account that holds your contacts."
+  "crm_none_body": "Add a person below, or connect an account that holds your contacts.",
+  "tmr_none_body": "Start a timer below, or ask your assistant for one.",
+  "q_none_open": "No open questions",
+  "q_none_answered": "No answered questions",
+  "q_none_deferred": "No questions put off",
+  "q_none_open_body": "When your assistant needs your choice, its question shows here."
 }

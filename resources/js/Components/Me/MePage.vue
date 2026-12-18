@@ -96,9 +96,19 @@ const hasActions = computed(() => backToSettings.value || !!slots.actions);
   .me-table td[data-label]::before { content: attr(data-label); display: block; font-size: var(--text-xs); color: var(--gov-fg-muted); font-weight: 600; }
 }
 
+/* A whole row that opens a thing: the shared button (Ui/Btn) without its button look. */
+.me-page .btn.me-rowbtn {
+  justify-content: flex-start; text-align: start; white-space: normal; font-size: inherit; font-weight: inherit; color: inherit;
+  border: 0; padding: var(--space-1) var(--space-2); min-block-size: var(--frame-target, 2.75rem);
+}
+.me-page .btn.me-rowbtn.frame-row { inline-size: 100%; border-radius: 0; border-block-start: 1px solid var(--gov-border); padding-block: var(--space-2); }
+.me-page li:first-child > .btn.me-rowbtn.frame-row { border-block-start: 0; }
+.me-page .btn.me-rowbtn:hover { background: color-mix(in oklch, var(--gov-fg) 5%, transparent); }
+
 /* A row whose action sits at the row end; the frame row (frame.css) holds the look. */
 .me-row-check { display: flex; align-items: center; gap: var(--space-3); flex: 1; min-inline-size: 0; }
 .me-row-check input[type="checkbox"] { inline-size: 1.4rem; block-size: 1.4rem; flex: none; accent-color: var(--gov-gold); }
+.me-row-check .checkbox { display: flex; align-items: center; gap: var(--space-3); flex: 1; min-inline-size: 0; font-weight: inherit; }
 .me-row-check .frame-row-main { cursor: pointer; }
 .frame-row.is-done .frame-row-t { text-decoration: line-through; color: var(--gov-fg-muted); }
 

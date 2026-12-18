@@ -12,6 +12,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { useOrgOwners } from '@/lib/orgAssetOwners.js'; // lane org-assets (W-0603): names the organization that owns a row
 // Lane labels-projects (W-0604): the label filter of this list and the labels on each row.
 import LabelFilter from '@/Components/Labels/LabelFilter.vue';
@@ -109,15 +110,16 @@ useSpoken('list', cmd => {
             </EmptyState>
             <ul v-else class="frame-list">
                 <li v-for="task in tasks" :key="task.id" class="frame-row ws-task" :class="{ 'is-done': task.status === 'done' }" :data-assistant-item="assistantItem('task', task.id)">
-                    <label class="me-row-check">
-                        <input type="checkbox" :checked="task.status === 'done'" :disabled="busy || !!taskOrg(task)" @change="toggle(task)">
-                        <span class="frame-row-main">
-                            <span class="frame-row-t">{{ task.title }}</span>
-                            <span v-if="task.project_id || task.due_at" class="frame-row-s">
-                                <template v-if="task.project_id">{{ projectName(task.project_id) }}</template><template v-if="task.project_id && task.due_at"> · </template><template v-if="task.due_at">{{ t('c_personal.tasks_due_on', { date: due(task) }) }}</template>
+                    <div class="me-row-check">
+                        <CheckboxField :model-value="task.status === 'done'" :disabled="busy || !!taskOrg(task)" @update:model-value="toggle(task)">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ task.title }}</span>
+                                <span v-if="task.project_id || task.due_at" class="frame-row-s">
+                                    <template v-if="task.project_id">{{ projectName(task.project_id) }}</template><template v-if="task.project_id && task.due_at"> · </template><template v-if="task.due_at">{{ t('c_personal.tasks_due_on', { date: due(task) }) }}</template>
+                                </span>
                             </span>
-                        </span>
-                    </label>
+                        </CheckboxField>
+                    </div>
                     <span class="frame-row-end">
                         <span v-if="overdue(task)" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_me.tasks_overdue') }}</span>
                         <span v-if="task.status === 'open' && task.priority && task.priority <= 2" class="frame-chip"><Icon name="flag" size="sm" />{{ priorityWord(task.priority) }}</span>

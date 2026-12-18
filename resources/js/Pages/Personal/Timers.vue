@@ -10,6 +10,8 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -90,17 +92,17 @@ onBeforeUnmount(() => { clearInterval(tickTimer); window.removeEventListener('cg
 <template>
     <MePage :title="t('c_personal.tmr_title')">
         <template #intro>{{ t('c_personal.tmr_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok tmr-note"><Icon name="check" size="sm" />{{ notice }}</p>
+        <p v-if="error" role="alert" class="frame-chip frame-chip--warn tmr-note"><Icon name="alert-triangle" size="sm" />{{ error }}</p>
 
-        <section class="app-setting-card" aria-labelledby="tmr-mine">
-            <h3 id="tmr-mine">{{ t('c_personal.tmr_mine') }}</h3>
-            <p v-if="empty" class="muted">{{ t('c_personal.tmr_none') }}</p>
+        <section class="frame-card" aria-labelledby="tmr-mine">
+            <div class="frame-card-head"><h2 id="tmr-mine">{{ t('c_personal.tmr_mine') }}</h2></div>
+            <EmptyState v-if="empty" icon="clock" :title="t('c_personal.tmr_none')" :body="t('c_me.tmr_none_body')" />
             <ul v-else class="settings-list tmr-list">
                 <li v-for="x in mine" :key="x.id" class="tmr-row">
                     <div>
                         <strong>{{ label(x) }}</strong>
-                        <span class="muted"> · {{ statusWords(x) }}</span>
+                        <span class="frame-chip" :class="isRinging(x, now, offset) ? 'frame-chip--warn' : x.status === 'paused' ? 'frame-chip--muted' : 'frame-chip--info'"><Icon :name="isRinging(x, now, offset) ? 'bell' : x.status === 'paused' ? 'minus' : 'clock'" size="sm" />{{ statusWords(x) }}</span>
                         <span v-if="x.kind === 'alarm' && x.ends_at" class="muted"> · {{ t('c_personal.tmr_rings_at', { time: endsAtWords(x) }) }}</span>
                     </div>
                     <div class="tmr-left" aria-live="off">{{ formatLeft(secondsLeft(x, now, offset)) }}</div>
@@ -116,8 +118,8 @@ onBeforeUnmount(() => { clearInterval(tickTimer); window.removeEventListener('cg
             </ul>
         </section>
 
-        <section v-if="shared_display" class="app-setting-card" aria-labelledby="tmr-room">
-            <h3 id="tmr-room">{{ t('c_personal.tmr_room') }}</h3>
+        <section v-if="shared_display" class="frame-card" aria-labelledby="tmr-room">
+            <div class="frame-card-head"><h2 id="tmr-room">{{ t('c_personal.tmr_room') }}</h2></div>
             <p v-if="!room.length" class="muted">{{ t('c_personal.tmr_room_none') }}</p>
             <ul v-else class="settings-list tmr-list">
                 <li v-for="x in room" :key="x.id" class="tmr-row">
@@ -127,8 +129,8 @@ onBeforeUnmount(() => { clearInterval(tickTimer); window.removeEventListener('cg
             </ul>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="tmr-new">
-            <h3 id="tmr-new">{{ t('c_personal.tmr_new') }}</h3>
+        <section class="frame-card" aria-labelledby="tmr-new">
+            <div class="frame-card-head"><h2 id="tmr-new">{{ t('c_personal.tmr_new') }}</h2></div>
             <div class="cluster">
                 <Btn v-for="q in QUICK" :key="q" variant="secondary" :disabled="busy" @click="startTimer(q)">{{ t('c_personal.tmr_quick', { n: q }) }}</Btn>
             </div>
@@ -147,8 +149,8 @@ onBeforeUnmount(() => { clearInterval(tickTimer); window.removeEventListener('cg
             <Btn variant="primary" :disabled="busy" @click="startTimer()">{{ t('c_personal.tmr_start') }}</Btn>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="tmr-alarm">
-            <h3 id="tmr-alarm">{{ t('c_personal.tmr_new_alarm') }}</h3>
+        <section class="frame-card" aria-labelledby="tmr-alarm">
+            <div class="frame-card-head"><h2 id="tmr-alarm">{{ t('c_personal.tmr_new_alarm') }}</h2></div>
             <div class="cluster tmr-form">
                 <Field :label="t('c_personal.tmr_time')">
                     <template #control="{ id }"><input :id="id" v-model="alarm.time" class="field-input" type="time" /></template>
@@ -161,13 +163,13 @@ onBeforeUnmount(() => { clearInterval(tickTimer); window.removeEventListener('cg
             <Btn variant="primary" :disabled="busy" @click="setAlarm">{{ t('c_personal.tmr_set_alarm') }}</Btn>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="tmr-say">
-            <h3 id="tmr-say">{{ t('c_personal.tmr_say_title') }}</h3>
+        <section class="frame-card" aria-labelledby="tmr-say">
+            <div class="frame-card-head"><h2 id="tmr-say">{{ t('c_personal.tmr_say_title') }}</h2></div>
             <p>{{ t('c_personal.tmr_say_body') }}</p>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="tmr-settings">
-            <h3 id="tmr-settings">{{ t('c_personal.tmr_settings') }}</h3>
+        <section class="frame-card" aria-labelledby="tmr-settings">
+            <div class="frame-card-head"><h2 id="tmr-settings">{{ t('c_personal.tmr_settings') }}</h2></div>
             <div class="cluster tmr-form">
                 <Field :label="t('c_personal.tmr_repeat')" :hint="t('c_personal.tmr_repeat_hint', { min: limits?.repeat_min ?? 10, max: limits?.repeat_max ?? 300 })">
                     <template #control="{ id, describedBy }"><input :id="id" v-model.number="settings.repeat_seconds" class="field-input" type="number" :min="limits?.repeat_min ?? 10" :max="limits?.repeat_max ?? 300" :aria-describedby="describedBy" /></template>
@@ -184,8 +186,13 @@ onBeforeUnmount(() => { clearInterval(tickTimer); window.removeEventListener('cg
 </template>
 
 <style scoped>
-.tmr-row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; align-items: center; padding: 0.6rem 0; }
+.tmr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: center; padding-block: var(--space-3); }
 .tmr-row > .cluster { grid-column: 1 / -1; }
-.tmr-left { font-variant-numeric: tabular-nums; font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 700; }
+.tmr-left { font-variant-numeric: tabular-nums; font-size: var(--text-3xl); font-weight: 700; }
+.tmr-note { justify-self: start; }
+.tmr-row { border-block-start: 1px solid var(--gov-border); }
+.tmr-row:first-child { border-block-start: 0; }
+.tmr-row strong { margin-inline-end: var(--space-2); }
+.tmr-row > .cluster { gap: var(--space-2); }
 .tmr-form { align-items: flex-end; }
 </style>

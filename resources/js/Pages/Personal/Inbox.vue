@@ -111,13 +111,13 @@ useSpoken('list', cmd => {
                 </EmptyState>
                 <ul v-else class="frame-list">
                     <li v-for="m in messages" :key="m.id" class="frame-row mail-row" :class="{ 'is-unread': !m.is_read }">
-                        <button type="button" class="mail-open" :aria-current="opened?.id === m.id ? 'true' : undefined" :disabled="busy" @click="read(m)">
+                        <Btn class="me-rowbtn mail-open" :aria-current="opened?.id === m.id ? 'true' : undefined" :disabled="busy" @click="read(m)">
                             <span class="frame-row-main">
                                 <span class="frame-row-t">{{ m.subject || t('c_personal.mail_no_subject') }}</span>
                                 <span class="frame-row-s">{{ m.from_name || m.from_email }} · {{ stamp(m.received_at) }} · {{ accountName(m.account) }}</span>
                                 <span class="frame-row-s mail-preview">{{ m.preview }}</span>
                             </span>
-                        </button>
+                        </Btn>
                         <span class="frame-row-end">
                             <span v-if="!m.is_read" class="frame-chip frame-chip--info"><Icon name="bell" size="sm" />{{ t('c_me.mail_unread') }}</span>
                             <ItemLabels kind="mail" :item-key="m.id" @changed="labelId && run(load)" />
