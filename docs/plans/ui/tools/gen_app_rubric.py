@@ -1034,6 +1034,187 @@ def load_work():
 FUTURE_FLEETS = ['F17', 'F21', 'F22', 'F23', 'F24', 'F25', 'F26', 'F27']
 
 
+# The accounts sheet (operator order 2026-12-18): the exact items he collects for each outside account,
+# the help page of the provider, and the page of the box where he enters them himself.
+ACCOUNT_SHEET = json.loads(r'''[
+ {
+  "n": "1. Your own account on Voyager",
+  "why": "You become the owner of the box. Every other item is entered under this account.",
+  "items": [
+   "Your name",
+   "Your e-mail address",
+   "A password that your password manager makes and keeps"
+  ],
+  "get": [],
+  "enter": "http://192.168.1.210:8080/register",
+  "note": "Tell the desk when it is made. The desk then gives it the owner rights."
+ },
+ {
+  "n": "2. Cloudflare tunnel for statecraft.jdsileo.com (household Cloudflare account)",
+  "why": "Voyager gets its web name. Outside sign-ins and the phone away from home need it.",
+  "items": [
+   "Tunnel token: one long text that the Cloudflare page shows after you create the tunnel"
+  ],
+  "how": [
+   "In Cloudflare Zero Trust open Networks, then Tunnels, then Create a tunnel, type Cloudflared.",
+   "Name it statecraft.",
+   "Add a public hostname: statecraft.jdsileo.com. Service type HTTP, address nginx:80.",
+   "Copy the token. Do not run the install command that the page shows."
+  ],
+  "get": [
+   [
+    "Cloudflare help: create a tunnel in the dashboard",
+    "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/"
+   ]
+  ],
+  "enter": "http://192.168.1.210:8080/node/reach",
+  "note": "The desk starts the tunnel on Voyager after you save the token."
+ },
+ {
+  "n": "3. Cloudflare API token for jdsileo.com (household Cloudflare account)",
+  "why": "The box reads the domain and writes its name records.",
+  "items": [
+   "API token, made from the template Edit zone DNS, limited to the zone jdsileo.com",
+   "The domain name: jdsileo.com"
+  ],
+  "get": [
+   [
+    "Cloudflare help: create an API token",
+    "https://developers.cloudflare.com/fundamentals/api/get-started/create-token/"
+   ]
+  ],
+  "enter": "http://192.168.1.210:8080/connections/services",
+  "note": "Card: Cloudflare. If a permission is missing, the Test button on the card names it."
+ },
+ {
+  "n": "4. Google sign-in (your existing app)",
+  "why": "Calendar, contacts and the Gmail inbox, read only.",
+  "items": [
+   "Client ID of the OAuth client",
+   "Client secret of the OAuth client"
+  ],
+  "how": [
+   "Open the OAuth client of the existing app in the Google Cloud console.",
+   "Add this authorized redirect URI: https://statecraft.jdsileo.com/connections/services/google/oauth/callback",
+   "Make sure these are enabled for the project: Google Calendar API, People API, Gmail API."
+  ],
+  "get": [
+   [
+    "Google Cloud console: Credentials",
+    "https://console.cloud.google.com/apis/credentials"
+   ],
+   [
+    "Google help: setting up OAuth 2.0",
+    "https://support.google.com/cloud/answer/6158849"
+   ]
+  ],
+  "enter": "http://192.168.1.210:8080/connections/services",
+  "note": "Card: Google account. Needs item 2 first. Permissions asked: calendar read, contacts read, Gmail read."
+ },
+ {
+  "n": "5. Microsoft sign-in (an app registration)",
+  "why": "Microsoft 365 or Outlook calendar, contacts and inbox, read only.",
+  "items": [
+   "Application (client) ID",
+   "Directory (tenant) ID, or leave empty for any Microsoft account",
+   "Client secret value (optional; leave empty for a public client)"
+  ],
+  "how": [
+   "In the app registration add a redirect URI of type Web: https://statecraft.jdsileo.com/connections/services/microsoft/oauth/callback",
+   "API permissions (delegated): User.Read, Calendars.Read, Contacts.Read, Mail.Read, offline_access."
+  ],
+  "get": [
+   [
+    "Microsoft help: register an application",
+    "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app"
+   ]
+  ],
+  "enter": "http://192.168.1.210:8080/connections/services",
+  "note": "Card: Microsoft account. Needs item 2 first."
+ },
+ {
+  "n": "6. Text messages (Twilio)",
+  "why": "The assistant reads and sends texts on your Twilio number.",
+  "items": [
+   "Account SID",
+   "Auth token",
+   "Your Twilio number in the form +15555550100"
+  ],
+  "get": [
+   [
+    "Twilio console (SID and token are on the first page)",
+    "https://console.twilio.com/"
+   ],
+   [
+    "Twilio help: API keys and tokens",
+    "https://www.twilio.com/docs/iam/api"
+   ]
+  ],
+  "enter": "http://192.168.1.210:8080/connections/services",
+  "note": "Card: Text messages (Twilio)."
+ },
+ {
+  "n": "7. Assistant model key (optional now)",
+  "why": "Voyager already answers through the Claude program you signed in to. A key is needed only for a second model.",
+  "items": [
+   "Endpoint address, for example https://api.anthropic.com/v1",
+   "Model name",
+   "API key"
+  ],
+  "get": [
+   [
+    "Anthropic help: get an API key",
+    "https://docs.anthropic.com/en/api/getting-started"
+   ],
+   [
+    "OpenAI help: quickstart and keys",
+    "https://platform.openai.com/docs/quickstart"
+   ]
+  ],
+  "enter": "http://192.168.1.210:8080/connections/services",
+  "note": "Card: Assistant model."
+ },
+ {
+  "n": "8. Stream keys (when you broadcast a room)",
+  "why": "A live room is sent out to a streaming service.",
+  "items": [
+   "For each service: the stream address (RTMP URL)",
+   "For each service: the stream key"
+  ],
+  "get": [
+   [
+    "YouTube help: live stream with an encoder",
+    "https://support.google.com/youtube/answer/2907883"
+   ],
+   [
+    "Twitch help: stream key",
+    "https://help.twitch.tv/s/article/twitch-stream-key-faq"
+   ]
+  ],
+  "enter": "",
+  "note": "Not needed yet. The desk gives the page link when the broadcast test starts."
+ },
+ {
+  "n": "Later, not now",
+  "why": "These wait for later fleets. Do not collect them yet.",
+  "items": [
+   "Second Cloudflare account and worldofstatecraft.org token (community names)",
+   "Stripe test key (payments)",
+   "A domain for node mail",
+   "Amazon developer account (Alexa skill)"
+  ],
+  "get": [
+   [
+    "Stripe help: API keys",
+    "https://docs.stripe.com/keys"
+   ]
+  ],
+  "enter": "",
+  "note": ""
+ }
+]''')
+
+
 def load_needs():
     path = os.path.join(_HERE, 'needs.json')
     if not os.path.exists(path):
@@ -1164,8 +1345,6 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
   <button class="view-btn" role="tab" data-v="plan" aria-selected="false">Plan</button>
   <button class="view-btn" role="tab" data-v="questions" aria-selected="false">Open Questions</button>
   <button class="view-btn" role="tab" data-v="need_account" aria-selected="false">Needs you: accounts</button>
-  <button class="view-btn" role="tab" data-v="need_device" aria-selected="false">Needs you: devices</button>
-  <button class="view-btn" role="tab" data-v="need_other" aria-selected="false">Needs you: all others</button>
   <button class="view-btn" role="tab" data-v="archive" aria-selected="false">Archive</button>
 </div>
 <div class="controls">
@@ -1380,7 +1559,13 @@ function needsView(group){
   const fut=D.futureFleets||[];const isFut=r=>fut.indexOf(r.it.phase)>=0;
   const things={};rows.forEach(r=>{const t=things[r.n.thing]=things[r.n.thing]||{n:0,first:r.it.phase,fleets:{}};t.n++;t.fleets[r.it.phase]=1;});
   const label={account:'Accounts and keys',device:'Devices',other:'All other things'}[group];
-  let h=`<div class="note"><b>${esc(label)} that the work waits for.</b> ${rows.length} open rows. ${Object.keys(things).length} different things. Tick a thing when you have it, then click Copy and paste the block to the desk.</div>`;
+  let h='';
+  if(group==='account'&&(D.accountSheet||[]).length){
+    h+='<div class="note"><b>What to collect, item by item.</b> You enter each item yourself on the page of the box. The desk never sees or types a secret. Voyager is the box for all of these.</div>';
+    h+='<table class="wtable"><thead><tr><th>account</th><th>the exact items</th><th>what to do there</th><th>help page</th><th>where you enter it</th></tr></thead><tbody>';
+    D.accountSheet.forEach(a=>{h+=`<tr><td><b>${esc(a.n)}</b><br><span class="stamp">${esc(a.why||'')}</span></td><td><ul style="margin:0;padding-left:1.1rem">${(a.items||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></td><td>${(a.how||[]).length?'<ol style="margin:0;padding-left:1.2rem">'+a.how.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':''}${a.note?'<p class="stamp" style="margin:.3rem 0 0">'+esc(a.note)+'</p>':''}</td><td>${(a.get||[]).map(g=>`<a href="${esc(g[1])}" target="_blank" rel="noopener">${esc(g[0])}</a>`).join('<br>')}</td><td>${a.enter?`<a href="${esc(a.enter)}" target="_blank" rel="noopener">${esc(a.enter)}</a>`:''}</td></tr>`;});
+    h+='</tbody></table><h2 style="margin:1.6rem 0 .3rem;font-size:1.1rem">The work rows that wait for these</h2>';}
+  h+=`<div class="note"><b>${esc(label)} that the work waits for.</b> ${rows.length} open rows. ${Object.keys(things).length} different things. Tick a thing when you have it, then click Copy and paste the block to the desk.</div>`;
   h+='<table class="wtable"><thead><tr><th>have it</th><th>thing</th><th>rows</th><th>first needed</th><th>fleets</th></tr></thead><tbody>';
   Object.keys(things).sort((a,b)=>fleetNo(things[a].first)-fleetNo(things[b].first)||a.localeCompare(b)).forEach(t=>{const x=things[t];
     h+=`<tr><td><input type="checkbox" class="havebox" data-t="${esc(t)}"${HAVE[t]?' checked':''} aria-label="I have: ${esc(t)}"></td><td>${hi(t)}</td><td>${x.n}</td><td>${esc(x.first)}</td><td>${esc(Object.keys(x.fleets).join(', '))}</td></tr>`;});
@@ -1447,7 +1632,7 @@ def build_html(work):
     data = {'asOf': work.get('asOf'), 'head': work.get('head'),
             'phases': work.get('phases', []), 'stages': work.get('stages', []),
             'items': work.get('items', []), 'questions': QUESTIONS,
-            'needs': load_needs(), 'futureFleets': FUTURE_FLEETS}
+            'needs': load_needs(), 'futureFleets': FUTURE_FLEETS, 'accountSheet': ACCOUNT_SHEET}
     acts = [it for it in work.get('items', []) if it.get('status') in ACTIONABLE]
     qopen = len([x for x in QUESTIONS if x['status'] == 'open'])
     stamp = ('As of %s · main @ %s · %d open work items · %d open questions · one file'

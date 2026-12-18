@@ -6,10 +6,11 @@
   "desk_can": "Block the access-key routes when a kit is off, then turn a kit off and on at /node in his signed-in Edge and check the menu and pages."
  },
  "W-0549": {
-  "group": "device",
+  "group": "none",
   "thing": "The Vinculum touch screen and lapel microphone (Vinculum stays at home, it does not go in the car)",
   "step": "You have it. Look at the Vinculum touch screen and speak one command after the desk installs it. The car part waits for a car box.",
-  "desk_can": "Run the install script on Vinculum and Discovery over SSH, open /pair on each, and approve the code in his Edge."
+  "desk_can": "Run the install script on Vinculum and Discovery over SSH, open /pair on each, and approve the code in his Edge.",
+  "was": "device"
  },
  "W-0555": {
   "group": "none",
@@ -37,26 +38,26 @@
  },
  "W-0527": {
   "group": "account",
-  "thing": "Any one outside service account (Microsoft, Google, Twilio, Cloudflare, Zabbix or Home Assistant)",
-  "step": "Pick one service at /connections/services on Defiant and enter its key or sign in.",
+  "thing": "Any one outside service account (Microsoft, Google, Twilio, Cloudflare, or Cloudflare)",
+  "step": "Pick one service at /connections/services on Voyager and enter its key or sign in.",
   "desk_can": "Check the connection result on the page after he enters the key."
  },
  "W-0568": {
   "group": "account",
   "thing": "Microsoft or Google account app registration",
-  "step": "Register an app with Microsoft or Google, enter it on Defiant, and sign in to a test mailbox.",
+  "step": "Register an app with Microsoft or Google, enter it on Voyager, and sign in to a test mailbox.",
   "desk_can": "Open the mail page in his Edge and read and draft a message once the account is connected."
  },
  "W-0606": {
   "group": "account",
   "thing": "Two test accounts of Microsoft or Google, with an app registration",
-  "step": "Connect two test accounts of the same provider at /connections/services on Defiant.",
+  "step": "Connect two test accounts of the same provider at /connections/services on Voyager.",
   "desk_can": "Check mail, calendar and contacts show the source account, and remove one account to check the other stays."
  },
  "W-0519": {
   "group": "account",
   "thing": "Claude first (his own subscription), then OpenAI, then a local model",
-  "step": "Add one model key for the node at /connections on Defiant, or tell the desk to use a local model.",
+  "step": "Add one model key for the node at /connections on Voyager, or tell the desk to use a local model.",
   "desk_can": "Create a new test account and check the assistant greets it and guides setup."
  },
  "W-0539": {
@@ -66,22 +67,25 @@
   "desk_can": "Start the tunnel, run the reach check, and record the away-from-home answer for Voyager."
  },
  "W-0511": {
-  "group": "other",
+  "group": "none",
   "thing": "Your approval of the read-only backup role and the target box",
   "step": "Not now. Approve the read-only backup role and name the box that receives backups.",
-  "desk_can": "Restart the scheduler on Defiant, set the target at /node/backups, watch one hourly delivery, and compare a scratch restore."
+  "desk_can": "Restart the scheduler on Defiant, set the target at /node/backups, watch one hourly delivery, and compare a scratch restore.",
+  "was": "other"
  },
  "W-0513": {
-  "group": "other",
+  "group": "none",
   "thing": "Your choice of one of four whole-database backup methods",
   "step": "Not now. Read the trial results and pick one of the four methods.",
-  "desk_can": "Run the trial on the small chat database, then build the schedule, the restore command, the monthly restore test and the stale alert for the chosen method."
+  "desk_can": "Run the trial on the small chat database, then build the schedule, the restore command, the monthly restore test and the stale alert for the chosen method.",
+  "was": "other"
  },
  "W-0548": {
-  "group": "device",
+  "group": "none",
   "thing": "A phone (Android or iPhone)",
   "step": "You have a phone. Install the app on it from the node and turn on notifications.",
-  "desk_can": "Send a message and place a call to the phone from a second test account."
+  "desk_can": "Send a message and place a call to the phone from a second test account.",
+  "was": "device"
  },
  "W-0497": {
   "group": "account",
@@ -96,45 +100,49 @@
   "desk_can": "Build the certificate request with a free certificate service, then serve the domain on a box and test that removing the record revokes it."
  },
  "W-0563": {
-  "group": "device",
+  "group": "none",
   "thing": "A microphone on each of the four boxes (Voyager, Vinculum, Discovery and Defiant)",
   "step": "You have them. Say the wake word once in a room where two boxes hear you.",
-  "desk_can": "Install the voice parts on both boxes, put them in one room, and fix the late report that opens a second turn before the test."
+  "desk_can": "Install the voice parts on both boxes, put them in one room, and fix the late report that opens a second turn before the test.",
+  "was": "device"
  },
  "W-0562": {
-  "group": "device",
+  "group": "none",
   "thing": "Sonos speakers (set up), with the Voyager TV",
   "step": "You have them. Say the wake word and check the TV gets quieter and comes back.",
-  "desk_can": "Find the speakers on the home network and connect the TV and speakers through Home Assistant or a direct connector."
+  "desk_can": "Find the speakers on the home network and connect the TV and speakers through Home Assistant or a direct connector.",
+  "was": "device"
  },
  "W-0554": {
-  "group": "device",
+  "group": "none",
   "thing": "Sonos speakers (set up)",
   "step": "You have them. Ask by voice for music on one speaker.",
-  "desk_can": "Find the speakers on the home network, connect them on the box and check the output."
+  "desk_can": "Find the speakers on the home network, connect them on the box and check the output.",
+  "was": "device"
  },
  "W-0621": {
-  "group": "device",
+  "group": "none",
   "thing": "Sonos speakers (set up)",
   "step": "You have them. Say: play it in the kitchen, or name the room of a speaker.",
-  "desk_can": "Build the playlist at /workspace/music, find the speakers on the home network and connect each speaker to its room."
+  "desk_can": "Build the playlist at /workspace/music, find the speakers on the home network and connect each speaker to its room.",
+  "was": "device"
  },
  "W-0547": {
   "group": "account",
   "thing": "Twilio account",
-  "step": "Enter your Twilio account under connected services on Defiant.",
+  "step": "Enter your Twilio account under connected services on Voyager.",
   "desk_can": "Open /outside and reach a test person by email and by phone."
  },
  "W-0556": {
   "group": "account",
   "thing": "Twilio account, plus a Microsoft or Google account app registration",
-  "step": "Connect a mailbox and a Twilio account on Defiant. Ask the assistant to read your mail and dictate one text reply.",
+  "step": "Connect a mailbox and a Twilio account on Voyager. Ask the assistant to read your mail and dictate one text reply.",
   "desk_can": "Check the mail and text pages once both are connected."
  },
  "W-0622": {
   "group": "account",
   "thing": "Twilio account",
-  "step": "Enter your Twilio account on Defiant.",
+  "step": "Enter your Twilio account on Voyager.",
   "desk_can": "Place and receive a call and a text from /outside, set a forward rule and call again. Incoming calls also need the node reachable from outside (W-0539)."
  },
  "W-0510": {
@@ -146,20 +154,22 @@
  "W-0532": {
   "group": "account",
   "thing": "Amazon developer account (Alexa skill) and Twilio account",
-  "step": "Make an Alexa skill in an Amazon developer account and enter a Twilio account on Defiant.",
+  "step": "Make an Alexa skill in an Amazon developer account and enter a Twilio account on Voyager.",
   "desk_can": "Route phone calls to the assistant tools and build the Alexa channel."
  },
  "W-0538": {
-  "group": "device",
+  "group": "none",
   "thing": "A microphone on each of the four boxes (Voyager, Vinculum, Discovery and Defiant)",
   "step": "You have them. At a box display, read the enrolment phrases aloud, then speak once.",
-  "desk_can": "Open the enrolment on the display, then check that you are recognised and that a guest turn shows nothing private."
+  "desk_can": "Open the enrolment on the display, then check that you are recognised and that a guest turn shows nothing private.",
+  "was": "device"
  },
  "W-0560": {
-  "group": "device",
+  "group": "none",
   "thing": "A microphone on each of the four boxes (Voyager, Vinculum, Discovery and Defiant)",
   "step": "You have them. Speak once in each room that has a box.",
-  "desk_can": "Pair the screens and microphones at /settings/interfaces and check each room answers on its own screen."
+  "desk_can": "Pair the screens and microphones at /settings/interfaces and check each room answers on its own screen.",
+  "was": "device"
  },
  "W-0745": {
   "group": "none",
@@ -174,16 +184,18 @@
   "desk_can": "Add album and artist details from a source that needs no key."
  },
  "W-0730": {
-  "group": "device",
+  "group": "none",
   "thing": "A Bluetooth headset",
   "step": "You have it. Put the headset in pairing mode once. Then press pause on it while a film plays.",
-  "desk_can": "Pair the headset from the Bluetooth screen of the box and start a film."
+  "desk_can": "Pair the headset from the Bluetooth screen of the box and start a film.",
+  "was": "device"
  },
  "W-0448": {
-  "group": "other",
+  "group": "none",
   "thing": "Your film folder, when you connect it",
   "step": "Nothing now. You point the node at the folder when you connect the drive.",
-  "desk_can": "Set up the local folder pull for the films, then play one film."
+  "desk_can": "Set up the local folder pull for the films, then play one film.",
+  "was": "other"
  },
  "W-0641": {
   "group": "account",
@@ -216,10 +228,11 @@
   "desk_can": "Send the test stream into the repeater and watch it go out to each provider."
  },
  "W-0545": {
-  "group": "other",
+  "group": "none",
   "thing": "A second person as co-host, with their own node and stream key",
   "step": "Bring a second person into a room. Each of you starts a broadcast from your own node.",
-  "desk_can": "Set up the room and the broadcast kit on both nodes before the test."
+  "desk_can": "Set up the room and the broadcast kit on both nodes before the test.",
+  "was": "other"
  },
  "W-0750": {
   "group": "account",
@@ -228,82 +241,95 @@
   "desk_can": "Make the pay button and check the test payment shows as received."
  },
  "W-0744": {
-  "group": "device",
+  "group": "none",
   "thing": "A microphone on any of the four boxes",
   "step": "You have it. Speak one request to the local model. Speak again 30 minutes later.",
-  "desk_can": "Install and connect the local model server and the keep-warm timer first, then compare the two answer times."
+  "desk_can": "Install and connect the local model server and the keep-warm timer first, then compare the two answer times.",
+  "was": "device"
  },
  "W-0734": {
-  "group": "device",
+  "group": "none",
   "thing": "A microphone on any of the four boxes, in front of its display",
   "step": "You have it. In front of the display say: quad layout. Then say: put Zabbix on screen 2.",
-  "desk_can": "Check the result on the display by screen capture."
+  "desk_can": "Check the result on the display by screen capture.",
+  "was": "device"
  },
  "W-0735": {
-  "group": "device",
+  "group": "none",
   "thing": "A lamp on Home Assistant",
   "step": "Turn the lamp off by voice. Then say: undo that.",
-  "desk_can": "Connect Home Assistant and check the lamp state after each step."
+  "desk_can": "Connect Home Assistant and check the lamp state after each step.",
+  "was": "device"
  },
  "W-0737": {
-  "group": "device",
+  "group": "none",
   "thing": "A door sensor on Home Assistant",
   "step": "Say: tell me when the front door opens. Then open the door.",
-  "desk_can": "Connect Home Assistant, check the watch is listed, and cancel it after."
+  "desk_can": "Connect Home Assistant, check the watch is listed, and cancel it after.",
+  "was": "device"
  },
  "W-0724": {
-  "group": "account",
+  "group": "none",
   "thing": "Zabbix key and UniFi read-only key",
   "step": "Give a Zabbix key and a UniFi read-only key in the connections area.",
-  "desk_can": "Fill a test disk past the trigger and check the alert and task on the machines page."
+  "desk_can": "Fill a test disk past the trigger and check the alert and task on the machines page.",
+  "was": "account"
  },
  "W-0738": {
-  "group": "account",
+  "group": "none",
   "thing": "Zabbix key and UniFi read-only key",
   "step": "Give the keys in the connections area. Then say: what problems are open.",
-  "desk_can": "Check the acknowledgement shows in Zabbix, the graph shows on screen, and the access point is named."
+  "desk_can": "Check the acknowledgement shows in Zabbix, the graph shows on screen, and the access point is named.",
+  "was": "account"
  },
  "W-0739": {
-  "group": "account",
+  "group": "none",
   "thing": "UniFi read-only key",
   "step": "Make a read-only key in the UniFi controller and enter it in guided setup. Take one access point down for the alert test.",
-  "desk_can": "Read the device list and check the topology on the display."
+  "desk_can": "Read the device list and check the topology on the display.",
+  "was": "account"
  },
  "W-0740": {
-  "group": "device",
+  "group": "none",
   "thing": "Vinculum touch screen (attached)",
   "step": "You have it. On the touch screen swipe down from the top edge, up from the bottom edge, and long-press an open app.",
-  "desk_can": "Install the touch gesture service first and watch the log during the swipes."
+  "desk_can": "Install the touch gesture service first and watch the log during the swipes.",
+  "was": "device"
  },
  "W-0741": {
-  "group": "device",
+  "group": "none",
   "thing": "Your Bluetooth headset, and any USB drive",
   "step": "You have the headset. Plug any USB drive into the display box and put the headset in pairing mode.",
-  "desk_can": "Install the device-control service with its unit file before he plugs in, then pair the headset from the Bluetooth screen."
+  "desk_can": "Install the device-control service with its unit file before he plugs in, then pair the headset from the Bluetooth screen.",
+  "was": "device"
  },
  "W-0743": {
-  "group": "other",
+  "group": "none",
   "thing": "Your choice of box name for the wake word",
   "step": "Choose the box name to train. Train the model with the guide and give the file to the desk.",
-  "desk_can": "Place the model on the box and keep Hey Jarvis as the alias."
+  "desk_can": "Place the model on the box and keep Hey Jarvis as the alias.",
+  "was": "other"
  },
  "W-0677": {
-  "group": "other",
+  "group": "none",
   "thing": "Your n8n flows export from Voyager",
   "step": "Export one flow from n8n on Voyager. Bring it in on the routines page.",
-  "desk_can": "Read the import report and check the pipelines page with n8n off."
+  "desk_can": "Read the import report and check the pipelines page with n8n off.",
+  "was": "other"
  },
  "W-0680": {
-  "group": "device",
+  "group": "none",
   "thing": "A phone (Android or iPhone)",
   "step": "You have a phone. Add the account in the phone calendar and contacts apps with the address and app password the sync page shows.",
-  "desk_can": "Make the app password on the calendar sync page in his signed-in Edge, and check the web server passes the sync requests before the test."
+  "desk_can": "Make the app password on the calendar sync page in his signed-in Edge, and check the web server passes the sync requests before the test.",
+  "was": "device"
  },
  "W-0702": {
-  "group": "device",
+  "group": "none",
   "thing": "A phone (Android or iPhone)",
   "step": "You have a phone. Scan the code on an invite page with the phone camera.",
-  "desk_can": "Add codes to the household invite and broadcast watch pages and open an invite page on a box screen."
+  "desk_can": "Add codes to the household invite and broadcast watch pages and open an invite page on a box screen.",
+  "was": "device"
  },
  "W-0564": {
   "group": "account",
@@ -318,154 +344,179 @@
   "desk_can": "Set the choice at map settings and make the three other map pages follow it."
  },
  "W-0713": {
-  "group": "other",
+  "group": "none",
   "thing": "Your decision on per-country map reload before the lock",
   "step": "Not now. Say yes or no to a command that removes and reloads one country before the geography lock.",
-  "desk_can": "Build the command and test it on a test box after his yes."
+  "desk_can": "Build the command and test it on a test box after his yes.",
+  "was": "other"
  },
  "W-0655": {
-  "group": "other",
+  "group": "none",
   "thing": "Security run go and who plays the attacker",
   "step": "Not now. Say go for the security run. Name who plays the attacker.",
-  "desk_can": "Run the sign-in section of the run sheet and record each result."
+  "desk_can": "Run the sign-in section of the run sheet and record each result.",
+  "was": "other"
  },
  "W-0656": {
-  "group": "other",
+  "group": "none",
   "thing": "Security run go and who plays the attacker",
   "step": "Not now. Say go for the security run. Name who plays the attacker.",
-  "desk_can": "Try each permission rail without the right and record the results."
+  "desk_can": "Try each permission rail without the right and record the results.",
+  "was": "other"
  },
  "W-0657": {
-  "group": "other",
+  "group": "none",
   "thing": "Security run go and who plays the attacker",
   "step": "Not now. Say go for the security run. Name who plays the attacker. Decide whether page text counts as outside text.",
-  "desk_can": "Plant the test text in mail, a page and a post and check for approval cards."
+  "desk_can": "Plant the test text in mail, a page and a post and check for approval cards.",
+  "was": "other"
  },
  "W-0658": {
-  "group": "other",
+  "group": "none",
   "thing": "Security run go and who plays the attacker",
   "step": "Not now. Say go for the security run. Name who plays the attacker. Then approve the second signed form on each box.",
-  "desk_can": "Switch on the second signed form, send forged and replayed entries from a test node and check the mesh health page."
+  "desk_can": "Switch on the second signed form, send forged and replayed entries from a test node and check the mesh health page.",
+  "was": "other"
  },
  "W-0659": {
-  "group": "other",
+  "group": "none",
   "thing": "Security run go and who plays the attacker",
   "step": "Not now. Say go for the security run. Name who plays the attacker. Approve the port and container changes on each box.",
-  "desk_can": "Make the changes, run the port scan and check the containers and kiosk account."
+  "desk_can": "Make the changes, run the port scan and check the containers and kiosk account.",
+  "was": "other"
  },
  "W-0660": {
-  "group": "other",
+  "group": "none",
   "thing": "Security run go, the attacker, and a box to wipe for the restore",
   "step": "Not now. Say go for the security run. Name who plays the attacker. Name which box is wiped for the blank-machine restore.",
-  "desk_can": "Test the sealed fields and run the restore once the box is named."
+  "desk_can": "Test the sealed fields and run the restore once the box is named.",
+  "was": "other"
  },
  "W-0661": {
-  "group": "other",
+  "group": "none",
   "thing": "Security run go and who plays the attacker",
   "step": "Not now. Say go for the security run. Name who plays the attacker. Decide on removal of the two unused packages.",
-  "desk_can": "Add checksums and pin the packages and images."
+  "desk_can": "Add checksums and pin the packages and images.",
+  "was": "other"
  },
  "W-0662": {
-  "group": "other",
+  "group": "none",
   "thing": "Your go for the full test suite run",
   "step": "Not now. Say go for the full test suite run on a box. It takes hours.",
-  "desk_can": "Run the suite and verify the audit chain after his go."
+  "desk_can": "Run the suite and verify the audit chain after his go.",
+  "was": "other"
  },
  "W-0689": {
-  "group": "other",
+  "group": "none",
   "thing": "A named ballot scheme reviewer (a cryptographer)",
   "step": "Not now. Name a reviewer for the ballot scheme. Rule on findings D2, D3, D6 and D8.",
-  "desk_can": "Prepare the review package and the findings rows for the reviewer."
+  "desk_can": "Prepare the review package and the findings rows for the reviewer.",
+  "was": "other"
  },
  "W-0673": {
-  "group": "device",
+  "group": "none",
   "thing": "Home router settings",
   "step": "In the home router, make the node name answer with the node local address.",
-  "desk_can": "Set up the certificate and port 443 on the node."
+  "desk_can": "Set up the certificate and port 443 on the node.",
+  "was": "device"
  },
  "W-0674": {
-  "group": "other",
+  "group": "none",
   "thing": "Your word to change the public crawler rules",
   "step": "Say yes to a robots file that keeps crawlers off the deep pages.",
-  "desk_can": "Write the file, deploy it and check the crawler load in the web log."
+  "desk_can": "Write the file, deploy it and check the crawler load in the web log.",
+  "was": "other"
  },
  "W-0675": {
-  "group": "device",
+  "group": "none",
   "thing": "A solid-state disk for Defiant (500 GB or more)",
   "step": "Buy and fit a solid-state disk in Defiant, or decide to keep the present disk.",
-  "desk_can": "Move the database to the new disk once it is fitted."
+  "desk_can": "Move the database to the new disk once it is fitted.",
+  "was": "device"
  },
  "W-0757": {
-  "group": "other",
+  "group": "none",
   "thing": "A named ballot scheme reviewer (a cryptographer)",
   "step": "Not now. Name the reviewer who checks the ballot mixer.",
-  "desk_can": "Build the waiting pool and mixer and the PostgreSQL test."
+  "desk_can": "Build the waiting pool and mixer and the PostgreSQL test.",
+  "was": "other"
  },
  "W-0758": {
-  "group": "other",
+  "group": "none",
   "thing": "Your ruling on the ballot receipt",
   "step": "Not now. Decide in the rubric whether the assistant card may show the proof of how a person voted.",
-  "desk_can": "Add the rubric question and make the card follow the ruling."
+  "desk_can": "Add the rubric question and make the card follow the ruling.",
+  "was": "other"
  },
  "W-0759": {
-  "group": "other",
+  "group": "none",
   "thing": "Your ruling on the smallest ballot count for the daily preview",
   "step": "Not now. Pick in the rubric the smallest number of ballots before a daily preview shows.",
-  "desk_can": "Write the rubric question, then build the hold and the test for one voter and a slow day."
+  "desk_can": "Write the rubric question, then build the hold and the test for one voter and a slow day.",
+  "was": "other"
  },
  "W-0760": {
-  "group": "other",
+  "group": "none",
   "thing": "A named outside reviewer for the vote count",
   "step": "Not now. Name a person who reviews the count. That person states what is still not proven.",
-  "desk_can": "Publish the grouped rankings with each result now, so a third party can recount a race."
+  "desk_can": "Publish the grouped rankings with each result now, so a third party can recount a race.",
+  "was": "other"
  },
  "W-0762": {
-  "group": "other",
+  "group": "none",
   "thing": "Your ruling on ballot key trustees and the daily preview",
   "step": "Not now. Decide in the rubric if named trustees split the ballot key, and what happens to the daily preview.",
-  "desk_can": "Write the rubric question with options, then build the sealed ballots to his ruling."
+  "desk_can": "Write the rubric question with options, then build the sealed ballots to his ruling.",
+  "was": "other"
  },
  "W-0764": {
-  "group": "other",
+  "group": "none",
   "thing": "Your ruling on console ballots in another person's name",
   "step": "Not now. Decide in the rubric if the console may still cast a ballot for any person.",
-  "desk_can": "Write the rubric question, then make the command follow the ruling and name the console in the record."
+  "desk_can": "Write the rubric question, then make the command follow the ruling and name the console in the record.",
+  "was": "other"
  },
  "W-0765": {
-  "group": "other",
+  "group": "none",
   "thing": "A named outside reviewer for the open ballot",
   "step": "Not now. Name a reviewer who proposes a scheme. Then pick the scheme in the rubric.",
-  "desk_can": "Write the rubric question once a scheme is proposed."
+  "desk_can": "Write the rubric question once a scheme is proposed.",
+  "was": "other"
  },
  "W-0489": {
-  "group": "other",
+  "group": "none",
   "thing": "Your new Matrix, LiveKit and sign-in keys",
   "step": "Make new Matrix, LiveKit and sign-in keys. Enter them yourself on every box.",
-  "desk_can": "List every key and the file that holds it and write the steps. Afterward check that the old values fail."
+  "desk_can": "List every key and the file that holds it and write the steps. Afterward check that the old values fail.",
+  "was": "other"
  },
  "W-0649": {
-  "group": "device",
+  "group": "none",
   "thing": "A blank Linux machine, a blank Windows machine and the smallest supported machine",
   "step": "Give the desk three blank machines, or run the installer on them yourself from the public code.",
-  "desk_can": "Check each node in a browser after the install and record the result."
+  "desk_can": "Check each node in a browser after the install and record the result.",
+  "was": "device"
  },
  "W-0453": {
-  "group": "device",
+  "group": "none",
   "thing": "A Linux box with a second disk for the archive",
   "step": "Give the desk a Linux box with a second disk for the archive.",
-  "desk_can": "Check first if Voyager or Vinculum already has a second disk, then open the map data sources page itself."
+  "desk_can": "Check first if Voyager or Vinculum already has a second disk, then open the map data sources page itself.",
+  "was": "device"
  },
  "W-0722": {
-  "group": "other",
+  "group": "none",
   "thing": "Your command to wipe Discovery and Vinculum, and your word to publish a release",
   "step": "Allow a public release of the prebuilt images. Give the command to wipe Discovery and Vinculum for the light install. Decide in the rubric the size at which the installer picks the light install.",
-  "desk_can": "Build the images and the interface files and write the rubric question on the size bound."
+  "desk_can": "Build the images and the interface files and write the rubric question on the size bound.",
+  "was": "other"
  },
  "W-0726": {
-  "group": "other",
+  "group": "none",
   "thing": "Your command for the satellite install on Vinculum",
   "step": "Allow the satellite install on Vinculum, or a newer 64-bit system on Discovery. Say the wake word once and listen to the answer.",
-  "desk_can": "Run the install over SSH and pair the board with the node."
+  "desk_can": "Run the install over SSH and pair the board with the node.",
+  "was": "other"
  },
  "W-0683": {
   "group": "account",
@@ -486,28 +537,32 @@
   "desk_can": "Prepare the parity page and the list of services to connect."
  },
  "W-0664": {
-  "group": "other",
+  "group": "none",
   "thing": "The results of your parity walk",
   "step": "No new step. It waits on your walk in W-0663.",
-  "desk_can": "After the walk, open one work row per gap and close them."
+  "desk_can": "After the walk, open one work row per gap and close them.",
+  "was": "other"
  },
  "W-0540": {
-  "group": "other",
+  "group": "none",
   "thing": "Your relay of the ready notice to the Voyager session",
   "step": "Carry the ready notice to the Voyager session.",
-  "desk_can": "Check the household, organization, multi-user and multi-community parts in the demo and write the notice."
+  "desk_can": "Check the household, organization, multi-user and multi-community parts in the demo and write the notice.",
+  "was": "other"
  },
  "W-0665": {
-  "group": "other",
+  "group": "none",
   "thing": "A folder of your own files to import",
   "step": "Pick a folder of your own files. Run one import line with the dry-run option on your box.",
-  "desk_can": "Fix the known faults (same-name overwrite, skipped files on resume, stuck queued job) before his run."
+  "desk_can": "Fix the known faults (same-name overwrite, skipped files on resume, stuck queued job) before his run.",
+  "was": "other"
  },
  "W-0537": {
-  "group": "other",
+  "group": "none",
   "thing": "Your own sign-in on Voyager through the node",
   "step": "Sign in once on Voyager through the node. The Voyager session onboards the assistant.",
-  "desk_can": "Keep the node sign-in ready on Defiant."
+  "desk_can": "Keep the node sign-in ready on Defiant.",
+  "was": "other"
  },
  "W-0666": {
   "group": "account",
@@ -516,94 +571,109 @@
   "desk_can": "Run the install from the public code and set up the labels, projects, households and organizations."
  },
  "W-0667": {
-  "group": "other",
+  "group": "none",
   "thing": "Your command for each home device move",
   "step": "Approve each device move after it is seen working on the new box.",
-  "desk_can": "Keep the list with the seen date and the move date for each device."
+  "desk_can": "Keep the list with the seen date and the move date for each device.",
+  "was": "other"
  },
  "W-0669": {
-  "group": "other",
+  "group": "none",
   "thing": "Thirty days after the cut-over",
   "step": "No step beyond the cut-over. Read the report on day thirty.",
-  "desk_can": "Run the daily check and open a work row for each fault."
+  "desk_can": "Run the daily check and open a work row for each fault.",
+  "was": "other"
  },
  "W-0499": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Defiant",
   "step": "Give the order to install Voyager as a node. Defiant acts as the relay that can be reached from outside.",
-  "desk_can": "Build public traffic through the tunnel now and test it once both boxes run."
+  "desk_can": "Build public traffic through the tunnel now and test it once both boxes run.",
+  "was": "other"
  },
  "W-0500": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Run the nearest-box test once both boxes run."
+  "desk_can": "Run the nearest-box test once both boxes run.",
+  "was": "other"
  },
  "W-0503": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Run the signed grant test once both boxes run."
+  "desk_can": "Run the signed grant test once both boxes run.",
+  "was": "other"
  },
  "W-0505": {
-  "group": "other",
+  "group": "none",
   "thing": "Three installed boxes: Voyager, Vinculum and Defiant",
   "step": "Give the order in which the boxes are installed as nodes.",
-  "desk_can": "Run the copy, proof, repair and revoke test. A repair needs a third box to move the copy to."
+  "desk_can": "Run the copy, proof, repair and revoke test. A repair needs a third box to move the copy to.",
+  "was": "other"
  },
  "W-0528": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Run the link request and approval test once both boxes run."
+  "desk_can": "Run the link request and approval test once both boxes run.",
+  "was": "other"
  },
  "W-0546": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Build files and calls across nodes now and test with two test accounts."
+  "desk_can": "Build files and calls across nodes now and test with two test accounts.",
+  "was": "other"
  },
  "W-0550": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Run the test where the small box asks the larger box for what it cannot run."
+  "desk_can": "Run the test where the small box asks the larger box for what it cannot run.",
+  "was": "other"
  },
  "W-0559": {
-  "group": "other",
+  "group": "none",
   "thing": "Your command to wipe Voyager",
   "step": "Give the command to wipe Voyager. Walk the setup and enter your own sign-ins.",
-  "desk_can": "Run the one-command install and watch the hardware check."
+  "desk_can": "Run the one-command install and watch the hardware check.",
+  "was": "other"
  },
  "W-0617": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Run the share and end-grant test with test accounts once both boxes run."
+  "desk_can": "Run the share and end-grant test with test accounts once both boxes run.",
+  "was": "other"
  },
  "W-0618": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Run the two-approval household rule test with test members once both boxes run."
+  "desk_can": "Run the two-approval household rule test with test members once both boxes run.",
+  "was": "other"
  },
  "W-0620": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Record the two-box result on each second-box row."
+  "desk_can": "Record the two-box result on each second-box row.",
+  "was": "other"
  },
  "W-0668": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Name the box that holds the copies. Allow one restore drill after the first copy.",
-  "desk_can": "Add file and chat backups to the copies before the drill."
+  "desk_can": "Add file and chat backups to the copies before the drill.",
+  "was": "other"
  },
  "W-0742": {
-  "group": "device",
+  "group": "none",
   "thing": "A phone (Android or iPhone)",
   "step": "You have a phone. Keep it signed in to the watching box. You get the notice when the desk stops the other box.",
-  "desk_can": "Set box B to watch box A and stop box A for the test."
+  "desk_can": "Set box B to watch box A and stop box A for the test.",
+  "was": "device"
  },
  "W-0729": {
   "group": "none",
@@ -612,64 +682,74 @@
   "desk_can": "Start the folders bundle on one box, make a test share password, and open the share from the desk's Windows PC on the same network."
  },
  "W-0723": {
-  "group": "other",
+  "group": "none",
   "thing": "Your choice of the car box shape",
   "step": "Pick in the rubric whether the car box is a screen of the home box or its own box that catches up later. Later, take the car box off the home network, add an event and a task, and bring it back. Vinculum does not go in the car.",
-  "desk_can": "Write the rubric question now and build the chosen shape before the car box is installed."
+  "desk_can": "Write the rubric question now and build the chosen shape before the car box is installed.",
+  "was": "other"
  },
  "W-0681": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "With your account on both boxes, add Vinculum as a home for your connections and use a connection there.",
-  "desk_can": "Install and link the boxes and run the removal check itself."
+  "desk_can": "Install and link the boxes and run the removal check itself.",
+  "was": "other"
  },
  "W-0704": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Decide in the rubric how two boxes agree on one currency.",
-  "desk_can": "Put the currency question in the rubric now, then pay from a wallet on one box to an address on the other and compare after the link."
+  "desk_can": "Put the currency question in the rubric now, then pay from a wallet on one box to an address on the other and compare after the link.",
+  "was": "other"
  },
  "W-0679": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Build cards for households and organizations and run the swap with two test people after the link."
+  "desk_can": "Build cards for households and organizations and run the swap with two test people after the link.",
+  "was": "other"
  },
  "W-0690": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Run the request and the vote with test members after the link."
+  "desk_can": "Run the request and the vote with test members after the link.",
+  "was": "other"
  },
  "W-0691": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Run the block and the refused sync itself after the link."
+  "desk_can": "Run the block and the refused sync itself after the link.",
+  "was": "other"
  },
  "W-0695": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Build the page that signs a filing on the person's device, then file a form on one box for a place the other box holds."
+  "desk_can": "Build the page that signs a filing on the person's device, then file a form on one box for a place the other box holds.",
+  "was": "other"
  },
  "W-0652": {
-  "group": "other",
+  "group": "none",
   "thing": "Three to five pilot people",
   "step": "Bring three to five pilots and sit with each one for a first session.",
-  "desk_can": "File each stumble as a work row the same day."
+  "desk_can": "File each stumble as a work row the same day.",
+  "was": "other"
  },
  "W-0653": {
-  "group": "other",
+  "group": "none",
   "thing": "A pilot household, organization and small community",
   "step": "Find one household, one organization and one small community to run a node for two weeks.",
-  "desk_can": "Install their boxes and write the dated notes."
+  "desk_can": "Install their boxes and write the dated notes.",
+  "was": "other"
  },
  "W-0654": {
-  "group": "other",
+  "group": "none",
   "thing": "Each pilot's consent to measure their machine",
   "step": "Get each pilot's consent for the desk to measure their machine.",
-  "desk_can": "Run both measure tools and fill the table."
+  "desk_can": "Run both measure tools and fill the table.",
+  "was": "other"
  },
  "W-0514": {
   "group": "none",
@@ -678,22 +758,25 @@
   "desk_can": "Run the measure command and the host measure script on Voyager over SSH now and replace the table."
  },
  "W-0754": {
-  "group": "other",
+  "group": "none",
   "thing": "Two installed boxes: Voyager and Vinculum",
   "step": "Give the order in which Voyager and Vinculum are installed as nodes.",
-  "desk_can": "Post a video on one box, play it on the other, switch the first off and play it again after the link."
+  "desk_can": "Post a video on one box, play it on the other, switch the first off and play it again after the link.",
+  "was": "other"
  },
  "W-0756": {
-  "group": "other",
+  "group": "none",
   "thing": "Your command to wipe Defiant",
   "step": "Give the command when the other boxes run.",
-  "desk_can": "Save and test-restore the demo snapshot."
+  "desk_can": "Save and test-restore the demo snapshot.",
+  "was": "other"
  },
  "W-0797": {
-  "group": "device",
+  "group": "none",
   "thing": "Voyager's USB microphone and TV speakers",
   "step": "You have it. Say the wake word and a request at the microphone and listen to the answer, after the desk fixes the voice.",
-  "desk_can": "Fix the slow, unclear spoken answer, check it with the software-fed voice proof, and check the TV by screen capture."
+  "desk_can": "Fix the slow, unclear spoken answer, check it with the software-fed voice proof, and check the TV by screen capture.",
+  "was": "device"
  },
  "W-0792": {
   "group": "none",
@@ -702,10 +785,11 @@
   "desk_can": "Confirm over SSH that Voyager runs Debian 13 and close the row."
  },
  "W-0798": {
-  "group": "other",
+  "group": "none",
   "thing": "Your command to wipe Voyager again",
   "step": "Give the command, then start the operating system install on Voyager.",
-  "desk_can": "Run everything after the start and record the time."
+  "desk_can": "Run everything after the start and record the time.",
+  "was": "other"
  },
  "W-0800": {
   "group": "account",
@@ -714,40 +798,46 @@
   "desk_can": "Set up the tunnel on Voyager and test it from outside."
  },
  "W-0803": {
-  "group": "other",
+  "group": "none",
   "thing": "Your command to wipe Vinculum",
   "step": "Give the command to wipe and install Vinculum.",
-  "desk_can": "Run the install and the join to Voyager's household."
+  "desk_can": "Run the install and the join to Voyager's household.",
+  "was": "other"
  },
  "W-0804": {
-  "group": "device",
+  "group": "none",
   "thing": "The archive drive",
   "step": "Plug the archive drive into Vinculum.",
-  "desk_can": "Restore Home Assistant, UniFi and Zabbix and test one command and one alert."
+  "desk_can": "Restore Home Assistant, UniFi and Zabbix and test one command and one alert.",
+  "was": "device"
  },
  "W-0805": {
-  "group": "device",
+  "group": "none",
   "thing": "Vinculum touch screen (attached)",
   "step": "You have it. Touch and swipe the screen once while the desk watches the log.",
-  "desk_can": "Install the shell and check the screen by capture."
+  "desk_can": "Install the shell and check the screen by capture.",
+  "was": "device"
  },
  "W-0806": {
-  "group": "other",
+  "group": "none",
   "thing": "Your command to wipe Discovery",
   "step": "Give the command to wipe and install Discovery.",
-  "desk_can": "Install it and watch its memory for one day."
+  "desk_can": "Install it and watch its memory for one day.",
+  "was": "other"
  },
  "W-0808": {
-  "group": "other",
+  "group": "none",
   "thing": "Your choice for the public demo",
   "step": "Pick in the rubric a new home for the demo or its end.",
-  "desk_can": "Carry out the answer."
+  "desk_can": "Carry out the answer.",
+  "was": "other"
  },
  "W-0809": {
-  "group": "other",
+  "group": "none",
   "thing": "Your command to wipe Defiant",
   "step": "Give the command after the other three boxes are good.",
-  "desk_can": "Install Defiant from the script and join it to the mesh."
+  "desk_can": "Install Defiant from the script and join it to the mesh.",
+  "was": "other"
  },
  "W-0824": {
   "group": "account",
@@ -756,51 +846,59 @@
   "desk_can": "Make one limited key per node and set up names and certificates."
  },
  "W-0816": {
-  "group": "other",
+  "group": "none",
   "thing": "Your word to publish the first release",
   "step": "Say yes to publish the release.",
-  "desk_can": "Build the images and checksums and test the update page."
+  "desk_can": "Build the images and checksums and test the update page.",
+  "was": "other"
  },
  "W-0817": {
-  "group": "other",
+  "group": "none",
   "thing": "Your command to wipe all four boxes again",
   "step": "Give the command to remake the four boxes from the packages.",
-  "desk_can": "Run each install and record the time."
+  "desk_can": "Run each install and record the time.",
+  "was": "other"
  },
  "W-0818": {
-  "group": "other",
+  "group": "none",
   "thing": "Your personal data and accounts",
   "step": "Connect your drives and accounts to Voyager and run the imports yourself.",
-  "desk_can": "Keep the import tools ready and not read the data."
+  "desk_can": "Keep the import tools ready and not read the data.",
+  "was": "other"
  },
  "W-0819": {
-  "group": "device",
+  "group": "none",
   "thing": "Glendora box",
   "step": "Have the Glendora box installed from the package and ask to join your mesh.",
-  "desk_can": "Approve the join and check the mesh page."
+  "desk_can": "Approve the join and check the mesh page.",
+  "was": "device"
  },
  "W-0820": {
-  "group": "device",
+  "group": "none",
   "thing": "Glendora box",
   "step": "Have the Glendora box linked to your mesh.",
-  "desk_can": "Write and run the isolation tests with test items in both directions."
+  "desk_can": "Write and run the isolation tests with test items in both directions.",
+  "was": "device"
  },
  "W-0821": {
-  "group": "device",
+  "group": "none",
   "thing": "A network KVM and a switched power outlet",
   "step": "Buy and connect them if you want them. This row is optional.",
-  "desk_can": "Set them up after they are connected."
+  "desk_can": "Set them up after they are connected.",
+  "was": "device"
  },
  "W-0825": {
-  "group": "device",
+  "group": "none",
   "thing": "Barcelona box",
   "step": "Have a Barcelona family install a box from the package.",
-  "desk_can": "Set up its community chain and check it is closed to the other households."
+  "desk_can": "Set up its community chain and check it is closed to the other households.",
+  "was": "device"
  },
  "W-0826": {
-  "group": "other",
+  "group": "none",
   "thing": "Your ruling on the Biographer design",
   "step": "Read the design and rule on it.",
-  "desk_can": "Write the design now."
+  "desk_can": "Write the design now.",
+  "was": "other"
  }
 }
