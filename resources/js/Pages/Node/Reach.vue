@@ -13,6 +13,9 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import ReachCheckStep from '@/Components/Reach/ReachCheckStep.vue';
+import CopyValue from '@/Components/Wizard/CopyValue.vue';
+import SecretInput from '@/Components/Wizard/SecretInput.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 
 const props = defineProps({
     ready: Boolean, can_manage: Boolean, method: String, host: String, token_stored: Boolean, last_check: Object,
@@ -49,6 +52,8 @@ const check = () => call('POST', '/address-check', null, '');
 const when = v => (v ? new Date(v).toLocaleString() : '');
 const statuses = ['reachable', 'wrong_host', 'certificate', 'not_reachable', 'refused', 'no_address'];
 const statusKey = s => (statuses.includes(s) ? s : 'not_reachable');
+/* Lane R5: a check result as a mark and a tone, never a colour alone. */
+const statusLook = s => (statusKey(s) === 'reachable' ? ['check', 'ok'] : statusKey(s) === 'no_address' ? ['minus', 'muted'] : ['alert-triangle', 'warn']);
 
 /* Setup flow S5.1: one choice, then the address and the token when the choice needs them. Saved through the step. */
 const step = reactive({ choice: props.host ? (props.method || 'tunnel') : 'later', host: props.host || '', token: '' });
@@ -74,9 +79,7 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
                     <Field :label="t('c_setupconnect.reach_host')" :hint="t('c_setupconnect.reach_host_hint')" :error="stepErrors.host?.[0]">
                         <template #control="{ id, describedBy }"><input :id="id" v-model="step.host" :aria-describedby="describedBy" class="field-input" type="text" required maxlength="300" autocomplete="off" spellcheck="false"></template>
                     </Field>
-                    <Field v-if="step.choice === 'tunnel'" :label="t('c_setupconnect.reach_token')" :hint="t('c_setupconnect.reach_token_hint')" :error="stepErrors.token?.[0]">
-                        <template #control="{ id, describedBy }"><textarea :id="id" v-model="step.token" :aria-describedby="describedBy" class="field-input" rows="3" maxlength="6000" autocomplete="off" spellcheck="false"></textarea></template>
-                    </Field>
+                    <SecretInput v-if="step.choice === 'tunnel'" v-model="step.token" :label="t('c_setupconnect.reach_token')" :hint="t('c_setupconnect.reach_token_hint')" :error="stepErrors.token?.[0]" name="reach-step-token" />
                     <p v-if="step.choice === 'tunnel'" class="muted">{{ t('c_setupconnect.reach_runner_note') }}</p>
                 </template>
                 <h3>{{ t('c_setupconnect.reach_needs_t') }}</h3>
@@ -92,7 +95,7 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
         <!-- The management page body. A step part shows the step form only, so a rehearsal cannot save through /node/reach. -->
         <template v-if="!part">
         <section class="app-setting-card" aria-labelledby="tun-now">
-            <h3 id="tun-now">{{ t('c_personal.tun_now_title') }}</h3>
+            <h2 id="tun-now">{{ t('c_personal.tun_now_title') }}</h2>
             <p v-if="!state.host">{{ t('c_personal.tun_now_none') }}</p>
             <dl v-else class="tun">
                 <dt>{{ t('c_personal.tun_address') }}</dt>
@@ -106,7 +109,7 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
                 <dt>{{ t('c_personal.tun_last_check') }}</dt>
                 <dd>
                     <template v-if="state.last_check">
-                        <span class="settings-pill">{{ t(`c_personal.tun_status_${statusKey(state.last_check.status)}`) }}</span> {{ when(state.last_check.at) }}
+                        <span class="frame-chip" :class="'frame-chip--' + statusLook(state.last_check.status)[1]"><Icon :name="statusLook(state.last_check.status)[0]" size="sm" />{{ t(`c_personal.tun_status_${statusKey(state.last_check.status)}`) }}</span> {{ when(state.last_check.at) }}
                     </template>
                     <template v-else>{{ t('c_personal.tun_never_checked') }}</template>
                 </dd>
@@ -124,7 +127,7 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
 
         <template v-if="state.can_manage">
             <section class="app-setting-card" aria-labelledby="tun-ways">
-                <h3 id="tun-ways">{{ t('c_personal.tun_ways_title') }}</h3>
+                <h2 id="tun-ways">{{ t('c_personal.tun_ways_title') }}</h2>
                 <p class="muted">{{ t('c_personal.tun_ways_note') }}</p>
                 <ul class="tun-list">
                     <li><strong>{{ t('c_personal.tun_way_tunnel') }}.</strong> {{ t('c_personal.tun_way_tunnel_note') }}</li>
@@ -135,19 +138,21 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
             </section>
 
             <section class="app-setting-card" aria-labelledby="tun-step1">
-                <h3 id="tun-step1">{{ t('c_personal.tun_step1_title') }}</h3>
+                <h2 id="tun-step1">{{ t('c_personal.tun_step1_title') }}</h2>
                 <p class="muted">{{ t('c_personal.tun_step1_note') }}</p>
                 <ol class="tun-list">
                     <li>{{ t('c_personal.tun_step1_a') }}</li>
                     <li>{{ t('c_personal.tun_step1_b') }}</li>
                     <li>{{ t('c_personal.tun_step1_c') }}</li>
                     <li>{{ t('c_personal.tun_step1_d') }}</li>
-                    <li>{{ t('c_personal.tun_step1_e') }} <code>{{ state.service_url }}</code></li>
+                    <li>{{ t('c_personal.tun_step1_e') }}</li>
                 </ol>
+                <CopyValue v-if="state.service_url" :label="t('c_boxspace.reach_service_url')" :value="state.service_url" />
+                <div class="wz-links"><a class="btn btn--ghost" href="/connections/setup/public_access"><Icon name="list-checks" size="sm" />{{ t('c_boxspace.reach_guided') }}</a></div>
             </section>
 
             <section class="app-setting-card" aria-labelledby="tun-step2">
-                <h3 id="tun-step2">{{ t('c_personal.tun_step2_title') }}</h3>
+                <h2 id="tun-step2">{{ t('c_personal.tun_step2_title') }}</h2>
                 <p class="muted">{{ t('c_personal.tun_step2_note') }}</p>
                 <form v-if="state.ready" class="tun-form" @submit.prevent="save">
                     <Field :label="t('c_personal.tun_way')">
@@ -160,9 +165,7 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
                     <Field :label="t('c_personal.tun_host_label')">
                         <template #control="{ id }"><input :id="id" class="field-input" v-model="form.host" type="text" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="home.example.org"></template>
                     </Field>
-                    <Field v-if="form.method === 'tunnel'" :label="t('c_personal.tun_token_label')">
-                        <template #control="{ id }"><textarea :id="id" class="field-input" v-model="form.token" rows="3" maxlength="6000" autocomplete="off" spellcheck="false"></textarea></template>
-                    </Field>
+                    <SecretInput v-if="form.method === 'tunnel'" v-model="form.token" :label="t('c_personal.tun_token_label')" name="reach-token" />
                     <p v-if="form.method === 'tunnel'" class="muted">{{ state.token_stored ? t('c_personal.tun_token_keep_note') : t('c_personal.tun_token_note') }}</p>
                     <div class="cluster">
                         <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.tun_save') }}</Btn>
@@ -172,23 +175,26 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
             </section>
 
             <section v-if="state.method === 'tunnel'" class="app-setting-card" aria-labelledby="tun-step3">
-                <h3 id="tun-step3">{{ t('c_personal.tun_step3_title') }}</h3>
+                <h2 id="tun-step3">{{ t('c_personal.tun_step3_title') }}</h2>
                 <p class="muted">{{ t('c_personal.tun_step3_note') }}</p>
                 <ol class="tun-list">
-                    <li>{{ t('c_personal.tun_step3_a') }} <code class="tun-cmd">{{ state.commands?.write }}</code>
-                        <span class="muted">{{ t('c_personal.tun_step3_a_or', { file: state.token_file }) }}</span></li>
-                    <li>{{ t('c_personal.tun_step3_b') }} <code class="tun-cmd">{{ state.commands?.start }}</code></li>
-                    <li>{{ t('c_personal.tun_step3_c') }} <code class="tun-cmd">{{ state.commands?.logs }}</code></li>
+                    <li><CopyValue v-if="state.commands?.write" :label="t('c_personal.tun_step3_a')" :value="state.commands.write" :hint="t('c_personal.tun_step3_a_or', { file: state.token_file })" /></li>
+                    <li><CopyValue v-if="state.commands?.start" :label="t('c_personal.tun_step3_b')" :value="state.commands.start" /></li>
+                    <li><CopyValue v-if="state.commands?.logs" :label="t('c_personal.tun_step3_c')" :value="state.commands.logs" /></li>
                 </ol>
-                <p class="muted">{{ t('c_personal.tun_step3_stop') }} <code class="tun-cmd">{{ state.commands?.stop }}</code> <code class="tun-cmd">{{ state.commands?.remove }}</code></p>
+                <details>
+                    <summary>{{ t('c_personal.tun_step3_stop') }}</summary>
+                    <CopyValue v-if="state.commands?.stop" :label="t('c_boxspace.reach_stop')" :value="state.commands.stop" />
+                    <CopyValue v-if="state.commands?.remove" :label="t('c_boxspace.reach_remove')" :value="state.commands.remove" />
+                </details>
             </section>
 
             <section class="app-setting-card" aria-labelledby="tun-step4">
-                <h3 id="tun-step4">{{ t('c_personal.tun_step4_title') }}</h3>
+                <h2 id="tun-step4">{{ t('c_personal.tun_step4_title') }}</h2>
                 <p class="muted">{{ t('c_personal.tun_step4_note') }}</p>
                 <Btn variant="secondary" :disabled="busy || !state.host" @click="check">{{ t('c_personal.tun_check_now') }}</Btn>
                 <div v-if="state.checked" role="status" class="tun-result">
-                    <p><span class="settings-pill">{{ t(`c_personal.tun_status_${statusKey(state.checked.status)}`) }}</span></p>
+                    <p><span class="frame-chip" :class="'frame-chip--' + statusLook(state.checked.status)[1]"><Icon :name="statusLook(state.checked.status)[0]" size="sm" />{{ t(`c_personal.tun_status_${statusKey(state.checked.status)}`) }}</span></p>
                     <p>{{ t(`c_personal.tun_help_${statusKey(state.checked.status)}`) }}</p>
                     <p v-if="state.checked.detail" class="muted">{{ t('c_personal.tun_answer_code_fmt', { code: state.checked.detail }) }}</p>
                 </div>
@@ -202,7 +208,6 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
 .tun { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 0.25rem 1rem; margin: 0; }
 .tun dt { font-weight: 600; } .tun dd { margin: 0; overflow-wrap: anywhere; }
 .tun-list { display: grid; gap: 0.5rem; padding-inline-start: 1.25rem; margin: 0.5rem 0; }
-.tun-cmd { display: block; margin-block: 0.25rem; padding: 0.4rem 0.6rem; overflow-wrap: anywhere; user-select: all; }
 .tun-form { display: grid; gap: 0.75rem; margin-block-start: 0.75rem; }
 .tun-form label { display: grid; gap: 0.25rem; }
 .tun-result { margin-block-start: 0.75rem; }

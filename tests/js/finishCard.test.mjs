@@ -125,6 +125,8 @@ async function mountCard(props, file = 'resources/js/Components/Setup/FinishCard
             : name === '@inertiajs/vue3' ? { Link, router: { visit() {}, reload() {} } }
             : name === '@/lib/csrf' ? { csrfFetch: async () => ({ ok: true }) }
             : name === '@/Components/Surface/PageScaffold.vue' ? { default: Slots }
+            // Lane R5: the stage card sits in the box page frame.
+            : name === '@/Components/Node/NodeFrame.vue' ? { default: Slots }
             : name === '@/Components/Setup/DownloadsCard.vue' ? { default: { props: { quiet: Boolean }, setup: (p) => () => Vue.h('aside', { 'data-downloads': p.quiet ? 'quiet' : 'loud' }) } }
             : name === '@/Components/Setup/FinishCard.vue' ? { default: { props: { data: Object, all: Boolean }, setup: (p) => () => Vue.h('aside', { 'data-overview': p.all }) } }
             : { default: {} };

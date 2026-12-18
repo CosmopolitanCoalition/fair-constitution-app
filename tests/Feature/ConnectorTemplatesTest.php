@@ -159,7 +159,7 @@ class ConnectorTemplatesTest extends TestCase
         $this->assertSame('permanent', $q['duration']);
         $this->assertStringEndsWith('/connections/services/reddit/oauth/callback', $q['redirect_uri']);
         Http::fake(['https://www.reddit.com/api/v1/access_token' => Http::response(['access_token' => 'rd-access', 'refresh_token' => 'rd-refresh', 'expires_in' => 3600]), 'https://oauth.reddit.com/*' => Http::response(['name' => 'me'])]);
-        $this->get('/connections/services/reddit/oauth/callback?code=c&state='.$q['state'])->assertRedirect('/connections/services');
+        $this->get('/connections/services/reddit/oauth/callback?code=c&state='.$q['state'])->assertRedirect('/connections/services/reddit/setup');
         Http::assertSent(fn (OutRequest $r) => str_ends_with($r->url(), '/access_token') && $r->hasHeader('Authorization', 'Basic '.base64_encode('rd-1:rd-secret')) && ! isset($r['client_secret']));
         $this->assertSame('oauth:reddit.alt', DB::table('user_secrets')->where('kind', 'oauth')->value('name'));
         $this->postJson('/connections/services/reddit.alt/run/me')->assertOk()->assertJsonPath('answer.name', 'me');

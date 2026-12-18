@@ -174,7 +174,8 @@ class SpacesController extends Controller
             'rows' => $this->accounts->rows($request->user(), $owner),
             'filter' => $filter,
             'is_owner' => $owner,
-            'addable' => AccountsAndKeys::addable(),
+            'addable' => AccountsAndKeys::addable($owner),
+            'groups' => \App\Services\Integrations\ConnectorTemplates::GROUPS,
         ]);
     }
 

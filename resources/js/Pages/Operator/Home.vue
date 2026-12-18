@@ -23,7 +23,7 @@
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import AboutSurface from '@/Components/Surface/AboutSurface.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -32,7 +32,6 @@ import DataTable from '@/Components/Ui/DataTable.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Stat from '@/Components/Ui/Stat.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
-import HostNav from '@/Components/Operator/HostNav.vue';
 import { HOST_PAGES } from '@/Components/Operator/hostNavigation.js';
 import { useI18n } from 'vue-i18n';
 
@@ -155,13 +154,12 @@ const scope = computed(() => data.value?.scope ?? null);
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="text('overview_title', 'Host overview')">
+    <NodeFrame :title="text('overview_title', 'Host overview')">
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
         <template #intro>
             {{ text('intro', 'Check this host’s readiness, manage its services, and connect it with other hosts.') }}
         </template>
-        <HostNav current="overview" />
 
         <Banner v-if="flash" tone="info">{{ flash }}</Banner>
 
@@ -382,7 +380,7 @@ const scope = computed(() => data.value?.scope ?? null);
                 {{ text('about_after', 'command prints, the same role and channel states the roles board acts on, and the same three consent meters that govern every capability grant and upgrade. Authority here always means a fact about a place — which node holds a jurisdiction\'s home copy — never a rank of node.') }}
             </p>
         </template>
-    </PageScaffold>
+    </NodeFrame>
 </template>
 
 <style scoped>

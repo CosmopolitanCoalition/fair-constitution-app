@@ -8,14 +8,13 @@ const localeFmt = useLocaleFormat();
 import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import HostNav from '@/Components/Operator/HostNav.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 
-/* This page uses the default frame. PageScaffold sets the tab title and the one page heading. */
+/* This page sits in the box page frame (Node/NodeFrame): it sets the tab title and the one page heading. */
 
 const { t } = useI18n();
 
@@ -120,13 +119,12 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
 </script>
 
 <template>
-    <PageScaffold :title="t('c_operator_pages.operations.h1', 'Host resources and services')">
+    <NodeFrame :title="t('c_operator_pages.operations.h1', 'Host resources and services')">
         <template #intro>
             {{ t('c_operator_pages.operations.subtitle', 'Review this host’s infrastructure and edit supported settings. Each setting shows whether it applies immediately, requires a service restart, or is managed elsewhere.') }}
         </template>
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
-        <HostNav current="operations" />
 
         <Banner v-if="flash" tone="info">{{ flash }}</Banner>
         <Banner v-if="tuningError" tone="emergency">{{ tuningError }}</Banner>
@@ -301,5 +299,5 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                 {{ t('c_operator_pages.operations.footer_before', 'Instant-tier knobs are edited in place (applied on the next request). Restart-tier LiveKit networking is applied via the host supervisor above. Secret rotation is intentionally not yet wired — it is gated on the credential-security pass; rotate via') }} <code data-no-i18n>matrix:setup</code> {{ t('c_operator_pages.operations.footer_after', 'for now.') }}
             </p>
         </template>
-    </PageScaffold>
+    </NodeFrame>
 </template>
