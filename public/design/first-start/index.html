@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en" data-device="monitor" data-mode="dark" data-scheme="standard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statecraft first start (design mockup)</title>
+<meta name="description" content="Clickable design mockup of the Statecraft first-start welcome. Not product code.">
+<style>
+/* ==========================================================================
+   Statecraft first start: a clickable design mockup. Static file, no network.
+   Token values copied from resources/css/cga/tokens.css and theme-light.css.
+   Reviewer: press R to show or hide the reviewer bar.
+   ========================================================================== */
+:root {
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif, 'Apple Color Emoji', 'Noto Color Emoji';
+  --font-display: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
+
+  --cc-purple-50:#f6eef6; --cc-purple-100:#ead6ea; --cc-purple-200:#d4aed4; --cc-purple-300:#b783b7;
+  --cc-purple-400:#945994; --cc-purple-500:#7a447a; --cc-purple-600:#643264; --cc-purple-700:#532953;
+  --cc-purple-800:#401f40; --cc-purple-900:#2d162d; --cc-purple-950:#1b0d1b;
+  --cc-gold-50:#fbf6ea; --cc-gold-100:#f6e9c7; --cc-gold-200:#eed28f; --cc-gold-300:#e4ba56;
+  --cc-gold-400:#dcab43; --cc-gold-500:#d69d36; --cc-gold-600:#b9842a; --cc-gold-700:#946622;
+  --cc-gold-800:#785020; --cc-gold-900:#63431f; --cc-gold-950:#3a2710;
+  --cc-gray-50:oklch(.985 .002 247.84); --cc-gray-100:oklch(.967 .003 264.54); --cc-gray-200:oklch(.928 .006 264.53);
+  --cc-gray-300:oklch(.872 .010 258.34); --cc-gray-400:oklch(.707 .022 261.33); --cc-gray-500:oklch(.551 .027 264.36);
+  --cc-gray-600:oklch(.446 .030 256.80); --cc-gray-700:oklch(.373 .034 259.73); --cc-gray-800:oklch(.278 .033 256.85);
+  --cc-gray-900:oklch(.210 .034 264.67); --cc-gray-950:oklch(.130 .028 261.69);
+  --cc-white:#ffffff; --cc-black:#000000;
+
+  /* Dark set (the bare root in tokens.css) */
+  --gov-bg:var(--cc-gray-950); --gov-surface:var(--cc-gray-900); --gov-surface-2:var(--cc-gray-950);
+  --gov-border:var(--cc-gray-800); --gov-border-strong:var(--cc-gray-700);
+  --gov-fg:var(--cc-white); --gov-fg-strong:var(--cc-gray-200);
+  --gov-fg-muted:color-mix(in oklch, var(--cc-gray-400) 85%, var(--cc-gray-300));
+  --gov-fg-subtle:color-mix(in oklch, var(--cc-gray-400) 80%, var(--cc-gray-500));
+  --gov-primary:var(--cc-purple-600); --gov-primary-hover:var(--cc-purple-500); --gov-primary-fg:var(--cc-white);
+  --gov-focus:var(--cc-gold-400); --gov-link:var(--cc-gold-300);
+  --gov-gold-fg:var(--cc-gold-300); --gov-gold:var(--cc-gold-400); --gov-gold-line:var(--cc-gold-600);
+  --gov-veil:var(--cc-white);
+  --status-success:#3fb27f; --status-warning:#e0a52e; --status-danger:#e5675f; --status-info:oklch(.707 .165 254.62);
+  --adm-0:#643264; --adm-1:#9a3492; --adm-2:#6b3fae; --adm-3:#3f5bc4; --adm-4:#2d7dba; --adm-5:#1f8a7a;
+  --orb-a:var(--cc-gold-300); --orb-b:var(--cc-purple-500); --orb-c:var(--cc-purple-800);
+  --aura-1:color-mix(in oklch, var(--cc-purple-600) 38%, transparent);
+  --aura-2:color-mix(in oklch, var(--cc-gold-500) 14%, transparent);
+
+  --text-xs:.75rem; --text-sm:.875rem; --text-base:1rem; --text-lg:1.125rem; --text-xl:1.25rem;
+  --text-2xl:1.5rem; --text-3xl:1.875rem; --text-4xl:2.25rem; --text-5xl:3rem; --text-6xl:3.75rem;
+  --tracking-tight:-0.02em; --tracking-caps:0.08em;
+  --radius-sm:.25rem; --radius-md:.375rem; --radius-lg:.5rem; --radius-xl:.75rem; --radius-full:9999px;
+  --shadow-md:0 4px 10px rgba(0,0,0,.35); --shadow-lg:0 14px 34px rgba(0,0,0,.45);
+  --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-5:1.25rem; --space-6:1.5rem;
+  --space-8:2rem; --space-10:2.5rem; --space-12:3rem;
+  --ease-out:cubic-bezier(0,0,.2,1); --dur:.18s;
+  --target:3rem; --base-px:16px; --text-scale:1; --cols:2;
+}
+/* Light set (theme-light.css values) */
+html[data-mode="light"] {
+  --gov-bg:oklch(.968 .007 325); --gov-surface:oklch(.993 .003 325); --gov-surface-2:oklch(.978 .006 325);
+  --gov-border:oklch(.875 .014 325); --gov-border-strong:oklch(.62 .025 325);
+  --gov-fg:oklch(.19 .035 325); --gov-fg-strong:oklch(.29 .035 325);
+  --gov-fg-muted:oklch(.40 .03 325); --gov-fg-subtle:oklch(.49 .028 325);
+  --gov-primary-hover:var(--cc-purple-700); --gov-focus:var(--cc-gold-700); --gov-link:var(--cc-gold-800);
+  --gov-gold-fg:var(--cc-gold-800); --gov-gold:var(--cc-gold-700); --gov-gold-line:var(--cc-gold-600);
+  --gov-veil:var(--cc-purple-950);
+  --status-success:#17744c; --status-warning:#8a5a00; --status-danger:#b3261e; --status-info:oklch(.488 .243 264.38);
+  --shadow-md:0 4px 10px rgba(45,22,45,.12); --shadow-lg:0 14px 34px rgba(45,22,45,.16);
+  --aura-1:color-mix(in oklch, var(--cc-purple-300) 30%, transparent);
+  --aura-2:color-mix(in oklch, var(--cc-gold-300) 22%, transparent);
+  color-scheme:light;
+}
+html { color-scheme:dark; }
+
+/* Color-blind-safe schemes. Each is derived from the product palette and the
+   Wong set the map viewers already use. Primary carries white text at 4.5:1 or
+   more; accent text keeps 4.5:1 or more on the page in both themes. Selection is
+   never shown by color alone: every chosen item also shows a check mark. */
+/* Blue and orange: safe for red-green color blindness (protan, deutan). */
+html[data-scheme="rg"] {
+  --gov-primary:#0072b2; --gov-primary-hover:#0a82c6;
+  --gov-gold:#e69f00; --gov-gold-fg:#f2b53a; --gov-focus:#f2b53a; --gov-gold-line:#c98a00;
+  --status-success:#56b4e9; --status-danger:#ff8f4d; --status-warning:#f0e442;
+  --orb-a:#f2b53a; --orb-b:#0072b2; --orb-c:#003c5e;
+  --aura-1:color-mix(in oklch, #0072b2 34%, transparent); --aura-2:color-mix(in oklch, #e69f00 14%, transparent);
+}
+html[data-mode="light"][data-scheme="rg"] {
+  --gov-primary:#005f94; --gov-primary-hover:#004b75;
+  --gov-gold:#9a5d00; --gov-gold-fg:#844f00; --gov-focus:#9a5d00; --gov-gold-line:#b06d00;
+  --status-success:#005f94; --status-danger:#a8420a; --status-warning:#6e5c00;
+  --aura-1:color-mix(in oklch, #56b4e9 26%, transparent); --aura-2:color-mix(in oklch, #e69f00 18%, transparent);
+}
+/* Magenta and teal: safe for blue-yellow color blindness (tritan). */
+html[data-scheme="tri"] {
+  --gov-primary:#9a3492; --gov-primary-hover:#ad42a4;
+  --gov-gold:#4fd1b8; --gov-gold-fg:#6fdcc6; --gov-focus:#6fdcc6; --gov-gold-line:#2aa38c;
+  --status-success:#4fd1b8; --status-danger:#ff7aa8; --status-warning:#f6f6f6;
+  --orb-a:#6fdcc6; --orb-b:#9a3492; --orb-c:#4a1546;
+  --aura-1:color-mix(in oklch, #9a3492 34%, transparent); --aura-2:color-mix(in oklch, #1f8a7a 18%, transparent);
+}
+html[data-mode="light"][data-scheme="tri"] {
+  --gov-primary:#8a2d83; --gov-primary-hover:#6f2369;
+  --gov-gold:#0f6e60; --gov-gold-fg:#0c5e52; --gov-focus:#0f6e60; --gov-gold-line:#1f8a7a;
+  --status-success:#0f6e60; --status-danger:#a3185a; --status-warning:#333;
+  --aura-1:color-mix(in oklch, #cc79a7 24%, transparent); --aura-2:color-mix(in oklch, #1f8a7a 16%, transparent);
+}
+/* Shades and shapes: for people who see little or no color. */
+html[data-scheme="mono"] {
+  --gov-primary:#e9e9ec; --gov-primary-hover:#ffffff; --gov-primary-fg:#111114;
+  --gov-gold:#ffffff; --gov-gold-fg:#ffffff; --gov-focus:#ffffff; --gov-gold-line:#bdbdc4;
+  --status-success:#ffffff; --status-danger:#ffffff; --status-warning:#ffffff;
+  --orb-a:#ffffff; --orb-b:#8a8a94; --orb-c:#2a2a30;
+  --aura-1:rgba(255,255,255,.06); --aura-2:rgba(255,255,255,.03);
+  --adm-0:#9a9aa3; --adm-1:#8c8c95; --adm-2:#7e7e87; --adm-3:#707079; --adm-4:#62626b; --adm-5:#54545d;
+}
+html[data-mode="light"][data-scheme="mono"] {
+  --gov-primary:#1c1c20; --gov-primary-hover:#000000; --gov-primary-fg:#ffffff;
+  --gov-gold:#000000; --gov-gold-fg:#000000; --gov-focus:#000000; --gov-gold-line:#444;
+  --status-success:#000; --status-danger:#000; --status-warning:#000;
+  --aura-1:rgba(0,0,0,.04); --aura-2:rgba(0,0,0,.02);
+}
+/* High contrast: plain ground, full-strength text, strong edges. */
+html[data-contrast="high"] {
+  --gov-bg:#000; --gov-surface:#000; --gov-surface-2:#000;
+  --gov-border:#d9d9de; --gov-border-strong:#ffffff;
+  --gov-fg-muted:#ffffff; --gov-fg-subtle:#e6e6ea; --gov-fg-strong:#fff;
+  --aura-1:transparent; --aura-2:transparent;
+}
+html[data-mode="light"][data-contrast="high"] {
+  --gov-bg:#fff; --gov-surface:#fff; --gov-surface-2:#fff;
+  --gov-border:#2a2a2a; --gov-border-strong:#000;
+  --gov-fg:#000; --gov-fg-muted:#111; --gov-fg-subtle:#222; --gov-fg-strong:#000;
+}
+
+/* Screen classes. The root text size sets every rem size. */
+html[data-device="small"]   { --base-px:17px; --target:3.5rem; }
+html[data-device="monitor"] { --base-px:16px; --target:3rem; }
+html[data-device="tv"]      { --base-px:24px; --target:3.25rem; }
+
+*, *::before, *::after { box-sizing:border-box; }
+html { height:100%; font-size:calc(var(--base-px) * var(--text-scale)); background:var(--gov-bg); color:var(--gov-fg); font-family:var(--font-sans); }
+body { margin:0; height:100%; overflow:hidden; line-height:1.55; -webkit-font-smoothing:antialiased; background:var(--gov-bg); }
+body.framed { background:#0b0b0e repeating-linear-gradient(45deg, #121216 0 12px, #0b0b0e 12px 24px); }
+button, input, select { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid var(--gov-focus); outline-offset:3px; }
+html[data-device="tv"] :focus-visible { outline-width:5px; outline-offset:5px; box-shadow:0 0 0 .6rem color-mix(in oklch, var(--gov-focus) 22%, transparent); }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.ic { width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+/* ------------------------------------------------------------------ APP GRID */
+#app {
+  position:relative; width:100%; height:100%; overflow:hidden; background:var(--gov-bg);
+  display:grid;
+  grid-template-areas:"top top" "asst stage" "asst nav";
+  grid-template-columns:minmax(18rem, 34%) 1fr;
+  grid-template-rows:auto 1fr auto;
+}
+#app.framed { position:absolute; left:50%; top:50%; transform-origin:center; box-shadow:0 30px 80px rgba(0,0,0,.6); border-radius:6px; }
+.aura { position:absolute; inset:-20%; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(40% 45% at 22% 30%, var(--aura-1), transparent 70%),
+    radial-gradient(35% 40% at 78% 72%, var(--aura-2), transparent 70%);
+  animation:drift 38s ease-in-out infinite alternate; }
+@keyframes drift { to { transform:translate3d(4%, -3%, 0) rotate(6deg); } }
+#app > :not(.aura) { position:relative; z-index:1; }
+
+/* Top bar */
+.top { grid-area:top; display:flex; align-items:center; gap:var(--space-6); padding:var(--space-3) var(--space-6); border-bottom:1px solid var(--gov-border); }
+.brand { display:flex; align-items:center; gap:var(--space-2); font-family:var(--font-display); font-size:var(--text-xl); letter-spacing:.01em; white-space:nowrap; }
+.brand svg { width:1.6em; height:1.6em; }
+.prog { flex:1; display:flex; align-items:center; gap:var(--space-3); min-width:0; color:var(--gov-fg-muted); font-size:var(--text-sm); }
+.prog-bar { flex:1; max-width:22rem; height:.3rem; border-radius:var(--radius-full); background:var(--gov-border); overflow:hidden; }
+.prog-bar span { display:block; height:100%; width:0; background:var(--gov-gold); border-radius:inherit; transition:width .5s var(--ease-out); }
+.prog-ch { white-space:nowrap; }
+.vbtn { display:inline-flex; align-items:center; gap:var(--space-2); min-height:calc(var(--target) * .8); padding:0 var(--space-4); border-radius:var(--radius-full); border:1.5px solid var(--gov-border-strong); background:transparent; cursor:pointer; font-size:var(--text-sm); font-weight:600; }
+.vbtn[aria-checked="true"] { border-color:var(--gov-gold); color:var(--gov-gold-fg); }
+
+/* Assistant */
+.asst { grid-area:asst; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-6);
+  padding:var(--space-8); text-align:center; border-inline-end:1px solid var(--gov-border);
+  background:color-mix(in oklch, var(--gov-surface) 45%, transparent); }
+.orb { width:10rem; height:10rem; flex:none; }
+.orb svg { width:100%; height:100%; overflow:visible; }
+.orb .ring { fill:none; stroke:var(--gov-gold); stroke-width:1.2; opacity:0; transform-box:fill-box; transform-origin:center; }
+.orb .core { transform-box:fill-box; transform-origin:center; animation:breathe 5s ease-in-out infinite; }
+.orb .halo { fill:none; stroke:var(--orb-a); stroke-opacity:.35; stroke-width:.8; stroke-dasharray:2 5; transform-box:fill-box; transform-origin:center; animation:spin 30s linear infinite; }
+@keyframes breathe { 50% { transform:scale(1.045); } }
+@keyframes spin { to { transform:rotate(360deg); } }
+.orb[data-state="speaking"] .core { animation:talk .9s ease-in-out infinite; }
+.orb[data-state="speaking"] .ring { animation:ripple 2.4s ease-out infinite; }
+.orb[data-state="speaking"] .ring.r2 { animation-delay:.8s; }
+.orb[data-state="speaking"] .ring.r3 { animation-delay:1.6s; }
+.orb[data-state="busy"] .halo { animation-duration:3s; stroke-opacity:.8; stroke-width:1.6; }
+@keyframes talk { 30% { transform:scale(1.07); } 60% { transform:scale(.98); } }
+@keyframes ripple { 0% { opacity:.7; transform:scale(.8); } 100% { opacity:0; transform:scale(1.5); } }
+.cap-who { margin:0; font-size:var(--text-xs); font-weight:600; letter-spacing:var(--tracking-caps); text-transform:uppercase; color:var(--gov-gold-fg); }
+.cap { margin:0; font-family:var(--font-display); font-size:var(--text-2xl); line-height:1.3; max-width:22ch; color:var(--gov-fg); min-height:2.6em; }
+.cap.off { visibility:hidden; }
+.cap-txt { display:inline; }
+.cap-txt.fresh { animation:capin .5s var(--ease-out); }
+@keyframes capin { from { opacity:0; transform:translateY(.4em); } }
+
+/* Stage */
+.stage-wrap { grid-area:stage; position:relative; min-height:0; }
+.stage { position:absolute; inset:0; overflow:auto; padding:var(--space-8) var(--space-10); display:flex; flex-direction:column; justify-content:safe center; }
+.screen { width:100%; max-width:46rem; margin-inline:auto; }
+.screen.in-next { animation:innext .45s var(--ease-out); }
+.screen.in-back { animation:inback .45s var(--ease-out); }
+@keyframes innext { from { opacity:0; transform:translateX(2.5rem); } }
+@keyframes inback { from { opacity:0; transform:translateX(-2.5rem); } }
+.eyebrow { margin:0 0 var(--space-2); font-size:var(--text-xs); font-weight:600; letter-spacing:var(--tracking-caps); text-transform:uppercase; color:var(--gov-gold-fg); }
+h1 { margin:0; font-size:var(--text-4xl); line-height:1.15; font-weight:700; letter-spacing:var(--tracking-tight); }
+h1:focus { outline:none; }
+h1:focus-visible { outline:3px solid var(--gov-focus); outline-offset:6px; border-radius:4px; }
+.lede { margin:var(--space-3) 0 0; font-size:var(--text-lg); color:var(--gov-fg-muted); max-width:38rem; }
+h2 { margin:var(--space-8) 0 var(--space-3); font-size:var(--text-lg); font-weight:600; }
+.note { margin:var(--space-5) 0 0; font-size:var(--text-sm); color:var(--gov-fg-muted); display:flex; gap:var(--space-2); align-items:flex-start; }
+.note .ic { color:var(--gov-gold-fg); margin-top:.15em; }
+
+/* Options */
+.opts { display:grid; gap:var(--space-3); grid-template-columns:repeat(var(--cols), minmax(0,1fr)); margin:var(--space-6) 0 0; }
+.opts.one { --cols:1; }
+.opts.three { --cols:3; }
+.opt, .sw { position:relative; display:flex; align-items:center; gap:var(--space-4); width:100%; min-height:var(--target);
+  padding:var(--space-4) var(--space-5); text-align:start; color:var(--gov-fg); background:var(--gov-surface);
+  border:2px solid var(--gov-border); border-radius:var(--radius-xl); cursor:pointer;
+  transition:border-color var(--dur), background-color var(--dur), transform var(--dur); }
+.opt[aria-checked="true"] { border-color:var(--gov-primary); background:color-mix(in oklch, var(--gov-primary) 20%, var(--gov-surface)); }
+html[data-scheme="mono"] .opt[aria-checked="true"] { border-width:3px; }
+.opt-ic { width:2.75em; height:2.75em; border-radius:var(--radius-lg); display:grid; place-items:center; flex:none;
+  background:color-mix(in oklch, var(--gov-gold) 14%, transparent); color:var(--gov-gold-fg); }
+.opt-ic .ic { width:1.5em; height:1.5em; }
+.opt-tx { flex:1; min-width:0; }
+.opt-t { display:block; font-weight:600; font-size:var(--text-lg); line-height:1.3; }
+.opt-d { display:block; margin-top:.15em; font-size:var(--text-sm); color:var(--gov-fg-muted); }
+.opt-check { width:1.7em; height:1.7em; flex:none; border-radius:50%; border:2px solid var(--gov-border-strong); display:grid; place-items:center; }
+.opt[role="checkbox"] .opt-check { border-radius:.45em; }
+.opt-check .ic { width:1.1em; height:1.1em; stroke-width:2.6; opacity:0; }
+.opt[aria-checked="true"] .opt-check { background:var(--gov-primary); border-color:var(--gov-primary); color:var(--gov-primary-fg); }
+.opt[aria-checked="true"] .opt-check .ic { opacity:1; }
+.opt.compact { padding:var(--space-3) var(--space-4); justify-content:center; }
+.opt.compact .opt-t { font-size:var(--text-base); }
+.tag { display:inline-block; margin-inline-start:.4em; padding:.05em .55em; border-radius:var(--radius-full); font-size:var(--text-xs); font-weight:600; vertical-align:.15em;
+  border:1.5px solid var(--gov-gold-line); color:var(--gov-gold-fg); }
+.tag.planned { border-style:dashed; }
+.planned-only { }
+html.no-pm .tag.planned, html.no-pm .planned-only { display:none; }
+.sws { display:flex; gap:.3em; }
+.sws i { width:.95em; height:2.2em; border-radius:var(--radius-full); display:block; border:1px solid rgba(127,127,127,.4); }
+.aa { width:2.75em; height:2.75em; display:grid; place-items:center; flex:none; font-family:var(--font-display); color:var(--gov-gold-fg); line-height:1; }
+
+/* Switch */
+.sw { margin-top:var(--space-3); }
+.sw-state { font-size:var(--text-sm); font-weight:600; color:var(--gov-fg-muted); min-width:2.2em; text-align:end; }
+.sw-track { width:3.4em; height:1.9em; border-radius:var(--radius-full); background:var(--gov-border-strong); position:relative; flex:none; transition:background-color var(--dur); }
+.sw-track::after { content:''; position:absolute; top:.22em; left:.22em; width:1.46em; height:1.46em; border-radius:50%; background:var(--gov-fg); transition:transform var(--dur) var(--ease-out); }
+.sw[aria-checked="true"] .sw-track { background:var(--gov-primary); }
+.sw[aria-checked="true"] .sw-track::after { transform:translateX(1.5em); background:var(--gov-primary-fg); }
+.sw[aria-checked="true"] .sw-state { color:var(--gov-fg); }
+
+/* Buttons */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:.5em; min-height:var(--target); min-width:var(--target);
+  padding:0 1.5em; border-radius:var(--radius-full); font-weight:600; font-size:var(--text-lg); border:2px solid transparent; cursor:pointer; white-space:nowrap; }
+.btn-primary { background:var(--gov-primary); color:var(--gov-primary-fg); }
+.btn-primary[aria-disabled="true"] { background:color-mix(in oklch, var(--gov-primary) 30%, var(--gov-surface)); color:var(--gov-fg-muted); cursor:not-allowed; }
+.btn-ghost { background:transparent; color:var(--gov-fg); border-color:var(--gov-border-strong); }
+.btn-text { background:transparent; color:var(--gov-fg-muted); padding-inline:1em; text-decoration:underline; text-underline-offset:.25em; }
+.btn-sm { min-height:calc(var(--target) * .85); font-size:var(--text-base); padding:0 1.1em; }
+html[data-device="monitor"] .btn-primary:not([aria-disabled="true"]):hover { background:var(--gov-primary-hover); }
+html[data-device="monitor"] .btn-ghost:hover { background:color-mix(in oklch, var(--gov-veil) 6%, transparent); }
+html[data-device="monitor"] .btn-text:hover { color:var(--gov-fg); }
+html[data-device="monitor"] .opt:hover, html[data-device="monitor"] .sw:hover { border-color:var(--gov-border-strong); background:color-mix(in oklch, var(--gov-veil) 4%, var(--gov-surface)); }
+html[data-device="monitor"] .opt[aria-checked="true"]:hover { border-color:var(--gov-primary-hover); background:color-mix(in oklch, var(--gov-primary) 24%, var(--gov-surface)); }
+.row { display:flex; flex-wrap:wrap; gap:var(--space-3); align-items:center; margin-top:var(--space-5); }
+
+/* Nav */
+.nav { grid-area:nav; display:flex; align-items:center; gap:var(--space-3); padding:var(--space-4) var(--space-10); border-top:1px solid var(--gov-border); }
+.nav .spacer { flex:1; }
+
+/* Fields */
+.field { display:block; margin-top:var(--space-5); }
+.field > span { display:block; font-weight:600; margin-bottom:var(--space-2); }
+.field small { display:block; color:var(--gov-fg-muted); margin-top:var(--space-2); font-size:var(--text-sm); }
+.inp { width:100%; min-height:var(--target); padding:0 var(--space-4); border-radius:var(--radius-lg); border:2px solid var(--gov-border-strong);
+  background:var(--gov-surface-2); color:var(--gov-fg); font-size:var(--text-lg); }
+.inp:focus-visible { outline-offset:2px; }
+.inp.big { font-size:var(--text-2xl); min-height:calc(var(--target) * 1.3); }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-4); }
+.grid3 { display:grid; grid-template-columns:1.2fr 1.4fr 1fr auto; gap:var(--space-3); align-items:end; }
+.grid3 .field { margin-top:0; }
+
+/* Status lines, panels */
+.panel { margin-top:var(--space-5); padding:var(--space-5); border-radius:var(--radius-xl); background:var(--gov-surface); border:1px solid var(--gov-border); }
+.status { display:flex; gap:var(--space-3); align-items:center; margin:var(--space-2) 0; }
+.status .ic { color:var(--gov-gold-fg); }
+.status.ok .ic { color:var(--status-success); }
+.spin { width:1.3em; height:1.3em; border-radius:50%; border:3px solid var(--gov-border-strong); border-top-color:var(--gov-gold); animation:spin 1s linear infinite; flex:none; }
+.checks { list-style:none; padding:0; margin:var(--space-6) 0 0; display:grid; gap:var(--space-3); }
+.checks li { display:flex; gap:var(--space-3); align-items:flex-start; padding:var(--space-3) var(--space-4); background:var(--gov-surface); border:1px solid var(--gov-border); border-radius:var(--radius-lg); }
+.checks .ic { color:var(--status-success); margin-top:.2em; }
+.checks b { display:block; }
+.checks small { color:var(--gov-fg-muted); font-size:var(--text-sm); }
+dl.details { display:grid; grid-template-columns:auto 1fr; gap:var(--space-2) var(--space-5); margin:var(--space-4) 0 0; font-size:var(--text-sm); }
+dl.details dt { color:var(--gov-fg-muted); }
+dl.details dd { margin:0; font-family:ui-monospace, Menlo, Consolas, monospace; }
+ol.steps { margin:var(--space-3) 0 0; padding-inline-start:1.4em; display:grid; gap:var(--space-2); }
+
+/* Breadcrumb of places */
+.loc { margin-top:var(--space-6); }
+.loc-head { display:flex; align-items:center; gap:var(--space-3); margin-bottom:var(--space-3); }
+.loc-head h2 { margin:0; }
+.loc-head .spacer { flex:1; }
+.crumbs { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
+.crumb { display:flex; flex-direction:column; padding:.45em .85em .5em; border-radius:var(--radius-lg); line-height:1.25;
+  background:color-mix(in oklch, var(--c) 18%, var(--gov-surface)); border:1px solid color-mix(in oklch, var(--c) 50%, transparent); border-inline-start:4px solid var(--c); }
+.crumb b { font-weight:600; }
+.crumb small { font-size:var(--text-xs); color:var(--gov-fg-muted); letter-spacing:var(--tracking-caps); text-transform:uppercase; }
+.sep { color:var(--gov-fg-subtle); display:flex; }
+
+/* People chips */
+.chips { list-style:none; margin:var(--space-5) 0 0; padding:0; display:flex; flex-wrap:wrap; gap:var(--space-2); }
+.chip { display:flex; align-items:center; gap:var(--space-2); padding:.3em .4em .3em .9em; border-radius:var(--radius-full); background:var(--gov-surface); border:1px solid var(--gov-border-strong); }
+.chip small { color:var(--gov-fg-muted); }
+.chip button { width:2.2em; height:2.2em; border-radius:50%; border:0; background:transparent; cursor:pointer; display:grid; place-items:center; }
+
+/* Welcome hero */
+#app.hero { grid-template-areas:"top" "asst" "stage" "nav"; grid-template-columns:1fr; grid-template-rows:auto auto 1fr auto; }
+#app.hero .asst { border:0; background:none; padding:var(--space-8) var(--space-6) 0; }
+#app.hero .orb { width:13rem; height:13rem; }
+#app.hero .cap { max-width:34ch; }
+#app.hero .stage { justify-content:flex-start; padding-top:var(--space-4); }
+#app.hero .screen { text-align:center; }
+#app.hero .nav { justify-content:center; border:0; }
+#app.hero .nav .spacer { display:none; }
+.hello { position:relative; height:1.3em; margin:0 0 var(--space-2); font-family:var(--font-display); font-size:var(--text-5xl); color:var(--gov-gold-fg); }
+.hello span { position:absolute; inset:0; opacity:0; animation:hello 18s infinite; animation-delay:calc(var(--i) * 3s); }
+@keyframes hello { 0% { opacity:0; transform:translateY(.25em); } 3%,14% { opacity:1; transform:none; } 17%,100% { opacity:0; transform:translateY(-.25em); } }
+.hero-h { font-size:var(--text-3xl); font-weight:600; }
+
+/* Tap to begin */
+#tap { position:absolute; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-6); text-align:center;
+  background:radial-gradient(60% 60% at 50% 40%, color-mix(in oklch, var(--gov-primary) 45%, var(--gov-bg)), var(--gov-bg)); cursor:pointer; }
+#tap[hidden] { display:none; }
+#tap .emblem { width:8rem; height:8rem; animation:breathe 5s ease-in-out infinite; }
+#tap .word { margin:0; font-family:var(--font-display); font-size:var(--text-6xl); line-height:1; }
+#tap .btn { font-size:var(--text-xl); padding:0 2.2em; min-height:calc(var(--target) * 1.2); }
+#tap p.small { margin:0; color:var(--gov-fg-muted); font-size:var(--text-sm); }
+
+/* Planned mark */
+.pm { position:absolute; top:var(--space-3); inset-inline-end:var(--space-4); z-index:3; display:flex; flex-direction:column; align-items:flex-end; gap:var(--space-2); max-width:20rem; }
+.pm button { padding:.25em .8em; border-radius:var(--radius-full); border:1.5px dashed var(--gov-gold-line); background:var(--gov-surface); color:var(--gov-gold-fg);
+  font-size:var(--text-xs); font-weight:600; letter-spacing:var(--tracking-caps); text-transform:uppercase; cursor:pointer; }
+.pm p { margin:0; padding:var(--space-3); border-radius:var(--radius-lg); background:var(--gov-surface); border:1px solid var(--gov-border-strong); font-size:var(--text-sm); color:var(--gov-fg-muted); box-shadow:var(--shadow-md); }
+html.no-pm .pm { display:none; }
+
+/* Home preview */
+.home { margin-top:var(--space-6); border:1px solid var(--gov-border-strong); border-radius:var(--radius-xl); overflow:hidden; background:var(--gov-bg); box-shadow:var(--shadow-lg); }
+.home-top { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-3) var(--space-5); background:var(--gov-surface); border-bottom:1px solid var(--gov-border); }
+.home-top b { font-family:var(--font-display); font-size:var(--text-xl); font-weight:400; }
+.home-top small { color:var(--gov-fg-muted); margin-inline-start:auto; font-size:var(--text-sm); }
+.tiles { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:var(--space-3); padding:var(--space-4); }
+.tile { padding:var(--space-4); border-radius:var(--radius-lg); background:var(--gov-surface); border:1px solid var(--gov-border); }
+.tile .ic { color:var(--gov-gold-fg); width:1.6em; height:1.6em; }
+.tile b { display:block; margin-top:var(--space-2); }
+.tile small { color:var(--gov-fg-muted); font-size:var(--text-sm); }
+
+/* ------------------------------------------------- SMALL TOUCH (1024 x 600)
+   Short and wide: a narrow assistant column, tight bars, big targets, no hover. */
+html[data-device="small"] #app { grid-template-columns:15rem 1fr; }
+html[data-device="small"] .top { padding:var(--space-2) var(--space-4); gap:var(--space-4); }
+html[data-device="small"] .brand span { display:none; }
+html[data-device="small"] .asst { padding:var(--space-4); gap:var(--space-3); justify-content:flex-start; padding-top:var(--space-8); }
+html[data-device="small"] .orb { width:5.5rem; height:5.5rem; }
+html[data-device="small"] .cap { font-size:var(--text-xl); }
+html[data-device="small"] .stage { padding:var(--space-5) var(--space-6); justify-content:flex-start; }
+html[data-device="small"] h1 { font-size:var(--text-3xl); }
+html[data-device="small"] .lede { font-size:var(--text-base); margin-top:var(--space-2); }
+html[data-device="small"] .opts { margin-top:var(--space-4); }
+html[data-device="small"] .opt { padding:var(--space-3) var(--space-4); }
+html[data-device="small"] .opt-ic { width:2.4em; height:2.4em; }
+html[data-device="small"] .nav { padding:var(--space-2) var(--space-6); }
+html[data-device="small"] .btn { min-width:8rem; }
+html[data-device="small"] #app.hero { grid-template-columns:1fr; }
+html[data-device="small"] #app.hero .orb { width:7rem; height:7rem; }
+html[data-device="small"] #app.hero .asst { padding-top:var(--space-4); }
+html[data-device="small"] .hello { font-size:var(--text-4xl); }
+html[data-device="small"] .tiles { grid-template-columns:repeat(2, minmax(0,1fr)); }
+@media (max-aspect-ratio: 1/1) {
+  html[data-device="small"] #app:not(.framed) { grid-template-areas:"top" "asst" "stage" "nav"; grid-template-columns:1fr; grid-template-rows:auto auto 1fr auto; }
+  html[data-device="small"] #app:not(.framed) .asst { flex-direction:row; text-align:start; padding:var(--space-3) var(--space-4); border:0; border-bottom:1px solid var(--gov-border); }
+  html[data-device="small"] #app:not(.framed) .orb { width:3.5rem; height:3.5rem; }
+  html[data-device="small"] #app:not(.framed) .cap { font-size:var(--text-lg); min-height:0; max-width:none; }
+  html[data-device="small"] #app:not(.framed) .cap-who { display:none; }
+  html[data-device="small"] #app:not(.framed) .opts { --cols:1; }
+}
+
+/* ------------------------------------------------------- TV (three metres)
+   Arrow keys and Enter. Big type, strong focus, few items, the assistant large. */
+html[data-device="tv"] #app { grid-template-columns:30% 1fr; }
+html[data-device="tv"] #app.hero { grid-template-columns:1fr; }
+html[data-device="tv"] .top { padding:var(--space-3) var(--space-8); }
+html[data-device="tv"] .prog-bar { height:.4rem; }
+html[data-device="tv"] .orb { width:9rem; height:9rem; }
+html[data-device="tv"] .cap { font-size:var(--text-2xl); max-width:18ch; }
+html[data-device="tv"] .stage { padding:var(--space-6) var(--space-10); }
+html[data-device="tv"] .screen { max-width:52rem; }
+html[data-device="tv"] .lede { font-size:var(--text-xl); }
+html[data-device="tv"] .opt-d { font-size:var(--text-base); }
+html[data-device="tv"] .opt:focus-visible, html[data-device="tv"] .sw:focus-visible { transform:scale(1.03); border-color:var(--gov-focus); }
+html[data-device="tv"] .btn:focus-visible { transform:scale(1.05); }
+html[data-device="tv"] .nav { padding:var(--space-3) var(--space-10); }
+html[data-device="tv"] .hint-tv { display:flex; }
+.hint-tv { display:none; align-items:center; gap:var(--space-2); color:var(--gov-fg-muted); font-size:var(--text-sm); }
+html[data-device="tv"] .vbtn { font-size:var(--text-sm); }
+html[data-device="tv"] .tiles { grid-template-columns:repeat(3, minmax(0,1fr)); }
+
+/* Reviewer bar (fixed px: it does not scale with the screen class) */
+#rv { position:fixed; top:8px; right:8px; z-index:100; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; max-width:640px;
+  padding:8px 10px; border-radius:8px; background:rgba(20,20,26,.94); color:#f1f1f4; border:1px solid #3a3a46; font:12px/1.3 system-ui, sans-serif; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+#rv[hidden] { display:none; }
+#rv b { color:#e4ba56; font-weight:600; }
+#rv label { display:flex; gap:4px; align-items:center; }
+#rv select, #rv button { font:12px system-ui, sans-serif; background:#2a2a34; color:#f1f1f4; border:1px solid #555; border-radius:4px; padding:3px 6px; }
+#rv button { cursor:pointer; }
+#rv :focus-visible { outline:2px solid #e4ba56; outline-offset:1px; box-shadow:none; }
+#rv .k { opacity:.75; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+  .hello span { display:none; }
+  .hello span:first-child { display:block; position:static; opacity:1; }
+}
+</style>
+</head>
+<body>
+
+<div id="app" aria-label="Statecraft setup">
+  <div class="aura" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="var(--gov-primary)"/><circle cx="24" cy="24" r="21" fill="none" stroke="var(--gov-gold)" stroke-width="2.5"/><path d="M11 24h26M24 11c6 6 6 20 0 26M24 11c-6 6-6 20 0 26" fill="none" stroke="var(--gov-primary-fg)" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Statecraft</span>
+    </div>
+    <div class="prog">
+      <div class="prog-bar" id="progbar" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+      <span class="prog-ch" id="progch"></span>
+    </div>
+    <button type="button" class="vbtn" id="vbtn" role="switch" aria-checked="true" data-act="voice" data-k="voice"></button>
+  </header>
+
+  <aside class="asst" aria-label="Your assistant">
+    <div class="orb" id="orb" data-state="idle" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <defs>
+          <radialGradient id="og" cx="38%" cy="32%" r="75%">
+            <stop offset="0" style="stop-color:var(--orb-a)"/>
+            <stop offset=".45" style="stop-color:var(--orb-b)"/>
+            <stop offset="1" style="stop-color:var(--orb-c)"/>
+          </radialGradient>
+        </defs>
+        <circle class="halo" cx="60" cy="60" r="52"/>
+        <circle class="ring r1" cx="60" cy="60" r="38"/>
+        <circle class="ring r2" cx="60" cy="60" r="38"/>
+        <circle class="ring r3" cx="60" cy="60" r="38"/>
+        <circle class="core" cx="60" cy="60" r="36" fill="url(#og)"/>
+        <ellipse cx="48" cy="44" rx="11" ry="6" fill="#fff" opacity=".22" transform="rotate(-30 48 44)"/>
+      </svg>
+    </div>
+    <p class="cap-who">Assistant</p>
+    <p class="cap" id="cap" aria-live="polite"><span class="cap-txt" id="captxt"></span></p>
+  </aside>
+
+  <div class="stage-wrap">
+    <main class="stage" id="stage"></main>
+    <div class="pm" id="pm"></div>
+  </div>
+
+  <footer class="nav" id="nav">
+    <button type="button" class="btn btn-ghost" id="bBack" data-act="back" data-k="nav-back"></button>
+    <span class="hint-tv" aria-hidden="true">Arrows move. OK chooses.</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-text" id="bSkip" data-act="skip" data-k="nav-skip">Skip for now</button>
+    <button type="button" class="btn btn-primary" id="bNext" data-act="next" data-k="nav-next"></button>
+  </footer>
+
+  <div id="tap" role="dialog" aria-modal="true" aria-labelledby="tapword">
+    <svg class="emblem" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="var(--gov-primary)"/><circle cx="24" cy="24" r="21" fill="none" stroke="var(--gov-gold)" stroke-width="2"/><path d="M11 24h26M24 11c6 6 6 20 0 26M24 11c-6 6-6 20 0 26" fill="none" stroke="var(--gov-primary-fg)" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <p class="word" id="tapword">Statecraft</p>
+    <button type="button" class="btn btn-primary" id="tapbtn">Tap to begin</button>
+    <p class="small">Or press OK. Sound and a voice will start.</p>
+  </div>
+</div>
+
+<aside id="rv" aria-label="Reviewer tools">
+  <b>Reviewer</b>
+  <label>Screen <select id="rvDev"><option value="auto">Auto</option><option value="small">Small touch 1024x600</option><option value="monitor">Monitor 1920x1080</option><option value="tv">TV 1920x1080</option></select></label>
+  <label><input type="checkbox" id="rvFit" checked> Show at device size</label>
+  <label>Jump <select id="rvJump"></select></label>
+  <label><input type="checkbox" id="rvPm" checked> Planned marks</label>
+  <button type="button" id="rvReset">Reset</button>
+  <span class="k">R hides this bar. Arrows and Enter drive the flow. Esc goes back.</span>
+</aside>
+
+<script>
+(function () {
+'use strict';
+
+/* ------------------------------------------------------------------ helpers */
+var root = document.documentElement;
+var app = document.getElementById('app');
+var stage = document.getElementById('stage');
+var RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+var LIGHTQ = window.matchMedia('(prefers-color-scheme: light)');
+function $(s, r) { return (r || document).querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+var ICON = {
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  device: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  contrast: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  speaker: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 5M22 9l-5 5"/>',
+  captions: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/>',
+  music: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  group: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A5 5 0 0 1 21 19"/>',
+  store: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-5.3 2 3 3 0 0 1-5.4 0A3 3 0 0 1 4 11z"/><path d="M5.5 13.5V20h13v-6.5"/>',
+  swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+  hall: '<path d="M3 9l9-5 9 5"/><path d="M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>',
+  server: '<rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  target: '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  box: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  join: '<circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M10 12h4"/>',
+  restore: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
+  web: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9 6.5h.01"/>',
+  door: '<path d="M6 21V4h10v17M4 21h16"/><path d="M13 12h.01"/>',
+  tunnel: '<path d="M3 20v-6a9 9 0 0 1 18 0v6"/><path d="M7 20v-6a5 5 0 0 1 10 0v6M3 20h18"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  person: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  router: '<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M11 16.5h.01M8 13l-2-6M16 13l2-6"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
+  pie: '<path d="M12 3v9l7.8 4.5A9 9 0 1 1 12 3z"/><path d="M15 3.5A9 9 0 0 1 20.5 11H15z"/>',
+  board: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20l4-4 4 4"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  wave: '<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4M21 12h0"/>'
+};
+function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICON[n] || '') + '</svg>'; }
+
+/* -------------------------------------------------------------- sample data
+   All people and places are invented. */
+var LANGS = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['pt', 'Português'], ['ar', 'العربية'],
+  ['zh', '中文'], ['hi', 'हिन्दी'], ['sw', 'Kiswahili'], ['pl', 'Polski'], ['ja', '日本語'], ['tr', 'Türkçe']];
+var CHAINS = [
+  [['Willow Bend', 'Neighborhood'], ['Marrowford', 'Town'], ['Ashcombe County', 'County'], ['Lareth', 'Province'], ['Velmora', 'Country'], ['Earth', 'Planet']],
+  [['Harbor Row', 'Neighborhood'], ['Port Selden', 'City'], ['Coastmere District', 'District'], ['Lareth', 'Province'], ['Velmora', 'Country'], ['Earth', 'Planet']],
+  [['Old Mill Quarter', 'Neighborhood'], ['Brindle Falls', 'Town'], ['Fenwick County', 'County'], ['Norvale', 'Province'], ['Velmora', 'Country'], ['Earth', 'Planet']]
+];
+var USES = [
+  { id: 'assistant', icon: 'sparkle', t: 'A personal assistant', d: 'Your day, reminders, answers.' },
+  { id: 'household', icon: 'home', t: 'Manage my household', d: 'Lists, chores and calendars for the family.' },
+  { id: 'org', icon: 'group', t: 'Run my organization', d: 'A club, a team or a group.' },
+  { id: 'business', icon: 'store', t: 'Set up my business with a website', d: 'A shop front people can visit.' },
+  { id: 'trade', icon: 'swap', t: 'Buy and sell goods', d: 'Trade with people near you.' },
+  { id: 'community', icon: 'hall', t: 'Take part in my community', d: 'Meetings, votes and local news.' },
+  { id: 'host', icon: 'server', t: 'Host services for my community', d: 'Let this box help others too.' }
+];
+var SCHEMES = [
+  { id: 'standard', t: 'Standard', d: 'Purple and gold.', sw: ['#643264', '#d69d36', '#3fb27f'] },
+  { id: 'rg', t: 'Blue and orange', d: 'Helps when red and green look alike.', sw: ['#0072b2', '#e69f00', '#56b4e9'] },
+  { id: 'tri', t: 'Magenta and teal', d: 'Helps when blue and yellow look alike.', sw: ['#9a3492', '#4fd1b8', '#ff7aa8'] },
+  { id: 'mono', t: 'Shades and shapes', d: 'For little or no color. Shapes carry the meaning.', sw: ['#1c1c20', '#8a8a94', '#e9e9ec'] }
+];
+var SIZES = [[1, 'Standard'], [1.15, 'Larger'], [1.3, 'Large'], [1.5, 'Largest']];
+var BOXES = [
+  { id: 'b1', name: 'Living room box', who: 'The Okafor household', approver: 'Ada' },
+  { id: 'b2', name: 'Study box', who: 'The Okafor household', approver: 'Ada' }
+];
+var BACKUPS = [
+  { id: 'k1', name: 'Home box at Willow Bend', when: 'Saved 3 days ago', d: 'People, lists, places and settings.', uses: ['assistant', 'household', 'community'] },
+  { id: 'k2', name: 'Old laptop', when: 'Saved 2 months ago', d: 'Your assistant and notes.', uses: ['assistant'] }
+];
+
+/* -------------------------------------------------------------------- state */
+function freshState() {
+  return {
+    started: false, voice: true, sounds: true, captions: true,
+    lang: 'en', langMore: false, theme: 'device', scheme: 'standard', contrast: false, textScale: 1,
+    assistant: null, voiceChar: 'calm', rate: 1,
+    start: null,
+    find: { searching: false, done: false, chosen: null, typed: false, address: '', asked: false, approved: false },
+    restore: { account: '', signedIn: false, pick: null },
+    restored: null,
+    name: '', first: null, member: null, uses: [],
+    locations: [], where: null,
+    accounts: [], people: [], pDraft: { name: '', contact: '', role: 'Household member' },
+    reach: { checking: false, checked: false, pick: null, details: false, steps: false },
+    org: { name: '', kind: null }, community: null,
+    pmNote: false
+  };
+}
+var state = freshState();
+var hist = [];           /* [{id, ctx}] */
+var visit = 0;           /* changes on every screen change; stale timers check it */
+var lastKeyboard = false;
+var forcedDev = 'auto';
+
+function getPath(p) { return p.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, state); }
+function setPath(p, v) { var ks = p.split('.'); var o = state; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; }
+function has(u) { return state.uses.indexOf(u) !== -1; }
+function who() { return state.name.trim() || (state.restored ? 'Ana' : ''); }
+
+/* --------------------------------------------------------------- look, apply */
+function resolvedMode() { return state.theme === 'device' ? (LIGHTQ.matches ? 'light' : 'dark') : state.theme; }
+function applyLook() {
+  root.dataset.mode = resolvedMode();
+  root.dataset.scheme = state.scheme;
+  if (state.contrast) root.dataset.contrast = 'high'; else delete root.dataset.contrast;
+  root.style.setProperty('--text-scale', String(state.textScale));
+  root.lang = 'en';
+}
+LIGHTQ.addEventListener && LIGHTQ.addEventListener('change', applyLook);
+
+/* -------------------------------------------------------------------- sound */
+var ac = null, amb = null;
+function audioInit() {
+  if (ac) return;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try { ac = new AC(); } catch (e) { ac = null; }
+}
+function chime() {
+  if (!ac || !state.sounds) return;
+  var t = ac.currentTime + 0.05;
+  var out = ac.createGain(); out.gain.value = 0.2; out.connect(ac.destination);
+  var dl = ac.createDelay(1); dl.delayTime.value = 0.3;
+  var fb = ac.createGain(); fb.gain.value = 0.3;
+  var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+  var wet = ac.createGain(); wet.gain.value = 0.45;
+  out.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(ac.destination);
+  [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+    var s = t + i * 0.15;
+    var o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    var o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+    var g = ac.createGain(); g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(0.5, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 1.9);
+    var g2 = ac.createGain(); g2.gain.value = 0.12;
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(out);
+    o.start(s); o2.start(s); o.stop(s + 2); o2.stop(s + 2);
+  });
+}
+function ambientStart() {
+  if (!ac || !state.sounds || amb) return;
+  var t = ac.currentTime;
+  var master = ac.createGain(); master.gain.setValueAtTime(0.0001, t); master.gain.linearRampToValueAtTime(0.05, t + 3);
+  var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1000; lp.Q.value = 0.4;
+  lp.connect(master); master.connect(ac.destination);
+  var nodes = [];
+  [130.81, 196.0, 261.63, 329.63, 392.0].forEach(function (f, i) {
+    var o = ac.createOscillator(); o.type = i % 2 ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = i % 2 ? 5 : -5;
+    var g = ac.createGain(); g.gain.value = 0.2 / Math.sqrt(i + 1);
+    var l = ac.createOscillator(); l.frequency.value = 0.06 + i * 0.03;
+    var lg = ac.createGain(); lg.gain.value = 0.07;
+    l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(lp);
+    o.start(t); l.start(t); nodes.push(o, l);
+  });
+  amb = { master: master, nodes: nodes };
+}
+function ambientStop(fade) {
+  if (!ac || !amb) return;
+  var t = ac.currentTime, f = fade || 2.5, m = amb.master.gain;
+  m.cancelScheduledValues(t); m.setValueAtTime(m.value, t); m.linearRampToValueAtTime(0.0001, t + f);
+  amb.nodes.forEach(function (n) { try { n.stop(t + f + 0.1); } catch (e) { /* already stopped */ } });
+  amb = null;
+}
+function blip() {
+  if (!ac || !state.sounds) return;
+  var t = ac.currentTime;
+  var o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(1320, t + 0.06);
+  var g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.04, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.2);
+}
+
+/* ------------------------------------------------------------------- speech
+   Stand-in only: the product uses its own local voice. */
+var synth = window.speechSynthesis || null;
+var orb = document.getElementById('orb');
+var CHARS = { calm: { pitch: 0.95, idx: 0 }, bright: { pitch: 1.15, idx: 1 }, steady: { pitch: 1.0, idx: 2 } };
+function pickVoice() {
+  if (!synth) return null;
+  var vs = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+  if (!vs.length) return null;
+  return vs[CHARS[state.voiceChar].idx % vs.length];
+}
+function speak(text, force) {
+  if (!synth || !state.started || !(state.voice || force)) return;
+  try { synth.cancel(); } catch (e) { return; }
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en'; u.rate = state.rate; u.pitch = CHARS[state.voiceChar].pitch;
+  var v = pickVoice(); if (v) u.voice = v;
+  u.onstart = function () { orb.dataset.state = 'speaking'; };
+  u.onend = u.onerror = function () { if (orb.dataset.state === 'speaking') orb.dataset.state = 'idle'; };
+  setTimeout(function () { try { synth.speak(u); } catch (e) { /* no voice */ } }, 80);
+}
+function hush() { if (synth) { try { synth.cancel(); } catch (e) { /* none */ } } if (orb.dataset.state === 'speaking') orb.dataset.state = 'idle'; }
+
+var capTxt = document.getElementById('captxt');
+function say(text, quiet) {
+  capTxt.textContent = text;
+  capTxt.classList.remove('fresh'); void capTxt.offsetWidth; capTxt.classList.add('fresh');
+  if (!quiet) speak(text);
+}
+function applyCaptions() {
+  /* Captions can be hidden only while the voice is on: with no voice they are the only channel. */
+  document.getElementById('cap').classList.toggle('off', !state.captions && state.voice);
+}
+function updateVoiceBtn() {
+  var b = document.getElementById('vbtn');
+  b.setAttribute('aria-checked', String(state.voice));
+  b.innerHTML = ic(state.voice ? 'speaker' : 'mute') + '<span>' + (state.voice ? 'Voice on' : 'Voice off') + '</span>';
+  b.setAttribute('aria-label', 'Assistant voice');
+}
+
+/* ---------------------------------------------------------- screen helpers */
+function head(ch, title, lede) {
+  return '<p class="eyebrow">' + ch + '</p><h1 id="scr-h" tabindex="-1">' + title + '</h1>' + (lede ? '<p class="lede">' + lede + '</p>' : '');
+}
+function opt(o) {
+  var role = o.role || 'radio';
+  var k = o.k || ((o.f || o.act) + ':' + o.v);
+  return '<button type="button" class="opt' + (o.cls ? ' ' + o.cls : '') + '" role="' + role + '" aria-checked="' + (!!o.checked) + '"' +
+    ' data-act="' + (o.act || 'set') + '"' + (o.f ? ' data-f="' + o.f + '"' : '') + (o.v !== undefined ? ' data-v="' + esc(o.v) + '"' : '') +
+    (o.num ? ' data-num="1"' : '') + ' data-k="' + esc(k) + '">' +
+    (o.icon ? '<span class="opt-ic">' + ic(o.icon) + '</span>' : '') + (o.lead || '') +
+    '<span class="opt-tx"><span class="opt-t">' + o.title + (o.tag || '') + '</span>' + (o.desc ? '<span class="opt-d">' + o.desc + '</span>' : '') + '</span>' +
+    '<span class="opt-check" aria-hidden="true">' + ic('check') + '</span></button>';
+}
+function group(inner, cls, role) {
+  return '<div class="opts ' + (cls || '') + '" role="' + (role || 'radiogroup') + '" aria-labelledby="scr-h">' + inner + '</div>';
+}
+function sw(f, title, desc, icon) {
+  var on = !!getPath(f);
+  return '<button type="button" class="sw" role="switch" aria-checked="' + on + '" data-act="flip" data-f="' + f + '" data-k="sw:' + f + '">' +
+    '<span class="opt-ic">' + ic(icon) + '</span><span class="opt-tx"><span class="opt-t">' + title + '</span><span class="opt-d">' + desc + '</span></span>' +
+    '<span class="sw-state">' + (on ? 'On' : 'Off') + '</span><span class="sw-track" aria-hidden="true"></span></button>';
+}
+var PLANNED = '<span class="tag planned">Planned</span>';
+function crumbs(chain, label) {
+  var lv = [5, 4, 3, 2, 1, 0];
+  return '<nav aria-label="Places for ' + esc(label) + '"><ol class="crumbs">' + chain.map(function (p, i) {
+    return (i ? '<li class="sep" aria-hidden="true">' + ic('next') + '</li>' : '') +
+      '<li class="crumb" style="--c:var(--adm-' + lv[i] + ')"><b>' + esc(p[0]) + '</b><small>' + esc(p[1]) + '</small></li>';
+  }).join('') + '</ol></nav>';
+}
+function freshWhere(add) { return { mode: null, address: '', lat: '', lon: '', locating: false, found: false, label: add ? 'Household' : 'Home' }; }
+function coordsOk(w) { var a = parseFloat(w.lat), b = parseFloat(w.lon); return isFinite(a) && isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 && /\d/.test(w.lat) && /\d/.test(w.lon); }
+
+/* --------------------------------------------------------------- the flow
+   nextOf decides every branch. Back is the history stack, so it follows
+   whatever branch was taken. */
+var TAIL = ['accounts', 'people', 'reach', 'orgstart', 'community', 'done'];
+function showTail(id) {
+  if (id === 'people') return has('household') || has('org');
+  if (id === 'reach') return has('host') || has('business');
+  if (id === 'orgstart') return has('org') || has('business');
+  if (id === 'community') return has('community') || has('trade');
+  return true;
+}
+function nextOf(id, ctx) {
+  switch (id) {
+    case 'welcome': return 'language';
+    case 'language': return 'look';
+    case 'look': return 'colors';
+    case 'colors': return 'size';
+    case 'size': return 'hearing';
+    case 'hearing': return 'assistant';
+    case 'assistant': return state.assistant === 'voice' ? 'voice' : 'start';
+    case 'voice': return 'start';
+    case 'start': return state.start === 'join' ? 'find' : state.start === 'restore' ? 'restore' : 'who-name';
+    case 'find': return 'who-name';
+    case 'restore': return 'restorepick';
+    case 'restorepick': return 'accounts';
+    case 'who-name': return 'who-first';
+    case 'who-first': return 'who-member';
+    case 'who-member': return 'uses';
+    case 'uses': return 'where';
+    case 'where':
+      if (ctx && ctx.loc > 0) return 'places';
+      var c0 = cur();
+      var w = (c0 && c0.id === 'where' && c0.ctx.loc === 0 && state.where) ? state.where : (state.locations[0] || {});
+      return w.mode === 'move' ? 'ready' : 'places';
+    case 'places': return 'ready';
+    case 'ready': return 'accounts';
+    default:
+      var i = TAIL.indexOf(id);
+      if (i === -1) return null;
+      if (id === 'accounts' && state.restored) return 'done';
+      for (var j = i + 1; j < TAIL.length; j++) if (showTail(TAIL[j])) return TAIL[j];
+      return null;
+  }
+}
+var CHAPTER = {
+  welcome: 'Welcome', language: 'Your way', look: 'Your way', colors: 'Your way', size: 'Your way', hearing: 'Your way', assistant: 'Your way', voice: 'Your way',
+  start: 'Getting started', find: 'Getting started', restore: 'Getting started', restorepick: 'Getting started',
+  'who-name': 'About you', 'who-first': 'About you', 'who-member': 'About you', uses: 'About you',
+  where: 'Your places', places: 'Your places', ready: 'Ready', accounts: 'Extras', people: 'Extras', reach: 'Extras', orgstart: 'Extras', community: 'Extras', done: 'Done'
+};
+
+var SCREENS = {
+  welcome: {
+    hero: true, title: 'Welcome', next: "Let's begin",
+    planned: ['Planned', 'Not built. Today the first screen is the language list.'],
+    say: function () { return "Hi, and welcome. I'm your Statecraft assistant. I'll walk you through setup, one small step at a time."; },
+    view: function () {
+      var words = ['Welcome', 'Bienvenidos', 'Bienvenue', 'Karibu', 'Willkommen', 'Witamy'];
+      return '<p class="hello" aria-hidden="true">' + words.map(function (w, i) { return '<span style="--i:' + i + '">' + w + '</span>'; }).join('') + '</p>' +
+        '<h1 id="scr-h" tabindex="-1" class="hero-h">Welcome to Statecraft</h1>' +
+        '<p class="lede" style="margin-inline:auto">Your own space for home, work and community. It takes a few minutes. You can change everything later.</p>';
+    }
+  },
+  language: {
+    title: 'Language',
+    say: function () { return 'First, which language should we use? I will speak it too.'; },
+    valid: function () { return !!state.lang; },
+    view: function () {
+      var tv = root.dataset.device === 'tv';
+      var list = tv && !state.langMore ? LANGS.slice(0, 5) : LANGS;
+      var html = list.map(function (l) { return opt({ f: 'lang', v: l[0], checked: state.lang === l[0], title: '<span lang="' + l[0] + '">' + l[1] + '</span>', cls: 'compact' }); }).join('');
+      if (tv && !state.langMore) html += '<button type="button" class="opt compact" data-act="langMore" data-k="langMore"><span class="opt-tx"><span class="opt-t">More languages</span></span><span class="opt-ic">' + ic('plus') + '</span></button>';
+      var cur = LANGS.filter(function (l) { return l[0] === state.lang; })[0];
+      return head('Your way', 'Pick your language', 'For the screens and for the voice.') + group(html, 'three') +
+        '<p class="note">' + ic('globe') + '<span>Statecraft speaks 76 languages. You can search them all here.' +
+        (state.lang !== 'en' && cur ? ' This preview stays in English. In Statecraft every screen and the voice change to ' + cur[1] + '.' : '') + '</span></p>';
+    }
+  },
+  look: {
+    title: 'Light or dark', optional: true,
+    planned: ['Partly built', 'Light, dark and follow the device are built. High contrast in setup is not.'],
+    say: function () { return 'How do you like your screen? Pick light, dark, or let it follow your device. You will see the change right away.'; },
+    view: function () {
+      return head('Seeing and hearing', 'Light or dark?', 'The change shows at once.') +
+        group(
+          opt({ f: 'theme', v: 'dark', checked: state.theme === 'dark', icon: 'moon', title: 'Dark', desc: 'Easy on the eyes at night.' }) +
+          opt({ f: 'theme', v: 'light', checked: state.theme === 'light', icon: 'sun', title: 'Light', desc: 'Bright and clear by day.' }) +
+          opt({ f: 'theme', v: 'device', checked: state.theme === 'device', icon: 'device', title: 'Follow my device', desc: 'Changes when your device changes.' }), 'one') +
+        sw('contrast', 'High contrast', 'Stronger edges and darker or brighter text.', 'contrast');
+    }
+  },
+  colors: {
+    title: 'Colors', optional: true,
+    planned: ['Planned', 'Color sets for color blindness are not built.'],
+    say: function () { return 'Some colors are hard to tell apart. Pick the set that is easiest on your eyes.'; },
+    view: function () {
+      return head('Seeing and hearing', 'Which colors work best for you?', 'Chosen items always show a check mark too, so color is never the only sign.') +
+        group(SCHEMES.map(function (s) {
+          return opt({ f: 'scheme', v: s.id, checked: state.scheme === s.id, title: s.t, desc: s.d,
+            lead: '<span class="sws" aria-hidden="true">' + s.sw.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>' });
+        }).join(''));
+    }
+  },
+  size: {
+    title: 'Text size', optional: true,
+    planned: ['Planned', 'Text size is not part of setup today.'],
+    say: function () { return 'Is the text easy to read from where you are? Make it bigger if you like.'; },
+    view: function () {
+      return head('Seeing and hearing', 'How big should the text be?', 'Try a size. Everything grows with it.') +
+        group(SIZES.map(function (s) {
+          return opt({ f: 'textScale', v: s[0], num: true, checked: state.textScale === s[0], title: s[1],
+            lead: '<span class="aa" aria-hidden="true" style="font-size:' + (1 + (s[0] - 1) * 2.2) + 'em">Aa</span>' });
+        }).join(''));
+    }
+  },
+  hearing: {
+    title: 'Sounds and words', optional: true,
+    planned: ['Planned', 'Not part of setup today.'],
+    say: function () { return 'Do you want soft sounds? And should my words show on the screen while I speak?'; },
+    view: function () {
+      return head('Seeing and hearing', 'Sounds and words', 'You can change these at any time.') +
+        sw('sounds', 'Soft sounds', 'A gentle tone when you choose something.', 'music') +
+        sw('captions', 'Show my words', 'What I say is written beside me. With the voice off, words always show.', 'captions');
+    }
+  },
+  assistant: {
+    title: 'Your assistant',
+    planned: ['Partly built', 'Voice on or off exists in the first assistant talk. Using your own assistant is not built.'],
+    say: function () { return 'I can talk with you, or I can stay quiet and show my words. You can change this at any time with the voice button at the top.'; },
+    enter: function () { if (!state.assistant) state.assistant = state.voice ? 'voice' : 'quiet'; },
+    valid: function () { return !!state.assistant; },
+    view: function () {
+      return head('Your way', 'How should I help?', 'You can switch at any time.') +
+        group(
+          opt({ f: 'assistant', v: 'voice', checked: state.assistant === 'voice', icon: 'speaker', title: 'Talk with me', desc: 'I speak, and my words show too.' }) +
+          opt({ f: 'assistant', v: 'quiet', checked: state.assistant === 'quiet', icon: 'captions', title: 'Show words only', desc: 'I stay quiet. My words show on screen.' }) +
+          opt({ f: 'assistant', v: 'own', checked: state.assistant === 'own', icon: 'link', title: 'Use my own assistant', tag: PLANNED, desc: 'Connect an assistant you already use.' }), 'one');
+    }
+  },
+  voice: {
+    title: 'The voice', optional: true,
+    planned: ['Planned', 'Picking a voice in setup is not built. This preview uses the voices of your browser.'],
+    say: function () { return 'Pick a voice and a speed that feel right. Choose Hear it to try.'; },
+    view: function () {
+      var c = [['calm', 'Calm', 'Warm and unhurried.'], ['bright', 'Bright', 'Light and cheerful.'], ['steady', 'Steady', 'Clear and even.']];
+      var r = [[0.85, 'Slower'], [1, 'Normal'], [1.15, 'Faster']];
+      return head('Your way', 'Pick a voice', null) +
+        group(c.map(function (x) { return opt({ f: 'voiceChar', v: x[0], checked: state.voiceChar === x[0], icon: 'wave', title: x[1], desc: x[2] }); }).join(''), 'three') +
+        '<h2 id="spd">Speed</h2><div class="opts three" role="radiogroup" aria-labelledby="spd" style="margin-top:0">' +
+        r.map(function (x) { return opt({ f: 'rate', v: x[0], num: true, checked: state.rate === x[0], title: x[1], cls: 'compact' }); }).join('') + '</div>' +
+        '<div class="row"><button type="button" class="btn btn-ghost" data-act="hear" data-k="hear">' + ic('speaker') + 'Hear it</button></div>';
+    }
+  },
+  start: {
+    title: 'Start point',
+    planned: ['Partly built', 'Start new and the helper box are built. Restore is not built.'],
+    say: function () { return 'Is this a fresh start, or does this box join something you already have?'; },
+    valid: function () { return !!state.start; },
+    leave: function () { if (state.start !== 'restore' && state.restored) { state.restored = null; state.uses = []; } },
+    view: function () {
+      return head('Getting started', 'How do you want to start?', null) +
+        group(
+          opt({ f: 'start', v: 'new', checked: state.start === 'new', icon: 'box', title: 'Start new', desc: 'Set up this box from the beginning.' }) +
+          opt({ f: 'start', v: 'join', checked: state.start === 'join', icon: 'join', title: "Join my household's box", desc: 'Another box at home is already set up.' }) +
+          opt({ f: 'start', v: 'restore', checked: state.start === 'restore', icon: 'restore', title: 'Bring back a backup', tag: PLANNED, desc: 'From a box or a drive on your home network.' }), 'one');
+    }
+  },
+  find: {
+    title: 'Find a box',
+    planned: ['Partly built', 'Joining by address is built. Searching the home network is not.'],
+    say: function () {
+      var f = state.find;
+      if (f.approved) return "You're in. Let's keep going.";
+      if (f.asked) return 'I asked to join. Someone at home says yes on their screen.';
+      if (f.searching) return 'I am looking for other boxes in your home.';
+      return 'I found two boxes in your home. Pick the one to join, then ask to join.';
+    },
+    enter: function () { if (!state.find.done && !state.find.searching) startSearch(); },
+    valid: function () { return state.find.approved; },
+    need: 'Ask to join first. Someone at home needs to say yes.',
+    view: function () {
+      var f = state.find, h = head('Getting started', 'Join a box at home', null);
+      if (f.searching) return h + '<div class="panel status" role="status"><span class="spin" aria-hidden="true"></span>Looking for boxes on your home network...</div>';
+      var list = group(BOXES.map(function (b) { return opt({ f: 'find.chosen', v: b.id, checked: f.chosen === b.id, icon: 'box', title: b.name, desc: b.who }); }).join(''), 'one');
+      var typed = '<div class="row"><button type="button" class="btn btn-text" data-act="flip" data-f="find.typed" data-k="typed" aria-expanded="' + f.typed + '">Type its address instead</button>' +
+        '<button type="button" class="btn btn-text" data-act="research" data-k="research">Search again</button></div>' +
+        (f.typed ? '<label class="field"><span>The address of the other box</span><input class="inp" data-bind="find.address" value="' + esc(f.address) + '" placeholder="For example, living-room.home" autocomplete="off"><small>It shows on the other box under Settings, This box.</small></label>' : '');
+      var canAsk = f.chosen || f.address.trim().length > 2;
+      var ask = f.approved ? '<div class="panel status ok" role="status">' + ic('check') + 'Ada said yes. This box is now part of the Okafor household.</div>' :
+        f.asked ? '<div class="panel status" role="status"><span class="spin" aria-hidden="true"></span>Waiting for someone at home to say yes...</div>' :
+        '<div class="row"><button type="button" class="btn btn-ghost" data-act="ask" data-k="ask"' + (canAsk ? '' : ' aria-disabled="true"') + '>' + ic('join') + 'Ask to join</button></div>';
+      return h + list + typed + ask;
+    }
+  },
+  restore: {
+    title: 'Sign in',
+    planned: ['Planned', 'Not built. Backup and restore across boxes is later work.'],
+    say: function () { return state.restore.signedIn ? 'You are signed in. Next, we pick a backup.' : 'Sign in with the account you used before. Then we will pick a backup.'; },
+    valid: function () { return state.restore.signedIn; },
+    need: 'Sign in first.',
+    view: function () {
+      var r = state.restore;
+      return head('Getting started', 'Sign in to bring your things back', 'Use the account from your earlier box.') +
+        '<label class="field"><span>Your name or email on the earlier box</span><input class="inp" data-bind="restore.account" data-enter="signin" value="' + esc(r.account) + '" autocomplete="off" placeholder="For example, ana@willowbend.home"></label>' +
+        (r.signedIn ? '<div class="panel status ok" role="status">' + ic('check') + 'Signed in as ' + esc(r.account) + '.</div>' :
+          '<div class="row"><button type="button" class="btn btn-ghost" data-act="signin" data-k="signin">' + ic('lock') + 'Sign in</button></div>' +
+          '<p class="note">' + ic('lock') + '<span>You confirm on your phone or with your passkey. Your password is never shown here.</span></p>');
+    }
+  },
+  restorepick: {
+    title: 'Pick a backup', next: 'Bring it back',
+    planned: ['Planned', 'Not built. Backup and restore across boxes is later work.'],
+    say: function () { return 'Here are the backups I can see. Pick the one to bring back.'; },
+    valid: function () { return !!state.restore.pick; },
+    leave: function () {
+      var b = BACKUPS.filter(function (x) { return x.id === state.restore.pick; })[0];
+      state.restored = b; state.uses = b.uses.slice();
+      if (!state.locations.length) state.locations = [{ label: 'Home', mode: 'address', chain: CHAINS[0], draft: freshWhere(false) }];
+    },
+    view: function () {
+      return head('Getting started', 'Which backup?', null) +
+        group(BACKUPS.map(function (b) { return opt({ f: 'restore.pick', v: b.id, checked: state.restore.pick === b.id, icon: 'restore', title: b.name, desc: b.when + '. ' + b.d }); }).join(''), 'one');
+    }
+  },
+  'who-name': {
+    title: 'Your name',
+    planned: ['Partly built', 'Built today as one account form.'],
+    say: function () { return 'What should I call you?'; },
+    valid: function () { return state.name.trim().length > 0; },
+    need: 'Type a name first. A first name is fine.',
+    view: function () {
+      return head('About you', 'What should I call you?', null) +
+        '<label class="field"><span>Your name</span><input class="inp big" data-bind="name" value="' + esc(state.name) + '" autocomplete="given-name" placeholder="For example, Lena"><small>A first name is fine.</small></label>';
+    }
+  },
+  'who-first': {
+    title: 'First person',
+    planned: ['Partly built', 'Built today as one account form.'],
+    say: function () { return 'Nice to meet you, ' + who() + '. Are you the first person to set up this box?'; },
+    valid: function () { return state.first !== null; },
+    view: function () {
+      return head('About you', 'Are you the first person here?', null) +
+        group(
+          opt({ f: 'first', v: 'yes', checked: state.first === 'yes', icon: 'person', title: "Yes, I'm the first", desc: 'You look after this box.' }) +
+          opt({ f: 'first', v: 'no', checked: state.first === 'no', icon: 'group', title: 'No, someone else is', desc: 'They keep the main settings.' }), 'one');
+    }
+  },
+  'who-member': {
+    title: 'Your home',
+    planned: ['Partly built', 'Built today as one account form.'],
+    say: function () { return 'Do you live in the home where this box is?'; },
+    valid: function () { return state.member !== null; },
+    view: function () {
+      return head('About you', 'Do you live here?', null) +
+        group(
+          opt({ f: 'member', v: 'live', checked: state.member === 'live', icon: 'home', title: 'Yes, I live here', desc: 'You are part of this household.' }) +
+          opt({ f: 'member', v: 'guest', checked: state.member === 'guest', icon: 'person', title: "I'm a guest or I work here", desc: 'You see only what you are given.' }) +
+          opt({ f: 'member', v: 'nohome', checked: state.member === 'nohome', icon: 'store', title: 'This box is not in a home', desc: 'For an office, a shop or a hall.' }), 'one');
+    }
+  },
+  uses: {
+    title: 'What you want', optional: true,
+    planned: ['Planned', 'Not built.'],
+    say: function () { return 'What would you like Statecraft to help with? Pick as many as you like. I will only show the steps you need.'; },
+    valid: function () { return state.uses.length > 0; },
+    need: 'Pick at least one, or choose Skip for now.',
+    skip: function () { state.uses = []; },
+    view: function () {
+      return head('About you', 'What do you want from Statecraft?', 'Pick all that apply.') +
+        group(USES.map(function (u) { return opt({ act: 'use', v: u.id, role: 'checkbox', checked: has(u.id), icon: u.icon, title: u.t, desc: u.d }); }).join(''), '', 'group');
+    }
+  },
+  where: {
+    title: 'Where is this box', optional: true,
+    planned: ['Partly built', 'Location signals exist in the community tools, not in setup.'],
+    say: function (ctx) {
+      var w = state.where || {};
+      if (w.locating) return 'Finding where we are...';
+      if (w.found) return 'Found it. We are near Willow Bend.';
+      return ctx && ctx.loc > 0 ? 'Where is the other place?' : 'Where is this box? I use it to show what is near you, like local news and meetings.';
+    },
+    enter: function (ctx) { var L = state.locations[ctx.loc]; state.where = L ? JSON.parse(JSON.stringify(L.draft)) : freshWhere(ctx.loc > 0); },
+    valid: function () {
+      var w = state.where; if (!w || !w.mode) return false;
+      if (w.mode === 'current') return w.found;
+      if (w.mode === 'address') return w.address.trim().length > 3;
+      if (w.mode === 'coords') return coordsOk(w);
+      return true;
+    },
+    need: 'Pick a way to find the place first.',
+    leave: function (ctx) {
+      var w = state.where;
+      var chain = w.mode === 'move' ? null : CHAINS[ctx.loc % CHAINS.length];
+      state.locations[ctx.loc] = { label: w.label, mode: w.mode, chain: chain, draft: JSON.parse(JSON.stringify(w)) };
+    },
+    skipTo: function (ctx) { return ctx.loc > 0 ? 'places' : 'ready'; },
+    view: function (ctx) {
+      var w = state.where, add = ctx.loc > 0;
+      var lbl = add ? '<h2 id="lbl">This place is</h2><div class="opts" role="radiogroup" aria-labelledby="lbl" style="--cols:4;margin-top:0">' +
+        ['Household', 'Business', 'Work', 'Other'].map(function (x) { return opt({ f: 'where.label', v: x, checked: w.label === x, title: x, cls: 'compact' }); }).join('') + '</div>' : '';
+      var modes = [['current', 'pin', 'Use where I am now', 'The box finds itself.'], ['address', 'keyboard', 'Type an address', 'A street and a town.'],
+        ['coords', 'target', 'Give coordinates', 'Two numbers from a map.']];
+      if (!add) modes.push(['move', 'compass', 'I am on the move', 'In a van, a boat or on the road.']);
+      var detail = '';
+      if (w.mode === 'current') detail = w.locating ? '<div class="panel status" role="status"><span class="spin" aria-hidden="true"></span>Using every signal this box has...</div>' :
+        w.found ? '<div class="panel status ok" role="status">' + ic('check') + 'Found: near Willow Bend, Marrowford.</div>' : '';
+      if (w.mode === 'address') detail = '<label class="field"><span>Address</span><input class="inp" data-bind="where.address" value="' + esc(w.address) + '" autocomplete="off" placeholder="For example, 14 Linden Lane, Marrowford"></label>';
+      if (w.mode === 'coords') detail = '<div class="grid2"><label class="field"><span>Latitude</span><input class="inp" inputmode="decimal" data-bind="where.lat" value="' + esc(w.lat) + '" placeholder="51.21"></label>' +
+        '<label class="field"><span>Longitude</span><input class="inp" inputmode="decimal" data-bind="where.lon" value="' + esc(w.lon) + '" placeholder="-2.64"></label></div>';
+      if (w.mode === 'move') detail = '<p class="note">' + ic('compass') + '<span>I will follow along as you go. You can set a home place later.</span></p>';
+      return head('Your places', add ? 'Add another place' : 'Where is this box?', add ? null : 'Nothing about your place leaves this box.') + lbl +
+        group(modes.map(function (m) { return opt({ f: 'where.mode', v: m[0], checked: w.mode === m[0], icon: m[1], title: m[2], desc: m[3] }); }).join('')) + detail;
+    }
+  },
+  places: {
+    title: 'Your places',
+    planned: ['Partly built', 'The chain of places exists on the place pages. It needs cleanup.'],
+    say: function () { return 'Here is where you are, from your neighborhood all the way up to the planet.'; },
+    enter: function () { if (!state.locations.length) state.locations = [{ label: 'Home', mode: 'address', chain: CHAINS[0], draft: freshWhere(false) }]; },
+    view: function () {
+      var html = state.locations.map(function (L, i) {
+        if (!L) return '';
+        return '<section class="loc" aria-label="' + esc(L.label) + '"><div class="loc-head"><span class="opt-ic">' + ic(i ? 'pin' : 'home') + '</span><h2>' + esc(L.label) + '</h2><span class="spacer"></span>' +
+          (i ? '<button type="button" class="btn btn-text btn-sm" data-act="rmloc" data-v="' + i + '" data-k="rmloc:' + i + '">Remove</button>' : '') + '</div>' +
+          (L.chain ? crumbs(L.chain, L.label) : '<p class="note">' + ic('compass') + '<span>On the move.</span></p>') + '</section>';
+      }).join('');
+      return head('Your places', 'Your places', 'Each place belongs to the bigger ones around it.') + html +
+        '<div class="row"><button type="button" class="btn btn-ghost" data-act="addloc" data-k="addloc">' + ic('plus') + 'Add another place</button></div>';
+    }
+  },
+  ready: {
+    title: 'Your box is ready', next: 'Continue',
+    say: function () { return 'Good news. Your box is ready. Everything works here at home, and nothing is sent outside.'; },
+    view: function () {
+      var items = [['Your assistant', 'Works with no internet.']];
+      if (has('household')) items.push(['Household lists and calendar', 'Shared with the people you invite.']);
+      if (has('org') || has('business')) items.push(['A space for your ' + (has('business') ? 'business' : 'organization'), 'Ready for your team.']);
+      if (has('community') || has('trade')) items.push(['Your community space', 'Local meetings and the market, once you connect.']);
+      if (state.locations.length && state.locations[0] && state.locations[0].chain) items.push(['Your places', state.locations.filter(Boolean).length + ' saved, starting with ' + state.locations[0].chain[0][0] + '.']);
+      items.push(['Notes, files and backups', 'Kept on this box.']);
+      return head('Ready', 'Your box is ready', 'Here is what is on now. Nothing leaves this box until you connect something.') +
+        '<ul class="checks">' + items.map(function (x) { return '<li>' + ic('check') + '<span><b>' + x[0] + '</b><small>' + x[1] + '</small></span></li>'; }).join('') + '</ul>';
+    }
+  },
+  accounts: {
+    title: 'Your accounts', optional: true,
+    planned: ['Partly built', 'The connection pages are built, outside of setup.'],
+    say: function () { return state.restored ? 'Your things are back. Do you want to reconnect your accounts? You can also do it later in Settings.' : 'Do you want to bring in your mail, calendar or social media? You can skip this and do it later in Settings.'; },
+    skip: function () { state.accounts = []; },
+    view: function () {
+      var A = [['mail', 'mail', 'Mail', 'Read and send from one place.'], ['calendar', 'calendar', 'Calendar', 'Your days and the family days together.'],
+        ['social', 'share', 'Social media', 'Read your feeds, post and plan posts.'], ['website', 'web', 'A website', 'Show your page and keep it up to date.']];
+      return head('Extras', 'Connect your accounts', 'Pick the ones you use. You sign in to each one after setup.') +
+        group(A.map(function (a) { return opt({ act: 'acct', v: a[0], role: 'checkbox', checked: state.accounts.indexOf(a[0]) !== -1, icon: a[1], title: a[2], desc: a[3] }); }).join(''), '', 'group') +
+        '<p class="note">' + ic('person') + '<span>Your profile, a photo and a few words, can be filled in later.</span></p>';
+    }
+  },
+  people: {
+    title: 'Bring in people', optional: true,
+    planned: ['Partly built', 'Invitations are built, outside of setup.'],
+    say: function () { return 'Who else should be part of this? I will send each person an invitation when you are done.'; },
+    view: function () {
+      var d = state.pDraft;
+      var roles = has('household') ? ['Household member', 'Child', 'Guest'] : [];
+      if (has('org') || has('business')) roles = roles.concat(['Colleague']);
+      if (!roles.length) roles = ['Household member', 'Guest', 'Colleague'];
+      if (roles.indexOf(d.role) === -1) d.role = roles[0];
+      return head('Extras', 'Bring in people', has('household') ? 'Family and the people you live with.' : 'The people you work with.') +
+        '<div class="grid3" style="margin-top:var(--space-6)">' +
+        '<label class="field"><span>Name</span><input class="inp" data-bind="pDraft.name" data-enter="addp" value="' + esc(d.name) + '" placeholder="Mira" autocomplete="off"></label>' +
+        '<label class="field"><span>Phone or email</span><input class="inp" data-bind="pDraft.contact" data-enter="addp" value="' + esc(d.contact) + '" placeholder="mira@example.org" autocomplete="off"></label>' +
+        '<label class="field"><span>As</span><select class="inp" data-bind="pDraft.role">' + roles.map(function (r) { return '<option' + (r === d.role ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></label>' +
+        '<button type="button" class="btn btn-ghost" data-act="addp" data-k="addp">' + ic('plus') + 'Add</button></div>' +
+        (state.people.length ? '<ul class="chips" aria-label="People to invite">' + state.people.map(function (p, i) {
+          return '<li class="chip">' + ic('person') + '<span>' + esc(p.name) + ' <small>' + esc(p.role) + '</small></span><button type="button" data-act="rmp" data-v="' + i + '" data-k="rmp:' + i + '" aria-label="Remove ' + esc(p.name) + '">' + ic('x') + '</button></li>';
+        }).join('') + '</ul>' : '<p class="note">' + ic('mail') + '<span>No one yet. Invitations go out when setup is done.</span></p>');
+    }
+  },
+  reach: {
+    title: 'Reach from outside', optional: true,
+    planned: ['Partly built', 'The secure tunnel is built. The connection check and router steps are not.'],
+    say: function () { return state.reach.checking ? 'I am checking your home connection.' : 'Here is what I found. Pick how people outside your home can reach you.'; },
+    enter: function () { if (!state.reach.checked && !state.reach.checking) startCheck(); },
+    valid: function () { return !!state.reach.pick; },
+    view: function () {
+      var r = state.reach, h = head('Extras', 'Can people reach you from outside?', 'For your website, your services, or for you when you are away.');
+      if (r.checking) return h + '<div class="panel status" role="status"><span class="spin" aria-hidden="true"></span>Checking your home connection...</div>';
+      var found = '<div class="panel">' +
+        '<div class="status ok">' + ic('check') + 'Your home router: found.</div>' +
+        '<div class="status ok">' + ic('check') + 'Your internet provider: Northline Fiber.</div>' +
+        '<div class="status">' + ic('lock') + 'Open from outside: not yet. This is safe.</div>' +
+        '<button type="button" class="btn btn-text btn-sm" data-act="flip" data-f="reach.details" data-k="det" aria-expanded="' + r.details + '">' + (r.details ? 'Hide details' : 'Show details') + '</button>' +
+        (r.details ? '<dl class="details"><dt>Router</dt><dd>Linkwave AX3000 (sample)</dd><dt>Provider</dt><dd>Northline Fiber (sample)</dd><dt>Public address</dt><dd>203.0.113.24</dd>' +
+          '<dt>Ports 80 and 443</dt><dd>closed</dd><dt>Address type</dt><dd>IPv4, no carrier NAT</dd><dt>Box on home network</dt><dd>192.168.1.40</dd></dl>' : '') + '</div>';
+      var opts = group(
+        opt({ f: 'reach.pick', v: 'tunnel', checked: r.pick === 'tunnel', icon: 'tunnel', title: 'Use a secure tunnel', tag: '<span class="tag">Easiest</span>', desc: 'A safe path through a trusted service. Nothing to change at home.' }) +
+        opt({ f: 'reach.pick', v: 'door', checked: r.pick === 'door', icon: 'door', title: 'Open a door on my router', desc: 'I show you the steps for your router.' }) +
+        opt({ f: 'reach.pick', v: 'home', checked: r.pick === 'home', icon: 'home', title: 'Stay inside my home', desc: 'Only people on your home Wi-Fi can reach it.' }), 'one');
+      var steps = r.pick === 'door' ? '<div class="panel"><button type="button" class="btn btn-text btn-sm" data-act="flip" data-f="reach.steps" data-k="steps" aria-expanded="' + r.steps + '">' + (r.steps ? 'Hide the steps' : 'Show the steps for a Linkwave router') + '</button>' +
+        (r.steps ? '<ol class="steps"><li>On a device at home, open the router page at 192.168.1.1.</li><li>Open Advanced, then Port forwarding.</li><li>Add ports 80 and 443 to 192.168.1.40.</li><li>Save. Then come back and choose Check again.</li></ol>' : '') + '</div>' : '';
+      var tun = r.pick === 'tunnel' ? '<p class="note">' + ic('lock') + '<span>You sign in to the tunnel service after setup. Your box stays closed to everyone else.</span></p>' : '';
+      return h + found + opts + steps + tun;
+    }
+  },
+  orgstart: {
+    title: 'Start an organization', optional: true,
+    planned: ['Partly built', 'Creating an organization is built, outside of setup.'],
+    say: function () { return 'Let us set up your ' + (has('business') && !has('org') ? 'business' : 'organization') + '. How is it shaped?'; },
+    valid: function () { return !!state.org.kind; },
+    view: function () {
+      var biz = has('business') && !has('org');
+      return head('Extras', biz ? 'Start your business' : 'Start your organization', 'You can change the shape later, by a vote.') +
+        '<label class="field"><span>Name</span><input class="inp" data-bind="org.name" value="' + esc(state.org.name) + '" placeholder="' + (biz ? 'Linden Lane Bakery' : 'Willow Bend Garden Club') + '" autocomplete="off"></label>' +
+        group(
+          opt({ f: 'org.kind', v: 'trad', checked: state.org.kind === 'trad', icon: 'board', title: 'Owners, with workers on the board', desc: 'Workers get seats on the board as you grow.' }) +
+          opt({ f: 'org.kind', v: 'coop', checked: state.org.kind === 'coop', icon: 'group', title: 'Worker co-operative', desc: 'The people who work here own it and vote.' }) +
+          opt({ f: 'org.kind', v: 'esop', checked: state.org.kind === 'esop', icon: 'pie', title: 'Employee owned', desc: 'Staff hold shares in the business.' }) +
+          opt({ f: 'org.kind', v: 'civic', checked: state.org.kind === 'civic', icon: 'hall', title: 'Civic or nonprofit', desc: 'Serves a public purpose. No owners take profit.' }));
+    }
+  },
+  community: {
+    title: 'Your community', optional: true,
+    planned: ['Partly built', 'The community pages and lessons are built, outside of setup.'],
+    say: function () { return 'Your community has its own space here: meetings, votes and a market. How would you like to start?'; },
+    valid: function () { return !!state.community; },
+    view: function () {
+      var place = state.locations[0] && state.locations[0].chain ? state.locations[0].chain[0][0] : 'your neighborhood';
+      return head('Extras', 'Your community', 'The space for ' + esc(place) + ' and the places around it.') +
+        group(
+          opt({ f: 'community', v: 'tour', checked: state.community === 'tour', icon: 'eye', title: 'Take a short tour', desc: 'Two minutes. See the meetings, votes and market.' }) +
+          opt({ f: 'community', v: 'lessons', checked: state.community === 'lessons', icon: 'book', title: 'Start the lessons', desc: 'How it works, how the market works, step by step.' }) +
+          opt({ f: 'community', v: 'later', checked: state.community === 'later', icon: 'clock', title: 'Later', desc: 'It waits on your home screen.' }), 'one');
+    }
+  },
+  done: {
+    title: 'Done', next: 'Go to my home',
+    planned: ['Partly built', 'The home page is built. A home that fits each use is not.'],
+    say: function () { var n = who(); return 'All done' + (n ? ', ' + n : '') + '. Here is your home. I am here whenever you need me.'; },
+    view: function () {
+      var T = {
+        assistant: ['sparkle', 'Good morning', '3 things on today.'], household: ['home', 'Household', 'Shopping list: 4 items.'],
+        org: ['group', state.org.name || 'Your organization', 'Next meeting on Thursday.'], business: ['store', state.org.name || 'Your business', 'Website draft ready.'],
+        trade: ['swap', 'Market', '12 new near you.'], community: ['hall', 'Community', 'Next vote in 5 days.'], host: ['server', 'Services you host', 'All running.']
+      };
+      var uses = state.uses.length ? state.uses : ['assistant'];
+      var place = state.locations[0] && state.locations[0].chain ? state.locations[0].chain[0][0] + ', ' + state.locations[0].chain[1][0] : 'On the move';
+      var n = who();
+      return head('Done', "You're all set" + (n ? ', ' + esc(n) : ''), 'Your home fits what you picked.') +
+        '<div class="home" role="img" aria-label="Preview of your home with ' + uses.length + ' parts"><div class="home-top">' + ic('home') + '<b>Home</b><small>' + esc(place) + '</small></div>' +
+        '<div class="tiles">' + uses.map(function (u) { var t = T[u]; return '<div class="tile">' + ic(t[0]) + '<b>' + esc(t[1]) + '</b><small>' + t[2] + '</small></div>'; }).join('') + '</div></div>' +
+        '<p class="note">' + ic('board') + '<span>This is a simple preview. The full home frame is designed on a separate page.</span></p>' +
+        '<div class="row"><button type="button" class="btn btn-text" data-act="reset" data-k="reset">Start over</button></div>';
+    }
+  }
+};
+var ORDER = ['welcome', 'language', 'look', 'colors', 'size', 'hearing', 'assistant', 'voice', 'start', 'find', 'restore', 'restorepick',
+  'who-name', 'who-first', 'who-member', 'uses', 'where', 'places', 'ready', 'accounts', 'people', 'reach', 'orgstart', 'community', 'done'];
+
+/* ------------------------------------------------------------ simulations */
+function onScreen(id) { var c = cur(); return state.started && c && c.id === id; }
+function startSearch() {
+  state.find.searching = true;
+  setTimeout(function () { state.find.searching = false; state.find.done = true; if (onScreen('find')) { rerender(); say(SCREENS.find.say()); } }, 1800);
+}
+function startCheck() {
+  state.reach.checking = true; orb.dataset.state = 'busy';
+  setTimeout(function () { state.reach.checking = false; state.reach.checked = true; if (orb.dataset.state === 'busy') orb.dataset.state = 'idle'; if (onScreen('reach')) { rerender(); say(SCREENS.reach.say()); } }, 2200);
+}
+
+/* ------------------------------------------------------------ navigation */
+function cur() { return hist[hist.length - 1]; }
+function pathNow() {
+  var arr = [], id = 'welcome', guard = 0;
+  while (id && guard++ < 40) { arr.push(id); if (id === 'done') break; id = nextOf(id, id === 'where' ? { loc: 0 } : null); }
+  return arr;
+}
+function go(id, ctx, dir) {
+  if (!id) return;
+  hist.push({ id: id, ctx: ctx || (id === 'where' ? { loc: 0 } : {}) });
+  render(dir || 'next');
+}
+function tryNext() {
+  var c = cur(); if (!c) return;
+  var S = SCREENS[c.id];
+  if (c.id === 'done') { say('This is where your home opens. Its full design is on a separate page.'); return; }
+  if (S.valid && !S.valid(c.ctx)) { say(S.need || 'Pick one to go on.'); flashNext(); return; }
+  if (S.leave) S.leave(c.ctx);
+  blip();
+  go(nextOf(c.id, c.ctx));
+}
+function skip() {
+  var c = cur(); var S = SCREENS[c.id];
+  if (!S.optional) return;
+  if (S.skip) S.skip(c.ctx);
+  go(S.skipTo ? S.skipTo(c.ctx) : nextOf(c.id, c.ctx));
+}
+function back() {
+  if (hist.length <= 1) return;
+  hist.pop(); render('back');
+}
+function flashNext() {
+  var b = document.getElementById('bNext');
+  if (RM.matches || !b.animate) return;
+  b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 });
+}
+
+/* -------------------------------------------------------------- rendering */
+function render(dir) {
+  visit++;
+  var c = cur(), S = SCREENS[c.id];
+  if (S.enter) S.enter(c.ctx);
+  if (c.id !== 'welcome') ambientStop(2.5);
+  app.classList.toggle('hero', !!S.hero);
+  stage.innerHTML = '<section class="screen ' + (dir === 'back' ? 'in-back' : dir === 'still' ? '' : 'in-next') + '" aria-labelledby="scr-h">' + S.view(c.ctx) + '</section>';
+  stage.scrollTop = 0;
+  drawChrome();
+  say(S.say(c.ctx));
+  focusEntry();
+}
+function rerender() {
+  var c = cur(), S = SCREENS[c.id];
+  var a = document.activeElement, key = a && a.dataset ? a.dataset.k : null, st = stage.scrollTop;
+  stage.innerHTML = '<section class="screen" aria-labelledby="scr-h">' + S.view(c.ctx) + '</section>';
+  stage.scrollTop = st;
+  drawChrome();
+  if (key) { var el = app.querySelector('[data-k="' + key.replace(/"/g, '\\"') + '"]'); if (el) el.focus({ preventScroll: true }); }
+}
+function drawChrome() {
+  var c = cur(), S = SCREENS[c.id];
+  var bB = document.getElementById('bBack'), bN = document.getElementById('bNext'), bS = document.getElementById('bSkip');
+  bB.innerHTML = ic('back') + '<span>Back</span>';
+  bB.hidden = hist.length <= 1;
+  bN.innerHTML = '<span>' + (S.next || 'Next') + '</span>' + ic('next');
+  var ok = c.id === 'done' ? false : (!S.valid || S.valid(c.ctx));
+  bN.setAttribute('aria-disabled', String(!ok));
+  bS.hidden = !S.optional;
+  var p = pathNow(), i = p.indexOf(c.id);
+  if (i < 0) i = 0;
+  var pct = p.length > 1 ? Math.round(i / (p.length - 1) * 100) : 0;
+  var bar = document.getElementById('progbar');
+  bar.firstElementChild.style.width = pct + '%';
+  bar.setAttribute('aria-valuenow', String(pct));
+  bar.setAttribute('aria-valuetext', CHAPTER[c.id] + ', step ' + (i + 1) + ' of ' + p.length);
+  document.getElementById('progch').textContent = CHAPTER[c.id];
+  var pm = document.getElementById('pm');
+  pm.innerHTML = S.planned ? '<button type="button" data-act="pmnote" data-k="pm" aria-expanded="' + state.pmNote + '" title="Design status">' + S.planned[0] + '</button>' + (state.pmNote ? '<p>Today in the product: ' + S.planned[1] + '</p>' : '') : '';
+  updateVoiceBtn();
+  applyCaptions();
+  document.getElementById('rvJump').value = c.id;
+}
+function focusEntry() {
+  var tv = root.dataset.device === 'tv';
+  if (tv || lastKeyboard) {
+    var el = stage.querySelector('[aria-checked="true"]') || stage.querySelector('input, select, .opt, .sw, .btn');
+    if (!el || cur().id === 'welcome' || cur().id === 'ready' || cur().id === 'done') el = document.getElementById('bNext');
+    el.focus({ preventScroll: false });
+  } else {
+    var h = document.getElementById('scr-h'); if (h) h.focus({ preventScroll: true });
+  }
+}
+
+/* ---------------------------------------------------------------- actions */
+var REACT = {
+  theme: { dark: 'Dark it is.', light: 'Light it is.', device: 'I will follow your device.' },
+  scheme: { standard: 'The standard colors.', rg: 'Blue and orange.', tri: 'Magenta and teal.', mono: 'Shades and shapes.' }
+};
+function after(f) {
+  if (f === 'theme' || f === 'scheme' || f === 'contrast' || f === 'textScale') applyLook();
+  if (f === 'assistant') {
+    if (state.assistant === 'voice') state.voice = true;
+    if (state.assistant === 'quiet') { state.voice = false; hush(); }
+  }
+  if (f === 'sounds' && !state.sounds) ambientStop(0.5);
+  if (f === 'where.mode' && state.where.mode === 'current' && !state.where.found) {
+    var wd = state.where; wd.locating = true; orb.dataset.state = 'busy';
+    setTimeout(function () {
+      wd.locating = false; wd.found = true; if (orb.dataset.state === 'busy') orb.dataset.state = 'idle';
+      if (onScreen('where') && state.where === wd) { rerender(); say(SCREENS.where.say(cur().ctx)); }
+    }, 1500);
+  }
+  if (f === 'find.chosen' || f === 'find.typed') { /* nothing else */ }
+}
+var ACT = {
+  next: tryNext, back: back, skip: skip,
+  voice: function () {
+    state.voice = !state.voice;
+    if (!state.voice) hush();
+    if (state.assistant === 'voice' && !state.voice) state.assistant = 'quiet';
+    else if (state.assistant === 'quiet' && state.voice) state.assistant = 'voice';
+    drawChrome();
+    if (cur().id === 'assistant') rerender();
+    if (state.voice) speak(capTxt.textContent);
+  },
+  set: function (d) {
+    var v = d.num ? Number(d.v) : d.v;
+    setPath(d.f, v); blip(); after(d.f); rerender();
+    if (REACT[d.f] && REACT[d.f][v]) say(REACT[d.f][v]);
+    if (d.f === 'voiceChar' || d.f === 'rate') speak('This is how I sound.', true);
+    if (d.f === 'start' && v === 'restore') say('Bring back a backup. This part is planned.');
+  },
+  flip: function (d) { setPath(d.f, !getPath(d.f)); blip(); after(d.f); rerender(); },
+  use: function (d) {
+    var i = state.uses.indexOf(d.v);
+    if (i === -1) state.uses.push(d.v); else state.uses.splice(i, 1);
+    state.uses.sort(function (a, b) { return USES.findIndex(function (u) { return u.id === a; }) - USES.findIndex(function (u) { return u.id === b; }); });
+    blip(); rerender();
+  },
+  acct: function (d) { var i = state.accounts.indexOf(d.v); if (i === -1) state.accounts.push(d.v); else state.accounts.splice(i, 1); blip(); rerender(); },
+  langMore: function () { state.langMore = true; rerender(); var el = stage.querySelectorAll('.opt')[5]; if (el) el.focus(); },
+  hear: function () { speak('Hello' + (who() ? ', ' + who() : '') + '. This is how I sound.', true); },
+  ask: function (d, el) {
+    var f = state.find;
+    if (!(f.chosen || f.address.trim().length > 2)) { say('Pick a box first, or type its address.'); return; }
+    f.asked = true; rerender(); say(SCREENS.find.say());
+    setTimeout(function () { if (state.find !== f) return; f.approved = true; if (onScreen('find')) { rerender(); say(SCREENS.find.say()); var n = document.getElementById('bNext'); if (n) n.focus(); } }, 2400);
+  },
+  research: function () { state.find.done = false; state.find.chosen = null; startSearch(); rerender(); say(SCREENS.find.say()); },
+  signin: function () {
+    if (state.restore.account.trim().length < 2) { say('Type your name or email first.'); return; }
+    state.restore.signedIn = true; rerender(); say(SCREENS.restore.say());
+  },
+  addloc: function () { go('where', { loc: state.locations.length }); },
+  rmloc: function (d) { state.locations.splice(Number(d.v), 1); rerender(); say('Removed.'); },
+  addp: function () {
+    var d = state.pDraft;
+    if (!d.name.trim()) { say('Type a name first.'); return; }
+    state.people.push({ name: d.name.trim(), contact: d.contact.trim(), role: d.role });
+    state.pDraft = { name: '', contact: '', role: d.role };
+    rerender(); say(state.people[state.people.length - 1].name + ' is on the list.');
+    var inp = stage.querySelector('[data-bind="pDraft.name"]'); if (inp) inp.focus();
+  },
+  rmp: function (d) { state.people.splice(Number(d.v), 1); rerender(); },
+  pmnote: function () { state.pmNote = !state.pmNote; drawChrome(); var b = document.querySelector('#pm button'); if (b) b.focus(); },
+  reset: reset
+};
+
+app.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-act]');
+  if (!el || !app.contains(el)) return;
+  var fn = ACT[el.dataset.act];
+  if (fn) fn(el.dataset, el);
+});
+app.addEventListener('input', function (e) {
+  var el = e.target;
+  if (el.dataset && el.dataset.bind) { setPath(el.dataset.bind, el.value); drawChrome(); }
+});
+app.addEventListener('change', function (e) {
+  var el = e.target;
+  if (el.tagName === 'SELECT' && el.dataset.bind) setPath(el.dataset.bind, el.value);
+});
+
+/* ------------------------------------------------- keys: arrows drive all */
+function focusables() {
+  return Array.prototype.slice.call(app.querySelectorAll('button, input, select, [tabindex="0"]')).filter(function (el) {
+    return !el.disabled && !el.hidden && el.getClientRects().length > 0 && !el.closest('[hidden]');
+  });
+}
+function moveFocus(dir) {
+  var list = focusables(), a = document.activeElement;
+  if (list.indexOf(a) === -1) {
+    var pref = stage.querySelector('[aria-checked="true"]') || list.filter(function (x) { return stage.contains(x); })[0] || document.getElementById('bNext');
+    if (pref) pref.focus();
+    return;
+  }
+  var r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, best = null, bs = Infinity;
+  list.forEach(function (el) {
+    if (el === a) return;
+    var q = el.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, dp, dt;
+    if (dir === 'right') { if (q.left < r.right - 4) return; dp = q.left - r.right; dt = Math.abs(y - cy); }
+    else if (dir === 'left') { if (q.right > r.left + 4) return; dp = r.left - q.right; dt = Math.abs(y - cy); }
+    else if (dir === 'down') { if (q.top < r.bottom - 4) return; dp = q.top - r.bottom; dt = Math.abs(x - cx); }
+    else { if (q.bottom > r.top + 4) return; dp = r.top - q.bottom; dt = Math.abs(x - cx); }
+    var s = dp + dt * 2;
+    if (s < bs) { bs = s; best = el; }
+  });
+  if (!best) { var i = list.indexOf(a); best = (dir === 'right' || dir === 'down') ? list[i + 1] : list[i - 1]; }
+  if (best) { best.focus(); best.scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' }); }
+}
+document.addEventListener('pointerdown', function () { lastKeyboard = false; }, true);
+document.addEventListener('keydown', function (e) {
+  lastKeyboard = true;
+  var t = e.target;
+  var typing = t && t.tagName === 'INPUT' && t.type !== 'checkbox';
+  if ((e.key === 'r' || e.key === 'R') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { toggleRv(); e.preventDefault(); return; }
+  if (!state.started) {
+    if ((e.key === 'Enter' || e.key === ' ') && t !== document.getElementById('tapbtn') && !(t.closest && t.closest('#rv'))) { e.preventDefault(); begin(); }
+    return;
+  }
+  if (t.closest && t.closest('#rv')) return;
+  var map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+  if (map[e.key]) {
+    if (typing && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+    if (t.tagName === 'SELECT' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
+    e.preventDefault(); moveFocus(map[e.key]); return;
+  }
+  if (e.key === 'Enter') {
+    if (typing) { e.preventDefault(); if (t.dataset.enter && ACT[t.dataset.enter]) ACT[t.dataset.enter](); else tryNext(); return; }
+    if (t === document.body || t.id === 'scr-h' || !app.contains(t)) { e.preventDefault(); tryNext(); }
+    return;
+  }
+  if (e.key === 'Escape' || e.key === 'BrowserBack' || e.key === 'GoBack' || (e.key === 'Backspace' && !typing && t.tagName !== 'SELECT')) {
+    if (state.pmNote && e.key === 'Escape') { state.pmNote = false; drawChrome(); return; }
+    e.preventDefault(); back();
+  }
+});
+
+/* --------------------------------------------------------- start and reset */
+var tap = document.getElementById('tap');
+function begin() {
+  if (state.started) return;
+  state.started = true;
+  audioInit();
+  if (ac && ac.state === 'suspended') ac.resume();
+  chime();
+  setTimeout(ambientStart, 500);
+  tap.hidden = true;
+  hist = [];
+  hist.push({ id: 'welcome', ctx: {} });
+  render('next');
+  /* The greeting starts after the chime has rung out. */
+  hush(); setTimeout(function () { if (cur().id === 'welcome') speak(SCREENS.welcome.say()); }, 1300);
+}
+tap.addEventListener('click', begin);
+function reset() {
+  hush(); ambientStop(0.3);
+  var keepDev = forcedDev;
+  state = freshState(); hist = []; visit++;
+  applyLook(); forcedDev = keepDev;
+  tap.hidden = false; capTxt.textContent = '';
+  stage.innerHTML = ''; app.classList.remove('hero');
+  document.getElementById('tapbtn').focus();
+}
+
+/* ------------------------------------------------------ screen class, frame */
+var DIMS = { small: [1024, 600], monitor: [1920, 1080], tv: [1920, 1080] };
+function detect() {
+  var w = window.innerWidth, h = window.innerHeight, ua = navigator.userAgent;
+  if (/SMART-TV|SmartTV|Tizen|Web0S|webOS|BRAVIA|AFT[A-Z]|CrKey|GoogleTV|HbbTV/i.test(ua)) return 'tv';
+  var fine = matchMedia('(pointer: fine)').matches, coarse = matchMedia('(pointer: coarse)').matches;
+  if (!fine && !coarse && w >= 1280) return 'tv';
+  if (coarse && !fine) return Math.max(w, h) <= 1366 ? 'small' : 'monitor';
+  if (w <= 1100 && h <= 700) return 'small';
+  return 'monitor';
+}
+function applyDevice() {
+  var dev = forcedDev === 'auto' ? detect() : forcedDev;
+  var changed = root.dataset.device !== dev;
+  root.dataset.device = dev;
+  var fit = forcedDev !== 'auto' && document.getElementById('rvFit').checked;
+  document.body.classList.toggle('framed', fit);
+  app.classList.toggle('framed', fit);
+  if (fit) {
+    var d = DIMS[dev], s = Math.min(window.innerWidth / d[0], window.innerHeight / d[1], 1) * 0.98;
+    app.style.width = d[0] + 'px'; app.style.height = d[1] + 'px';
+    app.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  } else { app.style.width = ''; app.style.height = ''; app.style.transform = ''; }
+  if (changed && state.started && cur()) rerender();
+}
+window.addEventListener('resize', applyDevice);
+
+/* ---------------------------------------------------------- reviewer bar */
+var rv = document.getElementById('rv');
+function toggleRv() { rv.hidden = !rv.hidden; }
+document.getElementById('rvDev').addEventListener('change', function (e) { forcedDev = e.target.value; applyDevice(); });
+document.getElementById('rvFit').addEventListener('change', applyDevice);
+document.getElementById('rvPm').addEventListener('change', function (e) { root.classList.toggle('no-pm', !e.target.checked); });
+document.getElementById('rvReset').addEventListener('click', reset);
+var jump = document.getElementById('rvJump');
+jump.innerHTML = ORDER.map(function (id) { return '<option value="' + id + '">' + SCREENS[id].title + '</option>'; }).join('');
+jump.addEventListener('change', function (e) {
+  if (!state.started) { state.started = true; tap.hidden = true; audioInit(); }
+  var id = e.target.value;
+  if (id === 'find') state.start = 'join';
+  if (id === 'restore' || id === 'restorepick') state.start = 'restore';
+  if (id === 'restorepick') state.restore.signedIn = true;
+  if (!hist.length) hist.push({ id: 'welcome', ctx: {} });
+  if (id === 'welcome') { hist = [{ id: 'welcome', ctx: {} }]; render('next'); return; }
+  go(id, id === 'where' ? { loc: 0 } : {});
+});
+
+/* ------------------------------------------------------------------- boot */
+if (synth && synth.addEventListener) synth.addEventListener('voiceschanged', function () { /* voices load late in some browsers */ });
+applyLook();
+applyDevice();
+updateVoiceBtn();
+document.getElementById('tapbtn').focus();
+})();
+</script>
+</body>
+</html>
