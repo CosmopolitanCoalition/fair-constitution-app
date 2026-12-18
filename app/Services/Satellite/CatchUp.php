@@ -129,7 +129,9 @@ class CatchUp
                 continue;
             }
             $cursor = $cursors['mine'][$store] ?? null;
-            $waiting[$store] = count($stores->after($store, (string) $by->id, OwnSyncStores::isCursor($cursor) ? $cursor : null, self::WAITING_LIMIT + 1));
+            // The same rule as the run: an item still exactly as it came from the main node does not wait.
+            $waiting[$store] = $this->sync->waiting($store, (string) $by->id, OwnSyncStores::isCursor($cursor) ? $cursor : null,
+                (string) $link->peer_server_id, self::WAITING_LIMIT);
         }
 
         return [

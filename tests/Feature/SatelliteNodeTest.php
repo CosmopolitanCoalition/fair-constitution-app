@@ -265,7 +265,7 @@ class SatelliteNodeTest extends TestCase
             $t->softDeletesTz();
         });
         foreach (['peer_refusals', 'join_approval_settings', 'consent_grants', 'consent_entries', 'join_link_events', 'peer_links', 'join_requests',
-            'own_sync_peers', 'own_sync_conflicts', 'own_sync_fields', 'folder_share_settings', 'folder_share_logins'] as $table) {
+            'own_sync_peers', 'own_sync_conflicts', 'own_sync_fields', 'own_sync_held', 'folder_share_settings', 'folder_share_logins'] as $table) {
             Schema::dropIfExists($table);
         }
         // The same order as OwnSyncTest. Both nodes get every table, so each side runs the full join and grant code.
@@ -273,7 +273,7 @@ class SatelliteNodeTest extends TestCase
             '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_26_120000_peer_contact_times', '2027_01_07_170000_create_folder_shares_and_own_sync',
             '2026_12_14_100000_household_decision_rule_and_successor', '2026_12_15_110000_household_relationship_roles_and_link_invites',
             '2026_12_18_110000_create_consent_ledger', '2026_12_25_160000_join_approval', '2027_01_05_130000_create_peer_refusals',
-            '2027_01_08_130000_satellite_node'] as $m) {
+            '2027_01_08_130000_satellite_node', '2026_12_18_180000_create_own_sync_held'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
     }
