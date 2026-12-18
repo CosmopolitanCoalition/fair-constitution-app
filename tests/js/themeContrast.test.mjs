@@ -112,13 +112,15 @@ test('a choice becomes the right root attribute', () => {
 test('the server writes the theme on the root before the first paint and the app keeps it right', () => {
     const blade = read('resources/views/app.blade.php');
     assert.match(blade, /ThemeChoice::stamp\(data_get\(\$page \?\? \[\], 'props\.theme'\)\)/);
-    assert.match(blade, /<html lang="\{\{ \$locale \}\}" dir="\{\{ \$dir \}\}"@if \(\$themeStamp\) data-theme="\{\{ \$themeStamp \}\}"@endif>/);
+    assert.match(blade, /<html lang="\{\{ \$locale \}\}" dir="\{\{ \$dir \}\}"@if \(\$themeStamp\) data-theme="\{\{ \$themeStamp \}\}"@endif @foreach \(\$lookAttributes as \$name => \$value\)/);
     assert.equal([...blade.matchAll(/<meta name="theme-color" data-theme-bar="(dark|light)"/g)].length, 2);
     for (const colour of Object.values(THEME_BAR_COLOURS)) assert.ok(blade.includes(`'${colour}'`), `${colour} is the same in the page template`);
+    // Lane A0: the theme is one of the look values. useAppearance applies it with the others (through applyTheme).
     const app = read('resources/js/app.js');
-    assert.match(app, /applyTheme\(props\.initialPage\?\.props\?\.theme\)/);
-    assert.match(app, /router\.on\('success', \(event\) => applyTheme\(event\.detail\.page\?\.props\?\.theme\)\)/);
-    assert.match(read('app/Http/Middleware/HandleInertiaRequests.php'), /'theme' => fn \(\) => \\App\\Support\\ThemeChoice::shared\(/);
+    assert.match(app, /startAppearance\(props\.initialPage\?\.props\)/);
+    assert.match(app, /router\.on\('success', \(event\) => syncAppearance\(event\.detail\.page\?\.props\)\)/);
+    assert.match(read('resources/js/composables/useAppearance.js'), /applyTheme\(/);
+    assert.match(read('app/Http/Middleware/HandleInertiaRequests.php'), /'theme' => fn \(\) => \\App\\Support\\Appearance::sharedTheme\(/);
 });
 
 test('the settings card offers the three choices in plain words', () => {

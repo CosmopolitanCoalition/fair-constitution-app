@@ -6,6 +6,7 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { kitFilter } from '@/lib/nodeKits.js';
 import { SETTINGS_NAV, settingsByGroup } from '@/registry/surfaces.js';
+import AppearanceSettings from '@/Components/Settings/AppearanceSettings.vue';
 
 const props = defineProps({ person: Object, state: Object, is_owner: { type: Boolean, default: false } });
 const { t } = useI18n();
@@ -74,6 +75,8 @@ onMounted(async () => {
                         </Link>
                     </li>
                 </ul>
+                <!-- Lane A0: Seeing and hearing (light or dark, contrast, colours, text size, screen) sits in Look and sound. -->
+                <template v-if="g.id === 'look'"><AppearanceSettings /></template>
             </section>
             <p v-if="!shownGroups.length" class="frame-empty">{{ t('c_frame.set_none') }}</p>
         </div>

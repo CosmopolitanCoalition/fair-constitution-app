@@ -29,6 +29,7 @@
 @import './cga/fonts.css' layer(base);
 @import './cga/tokens.css' layer(base);
 @import './cga/theme-light.css' layer(base);
+@import './cga/appearance.css' layer(base);
 @import './cga/components.css' layer(components);
 @import './cga/components-v2.css' layer(components);
 @import './cga/surface.css' layer(components);
@@ -38,6 +39,7 @@
 @import './cga/node-pages.css' layer(components);
 @import './cga/dev-bar.css' layer(components);
 @import './cga/device-modes.css' layer(components);
+@import './cga/appearance-shapes.css' layer(components);
 @import './cga/frame.css' layer(components);
 
 /* Semantic governance tokens → Tailwind utilities (bg-gov-surface,

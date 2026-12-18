@@ -559,7 +559,7 @@ onBeforeUnmount(() => {
              screen, a row on a TV). A paired car screen: the lean car bar. -->
         <div class="shell-dock">
             <SpaceNav v-if="!lean && user" :current="spaceId" :setup-incomplete="setupIncomplete" />
-            <MenuNav placement="shell" v-else :roles="roles" :current-nav-id="currentNavId" :setup-incomplete="setupIncomplete">
+            <MenuNav placement="shell" v-else :omit-learn="!lean" :roles="roles" :current-nav-id="currentNavId" :setup-incomplete="setupIncomplete">
                 <a v-if="navOut" class="shell-menu-item" :href="navOut" :target="navIsWeb ? '_blank' : undefined" rel="noopener noreferrer">
                     <span class="shell-menu-glyph" aria-hidden="true">➤</span>
                     <span class="shell-menu-lbl">{{ t('c_personal.dvs_car_navigation') }}</span>

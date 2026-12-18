@@ -67,6 +67,11 @@ class HandleInertiaRequests extends Middleware
         $shellInstance = function () use (&$instance): array {
             return $instance ??= $this->instanceProps();
         };
+        // One read of the look per request, for the "theme" and "appearance" props.
+        $look = null;
+        $appearance = function () use (&$look, $request, $user): array {
+            return $look ??= \App\Support\Appearance::shared($request, $user ? (string) $user->getKey() : null);
+        };
 
         return array_merge(parent::share($request), [
             // The Jarvis screen bar: on for a TV kiosk session, or when the person switched it on.
@@ -145,12 +150,11 @@ class HandleInertiaRequests extends Middleware
             // W-0583 - the person's theme: "light", "dark" or "device". Null for a guest, who follows the device.
             // A paired room display stays dark unless the person chose light: the machine behind a
             // display often reports a light system setting that nobody set.
-            'theme' => function () use ($request, $user) {
-                $choice = \App\Support\ThemeChoice::shared($user ? (string) $user->getKey() : null);
-                $display = $request->hasSession() && (bool) $request->session()->get('kiosk');
-
-                return $display && $choice !== \App\Support\ThemeChoice::LIGHT ? \App\Support\ThemeChoice::DARK : $choice;
-            },
+            // Lane A0: the theme follows the box default too when the person chose none (App\Support\Appearance).
+            'theme' => fn () => \App\Support\Appearance::sharedTheme($appearance()),
+            // Lane A0 - how the app looks: theme, contrast, colour scheme and text size, with the fields the
+            // person chose and the box default. The page template writes the root attributes from it.
+            'appearance' => fn () => $appearance(),
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
                 // FE-B5 — the one-shot ballot receipt (§D.3): flashed by

@@ -1,0 +1,253 @@
+/* ============================================================================
+   cga/appearance.css - lane A0: contrast, colour schemes, text size, screen class.
+   ----------------------------------------------------------------------------
+   Token values only. No component rule belongs here (the shapes of states and
+   the focus ring rules are in cga/appearance-shapes.css).
+   The root attributes are written by the server (resources/views/app.blade.php)
+   and kept by resources/js/composables/useAppearance.js:
+     data-theme     light | dark      (absent: follow the device; theme-light.css)
+     data-contrast  normal | high
+     data-scheme    standard | blue-orange | magenta-teal | shades
+     data-text      normal | large | largest
+     data-screen    touch | monitor | tv   (lib/deviceMode.js, beside data-device)
+   Values come from the approved designs public/design/first-start/index.html
+   and public/design/frame/index.html. Each light block is written twice, like
+   theme-light.css: once for follow the device, once for a chosen light theme.
+   The light blocks set every token the dark block sets.
+   Written by scripts/style/gen_appearance_css.py: change the tables there, then run it.
+   ============================================================================ */
+
+/* 1. Text size. One multiplier on the root text size; every rem size follows.
+      device-modes.css multiplies it with the screen scale (--ui-scale). */
+:root { --text-scale: 1; }
+:root[data-text='large'] { --text-scale: 1.15; }
+:root[data-text='largest'] { --text-scale: 1.3; }
+html { font-size: calc(100% * var(--text-scale)); }
+
+/* 2. The focus ring. One width per screen class; read by --ring-focus, which the
+      shared :focus-visible rule draws (components.css). A TV ring is seen from
+      three metres. */
+:root {
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+  --ring-focus: 0 0 0 var(--focus-ring-width) color-mix(in oklch, var(--gov-focus) var(--ring-focus-strength), transparent);
+}
+:root[data-screen='touch'] { --focus-ring-width: 3px; --focus-ring-offset: 2px; }
+:root[data-screen='monitor'] { --focus-ring-width: 3px; --focus-ring-offset: 2px; }
+:root[data-screen='tv'] { --focus-ring-width: 5px; --focus-ring-offset: 5px; }
+
+/* 3. Blue and orange: safe for red-green colour blindness (protan, deutan). Wong set. */
+:root[data-scheme='blue-orange'] {
+  --gov-primary:       #0072b2;
+  --gov-primary-hover: #0a82c6;
+  --gov-gold:          #e69f00;
+  --gov-gold-fg:       #f2b53a;
+  --gov-focus:         #f2b53a;
+  --gov-gold-line:     #c98a00;
+  --gov-link:          #f2b53a;
+  --status-success:    #56b4e9;
+  --status-success-fg: #d6ecfa;
+  --status-danger:     #ff8f4d;
+  --status-danger-fg:  #ffe0cc;
+  --status-warning:    #f0e442;
+  --status-warning-fg: #fbf6c4;
+  --status-info:       #e3a6cc;
+  --status-info-fg:    #f7e1ef;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark'])[data-scheme='blue-orange'] {
+    --gov-primary:       #005f94;
+    --gov-primary-hover: #004b75;
+    --gov-gold:          #9a5d00;
+    --gov-gold-fg:       #844f00;
+    --gov-focus:         #9a5d00;
+    --gov-gold-line:     #b06d00;
+    --gov-link:          #844f00;
+    --status-success:    #005f94;
+    --status-success-fg: #003f63;
+    --status-danger:     #a8420a;
+    --status-danger-fg:  #6e2a05;
+    --status-warning:    #6e5c00;
+    --status-warning-fg: #4a3e00;
+    --status-info:       #8a3d6b;
+    --status-info-fg:    #5c2846;
+  }
+}
+:root[data-theme='light'][data-scheme='blue-orange'] {
+  --gov-primary:       #005f94;
+  --gov-primary-hover: #004b75;
+  --gov-gold:          #9a5d00;
+  --gov-gold-fg:       #844f00;
+  --gov-focus:         #9a5d00;
+  --gov-gold-line:     #b06d00;
+  --gov-link:          #844f00;
+  --status-success:    #005f94;
+  --status-success-fg: #003f63;
+  --status-danger:     #a8420a;
+  --status-danger-fg:  #6e2a05;
+  --status-warning:    #6e5c00;
+  --status-warning-fg: #4a3e00;
+  --status-info:       #8a3d6b;
+  --status-info-fg:    #5c2846;
+}
+
+/* 4. Magenta and teal: safe for blue-yellow colour blindness (tritan). */
+:root[data-scheme='magenta-teal'] {
+  --gov-primary:       #9a3492;
+  --gov-primary-hover: #ad42a4;
+  --gov-gold:          #4fd1b8;
+  --gov-gold-fg:       #6fdcc6;
+  --gov-focus:         #6fdcc6;
+  --gov-gold-line:     #2aa38c;
+  --gov-link:          #6fdcc6;
+  --status-success:    #4fd1b8;
+  --status-success-fg: #d4f5ee;
+  --status-danger:     #ff7aa8;
+  --status-danger-fg:  #ffdbe8;
+  --status-warning:    #f6f6f6;
+  --status-warning-fg: #f6f6f6;
+  --status-info:       #c9b3ff;
+  --status-info-fg:    #ece4ff;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark'])[data-scheme='magenta-teal'] {
+    --gov-primary:       #8a2d83;
+    --gov-primary-hover: #6f2369;
+    --gov-gold:          #0f6e60;
+    --gov-gold-fg:       #0c5e52;
+    --gov-focus:         #0f6e60;
+    --gov-gold-line:     #1f8a7a;
+    --gov-link:          #0c5e52;
+    --status-success:    #0f6e60;
+    --status-success-fg: #0a4a40;
+    --status-danger:     #a3185a;
+    --status-danger-fg:  #6e0f3c;
+    --status-warning:    #333333;
+    --status-warning-fg: #222222;
+    --status-info:       #5b3fa6;
+    --status-info-fg:    #3d2a70;
+  }
+}
+:root[data-theme='light'][data-scheme='magenta-teal'] {
+  --gov-primary:       #8a2d83;
+  --gov-primary-hover: #6f2369;
+  --gov-gold:          #0f6e60;
+  --gov-gold-fg:       #0c5e52;
+  --gov-focus:         #0f6e60;
+  --gov-gold-line:     #1f8a7a;
+  --gov-link:          #0c5e52;
+  --status-success:    #0f6e60;
+  --status-success-fg: #0a4a40;
+  --status-danger:     #a3185a;
+  --status-danger-fg:  #6e0f3c;
+  --status-warning:    #333333;
+  --status-warning-fg: #222222;
+  --status-info:       #5b3fa6;
+  --status-info-fg:    #3d2a70;
+}
+
+/* 5. Shades and shapes: for people who see little or no colour. A state is never shown by colour
+   alone in any scheme; in this one the shared state components also add a shape (appearance-shapes.css). */
+:root[data-scheme='shades'] {
+  --gov-primary:       #e9e9ec;
+  --gov-primary-hover: #ffffff;
+  --gov-primary-fg:    #111114;
+  --gov-gold:          #ffffff;
+  --gov-gold-fg:       #ffffff;
+  --gov-focus:         #ffffff;
+  --gov-gold-line:     #bdbdc4;
+  --gov-link:          #ffffff;
+  --status-success:    #ffffff;
+  --status-success-fg: #ffffff;
+  --status-danger:     #ffffff;
+  --status-danger-fg:  #ffffff;
+  --status-warning:    #ffffff;
+  --status-warning-fg: #ffffff;
+  --status-info:       #ffffff;
+  --status-info-fg:    #ffffff;
+  --adm-0:             #9a9aa3;
+  --adm-1:             #8c8c95;
+  --adm-2:             #7e7e87;
+  --adm-3:             #707079;
+  --adm-4:             #62626b;
+  --adm-5:             #54545d;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark'])[data-scheme='shades'] {
+    --gov-primary:       #1c1c20;
+    --gov-primary-hover: #000000;
+    --gov-primary-fg:    #ffffff;
+    --gov-gold:          #000000;
+    --gov-gold-fg:       #000000;
+    --gov-focus:         #000000;
+    --gov-gold-line:     #444444;
+    --gov-link:          #000000;
+    --status-success:    #000000;
+    --status-success-fg: #000000;
+    --status-danger:     #000000;
+    --status-danger-fg:  #000000;
+    --status-warning:    #000000;
+    --status-warning-fg: #000000;
+    --status-info:       #000000;
+    --status-info-fg:    #000000;
+  }
+}
+:root[data-theme='light'][data-scheme='shades'] {
+  --gov-primary:       #1c1c20;
+  --gov-primary-hover: #000000;
+  --gov-primary-fg:    #ffffff;
+  --gov-gold:          #000000;
+  --gov-gold-fg:       #000000;
+  --gov-focus:         #000000;
+  --gov-gold-line:     #444444;
+  --gov-link:          #000000;
+  --status-success:    #000000;
+  --status-success-fg: #000000;
+  --status-danger:     #000000;
+  --status-danger-fg:  #000000;
+  --status-warning:    #000000;
+  --status-warning-fg: #000000;
+  --status-info:       #000000;
+  --status-info-fg:    #000000;
+}
+
+/* 6. High contrast: plain ground, full-strength text, strong edges, a full-strength focus ring.
+   It applies over any scheme. */
+:root[data-contrast='high'] {
+  --gov-bg:              #000000;
+  --gov-surface:         #000000;
+  --gov-surface-2:       #000000;
+  --gov-border:          #d9d9de;
+  --gov-border-strong:   #ffffff;
+  --gov-fg:              #ffffff;
+  --gov-fg-muted:        #ffffff;
+  --gov-fg-subtle:       #e6e6ea;
+  --gov-fg-strong:       #ffffff;
+  --ring-focus-strength: 100%;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark'])[data-contrast='high'] {
+    --gov-bg:              #ffffff;
+    --gov-surface:         #ffffff;
+    --gov-surface-2:       #ffffff;
+    --gov-border:          #2a2a2a;
+    --gov-border-strong:   #000000;
+    --gov-fg:              #000000;
+    --gov-fg-muted:        #111111;
+    --gov-fg-subtle:       #222222;
+    --gov-fg-strong:       #000000;
+    --ring-focus-strength: 100%;
+  }
+}
+:root[data-theme='light'][data-contrast='high'] {
+  --gov-bg:              #ffffff;
+  --gov-surface:         #ffffff;
+  --gov-surface-2:       #ffffff;
+  --gov-border:          #2a2a2a;
+  --gov-border-strong:   #000000;
+  --gov-fg:              #000000;
+  --gov-fg-muted:        #111111;
+  --gov-fg-subtle:       #222222;
+  --gov-fg-strong:       #000000;
+  --ring-focus-strength: 100%;
+}

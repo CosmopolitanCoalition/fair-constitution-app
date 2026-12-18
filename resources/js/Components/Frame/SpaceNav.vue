@@ -41,8 +41,8 @@ const currentPage = computed(() => currentSpacePage(props.current, page.url));
 function onSpace(space, ev) {
     /* On a bar or a TV row the current space opens its pages. On a rail its pages are already in sight. */
     if (space.id !== props.current) return;
-    const form = typeof document !== 'undefined' ? document.documentElement.dataset : {};
-    const compact = form.screen === 'touch' || form.screen === 'tv' || form.device === 'phone' || form.device === 'tv';
+    const screen = typeof document !== 'undefined' ? document.documentElement.dataset.screen : 'monitor';
+    const compact = screen === 'touch' || screen === 'tv';
     if (compact) {
         ev.preventDefault();
         sheetOpen.value = !sheetOpen.value;
@@ -51,7 +51,7 @@ function onSpace(space, ev) {
 </script>
 
 <template>
-    <nav class="shell-menu frame-spaces" :aria-label="t('c_frame.nav_label')">
+    <nav class="frame-spaces" :aria-label="t('c_frame.nav_label')">
         <ul class="frame-space-list">
             <li v-for="space in spaces" :key="space.id">
                 <Link :href="space.href" class="frame-space-link" :class="'sp-' + space.id"
@@ -69,6 +69,5 @@ function onSpace(space, ev) {
                 </ul>
             </li>
         </ul>
-        <slot />
     </nav>
 </template>

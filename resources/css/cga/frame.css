@@ -3,9 +3,10 @@
    The header (space, page, person), the space navigation, the notice slot, the
    space home pages and Accounts and keys. Every colour is a shared token.
 
-   Screen forms. Another lane sets [data-screen] on the root (monitor, touch,
-   tv). Until it lands, the device mode of lib/deviceMode.js ([data-device])
-   gives the same forms: phone = touch, tv = tv. Both selectors are written.
+   Screen forms come from [data-screen] on the root (lib/deviceMode.js:
+   monitor, touch, tv). Monitor: a rail and a page that scrolls. Touch and TV:
+   the frame fills the screen, the page has no browser scroll bar, and the
+   content scrolls inside the frame with a thin bar in the frame's style.
    ============================================================================= */
 
 :root {
@@ -18,8 +19,8 @@
   --frame-target: var(--target-min, 2.75rem);
   --frame-rail-w: 15rem;
 }
-[data-screen="touch"], [data-device="phone"] { --frame-target: 3rem; }
-[data-screen="tv"], [data-device="tv"] { --frame-target: 3.5rem; }
+[data-screen="touch"] { --frame-target: 3rem; }
+[data-screen="tv"] { --frame-target: 3.5rem; }
 
 .sp-me { --sp: var(--sp-me); }
 .sp-household { --sp: var(--sp-household); }
@@ -99,16 +100,13 @@
   .frame-person { padding: .2rem; }
   .frame-space-name { display: none; }
 }
-[data-screen="touch"] .frame-head .wordmark, [data-device="phone"] .frame-head .wordmark { display: none; }
+[data-screen="touch"] .frame-head .wordmark { display: none; }
 
 /* --------------------------------------------------------- 2. THE NAVIGATION
-   The frame keeps the positions of device-modes.css (.app-shell--rail and
-   .app-shell--bar) and draws its own entries. */
+   SpaceNav (.frame-spaces) owns its place in every form. The shell dock of
+   device-modes.css gives no box of its own in the frame. */
+.app-shell--frame .shell-dock { display: contents; }
 .app-shell--frame { --cmdbar-h: 0rem; }
-.app-shell.app-shell--v2.app-shell--frame { padding-block-end: var(--space-4); }
-.app-shell--frame.app-shell--rail { --shell-rail-w: var(--frame-rail-w); }
-.app-shell--frame.app-shell--rail .shell-menu { inset-block-end: 0; }
-.app-shell--frame.app-shell--bar { --cmdbar-h: calc(var(--frame-target) * 1.5 + env(safe-area-inset-bottom, 0px)); padding-block-end: calc(var(--cmdbar-h) + var(--space-4)); }
 
 .frame-space-list, .frame-sub { list-style: none; margin: 0; padding: 0; }
 .frame-space-list { display: flex; flex-direction: column; gap: .2rem; }
@@ -118,7 +116,7 @@
   color: var(--gov-fg-strong, var(--gov-fg)); text-decoration: none; font-weight: 600;
 }
 .frame-space-link:hover { background: color-mix(in oklch, var(--gov-fg) 6%, transparent); text-decoration: none; }
-.frame-space-link:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+.frame-space-link:focus-visible { outline: var(--focus-ring-width, 3px) solid var(--gov-focus); outline-offset: var(--focus-ring-offset, 2px); }
 .frame-space-link[aria-current] { background: color-mix(in oklch, var(--gov-primary) 32%, var(--gov-surface)); color: var(--gov-fg); }
 [data-theme="hc"] .frame-space-link[aria-current] { background: var(--gov-bg); outline: 2px solid var(--gov-fg); }
 .frame-space-short { display: none; }
@@ -130,73 +128,82 @@
 .frame-sub a:hover { color: var(--gov-fg); background: color-mix(in oklch, var(--gov-fg) 5%, transparent); }
 .frame-sub a[aria-current="page"] { color: var(--gov-fg); font-weight: 600; background: var(--gov-surface-2, var(--gov-surface)); box-shadow: inset 3px 0 0 var(--gov-gold); }
 
-/* A tablet rail is narrow: the spaces only, with the short name under the mark. */
-[data-device="tablet"] .app-shell--frame.app-shell--rail { --frame-rail-w: 6.5rem; }
-[data-device="tablet"] .frame-spaces .frame-space-link { flex-direction: column; gap: .15rem; text-align: center; font-size: var(--text-xs); }
-[data-device="tablet"] .frame-spaces .frame-space-full { display: none; }
-[data-device="tablet"] .frame-spaces .frame-space-short { display: inline; }
-
-/* The bar: touch screen and phone. Five equal buttons; the pages of the current space open as a sheet. */
-.app-shell--frame.app-shell--bar .frame-spaces,
-[data-screen="touch"] .app-shell--frame .frame-spaces {
-  position: fixed; inset-inline: 0; inset-block-end: 0; inset-block-start: auto; z-index: 1101;
-  inline-size: auto; block-size: var(--cmdbar-h); overflow: visible; display: flex;
-  padding: .25rem .5rem calc(.25rem + env(safe-area-inset-bottom, 0px));
-  background: var(--gov-surface); border-inline-end: 0; border-block-start: 1px solid var(--gov-border);
+/* Monitor (and the default before the root is stamped): a rail down the side; the page scrolls. */
+.app-shell.app-shell--v2.app-shell--frame { padding-inline-start: var(--frame-rail-w); padding-block-end: var(--space-4); }
+.app-shell--frame .frame-spaces {
+  position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 50; inline-size: var(--frame-rail-w);
+  overflow-y: auto; padding: var(--space-3) var(--space-2);
+  background: var(--gov-surface); border-inline-end: 1px solid var(--gov-border);
 }
-.app-shell--frame.app-shell--bar .frame-space-list,
+
+/* Touch and TV: the frame is the screen. Header, (TV: the row of spaces), the page, (touch: the bar).
+   The page scrolls inside the frame; the browser shows no scroll bar of its own. */
+:root:is([data-screen="touch"], [data-screen="tv"]):has(.app-shell--frame),
+:root:is([data-screen="touch"], [data-screen="tv"]):has(.app-shell--frame) body { block-size: 100%; overflow: hidden; }
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell.app-shell--v2.app-shell--frame {
+  block-size: 100dvh; min-block-size: 0; overflow: hidden; padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame > .app-header { position: relative; transform: none; }
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame > .main-content {
+  min-block-size: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding-block-end: var(--space-6, 2rem);
+  scrollbar-width: thin; scrollbar-color: var(--gov-border-strong) transparent;
+}
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame > .main-content::-webkit-scrollbar { inline-size: .5rem; }
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame > .main-content::-webkit-scrollbar-thumb { background: var(--gov-border-strong); border-radius: var(--radius-full); }
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame > .main-content::-webkit-scrollbar-track { background: transparent; }
+/* The footer of a document page is not part of a full-screen frame. */
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame > .app-footer { display: none; }
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame .frame-spaces {
+  position: relative; inset: auto; inline-size: auto; overflow: visible; z-index: 1050;
+}
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame .frame-sub { display: none; }
+
+/* Touch: five equal buttons along the bottom; the pages of the current space open as a sheet above. */
+[data-screen="touch"] .app-shell.app-shell--v2.app-shell--frame {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "header" "main" "nav" "devbar";
+}
+[data-screen="touch"] .app-shell--frame .frame-spaces {
+  grid-area: nav; display: flex; block-size: calc(var(--frame-target) * 1.5 + env(safe-area-inset-bottom, 0px));
+  padding: .25rem .5rem calc(.25rem + env(safe-area-inset-bottom, 0px));
+  border-inline-end: 0; border-block-start: 1px solid var(--gov-border);
+}
 [data-screen="touch"] .app-shell--frame .frame-space-list { flex-direction: row; inline-size: 100%; gap: .25rem; }
-.app-shell--frame.app-shell--bar .frame-space-list > li,
 [data-screen="touch"] .app-shell--frame .frame-space-list > li { flex: 1; min-inline-size: 0; }
-.app-shell--frame.app-shell--bar .frame-space-link,
 [data-screen="touch"] .app-shell--frame .frame-space-link {
   flex-direction: column; justify-content: center; gap: .15rem; block-size: 100%; padding: .25rem; font-size: var(--text-sm); text-align: center;
 }
-.app-shell--frame.app-shell--bar .frame-space-full,
 [data-screen="touch"] .app-shell--frame .frame-space-full { display: none; }
-.app-shell--frame.app-shell--bar .frame-space-short,
 [data-screen="touch"] .app-shell--frame .frame-space-short { display: inline; }
-[data-screen="touch"] .app-shell.app-shell--v2.app-shell--frame { padding-inline-start: 0; padding-block-end: calc(var(--frame-target) * 1.5 + var(--space-4)); }
-
-/* The sheet of pages, on a bar and on a TV row. */
-.app-shell--frame.app-shell--bar .frame-sub,
-[data-screen="touch"] .app-shell--frame .frame-sub,
-[data-screen="tv"] .app-shell--frame .frame-sub,
-[data-device="tv"] .app-shell--frame .frame-sub { display: none; }
-.app-shell--frame.app-shell--bar .frame-sub--open,
 [data-screen="touch"] .app-shell--frame .frame-sub--open {
-  display: flex; position: fixed; inset-inline: 0; inset-block-end: var(--cmdbar-h); margin: 0; z-index: 1100;
-  padding: var(--space-3); gap: var(--space-1); max-block-size: 60vh; overflow: auto;
+  display: flex; position: absolute; inset-inline: 0; inset-block-end: 100%; margin: 0; z-index: 1100;
+  padding: var(--space-3); gap: var(--space-1); max-block-size: 60dvh; overflow: auto;
   background: var(--gov-surface); border-block-start: 1px solid var(--gov-border);
 }
-[data-screen="tv"] .app-shell--frame .frame-sub--open,
-[data-device="tv"] .app-shell--frame .frame-sub--open {
+[data-screen="touch"] .app-shell--frame .frame-space-list > li { position: static; }
+
+/* TV: a row of large buttons under the header; the pages of the current space open below it. */
+[data-screen="tv"] .app-shell.app-shell--v2.app-shell--frame {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "header" "nav" "main" "devbar";
+}
+[data-screen="tv"] .app-shell--frame .frame-spaces {
+  grid-area: nav; display: flex; padding: var(--space-3) var(--space-8, 2.5rem) var(--space-1); background: var(--gov-bg); border: 0;
+}
+[data-screen="tv"] .app-shell--frame .frame-space-list { flex-direction: row; gap: var(--space-3); }
+[data-screen="tv"] .app-shell--frame .frame-space-list > li { position: relative; flex: none; }
+[data-screen="tv"] .app-shell--frame .frame-space-link {
+  flex-direction: row; padding: .35rem 1.1rem .35rem .4rem; border-radius: var(--radius-full);
+  font-size: var(--text-lg); border: 2px solid var(--gov-border-strong);
+}
+[data-screen="tv"] .app-shell--frame .frame-sub--open {
   display: flex; flex-direction: row; flex-wrap: wrap; position: absolute; inset-inline-start: 0; inset-block-start: 100%; margin: var(--space-2) 0 0;
   gap: var(--space-2); padding: var(--space-3); z-index: 1100; min-inline-size: 30rem;
   background: var(--gov-surface); border: 1px solid var(--gov-border); border-radius: var(--radius-lg);
 }
 .frame-sub--open a { min-block-size: var(--frame-target); font-size: var(--text-base); }
-
-/* The TV: a row of large buttons under the header. */
-[data-screen="tv"] .app-shell.app-shell--v2.app-shell--frame,
-[data-device="tv"] .app-shell.app-shell--v2.app-shell--frame { padding-inline-start: 0; padding-block-end: var(--space-6, 2rem); }
-[data-screen="tv"] .app-shell--frame .frame-spaces,
-[data-device="tv"] .app-shell--frame .frame-spaces {
-  position: sticky; inset: auto; inset-block-start: calc(var(--frame-target) + var(--space-4)); z-index: 1050;
-  grid-row: 2; display: flex; block-size: auto; inline-size: auto; overflow: visible;
-  padding: var(--space-3) var(--space-8, 2.5rem) var(--space-1); background: var(--gov-bg); border: 0;
-}
-[data-screen="tv"] .app-shell--frame .frame-space-list,
-[data-device="tv"] .app-shell--frame .frame-space-list { flex-direction: row; gap: var(--space-3); }
-[data-screen="tv"] .app-shell--frame .frame-space-list > li,
-[data-device="tv"] .app-shell--frame .frame-space-list > li { position: relative; flex: none; }
-[data-screen="tv"] .app-shell--frame .frame-space-link,
-[data-device="tv"] .app-shell--frame .frame-space-link {
-  flex-direction: row; padding: .35rem 1.1rem .35rem .4rem; border-radius: var(--radius-full);
-  font-size: var(--text-lg); border: 2px solid var(--gov-border-strong);
-}
-[data-screen="tv"] .app-shell--frame :focus-visible,
-[data-device="tv"] .app-shell--frame :focus-visible { outline-width: 4px; outline-offset: 3px; }
 
 /* ---------------------------------------------------------- 3. NOTICE SLOT
    The notices stand in order of urgency. Only the first one that shows is in sight. */
@@ -217,10 +224,10 @@
 .frame-eyebrow .frame-dotmark { inline-size: .7rem; block-size: .7rem; border-radius: var(--radius-full); background: var(--sp); }
 .frame-page-head h1 { margin: 0; font-size: var(--text-3xl); line-height: 1.2; }
 .frame-intro { margin: var(--space-1) 0 0; color: var(--gov-fg-muted); max-inline-size: 46rem; font-size: var(--text-lg); }
-[data-screen="tv"] .frame-page-head h1, [data-device="tv"] .frame-page-head h1 { font-size: var(--text-4xl); }
+[data-screen="tv"] .frame-page-head h1 { font-size: var(--text-4xl); }
 
 .frame-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); align-items: start; }
-[data-screen="tv"] .frame-grid, [data-device="tv"] .frame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-screen="tv"] .frame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .frame-card { background: var(--gov-surface); border: 1px solid var(--gov-border); border-radius: var(--radius-xl); padding: var(--space-4); min-inline-size: 0; }
 [data-theme="hc"] .frame-card { border: 2px solid var(--gov-fg); }
 .frame-card-head { display: flex; align-items: center; gap: var(--space-3); margin-block-end: var(--space-3); }

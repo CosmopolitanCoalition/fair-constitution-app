@@ -29,6 +29,8 @@ const props = defineProps({
     setupIncomplete: { type: Boolean, default: false },
     /** 'flyout' is the full menu. 'shell' is the bar or the rail of the device mode. */
     placement: { type: String, default: 'flyout', validator: (v) => ['flyout', 'shell'].includes(v) },
+    /** Lane F1 (the one frame): the header holds the one Learn entry, so the bar leaves its Learn page out. */
+    omitLearn: { type: Boolean, default: false },
 });
 const page = usePage();
 const instance = computed(() => page.props.shellInstance ?? page.props.instance ?? {});
@@ -68,6 +70,8 @@ const { mode, detected, chosen, carSession, setDeviceMode } = useDeviceMode();
 const form = computed(() => menuForm(mode.value));
 // The same entries in every mode. A screen paired with the car layout has its own short set.
 const shellEntries = computed(() => menuEntries({ offPaths: page.props.nodeKits?.off_paths, carPages: page.props.car?.pages }));
+// Lane F1: an entry the bar leaves out because the header already holds it (the one Learn entry).
+const omitted = item => props.omitLearn && (item.href === '/learn' || String(item.href || '').startsWith('/learn/'));
 const currentId = computed(() => currentEntryId(shellEntries.value, { navId: props.currentNavId, path: page.url }));
 // The car set is open at all times, as it was in the car frame before.
 const usable = item => !!page.props.car || allowed(item);
@@ -97,7 +101,8 @@ function allowed(item) {
          :aria-label="t('c_personal.shm_menu')">
         <div class="shell-menu-items">
             <template v-for="item in shellEntries" :key="item.id">
-                <Link v-if="usable(item)" class="shell-menu-item" :href="target(item)" :data-entry="item.id"
+                <template v-if="omitted(item)"></template>
+                <Link v-else-if="usable(item)" class="shell-menu-item" :href="target(item)" :data-entry="item.id"
                       :aria-current="currentId === item.id ? 'page' : undefined">
                     <span v-if="item.glyph" class="shell-menu-glyph" aria-hidden="true">{{ item.glyph }}</span>
                     <Icon v-else :name="item.icon" size="sm" />
