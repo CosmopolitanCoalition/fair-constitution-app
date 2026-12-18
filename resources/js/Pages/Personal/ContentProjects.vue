@@ -74,8 +74,8 @@ function showList(archived) {
         </template>
         <template #tabs>
             <div class="me-seg" role="group" :aria-label="t('c_me_content.projects_show')">
-                <Btn :variant="!showArchived ? 'primary' : 'secondary'" :pressed="!showArchived" @click="showList(false)"><Icon v-if="!showArchived" name="check" size="sm" />{{ t('c_me_content.tab_current') }}</Btn>
-                <Btn :variant="showArchived ? 'primary' : 'secondary'" :pressed="showArchived" @click="showList(true)"><Icon v-if="showArchived" name="check" size="sm" />{{ t('c_me_content.tab_archived') }}</Btn>
+                <Btn :variant="!showArchived ? 'primary' : 'secondary'" :pressed="!showArchived" @click="showList(false)"><Icon v-if="!showArchived" name="check" size="sm" />{{ t('c_personal.mwk_show_active') }}</Btn>
+                <Btn :variant="showArchived ? 'primary' : 'secondary'" :pressed="showArchived" @click="showList(true)"><Icon v-if="showArchived" name="check" size="sm" />{{ t('c_personal.mwk_show_archived') }}</Btn>
             </div>
         </template>
 

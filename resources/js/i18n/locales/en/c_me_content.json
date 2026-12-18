@@ -11,8 +11,6 @@
   "cbd_empty_body": "Make a content project and add a recording. It shows here in the Recording column.",
   "projects_new": "New project",
   "projects_show": "Which projects",
-  "tab_current": "Current",
-  "tab_archived": "Archived",
   "projects_none_body": "A project holds one piece of work: its recordings and what is made from them. Make the first one below.",
   "projects_none_archived": "No project is archived. An archived project keeps its items and files.",
   "project_controls": "Project controls",
