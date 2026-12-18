@@ -1,33 +1,31 @@
 <script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
- * Civic/PetitionDetail — FE-C10 (PHASE_C_DESIGN_frontend.md §B.13).
+ * Civic/PetitionDetail — one petition, in the one frame (lane R4b).
  *
- * LifecycleTracker through the 9-state machine · law text blockquote ·
- * full SignatureMeter + sign toggle ("signatures stay open during review;
- * the audited count is frozen at the threshold check") · F-ELB-005 audit
- * card rendered as a read-only record with the result grammar · the
- * HONEST F-JDG-008 review stub ("awaiting judiciary · Planned · Phase E —
- * the kill-path is constitutional, not skippable") · on-ballot card.
+ * The path as a step line (a stop shows as the stopped step) · the proposed law text ·
+ * the signatures with Sign at the end · the signature check by the election board · the
+ * court review (said plainly when no court was seated to hear it) · the ballot it rides ·
+ * endorsements. Everyone reads; residents of the place sign.
  */
 import { computed, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import ThisItemInFront from '@/Components/Assistant/ThisItemInFront.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import AdmChip from '@/Components/Ui/AdmChip.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
-import LifecycleTracker from '@/Components/Ui/LifecycleTracker.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import SignatureMeter from '@/Components/Civic/SignatureMeter.vue';
-import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue'; // lane civic-endorse (W-0700)
+import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue';
+import { civicWords } from '@/Components/Community/civicWords.js';
 
-/* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
+const words = civicWords(t);
 
 const props = defineProps({
     surface: { type: Object, required: true },
@@ -43,15 +41,30 @@ const props = defineProps({
 const page = usePage();
 const flashStatus = computed(() => page.props.flash?.status ?? null);
 const constitutionError = computed(() => page.props.errors?.constitution ?? null);
+const signedIn = computed(() => Boolean(page.props.auth?.user));
 
-/* Happy path for the tracker; the live branch splices in when terminal. */
-const BRANCHES = ['rejected', 'invalidated'];
-const trackerStages = computed(() => {
-    const happy = props.machine.filter((s) => !BRANCHES.includes(s));
-    return BRANCHES.includes(props.currentState) ? [...happy, props.currentState] : happy;
+/* The happy path as a step line. A stop (rejected, invalidated) marks the step where it stopped. */
+const STOPS = ['rejected', 'invalidated'];
+const stopped = computed(() => STOPS.includes(props.currentState));
+const pathSteps = computed(() => props.machine.filter((s) => !STOPS.includes(s)).map((s) => ({ key: s, label: words.petition(s) })));
+/* Where it stopped: at the signature check when the audit failed, else at court review. */
+const currentStep = computed(() => {
+    if (!stopped.value) return props.currentState;
+    if (props.audit && !props.audit.result?.still_above) return 'signature_audit';
+    return 'constitutional_review';
 });
+const finished = computed(() => props.currentState === 'adopted');
 
-/* --------------------------------------------- sign/revoke (F-IND-010) -- */
+const TONE = {
+    created: 'info', gathering: 'info', threshold_reached: 'ok', signature_audit: 'warn',
+    constitutional_review: 'warn', validated: 'ok', on_ballot: 'ok', adopted: 'ok',
+    rejected: 'bad', invalidated: 'bad',
+};
+
+/* The place name without the server's "(forming · …)" note; the court is said plainly below. */
+const scopePlace = computed(() => String(props.petition.scope_label ?? '').replace(/\s*\([^)]*\)\s*$/, ''));
+
+/* ------------------------------------------------------ sign / take back -- */
 const signing = ref(false);
 function toggleSignature() {
     signing.value = true;
@@ -70,153 +83,105 @@ function toggleSignature() {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="petition.title">
-        <template #intro>
-            {{ t('c_civic.petition_detail.intro', { name: petition.jurisdiction.name, creator: petition.creator ?? t('c_civic.petition_detail.an_associated_resident', 'an associated resident') }) }}
+    <CivicPage :surface="surface" :title="petition.title">
+        <template #intro>{{ t('c_civic_leg.pd_intro', { name: petition.jurisdiction.name, creator: petition.creator ?? t('c_civic_leg.pd_a_resident') }) }}</template>
+        <template #actions>
+            <Link href="/civic/petitions" class="btn btn--ghost">{{ t('c_civic_leg.pd_all') }}</Link>
+        </template>
+        <template #about>
+            <p>{{ t('c_civic_leg.pd_about') }}</p>
         </template>
 
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
-        <Banner v-if="constitutionError" tone="emergency">{{ constitutionError }}</Banner>
+        <Banner v-if="constitutionError" tone="emergency" :title="t('c_civic_frame.refused_title')">{{ constitutionError }}</Banner>
 
-        <!-- ==================================== lifecycle ================ -->
-        <Card as="section" :title="t('c_civic.petition_detail.lifecycle', 'Lifecycle')">
-            <LifecycleTracker :stages="trackerStages" :current="currentState" />
-            <p class="citation" style="margin-block-start: var(--space-2)">
-                {{ t('c_civic.petition_detail.lifecycle_cite', 'Created → … → Constitutional-Review → Validated → On-Ballot · Art. II §6') }}
-            </p>
-        </Card>
+        <!-- ==================================== the path ================= -->
+        <FrameCard :title="t('c_civic_leg.pt_path_title')">
+            <p><CivicChip :tone="TONE[currentState] ?? 'muted'" :icon="stopped ? 'x' : 'clock'">{{ words.petition(currentState) }}</CivicChip></p>
+            <CivicSteps :steps="pathSteps" :current="currentStep" :finished="finished" :stopped="stopped" :label="t('c_civic_leg.pt_path_title')" />
+            <p class="civ-note">{{ t('c_civic_leg.pt_stops') }}</p>
+        </FrameCard>
 
         <!-- ==================================== law text ================= -->
-        <Card as="section" :title="t('c_civic.petition_detail.law_text_title', 'Proposed law text')">
-            <blockquote
-                style="margin: 0; border-inline-start: 3px solid var(--gov-border-strong); padding-inline-start: var(--space-4); color: var(--gov-fg-strong); font-family: var(--font-mono, monospace); white-space: pre-wrap"
-            >{{ petition.law_text }}</blockquote>
-            <p class="gloss" style="margin-block-start: var(--space-3)">
-                {{ t('c_civic.petition_detail.law_text_note', 'This is the binding text voters ratify — not a summary.') }}
-            </p>
-            <div class="grid-2" style="margin-block-start: var(--space-4)">
-                <div>
-                    <h3>{{ t('c_civic.petition_detail.scale', 'Scale') }}</h3>
-                    <p>
-                        <AdmChip :level="petition.jurisdiction.adm_level ?? 0" :label="petition.scale.join(' · ') || petition.jurisdiction.name" />
-                    </p>
-                    <p class="citation">{{ t('c_civic.petition_detail.adopted_scale', { type: petition.act_type }) }}</p>
-                </div>
-                <div>
-                    <h3>{{ t('c_civic.petition_detail.scope', 'Scope') }}</h3>
-                    <p class="cc-small">{{ petition.scope_label }}</p>
-                    <p class="citation">{{ t('c_civic.petition_detail.scope_cite', 'scale & scope travel with the law · Art. II §6; Art. V §4') }}</p>
-                </div>
-            </div>
-        </Card>
+        <FrameCard :title="t('c_civic.petition_detail.law_text_title', 'Proposed law text')">
+            <blockquote class="pd-law">{{ petition.law_text }}</blockquote>
+            <p class="civ-note">{{ t('c_civic_leg.pd_law_note') }}</p>
+            <dl class="civ-facts frame-card-foot">
+                <dt>{{ t('c_civic_leg.pd_where') }}</dt><dd>{{ petition.scale.join(', ') || petition.jurisdiction.name }}</dd>
+                <dt>{{ t('c_civic_leg.pd_court') }}</dt><dd>{{ t('c_civic_leg.pd_court_value', { name: scopePlace || petition.jurisdiction.name }) }}</dd>
+            </dl>
+        </FrameCard>
 
         <!-- ==================================== signatures =============== -->
-        <Card as="section" :title="t('c_civic.petition_detail.signatures', 'Signatures')">
-            <SignatureMeter
-                :signatures="petition.signatures"
-                :threshold="petition.threshold_count"
-                :pct="petition.pct"
-            />
-            <p class="citation" style="margin-block-start: var(--space-1)">
-                {{ t('c_civic.petition_detail.threshold_line', { count: localeFmt.number(petition.threshold_count), pct: petition.pct, basis: localeFmt.number(petition.population_basis) }) }}
-            </p>
-            <div class="cluster" style="margin-block-start: var(--space-3)">
-                <Btn
-                    :variant="petition.signed_by_me ? 'secondary' : 'primary'"
-                    :aria-pressed="petition.signed_by_me ? 'true' : 'false'"
-                    :disabled="!petition.signable || signing"
-                    :title="petition.signable ? undefined : t('c_civic.petition_detail.frozen_title', 'audited count frozen at the threshold check')"
-                    @click="toggleSignature"
-                >{{ petition.signed_by_me ? t('c_civic.petition_detail.signed', 'Signed') : t('c_civic.petition_detail.sign_this', 'Sign this petition') }}</Btn>
-                <StatusBadge v-if="petition.signed_by_me" tone="success" icon="check">
-                    {{ t('c_civic.petition_detail.appended', 'Your signature is appended to the record') }}
-                </StatusBadge>
+        <FrameCard :title="t('c_civic.petition_detail.signatures', 'Signatures')">
+            <SignatureMeter :signatures="petition.signatures" :threshold="petition.threshold_count" :pct="petition.pct" compact />
+            <p class="civ-note">{{ t('c_civic_leg.pd_threshold', { count: localeFmt.number(petition.threshold_count), pct: petition.pct, basis: localeFmt.number(petition.population_basis) }) }}</p>
+            <div class="civ-actions frame-card-foot">
+                <Btn v-if="signedIn"
+                     :variant="petition.signed_by_me ? 'secondary' : 'primary'"
+                     :aria-pressed="petition.signed_by_me ? 'true' : 'false'"
+                     :disabled="!petition.signable || signing"
+                     @click="toggleSignature">{{ petition.signed_by_me ? t('c_civic_leg.pt_take_back') : t('c_civic.petition_detail.sign_this', 'Sign this petition') }}</Btn>
+                <CivicChip v-if="petition.signed_by_me" tone="ok" icon="check">{{ t('c_civic_leg.pt_you_signed') }}</CivicChip>
             </div>
-            <p class="cc-small" style="margin-block-start: var(--space-2)">
-                {{ t('c_civic.petition_detail.sig_form', 'Petition signature') }} <span class="form-chip"><span class="form-id" data-no-i18n>F-IND-010</span></span> {{ t('c_civic.petition_detail.sig_form_after', '— signatures stay open during review; the audited count is frozen at the threshold check.') }}
-                <span class="citation" style="display: block">{{ t('c_civic.petition_detail.sig_cite', 'available to R-03 Jurisdictionally Associated · Art. II §6') }}</span>
-            </p>
-        </Card>
+            <p v-if="!petition.signable" class="civ-note">{{ t('c_civic_leg.pt_frozen') }}</p>
+            <p class="civ-note">{{ t('c_civic_leg.pd_who_signs') }}</p>
+        </FrameCard>
 
-        <div class="grid-2">
-            <!-- ================================== audit (F-ELB-005) ====== -->
-            <section class="card" aria-labelledby="audit-h">
-                <h2 id="audit-h">{{ t('c_civic.petition_detail.audit_h', 'Signature audit') }} <span class="form-chip"><span class="form-id" data-no-i18n>F-ELB-005</span></span></h2>
+        <div class="civ-split">
+            <!-- ================================== signature check ======= -->
+            <FrameCard :title="t('c_civic_leg.pd_audit_title')">
                 <template v-if="audit">
-                    <p style="margin-block-start: var(--space-2)">
-                        <StatusBadge :tone="audit.result.still_above ? 'success' : 'danger'" :icon="audit.result.still_above ? 'check' : 'x'">
-                            {{ audit.result.still_above ? t('c_civic.petition_detail.audit_confirmed', 'Audit complete — threshold confirmed') : t('c_civic.petition_detail.audit_invalidated', 'Audit complete — below threshold, petition invalidated') }}
-                        </StatusBadge>
+                    <p>
+                        <CivicChip :tone="audit.result.still_above ? 'ok' : 'bad'" :icon="audit.result.still_above ? 'check' : 'x'">
+                            {{ audit.result.still_above ? t('c_civic_leg.pd_audit_ok') : t('c_civic_leg.pd_audit_failed') }}
+                        </CivicChip>
                     </p>
-                    <p class="cc-small" style="margin-block-start: var(--space-2)">
-                        {{ t('c_civic.petition_detail.audit_counts', { valid: localeFmt.number(audit.result.valid), checked: localeFmt.number(audit.result.checked), pct: audit.result.pct_valid }) }}
-                        {{ audit.result.still_above
-                            ? t('c_civic.petition_detail.audit_still_above', { threshold: localeFmt.number(petition.threshold_count) })
-                            : t('c_civic.petition_detail.audit_below', { threshold: localeFmt.number(petition.threshold_count) }) }}
-                        <template v-if="audit.completed_at"> {{ t('c_civic.petition_detail.audit_completed', { when: audit.completed_at, board: audit.board_name }) }}</template>
-                    </p>
-                    <p class="citation">
-                        {{ t('c_civic.petition_detail.audit_cite', 'independent audit · an R-08 action surfaced read-only here · Art. II §6 · CLK-17') }}
-                        <template v-if="audit.record_href"> · <a :href="audit.record_href">{{ t('c_civic.petition_detail.sealed_record', 'sealed record →') }}</a></template>
-                    </p>
+                    <p>{{ t('c_civic_leg.pd_audit_counts', { valid: localeFmt.number(audit.result.valid), checked: localeFmt.number(audit.result.checked), pct: audit.result.pct_valid, threshold: localeFmt.number(petition.threshold_count) }) }}</p>
+                    <p v-if="audit.completed_at" class="civ-note">{{ t('c_civic_leg.pd_audit_when', { when: audit.completed_at, board: audit.board_name }) }}</p>
+                    <div v-if="audit.record_href" class="civ-actions"><a :href="audit.record_href" class="btn btn--ghost btn--sm">{{ t('c_civic_leg.cd_record') }}</a></div>
                 </template>
-                <template v-else>
-                    <p class="gloss" style="margin-block-start: var(--space-2)">
-                        {{ t('c_civic.petition_detail.audit_empty', 'The election board\'s independent audit runs when the threshold is reached — every unrevoked signature is verified against point-in-time association. Kill-path: too many invalid → invalidated.') }}
-                    </p>
-                    <p class="citation">{{ t('c_civic.petition_detail.audit_cite_empty', 'independent audit · Art. II §6 · CLK-17') }}</p>
-                </template>
-            </section>
+                <p v-else>{{ t('c_civic_leg.pd_audit_empty') }}</p>
+            </FrameCard>
 
-            <!-- ================================== review (F-JDG-008) ===== -->
-            <section class="card" aria-labelledby="review-h">
-                <h2 id="review-h">{{ t('c_civic.petition_detail.review_h', 'Constitutionality review') }} <span class="form-chip"><span class="form-id" data-no-i18n>F-JDG-008</span></span></h2>
+            <!-- ================================== court review ========== -->
+            <FrameCard :title="t('c_civic_leg.pd_review_title')">
                 <template v-if="review">
-                    <p style="margin-block-start: var(--space-2)">
-                        <StatusBadge
-                            :tone="review.status === 'pending' ? 'warning' : review.status === 'validated' ? 'success' : 'danger'"
-                            icon="scale"
-                        >
-                            {{ review.status === 'pending' ? t('c_civic.petition_detail.awaiting_judiciary', { court: review.court_label }) : review.status }}
-                        </StatusBadge>
+                    <p>
+                        <CivicChip :tone="review.status === 'pending' ? 'warn' : review.status === 'validated' ? 'ok' : 'bad'" icon="scale">
+                            {{ review.status === 'pending' ? t('c_civic_leg.pd_review_pending') : review.status === 'validated' ? t('c_civic_leg.pd_review_ok') : t('c_civic_leg.pd_review_failed') }}
+                        </CivicChip>
                     </p>
-                    <p v-if="review.stubbed && review.status === 'pending'" class="cc-small" style="margin-block-start: var(--space-2)">
-                        {{ t('c_civic.petition_detail.review_stub_pending', 'Constitutional review · awaiting judiciary (Planned · Phase E). Petitions at this stage hold until review exists; the kill-path is constitutional, not skippable.') }}
-                    </p>
-                    <p v-else-if="review.stubbed" class="cc-small" style="margin-block-start: var(--space-2)">
-                        {{ t('c_civic.petition_detail.review_stub_advanced', 'Advanced past the review hold by the audited Phase C stub — recorded on the chain with the deferral citation; the real F-JDG-008 referral lands with the judiciary (Phase E).') }}
-                    </p>
+                    <p v-if="review.stubbed && review.status === 'pending'">{{ t('c_civic_leg.pd_review_wait', { name: petition.jurisdiction.name }) }}</p>
+                    <p v-else-if="review.stubbed">{{ t('c_civic_leg.pd_review_skipped') }}</p>
                 </template>
-                <template v-else>
-                    <p class="gloss" style="margin-block-start: var(--space-2)">
-                        {{ t('c_civic.petition_detail.review_empty', 'Review follows a passed signature audit. If the proposed law unjustly impedes rights, the petition is invalidated; otherwise it is validated for the next jurisdiction-wide ballot.') }}
-                    </p>
-                </template>
-                <p class="citation">{{ t('c_civic.petition_detail.review_cite', 'petitions invalidated if unconstitutional · Art. II §6 · WF-JUD-09') }}</p>
-            </section>
+                <p v-else>{{ t('c_civic_leg.pd_review_empty') }}</p>
+            </FrameCard>
         </div>
 
-        <!-- ==================================== on ballot ================ -->
-        <Card v-if="ballot" as="section" :title="t('c_civic.petition_detail.on_ballot_title', 'On the ballot')">
-            <p class="cc-small">
-                {{ t('c_civic.petition_detail.ballot_before', 'The question rides the') }}
-                <Link :href="ballot.href">{{ ballot.label }}</Link>
-                {{ t('c_civic.petition_detail.ballot_after', 'at the threshold matching the act type (WF-ELE-07) — absent voters count exactly like a no.') }}
-            </p>
-        </Card>
+        <!-- ==================================== on the ballot ============ -->
+        <FrameCard v-if="ballot" :title="t('c_civic.petition_detail.on_ballot_title', 'On the ballot')">
+            <ul class="frame-list">
+                <li class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ ballot.label }}</span>
+                        <span class="frame-row-s">{{ t('c_civic_leg.pd_ballot_note') }}</span>
+                    </span>
+                    <span class="frame-row-end"><Link :href="ballot.href" class="btn btn--secondary btn--sm">{{ t('c_civic_leg.pd_open_election') }}</Link></span>
+                </li>
+            </ul>
+        </FrameCard>
 
-        <!-- Lane civic-endorse (W-0700): public endorsements of this petition. -->
-        <Card as="section">
+        <section class="frame-card">
             <CivicEndorsements kind="petition" :subject-id="petition.id" />
-        </Card>
-
-        <template #about>
-            <p>
-                <Link href="/civic/petitions">{{ t('c_civic.petition_detail.all_petitions', '← All petitions') }}</Link>
-            </p>
-        </template>
+        </section>
 
         <!-- W-0598: the item in front, so the assistant knows what "this" means on this page. It shows nothing. -->
         <ThisItemInFront item-kind="petition" :item-id="petition.id" :item-title="petition.title" />
-    </PageScaffold>
+    </CivicPage>
 </template>
+
+<style scoped>
+.pd-law { margin: 0; border-inline-start: 3px solid var(--gov-border-strong); padding-inline-start: var(--space-4);
+  color: var(--gov-fg-strong); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-base); line-height: 1.6; }
+</style>
