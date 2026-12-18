@@ -272,7 +272,10 @@ class FirstStartTrueRunTest extends TestCase
 
                     return true;
                 });
-            $m->shouldReceive('checkIn')->andReturnUsing(fn () => ['state' => $filed ? 'confirmed' : 'none', 'place' => null, 'days' => 0, 'window' => 0, 'days_left' => 0, 'instant' => true]);
+            // A closure with use (&$filed), not an arrow function: an arrow function copies $filed when it is made.
+            $m->shouldReceive('checkIn')->andReturnUsing(function () use (&$filed) {
+                return ['state' => $filed ? 'confirmed' : 'none', 'place' => null, 'days' => 0, 'window' => 0, 'days_left' => 0, 'instant' => true];
+            });
         });
     }
 
