@@ -164,6 +164,8 @@ const NOT_PAGES = new Set([
     '/civic/carried-filings',
     // Lane home-shares (W-0729, W-0723): data reads of the home folders page and of the own-sync page, and one file of the own folder.
     '/settings/folders/data', '/settings/folders/file', '/settings/own-sync/data',
+    // Lane F1 (the one frame): the notice and the notification list of the frame, as data.
+    '/frame/notices',
 ]);
 
 /* Two kinds of address are data by their place, so they need no line above:

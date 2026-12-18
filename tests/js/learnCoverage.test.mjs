@@ -60,7 +60,7 @@ function englishCatalogue() {
             else out[prefix + k] = v;
         }
     };
-    for (const ns of ['c_personal', 'c_app', 'c_node', 'c_loading', 'c_setup', 'c_setupcard', 'c_setupstage8', 'c_setuppersonal', 'c_guestcall']) {
+    for (const ns of ['c_personal', 'c_app', 'c_node', 'c_loading', 'c_setup', 'c_setupcard', 'c_setupstage8', 'c_setuppersonal', 'c_guestcall', 'c_frame']) {
         const file = path.join(dir, ns + '.json');
         if (existsSync(file)) flat(JSON.parse(readFileSync(file, 'utf8')), ns + '.');
     }

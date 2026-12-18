@@ -1,6 +1,12 @@
 {
   "note": "Made by scripts/registry/build_page_list.mjs from resources/js/registry/surfaces.js. Do not edit by hand.",
   "pages": [
+    {"id":"space-household","href":"/spaces/household","label":"Household home","area":"spaces","kit":"individual","operator":false,"sandbox":false,"spoken":["household home","space household"]},
+    {"id":"space-organizations","href":"/spaces/organizations","label":"Organizations home","area":"spaces","kit":"individual","operator":false,"sandbox":false,"spoken":["organizations home","space organizations"]},
+    {"id":"space-community","href":"/spaces/community","label":"Community home","area":"spaces","kit":"individual","operator":false,"sandbox":false,"spoken":["community home","space community"]},
+    {"id":"space-box","href":"/spaces/box","label":"Box home","area":"spaces","kit":"individual","operator":false,"sandbox":false,"spoken":["box home","space box"]},
+    {"id":"space-box-setup","href":"/spaces/box/setup","label":"Setup checklist","area":"spaces","kit":"individual","operator":false,"sandbox":false,"spoken":["setup checklist","space box setup"]},
+    {"id":"accounts-keys","href":"/keys","label":"Accounts and keys","area":"spaces","kit":"individual","operator":false,"sandbox":false,"spoken":["accounts and keys","accounts keys"]},
     {"id":"workspace-home","href":"/workspace","label":"Home","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["workspace home"]},
     {"id":"workspace-voice","href":"/workspace/voice","label":"Voice","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["voice","workspace voice"]},
     {"id":"workspace-calendar","href":"/workspace/calendar","label":"Calendar","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["schedule","diary","events","appointments","calendar","workspace calendar"]},

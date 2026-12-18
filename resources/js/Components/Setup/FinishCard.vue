@@ -12,6 +12,10 @@
  * person own rows only.
  * The Downloads card (design S4.3) shows inside this card for a person whose rows hold the
  * downloads step, and only while a download is listed.
+ *
+ * Lane F1 (the one frame, design public/design/frame): the stages are cards with a progress bar,
+ * a state chip and Continue. The steps of a stage sit in a fold of the card, open on the stage
+ * that is next. The card as a whole shows the share of steps that are closed.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -72,6 +76,16 @@ const listed = (stage) => (stage.steps ?? []).filter((step) => props.all || step
 /* The downloads step is a box row: the server lists it for the owner of a box with the community part. */
 const showsDownloads = computed(() => stages.value.some((stage) => (stage.steps ?? []).some((step) => step.id === 'S4.3')));
 const markable = (step) => step.state === 'not_started' && (step.kind === 'offered' || step.kind === 'deeper');
+/* Progress: the share of closed steps (done or skipped), for a stage and for the whole card. */
+const progressOf = (steps) => {
+    const total = (steps ?? []).length;
+    const closedCount = (steps ?? []).filter((step) => closed(step.state)).length;
+    return { closed: closedCount, total, pct: total ? Math.round((closedCount / total) * 100) : 0 };
+};
+const overall = computed(() => progressOf(stages.value.flatMap((stage) => stage.steps ?? [])));
+/* The next stage: the first that is not done. Its fold of steps is open. */
+const nextStage = computed(() => stages.value.find((stage) => stage.state !== 'done')?.id ?? null);
+const STATE_TONE = { done: 'ok', running: 'info', parked: 'warn', skipped: 'muted', not_started: 'muted' };
 
 async function mark(step, state) {
     busy.value = step.id;
@@ -96,24 +110,40 @@ async function mark(step, state) {
         <CheckInDaysRow />
         <WalletDaysRow />
         <DownloadsCard v-if="showsDownloads" quiet />
-        <ol class="finish-stages" :aria-label="t('c_setupcard.card_stages')">
-            <li v-for="stage in stages" :key="stage.id" class="finish-stage" :data-stage="stage.id" :data-state="stage.state">
-                <div class="finish-stage-head">
-                    <strong>{{ stageTitle(stage.id) }}</strong>
-                    <span class="finish-pill" :class="'finish-pill--' + stage.state">{{ stateText(stage.state) }}</span>
-                    <Link v-if="stage.continue" :href="stage.continue" class="btn btn--secondary btn--sm">{{ t('c_setupcard.card_continue') }}</Link>
+        <div class="finish-progress">
+            <div class="frame-bar" :class="{ 'frame-bar--ok': overall.pct === 100 }" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                 :aria-valuenow="overall.pct" :aria-label="t('c_setupcard.card_progress', { done: overall.closed, total: overall.total })">
+                <span :style="{ inlineSize: overall.pct + '%' }"></span>
+            </div>
+            <span class="finish-progress-text">{{ t('c_setupcard.card_progress', { done: overall.closed, total: overall.total }) }}</span>
+        </div>
+        <ol class="finish-stages fc-stages" :aria-label="t('c_setupcard.card_stages')">
+            <li v-for="stage in stages" :key="stage.id" class="finish-stage fc-stage-card" :class="{ 'is-now': stage.id === nextStage }" :data-stage="stage.id" :data-state="stage.state">
+                <div class="finish-stage-head fc-stage-top">
+                    <strong class="fc-stage-name">{{ stageTitle(stage.id) }}</strong>
+                    <span class="finish-pill frame-chip" :class="['finish-pill--' + stage.state, 'frame-chip--' + (STATE_TONE[stage.state] ?? 'muted')]">{{ stateText(stage.state) }}</span>
+                </div>
+                <div class="frame-bar" :class="{ 'frame-bar--ok': progressOf(stage.steps).pct === 100 }" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                     :aria-valuenow="progressOf(stage.steps).pct" :aria-label="t('c_setupcard.card_progress', { done: progressOf(stage.steps).closed, total: progressOf(stage.steps).total })">
+                    <span :style="{ inlineSize: progressOf(stage.steps).pct + '%' }"></span>
+                </div>
+                <div class="frame-card-foot">
+                    <Link v-if="stage.continue" :href="stage.continue" class="btn btn--primary btn--sm">{{ t('c_setupcard.card_continue') }}</Link>
                     <Link :href="stage.href" class="btn btn--ghost btn--sm">{{ t('c_setupcard.card_again') }}</Link>
                 </div>
-                <ul v-if="listed(stage).length" class="finish-steps">
-                    <li v-for="step in listed(stage)" :key="step.id" :data-step="step.id" :data-state="step.state">
-                        <Link :href="step.href">{{ stepTitle(step.id) }}</Link>
-                        <span class="finish-pill" :class="'finish-pill--' + step.state">{{ stateText(step.state) }}</span>
-                        <template v-if="markable(step)">
-                            <button type="button" class="btn btn--ghost btn--sm" :disabled="busy === step.id" @click="mark(step, 'skipped')">{{ t('c_setupcard.card_skip') }}</button>
-                            <button type="button" class="btn btn--ghost btn--sm" :disabled="busy === step.id" @click="mark(step, 'parked')">{{ t('c_setupcard.card_park') }}</button>
-                        </template>
-                    </li>
-                </ul>
+                <details v-if="listed(stage).length" :open="stage.id === nextStage || all">
+                    <summary>{{ t('c_setupcard.card_steps', { n: listed(stage).length }) }}</summary>
+                    <ul class="finish-steps">
+                        <li v-for="step in listed(stage)" :key="step.id" :data-step="step.id" :data-state="step.state">
+                            <Link :href="step.href">{{ stepTitle(step.id) }}</Link>
+                            <span class="finish-pill frame-chip" :class="['finish-pill--' + step.state, 'frame-chip--' + (STATE_TONE[step.state] ?? 'muted')]">{{ stateText(step.state) }}</span>
+                            <template v-if="markable(step)">
+                                <button type="button" class="btn btn--ghost btn--sm" :disabled="busy === step.id" @click="mark(step, 'skipped')">{{ t('c_setupcard.card_skip') }}</button>
+                                <button type="button" class="btn btn--ghost btn--sm" :disabled="busy === step.id" @click="mark(step, 'parked')">{{ t('c_setupcard.card_park') }}</button>
+                            </template>
+                        </li>
+                    </ul>
+                </details>
             </li>
         </ol>
     </section>
@@ -122,10 +152,9 @@ async function mark(step, state) {
 
 <style scoped>
 .finish-card { display: grid; gap: 0.75rem; }
-.finish-stages { display: grid; gap: 0.75rem; padding: 0; list-style: none; }
-.finish-stage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.finish-steps { display: grid; gap: 0.35rem; margin: 0.35rem 0 0; padding-inline-start: 1.25rem; }
+.finish-progress { display: flex; align-items: center; gap: 0.75rem; }
+.finish-progress .frame-bar { flex: 1; }
+.finish-progress-text { font-size: var(--text-sm); color: var(--gov-fg-muted); white-space: nowrap; }
+.finish-steps { display: grid; gap: 0.35rem; margin: 0.35rem 0 0; padding-inline-start: 0; list-style: none; }
 .finish-steps li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.finish-pill { border: 1px solid var(--gov-border, currentColor); border-radius: 999px; padding: 0 0.5rem; font-size: 0.85rem; }
-.finish-pill--done { border-color: var(--gov-success, currentColor); }
 </style>

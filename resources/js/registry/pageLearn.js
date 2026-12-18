@@ -22,6 +22,13 @@
 
 /** The Learn text rows, by page id. */
 export const PAGE_LEARN = {
+    /* Lane F1 (the one frame): the space homes, the setup checklist and Accounts and keys. */
+    'space-household': { controls: ['c_frame.hh_people', 'c_frame.hh_rooms'], go: ['household', 'workspace-devices'] },
+    'space-organizations': { controls: ['c_frame.org_find', 'c_frame.org_mine'], go: ['org-registry'] },
+    'space-community': { controls: ['c_frame.civ_places', 'c_frame.civ_offices'], go: ['jurisdiction-browser', 'elections'] },
+    'space-box': { controls: ['c_frame.pg_box_setup', 'c_frame.box_linked'], go: ['space-box-setup', 'settings-boxes'] },
+    'space-box-setup': { controls: ['c_setupcard.card_continue', 'c_frame.setup_all'], go: ['space-box', 'settings-home'] },
+    'accounts-keys': { controls: ['c_frame.keys_filter', 'c_frame.keys_add'], go: ['workspace-services', 'workspace-security'] },
     'workspace-home': { controls: ['c_personal.home_now', 'c_personal.ohm_tiles', 'c_personal.ohm_community_more'], go: ['workspace-calendar', 'workspace-tasks'] },
     'workspace-voice': { controls: ['c_personal.voice_short', 'c_personal.voice_read', 'c_personal.say_title'], go: ['workspace-jarvis'] },
     'workspace-calendar': { controls: ['c_personal.cal_add', 'c_personal.ws_next', 'c_personal.cal_avail_add'], go: ['workspace-services'] },

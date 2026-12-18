@@ -75,6 +75,9 @@ class HandleInertiaRequests extends Middleware
 
         return array_merge(parent::share($request), [
             // The Jarvis screen bar: on for a TV kiosk session, or when the person switched it on.
+            // Lane F1 (the one frame): the header shows the person, never a role. Roles stay in
+            // auth.roles for the pages that gate an action; the frame shows offices in Community.
+            'frame' => fn () => self::frameProps($request, $user),
             'jarvis' => fn () => $request->hasSession() && (bool) ($request->session()->get('kiosk') || $request->session()->get('jarvis_shell')),
             'kiosk' => fn () => $request->hasSession() && (bool) $request->session()->get('kiosk'),
             // A screen paired to this node names itself in the header: its device name and room. Null on every other session.
@@ -167,6 +170,27 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
+     * Lane F1 (the one frame): what the header shows. The person (name, initials, picture) and
+     * whether they own this box. No role: a civic office shows in the Community space instead.
+     * Null for a guest and for a shared display that a guest uses or a lock holds.
+     *
+     * @return array{person: array{id: string, name: string, initials: string, picture: ?string}, owner: bool}|null
+     */
+    public static function frameProps(Request $request, ?User $user): ?array
+    {
+        if ($user === null) {
+            return null;
+        }
+        $name = trim((string) ($user->display_name ?: $user->name));
+        $initials = implode('', array_map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)), array_slice(preg_split('/\s+/u', $name, -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 2)));
+
+        return [
+            'person' => ['id' => (string) $user->id, 'name' => $name, 'initials' => $initials, 'picture' => null],
+            'owner' => \App\Support\DisplaySession::operator($request),
+        ];
+    }
+
+    /**
      * WI-4 — { active: true, realName } while impersonating, else false.
      * realName is the OPERATOR behind the curtain (auth.user is already
      * the impersonated person).
@@ -191,7 +215,7 @@ class HandleInertiaRequests extends Middleware
      * cosmic-address prefix. Null-safe for guests and for the
      * pre-migration bootstrap flow (tables may not exist yet).
      */
-    private function jurisdictionProps(?User $user): array
+    public function jurisdictionProps(?User $user): array
     {
         $current = null;
         $chain = [];

@@ -36,6 +36,8 @@
    its pages belong to. The Community kit owns no page path (NodeKits::PATHS),
    so a community page stays open on every node. */
 export const AREAS = [
+    /* Lane F1 (the one frame): the home pages of the spaces and Accounts and keys. */
+    { key: 'spaces', title: 'Spaces', kit: 'individual', titleKey: 'c_frame.area_spaces' },
     { key: 'workspace', title: 'My workspace', kit: 'individual' },
     { key: 'settings', title: 'Settings', kit: 'individual', titleKey: 'c_personal.prg_area_settings' },
     { key: 'mynode', title: 'My node', kit: 'individual' },
@@ -58,6 +60,13 @@ export const AREAS = [
 /* ------------------------------------------------------------- the pages
    Every page, one row each, grouped by area. */
 const PAGE_ROWS = [
+    /* ---- Spaces (lane F1, the one frame). The Me home is the workspace home page. */
+    { id: 'space-household', label: 'Household home', icon: 'home', href: '/spaces/household', area: 'spaces', labelKey: 'c_frame.pg_hh_home_full' },
+    { id: 'space-organizations', label: 'Organizations home', icon: 'building', href: '/spaces/organizations', area: 'spaces', labelKey: 'c_frame.pg_org_home_full' },
+    { id: 'space-community', label: 'Community home', icon: 'landmark', href: '/spaces/community', area: 'spaces', labelKey: 'c_frame.pg_civ_home_full' },
+    { id: 'space-box', label: 'Box home', icon: 'box', href: '/spaces/box', area: 'spaces', labelKey: 'c_frame.pg_box_home' },
+    { id: 'space-box-setup', label: 'Setup checklist', icon: 'list-checks', href: '/spaces/box/setup', area: 'spaces', labelKey: 'c_frame.pg_box_setup' },
+    { id: 'accounts-keys', label: 'Accounts and keys', icon: 'key', href: '/keys', area: 'spaces', labelKey: 'c_frame.pg_keys' },
     /* ---- My workspace */
     { id: 'workspace-home', label: 'Home', icon: 'home', href: '/workspace', area: 'workspace' },
     { id: 'workspace-voice', label: 'Voice', icon: 'message-square', href: '/workspace/voice', area: 'workspace' },
@@ -577,6 +586,30 @@ export const SITEMAP = AREAS.map((area) => ({
 }));
 
 /** The Settings list. `label` is the English name; labelKey and hintKey name the shown text. */
+/* Lane F1 (the one frame, design public/design/frame): Settings in seven groups. Each group has
+   a space for its mark. The This box group holds the box settings; its owner-only items keep
+   their operator mark. Every SETTINGS_MENU key has a group (pinned in tests/js/spaces.test.mjs). */
+export const SETTINGS_GROUPS = [
+    { id: 'you', space: 'me', icon: 'user', labelKey: 'c_frame.set_grp_you', label: 'You' },
+    { id: 'look', space: 'me', icon: 'sliders', labelKey: 'c_frame.set_grp_look', label: 'Look and sound' },
+    { id: 'assist', space: 'me', icon: 'sparkles', labelKey: 'c_frame.set_grp_assist', label: 'Assistant' },
+    { id: 'screens', space: 'household', icon: 'bell', labelKey: 'c_frame.set_grp_screens', label: 'Screens and devices' },
+    { id: 'share', space: 'household', icon: 'users', labelKey: 'c_frame.set_grp_share', label: 'Sharing' },
+    { id: 'posts', space: 'me', icon: 'message-square', labelKey: 'c_frame.set_grp_posts', label: 'Posts and websites' },
+    { id: 'box', space: 'box', icon: 'box', labelKey: 'c_frame.set_grp_box', label: 'This box' },
+];
+const SETTINGS_GROUP_OF = {
+    'home': 'you', 'profile': 'you', 'audience': 'you', 'security': 'you', 'locked-area': 'you', 'my-data': 'you',
+    'relationships': 'you', 'profile-card': 'you', 'credential-homes': 'you', 'services': 'you', 'keys': 'you', 'economy-achievements': 'you',
+    'app': 'look', 'access': 'look', 'sound': 'look', 'voice-sounds': 'look', 'map': 'look',
+    'assistant-voices': 'assist', 'voice-print': 'assist', 'assistant-modes': 'assist', 'memory': 'assist', 'watches': 'assist', 'tools': 'assist', 'assistant-keys': 'assist',
+    'interfaces': 'screens', 'calendar-sync': 'screens', 'notifications': 'screens', 'notifier': 'screens',
+    'household': 'share', 'sharing': 'share', 'join-approval': 'share', 'folders': 'share', 'own-sync': 'share', 'copies': 'share', 'post-copies': 'share',
+    'posts': 'posts', 'sites': 'posts', 'articles': 'posts', 'outside': 'posts', 'mail': 'posts',
+    'boxes': 'box', 'domains': 'box', 'runs-where': 'box', 'mesh-health': 'box', 'two-node-check': 'box', 'node-care': 'box', 'record-translation': 'box',
+    'people': 'box', 'backups': 'box', 'reach': 'box', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
+};
+
 export const SETTINGS_NAV = SETTINGS_MENU.map(([key, page, text, who]) => ({
     id: key,
     page,
@@ -585,7 +618,13 @@ export const SETTINGS_NAV = SETTINGS_MENU.map(([key, page, text, who]) => ({
     labelKey: 'c_personal.' + text,
     hintKey: 'c_personal.' + text + '_hint',
     operator: who === 'operator',
+    group: SETTINGS_GROUP_OF[key] ?? 'you',
 }));
+
+/** The settings items of each group, in the order of SETTINGS_MENU. */
+export function settingsByGroup(items = SETTINGS_NAV) {
+    return SETTINGS_GROUPS.map((g) => ({ ...g, items: items.filter((item) => item.group === g.id) })).filter((g) => g.items.length);
+}
 
 /** The tabs on the node pages. */
 export const NODE_NAV = NODE_MENU.map(([key, page]) => ({
