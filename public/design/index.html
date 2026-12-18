@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Design pages</title>
+<style>
+:root {
+  --cc-purple-100: #ead6ea; --cc-purple-500: #7a447a; --cc-purple-600: #643264; --cc-purple-700: #532953; --cc-purple-800: #401f40;
+  --cc-gold-300: #e4ba56; --cc-gold-400: #dcab43; --cc-gold-500: #d69d36; --cc-gold-600: #b9842a; --cc-gold-700: #946622; --cc-gold-800: #785020;
+  --cc-gray-200: oklch(.928 .006 264.53); --cc-gray-300: oklch(.872 .010 258.34); --cc-gray-400: oklch(.707 .022 261.33);
+  --cc-gray-500: oklch(.551 .027 264.36); --cc-gray-700: oklch(.373 .034 259.73); --cc-gray-800: oklch(.278 .033 256.85);
+  --cc-gray-900: oklch(.210 .034 264.67); --cc-gray-950: oklch(.130 .028 261.69);
+  --cc-blue-400: oklch(.707 .165 254.62); --cc-blue-700: oklch(.488 .243 264.38);
+  --gov-bg: var(--cc-gray-950); --gov-surface: var(--cc-gray-900); --gov-surface-2: var(--cc-gray-950);
+  --gov-border: var(--cc-gray-800); --gov-border-strong: var(--cc-gray-700);
+  --gov-fg: #ffffff; --gov-fg-strong: var(--cc-gray-200);
+  --gov-fg-muted: color-mix(in oklch, var(--cc-gray-400) 85%, var(--cc-gray-300));
+  --gov-fg-subtle: color-mix(in oklch, var(--cc-gray-400) 80%, var(--cc-gray-500));
+  --gov-primary: var(--cc-purple-600); --gov-primary-hover: var(--cc-purple-500); --gov-primary-fg: #ffffff;
+  --gov-focus: var(--cc-gold-400); --gov-link: var(--cc-gold-300); --gov-gold-fg: var(--cc-gold-300); --gov-gold-line: var(--cc-gold-600);
+  --status-success: #3fb27f; --status-success-fg: #d7f5e7;
+  --status-warning: #e0a52e; --status-warning-fg: #fbeccb;
+  --status-info: var(--cc-blue-400); --status-info-fg: #d8e8ff;
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
+  --radius-sm: .25rem; --radius-md: .375rem; --radius-lg: .5rem; --radius-xl: .75rem;
+  --target-min: 2.75rem;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --gov-bg: oklch(.968 .007 325); --gov-surface: oklch(.993 .003 325); --gov-surface-2: oklch(.978 .006 325);
+    --gov-border: oklch(.875 .014 325); --gov-border-strong: oklch(.62 .025 325);
+    --gov-fg: oklch(.19 .035 325); --gov-fg-strong: oklch(.29 .035 325);
+    --gov-fg-muted: oklch(.40 .03 325); --gov-fg-subtle: oklch(.49 .028 325);
+    --gov-primary-hover: var(--cc-purple-700); --gov-focus: var(--cc-gold-700);
+    --gov-link: var(--cc-gold-800); --gov-gold-fg: var(--cc-gold-800); --gov-gold-line: var(--cc-gold-600);
+    --status-success: #17744c; --status-success-fg: #0c4a30;
+    --status-warning: #8a5a00; --status-warning-fg: #5a3a00;
+    --status-info: var(--cc-blue-700); --status-info-fg: #173a85;
+    color-scheme: light;
+  }
+}
+
+* { box-sizing: border-box; }
+@media (min-width: 1800px) { html { font-size: 140%; } }
+body { margin: 0; background: var(--gov-bg); color: var(--gov-fg-muted); font-family: var(--font-sans); line-height: 1.55; }
+main { max-width: 48rem; margin: 0 auto; padding: 1.5rem 1rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; color: var(--gov-gold-fg); margin: 0; }
+h1 { font-family: var(--font-display); font-weight: 400; color: var(--gov-fg); font-size: clamp(2rem, 6vw, 3rem); margin: .25rem 0 1rem; }
+ul { list-style: none; padding: 0; display: grid; gap: .75rem; }
+a.card { display: block; min-height: var(--target-min); padding: 1rem 1.25rem; background: var(--gov-surface); border: 1px solid var(--gov-border-strong); border-radius: var(--radius-lg); text-decoration: none; color: var(--gov-fg-muted); }
+a.card:hover { border-color: var(--gov-gold-line); }
+a.card:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+a.card strong { display: block; color: var(--gov-link); font-size: 1.2rem; margin-bottom: .25rem; }
+@media print { a.card { border-color: #888; } }
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Design</p>
+<h1>Design pages</h1>
+<ul>
+<li><a class="card" href="walkthrough/index.html"><strong>A guided tour of the box</strong>Every screen of the program as it is today, by space, with its job, who uses it and a link to it.</a></li>
+<li><a class="card" href="first-start/index.html"><strong>The first start</strong>The steps a new box shows on its first start, one choice on each screen.</a></li>
+<li><a class="card" href="frame/index.html"><strong>The frame</strong>The parts that sit around every screen: the menus, the header and the sizes for phone, desk and TV.</a></li>
+</ul>
+</main>
+</body>
+</html>
