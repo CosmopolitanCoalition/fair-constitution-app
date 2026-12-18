@@ -3,12 +3,15 @@
  * The "Two-node check" page (W-0620). It lists the work rows that wait for a second node. The
  * owner of this node picks one linked node and runs the check. The page shows the result of each
  * step and the block for the work list, ready to copy. Anyone signed in reads the page.
+ * Lane R5b: redrawn in the cards of the frame; each step result is a mark and a word.
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -24,7 +27,8 @@ const copied = ref(false);
 
 const latest = computed(() => state.value.latest);
 const byStep = computed(() => Object.fromEntries((latest.value?.steps || []).map(s => [s.step, s])));
-const tone = s => ({ seen_working: 'success', fault: 'danger', not_installed: 'neutral', skipped: 'warning' }[s] || 'neutral');
+/* A step result as a mark and a tone, never a colour alone. */
+const look = s => ({ seen_working: ['check', 'ok'], fault: ['alert-triangle', 'warn'], not_installed: ['minus', 'muted'], skipped: ['minus', 'info'] }[s] || ['minus', 'muted']);
 const when = iso => (iso ? new Date(iso).toLocaleString() : '');
 
 async function call(path, done) {
@@ -50,95 +54,87 @@ async function copyExport() {
 <template>
     <SettingsShell current="two-node-check" :title="t('c_personal.tnc_title')">
         <template #intro>{{ t('c_personal.tnc_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="!state.ready" class="muted">{{ t('c_personal.tnc_not_ready') }}</p>
+        <div v-if="notice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ notice }}</p></div>
+        <div v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ error }}</p></div>
+        <div v-if="!state.ready" role="status" class="wz-msg"><Icon name="info" size="sm" /><p>{{ t('c_personal.tnc_not_ready') }}</p></div>
 
         <template v-if="state.ready">
-            <section class="app-setting-card" aria-labelledby="tnc-run">
-                <h3 id="tnc-run">{{ t('c_personal.tnc_run_title') }}</h3>
-                <p v-if="!state.linked.length" class="muted">
-                    {{ t('c_personal.tnc_no_linked') }} <Link href="/node/sharing">{{ t('c_personal.tnc_links_page') }}</Link>
-                </p>
-                <template v-else>
-                    <Field :label="t('c_personal.tnc_node_label')"><template #control="{ id }">
-                        <select :id="id" v-model="node" class="select">
+            <FrameCard :title="t('c_personal.tnc_run_title')" mark="play" space="box">
+                <EmptyState v-if="!state.linked.length" icon="globe" :title="t('c_personal.tnc_no_linked')">
+                    <Link href="/node/sharing" class="btn btn--secondary">{{ t('c_personal.tnc_links_page') }}</Link>
+                </EmptyState>
+                <div v-else class="wz-form">
+                    <Field :label="t('c_personal.tnc_node_label')" :hint="t('c_personal.tnc_run_note')"><template #control="{ id, describedBy }">
+                        <select :id="id" v-model="node" :aria-describedby="describedBy" class="select">
                             <option v-for="n in state.linked" :key="n.server_id" :value="n.server_id">{{ n.name }}</option>
                         </select>
                     </template></Field>
-                    <p class="muted">{{ t('c_personal.tnc_run_note') }}</p>
-                    <p v-if="!is_operator" class="muted">{{ t('c_personal.tnc_owner_only') }}</p>
-                    <div class="cluster">
-                        <Btn variant="primary" :disabled="busy || !is_operator || !node" @click="run">{{ busy ? t('c_personal.tnc_running') : t('c_personal.tnc_run') }}</Btn>
+                    <p v-if="!is_operator" class="frame-row-s"><Icon name="lock" size="sm" /> {{ t('c_personal.tnc_owner_only') }}</p>
+                    <div v-else class="wz-actions"><span class="wz-grow"></span><Btn variant="primary" :disabled="busy || !node" @click="run">{{ busy ? t('c_personal.tnc_running') : t('c_personal.tnc_run') }}</Btn></div>
+                </div>
+                <div v-if="state.left" class="wz-msg">
+                    <Icon name="info" size="sm" />
+                    <div class="wz-msg-body">
+                        <p>{{ t('c_personal.tnc_left', { count: state.left }) }}</p>
+                        <p v-if="is_operator"><Btn variant="ghost" size="sm" :disabled="busy" @click="cleanup">{{ t('c_personal.tnc_cleanup') }}</Btn></p>
                     </div>
-                </template>
-                <p v-if="state.left" class="muted">
-                    {{ t('c_personal.tnc_left', { count: state.left }) }}
-                    <Btn v-if="is_operator" variant="ghost" size="sm" :disabled="busy" @click="cleanup">{{ t('c_personal.tnc_cleanup') }}</Btn>
-                </p>
-            </section>
+                </div>
+            </FrameCard>
 
-            <section class="app-setting-card" aria-labelledby="tnc-latest">
-                <h3 id="tnc-latest">{{ t('c_personal.tnc_latest_title') }}</h3>
-                <p v-if="!latest" class="muted">{{ t('c_personal.tnc_no_run') }}</p>
+            <FrameCard :title="t('c_personal.tnc_latest_title')" mark="list-checks" space="box">
+                <EmptyState v-if="!latest" icon="list-checks" :title="t('c_personal.tnc_no_run')" />
                 <template v-else>
                     <p>{{ t('c_personal.tnc_run_line', { here: latest.here_name, peer: latest.peer_name, when: when(latest.started_at), by: latest.by_name }) }}</p>
-                    <ul class="settings-list">
-                        <li v-for="s in latest.steps" :key="s.step">
-                            <p>
-                                <strong>{{ t(`c_personal.tnc_step_${s.step}`) }}</strong>
-                                <StatusBadge :tone="tone(s.status)">{{ t(`c_personal.tnc_status_${s.status}`) }}</StatusBadge>
-                                <span class="muted"> · {{ when(s.at) }}</span>
-                            </p>
-                            <p class="muted">{{ s.detail }}</p>
+                    <ul class="frame-list">
+                        <li v-for="s in latest.steps" :key="s.step" class="frame-row">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ t(`c_personal.tnc_step_${s.step}`) }}</span>
+                                <span class="frame-row-s">{{ when(s.at) }}<template v-if="s.detail"> · {{ s.detail }}</template></span>
+                            </span>
+                            <span class="frame-chip" :class="'frame-chip--' + look(s.status)[1]"><Icon :name="look(s.status)[0]" size="sm" />{{ t(`c_personal.tnc_status_${s.status}`) }}</span>
                         </li>
                     </ul>
                 </template>
-            </section>
+            </FrameCard>
 
-            <section class="app-setting-card" aria-labelledby="tnc-rows">
-                <h3 id="tnc-rows">{{ t('c_personal.tnc_rows_title') }}</h3>
-                <p class="muted">{{ t('c_personal.tnc_rows_note', { count: state.rows.length, day: state.read_on }) }}</p>
-                <ul class="settings-list">
-                    <li v-for="row in state.rows" :key="row.id">
-                        <p><strong>{{ row.id }}</strong> · {{ row.title }}</p>
-                        <p v-if="!row.steps.length" class="muted">{{ t('c_personal.tnc_row_no_steps') }}</p>
-                        <p v-else>
-                            <span v-for="step in row.steps" :key="step" class="tnc-step">
-                                {{ t(`c_personal.tnc_step_${step}`) }}
-                                <StatusBadge v-if="byStep[step]" :tone="tone(byStep[step].status)">{{ t(`c_personal.tnc_status_${byStep[step].status}`) }}</StatusBadge>
+            <FrameCard :title="t('c_personal.tnc_rows_title')" mark="file-text" space="box">
+                <p class="frame-row-s">{{ t('c_personal.tnc_rows_note', { count: state.rows.length, day: state.read_on }) }}</p>
+                <ul class="frame-list">
+                    <li v-for="row in state.rows" :key="row.id" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ row.title }}</span>
+                            <span v-if="!row.steps.length" class="frame-row-s">{{ t('c_personal.tnc_row_no_steps') }}</span>
+                            <span v-else class="bx-chips">
+                                <span v-for="step in row.steps" :key="step" class="frame-chip" :class="'frame-chip--' + (byStep[step] ? look(byStep[step].status)[1] : 'muted')">
+                                    <Icon :name="byStep[step] ? look(byStep[step].status)[0] : 'minus'" size="sm" />{{ t(`c_personal.tnc_step_${step}`) }}<template v-if="byStep[step]">: {{ t(`c_personal.tnc_status_${byStep[step].status}`) }}</template>
+                                </span>
                             </span>
-                        </p>
-                        <p v-if="row.by_hand" class="muted">{{ t('c_personal.tnc_by_hand', { what: row.by_hand }) }}</p>
+                            <span v-if="row.by_hand" class="frame-row-s">{{ t('c_personal.tnc_by_hand', { what: row.by_hand }) }}</span>
+                        </span>
                     </li>
                 </ul>
-            </section>
+            </FrameCard>
 
-            <section v-if="latest" class="app-setting-card" aria-labelledby="tnc-export">
-                <h3 id="tnc-export">{{ t('c_personal.tnc_export_title') }}</h3>
-                <p class="muted">{{ t('c_personal.tnc_export_note') }}</p>
+            <FrameCard v-if="latest" :title="t('c_personal.tnc_export_title')" mark="copy" space="box">
+                <p class="frame-row-s">{{ t('c_personal.tnc_export_note') }}</p>
                 <label class="sr-only" for="tnc-export-text">{{ t('c_personal.tnc_export_title') }}</label>
-                <textarea id="tnc-export-text" class="tnc-export" readonly rows="12" :value="latest.export" />
-                <div class="cluster">
-                    <Btn variant="secondary" size="sm" @click="copyExport">{{ copied ? t('c_personal.tnc_copied') : t('c_personal.tnc_copy') }}</Btn>
+                <textarea id="tnc-export-text" class="field-input bx-pre" readonly rows="12" :value="latest.export" />
+                <div class="frame-card-foot">
+                    <Btn variant="secondary" size="sm" @click="copyExport"><Icon name="copy" size="sm" />{{ copied ? t('c_personal.tnc_copied') : t('c_personal.tnc_copy') }}</Btn>
                     <Btn as="a" variant="ghost" size="sm" :href="`/settings/two-node-check/export?run=${latest.id}`">{{ t('c_personal.tnc_export_open') }}</Btn>
                 </div>
-            </section>
+            </FrameCard>
 
-            <section v-if="state.runs.length" class="app-setting-card" aria-labelledby="tnc-runs">
-                <h3 id="tnc-runs">{{ t('c_personal.tnc_runs_title') }}</h3>
-                <ul class="settings-list">
-                    <li v-for="r in state.runs" :key="r.id">
-                        {{ when(r.started_at) }} · {{ r.here_name }} · {{ r.peer_name }}
-                        <span class="muted"> · {{ t('c_personal.tnc_counts', { ok: r.counts.seen_working, fault: r.counts.fault, missing: r.counts.not_installed, skipped: r.counts.skipped }) }}</span>
+            <FrameCard v-if="state.runs.length" :title="t('c_personal.tnc_runs_title')" mark="clock" space="box">
+                <ul class="frame-list">
+                    <li v-for="r in state.runs" :key="r.id" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ r.here_name }} · {{ r.peer_name }}</span>
+                            <span class="frame-row-s">{{ when(r.started_at) }} · {{ t('c_personal.tnc_counts', { ok: r.counts.seen_working, fault: r.counts.fault, missing: r.counts.not_installed, skipped: r.counts.skipped }) }}</span>
+                        </span>
                     </li>
                 </ul>
-            </section>
+            </FrameCard>
         </template>
     </SettingsShell>
 </template>
-
-<style scoped>
-.tnc-step { display: inline-flex; gap: 0.25rem; align-items: center; margin-inline-end: 0.75rem; }
-.tnc-export { width: 100%; font-family: var(--font-mono, monospace); font-size: 0.85rem; }
-</style>

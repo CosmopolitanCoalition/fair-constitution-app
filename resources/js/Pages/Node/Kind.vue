@@ -8,6 +8,7 @@
  * own box, the catch-up with the main node, and where this box turns speech into text.
  * Anyone signed in reads the page. The node owner changes the voice setting. The kind is read
  * only: it is chosen at the first setup (operator correction 2026-12-14).
+ * Lane R5b: redrawn in the cards of the frame; every state is a mark and a word.
  */
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -16,8 +17,12 @@ import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import RadioGroup from '@/Components/Ui/RadioGroup.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import StateChip from '@/Components/Node/StateChip.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { whenText } from '@/lib/boxPages.js';
 
 const props = defineProps({ state: Object });
 const { t } = useI18n();
@@ -61,7 +66,7 @@ async function setVoice(value) {
     if (value === voice.value.choice) return;
     if (await call('/node/kind/voice', { choice: value })) notice.value = t('c_personal.sat_voice_saved');
 }
-const when = (v) => (v ? new Date(v).toLocaleString() : t('c_personal.sat_never'));
+const when = (v) => whenText(v, t('c_personal.sat_never'));
 const waitingText = (n, limit) => (n > limit ? t('c_personal.sat_waiting_more', { n: limit }) : String(n));
 const storeName = (s) => (s === 'calendar' ? t('c_personal.sat_store_calendar') : t('c_personal.sat_store_tasks'));
 </script>
@@ -69,98 +74,112 @@ const storeName = (s) => (s === 'calendar' ? t('c_personal.sat_store_calendar') 
 <template>
     <NodeFrame page="node-kind" :title="t('c_personal.sat_title')">
         <template #intro>{{ t('c_personal.sat_intro') }}</template>
-        <p v-if="error" class="warn" role="alert">{{ error }}</p>
-        <p v-if="notice" role="status">{{ notice }}</p>
+        <div v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ error }}</p></div>
+        <div v-if="notice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ notice }}</p></div>
 
-        <section class="app-setting-card" aria-labelledby="sat-kind">
-            <h2 id="sat-kind">{{ t('c_personal.sat_kind_title') }}</h2>
-            <p>
-                <StatusBadge :tone="kind === 'satellite' ? 'info' : 'success'">{{ kind === 'satellite' ? t('c_personal.sat_kind_satellite') : t('c_personal.sat_kind_full') }}</StatusBadge>
-            </p>
-            <p>{{ kind === 'satellite' ? t('c_personal.sat_kind_satellite_note') : t('c_personal.sat_kind_full_note') }}</p>
-            <p v-if="!state.node?.available" class="warn">{{ t('c_personal.sat_not_ready') }}</p>
-            <p class="muted">{{ t('c_personal.sat_kind_fixed') }}</p>
-        </section>
+        <div class="frame-grid">
+            <FrameCard :title="t('c_personal.sat_kind_title')" mark="box" space="box">
+                <p class="frame-big bx-kind">{{ kind === 'satellite' ? t('c_personal.sat_kind_satellite') : t('c_personal.sat_kind_full') }}</p>
+                <p>{{ kind === 'satellite' ? t('c_personal.sat_kind_satellite_note') : t('c_personal.sat_kind_full_note') }}</p>
+                <div v-if="!state.node?.available" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ t('c_personal.sat_not_ready') }}</p></div>
+                <p class="frame-row-s"><Icon name="lock" size="sm" /> {{ t('c_personal.sat_kind_fixed') }}</p>
+            </FrameCard>
 
-        <section class="app-setting-card" aria-labelledby="sat-what">
-            <h2 id="sat-what">{{ t('c_personal.sat_what_title') }}</h2>
-            <h3>{{ t('c_personal.sat_runs_title') }}</h3>
-            <ul><li v-for="k in state.node?.runs || []" :key="'r' + k">{{ t('c_personal.sat_run_' + k) }}</li></ul>
-            <h3>{{ t('c_personal.sat_from_title') }}</h3>
-            <ul><li v-for="k in state.node?.from_main || []" :key="'f' + k">{{ t('c_personal.sat_from_' + k) }}</li></ul>
-            <h3>{{ t('c_personal.sat_off_title') }}</h3>
-            <ul><li v-for="k in state.node?.off || []" :key="'o' + k">{{ t('c_personal.sat_off_' + k) }}</li></ul>
-            <p><Link href="/node/community-dormant">{{ t('c_personal.sat_open_dormant') }}</Link></p>
-        </section>
+            <FrameCard :title="t('c_personal.sat_nodes_title')" mark="globe" space="box">
+                <ul v-if="(state.nodes || []).length" class="frame-list">
+                    <li v-for="n in state.nodes" :key="n.link_id || 'here'" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ n.name }}</span>
+                            <span v-if="n.here" class="frame-row-s">{{ t('c_personal.sat_this_box') }}</span>
+                            <span v-if="n.household" class="frame-row-s">{{ t('c_personal.sat_household', { name: n.household }) }}</span>
+                        </span>
+                        <span class="frame-row-end">
+                            <span class="frame-chip frame-chip--info"><Icon :name="n.kind === 'satellite' ? 'radio' : 'box'" size="sm" />{{ n.kind === 'satellite' ? t('c_personal.sat_kind_satellite') : t('c_personal.sat_kind_full') }}</span>
+                            <StateChip v-if="!n.active" state="stale">{{ t('c_personal.sat_link_ended') }}</StateChip>
+                        </span>
+                    </li>
+                </ul>
+                <EmptyState v-else icon="globe" :title="t('c_boxpages.kind_no_nodes')" />
+            </FrameCard>
+        </div>
 
-        <section class="app-setting-card" aria-labelledby="sat-nodes">
-            <h2 id="sat-nodes">{{ t('c_personal.sat_nodes_title') }}</h2>
-            <ul>
-                <li v-for="n in state.nodes || []" :key="n.link_id || 'here'">
-                    <strong>{{ n.name }}</strong>
-                    <StatusBadge :tone="n.kind === 'satellite' ? 'info' : 'success'">{{ n.kind === 'satellite' ? t('c_personal.sat_kind_satellite') : t('c_personal.sat_kind_full') }}</StatusBadge>
-                    <span v-if="n.here" class="muted"> {{ t('c_personal.sat_this_box') }}</span>
-                    <span v-if="n.household" class="muted"> {{ t('c_personal.sat_household', { name: n.household }) }}</span>
-                    <span v-if="!n.active" class="muted"> {{ t('c_personal.sat_link_ended') }}</span>
-                </li>
-            </ul>
-        </section>
+        <FrameCard :title="t('c_personal.sat_what_title')" mark="list-checks" space="box">
+            <div class="bx-cols">
+                <div>
+                    <h3 class="bx-h3">{{ t('c_personal.sat_runs_title') }}</h3>
+                    <ul class="bx-marks"><li v-for="k in state.node?.runs || []" :key="'r' + k"><Icon name="check" size="sm" />{{ t('c_personal.sat_run_' + k) }}</li></ul>
+                </div>
+                <div>
+                    <h3 class="bx-h3">{{ t('c_personal.sat_from_title') }}</h3>
+                    <ul class="bx-marks"><li v-for="k in state.node?.from_main || []" :key="'f' + k"><Icon name="arrow-down" size="sm" />{{ t('c_personal.sat_from_' + k) }}</li></ul>
+                </div>
+                <div>
+                    <h3 class="bx-h3">{{ t('c_personal.sat_off_title') }}</h3>
+                    <ul class="bx-marks"><li v-for="k in state.node?.off || []" :key="'o' + k"><Icon name="minus" size="sm" />{{ t('c_personal.sat_off_' + k) }}</li></ul>
+                </div>
+            </div>
+            <div class="frame-card-foot"><Link href="/node/community-dormant" class="btn btn--ghost">{{ t('c_personal.sat_open_dormant') }}</Link></div>
+        </FrameCard>
 
-        <section class="app-setting-card" aria-labelledby="sat-join">
-            <h2 id="sat-join">{{ t('c_personal.sat_join_title') }}</h2>
-            <template v-if="state.main">
-                <p role="status">{{ t('c_personal.sat_joined', { name: state.main.name }) }}</p>
-                <p v-if="state.main.household" class="muted">{{ t('c_personal.sat_household', { name: state.main.household }) }}</p>
-            </template>
+        <FrameCard :title="t('c_personal.sat_join_title')" mark="arrow-up" space="box">
+            <div v-if="state.main" role="status" class="wz-msg wz-msg--ok">
+                <Icon name="check" size="sm" />
+                <div class="wz-msg-body">
+                    <p>{{ t('c_personal.sat_joined', { name: state.main.name }) }}</p>
+                    <p v-if="state.main.household" class="frame-row-s">{{ t('c_personal.sat_household', { name: state.main.household }) }}</p>
+                </div>
+            </div>
             <template v-else>
                 <p>{{ t('c_personal.sat_join_intro') }}</p>
-                <ol>
-                    <li>{{ t('c_personal.sat_join_step1', { email: state.email }) }}</li>
-                    <li>{{ t('c_personal.sat_join_step2') }} <Link href="/node/connect">{{ t('c_personal.sat_open_connect') }}</Link></li>
-                    <li>{{ t('c_personal.sat_join_step3') }}</li>
-                    <li>{{ t('c_personal.sat_join_step4') }}</li>
+                <ol class="wz-steps-plain">
+                    <li><p>{{ t('c_personal.sat_join_step1', { email: state.email }) }}</p></li>
+                    <li><p>{{ t('c_personal.sat_join_step2') }}</p><p><Link href="/node/connect">{{ t('c_personal.sat_open_connect') }}</Link></p></li>
+                    <li><p>{{ t('c_personal.sat_join_step3') }}</p></li>
+                    <li><p>{{ t('c_personal.sat_join_step4') }}</p></li>
                 </ol>
-                <p v-if="state.pending" role="status">{{ t('c_personal.sat_join_waiting', { name: state.pending.node }) }}</p>
+                <div v-if="state.pending" role="status" class="wz-msg"><Icon name="clock" size="sm" /><p>{{ t('c_personal.sat_join_waiting', { name: state.pending.node }) }}</p></div>
                 <template v-else>
-                    <p v-if="!(state.choices || []).length" class="muted">{{ t('c_personal.sat_join_no_nodes') }}</p>
-                    <Field v-else :label="t('c_personal.sat_join_main')">
-                        <template #control="{ id }">
-                            <select :id="id" v-model="mainPeer" class="select">
-                                <option value="">{{ t('c_personal.sat_join_pick') }}</option>
-                                <option v-for="c in state.choices" :key="c.id" :value="c.id">{{ c.name }}</option>
-                            </select>
-                        </template>
-                    </Field>
-                    <Btn variant="primary" :disabled="busy || !(state.choices || []).length" @click="join">{{ t('c_personal.sat_join_ask') }}</Btn>
+                    <EmptyState v-if="!(state.choices || []).length" icon="globe" :title="t('c_personal.sat_join_no_nodes')" />
+                    <div v-else class="wz-form">
+                        <Field :label="t('c_personal.sat_join_main')">
+                            <template #control="{ id }">
+                                <select :id="id" v-model="mainPeer" class="select">
+                                    <option value="">{{ t('c_personal.sat_join_pick') }}</option>
+                                    <option v-for="c in state.choices" :key="c.id" :value="c.id">{{ c.name }}</option>
+                                </select>
+                            </template>
+                        </Field>
+                        <div class="wz-actions"><Btn variant="primary" :disabled="busy || !mainPeer" @click="join">{{ t('c_personal.sat_join_ask') }}</Btn></div>
+                    </div>
                 </template>
             </template>
-        </section>
+        </FrameCard>
 
-        <section v-if="state.catch_up" class="app-setting-card" aria-labelledby="sat-sync">
-            <h2 id="sat-sync">{{ t('c_personal.sat_sync_title') }}</h2>
+        <FrameCard v-if="state.catch_up" :title="t('c_personal.sat_sync_title')" mark="refresh-cw" space="box">
             <p>{{ t('c_personal.sat_sync_intro') }}</p>
-            <dl>
+            <dl class="wz-facts bx-facts">
                 <dt>{{ t('c_personal.sat_sync_last_ok') }}</dt><dd>{{ when(state.catch_up.last_ok_at) }}</dd>
                 <dt>{{ t('c_personal.sat_sync_next') }}</dt><dd>{{ when(state.catch_up.next_try_at) }}</dd>
-                <dt v-if="state.catch_up.last_result">{{ t('c_personal.sat_sync_last_result') }}</dt><dd v-if="state.catch_up.last_result">{{ state.catch_up.last_result }}</dd>
+                <template v-if="state.catch_up.last_result"><dt>{{ t('c_personal.sat_sync_last_result') }}</dt><dd>{{ state.catch_up.last_result }}</dd></template>
             </dl>
-            <p v-if="state.catch_up.fail_count > 0" class="muted">{{ t('c_personal.sat_sync_away', { n: state.catch_up.fail_count }) }}</p>
-            <h3>{{ t('c_personal.sat_waiting_title') }}</h3>
-            <ul>
-                <li v-for="(n, s) in state.catch_up.waiting" :key="s">{{ storeName(s) }}: {{ waitingText(n, state.catch_up.waiting_limit) }}</li>
+            <div v-if="state.catch_up.fail_count > 0" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ t('c_personal.sat_sync_away', { n: state.catch_up.fail_count }) }}</p></div>
+            <h3 class="bx-h3">{{ t('c_personal.sat_waiting_title') }}</h3>
+            <ul class="frame-list">
+                <li v-for="(n, s) in state.catch_up.waiting" :key="s" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ storeName(s) }}</span></span><span>{{ waitingText(n, state.catch_up.waiting_limit) }}</span></li>
             </ul>
-            <Btn :disabled="busy" @click="syncNow">{{ t('c_personal.sat_sync_now') }}</Btn>
-            <p><Link href="/settings/own-sync">{{ t('c_personal.sat_open_own_sync') }}</Link></p>
-        </section>
+            <div class="frame-card-foot">
+                <Btn :disabled="busy" @click="syncNow"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.sat_sync_now') }}</Btn>
+                <Link href="/settings/own-sync" class="btn btn--ghost">{{ t('c_personal.sat_open_own_sync') }}</Link>
+            </div>
+        </FrameCard>
 
-        <section class="app-setting-card" aria-labelledby="sat-voice">
-            <h2 id="sat-voice">{{ t('c_personal.sat_voice_title') }}</h2>
+        <FrameCard :title="t('c_personal.sat_voice_title')" mark="mic" space="box">
             <p>{{ t('c_personal.sat_voice_intro') }}</p>
-            <p v-if="!state.can_change" class="muted">{{ t('c_personal.sat_only_owner') }}</p>
-            <p class="muted">{{ t('c_personal.sat_voice_host', { mb: voice.host?.memory_mb ?? '-', cores: voice.host?.cores ?? '-' }) }}</p>
-            <p class="muted">{{ voice.auto_would === 'main' ? t('c_personal.sat_voice_auto_main') : t('c_personal.sat_voice_auto_here') }}</p>
+            <p v-if="!state.can_change" class="frame-row-s"><Icon name="lock" size="sm" /> {{ t('c_personal.sat_only_owner') }}</p>
+            <p class="frame-row-s">{{ t('c_personal.sat_voice_host', { mb: voice.host?.memory_mb ?? '-', cores: voice.host?.cores ?? '-' }) }}</p>
+            <p class="frame-row-s">{{ voice.auto_would === 'main' ? t('c_personal.sat_voice_auto_main') : t('c_personal.sat_voice_auto_here') }}</p>
             <RadioGroup :model-value="voice.choice" name="sat-voice" :label="t('c_personal.sat_voice_title')" :options="voiceOptions" @update:model-value="setVoice" />
-            <p role="status">{{ voice.effective === 'main' ? t('c_personal.sat_voice_now_main') : t('c_personal.sat_voice_now_here') }}</p>
-        </section>
+            <p role="status" class="frame-chip frame-chip--info"><Icon name="mic" size="sm" />{{ voice.effective === 'main' ? t('c_personal.sat_voice_now_main') : t('c_personal.sat_voice_now_here') }}</p>
+        </FrameCard>
     </NodeFrame>
 </template>

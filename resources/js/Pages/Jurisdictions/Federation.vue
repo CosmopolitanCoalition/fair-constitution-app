@@ -9,6 +9,7 @@ const localeFmt = useLocaleFormat();
  * governed flow (Art. V §7).
  */
 import { computed, ref } from 'vue';
+import '../../../css/cga/box-space.css'; // lane R5b: the key field (.wz-secret)
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -197,6 +198,7 @@ const disableTransport = (transport) => router.post('/federation/transports/disa
 // Broker credentials — the operator drops the Cloudflare token for a domain into this box's local,
 // encrypted store. Write-only: the token field is never pre-filled and the value never comes back.
 const brokerCredForm = useForm({ domain: '', zone_id: '', cloudflare_token: '' });
+const showBrokerToken = ref(false);
 const setBrokerCred = () =>
     brokerCredForm.post('/federation/broker/credentials', { preserveScroll: true, onSuccess: () => brokerCredForm.reset() });
 const forgetBrokerCred = (domain) => {
@@ -314,8 +316,12 @@ const forgetBrokerCred = (domain) => {
             <form class="civ-form fed-form frame-card-foot" @submit.prevent="setBrokerCred">
                 <input v-model="brokerCredForm.domain" class="field-input" type="text" :aria-label="t('c_jurisdictions.federation.broker_domain_aria', 'Broker domain')" :placeholder="t('c_jurisdictions.federation.broker_domain_ph', 'domain (e.g. worldofstatecraft.org)')" />
                 <input v-model="brokerCredForm.zone_id" class="field-input" type="text" :aria-label="t('c_jurisdictions.federation.broker_zone_aria', 'Cloudflare zone id')" :placeholder="t('c_jurisdictions.federation.broker_zone_ph', 'Cloudflare zone id')" />
-                <input v-model="brokerCredForm.cloudflare_token" class="field-input" type="password" autocomplete="off" :aria-label="t('c_jurisdictions.federation.broker_token_aria', 'Cloudflare DNS-edit token')"
-                       :placeholder="t('c_jurisdictions.federation.broker_token_ph', 'Cloudflare DNS-edit token (stored encrypted; never shown again)')" />
+                <!-- Lane R5b: a key field is a text field hidden by a font mark until Show, never type=password. -->
+                <span class="wz-secret">
+                    <input id="fed-broker-token" v-model="brokerCredForm.cloudflare_token" class="field-input" :class="{ 'is-hidden': !showBrokerToken }" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" :aria-label="t('c_jurisdictions.federation.broker_token_aria', 'Cloudflare DNS-edit token')"
+                           :placeholder="t('c_jurisdictions.federation.broker_token_ph', 'Cloudflare DNS-edit token (stored encrypted; never shown again)')" />
+                    <button type="button" class="btn btn--ghost btn--sm" :aria-pressed="showBrokerToken" aria-controls="fed-broker-token" @click="showBrokerToken = !showBrokerToken">{{ showBrokerToken ? t('c_boxspace.hide') : t('c_boxspace.show') }}</button>
+                </span>
                 <div class="civ-actions">
                     <button type="submit" class="btn btn--primary btn--sm" :disabled="brokerCredForm.processing">{{ t('c_jurisdictions.federation.broker_store', 'Store credential') }}</button>
                     <span v-if="brokerCredForm.errors.domain || brokerCredForm.errors.cloudflare_token" class="field-error">{{ brokerCredForm.errors.domain || brokerCredForm.errors.cloudflare_token }}</span>

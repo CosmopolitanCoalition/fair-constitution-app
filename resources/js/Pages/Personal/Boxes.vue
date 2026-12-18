@@ -3,6 +3,7 @@
  * The "My boxes" page (W-0500). It shows the boxes that can serve the signed-in person, nearest
  * first, which one is in use, and how fast each answers. The person can pick another box or let
  * the app choose. The node operator names this box in the community tree here.
+ * Lane R5b: redrawn in the cards of the frame; a state is a mark and a word.
  */
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -12,6 +13,9 @@ import { csrfFetch } from '@/lib/csrf';
 import { useNearestBox } from '@/composables/useNearestBox';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 
 const props = defineProps({ this_box: Object, can_name: Boolean, stores: Array, well_known_path: String });
 const { t } = useI18n();
@@ -61,61 +65,63 @@ async function find() {
 <template>
     <SettingsShell current="boxes" :title="t('c_personal.nbx_title')">
         <template #intro>{{ t('c_personal.nbx_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <div v-if="notice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ notice }}</p></div>
+        <div v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ error }}</p></div>
 
-        <section class="app-setting-card" aria-labelledby="nbx-list">
-            <h3 id="nbx-list">{{ t('c_personal.nbx_list_title') }}</h3>
-            <p class="muted">{{ t('c_personal.nbx_list_note') }}</p>
-            <p v-if="box.ordered.value.length === 0" class="muted">{{ t('c_personal.nbx_list_empty') }}</p>
-            <ul class="settings-list">
-                <li v-for="b in box.ordered.value" :key="b.server_id" class="cluster" style="justify-content: space-between">
-                    <span>
-                        <strong>{{ b.name || t('c_personal.nbx_unnamed') }}</strong>
-                        <span class="muted"> · {{ t(`c_personal.nbx_tier_${b.tier}`) }}</span>
-                        <span v-if="inUse(b)" class="settings-pill">{{ t('c_personal.nbx_in_use') }}</span>
-                        <span v-if="picked(b)" class="settings-pill">{{ t('c_personal.nbx_your_pick') }}</span>
-                        <br>
-                        <small v-if="timing(b)?.failed" class="muted">{{ t('c_personal.nbx_no_answer') }}</small>
-                        <small v-else-if="timing(b)" class="muted">{{ t('c_personal.nbx_answer_ms', { ms: timing(b).ms }) }}</small>
-                        <small v-else class="muted">{{ t('c_personal.nbx_not_measured') }}</small>
+        <FrameCard :title="t('c_personal.nbx_list_title')" mark="box" space="box">
+            <p class="frame-row-s">{{ t('c_personal.nbx_list_note') }}</p>
+            <EmptyState v-if="box.ordered.value.length === 0" icon="box" :title="t('c_personal.nbx_list_empty')" />
+            <ul v-else class="frame-list">
+                <li v-for="b in box.ordered.value" :key="b.server_id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ b.name || t('c_personal.nbx_unnamed') }}</span>
+                        <span class="frame-row-s">{{ t(`c_personal.nbx_tier_${b.tier}`) }}</span>
+                        <span class="frame-row-s">
+                            <template v-if="timing(b)?.failed"><Icon name="alert-triangle" size="sm" /> {{ t('c_personal.nbx_no_answer') }}</template>
+                            <template v-else-if="timing(b)"><Icon name="clock" size="sm" /> {{ t('c_personal.nbx_answer_ms', { ms: timing(b).ms }) }}</template>
+                            <template v-else>{{ t('c_personal.nbx_not_measured') }}</template>
+                        </span>
                     </span>
-                    <Btn v-if="!picked(b)" variant="secondary" :disabled="box.busy.value || timing(b)?.failed" @click="box.choose(b.server_id)">{{ t('c_personal.nbx_use_this') }}</Btn>
+                    <span class="frame-row-end">
+                        <span v-if="inUse(b)" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.nbx_in_use') }}</span>
+                        <span v-if="picked(b)" class="frame-chip frame-chip--info"><Icon name="user" size="sm" />{{ t('c_personal.nbx_your_pick') }}</span>
+                        <Btn v-if="!picked(b)" size="sm" variant="secondary" :disabled="box.busy.value || timing(b)?.failed" @click="box.choose(b.server_id)">{{ t('c_personal.nbx_use_this') }}</Btn>
+                    </span>
                 </li>
             </ul>
-            <div class="cluster">
-                <Btn variant="primary" :disabled="box.busy.value" @click="load">{{ t('c_personal.nbx_measure') }}</Btn>
+            <div class="frame-card-foot">
+                <Btn variant="primary" :disabled="box.busy.value" @click="load"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.nbx_measure') }}</Btn>
                 <Btn v-if="box.state.value.pick" variant="secondary" @click="box.choose(null)">{{ t('c_personal.nbx_choose_for_me') }}</Btn>
             </div>
-            <p class="muted">{{ t('c_personal.nbx_privacy_note') }}</p>
-        </section>
+            <p class="frame-row-s"><Icon name="lock" size="sm" /> {{ t('c_personal.nbx_privacy_note') }}</p>
+        </FrameCard>
 
-        <section class="app-setting-card" aria-labelledby="nbx-this">
-            <h3 id="nbx-this">{{ t('c_personal.nbx_this_title') }}</h3>
-            <p v-if="thisBox?.name">{{ t('c_personal.nbx_this_name', { name: thisBox.name }) }}</p>
-            <p v-else class="muted">{{ t('c_personal.nbx_this_no_name') }}</p>
-            <form v-if="can_name" @submit.prevent="saveName">
-                <Field id="nbx-name" :label="t('c_personal.nbx_name_label')"><template #control="{ id }"><input :id="id" v-model="name" type="text" maxlength="255" autocomplete="off" spellcheck="false" :placeholder="t('c_personal.nbx_name_sample')" class="field-input"></template></Field>
-                <p class="muted">{{ t('c_personal.nbx_name_note') }}</p>
-                <Btn variant="primary" type="submit">{{ t('c_personal.nbx_name_save') }}</Btn>
-            </form>
-        </section>
+        <div class="frame-grid">
+            <FrameCard :title="t('c_personal.nbx_this_title')" mark="house" space="box">
+                <p v-if="thisBox?.name" class="frame-row-t">{{ t('c_personal.nbx_this_name', { name: thisBox.name }) }}</p>
+                <p v-else class="frame-row-s">{{ t('c_personal.nbx_this_no_name') }}</p>
+                <form v-if="can_name" class="wz-form" @submit.prevent="saveName">
+                    <Field id="nbx-name" :label="t('c_personal.nbx_name_label')" :hint="t('c_personal.nbx_name_note')"><template #control="{ id, describedBy }"><input :id="id" v-model="name" :aria-describedby="describedBy" type="text" maxlength="255" autocomplete="off" spellcheck="false" :placeholder="t('c_personal.nbx_name_sample')" class="field-input"></template></Field>
+                    <div class="wz-actions"><span class="wz-grow"></span><Btn variant="primary" type="submit">{{ t('c_personal.nbx_name_save') }}</Btn></div>
+                </form>
+                <p v-else class="frame-row-s"><Icon name="lock" size="sm" /> {{ t('c_boxpages.owner_changes') }}</p>
+            </FrameCard>
 
-        <section class="app-setting-card" aria-labelledby="nbx-find">
-            <h3 id="nbx-find">{{ t('c_personal.nbx_find_title') }}</h3>
-            <form @submit.prevent="find">
-                <Field id="nbx-address" :label="t('c_personal.nbx_find_label')"><template #control="{ id }"><input :id="id" v-model="address" type="text" maxlength="320" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.nbx_find_sample')" class="field-input"></template></Field>
-                <Btn variant="secondary" type="submit" :disabled="finding">{{ t('c_personal.nbx_find_go') }}</Btn>
-            </form>
-            <div v-if="found" role="status">
-                <p v-if="found.boxes.length === 0" class="muted">{{ t('c_personal.nbx_find_none') }}</p>
-                <ul class="settings-list">
-                    <li v-for="b in found.boxes" :key="b.server_id">
-                        <strong>{{ b.name }}</strong><span class="muted"> · {{ t(`c_personal.nbx_tier_${b.tier}`) }}</span>
-                    </li>
-                </ul>
-                <p v-if="found.stopped" class="muted">{{ t('c_personal.nbx_find_stopped') }}</p>
-            </div>
-        </section>
+            <FrameCard :title="t('c_personal.nbx_find_title')" mark="search" space="box">
+                <form class="wz-form" @submit.prevent="find">
+                    <Field id="nbx-address" :label="t('c_personal.nbx_find_label')"><template #control="{ id }"><input :id="id" v-model="address" type="text" maxlength="320" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.nbx_find_sample')" class="field-input"></template></Field>
+                    <div class="wz-actions"><span class="wz-grow"></span><Btn variant="secondary" type="submit" :disabled="finding"><Icon name="search" size="sm" />{{ t('c_personal.nbx_find_go') }}</Btn></div>
+                </form>
+                <div v-if="found" role="status">
+                    <EmptyState v-if="found.boxes.length === 0" icon="search" :title="t('c_personal.nbx_find_none')" />
+                    <ul v-else class="frame-list">
+                        <li v-for="b in found.boxes" :key="b.server_id" class="frame-row">
+                            <span class="frame-row-main"><span class="frame-row-t">{{ b.name }}</span><span class="frame-row-s">{{ t(`c_personal.nbx_tier_${b.tier}`) }}</span></span>
+                        </li>
+                    </ul>
+                    <p v-if="found.stopped" class="frame-row-s">{{ t('c_personal.nbx_find_stopped') }}</p>
+                </div>
+            </FrameCard>
+        </div>
     </SettingsShell>
 </template>

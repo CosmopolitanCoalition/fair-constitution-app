@@ -4,6 +4,7 @@
  * The page shows each copy, whether the other box still holds all of it, and the actions on it:
  * send or repair, check, move to another box, and stop. It also shows what this box holds for
  * others, as counts and sizes only.
+ * Lane R5b: redrawn in the cards of the frame; the health of a copy is a mark and a word.
  */
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -12,6 +13,9 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 // Lane copies-restore: the panel that reads a copy back, and the key file out and in.
 import CopyRestorePanel from '@/Components/Personal/CopyRestorePanel.vue';
 async function reloadLists() {
@@ -47,6 +51,9 @@ const otherBoxes = copy => boxes.value.filter(b => b.link_id !== copy.link_id);
 const ownerName = o => (o.type === 'person' ? t('c_personal.rep_owner_me') : t('c_personal.rep_owner_household', { name: o.name || '' }));
 const boxName = b => (b.node ? `${b.node} (${b.target})` : b.target);
 const when = v => (v ? new Date(v).toLocaleString() : t('c_personal.rep_never'));
+/* The health of a copy as a mark and a tone, never a colour alone. */
+const HEALTH = { good: ['check', 'ok'], sending: ['clock', 'info'], bad: ['alert-triangle', 'warn'], silent: ['alert-triangle', 'warn'], stopping: ['clock', 'muted'], stopped: ['minus', 'muted'] };
+const health = h => HEALTH[h] || ['minus', 'muted'];
 function size(bytes) {
     if (bytes >= 1073741824) return t('c_personal.rep_size_gb', { n: (bytes / 1073741824).toFixed(1) });
     if (bytes >= 1048576) return t('c_personal.rep_size_mb', { n: (bytes / 1048576).toFixed(1) });
@@ -86,79 +93,77 @@ function stop(copy) {
 <template>
     <SettingsShell current="copies" :title="t('c_personal.rep_title')">
         <template #intro>{{ t('c_personal.rep_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="lists.ready === false" class="muted">{{ t('c_personal.rep_not_ready') }}</p>
+        <div v-if="notice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ notice }}</p></div>
+        <div v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ error }}</p></div>
+        <div v-if="lists.ready === false" role="status" class="wz-msg"><Icon name="info" size="sm" /><p>{{ t('c_personal.rep_not_ready') }}</p></div>
 
-        <section v-else class="app-setting-card" aria-labelledby="rep-start">
-            <h3 id="rep-start">{{ t('c_personal.rep_start_title') }}</h3>
-            <p class="muted">{{ t('c_personal.rep_start_note') }}</p>
-            <p v-if="boxes.length === 0">
-                {{ t('c_personal.rep_no_boxes') }}
-                <Link href="/node/sharing">{{ t('c_personal.rep_no_boxes_link') }}</Link>
-            </p>
-            <form v-else @submit.prevent="start">
-                <Field id="rep-owner" :label="t('c_personal.rep_owner_label')"><template #control="{ id }"><select :id="id" v-model="ownerKey" class="select">
-                    <option v-for="o in owners" :key="`${o.type}:${o.id}`" :value="`${o.type}:${o.id}`">{{ ownerName(o) }}</option>
-                </select></template></Field>
-                <Field id="rep-store" :label="t('c_personal.rep_store_label')"><template #control="{ id }"><select :id="id" v-model="store" required class="select">
-                    <option v-for="s in owner?.stores || []" :key="s" :value="s">{{ t(`c_personal.rep_store_${s}`) }}</option>
-                </select></template></Field>
-                <Field id="rep-box" :label="t('c_personal.rep_box_label')"><template #control="{ id }"><select :id="id" v-model="linkId" required class="select">
-                    <option v-for="b in boxes" :key="b.link_id" :value="b.link_id">{{ boxName(b) }}</option>
-                </select></template></Field>
-                <Btn variant="primary" type="submit" :disabled="busy !== '' || !store || !linkId">{{ t('c_personal.rep_start_go') }}</Btn>
-            </form>
-            <p class="muted">{{ t('c_personal.rep_key_note') }}</p>
-        </section>
+        <template v-else>
+            <FrameCard :title="t('c_personal.rep_copies_title')" mark="copy" space="box">
+                <EmptyState v-if="copies.length === 0" icon="copy" :title="t('c_personal.rep_copies_empty')" />
+                <ul v-else class="frame-list">
+                    <li v-for="c in copies" :key="c.id" class="frame-row bx-row-wrap">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ t(`c_personal.rep_store_${c.store}`) }}<template v-if="c.owner_name"> · {{ c.owner_name }}</template></span>
+                            <span class="frame-row-s">{{ t('c_personal.rep_on_box', { box: c.node || t('c_personal.rep_box_unnamed') }) }}</span>
+                            <span class="frame-row-s">
+                                {{ t('c_personal.rep_parts', { held: c.parts_held, total: c.parts_total }) }} · {{ size(c.bytes) }}
+                                <template v-if="c.parts_bad > 0"> · {{ t('c_personal.rep_parts_bad', { n: c.parts_bad }) }}</template>
+                                · {{ t('c_personal.rep_last_check', { when: when(c.proved_at) }) }}
+                            </span>
+                            <span v-if="c.problem" class="bx-detail" role="status">{{ c.problem }}</span>
+                        </span>
+                        <span class="frame-chip" :class="'frame-chip--' + health(c.health)[1]"><Icon :name="health(c.health)[0]" size="sm" />{{ t(`c_personal.rep_health_${c.health}`) }}</span>
+                        <div v-if="c.health !== 'stopped' && c.health !== 'stopping'" class="wz-actions bx-row-actions">
+                            <Btn size="sm" variant="primary" :disabled="busy !== ''" @click="send(c)">{{ c.parts_bad > 0 ? t('c_personal.rep_repair') : t('c_personal.rep_send') }}</Btn>
+                            <Btn size="sm" variant="secondary" :disabled="busy !== '' || c.parts_held === 0" @click="check(c)">{{ t('c_personal.rep_check') }}</Btn>
+                            <template v-if="otherBoxes(c).length > 0">
+                                <label :for="`rep-move-${c.id}`" class="visually-hidden">{{ t('c_personal.rep_move_label') }}</label>
+                                <select :id="`rep-move-${c.id}`" v-model="moveTo[c.id]" class="select">
+                                    <option :value="undefined" disabled>{{ t('c_personal.rep_move_label') }}</option>
+                                    <option v-for="b in otherBoxes(c)" :key="b.link_id" :value="b.link_id">{{ boxName(b) }}</option>
+                                </select>
+                                <Btn size="sm" variant="secondary" :disabled="busy !== '' || !moveTo[c.id]" @click="move(c)">{{ t('c_personal.rep_move') }}</Btn>
+                            </template>
+                            <Btn size="sm" variant="ghost" :disabled="busy !== ''" @click="stop(c)">{{ t('c_personal.rep_stop') }}</Btn>
+                        </div>
+                    </li>
+                </ul>
+            </FrameCard>
 
-        <section v-if="lists.ready !== false" class="app-setting-card" aria-labelledby="rep-copies">
-            <h3 id="rep-copies">{{ t('c_personal.rep_copies_title') }}</h3>
-            <p v-if="copies.length === 0" class="muted">{{ t('c_personal.rep_copies_empty') }}</p>
-            <ul class="settings-list">
-                <li v-for="c in copies" :key="c.id">
-                    <strong>{{ t(`c_personal.rep_store_${c.store}`) }}</strong>
-                    <span v-if="c.owner_name" class="muted"> · {{ c.owner_name }}</span>
-                    <span class="muted"> · {{ t('c_personal.rep_on_box', { box: c.node || t('c_personal.rep_box_unnamed') }) }}</span>
-                    <span class="settings-pill">{{ t(`c_personal.rep_health_${c.health}`) }}</span>
-                    <br>
-                    <small class="muted">
-                        {{ t('c_personal.rep_parts', { held: c.parts_held, total: c.parts_total }) }} · {{ size(c.bytes) }}
-                        <template v-if="c.parts_bad > 0"> · {{ t('c_personal.rep_parts_bad', { n: c.parts_bad }) }}</template>
-                        · {{ t('c_personal.rep_last_check', { when: when(c.proved_at) }) }}
-                    </small>
-                    <p v-if="c.problem" class="muted" role="status">{{ c.problem }}</p>
-                    <div v-if="c.health !== 'stopped' && c.health !== 'stopping'" class="cluster">
-                        <Btn variant="primary" :disabled="busy !== ''" @click="send(c)">{{ c.parts_bad > 0 ? t('c_personal.rep_repair') : t('c_personal.rep_send') }}</Btn>
-                        <Btn variant="secondary" :disabled="busy !== '' || c.parts_held === 0" @click="check(c)">{{ t('c_personal.rep_check') }}</Btn>
-                        <template v-if="otherBoxes(c).length > 0">
-                            <label :for="`rep-move-${c.id}`" class="visually-hidden">{{ t('c_personal.rep_move_label') }}</label>
-                            <select :id="`rep-move-${c.id}`" v-model="moveTo[c.id]" class="select">
-                                <option :value="undefined" disabled>{{ t('c_personal.rep_move_label') }}</option>
-                                <option v-for="b in otherBoxes(c)" :key="b.link_id" :value="b.link_id">{{ boxName(b) }}</option>
-                            </select>
-                            <Btn variant="secondary" :disabled="busy !== '' || !moveTo[c.id]" @click="move(c)">{{ t('c_personal.rep_move') }}</Btn>
-                        </template>
-                        <Btn variant="secondary" :disabled="busy !== ''" @click="stop(c)">{{ t('c_personal.rep_stop') }}</Btn>
-                    </div>
-                </li>
-            </ul>
-        </section>
+            <FrameCard :title="t('c_personal.rep_start_title')" mark="plus" space="box">
+                <p class="frame-row-s">{{ t('c_personal.rep_start_note') }}</p>
+                <EmptyState v-if="boxes.length === 0" icon="globe" :title="t('c_personal.rep_no_boxes')">
+                    <Link href="/node/sharing" class="btn btn--secondary">{{ t('c_personal.rep_no_boxes_link') }}</Link>
+                </EmptyState>
+                <form v-else class="wz-form" @submit.prevent="start">
+                    <Field id="rep-owner" :label="t('c_personal.rep_owner_label')"><template #control="{ id }"><select :id="id" v-model="ownerKey" class="select">
+                        <option v-for="o in owners" :key="`${o.type}:${o.id}`" :value="`${o.type}:${o.id}`">{{ ownerName(o) }}</option>
+                    </select></template></Field>
+                    <Field id="rep-store" :label="t('c_personal.rep_store_label')"><template #control="{ id }"><select :id="id" v-model="store" required class="select">
+                        <option v-for="s in owner?.stores || []" :key="s" :value="s">{{ t(`c_personal.rep_store_${s}`) }}</option>
+                    </select></template></Field>
+                    <Field id="rep-box" :label="t('c_personal.rep_box_label')"><template #control="{ id }"><select :id="id" v-model="linkId" required class="select">
+                        <option v-for="b in boxes" :key="b.link_id" :value="b.link_id">{{ boxName(b) }}</option>
+                    </select></template></Field>
+                    <div class="wz-actions"><span class="wz-grow"></span><Btn variant="primary" type="submit" :disabled="busy !== '' || !store || !linkId">{{ t('c_personal.rep_start_go') }}</Btn></div>
+                </form>
+                <p class="frame-row-s"><Icon name="key" size="sm" /> {{ t('c_personal.rep_key_note') }}</p>
+            </FrameCard>
 
-        <!-- Lane copies-restore: read a copy back, and the key file. -->
-        <CopyRestorePanel v-if="lists.ready !== false" :copies="copies" :boxes="boxes" @refresh="reloadLists" />
+            <!-- Lane copies-restore: read a copy back, and the key file. -->
+            <CopyRestorePanel :copies="copies" :boxes="boxes" @refresh="reloadLists" />
 
-        <section v-if="lists.ready !== false && holdings.length > 0" class="app-setting-card" aria-labelledby="rep-held">
-            <h3 id="rep-held">{{ t('c_personal.rep_held_title') }}</h3>
-            <p class="muted">{{ t('c_personal.rep_held_note') }}</p>
-            <ul class="settings-list">
-                <li v-for="h in holdings" :key="h.id">
-                    <strong>{{ h.who }}</strong>
-                    <span v-if="h.node" class="muted"> · {{ h.node }}</span>
-                    <br>
-                    <small class="muted">{{ t('c_personal.rep_held_parts', { n: h.parts }) }} · {{ size(h.bytes) }} · {{ t('c_personal.rep_held_since', { when: when(h.since) }) }}</small>
-                </li>
-            </ul>
-        </section>
+            <FrameCard v-if="holdings.length > 0" :title="t('c_personal.rep_held_title')" mark="box" space="box">
+                <p class="frame-row-s">{{ t('c_personal.rep_held_note') }}</p>
+                <ul class="frame-list">
+                    <li v-for="h in holdings" :key="h.id" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ h.who }}<template v-if="h.node"> · {{ h.node }}</template></span>
+                            <span class="frame-row-s">{{ t('c_personal.rep_held_parts', { n: h.parts }) }} · {{ size(h.bytes) }} · {{ t('c_personal.rep_held_since', { when: when(h.since) }) }}</span>
+                        </span>
+                    </li>
+                </ul>
+            </FrameCard>
+        </template>
     </SettingsShell>
 </template>

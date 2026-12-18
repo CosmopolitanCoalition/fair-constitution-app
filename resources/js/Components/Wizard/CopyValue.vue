@@ -12,6 +12,8 @@ const props = defineProps({
     label: { type: String, required: true },
     value: { type: String, required: true },
     hint: { type: String, default: '' },
+    /** The words of the button, when a page names its own (lane R5b). Left out: Copy. */
+    copyLabel: { type: String, default: '' },
 });
 const { t } = useI18n({ useScope: 'global' });
 const done = ref(false);
@@ -33,7 +35,7 @@ async function copy() {
         <div class="wz-copy-row">
             <code>{{ value }}</code>
             <button type="button" class="btn btn--secondary" @click="copy">
-                <Icon :name="done ? 'check' : 'copy'" size="sm" />{{ done ? t('c_boxspace.copied') : t('c_boxspace.copy') }}
+                <Icon :name="done ? 'check' : 'copy'" size="sm" />{{ done ? t('c_boxspace.copied') : (copyLabel || t('c_boxspace.copy')) }}
             </button>
         </div>
         <span class="visually-hidden" aria-live="polite">{{ done ? t('c_boxspace.copied_label', { name: label }) : '' }}</span>
