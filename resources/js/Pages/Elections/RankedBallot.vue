@@ -20,15 +20,14 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import { civicWords } from '@/Components/Community/civicWords.js';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
-import CitationLine from '@/Components/Ui/CitationLine.vue';
 import Field from '@/Components/Ui/Field.vue';
-import HardenedChip from '@/Components/Ui/HardenedChip.vue';
-import StateStrip from '@/Components/Ui/StateStrip.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import BallotReceipt from '@/Components/Electoral/BallotReceipt.vue';
 import RankList from '@/Components/Electoral/RankList.vue';
 import StvBar from '@/Components/Electoral/StvBar.vue';
@@ -110,7 +109,7 @@ function addFinalist(entry) {
 function review() {
     if (ranking.value.length === 0) return;
     reviewing.value = true;
-    requestAnimationFrame(() => reviewCard.value?.$el?.scrollIntoView?.({ block: 'nearest' }));
+    requestAnimationFrame(() => (reviewCard.value?.$el ?? reviewCard.value)?.scrollIntoView?.({ block: 'nearest' }));
 }
 
 function commit() {
@@ -208,6 +207,26 @@ const checkLine = computed(() => {
     return r.message ?? t('c_elections.ranked.check_not_found', 'Not found — check for typos; hashes are 64 characters.');
 });
 
+/* ------------------------------------------------------ the stages ---- */
+const words = civicWords(t);
+const stageSteps = computed(() => words.electionStages());
+const stageNow = computed(() => ({ approval: 'open', ranked: 'ranked', certifying: 'count' }[props.race.phase] ?? null));
+
+/* ------------------------------------------------ referendum question -- */
+/* F-IND-008 through POST /elections/{id}/referendum-ballots (BallotController::storeReferendum).
+   The choice is sealed by the server; the page shows only that the person took part. */
+const refChoice = ref('');
+const refBusy = ref(false);
+function commitReferendum() {
+    if (!props.referendum || !refChoice.value) return;
+    refBusy.value = true;
+    router.post(`/elections/${props.race.election_id}/referendum-ballots`, { question_id: props.referendum.id, choice: refChoice.value }, {
+        preserveScroll: true,
+        onSuccess: () => { refChoice.value = ''; announce(t('c_civic_frame.rb_ref_done')); },
+        onFinish: () => { refBusy.value = false; },
+    });
+}
+
 /* ----------------------------------------------------- live aggregate -- */
 
 const aggScale = computed(() =>
@@ -216,39 +235,30 @@ const aggScale = computed(() =>
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_elections.ranked.title', 'Ranked ballot — {race}', { named: { race: race.label } })">
+    <CivicPage :surface="surface" :title="t('c_elections.ranked.title', 'Ranked ballot — {race}', { named: { race: race.label } })">
         <template #intro>
             {{ t('c_elections.ranked.intro', 'Rank as many candidates as you like. Ranking for all seats keeps your vote alive as the count unfolds. Your ballot is secret. Your receipt code lets you check it was counted.') }}
         </template>
-
-        <p class="citation">
-            {{ t('c_elections.ranked.cite_form', 'Ballot submission (ranked choice) · F-IND-007 · available to R-04 Voter · Art. II §2') }}
-        </p>
-        <p v-if="race.ranked_closes_at" class="citation">
-            {{ t('c_elections.ranked.window_closes', 'Window closes {when} · shown in your timezone · stored as UTC', { named: { when: fmt(race.ranked_closes_at) } }) }}
-        </p>
+        <template #actions>
+            <Link :href="`/elections/${race.election_id}`" class="btn btn--ghost">{{ t('c_civic_frame.ballot_back_election') }}</Link>
+        </template>
+        <template #about>
+            <p>{{ t('c_elections.ranked.how_body', 'Instant multi-winner PR-STV with the Droop quota: every candidate reaching the quota is elected, surpluses transfer at fractional value (Gregory method), and all seats fill in one count.') }}</p>
+            <p>{{ t('c_elections.ranked.how_gloss', 'Droop quota is the smallest vote total that only the seated candidates can all reach: floor(votes / (seats + 1)) + 1.') }}</p>
+            <p>{{ t('c_elections.ranked.about', 'Interaction note: ranking is click-to-rank with up and down keys, keyboard operable, no drag required.') }}</p>
+        </template>
 
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
         <Banner v-if="constitutionError" tone="emergency">{{ constitutionError }}</Banner>
 
-        <Banner tone="info" :title="t('c_elections.ranked.how_title', 'How the count works')">
-            {{ t('c_elections.ranked.how_body', 'Instant multi-winner PR-STV with the Droop quota: every candidate reaching the quota is elected, surpluses transfer at fractional value (Gregory method), and all seats fill in one count.') }}
-            <span class="gloss">
-                {{ t('c_elections.ranked.how_gloss', 'Droop quota is the smallest vote total that only the seated candidates can all reach: floor(votes / (seats + 1)) + 1.') }}
-            </span>
-            <CitationLine :text="t('c_elections.ranked.cite_stv', 'STV with Droop quota · hardened · Art. II §2')" />
-            {{ ' ' }}
-            <HardenedChip>{{ t('c_elections.ranked.hardened_chip', 'hardened') }}</HardenedChip>
-        </Banner>
+        <FrameCard :title="t('c_civic_frame.el_where')">
+            <CivicSteps :steps="stageSteps" :current="stageNow" :label="t('c_civic_frame.el_steps_label')" />
+            <p v-if="race.ranked_closes_at" class="civ-note frame-card-foot">{{ t('c_civic_frame.rb_closes', { when: fmt(race.ranked_closes_at) }) }}</p>
+            <p class="civ-note">{{ t('c_civic_frame.rb_how') }}</p>
+        </FrameCard>
 
         <!-- ============================== window closed (phase ≠ ranked) -->
-        <Banner
-            v-if="!isRanked && !committedNow"
-            tone="warning"
-            role="status"
-            icon="clock"
-            :title="t('c_elections.ranked.closed_title', 'The ranked window is not open.')"
-        >
+        <Banner v-if="!isRanked && !committedNow" tone="warning" role="status" icon="clock" :title="t('c_elections.ranked.closed_title', 'The ranked window is not open.')">
             <template v-if="race.phase === 'approval'">
                 {{ t('c_elections.ranked.closed_approval', 'The approval phase is still under way. Finalists lock at the cutoff, then the ranked window opens.') }}
                 <Link :href="`/elections/${race.election_id}/open-ballot`">{{ t('c_elections.ranked.browse_open', 'Browse the open ballot') }}</Link>.
@@ -257,210 +267,131 @@ const aggScale = computed(() =>
                 {{ t('c_elections.ranked.closed_voting', 'Voting has closed for this race.') }}
                 <Link :href="`/elections/${race.election_id}/results`">{{ t('c_elections.ranked.watch_count', 'Watch the count') }}</Link>.
             </template>
-            <CitationLine text="CLK-18 · CLK-21 · Art. II §2" />
         </Banner>
 
         <!-- ======================================= committed just now ==== -->
-        <Card v-if="committedNow" as="section" :title="t('c_elections.ranked.committed_title', 'Ballot committed')">
-            <p>
-                {{ t('c_elections.ranked.committed_body', 'Keep your receipt hash to verify your ballot was tabulated. The lookup is anonymized.') }}
-            </p>
-            <BallotReceipt
-                :hash="receiptHash"
-                :results-href="`/elections/${race.election_id}/results`"
-            />
-            <p class="citation" style="margin-block-start: var(--space-3)">
-                {{ t('c_elections.ranked.custody_cite', 'Public chain of custody — endorsing organizations and candidates can observe and audit the count · Art. II §2') }}
-            </p>
-            <p class="citation">
-                {{ t('c_elections.ranked.machine_note', 'Ballot machine: {machine} — the receipt hash is your handle on the counted state.', { named: { machine: machine.join(' → ') } }) }}
-            </p>
-        </Card>
+        <FrameCard v-if="committedNow" :title="t('c_elections.ranked.committed_title', 'Ballot committed')">
+            <p>{{ t('c_elections.ranked.committed_body', 'Keep your receipt hash to verify your ballot was tabulated. The lookup is anonymized.') }}</p>
+            <BallotReceipt :hash="receiptHash" :results-href="`/elections/${race.election_id}/results`" />
+            <p class="civ-note frame-card-foot">{{ t('c_civic_frame.rb_custody') }}</p>
+        </FrameCard>
 
         <!-- ======================================= already voted ========= -->
-        <Card v-if="votedEarlier" as="section" :title="t('c_elections.ranked.voted_title', 'Your ballot is in the count')">
-            <div class="cluster" style="margin-block-end: var(--space-3)">
-                <StatusBadge tone="success" icon="check">
-                    {{ t('c_elections.ranked.committed_at', 'Ballot committed') }} · {{ fmt(alreadyVoted.committed_at) }}
-                </StatusBadge>
-            </div>
-            <p>
-                {{ t('c_elections.ranked.voted_body', 'Your ballot is in the count. Your receipt hash was shown once at commit. It cannot be re-issued by you or by anyone.') }}
-            </p>
-            <StateStrip :states="machine" current="Committed" />
-            <hr />
-            <h3>{{ t('c_elections.ranked.verify_title', 'Verify a receipt') }}</h3>
-            <Field
-                :label="t('c_elections.ranked.verify_label', 'Paste a receipt hash')"
-                :hint="t('c_elections.ranked.verify_hint', 'Anonymized lookup. Anyone may check any hash against the public count record.')"
-                :error="null"
-            >
+        <FrameCard v-if="votedEarlier" :title="t('c_elections.ranked.voted_title', 'Your ballot is in the count')">
+            <p><CivicChip tone="ok" icon="check-circle">{{ t('c_elections.ranked.committed_at', 'Ballot committed') }} · {{ fmt(alreadyVoted.committed_at) }}</CivicChip></p>
+            <p class="frame-card-foot">{{ t('c_elections.ranked.voted_body', 'Your ballot is in the count. Your receipt hash was shown once at commit. It cannot be re-issued by you or by anyone.') }}</p>
+            <h3 class="frame-card-foot">{{ t('c_elections.ranked.verify_title', 'Verify a receipt') }}</h3>
+            <Field :label="t('c_elections.ranked.verify_label', 'Paste a receipt hash')" :hint="t('c_elections.ranked.verify_hint', 'Anonymized lookup. Anyone may check any hash against the public count record.')" :error="null">
                 <template #control="{ id, describedBy }">
-                    <input
-                        :id="id"
-                        v-model="checkHash"
-                        class="field-input"
-                        data-no-i18n
-                        autocomplete="off"
-                        spellcheck="false"
-                        :aria-describedby="describedBy"
-                        @keydown.enter.prevent="runReceiptCheck"
-                    />
+                    <input :id="id" v-model="checkHash" class="field-input" data-no-i18n autocomplete="off" spellcheck="false" :aria-describedby="describedBy" @keydown.enter.prevent="runReceiptCheck" />
                 </template>
             </Field>
-            <div class="cluster">
-                <Btn variant="secondary" size="sm" :disabled="checkBusy || !checkHash.trim()" @click="runReceiptCheck">
+            <div class="civ-actions">
+                <Btn variant="secondary" :disabled="checkBusy || !checkHash.trim()" @click="runReceiptCheck">
                     {{ checkBusy ? t('c_elections.ranked.checking', 'Checking…') : t('c_elections.ranked.check_receipt', 'Check receipt') }}
                 </Btn>
-                <span v-if="checkLine" class="citation" role="status" data-no-i18n>{{ checkLine }}</span>
+                <span v-if="checkLine" class="civ-note" role="status" data-no-i18n>{{ checkLine }}</span>
             </div>
-        </Card>
+        </FrameCard>
 
         <!-- ======================================= the ballot area ======= -->
-        <div v-if="showBallotArea" id="ballot-area" class="grid-2">
-            <Card as="section">
-                <template #title>
-                    <h2>
-                        {{ t('c_elections.ranked.finalists_title', 'Finalists') }}
-                        <span class="citation">{{ t('c_elections.ranked.finalists_cite', 'top {n} from the approval phase · CLK-21', { named: { n: race.finalist_count } }) }}</span>
-                    </h2>
-                </template>
-                <div class="stack" style="gap: var(--space-1)">
-                    <div v-for="entry in finalists" :key="entry.candidacy_id" class="roster-row">
-                        <span>
-                            <Link
-                                style="color: var(--gov-fg-strong)"
-                                :href="entry.profile_href"
-                                :title="t('c_elections.ranked.profile_title', '{name} — open public profile', { named: { name: entry.name } })"
-                            >{{ entry.name }}</Link>
-                            <span v-if="rankIndex(entry.candidacy_id) >= 0" class="citation">
-                                {{ t('c_elections.ranked.ranked_hash', 'ranked #{n}', { named: { n: rankIndex(entry.candidacy_id) + 1 } }) }}
-                            </span>
+        <div v-if="showBallotArea" id="ballot-area" class="civ-split">
+            <FrameCard :title="t('c_elections.ranked.finalists_title', 'Finalists')">
+                <p class="civ-note">{{ t('c_civic_frame.rb_finalists_note', { n: race.finalist_count }) }}</p>
+                <ul class="frame-list">
+                    <li v-for="entry in finalists" :key="entry.candidacy_id" class="frame-row">
+                        <span class="frame-row-main">
+                            <Link class="frame-row-t" :href="entry.profile_href" :title="t('c_elections.ranked.profile_title', '{name} — open public profile', { named: { name: entry.name } })">{{ entry.name }}</Link>
+                            <span v-if="rankIndex(entry.candidacy_id) >= 0" class="frame-row-s">{{ t('c_elections.ranked.ranked_hash', 'ranked #{n}', { named: { n: rankIndex(entry.candidacy_id) + 1 } }) }}</span>
                         </span>
-                        <Btn
-                            variant="secondary"
-                            size="sm"
-                            :disabled="rankedIds.has(entry.candidacy_id)"
-                            @click="addFinalist(entry)"
-                        >{{ t('c_elections.ranked.add_btn', 'Add') }}</Btn>
-                    </div>
-                </div>
-                <hr />
-                <h3>{{ t('c_elections.ranked.writein_title', 'Write-in') }}</h3>
-                <p class="cc-small">
-                    {{ t('c_elections.ranked.writein_body', 'Any validated candidate may be written in, finalist or not. {n} validated non-finalists remain write-in eligible in this race.', { named: { n: writeInsAvailable } }) }}
-                </p>
-                <p class="citation">{{ t('c_elections.ranked.writein_cite', 'Your right to stand and to vote for anyone is preserved · Art. II §2') }}</p>
-                <Field
-                    :label="t('c_elections.ranked.writein_label', 'Write in a validated candidate')"
-                    :hint="t('c_elections.ranked.writein_hint', 'Search by name. Write-ins are search-driven, never enumerated.')"
-                >
+                        <CivicChip v-if="rankedIds.has(entry.candidacy_id)" tone="ok" icon="check">{{ t('c_civic_frame.rb_in_ranking') }}</CivicChip>
+                        <Btn v-else variant="secondary" size="sm" @click="addFinalist(entry)">{{ t('c_elections.ranked.add_btn', 'Add') }}</Btn>
+                    </li>
+                </ul>
+                <h3 class="frame-card-foot">{{ t('c_elections.ranked.writein_title', 'Write-in') }}</h3>
+                <p class="civ-note">{{ t('c_elections.ranked.writein_body', 'Any validated candidate may be written in, finalist or not. {n} validated non-finalists remain write-in eligible in this race.', { named: { n: writeInsAvailable } }) }}</p>
+                <Field :label="t('c_elections.ranked.writein_label', 'Write in a validated candidate')" :hint="t('c_elections.ranked.writein_hint', 'Search by name. Write-ins are search-driven, never enumerated.')">
                     <template #control="{ id, describedBy }">
-                        <input
-                            :id="id"
-                            v-model="writeInQuery"
-                            class="field-input"
-                            autocomplete="off"
-                            :aria-describedby="describedBy"
-                        />
+                        <input :id="id" v-model="writeInQuery" class="field-input" autocomplete="off" :aria-describedby="describedBy" />
                     </template>
                 </Field>
-                <p v-if="searching" class="gloss">{{ t('c_elections.ranked.searching', 'Searching…') }}</p>
-                <div v-else-if="writeInQuery.trim().length >= 2" class="stack" style="gap: var(--space-1)">
-                    <div v-for="match in writeInResults" :key="match.candidacy_id" class="roster-row">
-                        <span>{{ match.name }} <span class="citation">{{ match.status }}</span></span>
-                        <Btn variant="secondary" size="sm" @click="addWriteIn(match)">{{ t('c_elections.ranked.add_writein', 'Add write-in') }}</Btn>
-                    </div>
-                    <p v-if="writeInResults.length === 0" class="gloss">
-                        {{ t('c_elections.ranked.no_match', 'No validated candidates match your search.') }}
-                    </p>
-                </div>
-            </Card>
-
-            <Card as="section">
-                <template #title>
-                    <h2>
-                        {{ t('c_elections.ranked.your_ranking', 'Your ranking') }}
-                        <span class="citation">{{ t('c_elections.ranked.ranked_count', '{n} ranked', { named: { n: ranking.length } }) }}</span>
-                    </h2>
+                <p v-if="searching" class="civ-note" role="status">{{ t('c_elections.ranked.searching', 'Searching…') }}</p>
+                <template v-else-if="writeInQuery.trim().length >= 2">
+                    <ul v-if="writeInResults.length" class="frame-list">
+                        <li v-for="match in writeInResults" :key="match.candidacy_id" class="frame-row">
+                            <span class="frame-row-main"><span class="frame-row-t">{{ match.name }}</span></span>
+                            <Btn variant="secondary" size="sm" @click="addWriteIn(match)">{{ t('c_elections.ranked.add_writein', 'Add write-in') }}</Btn>
+                        </li>
+                    </ul>
+                    <p v-else class="civ-note">{{ t('c_elections.ranked.no_match', 'No validated candidates match your search.') }}</p>
                 </template>
-                <p class="gloss">{{ guidance }}</p>
+            </FrameCard>
+
+            <FrameCard :title="t('c_elections.ranked.your_ranking', 'Your ranking')">
+                <p class="civ-note">{{ t('c_elections.ranked.ranked_count', '{n} ranked', { named: { n: ranking.length } }) }} · {{ guidance }}</p>
                 <RankList v-model="ranking" :seats="race.seats" />
-                <div class="cluster">
+                <div class="civ-actions frame-card-foot">
                     <Btn variant="primary" :disabled="ranking.length === 0" @click="review">{{ t('c_elections.ranked.review_btn', 'Review ballot') }}</Btn>
-                    <Btn variant="ghost" size="sm" :disabled="ranking.length === 0" @click="ranking = []; reviewing = false">{{ t('c_elections.ranked.clear_btn', 'Clear') }}</Btn>
+                    <Btn variant="ghost" :disabled="ranking.length === 0" @click="ranking = []; reviewing = false">{{ t('c_elections.ranked.clear_btn', 'Clear') }}</Btn>
                 </div>
-            </Card>
+            </FrameCard>
         </div>
 
         <!-- ======================================= review & commit ======= -->
-        <Card v-if="showBallotArea && reviewing" ref="reviewCard" as="section" :title="t('c_elections.ranked.review_title', 'Review and commit')">
-            <ol>
-                <li v-for="entry in ranking" :key="entry.id">
-                    {{ entry.name }}<template v-if="entry.write_in"> {{ t('c_elections.ranked.writein_tag', '(write-in)') }}</template>
-                </li>
-            </ol>
-            <p class="cc-small">
-                {{ t('c_elections.ranked.commit_body', 'Committing encrypts your ballot and separates it cryptographically from your identity. You will receive a receipt hash for self-audit. Nobody can connect it back to you.') }}
-            </p>
-            <p class="citation">
-                {{ t('c_elections.ranked.commit_cite', 'Cryptographic separation of voter identity from ballot · Art. II §2 · Ensure Election Security and Integrity') }}
-            </p>
-            <Banner v-if="windowClosed" tone="warning" role="status" icon="clock">
-                {{ t('c_elections.ranked.window_closed', 'The ranked window has closed. The engine will reject this ballot (Art. II §2).') }}
-            </Banner>
-            <div class="cluster">
-                <Btn variant="gold" :disabled="committing || windowClosed" @click="commit">
-                    {{ committing ? t('c_elections.ranked.committing', 'Committing…') : t('c_elections.ranked.commit_btn', 'Commit ballot') }}
-                </Btn>
-                <Btn variant="ghost" size="sm" @click="reviewing = false">{{ t('c_elections.ranked.keep_editing', 'Keep editing') }}</Btn>
-            </div>
-        </Card>
+        <div v-if="showBallotArea && reviewing" ref="reviewCard">
+            <FrameCard :title="t('c_elections.ranked.review_title', 'Review and commit')">
+                <ol class="rb-review">
+                    <li v-for="entry in ranking" :key="entry.id">
+                        {{ entry.name }}<template v-if="entry.write_in"> {{ t('c_elections.ranked.writein_tag', '(write-in)') }}</template>
+                    </li>
+                </ol>
+                <p class="civ-note frame-card-foot">{{ t('c_elections.ranked.commit_body', 'Committing encrypts your ballot and separates it cryptographically from your identity. You will receive a receipt hash for self-audit. Nobody can connect it back to you.') }}</p>
+                <Banner v-if="windowClosed" tone="warning" role="status" icon="clock">{{ t('c_civic_frame.rb_window_closed') }}</Banner>
+                <div class="civ-actions frame-card-foot">
+                    <Btn variant="gold" :disabled="committing || windowClosed" @click="commit">
+                        {{ committing ? t('c_elections.ranked.committing', 'Committing…') : t('c_elections.ranked.commit_btn', 'Commit ballot') }}
+                    </Btn>
+                    <Btn variant="ghost" @click="reviewing = false">{{ t('c_elections.ranked.keep_editing', 'Keep editing') }}</Btn>
+                </div>
+            </FrameCard>
+        </div>
+
+        <!-- ======================================= referendum question === -->
+        <FrameCard v-if="referendum" :title="t('c_elections.ranked.ref_title', 'Referendum question on this ballot')">
+            <p class="frame-row-t">{{ referendum.text }}</p>
+            <details v-if="referendum.law_text" class="frame-card-foot">
+                <summary>{{ t('c_civic_frame.rb_ref_law') }}</summary>
+                <p class="rb-law">{{ referendum.law_text }}</p>
+            </details>
+            <p v-if="referendumVoted" class="frame-card-foot"><CivicChip tone="ok" icon="check-circle">{{ t('c_civic_frame.rb_ref_voted') }}</CivicChip></p>
+            <form v-else-if="isRanked" class="civ-form frame-card-foot" @submit.prevent="commitReferendum">
+                <fieldset class="rb-choice">
+                    <legend>{{ t('c_civic_frame.rb_ref_choose') }}</legend>
+                    <label><input v-model="refChoice" type="radio" name="ref-choice" value="yes" /> {{ t('c_civic_frame.rb_ref_yes') }}</label>
+                    <label><input v-model="refChoice" type="radio" name="ref-choice" value="no" /> {{ t('c_civic_frame.rb_ref_no') }}</label>
+                </fieldset>
+                <p class="civ-note">{{ t('c_civic_frame.rb_ref_secret') }}</p>
+                <div class="civ-actions"><Btn type="submit" variant="primary" :disabled="!refChoice || refBusy">{{ refBusy ? t('c_elections.ranked.committing', 'Committing…') : t('c_civic_frame.rb_ref_commit') }}</Btn></div>
+            </form>
+            <p v-else class="civ-note frame-card-foot">{{ t('c_civic_frame.rb_ref_closed') }}</p>
+        </FrameCard>
 
         <!-- ======================================= live aggregate ======== -->
-        <Card v-if="liveAggregate" as="section" :title="t('c_elections.ranked.live_title', 'Live aggregate — if the window closed now')">
-            <p class="cc-small">
-                {{ t('c_elections.ranked.live_body', 'Standings stay visible through the ranked window: first preferences counted so far, as if the window closed this minute.') }}
-            </p>
-            <p class="citation">
-                {{ t('c_elections.ranked.live_agg_note', '{ballots} ballots so far · Droop quota if closed now: {quota}', { named: { ballots: localeFmt.number(liveAggregate.ballotsSoFar), quota: localeFmt.number(liveAggregate.quotaIfClosedNow) } }) }}
-            </p>
-            <StvBar
-                v-for="[name, votes] in liveAggregate.top"
-                :key="name"
-                :name="name"
-                :votes="votes"
-                :quota="liveAggregate.quotaIfClosedNow"
-                :scale="aggScale"
-                :elected="votes >= liveAggregate.quotaIfClosedNow"
-                :quota-title="t('c_elections.ranked.quota_title', 'Quota if closed now')"
-            />
-            <p v-if="liveAggregate.remainderNote" class="cc-small" style="margin-block-start: var(--space-2)">
-                {{ liveAggregate.remainderNote }}
-            </p>
-            <p class="citation">
-                {{ t('c_elections.ranked.proj_before', 'Projection only — surpluses and eliminations transfer at the close · full count on the') }}
-                <Link :href="`/elections/${race.election_id}/results`">{{ t('c_elections.ranked.proj_link', 'results page') }}</Link>
-                <span data-no-i18n>· Art. II §2</span>
-            </p>
-        </Card>
-
-        <!-- ======================================= referendum slot ======= -->
-        <Card v-if="referendum" as="section" :title="t('c_elections.ranked.ref_title', 'Referendum question on this ballot')">
-            <p class="citation">{{ t('c_elections.ranked.ref_cite', 'Referendum vote · F-IND-008 · available to R-04 Voter · Art. II §6') }}</p>
-            <Card inset>
-                <p><strong>{{ referendum.title }}</strong> {{ referendum.text }}</p>
-                <p class="citation">
-                    {{ t('c_elections.ranked.ref_delegated', 'Delegated by supermajority act · F-LEG-023 · passes at the threshold matching the act type · Art. II §6') }}
-                </p>
-                <p class="gloss">{{ t('c_elections.ranked.ref_phase_c', 'Referendum content arrives with Phase C.') }}</p>
-            </Card>
-        </Card>
-
-        <template #about>
-            <p>
-                {{ t('c_elections.ranked.about', 'Interaction note: ranking is click-to-rank with up and down keys, keyboard operable, no drag required.') }}
-            </p>
-        </template>
-    </PageScaffold>
+        <FrameCard v-if="liveAggregate" class="civ-tv-skip" :title="t('c_elections.ranked.live_title', 'Live aggregate — if the window closed now')">
+            <p class="civ-note">{{ t('c_elections.ranked.live_body', 'Standings stay visible through the ranked window: first preferences counted so far, as if the window closed this minute.') }}</p>
+            <p class="civ-note">{{ t('c_elections.ranked.live_agg_note', '{ballots} ballots so far · Droop quota if closed now: {quota}', { named: { ballots: localeFmt.number(liveAggregate.ballotsSoFar), quota: localeFmt.number(liveAggregate.quotaIfClosedNow) } }) }}</p>
+            <StvBar v-for="[name, votes] in liveAggregate.top" :key="name" :name="name" :votes="votes" :quota="liveAggregate.quotaIfClosedNow" :scale="aggScale"
+                    :elected="votes >= liveAggregate.quotaIfClosedNow" :quota-title="t('c_elections.ranked.quota_title', 'Quota if closed now')" />
+            <p v-if="liveAggregate.remainderNote" class="civ-note frame-card-foot">{{ liveAggregate.remainderNote }}</p>
+            <p class="civ-note frame-card-foot">{{ t('c_civic_frame.rb_projection') }} <Link :href="`/elections/${race.election_id}/results`">{{ t('c_elections.ranked.proj_link', 'results page') }}</Link></p>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.rb-review { margin: 0; padding-inline-start: var(--space-6); display: grid; gap: var(--space-1); font-weight: 600; }
+.rb-choice { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.rb-choice legend { font-weight: 600; margin-block-end: var(--space-2); }
+.rb-choice label { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--frame-target, 2.75rem); }
+.rb-law { white-space: pre-wrap; margin: var(--space-2) 0 0; }
+</style>

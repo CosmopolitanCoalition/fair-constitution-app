@@ -13,7 +13,7 @@ const placeLinks = [['articles', 'c_personal.pll_articles'], ['standing_rooms', 
 
 <template>
     <div class="leg-workspace">
-        <p v-if="workspace.place" class="leg-place"><Link :href="workspace.place.href">{{ workspace.place.name }}</Link></p>
+        <!-- Lane R4: the place link left this bar. The frame header already draws the place chain. -->
         <nav class="leg-tabs" :aria-label="text('navigation')">
             <template v-for="key in tabs" :key="key">
                 <Link v-if="workspace[key]" :href="workspace[key]" :aria-current="active === key ? 'page' : undefined">{{ text(key) }}</Link>
@@ -37,18 +37,17 @@ const placeLinks = [['articles', 'c_personal.pll_articles'], ['standing_rooms', 
 
 <style scoped>
 .leg-workspace { min-inline-size: 0; }
-.leg-place { margin: 0 0 .4rem; }
-.leg-place a, .leg-tools > a, .leg-tools summary { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.leg-tools > a, .leg-tools summary { display: inline-flex; align-items: center; min-height: var(--frame-target, 2.75rem); }
 .leg-tabs { display: flex; flex-wrap: wrap; gap: .4rem; border-bottom: 1px solid var(--gov-border); padding-bottom: .5rem; }
-.leg-tabs > a, .leg-restricted { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .55rem .8rem; border-radius: var(--radius-md); }
+.leg-tabs > a, .leg-restricted { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-height: var(--frame-target, 2.75rem); padding: .55rem .8rem; border-radius: var(--radius-md); }
 .leg-tabs a { text-decoration: none; color: inherit; }
 .leg-tabs a[aria-current="page"] { background: var(--gov-surface-2); box-shadow: inset 0 0 0 1px var(--gov-border); font-weight: 700; }
 .leg-restricted { color: var(--gov-fg-muted); }
-.leg-restricted small { font-size: .75rem; }
+.leg-restricted small { font-size: var(--text-xs); }
 .leg-tools { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .35rem 1.2rem; font-size: var(--text-sm); }
 .leg-map-link { font-weight: 700; }
 .leg-tools summary { cursor: pointer; text-decoration: underline; }
 .leg-more { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding-block: .3rem .6rem; }
-.leg-more a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.leg-more a { display: inline-flex; align-items: center; min-height: var(--frame-target, 2.75rem); }
 .leg-workspace a:focus-visible, .leg-tools summary:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }
 </style>

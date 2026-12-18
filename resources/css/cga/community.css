@@ -1,0 +1,104 @@
+/* ============================================================================
+   CGA — cga/community.css
+
+   The pages INSIDE the Community space, in the one frame (lane R4). The frame
+   itself (cga/frame.css) draws the header, the place chain, the navigation and
+   the page parts every space shares: .frame-page, .frame-page-head, .frame-card,
+   .frame-list, .frame-row, .frame-chip, .frame-empty. This sheet adds only the
+   parts the community pages need on top: the step line of a process (an
+   election, a bill, a case), a fact list, a row of numbers, the tool rows of a
+   place, a table that scrolls inside its own box, and the size rules of the
+   three screen classes.
+
+   Tokens only: no literal colour, no fixed pixel font size. Every state shows a
+   word and a shape, never a colour alone. Loaded by Components/Community/CivicPage.vue,
+   so only community pages load it.
+   ============================================================================ */
+
+/* ---------------------------------------------------------------- the head */
+.civ-page { min-inline-size: 0; }
+.civ-page .frame-page-head .frame-card-foot { margin-block-start: 0; }
+.civ-eyebrow-sep { color: var(--gov-fg-muted); }
+
+/* ------------------------------------------------- the steps of a process
+   Done steps carry a check, the current step a filled ring and the word "now"
+   for screen readers, later steps an empty ring. The line between the dots is
+   decoration only. */
+.civ-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 0; }
+.civ-steps > li { flex: 1; position: relative; padding-block-start: 2rem; min-inline-size: 0; text-align: center;
+  font-size: var(--text-sm); color: var(--gov-fg-muted); overflow-wrap: anywhere; padding-inline: var(--space-1); }
+.civ-steps > li::before { content: ""; position: absolute; inset-block-start: .55rem; inset-inline: 0; block-size: 3px; background: var(--gov-border-strong); }
+.civ-steps > li:first-child::before { inset-inline-start: 50%; }
+.civ-steps > li:last-child::before { inset-inline-end: 50%; }
+.civ-steps > li:only-child::before { display: none; }
+.civ-step-dot { position: absolute; inset-block-start: 0; inset-inline-start: 50%; transform: translateX(-50%); inline-size: 1.25rem; block-size: 1.25rem;
+  border-radius: var(--radius-full); background: var(--gov-surface); border: 3px solid var(--gov-border-strong); display: grid; place-items: center; }
+[dir="rtl"] .civ-step-dot { transform: translateX(50%); }
+.civ-steps > li.is-done { color: var(--gov-fg); }
+.civ-steps > li.is-done .civ-step-dot { background: var(--status-success); border-color: var(--status-success); color: var(--gov-bg); }
+.civ-steps > li.is-done::before, .civ-steps > li.is-now::before { background: var(--status-success); }
+.civ-steps > li.is-now { color: var(--gov-fg); font-weight: 700; }
+.civ-steps > li.is-now .civ-step-dot { border-color: var(--gov-gold); background: var(--gov-gold);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--gov-gold) 30%, transparent); }
+.civ-steps > li.is-stopped .civ-step-dot { border-color: var(--status-danger, var(--gov-fg)); background: var(--gov-surface); }
+.civ-step-word { display: block; font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--gov-fg-muted); }
+[data-theme="hc"] .civ-steps > li.is-now .civ-step-dot { outline: 2px solid var(--gov-fg); }
+/* A narrow screen reads the steps top to bottom. */
+@media (max-width: 40rem) {
+  .civ-steps { flex-direction: column; gap: var(--space-2); }
+  .civ-steps > li { text-align: start; padding-block-start: 0; padding-inline-start: 2rem; min-block-size: 1.5rem; }
+  .civ-steps > li::before { inset-block: 1.25rem -0.5rem; inset-inline-start: .55rem; inset-inline-end: auto; inline-size: 3px; block-size: auto; }
+  .civ-steps > li:first-child::before { inset-inline-start: .55rem; }
+  .civ-steps > li:last-child::before { display: none; }
+  .civ-step-dot { inset-inline-start: 0; transform: none; }
+  [dir="rtl"] .civ-step-dot { transform: none; }
+}
+
+/* --------------------------------------------------------------- numbers */
+.civ-stats { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); margin: 0; }
+.civ-stats > div { display: flex; flex-direction: column; min-inline-size: 6rem; }
+.civ-stats dt { order: 2; color: var(--gov-fg-muted); font-size: var(--text-sm); }
+.civ-stats dd { order: 1; margin: 0; font-size: var(--text-2xl); font-weight: 700; line-height: 1.15; }
+
+/* ------------------------------------------------------------ fact lists */
+.civ-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-4); margin: 0; }
+.civ-facts dt { color: var(--gov-fg-muted); }
+.civ-facts dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 40rem) {
+  .civ-facts { grid-template-columns: minmax(0, 1fr); }
+  .civ-facts dd { margin-block-end: var(--space-2); }
+}
+
+/* ------------------------------------------------------------- tool rows */
+.civ-row-mark { inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--radius-md); display: grid; place-items: center; flex: none;
+  background: color-mix(in oklch, var(--sp-community, var(--gov-primary)) 22%, var(--gov-surface)); color: var(--gov-fg); }
+.civ-row-off .frame-row-t { color: var(--gov-fg-muted); font-weight: 500; }
+.frame-list > li > .frame-row { border-block-start: 1px solid var(--gov-border); }
+.frame-list > li:first-child > .frame-row { border-block-start: 0; }
+.civ-row-chev { color: var(--gov-fg-muted); flex: none; }
+
+/* ------------------------------------------------------ tables and forms */
+/* A wide table scrolls inside its own box; the page never scrolls sideways. */
+.civ-scroll { max-inline-size: 100%; overflow-x: auto; }
+.civ-page .data-table-wrap, .civ-page .table-wrap { max-inline-size: 100%; overflow-x: auto; }
+.civ-form { display: flex; flex-direction: column; gap: var(--space-3); }
+.civ-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.civ-note { color: var(--gov-fg-muted); font-size: var(--text-sm); margin: 0; }
+.civ-map { inline-size: 100%; block-size: 16rem; border-radius: var(--radius-md); background: var(--gov-surface-2, var(--gov-surface)); overflow: hidden; }
+.civ-section-title { margin: 0 0 var(--space-3); font-size: var(--text-xl); }
+.civ-split { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+
+/* ------------------------------------------------------- screen classes */
+/* Small touch screen: every control is a large target. */
+[data-screen="touch"] .civ-page :is(.btn, .select, .field-input, select, input[type="text"], input[type="search"], input[type="date"], input[type="number"], textarea) { min-block-size: var(--frame-target, 3rem); }
+[data-screen="touch"] .civ-page :is(input[type="checkbox"], input[type="radio"]) { inline-size: 1.5rem; block-size: 1.5rem; }
+[data-screen="touch"] .civ-page a.frame-row, [data-screen="touch"] .civ-page .frame-row { min-block-size: var(--frame-target, 3rem); }
+/* TV: every control shows a thick gold ring when it has focus; the remote reaches it with the arrows. */
+[data-screen="tv"] .civ-page :is(a, button, summary, select, input, textarea, [tabindex]):focus-visible {
+  outline: var(--focus-ring-width, 5px) solid var(--gov-gold); outline-offset: var(--focus-ring-offset, 5px); }
+[data-screen="tv"] .civ-page .civ-tv-skip { display: none; }
+/* Phone: one column, nothing cut off. */
+@media (max-width: 40rem) {
+  .civ-page .civ-actions > .btn { flex: 1 1 auto; }
+  .civ-split { grid-template-columns: minmax(0, 1fr); }
+}

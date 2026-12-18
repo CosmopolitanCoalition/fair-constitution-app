@@ -70,7 +70,8 @@ test('banner body links underline', () => {
 
 test('the two in-prose Links opt into prose-link', () => {
     const detail = read('resources/js/Pages/Elections/' + 'ElectionDetail.vue');
-    assert.ok(detail.includes('<Link href="/jurisdictions" class="prose-link">'), 'ElectionDetail jurisdictions link opts in');
+    // Lane R4 (community pages in the one frame): the link to other places moved to the card's
+    // "Other places" link, so ElectionDetail has no in-prose jurisdictions link left. None may be bare.
     assert.ok(!detail.includes('<Link href="/jurisdictions">'), 'no bare jurisdictions link remains');
 
     const actions = read('resources/js/Pages/Executive/' + 'Actions.vue');

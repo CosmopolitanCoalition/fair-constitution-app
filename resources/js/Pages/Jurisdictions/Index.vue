@@ -1,267 +1,159 @@
 <template>
-    <div class="flex flex-col flex-1 min-h-0 bg-gray-950 text-white">
+    <CivicPage :title="t('c_jurisdictions.index.toolbar_title', 'Jurisdictions')" :area="t('c_civic_frame.area_places')">
+        <template #intro>{{ t('c_civic_frame.ji_intro') }}</template>
+        <template #actions>
+            <a href="/explore" class="btn btn--ghost">{{ t('c_civic_frame.ji_open_map') }}</a>
+        </template>
 
-            <!-- The harmonized activation surface (operator, 2026-08-08):
-                 mode context + Activate All / Selected, integrated here so
-                 Step 2's Continue lands somewhere that explains itself. -->
-            <div v-if="isOperator && scale?.map_accepted_at"
-                 class="flex items-center gap-3 px-6 py-2 bg-gray-900/80 border-b border-gray-800 shrink-0 text-xs">
-                <span class="px-2 py-0.5 rounded-full bg-violet-900/60 text-violet-200 border border-violet-700">
-                    {{ MODE_LABEL[scale.mode] ?? scale.mode }}
-                </span>
-                <span class="text-gray-400">
-                    {{ scale.mode === 'eager'
-                        ? t('c_jurisdictions.index.mode_help_eager', 'The full-scale build runs on its own; these controls are for reruns and spot work.')
-                        : scale.mode === 'population'
-                            ? t('c_jurisdictions.index.mode_help_population', 'Places boot automatically as verified residents cross their threshold — or activate them here ahead of demand.')
-                            : scale?.is_sandbox
-                            ? t('c_jurisdictions.index.mode_help_sandbox', 'Nothing is automatic: Activate rows here (or + children), draw maps — and Simulate populates an activated jurisdiction with simulated residents, orgs, and bills.')
-                            : t('c_jurisdictions.index.mode_help_manual', 'Nothing is automatic: Activate rows here (or + children), draw maps, build institutions through their forms.') }}
-                </span>
-                <span class="ml-auto flex items-center gap-2">
-                    <a href="/setup/step/2"
-                       class="px-2.5 py-1 rounded border border-gray-600 text-gray-300 hover:bg-gray-800 transition-colors">
-                        {{ t('c_jurisdictions.index.back_setup', '← Setup') }}
-                    </a>
-                    <button type="button" :disabled="advancingSetup" @click="continueSetup"
-                            :title="t('c_jurisdictions.index.continue_title', 'Mark this step done and continue to review & confirm')"
-                            class="px-2.5 py-1 rounded border border-blue-600 text-blue-200 hover:bg-blue-900/40 disabled:opacity-50 transition-colors">
-                        {{ advancingSetup ? t('c_jurisdictions.index.advancing', 'Advancing…') : t('c_jurisdictions.index.continue_setup', 'Continue setup →') }}
-                    </button>
-                    <span v-if="setupMsg" class="text-gray-400">{{ setupMsg }}</span>
-                    <button type="button" :disabled="bulkBusy || selectedCount === 0" @click="activateSelected"
-                            class="px-2.5 py-1 rounded-l border border-emerald-600 text-emerald-200 hover:bg-emerald-900/40 disabled:opacity-40 transition-colors">
-                        {{ bulkBusy ? t('c_jurisdictions.index.activating', 'Activating…') : t('c_jurisdictions.index.activate_selected', { count: selectedCount }) }}
-                    </button>
-                    <button type="button" :disabled="bulkBusy || selectedCount === 0" @click="activateSelectedChildren"
-                            :title="t('c_jurisdictions.index.activate_children_title', 'Each selected jurisdiction AND its whole subtree (queued)')"
-                            class="px-2 py-1 rounded-r border border-l-0 border-emerald-600 text-emerald-300 hover:bg-emerald-900/40 disabled:opacity-40 transition-colors">
-                        {{ t('c_jurisdictions.index.plus_children', '+ children') }}
-                    </button>
-                    <button v-if="halfCount" type="button" :disabled="healBusy" @click="finishActivations"
-                            :title="t('c_jurisdictions.index.finish_all_title', 'These places have seats but no election board, so district plans cannot be accepted')"
-                            class="px-2.5 py-1 rounded border border-amber-500 bg-amber-900/30 text-amber-100 hover:bg-amber-900/60 disabled:opacity-50 transition-colors">
-                        <span v-if="healBusy" class="inline-block animate-spin">◠</span>
-                        {{ healBusy ? t('c_jurisdictions.index.booting_left', { n: localeFmt.number(halfCount) }) : t('c_jurisdictions.index.finish_activation_n', { n: localeFmt.number(halfCount) }) }}
-                    </button>
-                    <button type="button" :disabled="allBusy" @click="activateAll"
-                            class="px-2.5 py-1 rounded border border-violet-600 text-violet-200 hover:bg-violet-900/40 disabled:opacity-50 transition-colors">
-                        {{ allBusy ? t('c_jurisdictions.index.starting', 'Starting…') : t('c_jurisdictions.index.activate_all', 'Activate All — planet-wide build') }}
-                    </button>
-                    <span v-if="healMsg" class="text-gray-400">{{ healMsg }}</span>
-                    <span v-if="bulkMsg" class="text-gray-400">{{ bulkMsg }}</span>
-                    <span v-if="allMsg" class="text-gray-400">{{ allMsg }}</span>
-                </span>
+        <!-- The activation tools of the node operator (operator, 2026-08-08): they show only to the
+             operator, after the map is accepted. A role gates actions, never the page. -->
+        <FrameCard v-if="isOperator && scale?.map_accepted_at" :title="t('c_civic_frame.ji_operator_title')">
+            <p><CivicChip tone="info" icon="sliders">{{ MODE_LABEL[scale.mode] ?? scale.mode }}</CivicChip></p>
+            <p class="civ-note frame-card-foot">
+                {{ scale.mode === 'eager'
+                    ? t('c_jurisdictions.index.mode_help_eager', 'The full-scale build runs on its own; these controls are for reruns and spot work.')
+                    : scale.mode === 'population'
+                        ? t('c_jurisdictions.index.mode_help_population', 'Places boot automatically as verified residents cross their threshold — or activate them here ahead of demand.')
+                        : scale?.is_sandbox
+                        ? t('c_jurisdictions.index.mode_help_sandbox', 'Nothing is automatic: Activate rows here (or + children), draw maps — and Simulate populates an activated jurisdiction with simulated residents, orgs, and bills.')
+                        : t('c_jurisdictions.index.mode_help_manual', 'Nothing is automatic: Activate rows here (or + children), draw maps, build institutions through their forms.') }}
+            </p>
+            <div class="civ-actions frame-card-foot">
+                <a href="/setup/step/2" class="btn btn--ghost btn--sm">{{ t('c_jurisdictions.index.back_setup', '← Setup') }}</a>
+                <button type="button" class="btn btn--secondary btn--sm" :disabled="advancingSetup" @click="continueSetup">
+                    {{ advancingSetup ? t('c_jurisdictions.index.advancing', 'Advancing…') : t('c_jurisdictions.index.continue_setup', 'Continue setup →') }}
+                </button>
+                <button type="button" class="btn btn--secondary btn--sm" :disabled="bulkBusy || selectedCount === 0" @click="activateSelected">
+                    {{ bulkBusy ? t('c_jurisdictions.index.activating', 'Activating…') : t('c_jurisdictions.index.activate_selected', { count: selectedCount }) }}
+                </button>
+                <button type="button" class="btn btn--secondary btn--sm" :disabled="bulkBusy || selectedCount === 0" :title="t('c_jurisdictions.index.activate_children_title', 'Each selected jurisdiction AND its whole subtree (queued)')" @click="activateSelectedChildren">
+                    {{ t('c_jurisdictions.index.plus_children', '+ children') }}
+                </button>
+                <button v-if="halfCount" type="button" class="btn btn--secondary btn--sm" :disabled="healBusy" :title="t('c_jurisdictions.index.finish_all_title', 'These places have seats but no election board, so district plans cannot be accepted')" @click="finishActivations">
+                    {{ healBusy ? t('c_jurisdictions.index.booting_left', { n: localeFmt.number(halfCount) }) : t('c_jurisdictions.index.finish_activation_n', { n: localeFmt.number(halfCount) }) }}
+                </button>
+                <button type="button" class="btn btn--primary btn--sm" :disabled="allBusy" @click="activateAll">
+                    {{ allBusy ? t('c_jurisdictions.index.starting', 'Starting…') : t('c_jurisdictions.index.activate_all', 'Activate All — planet-wide build') }}
+                </button>
             </div>
+            <p v-for="m in [setupMsg, healMsg, bulkMsg, allMsg].filter(Boolean)" :key="m" class="civ-note" role="status">{{ m }}</p>
+        </FrameCard>
 
-            <!-- Toolbar -->
-            <div class="flex items-center gap-3 px-6 py-3 bg-gray-900 border-b border-gray-800 shrink-0">
-                <h1 class="text-sm font-semibold text-gray-200 mr-2">{{ t('c_jurisdictions.index.toolbar_title', 'Jurisdictions') }}</h1>
-
-                <!-- Search -->
-                <input
-                    v-model="search"
-                    @input="onSearch"
-                    type="text"
-                    :aria-label="t('c_jurisdictions.index.search_aria', 'Search jurisdictions by name')"
-                    :placeholder="t('c_jurisdictions.index.search_ph', 'Search by name…')"
-                    class="w-64 bg-gray-800 border border-gray-700 rounded px-3 py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
-                />
-
-                <!-- Activation filter (operator tour, 2026-08-08) -->
-                <select
-                    v-model="activeFilter"
-                    @change="onFilter"
-                    :aria-label="t('c_jurisdictions.index.filter_activation_aria', 'Filter by activation')"
-                    class="bg-gray-800 border border-gray-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-blue-500"
-                >
-                    <option value="">{{ t('c_jurisdictions.index.f_active_inactive', 'Active & inactive') }}</option>
-                    <option value="1">{{ t('c_jurisdictions.index.f_activated', 'Activated only') }}</option>
-                    <option value="0">{{ t('c_jurisdictions.index.f_not_activated', 'Not activated') }}</option>
-                </select>
-
-                <!-- ADM level filter -->
-                <select
-                    v-model="admLevel"
-                    @change="onFilter"
-                    :aria-label="t('c_jurisdictions.index.filter_adm_aria', 'Filter by administrative level')"
-                    class="bg-gray-800 border border-gray-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-blue-500"
-                >
-                    <option value="">{{ t('c_jurisdictions.index.l_all', 'All levels') }}</option>
-                    <option value="0">{{ t('c_jurisdictions.index.l_adm0', 'ADM 0 — World') }}</option>
-                    <option value="1">{{ t('c_jurisdictions.index.l_adm1', 'ADM 1 — Country') }}</option>
-                    <option value="2">{{ t('c_jurisdictions.index.l_adm2', 'ADM 2 — State / Province') }}</option>
-                    <option value="3">{{ t('c_jurisdictions.index.l_adm3', 'ADM 3 — County / District') }}</option>
-                    <option value="4">{{ t('c_jurisdictions.index.l_adm4', 'ADM 4') }}</option>
-                    <option value="5">{{ t('c_jurisdictions.index.l_adm5', 'ADM 5') }}</option>
-                    <option value="6">{{ t('c_jurisdictions.index.l_adm6', 'ADM 6') }}</option>
-                </select>
-
-                <span class="ml-auto text-xs text-gray-500">
-                    {{ t('c_jurisdictions.index.total_count', { count: localeFmt.number(jurisdictions.total) }) }}
-                </span>
+        <FrameCard :title="t('c_civic_frame.ji_find')">
+            <div class="civ-form ji-filters">
+                <label class="field">
+                    <span class="field-label">{{ t('c_jurisdictions.index.search_aria', 'Search jurisdictions by name') }}</span>
+                    <input v-model="search" type="search" class="field-input" :placeholder="t('c_jurisdictions.index.search_ph', 'Search by name…')" @input="onSearch" />
+                </label>
+                <label class="field">
+                    <span class="field-label">{{ t('c_jurisdictions.index.filter_activation_aria', 'Filter by activation') }}</span>
+                    <select v-model="activeFilter" class="field-input" @change="onFilter">
+                        <option value="">{{ t('c_jurisdictions.index.f_active_inactive', 'Active & inactive') }}</option>
+                        <option value="1">{{ t('c_jurisdictions.index.f_activated', 'Activated only') }}</option>
+                        <option value="0">{{ t('c_jurisdictions.index.f_not_activated', 'Not activated') }}</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span class="field-label">{{ t('c_jurisdictions.index.filter_adm_aria', 'Filter by administrative level') }}</span>
+                    <select v-model="admLevel" class="field-input" @change="onFilter">
+                        <option value="">{{ t('c_jurisdictions.index.l_all', 'All levels') }}</option>
+                        <option v-for="lv in [0, 1, 2, 3, 4, 5, 6]" :key="lv" :value="String(lv)">{{ admLabel(lv) }}</option>
+                    </select>
+                </label>
             </div>
+            <p class="civ-note frame-card-foot" role="status">{{ t('c_jurisdictions.index.total_count', { count: localeFmt.number(jurisdictions.total) }) }}</p>
+        </FrameCard>
 
-            <!-- Table -->
-            <div class="flex-1 overflow-auto">
-                <table class="w-full text-sm border-collapse">
-                    <thead class="sticky top-0 bg-gray-900 z-10">
-                        <tr class="text-left text-xs text-gray-400 uppercase tracking-wide">
-                            <th v-if="isOperator" class="px-2 py-2 font-medium border-b border-gray-800 w-8" @click.stop>
-                                <input type="checkbox" v-model="allSelected" :title="t('c_jurisdictions.index.select_all_title', 'Select all on this page')" class="accent-emerald-600" />
-                            </th>
-                            <th class="px-4 py-2 font-medium border-b border-gray-800 w-48">{{ t('c_jurisdictions.index.th_level', 'Level') }}</th>
-                            <th class="px-4 py-2 font-medium border-b border-gray-800">{{ t('c_jurisdictions.index.th_name', 'Name') }}</th>
-                            <th class="px-4 py-2 font-medium border-b border-gray-800 w-44">{{ t('c_jurisdictions.index.th_legislature', 'Legislature') }}</th>
-                            <th class="px-4 py-2 font-medium border-b border-gray-800 font-mono text-xs">{{ t('c_jurisdictions.index.th_slug', 'Slug') }}</th>
-                            <th class="px-4 py-2 font-medium border-b border-gray-800 text-right">{{ t('c_jurisdictions.index.th_population', 'Population') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr
-                            v-for="j in jurisdictions.data"
-                            :key="j.id"
-                            @click="visit(j.slug)"
-                            class="border-b border-gray-800/60 hover:bg-gray-800/50 cursor-pointer transition-colors"
-                        >
-                            <td v-if="isOperator" class="px-2 py-2" @click.stop>
-                                <input type="checkbox" v-model="selected[j.id]" :aria-label="t('c_jurisdictions.index.select_row_aria', 'Select this jurisdiction')" class="accent-emerald-600" />
-                            </td>
-                            <td class="px-4 py-2">
-                                <span class="inline-block text-xs px-2 py-0.5 rounded-full bg-blue-900/60 text-blue-300">
-                                    {{ admLabel(j.adm_level) }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-2 font-medium text-white">
-                                {{ j.name }}
-                                <!-- The lineage chain (operator tour, 2026-08-08):
-                                     same-named places are only tellable apart by
-                                     where they sit in the tree. -->
-                                <div v-if="j.chain" class="text-[11px] font-normal text-gray-500">{{ j.chain }}</div>
-                            </td>
-                            <!-- Activate / mapper actions (manual-first arc,
-                                 operator 2026-08-06). @click.stop — the row
-                                 itself navigates to the viewer. -->
-                            <td class="px-4 py-2" @click.stop>
-                                <template v-if="j.legislature_id">
-                                    <!-- HALF-ACTIVATED (operator-caught,
-                                         2026-08-08): seats exist but no
-                                         election board, so the mapper's
-                                         Accept-plan filing has no R-08 to
-                                         stand on. One click completes the
-                                         boot; idempotent. -->
-                                    <button v-if="isOperator && !j.has_board"
-                                            type="button" :disabled="!!busy[j.id]"
-                                            @click="activateRow(j)"
-                                            :title="t('c_jurisdictions.index.finish_row_title', 'Seats exist but this place never finished activation — no election board, so district plans cannot be accepted')"
-                                            class="mr-1 inline-block text-xs px-2.5 py-1 rounded border border-amber-500
-                                                   bg-amber-900/30 text-amber-100 hover:bg-amber-900/60 disabled:opacity-50 transition-colors">
-                                        {{ busy[j.id] ? t('c_jurisdictions.index.booting', 'Booting…') : t('c_jurisdictions.index.finish_activation', 'Finish activation') }}
-                                    </button>
-                                    <a :href="`/legislatures/${j.slug}/districts`"
-                                       class="inline-block text-xs px-2.5 py-1 rounded border border-emerald-600
-                                              text-emerald-200 hover:bg-emerald-900/40 transition-colors">
-                                        {{ t('c_jurisdictions.index.districts_link', 'Districts →') }}
-                                    </a>
-                                    <!-- Simulate = the fake people/orgs/bills build,
-                                         a SEPARATE act from activation (operator
-                                         tour, 2026-08-08). Sandbox worlds only. -->
-                                    <button v-if="isOperator && scale?.is_sandbox"
-                                            type="button" :disabled="!!busy[j.id]"
-                                            @click="simulateRow(j)"
-                                            :title="t('c_jurisdictions.index.simulate_title', 'Populate this jurisdiction\'s subtree with simulated residents, elections, orgs, and bills')"
-                                            class="ml-1 inline-block text-xs px-2.5 py-1 rounded border border-amber-600
-                                                   text-amber-200 hover:bg-amber-900/40 disabled:opacity-50 transition-colors">
-                                        {{ t('c_jurisdictions.index.simulate', 'Simulate') }}
-                                    </button>
-                                </template>
-                                <template v-else-if="isOperator">
-                                    <button type="button"
-                                            :disabled="!!busy[j.id]"
-                                            @click="activateRow(j)"
-                                            class="inline-block text-xs px-2.5 py-1 rounded border border-violet-600
-                                                   text-violet-200 hover:bg-violet-900/40 disabled:opacity-50 transition-colors">
-                                        {{ busy[j.id] ? t('c_jurisdictions.index.sizing', 'Sizing…') : t('c_jurisdictions.index.activate', 'Activate') }}
-                                    </button>
-                                </template>
-                                <!-- "+ children" is driven by the SUBTREE's
-                                     state, not this row's (operator,
-                                     2026-08-08): a parent can be activated
-                                     while its children are not, and the
-                                     button must stay for exactly that case. -->
-                                <!-- Running: the bar takes the button's place
-                                     and tracks the WHOLE subtree (the label
-                                     never claimed a count — direct children
-                                     are not what gets queued). -->
-                                <span v-if="subtreeProgress[j.id]"
-                                      class="ml-1 inline-flex items-center gap-1.5 align-middle"
-                                      :title="t('c_jurisdictions.index.subtree_title', { processed: subtreeProgress[j.id].processed, total: subtreeProgress[j.id].total })">
-                                    <span class="inline-block w-24 h-1.5 rounded bg-gray-700 overflow-hidden align-middle">
-                                        <span class="block h-full rounded transition-all duration-500"
-                                              :class="subtreeProgress[j.id].finished ? 'bg-emerald-500' : 'bg-violet-500'"
-                                              :style="{ width: subtreePct(j) + '%' }"></span>
-                                    </span>
-                                    <span class="text-[10px] tabular-nums"
-                                          :class="subtreeProgress[j.id].finished ? 'text-emerald-300' : 'text-violet-300'">
-                                        {{ subtreeProgress[j.id].finished
-                                            ? t('c_jurisdictions.index.subtree_done', { n: localeFmt.number(subtreeProgress[j.id].total) })
-                                            : `${localeFmt.number(subtreeProgress[j.id].processed)}/${localeFmt.number(subtreeProgress[j.id].total)}` }}
-                                    </span>
-                                </span>
-                                <button v-else-if="isOperator && j.inactive_children"
-                                        type="button"
-                                        :disabled="!!busy[j.id]"
-                                        @click="activateChildren(j)"
-                                        :title="t('c_jurisdictions.index.row_children_title', 'Activate this jurisdiction and its whole subtree (queued)')"
-                                        class="ml-1 inline-block text-xs px-2 py-1 rounded border border-violet-600
-                                               text-violet-300 hover:bg-violet-900/40 disabled:opacity-50 transition-colors">
-                                    {{ t('c_jurisdictions.index.plus_children', '+ children') }}
-                                </button>
-                                <span v-else class="text-xs text-gray-600">—</span>
-                                <span v-if="rowErr[j.id]" class="ml-2 text-xs text-red-400">{{ rowErr[j.id] }}</span>
-                            </td>
-                            <td class="px-4 py-2 font-mono text-xs text-gray-400">{{ j.slug }}</td>
-                            <td class="px-4 py-2 text-right text-gray-300 tabular-nums">
-                                {{ j.population ? localeFmt.number(Number(j.population)) : '—' }}
-                                <span v-if="j.population_year" class="text-gray-600 text-xs ml-1">'{{ String(j.population_year).slice(-2) }}</span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Pagination -->
-            <div class="flex items-center justify-between px-6 py-3 bg-gray-900 border-t border-gray-800 shrink-0 text-xs text-gray-400">
-                <span class="flex items-center gap-2">
-                    <label class="flex items-center gap-1.5">
-                        <span class="text-gray-500">{{ t('c_jurisdictions.index.rows', 'Rows') }}</span>
-                        <select v-model="perPage" @change="onFilter"
-                                class="bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-blue-500">
-                            <option v-for="n in (per_page_options || [25,50,100,200])" :key="n" :value="String(n)">{{ n }}</option>
-                        </select>
-                    </label>
-                    <span>
-                        {{ t('c_jurisdictions.index.showing', { from: jurisdictions.from == null ? 0 : localeFmt.number(jurisdictions.from), to: jurisdictions.to == null ? 0 : localeFmt.number(jurisdictions.to), total: localeFmt.number(jurisdictions.total) }) }}
+        <FrameCard :title="t('c_civic_frame.ji_list')">
+            <p v-if="isOperator && jurisdictions.data.length" class="ji-selectall">
+                <label class="civ-actions">
+                    <input v-model="allSelected" type="checkbox" />
+                    <span>{{ t('c_jurisdictions.index.select_all_title', 'Select all on this page') }}</span>
+                </label>
+            </p>
+            <EmptyState v-if="!jurisdictions.data.length" icon="globe" :title="t('c_civic_frame.ji_none_title')" :body="t('c_civic_frame.ji_none_body')" />
+            <ul v-else class="frame-list">
+                <li v-for="j in jurisdictions.data" :key="j.id" class="frame-row ji-row">
+                    <input v-if="isOperator" v-model="selected[j.id]" type="checkbox" :aria-label="t('c_jurisdictions.index.select_row_aria', 'Select this jurisdiction')" />
+                    <span class="frame-row-main">
+                        <a :href="`/jurisdictions/${j.slug}`" class="frame-row-t">{{ j.name }}</a>
+                        <span class="frame-row-s">
+                            {{ admLabel(j.adm_level) }}<template v-if="j.chain"> · {{ j.chain }}</template>
+                            · {{ j.population ? t('c_civic_frame.ji_people', { n: localeFmt.number(Number(j.population)) }) : t('c_civic_frame.ji_no_count') }}<template v-if="j.population_year"> ({{ j.population_year }})</template>
+                        </span>
+                        <span v-if="rowErr[j.id]" class="field-error" role="alert">{{ rowErr[j.id] }}</span>
                     </span>
+                    <span class="frame-row-end ji-end">
+                        <CivicChip v-if="j.legislature_id && j.has_board" tone="ok" icon="check">{{ t('c_civic_frame.ji_active') }}</CivicChip>
+                        <CivicChip v-else-if="j.legislature_id" tone="warn" icon="alert-triangle">{{ t('c_civic_frame.ji_half') }}</CivicChip>
+                        <CivicChip v-else tone="muted" icon="minus">{{ t('c_civic_frame.ji_inactive') }}</CivicChip>
+                        <template v-if="j.legislature_id">
+                            <button v-if="isOperator && !j.has_board" type="button" class="btn btn--secondary btn--sm" :disabled="!!busy[j.id]" :title="t('c_jurisdictions.index.finish_row_title', 'Seats exist but this place never finished activation — no election board, so district plans cannot be accepted')" @click="activateRow(j)">
+                                {{ busy[j.id] ? t('c_jurisdictions.index.booting', 'Booting…') : t('c_jurisdictions.index.finish_activation', 'Finish activation') }}
+                            </button>
+                            <a :href="`/legislatures/${j.slug}/districts`" class="btn btn--ghost btn--sm">{{ t('c_civic_frame.ji_districts') }}</a>
+                            <button v-if="isOperator && scale?.is_sandbox" type="button" class="btn btn--ghost btn--sm" :disabled="!!busy[j.id]" :title="t('c_jurisdictions.index.simulate_title', 'Populate this jurisdiction\'s subtree with simulated residents, elections, orgs, and bills')" @click="simulateRow(j)">
+                                {{ t('c_jurisdictions.index.simulate', 'Simulate') }}
+                            </button>
+                        </template>
+                        <button v-else-if="isOperator" type="button" class="btn btn--secondary btn--sm" :disabled="!!busy[j.id]" @click="activateRow(j)">
+                            {{ busy[j.id] ? t('c_jurisdictions.index.sizing', 'Sizing…') : t('c_jurisdictions.index.activate', 'Activate') }}
+                        </button>
+                        <span v-if="subtreeProgress[j.id]" class="ji-progress" :title="t('c_jurisdictions.index.subtree_title', { processed: subtreeProgress[j.id].processed, total: subtreeProgress[j.id].total })">
+                            <progress :value="subtreeProgress[j.id].processed" :max="subtreeProgress[j.id].total || 1"></progress>
+                            <span class="civ-note">
+                                {{ subtreeProgress[j.id].finished
+                                    ? t('c_jurisdictions.index.subtree_done', { n: localeFmt.number(subtreeProgress[j.id].total) })
+                                    : `${localeFmt.number(subtreeProgress[j.id].processed)}/${localeFmt.number(subtreeProgress[j.id].total)}` }}
+                            </span>
+                        </span>
+                        <button v-else-if="isOperator && j.inactive_children" type="button" class="btn btn--ghost btn--sm" :disabled="!!busy[j.id]" :title="t('c_jurisdictions.index.row_children_title', 'Activate this jurisdiction and its whole subtree (queued)')" @click="activateChildren(j)">
+                            {{ t('c_jurisdictions.index.plus_children', '+ children') }}
+                        </button>
+                    </span>
+                </li>
+            </ul>
+
+            <nav class="civ-actions frame-card-foot ji-pages" :aria-label="t('c_civic_frame.ji_pages')">
+                <label class="civ-actions">
+                    <span class="civ-note">{{ t('c_jurisdictions.index.rows', 'Rows') }}</span>
+                    <select v-model="perPage" class="field-input ji-perpage" @change="onFilter">
+                        <option v-for="n in (per_page_options || [25,50,100,200])" :key="n" :value="String(n)">{{ n }}</option>
+                    </select>
+                </label>
+                <span class="civ-note">
+                    {{ t('c_jurisdictions.index.showing', { from: jurisdictions.from == null ? 0 : localeFmt.number(jurisdictions.from), to: jurisdictions.to == null ? 0 : localeFmt.number(jurisdictions.to), total: localeFmt.number(jurisdictions.total) }) }}
                 </span>
-                <div class="flex gap-1">
+                <span class="civ-actions ji-links">
                     <component
+                        :is="link.url ? 'button' : 'span'"
                         v-for="link in jurisdictions.links"
                         :key="link.label"
-                        :is="link.url ? 'button' : 'span'"
+                        :type="link.url ? 'button' : undefined"
+                        class="btn btn--sm"
+                        :class="link.active ? 'btn--primary' : 'btn--ghost'"
+                        :aria-current="link.active ? 'page' : undefined"
+                        :aria-disabled="link.url ? undefined : 'true'"
                         @click="link.url && goToPage(link.url)"
                         v-html="link.label"
-                        class="px-2 py-1 rounded text-xs transition-colors"
-                        :class="{
-                            'bg-blue-700 text-white': link.active,
-                            'hover:bg-gray-700 cursor-pointer text-gray-300': link.url && !link.active,
-                            'text-gray-600 cursor-default': !link.url,
-                        }"
                     />
-                </div>
-            </div>
-    </div>
+                </span>
+            </nav>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.ji-filters { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.ji-row { flex-wrap: wrap; }
+.ji-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ji-progress { display: inline-flex; align-items: center; gap: var(--space-2); }
+.ji-progress progress { inline-size: 6rem; }
+.ji-perpage { inline-size: auto; }
+.ji-pages { justify-content: space-between; flex-wrap: wrap; }
+.ji-links { flex-wrap: wrap; }
+.ji-selectall { margin-block-end: var(--space-2); }
+</style>
 
 <script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
@@ -270,13 +162,15 @@ import { router, usePage } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import { csrfFetch } from '@/lib/csrf'
+import CivicPage from '@/Components/Community/CivicPage.vue'
+import CivicChip from '@/Components/Community/CivicChip.vue'
+import FrameCard from '@/Components/Frame/FrameCard.vue'
+import EmptyState from '@/Components/Frame/EmptyState.vue'
 
 // Table-led tool surface: full chrome + flush main, reproducing the legacy
 // full-height column (toolbar / scrolling table / pinned pagination).
 // Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN).
-defineOptions({
-    layout: (h, page) => h(AppShellV2, { variant: 'flush' }, () => page),
-})
+defineOptions({ layout: AppShellV2 })
 
 const { t } = useI18n()
 
