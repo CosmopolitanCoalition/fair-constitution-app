@@ -368,6 +368,31 @@ class OwnSyncTest extends TestCase
         $this->assertSame(0, $this->openCards());
     }
 
+    /**
+     * The two-box test of 2026-12-18: a task deleted on the task page did not reach the other node.
+     * The delete set deleted_at and left updated_at, so a task older than the sync cursor was never
+     * read again. The delete now sets the change time too.
+     */
+    public function test_a_task_deleted_on_the_task_page_after_a_later_sync_is_deleted_on_the_other_node(): void
+    {
+        $this->allowOnA();
+        $old = $this->addTask((string) $this->annA->id, 'Old task');
+        $this->travel(10)->seconds();
+        $this->addTask((string) $this->annA->id, 'New task');
+        $this->syncFromB();
+        $this->assertNull($this->onB(fn () => DB::table('personal_tasks')->where('id', $old)->value('deleted_at')));
+
+        // Later, Ann deletes the older task at home on the task page. Its change time moves with it.
+        $this->travel(10)->seconds();
+        $this->actingAs($this->annA)->deleteJson("/workspace/api/tasks/$old")->assertNoContent();
+        app('auth')->forgetGuards();
+        $this->assertSame(now()->format('Y-m-d H:i:s'), OwnSyncStores::normal('time', DB::table('personal_tasks')->where('id', $old)->value('updated_at')));
+
+        $this->travel(5)->seconds();
+        $this->syncFromB();
+        $this->assertNotNull($this->onB(fn () => DB::table('personal_tasks')->where('id', $old)->value('deleted_at')));
+    }
+
     public function test_the_same_item_edited_in_different_fields_on_both_nodes_merges_both(): void
     {
         $this->allowOnA();

@@ -259,16 +259,16 @@ class SetupStepSaveTest extends TestCase
                 ->where('name', null)
                 ->where('setup.mode', 'real')
                 ->where('setup.step', 'T1.1')
-                ->where('setup.next_url', '/setup/walk/T1.2')
+                ->where('setup.next_url', '/setup/stage/T1.2')
                 ->where('setup.save_url', '/api/setup/step/T1.1'));
         $this->actingAs($owner)->get('/setup/walk/T1.1?run=again')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('Setup/PersonalFirstRun', false)
                 ->where('setup.mode', 'again')
-                ->where('setup.next_url', '/setup/walk/T1.2?run=again'));
-        // A step with no page, a step with no handler, and a step not in the list.
-        $this->actingAs($owner)->get('/setup/walk/T1.2')->assertNotFound();
-        $this->actingAs($owner)->get('/setup/walk/T1.3')->assertNotFound();
+                ->where('setup.next_url', '/setup/stage/T1.2'));
+        // A step with no page and a step with no handler open their card. A step not in the list is not found.
+        $this->actingAs($owner)->get('/setup/walk/T1.2')->assertRedirect('/setup/stage/T1.2');
+        $this->actingAs($owner)->get('/setup/walk/T1.3')->assertRedirect('/setup/stage/T1.3');
         $this->actingAs($owner)->get('/setup/walk/NO.1')->assertNotFound();
 
         // A later person cannot open a box step. Nobody signed in goes to sign in.

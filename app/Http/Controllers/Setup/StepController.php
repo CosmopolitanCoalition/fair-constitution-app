@@ -71,6 +71,10 @@ class StepController extends Controller
 
     public function page(Request $request, string $step): Response|RedirectResponse
     {
+        // A step in the list with no page of its own opens its card. An old link to it never ends in a 404.
+        if (SetupSteps::find($step) !== null && ! SetupSteps::hasPage($step)) {
+            return redirect(SetupRun::CARD_PATH.$step);
+        }
         $handler = $this->handler($step);
         if ($handler->component() === '') {
             abort(404);

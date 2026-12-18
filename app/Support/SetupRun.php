@@ -48,6 +48,9 @@ final class SetupRun
     /** The address of the real page of one step (StepController::page). */
     public const STEP_PATH = '/setup/walk/';
 
+    /** The address of the card of one step (StageController::page), for a step with no page of its own. */
+    public const CARD_PATH = '/setup/stage/';
+
     /** Where the walk ends: the home page with the Finish setting up card. */
     public const DONE_URL = '/workspace';
 
@@ -97,6 +100,12 @@ final class SetupRun
     {
         if ($stepId === null) {
             return null;
+        }
+        // A step in the list with no page of its own (for example S2.1, S2.2, S3.1) has no address
+        // under /setup/walk. Outside the rehearsal its card at /setup/stage/{id} stands for it, the
+        // same address the Finish setting up card gives it (SetupProgress::continueUrl).
+        if ($mode !== self::REHEARSAL && ! SetupSteps::hasPage($stepId)) {
+            return self::CARD_PATH.$stepId;
         }
 
         return match ($mode) {

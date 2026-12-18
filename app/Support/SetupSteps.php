@@ -90,6 +90,17 @@ final class SetupSteps
         return $handler instanceof StepPage ? $handler : null;
     }
 
+    /**
+     * True when the step has a real page of its own at /setup/walk/{id}: a handler with a component.
+     * A step in the list with no page shows as its card at /setup/stage/{id}.
+     */
+    public static function hasPage(string $id): bool
+    {
+        $handler = self::handler($id);
+
+        return $handler !== null && $handler->component() !== '';
+    }
+
     /** @return list<string> the ids of the steps that show in this context, in flow order; with a flow, only its rows */
     public static function visible(array $ctx, ?string $flow = null): array
     {
