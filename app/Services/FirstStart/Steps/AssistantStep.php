@@ -13,11 +13,13 @@ use Illuminate\Validation\Rule;
  *
  * The real setting is the person's "read_aloud" voice choice, the one the voice command
  * "talk to me" / "text only" sets (App\Services\Assistant\VoiceCommands::style).
- * "Use my own assistant" is planned: the front end shows it marked Planned and cannot pick it.
+ * "own" (Use my own assistant, lane S5): the person brings their own model. The box still speaks,
+ * so read_aloud stays on. The "Connect your accounts" step then leads to the Assistant keys page
+ * (/assistant-keys) and the model services, which need the account that does not exist yet here.
  */
 class AssistantStep implements FirstStartStep
 {
-    public const MODES = ['voice', 'quiet'];
+    public const MODES = ['voice', 'quiet', 'own'];
 
     public function data(FirstStartContext $ctx): array
     {
@@ -27,7 +29,7 @@ class AssistantStep implements FirstStartStep
             $mine = ! array_key_exists('read_aloud', $v) || (bool) $v['read_aloud'] ? 'voice' : 'quiet';
         }
 
-        return ['modes' => self::MODES, 'planned' => ['own'], 'mine' => $mine];
+        return ['modes' => self::MODES, 'mine' => $mine];
     }
 
     public function rules(FirstStartContext $ctx): array
@@ -41,7 +43,7 @@ class AssistantStep implements FirstStartStep
         if ($ctx->hasPerson() && Schema::hasTable('node_choices')) {
             $choices = app(NodeChoices::class);
             $uid = (string) $ctx->userId();
-            $choices->put($uid, 'voice', ['read_aloud' => $mode === 'voice'] + ($choices->get($uid, 'voice') ?? []));
+            $choices->put($uid, 'voice', ['read_aloud' => $mode !== 'quiet'] + ($choices->get($uid, 'voice') ?? []));
         }
 
         return ['mode' => $mode];

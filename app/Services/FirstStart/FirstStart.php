@@ -58,6 +58,26 @@ class FirstStart
         'voice' => Steps\VoiceStep::class,
         // The two sound buttons in the corner of every screen (all sound, music).
         'sound' => Steps\SoundStep::class,
+        // Lane S5: the steps after the assistant.
+        'start' => Steps\StartStep::class,
+        'ready' => Steps\ReadyStep::class,
+        'accounts' => Steps\AccountsStep::class,
+        'people' => Steps\PeopleStep::class,
+        'orgstart' => Steps\OrgStartStep::class,
+        'community' => Steps\CommunityStep::class,
+    ];
+
+    /**
+     * The space home each answer of "What you want" opens at the end, in this order of preference.
+     * A route that does not exist on this box is passed over; with none, the present home page.
+     */
+    public const SPACE_HOMES = [
+        'household' => 'spaces.household',
+        'org' => 'spaces.organizations',
+        'business' => 'spaces.organizations',
+        'community' => 'spaces.community',
+        'trade' => 'spaces.community',
+        'host' => 'spaces.community',
     ];
 
     /** Page addresses that stay open while the box run is forced. */
@@ -188,6 +208,8 @@ class FirstStart
 
         return [
             'mode' => $ctx->mode,
+            // The step list to follow. The owner made in the middle of the box run goes on with the box list.
+            'flow' => $this->continuesBoxRun($ctx, $row) ? self::MODE_BOX : $ctx->mode,
             'at' => $row->at,
             'answers' => self::decode($row->answers),
             'finished' => $row->finished_at !== null,
@@ -223,13 +245,21 @@ class FirstStart
     }
 
     /**
-     * Ends the run. Answers the address to open next: the box continues on the setup path (kind,
-     * account, finish); a person goes to getting to know the assistant when the box offers it, else home.
+     * Ends the run. Answers the address to open next:
+     *   - a box run with no person yet continues on the setup path (/setup);
+     *   - a new person goes to getting to know the assistant when the box offers it;
+     *   - else the home of the space that fits the answers of "What you want" (SPACE_HOMES),
+     *     or the present home page.
+     * The owner who finishes the run that began as the box run ends the box run too.
      */
     public function finish(FirstStartContext $ctx): string
     {
         $row = $this->row($ctx);
+        $continued = $this->continuesBoxRun($ctx, $row);
         $this->write($row->id, ['finished_at' => now()]);
+        if ($continued) {
+            DB::table('first_start_runs')->where('holder', self::MODE_BOX)->whereNull('finished_at')->update(['finished_at' => now(), 'updated_at' => now()]);
+        }
         if ($ctx->mode === self::MODE_BOX) {
             return '/setup';
         }
@@ -243,7 +273,33 @@ class FirstStart
             }
         }
 
+        return self::homeFor(self::decode($row->answers));
+    }
+
+    /** The home to open at the end, from the answers of "What you want". */
+    public static function homeFor(array $answers): string
+    {
+        $uses = (array) ($answers['uses']['uses'] ?? FirstStartUses::stored());
+        foreach (self::SPACE_HOMES as $use => $route) {
+            if (in_array($use, $uses, true) && \Illuminate\Support\Facades\Route::has($route)) {
+                return route($route, [], false);
+            }
+        }
+
         return \App\Support\HomePage::PATH;
+    }
+
+    /**
+     * True when this is the owner's run that goes on from the box run: the box run exists and is not
+     * finished, and this owner run is not finished either.
+     */
+    private function continuesBoxRun(FirstStartContext $ctx, object $row): bool
+    {
+        if ($ctx->mode !== self::MODE_OWNER || $row->finished_at !== null) {
+            return false;
+        }
+
+        return DB::table('first_start_runs')->where('holder', self::MODE_BOX)->whereNull('finished_at')->exists();
     }
 
     /** Starts the run again from the first step. The answers stay, so each step shows the earlier choice. */

@@ -23,6 +23,8 @@
  *               PUT /api/first-start/steps/<id>. Absent: the answer is kept by PUT /api/first-start/answer.
  *    planned    true: the step is not built yet. The engine skips it. A lane that builds the step
  *               writes the component, removes `planned` and, if it changes a setting, adds a server class.
+ *    own        true: the screen has its own buttons (a lane component that emits done). The engine shows
+ *               Back only; the screen calls flow.next() when it is done.
  *    hero       true: the centred welcome layout. next: the key of the Next button label.
  *
  * 2. WRITE THE STEP: one Vue file, resources/js/Pages/FirstStart/steps/<component>.vue. It gets one
@@ -37,6 +39,8 @@
  *      flow.say(text)        a new caption (spoken when the voice is on). Use t() text.
  *      flow.blip()           the short choice sound (silent when sound is off).
  *      flow.next()           goes on, as the Next button does.
+ *      flow.back()           goes one screen back, as the Back button does.
+ *      flow.signIn()         tells the engine that a person is now signed in (the who step made the owner).
  *      flow.sound            { all, music } the two sound buttons; flow.setSound({ all?, music? })
  *      flow.hear(voice, tempo)  plays the voice sample of the box.
  *    Markup: use the classes of resources/css/cga/first-start.css (fs-head, fs-opts, fs-opt, fs-switch).
@@ -55,8 +59,11 @@
 
 export const MODES = Object.freeze(['box', 'owner', 'person']);
 
-const has = (answers, use) => Array.isArray(answers?.uses?.picked) && answers.uses.picked.includes(use);
+/* The later screens the answers of "What you want" add. The server owns the map
+   (App\Services\FirstStart\FirstStartUses::MAP); its answer carries the list as `steps`. */
+const adds = (answers, step) => Array.isArray(answers?.uses?.steps) && answers.uses.steps.includes(step);
 const started = (answers) => answers?.start?.choice ?? 'new';
+const notRestore = (answers) => started(answers) !== 'restore';
 
 /** The sound buttons in the corner of every screen keep their answer under this id. */
 export const SOUND_STEP = 'sound';
@@ -76,29 +83,31 @@ export const STEPS = Object.freeze([
     { id: 'voice', component: 'Voice', chapter: 'your_way', say: 'say_voice', server: true, optional: true,
         when: (a) => a?.assistant?.mode === 'voice' },
 
-    // Built by later lanes. The engine skips a planned step.
-    { id: 'start', component: 'StartPoint', chapter: 'getting_started', planned: true, modes: ['box'] },
-    { id: 'find', component: 'FindBox', chapter: 'getting_started', planned: true, modes: ['box'], when: (a) => started(a) === 'join' },
-    { id: 'restore', component: 'Restore', chapter: 'getting_started', planned: true, modes: ['box'], when: (a) => started(a) === 'restore' },
-    { id: 'restore-pick', component: 'RestorePick', chapter: 'getting_started', planned: true, modes: ['box'], when: (a) => started(a) === 'restore' },
-    { id: 'who-name', component: 'WhoName', chapter: 'about_you', planned: true, modes: ['box', 'person'], when: (a) => started(a) !== 'restore' },
-    { id: 'who-first', component: 'WhoFirst', chapter: 'about_you', planned: true, modes: ['box'], when: (a) => started(a) !== 'restore' },
-    { id: 'who-member', component: 'WhoMember', chapter: 'about_you', planned: true, modes: ['box', 'person'], when: (a) => started(a) !== 'restore' },
-    { id: 'uses', component: 'Uses', chapter: 'about_you', planned: true, optional: true, modes: ['box', 'owner'], when: (a) => started(a) !== 'restore' },
-    { id: 'where', component: 'Where', chapter: 'places', planned: true, optional: true, modes: ['box', 'owner'], when: (a) => started(a) !== 'restore' },
-    { id: 'places', component: 'Places', chapter: 'places', planned: true, modes: ['box', 'owner'],
-        when: (a) => started(a) !== 'restore' && a?.where?.mode !== 'move' },
-    { id: 'ready', component: 'Ready', chapter: 'ready', planned: true, modes: ['box'], when: (a) => started(a) !== 'restore' },
-    { id: 'accounts', component: 'Accounts', chapter: 'extras', planned: true, optional: true, modes: ['box', 'owner'] },
-    { id: 'people', component: 'People', chapter: 'extras', planned: true, optional: true, modes: ['box', 'owner'],
-        when: (a) => started(a) !== 'restore' && (has(a, 'household') || has(a, 'org')) },
-    { id: 'reach', component: 'Reach', chapter: 'extras', planned: true, optional: true, modes: ['box', 'owner'],
-        when: (a) => started(a) !== 'restore' && (has(a, 'host') || has(a, 'business')) },
-    { id: 'orgstart', component: 'OrgStart', chapter: 'extras', planned: true, optional: true, modes: ['box', 'owner'],
-        when: (a) => started(a) !== 'restore' && (has(a, 'org') || has(a, 'business')) },
-    { id: 'community', component: 'Community', chapter: 'extras', planned: true, optional: true, modes: ['box', 'owner'],
-        when: (a) => started(a) !== 'restore' && (has(a, 'community') || has(a, 'trade')) },
-    { id: 'done', component: 'Done', chapter: 'done', planned: true },
+    // Lane S5. "own: true" marks a screen with its own buttons: the engine shows Back only.
+    { id: 'start', component: 'StartPoint', chapter: 'getting_started', say: 'say_start', server: true, own: true, modes: ['box'],
+        valid: (a) => Boolean(a?.start?.choice) },
+    { id: 'find', component: 'FindBox', chapter: 'getting_started', say: 'say_find', own: true, modes: ['box'],
+        when: (a) => started(a) === 'join' },
+    { id: 'restore', component: 'Restore', chapter: 'getting_started', say: 'say_restore', own: true, modes: ['box'],
+        when: (a) => started(a) === 'restore' },
+    { id: 'who', component: 'Who', chapter: 'about_you', say: 'say_who', own: true, modes: ['box'], when: notRestore },
+    { id: 'home', component: 'Home', chapter: 'about_you', say: 'say_home', own: true, modes: ['box', 'person'], when: notRestore },
+    { id: 'uses', component: 'Uses', chapter: 'about_you', say: 'say_uses', own: true, modes: ['box', 'owner'], when: notRestore },
+    { id: 'where', component: 'Where', chapter: 'places', say: 'say_where', own: true, modes: ['box', 'owner'], when: notRestore },
+    { id: 'places', component: 'Places', chapter: 'places', say: 'say_places', own: true, modes: ['box', 'owner'],
+        when: (a) => notRestore(a) && a?.where?.mode !== 'move' },
+    { id: 'ready', component: 'Ready', chapter: 'ready', say: 'say_ready', server: true, own: true, modes: ['box'], when: notRestore },
+    { id: 'accounts', component: 'Accounts', chapter: 'extras', say: 'say_accounts', server: true, optional: true, modes: ['box', 'owner'],
+        when: notRestore },
+    { id: 'people', component: 'People', chapter: 'extras', say: 'say_people', server: true, optional: true, modes: ['box', 'owner'],
+        when: (a) => notRestore(a) && adds(a, 'people') },
+    { id: 'reach', component: 'Reach', chapter: 'extras', say: 'say_reach', own: true, optional: true, modes: ['box', 'owner'],
+        when: (a) => notRestore(a) && adds(a, 'reach') },
+    { id: 'orgstart', component: 'OrgStart', chapter: 'extras', say: 'say_orgstart', server: true, optional: true, modes: ['box', 'owner'],
+        when: (a) => notRestore(a) && adds(a, 'organization'), valid: (a) => Boolean(a?.orgstart?.shape) },
+    { id: 'community', component: 'Community', chapter: 'extras', say: 'say_community', server: true, optional: true, modes: ['box', 'owner'],
+        when: (a) => notRestore(a) && adds(a, 'community') },
+    { id: 'done', component: 'Done', chapter: 'done', say: 'say_done', next: 'btn_open_home' },
 ]);
 
 const BY_ID = new Map(STEPS.map((s) => [s.id, s]));

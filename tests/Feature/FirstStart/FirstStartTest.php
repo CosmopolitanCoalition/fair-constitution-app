@@ -204,7 +204,10 @@ class FirstStartTest extends TestCase
 
         $this->actingAs($ann)->putJson('/api/first-start/steps/assistant', ['mode' => 'quiet'])->assertOk();
         $this->assertFalse(app(NodeChoices::class)->one($ann->id, 'voice')['read_aloud']);
-        $this->actingAs($ann)->putJson('/api/first-start/steps/assistant', ['mode' => 'own'])->assertStatus(422);
+        $this->actingAs($ann)->putJson('/api/first-start/steps/assistant', ['mode' => 'own'])->assertOk()->assertJsonPath('answer.mode', 'own');
+        $this->assertTrue(app(NodeChoices::class)->one($ann->id, 'voice')['read_aloud'], 'own assistant: the box still speaks');
+        $this->actingAs($ann)->putJson('/api/first-start/steps/assistant', ['mode' => 'loud'])->assertStatus(422);
+        $this->actingAs($ann)->putJson('/api/first-start/steps/assistant', ['mode' => 'quiet'])->assertOk();
 
         $this->actingAs($ann)->getJson('/api/first-start/steps/voice')->assertOk()->assertJsonCount(count(SpeechStyle::VOICES), 'voices');
         $this->actingAs($ann)->putJson('/api/first-start/steps/voice', ['voice' => 'en_GB-cori-high', 'speed' => 'slower'])->assertOk()

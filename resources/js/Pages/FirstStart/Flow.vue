@@ -34,7 +34,9 @@ const { t } = useI18n()
 const MODULES = import.meta.glob('./steps/*.vue', { eager: true })
 const componentFor = (name) => MODULES['./steps/' + name + '.vue']?.default || null
 
-const mode = props.run.mode || 'box'
+// The step list to follow: the server's `flow` (the owner made during the box run goes on with the box list).
+const mode = props.run.flow || props.run.mode || 'box'
+const signedIn = ref(props.signed_in)
 const answers = reactive({ ...(props.run.answers || {}) })
 const at = ref(resumeAt(props.run.at, answers, mode))
 const dir = ref('next')
@@ -46,6 +48,7 @@ const error = ref('')
 const busy = ref(false)
 const lastKeyboard = ref(false)
 const stageEl = ref(null)
+const leaving = ref(false)
 
 const step = computed(() => stepById(at.value))
 const view = computed(() => (step.value ? componentFor(step.value.component) : null))
@@ -140,7 +143,7 @@ async function setSound(change) {
 function hear(voice, tempo) {
     if (!soundState.value.all) return
     sound.hear(voice, {
-        tempo: tempo || 1, volume: speechOpts.value.volume, signedIn: props.signed_in,
+        tempo: tempo || 1, volume: speechOpts.value.volume, signedIn: signedIn.value,
         lang: speechOpts.value.lang, fallbackText: t('c_firststart.hear_sample'),
     })
 }
@@ -152,8 +155,10 @@ function show(id, direction) {
     keepPosition(id)
 }
 
-async function goNext() {
+async function goNext(fromStep = false) {
     if (busy.value) return
+    // A screen with its own buttons goes on only when it says so (flow.next).
+    if (step.value?.own && fromStep !== true) return
     if (!canNext.value) {
         say(t('c_firststart.need_pick'))
         return
@@ -181,7 +186,10 @@ async function finish() {
     try {
         const j = await api('POST', '/api/first-start/finish')
         sound.silence()
-        window.location.assign(j.next || '/')
+        // A short fade into the home the server names (no fade when the person asked for less motion).
+        leaving.value = true
+        const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        setTimeout(() => window.location.assign(j.next || '/'), calm ? 0 : 450)
     } catch (e) {
         error.value = e.message
         busy.value = false
@@ -206,13 +214,15 @@ const flow = computed(() => {
         get mine() { return answers[id] },
         get sound() { return soundState.value },
         mode,
-        signedIn: props.signed_in,
+        get signedIn() { return signedIn.value },
         boxName: props.box_name,
         answer: (values) => saveAnswer(id, values),
         data: () => api('GET', '/api/first-start/steps/' + id),
         say,
         blip,
-        next: goNext,
+        next: () => goNext(true),
+        back: goBack,
+        signIn: () => { signedIn.value = true },
         begin,
         setSound,
         hear,
@@ -279,6 +289,7 @@ const onPointer = () => { lastKeyboard.value = false }
 
 onMounted(() => {
     document.documentElement.classList.add('fs-on')
+    try { sessionStorage.removeItem('fs-return') } catch { /* no storage: nothing to clear */ }
     window.addEventListener('keydown', onKey, true) // before the TV engine
     window.addEventListener('pointerdown', onPointer, true)
     caption.value = currentCaption()
@@ -293,7 +304,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="fs" :class="{ 'fs-hero': step?.hero }">
+    <div class="fs" :class="{ 'fs-hero': step?.hero, 'fs-leaving': leaving }">
         <div class="fs-aura" aria-hidden="true" />
 
         <header class="fs-top">
@@ -364,7 +375,7 @@ onBeforeUnmount(() => {
             <span class="fs-hint-tv" aria-hidden="true">{{ t('c_firststart.tv_hint') }}</span>
             <span class="fs-spacer" />
             <button v-if="step?.optional" type="button" class="fs-btn fs-btn--text" @click="skip">{{ t('c_firststart.btn_skip') }}</button>
-            <button id="fs-next" type="button" class="fs-btn fs-btn--primary" :aria-disabled="!canNext || busy ? 'true' : 'false'" @click="goNext">
+            <button v-if="!step?.own" id="fs-next" type="button" class="fs-btn fs-btn--primary" :aria-disabled="!canNext || busy ? 'true' : 'false'" @click="goNext">
                 <span>{{ nextLabel }}</span><FsIcon name="next" />
             </button>
         </footer>
