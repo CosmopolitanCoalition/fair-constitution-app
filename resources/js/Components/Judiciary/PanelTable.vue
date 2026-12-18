@@ -19,9 +19,7 @@
  */
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import DataTable from '@/Components/Ui/DataTable.vue';
-import HardenedChip from '@/Components/Ui/HardenedChip.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
 
 const { t } = useI18n();
 
@@ -57,14 +55,14 @@ const headline = computed(() =>
         : t('c_institution_components.panel_table.headline_panel', 'Panel of {n} — odd, severity-scaled', { named: { n: props.panelSize } }),
 );
 
-const RESULT_TONES = { seated: 'success', recused: 'neutral', excluded: 'neutral' };
+const RESULT_TONES = { seated: 'ok', recused: 'muted', excluded: 'muted' };
 const RESULT_ICONS = { seated: 'check', recused: 'x', excluded: 'x' };
 const resultLabel = (r) =>
     ({
         seated: t('c_institution_components.panel_table.res_seated', 'Seated'),
         recused: t('c_institution_components.panel_table.res_recused', 'Recused'),
         excluded: t('c_institution_components.panel_table.res_excluded', 'Excluded'),
-    })[r] ?? r;
+    })[r] ?? t('c_civic_frame.stage_unknown');
 
 const columns = computed(() => [
     { key: 'judge', label: t('c_institution_components.panel_table.col_judge', 'Judge') },
@@ -74,32 +72,31 @@ const columns = computed(() => [
 </script>
 
 <template>
-    <div class="stack" style="gap: var(--space-3)">
-        <div class="cluster">
-            <HardenedChip />
-            <StatusBadge tone="info" icon="users">{{ headline }}</StatusBadge>
-        </div>
-
-        <DataTable :columns="columns" :rows="seats" :caption="t('c_institution_components.panel_table.caption', 'Panel assignment and conflict screening results')">
-            <template #cell-judge="{ row }">
-                <a v-if="row.judge?.href" :href="row.judge.href">{{ row.judge?.name }}</a>
-                <template v-else>{{ row.judge?.name }}</template>
-                <span v-if="row.is_presiding" class="citation" data-no-i18n> · presiding</span>
-            </template>
-            <template #cell-screening="{ row }">
-                {{ row.screening === 'no_conflicts' ? t('c_institution_components.panel_table.no_conflicts', 'No conflicts declared or found') : row.screening_reason || '—' }}
-            </template>
-            <template #cell-result="{ row }">
-                <StatusBadge :tone="RESULT_TONES[row.result] ?? 'neutral'" :icon="RESULT_ICONS[row.result] ?? 'x'">
-                    {{ resultLabel(row.result) }}
-                </StatusBadge>
-                <span v-if="row.result !== 'seated' && row.screening_reason" class="citation" style="display: block">
-                    {{ row.screening_reason }}
+    <div class="pt-panel">
+        <p class="pt-head"><CivicChip tone="info" icon="users">{{ headline }}</CivicChip></p>
+        <ul class="frame-list" :aria-label="t('c_institution_components.panel_table.caption', 'Panel assignment and conflict screening results')">
+            <li v-for="(row, i) in seats" :key="row.judge?.name ?? i" class="frame-row">
+                <span class="frame-row-main">
+                    <span class="frame-row-t">
+                        <a v-if="row.judge?.href" :href="row.judge.href">{{ row.judge?.name }}</a>
+                        <template v-else>{{ row.judge?.name }}</template>
+                    </span>
+                    <span class="frame-row-s">
+                        <template v-if="row.is_presiding">{{ t('c_civic_courts.pt_presiding') }} · </template>
+                        {{ row.screening === 'no_conflicts' ? t('c_institution_components.panel_table.no_conflicts', 'No conflicts declared or found') : row.screening_reason || t('c_civic_courts.pt_no_reason') }}
+                    </span>
                 </span>
-            </template>
-        </DataTable>
-
-        <p class="gloss">{{ GLOSS }}</p>
-        <p v-if="rule" class="citation" data-no-i18n>{{ rule }}</p>
+                <span class="frame-row-end">
+                    <CivicChip :tone="RESULT_TONES[row.result] ?? 'muted'" :icon="RESULT_ICONS[row.result] ?? 'x'">{{ resultLabel(row.result) }}</CivicChip>
+                </span>
+            </li>
+        </ul>
+        <p class="pt-note">{{ GLOSS }}</p>
     </div>
 </template>
+
+<style scoped>
+.pt-panel { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
+.pt-head { margin: 0; }
+.pt-note { margin: 0; color: var(--gov-fg-muted); font-size: var(--text-sm); max-inline-size: 65ch; }
+</style>

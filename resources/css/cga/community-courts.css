@@ -1,0 +1,42 @@
+/* ============================================================================
+   CGA — cga/community-courts.css
+
+   The executive and court pages of the Community space (lane R4c), on top of
+   the community kit (cga/community.css) and the frame (cga/frame.css). Only
+   the parts these pages need: a reading measure for legal text, a block that
+   holds one row and its steps, a details toggle, a form inside a row, and the
+   rules of the three screen classes for these parts.
+
+   Tokens only. Imported by the Executive and Judiciary pages only.
+   ============================================================================ */
+
+/* Long legal text wraps at a readable measure and never runs off the card. */
+.cj-measure { max-inline-size: 65ch; overflow-wrap: anywhere; }
+.cj-prewrap { white-space: pre-line; max-inline-size: 65ch; overflow-wrap: anywhere; }
+
+/* One record with its own step line or tally under its head row. */
+.cj-block { display: flex; flex-direction: column; gap: var(--space-3); padding-block: var(--space-3); border-block-start: 1px solid var(--gov-border); min-inline-size: 0; }
+.cj-block:first-child { border-block-start: 0; padding-block-start: 0; }
+.cj-block > .frame-row { padding: 0; border: 0; }
+.cj-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0; }
+
+/* A toggle that opens a tally, a form or a list. */
+.cj-more > summary { cursor: pointer; color: var(--gov-fg-muted); min-block-size: var(--frame-target, 2.75rem); display: flex; align-items: center; gap: var(--space-2); }
+.cj-more[open] > summary { margin-block-end: var(--space-2); }
+
+/* A short form inside a row or a card. */
+.cj-form { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; max-inline-size: 40rem; }
+.cj-form-row { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.cj-reason { color: var(--gov-fg-muted); font-size: var(--text-sm); margin: 0; }
+
+/* A label and a control on one line (search by / starts with). */
+.cj-search { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }
+.cj-search label { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
+
+/* Screen classes. */
+[data-screen="touch"] .civ-page .cj-more > summary { min-block-size: var(--frame-target, 3rem); }
+[data-screen="tv"] .civ-page .cj-more > summary:focus-visible { outline: var(--focus-ring-width, 5px) solid var(--gov-gold); outline-offset: var(--focus-ring-offset, 5px); }
+@media (max-width: 40rem) {
+  .cj-search > * { flex: 1 1 100%; }
+  .cj-form { max-inline-size: none; }
+}
