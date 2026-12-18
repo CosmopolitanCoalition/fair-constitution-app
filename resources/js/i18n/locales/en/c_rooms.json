@@ -165,6 +165,9 @@
     "watch": "Watch",
     "end_other": "End it",
     "watch_waiting": "The broadcast has not started sending yet. This page will show it when it does.",
-    "watch_ended": "This broadcast has ended."
+    "watch_ended": "This broadcast has ended.",
+    "watch_live": "Live",
+    "watch_ended_short": "Ended",
+    "watch_waiting_short": "Waiting to start"
   }
 }

@@ -4,11 +4,21 @@
  * they share. The head invites people and sets each person's role. Everyone sees who is in it.
  * The head also sets how the household decides, names who takes over as head, and can register
  * the household with a community, which makes it a formal organization there.
+ *
+ * Lane R2: one row of tabs splits the page into People, Shared, Rooms, Rules and More. The tab is kept
+ * in the address after # so a link (the Rooms card of the Household home) opens the right one.
  */
-import { ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+// Lane R2: the page sits in the one frame. Its head, cards and rows are the frame's own.
+import '../../../css/cga/household.css';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import HhStatus from '@/Components/Household/HhStatus.vue';
+import { initialsOf } from '@/lib/spaces.js';
 import HouseholdFiles from '@/Components/Household/HouseholdFiles.vue';
 import HouseholdKit from '@/Components/Household/HouseholdKit.vue'; // household-kit lane
 import HouseholdAges from '@/Components/Household/HouseholdAges.vue'; // powers-age lane (W-0716)
@@ -139,277 +149,337 @@ const PERSON_ROLES = ['child', 'adult', 'guest'];
 // Lane people (W-0778, S9.5): the head switches a setup step on for the children of the household.
 const stepName = id => (te(`c_setuppeople.hp_step_${id.replace('.', '_')}`) ? t(`c_setuppeople.hp_step_${id.replace('.', '_')}`) : id);
 const setShown = (h, step, shown) => call(`/${h.id}/setup-shown`, 'POST', { step, shown }, t('c_setuppeople.hp_shown_saved'));
+
+// Lane R2: the tabs of the page. The address after # names one; People is the first.
+const TABS = ['people', 'shared', 'rooms', 'rules', 'more'];
+const tab = ref('people');
+function pickTab(name) {
+    tab.value = TABS.includes(name) ? name : 'people';
+    if (typeof window !== 'undefined' && window.history?.replaceState) window.history.replaceState(window.history.state, '', `#${tab.value}`);
+}
+onMounted(() => { const h = (window.location.hash || '').slice(1); if (TABS.includes(h)) tab.value = h; });
+const waiting = computed(() => (state.value.invitations || []).length + (state.value.home_choice && !focusId ? 1 : 0));
+const memberLine = m => [t(`c_personal.hh_role_${m.role}`), m.relationship ? relName(m.relationship) : '', m.is_minor ? t('c_personal.hro_minor') : ''].filter(Boolean).join(' · ');
+const many = () => (shownHouseholds() || []).length > 1;
 </script>
 
 <template>
-    <SettingsShell current="household" :title="t('c_personal.set_nav_household')">
-        <template #intro>{{ t('c_personal.hh_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+    <div class="frame-page hh-page">
+        <SpaceHead space="household" :title="t('c_personal.set_nav_household')" :intro="t('c_personal.hh_intro')" />
+        <HhStatus :notice="notice" :error="error" />
 
-        <section v-for="i in state.invitations" :key="i.id" class="app-setting-card settings-tile--open">
-            <h3>{{ t('c_personal.hh_invitation', { name: i.name }) }}</h3>
-            <p>{{ t('c_personal.hh_invitation_body', { by: i.by, role: t(`c_personal.hh_role_${i.role}`) }) }}</p>
-            <div class="cluster">
-                <Btn variant="primary" :disabled="busy" @click="respond(i, true)">{{ t('c_personal.hh_join') }}</Btn>
-                <Btn variant="secondary" :disabled="busy" @click="respond(i, false)">{{ t('c_personal.hh_decline') }}</Btn>
-            </div>
-        </section>
-
-        <!-- household-of-one lane (W-0491): keep or leave the household of one after joining another household. -->
-        <section v-if="state.home_choice && !focusId" class="app-setting-card settings-tile--open">
-            <h3>{{ t('c_personal.hoo_choice_title') }}</h3>
-            <p>{{ t('c_personal.hoo_choice_body', { names: joinedNames(state.home_choice), home: state.home_choice.home_name }) }}</p>
-            <p class="muted">{{ t('c_personal.hoo_choice_note', { name: state.home_choice.joined[0].name }) }}</p>
-            <div class="cluster">
-                <Btn variant="primary" :disabled="busy" @click="keepHome">{{ t('c_personal.hoo_keep') }}</Btn>
-                <Btn variant="secondary" :disabled="busy" @click="leaveHome">{{ t('c_personal.hoo_leave') }}</Btn>
-            </div>
-        </section>
+        <!-- Invitations and the household-of-one choice wait for an answer, so they come before the tabs. -->
+        <div v-if="waiting" class="frame-grid">
+            <FrameCard v-for="i in state.invitations" :key="i.id" :title="t('c_personal.hh_invitation', { name: i.name })">
+                <p>{{ t('c_personal.hh_invitation_body', { by: i.by, role: t(`c_personal.hh_role_${i.role}`) }) }}</p>
+                <div class="hh-actions">
+                    <Btn variant="primary" :disabled="busy" @click="respond(i, true)">{{ t('c_personal.hh_join') }}</Btn>
+                    <Btn variant="secondary" :disabled="busy" @click="respond(i, false)">{{ t('c_personal.hh_decline') }}</Btn>
+                </div>
+            </FrameCard>
+            <!-- household-of-one lane (W-0491): keep or leave the household of one after joining another household. -->
+            <FrameCard v-if="state.home_choice && !focusId" :title="t('c_personal.hoo_choice_title')">
+                <p>{{ t('c_personal.hoo_choice_body', { names: joinedNames(state.home_choice), home: state.home_choice.home_name }) }}</p>
+                <p class="hh-note">{{ t('c_personal.hoo_choice_note', { name: state.home_choice.joined[0].name }) }}</p>
+                <div class="hh-actions">
+                    <Btn variant="primary" :disabled="busy" @click="keepHome">{{ t('c_personal.hoo_keep') }}</Btn>
+                    <Btn variant="secondary" :disabled="busy" @click="leaveHome">{{ t('c_personal.hoo_leave') }}</Btn>
+                </div>
+            </FrameCard>
+        </div>
 
         <!-- Lane body-homes (W-0624): the home of one household, opened from the menu. -->
-        <p v-if="focusId" class="cluster">
-            <span v-if="!shownHouseholds().length" class="muted">{{ t('c_personal.bhm_not_yours') }}</span>
+        <p v-if="focusId" class="hh-actions">
+            <span v-if="!shownHouseholds().length" class="hh-note">{{ t('c_personal.bhm_not_yours') }}</span>
             <Link :href="allHouseholdsHref">{{ t('c_personal.bhm_all_households') }}</Link>
         </p>
-        <section v-for="h in shownHouseholds()" :key="h.id" class="app-setting-card" :aria-labelledby="`hh-${h.id}`">
-            <h3 :id="`hh-${h.id}`">{{ h.name }} <span class="settings-pill">{{ h.just_you ? t('c_personal.hoo_just_you') : t(`c_personal.hh_role_${h.my_role}`) }}</span></h3>
-            <BodyAgenda v-if="focusId" :src="`/household/${h.id}/home`" />
-            <!-- Lane org-proceedings (W-0699): the household's motions, meetings and internal disputes. -->
-            <p><Link :href="`/household/${h.id}/proceedings`">{{ t('c_personal.opr_link') }}</Link></p>
-            <!-- Lane place-links: the household's contact list, for its members. -->
-            <GroupContactLink type="household" :id="h.id" />
 
-            <h4>{{ t('c_personal.hh_people') }}</h4>
-            <ul class="settings-list">
-                <li v-for="m in h.members" :key="m.user_id" class="cluster" style="justify-content: space-between">
-                    <span>
-                        <strong>{{ m.name }}</strong><span v-if="m.me" class="muted"> · {{ t('c_personal.hh_you') }}</span>
-                        <span v-if="m.relationship" class="muted"> · {{ relName(m.relationship) }}</span>
-                        <span v-if="m.is_minor" class="muted"> · {{ t('c_personal.hro_minor') }}</span>
-                        <span v-if="m.status === 'invited'" class="settings-pill">{{ t('c_personal.hh_waiting') }}</span>
-                    </span>
-                    <span class="cluster">
-                        <template v-if="mayAct(h) && m.status === 'active' && m.role !== 'head'">
-                            <select class="select" :value="m.relationship || ''" :disabled="busy || !mayName(h)" :aria-label="t('c_personal.hro_rel_of', { name: m.name })" @change="setRelationship(h, m, $event.target.value)">
-                                <option value="">{{ t('c_personal.hro_rel_none') }}</option>
-                                <option v-if="m.relationship && !RELATIONSHIPS.includes(m.relationship)" :value="m.relationship">{{ m.relationship }}</option>
-                                <option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option>
-                            </select>
-                            <CheckboxField :model-value="m.is_minor" :disabled="busy" @change="setMinor(h, m, $event.target.checked)">{{ t('c_personal.hro_minor') }}</CheckboxField>
-                        </template>
-                        <select v-if="(h.my_role === 'head' || (mayAct(h) && m.role !== 'head')) && m.status === 'active'" class="select" :value="m.role" :disabled="busy" :aria-label="t('c_personal.hh_role_of', { name: m.name })" @change="setRole(h, m, $event.target.value)">
-                            <option v-for="role in (h.my_role === 'head' ? ['head', ...ROLES] : ROLES)" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }}</option>
-                        </select>
-                        <span v-else class="muted">{{ t(`c_personal.hh_role_${m.role}`) }}</span>
-                        <Btn v-if="(h.my_role === 'head' && !m.me) || (mayAct(h) && !m.me && m.role !== 'head') || (m.me && h.members.length > 1)" variant="ghost" :disabled="busy" @click="remove(h, m)">{{ m.me ? t('c_personal.hh_leave') : t('c_personal.hh_remove') }}</Btn>
-                    </span>
+        <nav :aria-label="t('c_hhpages.tabs_label')">
+            <ul class="hh-tabs">
+                <li v-for="name in TABS" :key="name">
+                    <a :href="`#${name}`" class="hh-tab" :aria-current="tab === name ? 'true' : undefined" @click.prevent="pickTab(name)">{{ t(`c_hhpages.tab_${name}`) }}</a>
                 </li>
             </ul>
+        </nav>
 
-            <!-- Lane people (W-0778, S9.6): the household role guest reads as 'house guest'. -->
-            <p v-if="h.my_role === 'guest'" class="muted">{{ t('c_setuppeople.house_guest_line', { name: h.name }) }}</p>
+        <!-- ============ People ============ -->
+        <div v-show="tab === 'people'" id="people" class="hh-cards">
+            <FrameCard v-for="h in shownHouseholds()" :key="h.id" :title="many() ? h.name : t('c_personal.hh_people')">
+                <p class="hh-actions">
+                    <span class="frame-chip frame-chip--muted"><Icon name="users" size="sm" />{{ h.just_you ? t('c_personal.hoo_just_you') : t(`c_personal.hh_role_${h.my_role}`) }}</span>
+                    <span v-if="!many()" class="hh-note">{{ h.name }}</span>
+                </p>
+                <ul class="frame-list">
+                    <li v-for="m in h.members" :key="m.user_id" class="frame-row">
+                        <span class="avatar" aria-hidden="true">{{ initialsOf(m.name) }}</span>
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ m.name }}<template v-if="m.me"> ({{ t('c_personal.hh_you') }})</template></span>
+                            <span class="frame-row-s">{{ memberLine(m) }}</span>
+                        </span>
+                        <span v-if="m.status === 'invited'" class="frame-chip frame-chip--info"><Icon name="clock" size="sm" />{{ t('c_personal.hh_waiting') }}</span>
+                        <span class="frame-row-end">
+                            <template v-if="mayAct(h) && m.status === 'active' && m.role !== 'head'">
+                                <select class="select" :value="m.relationship || ''" :disabled="busy || !mayName(h)" :aria-label="t('c_personal.hro_rel_of', { name: m.name })" @change="setRelationship(h, m, $event.target.value)">
+                                    <option value="">{{ t('c_personal.hro_rel_none') }}</option>
+                                    <option v-if="m.relationship && !RELATIONSHIPS.includes(m.relationship)" :value="m.relationship">{{ m.relationship }}</option>
+                                    <option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option>
+                                </select>
+                                <CheckboxField :model-value="m.is_minor" :disabled="busy" @change="setMinor(h, m, $event.target.checked)">{{ t('c_personal.hro_minor') }}</CheckboxField>
+                            </template>
+                            <select v-if="(h.my_role === 'head' || (mayAct(h) && m.role !== 'head')) && m.status === 'active'" class="select" :value="m.role" :disabled="busy" :aria-label="t('c_personal.hh_role_of', { name: m.name })" @change="setRole(h, m, $event.target.value)">
+                                <option v-for="role in (h.my_role === 'head' ? ['head', ...ROLES] : ROLES)" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }}</option>
+                            </select>
+                            <Btn v-if="(h.my_role === 'head' && !m.me) || (mayAct(h) && !m.me && m.role !== 'head') || (m.me && h.members.length > 1)" variant="ghost" :disabled="busy" @click="remove(h, m)">{{ m.me ? t('c_personal.hh_leave') : t('c_personal.hh_remove') }}</Btn>
+                        </span>
+                    </li>
+                </ul>
 
-            <!-- Lane people (W-0789): people the head added by name, with no email and no sign-in. -->
-            <template v-if="h.people && (h.people.length || h.my_role === 'head')">
-                <h4>{{ t('c_setuppeople.hp_title') }}</h4>
-                <p class="muted">{{ t('c_setuppeople.hp_rights') }}</p>
-                <ul v-if="h.people.length" class="settings-list">
-                    <li v-for="p in h.people" :key="p.id">
-                        <p><strong>{{ p.name }}</strong> <span class="muted">· {{ t(`c_setuppeople.hp_role_${p.role}`) }}<template v-if="p.relationship"> · {{ relName(p.relationship) }}</template></span>
-                            <span v-if="p.status === 'claimed'" class="settings-pill">{{ t('c_setuppeople.hp_claimed', { name: p.claimed_name || '' }) }}</span>
-                            <span v-else-if="p.status === 'offered'" class="settings-pill">{{ t('c_setuppeople.hp_offered', { name: p.claimed_name || '' }) }}</span>
-                            <span v-else-if="p.has_link" class="settings-pill">{{ t('c_setuppeople.hp_link_open') }}</span></p>
-                        <template v-if="p.status === 'unclaimed'">
-                            <div v-if="h.my_role === 'head'" class="cluster">
+                <!-- Lane people (W-0778, S9.6): the household role guest reads as 'house guest'. -->
+                <p v-if="h.my_role === 'guest'" class="hh-note">{{ t('c_setuppeople.house_guest_line', { name: h.name }) }}</p>
+
+                <!-- Lane people (W-0789): people the head added by name, with no email and no sign-in. -->
+                <template v-if="h.people && h.people.length">
+                    <h3>{{ t('c_setuppeople.hp_title') }}</h3>
+                    <p class="hh-note">{{ t('c_setuppeople.hp_rights') }}</p>
+                    <ul class="frame-list">
+                        <li v-for="p in h.people" :key="p.id" class="frame-row">
+                            <span class="avatar" aria-hidden="true">{{ initialsOf(p.name) }}</span>
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ p.name }}</span>
+                                <span class="frame-row-s">{{ t(`c_setuppeople.hp_role_${p.role}`) }}<template v-if="p.relationship"> · {{ relName(p.relationship) }}</template></span>
+                            </span>
+                            <span v-if="p.status === 'claimed'" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_setuppeople.hp_claimed', { name: p.claimed_name || '' }) }}</span>
+                            <span v-else-if="p.status === 'offered'" class="frame-chip frame-chip--info"><Icon name="clock" size="sm" />{{ t('c_setuppeople.hp_offered', { name: p.claimed_name || '' }) }}</span>
+                            <span v-else-if="p.has_link" class="frame-chip frame-chip--info"><Icon name="clock" size="sm" />{{ t('c_setuppeople.hp_link_open') }}</span>
+                            <span v-if="p.status === 'unclaimed' && h.my_role === 'head'" class="frame-row-end">
                                 <Btn variant="secondary" :disabled="busy" @click="makeClaimLink(h, p)">{{ t('c_setuppeople.hp_link_make') }}</Btn>
                                 <Btn variant="ghost" :disabled="busy" @click="removePerson(h, p)">{{ t('c_setuppeople.hp_remove') }}</Btn>
+                            </span>
+                            <div v-if="p.status === 'unclaimed' && ((claim && claim.record_id === p.id) || (box_owner && h.my_role === 'head'))" class="hh-stack hh-full">
+                                <template v-if="claim && claim.record_id === p.id">
+                                    <Field :label="t('c_setuppeople.hp_link_label')"><template #control="{ id }"><input :id="id" type="text" readonly :value="claim.url" @focus="$event.target.select()" class="field-input"></template></Field>
+                                    <p v-if="boxAddressNoteKey(claim.note)" class="hh-note">{{ t(boxAddressNoteKey(claim.note)) }}</p>
+                                    <details class="hh-more">
+                                        <summary>{{ t('c_boxaddress.qr_summary') }}</summary>
+                                        <QrCode :value="claim.url" :show-text="false" :label="t('c_setuppeople.hp_link_qr')" />
+                                    </details>
+                                </template>
+                                <form v-if="box_owner && h.my_role === 'head'" class="hh-form" @submit.prevent="ownerClaim(h, p)">
+                                    <Field :label="t('c_setuppeople.hp_owner_email')" :hint="t('c_setuppeople.hp_owner_note')"><template #control="{ id }"><input :id="id" v-model="ownerEmail[p.id]" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
+                                    <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_setuppeople.hp_owner_claim') }}</Btn>
+                                </form>
                             </div>
-                            <template v-if="claim && claim.record_id === p.id">
-                                <Field :label="t('c_setuppeople.hp_link_label')"><template #control="{ id }"><input :id="id" type="text" readonly :value="claim.url" @focus="$event.target.select()" class="field-input"></template></Field>
-                                <p v-if="boxAddressNoteKey(claim.note)" class="muted">{{ t(boxAddressNoteKey(claim.note)) }}</p>
-                                <details class="hh-link-qr">
-                                    <summary>{{ t('c_boxaddress.qr_summary') }}</summary>
-                                    <QrCode :value="claim.url" :show-text="false" :label="t('c_setuppeople.hp_link_qr')" />
-                                </details>
-                            </template>
-                            <form v-if="box_owner && h.my_role === 'head'" class="cluster" @submit.prevent="ownerClaim(h, p)">
-                                <Field :label="t('c_setuppeople.hp_owner_email')" :hint="t('c_setuppeople.hp_owner_note')"><template #control="{ id }"><input :id="id" v-model="ownerEmail[p.id]" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
-                                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_setuppeople.hp_owner_claim') }}</Btn>
-                            </form>
-                        </template>
-                    </li>
-                </ul>
-                <form v-if="h.my_role === 'head'" @submit.prevent="addPerson(h)">
-                    <p class="muted">{{ t('c_setuppeople.hp_note') }}</p>
-                    <Field :label="t('c_setuppeople.hp_name')"><template #control="{ id }"><input :id="id" v-model="personOf(h.id).name" required maxlength="120" autocomplete="off" class="field-input"></template></Field>
-                    <Field :label="t('c_personal.hh_role')"><template #control="{ id }">
-                        <select :id="id" v-model="personOf(h.id).role" class="select"><option v-for="role in PERSON_ROLES" :key="role" :value="role">{{ t(`c_setuppeople.hp_role_${role}`) }}</option></select>
-                    </template></Field>
-                    <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
-                        <select :id="id" v-model="personOf(h.id).relationship" class="select"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
-                    </template></Field>
-                    <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_setuppeople.hp_add') }}</Btn>
-                </form>
-            </template>
-
-            <!-- Lane people (W-0778, S9.5): the setup steps kept from a child by default. The head switches each one on. -->
-            <template v-if="h.my_role === 'head' && h.setup_switchable && h.setup_switchable.length">
-                <h4>{{ t('c_setuppeople.hp_shown_title') }}</h4>
-                <p class="muted">{{ t('c_setuppeople.hp_shown_note') }}</p>
-                <CheckboxField v-for="step in h.setup_switchable" :key="step" :model-value="(h.setup_shown || []).includes(step)" :disabled="busy" @change="setShown(h, step, $event.target.checked)">{{ stepName(step) }}</CheckboxField>
-            </template>
-
-            <form v-if="mayAct(h)" @submit.prevent="sendInvite(h)">
-                <h4>{{ t('c_personal.hh_invite') }}</h4>
-                <p class="muted">{{ t('c_personal.hh_invite_note') }}</p>
-                <Field :label="t('c_personal.hh_email')"><template #control="{ id }"><input :id="id" v-model="inviteOf(h.id).email" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
-                <Field :label="t('c_personal.hh_role')"><template #control="{ id }">
-                    <select :id="id" v-model="inviteOf(h.id).role" class="select"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
-                </template></Field>
-                <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
-                    <select :id="id" v-model="inviteOf(h.id).relationship" class="select" :disabled="!mayName(h)"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
-                </template></Field>
-                <CheckboxField v-model="inviteOf(h.id).minor">{{ t('c_personal.hro_minor') }}</CheckboxField>
-                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.hh_send_invite') }}</Btn>
-            </form>
-
-            <template v-if="mayAct(h)">
-                <form @submit.prevent="makeLink(h)">
-                    <h4>{{ t('c_personal.hro_link_title') }}</h4>
-                    <p class="muted">{{ t('c_personal.hro_link_note') }}</p>
-                    <Field :label="t('c_personal.hro_link_name')"><template #control="{ id }"><input :id="id" v-model="linkOf(h.id).name" required maxlength="120" autocomplete="off" class="field-input"></template></Field>
-                    <Field :label="t('c_personal.hh_email')"><template #control="{ id }"><input :id="id" v-model="linkOf(h.id).email" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
-                    <Field :label="t('c_personal.hh_role')"><template #control="{ id }">
-                        <select :id="id" v-model="linkOf(h.id).role" class="select"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
-                    </template></Field>
-                    <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
-                        <select :id="id" v-model="linkOf(h.id).relationship" class="select" :disabled="!mayName(h)"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
-                    </template></Field>
-                    <CheckboxField v-model="linkOf(h.id).minor">{{ t('c_personal.hro_minor') }}</CheckboxField>
-                    <p class="muted">{{ t('c_personal.hro_minor_note') }}</p>
-                    <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.hro_link_make') }}</Btn>
-                </form>
-                <ul v-if="h.link_invites && h.link_invites.length" class="settings-list">
-                    <li v-for="l in h.link_invites" :key="l.id">
-                        <p><strong>{{ l.name }}</strong> <span class="muted">· {{ l.email }} · {{ t(`c_personal.hh_role_${l.role}`) }}<template v-if="l.relationship"> · {{ relName(l.relationship) }}</template><template v-if="l.is_minor"> · {{ t('c_personal.hro_minor') }}</template></span></p>
-                        <Field :label="t('c_personal.hro_link_label')"><template #control="{ id }"><input :id="id" type="text" readonly :value="l.url" @focus="$event.target.select()" class="field-input"></template></Field>
-                        <p v-if="boxAddressNoteKey(l.note)" class="muted">{{ t(boxAddressNoteKey(l.note)) }}</p>
-                        <p class="muted">{{ t('c_personal.hro_link_until', { date: day(l.expires_at) }) }}</p>
-                        <details class="hh-link-qr">
-                            <summary>{{ t('c_boxaddress.qr_summary') }}</summary>
-                            <QrCode :value="l.url" :ends-at="l.expires_at" :show-text="false" :label="t('c_boxaddress.qr_label')" />
-                        </details>
-                        <div class="cluster">
-                            <Btn variant="secondary" @click="copyLink(l)">{{ copied === l.id ? t('c_personal.hro_link_copied') : t('c_personal.hro_link_copy') }}</Btn>
-                            <Btn variant="ghost" :disabled="busy" @click="cancelLink(h, l)">{{ t('c_personal.hro_link_cancel') }}</Btn>
-                        </div>
-                    </li>
-                </ul>
-            </template>
-
-            <!-- household-rules lane (W-0719): with per-setting rules the household chooses one or two people for each setting. Without them the preset shows as before. -->
-            <!-- household-of-one lane (W-0491): with one adult nothing is asked. The choice comes when a second adult joins. -->
-            <template v-if="h.one_adult">
-                <template v-if="h.my_role === 'head' || h.my_role === 'adult'">
-                    <h4>{{ t('c_personal.hoo_decides_title') }}</h4>
-                    <p class="muted">{{ t('c_personal.hoo_decides_note') }}</p>
+                        </li>
+                    </ul>
                 </template>
-            </template>
-            <HouseholdRules v-else-if="h.rules && h.rules.on" :household="h" :choice="choice && choice.household_id === h.id ? choice : null" @changed="v => (state = v)" @chosen="choice = null" />
-            <template v-else>
-            <h4>{{ t('c_personal.hhr_rule_title') }}</h4>
-            <p class="muted">{{ t('c_personal.hhr_rule_note') }}</p>
-            <Field v-if="h.my_role === 'head'" :label="t('c_personal.hhr_rule_label')"><template #control="{ id }">
-                <select :id="id" :value="h.decision_rule" :disabled="busy" @change="setRule(h, $event.target.value)" class="select">
-                    <option v-for="rule in state.rules" :key="rule" :value="rule">{{ t(`c_personal.hhr_rule_${rule}`) }}</option>
-                </select>
-            </template></Field>
-            <p><strong v-if="h.my_role !== 'head'">{{ t(`c_personal.hhr_rule_${h.decision_rule}`) }}. </strong>{{ t(`c_personal.hhr_rule_${h.decision_rule}_does`) }}</p>
-            </template>
 
-            <!-- household-of-one lane (W-0491): no successor is asked for while the household has one adult. -->
-            <template v-if="!h.one_adult">
-            <h4>{{ t('c_personal.hhr_next_title') }}</h4>
-            <p class="muted">{{ t('c_personal.hhr_next_note') }}</p>
-            <template v-if="h.my_role === 'head'">
-                <Field v-if="adults(h).length" :label="t('c_personal.hhr_next_label')"><template #control="{ id }">
-                    <select :id="id" :value="h.successor_user_id || ''" :disabled="busy" @change="setNext(h, $event.target.value)" class="select">
-                        <option value="">{{ t('c_personal.hhr_next_none') }}</option>
-                        <option v-for="m in adults(h)" :key="m.user_id" :value="m.user_id">{{ m.name }}</option>
-                    </select>
-                </template></Field>
-                <p v-else class="muted">{{ t('c_personal.hhr_next_no_adults') }}</p>
-            </template>
-            <p v-else>{{ nextHead(h) ? t('c_personal.hhr_next_is', { name: nextHead(h).name }) : t('c_personal.hhr_next_none') }}</p>
-            </template>
+                <!-- Lane people (W-0778, S9.5): the setup steps kept from a child by default. The head switches each one on. -->
+                <details v-if="h.my_role === 'head' && h.setup_switchable && h.setup_switchable.length" class="hh-more">
+                    <summary>{{ t('c_setuppeople.hp_shown_title') }}</summary>
+                    <p class="hh-note">{{ t('c_setuppeople.hp_shown_note') }}</p>
+                    <CheckboxField v-for="step in h.setup_switchable" :key="step" :model-value="(h.setup_shown || []).includes(step)" :disabled="busy" @change="setShown(h, step, $event.target.checked)">{{ stepName(step) }}</CheckboxField>
+                </details>
+            </FrameCard>
 
-            <h4>{{ t('c_personal.hhr_reg_title') }}</h4>
-            <template v-if="h.registration">
-                <p>{{ h.registration.community ? t('c_personal.hhr_reg_is', { community: h.registration.community }) : t('c_personal.hhr_reg_is_plain') }}
-                    <Link :href="`/organizations/${h.registration.organization_id}`">{{ t('c_personal.hhr_reg_open') }}</Link></p>
-                <template v-if="h.my_role === 'head'">
-                    <p class="muted">{{ t('c_personal.hhr_reg_withdraw_note') }}</p>
-                    <Btn variant="secondary" :disabled="busy" @click="withdraw(h)">{{ t('c_personal.hhr_reg_withdraw') }}</Btn>
-                </template>
-            </template>
-            <template v-else>
-                <p>{{ t('c_personal.hhr_reg_private') }}</p>
-                <details v-if="h.my_role === 'head'" @toggle="loadPlaces">
-                    <summary>{{ t('c_personal.hhr_reg_button') }}</summary>
-                    <p class="muted">{{ t('c_personal.hhr_reg_note') }}</p>
-                    <p v-if="places && !places.length" class="muted">{{ t('c_personal.hhr_reg_no_places') }}</p>
-                    <form v-else-if="places" class="cluster" @submit.prevent="register(h)">
-                        <Field :label="t('c_personal.hhr_reg_place')"><template #control="{ id }">
-                            <select :id="id" v-model="place[h.id]" required class="select">
-                                <option value="" disabled>{{ t('c_personal.hhr_reg_choose') }}</option>
-                                <option v-for="p in places" :key="p.id" :value="p.id">{{ p.name }}</option>
-                            </select>
+            <!-- Adding people: three ways, each one opened on demand. -->
+            <FrameCard v-for="h in shownHouseholds().filter(x => mayAct(x))" :key="`add-${h.id}`" :title="many() ? t('c_hhpages.hh_add_to', { name: h.name }) : t('c_hhpages.hh_add')">
+                <details class="hh-more">
+                    <summary><Icon name="plus" size="sm" />{{ t('c_personal.hh_invite') }}</summary>
+                    <p class="hh-note">{{ t('c_personal.hh_invite_note') }}</p>
+                    <form class="hh-form" @submit.prevent="sendInvite(h)">
+                        <Field :label="t('c_personal.hh_email')"><template #control="{ id }"><input :id="id" v-model="inviteOf(h.id).email" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
+                        <Field :label="t('c_personal.hh_role')"><template #control="{ id }">
+                            <select :id="id" v-model="inviteOf(h.id).role" class="select"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
                         </template></Field>
-                        <Btn variant="primary" type="submit" :disabled="busy || !place[h.id]">{{ t('c_personal.hhr_reg_button') }}</Btn>
+                        <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
+                            <select :id="id" v-model="inviteOf(h.id).relationship" class="select" :disabled="!mayName(h)"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
+                        </template></Field>
+                        <CheckboxField v-model="inviteOf(h.id).minor" class="hh-wide">{{ t('c_personal.hro_minor') }}</CheckboxField>
+                        <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.hh_send_invite') }}</Btn>
                     </form>
                 </details>
-            </template>
 
-            <h4>{{ t('c_personal.hh_shared_title') }}</h4>
-            <p class="muted">{{ t('c_personal.hh_shared_note') }}</p>
-            <ul class="settings-list">
-                <li v-for="c in h.calendars" :key="c.id"><Link href="/workspace/calendar">{{ c.name }}</Link> <span class="muted">· {{ t('c_personal.hh_kind_calendar') }}</span></li>
-                <li v-for="p in h.task_lists" :key="p.id"><Link href="/workspace/tasks">{{ p.name }}</Link> <span class="muted">· {{ t('c_personal.hh_kind_tasks') }}</span></li>
-                <li v-if="h.notes"><Link href="/workspace/notes">{{ t('c_personal.hh_notes_count', { n: h.notes }) }}</Link></li>
-                <li v-if="!h.calendars.length && !h.task_lists.length && !h.notes" class="muted">{{ t('c_personal.hh_nothing_shared') }}</li>
-            </ul>
-            <form v-if="h.my_role !== 'guest'" class="cluster" @submit.prevent="addSpace(h)">
-                <Field :label="t('c_personal.hh_add_space')"><template #control="{ id }">
-                    <select :id="id" v-model="spaceOf(h.id).kind" class="select"><option value="calendar">{{ t('c_personal.hh_kind_calendar') }}</option><option value="tasks">{{ t('c_personal.hh_kind_tasks') }}</option></select>
-                </template></Field>
-                <Field :label="t('c_personal.hh_space_name')"><template #control="{ id }"><input :id="id" v-model="spaceOf(h.id).name" required maxlength="80" class="field-input"></template></Field>
-                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.hh_add') }}</Btn>
-            </form>
+                <details class="hh-more" :open="!!(h.link_invites && h.link_invites.length)">
+                    <summary><Icon name="plus" size="sm" />{{ t('c_personal.hro_link_title') }}</summary>
+                    <p class="hh-note">{{ t('c_personal.hro_link_note') }}</p>
+                    <form class="hh-form" @submit.prevent="makeLink(h)">
+                        <Field :label="t('c_personal.hro_link_name')"><template #control="{ id }"><input :id="id" v-model="linkOf(h.id).name" required maxlength="120" autocomplete="off" class="field-input"></template></Field>
+                        <Field :label="t('c_personal.hh_email')"><template #control="{ id }"><input :id="id" v-model="linkOf(h.id).email" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
+                        <Field :label="t('c_personal.hh_role')"><template #control="{ id }">
+                            <select :id="id" v-model="linkOf(h.id).role" class="select"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
+                        </template></Field>
+                        <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
+                            <select :id="id" v-model="linkOf(h.id).relationship" class="select" :disabled="!mayName(h)"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
+                        </template></Field>
+                        <div class="hh-wide">
+                            <CheckboxField v-model="linkOf(h.id).minor">{{ t('c_personal.hro_minor') }}</CheckboxField>
+                            <p class="hh-note">{{ t('c_personal.hro_minor_note') }}</p>
+                        </div>
+                        <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.hro_link_make') }}</Btn>
+                    </form>
+                    <ul v-if="h.link_invites && h.link_invites.length" class="frame-list">
+                        <li v-for="l in h.link_invites" :key="l.id" class="frame-row">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ l.name }}</span>
+                                <span class="frame-row-s">{{ l.email }} · {{ t(`c_personal.hh_role_${l.role}`) }}<template v-if="l.relationship"> · {{ relName(l.relationship) }}</template><template v-if="l.is_minor"> · {{ t('c_personal.hro_minor') }}</template></span>
+                                <span class="frame-row-s">{{ t('c_personal.hro_link_until', { date: day(l.expires_at) }) }}</span>
+                            </span>
+                            <span class="frame-row-end">
+                                <Btn variant="secondary" @click="copyLink(l)"><Icon :name="copied === l.id ? 'check' : 'copy'" size="sm" />{{ copied === l.id ? t('c_personal.hro_link_copied') : t('c_personal.hro_link_copy') }}</Btn>
+                                <Btn variant="ghost" :disabled="busy" @click="cancelLink(h, l)">{{ t('c_personal.hro_link_cancel') }}</Btn>
+                            </span>
+                            <div class="hh-stack hh-full">
+                                <Field :label="t('c_personal.hro_link_label')"><template #control="{ id }"><input :id="id" type="text" readonly :value="l.url" @focus="$event.target.select()" class="field-input"></template></Field>
+                                <p v-if="boxAddressNoteKey(l.note)" class="hh-note">{{ t(boxAddressNoteKey(l.note)) }}</p>
+                                <details class="hh-more">
+                                    <summary>{{ t('c_boxaddress.qr_summary') }}</summary>
+                                    <QrCode :value="l.url" :ends-at="l.expires_at" :show-text="false" :label="t('c_boxaddress.qr_label')" />
+                                </details>
+                            </div>
+                        </li>
+                    </ul>
+                </details>
 
-            <HouseholdFiles :household-id="h.id" />
-            <!-- powers-age lane (W-0716): birth dates and the minor mark from the age of majority. -->
-            <HouseholdAges :household-id="h.id" @state="state = $event" />
-            <!-- Lane pay-connections (W-0750): the household's payment handles its members may see. -->
-            <SupportHandles :owner-type="'household'" :owner-id="h.id" />
-            <!-- household-kit lane: proposals, succession triggers and the organization toolkit. -->
-            <HouseholdKit :household="h" @changed="v => (state = v)" />
-        </section>
+                <details v-if="h.my_role === 'head' && h.people" class="hh-more">
+                    <summary><Icon name="plus" size="sm" />{{ t('c_hhpages.hh_add_by_name') }}</summary>
+                    <p class="hh-note">{{ t('c_setuppeople.hp_note') }}</p>
+                    <form class="hh-form" @submit.prevent="addPerson(h)">
+                        <Field :label="t('c_setuppeople.hp_name')"><template #control="{ id }"><input :id="id" v-model="personOf(h.id).name" required maxlength="120" autocomplete="off" class="field-input"></template></Field>
+                        <Field :label="t('c_personal.hh_role')"><template #control="{ id }">
+                            <select :id="id" v-model="personOf(h.id).role" class="select"><option v-for="role in PERSON_ROLES" :key="role" :value="role">{{ t(`c_setuppeople.hp_role_${role}`) }}</option></select>
+                        </template></Field>
+                        <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
+                            <select :id="id" v-model="personOf(h.id).relationship" class="select"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
+                        </template></Field>
+                        <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_setuppeople.hp_add') }}</Btn>
+                    </form>
+                </details>
+            </FrameCard>
+        </div>
 
-        <!-- Lane connect (W-0778, S2.2): who may make an account on this box. The box owner only. -->
-        <RegistrationChoice v-if="box_owner && registration && !focusId" :registration="registration" />
-        <!-- household-two-box lane (W-0618): proposals from households on other nodes, and members who live on other nodes. -->
-        <HouseholdAcross :households="state.households" />
+        <!-- ============ Shared ============ -->
+        <div v-show="tab === 'shared'" id="shared" class="hh-cards">
+            <FrameCard v-for="h in shownHouseholds()" :key="h.id" :title="many() ? t('c_hhpages.hh_shared_of', { name: h.name }) : t('c_personal.hh_shared_title')">
+                <p class="hh-note">{{ t('c_personal.hh_shared_note') }}</p>
+                <ul v-if="h.calendars.length || h.task_lists.length || h.notes" class="frame-list">
+                    <li v-for="c in h.calendars" :key="c.id"><Link href="/workspace/calendar" class="frame-row"><span class="hh-lead" aria-hidden="true"><Icon name="clock" /></span><span class="frame-row-main"><span class="frame-row-t">{{ c.name }}</span><span class="frame-row-s">{{ t('c_personal.hh_kind_calendar') }}</span></span><Icon name="chevron-right" /></Link></li>
+                    <li v-for="p in h.task_lists" :key="p.id"><Link href="/workspace/tasks" class="frame-row"><span class="hh-lead" aria-hidden="true"><Icon name="list-checks" /></span><span class="frame-row-main"><span class="frame-row-t">{{ p.name }}</span><span class="frame-row-s">{{ t('c_personal.hh_kind_tasks') }}</span></span><Icon name="chevron-right" /></Link></li>
+                    <li v-if="h.notes"><Link href="/workspace/notes" class="frame-row"><span class="hh-lead" aria-hidden="true"><Icon name="file-text" /></span><span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.hh_notes_count', { n: h.notes }) }}</span></span><Icon name="chevron-right" /></Link></li>
+                </ul>
+                <EmptyState v-else icon="list-checks" :title="t('c_personal.hh_nothing_shared')" :body="h.my_role !== 'guest' ? t('c_hhpages.hh_shared_none_body') : ''" />
+                <form v-if="h.my_role !== 'guest'" class="hh-form" @submit.prevent="addSpace(h)">
+                    <Field :label="t('c_personal.hh_add_space')"><template #control="{ id }">
+                        <select :id="id" v-model="spaceOf(h.id).kind" class="select"><option value="calendar">{{ t('c_personal.hh_kind_calendar') }}</option><option value="tasks">{{ t('c_personal.hh_kind_tasks') }}</option></select>
+                    </template></Field>
+                    <Field :label="t('c_personal.hh_space_name')"><template #control="{ id }"><input :id="id" v-model="spaceOf(h.id).name" required maxlength="80" class="field-input"></template></Field>
+                    <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.hh_add') }}</Btn>
+                </form>
+                <HouseholdFiles :household-id="h.id" />
+                <!-- Lane place-links: the household's contact list, for its members. -->
+                <GroupContactLink type="household" :id="h.id" />
+            </FrameCard>
+        </div>
+
+        <!-- ============ Rooms ============ -->
         <!-- room-behaviour lane (W-0560, W-0562, W-0563): rooms with their screens, microphones, speakers and rules. -->
-        <HouseholdRooms />
+        <div v-show="tab === 'rooms'" id="rooms" class="hh-cards">
+            <HouseholdRooms />
+        </div>
 
-        <section class="app-setting-card">
-            <h3>{{ t('c_personal.hh_another') }}</h3>
-            <p class="muted">{{ t('c_personal.hh_another_note') }}</p>
-            <form class="cluster" @submit.prevent="create">
-                <Field :label="t('c_personal.hh_name')"><template #control="{ id }"><input :id="id" v-model="newName" required maxlength="120" class="field-input"></template></Field>
-                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.hh_create') }}</Btn>
-            </form>
-        </section>
-    </SettingsShell>
+        <!-- ============ Rules ============ -->
+        <div v-show="tab === 'rules'" id="rules" class="hh-cards">
+            <FrameCard v-for="h in shownHouseholds()" :key="h.id" :title="many() ? h.name : t('c_hhpages.tab_rules')">
+                <BodyAgenda v-if="focusId" :src="`/household/${h.id}/home`" />
+                <!-- Lane org-proceedings (W-0699): the household's motions, meetings and internal disputes. -->
+                <p><Link :href="`/household/${h.id}/proceedings`" class="btn btn--secondary btn--sm">{{ t('c_personal.opr_link') }}</Link></p>
+
+                <!-- household-rules lane (W-0719): with per-setting rules the household chooses one or two people for each setting. Without them the preset shows as before. -->
+                <!-- household-of-one lane (W-0491): with one adult nothing is asked. The choice comes when a second adult joins. -->
+                <template v-if="h.one_adult">
+                    <template v-if="h.my_role === 'head' || h.my_role === 'adult'">
+                        <h3>{{ t('c_personal.hoo_decides_title') }}</h3>
+                        <p class="hh-note">{{ t('c_personal.hoo_decides_note') }}</p>
+                    </template>
+                </template>
+                <HouseholdRules v-else-if="h.rules && h.rules.on" :household="h" :choice="choice && choice.household_id === h.id ? choice : null" @changed="v => (state = v)" @chosen="choice = null" />
+                <template v-else>
+                    <h3>{{ t('c_personal.hhr_rule_title') }}</h3>
+                    <p class="hh-note">{{ t('c_personal.hhr_rule_note') }}</p>
+                    <Field v-if="h.my_role === 'head'" :label="t('c_personal.hhr_rule_label')"><template #control="{ id }">
+                        <select :id="id" :value="h.decision_rule" :disabled="busy" @change="setRule(h, $event.target.value)" class="select">
+                            <option v-for="rule in state.rules" :key="rule" :value="rule">{{ t(`c_personal.hhr_rule_${rule}`) }}</option>
+                        </select>
+                    </template></Field>
+                    <p><strong v-if="h.my_role !== 'head'">{{ t(`c_personal.hhr_rule_${h.decision_rule}`) }}. </strong>{{ t(`c_personal.hhr_rule_${h.decision_rule}_does`) }}</p>
+                </template>
+
+                <!-- household-of-one lane (W-0491): no successor is asked for while the household has one adult. -->
+                <template v-if="!h.one_adult">
+                    <h3>{{ t('c_personal.hhr_next_title') }}</h3>
+                    <p class="hh-note">{{ t('c_personal.hhr_next_note') }}</p>
+                    <template v-if="h.my_role === 'head'">
+                        <Field v-if="adults(h).length" :label="t('c_personal.hhr_next_label')"><template #control="{ id }">
+                            <select :id="id" :value="h.successor_user_id || ''" :disabled="busy" @change="setNext(h, $event.target.value)" class="select">
+                                <option value="">{{ t('c_personal.hhr_next_none') }}</option>
+                                <option v-for="m in adults(h)" :key="m.user_id" :value="m.user_id">{{ m.name }}</option>
+                            </select>
+                        </template></Field>
+                        <p v-else class="hh-note">{{ t('c_personal.hhr_next_no_adults') }}</p>
+                    </template>
+                    <p v-else>{{ nextHead(h) ? t('c_personal.hhr_next_is', { name: nextHead(h).name }) : t('c_personal.hhr_next_none') }}</p>
+                </template>
+
+                <!-- powers-age lane (W-0716): birth dates and the minor mark from the age of majority. -->
+                <HouseholdAges :household-id="h.id" @state="state = $event" />
+                <!-- household-kit lane: proposals, succession triggers and the organization toolkit. -->
+                <HouseholdKit :household="h" @changed="v => (state = v)" />
+
+                <h3>{{ t('c_personal.hhr_reg_title') }}</h3>
+                <template v-if="h.registration">
+                    <p>{{ h.registration.community ? t('c_personal.hhr_reg_is', { community: h.registration.community }) : t('c_personal.hhr_reg_is_plain') }}
+                        <Link :href="`/organizations/${h.registration.organization_id}`">{{ t('c_personal.hhr_reg_open') }}</Link></p>
+                    <template v-if="h.my_role === 'head'">
+                        <p class="hh-note">{{ t('c_personal.hhr_reg_withdraw_note') }}</p>
+                        <Btn variant="secondary" :disabled="busy" @click="withdraw(h)">{{ t('c_personal.hhr_reg_withdraw') }}</Btn>
+                    </template>
+                </template>
+                <template v-else>
+                    <p>{{ t('c_personal.hhr_reg_private') }}</p>
+                    <details v-if="h.my_role === 'head'" class="hh-more" @toggle="loadPlaces">
+                        <summary>{{ t('c_personal.hhr_reg_button') }}</summary>
+                        <p class="hh-note">{{ t('c_personal.hhr_reg_note') }}</p>
+                        <p v-if="places && !places.length" class="hh-note">{{ t('c_personal.hhr_reg_no_places') }}</p>
+                        <form v-else-if="places" class="hh-form" @submit.prevent="register(h)">
+                            <Field :label="t('c_personal.hhr_reg_place')"><template #control="{ id }">
+                                <select :id="id" v-model="place[h.id]" required class="select">
+                                    <option value="" disabled>{{ t('c_personal.hhr_reg_choose') }}</option>
+                                    <option v-for="p in places" :key="p.id" :value="p.id">{{ p.name }}</option>
+                                </select>
+                            </template></Field>
+                            <Btn variant="primary" type="submit" :disabled="busy || !place[h.id]">{{ t('c_personal.hhr_reg_button') }}</Btn>
+                        </form>
+                    </details>
+                </template>
+            </FrameCard>
+        </div>
+
+        <!-- ============ More ============ -->
+        <div v-show="tab === 'more'" id="more" class="hh-cards">
+            <!-- Lane pay-connections (W-0750): the household's payment handles its members may see. -->
+            <FrameCard v-for="h in shownHouseholds()" :key="h.id" :title="many() ? t('c_hhpages.hh_support_of', { name: h.name }) : t('c_hhpages.hh_support')">
+                <SupportHandles :owner-type="'household'" :owner-id="h.id" />
+            </FrameCard>
+            <!-- household-two-box lane (W-0618): proposals from households on other nodes, and members who live on other nodes. -->
+            <HouseholdAcross :households="state.households" />
+            <!-- Lane connect (W-0778, S2.2): who may make an account on this box. The box owner only. -->
+            <RegistrationChoice v-if="box_owner && registration && !focusId" :registration="registration" />
+            <FrameCard :title="t('c_personal.hh_another')">
+                <p class="hh-note">{{ t('c_personal.hh_another_note') }}</p>
+                <form class="hh-form" @submit.prevent="create">
+                    <Field :label="t('c_personal.hh_name')"><template #control="{ id }"><input :id="id" v-model="newName" required maxlength="120" class="field-input"></template></Field>
+                    <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.hh_create') }}</Btn>
+                </form>
+            </FrameCard>
+        </div>
+    </div>
 </template>

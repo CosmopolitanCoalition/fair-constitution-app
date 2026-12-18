@@ -3,6 +3,7 @@
  * The files one household shares. Every member sees the list and downloads a file.
  * A member who is not a guest adds a file. The person who added it, or the head, renames or deletes it.
  */
+import HhStatus from '@/Components/Household/HhStatus.vue';
 import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
@@ -65,11 +66,10 @@ onMounted(() => call('', { method: 'GET' }));
     <div>
         <h4>{{ t('c_personal.hhf_title') }}</h4>
         <p class="muted">{{ t('c_personal.hhf_note') }}</p>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <HhStatus :notice="notice" :error="error" />
         <p v-if="!loaded" class="muted">{{ t('c_personal.hhf_loading') }}</p>
         <ul v-else class="settings-list">
-            <li v-for="f in files" :key="f.id" class="cluster" style="justify-content: space-between">
+            <li v-for="f in files" :key="f.id" class="cluster hh-split">
                 <form v-if="renaming === f.id" class="cluster" @submit.prevent="saveRename(f)">
                     <label>{{ t('c_personal.hhf_new_name', { name: f.name }) }} <input v-model="newName" required maxlength="180"></label>
                     <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.hhf_save') }}</button>
