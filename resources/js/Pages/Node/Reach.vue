@@ -12,12 +12,15 @@ import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import ReachCheckStep from '@/Components/Reach/ReachCheckStep.vue';
 
 const props = defineProps({
     ready: Boolean, can_manage: Boolean, method: String, host: String, token_stored: Boolean, last_check: Object,
     service_url: String, check_path: String, token_file: String, commands: Object,
     // first-run-links (W-0613): the address this node gives other nodes.
     stated_address: String,
+    // Lane S2 (wn-reach-check): the newest network check run.
+    network_check: { type: Object, default: null },
     // Setup flow S5.1 (W-0781): the step part, its choices, what needs a secure address, and the step prop.
     part: { type: String, default: '' }, choices: { type: Array, default: () => [] }, needs: { type: Array, default: () => [] },
     secure: { type: Boolean, default: false }, setup: { type: Object, default: null },
@@ -41,7 +44,7 @@ async function call(method, path, data, done) {
 // The typed token is cleared from the page as soon as it is saved.
 const save = () => call('POST', '', form.value, t('c_personal.tun_saved')).then(ok => { if (ok) form.value.token = ''; });
 const remove = () => call('DELETE', '', null, t('c_personal.tun_removed')).then(ok => { if (ok) form.value = { method: 'tunnel', host: '', token: '' }; });
-const check = () => call('POST', '/check', null, '');
+const check = () => call('POST', '/address-check', null, '');
 
 const when = v => (v ? new Date(v).toLocaleString() : '');
 const statuses = ['reachable', 'wrong_host', 'certificate', 'not_reachable', 'refused', 'no_address'];
@@ -112,6 +115,11 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
             <p v-if="state.stated_address" class="muted">{{ t('c_personal.frl_stated_address', { address: state.stated_address }) }}</p>
             <p v-else class="muted">{{ t('c_personal.frl_stated_none') }}</p>
             <p v-if="!state.can_manage" class="muted">{{ t('c_personal.tun_operator_only') }}</p>
+        </section>
+
+        <!-- Lane S2 (wn-reach-check): the network check. The operator runs it; everyone reads the newest run. -->
+        <section class="app-setting-card">
+            <ReachCheckStep :autostart="false" :show-continue="false" :initial="state.network_check || null" :heading-level="3" :can-run="!!state.can_manage" />
         </section>
 
         <template v-if="state.can_manage">

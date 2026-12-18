@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "about": "Known routers and internet providers for the network check on the reach page. Each entry gives plain steps for one way in. Add a model only with steps checked on that model. Text is English; {box} is this box's home-network address and {gateway} is the router's address, filled in by the check.",
+  "fields": {
+    "id": "Unique, lower case, letters, digits and dashes.",
+    "kind": "router: a box in the home. provider: a situation the internet provider causes.",
+    "name": "What the person reads.",
+    "match.words": "Words looked for, without case, in what the router says about itself over UPnP (maker, model, name). Empty on the generic entry.",
+    "match.signs": "Check results that select this entry: cgnat (shared provider address) or double_nat (two routers in a row).",
+    "steps.open_ports": "Steps to forward ports 80 and 443 to this box.",
+    "steps.tunnel": "Extra steps or notes when a tunnel is the way.",
+    "notes": "Short facts the person should know. No claims that are not checked."
+  },
+  "fallbacks": {
+    "box": "this box's home-network address (shown in the check above)",
+    "gateway": "the address printed on the router's label (often 192.168.0.1 or 192.168.1.1)"
+  },
+  "entries": [
+    {
+      "id": "generic",
+      "kind": "router",
+      "name": "Any home router",
+      "match": { "words": [] },
+      "steps": {
+        "open_ports": [
+          "On a phone or computer at home, open a browser and go to {gateway}.",
+          "Sign in to the router. The password is often on the router's label.",
+          "Find the page named Port forwarding. It can also be named Virtual server, NAT or Applications.",
+          "Add a rule: outside port 80, inside port 80, protocol TCP, to {box}.",
+          "Add a second rule: outside port 443, inside port 443, protocol TCP, to {box}.",
+          "Save. Then choose Check again on this page."
+        ]
+      },
+      "notes": [
+        "Give this box a fixed home-network address in the router (often named DHCP reservation), so the rules keep pointing at it."
+      ]
+    },
+    {
+      "id": "pfsense",
+      "kind": "router",
+      "name": "pfSense",
+      "match": { "words": ["pfsense", "netgate"] },
+      "steps": {
+        "open_ports": [
+          "Open the pfSense web page at {gateway} and sign in.",
+          "Open Firewall, then NAT, then Port Forward. Choose Add.",
+          "Interface WAN, protocol TCP, destination WAN address, destination port HTTP (80), redirect target {box}, redirect port HTTP (80). Save.",
+          "Add a second rule the same way with HTTPS (443).",
+          "Keep the filter rule association that pfSense offers, so the firewall lets the traffic in. Apply changes.",
+          "Choose Check again on this page."
+        ]
+      },
+      "notes": []
+    },
+    {
+      "id": "unifi",
+      "kind": "router",
+      "name": "UniFi gateway",
+      "match": { "words": ["unifi", "ubiquiti"] },
+      "steps": {
+        "open_ports": [
+          "Open the UniFi Network application and sign in.",
+          "Open Settings and find Port Forwarding. The menu that holds it changes between versions.",
+          "Create a rule: port 80, forward to {box}, port 80, protocol TCP.",
+          "Create a second rule for port 443 the same way.",
+          "Apply. Then choose Check again on this page."
+        ]
+      },
+      "notes": []
+    },
+    {
+      "id": "cgnat",
+      "kind": "provider",
+      "name": "Your provider shares one outside address between homes",
+      "match": { "signs": ["cgnat"] },
+      "steps": {
+        "tunnel": [
+          "Opening ports on your router cannot work here: the address outside your router belongs to your provider, not to your home.",
+          "A tunnel goes out from this box, so it works without any change at home."
+        ]
+      },
+      "notes": [
+        "Some providers give a home its own public address on request, sometimes for a fee. Ask for a public IPv4 address. After that, opening two ports can work."
+      ]
+    },
+    {
+      "id": "double_nat",
+      "kind": "provider",
+      "name": "Two routers in a row",
+      "match": { "signs": ["double_nat"] },
+      "steps": {
+        "tunnel": [
+          "Your router sits behind another router, often the provider's box. Ports would have to be opened on both.",
+          "A tunnel goes out from this box, so it works without any change to either router."
+        ]
+      },
+      "notes": [
+        "Another way: set the provider's box to bridge mode, so your own router gets the outside address. Your provider can tell you if their box allows it."
+      ]
+    }
+  ]
+}

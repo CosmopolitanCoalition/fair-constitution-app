@@ -551,6 +551,21 @@ return [
     ],
 
     /*
+    | Lane S2 (wn-reach-check) - the network check on the reach page.
+    | echo_url: a neutral address that answers with the public address it sees, as plain text.
+    |   The request carries no data of the person. Empty turns this one check off.
+    | timeout_seconds: the longest one outside request of the check waits.
+    | peer_limit: how many linked nodes are asked to try ports 80 and 443 from outside.
+    | stale_minutes: a run older than this that never ended does not block a new run.
+    */
+    'network_check' => [
+        'echo_url' => (string) env('CGA_NETWORK_CHECK_ECHO_URL', 'https://api.ipify.org'),
+        'timeout_seconds' => (float) env('CGA_NETWORK_CHECK_TIMEOUT_SECONDS', 5),
+        'peer_limit' => (int) env('CGA_NETWORK_CHECK_PEER_LIMIT', 2),
+        'stale_minutes' => (int) env('CGA_NETWORK_CHECK_STALE_MINUTES', 5),
+    ],
+
+    /*
     | W-0499 - the relay a node offers to a linked box that cannot be reached from outside.
     | network: the private range of the tunnels when the operator has saved none.
     | port: the UDP port relayed boxes connect to when the operator has saved none.
