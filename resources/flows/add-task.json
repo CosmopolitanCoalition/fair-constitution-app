@@ -1,0 +1,43 @@
+{
+    "id": "add-task",
+    "version": 1,
+    "title": "add_task_title",
+    "catalogue": "c_flow",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["person"],
+    "space": "personal",
+    "facts": ["mode", "signed_in"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": null,
+    "launch": [],
+    "done": "/workspace/tasks",
+    "steps": [
+        { "id": "title", "kind": "input", "chapter": "task", "title": "add_task_what_h", "lede": "add_task_what_lede", "say": "add_task_what_say",
+            "fields": [{ "name": "title", "type": "text", "label": "add_task_what_field", "required": true, "max": 240 }],
+            "valid": { "set": "answers.title.title" }, "handsFree": true },
+        { "id": "day", "kind": "choice", "chapter": "task", "title": "add_task_day_h", "say": "add_task_day_say",
+            "options": [
+                { "value": "no", "label": "add_task_day_no", "desc": "add_task_day_no_d" },
+                { "value": "yes", "label": "add_task_day_yes", "desc": "add_task_day_yes_d" }
+            ],
+            "valid": { "set": "answers.day.value" }, "handsFree": true },
+        { "id": "which-day", "kind": "choice", "chapter": "task", "title": "add_task_which_h", "say": "add_task_which_say",
+            "when": { "eq": ["answers.day.value", "yes"] },
+            "options": [
+                { "value": "today", "label": "add_task_which_today" },
+                { "value": "tomorrow", "label": "add_task_which_tomorrow" }
+            ],
+            "valid": { "set": "answers.which-day.value" }, "handsFree": true },
+        { "id": "file", "kind": "act", "chapter": "save", "title": "add_task_file_h", "lede": "add_task_file_lede", "say": "add_task_file_say",
+            "act": { "service": "tasks.add", "payload": { "title": "answers.title.title", "day": "answers.which-day.value" } },
+            "cite": [] },
+        { "id": "heard", "kind": "info", "chapter": "hear", "title": "add_task_heard_h", "say": "add_task_heard_say",
+            "when": { "eq": ["answers.file.status", "accepted"] },
+            "read": { "service": "tasks.read" }, "handsFree": true },
+        { "id": "not-saved", "kind": "info", "chapter": "hear", "title": "add_task_not_saved_h", "lede": "add_task_not_saved_lede", "say": "add_task_not_saved_say",
+            "when": { "ne": ["answers.file.status", "accepted"] } }
+    ]
+}

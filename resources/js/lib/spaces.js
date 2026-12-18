@@ -81,6 +81,8 @@ export const SPACE_RULES = [
     ['/svc', 'none'],
     /* ---- Me: the person's own day, tools, accounts and settings */
     ['/workspace', 'me'],
+    // Lane GF1: the guided flows (/flows/<id>). A person runs them as themself; each flow file names its own space too.
+    ['/flows', 'me'],
     ['/jarvis', 'me'],
     ['/keys', 'me'],
     ['/calendars', 'me'],

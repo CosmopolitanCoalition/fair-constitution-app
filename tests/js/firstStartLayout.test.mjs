@@ -59,8 +59,8 @@ test('3: the nav always renders Next; a screen with its own buttons marks the on
     assert.match(css, /\.fs-stage \[data-fs-next\] \{ display: none; \}/);
     // The frame never scrolls for focus: focus without scroll, then the stage alone moves.
     assert.doesNotMatch(flow, /preventScroll: false/);
-    const steps = read('resources/js/firstStart/steps.js');
-    const own = [...steps.matchAll(/component: '(\w+)'[^}]*own: true/g)].map((m) => m[1]);
+    // Lane GF1: the step list is data now (resources/flows/first-start.json); ownButtons is the own flag.
+    const own = JSON.parse(read('resources/flows/first-start.json')).steps.filter((s) => s.ownButtons).map((s) => s.screen);
     assert.ok(own.length >= 9, 'own steps found');
     const lane = {
         StartPoint: 'Components/FirstStart/StartPointStep.vue', FindBox: 'Components/FirstStart/FindBoxStep.vue',

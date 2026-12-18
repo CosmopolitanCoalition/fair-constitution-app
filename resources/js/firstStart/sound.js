@@ -152,7 +152,7 @@ export function boxSpeaks(lang) {
 let ticket = 0;
 
 /**
- * Says one caption. opts: { lang, voice, tempo, volume }. Each call stops the one before.
+ * Says one caption. opts: { lang, voice, tempo, volume, url }. Each call stops the one before.
  * Never throws: a failure leaves the caption on screen.
  */
 export async function speak(text, opts = {}) {
@@ -161,7 +161,8 @@ export async function speak(text, opts = {}) {
     const mine = ++ticket;
     if (boxVoiceWorks && boxSpeaks(opts.lang)) {
         try {
-            const blob = await postWav('/api/first-start/speak', { text, voice: opts.voice || null });
+            // Lane GF1: a guided flow passes its own speak address (/api/flows/<id>/speak).
+            const blob = await postWav(opts.url || '/api/first-start/speak', { text, voice: opts.voice || null });
             if (mine !== ticket) return; // a newer caption came first
             await playWav(blob, opts);
             return;

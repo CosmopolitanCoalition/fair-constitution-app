@@ -1,0 +1,48 @@
+{
+    "_about": "Lane GF1: one table of condition cases, read by tests/js/flowEngine.test.mjs (condition.js) and tests/Feature/Flows/FlowConditionParityTest.php (Condition.php). Both evaluators must give every expected answer.",
+    "scope": {
+        "answers": {
+            "start": { "choice": "join" },
+            "uses": { "steps": ["people", "reach"], "none": [] },
+            "where": { "mode": "address", "skipped": false },
+            "count": { "n": 0 },
+            "blank": { "text": "" },
+            "nested": { "a": { "b": "deep" } }
+        },
+        "facts": { "mode": "real", "signed_in": true }
+    },
+    "cases": [
+        { "cond": true, "want": true },
+        { "cond": false, "want": false },
+        { "cond": null, "want": true },
+        { "cond": { "eq": ["answers.start.choice", "join"] }, "want": true },
+        { "cond": { "eq": ["answers.start.choice", "new"] }, "want": false },
+        { "cond": { "eq": ["answers.missing.value", null] }, "want": true },
+        { "cond": { "ne": ["answers.start.choice", "restore"] }, "want": true },
+        { "cond": { "ne": ["answers.missing.choice", "restore"] }, "want": true },
+        { "cond": { "in": ["answers.start.choice", ["new", "join"]] }, "want": true },
+        { "cond": { "in": ["answers.start.choice", ["new"]] }, "want": false },
+        { "cond": { "has": ["answers.uses.steps", "people"] }, "want": true },
+        { "cond": { "has": ["answers.uses.steps", "community"] }, "want": false },
+        { "cond": { "has": ["answers.start.choice", "j"] }, "want": false },
+        { "cond": { "set": "answers.start.choice" }, "want": true },
+        { "cond": { "set": "answers.uses.none" }, "want": false },
+        { "cond": { "set": "answers.where.skipped" }, "want": false },
+        { "cond": { "set": "answers.count.n" }, "want": true },
+        { "cond": { "set": "answers.blank.text" }, "want": false },
+        { "cond": { "unset": "answers.where.skipped" }, "want": true },
+        { "cond": { "unset": "answers.nothing" }, "want": true },
+        { "cond": { "set": "answers.uses.steps.0" }, "want": false },
+        { "cond": { "eq": ["answers.nested.a.b", "deep"] }, "want": true },
+        { "cond": { "eq": ["facts.mode", "real"] }, "want": true },
+        { "cond": { "eq": ["facts.signed_in", true] }, "want": true },
+        { "cond": { "all": [] }, "want": true },
+        { "cond": { "any": [] }, "want": false },
+        { "cond": { "all": [{ "ne": ["answers.start.choice", "restore"] }, { "has": ["answers.uses.steps", "reach"] }] }, "want": true },
+        { "cond": { "all": [{ "ne": ["answers.start.choice", "restore"] }, { "unset": "answers.where.mode" }] }, "want": false },
+        { "cond": { "any": [{ "eq": ["answers.start.choice", "x"] }, { "eq": ["facts.mode", "real"] }] }, "want": true },
+        { "cond": { "not": { "eq": ["facts.mode", "practice"] } }, "want": true },
+        { "cond": { "eq": ["answers.count.n", "0"] }, "want": false },
+        { "cond": { "eq": ["answers.count.n", 0] }, "want": true }
+    ]
+}
