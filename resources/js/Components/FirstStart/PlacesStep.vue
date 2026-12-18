@@ -102,12 +102,12 @@ async function save() {
                 {{ t('c_firststart.places_residency_' + saved.residency, { place: homeName }) }}
             </p>
             <p v-if="saved.unplaced.length" class="text-status-warning">{{ t('c_firststart.places_unplaced') }}</p>
-            <button type="button" class="btn btn--primary min-h-14 text-lg" @click="emit('done', saved)">{{ t('c_firststart.continue') }}</button>
+            <button data-fs-next type="button" class="btn btn--primary min-h-14 text-lg" @click="emit('done', saved)">{{ t('c_firststart.continue') }}</button>
         </div>
         <div v-else class="flex gap-3">
             <button v-if="!list.length" type="button" class="btn min-h-14 text-lg"
                 @click="emit('done', { places: [], residency: 'none', unplaced: [], skipped: true })">{{ t('c_firststart.skip') }}</button>
-            <button type="button" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="busy || !list.length" @click="save">
+            <button data-fs-next type="button" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="busy || !list.length" @click="save">
                 {{ busy ? t('c_firststart.saving') : t('c_firststart.continue') }}
             </button>
         </div>

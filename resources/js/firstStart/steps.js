@@ -23,8 +23,10 @@
  *               PUT /api/first-start/steps/<id>. Absent: the answer is kept by PUT /api/first-start/answer.
  *    planned    true: the step is not built yet. The engine skips it. A lane that builds the step
  *               writes the component, removes `planned` and, if it changes a setting, adds a server class.
- *    own        true: the screen has its own buttons (a lane component that emits done). The engine shows
- *               Back only; the screen calls flow.next() when it is done.
+ *    own        true: the screen has its own buttons (a lane component that emits done). The screen
+ *               marks its go-on button with data-fs-next; that button hides in the stage and the nav
+ *               Next (always shown) presses it, with its words and its disabled state. The screen
+ *               calls flow.next() when it is done.
  *    hero       true: the centred welcome layout. next: the key of the Next button label.
  *
  * 2. WRITE THE STEP: one Vue file, resources/js/Pages/FirstStart/steps/<component>.vue. It gets one

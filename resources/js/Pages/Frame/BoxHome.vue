@@ -13,7 +13,7 @@ import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SpacePages from '@/Components/Frame/SpacePages.vue';
-import { initialsOf } from '@/lib/spaces.js';
+import { backupWhen, initialsOf, peerState } from '@/lib/spaces.js';
 
 const props = defineProps({
     is_owner: { type: Boolean, default: false },
@@ -33,7 +33,13 @@ const backupLine = computed(() => {
     const b = props.backups;
     if (!b) return '';
     if (!b.people && !b.files) return t('c_frame.box_backup_none');
-    return t('c_frame.box_backup_when', { people: b.people ?? t('c_frame.box_backup_off'), files: b.files ?? t('c_frame.box_backup_off') });
+    // One sentence for each kind of copy, each made with named arguments.
+    const part = (kind) => {
+        if (!b[kind]) return t('c_frame.box_backup_' + kind + '_off');
+        const [key, args] = backupWhen(b[kind]);
+        return t('c_frame.box_backup_' + kind, { when: t(key, args) });
+    };
+    return part('people') + ' ' + part('files');
 });
 </script>
 
@@ -86,7 +92,10 @@ const backupLine = computed(() => {
             <FrameCard :title="t('c_frame.box_linked')" more="/settings/boxes" :more-label="t('c_frame.open')">
                 <ul v-if="peers.length" class="frame-list">
                     <li v-for="p in peers" :key="p.id" class="frame-row">
-                        <span class="frame-row-main"><span class="frame-row-t">{{ p.name || t('c_frame.box_unnamed') }}</span><span class="frame-row-s">{{ p.status }}</span></span>
+                        <span class="frame-row-main"><span class="frame-row-t">{{ p.name || t('c_frame.box_unnamed') }}</span></span>
+                        <span class="frame-chip" :class="'frame-chip--' + peerState(p.status).tone">
+                            <Icon :name="peerState(p.status).icon" size="sm" />{{ t(peerState(p.status).key) }}
+                        </span>
                     </li>
                 </ul>
                 <EmptyState v-else icon="globe" :title="t('c_frame.box_linked_none')" :body="t('c_frame.box_linked_none_body')" />

@@ -62,7 +62,7 @@ async function save() {
             <small class="text-gov-fg-muted">{{ t('c_firststart.home_name_hint') }}</small>
         </label>
         <p class="text-gov-fg-muted">{{ t('c_firststart.home_just_you') }}</p>
-        <button type="submit" class="btn btn--primary min-h-14 text-lg" :disabled="busy || member === null">
+        <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg" :disabled="busy || member === null">
             {{ busy ? t('c_firststart.saving') : t('c_firststart.continue') }}
         </button>
     </form>

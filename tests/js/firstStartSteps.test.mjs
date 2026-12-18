@@ -80,7 +80,7 @@ test('back follows the branch that was taken', () => {
     assert.equal(prevStep('welcome', {}, 'box'), null);
 });
 
-test('the screens with their own buttons are marked, so the engine shows Back only', () => {
+test('the screens with their own buttons are marked; the nav Next presses their marked button', () => {
     for (const id of ['start', 'find', 'restore', 'who', 'home', 'uses', 'where', 'places', 'ready', 'reach']) {
         assert.equal(stepById(id).own, true, id);
     }
@@ -88,7 +88,9 @@ test('the screens with their own buttons are marked, so the engine shows Back on
         assert.ok(!stepById(id).own, id);
     }
     const flow = read('resources/js/Pages/FirstStart/Flow.vue');
-    assert.match(flow, /v-if="!step\?\.own" id="fs-next"/);
+    // Lane S6: Next is always in the nav; on an own screen it presses the button marked data-fs-next.
+    assert.match(flow, /<button id="fs-next" type="button"/);
+    assert.match(flow, /if \(!pressOwnNext\(\)\) say/);
 });
 
 test('Next waits for the required answers', () => {
