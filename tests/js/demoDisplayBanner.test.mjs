@@ -11,19 +11,20 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 
 const FILE = new URL('../../resources/js/Components/Shell/DemoDisplayBanner.vue', import.meta.url);
 
-async function mount(pageProps) {
+async function mount(pageProps, storage = null, url = '/jurisdictions/earth') {
     const file = await readFile(FILE, 'utf8');
     const source = file.match(/<script setup>([\s\S]*?)<\/script>/)[1];
-    const context = vm.createContext({});
-    const mod = new vm.SourceTextModule(source + '\nexport { show, operator, switchHref };', { context });
+    const context = vm.createContext(storage ? { sessionStorage: storage } : {});
+    const mod = new vm.SourceTextModule(source + '\nexport { show, operator, switchHref, hide, page };', { context });
+    const pageObj = reactive({ props: pageProps, url });
     await mod.link((name) => {
         let values = { default: {} };
-        if (name === 'vue') values = { computed };
-        else if (name === '@inertiajs/vue3') values = { Link: {}, usePage: () => ({ props: pageProps }) };
+        if (name === 'vue') values = { computed, ref, watch };
+        else if (name === '@inertiajs/vue3') values = { Link: {}, usePage: () => pageObj };
         else if (name === 'vue-i18n') values = { useI18n: () => ({ t: (key) => key }) };
         return new vm.SyntheticModule(
             Object.keys(values),
@@ -65,7 +66,7 @@ test('only an operator gets the link to the switch', async () => {
 
 test('the banner uses the same themed banner tone as the simulation banner, and its keys exist', async () => {
     const file = await readFile(FILE, 'utf8');
-    assert.match(file, /<Banner v-if="show" tone="demo"/);
+    assert.match(file, /<Banner v-if="show" tone="demo" class="banner--line"/);
     const en = JSON.parse(await readFile(new URL('../../resources/js/i18n/locales/en/c_personal.json', import.meta.url), 'utf8'));
     for (const key of file.matchAll(/c_personal\.(demo_display_[a-z_]+)/g)) {
         assert.equal(typeof en[key[1]], 'string', `missing key ${key[1]}`);
@@ -76,4 +77,28 @@ test('the banner uses the same themed banner tone as the simulation banner, and 
     }
     const shell = await readFile(new URL('../../resources/js/Layouts/AppShellV2.vue', import.meta.url), 'utf8');
     assert.match(shell, /<SimulationBanner \/>\s*<DemoDisplayBanner \/>/);
+});
+
+function memoryStorage() {
+    const m = new Map();
+    return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) };
+}
+
+test('the notice shows once per session: on the page where it is first seen, then not on the next page', async () => {
+    const storage = memoryStorage();
+    const first = await mount(reactive({ demoDisplay: { banner: true } }), storage, '/jurisdictions/earth');
+    assert.equal(first.show.value, true);
+    first.page.url = '/jurisdictions/earth/legislature';
+    assert.equal(first.show.value, false, 'the next page leaves it out');
+    const reload = await mount(reactive({ demoDisplay: { banner: true } }), storage, '/jurisdictions/mars');
+    assert.equal(reload.show.value, false, 'a new page load in the same session leaves it out');
+});
+
+test('Hide leaves the notice out at once and for the session', async () => {
+    const storage = memoryStorage();
+    const api = await mount(reactive({ demoDisplay: { banner: true } }), storage);
+    assert.equal(api.show.value, true);
+    api.hide();
+    assert.equal(api.show.value, false);
+    assert.equal((await mount(reactive({ demoDisplay: { banner: true } }), storage)).show.value, false);
 });

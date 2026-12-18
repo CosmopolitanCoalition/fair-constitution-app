@@ -29,7 +29,7 @@ async function save() {
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-receptionist">
         <template #intro>{{ t('c_personal.rcp_intro') }}</template>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
         <section class="app-setting-card" aria-labelledby="rcp-p">

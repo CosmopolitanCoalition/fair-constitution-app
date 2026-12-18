@@ -112,7 +112,7 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-calendar">
         <template #intro>{{ t('c_personal.cal_intro') }}</template>
         <template #actions>
             <a href="#add-title" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.cal_add') }}</a>

@@ -85,7 +85,7 @@ const byLabel = m => answeredLabel(m, t);
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-jarvis">
         <template #intro>{{ t('c_personal.jarvis_intro') }}</template>
         <template #actions>
             <Btn variant="primary" size="sm" :disabled="busy" @click="fresh"><Icon name="plus" size="sm" />{{ t('c_personal.jarvis_new') }}</Btn>

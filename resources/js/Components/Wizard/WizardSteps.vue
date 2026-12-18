@@ -3,6 +3,10 @@
  * Wizard/WizardSteps (lane R5) — the numbered steps of a wizard. Each step shows its number (or a
  * check mark when done), its name and its state in words: done, now or to do. A step is a button
  * that opens it. Arrow keys move between the steps on a television.
+ *
+ * On a narrow screen, a touch screen and a TV the steps are one scrolling row of numbers, and the
+ * name of the open step is on its own line below the row (.wz-now-name). The names in the row are
+ * then read by a screen reader only, so a long name never squeezes into a number's width.
  */
 import { useI18n } from 'vue-i18n';
 
@@ -37,5 +41,8 @@ function move(e, i, n) {
                 </button>
             </li>
         </ol>
+        <p v-if="steps[at]" class="wz-now-name" aria-hidden="true">
+            <span class="wz-now-num">{{ at + 1 }}</span> {{ steps[at].label }}
+        </p>
     </nav>
 </template>

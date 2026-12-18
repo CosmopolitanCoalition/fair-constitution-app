@@ -97,7 +97,7 @@ useSpoken('list', cmd => {
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-notes">
         <template #intro>{{ t('c_personal.notes_intro') }}</template>
         <template #actions><a href="#add-note" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.notes_add') }}</a></template>
         <template #tabs>

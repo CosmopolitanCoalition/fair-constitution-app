@@ -116,7 +116,7 @@ function pick(id) {
 
 <template>
     <Head :title="t('c_front.video_library.head_title', 'Video library')" />
-    <MePage :surface="surface">
+    <MePage page="videos" :surface="surface">
         <template #intro>
             {{ t('c_front.video_library.intro', 'Choose a film and the audio and subtitle languages you prefer.') }}
         </template>

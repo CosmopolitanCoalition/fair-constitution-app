@@ -431,7 +431,7 @@ onBeforeUnmount(() => clearInterval(timer));
 .dmx-row:hover { background: color-mix(in oklch, var(--gov-fg) 5%, transparent); }
 .dmx-row[aria-current] { background: color-mix(in oklch, var(--gov-primary) 25%, var(--gov-surface)); box-shadow: inset 3px 0 0 var(--gov-gold); }
 li:first-child > .dmx-row { border-block-start: 0; }
-.dmx-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmx-preview { overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .dmx-open { display: grid; gap: var(--space-3); min-inline-size: 0; }
 .dmx-open > .frame-card-head { margin: 0; }
 .dmx-protect { justify-self: start; white-space: normal; }

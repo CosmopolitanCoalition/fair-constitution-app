@@ -34,7 +34,7 @@ const defer = q => run(async () => { await wapi(`/questions/${q.id}/answer`, 'PO
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-questions">
         <template #intro>{{ t('c_personal.q_intro') }}</template>
         <template #tabs>
             <div class="me-seg" role="group" :aria-label="t('c_personal.notes_show')">

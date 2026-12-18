@@ -45,7 +45,7 @@ onMounted(async () => { await load(); loaded.value = true; });
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-pipelines">
         <template #intro>{{ t('c_personal.pl_intro') }}</template>
         <template #actions>
             <Btn variant="ghost" size="sm" :disabled="busy" @click="load"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.svc_refresh') }}</Btn>

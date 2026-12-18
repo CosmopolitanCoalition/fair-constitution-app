@@ -23,7 +23,8 @@ const props = defineProps({ current: { type: String, default: '' }, title: { typ
 const { t } = useI18n();
 const page = usePage();
 const injected = inject('cga:surface', null);
-const pageTitle = computed(() => props.title ?? injected?.value?.title ?? '');
+const frameTitle = inject('cga:page-title', null);
+const pageTitle = computed(() => props.title || injected?.value?.title || (item.value ? t(item.value.labelKey, item.value.label) : '') || frameTitle?.value || '');
 const item = computed(() => SETTINGS_NAV.find((i) => i.id === props.current) ?? null);
 const group = computed(() => (props.current === 'home' ? null : SETTINGS_GROUPS.find((g) => g.id === item.value?.group) ?? null));
 const spaceId = computed(() => {

@@ -64,7 +64,9 @@ test('W-0234 Atlas interactive controls declare the 24px minimum target', async 
     const toggle = v2.match(/\.atlas-toggle \{[^}]*\}/s);
     assert.ok(toggle && /min-block-size:\s*1\.5rem/.test(toggle[0]), '.atlas-toggle min-block-size 1.5rem');
     const sm = base.match(/\.btn--sm \{[^}]*\}/);
-    assert.ok(sm && /min-block-size:\s*1\.5rem/.test(sm[0]), '.btn--sm min-block-size 1.5rem');
+    // At least the 24px target (1.5rem); the redesign polish raised the small button to 2rem.
+    const smMin = sm && sm[0].match(/min-block-size:\s*([\d.]+)rem/);
+    assert.ok(smMin && Number(smMin[1]) >= 1.5, '.btn--sm min-block-size at least 1.5rem');
 });
 
 test('W-0234 Atlas OFF map-layer toggles use a colour cue, not opacity dimming', async () => {

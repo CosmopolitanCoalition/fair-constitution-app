@@ -36,6 +36,10 @@
  */
 export const SET_HOME_HREF = '/civic/residency';
 
+/** The pages (Inertia component names) that draw their own place row: the frame leaves its
+    Community place row (Components/Community/PlaceRow.vue) out of them, so a page has one. */
+export const OWN_PLACE_ROW_PAGES = ['Jurisdictions/Browse'];
+
 /** The five spaces, in the order the navigation shows them. */
 export const SPACE_IDS = ['me', 'household', 'organizations', 'community', 'box'];
 

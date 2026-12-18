@@ -134,7 +134,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
 </script>
 
 <template>
-    <NodeFrame>
+    <NodeFrame page="operator-identity">
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
         <template #intro>

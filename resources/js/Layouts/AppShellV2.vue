@@ -43,11 +43,11 @@ import Player from '@/Components/Jarvis/Player.vue';
 import DockHost from '@/Components/Shell/DockHost.vue';
 import DemoSessionBanner from '@/Components/ShellV2/DemoSessionBanner.vue';
 import EmergencyBanner from '@/Components/Shell/EmergencyBanner.vue';
-import JurisdictionSwitcher from '@/Components/Shell/JurisdictionSwitcher.vue';
 import WhichBox from '@/Components/Node/WhichBox.vue';
 import SchemaUpdateBanner from '@/Components/SchemaUpdateBanner.vue';
 import SimulationBanner from '@/Components/Shell/SimulationBanner.vue';
 import DemoDisplayBanner from '@/Components/Shell/DemoDisplayBanner.vue';
+import PlaceRow from '@/Components/Community/PlaceRow.vue';
 // BackgroundJobsWidget: hidden (operator ruling 2026-09-02). The background-jobs
 // strip was built so play could continue while maps generate, but it saw little
 // development and showed stale piles as live work. The component stays in
@@ -65,7 +65,7 @@ import SpaceNav from '@/Components/Frame/SpaceNav.vue';
 import AccountNotice from '@/Components/Frame/AccountNotice.vue';
 import KioskHost from '@/Components/Frame/KioskHost.vue';
 import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
-import { spaceById, spaceHome, spaceOfUrl, pathOf } from '@/lib/spaces.js';
+import { spaceById, spaceHome, spaceOfUrl, pathOf, OWN_PLACE_ROW_PAGES } from '@/lib/spaces.js';
 import { useFrameNotices } from '@/lib/frameNotices.js';
 import { useAssistant } from '@/composables/useAssistant';
 // Lane F2: Messages opens from the header, so no button floats over the page.
@@ -201,6 +201,11 @@ const pageTitle = computed(() => {
     if (best) return t(best.labelKey, best.label);
     return space.value ? t(space.value.labelKey, space.value.label) : '';
 });
+/* The page name, for a page head whose page gives no title of its own (MePage, CivicPage, NodeFrame). */
+provide('cga:page-title', pageTitle);
+/* The place row shows on a Community page with a place, unless the page draws its own. */
+const showPlaceRow = computed(() => !lean.value && spaceId.value === 'community' && !!jurisdiction.value?.current
+    && !OWN_PLACE_ROW_PAGES.includes(page.component));
 const atSpaceHome = computed(() => pathOf(page.url ?? '/') === pathOf(spaceHome(spaceId.value)));
 function goBack() {
     if (typeof window !== 'undefined' && window.history.length > 1) window.history.back();
@@ -238,10 +243,6 @@ const currentNavId = computed(() => {
     return best;
 });
 
-function onSwitchJurisdiction(id) {
-    const target = (jurisdiction.value?.chain ?? []).find((j) => j.id === id);
-    if (target?.slug) router.visit(`/jurisdictions/${target.slug}`);
-}
 
 /* ----------------------------------------------------------------- footer */
 const footerInstance = computed(() => ({
@@ -377,26 +378,7 @@ onBeforeUnmount(() => {
                     </span>
                 </div>
 
-                <!-- The place chain, in the Community space. -->
-                <JurisdictionSwitcher
-                    v-if="spaceId === 'community' && jurisdiction?.current"
-                    :current="jurisdiction.current"
-                    :chain="jurisdiction.chain ?? [jurisdiction.current]"
-                    :cosmic-prefix="jurisdiction.cosmicPrefix ?? ''"
-                    @switch="onSwitchJurisdiction"
-                />
-                <!-- The chain shows the VIEWED place; this is the way back to
-                     the viewer's own place when they differ (design panel graft,
-                     2026-09-10). -->
-                <Link
-                    v-if="spaceId === 'community' && homeAway"
-                    :href="`/jurisdictions/${homeAway.slug}`"
-                    class="btn btn--ghost btn--sm"
-                    :title="t('c_gap_shell_operator.app_shell_v2.back_home', { name: homeAway.name })"
-                >
-                    <Icon name="home" size="sm" />
-                    <span>{{ homeAway.name }}</span>
-                </Link>
+                <!-- The place chain is in the page, below the notices, never in the header. -->
 
                 <span class="header-spacer"></span>
 
@@ -553,6 +535,13 @@ onBeforeUnmount(() => {
                     <a :href="continueHref"><strong>{{ t('c_gap_shell_operator.app_shell_v2.guest_signup', 'Sign up to take part') }}</strong></a> {{ t('c_gap_shell_operator.app_shell_v2.guest_after', '— speak, vote, and stand for office once your residency is confirmed.') }}
                 </Banner>
             </div>
+
+            <!-- The one place row of a Community page: planet first, the cosmic levels behind More. -->
+            <PlaceRow v-if="showPlaceRow"
+                      :current="jurisdiction.current"
+                      :chain="jurisdiction.chain ?? [jurisdiction.current]"
+                      :cosmic-prefix="jurisdiction.cosmicPrefix ?? ''"
+                      :home="homeAway" />
 
             <slot />
         </main>

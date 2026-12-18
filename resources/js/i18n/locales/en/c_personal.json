@@ -1617,6 +1617,7 @@
   "demo_display_banner_title": "This is a display demo",
   "demo_display_banner_body": "The offices, people and events on this page are made up for display. They are not real.",
   "demo_display_banner_switch": "Turn the display demo off",
+  "demo_display_banner_hide": "Hide",
   "demo_display_title": "Display demo",
   "demo_display_body": "Shows made-up offices, people and events for this place, so you can see how the community pages look. Nothing is saved to the real records.",
   "demo_display_toggle": "Show the display demo",

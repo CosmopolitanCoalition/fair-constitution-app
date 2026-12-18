@@ -83,10 +83,11 @@ test('every t() key the files use exists in the English catalogue', () => {
     }
 });
 
-test('the home page holds the card and Settings holds the two tiles', () => {
+test('the home page leads with today and holds the one setup row below it; Settings holds the two tiles', () => {
     const home = read('resources/js/Pages/Personal/Home.vue');
-    assert.match(home, /import FinishCard from '@\/Components\/Setup\/FinishCard\.vue'/);
-    assert.ok(home.indexOf('<FinishCard') < home.indexOf('ohm-now'), 'the card is at the top of the home');
+    assert.match(home, /import SetupRow from '@\/Components\/Setup\/SetupRow\.vue'/);
+    assert.doesNotMatch(home, /<FinishCard/, 'the large card is on the overview page, not the home');
+    assert.ok(home.indexOf('ohm-now') < home.indexOf('<SetupRow'), 'what is on now comes before setup');
     const settings = read('resources/js/Pages/Personal/Settings.vue');
     assert.match(settings, /href: '\/setup\/stage\/all'/);
     assert.match(settings, /props\.is_owner \? \[\{ href: '\/setup\/rehearsal'/);

@@ -36,7 +36,7 @@ useSpoken('list', cmd => {
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-texts">
         <template #intro>{{ t('c_personal.tx_intro') }}</template>
         <template #actions><a href="#tx-new" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.tx_new') }}</a></template>
         <EmptyState v-if="error" icon="alert-triangle" :title="error" :body="t('c_me.tx_error_body')">
@@ -92,7 +92,7 @@ useSpoken('list', cmd => {
 .tx-row { inline-size: 100%; text-align: start; background: none; border-inline: 0; border-block-end: 0; color: inherit; font: inherit; cursor: pointer; }
 .tx-row[aria-current] { box-shadow: inset 3px 0 0 var(--gov-gold); }
 li:first-child > .tx-row { border-block-start: 0; }
-.tx-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx-preview { overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .tx-thread { display: grid; gap: var(--space-2); max-block-size: 50vh; overflow-y: auto; margin-block-end: var(--space-3); }
 .tx-msg { margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); max-inline-size: 90%; justify-self: start; overflow-wrap: anywhere; }
 .tx-msg.out { justify-self: end; background: color-mix(in oklch, var(--gov-primary) 18%, var(--gov-surface)); }

@@ -31,7 +31,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-phone">
         <template #intro>{{ t('c_personal.ph_intro') }}</template>
         <EmptyState v-if="error" icon="alert-triangle" :title="error" :body="t('c_me.ph_error_body')">
             <a href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_personal.svc_goto') }}</a>

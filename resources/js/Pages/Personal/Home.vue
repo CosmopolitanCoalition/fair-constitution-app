@@ -10,7 +10,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import ContinueCard from '@/Components/Continue/ContinueCard.vue';
-import FinishCard from '@/Components/Setup/FinishCard.vue';
+import SetupRow from '@/Components/Setup/SetupRow.vue';
 import ContinueWatching from '@/Components/Jarvis/ContinueWatching.vue';
 // Lane F1 (the one frame): this page is the home of the Me space.
 import AccountsCard from '@/Components/Frame/AccountsCard.vue';
@@ -88,9 +88,6 @@ onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
         </template>
 
         <div class="ohm" :class="{ 'ohm--large': large }" :data-home-mode="mode">
-            <!-- W-0774: the Finish setting up card. It fetches its own state and hides when every step is done or skipped. -->
-            <FinishCard />
-
             <div class="frame-grid">
                 <section v-if="now" class="frame-card ohm-now" aria-labelledby="ohm-now">
                     <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="clock" size="sm" /></span><h2 id="ohm-now">{{ t('c_personal.home_now') }}</h2>
@@ -144,6 +141,11 @@ onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
                     <div class="frame-card-foot"><Link :href="todayHref" class="btn btn--secondary btn--sm">{{ t('c_personal.ohm_community_more') }}</Link></div>
                 </section>
             </div>
+
+            <!-- The home is for today: what is on now comes first. Setup is one compact row below it
+                 (W-0774 count). It hides when every step is closed, when the person hides it, and
+                 while the About you notice shows. The full list is the overview /setup/stage/all. -->
+            <SetupRow />
 
             <ContinueWatching :limit="6" />
 

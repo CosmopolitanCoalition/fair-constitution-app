@@ -87,7 +87,7 @@ useSpoken('list', cmd => {
 </script>
 
 <template>
-    <MePage>
+    <MePage page="workspace-inbox">
         <template #intro>{{ t('c_personal.mail_intro') }}</template>
         <template #actions><a href="#mail-drafts" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_me.mail_write') }}</a></template>
         <template #tabs>
@@ -181,7 +181,7 @@ useSpoken('list', cmd => {
 .mail-open { flex: 1 1 16rem; min-inline-size: 0; display: flex; text-align: start; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; min-block-size: var(--frame-target, 2.75rem); }
 .mail-open[aria-current] .frame-row-t { text-decoration: underline; }
 .mail-row:not(.is-unread) .frame-row-t { font-weight: 400; }
-.mail-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail-preview { overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .ws-body { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ws-draft { align-items: flex-start; flex-wrap: wrap; }
 .mail-accounts { margin-block-start: var(--space-3); }
