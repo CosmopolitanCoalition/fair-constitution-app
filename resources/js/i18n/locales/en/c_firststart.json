@@ -453,5 +453,21 @@
   "done_reach_open_ports": "Open ports on the router",
   "done_reach_tunnel": "A secure tunnel",
   "done_reach_home": "Inside the home only",
-  "first_start_back": "Back to getting started"
+  "first_start_back": "Back to getting started",
+  "done_on": "On",
+  "done_off": "Off",
+  "done_start": "Start",
+  "done_look": "Light or dark",
+  "done_colours": "Colours",
+  "done_size": "Text size",
+  "done_sound": "Sound",
+  "done_sound_all": "all sound {state}",
+  "done_sound_music": "music {state}",
+  "done_hearing": "Words and volume",
+  "done_captions": "words on screen {state}",
+  "done_voice": "Voice",
+  "done_home": "Your home",
+  "done_where": "Where this box is",
+  "done_where_skipped": "Not set yet. You can add it in Settings.",
+  "done_community": "Community part"
 }

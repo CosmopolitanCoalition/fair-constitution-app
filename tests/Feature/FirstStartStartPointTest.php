@@ -80,6 +80,9 @@ class FirstStartStartPointTest extends TestCase
             $t->text('first_run')->nullable();
             $t->uuid('first_run_owner_id')->nullable();
             $t->string('node_kind', 16)->nullable();
+            $t->text('node_kind_kits')->nullable();
+            $t->text('hosted_node_types')->nullable();
+            $t->text('node_scopes')->nullable();
             $t->uuid('server_id')->nullable();
             $t->text('public_key')->nullable();
             $t->text('private_key_encrypted')->nullable();
@@ -108,6 +111,10 @@ class FirstStartStartPointTest extends TestCase
         Schema::dropIfExists('node_connections');
         (require base_path('database/migrations/2026_12_25_150000_create_node_connections.php'))->up();
         (require base_path('database/migrations/2026_11_02_120000_create_personal_workspace_tables.php'))->up();
+        // Lane S7: the run of the first start, so the join and the restore are walked inside it.
+        Schema::dropIfExists('first_start_runs');
+        (require base_path('database/migrations/2027_01_12_100000_create_first_start_runs_table.php'))->up();
+        \App\Services\FirstStart\FirstStart::forget();
         // A fresh box: links are off, no account, the first run is open.
         DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Elm box', 'map_mode' => 'physical_earth', 'time_mode' => 'real',
             'federation_enabled' => false, 'created_at' => now(), 'updated_at' => now()]);
@@ -135,6 +142,8 @@ class FirstStartStartPointTest extends TestCase
 
     protected function tearDown(): void
     {
+        Schema::dropIfExists('first_start_runs');
+        \App\Services\FirstStart\FirstStart::forget();
         (new BackupStore)->remove($this->tmp);
         @(new BackupStore)->remove(storage_path('app/first-start/uploads'));
         parent::tearDown();
@@ -472,6 +481,61 @@ class FirstStartStartPointTest extends TestCase
         $this->assertContains(['table' => 'personal_tasks', 'want' => 5, 'read' => 5, 'written' => 1, 'kept' => 4], $state['tables']);
         $this->assertSame(5, DB::table('personal_tasks')->count());
         $this->assertSame(2, DB::table('users')->count());
+    }
+
+    // ── Lane S7: the two other start points, walked inside the first start ──────────────────
+
+    public function test_the_join_start_point_walked_inside_the_first_start(): void
+    {
+        // Start point: join a box of the household. Then find, ask, compare, wait, approved.
+        $this->putJson('/api/first-start/steps/start', ['choice' => 'join'])->assertOk()->assertJsonPath('answer.choice', 'join');
+        $this->putJson('/api/first-start/position', ['at' => 'find'])->assertOk();
+        $oak = ['server_id' => (string) Str::uuid()] + $this->keys();
+        $oakConfirmed = false;
+        $this->fakeOak($oak, $oakConfirmed);
+        $this->postJson(self::BASE.'/join', ['address' => self::OAK])->assertOk()->assertJsonPath('stage', 'compare');
+        $row = DB::table('node_connections')->first();
+        $this->postJson(self::BASE."/join/{$row->id}/confirm")->assertOk()->assertJsonPath('stage', 'waiting');
+        $oakConfirmed = true;
+        $this->travel(10)->seconds();
+        $joined = $this->getJson(self::BASE."/join/{$row->id}")->assertOk()->assertJsonPath('stage', 'joined')->json();
+
+        // The find screen keeps what the other box reported; a reload resumes on it with the recap.
+        $answer = ['joined' => true, 'name' => 'oak.example', 'address' => self::OAK, 'kind' => 'full', 'peer_id' => $joined['peer_id']];
+        $this->putJson('/api/first-start/answer', ['step' => 'find', 'answer' => $answer])->assertOk();
+        $this->getJson('/api/first-start')->assertOk()->assertJsonPath('mode', 'box')->assertJsonPath('at', 'find')
+            ->assertJsonPath('answers.start.choice', 'join')->assertJsonPath('answers.find.joined', true)->assertJsonPath('answers.find.peer_id', $joined['peer_id']);
+        $this->assertSame(1, DB::table('federation_peers')->where('status', 'trust_established')->count());
+        // The next screen is "who" (steps.js); the box still has no account, so the first start stays open.
+        $this->putJson('/api/first-start/position', ['at' => 'who'])->assertOk();
+        $this->assertTrue(\App\Services\FirstStart\FirstStart::forced(Request::create('/civic')));
+    }
+
+    public function test_the_restore_start_point_walked_inside_the_first_start_ends_the_box_run(): void
+    {
+        $this->backupOnDrive();
+        Http::fake();
+        $this->putJson('/api/first-start/steps/start', ['choice' => 'restore'])->assertOk()->assertJsonPath('answer.choice', 'restore');
+        $this->putJson('/api/first-start/position', ['at' => 'restore'])->assertOk();
+
+        $id = $this->getJson(self::BASE.'/backups?place=folder')->assertOk()->json('backups.0.id');
+        $run = (string) $this->postJson(self::BASE.'/restore', ['backup' => $id])->assertStatus(202)->json('run');
+        $this->assertSame('done', $this->getJson(self::BASE."/restore/$run")->assertOk()->json('state.state'));
+        $this->assertSame(2, DB::table('users')->count());
+
+        // The restore ends the box run: the people of the backup are back and sign in with their accounts.
+        $box = DB::table('first_start_runs')->where('holder', 'box')->first();
+        $this->assertNotNull($box->finished_at);
+        $this->assertTrue(json_decode((string) $box->answers, true)['restore']['restored']);
+        $this->assertFalse(\App\Services\FirstStart\FirstStart::forced(Request::create('/civic')));
+        $this->getJson('/api/first-start')->assertForbidden();
+
+        // The restored owner signs in. Opening the first start again shows the restore as done, at the same screen.
+        $ann = User::query()->where('email', 'ann@example.test')->firstOrFail();
+        $this->actingAs($ann)->getJson('/api/first-start')->assertOk()->assertJsonPath('mode', 'owner')->assertJsonPath('finished', true)
+            ->assertJsonPath('at', 'restore')->assertJsonPath('answers.restore.restored', true)->assertJsonPath('answers.start.choice', 'restore');
+        app(\App\Services\FirstStart\FirstStart::class)->restoredBox(); // safe twice
+        $this->assertSame(1, DB::table('first_start_runs')->where('holder', 'box')->count());
     }
 
     public function test_the_caller_address_comes_from_the_device_on_the_home_network(): void

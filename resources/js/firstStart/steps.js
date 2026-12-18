@@ -96,8 +96,9 @@ export const STEPS = Object.freeze([
     { id: 'home', component: 'Home', chapter: 'about_you', say: 'say_home', own: true, modes: ['box', 'person'], when: notRestore },
     { id: 'uses', component: 'Uses', chapter: 'about_you', say: 'say_uses', own: true, modes: ['box', 'owner'], when: notRestore },
     { id: 'where', component: 'Where', chapter: 'places', say: 'say_where', own: true, modes: ['box', 'owner'], when: notRestore },
+    // Skip on "Where is this box?" files no place and skips "Your places" too; "on the move" has no fixed place.
     { id: 'places', component: 'Places', chapter: 'places', say: 'say_places', own: true, modes: ['box', 'owner'],
-        when: (a) => notRestore(a) && a?.where?.mode !== 'move' },
+        when: (a) => notRestore(a) && a?.where?.mode !== 'move' && !a?.where?.skipped },
     { id: 'ready', component: 'Ready', chapter: 'ready', say: 'say_ready', server: true, own: true, modes: ['box'], when: notRestore },
     { id: 'accounts', component: 'Accounts', chapter: 'extras', say: 'say_accounts', server: true, optional: true, modes: ['box', 'owner'],
         when: notRestore },
@@ -172,6 +173,16 @@ export function resumeAt(at, answers = {}, mode = 'box') {
 export function canGoOn(id, answers = {}) {
     const step = stepById(id);
     return !step || typeof step.valid !== 'function' || Boolean(step.valid(answers || {}));
+}
+
+/**
+ * True when the engine goes on from this screen. A screen with its own buttons (own: true) that
+ * calls flow.next() has decided (its answer, or its own Skip): it goes on whatever the state of its
+ * marked go-on button. Any other move needs the screen to be valid (canNext).
+ */
+export function shouldGoOn(step, fromStep, canNext) {
+    if (step?.own && fromStep === true) return true
+    return Boolean(canNext)
 }
 
 /** The caption key of a screen. */

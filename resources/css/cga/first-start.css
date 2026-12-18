@@ -193,8 +193,11 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
 .fs.fs-hero .fs-nav { justify-content: center; border: 0; }
 .fs.fs-hero .fs-nav .fs-spacer { display: none; }
 .fs-hello { position: relative; height: 1.3em; margin: 0 0 .5rem; font-family: var(--font-display); font-size: clamp(2rem, 1.4rem + 3vw, 3rem); color: var(--gov-gold-fg); }
-.fs-hello span { position: absolute; inset: 0; opacity: 0; animation: fs-hello 18s infinite; animation-delay: calc(var(--i) * 3s); }
-@keyframes fs-hello { 0% { opacity: 0; transform: translateY(.25em); } 3%, 14% { opacity: 1; transform: none; } 17%, 100% { opacity: 0; transform: translateY(-.25em); } }
+/* One word at a time (Welcome.vue, Transition out-in): full strength while it shows, never two at once. */
+.fs-hello span { display: block; opacity: 1; }
+.fs-hello-enter-active, .fs-hello-leave-active { transition: opacity .45s ease, transform .45s ease; }
+.fs-hello-enter-from { opacity: 0; transform: translateY(.25em); }
+.fs-hello-leave-to { opacity: 0; transform: translateY(-.25em); }
 
 /* Tap to begin: covers the whole flow; the sound buttons stay above it. */
 .fs-tap { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
@@ -261,8 +264,6 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
 
 @media (prefers-reduced-motion: reduce) {
   .fs *, .fs *::before, .fs *::after { animation: none !important; transition: none !important; }
-  .fs-hello span { display: none; }
-  .fs-hello span:first-child { display: block; position: static; opacity: 1; }
 }
 
 /* Lane S5: the screens of the later steps. */

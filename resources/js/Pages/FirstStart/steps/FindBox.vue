@@ -19,7 +19,7 @@ async function done(v) {
     <div v-if="flow.mine?.joined" class="fs-recap">
         <h1 id="fs-h" class="fs-h" tabindex="-1">{{ t('c_firststart.find_title') }}</h1>
         <p class="fs-lede">{{ t('c_firststart.find_joined', { name: flow.mine.name || flow.mine.address }) }}</p>
-        <div class="fs-row"><button type="button" class="fs-btn fs-btn--primary" @click="flow.next()">{{ t('c_firststart.btn_next') }}</button></div>
+        <div class="fs-row"><button data-fs-next type="button" class="fs-btn fs-btn--primary" @click="flow.next()">{{ t('c_firststart.btn_next') }}</button></div>
     </div>
     <FindBoxStep v-else @done="done" @back="flow.back()" />
 </template>
