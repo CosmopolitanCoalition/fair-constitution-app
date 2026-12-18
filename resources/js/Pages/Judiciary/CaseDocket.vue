@@ -1,42 +1,38 @@
 <script setup>
 /**
- * Judiciary/CaseDocket — FE-E3 (PHASE_E_DESIGN_frontend.md §B.2; surface
- * judiciary/case-docket).
+ * Judiciary/CaseDocket — the public docket of one court, in the one frame (lane R4c).
  *
- * The public docket for ONE court: open-case Stat tiles by kind, a kind +
- * search FilterBar over the case DataTable (each case links to case-detail,
- * or the constitutional-challenge tracker for an Art. IV §5 case), the
- * F-IND-017 filing composer (claimed scale + claimed severity — the court
- * reclassifies severity at acceptance, so panel size follows the COURT, not
- * the filer), and the reference cards for the other entry points (F-IND-016,
- * F-ADV-001) and what the court does next (F-JDG-001 conflict screening).
+ * Open cases by kind, a kind filter and a search over the case rows (each row
+ * opens the case, or the challenge page for a constitutional case), the path
+ * every case takes as one step line, and the filing form (a claimed scale and
+ * a claimed severity: the court reclassifies severity when it accepts the
+ * case, so the panel size follows the court, not the filer).
  *
- * PUBLIC READ (Art. II §2). Filing gates by derived role (R-03 / R-21) via
- * `can.fileCase` + the engine 422 (errors.constitution) — never a page 403.
- * Every panel summary / severity is a server row snapshot; this page renders
- * rows and opens the filing door, it computes nothing.
+ * In the chain view (/judiciary/docket) the rows span every court in the
+ * reader's places; that view is read-only and links to each court to file.
+ *
+ * Everyone reads the docket. Filing is open to a resident of a place this court
+ * serves (`can.fileCase`), and the engine has the last word. Every panel summary
+ * and severity is a server row snapshot; this page computes nothing.
  */
 import { computed, ref } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
-import Card from '@/Components/Ui/Card.vue';
-import ChipToggle from '@/Components/Ui/ChipToggle.vue';
-import DataTable from '@/Components/Ui/DataTable.vue';
 import Field from '@/Components/Ui/Field.vue';
-import FilterBar from '@/Components/Ui/FilterBar.vue';
-import FormChip from '@/Components/Ui/FormChip.vue';
-import HardenedChip from '@/Components/Ui/HardenedChip.vue';
-import Stat from '@/Components/Ui/Stat.vue';
-import StateStrip from '@/Components/Ui/StateStrip.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import { caseWords } from '@/Components/Judiciary/caseWords.js';
+import '../../../css/cga/community-courts.css';
 
-/* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
+const words = caseWords(t);
 
 const props = defineProps({
     surface: { type: Object, required: true },
@@ -46,9 +42,9 @@ const props = defineProps({
     stats: { type: Object, default: () => ({ open: 0, by_kind: {} }) },
     /** Docket rows (server-shaped) — see DocketController::caseRows. */
     cases: { type: Array, default: () => [] },
-    /** Case ESM legend (config/cga/state_machines.php 'case'). */
+    /** Case lifecycle legend (PHP-owned). */
     machine: { type: Array, default: () => [] },
-    /** { kinds:[…4] } — the FilterBar chip labels. */
+    /** { kinds:[…4] } — the filter chip labels. */
     filters: { type: Object, default: () => ({ kinds: [] }) },
     /** { kinds:[{value,label}], scales:[{value,label}], severities:[{value,label}] }. */
     filingForm: { type: Object, default: () => ({ kinds: [], scales: [], severities: [] }) },
@@ -56,35 +52,32 @@ const props = defineProps({
     can: { type: Object, default: () => ({ fileCase: false }) },
     /* Lane court-paths: the plain sentence a dissolved court shows, or null. */
     closedNotice: { type: String, default: null },
-    /** Whole-chain aggregate view (/judiciary/docket): cases across every court
-        in the viewer's chain. Read-only — filing happens on a single court. */
+    /** Whole-chain view (/judiciary/docket): read-only; filing happens on one court. */
     aggregate: { type: Boolean, default: false },
-    /** The courts in the chain, for drill-in in aggregate mode: [{ id, name, href }]. */
+    /** The courts in the chain, for drill-in in the chain view: [{ id, name, href }]. */
     courts: { type: Array, default: () => [] },
 });
 
 const page = usePage();
 const flashStatus = computed(() => page.props.flash?.status ?? null);
-/* The engine 422: a ConstitutionalViolation surfaces as errors.constitution
-   carrying "{message} ({citation})" — the verbatim rejection. */
 const constitutionError = computed(() => page.props.errors?.constitution ?? null);
-
 const surfaceForm = (id) => props.surface.forms.find((f) => f.id === id) ?? null;
 
 /* ------------------------------------------------------- filters ------- */
 const activeKinds = ref(new Set());
 const search = ref('');
 
-function toggleKind(kind, pressed) {
-    if (pressed) activeKinds.value.add(kind);
-    else activeKinds.value.delete(kind);
-    /* Set mutation does not retrigger computed; reassign to force reactivity. */
-    activeKinds.value = new Set(activeKinds.value);
+function toggleKind(kind) {
+    const next = new Set(activeKinds.value);
+    if (next.has(kind)) next.delete(kind);
+    else next.add(kind);
+    activeKinds.value = next;
 }
 function clearFilters() {
     activeKinds.value = new Set();
     search.value = '';
 }
+const filtering = computed(() => activeKinds.value.size > 0 || search.value !== '');
 
 const shownCases = computed(() =>
     props.cases.filter((c) => {
@@ -97,43 +90,16 @@ const shownCases = computed(() =>
     }),
 );
 
-const docketColumns = [
-    { key: 'title', label: t('c_institutions.case_docket.col_case', 'Case') },
-    { key: 'kind', label: t('c_institutions.case_docket.col_kind', 'Kind') },
-    { key: 'court', label: t('c_institutions.case_docket.col_court', 'Court') },
-    { key: 'panel', label: t('c_institutions.case_docket.col_panel', 'Panel') },
-    { key: 'severity', label: t('c_institutions.case_docket.col_severity', 'Severity') },
-    { key: 'state', label: t('c_institutions.case_docket.col_state', 'State') },
-];
+const statRows = computed(() => [
+    { key: 'open', n: props.stats.open ?? 0, label: t('c_institutions.case_docket.stat_open', 'open') },
+    { key: 'constitutional', n: props.stats.by_kind?.constitutional ?? 0, label: t('c_institutions.case_docket.stat_constitutional', 'constitutional') },
+    { key: 'civil', n: props.stats.by_kind?.civil ?? 0, label: t('c_institutions.case_docket.stat_civil', 'civil') },
+    { key: 'criminal', n: props.stats.by_kind?.criminal ?? 0, label: t('c_institutions.case_docket.stat_criminal', 'criminal') },
+    { key: 'administrative', n: props.stats.by_kind?.administrative ?? 0, label: t('c_institutions.case_docket.stat_administrative', 'administrative') },
+]);
 
-/* The mockup STATE_BADGE map — case-docket.html lines 173-179, by ESM state. */
-const STATE_TONE = {
-    filed: 'neutral',
-    accepted: 'info',
-    paneled: 'info',
-    jury_empaneled: 'info',
-    heard: 'info',
-    deliberation: 'neutral',
-    decided: 'warning',
-    sentenced: 'warning',
-    closed: 'success',
-    dismissed: 'neutral',
-    appealed: 'warning',
-};
-const STATE_ICON = {
-    filed: 'file-text',
-    accepted: 'check',
-    paneled: 'users',
-    jury_empaneled: 'users',
-    heard: 'scale',
-    deliberation: 'lock',
-    decided: 'scale',
-    sentenced: 'scale',
-    closed: 'check',
-    dismissed: 'x',
-    appealed: 'scale',
-};
-const stateLabel = (s) => (s ?? '').replaceAll('_', ' ');
+/* The general path of a case, filing to appeal. */
+const pathSteps = computed(() => words.path());
 
 /* -------------------------------------------------------- filing ------- */
 const filing = useForm({
@@ -153,17 +119,20 @@ function submitFiling() {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_institutions.case_docket.page_title', { name: judiciary.name })">
+    <CivicPage :surface="surface" :title="t('c_institutions.case_docket.page_title', { name: judiciary.name })">
         <template #intro>
-            <template v-if="aggregate">
-                {{ t('c_institutions.case_docket.intro_aggregate', 'Every case before every court in your jurisdictions — from your neighbourhood up to the world court — in one docket. This is a read-only view; to file, open the court you want below.') }}
-            </template>
-            <template v-else>
-                {{ t('c_institutions.case_docket.intro_single', 'Every case filed in this court, from local civil disputes to full-court constitutional questions. Anyone who lives here (a verified resident) can file; panels are assigned by the court with conflict screening.') }}
-            </template>
+            <template v-if="aggregate">{{ t('c_civic_courts.dk_intro_chain') }}</template>
+            <template v-else>{{ t('c_civic_courts.dk_intro') }}</template>
+        </template>
+        <template #actions>
+            <a v-if="!aggregate && surfaceForm('F-IND-017') && isAssociated" href="#file-case" class="btn btn--primary">{{ t('c_civic_courts.dk_file') }}</a>
+            <Link v-if="!aggregate" :href="judiciary.home_href" class="btn btn--ghost">{{ t('c_civic_courts.dk_court_home') }}</Link>
+            <Link :href="judiciary.challenges_href" class="btn btn--ghost">{{ t('c_civic_courts.dk_challenges') }}</Link>
+        </template>
+        <template #about>
+            <p>{{ t('c_civic_courts.dk_about') }}</p>
         </template>
 
-        <!-- engine 422: the rejection citation, verbatim -->
         <Banner v-if="constitutionError" tone="emergency" role="alert" :title="t('c_institutions.case_docket.not_accepted_title', 'The filing was not accepted.')">
             {{ constitutionError }}
         </Banner>
@@ -171,102 +140,88 @@ function submitFiling() {
         <!-- Lane court-paths: a dissolved court takes no new cases. -->
         <Banner v-if="closedNotice" tone="warning" role="status">{{ closedNotice }}</Banner>
 
-        <!-- ============================================ header links ===== -->
-        <div class="cluster">
-            <Link v-if="!aggregate" :href="judiciary.home_href">{{ t('c_institutions.case_docket.judiciary_home', 'Judiciary home →') }}</Link>
-            <Link :href="judiciary.challenges_href">{{ t('c_institutions.case_docket.const_challenges', 'Constitutional challenges →') }}</Link>
-        </div>
+        <!-- ==================================== the chain's courts ======= -->
+        <FrameCard v-if="aggregate" :title="t('c_institutions.case_docket.your_courts_title', 'Your courts')">
+            <template v-if="courts.length">
+                <p class="civ-note">{{ t('c_civic_courts.dk_courts_span') }}</p>
+                <ul class="frame-list frame-card-foot">
+                    <li v-for="court in courts" :key="court.id">
+                        <Link :href="court.href" class="frame-row">
+                            <span class="frame-row-main"><span class="frame-row-t">{{ court.name }}</span></span>
+                            <span class="civ-row-chev" aria-hidden="true">›</span>
+                        </Link>
+                    </li>
+                </ul>
+            </template>
+            <EmptyState v-else icon="scale" :title="t('c_civic_courts.dk_no_courts')" :body="t('c_civic_courts.dk_no_courts_body')" />
+        </FrameCard>
 
-        <!-- ==================================== the chain's courts (aggregate) -->
-        <Card v-if="aggregate" as="section" :title="t('c_institutions.case_docket.your_courts_title', 'Your courts')">
-            <p v-if="courts.length" class="gloss">
-                {{ t('c_institutions.case_docket.courts_span', 'Cases below span these courts. Open one to file, or to see its full docket.') }}
-            </p>
-            <p v-else class="gloss">
-                {{ t('c_institutions.case_docket.no_courts', 'No court has formed in your jurisdictions yet — a court forms when a legislature creates one (F-LEG-017). This docket will fill as courts appear.') }}
-            </p>
-            <ul v-if="courts.length" class="cluster" style="list-style: none; padding: 0; gap: var(--space-3)">
-                <li v-for="court in courts" :key="court.id">
-                    <Link :href="court.href">{{ court.name }} →</Link>
+        <!-- ============================================ open cases ======= -->
+        <FrameCard :title="t('c_institutions.case_docket.open_cases_title', 'Open cases')">
+            <dl class="civ-stats">
+                <div v-for="s in statRows" :key="s.key">
+                    <dt>{{ s.label }}</dt>
+                    <dd>{{ s.n }}</dd>
+                </div>
+            </dl>
+            <p class="civ-note frame-card-foot">{{ t('c_civic_courts.cd_panel_rule') }}</p>
+        </FrameCard>
+
+        <!-- ============================================ the docket ======= -->
+        <FrameCard :title="t('c_institutions.case_docket.docket_title', 'Cases on this docket')">
+            <div class="cj-search" role="search" :aria-label="t('c_institutions.case_docket.filter_cases', 'Filter cases')">
+                <div class="cj-chips" role="group" :aria-label="t('c_institutions.case_docket.kind_eyebrow', 'Kind')">
+                    <button
+                        v-for="kind in filters.kinds"
+                        :key="kind"
+                        type="button"
+                        class="frame-chip"
+                        :aria-pressed="activeKinds.has(kind) ? 'true' : 'false'"
+                        @click="toggleKind(kind)"
+                    >
+                        <span v-if="activeKinds.has(kind)" aria-hidden="true">✓ </span>{{ kind }}
+                    </button>
+                </div>
+                <label class="cj-search-field">
+                    <span class="visually-hidden">{{ t('c_institutions.case_docket.search_cases', 'Search cases') }}</span>
+                    <input v-model="search" type="search" class="field-input" :placeholder="t('c_institutions.case_docket.search_cases', 'Search cases')" />
+                </label>
+                <button v-if="filtering" type="button" class="btn btn--ghost btn--sm" @click="clearFilters">{{ t('c_institutions.case_docket.clear_filters', 'Clear filters') }}</button>
+            </div>
+            <p class="civ-note" role="status">{{ t('c_institutions.case_docket.cases_shown', { shown: shownCases.length, total: cases.length }) }}</p>
+
+            <ul v-if="shownCases.length" class="frame-list frame-card-foot" :aria-label="t('c_institutions.case_docket.docket_caption', 'Open cases with kind, court, panel, severity, and state')">
+                <li v-for="row in shownCases" :key="row.id">
+                    <Link :href="row.href" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ row.title }}</span>
+                            <span class="frame-row-s"><span data-no-i18n>{{ row.docket_no }}</span> · {{ row.kind }} · {{ row.court.name }}</span>
+                            <span class="frame-row-s">{{ row.panel.summary }} · {{ row.severity }}</span>
+                            <span v-if="row.double_jeopardy_note" class="frame-row-s">{{ row.double_jeopardy_note }}</span>
+                        </span>
+                        <span class="frame-row-end">
+                            <CivicChip :tone="words.state(row.state).tone" :icon="words.state(row.state).icon">{{ words.state(row.state).text }}</CivicChip>
+                        </span>
+                        <span class="civ-row-chev" aria-hidden="true">›</span>
+                    </Link>
                 </li>
             </ul>
-        </Card>
+            <EmptyState v-else-if="cases.length" icon="search" :title="t('c_institutions.case_docket.no_match', 'No cases match the current filters.')">
+                <button type="button" class="btn btn--ghost" @click="clearFilters">{{ t('c_institutions.case_docket.clear_filters', 'Clear filters') }}</button>
+            </EmptyState>
+            <EmptyState v-else icon="scale" :title="t('c_civic_courts.dk_no_cases')" :body="aggregate ? t('c_civic_courts.dk_no_cases_chain') : t('c_civic_courts.dk_no_cases_body')">
+                <a v-if="!aggregate && surfaceForm('F-IND-017') && isAssociated" href="#file-case" class="btn btn--primary">{{ t('c_civic_courts.dk_file') }}</a>
+            </EmptyState>
+        </FrameCard>
 
-        <!-- =============================================== stat tiles ===== -->
-        <Card as="section" :title="t('c_institutions.case_docket.open_cases_title', 'Open cases')">
-            <div class="cluster" style="gap: var(--space-5); align-items: flex-start">
-                <Stat :value="stats.open" :label="t('c_institutions.case_docket.stat_open', 'open')" accent />
-                <Stat :value="stats.by_kind.constitutional ?? 0" :label="t('c_institutions.case_docket.stat_constitutional', 'constitutional')" />
-                <Stat :value="stats.by_kind.civil ?? 0" :label="t('c_institutions.case_docket.stat_civil', 'civil')" />
-                <Stat :value="stats.by_kind.criminal ?? 0" :label="t('c_institutions.case_docket.stat_criminal', 'criminal')" />
-                <Stat :value="stats.by_kind.administrative ?? 0" :label="t('c_institutions.case_docket.stat_administrative', 'administrative')" />
-            </div>
-            <p class="citation" style="margin-block-start: var(--space-2)">
-                {{ t('c_institutions.case_docket.panels_cite', 'Panels of at least 3, odd, scaled to severity · full court for major constitutional questions · Art. IV §4 · CLK-16') }}
-            </p>
-        </Card>
+        <!-- ============================================ the path ========= -->
+        <FrameCard :title="t('c_civic_courts.dk_path_title')">
+            <CivicSteps :steps="pathSteps" :current="null" :label="t('c_civic_courts.dk_path_title')" />
+            <p class="civ-note frame-card-foot cj-measure">{{ t('c_civic_courts.dk_path_note') }}</p>
+        </FrameCard>
 
-        <!-- ================================================ the docket ==== -->
-        <Card as="section" :title="t('c_institutions.case_docket.docket_title', 'Cases on this docket')">
-            <FilterBar :label="t('c_institutions.case_docket.filter_cases', 'Filter cases')">
-                <span class="eyebrow">{{ t('c_institutions.case_docket.kind_eyebrow', 'Kind') }}</span>
-                <ChipToggle
-                    v-for="kind in filters.kinds"
-                    :key="kind"
-                    :pressed="activeKinds.has(kind)"
-                    @update:pressed="(v) => toggleKind(kind, v)"
-                >{{ kind }}</ChipToggle>
-                <label class="field">
-                    <span class="visually-hidden">{{ t('c_institutions.case_docket.search_cases', 'Search cases') }}</span>
-                    <input
-                        v-model="search"
-                        type="search"
-                        class="field-input"
-                        :placeholder="t('c_institutions.case_docket.search_cases', 'Search cases')"
-                        style="inline-size: 11rem; padding-block: var(--space-1)"
-                    />
-                </label>
-                <button type="button" class="btn btn--ghost btn--sm" @click="clearFilters">{{ t('c_institutions.case_docket.clear_filters', 'Clear filters') }}</button>
-            </FilterBar>
-
-            <p class="citation" style="margin-block: var(--space-2)">
-                {{ t('c_institutions.case_docket.cases_shown', { shown: shownCases.length, total: cases.length }) }}
-            </p>
-
-            <DataTable
-                v-if="shownCases.length"
-                :columns="docketColumns"
-                :rows="shownCases"
-                row-key="id"
-                :caption="t('c_institutions.case_docket.docket_caption', 'Open cases with kind, court, panel, severity, and state')"
-            >
-                <template #cell-title="{ row }">
-                    <Link :href="row.href">{{ row.title }}</Link>
-                    <span class="citation" style="display: block" data-no-i18n>
-                        {{ row.docket_no }}<template v-if="row.filed_via"> · filed via {{ row.filed_via }}</template>
-                    </span>
-                    <span v-if="row.double_jeopardy_note" class="citation" style="display: block">
-                        {{ row.double_jeopardy_note }}
-                    </span>
-                </template>
-                <template #cell-court="{ row }">{{ row.court.name }}</template>
-                <template #cell-panel="{ row }">{{ row.panel.summary }}</template>
-                <template #cell-state="{ row }">
-                    <StatusBadge :tone="STATE_TONE[row.state] ?? 'neutral'" :icon="STATE_ICON[row.state] ?? 'info'">
-                        {{ stateLabel(row.state) }}
-                    </StatusBadge>
-                </template>
-            </DataTable>
-            <Banner v-else tone="info" role="status">
-                <template v-if="cases.length">{{ t('c_institutions.case_docket.no_match', 'No cases match the current filters.') }}</template>
-                <template v-else>
-                    {{ t('c_institutions.case_docket.no_cases', 'No cases on this docket — anyone jurisdictionally associated can file (Art. I).') }}
-                </template>
-            </Banner>
-        </Card>
-
-        <!-- ================================================= file a case == -->
-        <template v-if="!aggregate && surfaceForm('F-IND-017') && isAssociated">
+        <!-- ============================================ file a case ====== -->
+        <div v-if="!aggregate && surfaceForm('F-IND-017') && isAssociated" id="file-case">
             <FormCard
                 :form="surfaceForm('F-IND-017')"
                 :inertia-form="filing"
@@ -274,11 +229,9 @@ function submitFiling() {
                 :submit-label="t('c_institutions.case_docket.submit_filing', 'Submit filing')"
                 @submit="submitFiling"
             >
-                <p style="margin-block-end: var(--space-3)">
-                    {{ t('c_institutions.case_docket.filing_intro_1', 'Filing states a') }} <strong>{{ t('c_institutions.case_docket.filing_intro_scale', 'claimed scale') }}</strong> {{ t('c_institutions.case_docket.filing_intro_2', "(which jurisdiction's law is at issue, so the right court level hears it) and a") }} <strong>{{ t('c_institutions.case_docket.filing_intro_severity', 'claimed severity') }}</strong> {{ t('c_institutions.case_docket.filing_intro_3', '(which the court reclassifies on acceptance). You can file yourself or through a registered advocate.') }}
-                </p>
-
-                <div class="grid-2">
+                <p class="cj-measure">{{ t('c_civic_courts.dk_filing_intro') }}</p>
+                <p v-if="!can.fileCase" class="cj-reason" role="status">{{ t('c_civic_courts.dk_who_files') }}</p>
+                <div class="cj-form-row">
                     <Field :label="t('c_institutions.case_docket.case_kind_label', 'Case kind')" :error="filing.errors.kind">
                         <template #control="{ id, describedBy }">
                             <select :id="id" v-model="filing.kind" class="select" :aria-describedby="describedBy">
@@ -286,127 +239,66 @@ function submitFiling() {
                             </select>
                         </template>
                     </Field>
-
-                    <Field
-                        :label="t('c_institutions.case_docket.claimed_scale_label', 'Claimed scale')"
-                        :hint="t('c_institutions.case_docket.claimed_scale_hint', 'The jurisdiction whose law the case arises under.')"
-                        :error="filing.errors.jurisdiction_id"
-                    >
+                    <Field :label="t('c_civic_courts.dk_scale_label')" :hint="t('c_institutions.case_docket.claimed_scale_hint', 'The jurisdiction whose law the case arises under.')" :error="filing.errors.jurisdiction_id">
                         <template #control="{ id, describedBy }">
                             <select :id="id" v-model="filing.jurisdiction_id" class="select" :aria-describedby="describedBy">
                                 <option v-for="s in filingForm.scales" :key="s.value" :value="s.value">{{ s.label }}</option>
                             </select>
                         </template>
                     </Field>
-
-                    <Field
-                        :label="t('c_institutions.case_docket.claimed_severity_label', 'Claimed severity')"
-                        :hint="t('c_institutions.case_docket.claimed_severity_hint', 'The court reclassifies severity at acceptance — panel size follows the court\'s classification, not yours.')"
-                        :error="filing.errors.claimed_severity"
-                    >
+                    <Field :label="t('c_civic_courts.dk_severity_label')" :hint="t('c_civic_courts.dk_severity_hint')" :error="filing.errors.claimed_severity">
                         <template #control="{ id, describedBy }">
                             <select :id="id" v-model="filing.claimed_severity" class="select" :aria-describedby="describedBy">
                                 <option v-for="s in filingForm.severities" :key="s.value" :value="s.value">{{ s.label }}</option>
                             </select>
                         </template>
                     </Field>
-
-                    <Field :label="t('c_institutions.case_docket.case_title_label', 'Case title')" :error="filing.errors.title">
-                        <template #control="{ id, invalid, describedBy }">
-                            <input
-                                :id="id"
-                                v-model="filing.title"
-                                class="field-input"
-                                :placeholder="t('c_institutions.case_docket.case_title_placeholder', 'e.g. Okafor v. Crown Ridge LLC')"
-                                :aria-invalid="invalid ? 'true' : undefined"
-                                :aria-describedby="describedBy"
-                            />
-                        </template>
-                    </Field>
                 </div>
-
-                <Field :label="t('c_institutions.case_docket.claim_label', 'Statement of claim')" :error="filing.errors.statement_of_claim">
-                    <template #control="{ id, describedBy }">
-                        <textarea
-                            :id="id"
-                            v-model="filing.statement_of_claim"
-                            class="field-input"
-                            rows="3"
-                            :placeholder="t('c_institutions.case_docket.claim_placeholder', 'What happened, and what remedy you seek')"
-                            :aria-describedby="describedBy"
-                        />
+                <Field :label="t('c_institutions.case_docket.case_title_label', 'Case title')" :error="filing.errors.title">
+                    <template #control="{ id, invalid, describedBy }">
+                        <input :id="id" v-model="filing.title" class="field-input" :placeholder="t('c_institutions.case_docket.case_title_placeholder', 'e.g. Okafor v. Crown Ridge LLC')" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy" />
                     </template>
                 </Field>
-
-                <p class="citation">
-                    {{ t('c_institutions.case_docket.filing_cite', 'Civil/criminal case filing · F-IND-017 → F-JDG-001 · the court classifies justiciability and severity, then assigns a panel with conflict screening · Art. IV §4 · Art. I (Right to Fair Trial)') }}
-                </p>
+                <Field :label="t('c_institutions.case_docket.claim_label', 'Statement of claim')" :error="filing.errors.statement_of_claim">
+                    <template #control="{ id, describedBy }">
+                        <textarea :id="id" v-model="filing.statement_of_claim" class="field-input" rows="5" :placeholder="t('c_institutions.case_docket.claim_placeholder', 'What happened, and what remedy you seek')" :aria-describedby="describedBy" />
+                    </template>
+                </Field>
+                <p class="cj-reason">{{ t('c_civic_courts.dk_after_filing') }}</p>
             </FormCard>
-        </template>
-
-        <!-- Unassociated reader: read-only docket + residency CTA (never 403). -->
-        <Card v-else-if="!isAssociated" as="section" :title="t('c_institutions.case_docket.file_case_title', 'File a case')">
-            <Banner tone="info" role="status" :title="t('c_institutions.case_docket.confirm_residency_title', 'Confirm residency to file.')">
-                {{ t('c_institutions.case_docket.confirm_residency_body', 'The docket is public to read. Filing a case is open to anyone jurisdictionally associated (Art. I) — confirm your residency to unlock filing.') }}
-                <span style="display: block; margin-block-start: var(--space-2)">
-                    <Link href="/civic/residency">{{ t('c_institutions.case_docket.confirm_residency_link', 'Confirm residency →') }}</Link>
-                </span>
-            </Banner>
-        </Card>
-
-        <!-- ===================== other entries + what's next ============= -->
-        <div class="grid-2">
-            <Card as="section" :title="t('c_institutions.case_docket.other_ways_title', 'Other ways cases arrive')">
-                <p class="citation" style="margin-block-end: var(--space-3)">
-                    {{ t('c_institutions.case_docket.reference_cards', 'Reference cards — the filing instruments that open a case from a different door.') }}
-                </p>
-                <div class="stack" style="gap: var(--space-3)">
-                    <div
-                        v-for="f in [surfaceForm('F-IND-016'), surfaceForm('F-ADV-001')].filter(Boolean)"
-                        :key="f.id"
-                        class="card card--inset"
-                    >
-                        <p style="margin-block-end: var(--space-1)">
-                            <strong style="color: var(--gov-fg)">{{ f.name }}</strong>
-                            {{ ' ' }}
-                            <FormChip :form-id="f.id" :alias="f.alias" />
-                        </p>
-                        <p class="citation">{{ t('c_institutions.case_docket.available_to', 'available to') }} {{ (f.availableTo ?? []).join(', ') }} · {{ f.citation }}</p>
-                    </div>
-                </div>
-            </Card>
-
-            <Card as="section" :title="t('c_institutions.case_docket.next_title', 'What the court does next')">
-                <div v-if="surfaceForm('F-JDG-001')" class="card card--inset" style="margin-block-end: var(--space-3)">
-                    <p style="margin-block-end: var(--space-1)">
-                        <strong style="color: var(--gov-fg)">{{ surfaceForm('F-JDG-001').name }}</strong>
-                        {{ ' ' }}
-                        <FormChip :form-id="surfaceForm('F-JDG-001').id" :alias="surfaceForm('F-JDG-001').alias" />
-                    </p>
-                    <p class="citation">
-                        {{ t('c_institutions.case_docket.available_to', 'available to') }} {{ (surfaceForm('F-JDG-001').availableTo ?? []).join(', ') }} ·
-                        {{ surfaceForm('F-JDG-001').citation }}
-                    </p>
-                </div>
-                <p>
-                    <strong>{{ t('c_institutions.case_docket.conflict_label', 'Conflict screening:') }}</strong> {{ t('c_institutions.case_docket.conflict_body', 'before a panel is fixed, every candidate judge is screened for personal, financial, or prior-involvement conflicts; conflicted judges are excluded and the draw re-runs. Screening results attach to the case record.') }}
-                </p>
-                <p class="citation" style="margin-block: var(--space-2)">
-                    <HardenedChip>{{ t('c_institutions.case_docket.conflict_chip', 'Panel assignment with conflict screening · full court for major constitutional questions · Art. IV §4 · CLK-16') }}</HardenedChip>
-                </p>
-                <p>
-                    <Link :href="cases.length ? cases[0].href : judiciary.home_href">
-                        {{ t('c_institutions.case_docket.walk_lifecycle', 'Walk a case through the full lifecycle →') }}
-                    </Link>
-                </p>
-            </Card>
         </div>
 
-        <template #about>
-            <p>
-                {{ t('c_institutions.case_docket.about_body', 'The case lifecycle (WF-JUD-03) carries every filing from a claimed scale and severity through acceptance, panel assignment with conflict screening, hearing, and judgement. Constitutional challenges branch into the Art. IV §5 tracker (WF-JUD-05); jury paneling runs as WF-JUD-04. The Case state machine:') }}
-            </p>
-            <StateStrip v-if="machine.length" :states="machine" />
-        </template>
-    </PageScaffold>
+        <!-- A reader who does not live here: read the docket, confirm residency to file. -->
+        <FrameCard v-else-if="!aggregate && !isAssociated" :title="t('c_institutions.case_docket.file_case_title', 'File a case')">
+            <EmptyState icon="map-pin" :title="t('c_institutions.case_docket.confirm_residency_title', 'Confirm residency to file.')" :body="t('c_civic_courts.dk_residency_body')">
+                <Link href="/civic/residency" class="btn btn--primary">{{ t('c_civic_courts.dk_residency_link') }}</Link>
+            </EmptyState>
+        </FrameCard>
+
+        <!-- ============================================ other doors ====== -->
+        <FrameCard :title="t('c_institutions.case_docket.other_ways_title', 'Other ways cases arrive')">
+            <ul class="frame-list">
+                <li class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t('c_civic_courts.dk_door_challenge') }}</span>
+                        <span class="frame-row-s">{{ t('c_civic_courts.dk_door_challenge_body') }}</span>
+                    </span>
+                    <span class="frame-row-end"><Link :href="judiciary.challenges_href" class="btn btn--ghost btn--sm">{{ t('c_civic_courts.dk_challenges') }}</Link></span>
+                </li>
+                <li class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t('c_civic_courts.dk_door_advocate') }}</span>
+                        <span class="frame-row-s">{{ t('c_civic_courts.dk_door_advocate_body') }}</span>
+                    </span>
+                    <span class="frame-row-end"><Link href="/judiciary/advocate" class="btn btn--ghost btn--sm">{{ t('c_civic_courts.dk_advocates') }}</Link></span>
+                </li>
+            </ul>
+            <p class="civ-note frame-card-foot cj-measure">{{ t('c_civic_courts.dk_conflict') }}</p>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.cj-search-field { flex: 1 1 12rem; min-inline-size: 0; }
+.cj-search-field .field-input { inline-size: 100%; }
+</style>
