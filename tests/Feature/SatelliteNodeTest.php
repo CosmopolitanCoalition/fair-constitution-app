@@ -673,6 +673,9 @@ class SatelliteNodeTest extends TestCase
     /** What the main node's assistant was asked over the relay, in order. */
     private array $mainAsked = [];
 
+    /** Lane wj-typed-acts: what the main node's stand-in adds to its answer, for example the record a command made. */
+    private array $mainExtra = [];
+
     /**
      * The satellite runs the real assistant with no model: it gets the assistant tables, and no
      * node model is set. The main node's assistant is a stand-in that answers as the owner's agent
@@ -692,8 +695,10 @@ class SatelliteNodeTest extends TestCase
         config(['assistant.endpoint' => null, 'assistant.model' => null, 'assistant.api_key' => null, 'satellite.typed.timeout_s' => 5, 'satellite.typed.history' => 12]);
         // The satellite signs with its own key, as in the voice relay test.
         app()->instance(VoiceRelay::class, new VoiceRelay($this->bClient));
-        $record = function (array $asked): void {
+        $record = function (array $asked): array {
             $this->mainAsked[] = $asked;
+
+            return $this->mainExtra;
         };
         app()->instance(AssistantService::class, new class($this->a, $record) extends AssistantService
         {
@@ -707,9 +712,9 @@ class SatelliteNodeTest extends TestCase
                 if (DB::getDefaultConnection() !== $this->mainDb) {
                     return parent::reply($userId, $message, $history, $chat);
                 }
-                ($this->record)(['user' => $userId, 'message' => $message, 'history' => $history, 'chat' => $chat]);
+                $extra = ($this->record)(['user' => $userId, 'message' => $message, 'history' => $history, 'chat' => $chat]);
 
-                return ['text' => '17 times 23 is 391.', 'mode' => 'program', 'tool' => null, 'denied' => null,
+                return $extra + ['text' => '17 times 23 is 391.', 'mode' => 'program', 'tool' => null, 'denied' => null,
                     'approval' => ['id' => (string) Str::uuid()], 'answered_by' => 'program', 'answered_model' => 'claude-code'];
             }
         });
@@ -761,6 +766,27 @@ class SatelliteNodeTest extends TestCase
 
         // The stored facts keep the main node's key, and never the answer.
         $this->assertSame(['answered_by' => 'main', 'answered_model' => 'claude-code', 'answered_via' => 'program'], OneConversation::answeredFacts($out));
+    }
+
+    /**
+     * Lane wj-typed-acts: the main node runs a relayed typed turn with the fixed commands marked, as a typed turn of its
+     * own, and the record a command made there comes back checked and marked as remote.
+     */
+    public function test_a_relayed_typed_turn_runs_the_commands_on_the_main_node_and_brings_back_its_card(): void
+    {
+        $this->typedRelayNodes();
+        $this->join();
+        $task = (string) Str::uuid();
+        $this->mainExtra = ['text' => 'Added the task: Milk.', 'mode' => 'router', 'tool' => 'tasks', 'answered_by' => 'rules', 'answered_model' => null,
+            'result' => ['kind' => 'task', 'id' => $task, 'title' => 'Milk', 'list' => 'Tasks', 'link' => '/workspace/tasks']];
+
+        $out = $this->askOnB('What is the capital of France?', [], ['relay' => true, 'commands' => true]);
+        $this->assertCount(1, $this->mainAsked);
+        $this->assertTrue($this->mainAsked[0]['chat']['commands'] ?? false, 'The main node runs the fixed commands for a relayed typed turn.');
+        $this->assertSame('typed', $this->mainAsked[0]['chat']['channel']);
+        $this->assertSame('main', $out['answered_by']);
+        $this->assertSame('Added the task: Milk.', $out['text']);
+        $this->assertSame(['kind' => 'task', 'id' => $task, 'title' => 'Milk', 'list' => 'Tasks', 'link' => '/workspace/tasks', 'remote' => true], $out['result']);
     }
 
     public function test_a_typed_question_stays_on_the_satellite_when_it_has_a_model_or_the_owner_chose_this_box(): void

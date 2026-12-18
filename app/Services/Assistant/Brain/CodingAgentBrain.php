@@ -188,35 +188,13 @@ class CodingAgentBrain implements AssistantBrain
      */
     private function requests(string $output): array
     {
-        $out = ['tools' => [], 'writes' => []];
-        foreach (preg_split('/\r\n|\r|\n/', $output) ?: [] as $line) {
-            $line = trim($line);
-            foreach (['tools' => '@@tool ', 'writes' => '@@write '] as $kind => $mark) {
-                if (str_starts_with($line, $mark)) {
-                    $data = json_decode(substr($line, strlen($mark)), true);
-                    if (is_array($data) && count($out[$kind]) < 16) {
-                        $out[$kind][] = $data;
-                    }
-                }
-            }
-        }
-
-        return $out;
+        return ToolLines::requests($output, ['tools' => ToolLines::TOOL, 'writes' => '@@write ']);
     }
 
     /** The program's output without its request lines: the words for the person. */
     private function words(string $output): string
     {
-        $keep = [];
-        foreach (preg_split('/\r\n|\r|\n/', $output) ?: [] as $line) {
-            if (! str_starts_with(trim($line), '@@tool ') && ! str_starts_with(trim($line), '@@write ')) {
-                $keep[] = $line;
-            }
-        }
-        $text = trim(implode("\n", $keep));
-
-        // Output cut in the middle of a character is still stored as valid text.
-        return mb_check_encoding($text, 'UTF-8') ? $text : mb_convert_encoding($text, 'UTF-8', 'UTF-8');
+        return ToolLines::words($output, [ToolLines::TOOL, '@@write ']);
     }
 
     private function refusedText(string $why): string

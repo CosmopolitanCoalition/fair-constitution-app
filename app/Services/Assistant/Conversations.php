@@ -23,10 +23,13 @@ class Conversations
 
     public function __construct(private readonly AssistantService $assistant) {}
 
-    /** Answer one message in a conversation and store both sides. */
-    public function turn(object $conversation, string $userId, string $message): array
+    /**
+     * Answer one message in a conversation and store both sides. $commands marks a typed message: the fixed
+     * commands run first (lane wj-typed-acts). A spoken turn already ran them in the voice controller.
+     */
+    public function turn(object $conversation, string $userId, string $message, bool $commands = false): array
     {
-        $reply = $this->assistant->reply($userId, $message, $this->recent($conversation), [
+        $reply = $this->assistant->reply($userId, $message, $this->recent($conversation), ['commands' => $commands,
             'role' => $conversation->role_text ?? null, 'brain' => $conversation->brain ?? null, 'summary' => $conversation->summary ?? null,
             // The coding agent answers later, from the queue. It adds its answer to this conversation.
             'conversation' => (string) $conversation->id,

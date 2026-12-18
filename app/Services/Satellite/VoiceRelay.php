@@ -296,8 +296,10 @@ class VoiceRelay
      * Lane typed-relay: a typed question from a satellite of the same person. It runs as that person
      * through AssistantService::reply, the same path a spoken relayed request ends in, so the same
      * tool rules and approval cards apply. It joins the person's one conversation here, as a spoken
-     * relayed request does. The fixed voice steps (a spoken yes or no, the voice commands) and the
-     * maintenance actions of the owner do not run for typed words from another box.
+     * relayed request does. Lane wj-typed-acts: the fixed commands run first, as for a typed turn on this
+     * node (CommandTurn), and the record a command made goes back as "result". The spoken-only steps (a
+     * spoken yes or no, the dictation modes) and the maintenance actions of the owner do not run for typed
+     * words from another box.
      *
      * @return array{0: int, 1: array<string, mixed>}
      */
@@ -321,9 +323,9 @@ class VoiceRelay
             if ($one->ready()) {
                 // The thread on this node is the history, as for a spoken relayed request.
                 $device = $one->device(null, null, 'box:'.mb_substr((string) $peer->server_id, 0, 59));
-                $reply = $one->turn($assistant, $uid, $message, 'typed', $device);
+                $reply = $one->turn($assistant, $uid, $message, 'typed', $device, ['commands' => true]);
             } else {
-                $reply = $assistant->reply($uid, $message, $history, ['channel' => 'typed']);
+                $reply = $assistant->reply($uid, $message, $history, ['channel' => 'typed', 'commands' => true]);
             }
         } catch (\Throwable $e) {
             report($e);
