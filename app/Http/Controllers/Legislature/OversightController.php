@@ -189,7 +189,7 @@ class OversightController extends Controller
 
         return back()->with(
             'status',
-            __('Complaint docketed as :code — intake is open to any resident; the docket is public (I-ADM).', ['code' => $investigation->code])
+            __('Complaint docketed as :code — intake is open to any resident; the docket is public.', ['code' => $investigation->code])
         );
     }
 
@@ -231,7 +231,7 @@ class OversightController extends Controller
                 );
             });
 
-            return back()->with('status', __('Investigation :code is now investigating (I-ADM).', ['code' => $investigation->code]));
+            return back()->with('status', __('Investigation :code is now investigating.', ['code' => $investigation->code]));
         }
 
         $validated = $request->validate([

@@ -332,8 +332,8 @@ class SessionController extends Controller
         ]);
 
         return back()->with('status', $explanation
-            ? __('Vote cast (:form) — published with your name and explanation (Art. II §2).', ['form' => $formId])
-            : __('Vote cast (:form) — published with your name (Art. II §2).', ['form' => $formId]));
+            ? __('Vote cast — published with your name and explanation (Art. II §2).')
+            : __('Vote cast — published with your name (Art. II §2).'));
     }
 
     /** F-SPK-004 — the only Speaker vote. */

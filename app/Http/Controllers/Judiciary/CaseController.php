@@ -427,7 +427,12 @@ class CaseController extends Controller
             'accusation' => $case->statement_of_claim,
             'filed_at' => $case->created_at?->toDateString(),
             'filed_by_label' => $case->filed_via_form !== null
-                ? __('filed via :form', ['form' => $case->filed_via_form])
+                ? match ($case->filed_via_form) {
+                    'F-IND-017' => __('filed by a resident'),
+                    'F-ADV-001' => __('filed by an advocate for a client'),
+                    'F-IND-027' => __('filed as an appeal'),
+                    default => __('filed with the court'),
+                }
                 : null,
             // IO-2 — appeal links (both directions) + the en-banc fact.
             'is_appeal' => $case->isAppeal(),

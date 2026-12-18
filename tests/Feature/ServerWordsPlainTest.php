@@ -141,14 +141,16 @@ class ServerWordsPlainTest extends TestCase
 
         $strings = [];
         foreach ($rendered as $where => $value) {
+            if (is_string($value)) {
+                $strings[$where] = $value;
+
+                continue;
+            }
             array_walk_recursive($value, function ($leaf, $key) use (&$strings, $where) {
                 if (is_string($leaf)) {
                     $strings[$where.'.'.$key.'#'.count($strings)] = $leaf;
                 }
             });
-            if (is_string($value)) {
-                $strings[$where] = $value;
-            }
         }
 
         $this->assertNotEmpty($strings);

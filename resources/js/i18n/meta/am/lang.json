@@ -2603,7 +2603,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Complaint docketed as :code — intake is open to any resident; the docket is public (I-ADM).": {
+  "Complaint docketed as :code — intake is open to any resident; the docket is public.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4053,7 +4053,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Investigation :code is now investigating (I-ADM).": {
+  "Investigation :code is now investigating.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7749,11 +7749,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Vote cast (:form) — published with your name (Art. II §2).": {
+  "Vote cast — published with your name (Art. II §2).": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Vote cast (:form) — published with your name and explanation (Art. II §2).": {
+  "Vote cast — published with your name and explanation (Art. II §2).": {
     "status": "machine",
     "provider": "ollama"
   },
