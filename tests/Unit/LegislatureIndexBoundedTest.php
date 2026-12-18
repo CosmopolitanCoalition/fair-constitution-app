@@ -42,7 +42,9 @@ class LegislatureIndexBoundedTest extends TestCase
 
     public function test_hub_rows_walk_adm_levels_with_a_bounded_query_per_level(): void
     {
-        $hub = $this->body('hubRows');
+        // hubRows() serves a durable snapshot; the bounded walk lives in computeHubRows() (commit 2bed14d02).
+        $this->assertStringContainsString("DurableSnapshot::rememberQueued('legislatures.hub.rows'", $this->body('hubRows'));
+        $hub = $this->body('computeHubRows');
 
         $this->assertStringContainsString("->where('j.adm_level', \$level)", $hub, 'each query is bounded to one adm level');
         $this->assertStringContainsString('self::HUB_MAX_ADM_LEVEL', $hub, 'the walk has a floor');
