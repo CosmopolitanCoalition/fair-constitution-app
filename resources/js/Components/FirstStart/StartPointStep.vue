@@ -73,7 +73,7 @@ function onKey(e) {
             </button>
         </div>
         <div class="fs-row">
-            <button type="button" class="fs-btn fs-btn-primary" :aria-disabled="chosen ? 'false' : 'true'" :disabled="!chosen" @click="go">
+            <button data-fs-next type="button" class="fs-btn fs-btn-primary" :aria-disabled="chosen ? 'false' : 'true'" :disabled="!chosen" @click="go">
                 {{ t('c_firststart.continue') }}
             </button>
         </div>

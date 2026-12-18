@@ -91,7 +91,7 @@ onMounted(async () => {
             </div>
         </dl>
 
-        <button type="button" class="btn btn--primary min-h-14 text-lg" :disabled="!data" @click="emit('done', data)">
+        <button data-fs-next type="button" class="btn btn--primary min-h-14 text-lg" :disabled="!data" @click="emit('done', data)">
             {{ t('c_firststart.continue') }}
         </button>
     </section>

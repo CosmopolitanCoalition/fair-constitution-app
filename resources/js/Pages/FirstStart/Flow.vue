@@ -53,10 +53,35 @@ const leaving = ref(false)
 const step = computed(() => stepById(at.value))
 const view = computed(() => (step.value ? componentFor(step.value.component) : null))
 const prog = computed(() => progress(at.value, answers, mode))
-const canNext = computed(() => canGoOn(at.value, answers))
 const hasBack = computed(() => prevStep(at.value, answers, mode) !== null)
 const isLast = computed(() => nextStep(at.value, answers, mode) === null)
+
+/* A screen with its own buttons (own: true) marks its go-on button with data-fs-next. The nav Next
+ * is always on screen and presses that button, so a person never has to scroll to go on. The marked
+ * button hides in the stage (first-start.css). The nav Next takes its words and its disabled state. */
+const ownNext = ref(null)
+let ownWatch = null
+function ownNextButton() {
+    const list = stageEl.value ? [...stageEl.value.querySelectorAll('[data-fs-next]')] : []
+    return list.length ? list[list.length - 1] : null
+}
+function readOwnNext() {
+    const el = step.value?.own ? ownNextButton() : null
+    ownNext.value = el
+        ? { label: el.textContent.trim(), disabled: el.disabled === true || el.getAttribute('aria-disabled') === 'true' }
+        : null
+}
+function pressOwnNext() {
+    const el = ownNextButton()
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return false
+    if (el.type === 'submit' && el.form) el.form.requestSubmit(el)
+    else el.click()
+    return true
+}
+
+const canNext = computed(() => (step.value?.own ? Boolean(ownNext.value && !ownNext.value.disabled) : canGoOn(at.value, answers)))
 const nextLabel = computed(() => {
+    if (step.value?.own && ownNext.value?.label) return ownNext.value.label
     if (step.value?.next) return t('c_firststart.' + step.value.next)
     return isLast.value ? t('c_firststart.btn_continue') : t('c_firststart.btn_next')
 })
@@ -157,8 +182,11 @@ function show(id, direction) {
 
 async function goNext(fromStep = false) {
     if (busy.value) return
-    // A screen with its own buttons goes on only when it says so (flow.next).
-    if (step.value?.own && fromStep !== true) return
+    // A screen with its own buttons goes on only when it says so (flow.next). The nav Next presses its button.
+    if (step.value?.own && fromStep !== true) {
+        if (!pressOwnNext()) say(t('c_firststart.need_pick'))
+        return
+    }
     if (!canNext.value) {
         say(t('c_firststart.need_pick'))
         return
@@ -234,14 +262,28 @@ function currentCaption() {
     return key ? t('c_firststart.' + key) : ''
 }
 
+const shown = (el) => el && el.getClientRects().length > 0
+
+/* Scroll the stage, and only the stage, so the element is in view. The frame never scrolls. */
+function reveal(el) {
+    const stage = stageEl.value
+    if (!stage || !el || !stage.contains(el)) return
+    const s = stage.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
+    if (r.top < s.top) stage.scrollTop -= s.top - r.top + 16
+    else if (r.bottom > s.bottom) stage.scrollTop += Math.min(r.bottom - s.bottom + 16, r.top - s.top - 16)
+}
+
 function focusEntry() {
     const stage = stageEl.value
     if (!stage || !started.value) return
     const tv = document.documentElement.dataset.screen === 'tv'
     if (tv || lastKeyboard.value) {
-        let el = stage.querySelector('[aria-checked="true"]') || stage.querySelector('input, .fs-opt, .fs-switch, .fs-btn')
+        let el = stage.querySelector('[aria-checked="true"]')
+        if (!shown(el)) el = [...stage.querySelectorAll('input, .fs-opt, .fs-switch, .fs-btn, .btn')].find(shown) || null
         if (!el || step.value?.hero) el = document.getElementById('fs-next')
-        el?.focus({ preventScroll: false })
+        el?.focus({ preventScroll: true })
+        reveal(el)
     } else {
         document.getElementById('fs-h')?.focus({ preventScroll: true })
     }
@@ -250,6 +292,7 @@ function focusEntry() {
 watch(at, async () => {
     error.value = ''
     await nextTick()
+    readOwnNext()
     if (stageEl.value) stageEl.value.scrollTop = 0
     if (started.value) say(currentCaption())
     focusEntry()
@@ -286,12 +329,22 @@ function onKey(e) {
     }
 }
 const onPointer = () => { lastKeyboard.value = false }
+// The page never scrolls; a scroll that a browser makes anyway (focus, find in page) is undone.
+const keepPageStill = () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0) }
+// The stage scrolls up and down only.
+const keepStageStraight = () => { if (stageEl.value?.scrollLeft) stageEl.value.scrollLeft = 0 }
 
 onMounted(() => {
     document.documentElement.classList.add('fs-on')
     try { sessionStorage.removeItem('fs-return') } catch { /* no storage: nothing to clear */ }
     window.addEventListener('keydown', onKey, true) // before the TV engine
     window.addEventListener('pointerdown', onPointer, true)
+    window.addEventListener('scroll', keepPageStill, { passive: true })
+    if (stageEl.value && typeof MutationObserver !== 'undefined') {
+        ownWatch = new MutationObserver(readOwnNext)
+        ownWatch.observe(stageEl.value, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'data-fs-next'] })
+    }
+    readOwnNext()
     caption.value = currentCaption()
     if (!at.value) finish() // nothing is built for this run: go on
 })
@@ -299,6 +352,8 @@ onBeforeUnmount(() => {
     document.documentElement.classList.remove('fs-on')
     window.removeEventListener('keydown', onKey, true)
     window.removeEventListener('pointerdown', onPointer, true)
+    window.removeEventListener('scroll', keepPageStill)
+    ownWatch?.disconnect()
     sound.silence()
 })
 </script>
@@ -360,7 +415,7 @@ onBeforeUnmount(() => {
         </aside>
 
         <div class="fs-stage-wrap">
-            <main ref="stageEl" class="fs-stage">
+            <main ref="stageEl" class="fs-stage" @scroll.passive="keepStageStraight">
                 <section v-if="view" :key="at" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" aria-labelledby="fs-h">
                     <component :is="view" :flow="flow" />
                     <p v-if="error" class="fs-error" role="alert">{{ error }}</p>
@@ -375,7 +430,8 @@ onBeforeUnmount(() => {
             <span class="fs-hint-tv" aria-hidden="true">{{ t('c_firststart.tv_hint') }}</span>
             <span class="fs-spacer" />
             <button v-if="step?.optional" type="button" class="fs-btn fs-btn--text" @click="skip">{{ t('c_firststart.btn_skip') }}</button>
-            <button v-if="!step?.own" id="fs-next" type="button" class="fs-btn fs-btn--primary" :aria-disabled="!canNext || busy ? 'true' : 'false'" @click="goNext">
+            <!-- Next is always here, on every screen; on a screen with its own buttons it presses the marked one. -->
+            <button id="fs-next" type="button" class="fs-btn fs-btn--primary" :aria-disabled="!canNext || busy ? 'true' : 'false'" @click="goNext()">
                 <span>{{ nextLabel }}</span><FsIcon name="next" />
             </button>
         </footer>

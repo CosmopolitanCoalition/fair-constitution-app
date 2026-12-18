@@ -217,7 +217,7 @@ onBeforeUnmount(() => clearTimeout(timer))
             <p v-if="askError" class="fs-panel fs-panel-bad" role="alert">{{ askError }}</p>
             <div class="fs-row">
                 <button type="button" class="fs-btn" @click="emit('back')">{{ t('c_firststart.back') }}</button>
-                <button type="button" class="fs-btn fs-btn-primary" :disabled="!target || asking" @click="ask">
+                <button data-fs-next type="button" class="fs-btn fs-btn-primary" :disabled="!target || asking" @click="ask">
                     {{ asking ? t('c_firststart.join_asking') : t('c_firststart.join_ask') }}
                 </button>
             </div>

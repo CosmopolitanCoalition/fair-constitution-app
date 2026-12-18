@@ -182,7 +182,7 @@ onBeforeUnmount(stopPolling);
             <Btn v-if="!readOnly" :variant="verdict ? 'secondary' : 'primary'" :disabled="busy || going" @click="start">
                 {{ run ? t('c_reachcheck.again') : t('c_reachcheck.run') }}
             </Btn>
-            <Btn v-if="showContinue" variant="primary" :disabled="going" @click="finish">{{ t('c_reachcheck.continue') }}</Btn>
+            <Btn v-if="showContinue" data-fs-next variant="primary" :disabled="going" @click="finish">{{ t('c_reachcheck.continue') }}</Btn>
         </div>
     </section>
 </template>

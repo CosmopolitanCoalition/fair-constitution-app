@@ -14,12 +14,20 @@
      tv                  two columns, larger type and a strong focus ring; arrows
                          and Enter through lib/tvFocus.js
    The page itself never scrolls. A screen that cannot fit scrolls inside the stage.
+
+   The frame is exactly the viewport: 100dvw x 100dvh, no transform. Rows: top bar
+   (auto), stage (minmax(0, 1fr), the only part that scrolls), nav (auto, Next is
+   always in it). The page, the frame and the assistant column clip and are never
+   scroll boxes: overflow: hidden still lets focus() and scrollIntoView() scroll a
+   box, and the aura (inset -20%) gave the frame 20% of room to move. That moved the
+   whole flow up and to the left on the TV (lane S6).
    ========================================================================== */
 
-html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; overscroll-behavior: none; }
 
 .fs {
-  position: fixed; top: 0; left: 0; right: 0;
+  position: fixed; inset: 0 auto auto 0; transform: none;
+  width: 100vw; width: 100dvw;
   height: 100vh; height: 100dvh;
   display: grid;
   grid-template-areas: "top top" "asst stage" "asst nav";
@@ -29,10 +37,10 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overscroll-behavio
   background: var(--gov-bg); color: var(--gov-fg);
   font-family: var(--font-sans);
   line-height: 1.5;
-  overflow: hidden;
+  overflow: hidden; overflow: clip;
   --fs-target: 3rem;
 }
-.fs-aura { position: absolute; inset: -20%; pointer-events: none; z-index: 0;
+.fs-aura { position: absolute; inset: -20%; pointer-events: none; z-index: 0; overflow: clip;
   background:
     radial-gradient(40% 45% at 22% 30%, color-mix(in oklch, var(--gov-primary) 34%, transparent), transparent 70%),
     radial-gradient(35% 40% at 78% 72%, color-mix(in oklch, var(--gov-gold) 14%, transparent), transparent 70%);
@@ -62,7 +70,7 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overscroll-behavio
 
 /* Assistant */
 .fs-asst { grid-area: asst; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
-  padding: 2rem; text-align: center; border-inline-end: 1px solid var(--gov-border); min-height: 0; overflow: hidden;
+  padding: 2rem; text-align: center; border-inline-end: 1px solid var(--gov-border); min-height: 0; min-width: 0; overflow: hidden; overflow: clip;
   background: color-mix(in oklch, var(--gov-surface) 45%, transparent); }
 .fs-orb { width: 10rem; height: 10rem; flex: none; }
 .fs-orb svg { width: 100%; height: 100%; overflow: visible; }
@@ -84,8 +92,8 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overscroll-behavio
 @keyframes fs-capin { from { opacity: 0; transform: translateY(.4em); } }
 
 /* Stage: the only part that may scroll. */
-.fs-stage-wrap { grid-area: stage; position: relative; min-height: 0; min-width: 0; }
-.fs-stage { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+.fs-stage-wrap { grid-area: stage; position: relative; min-height: 0; min-width: 0; overflow: clip; }
+.fs-stage { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
   padding: 2rem 2.5rem; display: flex; flex-direction: column; justify-content: safe center; }
 :root[data-screen='tv'] .fs-stage, :root[data-screen='touch'] .fs-stage { scrollbar-width: none; }
 :root[data-screen='tv'] .fs-stage::-webkit-scrollbar, :root[data-screen='touch'] .fs-stage::-webkit-scrollbar { display: none; }
@@ -113,7 +121,12 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overscroll-behavio
 .fs-opts { display: grid; gap: .75rem; margin: 1.5rem 0 0;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--fs-col, 16rem)), 1fr)); }
 .fs-opts--one { --fs-col: 100%; }
-.fs-opts--compact { --fs-col: 9.5rem; }
+/* Compact tiles (language names, roles, levels) size to their words: a tile is never
+   narrower than its longest word, a row holds as many as fit, and a name never breaks inside a word. */
+.fs-opts--compact { --fs-col: 9.5rem; display: flex; flex-wrap: wrap; }
+.fs-opts--compact > .fs-opt { flex: 1 1 auto; width: auto; min-width: min(100%, var(--fs-col)); max-width: 100%; }
+.fs-opts--compact .fs-opt-tx { min-width: auto; }
+.fs-opts--compact .fs-opt-t { overflow-wrap: normal; word-break: normal; hyphens: none; }
 .fs-opt, .fs-switch { position: relative; display: flex; align-items: center; gap: 1rem; width: 100%; min-height: var(--fs-target);
   padding: 1rem 1.25rem; text-align: start; color: var(--gov-fg); background: var(--gov-surface); font: inherit;
   border: 2px solid var(--gov-border); border-radius: .75rem; cursor: pointer;
@@ -125,7 +138,7 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overscroll-behavio
   background: color-mix(in oklch, var(--gov-gold) 14%, transparent); color: var(--gov-gold-fg); }
 .fs-opt-ic .fs-ic { width: 1.5em; height: 1.5em; }
 .fs-opt-tx { flex: 1; min-width: 0; }
-.fs-opt-t { display: block; font-weight: 600; font-size: 1.125rem; line-height: 1.3; overflow-wrap: anywhere; }
+.fs-opt-t { display: block; font-weight: 600; font-size: 1.125rem; line-height: 1.3; overflow-wrap: break-word; hyphens: none; }
 .fs-opt-d { display: block; margin-top: .15em; font-size: .875rem; color: var(--gov-fg-muted); }
 .fs-check { width: 1.7em; height: 1.7em; flex: none; border-radius: 50%; border: 2px solid var(--gov-border-strong); display: grid; place-items: center; }
 .fs-opt[role='checkbox'] .fs-check { border-radius: .45em; }
@@ -163,6 +176,10 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overscroll-behavio
 .fs-nav { grid-area: nav; display: flex; align-items: center; gap: .75rem; flex-wrap: nowrap;
   padding: 1rem 2.5rem calc(1rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--gov-border); }
 .fs-nav .fs-spacer { flex: 1; }
+.fs-nav { min-width: 0; }
+.fs-nav .fs-hint-tv { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A screen with its own buttons: the nav Next presses the screen's go-on button, which hides here. */
+.fs-stage [data-fs-next] { display: none; }
 .fs-hint-tv { display: none; color: var(--gov-fg-muted); font-size: .875rem; }
 
 /* Welcome: one centred column at every size. */
@@ -193,6 +210,8 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overscroll-behavio
 :root[data-screen='tv'] .fs.fs-hero { grid-template-columns: minmax(0, 1fr); }
 :root[data-screen='tv'] .fs-orb { width: 9rem; height: 9rem; }
 :root[data-screen='tv'] .fs-cap { max-width: 18ch; }
+:root[data-screen='tv'] .fs.fs-hero .fs-cap { max-width: 40ch; }
+:root[data-screen='tv'] .fs.fs-hero .fs-orb { width: min(10rem, 20vh); height: min(10rem, 20vh); }
 :root[data-screen='tv'] .fs-screen { max-width: 52rem; }
 :root[data-screen='tv'] .fs-hint-tv { display: inline; }
 :root[data-screen='tv'] .fs :focus-visible { outline: 5px solid var(--gov-focus); outline-offset: 5px; }

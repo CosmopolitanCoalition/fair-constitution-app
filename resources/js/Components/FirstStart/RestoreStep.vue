@@ -285,8 +285,8 @@ onBeforeUnmount(() => { clearTimeout(timer); clearTimeout(loadTimer) })
 
             <div class="fs-row">
                 <button type="button" class="fs-btn" @click="emit('back')">{{ t('c_firststart.back') }}</button>
-                <button v-if="place === 'household'" type="button" class="fs-btn fs-btn-primary" @click="goOn">{{ t('c_firststart.restore_sign_in_first') }}</button>
-                <button v-else type="button" class="fs-btn fs-btn-primary" :disabled="!canStart" @click="start">
+                <button data-fs-next v-if="place === 'household'" type="button" class="fs-btn fs-btn-primary" @click="goOn">{{ t('c_firststart.restore_sign_in_first') }}</button>
+                <button data-fs-next v-else type="button" class="fs-btn fs-btn-primary" :disabled="!canStart" @click="start">
                     {{ starting ? t('c_firststart.restore_starting') : t('c_firststart.restore_start') }}
                 </button>
             </div>

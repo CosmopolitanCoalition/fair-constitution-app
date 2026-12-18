@@ -224,7 +224,7 @@ const inputClass = 'min-h-14 text-xl rounded-xl border-2 border-gov-border bg-go
         <div class="flex gap-3">
             <button v-if="first" type="button" class="btn min-h-14 text-lg" :disabled="busy" @click="emit('done', { skipped: true })">{{ t('c_firststart.skip') }}</button>
             <button v-else type="button" class="btn min-h-14 text-lg" :disabled="busy" @click="emit('cancel')">{{ t('c_firststart.back') }}</button>
-            <button type="submit" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="busy || !(mode === 'move' || found)">
+            <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="busy || !(mode === 'move' || found)">
                 {{ mode === 'move' ? t('c_firststart.continue') : t('c_firststart.where_use_place') }}
             </button>
         </div>

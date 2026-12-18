@@ -372,3 +372,33 @@ export function initialsOf(name) {
         .map((w) => w[0].toUpperCase())
         .join('');
 }
+
+/* The states a linked box can be in (App\Models\FederationPeer::STATUS_*). Each one has plain words
+ * (c_frame.box_link_<state>), a shape (an icon) and a tone, so the state never rests on colour alone. */
+export const PEER_STATES = Object.freeze({
+    discovered: { icon: 'search', tone: 'muted' },
+    handshake: { icon: 'clock', tone: 'info' },
+    trust_established: { icon: 'check', tone: 'ok' },
+    syncing: { icon: 'refresh-cw', tone: 'info' },
+    conflict_resolution: { icon: 'alert-triangle', tone: 'warn' },
+    border_settled: { icon: 'flag', tone: 'ok' },
+    merged: { icon: 'box', tone: 'muted' },
+    departed: { icon: 'log-out', tone: 'muted' },
+});
+
+/** The words key, icon and tone of a linked box's state. An unknown state reads "not known", never the code. */
+export function peerState(status) {
+    const known = Object.prototype.hasOwnProperty.call(PEER_STATES, status);
+    const s = known ? PEER_STATES[status] : { icon: 'info', tone: 'muted' };
+    return { key: 'c_frame.box_link_' + (known ? status : 'unknown'), icon: s.icon, tone: s.tone };
+}
+
+/* The schedule words the box reads ('hourly', 'daily', 'dailyAt 02:40', or cron words) as a key and
+ * its named arguments (c_frame.box_backup_*). */
+export function backupWhen(v) {
+    if (v === 'hourly') return ['c_frame.box_backup_hourly', {}];
+    if (v === 'daily') return ['c_frame.box_backup_daily', {}];
+    const at = /^dailyAt (\d{1,2}:\d{2})$/.exec(String(v));
+    if (at) return ['c_frame.box_backup_daily_at', { time: at[1] }];
+    return ['c_frame.box_backup_cron', { cron: String(v) }];
+}
