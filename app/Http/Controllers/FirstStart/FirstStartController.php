@@ -51,7 +51,7 @@ class FirstStartController extends Controller
         }
         $run = $this->flow->run($ctx);
         if ($run['finished'] && ! $again) {
-            return redirect($ctx->mode === FirstStart::MODE_BOX ? '/setup' : \App\Support\HomePage::PATH);
+            return redirect($ctx->mode === FirstStart::MODE_BOX ? '/setup' : FirstStart::homeFor($run['answers']));
         }
 
         return Inertia::render('FirstStart/Flow', [
