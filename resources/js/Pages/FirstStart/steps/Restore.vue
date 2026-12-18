@@ -20,6 +20,13 @@ async function done(v) {
 </script>
 
 <template>
-    <p v-if="leaving" class="fs-lede" role="status">{{ t('c_firststart.restore_sign_in_next') }}</p>
+    <!-- Lane S7: the box run keeps "restored" when the restore ends (RestoreBackupJob). A person who signs in
+         afterwards and opens the flow again sees that it is done, never a second restore. -->
+    <div v-if="flow.mine?.restored && !leaving" class="fs-recap">
+        <h1 id="fs-h" class="fs-h" tabindex="-1">{{ t('c_firststart.restore_title') }}</h1>
+        <p class="fs-lede">{{ t('c_firststart.restore_state_done') }}</p>
+        <div class="fs-row"><button data-fs-next type="button" class="fs-btn fs-btn--primary" @click="flow.next()">{{ t('c_firststart.btn_next') }}</button></div>
+    </div>
+    <p v-else-if="leaving" class="fs-lede" role="status">{{ t('c_firststart.restore_sign_in_next') }}</p>
     <RestoreStep v-else @done="done" @back="flow.back()" />
 </template>

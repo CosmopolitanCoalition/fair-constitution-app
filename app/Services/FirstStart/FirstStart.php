@@ -228,6 +228,8 @@ class FirstStart
         $answers = self::decode($row->answers);
         $answers[$step] = $answer;
         $this->write($row->id, ['answers' => json_encode($answers, JSON_UNESCAPED_UNICODE)]);
+        // Lane S7: one setup story. The answer closes the setup steps it covers (SetupClosure::CLOSES).
+        app(SetupClosure::class)->close($ctx, $step, $answer);
 
         return $this->run($ctx);
     }
@@ -326,20 +328,52 @@ class FirstStart
         }
         $answers = self::decode($box->answers);
         $ctx = new FirstStartContext(self::isOwner($user) ? self::MODE_OWNER : self::MODE_PERSON, $user, null);
+        $closure = app(SetupClosure::class);
         foreach ($answers as $step => $answer) {
             $handler = is_array($answer) ? self::handler((string) $step) : null;
             if ($handler !== null) {
                 rescue(fn () => $handler->apply($ctx, $answer), null, false);
             }
+            if (is_array($answer)) {
+                $closure->close($ctx, (string) $step, $answer);
+            }
         }
         $holder = self::holder($ctx);
         if (! DB::table('first_start_runs')->where('holder', $holder)->exists()) {
+            // The position goes over too: the owner made in the middle of the box run (the Who screen,
+            // or a restore that brought the people back) resumes on the same screen after a reload.
             DB::table('first_start_runs')->insert([
                 'id' => (string) Str::uuid(), 'holder' => $holder, 'user_id' => (string) $user->id, 'mode' => $ctx->mode,
-                'at' => null, 'answers' => json_encode($answers, JSON_UNESCAPED_UNICODE),
+                'at' => $box->at, 'answers' => json_encode($answers, JSON_UNESCAPED_UNICODE),
                 'finished_at' => $box->finished_at, 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
+    }
+
+    /**
+     * Lane S7: a restore on a new box brought the people of the backup back. The box run keeps the
+     * answer of the restore screen and ends: the people sign in with their earlier accounts, and the
+     * owner who opens the first start again sees the restore as done. Safe to call twice.
+     */
+    public function restoredBox(): void
+    {
+        if (! self::available()) {
+            return;
+        }
+        $box = DB::table('first_start_runs')->where('holder', self::MODE_BOX)->first();
+        if ($box === null) {
+            $id = (string) Str::uuid();
+            DB::table('first_start_runs')->insertOrIgnore([
+                'id' => $id, 'holder' => self::MODE_BOX, 'user_id' => null, 'mode' => self::MODE_BOX,
+                'at' => 'restore', 'answers' => json_encode([]), 'finished_at' => null, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            $box = DB::table('first_start_runs')->where('holder', self::MODE_BOX)->first();
+        }
+        $answers = self::decode($box->answers);
+        $answers['start'] ??= ['choice' => 'restore'];
+        $answers['restore'] = ['restored' => true] + (is_array($answers['restore'] ?? null) ? $answers['restore'] : []);
+        $answers['restore']['restored'] = true;
+        $this->write($box->id, ['answers' => json_encode($answers, JSON_UNESCAPED_UNICODE), 'at' => 'restore', 'finished_at' => $box->finished_at ?? now()]);
     }
 
     private function row(FirstStartContext $ctx): object

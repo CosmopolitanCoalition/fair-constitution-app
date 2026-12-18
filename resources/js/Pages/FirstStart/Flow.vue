@@ -17,7 +17,7 @@ import FsIcon from '@/Components/FirstStart/FsIcon.vue'
 import StatecraftLogo from '@/Components/Brand/StatecraftLogo.vue'
 import TapToBegin from './steps/TapToBegin.vue'
 import {
-    SOUND_STEP, canGoOn, captionKey, nextStep, prevStep, progress, resumeAt, stepById,
+    SOUND_STEP, canGoOn, captionKey, nextStep, prevStep, progress, resumeAt, shouldGoOn, stepById,
 } from '@/firstStart/steps.js'
 import * as sound from '@/firstStart/sound.js'
 
@@ -187,7 +187,10 @@ async function goNext(fromStep = false) {
         if (!pressOwnNext()) say(t('c_firststart.need_pick'))
         return
     }
-    if (!canNext.value) {
+    // A screen with its own buttons that calls flow.next() is done: its own answer or its own Skip
+    // decided that. Its marked go-on button may be off at that moment (Skip on "Where is this box?"
+    // with no place found), so that button's state never holds the flow here (shouldGoOn).
+    if (!shouldGoOn(step.value, fromStep === true, canNext.value)) {
         say(t('c_firststart.need_pick'))
         return
     }

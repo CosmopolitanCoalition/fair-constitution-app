@@ -84,6 +84,11 @@ class RestoreBackupJob implements ShouldBeEncrypted, ShouldQueue
             'present' => $out['present'], 'rows_done' => array_sum(array_column($tables, 'read')) ?: array_sum($lines),
             'table' => null, 'line' => null, 'ended_at' => now()->toIso8601String(),
         ]);
+        // Lane S7: a restore on a new box ends the box run of the first start. The box has its people
+        // again; each of them signs in with the earlier account (Restore.vue sends the browser there).
+        if ($state === 'done' && $this->mode === 'new') {
+            rescue(fn () => app(\App\Services\FirstStart\FirstStart::class)->restoredBox(), null, false);
+        }
     }
 
     public function failed(\Throwable $e): void

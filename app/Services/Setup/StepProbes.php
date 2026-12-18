@@ -43,7 +43,9 @@ class StepProbes
             'S1.4' => $this->setupComplete() ? 'done' : 'not_started',
             'S2.1' => $this->household($user),
             'S4.1' => $this->communityData(),
-            'S5.1' => SelfAddress::saved() !== null ? 'done' : 'not_started',
+            // No address: 'Not now' (inside the home only) is a lawful answer, so the stored row decides,
+            // the same as S5_1::probe. 'not_started' here made every stored answer stale.
+            'S5.1' => SelfAddress::saved() !== null ? 'done' : null,
             default => null,
         }, null, false);
     }

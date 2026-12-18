@@ -1,12 +1,14 @@
 <script setup>
 /* Lane S1, step "language": the product's languages (config/locales.php through LanguageStep).
- * A pick changes the screens and the voice at once (Flow.vue watches the answer). A search field
- * finds any of the languages; a TV shows a short list first. */
+ * A pick changes the screens and the voice at once (Flow.vue watches the answer). The short list
+ * shows the device's own languages first, then the most widely spoken ones (firstStart/languages.js),
+ * then "All N languages". A search field finds any of the languages. */
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FsHead from '@/Components/FirstStart/FsHead.vue'
 import FsOption from '@/Components/FirstStart/FsOption.vue'
 import FsIcon from '@/Components/FirstStart/FsIcon.vue'
+import { deviceLanguages, shortList } from '@/firstStart/languages.js'
 
 const props = defineProps({ flow: { type: Object, required: true } })
 const { t } = useI18n()
@@ -15,28 +17,27 @@ const current = ref(props.flow.mine?.locale || null)
 const query = ref('')
 const more = ref(false)
 const loading = ref(true)
+// The short list keeps its order while the person picks, so a pick never moves the list under the finger.
+const first = ref(null)
 
 onMounted(async () => {
     try {
         const d = await props.flow.data()
         locales.value = d.locales || []
         if (!current.value && d.current) await pick(d.current, true)
+        first.value = current.value
     } finally {
         loading.value = false
     }
 })
 
-const tv = computed(() => typeof document !== 'undefined' && document.documentElement.dataset.screen === 'tv')
+const device = deviceLanguages()
 const shown = computed(() => {
     const q = query.value.trim().toLowerCase()
-    let list = locales.value
-    if (q) list = list.filter((l) => l.name.toLowerCase().includes(q) || l.code.toLowerCase().startsWith(q))
-    else if (!more.value) {
-        // The chosen language first, then the rest; a short list until "More languages".
-        const head = list.filter((l) => l.code === current.value)
-        list = head.concat(list.filter((l) => l.code !== current.value)).slice(0, tv.value ? 5 : 11)
-    }
-    return list
+    const list = locales.value
+    if (q) return list.filter((l) => l.name.toLowerCase().includes(q) || l.code.toLowerCase().startsWith(q))
+    if (more.value) return list
+    return shortList(list, device, first.value)
 })
 
 async function pick(code, quiet = false) {
