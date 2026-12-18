@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import AppearanceSettings from '@/Components/Settings/AppearanceSettings.vue';
 
 const props = defineProps({ person: Object, state: Object, is_owner: { type: Boolean, default: false } });
 const { t } = useI18n();
@@ -40,5 +41,7 @@ const tiles = computed(() => [
                 <p v-if="tile.pill"><span class="settings-pill" :class="{ 'settings-pill--ok': tile.ok }">{{ tile.pill }}</span></p>
             </Link>
         </div>
+        <!-- Lane A0: Seeing and hearing (light or dark, contrast, colours, text size, screen). -->
+        <AppearanceSettings />
     </SettingsShell>
 </template>

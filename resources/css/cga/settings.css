@@ -56,3 +56,34 @@ a.settings-tile:hover, a.settings-tile:focus-visible { border-color: var(--gov-p
 .app-setting-card input.settings-secret:placeholder-shown, .settings-card input.settings-secret:placeholder-shown, .settings input.settings-secret:placeholder-shown { -webkit-text-security: none; font-family: inherit; }
 .settings-tile { grid-template-rows: auto auto 1fr auto; }
 .settings-tile .btn { align-self: end; justify-self: start; }
+
+/* Lane A0: Seeing and hearing (Settings/AppearanceSettings.vue). Each option is a large button; the
+   chosen one shows a check mark and a stronger edge, never its colour alone. Sizes in rem follow the
+   text size and the screen scale. */
+.look-settings .look-group { display: grid; gap: var(--space-2); margin-block-start: var(--space-5); }
+.look-settings .look-group h3 { margin: 0; font-size: var(--text-lg); }
+.look-settings .look-group p { margin: 0; }
+.look-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-3); }
+.look-opt {
+  display: flex; align-items: center; gap: var(--space-3);
+  min-block-size: max(var(--target-min), 3rem); inline-size: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--gov-border-strong); border-radius: var(--radius-lg);
+  background: var(--gov-surface); color: var(--gov-fg);
+  font: inherit; text-align: start; cursor: pointer;
+}
+.look-opt:hover { border-color: var(--gov-primary-hover); }
+.look-opt[aria-checked='true'] { border-color: var(--gov-primary); background: color-mix(in oklch, var(--gov-primary) 20%, var(--gov-surface)); }
+.look-opt[disabled] { cursor: progress; }
+.look-opt-text { display: grid; flex: 1; min-inline-size: 0; }
+.look-opt-title { font-weight: var(--weight-semibold); }
+.look-opt-desc { font-size: var(--text-sm); color: var(--gov-fg-muted); }
+.look-check {
+  display: grid; place-items: center; flex: none;
+  inline-size: 1.75em; block-size: 1.75em; border-radius: 50%;
+  border: 2px solid var(--gov-border-strong); font-weight: var(--weight-bold);
+}
+.look-opt[aria-checked='true'] .look-check { background: var(--gov-primary); border-color: var(--gov-primary); color: var(--gov-primary-fg); }
+.look-swatch { display: inline-flex; flex: none; gap: 2px; }
+.look-swatch i { inline-size: 1rem; block-size: 2rem; border-radius: var(--radius-sm); border: 1px solid var(--gov-border); }
+.look-sample { flex: none; inline-size: 2.5em; font-weight: var(--weight-semibold); line-height: 1; }

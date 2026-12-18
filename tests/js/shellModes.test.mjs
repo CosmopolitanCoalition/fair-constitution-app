@@ -176,7 +176,8 @@ test('sizes are set per mode and the shared classes read them', async () => {
     assert.ok(shown('phone') >= 48 && shown('tablet') >= 48);
     assert.ok(rem('tv', '--ui-scale') >= 1.5, 'television text is read from three metres');
     assert.ok(shown('car') > shown('tv') && shown('tv') > shown('phone'), 'the car has the largest targets');
-    assert.match(css, /html\[data-device\] \{\s*font-size: calc\(100% \* var\(--ui-scale\)\);/);
+    // Lane A0: the person's text size (--text-scale) multiplies the screen scale.
+    assert.match(css, /html\[data-device\] \{\s*font-size: calc\(100% \* var\(--ui-scale\) \* var\(--text-scale, 1\)\);/);
     for (const name of ['.btn', '.field-input', '.select', '.settings-list > li']) {
         const at = css.indexOf(name);
         assert.ok(at > 0, `${name} is named`);

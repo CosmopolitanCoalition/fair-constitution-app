@@ -159,6 +159,13 @@ Route::middleware('auth')->group(function () {
 Route::get('/settings', [\App\Http\Controllers\Personal\SettingsController::class, 'show'])->middleware('auth')->name('settings.home');
 // Theme (W-0583): the signed-in person saves light, dark or follow the device. Every page reads the choice from the shared "theme" prop.
 Route::put('/settings/theme', [\App\Http\Controllers\Personal\ThemeController::class, 'save'])->middleware(['auth', 'throttle:30,1,lth-save'])->name('settings.theme.save');
+// Lane A0: how the app looks (theme, contrast, colour scheme, text size). The person's own, and the box default the owner sets.
+Route::middleware('auth')->prefix('settings/appearance')->group(function () {
+    $apc = \App\Http\Controllers\Personal\AppearanceController::class;
+    Route::get('/', [$apc, 'show'])->middleware('throttle:60,1,apc-read')->name('settings.appearance');
+    Route::put('/', [$apc, 'save'])->middleware('throttle:30,1,apc-save')->name('settings.appearance.save');
+    Route::put('/box', [$apc, 'saveBox'])->middleware('throttle:30,1,apc-box')->name('settings.appearance.box');
+});
 // Continue here (W-0589): a person's browser keeps where they are, and another of their devices reads it. Each call touches the signed-in person's rows only.
 Route::middleware('auth')->prefix('api/continue-here')->group(function () {
     Route::get('/', [\App\Http\Controllers\Personal\ContinueController::class, 'show'])->middleware('throttle:30,1,cth-read')->name('continue-here.show');
