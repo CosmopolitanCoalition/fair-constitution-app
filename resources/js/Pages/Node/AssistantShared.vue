@@ -63,7 +63,7 @@ onMounted(fill);
                 <CheckboxField v-model="form.enabled"><span>{{ t('c_personal.afl_enabled') }}</span></CheckboxField>
                 <p class="muted">{{ t('c_personal.afl_enabled_note') }}</p>
                 <Field :label="t('c_personal.afl_endpoint')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.endpoint" type="text" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://"></template>
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.endpoint" type="text" maxlength="300" autocomplete="off" spellcheck="false" data-no-i18n placeholder="https://"></template>
                 </Field>
                 <Field :label="t('c_personal.afl_model')">
                     <template #control="{ id }"><input :id="id" class="field-input" v-model="form.model" type="text" maxlength="120" autocomplete="off" spellcheck="false"></template>

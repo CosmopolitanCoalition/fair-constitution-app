@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 /* EO-5 — the individual endorsement + withdrawal controls on the person
    profile candidacy tab. Compiled-Vue test (no jsdom): the real
@@ -43,9 +44,8 @@ async function fixture(t, { isOwner = false, signedIn = true, can = {}, viewerEn
                 router: { get: (...args) => visits.push(args), post: (...args) => posts.push(args) },
                 useForm: data => { let defaults = copy(data); const form = Vue.reactive({ ...data, processing: false, errors: {},
                     defaults(next) { defaults = copy(next); }, reset() { Object.assign(form, defaults); }, post() {}, patch() {} }); return form; } }
-                : name === 'vue-i18n' ? { useI18n: () => ({ t: key => key }) }
                 : file === 'lib/achievementTitle' ? { achievementTitle: title => title }
-                : { default: file.endsWith('/Btn.vue') ? Btn : generic };
+                : stubFor(name) ?? { default: file.endsWith('/Btn.vue') ? Btn : generic };
             module = new vm.SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context });
         }
         cache.set(file, module); return module;
@@ -83,7 +83,8 @@ test('the public/private toggle sets the public flag on the endorsement post', a
     assert.deepEqual(copy(f.posts[0][1]), { is_public: true });
     // Loading, error and success states render off the router callbacks.
     const opts = f.posts[0][2];
-    opts.onStart(); await flush(); assert.equal(f.button('Filing F-IND-025…')?.props.disabled, true);
+    // Plain words (PersonProfile.vue): the busy label names no form code.
+    opts.onStart(); await flush(); assert.equal(f.button('Filing…')?.props.disabled, true);
     opts.onError({ constitution: 'Endorsing requires association in this race.' }); opts.onFinish(); await flush();
     assert.match(f.text(), /requires association/);
     opts.onSuccess(); await flush(); assert.match(f.text(), /Public endorsement recorded/);

@@ -6,6 +6,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const read = (file) => readFileSync(new URL('../../resources/js/' + file, import.meta.url), 'utf8');
 const snapshot = (value) => JSON.parse(JSON.stringify(value));
@@ -39,11 +40,10 @@ async function fixture(t, pageFile, props) {
             const values = name === 'vue' ? Vue
                 : name === '@inertiajs/vue3' ? { Link, Head, useForm: () => ({}), usePage: () => page,
                     router: { get: (...args) => visits.push(args), post: (url, data, options) => posts.push({ url, data: snapshot(data), options }) } }
-                : name === 'vue-i18n' ? { useI18n: () => ({ t: (key, arg, fallback) => (typeof arg === 'string' ? arg : fallback ?? key), n: (v) => String(v) }) }
                 : file === 'lib/plain.js' ? { plainState: (s) => String(s) }
                 : file === 'Components/Ui/HistoryPager.vue' ? { default: Pager }
                 : file === 'composables/useDemoMode' ? { useDemoMode: () => ({ isDemoMode: false }) }
-                : { default: slots };
+                : stubFor(name) ?? { default: slots };
             module = new vm.SyntheticModule(Object.keys(values), function () { for (const [k, v] of Object.entries(values)) this.setExport(k, v); }, { context });
         }
         cache.set(file, module); return module;

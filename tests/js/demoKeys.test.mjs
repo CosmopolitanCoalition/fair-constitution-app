@@ -10,7 +10,8 @@ import test from 'node:test';
 const php = await readFile(new URL('../../app/Services/Demo/Display/DemoDisplay.php', import.meta.url), 'utf8');
 const en = JSON.parse(await readFile(new URL('../../resources/js/i18n/locales/en/c_demo.json', import.meta.url), 'utf8'));
 
-const phpKeys = [...new Set([...php.matchAll(/'(demo_[a-z0-9_]+)'/g)].map((m) => m[1]))];
+// A literal that ends in '_' is a prefix the generator joins to a name ('demo_dept_' . name), not a key.
+const phpKeys = [...new Set([...php.matchAll(/'(demo_[a-z0-9_]+)'/g)].map((m) => m[1]))].filter((k) => !k.endsWith('_'));
 
 test('the generator names keys at all (instrument check)', () => {
     assert.ok(phpKeys.length >= 30, `only ${phpKeys.length} keys found`);
@@ -22,6 +23,9 @@ test('the generator names keys at all (instrument check)', () => {
 test('every key the generator can return has English text', () => {
     const missing = phpKeys.filter((k) => typeof en[k] !== 'string' || en[k].trim() === '');
     assert.deepEqual(missing, []);
+    // The department key is built from the minister key: demo_role_minister_<x> → demo_dept_<x>.
+    const depts = phpKeys.filter((k) => k.startsWith('demo_role_minister_')).map((k) => 'demo_dept_' + k.slice('demo_role_minister_'.length));
+    assert.deepEqual(depts.filter((k) => typeof en[k] !== 'string'), []);
 });
 
 test('the catalog is flat, prefixed demo_, and every value is a non-empty string', () => {

@@ -34,18 +34,21 @@ test('W-0337 sentence links outside p elements opt in with prose-link', () => {
     const cases = [
         ['resources/js/Pages/Social/' + 'Achievements.vue', '<Link href="/login" class="prose-link">'],
         ['resources/js/Pages/Auth/' + 'Register.vue', '<Link href="/login" class="prose-link">'],
-        ['resources/js/Pages/Support/' + 'Report.vue', '<Link href="/login" class="prose-link">'],
         ['resources/js/Pages/Civic/' + 'MatrixCommons.vue', '<Link href="/jurisdictions" class="prose-link">'],
-        ['resources/js/Pages/System/' + 'PublicRecords.vue', '<Link href="/system/audit-chain" class="prose-link">cryptographically'],
-        ['resources/js/Pages/Economy/' + 'Help.vue', '<Link href="/economy/wallet" class="prose-link">Open my wallet</Link>'],
-        ['resources/js/Pages/Economy/' + 'HelpDetail.vue', '<Link href="/economy/wallet" class="prose-link">Open my wallet</Link>'],
+        ['resources/js/Pages/System/' + 'PublicRecords.vue', '<Link href="/system/audit-chain" class="prose-link">'], // text from c_system.public_records
+        ['resources/js/Pages/Economy/' + 'Help.vue', '<Link href="/economy/wallet" class="prose-link">'],
+        ['resources/js/Pages/Economy/' + 'HelpDetail.vue', '<Link href="/economy/wallet" class="prose-link">'],
         ['resources/js/Pages/Economy/' + 'Stipend.vue', '<Link href="/economy/wallet" class="econ-back prose-link">'],
-        ['resources/js/Pages/Legislature/' + 'Index.vue', 'class="prose-link">{{ row.jurisdiction }}</Link>'],
+        ['resources/js/Pages/Legislature/' + 'Index.vue', 'prose-link">{{ row.jurisdiction }}</Link>'],
     ];
     for (const [rel, needle] of cases) {
         const src = read(rel);
         assert.ok(src.includes(needle), rel + ' carries ' + needle);
     }
+    // Report.vue (one frame, 9c900be3) signs a guest in with a button that keeps the draft;
+    // no sign-in link sits in its text, and any that returns must opt in.
+    const report = read('resources/js/Pages/Support/' + 'Report.vue');
+    assert.doesNotMatch(report, /<Link href="\/login"(?![^>]*prose-link)/, 'no bare sign-in link in the report page text');
     const commons = read('resources/js/Pages/Civic/' + 'MatrixCommons.vue');
     assert.equal((commons.match(/<Link href="\/jurisdictions" class="prose-link">/g) || []).length, 2, 'both browse-the-world links opt in');
     assert.ok(!commons.includes('<Link href="/jurisdictions">'), 'no bare browse-the-world link remains');

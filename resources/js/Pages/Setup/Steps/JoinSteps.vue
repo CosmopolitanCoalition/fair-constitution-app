@@ -221,7 +221,7 @@ const box = 'bg-gov-surface border border-gov-border rounded-xl p-5'
                 <form v-if="chain && chain.operator" :class="box" @submit.prevent="connect">
                     <label class="block">
                         <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.other_address') }}</span>
-                        <input v-model="address" type="text" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://box.example.org" :class="input" />
+                        <input v-model="address" type="text" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" data-no-i18n placeholder="https://box.example.org" :class="input" />
                         <span class="block text-sm text-gov-fg-subtle mt-1">{{ t('c_setupjoin.reach_first') }}</span>
                     </label>
                     <button type="submit" class="mt-3" :class="primary" :disabled="busy || !address.trim()">{{ t('c_setupjoin.connect') }}</button>
@@ -386,7 +386,7 @@ const box = 'bg-gov-surface border border-gov-border rounded-xl p-5'
             <form :class="box" @submit.prevent="pick(typed)">
                 <label class="block">
                     <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.know_address') }}</span>
-                    <input v-model="typed" type="text" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://box.example.org" :class="input" />
+                    <input v-model="typed" type="text" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" data-no-i18n placeholder="https://box.example.org" :class="input" />
                 </label>
                 <button type="submit" class="mt-3" :class="primary" :disabled="busy || !typed.trim()">{{ t('c_setupjoin.use_address') }}</button>
             </form>

@@ -40,7 +40,7 @@ function remove() {
     call('DELETE', '/settings/voice-print', t('c_personal.pas_print_deleted'));
 }
 const refresh = () => call('GET', '/settings/voice-print/data', '');
-const when = v => { try { return localeFmt.dateTime ? localeFmt.dateTime(v) : new Date(v).toLocaleString(); } catch { return v; } };
+const when = v => { try { return localeFmt.dateTime(v); } catch { return v; } };
 const RULES = [
     ['lock', 'pas_print_rule_sealed'], ['box', 'pas_print_rule_node'], ['users', 'pas_print_rule_ask'],
     ['shield', 'pas_print_rule_never'], ['x', 'pas_print_rule_delete'],

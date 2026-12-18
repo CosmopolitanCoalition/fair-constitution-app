@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import * as Vue from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const stub = name => ({
     props: ['disabled', 'href', 'label', 'only', 'title', 'form', 'first', 'pages'],
@@ -12,7 +13,7 @@ const stub = name => ({
         return () => Vue.h(name === 'Link' ? 'a' : name === 'Btn' ? 'button' : 'section',
             { disabled: props.disabled, href: props.href, 'data-component': name,
                 'data-page-props': props.only?.join(','), 'aria-label': props.label },
-            [props.title, slots.default?.(), slots.control?.({ id: 'fixture' })]);
+            [props.title, slots.intro?.(), slots.actions?.(), slots.default?.(), slots.control?.({ id: 'fixture' })]);
     },
 });
 const node = () => ({ children: [] });
@@ -49,7 +50,7 @@ async function load(properties, inlineTemplate = false) {
                 post(url, options) { calls.push({ url, data: this.transformer ? this.transformer(this) : this, options }); },
                 reset() { Object.assign(this, initial); } }),
         };
-        else values = { default: stub(name.split('/').at(-1).replace('.vue', '')) };
+        else values = stubFor(name) ?? { default: stub(name.split('/').at(-1).replace('.vue', '')) };
         return new vm.SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context });
     });
     await mod.evaluate();
@@ -77,11 +78,12 @@ test('bill selection and draft survive pagination and submit the chosen off-page
 
 test('both pagers refresh every dependent directory link so alternating visits do not reuse stale other cursors', async () => {
     const { html } = await load(props(), true);
+    // CommitteeDetail.vue in the one frame (2cfe0c50): one bill pager above the report form, one report pager.
     const pagers = html.match(/data-component="HistoryPager"[^>]+/g);
-    assert.equal(pagers.length, 3);
+    assert.equal(pagers.length, 2);
     for (const pager of pagers) assert.match(pager, /data-page-props="bills,billPages,reports,reportPages,selectedReport,testimonyPages"/);
     assert.match(html, /aria-label="Committee bill pages"/); assert.match(html, /aria-label="Committee report pages"/);
-    assert.equal((html.match(/cursor-key="bills_cursor"/g) ?? []).length, 2);
+    assert.equal((html.match(/cursor-key="bills_cursor"/g) ?? []).length, 1);
     assert.equal((html.match(/cursor-key="reports_cursor"/g) ?? []).length, 1);
 });
 
@@ -94,13 +96,15 @@ test('an exact historical report keeps its body and bill link while closed-heari
     assert.match(html, /id="committee-report-detail"/); assert.match(html, /Full body &lt;script&gt;inert&lt;\/script&gt;/);
     assert.match(html, /href="\/bills\/bill-1\?meeting=selected-hearing&amp;jurisdiction=place"/);
     assert.match(html, /href="\/rooms\/committee\/selected-hearing"/);
-    assert.doesNotMatch(html, /data-component="FormCard"/); assert.match(html, /Audit entry 99/);
+    // The one frame names the record in plain words instead of the audit sequence number.
+    assert.doesNotMatch(html, /data-component="FormCard"/); assert.match(html, /This report is in the public record/);
 });
 
 test('empty lists still expose recovery pagination and do not remove the report form', async () => {
     const properties = props(); properties.bills = []; properties.reports = [];
     properties.billPages.previous = '/previous-bills'; properties.reportPages.previous = '/previous-reports';
     const { html } = await load(properties, true);
-    assert.match(html, /No bills on this page/); assert.match(html, /No reports on this page/);
+    // The one frame shows the empty lists as EmptyState titles (CommitteeDetail.vue, 2cfe0c50).
+    assert.match(html, /No bills before the committee/); assert.match(html, /No reports yet/);
     assert.match(html, /data-component="FormCard"/); assert.match(html, /Your chosen bill stays selected/);
 });

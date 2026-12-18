@@ -16,6 +16,8 @@ import SpacePages from '@/Components/Frame/SpacePages.vue';
 import { ROLE_LABELS } from '@/lib/roles.js';
 import { PAGES } from '@/registry/surfaces.js';
 import { SET_HOME_HREF } from '@/lib/spaces.js';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
     places: { type: Object, default: () => ({ current: null, chain: [] }) },
@@ -32,7 +34,7 @@ const officeCards = computed(() => props.offices.map((id) => ({
     label: ROLE_LABELS[id] ?? id,
     pages: PAGES.filter((p) => p.href && !p.href.startsWith('tour:') && Array.isArray(p.roles) && p.roles.includes(id)).slice(0, 6),
 })));
-const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const fmt = (iso) => (iso ? lf.date(iso, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 </script>
 
 <template>

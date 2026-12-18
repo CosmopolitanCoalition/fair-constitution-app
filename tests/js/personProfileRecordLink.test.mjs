@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import * as Vue from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 // W-0222 part 3: the Record tab carries an "open the full record" link.
 // The link is self only: the full record at /civic/record is the viewer's
@@ -33,8 +34,8 @@ function moduleFor(name, context) {
         });
         values = { Link: stub('Link'), router: { get() {}, post() {}, delete() {} }, useForm: form,
             usePage: () => ({ url: '/people?tab=record', props: { flash: {}, errors: {}, auth: { user: { id: 'u1' } } } }) };
-    } else if (name === 'vue-i18n') {
-        values = { useI18n: () => ({ t: key => key }) };
+    } else if (stubFor(name)) {
+        values = stubFor(name);
     } else if (name.endsWith('achievementTitle')) {
         values = { achievementTitle: () => '' };
     } else {

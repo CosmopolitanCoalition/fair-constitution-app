@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript, compileStyle } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 async function fixture(t, overrides = {}) {
     const priorDocument = globalThis.document;
@@ -28,10 +29,13 @@ async function fixture(t, overrides = {}) {
                 useForm: initial => Vue.reactive({ ...initial, processing: false, post(url) { posts.push(url); }, reset() {} }),
             });
             if (name.endsWith('/PageScaffold.vue') || name.endsWith('/LogRow.vue')) return load(name.slice(2));
+            // The page now sits in CivicPage (one frame): its #about slot is the Learn content.
+            if (name.endsWith('/CivicPage.vue')) return synthetic({ default: { setup: (_, { slots }) => () => Vue.h('section', [slots.intro?.(), slots.actions?.(),
+                slots.about ? Vue.h('aside', { 'data-learn': true }, slots.about()) : null, slots.default?.()]) } });
             if (name.endsWith('/LearnContent.vue')) return synthetic({ default: { setup: (_, { slots }) => () => Vue.h('aside', { 'data-learn': true }, slots.default?.()) } });
             if (name.endsWith('/Stat.vue')) return synthetic({ default: { props: ['label', 'value'], setup: props => () => Vue.h('div', `${props.label}: ${props.value}`) } });
             if (name.endsWith('/Btn.vue')) return synthetic({ default: { props: ['disabled'], setup: (props, { slots }) => () => Vue.h('button', { disabled: props.disabled }, slots.default?.()) } });
-            return synthetic({ default: plain });
+            return synthetic(stubFor(name) ?? { default: plain });
         });
         return mod;
     }
@@ -70,8 +74,8 @@ test('actual scaffold places teaching in Learn and keeps receipt links and metad
     const working = f.nodes().filter(el => el.tag === 'h2' && !f.text(learn).includes(f.text(el)));
     assert.ok(working.some(el => f.text(el) === 'Audit history'));
     assert.equal(f.nodes().filter(el => el.tag === 'h2' && f.text(el) === 'How the chain works').length, 1);
-    assert.match(f.text(), /Latest sequence: #128/); assert.match(f.text(), /Synthetic refusal/);
-    const receipt = f.nodes().find(el => el.tag === 'a');
+    assert.match(f.text(), /Latest sequence:? #128/); assert.match(f.text(), /Synthetic refusal/);
+    const receipt = f.nodes().find(el => el.tag === 'a' && String(el.props.href).includes('seq='));
     assert.equal(receipt.props.href, '/system/audit-chain?jurisdiction=fixture-place&seq=126');
     assert.doesNotMatch(f.text(), /Page \d|128 entries|Verify the full chain|Reconcile break/);
     assert.deepEqual(f.posts, []);

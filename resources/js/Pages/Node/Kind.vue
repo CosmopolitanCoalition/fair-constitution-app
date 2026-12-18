@@ -25,7 +25,7 @@ import { csrfFetch } from '@/lib/csrf';
 import { whenText } from '@/lib/boxPages.js';
 
 const props = defineProps({ state: Object });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const state = ref(props.state || {});
 const busy = ref(false), error = ref(''), notice = ref('');
 const mainPeer = ref('');
@@ -66,7 +66,7 @@ async function setVoice(value) {
     if (value === voice.value.choice) return;
     if (await call('/node/kind/voice', { choice: value })) notice.value = t('c_personal.sat_voice_saved');
 }
-const when = (v) => whenText(v, t('c_personal.sat_never'));
+const when = (v) => whenText(v, t('c_personal.sat_never'), locale.value);
 const waitingText = (n, limit) => (n > limit ? t('c_personal.sat_waiting_more', { n: limit }) : String(n));
 const storeName = (s) => (s === 'calendar' ? t('c_personal.sat_store_calendar') : t('c_personal.sat_store_tasks'));
 </script>

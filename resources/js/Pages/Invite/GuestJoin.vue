@@ -274,6 +274,6 @@ const needsAccount = computed(() => [
 .guest-page__check, .guest-page__row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .guest-page__list { margin: 0; padding-inline-start: 1.25rem; }
 .guest-page__h2 { font-size: var(--text-base, 1rem); margin: .5rem 0 0; }
-.guest-page__bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .75rem; border-radius: .5rem; background: var(--gov-surface-raised, #f3f4f6); border: 1px solid var(--gov-border); }
+.guest-page__bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .75rem; border-radius: .5rem; background: var(--gov-surface-raised); border: 1px solid var(--gov-border); }
 .guest-page__tag { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; border: 1px solid var(--gov-border); border-radius: .25rem; padding: 0 .3rem; }
 </style>

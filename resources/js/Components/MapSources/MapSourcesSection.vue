@@ -10,6 +10,8 @@ import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import Btn from '@/Components/Ui/Btn.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const { t } = useI18n();
 const state = ref(null);
@@ -93,7 +95,7 @@ async function stopBaseline() {
     await loadState();
 }
 
-const mb = n => Math.round((n || 0) / 1048576).toLocaleString();
+const mb = n => lf.number(Math.round((n || 0) / 1048576));
 const eta = s => (s >= 3600 ? t('c_mapserve.eta_hours', { h: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) }) : t('c_mapserve.eta_minutes', { m: Math.max(1, Math.round(s / 60)) }));
 // A stopped or failed load of the files here can start again, even after its first tables hold rows.
 const canResumeLoad = computed(() => canCopy.value && !baselineRunning.value && !!baseline.value?.resumable);
@@ -125,7 +127,7 @@ const tableRows = r => Object.entries(r.tables || {});
         <template v-if="state">
             <h4 id="msr-here">{{ t('c_personal.msr_step_here') }}</h4>
             <p><span :class="pill(here.state)">{{ t(`c_personal.msr_here_${here.state}`) }}</span></p>
-            <p v-if="here.places_estimate" class="muted">{{ t('c_personal.msr_here_places', { n: here.places_estimate.toLocaleString() }) }}</p>
+            <p v-if="here.places_estimate" class="muted">{{ t('c_personal.msr_here_places', { n: lf.number(here.places_estimate) }) }}</p>
             <p v-if="here.state === 'present'" class="muted">{{ here.accepted_at ? t('c_personal.msr_here_accepted') : t('c_personal.msr_here_not_accepted') }}</p>
             <p v-if="here.state === 'files'" class="muted">{{ t('c_personal.msr_here_files_next') }}</p>
 
@@ -141,7 +143,7 @@ const tableRows = r => Object.entries(r.tables || {});
                             <span>
                                 <strong>{{ n.name }}</strong>
                                 <span :class="pill(n.state)">{{ t(`c_personal.msr_node_${n.state}`) }}</span>
-                                <template v-if="n.places_estimate"><br><small class="muted">{{ t('c_personal.msr_here_places', { n: n.places_estimate.toLocaleString() }) }}</small></template>
+                                <template v-if="n.places_estimate"><br><small class="muted">{{ t('c_personal.msr_here_places', { n: lf.number(n.places_estimate) }) }}</small></template>
                             </span>
                             <Btn v-if="canCopyFrom(n)" :disabled="!!running || busy !== ''" @click="copyFrom(n)">
                                 {{ isResume(n) ? t('c_personal.msr_copy_resume') : t('c_personal.msr_copy') }}
@@ -165,7 +167,7 @@ const tableRows = r => Object.entries(r.tables || {});
                     <li v-for="[name, row] in tableRows(latest)" :key="name">
                         {{ t(`c_personal.msr_table_${name}`) }}:
                         <span class="muted">{{ t(`c_personal.msr_table_state_${row.status}`) }}</span>
-                        <small class="muted"> {{ row.total ? t('c_personal.msr_rows_of', { n: row.rows.toLocaleString(), total: row.total.toLocaleString() }) : t('c_personal.msr_rows', { n: row.rows.toLocaleString() }) }}</small>
+                        <small class="muted"> {{ row.total ? t('c_personal.msr_rows_of', { n: lf.number(row.rows), total: lf.number(row.total) }) : t('c_personal.msr_rows', { n: lf.number(row.rows) }) }}</small>
                     </li>
                 </ul>
                 <p v-if="latest.state === 'done'" class="muted">{{ t('c_personal.msr_done_next') }}</p>

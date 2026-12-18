@@ -10,11 +10,13 @@ import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import { parseTs } from '@/lib/workspaceApi';
 import { pageHref } from '@/registry/surfaces.js';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({ src: { type: String, required: true } });
 const { t } = useI18n();
 const view = ref(null), failed = ref(false);
-const when = v => (v ? parseTs(v).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
+const when = v => (v ? lf.dateTime(parseTs(v), { dateStyle: 'medium', timeStyle: 'short' }) : '');
 // The pages where a member adds to a calendar, a task list or the notes.
 const calendarHref = pageHref('workspace-calendar'), tasksHref = pageHref('workspace-tasks'), notesHref = pageHref('workspace-notes');
 

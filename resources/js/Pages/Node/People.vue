@@ -22,7 +22,7 @@ import { whenText } from '@/lib/boxPages.js';
 import GuestCallsOwnerPanel from '@/Components/Civic/Room/GuestCallsOwnerPanel.vue'; // lane guest (G8, G11): the guest seats of the box
 
 const props = defineProps({ people: { type: Array, default: () => [] }, total: Number, q: String, page: Number, more: Boolean, registration: String });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const search = ref(props.q || '');
 const busy = ref(false), error = ref(''), link = ref(null);
 const go = (page = 1) => router.get('/node/people', { q: search.value || undefined, page: page > 1 ? page : undefined }, { preserveState: true });
@@ -77,14 +77,14 @@ async function resetLink(person, clear) {
                         <span class="frame-row-s">{{ p.email }}</span>
                         <span class="frame-row-s">
                             <StateChip :state="statusOf(p.status)[0]">{{ t('c_boxpages.' + statusOf(p.status)[1]) }}</StateChip>
-                            {{ t('c_boxpages.pp_joined', { when: whenText(p.joined) }) }}
+                            {{ t('c_boxpages.pp_joined', { when: whenText(p.joined, '', locale) }) }}
                         </span>
                         <span class="frame-row-s">
                             <Icon :name="p.two_factor ? 'lock' : 'minus'" size="sm" /> {{ p.two_factor ? t('c_personal.people_2fa_on') : t('c_personal.people_2fa_off') }}
                             · {{ t('c_personal.people_passkeys', { n: p.passkeys }) }} · {{ t('c_personal.people_linked', { n: p.linked }) }}
                         </span>
                         <span class="frame-row-s">{{ t('c_personal.people_data') }}: {{ t('c_personal.people_secrets', { n: p.secrets }) }} · {{ t('c_personal.people_services', { n: p.services }) }}</span>
-                        <span class="frame-row-s">{{ t('c_personal.people_seen') }}: {{ whenText(p.last_seen, t('c_personal.people_never')) }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.people_seen') }}: {{ whenText(p.last_seen, t('c_personal.people_never'), locale) }}</span>
                     </span>
                     <span class="frame-row-end">
                         <Btn size="sm" variant="secondary" :disabled="busy" @click="resetLink(p, false)">{{ t('c_personal.people_reset') }}</Btn>

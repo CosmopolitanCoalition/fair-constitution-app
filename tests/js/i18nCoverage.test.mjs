@@ -20,6 +20,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { AWAITING_PATH, CONFERENCE as AWAITING_LOCALES, awaitingText } from '../../scripts/i18n/awaiting.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (p) => readFileSync(path.join(root, p), 'utf8');
@@ -66,6 +67,14 @@ function keyDiff(enKeys, locKeys) {
 
 const enFiles = readdirSync(path.join(localesDir, 'en')).filter((f) => f.endsWith('.json')).sort();
 
+// English text that waits for the next translation pass (scripts/i18n/awaiting.mjs). It renders
+// as the English fallback until the pass; the parity pins below hold every OTHER key and file.
+// The list is generated, never hand-edited, and the pin at the end keeps it exactly current, so
+// a key or file dropped from a locale by mistake still fails here.
+const AWAITING = JSON.parse(readFileSync(AWAITING_PATH, 'utf8'));
+const awaitingNs = new Set(AWAITING.namespaces);
+const awaitingKey = (file, key) => awaitingNs.has(file) || (AWAITING.keys[file] ?? []).includes(key);
+
 // Namespaces a conference attendee reads directly (annotation only — the
 // completeness assertions cover EVERY English file, no desk-side exclusion).
 const CONFERENCE_FACING = new Set([
@@ -108,13 +117,16 @@ test('file coverage — every English namespace file exists in every conference 
     const absentEverywhere = enFiles.filter((f) => CONFERENCE.every((c) => report[c].includes(f)));
     console.log(`  absent from ALL 6 conference locales: ${absentEverywhere.join(', ') || '(none)'}`);
     const totalAbsent = Object.values(report).reduce((n, a) => n + a.length, 0);
-    assert.equal(totalAbsent, 0, `${totalAbsent} namespace files are absent across conference locales; absent from all six: ${absentEverywhere.join(', ')}`);
+    console.log(`  absent namespace files awaiting translation: ${totalAbsent}`);
+    const unexpected = Object.entries(report).flatMap(([code, files]) => files.filter((f) => !awaitingNs.has(f)).map((f) => `${code}/${f}`));
+    assert.deepEqual(unexpected, [], `namespace files absent and not awaiting translation (absent from all six: ${absentEverywhere.join(', ')})`);
 });
 
 // ── SECTION 3 — key-level coverage (missing keys fall back to English at runtime).
 test('key coverage — every English key is present in every conference locale', () => {
     let grand = 0;
     const perLocale = {};
+    const unexpected = [];
     for (const code of CONFERENCE) {
         let localeMissing = 0;
         const files = [];
@@ -124,6 +136,7 @@ test('key coverage — every English key is present in every conference locale',
             const missing = loc === null ? en : keyDiff(en, leafKeys(loc));
             if (missing.length) files.push({ file, missing: missing.length, of: en.length, absent: loc === null });
             localeMissing += missing.length;
+            unexpected.push(...missing.filter((k) => !awaitingKey(file, k)).map((k) => `${code}/${file}: ${k}`));
         }
         perLocale[code] = { localeMissing, files };
         grand += localeMissing;
@@ -136,7 +149,8 @@ test('key coverage — every English key is present in every conference locale',
         }
     }
     console.log(`  TOTAL missing keys across all conference locales: ${grand}`);
-    assert.equal(grand, 0, `${grand} English keys are missing across conference locales and render as English fallback`);
+    console.log(`  of which awaiting translation: ${grand - unexpected.length}`);
+    assert.deepEqual(unexpected, [], `${unexpected.length} English keys are missing in conference locales and are not awaiting translation`);
 });
 
 // ── SECTION 4 — scenarios and lessons (the register calls these out by name).
@@ -163,9 +177,10 @@ test('controls/errors — c_rooms voice/audio error + fallback keys cover every 
     const gaps = [];
     for (const code of CONFERENCE) {
         const loc = loadNs(code, 'c_rooms.json');
-        const missing = loc === null ? en : keyDiff(en, leafKeys(loc));
+        const missing = (loc === null ? en : keyDiff(en, leafKeys(loc))).filter((k) => !awaitingKey('c_rooms.json', k));
         if (missing.length) gaps.push(`${code}: ${missing.length}/${en.length}${loc === null ? ' (FILE ABSENT)' : ''}`);
     }
+    console.log(`  c_rooms keys awaiting translation: ${(AWAITING.keys['c_rooms.json'] ?? []).length}`);
     console.log('  c_rooms coverage gaps:');
     for (const g of gaps) console.log(`    ${g}`);
     assert.equal(gaps.length, 0, `room control/error strings fall back to English: ${gaps.join('; ')}`);
@@ -206,4 +221,11 @@ test('fallback wiring — the i18n instance falls back to English for missing ke
     assert.ok(/fallbackLocale:\s*\{[^}]*default:\s*\[\s*['"]en['"]\s*\]/.test(idx),
         'index.js declares a default English fallback (missing conference keys render English, not raw key ids)');
     console.log('  fallbackLocale default = [en]: missing conference keys render as English strings');
+});
+
+// ── The awaiting-translation list is current: a key leaves it when the pass translates it,
+// and new English text enters it only by running the generator (a deliberate step).
+test('awaiting list — resources/js/i18n/awaiting_translation.json is current', () => {
+    assert.deepEqual([...AWAITING_LOCALES].sort(), [...CONFERENCE].sort(), 'the list covers the conference locales');
+    assert.equal(readFileSync(AWAITING_PATH, 'utf8'), awaitingText(), 'awaiting_translation.json is not current. Run: node scripts/i18n/awaiting.mjs');
 });

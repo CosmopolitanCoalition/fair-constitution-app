@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import * as Vue from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const component = (name) => ({
     props: ['disabled', 'href'],
@@ -28,7 +29,7 @@ async function render(can, processing = false) {
             router: { post() {} }, usePage: () => ({ props: {} }),
             useForm: initial => Vue.reactive({ ...initial, processing, errors: {}, post() {}, reset() {} }),
         };
-        else values = { default: component(name.split('/').at(-1).replace('.vue', '')) };
+        else values = stubFor(name) ?? { default: component(name.split('/').at(-1).replace('.vue', '')) };
         return new vm.SyntheticModule(Object.keys(values), function () {
             for (const [key, value] of Object.entries(values)) this.setExport(key, value);
         }, { context });

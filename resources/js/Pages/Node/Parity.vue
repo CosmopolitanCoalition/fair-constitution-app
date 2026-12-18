@@ -18,6 +18,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import RadioGroup from '@/Components/Ui/RadioGroup.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
     ready: Boolean, can_mark: Boolean, groups: Array, rows: Array, package: Array, export: String, today: String,
@@ -51,7 +53,7 @@ const linkText = r => (r.link.kind === 'none' ? t('c_personal.pty_link_none')
     : t(r.link.kind === 'page' ? 'c_personal.pty_link_page' : 'c_personal.pty_link_tool', { name: r.link.name || r.link.id }));
 const markText = r => (!r.mark ? t('c_personal.pty_mark_none')
     : t(r.mark.state === 'seen' ? 'c_personal.pty_mark_seen' : 'c_personal.pty_mark_not_seen'));
-const when = v => (v ? new Date(v).toLocaleString() : '');
+const when = v => (v ? lf.dateTime(v) : '');
 
 function open(r) {
     editing.value = r.id;

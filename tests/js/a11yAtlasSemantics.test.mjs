@@ -10,6 +10,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 function element(tag, text = '') {
     return Vue.markRaw({ tag, tagName: String(tag).toUpperCase(), text, children: [], parent: null, props: {}, listeners: {},
@@ -35,7 +36,7 @@ test('W-0234 Atlas domain cards use h3 headings and the nodes table has th scope
     await mod.link(name => {
         const values = name === 'vue' ? Vue
             : name === '@inertiajs/vue3' ? { router: { visit() {} } }
-            : { default: plain };
+            : stubFor(name) ?? { default: plain };
         return new vm.SyntheticModule(Object.keys(values), function () { for (const [k, v] of Object.entries(values)) this.setExport(k, v); }, { context });
     });
     await mod.evaluate();

@@ -10,6 +10,8 @@ import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
     copies: { type: Array, default: () => [] },
@@ -34,7 +36,7 @@ watch(() => props.boxes, list => { if (!list.some(b => b.link_id === importLink.
 
 const active = computed(() => props.copies.filter(c => c.health !== 'stopped' && c.health !== 'stopping'));
 const mineOnly = computed(() => active.value.filter(c => c.owner_type === 'person'));
-const when = v => (v ? new Date(v).toLocaleString() : '');
+const when = v => (v ? lf.dateTime(v) : '');
 
 async function post(path, body) {
     const r = await csrfFetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body || {}) });
