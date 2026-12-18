@@ -336,7 +336,7 @@ ol.steps { margin:var(--space-3) 0 0; padding-inline-start:1.4em; display:grid; 
 .hero-h { font-size:var(--text-3xl); font-weight:600; }
 
 /* Tap to begin */
-#tap { position:absolute; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-6); text-align:center;
+#tap { position:absolute; inset:0; grid-area:1 / 1 / -1 / -1; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-6); text-align:center;
   background:radial-gradient(60% 60% at 50% 40%, color-mix(in oklch, var(--gov-primary) 45%, var(--gov-bg)), var(--gov-bg)); cursor:pointer; }
 #tap[hidden] { display:none; }
 #tap .emblem { width:8rem; height:8rem; animation:breathe 5s ease-in-out infinite; }
