@@ -15,6 +15,7 @@
 import { computed } from 'vue';
 import {
     ArrowDown,
+    ArrowLeft,
     ArrowRight,
     ArrowUp,
     Award,
@@ -36,11 +37,13 @@ import {
     GraduationCap,
     GripVertical,
     Home,
+    KeyRound,
     Info,
     Landmark,
     Languages,
     ListChecks,
     Lock,
+    LogOut,
     Map,
     MapPin,
     Menu,
@@ -51,8 +54,10 @@ import {
     RefreshCw,
     Scale,
     Search,
+    Server,
     Shield,
     SlidersHorizontal,
+    Sparkles,
     TriangleAlert,
     User,
     Users,
@@ -109,6 +114,12 @@ const ICONS = {
     'list-checks': ListChecks,
     'flag': Flag,
     'play': Play,
+    /* Lane F1 (the one frame): the This box mark, the Accounts and keys button, the assistant, back and sign out. */
+    'box': Server,
+    'key': KeyRound,
+    'sparkles': Sparkles,
+    'arrow-left': ArrowLeft,
+    'log-out': LogOut,
 };
 
 /* Icons whose geometry encodes reading direction — flipped under [dir="rtl"]
@@ -117,6 +128,7 @@ const DIRECTIONAL = new Set([
     'chevron-right',
     'chevron-left',
     'arrow-right',
+    'arrow-left',
     'external-link',
     'book-open',
 ]);

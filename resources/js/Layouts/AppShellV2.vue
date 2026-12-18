@@ -14,6 +14,13 @@
  *   • bottom command bar — Menu (two-tier player nav) + Learn flyouts.
  *   • the shell menu (MenuNav, placement "shell"): the main pages, always in sight.
  *
+ * THE ONE FRAME (lane F1, design public/design/frame). One navigation of five spaces (Me,
+ * Household, Organizations, Community, This box) replaces the shell menu and the screen bar.
+ * The route-to-space map is lib/spaces.js. The header shows the space, the page and the person
+ * (name and initials), never a role: offices show in the Community space. The key button opens
+ * Accounts and keys (/keys). The notice slot shows one notice at a time. Learn and Demo sit in
+ * the header. A paired car screen keeps the lean car form with its own bar (MenuNav).
+ *
  * ONE SHELL, FIVE DEVICE MODES. The shell starts the device mode (lib/deviceMode.js), so
  * the root element of every page carries data-device. The mode sets the form of the shell
  * menu: a bar along the bottom on a phone, a rail down the side on a tablet and a desktop,
@@ -28,7 +35,6 @@ import { computed, onBeforeUnmount, onMounted, provide, useId, watch } from 'vue
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppFooter from '@/Components/Shell/AppFooter.vue';
-import JarvisBar from '@/Components/Jarvis/JarvisBar.vue';
 import JarvisOverlay from '@/Components/Jarvis/JarvisOverlay.vue';
 import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
 import OnScreenKeyboard from '@/Components/Display/OnScreenKeyboard.vue';
@@ -48,21 +54,29 @@ import DemoDisplayBanner from '@/Components/Shell/DemoDisplayBanner.vue';
 // resources/js/Components for the day it returns.
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import StatecraftLogo from '@/Components/Brand/StatecraftLogo.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import CmdBar from '@/Components/ShellV2/CmdBar.vue';
 import AssistantDrawer from '@/Components/Node/AssistantDrawer.vue';
 import MenuNav from '@/Components/ShellV2/MenuNav.vue';
 import TourBar from '@/Components/ShellV2/TourBar.vue';
+// Lane F1 (the one frame): the five spaces, the account notice, the kiosk parts and the device controls.
+import SpaceNav from '@/Components/Frame/SpaceNav.vue';
+import AccountNotice from '@/Components/Frame/AccountNotice.vue';
+import KioskHost from '@/Components/Frame/KioskHost.vue';
+import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
+import { spaceById, spaceHome, spaceOfUrl, pathOf } from '@/lib/spaces.js';
+import { useFrameNotices } from '@/lib/frameNotices.js';
+import { useAssistant } from '@/composables/useAssistant';
 // Setup flow S1.5 (W-0776): the 'Finish getting started' bar on every signed-in page.
 import FinishStartedBar from '@/Components/Setup/FinishStartedBar.vue';
 import { useCarVoice } from '@/Layouts/carVoice.js';
 import { isBarForm, menuForm } from '@/Layouts/shellMenu.js';
 import { pairedScreenTitle } from '@/Layouts/pairedScreen.js';
 import { startDeviceMode, useDeviceMode } from '@/lib/deviceMode.js';
-import { PLAYER_NAV, SITEMAP } from '@/registry/surfaces.js';
+import { PAGES, PLAYER_NAV, SITEMAP } from '@/registry/surfaces.js';
 import { startContinue } from '@/composables/useContinue';
 import { LOCALES, persistLocale, setLocale } from '@/i18n/index.js';
-import { highestRole } from '@/lib/roles.js';
 import BackToFirstStart from '@/Components/FirstStart/BackToFirstStart.vue';
 import { observePseudoDom, syncPseudoDom } from '@/lib/pseudoDom.js';
 
@@ -155,20 +169,45 @@ const appName = computed(() => instance.value.name || t('app.name'));
 /* A screen paired to this node names itself with the node: "Discovery, a screen of Voyager". */
 const headerName = computed(() => pairedScreenTitle(page.props.pairedScreen, appName.value, t) || appName.value);
 
-const initials = computed(() => {
-    const name = user.value?.display_name || user.value?.name || '';
-    return name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((w) => w[0].toUpperCase())
-        .join('');
-});
+/* The person in the header (lane F1): the name and the initials from the shared `frame` prop.
+   No role badge: a civic office shows in the Community space, under "Your offices". */
+const person = computed(() => page.props.frame?.person ?? (user.value ? { name: user.value.display_name || user.value.name, initials: '' } : null));
+const initials = computed(() => person.value?.initials || (person.value?.name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join(''));
 
-/* The role label on the user chip — v1 had it, V2 dropped it (a regression
-   against the spec: the mockup chip reads "Amara Okafor · voter"). Plain
-   label in the chrome; the R-xx code stays in the tooltip (V3 synthesis S4). */
-const role = computed(() => highestRole(roles.value));
+/* ----------------------------------------------------------------- spaces
+   The space of this page from the one owner file. An address outside the frame reads as Me. */
+const spaceId = computed(() => {
+    const id = spaceOfUrl(page.url ?? '/');
+    return id === 'none' ? 'me' : id;
+});
+const space = computed(() => spaceById(spaceId.value));
+/* The page title: the registry row whose address is the longest match, else the space. */
+const pageTitle = computed(() => {
+    const here = pathOf(page.url ?? '/');
+    let best = null;
+    for (const row of PAGES) {
+        if (!row.href || row.href.startsWith('tour:')) continue;
+        const href = pathOf(row.href);
+        const hit = here === href || (href !== '/' && here.startsWith(href + '/'));
+        if (hit && (!best || href.length > pathOf(best.href).length)) best = row;
+    }
+    if (best) return t(best.labelKey, best.label);
+    return space.value ? t(space.value.labelKey, space.value.label) : '';
+});
+const atSpaceHome = computed(() => pathOf(page.url ?? '/') === pathOf(spaceHome(spaceId.value)));
+function goBack() {
+    if (typeof window !== 'undefined' && window.history.length > 1) window.history.back();
+    else router.visit(spaceHome(spaceId.value));
+}
+
+/* The assistant button and the notices of the frame. */
+const { isOpen: assistantOpen, toggle: toggleAssistant, listening: assistantListening } = useAssistant();
+const { items: noticeItems, needs: noticeNeeds, refresh: refreshNotices } = useFrameNotices();
+watch(() => page.url, () => { if (user.value) refreshNotices(); });
+const unread = computed(() => noticeItems.value.filter((i) => !i.closed).length);
+function onBell(ev) {
+    if (ev.target.open) refreshNotices({ force: true });
+}
 
 /* ------------------------------------------------------------- navigation */
 const currentNavId = computed(() => {
@@ -293,6 +332,7 @@ onMounted(() => {
     lastY = window.scrollY || 0;
     stopPseudoDom = observePseudoDom(() => locale.value === 'en-XA');
     syncPseudoDom(locale.value === 'en-XA');
+    if (user.value) refreshNotices();
 });
 onBeforeUnmount(() => {
     document.removeEventListener('keydown', onKeydown);
@@ -304,31 +344,45 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="app-shell app-shell--v2"
-         :class="{ 'app-shell--flush': variant === 'flush', 'app-shell--bar': menuIsBar, 'app-shell--rail': !menuIsBar, 'app-shell--lean': lean }">
+         :class="{ 'app-shell--flush': variant === 'flush', 'app-shell--bar': menuIsBar, 'app-shell--rail': !menuIsBar, 'app-shell--lean': lean, 'app-shell--frame': !lean && !!user, ['app-shell--sp-' + spaceId]: !lean }">
         <a class="skip-link" href="#main">{{ t('app.skip') }}</a>
 
         <!-- Persistent polite live region (WCAG 4.1.3); written via useAnnounce(). -->
         <div id="cga-live" class="visually-hidden" role="status" aria-live="polite"></div>
 
-        <header v-if="!lean" class="app-header">
+        <header v-if="!lean" class="app-header frame-head">
             <div class="hdr-row">
-                <a class="wordmark" href="/workspace">
+                <button v-if="!atSpaceHome" type="button" class="frame-icon-btn frame-back" :aria-label="t('c_frame.back')" :title="t('c_frame.back')" @click="goBack">
+                    <Icon name="arrow-left" size="sm" />
+                </button>
+
+                <a class="wordmark" href="/workspace" :aria-label="headerName">
+                    <StatecraftLogo class="frame-logo" />
                     <span>{{ headerName }}</span>
                 </a>
 
+                <!-- Where the person is: the space and the page. -->
+                <div v-if="space" class="frame-crumb" :class="'sp-' + spaceId">
+                    <span class="frame-mk" aria-hidden="true"><Icon :name="space.icon" size="sm" /></span>
+                    <span class="frame-where">
+                        <span class="frame-space-name">{{ t(space.labelKey, space.label) }}</span>
+                        <span class="frame-page-name">{{ pageTitle }}</span>
+                    </span>
+                </div>
+
+                <!-- The place chain, in the Community space. -->
                 <JurisdictionSwitcher
-                    v-if="jurisdiction?.current"
+                    v-if="spaceId === 'community' && jurisdiction?.current"
                     :current="jurisdiction.current"
                     :chain="jurisdiction.chain ?? [jurisdiction.current]"
                     :cosmic-prefix="jurisdiction.cosmicPrefix ?? ''"
                     @switch="onSwitchJurisdiction"
                 />
-
                 <!-- The chain shows the VIEWED place; this is the way back to
                      the viewer's own place when they differ (design panel graft,
                      2026-09-10). -->
                 <Link
-                    v-if="homeAway"
+                    v-if="spaceId === 'community' && homeAway"
                     :href="`/jurisdictions/${homeAway.slug}`"
                     class="btn btn--ghost btn--sm"
                     :title="t('c_gap_shell_operator.app_shell_v2.back_home', { name: homeAway.name })"
@@ -339,68 +393,109 @@ onBeforeUnmount(() => {
 
                 <span class="header-spacer"></span>
 
-                <!-- Fleet 7 (W-0500): which box serves this page. It asks the node only when opened. -->
-                <WhichBox />
+                <div class="frame-tools">
+                    <!-- Learn and Demo. The menu is the space navigation. -->
+                    <CmdBar
+                        :menu="false"
+                        :roles="roles"
+                        :current-nav-id="currentNavId"
+                        :demo="demoOn"
+                        :impersonating="impersonatingUser"
+                        :real-user="realUser"
+                        :setup-incomplete="setupIncomplete"
+                    />
 
-                <label style="display: inline-flex; align-items: center; gap: var(--space-1)">
-                    <span class="visually-hidden">{{ t('header.language') }}</span>
-                    <Icon name="languages" size="sm" />
-                    <select
-                        class="select"
-                        style="inline-size: auto"
-                        :value="locale"
-                        @change="onLocaleChange"
-                    >
-                        <option v-for="l in LOCALES" :key="l.code" :value="l.code">{{ l.name }}</option>
-                        <!-- present only while the QA pseudo-locale is active (Demo
-                             flyout toggle), so the select never shows a blank value -->
-                        <option v-if="locale === 'en-XA'" value="en-XA" data-no-i18n>Pseudo (en-XA)</option>
-                    </select>
-                </label>
+                    <!-- Fleet 7 (W-0500): which box serves this page. It asks the node only when opened. -->
+                    <WhichBox v-if="spaceId === 'box'" />
 
-                <details v-if="user" class="popover">
-                    <summary :title="`${t('header.persona')} — ${role.id}`">
-                        <span class="role-badge">
-                            <span class="avatar" aria-hidden="true">{{ initials }}</span>
-                            <span>{{ user.display_name || user.name }}</span>
-                            <span class="citation">{{ role.label }}</span>
-                        </span>
-                    </summary>
-                    <div class="popover-panel">
-                        <span class="eyebrow">{{ user.display_name || user.name }}</span>
-                        <p class="citation" style="margin-block: var(--space-1) var(--space-2)">
-                            {{ user.email }}
-                        </p>
-                        <Btn
-                            as="a"
-                            href="/settings"
-                            variant="ghost"
-                            size="sm"
-                            style="inline-size: 100%; justify-content: flex-start"
-                            icon="sliders"
-                        >
-                            {{ t('c_gap_shell_operator.app_shell_v2.settings', 'Settings') }}
-                        </Btn>
-                        <Btn
-                            variant="ghost"
-                            size="sm"
-                            style="inline-size: 100%; justify-content: flex-start"
-                            icon="x"
-                            @click="logout"
-                        >
-                            {{ t('c_gap_shell_operator.app_shell_v2.log_out', 'Log out') }}
-                        </Btn>
-                    </div>
-                </details>
-                <span v-else class="cluster" style="gap: var(--space-2)">
-                    <!-- No guest badge (operator, 2026-08-04): "the fact that
-                         there's a login and register just makes its point on
-                         its own". The full banner still renders on document
-                         surfaces, where there is room to say more; on a flush
-                         tool surface these two buttons ARE the signal. -->
-                    <Btn as="a" href="/login" variant="ghost" size="sm">{{ t('c_gap_shell_operator.app_shell_v2.log_in', 'Log in') }}</Btn>
-                    <Btn as="a" href="/register" variant="primary" size="sm">{{ t('c_gap_shell_operator.app_shell_v2.register', 'Register') }}</Btn>
-                </span>
+                    <template v-if="user">
+                        <!-- The notifications: the latest from the notifier, and the accounts that need the person. -->
+                        <details class="popover frame-bell" @toggle="onBell">
+                            <summary class="frame-icon-btn" :aria-label="t('c_frame.bell')" :title="t('c_frame.bell')">
+                                <Icon name="bell" size="sm" />
+                                <span v-if="unread + noticeNeeds > 0" class="frame-dot">{{ unread + noticeNeeds }}</span>
+                            </summary>
+                            <div class="popover-panel frame-bell-panel">
+                                <p class="eyebrow">{{ t('c_frame.bell') }}</p>
+                                <Link v-if="noticeNeeds > 0" href="/keys" class="frame-bell-needs">
+                                    <Icon name="alert-triangle" size="sm" />
+                                    <span>{{ t('c_frame.bell_needs', { n: noticeNeeds }) }}</span>
+                                </Link>
+                                <ul v-if="noticeItems.length" class="frame-bell-list">
+                                    <li v-for="item in noticeItems" :key="item.id" :class="{ 'is-closed': item.closed }">
+                                        <span class="frame-bell-title">{{ item.title }}</span>
+                                        <span class="frame-bell-src">{{ item.source }}</span>
+                                    </li>
+                                </ul>
+                                <p v-else-if="noticeNeeds === 0" class="citation">{{ t('c_frame.bell_empty') }}</p>
+                                <Link href="/settings/notifier" class="btn btn--ghost btn--sm">{{ t('c_frame.bell_all') }}</Link>
+                            </div>
+                        </details>
+
+                        <!-- Accounts and keys: every outside account and key in one place. -->
+                        <Link href="/keys" class="frame-icon-btn" :aria-label="t('c_frame.pg_keys')" :title="t('c_frame.pg_keys')"
+                              :aria-current="pathOf(page.url ?? '/') === '/keys' ? 'page' : undefined">
+                            <Icon name="key" size="sm" />
+                        </Link>
+
+                        <!-- The assistant: opens the drawer on every page. -->
+                        <button type="button" class="frame-icon-btn frame-orb" :data-state="assistantListening ? 'listening' : null"
+                                :aria-pressed="assistantOpen" :aria-label="t('c_frame.assistant')" :title="t('c_frame.assistant')" @click="toggleAssistant">
+                            <span class="frame-ring" aria-hidden="true"></span>
+                            <Icon name="sparkles" size="sm" />
+                        </button>
+
+                        <!-- The person: name and initials. No role. -->
+                        <details class="popover frame-person-menu">
+                            <summary class="frame-person" :title="t('header.persona')">
+                                <span class="avatar" aria-hidden="true">{{ initials }}</span>
+                                <span class="frame-pname">{{ person?.name }}</span>
+                            </summary>
+                            <div class="popover-panel">
+                                <span class="eyebrow">{{ person?.name }}</span>
+                                <p v-if="user.email" class="citation" style="margin-block: var(--space-1) var(--space-2)">
+                                    {{ user.email }}
+                                </p>
+                                <label class="frame-lang">
+                                    <Icon name="languages" size="sm" />
+                                    <span>{{ t('header.language') }}</span>
+                                    <select class="select" :value="locale" @change="onLocaleChange">
+                                        <option v-for="l in LOCALES" :key="l.code" :value="l.code">{{ l.name }}</option>
+                                        <option v-if="locale === 'en-XA'" value="en-XA" data-no-i18n>Pseudo (en-XA)</option>
+                                    </select>
+                                </label>
+                                <DeviceControls v-if="page.props.kiosk" />
+                                <Btn as="a" href="/settings" variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="sliders">
+                                    {{ t('c_gap_shell_operator.app_shell_v2.settings', 'Settings') }}
+                                </Btn>
+                                <Btn as="a" href="/keys" variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="key">
+                                    {{ t('c_frame.pg_keys') }}
+                                </Btn>
+                                <Btn v-if="page.props.kiosk" as="a" href="/display" variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="users">
+                                    {{ t('c_personal.gst_switch') }}
+                                </Btn>
+                                <Btn variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="log-out" @click="logout">
+                                    {{ t('c_gap_shell_operator.app_shell_v2.log_out', 'Log out') }}
+                                </Btn>
+                            </div>
+                        </details>
+                    </template>
+                    <span v-else class="cluster" style="gap: var(--space-2)">
+                        <label style="display: inline-flex; align-items: center; gap: var(--space-1)">
+                            <span class="visually-hidden">{{ t('header.language') }}</span>
+                            <Icon name="languages" size="sm" />
+                            <select class="select" style="inline-size: auto" :value="locale" @change="onLocaleChange">
+                                <option v-for="l in LOCALES" :key="l.code" :value="l.code">{{ l.name }}</option>
+                                <option v-if="locale === 'en-XA'" value="en-XA" data-no-i18n>Pseudo (en-XA)</option>
+                            </select>
+                        </label>
+                        <!-- No guest badge (operator, 2026-08-04): "the fact that
+                             there's a login and register just makes its point on
+                             its own". -->
+                        <Btn as="a" href="/login" variant="ghost" size="sm">{{ t('c_gap_shell_operator.app_shell_v2.log_in', 'Log in') }}</Btn>
+                        <Btn as="a" href="/register" variant="primary" size="sm">{{ t('c_gap_shell_operator.app_shell_v2.register', 'Register') }}</Btn>
+                    </span>
+                </div>
             </div>
 
             <!-- the guided-tour strip rides the floating header (tour-as-a-mode) -->
@@ -409,29 +504,28 @@ onBeforeUnmount(() => {
 
         <main id="main" class="main-content" :class="mainClass">
             <template v-if="!lean">
-                <JarvisBar v-if="page.props.jarvis" />
                 <JarvisOverlay v-if="page.props.jarvis && !framed" />
+                <!-- The display parts of a shared screen. The old screen bar was a second menu; the frame has one. -->
+                <KioskHost v-if="page.props.jarvis" />
                 <!-- The display shell: alerts on a display, and the on-screen keyboard on a TV kiosk only. -->
                 <DisplayAlerts v-if="page.props.jarvis || page.props.auth?.user" />
                 <OnScreenKeyboard v-if="page.props.kiosk" />
                 <TvInputHost />
             </template>
             <Player />
-            <div v-if="!lean" class="shell-banners" style="flex-shrink: 0">
+            <!-- The notice slot: one notice at a time, the most urgent first (cga/frame.css). -->
+            <div v-if="!lean" class="shell-banners frame-notice-slot" style="flex-shrink: 0">
+                <EmergencyBanner :emergencies="activeEmergencies" />
                 <SchemaUpdateBanner />
                 <BackToFirstStart v-if="user" :url="page.url" />
+                <AccountNotice v-if="user" />
                 <FinishStartedBar v-if="user" :url="page.url" :person="String(user.id)" />
                 <DemoSessionBanner />
                 <SimulationBanner />
                 <DemoDisplayBanner />
-                <EmergencyBanner :emergencies="activeEmergencies" />
                 <!-- The guest notice is a full-width banner on document
-                     surfaces, but on a FLUSH tool surface it is pure cost: it
-                     eats the fold above a map that is meant to fill the screen,
-                     and the height it takes is height the tool does not get.
-                     Operator ruled it into the header there (rubric
-                     `guest-banner` = B) — see the badge beside Log in /
-                     Register. Same information, no vertical tax. -->
+                     surfaces, but on a FLUSH tool surface it is pure cost
+                     (rubric `guest-banner` = B). -->
                 <Banner v-if="!user && surface && variant !== 'flush'"
                         tone="info" :title="t('c_gap_shell_operator.app_shell_v2.guest_title', 'You’re viewing as a guest')">
                     {{ t('c_gap_shell_operator.app_shell_v2.guest_public', 'These proceedings are public record (Art. II §2).') }}
@@ -442,8 +536,6 @@ onBeforeUnmount(() => {
             <slot />
         </main>
 
-        <!-- B4 (2026-08-29): floating background-job monitor — self-hides
-             when the box carries no long-running workstreams. -->
         <!-- BackgroundJobsWidget hidden (operator ruling 2026-09-02); see the script note. -->
 
         <template v-if="!lean">
@@ -456,7 +548,7 @@ onBeforeUnmount(() => {
 
             <DockHost />
 
-            <!-- The assistant drawer: on every page, opened from the menu. -->
+            <!-- The assistant drawer: on every page, opened from the header. -->
             <AssistantDrawer />
         </template>
 
@@ -467,10 +559,11 @@ onBeforeUnmount(() => {
             <template v-else>{{ voiceReply }}</template>
         </p>
 
-        <!-- The shell menu and the command bar. In a bar mode they share one row along the
-             bottom. In a rail mode the menu is the rail and the command bar keeps its own bar. -->
+        <!-- The one navigation. The frame: the five spaces (a rail on a computer, a bar on a touch
+             screen, a row on a TV). A paired car screen: the lean car bar. -->
         <div class="shell-dock">
-            <MenuNav placement="shell" :roles="roles" :current-nav-id="currentNavId" :setup-incomplete="setupIncomplete">
+            <SpaceNav v-if="!lean && user" :current="spaceId" :setup-incomplete="setupIncomplete" />
+            <MenuNav placement="shell" v-else :omit-learn="!lean" :roles="roles" :current-nav-id="currentNavId" :setup-incomplete="setupIncomplete">
                 <a v-if="navOut" class="shell-menu-item" :href="navOut" :target="navIsWeb ? '_blank' : undefined" rel="noopener noreferrer">
                     <span class="shell-menu-glyph" aria-hidden="true">➤</span>
                     <span class="shell-menu-lbl">{{ t('c_personal.dvs_car_navigation') }}</span>
@@ -480,16 +573,6 @@ onBeforeUnmount(() => {
                     <span class="shell-menu-lbl">{{ voiceListening ? t('c_personal.dvs_car_voice_stop') : voiceSupported ? t('c_personal.dvs_car_voice') : t('c_personal.dvs_car_voice_type') }}</span>
                 </button>
             </MenuNav>
-
-            <CmdBar
-                v-if="!lean"
-                :roles="roles"
-                :current-nav-id="currentNavId"
-                :demo="demoOn"
-                :impersonating="impersonatingUser"
-                :real-user="realUser"
-                :setup-incomplete="setupIncomplete"
-            />
         </div>
     </div>
 </template>

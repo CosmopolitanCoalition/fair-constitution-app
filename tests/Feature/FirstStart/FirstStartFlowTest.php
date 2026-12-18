@@ -185,13 +185,12 @@ class FirstStartFlowTest extends TestCase
 
     public function test_the_end_opens_the_space_that_fits_the_answers(): void
     {
-        $this->assertSame('/workspace', FirstStart::homeFor(['uses' => ['uses' => ['household']]]), 'no space pages on this box: the present home');
-
-        Route::get('/spaces/household', fn () => 'home')->name('spaces.household');
-        Route::get('/spaces/organizations', fn () => 'orgs')->name('spaces.organizations');
-        Route::getRoutes()->refreshNameLookups();
+        // The space homes of the frame (Frame\SpacesController); the personal space is the present home.
+        $this->assertTrue(Route::has('spaces.household'));
         $this->assertSame('/spaces/household', FirstStart::homeFor(['uses' => ['uses' => ['assistant', 'household', 'org']]]));
         $this->assertSame('/spaces/organizations', FirstStart::homeFor(['uses' => ['uses' => ['business']]]));
+        $this->assertSame('/spaces/community', FirstStart::homeFor(['uses' => ['uses' => ['trade']]]));
         $this->assertSame('/workspace', FirstStart::homeFor(['uses' => ['uses' => ['assistant']]]));
+        $this->assertSame('/workspace', FirstStart::homeFor([]));
     }
 }

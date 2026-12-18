@@ -1,8 +1,11 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import { kitFilter } from '@/lib/nodeKits.js';
+import { SETTINGS_NAV, settingsByGroup } from '@/registry/surfaces.js';
 import AppearanceSettings from '@/Components/Settings/AppearanceSettings.vue';
 
 const props = defineProps({ person: Object, state: Object, is_owner: { type: Boolean, default: false } });
@@ -29,12 +32,57 @@ const tiles = computed(() => [
     ...(props.is_owner ? [{ href: '/setup/rehearsal', mark: '▷', title: t('c_personal.srh_title'), body: t('c_setupcard.tile_rehearse_body') }] : []),
     ...(operator.value ? [{ href: '/node/people', mark: '☰', title: t('c_personal.set_nav_people'), body: t('c_personal.set_tile_people') }] : []),
 ]);
+
+/* Lane F1 (the one frame): every setting in its group, with a search. "Box settings" opens this
+   page at the This box group (/settings?group=box). The owner-only items show to the owner only. */
+const page = usePage();
+const query = ref('');
+const groupParam = computed(() => new URLSearchParams(String(page.url || '').split('?')[1] || '').get('group'));
+const all = computed(() => kitFilter(SETTINGS_NAV.filter((item) => item.id !== 'home' && (!item.operator || operator.value)), page.props.nodeKits?.off_paths)
+    .map((item) => ({ ...item, text: t(item.labelKey), hint: t(item.hintKey) })));
+const shownGroups = computed(() => {
+    const q = query.value.trim().toLowerCase();
+    return settingsByGroup(all.value.filter((item) => !q || item.text.toLowerCase().includes(q) || item.hint.toLowerCase().includes(q)));
+});
+const hits = computed(() => shownGroups.value.reduce((n, g) => n + g.items.length, 0));
+onMounted(async () => {
+    if (!groupParam.value) return;
+    await nextTick();
+    document.getElementById('set-grp-' + groupParam.value)?.scrollIntoView({ block: 'start' });
+});
 </script>
 
 <template>
     <SettingsShell current="home" :title="t('c_personal.set_title')">
         <template #intro>{{ t('c_personal.set_intro') }}</template>
         <p class="muted">{{ t('c_personal.set_signed_in_as', { name: person.name, email: person.email }) }}</p>
+        <div class="frame-search">
+            <label class="visually-hidden" for="set-search">{{ t('c_frame.set_search') }}</label>
+            <Icon name="search" size="sm" />
+            <input id="set-search" v-model="query" class="input" type="search" :placeholder="t('c_frame.set_search_hint')" autocomplete="off" />
+        </div>
+        <p class="visually-hidden" aria-live="polite">{{ query ? t('c_frame.set_found', { n: hits }) : '' }}</p>
+        <div class="frame-grid settings-groups">
+            <section v-for="g in shownGroups" :id="'set-grp-' + g.id" :key="g.id" class="frame-card" :class="['sp-' + g.space, { 'is-target': g.id === groupParam }]" :aria-labelledby="'set-gh-' + g.id">
+                <div class="frame-card-head">
+                    <span class="frame-mk" aria-hidden="true"><Icon :name="g.icon" size="sm" /></span>
+                    <h2 :id="'set-gh-' + g.id">{{ t(g.labelKey, g.label) }}</h2>
+                </div>
+                <ul class="frame-list">
+                    <li v-for="item in g.items" :key="item.id">
+                        <Link :href="item.href" class="frame-row">
+                            <span class="frame-row-main"><span class="frame-row-t">{{ item.text }}</span><span class="frame-row-s">{{ item.hint }}</span></span>
+                            <span v-if="item.operator" class="frame-chip frame-chip--info">{{ t('c_frame.owner_only') }}</span>
+                            <Icon name="chevron-right" size="sm" />
+                        </Link>
+                    </li>
+                </ul>
+                <!-- Lane A0: Seeing and hearing (light or dark, contrast, colours, text size, screen) sits in Look and sound. -->
+                <template v-if="g.id === 'look'"><AppearanceSettings /></template>
+            </section>
+            <p v-if="!shownGroups.length" class="frame-empty">{{ t('c_frame.set_none') }}</p>
+        </div>
+        <h2 class="settings-tiles-title">{{ t('c_frame.set_state') }}</h2>
         <div class="settings-tiles">
             <Link v-for="tile in tiles" :key="tile.href" :href="tile.href" class="settings-tile">
                 <span class="settings-mark" aria-hidden="true">{{ tile.mark }}</span>
@@ -43,7 +91,5 @@ const tiles = computed(() => [
                 <p v-if="tile.pill"><span class="settings-pill" :class="{ 'settings-pill--ok': tile.ok }">{{ tile.pill }}</span></p>
             </Link>
         </div>
-        <!-- Lane A0: Seeing and hearing (light or dark, contrast, colours, text size, screen). -->
-        <AppearanceSettings />
     </SettingsShell>
 </template>
