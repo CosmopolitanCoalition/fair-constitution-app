@@ -36500,6 +36500,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17, later: the voice code with the answered-by line is on Discovery and its voice service restarted (active). Still open: a proof with the real microphone muted, and a spoken test by the operator in a quiet room."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17, night: two gaps of the two-box check are closed on main 3b2e32ac and on all four boxes. (1) A typed question on a helper box with no model goes to the main box over the signed relay (bench 65 of 65). Proven live: two questions typed on Vinculum were answered by the question program on Voyager, marked answered by main through the program. Only the typed text and the last 12 chat lines cross. (2) An item only received in a sync is no longer counted as changed here and is not sent back (new table own_sync_held, bench 41 of 41). Proven live: a task made on Voyager reached Vinculum by Vinculum's own scheduled run in under a minute, and the waiting count stayed 0. Still not built: sign-in of the main box's people on the helper, and media from the main box."
         }
       ]
     }
