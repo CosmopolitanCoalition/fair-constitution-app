@@ -65,7 +65,7 @@ const PAGE_ROWS = [
     { id: 'space-organizations', label: 'Organizations home', icon: 'building', href: '/spaces/organizations', area: 'spaces', labelKey: 'c_frame.pg_org_home_full' },
     { id: 'space-community', label: 'Community home', icon: 'landmark', href: '/spaces/community', area: 'spaces', labelKey: 'c_frame.pg_civ_home_full' },
     { id: 'space-box', label: 'Box home', icon: 'box', href: '/spaces/box', area: 'spaces', labelKey: 'c_frame.pg_box_home' },
-    { id: 'space-box-setup', label: 'Setup checklist', icon: 'list-checks', href: '/spaces/box/setup', area: 'spaces', labelKey: 'c_frame.pg_box_setup' },
+    { id: 'space-box-setup', label: 'Box setup', icon: 'list-checks', href: '/spaces/box/setup', area: 'spaces', labelKey: 'c_frame.pg_box_setup' },
     { id: 'accounts-keys', label: 'Accounts and keys', icon: 'key', href: '/keys', area: 'spaces', labelKey: 'c_frame.pg_keys' },
     /* ---- My workspace */
     { id: 'workspace-home', label: 'Home', icon: 'home', href: '/workspace', area: 'workspace' },

@@ -10126,7 +10126,7 @@
   "lrn_space_community_not": "You cannot vote or file here. Each election and each body has its own page.",
   "lrn_space_box_learn": "This page is the home of this box. It shows its setup, its storage, its people, the boxes linked to it and its parts.",
   "lrn_space_box_s1_do": "Open the setup checklist.",
-  "lrn_space_box_s1_detail": "The Setup checklist card says whether setup is done. Open it to see each stage.",
+  "lrn_space_box_s1_detail": "The Box setup card shows how many box setup steps are closed. Open it to see each stage.",
   "lrn_space_box_s2_do": "See the linked boxes.",
   "lrn_space_box_s2_detail": "Linked boxes lists the helper and family boxes linked to this one.",
   "lrn_space_box_not": "Only the owner of the box changes it. Every other person can read this page.",

@@ -244,7 +244,7 @@ test('structure: the call lives in a detached scope, the dock plays the audio, t
         assert.match(src, /<CallChatLayout/, page);
         assert.match(src, /chat-key=/, page + ' tells the call which chat belongs to it');
     }
-    for (const shell of ['Layouts/AppShellV2.vue']) assert.match(await read(shell), /<DockHost \/>/);
+    for (const shell of ['Layouts/AppShellV2.vue']) assert.match(await read(shell), /<DockHost( header-launch)? \/>/);
 });
 
 // ── Setup flow 19 (W-0784): a call guest with no account ────────────────────────────────────────

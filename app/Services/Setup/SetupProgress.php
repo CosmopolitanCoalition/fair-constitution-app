@@ -177,7 +177,7 @@ class SetupProgress
      * by stage, with its state. A later person sees own rows only: the step list filter for the
      * context hides the box steps, and a split step gives a later person its person half only.
      *
-     * @return array{stages: list<array>, continue: ?string, box_done: bool, person_done: bool}
+     * @return array{stages: list<array>, continue: ?string, box_done: bool, person_done: bool, progress: array{box: array, person: array}}
      */
     public function card(array $ctx, ?User $user): array
     {
@@ -253,7 +253,34 @@ class SetupProgress
             'continue' => $continue,
             'box_done' => $boxStates !== [] && self::allClosed($boxStates),
             'person_done' => $personStates !== [] && self::allClosed($personStates),
+            'progress' => ['box' => self::tally($boxStates), 'person' => self::tally($personStates)],
         ];
+    }
+
+    /**
+     * The one count of setup progress (lane F2). The box half and the person half of the steps,
+     * each as closed (done or skipped) over total. Every page that shows setup progress reads
+     * these two counts: the Finish setting up card, the This box home and the box setup page.
+     *
+     * @param  list<string>  $states
+     * @return array{closed: int, total: int, done: bool}
+     */
+    public static function tally(array $states): array
+    {
+        $closed = count(array_filter($states, fn ($s) => $s === 'done' || $s === 'skipped'));
+
+        return ['closed' => $closed, 'total' => count($states), 'done' => $states !== [] && $closed === count($states)];
+    }
+
+    /**
+     * The progress counts alone, for a page that shows them without the card. Never throws:
+     * when the steps cannot be read the counts are null.
+     *
+     * @return array{box: array{closed: int, total: int, done: bool}, person: array{closed: int, total: int, done: bool}}|null
+     */
+    public function progress(array $ctx, ?User $user): ?array
+    {
+        return rescue(fn () => $this->card($ctx, $user)['progress'], null, false);
     }
 
     /**

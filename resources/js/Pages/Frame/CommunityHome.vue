@@ -15,6 +15,7 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SpacePages from '@/Components/Frame/SpacePages.vue';
 import { ROLE_LABELS } from '@/lib/roles.js';
 import { PAGES } from '@/registry/surfaces.js';
+import { SET_HOME_HREF } from '@/lib/spaces.js';
 
 const props = defineProps({
     places: { type: Object, default: () => ({ current: null, chain: [] }) },
@@ -48,7 +49,7 @@ const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: '
                 </li>
             </ol>
             <EmptyState v-else icon="map-pin" :title="t('c_frame.civ_no_home')" :body="t('c_frame.civ_no_home_body')">
-                <Link href="/civic/residency" class="btn btn--primary btn--sm">{{ t('c_frame.civ_set_home') }}</Link>
+                <Link :href="SET_HOME_HREF" class="btn btn--primary btn--sm">{{ t('c_frame.civ_set_home') }}</Link>
             </EmptyState>
         </FrameCard>
 

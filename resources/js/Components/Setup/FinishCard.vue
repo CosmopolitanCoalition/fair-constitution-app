@@ -82,7 +82,14 @@ const progressOf = (steps) => {
     const closedCount = (steps ?? []).filter((step) => closed(step.state)).length;
     return { closed: closedCount, total, pct: total ? Math.round((closedCount / total) * 100) : 0 };
 };
-const overall = computed(() => progressOf(stages.value.flatMap((stage) => stage.steps ?? [])));
+/* Lane F2: the box half and the person half, each named once, from the server count (answer.progress). */
+const halves = computed(() => {
+    const p = answer.value?.progress ?? {};
+    const out = [];
+    if (p.box?.total) out.push({ key: 'box', name: t('c_frame.pg_box_setup'), ...p.box });
+    if (p.person?.total) out.push({ key: 'person', name: t('c_frame.setup_you_name'), ...p.person });
+    return out;
+});
 /* The next stage: the first that is not done. Its fold of steps is open. */
 const nextStage = computed(() => stages.value.find((stage) => stage.state !== 'done')?.id ?? null);
 const STATE_TONE = { done: 'ok', running: 'info', parked: 'warn', skipped: 'muted', not_started: 'muted' };
@@ -110,12 +117,15 @@ async function mark(step, state) {
         <CheckInDaysRow />
         <WalletDaysRow />
         <DownloadsCard v-if="showsDownloads" quiet />
-        <div class="finish-progress">
-            <div class="frame-bar" :class="{ 'frame-bar--ok': overall.pct === 100 }" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-                 :aria-valuenow="overall.pct" :aria-label="t('c_setupcard.card_progress', { done: overall.closed, total: overall.total })">
-                <span :style="{ inlineSize: overall.pct + '%' }"></span>
+        <!-- Lane F2: the one count of setup progress (SetupProgress::tally), the box half and the person half.
+             The This box home shows the same box count, so the two never disagree. -->
+        <div v-for="half in halves" :key="half.key" class="finish-progress" :data-half="half.key">
+            <span class="finish-progress-name">{{ half.name }}</span>
+            <div class="frame-bar" :class="{ 'frame-bar--ok': half.done }" role="progressbar" aria-valuemin="0" :aria-valuemax="half.total"
+                 :aria-valuenow="half.closed" :aria-label="half.name + ': ' + t('c_frame.setup_count', { done: half.closed, total: half.total })">
+                <span :style="{ inlineSize: (half.total ? Math.round((half.closed / half.total) * 100) : 0) + '%' }"></span>
             </div>
-            <span class="finish-progress-text">{{ t('c_setupcard.card_progress', { done: overall.closed, total: overall.total }) }}</span>
+            <span class="finish-progress-text">{{ t('c_frame.setup_count', { done: half.closed, total: half.total }) }}</span>
         </div>
         <ol class="finish-stages fc-stages" :aria-label="t('c_setupcard.card_stages')">
             <li v-for="stage in stages" :key="stage.id" class="finish-stage fc-stage-card" :class="{ 'is-now': stage.id === nextStage }" :data-stage="stage.id" :data-state="stage.state">
@@ -154,6 +164,7 @@ async function mark(step, state) {
 .finish-card { display: grid; gap: 0.75rem; }
 .finish-progress { display: flex; align-items: center; gap: 0.75rem; }
 .finish-progress .frame-bar { flex: 1; }
+.finish-progress-name { font-weight: 600; min-inline-size: 6rem; }
 .finish-progress-text { font-size: var(--text-sm); color: var(--gov-fg-muted); white-space: nowrap; }
 .finish-steps { display: grid; gap: 0.35rem; margin: 0.35rem 0 0; padding-inline-start: 0; list-style: none; }
 .finish-steps li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }

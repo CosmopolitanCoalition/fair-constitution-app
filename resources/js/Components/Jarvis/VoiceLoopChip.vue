@@ -21,7 +21,7 @@ const line = computed(() => view.value.key === 'waiting' ? t('c_personal.vlp_sta
 </template>
 
 <style scoped>
-.vlp { position: fixed; z-index: 89; inset-inline-start: 1.5rem; bottom: 1.5rem; max-width: min(34rem, 80vw); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+.vlp { position: fixed; z-index: 89; inset-inline-start: calc(var(--shell-rail-w, 0rem) + 1.5rem); bottom: calc(var(--frame-foot-h, 0rem) + 1.5rem); max-width: min(34rem, 80vw); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
     padding: 0.5rem 0.9rem; border-radius: 1rem; border: 1px solid var(--gov-border-strong, currentColor); background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); font-size: 1.05rem; }
 .dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid currentColor; flex: none; }
 .vlp.open .dot { background: var(--gov-primary, Highlight); border-color: var(--gov-primary, Highlight); }
