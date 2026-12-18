@@ -25,7 +25,7 @@ import { useI18n } from 'vue-i18n'
 import { csrfFetch } from '@/lib/csrf'
 import { choiceTabIndex, onChoiceKey } from './choiceKeys.js'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const props = defineProps({
     base: { type: String, default: '/first-start/start-point' },
@@ -63,7 +63,7 @@ const percent = computed(() => {
 function when(iso) {
     if (!iso) return t('c_firststart.restore_no_date')
     const d = new Date(iso)
-    return Number.isNaN(d.getTime()) ? iso : d.toLocaleString()
+    return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(locale.value)
 }
 
 function size(bytes) {
