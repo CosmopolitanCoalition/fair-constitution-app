@@ -13,9 +13,9 @@
                 {{ scale.mode === 'eager'
                     ? t('c_jurisdictions.index.mode_help_eager', 'The full-scale build runs on its own; these controls are for reruns and spot work.')
                     : scale.mode === 'population'
-                        ? t('c_jurisdictions.index.mode_help_population', 'Places boot automatically as verified residents cross their threshold — or activate them here ahead of demand.')
+                        ? t('c_jurisdictions.index.mode_help_population', 'Places boot automatically as verified residents cross their threshold, or activate them here ahead of demand.')
                         : scale?.is_sandbox
-                        ? t('c_jurisdictions.index.mode_help_sandbox', 'Nothing is automatic: Activate rows here (or + children), draw maps — and Simulate populates an activated jurisdiction with simulated residents, orgs, and bills.')
+                        ? t('c_jurisdictions.index.mode_help_sandbox', 'Nothing is automatic: Activate rows here (or + children), draw maps, and Simulate populates an activated jurisdiction with simulated residents, orgs, and bills.')
                         : t('c_jurisdictions.index.mode_help_manual', 'Nothing is automatic: Activate rows here (or + children), draw maps, build institutions through their forms.') }}
             </p>
             <div class="civ-actions frame-card-foot">
@@ -33,7 +33,7 @@
                     {{ healBusy ? t('c_jurisdictions.index.booting_left', { n: localeFmt.number(halfCount) }) : t('c_jurisdictions.index.finish_activation_n', { n: localeFmt.number(halfCount) }) }}
                 </button>
                 <button type="button" class="btn btn--primary btn--sm" :disabled="allBusy" @click="activateAll">
-                    {{ allBusy ? t('c_jurisdictions.index.starting', 'Starting…') : t('c_jurisdictions.index.activate_all', 'Activate All — planet-wide build') }}
+                    {{ allBusy ? t('c_jurisdictions.index.starting', 'Starting…') : t('c_jurisdictions.index.activate_all', 'Activate All: planet-wide build') }}
                 </button>
             </div>
             <p v-for="m in [setupMsg, healMsg, bulkMsg, allMsg].filter(Boolean)" :key="m" class="civ-note" role="status">{{ m }}</p>
@@ -88,7 +88,7 @@
                         <CivicChip v-else-if="j.legislature_id" tone="warn" icon="alert-triangle">{{ t('c_civic_frame.ji_half') }}</CivicChip>
                         <CivicChip v-else tone="muted" icon="minus">{{ t('c_civic_frame.ji_inactive') }}</CivicChip>
                         <template v-if="j.legislature_id">
-                            <button v-if="isOperator && !j.has_board" type="button" class="btn btn--secondary btn--sm" :disabled="!!busy[j.id]" :title="t('c_jurisdictions.index.finish_row_title', 'Seats exist but this place never finished activation — no election board, so district plans cannot be accepted')" @click="activateRow(j)">
+                            <button v-if="isOperator && !j.has_board" type="button" class="btn btn--secondary btn--sm" :disabled="!!busy[j.id]" :title="t('c_jurisdictions.index.finish_row_title', 'Seats exist but this place never finished activation: no election board, so district plans cannot be accepted')" @click="activateRow(j)">
                                 {{ busy[j.id] ? t('c_jurisdictions.index.booting', 'Booting…') : t('c_jurisdictions.index.finish_activation', 'Finish activation') }}
                             </button>
                             <a :href="`/legislatures/${j.slug}/districts`" class="btn btn--ghost btn--sm">{{ t('c_civic_frame.ji_districts') }}</a>
@@ -226,7 +226,7 @@ async function activateRow(j) {
         j.legislature_id = data.legislature_id   // in-place swap → Districts link
         j.has_board = !!data.has_board           // clears "Finish activation"
         if (!data.has_board) {
-            rowErr.value = { ...rowErr.value, [j.id]: t('c_jurisdictions.index.board_not_constitute', 'activated, but the election board did not constitute — check the logs') }
+            rowErr.value = { ...rowErr.value, [j.id]: t('c_jurisdictions.index.board_not_constitute', 'activated, but the election board did not constitute. Check the logs') }
         }
     } catch (e) {
         rowErr.value = { ...rowErr.value, [j.id]: String(e?.message || e) }
@@ -470,7 +470,7 @@ async function finishActivations() {
             return
         }
         if (!data.queued) {
-            healMsg.value = t('c_jurisdictions.index.nothing_to_finish', 'Nothing to finish — every activated place has its board.')
+            healMsg.value = t('c_jurisdictions.index.nothing_to_finish', 'Nothing to finish. Every activated place has its board.')
             healBusy.value = false
             return
         }

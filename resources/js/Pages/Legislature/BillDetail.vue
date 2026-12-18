@@ -146,12 +146,12 @@ function chairReferToFloor() {
             <CivicSteps :steps="billSteps" :current="bill.status" :finished="bill.status === 'enacted'" :stopped="billStopped" :label="t('c_civic_frame.bill_steps_label')" />
             <p v-if="bill.status === 'failed'" class="frame-card-foot"><CivicChip tone="bad" icon="x">{{ t('c_civic_frame.bill_failed_note') }}</CivicChip></p>
             <dl class="civ-facts frame-card-foot">
-                <dt>{{ t('c_bill.bill_detail.scale_eyebrow', 'Scale — jurisdictions bound') }}</dt>
+                <dt>{{ t('c_bill.bill_detail.scale_eyebrow', 'Scale: jurisdictions bound') }}</dt>
                 <dd>
                     <span v-if="bill.scale.length" class="bd-tags"><span v-for="entry in bill.scale" :key="entry.id" class="frame-chip frame-chip--muted">{{ entry.name }}</span></span>
                     <template v-else>{{ t('c_bill.bill_detail.own_jurisdiction', 'own jurisdiction') }}</template>
                 </dd>
-                <dt>{{ t('c_bill.bill_detail.scope_eyebrow', 'Scope — judiciary') }}</dt>
+                <dt>{{ t('c_bill.bill_detail.scope_eyebrow', 'Scope: judiciary') }}</dt>
                 <dd>{{ bill.scope.label }}</dd>
             </dl>
             <p class="civ-note">{{ t('c_civic_frame.bill_fixed') }}</p>
@@ -196,7 +196,7 @@ function chairReferToFloor() {
                         <span class="civ-note">{{ t('c_civic_frame.bill_to_floor_note') }}</span>
                     </div>
                 </template>
-                <p v-else class="civ-note">{{ t('c_bill.bill_detail.no_committee_vote', 'No committee vote — direct-to-floor bills skip this stage by adopted motion.') }}</p>
+                <p v-else class="civ-note">{{ t('c_bill.bill_detail.no_committee_vote', 'No committee vote. Direct-to-floor bills skip this stage by adopted motion.') }}</p>
             </FrameCard>
 
             <FrameCard :title="t('c_bill.bill_detail.floor_vote', 'Floor vote')">
@@ -237,7 +237,7 @@ function chairReferToFloor() {
                         <div v-if="referForm.mode === 'committee'" class="field">
                             <label class="field-label" for="refer-committee">{{ t('c_bill.bill_detail.committee_label', 'Committee') }}</label>
                             <select id="refer-committee" v-model="referForm.committee_id" class="select">
-                                <option value="">{{ t('c_bill.bill_detail.opt_pick', '— pick —') }}</option>
+                                <option value="">{{ t('c_bill.bill_detail.opt_pick', 'Pick one') }}</option>
                                 <option v-for="committee in committees" :key="committee.id" :value="committee.id">{{ committee.name }}</option>
                             </select>
                         </div>
@@ -252,7 +252,7 @@ function chairReferToFloor() {
         </div>
 
         <!-- ================================ constituent consents ======== -->
-        <FrameCard v-if="constituentProcess" :title="t('c_bill.bill_detail.constituent_title', 'Constituent jurisdictions — dual supermajority')">
+        <FrameCard v-if="constituentProcess" :title="t('c_bill.bill_detail.constituent_title', 'Constituent jurisdictions: dual supermajority')">
             <ConstituentConsentPanel
                 :legislature-vote="floorVote?.tally ?? null"
                 :legislature-label="legislature.name"

@@ -110,7 +110,7 @@ const st = (code) => tradeState(code, t);
 
 <template>
     <div class="frame-page">
-        <SpaceHead space="organizations" :title="t('c_economy.market.title', 'Market & work')" :intro="t('c_economy.market.intro', 'Things and services for sale, work on offer, and neighbours asking for help — one board, open to everyone who lives here.')" />
+        <SpaceHead space="organizations" :title="t('c_economy.market.title', 'Market & work')" :intro="t('c_economy.market.intro', 'Things and services for sale, work on offer, and neighbours asking for help: one board, open to everyone who lives here.')" />
         <TradeTabs active="market" />
 
         <EmptyState v-if="!currency" icon="info" :title="t('c_economy.market.no_currency_title', 'No currency yet')" :body="t('c_economy.market.no_currency_body', 'Nothing can be priced until this world\'s root legislature defines a currency.')" />
@@ -133,7 +133,7 @@ const st = (code) => tradeState(code, t);
                 <Field :label="t('c_economy.market.thing_or_service_label', 'A thing or a service')" :error="offer.errors.kind" required>
                     <template #control="{ id }">
                         <select :id="id" v-model="offer.kind" class="select">
-                            <option value="service">{{ t('c_economy.market.opt_service', 'A service — my time or work') }}</option>
+                            <option value="service">{{ t('c_economy.market.opt_service', 'A service: my time or work') }}</option>
                             <option value="good">{{ t('c_economy.market.opt_good', 'A thing I hold') }}</option>
                         </select>
                     </template>

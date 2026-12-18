@@ -197,7 +197,7 @@ const lifecycleLabel = computed(
         </ul>
 
         <p class="mt-3 text-xs text-slate-500">
-            {{ t('c_civic_components.sync_progress.leave_note', 'You can leave this page — the sync runs in the background and resumes if interrupted.') }}
+            {{ t('c_civic_components.sync_progress.leave_note', 'You can leave this page. The sync runs in the background and resumes if interrupted.') }}
         </p>
     </div>
 </template>

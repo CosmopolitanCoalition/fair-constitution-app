@@ -5,7 +5,7 @@
     },
     "header": {
         "search": "Search",
-        "searchHint": "Global search (mockup — not functional)",
+        "searchHint": "Global search (mockup, not functional)",
         "notifications": "Notifications",
         "language": "Language",
         "jurisdiction": "Jurisdiction context",
@@ -94,7 +94,7 @@
         "accessibility": "Accessibility"
     },
     "demo": {
-        "label": "Mockup controls — demo only, not part of the application",
+        "label": "Mockup controls: demo only, not part of the application",
         "persona": "Persona",
         "role": "Role",
         "jurisdiction": "Jurisdiction",

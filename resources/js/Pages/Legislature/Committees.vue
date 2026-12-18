@@ -348,7 +348,7 @@ function launchChairBallot(committee) {
                         </ul>
                         <p class="civ-note frame-card-foot">{{ t('c_civic_leg.cm_contested_note') }}</p>
                     </template>
-                    <p v-else class="civ-note frame-card-foot">{{ t('c_legislature_pages.committees.no_contested', 'No contested seats — every placement honored a preference without a tie-break.') }}</p>
+                    <p v-else class="civ-note frame-card-foot">{{ t('c_legislature_pages.committees.no_contested', 'No contested seats. Every placement honored a preference without a tie-break.') }}</p>
                 </template>
             </FrameCard>
         </div>

@@ -84,7 +84,7 @@ function runBadge(p) {
 
         <template v-else>
             <p class="scen-note scen-dim">
-                {{ t('c_shell_components.dev_scenario_presets.intro', 'Each button queues the real demo seeder — the same command a terminal runs, one at a time. The seeder\'s own output streams below.') }}
+                {{ t('c_shell_components.dev_scenario_presets.intro', 'Each button queues the real demo seeder: the same command a terminal runs, one at a time. The seeder\'s own output streams below.') }}
             </p>
 
             <p class="scen-status" aria-live="polite">{{ error }}</p>
@@ -125,7 +125,7 @@ function runBadge(p) {
                 <summary>{{ t('c_shell_components.dev_scenario_presets.unbacked_summary', { count: Object.keys(state.unbacked).length }) }}</summary>
                 <ul class="scen-unbacked-list">
                     <li v-for="(why, flag) in state.unbacked" :key="flag" class="scen-dim scen-note">
-                        <code>{{ flag }}</code> — {{ why }}
+                        <code>{{ flag }}</code>: {{ why }}
                     </li>
                 </ul>
             </details>

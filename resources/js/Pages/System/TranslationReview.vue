@@ -130,8 +130,7 @@ function submit(item, verdict) {
             </span>
             <br />
             {{ t('c_system.translation_review.intro_a', 'The machine writes the first round. You correct it. Enough verifications move a string to') }}
-            <strong>{{ t('c_system.translation_review.community_verified', 'community-verified') }}</strong>
-            {{ t('c_system.translation_review.intro_b', '— {quorum} readers, not one, so no single person\'s reading settles what the constitution says in this language.', { named: { quorum } }) }}
+            <strong>{{ t('c_system.translation_review.community_verified', 'community-verified') }}</strong>{{ t('c_system.translation_review.intro_b', ': {quorum} readers, not one, so no single person\'s reading settles what the constitution says in this language.', { named: { quorum } }) }}
         </template>
 
         <!-- who may verify, and why it is not a privilege -->
@@ -139,11 +138,11 @@ function submit(item, verdict) {
             <Icon name="users" size="sm" />
             <div v-if="canVerify">
                 <strong>{{ t('c_system.translation_review.can_verify_strong', 'You can verify {name}.', { named: { name: language.name } }) }}</strong>
-                {{ t('c_system.translation_review.can_verify_body', 'Verification is gated to the people who actually read a language — not a central team, and not machine translation grading itself.') }}
+                {{ t('c_system.translation_review.can_verify_body', 'Verification is gated to the people who actually read a language, not a central team, and not machine translation grading itself.') }}
             </div>
             <div v-else>
                 <strong>{{ t('c_system.translation_review.reading_strong', 'You are reading this queue, not ruling on it.') }}</strong>
-                {{ t('c_system.translation_review.reading_body', 'Verification is gated to the people who read {name} — someone who cannot read a language cannot usefully confirm it. This takes nothing from you: name {name} among your languages on your record and you can start immediately.', { named: { name: language.name } }) }}
+                {{ t('c_system.translation_review.reading_body', 'Verification is gated to the people who read {name}. Someone who cannot read a language cannot usefully confirm it. This takes nothing from you: name {name} among your languages on your record and you can start immediately.', { named: { name: language.name } }) }}
             </div>
         </div>
 
@@ -154,7 +153,7 @@ function submit(item, verdict) {
         <Card :title="t('c_system.translation_review.by_content_type', 'By content type')" :eyebrow="t('c_system.translation_review.six_kinds_eyebrow', 'six kinds of content')">
             <p class="gloss">
                 {{ t('c_system.translation_review.pick_a', 'Pick a content type to review it. Interface and page copy cover the screens; audio and captions cover the guide videos.') }}
-                <strong>{{ row.overall }}%</strong> {{ t('c_system.translation_review.pick_b', 'overall is the mean of all six — the empty ones count, which is the point of splitting them.') }}
+                <strong>{{ row.overall }}%</strong> {{ t('c_system.translation_review.pick_b', 'overall is the mean of all six. The empty ones count, which is the point of splitting them.') }}
             </p>
             <div class="lesson-list">
                 <component
@@ -179,7 +178,7 @@ function submit(item, verdict) {
                 </component>
             </div>
             <p v-for="m in modalities.filter((x) => !x.measurable)" :key="`why-${m.id}`" class="citation">
-                <strong>{{ m.label }}</strong> — {{ m.why }}
+                <strong>{{ m.label }}</strong>: {{ m.why }}
             </p>
         </Card>
 
@@ -187,10 +186,10 @@ function submit(item, verdict) {
              Above the strings, because they constrain the strings. Verified
              the same way and by the same quorum — settling a term is the same
              act as settling a string, and carries more weight. -->
-        <Card :title="t('c_system.translation_review.terms_title', 'Constitutional terms — {settled} of {total} settled', { named: { settled: settledTerms, total: terms.length } })">
+        <Card :title="t('c_system.translation_review.terms_title', 'Constitutional terms: {settled} of {total} settled', { named: { settled: settledTerms, total: terms.length } })">
             <p class="gloss">
                 {{ t('c_system.translation_review.terms_gloss_a', 'These words carry legal weight and must read the same everywhere. Settle them first: every string containing one inherits the choice, and re-wording one later unsettles every verdict that was given against the old wording.') }}
-                <strong>{{ t('c_system.translation_review.terms_settled_means', 'Settled means {quorum} readers agreed', { named: { quorum } }) }}</strong> {{ t('c_system.translation_review.terms_gloss_b', '— a rendering a machine proposed is a draft here too.') }}
+                <strong>{{ t('c_system.translation_review.terms_settled_means', 'Settled means {quorum} readers agreed', { named: { quorum } }) }}</strong>{{ t('c_system.translation_review.terms_gloss_b', '. A rendering a machine proposed is a draft here too.') }}
             </p>
             <DataTable
                 :columns="termColumns"
@@ -237,7 +236,7 @@ function submit(item, verdict) {
              English source and machine draft side by side, always. -->
         <Card>
             <template #title>
-                <h2>{{ t('c_system.translation_review.review_queue', 'Review queue — {label}', { named: { label: current.label ?? modality } }) }}</h2>
+                <h2>{{ t('c_system.translation_review.review_queue', 'Review queue: {label}', { named: { label: current.label ?? modality } }) }}</h2>
                 <StatusBadge tone="info">
                     {{ t('c_system.translation_review.reviewing', 'You are reviewing {name}', { named: { name: language.name } }) }}
                 </StatusBadge>
@@ -247,7 +246,7 @@ function submit(item, verdict) {
                 {{ t('c_system.translation_review.queue_gloss_a', 'Each string shows the English source and the machine\'s first draft. Accept a good one, or suggest a better wording. Enough verifications move it to') }}
                 <strong>{{ t('c_system.translation_review.community_verified', 'community-verified') }}</strong>{{ t('c_system.translation_review.queue_gloss_b', ', then it publishes.') }}
                 <template v-if="counts.quarantined">
-                    {{ t('c_system.translation_review.queue_quarantined', 'Strings the machine itself refused to ship — a placeholder went missing, a legal citation changed, the meaning came back too short — are first.') }}
+                    {{ t('c_system.translation_review.queue_quarantined', 'Strings the machine itself refused to ship (a placeholder went missing, a legal citation changed, the meaning came back too short) are first.') }}
                 </template>
             </p>
 
@@ -281,7 +280,7 @@ function submit(item, verdict) {
                     <span class="rlbl">{{ t('c_system.translation_review.draft_label', 'Draft ({name})', { named: { name: language.name } }) }}</span>
                     <span v-if="!suggesting[rowKey(item)]" :dir="language.dir" :lang="language.code">
                         <template v-if="item.machine">{{ item.machine }}</template>
-                        <em v-else class="gloss">{{ t('c_system.translation_review.no_draft', 'no draft — this string falls back to English') }}</em>
+                        <em v-else class="gloss">{{ t('c_system.translation_review.no_draft', 'no draft. This string falls back to English') }}</em>
                     </span>
                     <textarea
                         v-else

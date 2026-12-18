@@ -36,7 +36,7 @@ const BUILT_IN = [
     { label: ['c_system.accessibility.touch_label', 'Touch targets.'], body: ['c_system.accessibility.touch_body', 'Interactive elements are at least 24×24 CSS pixels including the compact chip controls.'], cite: 'WCAG 2.5.8' },
     { label: ['c_system.accessibility.structure_label', 'Structure.'], body: ['c_system.accessibility.structure_body', 'Every page declares its language, carries a unique title, one h1, ordered heading levels, and the full landmark set (banner, navigation, main, contentinfo); status updates are announced through a persistent polite live region.'], cite: 'WCAG 1.3.1 · 2.4.2 · 3.1.1 · 4.1.3' },
     { label: ['c_system.accessibility.i18n_label', 'Internationalization.'], own: 'c_civic_frame.rc_ax_i18n', cite: 'WCAG 3.1.1 · 3.1.2 · UAX #9' },
-    { label: ['c_system.accessibility.offline_label', 'Offline-capable.'], body: ['c_system.accessibility.offline_body', 'Fonts are self-hosted (SIL OFL 1.1) and no resource loads from any external service — the site runs fully on a LAN with no internet access, on low-power hardware.'], cite: '' },
+    { label: ['c_system.accessibility.offline_label', 'Offline-capable.'], body: ['c_system.accessibility.offline_body', 'Fonts are self-hosted (SIL OFL 1.1) and no resource loads from any external service. The site runs fully on a LAN with no internet access, on low-power hardware.'], cite: '' },
 ];
 const sys = (pair) => t(pair[0], pair[1]);
 </script>
@@ -59,7 +59,7 @@ const sys = (pair) => t(pair[0], pair[1]);
                 </template>
                 <dt>{{ t('c_system.accessibility.contrast_label', 'Contrast.') }}</dt>
                 <dd>
-                    {{ t('c_system.accessibility.contrast_body_a', 'Text and interface colors are token-pairs checked against the AA ratios (4.5:1 text, 3:1 components); the quiet text tiers step up automatically under') }} <code data-no-i18n>prefers-contrast: more</code>{{ t('c_system.accessibility.contrast_body_b', '. Color never carries meaning alone — every status pairs a label or icon with its hue, and the map layers use the Wong colorblind-safe palette.') }}
+                    {{ t('c_system.accessibility.contrast_body_a', 'Text and interface colors are token-pairs checked against the AA ratios (4.5:1 text, 3:1 components); the quiet text tiers step up automatically under') }} <code data-no-i18n>prefers-contrast: more</code>{{ t('c_system.accessibility.contrast_body_b', '. Color never carries meaning alone. Every status pairs a label or icon with its hue, and the map layers use the Wong colorblind-safe palette.') }}
                     <span class="civ-note ax-cite" data-no-i18n>WCAG 1.4.1 · 1.4.3 · 1.4.11</span>
                 </dd>
                 <dt>{{ t('c_system.accessibility.motion_label', 'Motion.') }}</dt>
@@ -86,7 +86,7 @@ const sys = (pair) => t(pair[0], pair[1]);
                 <a href="https://www.cosmopolitancoalition.org" class="btn btn--ghost btn--sm" rel="external noopener">{{ t('c_system.accessibility.feedback_coalition', 'Cosmopolitan Coalition') }}</a>
             </div>
             <p class="civ-note frame-card-foot">
-                {{ t('c_system.accessibility.feedback_cite', 'Voting and candidacy require nothing beyond living in the place you are voting in — the interface must not add barriers the constitution forbids · Art. I') }}
+                {{ t('c_system.accessibility.feedback_cite', 'Voting and candidacy require nothing beyond living in the place you are voting in. The interface must not add barriers the constitution forbids · Art. I') }}
             </p>
         </FrameCard>
     </CivicPage>

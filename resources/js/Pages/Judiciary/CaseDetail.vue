@@ -265,7 +265,7 @@ const APPEAL_OUTCOME_BADGE = computed(() => ({
     affirm: t('c_institutions.case_detail.badge_affirm', 'Affirmed'),
     reverse: t('c_institutions.case_detail.badge_reverse', 'Reversed'),
     remand: t('c_institutions.case_detail.badge_remand', 'Remanded'),
-    vacate: t('c_institutions.case_detail.badge_vacate', 'Vacated — acquitted'),
+    vacate: t('c_institutions.case_detail.badge_vacate', 'Vacated, acquitted'),
 }));
 const appealForm = useForm({ grounds: '', statement: '' });
 function submitAppeal() {
@@ -577,7 +577,7 @@ function submitRuling() {
                 <p class="cj-measure">
                     {{ t('c_institutions.case_detail.appeal_of_before', 'This case is an appeal of') }}
                     <Link v-if="kase.appeal_of" :href="kase.appeal_of.href">{{ kase.appeal_of.docket_number }}</Link><span v-else>{{ t('c_institutions.case_detail.appeal_of_fallback', 'the original case') }}</span>.
-                    <template v-if="kase.en_banc"> {{ t('c_institutions.case_detail.appeal_enbanc', 'It is heard by the same court sitting en banc — there is no parent court.') }}</template>
+                    <template v-if="kase.en_banc"> {{ t('c_institutions.case_detail.appeal_enbanc', 'It is heard by the same court sitting en banc. There is no parent court.') }}</template>
                     <template v-else> {{ t('c_institutions.case_detail.appeal_parent', 'It is heard by the parent court.') }}</template>
                 </p>
                 <p class="civ-note">{{ t('c_civic_courts.cd_appeal_criminal') }}</p>

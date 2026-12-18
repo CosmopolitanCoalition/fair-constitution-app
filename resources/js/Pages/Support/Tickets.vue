@@ -74,10 +74,10 @@ function dateOf(iso) {
     <CivicPage :surface="surface" :title="isOperator ? t('c_front.tickets.title_operator', 'Support queue') : t('c_front.tickets.title_self', 'Your reports')" :area="t('c_civic_frame.area_help')">
         <template #intro>
             <template v-if="isOperator">
-                {{ t('c_front.tickets.intro_operator', 'Every report filed on this instance, newest activity first — the triage queue. Abuse and illegal-content reports route to the moderation & legal floor and are flagged off-queue here.') }}
+                {{ t('c_front.tickets.intro_operator', 'Every report filed on this instance, newest activity first: the triage queue. Abuse and illegal-content reports route to the moderation & legal floor and are flagged off-queue here.') }}
             </template>
             <template v-else>
-                {{ t('c_front.tickets.intro_self', 'The reports you have filed and where each one stands. You only ever see your own — filing is attributed, reading is private to you.') }}
+                {{ t('c_front.tickets.intro_self', 'The reports you have filed and where each one stands. You only ever see your own. Filing is attributed, reading is private to you.') }}
             </template>
         </template>
         <template #actions>

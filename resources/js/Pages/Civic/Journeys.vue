@@ -45,7 +45,7 @@ const pct = (j) => (j.steps_total ? Math.round((j.steps_done / j.steps_total) * 
 <template>
     <CivicPage :surface="surface" :area="t('c_civic_frame.area_learning')">
         <template #intro>
-            {{ t('places.journeys.intro', 'Learn by doing — each journey walks you through one real process, step by step. Finishing one goes on your profile.') }}
+            {{ t('places.journeys.intro', 'Learn by doing. Each journey walks you through one real process, step by step. Finishing one goes on your profile.') }}
         </template>
         <template #actions>
             <Link href="/learn" class="btn btn--ghost">{{ t('c_civic_frame.ra_jy_learn') }}</Link>

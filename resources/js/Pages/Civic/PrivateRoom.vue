@@ -122,26 +122,25 @@ useLiveRoom({
 </script>
 
 <template>
-    <CivicPage v-if="locked" :title="t('c_civic.private_room.locked_title', 'This is a private room')" :area="t('c_community.messages', 'Messages')">
-        <FrameCard :title="t('c_civic.private_room.head_locked', 'Private room')">
+    <CivicPage :title="locked ? t('c_civic.private_room.locked_title', 'This is a private room') : room.title" :area="t('c_community.messages', 'Messages')">
+        <FrameCard v-if="locked" :title="t('c_civic.private_room.head_locked', 'Private room')">
             <div class="frame-empty">
                 <span class="frame-empty-art" aria-hidden="true"><Icon name="lock" size="sm" /></span>
                 <div>
-                    <p class="civ-note" style="color: var(--gov-fg-muted)">{{ t('c_civic.private_room.locked_body', 'You need an invite to join. Ask whoever shared it to send you a fresh link.') }}</p>
+                    <p class="civ-note civ-note--muted">{{ t('c_civic.private_room.locked_body', 'You need an invite to join. Ask whoever shared it to send you a fresh link.') }}</p>
                     <div class="frame-card-foot"><Link href="/civic/rooms" class="btn btn--secondary btn--sm">{{ t('c_civic.private_room.back_to_messages', 'Back to your messages') }}</Link></div>
                 </div>
             </div>
         </FrameCard>
-    </CivicPage>
 
-    <CivicPage v-else :title="room.title" :area="t('c_community.messages', 'Messages')">
-        <template #intro><Icon :name="isGroup ? 'users' : 'user'" size="sm" /> {{ memberLine }}</template>
-        <template #actions>
+        <template v-if="!locked" #intro><Icon :name="isGroup ? 'users' : 'user'" size="sm" /> {{ memberLine }}</template>
+        <template v-if="!locked" #actions>
             <InviteButton :spec="{ kind: 'space', space_id: room.id }" :label="t('c_civic.private_room.invite_friend', 'Invite a friend')" />
             <Link href="/civic/rooms" class="btn btn--ghost">{{ t('c_civic.private_room.all_messages', 'All messages') }}</Link>
             <button v-if="!room.is_owner" type="button" class="btn btn--ghost" @click="leave">{{ t('c_civic.private_room.leave', 'Leave') }}</button>
         </template>
 
+        <template v-if="!locked">
         <p v-if="flashStatus" class="civ-actions" role="status"><CivicChip tone="ok">{{ flashStatus }}</CivicChip></p>
 
         <FrameCard :title="t('c_civic.private_room.conversation', 'Conversation')">
@@ -170,7 +169,7 @@ useLiveRoom({
             <TranslateNote v-if="roomId" kind="room" :source="roomId" />
             <div v-if="roomId" ref="threadEl" class="msg-thread" :aria-label="t('c_civic.private_room.conversation', 'Conversation')" aria-live="polite">
                 <p v-if="messages.length === 0" class="civ-note pr-empty">
-                    {{ t('c_civic.private_room.no_messages', { offline: reachable ? '' : t('c_civic.private_room.offline_suffix', ' — this room is offline right now') }) }}
+                    {{ t('c_civic.private_room.no_messages', { offline: reachable ? '' : t('c_civic.private_room.offline_suffix', '. This room is offline right now.') }) }}
                 </p>
                 <div
                     v-for="m in messages"
@@ -184,7 +183,7 @@ useLiveRoom({
                     <span class="msg-when">{{ msgWhen(m) }}</span>
                 </div>
             </div>
-            <EmptyState v-else icon="refresh-cw" :title="t('c_civic.private_room.channel_not_up', 'The live channel for this room isn’t up yet — try again shortly.')" />
+            <EmptyState v-else icon="refresh-cw" :title="t('c_civic.private_room.channel_not_up', 'The live channel for this room isn’t up yet. Try again shortly.')" />
 
             <div v-if="roomId" class="msg-composer">
                 <form class="civ-form" @submit.prevent="submit">
@@ -234,10 +233,12 @@ useLiveRoom({
             <QrCode :value="qrAddress" :label="t('c_personal.qrl_room_label')" />
             <p v-if="addressNoteKey" class="civ-note frame-card-foot">{{ t(addressNoteKey) }}</p>
         </FrameCard>
+        </template>
     </CivicPage>
 </template>
 
 <style scoped>
+.civ-note--muted { color: var(--gov-fg-muted); }
 .pr-state { margin-block-end: var(--space-3); }
 .pr-empty { text-align: center; padding: var(--space-4); }
 .msg-composer textarea { inline-size: 100%; }

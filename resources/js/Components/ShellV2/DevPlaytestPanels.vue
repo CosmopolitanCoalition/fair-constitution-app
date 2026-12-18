@@ -60,28 +60,28 @@ const DOORS = [
 
 <template>
     <details v-if="state" class="dev-control playtest-block">
-        <summary>{{ t('c_shell_components.dev_playtest_panels.summary_assume', 'Assume — a resident or role of a place') }}</summary>
+        <summary>{{ t('c_shell_components.dev_playtest_panels.summary_assume', 'Assume: a resident or role of a place') }}</summary>
         <div class="playtest-body">
             <DevAssume :state="state" />
         </div>
     </details>
 
     <details v-if="state" class="dev-control playtest-block">
-        <summary>{{ t('c_shell_components.dev_playtest_panels.summary_time', 'Time — advance the world, fire a timer') }}</summary>
+        <summary>{{ t('c_shell_components.dev_playtest_panels.summary_time', 'Time: advance the world, fire a timer') }}</summary>
         <div class="playtest-body">
             <DevClockControls :state="state" @refresh="fetchState" />
         </div>
     </details>
 
     <details v-if="state" class="dev-control playtest-block">
-        <summary>{{ t('c_shell_components.dev_playtest_panels.summary_chamber', 'Chamber — bloc-cast an open vote (ballots only)') }}</summary>
+        <summary>{{ t('c_shell_components.dev_playtest_panels.summary_chamber', 'Chamber: bloc-cast an open vote (ballots only)') }}</summary>
         <div class="playtest-body">
             <DevChamberCast :state="state" @refresh="fetchState" />
         </div>
     </details>
 
     <details v-if="state" class="dev-control playtest-block">
-        <summary>{{ t('c_shell_components.dev_playtest_panels.summary_scenarios', 'Scenarios — seed a named situation (the real seeders)') }}</summary>
+        <summary>{{ t('c_shell_components.dev_playtest_panels.summary_scenarios', 'Scenarios: seed a named situation (the real seeders)') }}</summary>
         <div class="playtest-body">
             <DevScenarioPresets />
         </div>

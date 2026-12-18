@@ -71,16 +71,16 @@ const propose = (clauseId, kind) => {
 };
 
 const KIND_LABEL = computed(() => ({
-    labor_recurring: t('c_economy.agreement_detail.kind_labor_recurring', 'Labor — recurring'),
-    labor_single: t('c_economy.agreement_detail.kind_labor_single', 'Labor — one-off'),
+    labor_recurring: t('c_economy.agreement_detail.kind_labor_recurring', 'Labor: recurring'),
+    labor_single: t('c_economy.agreement_detail.kind_labor_single', 'Labor: one-off'),
     commercial: t('c_economy.agreement_detail.kind_commercial', 'Commercial'),
     other: t('c_economy.agreement_detail.kind_other', 'Free-form'),
 }));
 
 const STATUS_LABEL = computed(() => ({
-    draft: t('c_economy.agreement_detail.status_draft', 'Draft — not yet offered'),
-    offered: t('c_economy.agreement_detail.status_offered', 'Offered — awaiting a signature'),
-    active: t('c_economy.agreement_detail.status_active', 'Active — signed by both parties'),
+    draft: t('c_economy.agreement_detail.status_draft', 'Draft, not yet offered'),
+    offered: t('c_economy.agreement_detail.status_offered', 'Offered, awaiting a signature'),
+    active: t('c_economy.agreement_detail.status_active', 'Active, signed by both parties'),
     ended: t('c_economy.agreement_detail.status_ended', 'Ended'),
     voided: t('c_economy.agreement_detail.status_voided', 'Voided'),
 }));
@@ -134,7 +134,7 @@ const REDLINE_KIND = computed(() => ({
                         <span class="frame-chip" :class="agreement.signed_by_counterparty ? 'frame-chip--ok' : 'frame-chip--warn'"><Icon :name="agreement.signed_by_counterparty ? 'check' : 'clock'" size="sm" aria-hidden="true" />{{ agreement.signed_by_counterparty ? t('c_economy.agreements.signed', 'signed') : t('c_economy.agreements.awaiting_signature', 'awaiting signature') }}</span>
                     </li>
                 </ul>
-                <p class="econ-note">{{ t('c_economy.agreement_detail.both_sign_note', 'Both parties sign, or the agreement never takes effect — the record itself refuses an active contract with a missing signature.') }}</p>
+                <p class="econ-note">{{ t('c_economy.agreement_detail.both_sign_note', 'Both parties sign, or the agreement never takes effect. The record itself refuses an active contract with a missing signature.') }}</p>
             </FrameCard>
 
             <FrameCard v-if="can_cosign" :title="t('c_economy.agreement_detail.org_signature_title', 'Organization’s signature')">
@@ -154,8 +154,8 @@ const REDLINE_KIND = computed(() => ({
         <FrameCard :title="t('c_economy.agreement_detail.negotiation_title', 'Negotiation')">
             <p class="econ-note">
                 {{ t('c_economy.agreement_detail.negotiation_note_before', 'The terms above are the agreed base. A change is proposed as a redline; when the other party accepts, it amends the instrument and') }}
-                <strong>{{ t('c_economy.agreement_detail.negotiation_note_strong', 'both signatures clear') }}</strong>
-                {{ t('c_economy.agreement_detail.negotiation_note_after', '— the parties re-sign the changed text. No clause may waive a constitutional right.') }}
+                <strong>{{ t('c_economy.agreement_detail.negotiation_note_strong', 'both signatures clear') }}</strong>.
+                {{ t('c_economy.agreement_detail.negotiation_note_after', 'The parties re-sign the changed text. No clause may waive a constitutional right.') }}
             </p>
 
             <div v-if="clauses.length" class="agr-block">
@@ -206,7 +206,7 @@ const REDLINE_KIND = computed(() => ({
 
         <details class="frame-card agr-propose">
             <summary>{{ t('c_economy.agreement_detail.rights_summary', 'Rights protected in every agreement') }}</summary>
-            <p class="agr-body">{{ t('c_economy.agreement_detail.rights_body', 'No clause in this or any agreement can waive, sell, or sign away a constitutional right — voting, candidacy, residency, petitioning, due process. A clause that tries is void in that part; the rest stands. No agreement may attach a fee or cost to exercising a civic right.') }}</p>
+            <p class="agr-body">{{ t('c_economy.agreement_detail.rights_body', 'No clause in this or any agreement can waive, sell, or sign away a constitutional right: voting, candidacy, residency, petitioning, due process. A clause that tries is void in that part; the rest stands. No agreement may attach a fee or cost to exercising a civic right.') }}</p>
         </details>
     </div>
 </template>

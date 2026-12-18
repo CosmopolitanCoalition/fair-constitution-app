@@ -104,7 +104,7 @@ const removableSeats = computed(() =>
 
 const removalDisabledReason = computed(() => {
     if (props.organization.status !== 'active') {
-        return t('c_institutions.cgc_detail.removal_not_active', 'This corporation is not active — its governors cannot be removed.');
+        return t('c_institutions.cgc_detail.removal_not_active', 'This corporation is not active. Its governors cannot be removed.');
     }
     if (!removableSeats.value.length) {
         return t('c_institutions.cgc_detail.removal_no_governor', 'There is no seated governor to file a removal against.');
@@ -179,7 +179,7 @@ function submitRemoval() {
         <!-- ================================ remove a governor ========= -->
         <FrameCard v-if="can.requestRemoval" :title="t('c_institutions.cgc_detail.remove_governor_title', 'Remove a governor')">
             <p class="og-text">
-                {{ t('c_institutions.cgc_detail.removal_gloss_before', "A governor is removed through this corporation's overseeing executive: the creating legislature decides by an") }} <strong>{{ t('c_institutions.cgc_detail.removal_gloss_strong', 'ordinary majority of all serving members') }}</strong> {{ t('c_institutions.cgc_detail.removal_gloss_after', '— hiring and firing, never the supermajority machinery.') }}
+                {{ t('c_institutions.cgc_detail.removal_gloss_before', "A governor is removed through this corporation's overseeing executive: the creating legislature decides by an") }} <strong>{{ t('c_institutions.cgc_detail.removal_gloss_strong', 'ordinary majority of all serving members') }}</strong>{{ t('c_institutions.cgc_detail.removal_gloss_after', ': hiring and firing, never the supermajority machinery.') }}
             </p>
             <form class="og-form" novalidate @submit.prevent="submitRemoval">
                 <input type="hidden" name="form_id" value="F-EXE-003" />
@@ -187,14 +187,14 @@ function submitRemoval() {
                 <select id="cgc-governor" v-model="removal.board_seat_id" class="select" aria-describedby="cgc-governor-hint" :aria-invalid="removal.errors.board_seat_id ? 'true' : undefined">
                     <option value="" disabled>{{ t('c_institutions.cgc_detail.select_governor', 'Select a seated governor…') }}</option>
                     <option v-for="seat in removableSeats" :key="seat.id" :value="seat.id">
-                        {{ seat.holder?.name ?? t('c_institutions.cgc_detail.seat_fallback', 'Seat') }} {{ t('c_institutions.cgc_detail.appointed_governor_suffix', '— appointed governor') }}
+                        {{ seat.holder?.name ?? t('c_institutions.cgc_detail.seat_fallback', 'Seat') }} {{ t('c_institutions.cgc_detail.appointed_governor_suffix', '(appointed governor)') }}
                     </option>
                 </select>
                 <p id="cgc-governor-hint" class="og-muted">{{ t('c_institutions.cgc_detail.governor_hint', 'Removal runs against a currently seated governor of this corporation.') }}</p>
                 <p v-if="removal.errors.board_seat_id" class="og-err" role="alert">{{ removal.errors.board_seat_id }}</p>
                 <label for="cgc-grounds">{{ t('c_institutions.cgc_detail.grounds_label', 'Grounds') }}</label>
                 <textarea id="cgc-grounds" v-model="removal.grounds" class="input" rows="4" maxlength="20000" aria-describedby="cgc-grounds-hint" :aria-invalid="removal.errors.grounds ? 'true' : undefined"></textarea>
-                <p id="cgc-grounds-hint" class="og-muted">{{ t('c_institutions.cgc_detail.grounds_hint', 'A good-faith competence/ethics finding — published at filing.') }}</p>
+                <p id="cgc-grounds-hint" class="og-muted">{{ t('c_institutions.cgc_detail.grounds_hint', 'A good-faith competence/ethics finding, published at filing.') }}</p>
                 <p v-if="removal.errors.grounds" class="og-err" role="alert">{{ removal.errors.grounds }}</p>
                 <p class="og-muted">{{ t('c_institutions.cgc_detail.removal_cite', 'Opens a vote in the creating legislature requiring an ordinary majority of all serving members · Art. III §5.') }}</p>
                 <p v-if="removalDisabledReason" class="og-note og-note--info" role="status"><Icon name="info" size="sm" /><span><strong>{{ t('c_institutions.cgc_detail.removal_unavailable_title', 'Removal is not available.') }}</strong> {{ removalDisabledReason }}</span></p>

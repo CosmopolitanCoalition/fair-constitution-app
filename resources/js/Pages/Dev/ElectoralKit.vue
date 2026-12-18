@@ -128,7 +128,7 @@ function addWriteIn() {
 const guidance = computed(() =>
     ranking.value.length < SEATS
         ? t('c_operator_pages.electoral_kit.guidance_incomplete', { seats: SEATS, more: SEATS - ranking.value.length })
-        : t('c_operator_pages.electoral_kit.guidance_complete', 'All seats covered — extra ranks only help your vote transfer further.'),
+        : t('c_operator_pages.electoral_kit.guidance_complete', 'All seats covered. Extra ranks only help your vote transfer further.'),
 );
 
 /* ------------------------------------------------------ BallotReceipt -- */
@@ -176,17 +176,17 @@ const countbackBars = computed(() =>
 <template>
     <PageScaffold :surface="surface">
         <template #intro>
-            {{ t('c_operator_pages.electoral_kit.intro_before', 'FE-B1 harness — the 8 Electoral components rendered from') }}
+            {{ t('c_operator_pages.electoral_kit.intro_before', 'FE-B1 harness: the 8 Electoral components rendered from') }}
             <code data-no-i18n>resources/js/fixtures/electoral.json</code>
             {{ t('c_operator_pages.electoral_kit.intro_after', '(mockup-extracted). Dev-gated; not product UI.') }}
         </template>
 
         <Banner tone="demo" :title="t('c_operator_pages.electoral_kit.fixture_data_only', 'Fixture data only.')">
-            {{ t('c_operator_pages.electoral_kit.fixture_body', "Nothing on this page touches the database — every state below is the mockups' world, frozen into a JSON fixture.") }}
+            {{ t('c_operator_pages.electoral_kit.fixture_body', "Nothing on this page touches the database. Every state below is the mockups' world, frozen into a JSON fixture.") }}
         </Banner>
 
         <!-- ============================================== 1. PhaseBanner -->
-        <Card as="section" :title="t('c_operator_pages.electoral_kit.card_phasebanner', 'PhaseBanner — all phases × contexts')">
+        <Card as="section" :title="t('c_operator_pages.electoral_kit.card_phasebanner', 'PhaseBanner: all phases × contexts')">
             <p class="citation">{{ t('c_operator_pages.electoral_kit.cite_phasebanner', "Electoral/PhaseBanner · contexts open-ballot / registration / profile · frozen vocabulary approval {'|'} ranked {'|'} certifying") }}</p>
             <div v-for="phase in PHASES" :key="phase" class="stack" style="gap: var(--space-2); margin-block-end: var(--space-4)">
                 <h3>{{ t('c_operator_pages.electoral_kit.phase_eq', { phase }) }}</h3>
@@ -199,7 +199,7 @@ const countbackBars = computed(() =>
         </Card>
 
         <!-- ============================================ 2. ApproveSwitch -->
-        <Card as="section" :title="t('c_operator_pages.electoral_kit.card_approveswitch', 'ApproveSwitch — states')">
+        <Card as="section" :title="t('c_operator_pages.electoral_kit.card_approveswitch', 'ApproveSwitch: states')">
             <p class="citation">{{ t('c_operator_pages.electoral_kit.cite_approveswitch', 'Electoral/ApproveSwitch · .switch · revocable, never color-only · Art. II §2') }}</p>
             <div class="cluster">
                 <ApproveSwitch v-model:pressed="switchOff" candidate-name="Diego Ramos" />
@@ -208,14 +208,14 @@ const countbackBars = computed(() =>
                 <ApproveSwitch :pressed="true" candidate-name="Robert Hale" disabled />
                 <ApproveSwitch :pressed="false" candidate-name="Fatou Ndiaye" busy />
             </div>
-            <p class="gloss">{{ t('c_operator_pages.electoral_kit.gloss_approveswitch', '1–2 interactive (v-model) · 3–4 disabled with title "Approval phase is closed" · 5 busy (in-flight POST).') }}</p>
+            <p class="gloss">{{ t('c_operator_pages.electoral_kit.gloss_approveswitch', '1 to 2 interactive (v-model) · 3 to 4 disabled with title "Approval phase is closed" · 5 busy (in-flight POST).') }}</p>
         </Card>
 
         <!-- ========================== 3. CandidateRow + FinalistLine ==== -->
         <Card as="section" style="padding: 0">
             <div style="padding-block: var(--space-4) 0; padding-inline: var(--space-6)">
                 <h2>
-                    {{ t('c_operator_pages.electoral_kit.card_candidaterow', 'CandidateRow + FinalistLine — full Manhattan standings') }}
+                    {{ t('c_operator_pages.electoral_kit.card_candidaterow', 'CandidateRow + FinalistLine: full Manhattan standings') }}
                     <span class="citation">{{ approvalPhase ? t('c_operator_pages.electoral_kit.aggregate_daily', 'aggregate · updated daily') : t('c_operator_pages.electoral_kit.frozen_cutoff', 'frozen at the finalist cutoff') }}</span>
                 </h2>
                 <div class="cluster" style="margin-block-end: var(--space-3)">
@@ -262,7 +262,7 @@ const countbackBars = computed(() =>
                     </template>
                 </CandidateRow>
                 <p class="gloss">
-                    {{ t('c_operator_pages.electoral_kit.gloss_variants', 'Row 1: switch OMITTED (viewer not associated in the race jurisdiction — browsing another county). Row 2: #meta slot ("withdrawn" badge) + disabled switch.') }}
+                    {{ t('c_operator_pages.electoral_kit.gloss_variants', 'Row 1: switch OMITTED (viewer not associated in the race jurisdiction, browsing another county). Row 2: #meta slot ("withdrawn" badge) + disabled switch.') }}
                 </p>
             </div>
         </Card>
@@ -285,7 +285,7 @@ const countbackBars = computed(() =>
                 <div class="cluster">
                     <label class="visually-hidden" for="writein-sel">{{ t('c_operator_pages.electoral_kit.write_in_label', 'Write in a validated candidate') }}</label>
                     <select id="writein-sel" v-model="writeInPick" class="select" style="inline-size: auto">
-                        <option value="" disabled>{{ t('c_operator_pages.electoral_kit.validated_nonfinalists', '— validated non-finalists —') }}</option>
+                        <option value="" disabled>{{ t('c_operator_pages.electoral_kit.validated_nonfinalists', 'Validated non-finalists') }}</option>
                         <option v-for="name in writeInsAvailable" :key="name" :value="name">{{ name }}</option>
                     </select>
                     <Btn variant="secondary" size="sm" :disabled="rankingLocked || !writeInPick" @click="addWriteIn">{{ t('c_operator_pages.electoral_kit.add_write_in', 'Add write-in') }}</Btn>
@@ -294,7 +294,7 @@ const countbackBars = computed(() =>
 
             <Card as="section">
                 <template #title>
-                    <h2>{{ t('c_operator_pages.electoral_kit.ranklist_title', 'RankList — your ranking') }} <span class="citation">{{ t('c_operator_pages.electoral_kit.n_ranked', { n: ranking.length }) }}</span></h2>
+                    <h2>{{ t('c_operator_pages.electoral_kit.ranklist_title', 'RankList: your ranking') }} <span class="citation">{{ t('c_operator_pages.electoral_kit.n_ranked', { n: ranking.length }) }}</span></h2>
                 </template>
                 <p class="gloss">{{ guidance }}</p>
                 <RankList v-model="ranking" :seats="SEATS" :disabled="rankingLocked" />
@@ -309,7 +309,7 @@ const countbackBars = computed(() =>
         </div>
 
         <!-- ============================================ 5. BallotReceipt -->
-        <Card as="section" :title="t('c_operator_pages.electoral_kit.card_ballotreceipt', 'BallotReceipt — full / compact / non-copyable')">
+        <Card as="section" :title="t('c_operator_pages.electoral_kit.card_ballotreceipt', 'BallotReceipt: full / compact / non-copyable')">
             <p class="citation">{{ t('c_operator_pages.electoral_kit.cite_ballotreceipt', 'F-IND-007 receipt · shown once · cryptographic separation of voter identity from ballot · Art. II §2') }}</p>
             <BallotReceipt :hash="SAMPLE_HASH" results-href="#results" />
             <hr />
@@ -319,7 +319,7 @@ const countbackBars = computed(() =>
         </Card>
 
         <!-- ================================================== 6. StvBar -->
-        <Card as="section" :title="t('c_operator_pages.electoral_kit.card_stvbar', 'StvBar — standalone states')">
+        <Card as="section" :title="t('c_operator_pages.electoral_kit.card_stvbar', 'StvBar: standalone states')">
             <p class="citation">{{ t('c_operator_pages.electoral_kit.cite_stvbar', 'Electoral/StvBar · .stv-cand family · gold tick = Droop quota') }}</p>
             <span class="visually-hidden">{{ t('c_operator_pages.electoral_kit.droop_quota', { quota: localeFmt.number(stv.quota) }) }}</span>
             <StvBar name="Rita Alvarez" :votes="28454" :quota="stv.quota" :scale="SCALE" href="/candidates/rita-alvarez" :quota-title="t('c_operator_pages.electoral_kit.droop_quota', { quota: localeFmt.number(stv.quota) })" />
@@ -345,11 +345,11 @@ const countbackBars = computed(() =>
         </Card>
 
         <!-- ================================== 7. StvRound — full count === -->
-        <Card as="section" :title="t('c_operator_pages.electoral_kit.card_stvround', 'StvRound — the Queens count, round by round (27 rounds)')">
+        <Card as="section" :title="t('c_operator_pages.electoral_kit.card_stvround', 'StvRound: the Queens count, round by round (27 rounds)')">
             <div class="cluster" style="gap: var(--space-6); margin-block-end: var(--space-4)">
                 <Stat :value="localeFmt.number(stv.total)" :label="t('c_operator_pages.electoral_kit.valid_ballots', 'valid ballots')" />
                 <Stat :value="localeFmt.number(stv.quota)" :label="t('c_operator_pages.electoral_kit.droop_quota_formula', 'Droop quota = floor(votes ÷ (seats+1)) + 1')" accent />
-                <Stat :value="stv.seats" :label="t('c_operator_pages.electoral_kit.seats_one_count', 'seats — all filled in one count')" />
+                <Stat :value="stv.seats" :label="t('c_operator_pages.electoral_kit.seats_one_count', 'seats, all filled in one count')" />
                 <Stat :value="stv.rounds" :label="t('c_operator_pages.electoral_kit.counting_rounds', 'counting rounds')" />
             </div>
             <p class="gloss">
@@ -395,12 +395,12 @@ const countbackBars = computed(() =>
 
         <!-- =========================================== 8. Countback bars -->
         <Card as="section" :title="t('c_operator_pages.electoral_kit.card_countback', 'Countback re-run (StvBar reuse)')">
-            <p class="citation">{{ t('c_operator_pages.electoral_kit.cite_countback', 'Re-run of prior ballots with the vacated member removed · Art. II §5 · universal — no faction filtering') }}</p>
+            <p class="citation">{{ t('c_operator_pages.electoral_kit.cite_countback', 'Re-run of prior ballots with the vacated member removed · Art. II §5 · universal, no faction filtering') }}</p>
             <div class="cluster" style="margin-block-end: var(--space-3)">
                 <ChipToggle :pressed="countbackVariant === 'found'" @update:pressed="countbackVariant = 'found'">{{ t('c_operator_pages.electoral_kit.winner_found', 'winner found') }}</ChipToggle>
                 <ChipToggle :pressed="countbackVariant === 'failed'" @update:pressed="countbackVariant = 'failed'">{{ t('c_operator_pages.electoral_kit.ballots_exhausted', 'ballots exhausted') }}</ChipToggle>
-                <StatusBadge v-if="countbackVariant === 'found'" tone="success" icon="check">{{ t('c_operator_pages.electoral_kit.winner_found_named', 'Winner found — Camille Verhoeven') }}</StatusBadge>
-                <StatusBadge v-else tone="danger" icon="alert-triangle">{{ t('c_operator_pages.electoral_kit.countback_failed', 'Countback failed — ballots exhausted') }}</StatusBadge>
+                <StatusBadge v-if="countbackVariant === 'found'" tone="success" icon="check">{{ t('c_operator_pages.electoral_kit.winner_found_named', 'Winner found: Camille Verhoeven') }}</StatusBadge>
+                <StatusBadge v-else tone="danger" icon="alert-triangle">{{ t('c_operator_pages.electoral_kit.countback_failed', 'Countback failed: ballots exhausted') }}</StatusBadge>
             </div>
             <span class="visually-hidden">{{ t('c_operator_pages.electoral_kit.droop_quota', { quota: localeFmt.number(CB_QUOTA) }) }}</span>
             <StvBar

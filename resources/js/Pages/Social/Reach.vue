@@ -100,7 +100,7 @@ function selectJurisdiction(event) {
             <p class="civ-actions frame-card-foot">
                 <CivicChip tone="info" icon="info">{{ t('c_civic_frame.rb_reach_gauge_chip') }}</CivicChip>
             </p>
-            <p class="civ-note">{{ t('c_civic.reach.gauge_banner', 'A gauge, never a lever — reach changes no vote, no seat and no right. Only places are measured, never people. It is not the Art. VI §3 legitimacy verdict, which is a question about allegiance and restoration, not a headcount.') }}</p>
+            <p class="civ-note">{{ t('c_civic.reach.gauge_banner', 'A gauge, never a lever. Reach changes no vote, no seat and no right. Only places are measured, never people. It is not the Art. VI §3 legitimacy verdict, which is a question about allegiance and restoration, not a headcount.') }}</p>
         </FrameCard>
 
         <FrameCard v-if="gauge" :title="t('c_civic.reach.page_title', 'Resident reach')">
@@ -113,7 +113,7 @@ function selectJurisdiction(event) {
             <!-- Suppressed: no number, no curve. -->
             <template v-else-if="gauge.state === 'activating'">
                 <p class="civ-actions"><CivicChip tone="warn" icon="clock">{{ t('c_civic.reach.waking_up', 'Waking up') }}</CivicChip></p>
-                <p class="civ-note">{{ t('c_civic.reach.activating_body', 'Too few people have verified here to show a number safely — publishing it could point at individual people. The gauge appears once enough residents have joined.') }}</p>
+                <p class="civ-note">{{ t('c_civic.reach.activating_body', 'Too few people have verified here to show a number safely. Publishing it could point at individual people. The gauge appears once enough residents have joined.') }}</p>
             </template>
 
             <!-- Measured / capped. -->
@@ -168,10 +168,10 @@ function selectJurisdiction(event) {
             <p v-if="tier.count_hidden" class="civ-note">{{ t('c_civic.reach.count_hidden_body', 'The count stays hidden while it is small, so this page cannot say how many more are needed without revealing how many are already here.') }}</p>
             <p class="civ-note reach-sub">
                 <template v-if="tier.enabled">{{ t('c_civic.reach.threshold_enabled', { floor: tier.params.floor, cap: tier.params.cap }) }}</template>
-                <template v-else>{{ t('c_civic.reach.threshold_disabled', 'Thresholds are not switched on in this world yet — a single verified resident is enough to start a government.') }}</template>
+                <template v-else>{{ t('c_civic.reach.threshold_disabled', 'Thresholds are not switched on in this world yet. A single verified resident is enough to start a government.') }}</template>
             </p>
             <p class="civ-note frame-card-foot">
-                {{ t('c_civic.reach.gates_a', 'This gates only when a government may') }} <em>{{ t('c_civic.reach.gates_start', 'start') }}</em> {{ t('c_civic.reach.gates_b', "— never anyone's vote or right to stand for office. Those need residency and nothing else.") }}
+                {{ t('c_civic.reach.gates_a', 'This gates only when a government may') }} <em>{{ t('c_civic.reach.gates_start', 'start') }}</em> {{ t('c_civic.reach.gates_b', ", never anyone's vote or right to stand for office. Those need residency and nothing else.") }}
             </p>
         </FrameCard>
     </CivicPage>

@@ -221,7 +221,7 @@ class TodayFeedTest extends TestCase
 
             $this->assertNotNull($event, 'the future session lands on the calendar');
             $this->assertSame('Tomorrow', $event['day']);
-            $this->assertSame("Chamber session — {$jurisdiction->name}", $event['title']);
+            $this->assertSame("Chamber session: {$jurisdiction->name}", $event['title']);
             $this->assertSame($jurisdiction->name, $event['where']);
             $this->assertSame('jurisdiction', $event['kind']);
             $this->assertSame("/legislatures/{$legislature->id}/chamber", $event['href']);

@@ -166,7 +166,7 @@ const approvalHtml = computed(() => {
     <div class="max-w-2xl mx-auto px-6 py-12 w-full">
         <h1 class="text-2xl font-semibold text-gov-fg mb-2">{{ t('c_setup.join_host.heading', 'Join an existing mesh') }}</h1>
         <p class="text-gov-fg-muted mb-8">
-            {{ t('c_setup.join_host.intro', 'Connect this node to a federation already in play. It syncs the whole game — map foundation, constitution, and institutions — and becomes a read-only mirror. There\'s no institution-building: you\'re playing the same game as the rest of the mesh.') }}
+            {{ t('c_setup.join_host.intro', 'Connect this node to a federation already in play. It syncs the whole game (map foundation, constitution, and institutions) and becomes a read-only mirror. There\'s no institution-building: you\'re playing the same game as the rest of the mesh.') }}
         </p>
 
         <!-- Discover: find a federation with no address up front. -->
@@ -179,7 +179,7 @@ const approvalHtml = computed(() => {
                 </button>
             </div>
             <p class="text-xs text-gov-fg-subtle mb-3">
-                {{ t('c_setup.join_host.discover_help', 'Checks the public front door, and — if you opt in — scans your own local network. No address needed.') }}
+                {{ t('c_setup.join_host.discover_help', 'Checks the public front door, and, if you opt in, scans your own local network. No address needed.') }}
             </p>
 
             <label class="flex items-center gap-2 text-sm text-gov-fg-strong mb-2">
@@ -233,7 +233,7 @@ const approvalHtml = computed(() => {
         <label class="block mb-6">
             <span class="block text-sm text-gov-fg-strong mb-1">
                 {{ t('c_setup.join_host.join_key', 'Join key') }}
-                <span class="text-gov-fg-subtle">{{ t('c_setup.join_host.join_key_optional', '(optional — leave blank to request the host operator\'s approval)') }}</span>
+                <span class="text-gov-fg-subtle">{{ t('c_setup.join_host.join_key_optional', '(optional, leave blank to request the host operator\'s approval)') }}</span>
             </span>
             <input v-model="joinKey" type="text" :placeholder="t('c_setup.join_host.join_key_ph', 'handle.secret')"
                 class="w-full bg-gov-surface-2 border border-gov-border rounded px-3 py-2 text-gov-fg text-sm" />
@@ -242,11 +242,11 @@ const approvalHtml = computed(() => {
         <div v-if="error" class="mb-4 text-sm text-status-danger">{{ error }}</div>
 
         <div v-if="state === 'pending_host_approval'" class="mb-4 rounded border border-status-warning/40 bg-status-warning/15 p-3 text-sm text-status-warning">
-            <p class="font-medium">{{ t('c_setup.join_host.approval_title', 'Request sent — the host operator must approve it.') }}</p>
+            <p class="font-medium">{{ t('c_setup.join_host.approval_title', 'Request sent. The host operator must approve it.') }}</p>
             <p class="mt-1 text-[var(--status-warning-fg)]" v-html="approvalHtml"></p>
         </div>
         <div v-else-if="state === 'syncing'" class="mb-4 text-sm text-status-info">
-            {{ t('c_setup.join_host.syncing_body', 'Connected — pulling the corpus in the background. Live progress is shown below; this finishes on its own (and resumes if interrupted). You can leave this page.') }}
+            {{ t('c_setup.join_host.syncing_body', 'Connected. Pulling the corpus in the background. Live progress is shown below; this finishes on its own (and resumes if interrupted). You can leave this page.') }}
         </div>
 
         <!-- Live seed + drain progress (per-table bars, %/ETA) — the same panel the federation console
@@ -274,7 +274,7 @@ const approvalHtml = computed(() => {
             {{ t('c_setup.join_host.resume_nudge', 'Not moving? Resume the sync') }}
         </button>
         <p v-else-if="isMirror && state !== 'ready'" class="mt-2 text-xs text-gov-fg-subtle">
-            {{ t('c_setup.join_host.already_connected', 'Already connected to a host — this resumes the sync where it left off (no host URL needed).') }}
+            {{ t('c_setup.join_host.already_connected', 'Already connected to a host. This resumes the sync where it left off (no host URL needed).') }}
         </p>
     </div>
 </template>

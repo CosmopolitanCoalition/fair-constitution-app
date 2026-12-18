@@ -250,7 +250,7 @@ function submitFiling() {
                             <span class="frame-row-t">{{ t('c_civic_courts.av_need_residency') }}</span>
                             <span class="frame-row-s">
                                 <template v-if="prerequisites.residency.met">{{ t('c_civic_courts.av_residency_met', { place: prerequisites.residency.name }) }}</template>
-                                <template v-else>{{ t('c_institutions.advocate_console.residency_not_met', 'You need a confirmed residency first — say where you live, and the courts of that place open to you.') }}</template>
+                                <template v-else>{{ t('c_institutions.advocate_console.residency_not_met', 'You need a confirmed residency first. Say where you live, and the courts of that place open to you.') }}</template>
                             </span>
                         </span>
                         <span class="frame-row-end">
@@ -309,7 +309,7 @@ function submitFiling() {
                         <textarea :id="id" v-model="regForm.qualifications_note" class="field-input" rows="2" :aria-describedby="describedBy" />
                     </template>
                 </Field>
-                <p class="cj-reason">{{ t('c_institutions.advocate_console.self_rep_note', 'Representing yourself never requires registration — this role exists so others can be competently represented, never as a gate on your own right to be heard.') }}</p>
+                <p class="cj-reason">{{ t('c_institutions.advocate_console.self_rep_note', 'Representing yourself never requires registration. This role exists so others can be competently represented, never as a gate on your own right to be heard.') }}</p>
             </FormCard>
 
             <FrameCard v-else :title="t('c_institutions.advocate_console.registration_status', 'Registration status')">

@@ -30,7 +30,7 @@ const { active, onPath, stop, currentTitle, stepNumber, total, progressPct, back
             </template>
             <template v-else>
                 <strong class="tour-title">{{ currentTitle || t('c_shell_components.tour_bar.this_page', 'This page') }}</strong>
-                <span class="tour-blurb">{{ t('c_shell_components.tour_bar.off_trail', 'You’re off the marked trail — Back and Next return you to the walkthrough.') }}</span>
+                <span class="tour-blurb">{{ t('c_shell_components.tour_bar.off_trail', 'You’re off the marked trail. Back and Next return you to the walkthrough.') }}</span>
             </template>
         </div>
         <div class="tour-bar-nav">

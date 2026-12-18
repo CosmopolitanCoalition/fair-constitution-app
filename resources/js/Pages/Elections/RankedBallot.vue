@@ -97,8 +97,8 @@ const rankIndex = (id) => ranking.value.findIndex((e) => e.id === id);
 
 const guidance = computed(() =>
     ranking.value.length < props.race.seats
-        ? t('c_elections.ranked.guidance_more', 'Rank for all {seats} seats (or more) so your vote can transfer — {more} more recommended. Nothing is saved until you commit; closing this tab loses the draft.', { named: { seats: props.race.seats, more: props.race.seats - ranking.value.length } })
-        : t('c_elections.ranked.guidance_full', 'All seats covered — extra ranks only help your vote transfer further. Nothing is saved until you commit; closing this tab loses the draft.'),
+        ? t('c_elections.ranked.guidance_more', 'Rank for all {seats} seats (or more) so your vote can transfer. {more} more recommended. Nothing is saved until you commit; closing this tab loses the draft.', { named: { seats: props.race.seats, more: props.race.seats - ranking.value.length } })
+        : t('c_elections.ranked.guidance_full', 'All seats covered. Extra ranks only help your vote transfer further. Nothing is saved until you commit; closing this tab loses the draft.'),
 );
 
 function addFinalist(entry) {
@@ -123,7 +123,7 @@ function commit() {
                 /* §D.4 — remove the marked ranking from screen entirely. */
                 ranking.value = [];
                 reviewing.value = false;
-                announce(t('c_elections.ranked.announce_committed', 'Ballot committed — copy your receipt now; it is shown once.'));
+                announce(t('c_elections.ranked.announce_committed', 'Ballot committed. Copy your receipt now; it is shown once.'));
             },
             onFinish: () => {
                 committing.value = false;
@@ -162,7 +162,7 @@ function addWriteIn(match) {
         ...ranking.value,
         { id: match.candidacy_id, name: match.name, write_in: true, chips: [t('c_elections.ranked.writein_chip', 'write-in')] },
     ];
-    announce(t('c_elections.ranked.announce_writein', '{name} added as a write-in — rank {rank}', { named: { name: match.name, rank: ranking.value.length } }));
+    announce(t('c_elections.ranked.announce_writein', '{name} added as a write-in, rank {rank}', { named: { name: match.name, rank: ranking.value.length } }));
 }
 
 /* ------------------------------------------------- receipt self-check -- */
@@ -189,7 +189,7 @@ async function runReceiptCheck() {
         });
         checkResult.value = await res.json();
     } catch {
-        checkResult.value = { found: false, message: t('c_elections.ranked.check_unreachable', 'Could not reach the receipt check — try again.') };
+        checkResult.value = { found: false, message: t('c_elections.ranked.check_unreachable', 'Could not reach the receipt check. Try again.') };
     } finally {
         checkBusy.value = false;
     }
@@ -199,12 +199,12 @@ const checkLine = computed(() => {
     const r = checkResult.value;
     if (!r) return null;
     if (r.found) {
-        return t('c_elections.ranked.check_found', 'Found — committed {when} (hour bucket), counted: {counted}', { named: {
+        return t('c_elections.ranked.check_found', 'Found: committed {when} (hour bucket), counted: {counted}', { named: {
             when: fmt(r.cast_bucket),
             counted: r.counted ? t('c_elections.ranked.counted_yes', 'yes') : t('c_elections.ranked.counted_no', 'no'),
         } });
     }
-    return r.message ?? t('c_elections.ranked.check_not_found', 'Not found — check for typos; hashes are 64 characters.');
+    return r.message ?? t('c_elections.ranked.check_not_found', 'Not found. Check for typos; hashes are 64 characters.');
 });
 
 /* ------------------------------------------------------ the stages ---- */
@@ -235,7 +235,7 @@ const aggScale = computed(() =>
 </script>
 
 <template>
-    <CivicPage :surface="surface" :title="t('c_elections.ranked.title', 'Ranked ballot — {race}', { named: { race: race.label } })">
+    <CivicPage :surface="surface" :title="t('c_elections.ranked.title', 'Ranked ballot: {race}', { named: { race: race.label } })">
         <template #intro>
             {{ t('c_elections.ranked.intro', 'Rank as many candidates as you like. Ranking for all seats keeps your vote alive as the count unfolds. Your ballot is secret. Your receipt code lets you check it was counted.') }}
         </template>
@@ -301,7 +301,7 @@ const aggScale = computed(() =>
                 <ul class="frame-list">
                     <li v-for="entry in finalists" :key="entry.candidacy_id" class="frame-row">
                         <span class="frame-row-main">
-                            <Link class="frame-row-t" :href="entry.profile_href" :title="t('c_elections.ranked.profile_title', '{name} — open public profile', { named: { name: entry.name } })">{{ entry.name }}</Link>
+                            <Link class="frame-row-t" :href="entry.profile_href" :title="t('c_elections.ranked.profile_title', '{name}: open public profile', { named: { name: entry.name } })">{{ entry.name }}</Link>
                             <span v-if="rankIndex(entry.candidacy_id) >= 0" class="frame-row-s">{{ t('c_elections.ranked.ranked_hash', 'ranked #{n}', { named: { n: rankIndex(entry.candidacy_id) + 1 } }) }}</span>
                         </span>
                         <CivicChip v-if="rankedIds.has(entry.candidacy_id)" tone="ok" icon="check">{{ t('c_civic_frame.rb_in_ranking') }}</CivicChip>
@@ -377,7 +377,7 @@ const aggScale = computed(() =>
         </FrameCard>
 
         <!-- ======================================= live aggregate ======== -->
-        <FrameCard v-if="liveAggregate" class="civ-tv-skip" :title="t('c_elections.ranked.live_title', 'Live aggregate — if the window closed now')">
+        <FrameCard v-if="liveAggregate" class="civ-tv-skip" :title="t('c_elections.ranked.live_title', 'Live aggregate: if the window closed now')">
             <p class="civ-note">{{ t('c_elections.ranked.live_body', 'Standings stay visible through the ranked window: first preferences counted so far, as if the window closed this minute.') }}</p>
             <p class="civ-note">{{ t('c_elections.ranked.live_agg_note', '{ballots} ballots so far · Droop quota if closed now: {quota}', { named: { ballots: localeFmt.number(liveAggregate.ballotsSoFar), quota: localeFmt.number(liveAggregate.quotaIfClosedNow) } }) }}</p>
             <StvBar v-for="[name, votes] in liveAggregate.top" :key="name" :name="name" :votes="votes" :quota="liveAggregate.quotaIfClosedNow" :scale="aggScale"

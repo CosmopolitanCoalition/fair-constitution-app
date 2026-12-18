@@ -43,7 +43,7 @@ const props = defineProps({
 const classLabels = computed(() => ({
     node_operator: {
         label: t('c_economy.stipend.node_operator_label', 'Node operator'),
-        basis: t('c_economy.stipend.node_operator_basis', 'Keeps a node of this world running — the infrastructure duty.'),
+        basis: t('c_economy.stipend.node_operator_basis', 'Keeps a node of this world running: the infrastructure duty.'),
         who: t('c_economy.stipend.node_operator_who', 'Every node operator, no subset.'),
     },
     social_moderator: {
@@ -53,7 +53,7 @@ const classLabels = computed(() => ({
     },
     office_holder: {
         label: t('c_economy.stipend.office_holder_label', 'Office holder'),
-        basis: t('c_economy.stipend.office_holder_basis', 'Holds a serving civic office — legislator, executive, judge, board.'),
+        basis: t('c_economy.stipend.office_holder_basis', 'Holds a serving civic office: legislator, executive, judge, board.'),
         who: t('c_economy.stipend.office_holder_who', 'Every civic role-holder, no subset. A bump ends the day the duty ends.'),
     },
 }));
@@ -72,7 +72,7 @@ const cadenceWord = computed(() => (CADENCE[props.stipend.interval] ? CADENCE[pr
 <template>
     <CivicPage :surface="surface" :title="t('c_economy.stipend.title', 'Civic stipend')" :area="t('c_civic_frame.area_money')">
         <template #intro>
-            {{ t('c_economy.stipend.intro', 'A differential, not a salary. Everyone associated by residency receives the same floor; on top of it, those carrying certain duties receive a small recognition bump. Because pay can never become a qualification for office, the differential is add-only, capped, and writes nothing but the private ledger — it grants no seat, no vote, no advantage.') }}
+            {{ t('c_economy.stipend.intro', 'A differential, not a salary. Everyone associated by residency receives the same floor; on top of it, those carrying certain duties receive a small recognition bump. Because pay can never become a qualification for office, the differential is add-only, capped, and writes nothing but the private ledger. It grants no seat, no vote, no advantage.') }}
         </template>
         <template #actions>
             <CivicChip v-if="stipend.enabled === false" tone="muted" icon="minus">{{ t('c_civic_frame.rd_stipend_off') }}</CivicChip>
@@ -81,7 +81,7 @@ const cadenceWord = computed(() => (CADENCE[props.stipend.interval] ? CADENCE[pr
         </template>
 
         <FrameCard v-if="stipend.enabled === false" :title="t('c_economy.stipend.switched_off_title', 'Switched off in this world')">
-            <p class="civ-note">{{ t('c_economy.stipend.switched_off_body', 'A legislature turned the stipend off by act. The formula below is what would apply if it were switched back on — the switch itself is a legislative decision, not a setting anyone edits.') }}</p>
+            <p class="civ-note">{{ t('c_economy.stipend.switched_off_body', 'A legislature turned the stipend off by act. The formula below is what would apply if it were switched back on. The switch itself is a legislative decision, not a setting anyone edits.') }}</p>
         </FrameCard>
 
         <div class="civ-split">
@@ -92,7 +92,7 @@ const cadenceWord = computed(() => (CADENCE[props.stipend.interval] ? CADENCE[pr
                     {{ t('c_economy.stipend.formula_line2', { floor: formatMoney(stipend.floor, currency), cap: formatMoney(stipend.cap, currency) }) }}
                 </p>
                 <p class="civ-note frame-card-foot">
-                    <strong>{{ t('c_economy.stipend.who_receives_strong', 'Who receives it — residency, and nothing else.') }}</strong>{{ t('c_economy.stipend.who_receives_body', ' It is the same gate that unlocks voting and candidacy: an absolute right, no means test, no application, no qualification of any kind.') }}
+                    <strong>{{ t('c_economy.stipend.who_receives_strong', 'Who receives it: residency, and nothing else.') }}</strong>{{ t('c_economy.stipend.who_receives_body', ' It is the same gate that unlocks voting and candidacy: an absolute right, no means test, no application, no qualification of any kind.') }}
                 </p>
             </FrameCard>
 
@@ -130,14 +130,14 @@ const cadenceWord = computed(() => (CADENCE[props.stipend.interval] ? CADENCE[pr
         <!-- values + the change path -->
         <FrameCard :title="t('c_economy.stipend.numbers_title', 'The numbers, and how they change')">
             <p class="civ-note">
-                {{ t('c_economy.stipend.numbers_desc_before', 'The current values, on the record. Nobody edits these on a settings screen: each one moves only when') }} <strong>{{ t('c_economy.stipend.numbers_desc_strong', 'two doors open') }}</strong> {{ t('c_economy.stipend.numbers_desc_after', '— a supermajority of the chamber AND the consent of the people it governs. Because the constituents\' own money is spent, they must agree.') }}
+                {{ t('c_economy.stipend.numbers_desc_before', 'The current values, on the record. Nobody edits these on a settings screen: each one moves only when') }} <strong>{{ t('c_economy.stipend.numbers_desc_strong', 'two doors open') }}</strong>: {{ t('c_economy.stipend.numbers_desc_after', 'a supermajority of the chamber AND the consent of the people it governs. Because the constituents\' own money is spent, they must agree.') }}
             </p>
             <dl class="civ-stats frame-card-foot">
                 <div><dt>{{ t('c_economy.stipend.residency_floor', 'Residency floor') }}</dt><dd>{{ formatMoney(stipend.floor, currency) }}</dd></div>
                 <div><dt>{{ t('c_economy.stipend.bump_cap', 'Bump cap (max stacked)') }}</dt><dd>{{ formatMoney(stipend.cap, currency) }}</dd></div>
             </dl>
             <div class="civ-actions frame-card-foot">
-                <Link href="/legislature/settings" class="btn btn--secondary">{{ t('c_economy.stipend.propose_change', 'Propose a change — the settings register') }}</Link>
+                <Link href="/legislature/settings" class="btn btn--secondary">{{ t('c_economy.stipend.propose_change', 'Propose a change: the settings register') }}</Link>
             </div>
             <p class="civ-note">{{ t('c_civic_frame.rd_stipend_propose_note') }}</p>
         </FrameCard>
@@ -145,7 +145,7 @@ const cadenceWord = computed(() => (CADENCE[props.stipend.interval] ? CADENCE[pr
         <!-- examples -->
         <FrameCard :title="t('c_economy.stipend.examples_title', 'Worked examples')">
             <p class="civ-note">
-                {{ t('c_economy.stipend.examples_desc', 'Same floor for all; the spread is only the duty differential. These are computed by the live formula on example role sets — they are illustrations, not anyone\'s receipt.') }}
+                {{ t('c_economy.stipend.examples_desc', 'Same floor for all; the spread is only the duty differential. These are computed by the live formula on example role sets. They are illustrations, not anyone\'s receipt.') }}
             </p>
             <EmptyState v-if="!examples.length" icon="info" :title="t('c_civic_frame.rd_no_examples')" />
             <ul v-else class="frame-list">
@@ -171,7 +171,7 @@ const cadenceWord = computed(() => (CADENCE[props.stipend.interval] ? CADENCE[pr
         <FrameCard :title="t('c_economy.stipend.public_private_title', 'Public aggregate vs private receipt')">
             <div class="civ-split">
                 <div>
-                    <h3 class="st-sub">{{ t('c_economy.stipend.public_aggregate', 'Public — the aggregate') }}</h3>
+                    <h3 class="st-sub">{{ t('c_economy.stipend.public_aggregate', 'Public: the aggregate') }}</h3>
                     <template v-if="clock.last_run">
                         <p>
                             <strong>{{ formatMoney(clock.last_run.total, currency) }}</strong>
@@ -181,17 +181,17 @@ const cadenceWord = computed(() => (CADENCE[props.stipend.interval] ? CADENCE[pr
                             <CivicChip tone="warn" icon="alert-triangle">{{ t('c_civic_frame.rd_short_paid') }}</CivicChip>
                         </p>
                         <p v-if="clock.last_run.short_paid" class="civ-note">
-                            {{ t('c_economy.stipend.short_paid', 'That run was short-paid: the treasury could not cover it in full, so everyone received the same fraction — never the first N in line.') }}
+                            {{ t('c_economy.stipend.short_paid', 'That run was short-paid: the treasury could not cover it in full, so everyone received the same fraction, never the first N in line.') }}
                         </p>
                     </template>
-                    <p v-else class="civ-note">{{ t('c_economy.stipend.no_run_yet', 'No run has happened yet — the aggregate appears with the first one.') }}</p>
+                    <p v-else class="civ-note">{{ t('c_economy.stipend.no_run_yet', 'No run has happened yet. The aggregate appears with the first one.') }}</p>
                     <p class="civ-note">{{ t('c_economy.stipend.k_anon_note', { floor: formatCount(k_anon_floor) }) }}</p>
                 </div>
                 <div>
-                    <h3 class="st-sub">{{ t('c_economy.stipend.private_receipt', 'Private — your receipt') }}</h3>
+                    <h3 class="st-sub">{{ t('c_economy.stipend.private_receipt', 'Private: your receipt') }}</h3>
                     <p>
                         {{ t('c_economy.stipend.private_receipt_body', 'Each person\'s own amount writes only to their own private wallet.') }}
-                        <Link href="/economy/wallet" class="econ-back prose-link">{{ t('c_economy.stipend.my_wallet_line', 'My wallet — see your own line') }}</Link>
+                        <Link href="/economy/wallet" class="econ-back prose-link">{{ t('c_economy.stipend.my_wallet_line', 'My wallet: see your own line') }}</Link>
                     </p>
                 </div>
             </div>

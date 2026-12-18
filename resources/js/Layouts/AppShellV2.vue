@@ -532,7 +532,7 @@ onBeforeUnmount(() => {
                 <Banner v-if="!user && surface && variant !== 'flush'"
                         tone="info" :title="t('c_gap_shell_operator.app_shell_v2.guest_title', 'You’re viewing as a guest')">
                     {{ t('c_gap_shell_operator.app_shell_v2.guest_public', 'These proceedings are public record (Art. II §2).') }}
-                    <a :href="continueHref"><strong>{{ t('c_gap_shell_operator.app_shell_v2.guest_signup', 'Sign up to take part') }}</strong></a> {{ t('c_gap_shell_operator.app_shell_v2.guest_after', '— speak, vote, and stand for office once your residency is confirmed.') }}
+                    <a :href="continueHref"><strong>{{ t('c_gap_shell_operator.app_shell_v2.guest_signup', 'Sign up to take part') }}</strong></a> {{ t('c_gap_shell_operator.app_shell_v2.guest_after', 'and speak, vote, and stand for office once your residency is confirmed.') }}
                 </Banner>
             </div>
 

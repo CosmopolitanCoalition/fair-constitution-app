@@ -66,7 +66,7 @@ const scoped = (path) => (scope.value ? `${path}?jurisdiction=${encodeURICompone
         <template #intro>
             {{ t('c_civic.halls.intro_before', 'The halls are where residents deliberate on bills, referendums, petitions, and committees. Filing your own post as') }}
             <em>{{ t('c_civic.halls.intro_testimony', 'testimony') }}</em>
-            {{ t('c_civic.halls.intro_after', 'seals it into the append-only public record (Art. II §2) — the post stays in the conversation; the civic act lands immutably on the chain.') }}
+            {{ t('c_civic.halls.intro_after', 'seals it into the append-only public record (Art. II §2). The post stays in the conversation; the civic act lands immutably on the chain.') }}
         </template>
         <template #actions>
             <a v-if="canPost" href="#halls-post" class="btn btn--primary">{{ t('c_civic_frame.rb_sq_new_thread') }}</a>
@@ -152,7 +152,7 @@ const scoped = (path) => (scope.value ? `${path}?jurisdiction=${encodeURICompone
 
         <template #about>
             <p>
-                {{ t('c_civic.halls.about', 'Testimony is your own statement entered into the record — you can seal only your own posts, only in the halls. A sealed record is immutable and appealable; corrections append a new record rather than rewriting the old one.') }}
+                {{ t('c_civic.halls.about', 'Testimony is your own statement entered into the record. You can seal only your own posts, only in the halls. A sealed record is immutable and appealable; corrections append a new record rather than rewriting the old one.') }}
             </p>
         </template>
     </CivicPage>

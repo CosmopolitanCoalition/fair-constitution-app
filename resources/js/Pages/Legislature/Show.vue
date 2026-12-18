@@ -63,7 +63,7 @@ function fmtNum(n) {
 </script>
 
 <template>
-    <CivicPage :surface="surface" :title="t('c_legislature_workspace.show.title', { name: legislature.name }, '{name} — legislature')">
+    <CivicPage :surface="surface" :title="t('c_legislature_workspace.show.title', { name: legislature.name }, '{name}: legislature')">
         <template #intro>{{ t('c_civic_leg.sh_intro') }}</template>
         <template #actions>
             <Link v-if="legislature.chamber_seated && workspace.chamber" :href="workspace.chamber" class="btn btn--primary">{{ t('c_civic_leg.sh_open_chamber') }}</Link>

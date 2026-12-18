@@ -188,7 +188,7 @@ const reportChip = computed(() => {
             <HistoryPager cursor-key="budgets_cursor" :pages="budgets_pages" :only="['budgets', 'budgets_pages']" :first="budgets_pages.first ?? '/economy/treasury'" :label="t('c_economy.treasury.budgets_label', 'Budgets')" />
             <section v-if="finance_scope.budget" aria-labelledby="budget-lines-title" class="frame-card-foot">
                 <h3 id="budget-lines-title" class="tr-sub">{{ t('c_economy.treasury.spending_lines', { label: finance_scope.budget.fiscal_label }) }}</h3>
-                <ul class="frame-list"><li v-for="line in budget_lines" :key="line.id" class="frame-row"><span class="frame-row-main">{{ line.line }} — {{ formatMoney(line.amount, currency) }}</span></li></ul>
+                <ul class="frame-list"><li v-for="line in budget_lines" :key="line.id" class="frame-row"><span class="frame-row-main">{{ line.line }}: {{ formatMoney(line.amount, currency) }}</span></li></ul>
                 <p v-if="!budget_lines.length" class="civ-note">{{ t('c_economy.treasury.no_spending_lines', 'No spending lines on this page.') }}</p>
                 <HistoryPager cursor-key="lines_cursor" :pages="budget_lines_pages" :only="['budget_lines', 'budget_lines_pages']" :first="budget_lines_pages.first ?? '/economy/treasury'" :label="t('c_economy.treasury.spending_lines_label', 'Budget spending lines')" />
             </section>

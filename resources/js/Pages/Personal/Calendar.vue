@@ -181,7 +181,7 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
                 <EmptyState v-if="!rules.length" icon="clock" :title="t('c_personal.cal_avail_none')" :body="t('c_me.cal_avail_none_body')" />
                 <ul v-else class="frame-list">
                     <li v-for="r in rules" :key="r.id" class="frame-row">
-                        <span class="frame-row-main"><span class="frame-row-t">{{ weekdayName(r.weekday) }}</span><span class="frame-row-s">{{ r.starts_at.slice(0, 5) }}–{{ r.ends_at.slice(0, 5) }}</span></span>
+                        <span class="frame-row-main"><span class="frame-row-t">{{ weekdayName(r.weekday) }}</span><span class="frame-row-s">{{ r.starts_at.slice(0, 5) }}-{{ r.ends_at.slice(0, 5) }}</span></span>
                         <span class="frame-row-end"><Btn variant="ghost" size="sm" :disabled="busy" @click="dropRule(r.id)">{{ t('c_personal.ws_remove') }}</Btn></span>
                     </li>
                 </ul>

@@ -84,7 +84,7 @@ final class AdvocateCaseDirectoryTest extends TestCase
         self::assertArrayNotHasKey('composer_cases', $p); self::assertArrayNotHasKey('composer_case_pages', $p);
         self::assertSame(['types'], array_keys($p['composer']));
         self::assertSame($this->id(701), $p['advocate']['id']);
-        self::assertSame('Full court — all 7 judges', $p['myCases'][0]['panel']);
+        self::assertSame('Full court: all 7 judges', $p['myCases'][0]['panel']);
         self::assertSame('Closed', $p['myCases'][1]['state']);
         self::assertSame('Deliberation', $p['myCases'][2]['state']);
         self::assertCount(1, $this->caseQueries());

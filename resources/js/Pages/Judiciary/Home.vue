@@ -126,7 +126,7 @@ const seated = computed(() => status.value === 'appointed' || status.value === '
     <CivicPage :surface="surface" :title="judiciary.name">
         <template #intro>{{ t('c_civic_frame.ju_intro') }}</template>
         <template #about>
-            <p>{{ t('c_institutions.judiciary_home.intro', 'An independent court serving this jurisdiction and its constituents. Created by supermajority act of the legislature; judges nominated by the constituent jurisdictions in equal numbers (or the judicial committee as fallback) and confirmed by consent vote. Appointed is the default kind of court — converting it to an elected court takes two separate supermajorities.') }}</p>
+            <p>{{ t('c_institutions.judiciary_home.intro', 'An independent court serving this jurisdiction and its constituents. Created by supermajority act of the legislature; judges nominated by the constituent jurisdictions in equal numbers (or the judicial committee as fallback) and confirmed by consent vote. Appointed is the default kind of court. Converting it to an elected court takes two separate supermajorities.') }}</p>
         </template>
 
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
@@ -190,7 +190,7 @@ const seated = computed(() => status.value === 'appointed' || status.value === '
                     </span>
                 </li>
             </ul>
-            <p class="civ-note frame-card-foot">{{ t('c_institutions.judiciary_home.severity_gloss', 'Severity scaling: the heavier the possible consequence, the more judges must hear it — the panel is always odd so no case can deadlock.') }}</p>
+            <p class="civ-note frame-card-foot">{{ t('c_institutions.judiciary_home.severity_gloss', 'Severity scaling: the heavier the possible consequence, the more judges must hear it. The panel is always odd so no case can deadlock.') }}</p>
             <p class="civ-note">{{ t('c_civic_frame.ju_min', { min: judiciary.min_judges_per_race }) }}</p>
         </FrameCard>
 
@@ -268,7 +268,7 @@ const seated = computed(() => status.value === 'appointed' || status.value === '
         </FrameCard>
 
         <!-- ===================================== term ================== -->
-        <FrameCard :title="t('c_institutions.judiciary_home.term_title', 'Term length — judicial appointments')">
+        <FrameCard :title="t('c_institutions.judiciary_home.term_title', 'Term length: judicial appointments')">
             <AmendableSetting
                 :value="t('c_institutions.judiciary_home.term_years', { years: term.years })"
                 setting-key="judicial_appointment_years"

@@ -233,28 +233,28 @@ const NAMED_ROLES = [
         what: t('c_setup.operator_setup.role_record_keeper_what', 'Mirror the public record and keep the world\'s geodata flowing.'),
         duty: t('c_setup.operator_setup.role_record_keeper_duty', 'Keep your box on and synced; serve the shared record to peers.'),
         channels: ['mirror', 'etl'],
-        consent: t('c_setup.operator_setup.role_record_keeper_consent', 'Self-asserted — one click. Your own infrastructure choice.'),
+        consent: t('c_setup.operator_setup.role_record_keeper_consent', 'Self-asserted: one click. Your own infrastructure choice.'),
     },
     {
         key: 'archivist', label: t('c_setup.operator_setup.role_archivist_label', 'Archivist'), recommended: false,
         what: t('c_setup.operator_setup.role_archivist_what', 'A full peer serving browser players the whole application.'),
-        duty: t('c_setup.operator_setup.role_archivist_duty', 'Serve the app itself — uptime and bandwidth for real people.'),
+        duty: t('c_setup.operator_setup.role_archivist_duty', 'Serve the app itself: uptime and bandwidth for real people.'),
         channels: ['client.serve'],
-        consent: t('c_setup.operator_setup.role_archivist_consent', 'Governed — at founding you self-assert; later changes go through shared consent.'),
+        consent: t('c_setup.operator_setup.role_archivist_consent', 'Governed: at founding you self-assert; later changes go through shared consent.'),
     },
     {
         key: 'social_moderator', label: t('c_setup.operator_setup.role_social_moderator_label', 'Social Moderator'), recommended: false,
-        what: t('c_setup.operator_setup.role_social_moderator_what', 'Host the live rooms — chat, voice, and the surfaces they run on.'),
+        what: t('c_setup.operator_setup.role_social_moderator_what', 'Host the live rooms: chat, voice, and the surfaces they run on.'),
         duty: t('c_setup.operator_setup.role_social_moderator_duty', 'Run the homeserver and media plumbing the commons ride on.'),
         channels: ['matrix.homeserver', 'voice.sfu', 'client.serve'],
-        consent: t('c_setup.operator_setup.role_social_moderator_consent', 'Governed — at founding you self-assert; later changes go through shared consent.'),
+        consent: t('c_setup.operator_setup.role_social_moderator_consent', 'Governed: at founding you self-assert; later changes go through shared consent.'),
     },
     {
         key: 'identity_broker', label: t('c_setup.operator_setup.role_identity_broker_label', 'Identity Broker'), recommended: false,
-        what: t('c_setup.operator_setup.role_identity_broker_what', 'Real names and certificates for mesh nodes — the heaviest duty.'),
+        what: t('c_setup.operator_setup.role_identity_broker_what', 'Real names and certificates for mesh nodes, the heaviest duty.'),
         duty: t('c_setup.operator_setup.role_identity_broker_duty', 'Hold a sealed DNS token; grant names and certs to peers.'),
         channels: ['broker.dns', 'broker.tls', 'authority.grant', 'client.serve'],
-        consent: t('c_setup.operator_setup.role_identity_broker_consent', 'Governed — the heaviest bar: co-affected peers consent to later changes.'),
+        consent: t('c_setup.operator_setup.role_identity_broker_consent', 'Governed. The heaviest bar: co-affected peers consent to later changes.'),
     },
 ]
 
@@ -289,7 +289,7 @@ function continueNext() {
             </div>
 
             <template v-if="!hasFounder">
-                <p class="text-gov-fg-muted text-sm mb-4" v-html="t('c_setup.operator_setup.path_a', '<strong class=&quot;text-gov-fg-strong&quot;>Path A — a fresh local account.</strong> Your physical-operator credentials; the password works on this box only.')"></p>
+                <p class="text-gov-fg-muted text-sm mb-4" v-html="t('c_setup.operator_setup.path_a', '<strong class=&quot;text-gov-fg-strong&quot;>Path A: a fresh local account.</strong> Your physical-operator credentials; the password works on this box only.')"></p>
                 <div class="space-y-3">
                     <input v-model="founderName" type="text" :aria-label="t('c_setup.operator_setup.field_name', 'Your name')" :placeholder="t('c_setup.operator_setup.field_name', 'Your name')"
                         class="w-full bg-gov-surface-2 border border-gov-border rounded px-3 py-2 text-gov-fg text-sm" />
@@ -312,9 +312,9 @@ function continueNext() {
                      rather than simulating the flow. -->
                 <div class="mt-4 bg-gov-surface-2 border border-gov-border rounded p-4">
                     <p class="text-gov-fg-strong text-sm font-medium mb-1">
-                        {{ t('c_setup.operator_setup.path_b_title', 'Path B — link an existing mesh identity') }}
+                        {{ t('c_setup.operator_setup.path_b_title', 'Path B: link an existing mesh identity') }}
                     </p>
-                    <p class="text-gov-fg-subtle text-xs" v-html="t('c_setup.operator_setup.path_b_body', 'Already an operator elsewhere on the mesh? You can recognise yourself across boxes by <strong>device-key possession</strong> — a key your identity already trusts signs a one-time proof; no password is ever replayed between boxes. On this box: claim the account above first, then link the mesh identity from <a href=&quot;/operator/identity&quot; class=&quot;text-status-info hover:text-status-info underline&quot;>Identity → devices</a> — only the Ed25519 public key enrols; the secret never leaves your device.')"></p>
+                    <p class="text-gov-fg-subtle text-xs" v-html="t('c_setup.operator_setup.path_b_body', 'Already an operator elsewhere on the mesh? You can recognise yourself across boxes by <strong>device-key possession</strong>: a key your identity already trusts signs a one-time proof; no password is ever replayed between boxes. On this box: claim the account above first, then link the mesh identity from <a href=&quot;/operator/identity&quot; class=&quot;text-status-info hover:text-status-info underline&quot;>Identity → devices</a>. Only the Ed25519 public key enrols; the secret never leaves your device.')"></p>
                 </div>
             </template>
             <p v-else-if="owner_from_first_run" class="text-gov-fg-muted text-sm" data-owner-from-first-run>{{ t('c_setupdata.op_owner_made') }}</p>
@@ -348,7 +348,7 @@ function continueNext() {
                         <span>
                             <span class="block text-gov-fg text-sm font-medium">{{ t('c_setup.operator_setup.reach_solo_title', 'Just me, for now') }}</span>
                             <span class="block text-gov-fg-subtle text-xs">
-                                {{ t('c_setup.operator_setup.reach_solo_body', 'Runs on this computer. No address needed — you can open it to others later when you\'re ready to accept peers.') }}
+                                {{ t('c_setup.operator_setup.reach_solo_body', 'Runs on this computer. No address needed. You can open it to others later when you\'re ready to accept peers.') }}
                             </span>
                         </span>
                     </label>
@@ -369,7 +369,7 @@ function continueNext() {
                                         {{ t('c_setup.operator_setup.use_browser_address', { origin: detectedOrigin }) }}
                                     </button>
                                     <span v-if="detectedIsLocalhost" class="text-xs text-status-warning">
-                                        {{ t('c_setup.operator_setup.localhost_warning', '— localhost only works on this computer; use your LAN/public address for real peers.') }}
+                                        {{ t('c_setup.operator_setup.localhost_warning', '. Localhost only works on this computer; use your LAN/public address for real peers.') }}
                                     </span>
                                 </div>
                             </template>
@@ -405,7 +405,7 @@ function continueNext() {
             <section v-if="founding" class="bg-gov-surface border border-gov-border rounded-lg p-6">
                 <h2 class="text-xl font-semibold text-gov-fg mb-3">{{ t('c_setup.operator_setup.role_heading', '2 · Pick a role') }}</h2>
                 <p class="text-gov-fg-muted text-sm mb-4">
-                    {{ t('c_setup.operator_setup.role_intro', 'A role is a friendly grouping over the capability channels — no new power. Roles are infrastructure duties, not citizen privilege (they buy no vote or seat). As the founding operator you self-assert directly; once a government seats, governed roles return to shared consent for later changes.') }}
+                    {{ t('c_setup.operator_setup.role_intro', 'A role is a friendly grouping over the capability channels, no new power. Roles are infrastructure duties, not citizen privilege (they buy no vote or seat). As the founding operator you self-assert directly; once a government seats, governed roles return to shared consent for later changes.') }}
                 </p>
                 <div class="grid sm:grid-cols-2 gap-4 mb-2">
                     <div v-for="role in NAMED_ROLES" :key="role.key"
@@ -439,7 +439,7 @@ function continueNext() {
                     <span class="text-gov-fg-subtle text-xs">{{ t('c_setup.operator_setup.channels_on', { active: activeChannels, total: channels.length }) }}</span>
                 </div>
                 <p class="text-gov-fg-muted text-sm mb-4">
-                    {{ t('c_setup.operator_setup.channels_intro', 'The channels beneath the role cards — turn any on individually, and finish the infrastructure config where a channel needs it.') }}
+                    {{ t('c_setup.operator_setup.channels_intro', 'The channels beneath the role cards: turn any on individually, and finish the infrastructure config where a channel needs it.') }}
                 </p>
 
                 <div v-if="rolesError" class="mb-3 text-sm text-status-danger bg-status-danger/15 border border-status-danger/50 rounded p-2">
@@ -459,7 +459,7 @@ function continueNext() {
                         <span :class="c.established ? 'text-status-success' : 'text-gov-fg-subtle'">●</span>
                         <span class="flex-1 min-w-0">
                             <code class="text-gov-fg-strong text-xs">{{ c.capability }}</code>
-                            <span class="text-gov-fg-subtle text-xs"> — {{ c.label }}</span>
+                            <span class="text-gov-fg-subtle text-xs">: {{ c.label }}</span>
                         </span>
                         <span v-if="c.established" class="text-status-success text-xs whitespace-nowrap">{{ t('c_setup.operator_setup.channel_on', 'On') }}</span>
                         <button v-else :disabled="establishingAll || !!establishingCap"
@@ -480,7 +480,7 @@ function continueNext() {
                     <ul class="space-y-1.5">
                         <li v-for="c in needsSetup" :key="c.capability" class="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <code class="text-[var(--status-warning-fg)]">{{ c.capability }}</code>
-                            <span class="text-status-warning/80">— {{ c.what || t('c_setup.operator_setup.needs_configuration', 'needs configuration') }}</span>
+                            <span class="text-status-warning/80">: {{ c.what || t('c_setup.operator_setup.needs_configuration', 'needs configuration') }}</span>
                             <a :href="configHref(c.capability)"
                                 class="text-status-info hover:text-status-info underline whitespace-nowrap">
                                 {{ configLabel(c.capability) }} →
@@ -488,7 +488,7 @@ function continueNext() {
                         </li>
                     </ul>
                     <p class="text-status-warning/70">
-                        {{ t('c_setup.operator_setup.needs_setup_note', 'Infrastructure config comes next — you can turn a role on now and finish its setup there.') }}
+                        {{ t('c_setup.operator_setup.needs_setup_note', 'Infrastructure config comes next. You can turn a role on now and finish its setup there.') }}
                     </p>
                 </div>
 
@@ -500,7 +500,7 @@ function continueNext() {
 
             <!-- ── 4 · You're set — share + continue ── -->
             <section class="bg-gov-surface border border-gov-border rounded-lg p-6">
-                <h2 class="text-lg font-semibold text-gov-fg mb-3">{{ t('c_setup.operator_setup.share_heading', '4 · You\'re set — share this deployment') }}</h2>
+                <h2 class="text-lg font-semibold text-gov-fg mb-3">{{ t('c_setup.operator_setup.share_heading', '4 · You\'re set: share this deployment') }}</h2>
                 <p class="text-gov-fg-muted text-sm mb-4">
                     {{ t('c_setup.operator_setup.share_intro', 'Hand a colleague a one-file start script. Solo = they found their own world; Join = they mirror this one (needs your node address set above).') }}
                 </p>

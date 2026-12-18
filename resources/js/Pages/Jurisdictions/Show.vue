@@ -526,7 +526,7 @@
             </div>
             <div class="px-4 py-3 space-y-3 text-sm">
                 <p class="text-gray-400 text-xs">
-                    {{ t('c_jurisdictions.show.ack_body', 'The data review scan still has unresolved flags. You can repair or accept them individually in the panel on the left, or accept the map data anyway — the flags stay on record.') }}
+                    {{ t('c_jurisdictions.show.ack_body', 'The data review scan still has unresolved flags. You can repair or accept them individually in the panel on the left, or accept the map data anyway. The flags stay on record.') }}
                 </p>
                 <div class="flex flex-wrap gap-1.5">
                     <span v-if="ackOpenFlags.critical > 0"

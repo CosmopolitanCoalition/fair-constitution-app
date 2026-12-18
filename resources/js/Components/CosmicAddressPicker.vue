@@ -176,7 +176,7 @@ watch(() => props.modelValue, (v) => {
                         :value="opt.id"
                         :disabled="!opt.enabled"
                     >
-                        {{ labelFor(opt) }}{{ opt.enabled ? '' : t('c_shell_components.cosmic_address_picker.coming_soon', ' — coming soon') }}
+                        {{ labelFor(opt) }}{{ opt.enabled ? '' : t('c_shell_components.cosmic_address_picker.coming_soon', ', coming soon') }}
                     </option>
                 </select>
             </div>

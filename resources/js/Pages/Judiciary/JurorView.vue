@@ -144,14 +144,14 @@ function submitScreening({ answers }) {
                 <li class="frame-row">
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ t('c_institutions.juror_view.no_interference_label', 'No interference.') }}</span>
-                        <span class="frame-row-s cj-measure">{{ t('c_institutions.juror_view.no_interference_body', 'Your employer cannot penalize, dismiss, or obstruct you for serving; nobody — public or private — may impede a civic obligation.') }}</span>
+                        <span class="frame-row-s cj-measure">{{ t('c_institutions.juror_view.no_interference_body', 'Your employer cannot penalize, dismiss, or obstruct you for serving; nobody, public or private, may impede a civic obligation.') }}</span>
                     </span>
                     <span class="frame-row-end"><CivicChip tone="ok" icon="shield">{{ t('c_civic_courts.jv_protected') }}</CivicChip></span>
                 </li>
                 <li class="frame-row">
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ t('c_institutions.juror_view.no_fees_label', 'No fees, ever.') }}</span>
-                        <span class="frame-row-s cj-measure">{{ t('c_institutions.juror_view.no_fees_body', 'No payment, fee, or fine can be required of you to exercise a civic right or fulfill this obligation — attendance, filings, and verification cost you nothing.') }}</span>
+                        <span class="frame-row-s cj-measure">{{ t('c_institutions.juror_view.no_fees_body', 'No payment, fee, or fine can be required of you to exercise a civic right or fulfill this obligation. Attendance, filings, and verification cost you nothing.') }}</span>
                     </span>
                     <span class="frame-row-end"><CivicChip tone="ok" icon="shield">{{ t('c_civic_courts.jv_protected') }}</CivicChip></span>
                 </li>

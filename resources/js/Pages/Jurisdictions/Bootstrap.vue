@@ -62,18 +62,18 @@ const bootstrapBoardActive = () =>
 <template>
     <CivicPage :surface="surface" :title="t('c_jurisdictions.bootstrap.title', 'How a place wakes up')" :area="t('c_civic_frame.area_places')">
         <template #intro>
-            {{ t('c_jurisdictions.bootstrap.intro', 'Every place starts dormant — a boundary on the map, waiting. When enough verified residents live inside it, the first election triggers and the institutions assemble in a fixed sequence. Enough people → first election → full governance.') }}
+            {{ t('c_jurisdictions.bootstrap.intro', 'Every place starts dormant: a boundary on the map, waiting. When enough verified residents live inside it, the first election triggers and the institutions assemble in a fixed sequence. Enough people → first election → full governance.') }}
         </template>
 
         <p v-if="bootstrapBoardActive()" class="civ-note" role="status">
-            <CivicChip tone="warn" icon="alert-triangle"><strong>{{ t('c_jurisdictions.bootstrap.board_strong', 'First-election board — temporary, replacement queued.') }}</strong></CivicChip>
-            {{ t('c_jurisdictions.bootstrap.board_rest', 'Until a legislature exists, the system itself acts as the election board using the constitutional defaults (proportional ranked vote, 5-year terms, 5–9 seats per district). The proper independent board replaces it as governance assembles.') }}
+            <CivicChip tone="warn" icon="alert-triangle"><strong>{{ t('c_jurisdictions.bootstrap.board_strong', 'First-election board: temporary, replacement queued.') }}</strong></CivicChip>
+            {{ t('c_jurisdictions.bootstrap.board_rest', 'Until a legislature exists, the system itself acts as the election board using the constitutional defaults (proportional ranked vote, 5-year terms, 5 to 9 seats per district). The proper independent board replaces it as governance assembles.') }}
         </p>
 
         <FrameCard v-if="focus" :title="t('c_jurisdictions.bootstrap.life_title', { name: focus.name })">
             <CivicSteps v-if="activation" :steps="lifeSteps()" :current="String(activation.state)" :finished="lifeFinished()" :label="t('c_jurisdictions.bootstrap.life_title', { name: focus.name })" />
             <p v-else>
-                <CivicChip tone="muted" icon="clock">{{ t('c_jurisdictions.bootstrap.dormant_badge', 'Dormant — boundary loaded') }}</CivicChip>
+                <CivicChip tone="muted" icon="clock">{{ t('c_jurisdictions.bootstrap.dormant_badge', 'Dormant: boundary loaded') }}</CivicChip>
                 {{ t('c_jurisdictions.bootstrap.dormant_note', 'This place is tracked but has not crossed its critical population yet.') }}
             </p>
         </FrameCard>
@@ -89,7 +89,7 @@ const bootstrapBoardActive = () =>
                 <CivicChip v-else tone="muted" icon="clock">{{ t('c_jurisdictions.bootstrap.badge_pending', 'Pending') }}</CivicChip>
             </p>
             <p>
-                {{ t('c_jurisdictions.bootstrap.threshold_before', 'The threshold counts ') }}<strong>{{ t('c_jurisdictions.bootstrap.threshold_verified', 'verified residencies') }}</strong>{{ t('c_jurisdictions.bootstrap.threshold_after', ', not raw registrations — the live census from residency verifications drives it. Activation is pegged to real population: a county can wake before its state, and every boundary is already loaded, waiting for its residents.') }}
+                {{ t('c_jurisdictions.bootstrap.threshold_before', 'The threshold counts ') }}<strong>{{ t('c_jurisdictions.bootstrap.threshold_verified', 'verified residencies') }}</strong>{{ t('c_jurisdictions.bootstrap.threshold_after', ', not raw registrations. The live census from residency verifications drives it. Activation is pegged to real population: a county can wake before its state, and every boundary is already loaded, waiting for its residents.') }}
             </p>
             <p v-if="activation && activation.critical_population_at" class="civ-note">
                 {{ t('c_jurisdictions.bootstrap.crossed', { when: localeFmt.dateTime(new Date(activation.critical_population_at)) }) }}
@@ -127,7 +127,7 @@ const bootstrapBoardActive = () =>
 
         <template #about>
             <p>
-                {{ t('c_jurisdictions.bootstrap.about_before', 'This page tracks the whole bootstrap sequence for one place — the dormant boundary, the critical-population crossing, the temporary first-election board, and the institutions assembling. Restoration reuses the same machinery when a government is lost: ') }}<a href="/jurisdictions/restoration" class="prose-link">{{ t('c_jurisdictions.bootstrap.about_link', 'rebuilding a lost government') }}</a>.
+                {{ t('c_jurisdictions.bootstrap.about_before', 'This page tracks the whole bootstrap sequence for one place: the dormant boundary, the critical-population crossing, the temporary first-election board, and the institutions assembling. Restoration reuses the same machinery when a government is lost: ') }}<a href="/jurisdictions/restoration" class="prose-link">{{ t('c_jurisdictions.bootstrap.about_link', 'rebuilding a lost government') }}</a>.
             </p>
         </template>
     </CivicPage>

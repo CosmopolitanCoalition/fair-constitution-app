@@ -274,7 +274,7 @@ async function copyAccount() {
 
             <section class="frame-card" aria-labelledby="wal-activity">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="refresh-cw" size="sm" /></span><h2 id="wal-activity">{{ t('c_economy.wallet.activity_title', 'Activity') }}</h2></div>
-                <ul v-if="transactions.length" class="frame-list" :aria-label="t('c_economy.wallet.caption_tx', 'Your transactions, newest first — 20 per page')">
+                <ul v-if="transactions.length" class="frame-list" :aria-label="t('c_economy.wallet.caption_tx', 'Your transactions, newest first, 20 per page')">
                     <li v-for="tx in transactions" :key="tx.id" class="frame-row">
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ tx.memo || txKind(tx.kind) }}</span>

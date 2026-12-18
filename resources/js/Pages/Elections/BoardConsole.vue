@@ -180,7 +180,7 @@ function runPetitionAudit(row) {
 </script>
 
 <template>
-    <CivicPage :surface="surface" :title="board ? t('c_elections.board.console_title', 'Election board console — {name}', { named: { name: board.jurisdiction_name } }) : t('c_elections.board.console_title_none', 'Election board console')">
+    <CivicPage :surface="surface" :title="board ? t('c_elections.board.console_title', 'Election board console: {name}', { named: { name: board.jurisdiction_name } }) : t('c_elections.board.console_title_none', 'Election board console')">
         <template #intro>
             {{ t('c_elections.board.intro', 'The board is an independent, politically neutral office. It schedules, validates, oversees boundaries, certifies, audits, and orders recounts. It never counts by hand. Tabulation runs in protected code.') }}
         </template>
@@ -189,13 +189,13 @@ function runPetitionAudit(row) {
         </template>
 
         <!-- Bootstrap posture (the real board.is_bootstrap flag). -->
-        <Banner v-if="board && board.is_bootstrap" tone="warning" role="status" :title="t('c_elections.board.bootstrap_title', 'Bootstrap election board — temporary · replacement queued.')">
+        <Banner v-if="board && board.is_bootstrap" tone="warning" role="status" :title="t('c_elections.board.bootstrap_title', 'Bootstrap election board: temporary · replacement queued.')">
             {{ t('c_elections.board.bootstrap_body', 'This board exists only to run the first election. The seated legislature must appoint a proper, politically neutral board as part of its first sessions.') }}
         </Banner>
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
         <Banner v-if="constitutionError" tone="emergency">{{ constitutionError }}</Banner>
         <!-- Art. II §7: the board's work cannot be disrupted by an emergency. -->
-        <Banner v-if="emergenciesActive" tone="info" role="status" :title="t('c_elections.board.emergency_title', 'Elections cannot be disrupted — the board proceeds.')">
+        <Banner v-if="emergenciesActive" tone="info" role="status" :title="t('c_elections.board.emergency_title', 'Elections cannot be disrupted. The board proceeds.')">
             {{ t('c_elections.board.emergency_body', 'An emergency cannot suspend an election or the board work. Certification, seating and the countback run on their clocks regardless.') }}
         </Banner>
 
@@ -317,7 +317,7 @@ function runPetitionAudit(row) {
                             {{ row.tabulation_complete ? t('c_elections.board.tab_complete', 'tabulation complete') : t('c_elections.board.tab_progress', 'tabulation in progress') }}
                         </span>
                         <span class="bc-chips">
-                            <CivicChip v-if="row.certified" tone="ok" icon="check">{{ t('c_elections.board.certified_badge', 'Certified — winners granted roles') }}</CivicChip>
+                            <CivicChip v-if="row.certified" tone="ok" icon="check">{{ t('c_elections.board.certified_badge', 'Certified: winners granted roles') }}</CivicChip>
                             <CivicChip v-if="row.recount.ordered" tone="warn" icon="refresh-cw">{{ t('c_civic_frame.bc_recount_open') }}</CivicChip>
                         </span>
                         <div v-if="recountFor === row.election_id" class="field bc-cause">

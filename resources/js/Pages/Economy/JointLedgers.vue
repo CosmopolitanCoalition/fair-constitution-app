@@ -104,7 +104,7 @@ const st = (code) => tradeState(code, t);
         <Banner v-if="constitutionError" tone="emergency">{{ constitutionError }}</Banner>
 
         <FrameCard :title="t('c_economy.joint_ledgers.your_ledgers', 'Your joint ledgers')">
-            <EmptyState v-if="!ledgers.length" icon="users" :title="t('c_orgspace_trade.no_ledgers_title')" :body="t('c_economy.joint_ledgers.none_yet', 'None yet — you are not a co-owner of any joint ledger, and no public one exists in this world.')">
+            <EmptyState v-if="!ledgers.length" icon="users" :title="t('c_orgspace_trade.no_ledgers_title')" :body="t('c_economy.joint_ledgers.none_yet', 'None yet. You are not a co-owner of any joint ledger, and no public one exists in this world.')">
                 <a v-if="can_open" href="#jl-new" class="btn btn--primary btn--sm">{{ t('c_economy.joint_ledgers.new_ledger_heading', 'New joint ledger') }}</a>
                 <Link v-else href="/economy/wallet" class="btn btn--ghost btn--sm">{{ t('c_economy.home.walletAction', 'Open my wallet') }}</Link>
             </EmptyState>
@@ -120,7 +120,7 @@ const st = (code) => tradeState(code, t);
 
                 <p class="jl-balance"><strong class="frame-big">{{ formatMoney(l.balance, currency) }}</strong></p>
                 <p class="econ-note">{{ t('c_economy.joint_ledgers.rule_line', { rule: l.approval_rule === 'all' ? t('c_economy.joint_ledgers.every_signer', 'every signer') : t('c_economy.joint_ledgers.majority_of_signers', 'a majority of signers') }) }}</p>
-                <p v-if="!l.public" class="econ-note">{{ t('c_economy.joint_ledgers.private_note', 'A private ledger is readable only by its co-owners — like a ballot.') }}</p>
+                <p v-if="!l.public" class="econ-note">{{ t('c_economy.joint_ledgers.private_note', 'A private ledger is readable only by its co-owners, like a ballot.') }}</p>
 
                 <p class="econ-note">
                     <span>{{ t('c_economy.joint_ledgers.co_owners_label', 'Co-owners (signers):') }}</span>
@@ -170,7 +170,7 @@ const st = (code) => tradeState(code, t);
                                 <input :id="id" v-model="propose.memo" class="field-input" :aria-describedby="describedBy" type="text" maxlength="240" />
                             </template>
                         </Field>
-                        <p class="econ-note">{{ t('c_economy.joint_ledgers.propose_note', 'Proposing signs it. It settles only when the rule is met — your signature alone moves nothing.') }}</p>
+                        <p class="econ-note">{{ t('c_economy.joint_ledgers.propose_note', 'Proposing signs it. It settles only when the rule is met. Your signature alone moves nothing.') }}</p>
                         <div class="frame-card-foot"><Btn type="submit" :disabled="propose.processing">{{ t('c_economy.joint_ledgers.propose', 'Propose') }}</Btn></div>
                     </form>
                 </details>
@@ -179,7 +179,7 @@ const st = (code) => tradeState(code, t);
 
         <div class="frame-grid">
             <FrameCard v-if="can_open" id="jl-new" :title="t('c_economy.joint_ledgers.new_ledger_heading', 'New joint ledger')">
-                <p class="econ-note">{{ t('c_economy.joint_ledgers.new_ledger_desc', 'Name the co-owners and the approval rule up front. You are always a signer of a ledger you open; the other co-owners join as their account ids — the same way a transfer names its recipient.') }}</p>
+                <p class="econ-note">{{ t('c_economy.joint_ledgers.new_ledger_desc', 'Name the co-owners and the approval rule up front. You are always a signer of a ledger you open; the other co-owners join as their account ids, the same way a transfer names its recipient.') }}</p>
                 <form class="jl-form" @submit.prevent="submitOpen">
                     <Field :label="t('c_economy.joint_ledgers.name_label', 'Name')" :error="open.errors.name">
                         <template #control="{ id, describedBy }"><input :id="id" v-model="open.name" class="field-input" :aria-describedby="describedBy" type="text" maxlength="160" /></template>
@@ -200,7 +200,7 @@ const st = (code) => tradeState(code, t);
                     </Field>
                     <label class="jl-public">
                         <input v-model="open.public" type="checkbox" />
-                        {{ t('c_economy.joint_ledgers.public_ledger_option', 'Public ledger — anyone may watch it (a jurisdiction-style shared fund)') }}
+                        {{ t('c_economy.joint_ledgers.public_ledger_option', 'Public ledger: anyone may watch it (a jurisdiction-style shared fund)') }}
                     </label>
                     <div class="frame-card-foot"><Btn type="submit" :disabled="open.processing">{{ t('c_economy.joint_ledgers.open_ledger', 'Open the ledger') }}</Btn></div>
                 </form>
@@ -208,15 +208,15 @@ const st = (code) => tradeState(code, t);
 
             <FrameCard :title="t('c_economy.joint_ledgers.how_title', 'How a joint movement settles')">
                 <ol class="jl-steps">
-                    <li><strong>{{ t('c_economy.joint_ledgers.step_propose_strong', 'Propose.') }}</strong> {{ t('c_economy.joint_ledgers.step_propose_body', 'Any co-owner proposes a movement out — a payment, a transfer, a drawdown. Proposing counts as their signature.') }}</li>
+                    <li><strong>{{ t('c_economy.joint_ledgers.step_propose_strong', 'Propose.') }}</strong> {{ t('c_economy.joint_ledgers.step_propose_body', 'Any co-owner proposes a movement out: a payment, a transfer, a drawdown. Proposing counts as their signature.') }}</li>
                     <li><strong>{{ t('c_economy.joint_ledgers.step_wait_strong', 'Wait.') }}</strong> {{ t('c_economy.joint_ledgers.step_wait_body', 'The movement is held while the remaining co-owners decide. Each approval is on the record.') }}</li>
-                    <li><strong>{{ t('c_economy.joint_ledgers.step_settle_strong', 'Settle.') }}</strong> {{ t('c_economy.joint_ledgers.step_settle_body', 'The approval that meets the rule — all signers, or a majority, as agreed at opening — moves the money in the same act.') }}</li>
+                    <li><strong>{{ t('c_economy.joint_ledgers.step_settle_strong', 'Settle.') }}</strong> {{ t('c_economy.joint_ledgers.step_settle_body', 'The approval that meets the rule (all signers, or a majority, as agreed at opening) moves the money in the same act.') }}</li>
                 </ol>
                 <p class="econ-note">{{ t('c_economy.joint_ledgers.money_enters_note', 'Money enters a joint ledger the ordinary way: a plain transfer to its account. The ledger holds and moves the unit; it never issues it.') }}</p>
                 <details class="jl-details">
                     <summary>{{ t('c_economy.joint_ledgers.rails_title', 'The rails that hold a joint ledger') }}</summary>
                     <ul class="jl-steps">
-                        <li><strong>{{ t('c_economy.joint_ledgers.rail_1_strong', 'No movement without agreement.') }}</strong>{{ t('c_economy.joint_ledgers.rail_1_body', ' A single co-owner can never move shared money — the movement waits until the approval rule is met.') }}</li>
+                        <li><strong>{{ t('c_economy.joint_ledgers.rail_1_strong', 'No movement without agreement.') }}</strong>{{ t('c_economy.joint_ledgers.rail_1_body', ' A single co-owner can never move shared money. The movement waits until the approval rule is met.') }}</li>
                         <li><strong>{{ t('c_economy.joint_ledgers.rail_2_strong', 'Freedom to contract, with a floor.') }}</strong>{{ t('c_economy.joint_ledgers.rail_2_body', ' Parties set their own rule and purpose, but no clause may waive a right.') }}</li>
                         <li><strong>{{ t('c_economy.joint_ledgers.rail_3_strong', 'One set of rails.') }}</strong> {{ t('c_orgspace_trade.rail_3_body') }}</li>
                         <li><strong>{{ t('c_economy.joint_ledgers.rail_4_strong', 'No overdraft.') }}</strong>{{ t('c_economy.joint_ledgers.rail_4_body', ' An underfunded ledger refuses a movement the same way a wallet refuses an overdraft.') }}</li>
