@@ -65,6 +65,12 @@ class SetupController extends Controller
      */
     public function index(): RedirectResponse
     {
+        // Lane S1: a box with no account starts with the first start; its box run ends before the setup path.
+        // Before the bootstrap check: a box without the runs table is never forced.
+        if (\App\Services\FirstStart\FirstStart::forced(request())) {
+            return redirect(\App\Services\FirstStart\FirstStart::PATH);
+        }
+
         if ($this->needsBootstrap()) {
             return redirect('/setup/bootstrap');
         }

@@ -24,6 +24,8 @@ const tiles = computed(() => [
     { href: '/system/accessibility', mark: 'Aa', title: t('c_personal.set_nav_access'), body: t('c_personal.set_tile_access') },
     /* W-0774: setup for every person; the rehearsal for the box owner only. */
     { href: '/setup/stage/all', mark: '✓', title: t('c_setupcard.tile_setup'), body: t('c_setupcard.tile_setup_body') },
+    /* Lane S1: run the first start again (language, look, sound, assistant, voice). */
+    { href: '/first-start?again=1', mark: '★', title: t('c_firststart.tile_title'), body: t('c_firststart.tile_body') },
     ...(props.is_owner ? [{ href: '/setup/rehearsal', mark: '▷', title: t('c_personal.srh_title'), body: t('c_setupcard.tile_rehearse_body') }] : []),
     ...(operator.value ? [{ href: '/node/people', mark: '☰', title: t('c_personal.set_nav_people'), body: t('c_personal.set_tile_people') }] : []),
 ]);
