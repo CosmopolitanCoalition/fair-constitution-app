@@ -5,13 +5,16 @@
  * The node sends `demo` only while the display-only demo is active and the place has no real
  * legislature. Every band says in its heading that the data is made up, so a screen reader hears
  * it too. The bands hold no link to a legislature, executive or court page: the made-up offices
- * have no such page. Colours come from the theme tokens, so the bands read in both themes.
+ * have no such page, and a real page for a place with no chamber is a 404 or an empty roster.
+ * So the bands stand alone: the full member and district lists open with a "show all" button,
+ * the executive lists its departments and the court lists its judges.
+ * Colours come from the theme tokens, so the bands read in both themes.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Card from '@/Components/Ui/Card.vue';
-import { activityLine, daysAgoText, demoText, districtsLeftOut, moreText, organizationName, organizationType } from '@/lib/demoDisplay.js';
+import { activityLine, daysAgoText, demoText, districtsLeftOut, listView, moreText, organizationName, organizationType, toggleText } from '@/lib/demoDisplay.js';
 
 const props = defineProps({
     demo: { type: Object, required: true },
@@ -29,7 +32,10 @@ const judges = computed(() => props.demo.court?.judges ?? []);
 const organizations = computed(() => props.demo.organizations ?? []);
 const activity = computed(() => props.demo.activity ?? []);
 const notes = computed(() => props.demo.notes ?? []);
-const districtsMore = computed(() => districtsLeftOut(leg.value));
+const districtsOpen = ref(false);
+const membersOpen = ref(false);
+const districtList = computed(() => listView(leg.value.districts, districtsOpen.value, districtsLeftOut(leg.value)));
+const memberList = computed(() => listView(leg.value.members, membersOpen.value, leg.value.more));
 const flag = computed(() => t('c_demo.demo_label_band_made_up'));
 </script>
 
@@ -49,17 +55,19 @@ const flag = computed(() => t('c_demo.demo_label_band_made_up'));
             <div class="grid-2 demo-lists">
                 <div>
                     <h3>{{ t('c_demo.demo_title_districts') }}</h3>
-                    <ul class="demo-list">
-                        <li v-for="d in leg.districts" :key="`d-${d.n}`">{{ t('c_demo.demo_label_district_seats', { n: num(d.n), seats: num(d.seats) }) }}</li>
+                    <ul id="demo-district-list" class="demo-list">
+                        <li v-for="d in districtList.shown" :key="`d-${d.n}`">{{ t('c_demo.demo_label_district_seats', { n: num(d.n), seats: num(d.seats) }) }}</li>
                     </ul>
-                    <p v-if="districtsMore > 0" class="gloss">{{ moreText(districtsMore, t, num) }}</p>
+                    <p v-if="districtList.more > 0" class="gloss">{{ moreText(districtList.more, t, num) }}</p>
+                    <button v-if="districtList.canToggle" type="button" class="demo-toggle" aria-controls="demo-district-list" :aria-expanded="districtsOpen ? 'true' : 'false'" @click="districtsOpen = !districtsOpen">{{ toggleText(districtsOpen, leg.districts.length, t, num) }}</button>
                 </div>
                 <div>
                     <h3>{{ t('c_demo.demo_title_members') }}</h3>
-                    <ul class="demo-list">
-                        <li v-for="(m, i) in leg.members" :key="`m-${i}`">{{ m.name }} <span class="gloss">{{ t('c_demo.demo_label_member_district', { n: num(m.district) }) }}</span></li>
+                    <ul id="demo-member-list" class="demo-list">
+                        <li v-for="(m, i) in memberList.shown" :key="`m-${i}`">{{ m.name }} <span class="gloss">{{ t('c_demo.demo_label_member_district', { n: num(m.district) }) }}</span></li>
                     </ul>
-                    <p v-if="leg.more > 0" class="gloss">{{ moreText(leg.more, t, num) }}</p>
+                    <p v-if="memberList.more > 0" class="gloss">{{ moreText(memberList.more, t, num) }}</p>
+                    <button v-if="memberList.canToggle" type="button" class="demo-toggle" aria-controls="demo-member-list" :aria-expanded="membersOpen ? 'true' : 'false'" @click="membersOpen = !membersOpen">{{ toggleText(membersOpen, leg.members.length, t, num) }}</button>
                 </div>
             </div>
         </Card>
@@ -68,9 +76,12 @@ const flag = computed(() => t('c_demo.demo_label_band_made_up'));
             <!-- executive -->
             <Card as="section" class="demo-band">
                 <template #title><h2>{{ t('c_demo.demo_title_executive') }} <span class="demo-flag">({{ flag }})</span></h2></template>
+                <dl v-if="head" class="demo-facts">
+                    <dt>{{ demoText(t, head.role_key) }}</dt><dd>{{ head.name }}</dd>
+                </dl>
+                <h3 class="demo-sub">{{ t('c_demo.demo_title_departments') }}</h3>
                 <dl class="demo-facts">
-                    <template v-if="head"><dt>{{ demoText(t, head.role_key) }}</dt><dd>{{ head.name }}</dd></template>
-                    <template v-for="(m, i) in ministers" :key="`x-${i}`"><dt>{{ demoText(t, m.role_key) }}</dt><dd>{{ m.name }}</dd></template>
+                    <template v-for="(m, i) in ministers" :key="`x-${i}`"><dt>{{ demoText(t, m.department_key) }}</dt><dd>{{ m.name }} <span class="gloss">{{ demoText(t, m.role_key) }}</span></dd></template>
                 </dl>
             </Card>
 
@@ -115,7 +126,18 @@ const flag = computed(() => t('c_demo.demo_label_band_made_up'));
 .demo-band { border-inline-start: 3px dashed var(--gov-border-strong); }
 .demo-flag { color: var(--gov-fg-muted); font-weight: normal; font-size: 0.85em; }
 .demo-figure { color: var(--gov-fg); font-weight: 600; margin: 0 0 var(--space-3); }
-.demo-lists h3 { color: var(--gov-fg); margin: 0 0 var(--space-2); font-size: 1rem; }
+.demo-lists h3, .demo-sub { color: var(--gov-fg); margin: 0 0 var(--space-2); font-size: 1rem; }
+.demo-sub { margin-block-start: var(--space-4); }
+.demo-toggle {
+    margin-block-start: var(--space-2);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gov-link);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
 .demo-list {
     list-style: none;
     margin: 0;

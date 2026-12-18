@@ -61,5 +61,16 @@
   "demo_activity_ruling_issued": "Judge {person} issued a ruling.",
   "demo_activity_org_registered": "{person} registered a new organization.",
   "demo_activity_meeting_held": "The members for district {district} held a public meeting.",
-  "demo_activity_petition_opened": "A petition opened and has {count} signatures."
+  "demo_activity_petition_opened": "A petition opened and has {count} signatures.",
+  "demo_title_departments": "Departments",
+  "demo_dept_finance": "Department of Finance",
+  "demo_dept_health": "Department of Health",
+  "demo_dept_education": "Department of Education",
+  "demo_dept_transport": "Department of Transport",
+  "demo_dept_environment": "Department of the Environment",
+  "demo_dept_housing": "Department of Housing",
+  "demo_dept_justice": "Department of Justice",
+  "demo_dept_culture": "Department of Culture",
+  "demo_show_all": "Show all {n}",
+  "demo_show_fewer": "Show fewer"
 }

@@ -156,6 +156,25 @@ class DemoDisplayPagesTest extends TestCase
         $this->assertSame($demo, DemoDisplayPages::forPlacePage($this->place(), false));
     }
 
+    public function test_the_place_page_names_people_in_the_place_language_and_order(): void
+    {
+        $this->turnOn();
+        $pl = \App\Services\Demo\Display\DemoNames::book()['pl'];
+        $plGiven = array_merge($pl['given_f'], $pl['given_m']);
+        $demo = DemoDisplayPages::forPlacePage(['id' => $this->placeId, 'name' => 'Lisbon', 'population' => 545_000, 'official_languages' => ['pl']], false);
+        foreach ($demo['legislature']['members'] as $m) {
+            $this->assertContains(explode(' ', $m['name'], 2)[0], $plGiven, $m['name']);
+        }
+
+        $ja = \App\Services\Demo\Display\DemoNames::book()['ja'];
+        $demo = DemoDisplayPages::forPlacePage(['id' => $this->placeId, 'name' => 'Lisbon', 'population' => 545_000, 'official_languages' => ['ja']], false);
+        foreach ($demo['court']['judges'] as $j) {
+            $this->assertStringNotContainsString(' ', $j['name']);
+            $starts = array_filter($ja['family'], fn ($f) => str_starts_with($j['name'], $f));
+            $this->assertNotEmpty($starts, $j['name']);
+        }
+    }
+
     public function test_a_place_with_a_seated_chamber_gives_null_and_a_forming_one_does_not(): void
     {
         $this->turnOn();

@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Services\ActivationService;
 use App\Services\Demo\Display\DemoDisplay;
+use App\Services\Demo\Display\DemoNames;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -131,6 +132,7 @@ final class DemoDisplayTest extends TestCase
         $keys = array_merge(
             [$out['executive']['head']['role_key']],
             array_column($out['executive']['ministers'], 'role_key'),
+            array_column($out['executive']['ministers'], 'department_key'),
             array_column($out['organizations'], 'type_key'),
             array_column($out['organizations'], 'name_key'),
             array_column($out['activity'], 'kind_key'),
@@ -156,5 +158,111 @@ final class DemoDisplayTest extends TestCase
         DemoDisplay::forPlace($this->place('p', 8_000_000_000), 'n');
         DemoDisplay::forPlace($this->place('q', null), 'n');
         $this->assertSame(0, $queries);
+    }
+
+    /** @return array{given: list<string>, given_f: list<string>, family: list<string>, family_f: list<string>} */
+    private function lists(string $lang): array
+    {
+        $raw = DemoNames::book()[$lang];
+        $family = [];
+        $familyF = [];
+        foreach ($raw['family'] as $e) {
+            $family[] = is_array($e) ? $e[0] : $e;
+            $familyF[] = is_array($e) ? $e[1] : $e;
+        }
+
+        return [
+            'given' => array_merge($raw['given'] ?? [], $raw['given_f'] ?? [], $raw['given_m'] ?? []),
+            'given_f' => $raw['given_f'] ?? [],
+            'family' => $family,
+            'family_f' => $familyF,
+        ];
+    }
+
+    public function test_every_name_list_holds_at_least_24_given_and_24_family_names(): void
+    {
+        foreach (['en', 'pl', 'de', 'fr', 'es', 'pt', 'it', 'nl', 'ru', 'uk', 'tr', 'ar', 'hi', 'bn', 'id', 'sw', 'zh', 'ko', 'ja', 'vi', 'th', 'el', 'sv', 'cs', 'ro', 'hu', 'fa', 'ur', 'tl'] as $lang) {
+            $l = $this->lists($lang);
+            $this->assertGreaterThanOrEqual(24, count($l['given']), $lang);
+            $this->assertGreaterThanOrEqual(24, count($l['family']), $lang);
+        }
+        $this->assertSame('tl', DemoNames::listFor('fil'));
+        $this->assertSame('pt', DemoNames::listFor('pt-BR'));
+        $this->assertNull(DemoNames::listFor('xx'));
+    }
+
+    public function test_a_polish_place_gets_polish_names_and_the_surname_follows_the_given_name(): void
+    {
+        $l = $this->lists('pl');
+        $out = DemoDisplay::forPlace($this->place('pl-1', 38_000_000, ['pl']), 'node-a');
+        foreach ($this->names($out) as $name) {
+            $parts = explode(' ', $name, 2);
+            $this->assertCount(2, $parts, $name);
+            [$given, $family] = $parts;
+            $this->assertContains($given, $l['given'], $name);
+            $female = in_array($given, $l['given_f'], true);
+            $this->assertContains($family, $female ? $l['family_f'] : $l['family'], $name);
+        }
+        foreach ($out['organizations'] as $o) {
+            if (isset($o['name_params']['family'])) {
+                $this->assertTrue(in_array($o['name_params']['family'], array_merge($l['family'], $l['family_f']), true));
+            }
+        }
+    }
+
+    public function test_a_japanese_place_puts_the_family_name_first_with_no_space(): void
+    {
+        $l = $this->lists('ja');
+        $out = DemoDisplay::forPlace($this->place('jp-1', 124_000_000, ['ja']), 'node-a');
+        foreach ($this->names($out) as $name) {
+            $this->assertStringNotContainsString(' ', $name);
+            $match = false;
+            foreach ($l['family'] as $family) {
+                if (str_starts_with($name, $family) && in_array(substr($name, strlen($family)), $l['given'], true)) {
+                    $match = true;
+                    break;
+                }
+            }
+            $this->assertTrue($match, $name);
+        }
+    }
+
+    public function test_a_hungarian_name_is_family_first_with_a_space(): void
+    {
+        $l = $this->lists('hu');
+        $person = DemoNames::make('seed', ['hu'], 3);
+        $this->assertSame($person['family'].' '.$person['given'], $person['name']);
+        $this->assertContains($person['family'], $l['family']);
+        $this->assertContains($person['given'], $l['given']);
+    }
+
+    public function test_the_same_place_and_seed_give_the_same_names(): void
+    {
+        foreach ([['pl'], ['ja'], ['hi', 'en'], ['xx']] as $langs) {
+            $a = $this->names(DemoDisplay::forPlace($this->place('p-7', 2_000_000, $langs), 'node-b'));
+            $b = $this->names(DemoDisplay::forPlace($this->place('p-7', 2_000_000, $langs), 'node-b'));
+            $this->assertSame($a, $b);
+        }
+        $this->assertSame(DemoNames::make('s', ['pl', 'de'], 11), DemoNames::make('s', ['pl', 'de'], 11));
+    }
+
+    public function test_a_language_with_no_list_uses_the_fallback(): void
+    {
+        $l = $this->lists(DemoNames::FALLBACK);
+        $out = DemoDisplay::forPlace($this->place('x-1', 500_000, ['xx']), 'node-a');
+        foreach ($this->names($out) as $name) {
+            [$given, $family] = explode(' ', $name, 2);
+            $this->assertContains($given, $l['given'], $name);
+            $this->assertContains($family, $l['family'], $name);
+        }
+        $this->assertSame(DemoNames::FALLBACK, DemoNames::make('s', [], 0)['language']);
+    }
+
+    public function test_each_minister_leads_the_matching_department(): void
+    {
+        $out = DemoDisplay::forPlace($this->place('d-1', 9_000_000), 'node-a');
+        foreach ($out['executive']['ministers'] as $m) {
+            $this->assertSame(str_replace('demo_role_minister_', 'demo_dept_', $m['role_key']), $m['department_key']);
+        }
     }
 }
