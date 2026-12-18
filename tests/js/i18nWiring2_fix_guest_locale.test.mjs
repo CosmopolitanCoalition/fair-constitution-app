@@ -91,13 +91,14 @@ test('gap 1 — persistLocale authenticated branch is unchanged (endpoint, no /l
 });
 
 // ── (2) Settings in the flyout ──────────────────────────────────────────────
-test('gap 2 — both shells show a Settings entry above Log out, linking to the record settings tab', () => {
+// The one Settings area (operator ruling 2026-12-12, SettingsShell at /settings) replaced the record settings tab.
+test('gap 2 — the shell shows a Settings entry above Log out, linking to the one Settings area', () => {
     for (const [rel, keyBase] of SHELLS) {
         const src = read(rel);
         assert.match(
             src,
-            /href="\/civic\/record\?tab=settings"/,
-            `${rel} links the Settings entry to /civic/record?tab=settings`,
+            /href="\/settings"/,
+            `${rel} links the Settings entry to /settings`,
         );
         const key = `c_gap_shell_operator.${keyBase}.settings`;
         const escaped = key.replace(/[.?*+^$()[\]{}|\\]/g, '\\$&');

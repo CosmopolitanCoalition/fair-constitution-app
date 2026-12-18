@@ -16,6 +16,8 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { clockOffset, formatLeft, isRinging, secondsLeft } from '@/lib/timerClock.js';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
     server_now: String, mine: Array, room: Array, settings: Object, shared_display: Boolean, limits: Object,
@@ -40,7 +42,7 @@ function lengthWords(seconds) {
 }
 const label = x => x.name || (x.kind === 'alarm' ? t('c_personal.tmr_alarm') : t('c_personal.tmr_timer_of', { length: lengthWords(x.duration_seconds || 0) }));
 const statusWords = x => (isRinging(x, now.value, offset.value) ? t('c_personal.tmr_ringing') : t(`c_personal.tmr_status_${x.status}`));
-const endsAtWords = x => (x.ends_at ? new Date(Date.parse(x.ends_at)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
+const endsAtWords = x => (x.ends_at ? lf.time(Date.parse(x.ends_at), { hour: 'numeric', minute: '2-digit' }) : '');
 const empty = computed(() => mine.value.length === 0);
 
 function take(j) {

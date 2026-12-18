@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
 import { renderToString } from '@vue/server-renderer';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const node = () => ({ children: [] });
 const renderer = Vue.createRenderer({ createElement: node, createText: node, createComment: node,
@@ -21,7 +22,7 @@ async function fixture(overrides = {}, inlineTemplate = false) {
     const context = vm.createContext({ URL, window: { location: { origin: 'http://fixture.invalid' } } });
     const module = new vm.SourceTextModule(compileScript(descriptor, { id: 'history-pager', inlineTemplate }).content, { context });
     await module.link(name => {
-        const values = name === 'vue' ? Vue : { usePage: () => page, router: { get: (...args) => calls.push(args) } };
+        const values = name === 'vue' ? Vue : stubFor(name) ?? { usePage: () => page, router: { get: (...args) => calls.push(args) } };
         return new vm.SyntheticModule(Object.keys(values), function () {
             for (const [key, value] of Object.entries(values)) this.setExport(key, value);
         }, { context });

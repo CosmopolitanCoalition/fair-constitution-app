@@ -3,6 +3,8 @@
    It is read once: a measurement is made by the voice:measure-accuracy command, not by this page. */
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const { t } = useI18n();
 const acc = ref(null), read = ref(false);
@@ -13,7 +15,7 @@ onMounted(async () => {
     } catch { /* The card then says that nothing was measured. */ }
     read.value = true;
 });
-const when = iso => new Date(iso).toLocaleDateString();
+const when = iso => lf.date(iso);
 </script>
 
 <template>

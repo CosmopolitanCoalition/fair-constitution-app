@@ -17,6 +17,8 @@ import Field from '@/Components/Ui/Field.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
     toolkits: Array, tools: Array, households: Array, can_node: Boolean,
@@ -77,7 +79,7 @@ const refusedWhy = reason => {
 // The answer of the permission check for one tool. It is shown for the person's own assistant only.
 const now = x => (scope.value === 'me' ? state.value.access?.[x.id] || null : null);
 const toolName = id => state.value.tools.find(x => x.id === id)?.name || id || t('c_personal.apm_no_tool');
-const when = at => { const d = new Date(at); return Number.isNaN(d.getTime()) ? at : d.toLocaleString(); };
+const when = at => { const d = new Date(at); return Number.isNaN(d.getTime()) ? at : lf.dateTime(d); };
 // The name of a tool set the person holds now.
 const kitName = k => (k === 'legislature' ? t('c_personal.rrl_kit_legislature') : t('c_personal.apm_kit_' + k));
 

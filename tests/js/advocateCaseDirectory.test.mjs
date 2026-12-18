@@ -5,6 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const id = n => `70000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const row = n => ({ id: id(n), title: 'Same case title', docket_no: `Docket ${n}`, status: 'paneled', state: 'Paneled', href: '/cases/' + id(n) });
@@ -63,7 +64,7 @@ async function fixture(t, { registered = true } = {}) {
                 get(url, data, options) { reads.push({ url, data, options }); options.onStart?.(); },
                 post(url, data, options) { filings.push({ url, data: copy(data), options }); options.onStart?.(); },
             },
-        } : { default: name.endsWith('/Field.vue') ? Field : Card };
+        } : stubFor(name) ?? { default: name.endsWith('/Field.vue') ? Field : Card };
         return new vm.SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context });
     });
     await module.evaluate();
@@ -93,7 +94,10 @@ async function fixture(t, { registered = true } = {}) {
     const text = el => el.tag === '#comment' ? '' : [el.text, ...el.children.map(text)].join(' ');
     return { props, page, reads, filings, warnings, get state() { return state; },
         text: () => text(root),
-        selected: () => nodes().filter(el => el.props.class === 'selected-case').map(text).join(' '),
+        // The one-frame redesign (AdvocateConsole.vue, 1b98ef35) dropped the visible case id; the
+        // selected case is named by its title and docket, and its open link carries the exact id.
+        selected: () => nodes().filter(el => el.props.class === 'selected-case')
+            .map(el => [text(el), ...nodes(el).filter(a => a.tag === 'a').map(a => a.props.href)].join(' ')).join(' '),
         links: () => nodes().filter(el => el.tag === 'a').map(el => el.props.href),
         button: label => nodes().find(el => el.tag === 'button' && text(el).trim() === label),
         async respond(rows = [row(1)], metadata = {}) {

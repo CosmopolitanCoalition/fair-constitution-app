@@ -56,6 +56,15 @@ const ALLOWED = {
         reason: 'A video and a picture post sit on a black ground with white caption text over a dark band in every theme.',
         colours: { '#000': 2, '#fff': 2, 'rgba(0, 0, 0, 0.7)': 1 },
     },
+    // Brand mark (06682fee, 70ff7a2e).
+    'resources/js/Components/Brand/StatecraftLogo.vue': {
+        reason: 'The brand mark is drawn in its fixed gold and purple in every theme, the same as the published logo.',
+        colours: { 'rgb(214, 157, 54)': 18, '#d69d36': 1, '#643264': 20 },
+    },
+    'resources/js/Components/Settings/AppearanceSettings.vue': {
+        reason: 'Each colour-scheme choice shows a swatch of that scheme, whatever scheme is active now, so its colours cannot come from the live tokens.',
+        colours: { '#643264': 1, '#d69d36': 1, '#3fb27f': 1, '#0072b2': 1, '#e69f00': 1, '#56b4e9': 1, '#9a3492': 1, '#4fd1b8': 1, '#ff7aa8': 1, '#1c1c20': 1, '#8a8a94': 1, '#e9e9ec': 1 },
+    },
 };
 
 test('no page or component in the covered folders holds a new hand-written colour', () => {

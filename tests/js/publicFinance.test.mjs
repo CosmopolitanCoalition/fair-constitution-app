@@ -5,7 +5,12 @@ import vm from 'node:vm';
 import * as Vue from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { parse, compileScript } from '@vue/compiler-sfc';
-import * as money from '../../resources/js/lib/money.js';
+import { registerViteAlias } from './lib/viteAlias.mjs';
+import { stubFor } from './lib/enI18nStub.mjs';
+
+// money.js imports '@/composables/useLocaleFormat' (the Vite alias); the hook resolves it.
+registerViteAlias();
+const money = await import('../../resources/js/lib/money.js');
 
 const base = new URL('../../resources/js/', import.meta.url);
 async function render(overrides = {}) {
@@ -28,7 +33,7 @@ async function render(overrides = {}) {
             if (name.endsWith('/money.js')) return synthetic(money);
             if (name.endsWith('/HistoryPager.vue') || name.endsWith('/DataTable.vue')) return load(name.slice(2));
             if (name.endsWith('/Stat.vue')) return synthetic({ default: { props: ['value', 'label'], setup: props => () => Vue.h('div', `${props.label}: ${props.value}`) } });
-            return synthetic({ default: plain });
+            return synthetic(stubFor(name) ?? { default: plain });
         });
         return mod;
     }

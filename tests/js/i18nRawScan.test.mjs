@@ -62,6 +62,9 @@ const DEV_EXEMPT = [
     /(^|\/)Components\/Shell\/DevPersonaSwitcher\.vue$/,
     /(^|\/)Components\/ShellV2\/Dev[A-Za-z]*\.vue$/,
     /(^|\/)Demo\/SimConsole/,
+    // The world-repair controls of the simulation console (24994ae7): sim ops tooling, shown on
+    // Demo/SimConsole and the Step 5 simulation page only.
+    /(^|\/)Components\/Progress\/SimRepairControls\.vue$/,
 ];
 
 const HAS_LETTER = /[A-Za-z]/;

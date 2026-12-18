@@ -212,6 +212,7 @@
     {"id":"setup-bootstrap","href":"/setup/bootstrap","label":"Set up this node","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["set up this node","setup bootstrap"]},
     {"id":"setup-flow","href":"/setup/flow","label":"Set up the map: places first, then districts","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["set up the map places first then districts","setup flow"]},
     {"id":"setup-personal","href":"/setup/personal","label":"First run for one person","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["first run for one person","setup personal"]},
+    {"id":"first-start","href":"/first-start","label":"Welcome and first start","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["welcome and first start","first start"]},
     {"id":"setup-rehearsal","href":"/setup/rehearsal","label":"Rehearse setup","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["rehearse setup","setup rehearsal"]},
     {"id":"setup-stage","href":"/setup/stage/all","label":"Every setup step","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["every setup step","setup stage"]},
     {"id":"setup-walk","href":"/setup/walk/S8.6","label":"Walk the community tools","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["walk the community tools","setup walk"]},

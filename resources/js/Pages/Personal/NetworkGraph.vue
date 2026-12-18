@@ -88,8 +88,8 @@ const summary = computed(() => props.graph ? t('c_personal.nvc_summary', {
 .nvc__summary { font-size: 1.25em; font-weight: 600; }
 .nvc__chart { position: relative; padding: 1.5em 0; }
 .nvc__chart svg { width: 100%; height: min(50vh, 28rem); display: block; }
-.nvc__line { stroke: var(--color-accent, currentColor); stroke-width: 3; }
-.nvc__base { stroke: var(--color-border, currentColor); stroke-width: 1; opacity: 0.5; }
+.nvc__line { stroke: var(--gov-accent); stroke-width: 3; }
+.nvc__base { stroke: var(--gov-border); stroke-width: 1; opacity: 0.5; }
 .nvc__axis { position: absolute; left: 0; font-size: 0.9em; }
 .nvc__axis--top { top: 0; }
 .nvc__axis--bottom { bottom: 0; }

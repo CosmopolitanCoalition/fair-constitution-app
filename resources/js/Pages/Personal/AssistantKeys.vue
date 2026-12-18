@@ -201,7 +201,7 @@ const kindName = k => t(`c_personal.aks_kind_${k}`);
                     <Field :label="t('c_personal.aks_label')"><template #control="{ id }"><input :id="id" v-model="form.label" required maxlength="80" :placeholder="t('c_personal.aks_label_hint')" class="field-input"></template></Field>
                 </div>
                 <div class="me-form-pair">
-                    <Field :label="t('c_personal.aks_endpoint')"><template #control="{ id }"><input :id="id" v-model="form.endpoint" type="text" required maxlength="255" placeholder="https://api.example.com/v1" autocomplete="off" class="field-input"></template></Field>
+                    <Field :label="t('c_personal.aks_endpoint')"><template #control="{ id }"><input :id="id" v-model="form.endpoint" type="text" required maxlength="255" data-no-i18n placeholder="https://api.example.com/v1" autocomplete="off" class="field-input"></template></Field>
                     <Field :label="t('c_personal.aks_model')"><template #control="{ id }"><input :id="id" v-model="form.model" type="text" required maxlength="120" autocomplete="off" class="field-input"></template></Field>
                 </div>
                 <fieldset class="me-form">

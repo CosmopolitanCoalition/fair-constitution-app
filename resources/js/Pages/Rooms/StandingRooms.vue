@@ -13,6 +13,7 @@ import CivicPage from '@/Components/Community/CivicPage.vue';
 import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 
@@ -96,10 +97,10 @@ function move(room, step) {
                                 <input :id="id" v-model="editing[room.id]" class="field-input" type="text" maxlength="120" :placeholder="room.name" :aria-describedby="describedBy" />
                             </template>
                         </Field>
-                        <button type="button" class="btn btn--secondary btn--sm" :disabled="busy" @click="rename(room)">{{ t('c_personal.mnr_rooms_rename') }}</button>
-                        <button type="button" class="btn btn--secondary btn--sm" :disabled="busy" :aria-label="t('c_personal.mnr_rooms_up_label', { name: room.name })" @click="move(room, -1)">{{ t('c_personal.mnr_rooms_up') }}</button>
-                        <button type="button" class="btn btn--secondary btn--sm" :disabled="busy" :aria-label="t('c_personal.mnr_rooms_down_label', { name: room.name })" @click="move(room, 1)">{{ t('c_personal.mnr_rooms_down') }}</button>
-                        <button type="button" class="btn btn--secondary btn--sm" :disabled="busy || room.in_use" @click="retire(room)">{{ t('c_personal.mnr_rooms_retire') }}</button>
+                        <Btn variant="secondary" size="sm" :disabled="busy" @click="rename(room)">{{ t('c_personal.mnr_rooms_rename') }}</Btn>
+                        <Btn variant="secondary" size="sm" :disabled="busy" :aria-label="t('c_personal.mnr_rooms_up_label', { name: room.name })" @click="move(room, -1)">{{ t('c_personal.mnr_rooms_up') }}</Btn>
+                        <Btn variant="secondary" size="sm" :disabled="busy" :aria-label="t('c_personal.mnr_rooms_down_label', { name: room.name })" @click="move(room, 1)">{{ t('c_personal.mnr_rooms_down') }}</Btn>
+                        <Btn variant="secondary" size="sm" :disabled="busy || room.in_use" @click="retire(room)">{{ t('c_personal.mnr_rooms_retire') }}</Btn>
                     </div>
                 </li>
             </ol>
@@ -121,7 +122,7 @@ function move(room, step) {
                     </template>
                 </Field>
                 <div class="civ-actions">
-                    <button type="submit" class="btn btn--primary" :disabled="busy || !newRoom.name.trim()">{{ t('c_personal.mnr_rooms_add') }}</button>
+                    <Btn variant="primary" type="submit" :disabled="busy || !newRoom.name.trim()">{{ t('c_personal.mnr_rooms_add') }}</Btn>
                 </div>
             </form>
         </FrameCard>

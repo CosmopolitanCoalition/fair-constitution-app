@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ state: { type: Object, required: true } });
@@ -80,15 +81,13 @@ const retry = () => send('/settings/record-translation/retry', 'POST', null, t('
             <h2>{{ t('c_personal.rtr_manage_heading') }}</h2>
             <CheckboxField v-model="useModel">{{ t('c_personal.rtr_use_node_model') }}</CheckboxField>
             <p v-if="!state.node_model_set" class="cc-small">{{ t('c_personal.rtr_no_node_model') }}</p>
-            <label class="stack" style="gap: var(--space-1)">
-                <span>{{ t('c_personal.rtr_find_language') }}</span>
-                <input v-model="filter" type="search" autocomplete="off" />
-            </label>
+            <Field :label="t('c_personal.rtr_find_language')">
+                <template #control="{ id }"><input :id="id" v-model="filter" class="field-input" type="search" autocomplete="off" /></template>
+            </Field>
             <div class="cluster" style="gap: var(--space-1); max-block-size: 18rem; overflow: auto">
-                <label v-for="o in options" :key="o.code" class="cluster" style="gap: var(--space-1)">
-                    <input type="checkbox" :checked="chosen.includes(o.code)" @change="toggle(o.code)" />
+                <CheckboxField v-for="o in options" :key="o.code" :model-value="chosen.includes(o.code)" @update:model-value="toggle(o.code)">
                     <span :lang="o.code">{{ o.endonym }}</span> <span class="cc-small">({{ o.name }}, {{ o.code }})</span>
-                </label>
+                </CheckboxField>
             </div>
             <div class="cluster" style="gap: var(--space-2)">
                 <Btn variant="primary" :disabled="busy" @click="save">{{ t('c_personal.rtr_save') }}</Btn>

@@ -6,6 +6,7 @@
     "messages": "Messages",
     "title": "Community",
     "association_scope": "Showing discussions from your residency associations.",
+    "person_picker.label": "Find a person",
     "person_picker.placeholder": "Type a name",
     "person_picker.searching": "Searching…",
     "person_picker.failed": "The search did not load. Try again.",

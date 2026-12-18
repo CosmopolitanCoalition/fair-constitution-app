@@ -5,6 +5,7 @@
  * (an icon of Ui/Icon) and the tone (a frame-chip modifier) for a state word of the server.
  * `whenText` says a time in the reader's own form.
  */
+import { localeFormat } from '../composables/useLocaleFormat.js';
 
 const OK = ['done', 'good', 'ok', 'passed', 'reachable', 'active', 'connected', 'delivered', 'healthy', 'sent', 'on'];
 const WARN = ['failed', 'error', 'bad', 'rolled_back', 'refused', 'not_reachable', 'certificate', 'wrong_host', 'blocked', 'unreachable', 'stale'];
@@ -19,9 +20,9 @@ export function stateLook(state) {
     return ['minus', 'muted'];
 }
 
-/** A date and time in the reader's own form, or the fallback words when there is none. */
-export function whenText(value, fallback = '') {
+/** A date and time in the app language (`locale`, the vue-i18n locale of the page), or the fallback words when there is none. */
+export function whenText(value, fallback = '', locale = undefined) {
     if (!value) return fallback;
     const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? fallback : d.toLocaleString();
+    return Number.isNaN(d.getTime()) ? fallback : localeFormat(locale).dateTime(d);
 }
