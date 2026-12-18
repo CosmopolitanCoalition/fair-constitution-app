@@ -7,6 +7,8 @@ import { csrfFetch } from '@/lib/csrf';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import { useDraft } from '@/composables/useDraft';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 // Lane many-accounts (W-0606): the name the person gave the account an item was copied from.
 import { useAccountNames } from '@/composables/useAccountNames.js';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -87,75 +89,102 @@ useSpoken('list', cmd => {
 <template>
     <MePage>
         <template #intro>{{ t('c_personal.mail_intro') }}</template>
+        <template #actions><a href="#mail-drafts" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_me.mail_write') }}</a></template>
+        <template #tabs>
+            <CheckboxField v-model="view.unread">{{ t('c_personal.mail_only_unread') }}</CheckboxField>
+            <CheckboxField v-model="view.flagged">{{ t('c_personal.mail_only_flagged') }}</CheckboxField>
+            <Field :label="t('c_personal.mail_account')"><template #control="{ id }">
+                <select :id="id" v-model="view.account" class="select"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="a in counts.data" :key="a.account" :value="a.account">{{ accountName(a.account) }}</option></select>
+            </template></Field>
+            <LabelFilter v-model="labelId" />
+        </template>
 
-        <section class="app-setting-card" aria-labelledby="mail-counts">
-            <h2 id="mail-counts">{{ t('c_personal.mail_counts') }}</h2>
-            <p>{{ t('c_personal.mail_totals', { unread: counts.total.unread, flagged: counts.total.flagged, due: counts.total.due }) }}</p>
-            <ul class="ws-list">
-                <li v-for="a in counts.data" :key="a.account"><strong>{{ accountName(a.account) }}</strong> · {{ t('c_personal.mail_totals', { unread: a.unread, flagged: a.flagged, due: a.due }) }}</li>
-            </ul>
-        </section>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok mail-note"><Icon name="check" size="sm" />{{ notice }}</p>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
 
-        <section class="app-setting-card" aria-labelledby="mail-list">
-            <h2 id="mail-list">{{ t('c_personal.mail_messages') }}</h2>
-            <div class="app-setting-actions">
-                <CheckboxField v-model="view.unread">{{ t('c_personal.mail_only_unread') }}</CheckboxField>
-                <CheckboxField v-model="view.flagged">{{ t('c_personal.mail_only_flagged') }}</CheckboxField>
-                <Field :label="t('c_personal.mail_account')"><template #control="{ id }">
-                    <select :id="id" v-model="view.account" class="select"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="a in counts.data" :key="a.account" :value="a.account">{{ accountName(a.account) }}</option></select>
-                </template></Field>
-                <LabelFilter v-model="labelId" />
-            </div>
-            <p v-if="!messages.length" class="muted">{{ t('c_personal.mail_none') }}</p>
-            <ul class="ws-list">
-                <li v-for="m in messages" :key="m.id">
-                    <Btn variant="secondary" :disabled="busy" @click="read(m)"><strong v-if="!m.is_read">{{ m.subject || t('c_personal.mail_no_subject') }}</strong><template v-else>{{ m.subject || t('c_personal.mail_no_subject') }}</template></Btn>
-                    <span class="muted"> {{ m.from_name || m.from_email }} · {{ stamp(m.received_at) }} · {{ accountName(m.account) }}</span>
-                    <Btn variant="secondary" :disabled="busy" @click="flag(m)">{{ m.is_flagged ? t('c_personal.mail_unflag') : t('c_personal.mail_flag') }}</Btn>
-                    <ItemLabels kind="mail" :item-key="m.id" @changed="labelId && run(load)" />
-                    <p class="muted">{{ m.preview }}</p>
-                </li>
-            </ul>
-            <article v-if="opened" class="app-setting-card" aria-live="polite">
-                <h3>{{ opened.subject }}</h3>
+        <div class="mail-layout" :class="{ 'mail-layout--open': opened }">
+            <section class="frame-card" aria-labelledby="mail-list">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="file-text" size="sm" /></span><h2 id="mail-list">{{ t('c_personal.mail_messages') }}</h2></div>
+                <p class="muted">{{ t('c_personal.mail_totals', { unread: counts.total.unread, flagged: counts.total.flagged, due: counts.total.due }) }}</p>
+                <EmptyState v-if="!messages.length" icon="file-text" :title="t('c_personal.mail_none')" :body="counts.data.length ? '' : t('c_me.mail_none_body')">
+                    <a v-if="!counts.data.length" href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_personal.svc_goto') }}</a>
+                </EmptyState>
+                <ul v-else class="frame-list">
+                    <li v-for="m in messages" :key="m.id" class="frame-row mail-row" :class="{ 'is-unread': !m.is_read }">
+                        <button type="button" class="mail-open" :aria-current="opened?.id === m.id ? 'true' : undefined" :disabled="busy" @click="read(m)">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ m.subject || t('c_personal.mail_no_subject') }}</span>
+                                <span class="frame-row-s">{{ m.from_name || m.from_email }} · {{ stamp(m.received_at) }} · {{ accountName(m.account) }}</span>
+                                <span class="frame-row-s mail-preview">{{ m.preview }}</span>
+                            </span>
+                        </button>
+                        <span class="frame-row-end">
+                            <span v-if="!m.is_read" class="frame-chip frame-chip--info"><Icon name="bell" size="sm" />{{ t('c_me.mail_unread') }}</span>
+                            <ItemLabels kind="mail" :item-key="m.id" @changed="labelId && run(load)" />
+                            <Btn variant="ghost" size="sm" :disabled="busy" :pressed="!!m.is_flagged" @click="flag(m)"><Icon name="flag" size="sm" />{{ m.is_flagged ? t('c_personal.mail_unflag') : t('c_personal.mail_flag') }}</Btn>
+                        </span>
+                    </li>
+                </ul>
+                <details v-if="counts.data.length > 1" class="mail-accounts">
+                    <summary>{{ t('c_personal.mail_counts') }}</summary>
+                    <ul class="frame-list">
+                        <li v-for="a in counts.data" :key="a.account" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ accountName(a.account) }}</span><span class="frame-row-s">{{ t('c_personal.mail_totals', { unread: a.unread, flagged: a.flagged, due: a.due }) }}</span></span></li>
+                    </ul>
+                </details>
+            </section>
+            <article v-if="opened" class="frame-card mail-read" aria-live="polite" aria-labelledby="mail-open-h">
+                <div class="frame-card-head"><h2 id="mail-open-h">{{ opened.subject || t('c_personal.mail_no_subject') }}</h2></div>
                 <p class="muted">{{ opened.from_name }} {{ opened.from_email }} · {{ stamp(opened.received_at) }} · {{ accountName(opened.account) }}</p>
                 <p class="ws-body">{{ opened.body || opened.preview }}</p>
             </article>
-        </section>
+        </div>
 
-        <section class="app-setting-card" aria-labelledby="mail-drafts">
-            <h2 id="mail-drafts">{{ t('c_personal.mail_drafts') }}</h2>
-            <p>{{ t('c_personal.mail_drafts_body') }}</p>
+        <section class="frame-card" aria-labelledby="mail-drafts">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sparkles" size="sm" /></span><h2 id="mail-drafts">{{ t('c_personal.mail_drafts') }}</h2></div>
+            <p class="muted">{{ t('c_personal.mail_drafts_body') }}</p>
             <p v-if="!drafts.length" class="muted">{{ t('c_personal.mail_drafts_none') }}</p>
-            <article v-for="d in drafts" :key="d.id" class="ws-draft">
-                <h3>{{ d.subject }} <small>({{ t('c_personal.mail_status_' + d.status) }})</small></h3>
-                <p class="muted">{{ t('c_personal.to') }}: {{ addresses(d) }}</p>
-                <p class="ws-body">{{ d.body }}</p>
-                <Btn v-if="d.status === 'draft'" variant="secondary" :disabled="busy" @click="ask(d)">{{ t('c_personal.mail_ask') }}</Btn>
-                <template v-if="d.status === 'pending'">
-                    <Btn variant="primary" :disabled="busy" @click="run(() => decide(d, 'approve'))">{{ t('c_personal.approve') }}</Btn>
-                    <Btn variant="secondary" :disabled="busy" @click="run(() => decide(d, 'reject'))">{{ t('c_personal.reject') }}</Btn>
-                </template>
-            </article>
-            <form @submit.prevent="save" @focusout="unsent.leave()">
+            <ul v-else class="frame-list">
+                <li v-for="d in drafts" :key="d.id" class="frame-row ws-draft">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ d.subject }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.to') }}: {{ addresses(d) }}</span>
+                        <span class="ws-body">{{ d.body }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="d.status === 'pending' ? 'frame-chip--warn' : 'frame-chip--muted'"><Icon :name="d.status === 'pending' ? 'clock' : 'file-text'" size="sm" />{{ t('c_personal.mail_status_' + d.status) }}</span>
+                        <Btn v-if="d.status === 'draft'" variant="secondary" size="sm" :disabled="busy" @click="ask(d)">{{ t('c_personal.mail_ask') }}</Btn>
+                        <template v-if="d.status === 'pending'">
+                            <Btn variant="primary" size="sm" :disabled="busy" @click="run(() => decide(d, 'approve'))">{{ t('c_personal.approve') }}</Btn>
+                            <Btn variant="secondary" size="sm" :disabled="busy" @click="run(() => decide(d, 'reject'))">{{ t('c_personal.reject') }}</Btn>
+                        </template>
+                    </span>
+                </li>
+            </ul>
+            <form class="me-form mail-form" @submit.prevent="save" @focusout="unsent.leave()">
                 <p v-if="unsent.restored.value" role="status" class="muted">{{ t('c_personal.drf_restored') }}
-                    <Btn variant="ghost" @click="unsent.discard()">{{ t('c_personal.drf_discard') }}</Btn>
+                    <Btn variant="ghost" size="sm" @click="unsent.discard()">{{ t('c_personal.drf_discard') }}</Btn>
                 </p>
                 <Field :label="t('c_personal.to')"><template #control="{ id }"><input :id="id" v-model="draft.to" required :placeholder="t('c_personal.mail_to_hint')" class="field-input"></template></Field>
                 <Field :label="t('c_personal.mail_subject')"><template #control="{ id }"><input :id="id" v-model="draft.subject" required maxlength="400" class="field-input"></template></Field>
                 <Field :label="t('c_personal.mail_body')"><template #control="{ id }"><textarea :id="id" v-model="draft.body" required rows="6" class="field-input"></textarea></template></Field>
-                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.mail_save_draft') }}</Btn>
+                <div><Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.mail_save_draft') }}</Btn></div>
             </form>
         </section>
-
-        <p v-if="notice" role="status">{{ notice }}</p>
-        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
     </MePage>
 </template>
 
 <style scoped>
-.ws-list { list-style: none; padding: 0; }
-.ws-list li { margin-block: 0.5rem; overflow-wrap: anywhere; }
+.mail-note { justify-self: start; }
+.mail-layout { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 64rem) { .mail-layout--open { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+.mail-row { flex-wrap: wrap; }
+.mail-open { flex: 1 1 16rem; min-inline-size: 0; display: flex; text-align: start; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; min-block-size: var(--frame-target, 2.75rem); }
+.mail-open[aria-current] .frame-row-t { text-decoration: underline; }
+.mail-row:not(.is-unread) .frame-row-t { font-weight: 400; }
+.mail-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ws-body { white-space: pre-wrap; overflow-wrap: anywhere; }
-.ws-draft { margin-block: 1rem; }
+.ws-draft { align-items: flex-start; flex-wrap: wrap; }
+.mail-accounts { margin-block-start: var(--space-3); }
+.mail-accounts > summary { cursor: pointer; min-block-size: var(--frame-target, 2.75rem); display: flex; align-items: center; font-weight: 600; }
+.mail-form { margin-block-start: var(--space-4); }
 </style>

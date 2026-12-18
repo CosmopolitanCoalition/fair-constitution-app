@@ -9,6 +9,9 @@ import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import { initialsOf } from '@/lib/spaces.js';
 // Lane many-accounts (W-0606): the name the person gave the account an item was copied from.
 import { useAccountNames } from '@/composables/useAccountNames.js';
 import Field from '@/Components/Ui/Field.vue';
@@ -129,10 +132,12 @@ useSpoken('list', cmd => {
 <template>
     <MePage>
         <template #intro>{{ t('c_personal.crm_intro') }}</template>
+        <template #actions><a href="#new-contact" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.crm_add') }}</a></template>
 
-        <section class="app-setting-card" aria-labelledby="find-contact">
-            <h2 id="find-contact">{{ t('c_personal.crm_find') }}</h2>
-            <form @submit.prevent="search">
+        <div class="crm-layout" :class="{ 'crm-layout--open': open }">
+        <section class="frame-card" aria-labelledby="find-contact">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="users" size="sm" /></span><h2 id="find-contact">{{ t('c_personal.crm_find') }}</h2></div>
+            <form class="crm-search" @submit.prevent="search">
                 <Field :label="t('c_personal.crm_search')"><template #control="{ id }"><input :id="id" v-model="query" type="search" maxlength="120" class="field-input"></template></Field>
                 <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.crm_search_go') }}</Btn>
             </form>
@@ -141,22 +146,29 @@ useSpoken('list', cmd => {
             <GroupingBar kind="contact_book" v-model="book" v-model:groupings="books" />
             <!-- lane group-contacts (W-0682) -->
             <ContactSources v-model="source" v-model:sources="sources" />
-            <p v-if="!contacts.length" class="muted">{{ t('c_personal.crm_none') }}</p>
-            <ul class="ws-list">
-                <li v-for="c in contacts" :key="c.id">
-                    <Btn variant="secondary" :disabled="busy" @click="show(c.id)">{{ c.name }}</Btn>
-                    <span class="muted"> {{ [c.organization, c.phone, c.email].filter(Boolean).join(' · ') }}</span>
-                    <span v-if="c.contact_class !== 'standard'"> · {{ t('c_personal.crm_class_' + c.contact_class) }}</span>
-                    <span v-if="sourceOf(c)" class="muted"> · {{ sourceOf(c) }}</span>
-                    <ItemLabels kind="contact" :item-key="c.id" @changed="labelId && search()" />
-                    <GroupingMove v-if="c.user_id === me" kind="contact_book" :item="c.id" :current="c.grouping_id" :groupings="books" :label="c.name" @moved="run(() => list(shown))" />
-                    <span v-if="c.external_source && c.user_id === me" class="muted"> · {{ t('c_personal.mac_from', { account: accountName(c.external_source) }) }}</span>
+            <EmptyState v-if="!contacts.length" icon="users" :title="t('c_personal.crm_none')" :body="t('c_me.crm_none_body')">
+                <a href="#new-contact" class="btn btn--ghost btn--sm">{{ t('c_personal.crm_add') }}</a>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="c in contacts" :key="c.id" class="frame-row crm-row">
+                    <button type="button" class="crm-open" :aria-current="open?.contact.id === c.id ? 'true' : undefined" :disabled="busy" @click="show(c.id)">
+                        <span class="avatar" aria-hidden="true">{{ initialsOf(c.name) }}</span>
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ c.name }}</span>
+                            <span class="frame-row-s">{{ [c.organization, c.phone, c.email].filter(Boolean).join(' · ') }}<template v-if="sourceOf(c)"> · {{ sourceOf(c) }}</template><template v-if="c.external_source && c.user_id === me"> · {{ t('c_personal.mac_from', { account: accountName(c.external_source) }) }}</template></span>
+                        </span>
+                    </button>
+                    <span class="frame-row-end">
+                        <span v-if="c.contact_class !== 'standard'" class="frame-chip"><Icon name="info" size="sm" />{{ t('c_personal.crm_class_' + c.contact_class) }}</span>
+                        <ItemLabels kind="contact" :item-key="c.id" @changed="labelId && search()" />
+                        <GroupingMove v-if="c.user_id === me" kind="contact_book" :item="c.id" :current="c.grouping_id" :groupings="books" :label="c.name" @moved="run(() => list(shown))" />
+                    </span>
                 </li>
             </ul>
         </section>
 
-        <section v-if="open" class="app-setting-card" aria-labelledby="one-contact" :data-assistant-item="assistantItem('contact', open.contact.id)">
-            <h2 id="one-contact">{{ open.contact.name }}</h2>
+        <section v-if="open" class="frame-card crm-card" aria-labelledby="one-contact" :data-assistant-item="assistantItem('contact', open.contact.id)">
+            <div class="frame-card-head"><span class="avatar" aria-hidden="true">{{ initialsOf(open.contact.name) }}</span><h2 id="one-contact">{{ open.contact.name }}</h2></div>
             <p class="muted">{{ [open.contact.organization, open.contact.phone, open.contact.email].filter(Boolean).join(' · ') }}</p>
             <p v-if="open.contact.external_source && open.contact.user_id === me" class="muted">{{ t('c_personal.mac_from', { account: accountName(open.contact.external_source) }) }}</p>
             <WhoCanSee v-if="open.contact.user_id === me" :key="open.contact.id" kind="contact" :id="open.contact.id" />
@@ -169,23 +181,23 @@ useSpoken('list', cmd => {
             <template v-else>
             <h3>{{ t('c_personal.crm_followups') }}</h3>
             <p v-if="!open.followups.length" class="muted">{{ t('c_personal.crm_followups_none') }}</p>
-            <ul class="ws-list">
-                <li v-for="f in open.followups" :key="f.id">
-                    {{ f.what }}<span v-if="f.due_at" class="muted"> · {{ stamp(f.due_at) }}</span>
-                    <Btn variant="secondary" :disabled="busy" @click="done(f.id)">{{ t('c_personal.crm_done') }}</Btn>
+            <ul v-else class="frame-list">
+                <li v-for="f in open.followups" :key="f.id" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ f.what }}</span><span v-if="f.due_at" class="frame-row-s">{{ stamp(f.due_at) }}</span></span>
+                    <span class="frame-row-end"><Btn variant="secondary" size="sm" :disabled="busy" @click="done(f.id)"><Icon name="check" size="sm" />{{ t('c_personal.crm_done') }}</Btn></span>
                 </li>
             </ul>
-            <form @submit.prevent="addFollowup">
+            <form class="me-form" @submit.prevent="addFollowup">
                 <Field :label="t('c_personal.crm_followup_what')"><template #control="{ id }"><input :id="id" v-model="followup.what" required maxlength="240" class="field-input"></template></Field>
                 <Field :label="t('c_personal.tasks_due')"><template #control="{ id }"><input :id="id" v-model="followup.due" type="date" class="field-input"></template></Field>
                 <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.crm_followup_add') }}</Btn>
             </form>
             <h3>{{ t('c_personal.crm_notes') }}</h3>
             <p v-if="!open.notes.length" class="muted">{{ t('c_personal.crm_notes_none') }}</p>
-            <ul class="ws-list">
-                <li v-for="n in open.notes" :key="n.id"><span class="muted">{{ stamp(n.created_at) }} · {{ t('c_personal.crm_channel_' + n.channel) }}</span><br>{{ n.body }}</li>
+            <ul v-else class="frame-list">
+                <li v-for="n in open.notes" :key="n.id" class="frame-row"><span class="frame-row-main"><span class="frame-row-s">{{ stamp(n.created_at) }} · {{ t('c_personal.crm_channel_' + n.channel) }}</span><span class="crm-note">{{ n.body }}</span></span></li>
             </ul>
-            <form @submit.prevent="addNote">
+            <form class="me-form" @submit.prevent="addNote">
                 <Field :label="t('c_personal.crm_note')"><template #control="{ id }"><textarea :id="id" v-model="note.body" required rows="3" maxlength="10000" class="field-input"></textarea></template></Field>
                 <Field :label="t('c_personal.crm_channel')"><template #control="{ id }">
                     <select :id="id" v-model="note.channel" class="select"><option v-for="c in ['note', 'call', 'text', 'email', 'meeting']" :key="c" :value="c">{{ t('c_personal.crm_channel_' + c) }}</option></select>
@@ -194,13 +206,14 @@ useSpoken('list', cmd => {
             </form>
             </template>
         </section>
+        </div>
 
-        <section class="app-setting-card" aria-labelledby="new-contact">
-            <h2 id="new-contact">{{ t('c_personal.crm_add') }}</h2>
+        <section class="frame-card" aria-labelledby="new-contact">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="new-contact">{{ t('c_personal.crm_add') }}</h2></div>
             <p v-if="addTarget()" class="muted">{{ t('c_personal.gct_add_to', { name: addTarget().name || t('c_personal.gct_unnamed') }) }}</p>
             <p v-else-if="readOnlyGroup()" class="muted">{{ t('c_personal.pll_add_to_own', { name: readOnlyGroup().name || t('c_personal.gct_unnamed') }) }}</p>
-            <p v-if="placed" role="status">{{ placed }}</p>
-            <form @submit.prevent="add">
+            <p v-if="placed" role="status"><span class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ placed }}</span></p>
+            <form class="me-form" @submit.prevent="add">
                 <Field :label="t('c_personal.crm_name')"><template #control="{ id }"><input :id="id" v-model="form.name" required maxlength="160" class="field-input"></template></Field>
                 <Field :label="t('c_personal.crm_phone')"><template #control="{ id }"><input :id="id" v-model="form.phone" type="tel" maxlength="40" class="field-input"></template></Field>
                 <Field :label="t('c_personal.crm_email')"><template #control="{ id }"><input :id="id" v-model="form.email" type="email" maxlength="255" class="field-input"></template></Field>
@@ -214,6 +227,13 @@ useSpoken('list', cmd => {
 </template>
 
 <style scoped>
-.ws-list { list-style: none; padding: 0; }
-.ws-list li { margin-block: 0.5rem; overflow-wrap: anywhere; }
+.crm-layout { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 64rem) { .crm-layout--open { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.crm-search { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-end; max-inline-size: none; margin-block-end: var(--space-3); }
+.crm-search .field { flex: 1 1 14rem; margin: 0; }
+.crm-row { flex-wrap: wrap; }
+.crm-open { display: flex; align-items: center; gap: var(--space-3); flex: 1 1 14rem; min-inline-size: 0; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; min-block-size: var(--frame-target, 2.75rem); }
+.crm-open[aria-current] .frame-row-t { text-decoration: underline; }
+.crm-card h3 { font-size: var(--text-base); margin: var(--space-4) 0 var(--space-2); }
+.crm-note { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

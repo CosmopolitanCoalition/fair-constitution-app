@@ -59,5 +59,14 @@
   "ph_state_unknown": "Not known",
   "ph_muted": "Muted",
   "ph_error_body": "The phone program on this box did not answer. Check the phone account.",
-  "tx_error_body": "Texts could not be read. Check the texting account."
+  "tx_error_body": "Texts could not be read. Check the texting account.",
+  "voice_more_hints": "{n} more things you can say",
+  "voice_none": "Nothing spoken yet",
+  "voice_none_body": "What you say to the assistant out loud, and its answers, show here.",
+  "mail_unread": "Unread",
+  "mail_none_body": "Connect a mail account to read your mail here.",
+  "mail_write": "Write a mail",
+  "notes_none_body": "Write a note below, or ask your assistant to take one.",
+  "notes_pinned": "Pinned",
+  "crm_none_body": "Add a person below, or connect an account that holds your contacts."
 }
