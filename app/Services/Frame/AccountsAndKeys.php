@@ -176,7 +176,7 @@ class AccountsAndKeys
         foreach (array_slice($ids, 0, 20) as $id) {
             $label = rescue(fn () => $this->owners->label('organization', $id), 'Organization', false);
             // Lane R5: the organization's page holds its accounts section (OrgAccountsSection). The /accounts address answers data, not a page.
-            $out[] = $this->row('org:'.$id, 'org_accounts', null, null, 'organization', $label, 'info', '/organizations/'.rawurlencode($id));
+            $out[] = $this->row('org:'.$id, 'org_accounts', null, null, 'organization', $label, 'info', '/organizations/'.rawurlencode($id).'?section=accounts#org-accounts');
         }
 
         return $out;

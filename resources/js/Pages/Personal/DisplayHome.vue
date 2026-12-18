@@ -3,11 +3,17 @@
  * Personal/DisplayHome — the home of a display (W-0555): the app launcher, the person's tab groups
  * on this display, the device panel and the alerts. The node decides what the launcher shows:
  * a page of a kit that is switched off, or a tool that is switched off, is not sent to this page.
+ * Lane R2: the page sits in the one frame (Household space): launcher tiles, then cards with rows.
  */
 import { computed, onMounted, reactive, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import HhStatus from '@/Components/Household/HhStatus.vue';
+import '../../../css/cga/household.css';
 import DevicePanel from '@/Components/Display/DevicePanel.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useDisplayShell } from '@/composables/useDisplayShell';
@@ -78,66 +84,71 @@ async function sendAlert() {
         await loadHistory();
     } catch (e) { alertError.value = e.message; } finally { sending.value = false; }
 }
+const alertState = a => (a.dismissed_at ? ['check', 'muted', t('c_personal.scp_alert_was_dismissed')] : a.ended ? ['check', 'muted', t('c_personal.scp_alert_ended')] : ['clock', 'info', t('c_personal.scp_alert_waiting')]);
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.scp_home_title')">
-        <template #intro>{{ t('c_personal.scp_home_intro') }}</template>
+    <div class="frame-page hh-page">
+        <SpaceHead space="household" :title="t('c_personal.scp_home_title')" :intro="t('c_personal.scp_home_intro')" />
 
-        <section class="app-setting-card" aria-labelledby="scp-launch">
-            <h2 id="scp-launch">{{ t('c_personal.scp_launcher_title') }}</h2>
-            <p v-if="!shell.launcher.value.pages.length" class="muted">{{ t('c_personal.scp_launcher_none') }}</p>
-            <div v-for="g in pageGroups" :key="g.id" class="scp-group">
-                <h3>{{ t(`c_personal.scp_grp_${g.id}`) }}</h3>
-                <ul class="scp-grid">
+        <FrameCard :title="t('c_personal.scp_launcher_title')">
+            <EmptyState v-if="!shell.launcher.value.pages.length" icon="home" :title="t('c_personal.scp_launcher_none')" />
+            <section v-for="g in pageGroups" :key="g.id" class="scp-group" :aria-labelledby="`scp-g-${g.id}`">
+                <h3 :id="`scp-g-${g.id}`">{{ t(`c_personal.scp_grp_${g.id}`) }}</h3>
+                <ul class="hh-tiles">
                     <li v-for="p in g.pages" :key="p.id">
-                        <Link :href="p.href" class="scp-tile"><span class="scp-glyph" aria-hidden="true">{{ p.glyph }}</span><span>{{ pageLabel(p) }}</span></Link>
+                        <Link :href="p.href" class="hh-tile"><span class="hh-glyph" aria-hidden="true">{{ p.glyph }}</span><span>{{ pageLabel(p) }}</span></Link>
                     </li>
                 </ul>
-            </div>
-        </section>
+            </section>
+        </FrameCard>
 
-        <section class="app-setting-card" aria-labelledby="scp-tools">
-            <h2 id="scp-tools">{{ t('c_personal.scp_tools_title') }}</h2>
-            <p class="muted">{{ t('c_personal.scp_tools_note') }}</p>
-            <p v-if="!shell.launcher.value.tools.length" class="muted">{{ t('c_personal.scp_tools_none') }}</p>
-            <ul class="scp-grid">
-                <li v-for="tool in shell.launcher.value.tools" :key="tool.id">
-                    <component :is="tool.href ? Link : 'div'" :href="tool.href || undefined" class="scp-tile scp-tool">
-                        <strong>{{ tool.name }}</strong>
-                        <span class="muted">{{ tool.does }}</span>
-                        <span v-if="tool.phrase">{{ t('c_personal.scp_tools_say', { phrase: tool.phrase }) }}</span>
-                        <span v-if="tool.needs_approval" class="muted">{{ t('c_personal.scp_tools_asks') }}</span>
-                    </component>
-                </li>
-            </ul>
-        </section>
+        <div class="frame-grid">
+            <FrameCard :title="t('c_personal.scp_tools_title')">
+                <p class="hh-note">{{ t('c_personal.scp_tools_note') }}</p>
+                <EmptyState v-if="!shell.launcher.value.tools.length" icon="sparkles" :title="t('c_personal.scp_tools_none')" />
+                <ul v-else class="frame-list">
+                    <li v-for="tool in shell.launcher.value.tools" :key="tool.id">
+                        <component :is="tool.href ? Link : 'div'" :href="tool.href || undefined" class="frame-row">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ tool.name }}</span>
+                                <span class="frame-row-s">{{ tool.does }}</span>
+                                <span v-if="tool.phrase" class="frame-row-s">{{ t('c_personal.scp_tools_say', { phrase: tool.phrase }) }}</span>
+                            </span>
+                            <span v-if="tool.needs_approval" class="frame-chip frame-chip--info"><Icon name="shield" size="sm" />{{ t('c_personal.scp_tools_asks') }}</span>
+                            <Icon v-if="tool.href" name="chevron-right" />
+                        </component>
+                    </li>
+                </ul>
+            </FrameCard>
 
-        <section v-if="!guest" class="app-setting-card" aria-labelledby="scp-groups">
-            <h2 id="scp-groups">{{ t('c_personal.scp_groups_title') }}</h2>
-            <p class="muted">{{ kiosk ? t('c_personal.scp_groups_note_display') : t('c_personal.scp_groups_note_own') }}</p>
-            <p v-if="shell.error.value" role="alert" class="field-error">{{ shell.error.value }}</p>
-            <form class="scp-line" @submit.prevent="create">
-                <Field :label="t('c_personal.scp_group_new')"><template #control="{ id }"><input :id="id" v-model="newName" type="text" maxlength="60" autocomplete="off" class="field-input"></template></Field>
-                <Btn variant="primary" type="submit" :disabled="!newName.trim()">{{ t('c_personal.scp_group_add') }}</Btn>
-            </form>
-            <p v-if="!shell.groups.value.length" class="muted">{{ t('c_personal.scp_groups_none') }}</p>
-            <ul class="scp-groups">
-                <li v-for="(g, i) in shell.groups.value" :key="g.id" class="scp-groupcard">
-                    <div class="scp-line">
+            <FrameCard v-if="!guest" :title="t('c_personal.scp_dev_title')">
+                <DevicePanel />
+            </FrameCard>
+        </div>
+
+        <FrameCard v-if="!guest" :title="t('c_personal.scp_groups_title')">
+            <p class="hh-note">{{ kiosk ? t('c_personal.scp_groups_note_display') : t('c_personal.scp_groups_note_own') }}</p>
+            <HhStatus :error="shell.error.value" />
+            <EmptyState v-if="!shell.groups.value.length" icon="list-checks" :title="t('c_personal.scp_groups_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="(g, i) in shell.groups.value" :key="g.id" class="frame-row scp-groupcard">
+                    <div class="hh-form hh-full">
                         <Field :label="t('c_personal.scp_group_name')"><template #control="{ id }"><input :id="id" type="text" maxlength="60" autocomplete="off" :value="names[g.id] ?? g.name" @input="names[g.id] = $event.target.value" @keydown.enter.prevent="rename(g)" class="field-input"></template></Field>
-                        <Btn variant="secondary" @click="rename(g)">{{ t('c_personal.scp_group_rename') }}</Btn>
-                        <Btn variant="secondary" :disabled="i === 0" :aria-label="t('c_personal.scp_group_up', { name: g.name })" @click="shell.move(g.id, -1)">↑</Btn>
-                        <Btn variant="secondary" :disabled="i === shell.groups.value.length - 1" :aria-label="t('c_personal.scp_group_down', { name: g.name })" @click="shell.move(g.id, 1)">↓</Btn>
-                        <Btn variant="secondary" @click="shell.close(g.id)">{{ t('c_personal.scp_group_close') }}</Btn>
+                        <div class="hh-actions">
+                            <Btn variant="secondary" @click="rename(g)">{{ t('c_personal.scp_group_rename') }}</Btn>
+                            <Btn variant="secondary" :disabled="i === 0" :aria-label="t('c_personal.scp_group_up', { name: g.name })" :title="t('c_personal.scp_group_up', { name: g.name })" @click="shell.move(g.id, -1)"><Icon name="arrow-up" /></Btn>
+                            <Btn variant="secondary" :disabled="i === shell.groups.value.length - 1" :aria-label="t('c_personal.scp_group_down', { name: g.name })" :title="t('c_personal.scp_group_down', { name: g.name })" @click="shell.move(g.id, 1)"><Icon name="arrow-down" /></Btn>
+                            <Btn variant="ghost" @click="shell.close(g.id)">{{ t('c_personal.scp_group_close') }}</Btn>
+                        </div>
                     </div>
-                    <ul class="scp-tabs">
-                        <li v-for="tab in g.tabs" :key="tab.href">
+                    <ul v-if="g.tabs.length" class="hh-chips hh-full">
+                        <li v-for="tab in g.tabs" :key="tab.href" class="hh-chiprow">
                             <Link :href="tab.href">{{ tab.label }}</Link>
-                            <Btn variant="secondary" :aria-label="t('c_personal.scp_tab_remove', { name: tab.label })" @click="shell.removeTab(g, tab.href)">×</Btn>
+                            <Btn variant="ghost" size="sm" :aria-label="t('c_personal.scp_tab_remove', { name: tab.label })" @click="shell.removeTab(g, tab.href)"><Icon name="x" size="sm" /></Btn>
                         </li>
                     </ul>
-                    <div class="scp-line">
+                    <div class="hh-form hh-full">
                         <Field :label="t('c_personal.scp_tab_add')"><template #control="{ id }">
                             <select :id="id" v-model="adding[g.id]" class="select">
                                 <option value="">{{ t('c_personal.scp_tab_pick') }}</option>
@@ -148,16 +159,14 @@ async function sendAlert() {
                     </div>
                 </li>
             </ul>
-        </section>
+            <form class="hh-form" @submit.prevent="create">
+                <Field :label="t('c_personal.scp_group_new')"><template #control="{ id }"><input :id="id" v-model="newName" type="text" maxlength="60" autocomplete="off" class="field-input"></template></Field>
+                <Btn variant="primary" type="submit" :disabled="!newName.trim()">{{ t('c_personal.scp_group_add') }}</Btn>
+            </form>
+        </FrameCard>
 
-        <section v-if="!guest" class="app-setting-card" aria-labelledby="scp-devices">
-            <h2 id="scp-devices">{{ t('c_personal.scp_dev_title') }}</h2>
-            <DevicePanel />
-        </section>
-
-        <section v-if="!guest" class="app-setting-card" aria-labelledby="scp-alerts">
-            <h2 id="scp-alerts">{{ t('c_personal.scp_alert_title') }}</h2>
-            <form class="scp-form" @submit.prevent="sendAlert">
+        <FrameCard v-if="!guest" :title="t('c_personal.scp_alert_title')">
+            <form class="hh-form" @submit.prevent="sendAlert">
                 <Field :label="t('c_personal.scp_alert_to')"><template #control="{ id }">
                     <select :id="id" v-model="form.to" class="select">
                         <option value="person">{{ t('c_personal.scp_alert_to_me') }}</option>
@@ -171,40 +180,32 @@ async function sendAlert() {
                 <Field :label="t('c_personal.scp_alert_level')"><template #control="{ id }">
                     <select :id="id" v-model="form.level" class="select"><option v-for="l in levels" :key="l" :value="l">{{ t(`c_personal.scp_level_${l}`) }}</option></select>
                 </template></Field>
-                <Field :label="t('c_personal.scp_alert_text')"><template #control="{ id }"><input :id="id" v-model="form.title" type="text" maxlength="120" required autocomplete="off" class="field-input"></template></Field>
-                <Field :label="t('c_personal.scp_alert_more_text')"><template #control="{ id }"><textarea :id="id" v-model="form.body" rows="2" maxlength="2000" class="field-input"></textarea></template></Field>
-                <CheckboxField v-model="form.full">{{ t('c_personal.scp_alert_full') }}</CheckboxField>
+                <Field class="hh-wide" :label="t('c_personal.scp_alert_text')"><template #control="{ id }"><input :id="id" v-model="form.title" type="text" maxlength="120" required autocomplete="off" class="field-input"></template></Field>
+                <Field class="hh-wide" :label="t('c_personal.scp_alert_more_text')"><template #control="{ id }"><textarea :id="id" v-model="form.body" rows="2" maxlength="2000" class="field-input"></textarea></template></Field>
+                <CheckboxField v-model="form.full" class="hh-wide">{{ t('c_personal.scp_alert_full') }}</CheckboxField>
                 <Btn variant="primary" type="submit" :disabled="sending || !form.title.trim()">{{ t('c_personal.scp_alert_send') }}</Btn>
-                <p v-if="alertError" role="alert" class="field-error">{{ alertError }}</p>
-                <p v-if="alertSent" role="status">{{ t('c_personal.scp_alert_sent') }}</p>
             </form>
+            <HhStatus :error="alertError" :notice="alertSent ? t('c_personal.scp_alert_sent') : ''" />
             <h3>{{ t('c_personal.scp_alert_history') }}</h3>
-            <p v-if="!history.length" class="muted">{{ t('c_personal.scp_alert_history_none') }}</p>
-            <ul class="scp-history">
-                <li v-for="a in history" :key="a.id">
-                    <strong>{{ t(`c_personal.scp_level_${levels.includes(a.level) ? a.level : 'info'}`) }}.</strong> {{ a.title }}
-                    <span class="muted">· {{ when(a.at) }} · {{ a.dismissed_at ? t('c_personal.scp_alert_was_dismissed') : (a.ended ? t('c_personal.scp_alert_ended') : t('c_personal.scp_alert_waiting')) }}</span>
-                    <span v-if="a.body" class="scp-hbody">{{ a.body }}</span>
+            <p v-if="!history.length" class="hh-note">{{ t('c_personal.scp_alert_history_none') }}</p>
+            <ul v-else class="frame-list">
+                <li v-for="a in history" :key="a.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ a.title }}</span>
+                        <span class="frame-row-s">{{ t(`c_personal.scp_level_${levels.includes(a.level) ? a.level : 'info'}`) }} · {{ when(a.at) }}</span>
+                        <span v-if="a.body" class="scp-hbody">{{ a.body }}</span>
+                    </span>
+                    <span class="frame-chip" :class="`frame-chip--${alertState(a)[1]}`"><Icon :name="alertState(a)[0]" size="sm" />{{ alertState(a)[2] }}</span>
                 </li>
             </ul>
-        </section>
-    </PageScaffold>
+        </FrameCard>
+    </div>
 </template>
 
 <style scoped>
-.scp-grid { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
-.scp-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; min-height: 7rem; padding: 0.9rem; border-radius: 1rem;
-    border: 1px solid var(--gov-border, currentColor); color: inherit; text-decoration: none; text-align: center; font-size: 1.1rem; overflow-wrap: anywhere; }
-.scp-tile:hover { border-color: var(--gov-border-strong, currentColor); }
-.scp-tile:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 2px; }
-.scp-glyph { font-size: 2rem; line-height: 1; }
-.scp-tool { align-items: flex-start; text-align: start; font-size: 1rem; }
-.scp-line { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; margin-block: 0.5rem; }
-.scp-groups, .scp-tabs, .scp-history { list-style: none; padding: 0; margin: 0; }
-.scp-groupcard { border-top: 1px solid var(--gov-border, currentColor); padding-block: 0.75rem; }
-.scp-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.scp-tabs li { display: inline-flex; align-items: center; gap: 0.35rem; }
-.scp-form { display: grid; gap: 0.6rem; max-width: 36rem; }
-.scp-history li { margin-block: 0.6rem; overflow-wrap: anywhere; }
-.scp-hbody { display: block; white-space: pre-line; }
+.scp-group + .scp-group { margin-block-start: var(--space-4); }
+.scp-hbody { display: block; white-space: pre-line; overflow-wrap: anywhere; }
+.hh-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.hh-chiprow { display: inline-flex; align-items: center; gap: var(--space-1); padding-inline-start: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-full); }
+.scp-groupcard { align-items: stretch; }
 </style>

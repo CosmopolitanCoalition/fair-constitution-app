@@ -136,7 +136,7 @@ test('the page side: sign-out is told to the worker, and a private call rings th
     assert.match(read('resources/js/Components/Civic/Room/LiveRoom.vue'), /if \(mode === 'private'\) ringRoom\(props\.chatKey\)/);
     // Every text key of the phone app pages is in the English catalogue.
     const catalogue = JSON.parse(read('resources/js/i18n/locales/en/c_personal.json'));
-    for (const page of ['resources/js/Pages/Personal/Notifications.vue', 'resources/js/Pages/Personal/ShareIn.vue', 'resources/js/Pages/Personal/Interfaces.vue', 'resources/js/Components/Settings/SettingsNav.vue']) {
+    for (const page of ['resources/js/Pages/Personal/Notifications.vue', 'resources/js/Pages/Personal/ShareIn.vue', 'resources/js/Pages/Personal/Interfaces.vue', 'resources/js/Pages/Personal/Settings.vue']) {
         for (const [, key] of read(page).matchAll(/c_personal\.(phn_[a-z0-9_]+)/g)) assert.ok(key in catalogue, `${page}: ${key}`);
     }
 });

@@ -10,8 +10,9 @@
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ page: Object });
@@ -51,7 +52,7 @@ const review = reviewed => send(`${base.value}/review`, 'POST', { reviewed }, re
 </script>
 
 <template>
-    <PageScaffold :title="pg.item.name">
+    <MePage :title="pg.item.name">
         <template #intro>{{ t('c_personal.ttr_page_intro') }}</template>
         <p><Link :href="`/workspace/content/${pg.project.id}`">{{ t('c_personal.ttr_back', { name: pg.project.name }) }}</Link></p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
@@ -81,7 +82,7 @@ const review = reviewed => send(`${base.value}/review`, 'POST', { reviewed }, re
                 <label><input v-model="onlyFlagged" type="checkbox"> {{ t('c_personal.ttr_only_flagged') }}</label>
                 <Btn v-if="pg.can_manage" variant="primary" :disabled="busy || !changed" @click="save">{{ t('c_personal.ttr_save', { n: changed }) }}</Btn>
             </div>
-            <table class="ttr-table">
+            <table class="ttr-table me-table">
                 <thead>
                     <tr>
                         <th scope="col">{{ t('c_personal.ttr_col_n') }}</th>
@@ -91,26 +92,27 @@ const review = reviewed => send(`${base.value}/review`, 'POST', { reviewed }, re
                 </thead>
                 <tbody>
                     <tr v-for="r in rows" :key="r.n" :class="{ 'ttr-flagged': r.flags.length }">
-                        <td>{{ r.n + 1 }}</td>
-                        <td>{{ r.source ?? '' }}</td>
-                        <td>
+                        <td :data-label="t('c_personal.ttr_col_n')">{{ r.n + 1 }}</td>
+                        <td :data-label="t('c_personal.ttr_col_source')">{{ r.source ?? '' }}</td>
+                        <td :data-label="t('c_personal.ttr_col_text')">
                             <textarea v-if="pg.can_manage" class="field-input" rows="2" maxlength="2000" :aria-label="t('c_personal.ttr_line_label', { n: r.n + 1 })"
                                 :value="valueOf(r)" @input="edit(r, $event.target.value)" />
                             <span v-else>{{ r.text }}</span>
-                            <p v-for="f in r.flags" :key="f.term" class="settings-notice">{{ t('c_personal.ttr_flag', { term: f.term, required: f.required }) }}</p>
+                            <p v-for="f in r.flags" :key="f.term" class="frame-chip frame-chip--warn ttr-flag"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.ttr_flag', { term: f.term, required: f.required }) }}</p>
                         </td>
                     </tr>
                 </tbody>
             </table>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>
 .ttr-table { width: 100%; border-collapse: collapse; }
-.ttr-table th, .ttr-table td { text-align: start; vertical-align: top; padding: var(--space-2, 0.5rem); border-bottom: 1px solid var(--border-subtle, currentColor); }
-.ttr-table td:first-child { width: 3rem; }
-.ttr-table td:nth-child(2), .ttr-table td:nth-child(3) { width: 48%; }
+.ttr-table th, .ttr-table td { text-align: start; vertical-align: top; padding: var(--space-2, 0.5rem); border-block-end: 1px solid var(--gov-border); }
+.ttr-table td:first-child { inline-size: 3rem; }
+.ttr-flag { white-space: normal; margin-block-start: var(--space-1); }
+@media (min-width: 40.01rem) { .ttr-table td:nth-child(2), .ttr-table td:nth-child(3) { inline-size: 48%; } }
 .ttr-table textarea { width: 100%; }
-.ttr-flagged td { background: var(--surface-warning, transparent); }
+.ttr-flagged td { background: color-mix(in oklch, var(--status-warning) 12%, var(--gov-surface)); }
 </style>

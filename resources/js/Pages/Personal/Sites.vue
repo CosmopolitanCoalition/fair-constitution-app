@@ -7,7 +7,7 @@
 import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -33,7 +33,7 @@ async function make(o) {
 </script>
 
 <template>
-    <SettingsShell current="sites" :title="t('c_personal.sit_title')">
+    <MePage settings :title="t('c_personal.sit_title')">
         <template #intro>{{ t('c_personal.sit_intro') }}</template>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
         <p v-if="!state.ready" class="muted">{{ t('c_personal.sit_not_ready') }}</p>
@@ -55,5 +55,5 @@ async function make(o) {
                 <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_make') }}</Btn>
             </form>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

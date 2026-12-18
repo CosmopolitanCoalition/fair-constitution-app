@@ -95,11 +95,9 @@ test('every page under /node sits in the node frame and names a page of the regi
     }
 });
 
-test('the node menu is read from the registry and marks the current page', () => {
-    const nav = fs.readFileSync(path.join(jsRoot, 'Components/Node/NodeNav.vue'), 'utf8');
-    assert.match(nav, /from '\.\/nodeNavigation\.js'/);
-    assert.match(nav, /aria-current/);
-    assert.doesNotMatch(nav, /href="\/node/, 'the menu holds no address of its own');
+test('the node menu of its own is gone: the frame holds the only navigation', () => {
+    assert.equal(fs.existsSync(path.join(jsRoot, 'Components/Node/NodeNav.vue')), false);
+    assert.doesNotMatch(fs.readFileSync(path.join(jsRoot, 'Components/Node/NodeFrame.vue'), 'utf8'), /import NodeNav/);
 });
 
 test('no light-only colour and no password-type key field in these pages', () => {

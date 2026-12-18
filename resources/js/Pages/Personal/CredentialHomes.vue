@@ -10,7 +10,7 @@
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -65,7 +65,7 @@ const statusText = h => t(`c_personal.crh_status_${h.status}`);
 </script>
 
 <template>
-    <SettingsShell current="keys" :title="t('c_personal.crh_title')">
+    <MePage settings :title="t('c_personal.crh_title')">
         <template #intro>{{ t('c_personal.crh_intro') }}</template>
 
         <p v-if="error" role="alert" class="app-error">{{ error }}</p>
@@ -131,5 +131,5 @@ const statusText = h => t(`c_personal.crh_status_${h.status}`);
                 </li>
             </ul>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

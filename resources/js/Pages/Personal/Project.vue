@@ -6,7 +6,7 @@
  */
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { readProject } from '@/lib/labels';
 import { parseTs } from '@/lib/workspaceApi';
 import { playItem } from '@/lib/player';
@@ -47,7 +47,7 @@ const empty = computed(() => loaded.value && SECTIONS.every(s => !items.value[s.
 </script>
 
 <template>
-    <PageScaffold :title="label.name">
+    <MePage :title="label.name">
         <template #intro>{{ t(`c_personal.lbl_kind_${label.kind}`) }}<template v-if="dates"> · {{ dates }}</template></template>
 
         <p v-if="label.description" class="lbl-desc">{{ label.description }}</p>
@@ -78,7 +78,7 @@ const empty = computed(() => loaded.value && SECTIONS.every(s => !items.value[s.
             <p v-if="items[s.key].length >= page" class="muted">{{ t('c_personal.lbl_first_n', { n: page }) }}</p>
             <p><a :href="s.href">{{ t('c_personal.lbl_open_list') }}</a></p>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

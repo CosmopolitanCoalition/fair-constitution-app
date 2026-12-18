@@ -8,7 +8,7 @@
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 
 const props = defineProps({
@@ -48,7 +48,7 @@ function when(span) {
 </script>
 
 <template>
-    <SettingsShell current="audience" :title="t('c_personal.aur_page_title')">
+    <MePage settings :title="t('c_personal.aur_page_title')">
         <template #intro>{{ t('c_personal.aur_page_intro') }}</template>
         <section class="app-setting-card" aria-labelledby="aud-classes">
             <h2 id="aud-classes">{{ t('c_personal.aud_classes_title') }}</h2>
@@ -102,7 +102,7 @@ function when(span) {
                 </li>
             </ul>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>
 
 <style scoped>

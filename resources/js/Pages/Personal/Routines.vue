@@ -10,7 +10,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -157,7 +157,7 @@ const whenWords = r => {
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.vrt_title')">
+    <MePage :title="t('c_personal.vrt_title')">
         <template #intro>{{ t('c_personal.vrt_intro') }}</template>
         <p><Link href="/workspace/tasks">{{ t('c_personal.vrt_to_tasks') }}</Link></p>
         <!-- Lane workflow-editor (W-0755): the editor builds routines with branches, waits and questions. -->
@@ -406,7 +406,7 @@ const whenWords = r => {
                 </div>
             </form>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

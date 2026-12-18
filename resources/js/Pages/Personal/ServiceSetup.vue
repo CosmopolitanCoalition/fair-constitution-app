@@ -15,7 +15,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import WizardSteps from '@/Components/Wizard/WizardSteps.vue';
 import OwnerChoice from '@/Components/Wizard/OwnerChoice.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
@@ -183,7 +183,7 @@ onMounted(() => go(at.value));
 </script>
 
 <template>
-    <SettingsShell current="services" :title="w('title', { name })">
+    <MePage settings compact :title="w('title', { name })">
         <template v-if="!isNode && provider?.does" #intro>{{ provider.does }}</template>
         <div class="wz">
             <p v-if="!steps.length" class="wz-msg wz-msg--bad" role="alert"><Icon name="alert-triangle" size="sm" />{{ w('unknown') }}</p>
@@ -363,5 +363,5 @@ onMounted(() => go(at.value));
                 </div>
             </template>
         </div>
-    </SettingsShell>
+    </MePage>
 </template>

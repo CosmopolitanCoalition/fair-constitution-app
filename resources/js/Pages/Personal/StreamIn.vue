@@ -4,11 +4,18 @@
  * The page then shows the server address and the stream key to paste into OBS, another streaming
  * tool, or another node. The key is shown once. Below it: the person's running broadcasts with an
  * end button, and the recent ones.
+ * Lane R2: the page sits in the one frame (Household space). Dates follow the reader's locale.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import HhStatus from '@/Components/Household/HhStatus.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import '../../../css/cga/household.css';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -16,6 +23,7 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const props = defineProps({ ready: Boolean, accounts: Array, push_to: String, running: Array, recent: Array });
 const { t } = useI18n();
+const localeFmt = useLocaleFormat();
 const state = ref({ ready: props.ready, accounts: props.accounts, push_to: props.push_to, running: props.running, recent: props.recent });
 const title = ref('');
 const chosen = ref([]);
@@ -68,7 +76,7 @@ async function copy(text) {
 function when(s) {
     if (!s) return '';
     const d = new Date(String(s).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00'));
-    return Number.isNaN(d.getTime()) ? String(s) : d.toLocaleString();
+    return Number.isNaN(d.getTime()) ? String(s) : localeFmt.dateTime(d);
 }
 const places = b => [...b.targets.map(x => x.name), ...(b.on_node ? [t('c_personal.pbr_this_node')] : [])].join(' · ');
 const stateWord = b => (b.status === 'live' ? t('c_personal.pbr_state_live') : b.source === 'push' ? t('c_personal.pbr_state_waiting') : t('c_personal.pbr_state_starting'));
@@ -79,93 +87,101 @@ onBeforeUnmount(() => clearInterval(poll));
 </script>
 
 <template>
-    <SettingsShell current="services" :title="t('c_personal.pbr_title')">
-        <template #intro>{{ t('c_personal.pbr_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="!state.ready" class="settings-notice settings-notice--error">{{ t('c_personal.pbr_not_ready') }}</p>
+    <div class="frame-page hh-page">
+        <SpaceHead space="household" :title="t('c_personal.pbr_title')" :intro="t('c_personal.pbr_intro')" />
+        <HhStatus :notice="notice" :error="error || (!state.ready ? t('c_personal.pbr_not_ready') : '')" />
 
         <!-- The key of the broadcast just started. Shown until the page closes or the broadcast ends. -->
-        <section v-if="fresh" class="app-setting-card settings-tile--open" aria-labelledby="pbr-paste">
-            <h3 id="pbr-paste">{{ t('c_personal.pbr_paste_title') }}
-                <span class="settings-pill">{{ freshRow ? stateWord(freshRow) : t('c_personal.pbr_state_waiting') }}</span>
-            </h3>
-            <p><strong>{{ t('c_personal.pbr_once') }}</strong></p>
-            <ol class="settings-steps">
+        <FrameCard v-if="fresh" :title="t('c_personal.pbr_paste_title')">
+            <p class="hh-actions">
+                <span class="frame-chip" :class="freshRow && freshRow.status === 'live' ? 'frame-chip--ok' : 'frame-chip--info'"><Icon :name="freshRow && freshRow.status === 'live' ? 'radio' : 'pause'" />{{ freshRow ? stateWord(freshRow) : t('c_personal.pbr_state_waiting') }}</span>
+            </p>
+            <p class="hh-msg hh-msg--ok"><Icon name="key" size="sm" /><strong>{{ t('c_personal.pbr_once') }}</strong></p>
+            <ol class="hh-steps">
                 <li>
-                    <h4>{{ t('c_personal.pbr_step_open') }}</h4>
-                    <p>{{ t('c_personal.pbr_step_open_body') }}</p>
+                    <strong>{{ t('c_personal.pbr_step_open') }}</strong>
+                    <span class="hh-note">{{ t('c_personal.pbr_step_open_body') }}</span>
                 </li>
                 <li>
-                    <h4>{{ t('c_personal.pbr_step_server') }}</h4>
-                    <div v-if="state.push_to" class="settings-copy"><code>{{ state.push_to }}</code><Btn variant="secondary" @click="copy(state.push_to)">{{ t('c_personal.copy') }}</Btn></div>
-                    <p v-else class="muted">{{ t('c_personal.pbr_no_address') }}</p>
+                    <strong>{{ t('c_personal.pbr_step_server') }}</strong>
+                    <span v-if="state.push_to" class="pbr-copy"><code>{{ state.push_to }}</code><Btn variant="secondary" @click="copy(state.push_to)"><Icon name="copy" size="sm" />{{ t('c_personal.copy') }}</Btn></span>
+                    <span v-else class="hh-note">{{ t('c_personal.pbr_no_address') }}</span>
                 </li>
                 <li>
-                    <h4>{{ t('c_personal.pbr_step_key') }}</h4>
-                    <div class="settings-copy"><code>{{ fresh.key }}</code><Btn variant="secondary" @click="copy(fresh.key)">{{ t('c_personal.copy') }}</Btn></div>
+                    <strong>{{ t('c_personal.pbr_step_key') }}</strong>
+                    <span class="pbr-copy"><code>{{ fresh.key }}</code><Btn variant="secondary" @click="copy(fresh.key)"><Icon name="copy" size="sm" />{{ t('c_personal.copy') }}</Btn></span>
                 </li>
                 <li>
-                    <h4>{{ t('c_personal.pbr_step_go') }}</h4>
-                    <p>{{ t('c_personal.pbr_step_go_body') }}</p>
+                    <strong>{{ t('c_personal.pbr_step_go') }}</strong>
+                    <span class="hh-note">{{ t('c_personal.pbr_step_go_body') }}</span>
                 </li>
             </ol>
             <template v-if="fullAddress">
-                <p class="muted">{{ t('c_personal.pbr_one_line') }}</p>
-                <div class="settings-copy"><code>{{ fullAddress }}</code><Btn variant="secondary" @click="copy(fullAddress)">{{ t('c_personal.copy') }}</Btn></div>
+                <p class="hh-note">{{ t('c_personal.pbr_one_line') }}</p>
+                <span class="pbr-copy"><code>{{ fullAddress }}</code><Btn variant="secondary" @click="copy(fullAddress)"><Icon name="copy" size="sm" />{{ t('c_personal.copy') }}</Btn></span>
             </template>
-        </section>
+        </FrameCard>
 
-        <section class="app-setting-card" aria-labelledby="pbr-start">
-            <h3 id="pbr-start">{{ t('c_personal.pbr_start_title') }}</h3>
-            <form @submit.prevent="start">
-                <Field :label="t('c_personal.pbr_name')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="title" maxlength="160" :placeholder="t('c_personal.pbr_default_title')"></template>
-                </Field>
-                <fieldset>
-                    <legend>{{ t('c_personal.pbr_where') }}</legend>
-                    <CheckboxField v-model="onNode">{{ t('c_personal.pbr_on_node') }}</CheckboxField>
-                    <CheckboxField v-for="a in state.accounts" :key="a.key" :model-value="chosen.includes(a.key)" @update:model-value="on => { chosen = on ? [...chosen, a.key] : chosen.filter(x => x !== a.key); }">
-                        {{ a.name }}<span v-if="a.name !== a.service" class="muted"> · {{ a.service }}</span>
-                    </CheckboxField>
-                    <p class="muted">
-                        {{ state.accounts.length ? t('c_personal.pbr_more_accounts') : t('c_personal.pbr_no_accounts') }}
-                        <Link href="/connections/services">{{ t('c_personal.pbr_connect') }}</Link>
-                    </p>
-                </fieldset>
-                <p class="muted">{{ t('c_personal.pbr_start_note') }}</p>
-                <Btn type="submit" variant="primary" :disabled="!canStart">{{ t('c_personal.pbr_start') }}</Btn>
-            </form>
-        </section>
+        <div class="frame-grid">
+            <FrameCard :title="t('c_personal.pbr_start_title')">
+                <form class="hh-stack" @submit.prevent="start">
+                    <Field :label="t('c_personal.pbr_name')">
+                        <template #control="{ id }"><input :id="id" v-model="title" class="field-input" maxlength="160" :placeholder="t('c_personal.pbr_default_title')"></template>
+                    </Field>
+                    <fieldset class="hh-fieldset">
+                        <legend>{{ t('c_personal.pbr_where') }}</legend>
+                        <CheckboxField v-model="onNode">{{ t('c_personal.pbr_on_node') }}</CheckboxField>
+                        <CheckboxField v-for="a in state.accounts" :key="a.key" :model-value="chosen.includes(a.key)" @update:model-value="on => { chosen = on ? [...chosen, a.key] : chosen.filter(x => x !== a.key); }">
+                            {{ a.name }}<span v-if="a.name !== a.service" class="hh-note"> · {{ a.service }}</span>
+                        </CheckboxField>
+                        <p class="hh-note">
+                            {{ state.accounts.length ? t('c_personal.pbr_more_accounts') : t('c_personal.pbr_no_accounts') }}
+                            <Link href="/connections/services">{{ t('c_personal.pbr_connect') }}</Link>
+                        </p>
+                    </fieldset>
+                    <p class="hh-note">{{ t('c_personal.pbr_start_note') }}</p>
+                    <div class="hh-actions"><Btn type="submit" variant="primary" :disabled="!canStart"><Icon name="radio" />{{ t('c_personal.pbr_start') }}</Btn></div>
+                </form>
+            </FrameCard>
 
-        <section class="app-setting-card" aria-labelledby="pbr-running">
-            <h3 id="pbr-running">{{ t('c_personal.pbr_running_title') }}</h3>
-            <p v-if="!state.running.length" class="muted">{{ t('c_personal.pbr_running_none') }}</p>
-            <ul class="settings-list">
-                <li v-for="b in state.running" :key="b.id" class="cluster" style="justify-content: space-between">
-                    <span>
-                        <strong>{{ b.title }}</strong> <span class="settings-pill">{{ stateWord(b) }}</span>
-                        <br><span class="muted">{{ b.source === 'push' ? t('c_personal.pbr_from_tool') : t('c_personal.pbr_from_room') }} · {{ t('c_personal.pbr_goes_to', { places: places(b) }) }}</span>
-                        <br><span class="muted">{{ t('c_personal.pbr_started', { when: when(b.started_at) }) }}</span>
-                    </span>
-                    <span class="cluster">
-                        <a v-if="b.watch_url" class="btn btn--secondary" :href="b.watch_url" target="_blank" rel="noopener">{{ t('c_personal.pbr_watch') }}</a>
-                        <Btn variant="ghost" :disabled="busy" @click="end(b)">{{ t('c_personal.pbr_end') }}</Btn>
+            <FrameCard :title="t('c_personal.pbr_running_title')">
+                <EmptyState v-if="!state.running.length" icon="info" :title="t('c_personal.pbr_running_none')" />
+                <ul v-else class="frame-list">
+                    <li v-for="b in state.running" :key="b.id" class="frame-row">
+                        <span class="hh-lead" aria-hidden="true"><Icon name="radio" /></span>
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ b.title }}</span>
+                            <span class="frame-row-s">{{ b.source === 'push' ? t('c_personal.pbr_from_tool') : t('c_personal.pbr_from_room') }} · {{ t('c_personal.pbr_goes_to', { places: places(b) }) }}</span>
+                            <span class="frame-row-s">{{ t('c_personal.pbr_started', { when: when(b.started_at) }) }}</span>
+                        </span>
+                        <span class="frame-chip" :class="b.status === 'live' ? 'frame-chip--ok' : 'frame-chip--info'"><Icon :name="b.status === 'live' ? 'radio' : 'pause'" />{{ stateWord(b) }}</span>
+                        <span class="frame-row-end">
+                            <a v-if="b.watch_url" class="btn btn--secondary" :href="b.watch_url" target="_blank" rel="noopener">{{ t('c_personal.pbr_watch') }}</a>
+                            <Btn variant="danger" :disabled="busy" @click="end(b)"><Icon name="stop" />{{ t('c_personal.pbr_end') }}</Btn>
+                        </span>
+                    </li>
+                </ul>
+            </FrameCard>
+        </div>
+
+        <FrameCard :title="t('c_personal.pbr_recent_title')">
+            <EmptyState v-if="!state.recent.length" icon="clock" :title="t('c_personal.pbr_recent_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="b in state.recent" :key="b.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ b.title }}</span>
+                        <span class="frame-row-s">{{ b.source === 'push' ? t('c_personal.pbr_from_tool') : t('c_personal.pbr_from_room') }} · {{ t('c_personal.pbr_went_to', { places: places(b) }) }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.pbr_ran', { from: when(b.started_at), to: when(b.ended_at) }) }}<template v-if="endedWord(b)"> · {{ endedWord(b) }}</template></span>
                     </span>
                 </li>
             </ul>
-        </section>
-
-        <section class="app-setting-card" aria-labelledby="pbr-recent">
-            <h3 id="pbr-recent">{{ t('c_personal.pbr_recent_title') }}</h3>
-            <p v-if="!state.recent.length" class="muted">{{ t('c_personal.pbr_recent_none') }}</p>
-            <ul class="settings-list">
-                <li v-for="b in state.recent" :key="b.id">
-                    <strong>{{ b.title }}</strong>
-                    <br><span class="muted">{{ b.source === 'push' ? t('c_personal.pbr_from_tool') : t('c_personal.pbr_from_room') }} · {{ t('c_personal.pbr_went_to', { places: places(b) }) }}</span>
-                    <br><span class="muted">{{ t('c_personal.pbr_ran', { from: when(b.started_at), to: when(b.ended_at) }) }}<template v-if="endedWord(b)"> · {{ endedWord(b) }}</template></span>
-                </li>
-            </ul>
-        </section>
-    </SettingsShell>
+        </FrameCard>
+    </div>
 </template>
+
+<style scoped>
+.hh-steps { margin: 0; padding-inline-start: var(--space-5); display: grid; gap: var(--space-3); }
+.hh-steps li { display: grid; gap: var(--space-1); }
+.pbr-copy { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.pbr-copy code { overflow-wrap: anywhere; word-break: break-all; font-family: var(--font-mono); min-inline-size: 0; flex: 1 1 12rem; }
+</style>

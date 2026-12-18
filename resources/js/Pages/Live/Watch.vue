@@ -2,10 +2,12 @@
 /**
  * The page where people watch a broadcast on this node. Anyone with the link may open it.
  * The stream is HLS from the node's stream server. Safari plays it itself; other browsers use hls.js.
+ * Lane R2: the page sits in the one frame (Household space), with token styles and a state chip.
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import Icon from '@/Components/Ui/Icon.vue';
 
 const props = defineProps({ broadcast: { type: Object, required: true } });
 const { t } = useI18n();
@@ -47,14 +49,30 @@ onBeforeUnmount(() => { hls?.destroy(); clearTimeout(timer); clearInterval(check
 
 <template>
     <Head :title="broadcast.title" />
-    <main class="flex min-h-screen flex-col items-center justify-center gap-4 bg-black p-4 text-white">
-        <h1 class="text-xl font-semibold">{{ broadcast.title }}</h1>
-        <p class="text-sm text-gray-300">{{ broadcast.by }}</p>
-        <div class="w-full" :class="broadcast.framing === 'portrait' ? 'max-w-sm' : 'max-w-5xl'">
-            <video v-show="state === 'playing'" ref="video" :aria-label="broadcast.title" controls autoplay playsinline muted class="w-full rounded-xl bg-black"
+    <div class="frame-page lwt">
+        <header class="frame-page-head">
+            <p class="frame-eyebrow"><span class="frame-dotmark" aria-hidden="true"></span>{{ broadcast.by }}</p>
+            <h1>{{ broadcast.title }}</h1>
+            <p class="lwt-state">
+                <span class="frame-chip" :class="state === 'playing' ? 'frame-chip--ok' : state === 'ended' ? 'frame-chip--muted' : 'frame-chip--info'">
+                    <Icon :name="state === 'playing' ? 'radio' : state === 'ended' ? 'stop' : 'pause'" />{{ state === 'playing' ? tx('watch_live', 'Live') : state === 'ended' ? tx('watch_ended_short', 'Ended') : tx('watch_waiting_short', 'Waiting to start') }}
+                </span>
+            </p>
+        </header>
+        <div class="lwt-stage" :class="broadcast.framing === 'portrait' ? 'lwt-stage--portrait' : ''">
+            <video v-show="state === 'playing'" ref="video" :aria-label="broadcast.title" controls autoplay playsinline muted class="lwt-video"
                 :style="{ aspectRatio: broadcast.width + ' / ' + broadcast.height }"></video>
-            <p v-if="state === 'waiting'" class="rounded-xl bg-white/10 p-8 text-center" role="status">{{ tx('watch_waiting', 'The broadcast has not started sending yet. This page will show it when it does.') }}</p>
-            <p v-if="state === 'ended'" class="rounded-xl bg-white/10 p-8 text-center" role="status">{{ tx('watch_ended', 'This broadcast has ended.') }}</p>
+            <p v-if="state === 'waiting'" class="frame-empty lwt-msg" role="status">{{ tx('watch_waiting', 'The broadcast has not started sending yet. This page will show it when it does.') }}</p>
+            <p v-if="state === 'ended'" class="frame-empty lwt-msg" role="status">{{ tx('watch_ended', 'This broadcast has ended.') }}</p>
         </div>
-    </main>
+    </div>
 </template>
+
+<style scoped>
+.lwt-state { margin: 0; }
+.lwt-stage { inline-size: 100%; max-inline-size: 64rem; }
+.lwt-stage--portrait { max-inline-size: 24rem; }
+.lwt-video { display: block; inline-size: 100%; max-block-size: calc(100dvh - var(--frame-head-h, 0rem) - var(--frame-foot-h, 0rem) - 12rem); border-radius: var(--radius-lg); background: var(--surface-sunken); }
+.lwt-msg { padding: var(--space-6); text-align: center; }
+[data-screen="tv"] .lwt-stage { max-inline-size: none; }
+</style>

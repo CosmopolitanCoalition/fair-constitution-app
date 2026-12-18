@@ -208,30 +208,36 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
 </template>
 
 <style scoped>
-.talk, .ask { position: fixed; z-index: 90; background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText);
-    border: 1px solid var(--gov-border-strong, currentColor); border-radius: 1rem; box-shadow: var(--shadow-lg); }
-.talk { inset-inline-end: 1.5rem; bottom: 6rem; width: min(38rem, 90vw); max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.9rem 1.1rem; text-align: start; font-size: 1.3rem; cursor: pointer; }
-.talk.at-left { inset-inline-end: auto; inset-inline-start: 1.5rem; }
-.talk.at-right { inset-inline-start: auto; inset-inline-end: 1.5rem; }
-.talk.at-top { bottom: auto; top: 6rem; }
-.th { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; }
-.you { align-self: flex-end; max-width: 92%; padding: 0.35rem 0.75rem; border-radius: 0.75rem; background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); white-space: pre-wrap; overflow-wrap: anywhere; }
-.you.live { outline: 2px dashed var(--gov-focus, Highlight); outline-offset: 2px; }
+/* Lane R2: the room screen's voice layer stands clear of the rail and the touch bar, reads its sizes from
+   the text tokens (so the text size and the TV scale apply), and marks each state with a word and a look. */
+.talk, .ask { position: fixed; z-index: 90; background: var(--gov-surface); color: var(--gov-fg);
+    border: 1px solid var(--gov-border-strong); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+.talk { inset-inline-end: var(--space-4); bottom: calc(var(--frame-foot-h, 0rem) + 6rem); inline-size: min(38rem, calc(100vw - var(--shell-rail-w, 0rem) - 2 * var(--space-4)));
+    max-block-size: 55vh; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); text-align: start; font: inherit; font-size: var(--text-xl); cursor: pointer; }
+.talk.at-left { inset-inline-end: auto; inset-inline-start: calc(var(--shell-rail-w, 0rem) + var(--space-4)); }
+.talk.at-right { inset-inline-start: auto; inset-inline-end: var(--space-4); }
+.talk.at-top { bottom: auto; top: calc(var(--frame-head-h, 4rem) + var(--space-4)); }
+.th { font-size: var(--text-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gov-fg-muted); }
+.you { align-self: flex-end; max-inline-size: 92%; padding: var(--space-1) var(--space-3); border-radius: var(--radius-lg); background: var(--gov-primary); color: var(--gov-primary-fg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.you.live { outline: 2px dashed var(--gov-focus); outline-offset: 2px; }
 .rep { white-space: pre-wrap; overflow-wrap: anywhere; }
-.ask { z-index: 95; left: 50%; bottom: 7rem; transform: translateX(-50%); width: min(48rem, 92vw); max-height: 75vh; overflow-y: auto; padding: 1.1rem 1.4rem; }
-.ah { display: flex; gap: 0.6rem; align-items: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.8; margin: 0; }
-.risk { background: var(--gov-danger); color: var(--gov-primary-fg); border-radius: 0.5rem; padding: 0.1rem 0.5rem; }
+.ask { z-index: 95; inset-inline-start: 50%; bottom: calc(var(--frame-foot-h, 0rem) + var(--space-5)); transform: translateX(-50%); inline-size: min(48rem, calc(100vw - 2 * var(--space-4)));
+    max-block-size: calc(100dvh - var(--frame-head-h, 4rem) - var(--frame-foot-h, 0rem) - 2 * var(--space-5)); overflow-y: auto; padding: var(--space-4) var(--space-5); }
+[dir="rtl"] .ask { transform: translateX(50%); }
+.ah { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; font-size: var(--text-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gov-fg-muted); margin: 0; }
+.risk { border: 2px solid var(--status-danger); color: var(--status-danger-fg); background: color-mix(in oklch, var(--status-danger) 14%, var(--gov-surface)); border-radius: var(--radius-sm); padding: 0 var(--space-2); }
 .more { margin-inline-start: auto; }
-.at { font-size: 1.6rem; line-height: 1.3; margin: 0.5rem 0; overflow-wrap: anywhere; }
-.ad { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 28vh; overflow-y: auto; opacity: 0.85; font-size: 0.95rem; margin: 0 0 0.75rem; }
-.row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.6rem; }
-.row button { flex: 1; }
-.col { display: flex; flex-direction: column; gap: 0.5rem; }
+.at { font-size: var(--text-2xl); line-height: 1.3; margin: var(--space-2) 0; overflow-wrap: anywhere; }
+.ad { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 28vh; overflow-y: auto; color: var(--gov-fg-muted); font: inherit; font-size: var(--text-base); margin: 0 0 var(--space-3); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
+.row button { flex: 1 1 10rem; }
+.col { display: flex; flex-direction: column; gap: var(--space-2); }
 .col button { text-align: start; }
-.ask button { min-height: 3.2rem; padding: 0.5rem 1rem; border-radius: 0.75rem; border: 1px solid var(--gov-border, currentColor); background: transparent; color: inherit; font-size: 1.2rem; cursor: pointer; }
-.ask button:focus-visible, .talk:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 2px; }
-.ask textarea { width: 100%; box-sizing: border-box; margin-top: 0.6rem; font: inherit; font-size: 1.1rem; padding: 0.6rem; border-radius: 0.75rem; border: 1px solid var(--gov-border, currentColor); background: transparent; color: inherit; }
-.ask .hide { margin-top: 0.8rem; font-size: 0.95rem; min-height: 2.4rem; }
-.err { color: var(--gov-danger); }
+.ask button { min-block-size: max(var(--frame-target, 3rem), 3rem); padding: var(--space-2) var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--gov-border); background: transparent; color: inherit; font: inherit; font-size: var(--text-lg); cursor: pointer; overflow-wrap: anywhere; }
+.ask button:hover { border-color: var(--gov-fg-muted); }
+.ask button:focus-visible, .talk:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+.ask textarea { inline-size: 100%; box-sizing: border-box; margin-block-start: var(--space-2); font: inherit; font-size: var(--text-lg); padding: var(--space-2); border-radius: var(--radius-lg); border: 1px solid var(--gov-border); background: transparent; color: inherit; }
+.ask .hide { margin-block-start: var(--space-3); font-size: var(--text-base); }
+.err { color: var(--status-danger-fg); }
 .ran { white-space: pre-line; }
 </style>

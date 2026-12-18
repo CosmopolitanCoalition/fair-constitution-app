@@ -81,7 +81,7 @@
   border: 1px solid var(--gov-border-strong); color: var(--gov-fg-muted); }
 .settings-pill::before { content: "○"; }
 .settings-pill--ok { border-color: color-mix(in oklch, var(--status-success) 60%, transparent); color: var(--status-success-fg); background: color-mix(in oklch, var(--status-success) 16%, transparent); }
-.settings-pill--ok::before { content: "✓"; }
+.settings-pill--ok::before { content: "✓"; font-weight: var(--weight-bold); }
 .settings-pill--warn { border-color: color-mix(in oklch, var(--status-warning) 60%, transparent); color: var(--status-warning-fg); background: color-mix(in oklch, var(--status-warning) 16%, transparent); }
 .settings-pill--warn::before { content: "!"; font-weight: var(--weight-bold); }
 .settings-notice { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--gov-border-strong); background: var(--gov-surface-2); }

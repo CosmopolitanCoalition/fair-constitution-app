@@ -9,7 +9,7 @@
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import BlockForm from '@/Components/Sites/BlockForm.vue';
 import { BLOCK_KINDS, kindLabelKey, newBlock } from '@/Components/Sites/blockKinds.js';
 import { csrfFetch } from '@/lib/csrf';
@@ -146,9 +146,9 @@ async function removeSite() {
 </script>
 
 <template>
-    <SettingsShell current="sites" :title="t('c_personal.sit_editor_title', { title: state.title })">
+    <MePage settings :title="t('c_personal.sit_editor_title', { title: state.title })">
         <template #intro>{{ t('c_personal.sit_editor_intro', { owner: state.owner.label }) }}</template>
-        <p><Link href="/settings/sites">{{ t('c_personal.sit_back') }}</Link></p>
+        <template #actions><Link href="/settings/sites" class="btn btn--ghost btn--sm">{{ t('c_personal.sit_back') }}</Link></template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
@@ -260,7 +260,7 @@ async function removeSite() {
             <ul class="settings-list">
                 <li v-for="f in state.files" :key="f.id" class="cluster" style="justify-content: space-between">
                     <span class="cluster">
-                        <img :src="f.url" alt="" width="48" height="48" style="object-fit: cover; border-radius: 4px">
+                        <img :src="f.url" alt="" width="48" height="48" class="me-thumb">
                         <span>{{ f.name }}</span>
                     </span>
                     <span class="cluster">
@@ -336,5 +336,5 @@ async function removeSite() {
             <p class="muted">{{ t('c_personal.sit_remove_note') }}</p>
             <Btn variant="danger" :disabled="busy" @click="removeSite">{{ t('c_personal.sit_remove') }}</Btn>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

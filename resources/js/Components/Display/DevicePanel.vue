@@ -7,8 +7,10 @@ import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import { wapi } from '@/lib/workspaceApi';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const direct = ref([]), home = ref([]);
 const busy = ref(false), error = ref(''), loaded = ref(false);
 const levels = ref({}); // the level a person picked, by device
@@ -46,18 +48,24 @@ const homeLevel = d => {
     return Math.round((d.attributes?.volume_level ?? 0) * 100);
 };
 const setHomeLevel = (d, pct) => kindOf(d) === 'light' ? homeAct(d, 'turn_on', { brightness_pct: pct }) : homeAct(d, 'volume_set', { volume_level: pct / 100 });
+/* Lane R2: a state of Home Assistant in plain words, and a mark for each kind. */
+const stateWord = s => (te(`c_hhpages.dev_state_${s}`) ? t(`c_hhpages.dev_state_${s}`) : s);
+const ICON = { light: 'light', switch: 'plug', fan: 'fan', media_player: 'tv' };
 </script>
 
 <template>
     <div class="dvp">
-        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-        <p v-if="loaded && !direct.length && !home.length" class="muted">{{ t('c_personal.scp_dev_none') }} <a href="/connections/services">{{ t('c_personal.scp_dev_connect') }}</a></p>
-        <ul class="dvp-list">
-            <li v-for="d in direct" :key="d.key" class="dvp-row">
-                <span class="dvp-name"><strong>{{ d.name }}</strong> <span class="muted">{{ d.kind }}</span></span>
-                <span class="dvp-acts">
-                    <button v-if="d.on" type="button" class="btn btn--secondary dvp-btn" :disabled="busy" @click="act(d, 'on')">{{ t('c_personal.dev_on') }}</button>
-                    <button v-if="d.off" type="button" class="btn btn--secondary dvp-btn" :disabled="busy" @click="act(d, 'off')">{{ t('c_personal.dev_off') }}</button>
+        <p v-if="error" role="alert" class="hh-msg hh-msg--error"><Icon name="alert-triangle" /><span>{{ error }}</span></p>
+        <EmptyState v-if="loaded && !direct.length && !home.length" icon="home" :title="t('c_personal.scp_dev_none')">
+            <a href="/connections/services" class="btn btn--secondary btn--sm">{{ t('c_personal.scp_dev_connect') }}</a>
+        </EmptyState>
+        <ul class="frame-list">
+            <li v-for="d in direct" :key="d.key" class="frame-row">
+                <span class="hh-lead" aria-hidden="true"><Icon name="plug" /></span>
+                <span class="frame-row-main"><span class="frame-row-t">{{ d.name }}</span><span class="frame-row-s">{{ d.kind }}</span></span>
+                <span class="frame-row-end hh-transport">
+                    <button v-if="d.on" type="button" class="btn btn--secondary" :disabled="busy" @click="act(d, 'on')"><Icon name="power" />{{ t('c_personal.dev_on') }}</button>
+                    <button v-if="d.off" type="button" class="btn btn--secondary" :disabled="busy" @click="act(d, 'off')">{{ t('c_personal.dev_off') }}</button>
                     <label v-if="d.level" class="dvp-level">
                         <span>{{ t('c_personal.scp_dev_level') }}</span>
                         <input type="range" :min="d.level_min" :max="d.level_max" :value="levels[d.key] ?? d.level_min" :disabled="busy" :aria-label="d.level_label || t('c_personal.scp_dev_level')"
@@ -65,11 +73,12 @@ const setHomeLevel = (d, pct) => kindOf(d) === 'light' ? homeAct(d, 'turn_on', {
                     </label>
                 </span>
             </li>
-            <li v-for="d in home" :key="d.entity_id" class="dvp-row">
-                <span class="dvp-name"><strong>{{ d.name }}</strong> <span class="muted">{{ d.state }}</span></span>
-                <span class="dvp-acts">
-                    <button type="button" class="btn btn--secondary dvp-btn" :disabled="busy" @click="homeAct(d, 'turn_on')">{{ t('c_personal.dev_on') }}</button>
-                    <button type="button" class="btn btn--secondary dvp-btn" :disabled="busy" @click="homeAct(d, 'turn_off')">{{ t('c_personal.dev_off') }}</button>
+            <li v-for="d in home" :key="d.entity_id" class="frame-row">
+                <span class="hh-lead" aria-hidden="true"><Icon :name="ICON[kindOf(d)] || 'power'" /></span>
+                <span class="frame-row-main"><span class="frame-row-t">{{ d.name }}</span><span class="frame-row-s">{{ stateWord(d.state) }}</span></span>
+                <span class="frame-row-end hh-transport">
+                    <button type="button" class="btn btn--secondary" :disabled="busy" @click="homeAct(d, 'turn_on')"><Icon name="power" />{{ t('c_personal.dev_on') }}</button>
+                    <button type="button" class="btn btn--secondary" :disabled="busy" @click="homeAct(d, 'turn_off')">{{ t('c_personal.dev_off') }}</button>
                     <label v-if="homeHasLevel(d)" class="dvp-level">
                         <span>{{ t('c_personal.scp_dev_level') }}</span>
                         <input type="range" min="0" max="100" :value="homeLevel(d)" :disabled="busy" @change="setHomeLevel(d, Number($event.target.value))">
@@ -81,10 +90,7 @@ const setHomeLevel = (d, pct) => kindOf(d) === 'light' ? homeAct(d, 'turn_on', {
 </template>
 
 <style scoped>
-.dvp-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
-.dvp-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; overflow-wrap: anywhere; }
-.dvp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.dvp-btn { min-height: 3rem; min-width: 4.5rem; }
-.dvp-level { display: inline-flex; align-items: center; gap: 0.5rem; }
-.dvp-level input { min-width: 10rem; min-height: 2.5rem; }
+.dvp { display: flex; flex-direction: column; gap: var(--space-3); }
+.dvp-level { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.dvp-level input { inline-size: min(12rem, 60vw); min-block-size: var(--frame-target, var(--target-min)); accent-color: var(--gov-gold); }
 </style>

@@ -10,7 +10,7 @@
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import { csrfFetch } from '@/lib/csrf';
 
@@ -51,7 +51,7 @@ function save() {
 </script>
 
 <template>
-    <SettingsShell current="post-copies" :title="t('c_personal.mdc_title')">
+    <MePage settings :title="t('c_personal.mdc_title')">
         <p>{{ t('c_personal.mdc_intro') }}</p>
         <p v-if="!state.ready" role="status">{{ t('c_personal.mdc_not_ready') }}</p>
         <p v-if="error" role="alert">{{ error }}</p>
@@ -109,5 +109,5 @@ function save() {
             </div>
         </section>
         <p v-else class="cc-small">{{ t('c_personal.mdc_operator_only') }}</p>
-    </SettingsShell>
+    </MePage>
 </template>

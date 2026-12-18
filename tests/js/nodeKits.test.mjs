@@ -54,7 +54,8 @@ test('the community kit off removes the square from the main destinations', () =
 
 test('the menu and the settings list both use the filter', async () => {
     const menu = await readFile(new URL('../../resources/js/Components/ShellV2/MenuNav.vue', import.meta.url), 'utf8');
-    const settings = await readFile(new URL('../../resources/js/Components/Settings/SettingsNav.vue', import.meta.url), 'utf8');
+    // The settings list is the Settings page (the side list beside each setting is gone).
+    const settings = await readFile(new URL('../../resources/js/Pages/Personal/Settings.vue', import.meta.url), 'utf8');
     assert.match(menu, /kitAllows\(item\.href, page\.props\.nodeKits\?\.off_paths\)/);
     assert.match(menu, /v-for="item in playerNav"/);
     // The settings list comes from the page registry and passes through the same filter.

@@ -1,9 +1,11 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const { t, locale } = useI18n();
@@ -27,26 +29,50 @@ const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.voice_intro') }}</template>
-        <section class="app-setting-card" aria-labelledby="vs">
-            <h2 id="vs">{{ t('c_personal.voice_settings') }}</h2>
-            <form @submit.prevent="save">
-                <CheckboxField v-model="prefs.short">{{ t('c_personal.voice_short') }}</CheckboxField>
-                <CheckboxField v-model="prefs.read_aloud">{{ t('c_personal.voice_read') }}</CheckboxField>
-                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.svc_save') }}</Btn>
-            </form>
+        <div class="frame-grid">
+            <section class="frame-card" aria-labelledby="vs">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sliders" size="sm" /></span><h2 id="vs">{{ t('c_personal.voice_settings') }}</h2></div>
+                <form class="me-form" @submit.prevent="save">
+                    <CheckboxField v-model="prefs.short">{{ t('c_personal.voice_short') }}</CheckboxField>
+                    <CheckboxField v-model="prefs.read_aloud">{{ t('c_personal.voice_read') }}</CheckboxField>
+                    <div><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.svc_save') }}</Btn></div>
+                </form>
+                <p v-if="notice" role="status" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</p>
+            </section>
+            <section class="frame-card" aria-labelledby="vh">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="message-square" size="sm" /></span><h2 id="vh">{{ t('c_personal.say_title') }}</h2></div>
+                <ul class="frame-list vh-list">
+                    <li v-for="h in HINTS.slice(0, 4)" :key="h" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ t(`c_personal.say_${h}`) }}</span></span></li>
+                </ul>
+                <details class="vh-more">
+                    <summary>{{ t('c_me.voice_more_hints', { n: HINTS.length - 4 + MAIL_HINTS.length }) }}</summary>
+                    <ul class="frame-list vh-list">
+                        <li v-for="h in HINTS.slice(4)" :key="h" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ t(`c_personal.say_${h}`) }}</span></span></li>
+                        <li v-for="h in MAIL_HINTS" :key="h" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ t(`c_personal.mal_say_${h}`) }}</span></span></li>
+                    </ul>
+                </details>
+            </section>
+        </div>
+        <section class="frame-card" aria-labelledby="vr">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="clock" size="sm" /></span><h2 id="vr">{{ t('c_personal.voice_recent') }}</h2></div>
+            <EmptyState v-if="!runs.length" icon="message-square" :title="t('c_me.voice_none')" :body="t('c_me.voice_none_body')" />
+            <ul v-else class="frame-list">
+                <li v-for="m in runs" :key="m.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-s">{{ m.role === 'user' ? t('c_personal.jarvis_you') : t('c_frame.assistant') }} · {{ when(m) }}</span>
+                        <span class="frame-row-t vr-body">{{ m.body }}</span>
+                    </span>
+                </li>
+            </ul>
         </section>
-        <section class="app-setting-card" aria-labelledby="vh">
-            <h2 id="vh">{{ t('c_personal.say_title') }}</h2>
-            <ul class="ws-list"><li v-for="h in HINTS" :key="h">{{ t(`c_personal.say_${h}`) }}</li><li v-for="h in MAIL_HINTS" :key="h">{{ t(`c_personal.mal_say_${h}`) }}</li></ul>
-        </section>
-        <section class="app-setting-card" aria-labelledby="vr">
-            <h2 id="vr">{{ t('c_personal.voice_recent') }}</h2>
-            <p v-if="!runs.length" class="muted">{{ t('c_personal.notes_none') }}</p>
-            <ul class="ws-list"><li v-for="m in runs" :key="m.id"><span class="muted">{{ when(m) }} · {{ m.role === 'user' ? t('c_personal.jarvis_you') : 'Jarvis' }}:</span> {{ m.body }}</li></ul>
-        </section>
-        <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+    </MePage>
 </template>
+
+<style scoped>
+.vh-list .frame-row-t { font-weight: 400; }
+.vh-more > summary { cursor: pointer; font-weight: 600; min-block-size: var(--frame-target, 2.75rem); display: flex; align-items: center; }
+.vr-body { font-weight: 400; white-space: pre-wrap; }
+</style>

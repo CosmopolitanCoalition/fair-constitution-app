@@ -16,7 +16,7 @@ import { ref, computed, reactive, watch } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Card from '@/Components/Ui/Card.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -116,7 +116,7 @@ function pick(id) {
 
 <template>
     <Head :title="t('c_front.video_library.head_title', 'Video library')" />
-    <PageScaffold :surface="surface">
+    <MePage :surface="surface">
         <template #intro>
             {{ t('c_front.video_library.intro', 'Choose a film and the audio and subtitle languages you prefer.') }}
         </template>
@@ -185,7 +185,7 @@ function pick(id) {
             </nav>
         </section>
 
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

@@ -89,7 +89,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
 </script>
 
 <template>
-    <FrameCard :title="t('c_personal.oac_title')">
+    <FrameCard id="org-accounts" :title="t('c_personal.oac_title')">
         <p v-if="!loaded" class="muted">{{ t('c_personal.oac_loading') }}</p>
         <p v-else-if="closed || !view" class="muted">{{ t('c_personal.oac_members_only') }}</p>
         <div v-else>

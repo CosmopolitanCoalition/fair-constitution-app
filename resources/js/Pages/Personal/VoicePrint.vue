@@ -8,7 +8,7 @@
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -39,7 +39,7 @@ const when = v => { try { return localeFmt.dateTime ? localeFmt.dateTime(v) : ne
 </script>
 
 <template>
-    <SettingsShell current="voice-print" :title="t('c_personal.pas_print_title')">
+    <MePage settings :title="t('c_personal.pas_print_title')">
         <template #intro>{{ t('c_personal.pas_print_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -68,5 +68,5 @@ const when = v => { try { return localeFmt.dateTime ? localeFmt.dateTime(v) : ne
                 <li>{{ t('c_personal.pas_print_rule_delete') }}</li>
             </ul>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

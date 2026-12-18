@@ -21,7 +21,6 @@ import { computed, nextTick, ref } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import SettingsNav from '@/Components/Settings/SettingsNav.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
 import AdmChip from '@/Components/Ui/AdmChip.vue';
 import Banner from '@/Components/Ui/Banner.vue';
@@ -316,7 +315,6 @@ const associationRows = computed(() =>
         <template #intro>
             {{ t('c_civic.my_record.intro', 'Everything about your civic life in one place — who you are, your record, the people who represent you, and (when you stand) your candidacy. Ballot choices and raw ping locations are never here: they are structurally never written to the chain.') }}
         </template>
-        <SettingsNav v-if="$page.props.auth?.user" current="profile" />
         <template #about>
             <p>
                 {{ t('c_civic.my_record.about', 'One person, one profile (profile-v2 contract). The Record tab is a read-only slice of the append-only audit chain (WF-SYS-03/04) filtered to your own filings; the Settings tab files F-IND-002 through the constitutional engine so the mutation and its chain entry commit together. A candidacy is a tab of this same profile — never a separate identity.') }}

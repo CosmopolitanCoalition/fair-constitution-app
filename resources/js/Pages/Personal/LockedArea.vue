@@ -9,7 +9,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { passkeysSupported } from '@/lib/passkeys';
 import { lockedCall, lockedState, unlockWithPasskey } from '@/lib/lockedArea';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -43,7 +43,7 @@ const minutes = () => Math.max(1, Math.round((state.value.idle_seconds || 300) /
 </script>
 
 <template>
-    <SettingsShell current="locked-area" :title="t('c_personal.lck_title')">
+    <MePage settings :title="t('c_personal.lck_title')">
         <template #intro>{{ t('c_personal.lck_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -112,7 +112,7 @@ const minutes = () => Math.max(1, Math.round((state.value.idle_seconds || 300) /
                 </div>
             </form>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>
 
 <style scoped>

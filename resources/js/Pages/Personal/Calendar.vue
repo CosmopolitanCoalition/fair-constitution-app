@@ -4,11 +4,13 @@ import { useSpoken } from '@/lib/spokenAct';
 import { useI18n } from 'vue-i18n';
 import { assistantItem } from '@/composables/useAssistant.js';
 import { usePage } from '@inertiajs/vue3';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { isoDate, parseTs, wapi, weekStart } from '@/lib/workspaceApi';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 // Lane many-accounts (W-0606): the name the person gave the account an item was copied from.
 import { useAccountNames } from '@/composables/useAccountNames.js';
 import Field from '@/Components/Ui/Field.vue';
@@ -49,6 +51,9 @@ const dayEvents = d => events.value.filter(e => e.status !== 'cancelled' && isoD
 const when = e => parseTs(e.starts_at).toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' });
 const dayName = d => d.toLocaleDateString(locale.value, { weekday: 'long' });
 const dayLabel = d => d.toLocaleDateString(locale.value, { month: 'short', day: 'numeric' });
+const isToday = d => isoDate(d) === isoDate(new Date());
+// Lane R1: a household calendar marks its events with the household's mark and word.
+const eventHousehold = e => calendars.value.find(c => c.id === e.calendar_id && c.household_id) || null;
 const weekdayName = n => new Date(2024, 0, 7 + Number(n)).toLocaleDateString(locale.value, { weekday: 'long' });
 
 async function run(action) {
@@ -107,88 +112,115 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.cal_intro') }}</template>
-
-        <section class="app-setting-card" aria-labelledby="week-title">
-            <h2 id="week-title">{{ title }}</h2>
-            <div class="app-setting-actions">
-                <Btn variant="secondary" :disabled="busy" @click="shift(-1)">{{ t('c_personal.ws_prev') }}</Btn>
-                <Btn variant="secondary" :disabled="busy" @click="today">{{ t('c_personal.ws_today') }}</Btn>
-                <Btn variant="secondary" :disabled="busy" @click="shift(1)">{{ t('c_personal.ws_next') }}</Btn>
-                <Btn v-for="v in ['day', 'week', 'month']" :key="v" :variant="view === v ? 'primary' : 'secondary'" :pressed="view === v" :disabled="busy" @click="setView(v)">{{ t(`c_personal.cal_v_${v}`) }}</Btn>
+        <template #actions>
+            <a href="#add-title" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.cal_add') }}</a>
+        </template>
+        <template #tabs>
+            <div class="me-seg" role="group" :aria-label="t('c_me.cal_move')">
+                <Btn variant="secondary" size="sm" :disabled="busy" @click="shift(-1)"><Icon name="chevron-left" size="sm" />{{ t('c_personal.ws_prev') }}</Btn>
+                <Btn variant="secondary" size="sm" :disabled="busy" @click="today">{{ t('c_personal.ws_today') }}</Btn>
+                <Btn variant="secondary" size="sm" :disabled="busy" @click="shift(1)">{{ t('c_personal.ws_next') }}<Icon name="chevron-right" size="sm" /></Btn>
             </div>
+            <div class="me-seg" role="group" :aria-label="t('c_me.cal_view')">
+                <Btn v-for="v in ['day', 'week', 'month']" :key="v" size="sm" :variant="view === v ? 'primary' : 'secondary'" :pressed="view === v" :disabled="busy" @click="setView(v)"><Icon v-if="view === v" name="check" size="sm" />{{ t(`c_personal.cal_v_${v}`) }}</Btn>
+            </div>
+        </template>
+
+        <section class="frame-card" aria-labelledby="week-title">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="clock" size="sm" /></span><h2 id="week-title">{{ title }}</h2></div>
             <div class="ws-week" :class="`ws-${view}`">
-                <div v-for="d in days" :key="isoDate(d)" class="ws-day" :class="{ off: view === 'month' && !inMonth(d) }">
-                    <h3>{{ dayName(d) }} <small>{{ dayLabel(d) }}</small></h3>
+                <section v-for="d in days" :key="isoDate(d)" class="ws-day" :class="{ off: view === 'month' && !inMonth(d), 'is-today': isToday(d) }" :aria-label="dayName(d) + ' ' + dayLabel(d)">
+                    <h3>{{ dayName(d) }} <small>{{ dayLabel(d) }}</small><span v-if="isToday(d)" class="frame-chip frame-chip--info"><Icon name="info" size="sm" />{{ t('c_personal.ws_today') }}</span></h3>
                     <p v-if="!dayEvents(d).length" class="muted">{{ t('c_personal.cal_free') }}</p>
-                    <ul>
-                        <li v-for="e in dayEvents(d)" :key="e.id" :data-assistant-item="assistantItem('event', e.id)">
-                            <strong>{{ when(e) }}</strong> {{ e.title }}
-                            <span v-if="e.location" class="muted"> · {{ e.location }}</span>
-                            <span v-if="e.external_source && e.user_id === me" class="muted"> · {{ t('c_personal.mac_from', { account: accountName(e.external_source) }) }}</span>
-                            <span v-if="eventOrg(e)" class="settings-pill">{{ t('c_personal.oas_owned_by', { name: orgOwner.name(eventOrg(e)) || t('c_personal.oas_an_org') }) }}</span>
-                            <Btn v-if="!eventOrg(e)" variant="secondary" :disabled="busy" @click="cancel(e.id)">{{ t('c_personal.cal_cancel') }}</Btn>
-                            <WhoCanSee v-if="e.user_id === me" kind="event" :id="e.id" />
+                    <ul v-else class="frame-list">
+                        <li v-for="e in dayEvents(d)" :key="e.id" class="frame-row ws-event" :data-assistant-item="assistantItem('event', e.id)">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ when(e) }} · {{ e.title }}</span>
+                                <span v-if="e.location || (e.external_source && e.user_id === me)" class="frame-row-s">
+                                    <template v-if="e.location">{{ e.location }}</template><template v-if="e.location && e.external_source && e.user_id === me"> · </template><template v-if="e.external_source && e.user_id === me">{{ t('c_personal.mac_from', { account: accountName(e.external_source) }) }}</template>
+                                </span>
+                            </span>
+                            <span class="frame-row-end">
+                                <span v-if="eventOrg(e)" class="frame-owner"><span class="frame-mk sp-organizations" aria-hidden="true"><Icon name="building" size="sm" /></span>{{ t('c_personal.oas_owned_by', { name: orgOwner.name(eventOrg(e)) || t('c_personal.oas_an_org') }) }}</span>
+                                <span v-else-if="eventHousehold(e)" class="frame-owner"><span class="frame-mk sp-household" aria-hidden="true"><Icon name="home" size="sm" /></span>{{ eventHousehold(e).name }} · {{ t('c_personal.hh_shared') }}</span>
+                                <WhoCanSee v-if="e.user_id === me" kind="event" :id="e.id" />
+                                <Btn v-if="!eventOrg(e)" variant="ghost" size="sm" :disabled="busy" @click="cancel(e.id)">{{ t('c_personal.cal_cancel') }}</Btn>
+                            </span>
                         </li>
                     </ul>
-                </div>
+                </section>
             </div>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="add-title">
-            <h2 id="add-title">{{ t('c_personal.cal_add') }}</h2>
-            <form @submit.prevent="add">
-                <Field :label="t('c_personal.cal_title')"><template #control="{ id }"><input :id="id" v-model="form.title" required maxlength="200" class="field-input"></template></Field>
-                <Field :label="t('c_personal.cal_date')"><template #control="{ id }"><input :id="id" v-model="form.date" type="date" required class="field-input"></template></Field>
-                <Field :label="t('c_personal.cal_start')"><template #control="{ id }"><input :id="id" v-model="form.start" type="time" required class="field-input"></template></Field>
-                <Field :label="t('c_personal.cal_end')"><template #control="{ id }"><input :id="id" v-model="form.end" type="time" required class="field-input"></template></Field>
-                <Field :label="t('c_personal.cal_location')"><template #control="{ id }"><input :id="id" v-model="form.location" maxlength="200" class="field-input"></template></Field>
-                <Field v-if="calendars.some(c => c.household_id)" :label="t('c_personal.cal_which')"><template #control="{ id }">
-                    <select :id="id" v-model="form.calendar_id" class="select">
-                        <option value="">{{ t('c_personal.cal_mine') }}</option>
-                        <option v-for="c in calendars.filter(c => c.household_id)" :key="c.id" :value="c.id">{{ c.name }} · {{ t('c_personal.hh_shared') }}</option>
-                    </select>
-                </template></Field>
-                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.cal_book') }}</Btn>
-            </form>
-        </section>
+        <div class="frame-grid">
+            <section class="frame-card" aria-labelledby="add-title">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="add-title" tabindex="-1">{{ t('c_personal.cal_add') }}</h2></div>
+                <form class="me-form" @submit.prevent="add">
+                    <Field :label="t('c_personal.cal_title')"><template #control="{ id }"><input :id="id" v-model="form.title" required maxlength="200" class="field-input"></template></Field>
+                    <Field :label="t('c_personal.cal_date')"><template #control="{ id }"><input :id="id" v-model="form.date" type="date" required class="field-input"></template></Field>
+                    <div class="me-form-pair">
+                        <Field :label="t('c_personal.cal_start')"><template #control="{ id }"><input :id="id" v-model="form.start" type="time" required class="field-input"></template></Field>
+                        <Field :label="t('c_personal.cal_end')"><template #control="{ id }"><input :id="id" v-model="form.end" type="time" required class="field-input"></template></Field>
+                    </div>
+                    <Field :label="t('c_personal.cal_location')"><template #control="{ id }"><input :id="id" v-model="form.location" maxlength="200" class="field-input"></template></Field>
+                    <Field v-if="calendars.some(c => c.household_id)" :label="t('c_personal.cal_which')"><template #control="{ id }">
+                        <select :id="id" v-model="form.calendar_id" class="select">
+                            <option value="">{{ t('c_personal.cal_mine') }}</option>
+                            <option v-for="c in calendars.filter(c => c.household_id)" :key="c.id" :value="c.id">{{ c.name }} · {{ t('c_personal.hh_shared') }}</option>
+                        </select>
+                    </template></Field>
+                    <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.cal_book') }}</Btn></div>
+                </form>
+            </section>
 
-        <section class="app-setting-card" aria-labelledby="avail-title">
-            <h2 id="avail-title">{{ t('c_personal.cal_avail') }}</h2>
-            <p>{{ t('c_personal.cal_avail_body') }}</p>
-            <p v-if="!rules.length" class="muted">{{ t('c_personal.cal_avail_none') }}</p>
-            <ul>
-                <li v-for="r in rules" :key="r.id">
-                    {{ weekdayName(r.weekday) }} {{ r.starts_at.slice(0, 5) }}–{{ r.ends_at.slice(0, 5) }}
-                    <Btn variant="secondary" :disabled="busy" @click="dropRule(r.id)">{{ t('c_personal.ws_remove') }}</Btn>
-                </li>
-            </ul>
-            <form @submit.prevent="addRule">
-                <Field :label="t('c_personal.cal_day')"><template #control="{ id }">
-                    <select :id="id" v-model="rule.weekday" class="select"><option v-for="n in 7" :key="n" :value="n % 7">{{ weekdayName(n % 7) }}</option></select>
-                </template></Field>
-                <Field :label="t('c_personal.cal_start')"><template #control="{ id }"><input :id="id" v-model="rule.starts_at" type="time" required class="field-input"></template></Field>
-                <Field :label="t('c_personal.cal_end')"><template #control="{ id }"><input :id="id" v-model="rule.ends_at" type="time" required class="field-input"></template></Field>
-                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.cal_avail_add') }}</Btn>
-            </form>
-        </section>
+            <section class="frame-card" aria-labelledby="avail-title">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="users" size="sm" /></span><h2 id="avail-title">{{ t('c_personal.cal_avail') }}</h2></div>
+                <p class="muted">{{ t('c_personal.cal_avail_body') }}</p>
+                <EmptyState v-if="!rules.length" icon="clock" :title="t('c_personal.cal_avail_none')" :body="t('c_me.cal_avail_none_body')" />
+                <ul v-else class="frame-list">
+                    <li v-for="r in rules" :key="r.id" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ weekdayName(r.weekday) }}</span><span class="frame-row-s">{{ r.starts_at.slice(0, 5) }}–{{ r.ends_at.slice(0, 5) }}</span></span>
+                        <span class="frame-row-end"><Btn variant="ghost" size="sm" :disabled="busy" @click="dropRule(r.id)">{{ t('c_personal.ws_remove') }}</Btn></span>
+                    </li>
+                </ul>
+                <form class="me-form" @submit.prevent="addRule">
+                    <Field :label="t('c_personal.cal_day')"><template #control="{ id }">
+                        <select :id="id" v-model="rule.weekday" class="select"><option v-for="n in 7" :key="n" :value="n % 7">{{ weekdayName(n % 7) }}</option></select>
+                    </template></Field>
+                    <div class="me-form-pair">
+                        <Field :label="t('c_personal.cal_start')"><template #control="{ id }"><input :id="id" v-model="rule.starts_at" type="time" required class="field-input"></template></Field>
+                        <Field :label="t('c_personal.cal_end')"><template #control="{ id }"><input :id="id" v-model="rule.ends_at" type="time" required class="field-input"></template></Field>
+                    </div>
+                    <div><Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.cal_avail_add') }}</Btn></div>
+                </form>
+            </section>
+        </div>
 
         <!-- lane linked-shares (W-0617): calendars and events shared from linked nodes, marked and read-only -->
         <LinkedShares :kinds="['calendar', 'event']" />
 
-        <p v-if="notice" role="status">{{ notice }}</p>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>
-.ws-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; }
-.ws-day { border: 1px solid var(--line, currentColor); border-radius: 0.5rem; padding: 0.5rem 0.75rem; min-width: 0; }
-.ws-month { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.ws-day.off { opacity: 0.5; }
-/* On a phone the month is one day per row, so no day is too narrow to read. */
-[data-device='phone'] .ws-month { grid-template-columns: minmax(0, 1fr); }
-.ws-day ul { list-style: none; padding: 0; margin: 0; }
-.ws-day li { margin-block: 0.4rem; overflow-wrap: anywhere; }
+.ws-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-3); }
+.ws-day { border: 1px solid var(--gov-border); border-radius: var(--radius-lg); padding: var(--space-2) var(--space-3); min-inline-size: 0; background: var(--gov-surface-2, var(--gov-surface)); }
+.ws-day.is-today { border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); }
+.ws-day h3 { margin: 0 0 var(--space-2); font-size: var(--text-base); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ws-day h3 small { color: var(--gov-fg-muted); font-weight: 400; }
+.ws-day .muted { margin: 0; font-size: var(--text-sm); }
+.ws-month { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2); }
+.ws-month .ws-day { padding: var(--space-2); }
+.ws-month .ws-event { flex-wrap: wrap; }
+.ws-day.off { opacity: 0.6; }
+/* A day card holds its rows one under the other: the action goes under the title on a narrow day. */
+.ws-event { flex-wrap: wrap; }
+.ws-event .frame-row-end { flex-basis: 100%; justify-content: flex-start; }
+/* On a phone, a small touch screen and a TV the month is a list of days, so no day is too narrow to read. */
+@media (max-width: 64rem) { .ws-month { grid-template-columns: minmax(0, 1fr); } }
+:is([data-screen="touch"], [data-screen="tv"]) .ws-month { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
 </style>

@@ -14,7 +14,7 @@
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -108,7 +108,7 @@ const outcomeText = h => h.outcome === 'leaves' ? t('c_personal.ace_hh_leaves', 
 </script>
 
 <template>
-    <SettingsShell current="my-data" :title="t('c_personal.ace_title')">
+    <MePage settings :title="t('c_personal.ace_title')">
         <template #intro>{{ t('c_personal.ace_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -243,5 +243,5 @@ const outcomeText = h => h.outcome === 'leaves' ? t('c_personal.ace_hh_leaves', 
                 </li>
             </ul>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

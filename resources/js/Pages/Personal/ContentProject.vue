@@ -11,7 +11,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -98,9 +98,9 @@ onBeforeUnmount(() => clearInterval(timer));
 </script>
 
 <template>
-    <PageScaffold :title="p.name">
+    <MePage :title="p.name">
         <template #intro>{{ t('c_personal.mwk_project_intro') }}</template>
-        <p><Link href="/workspace/content">{{ t('c_personal.mwk_back_to_list') }}</Link></p>
+        <template #actions><Link href="/workspace/content" class="btn btn--ghost btn--sm">{{ t('c_personal.mwk_back_to_list') }}</Link></template>
         <!-- Lane cuts-formats (W-0636): the cut page of the project. -->
         <p><Link :href="`${base}/cuts`">{{ t('c_personal.cut_open_page') }}</Link></p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
@@ -201,5 +201,5 @@ onBeforeUnmount(() => clearInterval(timer));
                 </li>
             </ul>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>

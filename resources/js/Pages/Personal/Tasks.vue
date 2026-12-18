@@ -5,10 +5,12 @@ import { useI18n } from 'vue-i18n';
 import { Link, usePage } from '@inertiajs/vue3';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { assistantItem } from '@/composables/useAssistant.js';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { useOrgOwners } from '@/lib/orgAssetOwners.js'; // lane org-assets (W-0603): names the organization that owns a row
@@ -71,6 +73,9 @@ const overdue = task => task.status === 'open' && task.due_at && parseTs(task.du
 const projectName = id => projects.value.find(p => p.id === id)?.name || '';
 // Lane org-assets (W-0603): the organization that owns the list a task is on, when one does. A member reads such a task and does not change it here.
 const taskOrg = task => projects.value.find(p => p.id === task.project_id)?.organization_id || null;
+// Lane R1: the priority in words (1 is the highest), never a bare number.
+const PRIORITY_WORDS = { 1: 'prio_1', 2: 'prio_2', 3: 'prio_3', 4: 'prio_4', 5: 'prio_5' };
+const priorityWord = n => t('c_me.' + (PRIORITY_WORDS[n] ?? 'prio_3'));
 // Spoken: "search for", "open the second one", "next message", and the filters of this page.
 useSpoken('list', cmd => {
     const [verb, ...rest] = cmd.split(':');
@@ -80,71 +85,96 @@ useSpoken('list', cmd => {
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.tasks_intro') }}</template>
-        <p><Link href="/workspace/routines">{{ t('c_personal.vrt_from_tasks') }}</Link></p>
-
-        <section class="app-setting-card" aria-labelledby="add-task">
-            <h2 id="add-task">{{ t('c_personal.tasks_add') }}</h2>
-            <form @submit.prevent="add">
-                <Field :label="t('c_personal.tasks_title')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.title" required maxlength="240"></template>
-                </Field>
-                <Field :label="t('c_personal.tasks_due')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.due" type="date"></template>
-                </Field>
-                <Field :label="t('c_personal.tasks_priority')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="form.priority"><option v-for="n in 5" :key="n" :value="n">{{ n }}</option></select></template>
-                </Field>
-                <Field :label="t('c_personal.tasks_project')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="form.project_id"><option value="">{{ t('c_personal.tasks_no_project') }}</option><option v-for="p in projects.filter(p => !p.organization_id)" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
-                </Field>
-                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.tasks_save') }}</Btn>
-            </form>
-        </section>
-
-        <section class="app-setting-card" aria-labelledby="list-task">
-            <h2 id="list-task">{{ t('c_personal.tasks_list') }}</h2>
-            <div class="app-setting-actions">
-                <Field :label="t('c_personal.tasks_show')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="filter.status"><option value="open">{{ t('c_personal.tasks_open') }}</option><option value="done">{{ t('c_personal.tasks_done') }}</option></select></template>
-                </Field>
-                <Field :label="t('c_personal.tasks_project')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="filter.project_id"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
-                </Field>
-                <LabelFilter v-model="labelId" />
+        <template #actions>
+            <a href="#add-task" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.tasks_add') }}</a>
+            <Link href="/workspace/routines" class="btn btn--ghost btn--sm">{{ t('c_personal.vrt_from_tasks') }}</Link>
+        </template>
+        <template #tabs>
+            <div class="me-seg" role="group" :aria-label="t('c_personal.tasks_show')">
+                <Btn v-for="st in ['open', 'done']" :key="st" size="sm" :variant="filter.status === st ? 'primary' : 'secondary'" :pressed="filter.status === st" :disabled="busy" @click="filter.status = st">
+                    <Icon v-if="filter.status === st" name="check" size="sm" />{{ t('c_personal.tasks_' + st) }}
+                </Btn>
             </div>
-            <p v-if="!tasks.length" class="muted">{{ t('c_personal.tasks_none') }}</p>
-            <ul class="ws-list">
-                <li v-for="task in tasks" :key="task.id" :data-assistant-item="assistantItem('task', task.id)">
-                    <CheckboxField :model-value="task.status === 'done'" :disabled="busy || !!taskOrg(task)" @update:model-value="toggle(task)">{{ task.title }}</CheckboxField>
-                    <span v-if="task.project_id" class="muted"> · {{ projectName(task.project_id) }}</span>
-                    <span v-if="task.due_at" :class="{ 'field-error': overdue(task) }"> · {{ t('c_personal.tasks_due_on', { date: due(task) }) }}</span>
-                    <span v-if="taskOrg(task)" class="settings-pill">{{ t('c_personal.oas_owned_by', { name: orgOwner.name(taskOrg(task)) || t('c_personal.oas_an_org') }) }}</span>
-                    <Btn v-else variant="secondary" :disabled="busy" @click="remove(task.id)">{{ t('c_personal.ws_remove') }}</Btn>
-                    <ItemLabels kind="task" :item-key="task.id" @changed="labelId && refresh()" />
+            <Field :label="t('c_personal.tasks_project')">
+                <template #control="{ id }"><select :id="id" class="select" v-model="filter.project_id"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
+            </Field>
+            <LabelFilter v-model="labelId" />
+        </template>
+
+        <section class="frame-card" aria-labelledby="list-task">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="list-checks" size="sm" /></span><h2 id="list-task">{{ t('c_personal.tasks_list') }}</h2></div>
+            <EmptyState v-if="!tasks.length" icon="list-checks" :title="t('c_personal.tasks_none')" :body="filter.status === 'open' ? t('c_me.tasks_none_open') : t('c_me.tasks_none_done')">
+                <a v-if="filter.status === 'open'" href="#add-task" class="btn btn--ghost btn--sm">{{ t('c_personal.tasks_add') }}</a>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="task in tasks" :key="task.id" class="frame-row ws-task" :class="{ 'is-done': task.status === 'done' }" :data-assistant-item="assistantItem('task', task.id)">
+                    <div class="me-row-check">
+                        <CheckboxField :model-value="task.status === 'done'" :disabled="busy || !!taskOrg(task)" @update:model-value="toggle(task)">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ task.title }}</span>
+                                <span v-if="task.project_id || task.due_at" class="frame-row-s">
+                                    <template v-if="task.project_id">{{ projectName(task.project_id) }}</template><template v-if="task.project_id && task.due_at"> · </template><template v-if="task.due_at">{{ t('c_personal.tasks_due_on', { date: due(task) }) }}</template>
+                                </span>
+                            </span>
+                        </CheckboxField>
+                    </div>
+                    <span class="frame-row-end">
+                        <span v-if="overdue(task)" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_me.tasks_overdue') }}</span>
+                        <span v-if="task.status === 'open' && task.priority && task.priority <= 2" class="frame-chip"><Icon name="flag" size="sm" />{{ priorityWord(task.priority) }}</span>
+                        <span v-if="taskOrg(task)" class="frame-owner"><span class="frame-mk sp-organizations" aria-hidden="true"><Icon name="building" size="sm" /></span>{{ t('c_personal.oas_owned_by', { name: orgOwner.name(taskOrg(task)) || t('c_personal.oas_an_org') }) }}</span>
+                        <ItemLabels kind="task" :item-key="task.id" @changed="labelId && refresh()" />
+                        <Btn v-if="!taskOrg(task)" variant="ghost" size="sm" :disabled="busy" @click="remove(task.id)">{{ t('c_personal.ws_remove') }}</Btn>
+                    </span>
                 </li>
             </ul>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="proj-task">
-            <h2 id="proj-task">{{ t('c_personal.tasks_projects') }}</h2>
-            <ul class="ws-list">
-                <li v-for="p in projects" :key="p.id">
-                    <strong>{{ p.name }}</strong>
-                    <span v-if="p.household_id" class="settings-pill">{{ t('c_personal.hh_shared') }}</span>
-                    <span v-if="p.organization_id" class="settings-pill">{{ t('c_personal.oas_owned_by', { name: orgOwner.name(p.organization_id) || t('c_personal.oas_an_org') }) }}</span>
-                    <WhoCanSee v-if="p.user_id === me || p.household_id" kind="task_list" :id="p.id" />
-                </li>
-            </ul>
-            <form @submit.prevent="addProject">
-                <Field :label="t('c_personal.tasks_project_name')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="newProject" required maxlength="120"></template>
-                </Field>
-                <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.tasks_project_add') }}</Btn>
-            </form>
-        </section>
+        <div class="frame-grid">
+            <section class="frame-card" aria-labelledby="add-task">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="add-task">{{ t('c_personal.tasks_add') }}</h2></div>
+                <form class="me-form" @submit.prevent="add">
+                    <Field :label="t('c_personal.tasks_title')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.title" required maxlength="240"></template>
+                    </Field>
+                    <div class="me-form-pair">
+                        <Field :label="t('c_personal.tasks_due')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="form.due" type="date"></template>
+                        </Field>
+                        <Field :label="t('c_me.tasks_priority')">
+                            <template #control="{ id }"><select :id="id" class="select" v-model="form.priority"><option v-for="n in 5" :key="n" :value="n">{{ priorityWord(n) }}</option></select></template>
+                        </Field>
+                    </div>
+                    <Field :label="t('c_personal.tasks_project')">
+                        <template #control="{ id }"><select :id="id" class="select" v-model="form.project_id"><option value="">{{ t('c_personal.tasks_no_project') }}</option><option v-for="p in projects.filter(p => !p.organization_id)" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
+                    </Field>
+                    <div><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.tasks_save') }}</Btn></div>
+                </form>
+            </section>
+
+            <section class="frame-card" aria-labelledby="proj-task">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="briefcase" size="sm" /></span><h2 id="proj-task">{{ t('c_personal.tasks_projects') }}</h2></div>
+                <EmptyState v-if="!projects.length" icon="briefcase" :title="t('c_me.tasks_projects_none')" :body="t('c_me.tasks_projects_none_body')" />
+                <ul v-else class="frame-list">
+                    <li v-for="p in projects" :key="p.id" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ p.name }}</span></span>
+                        <span class="frame-row-end">
+                            <span v-if="p.household_id" class="frame-owner"><span class="frame-mk sp-household" aria-hidden="true"><Icon name="home" size="sm" /></span>{{ t('c_personal.hh_shared') }}</span>
+                            <span v-if="p.organization_id" class="frame-owner"><span class="frame-mk sp-organizations" aria-hidden="true"><Icon name="building" size="sm" /></span>{{ t('c_personal.oas_owned_by', { name: orgOwner.name(p.organization_id) || t('c_personal.oas_an_org') }) }}</span>
+                            <WhoCanSee v-if="p.user_id === me || p.household_id" kind="task_list" :id="p.id" />
+                        </span>
+                    </li>
+                </ul>
+                <form class="me-form" @submit.prevent="addProject">
+                    <Field :label="t('c_personal.tasks_project_name')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="newProject" required maxlength="120"></template>
+                    </Field>
+                    <div><Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.tasks_project_add') }}</Btn></div>
+                </form>
+            </section>
+        </div>
 
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+    </MePage>
 </template>

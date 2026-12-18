@@ -1,0 +1,108 @@
+/* ============================================================================
+   CGA — household.css (lane R2)
+
+   The pages of the Household space inside the one frame: the household, its
+   rooms, its screens, its sound and its devices. The frame gives the page head,
+   the cards, the rows and the chips (frame.css). This file adds only what those
+   pages need beyond them: a local tab row, form grids, status lines, choice
+   rows, transport buttons and tiles. Tokens only. Every size follows the text
+   size, and every target follows the screen class (--frame-target).
+
+   The Household pages import this file. Nothing outside them uses its names.
+   ============================================================================ */
+
+.hh-page { overflow-wrap: anywhere; min-inline-size: 0; }
+.hh-page .btn, .hh-page .select, .hh-page .field-input { min-block-size: var(--frame-target); }
+.hh-page .btn { white-space: normal; text-align: center; }
+.hh-page .select, .hh-page .field-input { max-inline-size: 100%; }
+.hh-page h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-base); }
+.hh-page h3:first-child { margin-block-start: 0; }
+.hh-page p { margin-block: 0 var(--space-2); }
+
+/* One local row of tabs. Links, so the arrows of a remote reach each one. */
+.hh-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.hh-tab { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--frame-target); padding: var(--space-1) var(--space-4);
+    border-radius: var(--radius-full); border: 1px solid var(--gov-border); color: var(--gov-fg); text-decoration: none; font-weight: 600; }
+.hh-tab:hover { border-color: var(--gov-fg-muted); text-decoration: none; }
+.hh-tab:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+.hh-tab[aria-current="true"] { background: color-mix(in oklch, var(--gov-primary) 32%, var(--gov-surface)); border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); }
+.hh-tab .hh-count { font-weight: 400; color: var(--gov-fg-muted); }
+[data-theme="hc"] .hh-tab[aria-current="true"] { background: var(--gov-bg); outline: 2px solid var(--gov-fg); }
+
+/* A status line: an icon and words, never colour alone. */
+.hh-msg { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
+    border: 1px solid var(--status-info); background: color-mix(in oklch, var(--status-info) 12%, var(--gov-surface)); color: var(--gov-fg); }
+.hh-msg--error { border-color: var(--status-danger); background: color-mix(in oklch, var(--status-danger) 12%, var(--gov-surface)); }
+.hh-msg--ok { border-color: var(--status-success); background: color-mix(in oklch, var(--status-success) 12%, var(--gov-surface)); }
+.hh-msg .icon { flex: none; margin-block-start: .15em; }
+.hh-msg > span { flex: 1; min-inline-size: 0; }
+
+.hh-note { color: var(--gov-fg-muted); font-size: var(--text-sm); }
+.hh-full { flex-basis: 100%; }
+.hh-group-title { margin: 0; font-size: var(--text-xl); }
+.hh-page .frame-chip .icon { inline-size: 1em; block-size: 1em; }
+.hh-page .frame-chip { overflow-wrap: anywhere; }
+
+/* Forms: fields side by side where there is room, one column on a phone. */
+.hh-form { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); align-items: end; margin-block: var(--space-2); }
+.hh-form > .hh-wide { grid-column: 1 / -1; }
+.hh-form > .btn { justify-self: start; }
+.hh-stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.hh-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+
+/* A card that spans the whole grid row. */
+.frame-grid > .hh-span { grid-column: 1 / -1; }
+.hh-cards { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* Rows: the action at the row end. On a narrow screen the end wraps under the words. */
+.hh-page .frame-row { flex-wrap: wrap; }
+.hh-page .frame-row-end { margin-inline-start: auto; }
+.hh-page .frame-row-main { min-inline-size: min(100%, 12rem); }
+.hh-lead { inline-size: 2.5rem; block-size: 2.5rem; border-radius: var(--radius-full); display: grid; place-items: center; flex: none;
+    background: color-mix(in oklch, var(--sp, var(--gov-primary)) 22%, var(--gov-surface)); color: var(--gov-fg); font-weight: 700; }
+.hh-lead--on { background: var(--gov-gold); color: var(--gov-bg); }
+
+/* A choice row: a whole row that is one radio choice, large enough for a finger or a remote. */
+.hh-choice { display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--frame-target); padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--gov-border); border-radius: var(--radius-lg); cursor: pointer; }
+.hh-choice:has(input:checked) { border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); background: color-mix(in oklch, var(--gov-primary) 14%, var(--gov-surface)); }
+.hh-choice:has(input:focus-visible) { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+.hh-choice input[type="radio"] { inline-size: 1.25em; block-size: 1.25em; flex: none; accent-color: var(--gov-gold); }
+.hh-choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.hh-speaker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.hh-speaker > .hh-choice { flex: 1 1 min(100%, 22rem); min-inline-size: 0; }
+.hh-choice .frame-row-main { flex: 1; min-inline-size: 0; }
+.hh-choice { flex-wrap: wrap; }
+.hh-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hh-bullets { margin: var(--space-2) 0; padding-inline-start: var(--space-5); }
+fieldset.hh-fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+fieldset.hh-fieldset > legend { font-weight: 600; margin-block-end: var(--space-2); padding: 0; }
+
+/* Transport: play, pause, next, quieter, louder. Square buttons with a mark and a hidden word. */
+.hh-transport { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.hh-transport .btn { min-inline-size: var(--frame-target); padding-inline: var(--space-3); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.hh-transport .btn .icon { inline-size: 1.25em; block-size: 1.25em; }
+
+/* Tiles: a launcher or a person picker. */
+.hh-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); }
+.hh-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); min-block-size: calc(var(--frame-target) * 2.4);
+    padding: var(--space-3); border-radius: var(--radius-lg); border: 1px solid var(--gov-border); background: var(--gov-surface-2, var(--gov-surface));
+    color: var(--gov-fg); text-decoration: none; text-align: center; font-weight: 600; }
+.hh-tile:hover { border-color: var(--gov-fg-muted); text-decoration: none; }
+.hh-tile:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+.hh-tile .icon, .hh-tile .hh-glyph { inline-size: 2em; block-size: 2em; font-size: var(--text-xl); line-height: 1; }
+.hh-tile--text { align-items: flex-start; text-align: start; font-weight: 400; }
+.hh-tile--text strong { font-weight: 600; }
+
+/* Larger targets on a small touch screen; three across and larger words on a TV. */
+[data-screen="tv"] .hh-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-screen="tv"] .hh-page { font-size: var(--text-lg); }
+[data-screen="touch"] .hh-form { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+
+/* Details used as a "show more" block. */
+.hh-more > summary { cursor: pointer; font-weight: 600; min-block-size: var(--frame-target); display: flex; align-items: center; gap: var(--space-2); }
+.hh-more > summary:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+.hh-more[open] > summary { margin-block-end: var(--space-2); }
+
+/* A list row of a household tool: the words at the start, the actions at the end, wrapping on a phone. */
+.hh-split { justify-content: space-between; flex-wrap: wrap; }

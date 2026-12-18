@@ -9,7 +9,7 @@
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -56,7 +56,7 @@ async function copy(text, what) {
 </script>
 
 <template>
-    <SettingsShell current="calendar-sync" :title="t('c_personal.dav_title')">
+    <MePage settings :title="t('c_personal.dav_title')">
         <template #intro>{{ t('c_personal.dav_intro') }}</template>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
@@ -136,5 +136,5 @@ async function copy(text, what) {
             </ul>
             <p class="muted">{{ t(state.zone.calendar && state.zone.contacts ? 'c_personal.dav_zone_on' : 'c_personal.dav_zone_off') }}</p>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

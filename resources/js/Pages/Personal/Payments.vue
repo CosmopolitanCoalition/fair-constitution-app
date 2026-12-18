@@ -15,7 +15,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -135,7 +135,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
 </script>
 
 <template>
-    <SettingsShell current="services" :title="inSetup ? t('c_setuppersonal.money_title') : t('c_personal.pay_title')">
+    <MePage settings :title="inSetup ? t('c_setuppersonal.money_title') : t('c_personal.pay_title')">
         <template #intro>{{ inSetup ? t('c_setuppersonal.money_intro') : t('c_personal.pay_intro') }}</template>
         <p class="settings-notice">{{ t('c_personal.pay_straight_note') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
@@ -356,7 +356,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
         <section v-if="!inSetup" class="app-setting-card" aria-labelledby="pay-reports">
             <h2 id="pay-reports">{{ t('c_personal.pay_reports_title') }}</h2>
             <p>{{ t('c_personal.pay_reports_body') }}</p>
-            <table v-if="state.reports.length" class="data-table">
+            <table v-if="state.reports.length" class="data-table me-table">
                 <thead>
                     <tr>
                         <th scope="col">{{ t('c_personal.pay_report_when') }}</th>
@@ -368,15 +368,15 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                 </thead>
                 <tbody>
                     <tr v-for="r in state.reports" :key="r.id">
-                        <td>{{ day(r.paid_at) }}</td>
-                        <td>{{ r.button || '' }}</td>
-                        <td>{{ r.amount }}</td>
-                        <td>{{ r.payer_name || '' }}</td>
-                        <td><code>{{ r.provider_ref || '' }}</code></td>
+                        <td :data-label="t('c_personal.pay_report_when')">{{ day(r.paid_at) }}</td>
+                        <td :data-label="t('c_personal.pay_report_button')">{{ r.button || '' }}</td>
+                        <td :data-label="t('c_personal.pay_report_amount')">{{ r.amount }}</td>
+                        <td :data-label="t('c_personal.pay_report_payer')">{{ r.payer_name || '' }}</td>
+                        <td :data-label="t('c_personal.pay_report_ref')"><code>{{ r.provider_ref || '' }}</code></td>
                     </tr>
                 </tbody>
             </table>
             <p v-else class="muted">{{ t('c_personal.pay_reports_none') }}</p>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

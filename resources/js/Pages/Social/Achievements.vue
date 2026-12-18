@@ -20,7 +20,7 @@ import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Card from '@/Components/Ui/Card.vue';
@@ -56,7 +56,7 @@ const title = (entry) => achievementTitle(entry.title_key, t);
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_gap_civic_social.achievements.title', 'Achievements')">
+    <MePage :surface="surface" :title="t('c_gap_civic_social.achievements.title', 'Achievements')">
         <template #intro>
             {{ t('c_gap_civic_social.achievements.intro', 'Your earned records — civic firsts and finished journeys — kept as a list, never a score. Nothing on this page grants anything: no vote, no seat, no role, no eligibility, ever.') }}
         </template>
@@ -164,5 +164,5 @@ const title = (entry) => achievementTitle(entry.title_key, t);
                 {{ t('c_gap_civic_social.achievements.your_earned_list', 'Your earned list on My record') }}
             </Btn>
         </p>
-    </PageScaffold>
+    </MePage>
 </template>

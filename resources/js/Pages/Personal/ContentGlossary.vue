@@ -11,7 +11,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -66,9 +66,9 @@ onMounted(load);
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.ttr_glossary_title')">
+    <MePage :title="t('c_personal.ttr_glossary_title')">
         <template #intro>{{ t('c_personal.ttr_glossary_intro') }}</template>
-        <p><Link href="/workspace/content">{{ t('c_personal.mwk_back_to_list') }}</Link></p>
+        <template #actions><Link href="/workspace/content" class="btn btn--ghost btn--sm">{{ t('c_personal.mwk_back_to_list') }}</Link></template>
         <p v-if="!ready" role="status" class="settings-notice">{{ t('c_personal.ttr_not_ready') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -125,5 +125,5 @@ onMounted(load);
                 </li>
             </ul>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>

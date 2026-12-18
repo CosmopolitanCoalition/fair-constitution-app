@@ -22,7 +22,7 @@ import { computed, ref, watch } from 'vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import WorkTradeNav from '@/Components/Economy/WorkTradeNav.vue';
 import Card from '@/Components/Ui/Card.vue';
 import Stat from '@/Components/Ui/Stat.vue';
@@ -152,7 +152,7 @@ const assetRows = () =>
 </script>
 
 <template>
-    <PageScaffold :title="t('c_economy.wallet.title', 'My wallet')">
+    <MePage :title="t('c_economy.wallet.title', 'My wallet')">
         <WorkTradeNav active="wallet" />
         <template #intro>
             {{ t('c_economy.wallet.intro', 'What you hold, and where it came from. This page is yours alone — balances are private in the same way a ballot is, and no one else can look yours up.') }}
@@ -340,17 +340,17 @@ const assetRows = () =>
                 </nav>
             </Card>
         </template>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>
 .wallet-asset-search label { display: block; margin-block-end: .4rem; }
 .wallet-asset-search > div, .wallet-asset-pages { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 .wallet-asset-search input { flex: 1; min-inline-size: 12rem; }
-.wallet-asset-search button, .wallet-asset-pages a { min-block-size: 44px; padding: .5rem .75rem; }
+.wallet-asset-search button, .wallet-asset-pages a { min-block-size: var(--target-min, 2.75rem); padding: .5rem .75rem; }
 .wallet-asset-pages { margin-block-start: .75rem; }
 .wallet-asset-error { color: var(--gov-danger); font-size: .875rem; }
-.wallet-asset-search button:focus-visible, .wallet-asset-search input:focus-visible, .wallet-asset-pages a:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }
+.wallet-asset-search button:focus-visible, .wallet-asset-search input:focus-visible, .wallet-asset-pages a:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 3px; }
 .econ-stats {
     display: flex;
     flex-wrap: wrap;

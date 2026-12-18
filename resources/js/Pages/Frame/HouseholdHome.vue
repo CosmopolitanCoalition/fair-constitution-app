@@ -48,7 +48,7 @@ const { t } = useI18n({ useScope: 'global' });
                 </ul>
             </FrameCard>
 
-            <FrameCard :title="t('c_frame.hh_rooms')" more="/household" :more-label="t('c_frame.open')">
+            <FrameCard :title="t('c_frame.hh_rooms')" more="/household#rooms" :more-label="t('c_frame.open')">
                 <ul v-if="rooms.length" class="frame-list">
                     <li v-for="r in rooms" :key="r.id" class="frame-row">
                         <span class="frame-row-main">
@@ -58,7 +58,7 @@ const { t } = useI18n({ useScope: 'global' });
                     </li>
                 </ul>
                 <EmptyState v-else icon="home" :title="t('c_frame.hh_rooms_none')" :body="t('c_frame.hh_rooms_none_body')">
-                    <Link href="/household" class="btn btn--ghost btn--sm">{{ t('c_frame.hh_rooms_add') }}</Link>
+                    <Link href="/household#rooms" class="btn btn--ghost btn--sm">{{ t('c_frame.hh_rooms_add') }}</Link>
                 </EmptyState>
             </FrameCard>
 

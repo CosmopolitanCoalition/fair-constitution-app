@@ -31,8 +31,6 @@
 [data-theme="hc"] .bx-body :where(.app-setting-card, .settings-card) { border: 2px solid var(--gov-fg); }
 
 /* A state never rests on colour alone: a mark goes before the word. */
-.bx-body .settings-pill--ok::before { content: "\2713\00a0"; font-weight: 700; }
-.bx-body .settings-pill--warn::before { content: "!\00a0"; font-weight: 700; }
 .bx-body .settings-notice--error::before { content: "\26a0\00a0"; font-weight: 700; }
 .bx-body .settings-notice { overflow-wrap: anywhere; }
 
@@ -60,6 +58,12 @@
 
 /* ---------------------------------------------------------- 2. THE WIZARD */
 .wz { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
+/* A TV-class screen (a large root font on a short screen): tighter gaps, so a normal step and its
+   "I did this, next" button fit the first screen below the short page head. */
+[data-screen="tv"] .wz, [data-screen="tv"] .wz-layout { gap: var(--space-2); }
+[data-screen="tv"] .wz-card { padding: var(--space-3); gap: var(--space-2); }
+[data-screen="tv"] .wz-card > h2 { font-size: var(--text-lg); }
+[data-screen="tv"] .wz-step { min-block-size: 2.25rem; padding-block: .15rem; }
 .wz-layout { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 64rem) { .wz-layout { grid-template-columns: 17rem minmax(0, 1fr); } }
 [data-screen="touch"] .wz-layout, [data-screen="tv"] .wz-layout { grid-template-columns: minmax(0, 1fr); }

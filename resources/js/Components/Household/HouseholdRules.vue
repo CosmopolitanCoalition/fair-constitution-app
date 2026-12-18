@@ -8,6 +8,8 @@
  * the answer is sent with the same act again.
  * Every action answers with the whole page state. The component passes it up with "changed".
  */
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import HhStatus from '@/Components/Household/HhStatus.vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
@@ -22,7 +24,8 @@ const adult = computed(() => !!rules.value.i_am_adult);
 const twoAllowed = computed(() => (rules.value.adults || 0) >= 2);
 const days = ref(null);
 const GO_AHEAD = ['credentials', 'site', 'spending'];
-const when = v => (v ? parseTs(v).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
+const localeFmt = useLocaleFormat();
+const when = v => (v ? localeFmt.dateTime(parseTs(v), { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const settingName = key => t(`c_personal.hrl_setting_${key}`);
 const ruleName = rule => t(`c_personal.hrl_rule_${rule || 'unset'}`);
 
@@ -61,8 +64,7 @@ const detail = q => {
     <div v-if="rules.on" class="stack">
         <h4>{{ t('c_personal.hrl_title') }}</h4>
         <p class="muted">{{ t('c_personal.hrl_note') }}</p>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <HhStatus :notice="notice" :error="error" />
 
         <!-- An act asked the household to choose first. The answer goes with the same act again. -->
         <div v-if="choice && adult" class="settings-tile--open stack" role="group" :aria-label="t('c_personal.hrl_choose_title')">
@@ -91,7 +93,7 @@ const detail = q => {
         <details>
             <summary>{{ t('c_personal.hrl_detail_title') }}</summary>
             <ul class="settings-list">
-                <li v-for="s in rules.settings" :key="s.key" class="cluster" style="justify-content: space-between">
+                <li v-for="s in rules.settings" :key="s.key" class="cluster hh-split">
                     <span><strong>{{ settingName(s.key) }}</strong> <span class="muted">· {{ ruleName(s.rule) }}<template v-if="s.kept"> · {{ t('c_personal.hrl_kept') }}</template></span></span>
                     <select v-if="adult" class="select" :value="s.rule === 'one' || s.rule === 'two' ? s.rule : ''" :disabled="busy" :aria-label="t('c_personal.hrl_rule_for', { setting: settingName(s.key) })" @change="setOne(s.key, $event.target.value)">
                         <option value="" disabled>{{ t('c_personal.hrl_pick') }}</option>

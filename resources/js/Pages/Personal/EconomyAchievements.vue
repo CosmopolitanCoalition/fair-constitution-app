@@ -7,7 +7,7 @@
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -44,7 +44,7 @@ async function setShown(row, value) {
 </script>
 
 <template>
-    <SettingsShell current="economy-achievements" :title="t('c_personal.mls_eco_title')">
+    <MePage settings :title="t('c_personal.mls_eco_title')">
         <template #intro>{{ t('c_personal.mls_eco_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -71,5 +71,5 @@ async function setShown(row, value) {
                 </li>
             </ul>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

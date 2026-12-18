@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import DisplayIdleSetting from '@/Components/Settings/DisplayIdleSetting.vue';
 import ThemeChoice from '@/Components/Settings/ThemeChoice.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -94,7 +94,7 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
 </script>
 
 <template>
-    <SettingsShell current="security" :title="t('c_personal.set_nav_security')">
+    <MePage settings :title="t('c_personal.set_nav_security')">
         <template #intro>{{ t('c_personal.sec_intro') }}</template>
         <p v-if="status" role="status">{{ status }}</p>
 
@@ -297,7 +297,7 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
 
         <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </SettingsShell>
+    </MePage>
 </template>
 
 <style scoped>

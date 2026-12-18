@@ -11,7 +11,7 @@
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import { mwkDuration } from '@/lib/mediaWorker';
@@ -60,7 +60,7 @@ useChangeFeed([CBD_FEED_KIND], () => load());
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.cbd_title')">
+    <MePage :title="t('c_personal.cbd_title')">
         <template #intro>{{ t('c_personal.cbd_intro') }}</template>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
         <p v-if="board.ready === false" role="status" class="settings-notice">{{ t('c_personal.cbd_not_ready') }}</p>
@@ -106,20 +106,20 @@ useChangeFeed([CBD_FEED_KIND], () => load());
                 </ul>
             </section>
         </div>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>
 .cbd-bar { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: end; margin-bottom: 1rem; }
 .cbd-board { display: grid; grid-template-columns: repeat(5, minmax(13rem, 1fr)); gap: 1rem; overflow-x: auto; align-items: start; }
-.cbd-col { background: var(--surface-2, rgba(127, 127, 127, 0.08)); border-radius: 0.5rem; padding: 0.75rem; min-width: 0; }
+.cbd-col { background: var(--gov-surface-2, var(--gov-surface)); border-radius: var(--radius-lg); padding: 0.75rem; min-width: 0; }
 .cbd-col-title { display: flex; justify-content: space-between; align-items: center; margin: 0 0 0.5rem; font-size: 1rem; }
 .cbd-count { font-weight: normal; opacity: 0.75; }
 .cbd-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .cbd-card { display: grid; gap: 0.25rem; padding: 0.6rem 0.75rem; border-radius: 0.4rem; text-decoration: none; color: inherit;
-    background: var(--surface-1, rgba(127, 127, 127, 0.12)); border: 2px solid transparent; }
-.cbd-card:hover { border-color: var(--accent, currentColor); }
-.cbd-card:focus-visible, .cbd-card:focus { outline: 3px solid var(--accent, currentColor); outline-offset: 2px; }
+    background: var(--gov-surface); border: 2px solid var(--gov-border); }
+.cbd-card:hover { border-color: var(--gov-fg-muted); }
+.cbd-card:focus-visible, .cbd-card:focus { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
 .cbd-card-name { font-weight: 600; overflow-wrap: anywhere; }
 .cbd-job { display: grid; gap: 0.2rem; font-size: 0.9em; }
 .cbd-job progress { width: 100%; }

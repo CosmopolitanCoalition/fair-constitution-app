@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { appInstalled, installAvailable, installApp } from '@/lib/installedApp';
 import { csrfFetch } from '@/lib/csrf';
 import { currentLocation, locationEnabled, setLocationEnabled } from '@/lib/locationPermission';
@@ -111,7 +111,7 @@ function stopLocation() { setLocationEnabled(false); locationAllowed.value = fal
 </script>
 
 <template>
-    <SettingsShell current="app" :title="t('c_app.settings')">
+    <MePage settings :title="t('c_app.settings')">
         <template #intro>{{ t('c_app.intro') }}</template>
         <section class="app-setting-card" aria-labelledby="install-title">
             <h2 id="install-title">{{ t('c_app.install_title') }}</h2>
@@ -169,11 +169,11 @@ function stopLocation() { setLocationEnabled(false); locationAllowed.value = fal
         <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
         <p>{{ t('c_app.browser_controls') }}</p>
-    </SettingsShell>
+    </MePage>
 </template>
 
 <style scoped>
-.app-setting-card{padding:1.25rem;border:1px solid var(--gov-border);border-radius:.6rem;background:var(--gov-surface);margin-block:1rem}
+.app-setting-card{padding:var(--space-5);margin-block:var(--space-4)}
 .app-setting-card h2{margin-block:0 .75rem}.app-setting-card p{margin-block:.75rem}.app-setting-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-block:1rem}
 .app-preferences{border:0;padding:.5rem 0;display:grid;gap:.8rem}.app-preferences label{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.app-preferences select{max-width:100%}details{margin-block:1rem}li{margin-block:.75rem}
 </style>

@@ -16,13 +16,13 @@ const memo = { person: null, closed: false, cached: null };
  * for the same person. Another signed-in person starts with no memo.
  *
  * Lane F2: the bar is the 'About you' notice of the frame's notice slot. It is small, shows in the
- * Me space only, and 'Not now' keeps it away for that person on this device as well as on the node.
+ * Me home only, and 'Not now' keeps it away for that person on this device as well as on the node.
  */
 import { onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
-import { BAR_HREF, MARK_URL, NOTICE_SPACE, STEPS_URL, barShows, dismissed, noticeShows, quietPage, rememberDismissed } from '@/lib/finishStartedBar.js';
+import { BAR_HREF, MARK_URL, NOTICE_SPACE, STEPS_URL, barShows, dismissed, noticeShows, onNoticeHome, quietPage, rememberDismissed } from '@/lib/finishStartedBar.js';
 
 const props = defineProps({
     // The address of the page, for the pages where the bar never shows.
@@ -56,7 +56,8 @@ function ownMemo() {
 async function load() {
     ownMemo();
     if (memo.closed || dismissed(props.person)) { shown.value = false; return; }
-    if (props.space !== NOTICE_SPACE) { shown.value = false; return; }
+    // The notice shows on the Me home only; every other page reads nothing.
+    if (props.space !== NOTICE_SPACE || !onNoticeHome(props.url)) { shown.value = false; return; }
     if (quietPage(props.url)) {
         // The step may be answered on this page. The next page reads the state again.
         memo.cached = null;

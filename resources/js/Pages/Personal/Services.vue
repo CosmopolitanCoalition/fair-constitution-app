@@ -8,13 +8,14 @@
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { RECIPES, NODE_RECIPES } from '@/lib/setupRecipes';
 import { visibleTo } from '@/lib/connectCards';
 import { appInstalled, installApp, installAvailable, secureAddress, setSecureAddressOverride } from '@/lib/installedApp';
 import { useSetupSubmit } from '@/composables/useSetupSubmit';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 
@@ -179,7 +180,7 @@ function addAnother(p) {
 </script>
 
 <template>
-    <SettingsShell current="services" :title="inStep ? t(`c_setupconnect.part_${part}_t`) : t('c_personal.set_nav_services')">
+    <MePage settings :title="inStep ? t(`c_setupconnect.part_${part}_t`) : t('c_personal.set_nav_services')">
         <template #intro>{{ inStep ? t(`c_setupconnect.part_${part}_b`) : t('c_personal.svc_intro') }}</template>
         <template v-if="inStep">
             <p v-if="rehearsal" class="muted" role="note">{{ t('c_setupconnect.rehearsal_note') }}</p>
@@ -327,8 +328,9 @@ function addAnother(p) {
                                 <span v-if="a.method !== 'GET'" class="muted">{{ t('c_personal.svc_action_writes') }}</span>
                             </form>
                             <div v-if="answers[p.key]" role="status">
-                                <strong>{{ answers[p.key].name }}: {{ answers[p.key].status }}</strong>
-                                <pre style="overflow: auto; max-block-size: 20rem">{{ answers[p.key].text }}</pre>
+                                <p><strong>{{ answers[p.key].name }}</strong>
+                                    <span class="frame-chip" :class="answers[p.key].ok ? 'frame-chip--ok' : 'frame-chip--warn'"><Icon :name="answers[p.key].ok ? 'check' : 'alert-triangle'" size="sm" />{{ answers[p.key].ok ? t('c_me.svc_answer_ok') : t('c_me.svc_answer_bad') }}</span></p>
+                                <details><summary>{{ t('c_me.svc_answer_full') }}</summary><pre class="svc-answer">{{ answers[p.key].text }}</pre></details>
                             </div>
                         </details>
                     </template>
@@ -406,9 +408,10 @@ function addAnother(p) {
             <Btn variant="primary" :disabled="stepBusy" @click="finishStep">{{ t('c_setupconnect.continue') }}</Btn>
             <p v-if="stepError" role="alert" class="field-error">{{ stepError }}</p>
         </div>
-    </SettingsShell>
+    </MePage>
 </template>
 
+.svc-answer { max-block-size: 20rem; overflow: auto; }
 <style scoped>
 /* Lane many-accounts: the list of a person's accounts of one service. */
 .mac-accounts { list-style: none; padding: 0; }

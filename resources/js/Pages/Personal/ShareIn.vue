@@ -6,7 +6,7 @@
  */
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -67,7 +67,7 @@ const send = () => act(async () => {
 </script>
 
 <template>
-    <SettingsShell :title="t('c_personal.phn_share_title')">
+    <MePage settings :title="t('c_personal.phn_share_title')">
         <template #intro>{{ t('c_personal.phn_share_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">
             {{ notice }}
@@ -106,5 +106,5 @@ const send = () => act(async () => {
                 <div class="cluster"><Btn type="submit" variant="primary" :disabled="busy || !text.trim() || !chosen">{{ t('c_personal.phn_share_message_send') }}</Btn></div>
             </form>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

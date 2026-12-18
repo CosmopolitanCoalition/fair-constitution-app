@@ -380,6 +380,14 @@ button.card strong { color: var(--gov-fg); }
 .btn--danger { background: color-mix(in oklch, var(--status-danger) 24%, var(--gov-bg)); border-color: color-mix(in oklch, var(--status-danger) 55%, transparent); color: var(--status-danger-fg); }
 .btn--danger:hover { background: color-mix(in oklch, var(--status-danger) 36%, var(--gov-bg)); }
 .btn--sm { padding-block: var(--space-1); padding-inline: var(--space-2); font-size: var(--text-xs); min-block-size: 1.5rem; }
+/* A whole row that opens a thing (Ui/Btn variant "row"): the shared button without its button look. */
+.btn.btn--row {
+  justify-content: flex-start; text-align: start; white-space: normal; font-size: inherit; font-weight: inherit; color: inherit;
+  border: 0; padding: var(--space-1) var(--space-2); min-block-size: var(--frame-target, 2.75rem);
+}
+.btn.btn--row.frame-row { inline-size: 100%; border-radius: 0; border-block-start: 1px solid var(--gov-border); padding-block: var(--space-2); }
+li:first-child > .btn.btn--row.frame-row { border-block-start: 0; }
+.btn.btn--row:hover { background: color-mix(in oklch, var(--gov-fg) 5%, transparent); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 .btn[aria-pressed="true"] { border-color: var(--gov-gold); color: var(--gov-gold-fg); }
 

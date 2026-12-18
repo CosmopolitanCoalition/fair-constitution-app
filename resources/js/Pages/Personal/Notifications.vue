@@ -7,7 +7,7 @@
  */
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { appInstalled } from '@/lib/installedApp';
 import { csrfFetch } from '@/lib/csrf';
 import { currentEndpointHash, disablePushHere, enablePushHere, pushSupported } from '@/lib/phoneApp';
@@ -69,7 +69,7 @@ function day(value) {
 </script>
 
 <template>
-    <SettingsShell current="notifications" :title="t('c_personal.phn_title')">
+    <MePage settings :title="t('c_personal.phn_title')">
         <template #intro>{{ t('c_personal.phn_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -135,5 +135,5 @@ function day(value) {
             <h2 id="phn-more">{{ t('c_personal.phn_more_title') }}</h2>
             <p>{{ t('c_personal.phn_more_body') }} <a href="/system/app">{{ t('c_personal.phn_more_link') }}</a></p>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

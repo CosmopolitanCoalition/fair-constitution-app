@@ -6,10 +6,14 @@
  * kept for this display, and a spoken change ("quad layout", "put the calendar on screen 2") shows
  * here within a few seconds. Each tile keeps its own focus; the TV remote moves between tiles with the
  * channel keys, and Alt with an arrow or a number does the same on a keyboard.
+ * Lane R2: the page sits in the one frame (Household space); the tiles take the rest of the screen.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import HhStatus from '@/Components/Household/HhStatus.vue';
+import '../../../css/cga/household.css';
 import Btn from '@/Components/Ui/Btn.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { fits, gridStyle, sameLayout, tileForKey, tileStyle } from '@/lib/screenLayouts';
@@ -47,7 +51,10 @@ const choiceName = c => (c.kind === 'page' && c.page ? t(`c_personal.scp_page_${
 function measure() {
     if (!grid.value) return;
     const top = grid.value.getBoundingClientRect().top;
-    const h = Math.max(0, Math.floor(window.innerHeight - Math.max(0, top) - 16));
+    // Lane R2: the tiles end where the frame's main area ends, above the touch bar of a small screen.
+    const main = grid.value.closest('main');
+    const bottom = Math.min(window.innerHeight, main ? main.getBoundingClientRect().bottom : window.innerHeight);
+    const h = Math.max(0, Math.floor(bottom - Math.max(0, top) - 16));
     grid.value.style.height = `${h}px`;
     size.value = { w: Math.floor(grid.value.clientWidth), h };
 }
@@ -130,22 +137,19 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.lay_title')">
-        <template #intro>{{ t('c_personal.lay_intro') }}</template>
+    <div class="frame-page hh-page lay-page">
+        <SpaceHead space="household" :title="t('c_personal.lay_title')" :intro="t('c_personal.lay_intro')" />
 
-        <p v-if="!ready" class="muted">{{ t('c_personal.lay_not_ready') }}</p>
-        <p v-if="guest" class="muted">{{ t('c_personal.lay_guest') }}</p>
+        <HhStatus :info="!ready ? t('c_personal.lay_not_ready') : (guest ? t('c_personal.lay_guest') : '')" :error="error" :notice="said" />
 
         <div v-if="!guest" class="lay-bar" role="toolbar" :aria-label="t('c_personal.lay_layouts')">
             <Btn v-for="l in offered" :key="l.id" :variant="l.id === state.layout ? 'primary' : 'secondary'" :disabled="!l.fits || busy"
-                :aria-pressed="l.id === state.layout" @click="setLayout(l.id)">{{ layoutName(l.id) }}</Btn>
-            <Btn variant="secondary" :disabled="!state.can_go_back || busy" @click="back">{{ t('c_personal.lay_back') }}</Btn>
-            <Btn variant="secondary" @click="undo">{{ t('c_personal.lay_undo') }}</Btn>
+                :aria-pressed="l.id === state.layout" @click="setLayout(l.id)"><Icon name="layout" />{{ layoutName(l.id) }}</Btn>
+            <Btn variant="ghost" :disabled="!state.can_go_back || busy" @click="back"><Icon name="arrow-left" />{{ t('c_personal.lay_back') }}</Btn>
+            <Btn variant="ghost" @click="undo"><Icon name="undo" />{{ t('c_personal.lay_undo') }}</Btn>
         </div>
-        <p v-if="!guest && tooBig.length" class="muted">{{ t('c_personal.lay_too_big', { names: tooBig.map(l => layoutName(l.id)).join(', ') }) }}</p>
-        <p v-if="!guest" class="muted">{{ t('c_personal.lay_say') }}</p>
-        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-        <p v-if="said" role="status">{{ said }}</p>
+        <p v-if="!guest && tooBig.length" class="hh-note">{{ t('c_personal.lay_too_big', { names: tooBig.map(l => layoutName(l.id)).join(', ') }) }}</p>
+        <p v-if="!guest" class="hh-note"><Icon name="mic" /> {{ t('c_personal.lay_say') }}</p>
 
         <div ref="grid" class="lay-grid" :style="gridStyle(current)">
             <section v-for="(tile, i) in state.tiles" :key="i" class="lay-tile" :class="{ on: i === state.focus }" :style="tileStyle(state.layout, i)"
@@ -157,31 +161,34 @@ onBeforeUnmount(() => {
                         <option value="">{{ t('c_personal.lay_pick_short') }}</option>
                         <option v-for="c in state.choices" :key="c.key" :value="c.key">{{ choiceName(c) }}</option>
                     </select>
-                    <Btn v-if="!guest" variant="secondary" :aria-label="t('c_personal.lay_close', { n: i + 1 })" @click="close(i + 1)">×</Btn>
+                    <Btn v-if="!guest" variant="ghost" size="sm" :aria-label="t('c_personal.lay_close', { n: i + 1 })" :title="t('c_personal.lay_close', { n: i + 1 })" @click="close(i + 1)"><Icon name="x" /></Btn>
                 </header>
                 <iframe v-if="tile.kind === 'page' || tile.kind === 'assistant'" :key="frameKey(tile, i)" :ref="el => hook(el, i)" class="lay-frame" :src="tile.href"
                     :title="tile.kind === 'assistant' ? t('c_personal.lay_assistant') : tileName(tile)" @load="hook($event.target, i)" />
                 <template v-else-if="tile.kind === 'connection'">
                     <iframe :key="frameKey(tile, i)" :ref="el => { if (el) frames[i] = el; }" class="lay-frame" :src="tile.href" :title="tile.label"
                         sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" />
-                    <p class="lay-note muted">{{ t('c_personal.lay_outside_note') }} <a :href="tile.href" target="_blank" rel="noopener noreferrer">{{ t('c_personal.lay_outside_open') }}</a></p>
+                    <p class="lay-note">{{ t('c_personal.lay_outside_note') }} <a :href="tile.href" target="_blank" rel="noopener noreferrer">{{ t('c_personal.lay_outside_open') }}</a></p>
                 </template>
-                <p v-else class="lay-blank muted">{{ t('c_personal.lay_empty_note') }}</p>
+                <p v-else class="lay-blank">{{ t('c_personal.lay_empty_note') }}</p>
             </section>
         </div>
-    </PageScaffold>
+    </div>
 </template>
 
 <style scoped>
-.lay-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block: 0.5rem; }
-.lay-grid { display: grid; gap: 0.5rem; min-height: 16rem; }
-.lay-tile { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 2px solid var(--gov-border, currentColor); border-radius: 0.75rem; overflow: hidden; }
-.lay-tile.on { border-color: var(--gov-focus, Highlight); box-shadow: 0 0 0 2px var(--gov-focus, Highlight); }
-.lay-head { display: flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.4rem; border-bottom: 1px solid var(--gov-border, currentColor); }
-.lay-num { font-weight: 700; min-width: 1.5rem; text-align: center; }
-.lay-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lay-pick { max-width: 12rem; }
-.lay-frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: var(--gov-surface, Canvas); }
-.lay-note { margin: 0; padding: 0.25rem 0.5rem; font-size: 0.9rem; }
-.lay-blank { margin: auto; padding: 1rem; text-align: center; }
+.lay-page { gap: var(--space-3); }
+.lay-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.lay-bar .btn { display: inline-flex; align-items: center; gap: var(--space-2); }
+.lay-grid { display: grid; gap: var(--space-2); min-block-size: 16rem; }
+.lay-tile { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: 0; border: 2px solid var(--gov-border); border-radius: var(--radius-lg); overflow: hidden; background: var(--gov-surface); }
+.lay-tile.on { border-color: var(--gov-gold); box-shadow: 0 0 0 2px var(--gov-gold); }
+.lay-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-block-end: 1px solid var(--gov-border); }
+.lay-num { font-weight: 700; min-inline-size: 1.75rem; block-size: 1.75rem; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--gov-surface-2, var(--gov-bg)); }
+.lay-tile.on .lay-num { background: var(--gov-gold); color: var(--gov-bg); }
+.lay-name { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.lay-pick { max-inline-size: 12rem; min-block-size: var(--frame-target); }
+.lay-frame { flex: 1 1 auto; inline-size: 100%; min-block-size: 0; border: 0; background: var(--gov-surface); }
+.lay-note { margin: 0; padding: var(--space-1) var(--space-2); font-size: var(--text-sm); color: var(--gov-fg-muted); }
+.lay-blank { margin: auto; padding: var(--space-4); text-align: center; color: var(--gov-fg-muted); }
 </style>

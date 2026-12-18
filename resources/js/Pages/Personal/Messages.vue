@@ -11,12 +11,15 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useCall } from '@/lib/callSession.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useDraft } from '@/composables/useDraft';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import { initialsOf } from '@/lib/spaces.js';
 import Field from '@/Components/Ui/Field.vue';
 // Lane translate-button (W-0694): the translate control under a message, and the privacy line.
 import TranslateControl from '@/Components/Messages/TranslateControl.vue';
@@ -213,185 +216,234 @@ onBeforeUnmount(() => clearInterval(timer));
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.dmx_title')">
+    <MePage :title="t('c_personal.dmx_title')">
         <template #intro>{{ t('c_personal.dmx_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <template #actions>
+            <a href="#dmx-new" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.dmx_new') }}</a>
+        </template>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok dmx-note"><Icon name="check" size="sm" />{{ notice }}</p>
+        <p v-if="error" role="alert" class="frame-chip frame-chip--warn dmx-note"><Icon name="alert-triangle" size="sm" />{{ error }}</p>
 
-        <section class="app-setting-card" aria-labelledby="dmx-new">
-            <h2 id="dmx-new">{{ t('c_personal.dmx_new') }}</h2>
-            <form @submit.prevent="start">
-                <Field :label="t('c_personal.dmx_address')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="address" type="text" required maxlength="320" autocomplete="off" autocapitalize="none" spellcheck="false" :placeholder="t('c_personal.dmx_address_example')"></template>
-                </Field>
-                <p class="muted">{{ t('c_personal.dmx_new_protection') }} {{ protection(new_encryption) }}</p>
-                <div class="cluster">
-                    <Btn type="submit" variant="primary" :disabled="busy || !address.trim()">{{ t('c_personal.dmx_start') }}</Btn>
-                    <Btn variant="secondary" :aria-expanded="group.open" @click="group.open = !group.open">{{ t('c_personal.dmx_group_new') }}</Btn>
-                </div>
-            </form>
-            <form v-if="group.open" @submit.prevent="startGroup">
-                <Field :label="t('c_personal.dmx_group_from')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="group.source">
-                            <option value="addresses">{{ t('c_personal.dmx_group_from_addresses') }}</option>
-                            <option v-if="households.length" value="household">{{ t('c_personal.dmx_group_from_household') }}</option>
-                            <option v-if="circles.length" value="circle">{{ t('c_personal.dmx_group_from_circle') }}</option>
-                        </select></template>
-                </Field>
-                <Field v-if="group.source === 'household'" :label="t('c_personal.dmx_group_household')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="group.household_id" required><option v-for="h in households" :key="h.id" :value="h.id">{{ h.name }}</option></select></template>
-                </Field>
-                <Field v-if="group.source === 'circle'" :label="t('c_personal.dmx_group_circle')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="group.circle_id" required><option v-for="c in circles" :key="c.id" :value="c.id">{{ c.name }}</option></select></template>
-                </Field>
-                <Field v-if="group.source === 'addresses'" :label="t('c_personal.dmx_group_addresses')">
-                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="group.addresses" rows="3" required autocapitalize="none" spellcheck="false"></textarea></template>
-                </Field>
-                <Field :label="t('c_personal.dmx_group_name')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="group.title" type="text" maxlength="120" :required="group.source === 'addresses'"></template>
-                </Field>
-                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.dmx_group_make') }}</Btn>
-            </form>
-        </section>
+        <div class="dmx-layout" :class="{ 'dmx-layout--open': current }">
+            <div class="dmx-side">
+                <section class="frame-card" aria-labelledby="dmx-list">
+                    <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="message-square" size="sm" /></span><h2 id="dmx-list">{{ t('c_personal.dmx_list') }}</h2></div>
+                    <EmptyState v-if="!rows.length && !other.length" icon="message-square" :title="t('c_personal.dmx_empty')" :body="t('c_me.dmx_empty_body')">
+                        <a href="#dmx-new" class="btn btn--ghost btn--sm">{{ t('c_personal.dmx_new') }}</a>
+                    </EmptyState>
+                    <ul v-else class="frame-list">
+                        <li v-for="r in rows" :key="r.id">
+                            <Btn variant="row" class="frame-row dmx-row" :aria-current="current?.id === r.id ? 'true' : undefined" :disabled="busy" @click="openRow(r.id)">
+                                <span class="avatar" aria-hidden="true"><Icon v-if="r.kind === 'group'" name="users" size="sm" /><template v-else>{{ initialsOf(r.title || '?') }}</template></span>
+                                <span class="frame-row-main">
+                                    <span class="frame-row-t">{{ r.title || t('c_personal.dmx_no_name') }}</span>
+                                    <span class="frame-row-s dmx-preview">{{ previewOf(r) }}</span>
+                                </span>
+                                <span class="frame-row-end">
+                                    <span v-if="r.kind === 'group'" class="frame-chip"><Icon name="users" size="sm" />{{ t('c_personal.dmx_group') }}</span>
+                                    <span v-if="r.unread && !r.muted" class="frame-chip frame-chip--info"><Icon name="bell" size="sm" />{{ t('c_personal.dmx_unread', { n: r.unread }) }}</span>
+                                    <span v-if="r.muted" class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_personal.dmx_muted') }}</span>
+                                </span>
+                            </Btn>
+                        </li>
+                        <li v-for="o in other" :key="o.key">
+                            <a class="frame-row dmx-row" :href="o.href">
+                                <span class="avatar" aria-hidden="true">{{ initialsOf(o.title || '?') }}</span>
+                                <span class="frame-row-main">
+                                    <span class="frame-row-t">{{ o.title }}</span>
+                                    <span class="frame-row-s dmx-preview">{{ o.preview }}</span>
+                                </span>
+                                <span class="frame-row-end">
+                                    <span class="frame-chip"><Icon name="external-link" size="sm" />{{ o.channel }}</span>
+                                    <span v-if="o.unread" class="frame-chip frame-chip--info"><Icon name="bell" size="sm" />{{ t('c_personal.dmx_unread', { n: o.unread }) }}</span>
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                    <div v-if="next" class="frame-card-foot"><Btn variant="secondary" size="sm" :disabled="busy" @click="moreRows">{{ t('c_personal.dmx_more') }}</Btn></div>
+                </section>
 
-        <section class="app-setting-card" aria-labelledby="dmx-list">
-            <h2 id="dmx-list">{{ t('c_personal.dmx_list') }}</h2>
-            <p v-if="!rows.length && !other.length" class="muted">{{ t('c_personal.dmx_empty') }}</p>
-            <ul class="settings-list">
-                <li v-for="r in rows" :key="r.id">
-                    <Btn variant="ghost" class="dmx-row" :aria-current="current?.id === r.id ? 'true' : undefined" :disabled="busy" @click="openRow(r.id)">
-                        <strong>{{ r.title || t('c_personal.dmx_no_name') }}</strong>
-                        <span v-if="r.kind === 'group'" class="settings-pill">{{ t('c_personal.dmx_group') }}</span>
-                        <span v-if="r.unread && !r.muted" class="settings-pill">{{ t('c_personal.dmx_unread', { n: r.unread }) }}</span>
-                        <span v-if="r.muted" class="settings-pill">{{ t('c_personal.dmx_muted') }}</span>
-                        <span class="muted dmx-preview">{{ previewOf(r) }}</span>
-                    </Btn>
-                </li>
-                <li v-for="o in other" :key="o.key">
-                    <a class="btn btn--ghost dmx-row" :href="o.href">
-                        <strong>{{ o.title }}</strong> <span class="settings-pill">{{ o.channel }}</span>
-                        <span v-if="o.unread" class="settings-pill">{{ t('c_personal.dmx_unread', { n: o.unread }) }}</span>
-                        <span class="muted dmx-preview">{{ o.preview }}</span>
-                    </a>
-                </li>
-            </ul>
-            <Btn v-if="next" variant="secondary" :disabled="busy" @click="moreRows">{{ t('c_personal.dmx_more') }}</Btn>
-        </section>
-
-        <section v-if="current" class="app-setting-card settings-tile--open" aria-labelledby="dmx-open">
-            <h2 id="dmx-open">{{ current.title || t('c_personal.dmx_no_name') }}</h2>
-            <p class="settings-notice" role="note">{{ current.protection === 'node_link' ? t('c_personal.mxa_enc_node_link') : protection(current.encryption) }}</p>
-            <p v-if="current.kind === 'group'" class="muted">{{ t('c_personal.dmx_people', { names: current.members.map(m => (m.me ? t('c_personal.dmx_you') : m.label)).join(', ') }) }}</p>
-            <p v-if="current.other_box" class="muted">{{ current.reachable ? t('c_personal.dmx_other_box', { address: current.address }) : t('c_personal.dmx_other_box_unreachable') }}</p>
-            <p v-if="current.blocked_by_me" class="settings-notice settings-notice--error">{{ t('c_personal.dmx_you_blocked') }}</p>
-
-            <div class="cluster">
-                <Btn v-if="!current.other_box" variant="secondary" :disabled="busy || !!current.blocked_by_me" @click="startCall(true)">{{ t('c_personal.dmx_call') }}</Btn>
-                <Btn variant="ghost" :disabled="busy" :pressed="!!current.muted" @click="mute">{{ current.muted ? t('c_personal.dmx_unmute') : t('c_personal.dmx_mute') }}</Btn>
-                <Btn v-if="current.kind === 'direct' && !current.blocked_by_me" variant="ghost" :disabled="busy" @click="block()">{{ t('c_personal.dmx_block') }}</Btn>
-                <Btn variant="ghost" :disabled="busy" @click="reportFor = {}; reportText = ''">{{ t('c_personal.dmx_report') }}</Btn>
-                <Btn v-if="current.kind === 'group'" variant="ghost" :disabled="busy" @click="leave">{{ t('c_personal.dmx_leave') }}</Btn>
-            </div>
-            <ul v-if="current.kind === 'group'" class="settings-list">
-                <li v-for="m in current.members.filter(x => !x.me && x.user_id)" :key="m.user_id">
-                    {{ m.label }} <Btn variant="ghost" :disabled="busy" @click="block(m.user_id)">{{ t('c_personal.dmx_block_person', { name: m.label }) }}</Btn>
-                </li>
-            </ul>
-
-            <form v-if="reportFor" @submit.prevent="report">
-                <p v-if="reportFor.id" class="muted">{{ t('c_personal.dmx_report_message', { name: reportFor.sender }) }}</p>
-                <Field :label="t('c_personal.dmx_report_why')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="reportText" type="text" required maxlength="500"></template>
-                </Field>
-                <p class="muted">{{ current.encryption.readable_here ? t('c_personal.dmx_report_note') : t('c_personal.dmx_report_note_encrypted') }}</p>
-                <div class="cluster">
-                    <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.dmx_report_send') }}</Btn>
-                    <Btn variant="ghost" @click="reportFor = null">{{ t('c_personal.dmx_cancel') }}</Btn>
-                </div>
-            </form>
-
-            <template v-if="current.encryption.readable_here">
-                <TranslateNote :key="`trb-${current.id}`" kind="dm" :source="current.id" />
-                <Btn v-if="earlier !== null" variant="secondary" :disabled="busy" @click="olderMessages">{{ t('c_personal.dmx_earlier') }}</Btn>
-                <div ref="thread" class="dmx-thread" role="log" aria-live="polite" :aria-label="t('c_personal.dmx_thread_label')">
-                    <p v-if="!messages.length" class="muted">{{ t('c_personal.dmx_thread_empty') }}</p>
-                    <article v-for="m in messages" :key="m.id" class="settings-tile" :class="{ 'dmx-mine': m.mine }">
-                        <p><strong>{{ m.mine ? t('c_personal.dmx_you') : m.sender }}</strong> <span class="muted">{{ when(m.at) }}</span>
-                            <span v-if="m.mine && current.other_box && m.delivery === 'sent'" class="settings-pill">{{ t('c_personal.dmx_delivered') }}</span>
-                            <span v-if="m.delivery === 'failed'" class="settings-pill">{{ t('c_personal.dmx_failed') }}</span>
-                            <!-- Lane messages-across: the states of a message that goes to another box. -->
-                            <span v-if="m.mine && m.delivery === 'queued'" class="settings-pill">{{ t('c_personal.mxa_queued') }}</span>
-                            <span v-if="m.mine && m.delivery === 'read'" class="settings-pill settings-pill--ok">{{ t('c_personal.mxa_read') }}</span>
-                            <span v-if="m.mine && m.delivery === 'refused'" class="settings-pill">{{ t('c_personal.mxa_refused') }}</span>
-                        </p>
-                        <blockquote v-if="m.reply_to" class="muted">{{ m.reply_to.sender }}: {{ m.reply_to.body || t('c_personal.dmx_reply_gone') }}</blockquote>
-                        <p v-if="m.kind === 'call'">{{ t('c_personal.dmx_call_started', { name: m.mine ? t('c_personal.dmx_you') : m.sender }) }}
-                            <Btn v-if="!m.mine" variant="secondary" :disabled="busy" @click="startCall(false)">{{ t('c_personal.dmx_call_join') }}</Btn>
-                        </p>
-                        <p v-if="m.body" style="white-space: pre-wrap; overflow-wrap: anywhere">{{ m.body }}</p>
-                        <TranslateControl v-if="m.body && !m.mine" kind="dm" :source="current.id" :message="m.id" :text="m.body" />
-                        <p v-if="m.file"><a :href="m.file.url" download>{{ m.file.name }}</a> <span class="muted">{{ size(m.file.bytes) }}</span></p>
-                        <div class="cluster">
-                            <Btn variant="ghost" :disabled="busy" @click="replyTo = m">{{ t('c_personal.dmx_reply') }}</Btn>
-                            <Btn v-if="m.delivery === 'failed'" variant="ghost" :disabled="busy" @click="retry(m)">{{ t('c_personal.dmx_retry') }}</Btn>
-                            <Btn v-if="m.mine" variant="ghost" :disabled="busy" @click="takeBack(m)">{{ t('c_personal.dmx_take_back') }}</Btn>
-                            <Btn v-else variant="ghost" :disabled="busy" @click="reportFor = m; reportText = ''">{{ t('c_personal.dmx_report') }}</Btn>
+                <section class="frame-card" aria-labelledby="dmx-new">
+                    <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="dmx-new">{{ t('c_personal.dmx_new') }}</h2></div>
+                    <form class="me-form" @submit.prevent="start">
+                        <Field :label="t('c_personal.dmx_address')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="address" type="text" required maxlength="320" autocomplete="off" autocapitalize="none" spellcheck="false" :placeholder="t('c_personal.dmx_address_example')"></template>
+                        </Field>
+                        <p class="muted"><Icon name="lock" size="sm" /> {{ t('c_personal.dmx_new_protection') }} {{ protection(new_encryption) }}</p>
+                        <div class="me-seg">
+                            <Btn type="submit" variant="primary" :disabled="busy || !address.trim()">{{ t('c_personal.dmx_start') }}</Btn>
+                            <Btn variant="secondary" :aria-expanded="group.open" @click="group.open = !group.open"><Icon name="users" size="sm" />{{ t('c_personal.dmx_group_new') }}</Btn>
                         </div>
-                    </article>
+                    </form>
+                    <form v-if="group.open" class="me-form dmx-group-form" @submit.prevent="startGroup">
+                        <Field :label="t('c_personal.dmx_group_from')">
+                            <template #control="{ id }"><select :id="id" class="select" v-model="group.source">
+                                    <option value="addresses">{{ t('c_personal.dmx_group_from_addresses') }}</option>
+                                    <option v-if="households.length" value="household">{{ t('c_personal.dmx_group_from_household') }}</option>
+                                    <option v-if="circles.length" value="circle">{{ t('c_personal.dmx_group_from_circle') }}</option>
+                                </select></template>
+                        </Field>
+                        <Field v-if="group.source === 'household'" :label="t('c_personal.dmx_group_household')">
+                            <template #control="{ id }"><select :id="id" class="select" v-model="group.household_id" required><option v-for="h in households" :key="h.id" :value="h.id">{{ h.name }}</option></select></template>
+                        </Field>
+                        <Field v-if="group.source === 'circle'" :label="t('c_personal.dmx_group_circle')">
+                            <template #control="{ id }"><select :id="id" class="select" v-model="group.circle_id" required><option v-for="c in circles" :key="c.id" :value="c.id">{{ c.name }}</option></select></template>
+                        </Field>
+                        <Field v-if="group.source === 'addresses'" :label="t('c_personal.dmx_group_addresses')">
+                            <template #control="{ id }"><textarea :id="id" class="field-input" v-model="group.addresses" rows="3" required autocapitalize="none" spellcheck="false"></textarea></template>
+                        </Field>
+                        <Field :label="t('c_personal.dmx_group_name')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="group.title" type="text" maxlength="120" :required="group.source === 'addresses'"></template>
+                        </Field>
+                        <div><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.dmx_group_make') }}</Btn></div>
+                    </form>
+                </section>
+            </div>
+
+            <section v-if="current" class="frame-card dmx-open" aria-labelledby="dmx-open">
+                <div class="frame-card-head">
+                    <span class="avatar" aria-hidden="true"><Icon v-if="current.kind === 'group'" name="users" size="sm" /><template v-else>{{ initialsOf(current.title || '?') }}</template></span>
+                    <h2 id="dmx-open">{{ current.title || t('c_personal.dmx_no_name') }}</h2>
                 </div>
-                <form v-if="!current.blocked_by_me" @submit.prevent="send">
-                    <p v-if="replyTo" class="muted">{{ t('c_personal.dmx_replying', { name: replyTo.mine ? t('c_personal.dmx_you') : replyTo.sender }) }}
-                        <Btn variant="ghost" @click="replyTo = null">{{ t('c_personal.dmx_cancel') }}</Btn>
-                    </p>
-                    <p v-if="unsent.restored.value" role="status" class="muted">{{ t('c_personal.drf_restored') }}
-                        <Btn variant="ghost" @click="unsent.discard()">{{ t('c_personal.drf_discard') }}</Btn>
-                    </p>
-                    <Field :label="t('c_personal.dmx_message')">
-                        <template #control="{ id }"><textarea :id="id" class="field-input" v-model="draft" rows="2" maxlength="8000" @blur="unsent.leave()" @keydown.enter.exact.prevent="(draft.trim() || file) && !busy && send()"></textarea></template>
+                <p class="frame-chip dmx-protect" role="note"><Icon name="lock" size="sm" />{{ current.protection === 'node_link' ? t('c_personal.mxa_enc_node_link') : protection(current.encryption) }}</p>
+                <p v-if="current.kind === 'group'" class="muted">{{ t('c_personal.dmx_people', { names: current.members.map(m => (m.me ? t('c_personal.dmx_you') : m.label)).join(', ') }) }}</p>
+                <p v-if="current.other_box" class="muted">{{ current.reachable ? t('c_personal.dmx_other_box', { address: current.address }) : t('c_personal.dmx_other_box_unreachable') }}</p>
+                <p v-if="current.blocked_by_me" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.dmx_you_blocked') }}</p>
+
+                <div class="me-seg dmx-tools">
+                    <Btn v-if="!current.other_box" variant="secondary" size="sm" :disabled="busy || !!current.blocked_by_me" @click="startCall(true)"><Icon name="users" size="sm" />{{ t('c_personal.dmx_call') }}</Btn>
+                    <Btn variant="ghost" size="sm" :disabled="busy" :pressed="!!current.muted" @click="mute">{{ current.muted ? t('c_personal.dmx_unmute') : t('c_personal.dmx_mute') }}</Btn>
+                    <Btn v-if="current.kind === 'direct' && !current.blocked_by_me" variant="ghost" size="sm" :disabled="busy" @click="block()">{{ t('c_personal.dmx_block') }}</Btn>
+                    <Btn variant="ghost" size="sm" :disabled="busy" @click="reportFor = {}; reportText = ''">{{ t('c_personal.dmx_report') }}</Btn>
+                    <Btn v-if="current.kind === 'group'" variant="ghost" size="sm" :disabled="busy" @click="leave">{{ t('c_personal.dmx_leave') }}</Btn>
+                </div>
+                <ul v-if="current.kind === 'group'" class="frame-list">
+                    <li v-for="m in current.members.filter(x => !x.me && x.user_id)" :key="m.user_id" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ m.label }}</span></span>
+                        <span class="frame-row-end"><Btn variant="ghost" size="sm" :disabled="busy" @click="block(m.user_id)">{{ t('c_personal.dmx_block_person', { name: m.label }) }}</Btn></span>
+                    </li>
+                </ul>
+
+                <form v-if="reportFor" class="me-form" @submit.prevent="report">
+                    <p v-if="reportFor.id" class="muted">{{ t('c_personal.dmx_report_message', { name: reportFor.sender }) }}</p>
+                    <Field :label="t('c_personal.dmx_report_why')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="reportText" type="text" required maxlength="500"></template>
                     </Field>
-                    <Field v-if="!current.other_box" :label="t('c_personal.dmx_file', { n: current.file_max_mb })">
-                        <template #control="{ id }"><input :id="id" class="field-input" ref="fileInput" type="file" @change="pickFile"></template>
-                    </Field>
-                    <p v-if="!current.other_box" class="muted">{{ t('c_personal.dmx_file_note') }}</p>
-                    <Btn type="submit" variant="primary" :disabled="busy || (!draft.trim() && !file)">{{ t('c_personal.dmx_send') }}</Btn>
+                    <p class="muted">{{ current.encryption.readable_here ? t('c_personal.dmx_report_note') : t('c_personal.dmx_report_note_encrypted') }}</p>
+                    <div class="me-seg">
+                        <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.dmx_report_send') }}</Btn>
+                        <Btn variant="ghost" @click="reportFor = null">{{ t('c_personal.dmx_cancel') }}</Btn>
+                    </div>
                 </form>
-            </template>
-            <template v-else>
-                <p>{{ t('c_personal.dmx_matrix_how') }}</p>
-                <p v-if="current.matrix_link"><a class="btn btn--primary" :href="current.matrix_link" target="_blank" rel="noopener noreferrer">{{ t('c_personal.dmx_matrix_open') }}</a></p>
-            </template>
-        </section>
 
-        <section v-if="blocks.length" class="app-setting-card" aria-labelledby="dmx-blocks">
-            <h2 id="dmx-blocks">{{ t('c_personal.dmx_blocks') }}</h2>
-            <p class="muted">{{ t('c_personal.dmx_blocks_hint') }}</p>
-            <ul class="settings-list">
-                <li v-for="b in blocks" :key="b.id">{{ b.label }}
-                    <Btn variant="ghost" :disabled="busy" @click="unblock(b)">{{ t('c_personal.dmx_unblock') }}</Btn>
-                </li>
-            </ul>
-        </section>
+                <template v-if="current.encryption.readable_here">
+                    <TranslateNote :key="`trb-${current.id}`" kind="dm" :source="current.id" />
+                    <Btn v-if="earlier !== null" variant="secondary" size="sm" :disabled="busy" @click="olderMessages">{{ t('c_personal.dmx_earlier') }}</Btn>
+                    <div ref="thread" class="dmx-thread" role="log" aria-live="polite" :aria-label="t('c_personal.dmx_thread_label')">
+                        <p v-if="!messages.length" class="muted">{{ t('c_personal.dmx_thread_empty') }}</p>
+                        <article v-for="m in messages" :key="m.id" class="dmx-msg" :class="{ 'dmx-mine': m.mine }">
+                            <p class="dmx-msg-head"><strong>{{ m.mine ? t('c_personal.dmx_you') : m.sender }}</strong> <span class="muted">{{ when(m.at) }}</span>
+                                <span v-if="m.mine && current.other_box && m.delivery === 'sent'" class="frame-chip"><Icon name="check" size="sm" />{{ t('c_personal.dmx_delivered') }}</span>
+                                <span v-if="m.delivery === 'failed'" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.dmx_failed') }}</span>
+                                <!-- Lane messages-across: the states of a message that goes to another box. -->
+                                <span v-if="m.mine && m.delivery === 'queued'" class="frame-chip frame-chip--info"><Icon name="clock" size="sm" />{{ t('c_personal.mxa_queued') }}</span>
+                                <span v-if="m.mine && m.delivery === 'read'" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.mxa_read') }}</span>
+                                <span v-if="m.mine && m.delivery === 'refused'" class="frame-chip frame-chip--warn"><Icon name="x" size="sm" />{{ t('c_personal.mxa_refused') }}</span>
+                            </p>
+                            <blockquote v-if="m.reply_to" class="muted">{{ m.reply_to.sender }}: {{ m.reply_to.body || t('c_personal.dmx_reply_gone') }}</blockquote>
+                            <p v-if="m.kind === 'call'">{{ t('c_personal.dmx_call_started', { name: m.mine ? t('c_personal.dmx_you') : m.sender }) }}
+                                <Btn v-if="!m.mine" variant="secondary" size="sm" :disabled="busy" @click="startCall(false)">{{ t('c_personal.dmx_call_join') }}</Btn>
+                            </p>
+                            <p v-if="m.body" class="dmx-body">{{ m.body }}</p>
+                            <TranslateControl v-if="m.body && !m.mine" kind="dm" :source="current.id" :message="m.id" :text="m.body" />
+                            <p v-if="m.file"><a :href="m.file.url" download><Icon name="file-text" size="sm" /> {{ m.file.name }}</a> <span class="muted">{{ size(m.file.bytes) }}</span></p>
+                            <div class="me-seg dmx-msg-tools">
+                                <Btn variant="ghost" size="sm" :disabled="busy" @click="replyTo = m">{{ t('c_personal.dmx_reply') }}</Btn>
+                                <Btn v-if="m.delivery === 'failed'" variant="ghost" size="sm" :disabled="busy" @click="retry(m)">{{ t('c_personal.dmx_retry') }}</Btn>
+                                <Btn v-if="m.mine" variant="ghost" size="sm" :disabled="busy" @click="takeBack(m)">{{ t('c_personal.dmx_take_back') }}</Btn>
+                                <Btn v-else variant="ghost" size="sm" :disabled="busy" @click="reportFor = m; reportText = ''">{{ t('c_personal.dmx_report') }}</Btn>
+                            </div>
+                        </article>
+                    </div>
+                    <form v-if="!current.blocked_by_me" class="me-form dmx-compose" @submit.prevent="send">
+                        <p v-if="replyTo" class="muted">{{ t('c_personal.dmx_replying', { name: replyTo.mine ? t('c_personal.dmx_you') : replyTo.sender }) }}
+                            <Btn variant="ghost" size="sm" @click="replyTo = null">{{ t('c_personal.dmx_cancel') }}</Btn>
+                        </p>
+                        <p v-if="unsent.restored.value" role="status" class="muted">{{ t('c_personal.drf_restored') }}
+                            <Btn variant="ghost" size="sm" @click="unsent.discard()">{{ t('c_personal.drf_discard') }}</Btn>
+                        </p>
+                        <Field :label="t('c_personal.dmx_message')">
+                            <template #control="{ id }"><textarea :id="id" class="field-input" v-model="draft" rows="2" maxlength="8000" @blur="unsent.leave()" @keydown.enter.exact.prevent="(draft.trim() || file) && !busy && send()"></textarea></template>
+                        </Field>
+                        <Field v-if="!current.other_box" :label="t('c_personal.dmx_file', { n: current.file_max_mb })">
+                            <template #control="{ id }"><input :id="id" class="field-input" ref="fileInput" type="file" @change="pickFile"></template>
+                        </Field>
+                        <p v-if="!current.other_box" class="muted">{{ t('c_personal.dmx_file_note') }}</p>
+                        <div><Btn type="submit" variant="primary" :disabled="busy || (!draft.trim() && !file)">{{ t('c_personal.dmx_send') }}</Btn></div>
+                    </form>
+                </template>
+                <template v-else>
+                    <p>{{ t('c_personal.dmx_matrix_how') }}</p>
+                    <p v-if="current.matrix_link"><a class="btn btn--primary" :href="current.matrix_link" target="_blank" rel="noopener noreferrer">{{ t('c_personal.dmx_matrix_open') }}<Icon name="external-link" size="sm" /></a></p>
+                </template>
+            </section>
+        </div>
 
-        <section v-if="reports.length" class="app-setting-card" aria-labelledby="dmx-reports">
-            <h2 id="dmx-reports">{{ t('c_personal.dmx_reports') }}</h2>
-            <p class="muted">{{ t('c_personal.dmx_reports_hint') }}</p>
-            <ul class="settings-list">
-                <li v-for="r in reports" :key="r.id">
-                    <p><strong>{{ r.reporter }}</strong> <span class="muted">{{ when(r.at) }}</span></p>
-                    <p v-if="r.reported">{{ t('c_personal.dmx_report_about', { name: r.reported }) }}</p>
-                    <p>{{ t('c_personal.dmx_report_reason', { reason: r.reason }) }}</p>
-                    <p v-if="r.copy" style="white-space: pre-wrap; overflow-wrap: anywhere">{{ r.copy }}</p>
-                    <p v-else class="muted">{{ t('c_personal.dmx_report_no_copy') }}</p>
-                    <Btn variant="secondary" :disabled="busy" @click="closeReport(r)">{{ t('c_personal.dmx_report_close') }}</Btn>
-                </li>
-            </ul>
-        </section>
-    </PageScaffold>
+        <div v-if="blocks.length || reports.length" class="frame-grid">
+            <section v-if="blocks.length" class="frame-card" aria-labelledby="dmx-blocks">
+                <div class="frame-card-head"><h2 id="dmx-blocks">{{ t('c_personal.dmx_blocks') }}</h2></div>
+                <p class="muted">{{ t('c_personal.dmx_blocks_hint') }}</p>
+                <ul class="frame-list">
+                    <li v-for="b in blocks" :key="b.id" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ b.label }}</span></span>
+                        <span class="frame-row-end"><Btn variant="ghost" size="sm" :disabled="busy" @click="unblock(b)">{{ t('c_personal.dmx_unblock') }}</Btn></span>
+                    </li>
+                </ul>
+            </section>
+
+            <section v-if="reports.length" class="frame-card" aria-labelledby="dmx-reports">
+                <div class="frame-card-head"><h2 id="dmx-reports">{{ t('c_personal.dmx_reports') }}</h2></div>
+                <p class="muted">{{ t('c_personal.dmx_reports_hint') }}</p>
+                <ul class="frame-list">
+                    <li v-for="r in reports" :key="r.id" class="frame-row dmx-report">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ r.reporter }} <span class="muted">{{ when(r.at) }}</span></span>
+                            <span v-if="r.reported" class="frame-row-s">{{ t('c_personal.dmx_report_about', { name: r.reported }) }}</span>
+                            <span class="frame-row-s">{{ t('c_personal.dmx_report_reason', { reason: r.reason }) }}</span>
+                            <span v-if="r.copy" class="dmx-body">{{ r.copy }}</span>
+                            <span v-else class="frame-row-s">{{ t('c_personal.dmx_report_no_copy') }}</span>
+                        </span>
+                        <span class="frame-row-end"><Btn variant="secondary" size="sm" :disabled="busy" @click="closeReport(r)">{{ t('c_personal.dmx_report_close') }}</Btn></span>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </MePage>
 </template>
 
 <style scoped>
-.dmx-row { display: flex; flex-wrap: wrap; width: 100%; text-align: start; }
-.dmx-preview { flex-basis: 100%; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dmx-thread { max-height: 60vh; overflow-y: auto; display: grid; gap: 0.5rem; margin-block: 0.75rem; }
-.dmx-mine { margin-inline-start: 10%; }
+.dmx-note { justify-self: start; }
+.dmx-layout { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 64rem) { .dmx-layout--open { grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr); } }
+[data-screen="tv"] .dmx-layout--open { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.dmx-side { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.dmx-row { inline-size: 100%; text-align: start; background: none; border-inline: 0; border-block-end: 0; color: inherit; font: inherit; cursor: pointer; border-radius: var(--radius-md); padding-inline: var(--space-2); }
+.dmx-row:hover { background: color-mix(in oklch, var(--gov-fg) 5%, transparent); }
+.dmx-row[aria-current] { background: color-mix(in oklch, var(--gov-primary) 25%, var(--gov-surface)); box-shadow: inset 3px 0 0 var(--gov-gold); }
+li:first-child > .dmx-row { border-block-start: 0; }
+.dmx-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmx-open { display: grid; gap: var(--space-3); min-inline-size: 0; }
+.dmx-open > .frame-card-head { margin: 0; }
+.dmx-protect { justify-self: start; white-space: normal; }
+.dmx-thread { max-block-size: 60vh; overflow-y: auto; display: grid; gap: var(--space-2); padding: var(--space-1); }
+.dmx-msg { padding: var(--space-2) var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface-2, var(--gov-bg)); max-inline-size: 90%; justify-self: start; }
+.dmx-msg p { margin: 0 0 var(--space-1); }
+.dmx-msg-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.dmx-mine { justify-self: end; border-color: var(--gov-gold-line, var(--gov-border-strong)); background: color-mix(in oklch, var(--gov-primary) 18%, var(--gov-surface)); }
+.dmx-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dmx-msg blockquote { margin: 0 0 var(--space-1); padding-inline-start: var(--space-2); border-inline-start: 3px solid var(--gov-border-strong); }
+.dmx-group-form { margin-block-start: var(--space-3); }
+.dmx-compose { max-inline-size: none; }
+.dmx-report { align-items: flex-start; }
+[data-screen="tv"] .dmx-thread { max-block-size: 50vh; }
 </style>

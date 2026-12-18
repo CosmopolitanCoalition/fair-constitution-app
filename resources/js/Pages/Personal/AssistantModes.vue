@@ -4,10 +4,15 @@
  * Studio and the modes a person or a household adds. A mode is a screen layout, words the speech
  * recognition hears first, and the tools the assistant tries first. A person changes a mode for
  * themself. An adult of a household changes it for the household. This display can switch mode here.
+ * Lane R2: the page sits in the one frame (Household space). Each mode is a card with its state chips.
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import HhStatus from '@/Components/Household/HhStatus.vue';
+import '../../../css/cga/household.css';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -71,26 +76,56 @@ const sourceLabel = m => t(`c_personal.amd_source_${m.source === 'household' ? '
 </script>
 
 <template>
-    <SettingsShell current="assistant-modes" :title="t('c_personal.amd_title')">
-        <template #intro>{{ t('c_personal.amd_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="state.guest" class="settings-notice">{{ t('c_personal.amd_guest') }}</p>
+    <div class="frame-page hh-page">
+        <SpaceHead space="household" :title="t('c_personal.amd_title')" :intro="t('c_personal.amd_intro')">
+            <Btn v-if="!state.guest" variant="primary" size="sm" :disabled="busy" @click="edit(null)"><Icon name="plus" size="sm" />{{ t('c_personal.amd_add') }}</Btn>
+        </SpaceHead>
+        <HhStatus :notice="notice" :error="error" :info="state.guest ? t('c_personal.amd_guest') : ''" />
 
-        <section class="settings-section">
-            <h2>{{ t('c_personal.amd_list') }}</h2>
-            <p>{{ t('c_personal.amd_list_help') }}</p>
-            <ul class="amd-modes">
-                <li v-for="m in state.modes" :key="m.key" class="amd-mode">
-                    <div class="amd-head">
-                        <strong>{{ m.name }}</strong>
-                        <span class="amd-src">{{ sourceLabel(m) }}</span>
-                        <span v-if="state.display && state.display.current === m.key" class="amd-on">{{ t('c_personal.amd_on_here') }}</span>
-                        <span v-if="state.display && state.display.default === m.key" class="amd-src">{{ t('c_personal.amd_default_here') }}</span>
-                    </div>
-                    <p class="amd-say">{{ t('c_personal.amd_say', { name: m.name.toLowerCase() }) }}</p>
-                    <p v-if="m.primed.length" class="amd-words">{{ t('c_personal.amd_words') }} {{ m.primed.join(', ') }}</p>
-                    <div v-if="!state.guest" class="amd-acts">
+        <FrameCard v-if="editing" :title="editing.isNew ? t('c_personal.amd_add') : t('c_personal.amd_edit_title', { name: editing.name })">
+            <div class="hh-form">
+                <Field :label="t('c_personal.amd_name')"><template #control="{ id }"><input :id="id" v-model="editing.name" type="text" maxlength="60" autocomplete="off" class="field-input"></template></Field>
+                <Field :label="t('c_personal.amd_open')" :hint="t('c_personal.amd_open_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="editing.open" type="text" maxlength="300" autocomplete="off" class="field-input" :aria-describedby="describedBy"></template></Field>
+                <Field :label="t('c_personal.amd_for')"><template #control="{ id }">
+                    <select :id="id" v-model="editing.scope" class="select">
+                        <option value="person">{{ t('c_personal.amd_for_me') }}</option>
+                        <option v-if="state.households.length" value="household">{{ t('c_personal.amd_for_household') }}</option>
+                    </select>
+                </template></Field>
+                <Field v-if="editing.scope === 'household'" :label="t('c_personal.amd_household')"><template #control="{ id }">
+                    <select :id="id" v-model="editing.household_id" class="select">
+                        <option v-for="h in state.households" :key="h.id" :value="h.id">{{ h.name }}</option>
+                    </select>
+                </template></Field>
+                <Field class="hh-wide" :label="t('c_personal.amd_tabs')" :hint="t('c_personal.amd_tabs_hint')"><template #control="{ id, describedBy }"><textarea :id="id" v-model="editing.tabs" rows="4" class="field-input" :aria-describedby="describedBy"></textarea></template></Field>
+                <Field class="hh-wide" :label="t('c_personal.amd_primed')" :hint="t('c_personal.amd_primed_hint')"><template #control="{ id, describedBy }"><textarea :id="id" v-model="editing.primed" rows="5" class="field-input" :aria-describedby="describedBy"></textarea></template></Field>
+                <fieldset class="hh-fieldset hh-wide amd-kits">
+                    <legend>{{ t('c_personal.amd_tools') }}</legend>
+                    <CheckboxField v-for="k in state.toolkits" :key="k.id" :model-value="editing.toolkits.includes(k.id)" @update:model-value="toggleKit(k.id)">{{ k.name }}</CheckboxField>
+                </fieldset>
+                <CheckboxField v-model="editing.dictation" class="hh-wide">{{ t('c_personal.amd_dictation') }}</CheckboxField>
+                <Field v-if="editing.dictation" class="hh-wide" :label="t('c_personal.amd_end_words')" :hint="t('c_personal.amd_end_hint')"><template #control="{ id, describedBy }"><textarea :id="id" v-model="editing.end_words" rows="3" class="field-input" :aria-describedby="describedBy"></textarea></template></Field>
+            </div>
+            <div class="hh-actions">
+                <Btn variant="primary" :disabled="busy" @click="save">{{ t('c_personal.amd_save') }}</Btn>
+                <Btn variant="ghost" :disabled="busy" @click="editing = null">{{ t('c_personal.amd_cancel') }}</Btn>
+            </div>
+        </FrameCard>
+
+        <section class="hh-cards" aria-labelledby="amd-list">
+            <h2 id="amd-list" class="hh-group-title">{{ t('c_personal.amd_list') }}</h2>
+            <p class="hh-note">{{ t('c_personal.amd_list_help') }}</p>
+            <ul class="frame-grid amd-modes">
+                <li v-for="m in state.modes" :key="m.key" class="frame-card amd-mode">
+                    <div class="frame-card-head"><h3>{{ m.name }}</h3></div>
+                    <p class="hh-actions">
+                        <span class="frame-chip frame-chip--muted"><Icon :name="m.source === 'household' ? 'users' : m.source === 'person' ? 'user' : 'box'" size="sm" />{{ sourceLabel(m) }}</span>
+                        <span v-if="state.display && state.display.current === m.key" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.amd_on_here') }}</span>
+                        <span v-if="state.display && state.display.default === m.key" class="frame-chip frame-chip--info"><Icon name="house" />{{ t('c_personal.amd_default_here') }}</span>
+                    </p>
+                    <p class="amd-say"><Icon name="mic" /> {{ t('c_personal.amd_say', { name: m.name.toLowerCase() }) }}</p>
+                    <p v-if="m.primed.length" class="hh-note">{{ t('c_personal.amd_words') }} {{ m.primed.join(', ') }}</p>
+                    <div v-if="!state.guest" class="hh-actions">
                         <Btn v-if="state.display" variant="primary" size="sm" :disabled="busy" @click="useHere(m)">{{ t('c_personal.amd_use_here') }}</Btn>
                         <Btn v-if="state.display && !m.dictation" variant="secondary" size="sm" :disabled="busy" @click="defaultHere(m)">{{ t('c_personal.amd_make_default') }}</Btn>
                         <Btn variant="secondary" size="sm" :disabled="busy" @click="edit(m)">{{ t('c_personal.amd_edit') }}</Btn>
@@ -98,60 +133,28 @@ const sourceLabel = m => t(`c_personal.amd_source_${m.source === 'household' ? '
                     </div>
                 </li>
             </ul>
-            <Btn v-if="!state.guest" variant="secondary" :disabled="busy" @click="edit(null)">{{ t('c_personal.amd_add') }}</Btn>
         </section>
 
-        <section v-if="editing" class="settings-section">
-            <h2>{{ editing.isNew ? t('c_personal.amd_add') : t('c_personal.amd_edit_title', { name: editing.name }) }}</h2>
-            <Field :label="t('c_personal.amd_name')"><template #control="{ id }"><input :id="id" v-model="editing.name" type="text" maxlength="60" autocomplete="off" class="field-input"></template></Field>
-            <Field :label="t('c_personal.amd_open')" :hint="t('c_personal.amd_open_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="editing.open" type="text" maxlength="300" autocomplete="off" class="field-input" :aria-describedby="describedBy"></template></Field>
-            <Field :label="t('c_personal.amd_tabs')" :hint="t('c_personal.amd_tabs_hint')"><template #control="{ id, describedBy }"><textarea :id="id" v-model="editing.tabs" rows="4" class="field-input" :aria-describedby="describedBy"></textarea></template></Field>
-            <Field :label="t('c_personal.amd_primed')" :hint="t('c_personal.amd_primed_hint')"><template #control="{ id, describedBy }"><textarea :id="id" v-model="editing.primed" rows="5" class="field-input" :aria-describedby="describedBy"></textarea></template></Field>
-            <fieldset class="amd-kits">
-                <legend>{{ t('c_personal.amd_tools') }}</legend>
-                <CheckboxField v-for="k in state.toolkits" :key="k.id" :model-value="editing.toolkits.includes(k.id)" @update:model-value="toggleKit(k.id)">{{ k.name }}</CheckboxField>
-            </fieldset>
-            <CheckboxField v-model="editing.dictation">{{ t('c_personal.amd_dictation') }}</CheckboxField>
-            <Field v-if="editing.dictation" :label="t('c_personal.amd_end_words')" :hint="t('c_personal.amd_end_hint')"><template #control="{ id, describedBy }"><textarea :id="id" v-model="editing.end_words" rows="3" class="field-input" :aria-describedby="describedBy"></textarea></template></Field>
-            <Field :label="t('c_personal.amd_for')"><template #control="{ id }">
-                <select :id="id" v-model="editing.scope" class="select">
-                    <option value="person">{{ t('c_personal.amd_for_me') }}</option>
-                    <option v-if="state.households.length" value="household">{{ t('c_personal.amd_for_household') }}</option>
-                </select>
-            </template></Field>
-            <Field v-if="editing.scope === 'household'" :label="t('c_personal.amd_household')"><template #control="{ id }">
-                <select :id="id" v-model="editing.household_id" class="select">
-                    <option v-for="h in state.households" :key="h.id" :value="h.id">{{ h.name }}</option>
-                </select>
-            </template></Field>
-            <div class="amd-acts">
-                <Btn variant="primary" :disabled="busy" @click="save">{{ t('c_personal.amd_save') }}</Btn>
-                <Btn variant="ghost" :disabled="busy" @click="editing = null">{{ t('c_personal.amd_cancel') }}</Btn>
-            </div>
-        </section>
-
-        <section class="settings-section">
-            <h2>{{ t('c_personal.amd_idle') }}</h2>
-            <p>{{ t('c_personal.amd_idle_help', { minutes: state.idle_minutes }) }}</p>
-            <template v-if="state.can_set_idle">
-                <Field :label="t('c_personal.amd_idle_minutes')"><template #control="{ id }"><input :id="id" v-model="idle" type="number" min="0" max="720" class="field-input"></template></Field>
-                <Btn variant="secondary" :disabled="busy" @click="saveIdle">{{ t('c_personal.amd_save') }}</Btn>
-            </template>
-            <p>{{ t('c_personal.amd_keys') }}</p>
-        </section>
-        <!-- Lane voice-join: the default mode of each room. -->
-        <RoomDefaultModes />
-    </SettingsShell>
+        <div class="frame-grid">
+            <FrameCard :title="t('c_personal.amd_idle')">
+                <p>{{ t('c_personal.amd_idle_help', { minutes: state.idle_minutes }) }}</p>
+                <div v-if="state.can_set_idle" class="hh-form">
+                    <Field :label="t('c_personal.amd_idle_minutes')"><template #control="{ id }"><input :id="id" v-model="idle" type="number" min="0" max="720" class="field-input"></template></Field>
+                    <Btn variant="secondary" :disabled="busy" @click="saveIdle">{{ t('c_personal.amd_save') }}</Btn>
+                </div>
+                <p class="hh-note">{{ t('c_personal.amd_keys') }}</p>
+            </FrameCard>
+            <!-- Lane voice-join: the default mode of each room. -->
+            <RoomDefaultModes />
+        </div>
+    </div>
 </template>
 
 <style scoped>
-.amd-modes { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.75rem; }
-.amd-mode { border: 1px solid var(--gov-border, currentColor); border-radius: 0.75rem; padding: 0.75rem 1rem; }
-.amd-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
-.amd-src, .amd-on { font-size: 0.85rem; opacity: 0.8; }
-.amd-on { font-weight: 700; opacity: 1; }
-.amd-say, .amd-words { margin: 0.3rem 0; }
-.amd-words { font-size: 0.9rem; opacity: 0.85; overflow-wrap: anywhere; }
-.amd-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
-.amd-kits { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; border: 0; padding: 0; margin: 0.75rem 0; }
+.amd-modes { list-style: none; margin: 0; padding: 0; }
+.amd-mode { display: flex; flex-direction: column; gap: var(--space-2); }
+.amd-mode .frame-card-head { margin-block-end: 0; }
+.amd-mode h3 { margin: 0; font-size: var(--text-lg); }
+.amd-say { margin: 0; display: flex; gap: var(--space-2); align-items: center; }
+.amd-kits { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
 </style>

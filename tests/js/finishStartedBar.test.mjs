@@ -58,7 +58,7 @@ test('the bar rules: open until S1.5 is done or skipped, never on a setup page',
     assert.equal(quietPage('/workspace?x=1'), false);
 });
 
-test('lane F2: the notice shows in the Me space only, and Not now is kept per person on the device', () => {
+test('lane F2: the notice shows on the Me home only, and Not now is kept per person on the device', () => {
     assert.equal(NOTICE_SPACE, 'me');
     assert.equal(noticeShows(answer('not_started'), '/workspace', 'me', false), true);
     for (const space of ['household', 'organizations', 'community', 'box']) {
@@ -66,6 +66,11 @@ test('lane F2: the notice shows in the Me space only, and Not now is kept per pe
     }
     assert.equal(noticeShows(answer('not_started'), '/workspace', 'me', true), false, 'dismissed');
     assert.equal(noticeShows(answer('done'), '/workspace', 'me', false), false);
+    // The Me home only: no other page of the Me space shows it (the desk saw it on every page, 2026-12-18).
+    assert.equal(noticeShows(answer('not_started'), '/workspace/?tab=x', 'me', false), true);
+    for (const url of ['/workspace/calendar', '/settings', '/connections/services', '/messages', '/keys']) {
+        assert.equal(noticeShows(answer('not_started'), url, 'me', false), false, url);
+    }
     const kept = new Map();
     const storage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
     assert.equal(dismissed('ann', storage), false);
@@ -176,8 +181,8 @@ async function mountBar(state, url) {
     return { rootEl, app, fetches, marks };
 }
 
-test('the bar shows on an invite destination while S1.5 is open', async () => {
-    const { rootEl, app, fetches } = await mountBar('not_started', '/households/abc');
+test('the bar shows on the Me home while S1.5 is open', async () => {
+    const { rootEl, app, fetches } = await mountBar('not_started', '/workspace');
     try {
         assert.equal(fetches.length, 1);
         assert.equal(fetches[0][0], '/api/setup/steps');
@@ -190,8 +195,18 @@ test('the bar shows on an invite destination while S1.5 is open', async () => {
     }
 });
 
+test('the bar stays hidden on any page but the Me home, and asks nothing there', async () => {
+    const { rootEl, app, fetches } = await mountBar('not_started', '/households/abc');
+    try {
+        assert.equal(fetches.length, 0);
+        assert.doesNotMatch(textOf(rootEl), /setup_you_name/);
+    } finally {
+        app.unmount();
+    }
+});
+
 test('the bar stays hidden when S1.5 is done', async () => {
-    const { rootEl, app } = await mountBar('done', '/households/abc');
+    const { rootEl, app } = await mountBar('done', '/workspace');
     try {
         assert.doesNotMatch(textOf(rootEl), /setup_you_name/);
     } finally {
@@ -253,7 +268,7 @@ test('the bar memo belongs to one person: Not now closes it for that person only
     // Lane F2: a device store, so 'Not now' is kept per person on this device.
     const kept = new Map();
     globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
-    const { rootEl, app, fetches, marks, person, settle } = await mountBarFor({ ann: 'not_started', bo: 'not_started' }, '/households/abc');
+    const { rootEl, app, fetches, marks, person, settle } = await mountBarFor({ ann: 'not_started', bo: 'not_started' }, '/workspace');
     try {
         assert.match(textOf(rootEl), /setup_you_name/);
         const notNow = findAll(rootEl, (el) => el.tag === 'button' && /bar_not_now/.test(textOf(el)))[0];

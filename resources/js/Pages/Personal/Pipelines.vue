@@ -2,9 +2,11 @@
 import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 
 const { t, locale } = useI18n();
 const busy = ref(false), error = ref('');
@@ -16,7 +18,6 @@ async function load() {
         runs.value = (await wapi('/svc/executions')).data;
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
-onMounted(load);
 const graph = ref(null);
 async function showGraph(id) {
     try {
@@ -34,45 +35,67 @@ useSpoken('list', cmd => {
     if (verb === 'open' && flows.value[Number(n) - 1]) showGraph(flows.value[Number(n) - 1].id);
 });
 const when = v => v ? parseTs(v).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' }) : '';
-const name = id => flows.value.find(f => String(f.id) === String(id))?.name || id;
+// Lane R1: a run of a workflow that is gone reads in words, never as its id.
+const name = id => flows.value.find(f => String(f.id) === String(id))?.name || t('c_me.pl_gone');
+/* Lane R1: the state of a run in words, with a mark; an unknown state reads "not known", never the code. */
+const RUN_LOOK = { success: ['ok', 'check'], error: ['warn', 'alert-triangle'], crashed: ['warn', 'alert-triangle'], running: ['info', 'refresh-cw'], waiting: ['info', 'clock'], new: ['info', 'clock'], canceled: ['muted', 'x'] };
+const runLook = st => { const k = Object.prototype.hasOwnProperty.call(RUN_LOOK, st) ? st : 'unknown'; const [tone, icon] = RUN_LOOK[k] || ['muted', 'info']; return { tone, icon, word: t('c_me.pl_run_' + k) }; };
+const loaded = ref(false);
+onMounted(async () => { await load(); loaded.value = true; });
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.pl_intro') }}</template>
-        <p v-if="error" role="alert" class="field-error">{{ error }} <a href="/connections/services">{{ t('c_personal.svc_goto') }}</a></p>
-        <section v-if="flows.length" class="app-setting-card" aria-labelledby="pl-list">
-            <h2 id="pl-list">{{ t('c_personal.pl_flows') }}</h2>
-            <ul class="ws-list">
-                <li v-for="f in flows" :key="f.id">
-                    <strong>{{ f.name }}</strong>
-                    <Btn variant="secondary" @click="showGraph(f.id)">{{ t('c_personal.pl_show') }}</Btn>
-                    <span class="muted"> · {{ f.active ? t('c_personal.pl_active') : t('c_personal.pl_inactive') }} · {{ t('c_personal.pl_nodes', { n: f.nodes }) }}</span>
-                    <span v-if="f.last"> · {{ f.last.status }} {{ when(f.last.at) }}</span>
-                </li>
-            </ul>
-        </section>
-        <section v-if="runs.length" class="app-setting-card" aria-labelledby="pl-runs">
-            <h2 id="pl-runs">{{ t('c_personal.pl_runs') }}</h2>
-            <ul class="ws-list"><li v-for="r in runs" :key="r.id">{{ name(r.workflow) }} · {{ r.status }} · {{ when(r.started) }}</li></ul>
-        </section>
-        <Btn variant="secondary" class="pl-refresh" :disabled="busy" @click="load">{{ t('c_personal.svc_refresh') }}</Btn>
-        <section v-if="graph" class="app-setting-card" aria-labelledby="pg">
-            <h2 id="pg">{{ graph.name }}</h2>
+        <template #actions>
+            <Btn variant="ghost" size="sm" :disabled="busy" @click="load"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.svc_refresh') }}</Btn>
+        </template>
+        <EmptyState v-if="error" icon="alert-triangle" :title="error" :body="t('c_me.pl_error_body')">
+            <a href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_personal.svc_goto') }}</a>
+        </EmptyState>
+        <EmptyState v-else-if="loaded && !flows.length" icon="list-checks" :title="t('c_me.pl_none')" :body="t('c_me.pl_none_body')">
+            <a href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_personal.svc_goto') }}</a>
+        </EmptyState>
+        <div v-if="flows.length || runs.length" class="frame-grid">
+            <section v-if="flows.length" class="frame-card" aria-labelledby="pl-list">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="list-checks" size="sm" /></span><h2 id="pl-list">{{ t('c_personal.pl_flows') }}</h2></div>
+                <ul class="frame-list">
+                    <li v-for="f in flows" :key="f.id" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ f.name }}</span>
+                            <span class="frame-row-s">{{ t('c_personal.pl_nodes', { n: f.nodes }) }}<template v-if="f.last"> · {{ runLook(f.last.status).word }} {{ when(f.last.at) }}</template></span>
+                        </span>
+                        <span class="frame-row-end">
+                            <span class="frame-chip" :class="f.active ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="f.active ? 'check' : 'minus'" size="sm" />{{ f.active ? t('c_personal.pl_active') : t('c_personal.pl_inactive') }}</span>
+                            <Btn variant="secondary" size="sm" @click="showGraph(f.id)">{{ t('c_personal.pl_show') }}</Btn>
+                        </span>
+                    </li>
+                </ul>
+            </section>
+            <section v-if="runs.length" class="frame-card" aria-labelledby="pl-runs">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="clock" size="sm" /></span><h2 id="pl-runs">{{ t('c_personal.pl_runs') }}</h2></div>
+                <ul class="frame-list">
+                    <li v-for="r in runs" :key="r.id" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ name(r.workflow) }}</span><span class="frame-row-s">{{ when(r.started) }}</span></span>
+                        <span class="frame-chip" :class="'frame-chip--' + runLook(r.status).tone"><Icon :name="runLook(r.status).icon" size="sm" />{{ runLook(r.status).word }}</span>
+                    </li>
+                </ul>
+            </section>
+        </div>
+        <section v-if="graph" class="frame-card" aria-labelledby="pg">
+            <div class="frame-card-head"><h2 id="pg">{{ graph.name }}</h2></div>
             <svg :viewBox="graph.box" class="pg" role="img" :aria-label="graph.name">
                 <line v-for="(l, k) in graph.links" :key="k" :x1="l.x1" :y1="l.y1" :x2="l.x2" :y2="l.y2" stroke="currentColor" stroke-width="2" />
                 <g v-for="n in graph.nodes" :key="n.name" :opacity="n.off ? 0.45 : 1">
-                    <rect :x="n.x" :y="n.y" width="170" height="60" rx="10" fill="none" stroke="currentColor" stroke-width="2" />
+                    <rect :x="n.x" :y="n.y" width="170" height="60" rx="10" fill="none" stroke="currentColor" stroke-width="2" :stroke-dasharray="n.off ? '6 4' : null" />
                     <text :x="n.x + 85" :y="n.y + 26" text-anchor="middle" fill="currentColor" font-size="14">{{ n.name.slice(0, 22) }}</text>
                     <text :x="n.x + 85" :y="n.y + 46" text-anchor="middle" fill="currentColor" font-size="12" opacity="0.7">{{ n.kind }}</text>
                 </g>
             </svg>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>
-.pg { width: 100%; height: auto; max-height: 60vh; }
-/* This button sits between two cards, so it sets its own tap height. */
-.pl-refresh { min-block-size: var(--target-min); justify-self: start; }
+.pg { inline-size: 100%; block-size: auto; max-block-size: 60vh; color: var(--gov-fg); }
 </style>

@@ -8,7 +8,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useDraft } from '@/composables/useDraft';
@@ -199,7 +199,7 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
 </script>
 
 <template>
-    <SettingsShell current="posts" :title="t('c_personal.cpo_title')">
+    <MePage settings :title="t('c_personal.cpo_title')">
         <template #intro>{{ t('c_personal.cpo_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -340,5 +340,5 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
         </section>
 
         <LinkedPosts :circles="circles" />
-    </SettingsShell>
+    </MePage>
 </template>

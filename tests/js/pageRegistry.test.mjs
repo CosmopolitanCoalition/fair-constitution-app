@@ -319,7 +319,7 @@ test('each menu is made from the rows', () => {
 test('the menu list files hold no address of their own', () => {
     // A quoted string that starts with a slash and a letter is an address.
     const address = /['"`]\/[a-z]/;
-    for (const rel of ['resources/js/Components/Node/nodeNavigation.js', 'resources/js/Components/Operator/hostNavigation.js', 'resources/js/Components/Settings/SettingsNav.vue']) {
+    for (const rel of ['resources/js/Components/Node/nodeNavigation.js', 'resources/js/Components/Operator/hostNavigation.js']) {
         const source = read(rel);
         assert.doesNotMatch(source, address, rel + ' holds an address');
         assert.match(source, /registry\/surfaces\.js/, rel + ' does not read the registry');

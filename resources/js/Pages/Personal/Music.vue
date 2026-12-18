@@ -11,7 +11,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -104,7 +104,7 @@ onBeforeUnmount(() => clearInterval(timer));
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.mus_title')">
+    <MePage :title="t('c_personal.mus_title')">
         <template #intro>{{ t('c_personal.mus_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
@@ -251,7 +251,7 @@ onBeforeUnmount(() => clearInterval(timer));
                 <li v-for="n in 5" :key="n">{{ t(`c_personal.mus_voice_${n}`) }}</li>
             </ul>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>
