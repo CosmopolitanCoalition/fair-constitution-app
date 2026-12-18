@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>A guided tour of the box</title>
+<style>
+:root {
+  --cc-purple-100: #ead6ea; --cc-purple-500: #7a447a; --cc-purple-600: #643264; --cc-purple-700: #532953; --cc-purple-800: #401f40;
+  --cc-gold-300: #e4ba56; --cc-gold-400: #dcab43; --cc-gold-500: #d69d36; --cc-gold-600: #b9842a; --cc-gold-700: #946622; --cc-gold-800: #785020;
+  --cc-gray-200: oklch(.928 .006 264.53); --cc-gray-300: oklch(.872 .010 258.34); --cc-gray-400: oklch(.707 .022 261.33);
+  --cc-gray-500: oklch(.551 .027 264.36); --cc-gray-700: oklch(.373 .034 259.73); --cc-gray-800: oklch(.278 .033 256.85);
+  --cc-gray-900: oklch(.210 .034 264.67); --cc-gray-950: oklch(.130 .028 261.69);
+  --cc-blue-400: oklch(.707 .165 254.62); --cc-blue-700: oklch(.488 .243 264.38);
+  --gov-bg: var(--cc-gray-950); --gov-surface: var(--cc-gray-900); --gov-surface-2: var(--cc-gray-950);
+  --gov-border: var(--cc-gray-800); --gov-border-strong: var(--cc-gray-700);
+  --gov-fg: #ffffff; --gov-fg-strong: var(--cc-gray-200);
+  --gov-fg-muted: color-mix(in oklch, var(--cc-gray-400) 85%, var(--cc-gray-300));
+  --gov-fg-subtle: color-mix(in oklch, var(--cc-gray-400) 80%, var(--cc-gray-500));
+  --gov-primary: var(--cc-purple-600); --gov-primary-hover: var(--cc-purple-500); --gov-primary-fg: #ffffff;
+  --gov-focus: var(--cc-gold-400); --gov-link: var(--cc-gold-300); --gov-gold-fg: var(--cc-gold-300); --gov-gold-line: var(--cc-gold-600);
+  --status-success: #3fb27f; --status-success-fg: #d7f5e7;
+  --status-warning: #e0a52e; --status-warning-fg: #fbeccb;
+  --status-info: var(--cc-blue-400); --status-info-fg: #d8e8ff;
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
+  --radius-sm: .25rem; --radius-md: .375rem; --radius-lg: .5rem; --radius-xl: .75rem;
+  --target-min: 2.75rem;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --gov-bg: oklch(.968 .007 325); --gov-surface: oklch(.993 .003 325); --gov-surface-2: oklch(.978 .006 325);
+    --gov-border: oklch(.875 .014 325); --gov-border-strong: oklch(.62 .025 325);
+    --gov-fg: oklch(.19 .035 325); --gov-fg-strong: oklch(.29 .035 325);
+    --gov-fg-muted: oklch(.40 .03 325); --gov-fg-subtle: oklch(.49 .028 325);
+    --gov-primary-hover: var(--cc-purple-700); --gov-focus: var(--cc-gold-700);
+    --gov-link: var(--cc-gold-800); --gov-gold-fg: var(--cc-gold-800); --gov-gold-line: var(--cc-gold-600);
+    --status-success: #17744c; --status-success-fg: #0c4a30;
+    --status-warning: #8a5a00; --status-warning-fg: #5a3a00;
+    --status-info: var(--cc-blue-700); --status-info-fg: #173a85;
+    color-scheme: light;
+  }
+}
+
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+@media (min-width: 1800px) { html { font-size: 140%; } }
+@media (min-width: 2600px) { html { font-size: 190%; } }
+body { margin: 0; background: var(--gov-bg); color: var(--gov-fg-muted); font-family: var(--font-sans); line-height: 1.55; }
+a { color: var(--gov-link); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+.wrap { max-width: 72rem; margin: 0 auto; padding: 1rem; }
+header.top { border-bottom: 2px solid var(--gov-gold-line); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; color: var(--gov-gold-fg); margin: 0; }
+h1 { font-family: var(--font-display); font-weight: 400; color: var(--gov-fg); font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: .25rem 0 .75rem; }
+h2 { font-family: var(--font-display); font-weight: 400; color: var(--gov-fg); font-size: clamp(1.6rem, 4.5vw, 2.25rem); margin: 0; }
+h3 { color: var(--gov-fg-strong); font-size: 1.15rem; margin: 1.75rem 0 .75rem; padding-bottom: .25rem; border-bottom: 1px solid var(--gov-border); }
+h4 { color: var(--gov-fg); font-size: 1.05rem; margin: 0 0 .25rem; }
+.opening { background: var(--gov-surface); border: 1px solid var(--gov-border); border-radius: var(--radius-xl); padding: 1rem 1.25rem; }
+.opening h2 { font-size: 1.5rem; margin-bottom: .5rem; }
+.opening p { margin: .35rem 0; color: var(--gov-fg-strong); }
+nav.toc { margin: 1.5rem 0; }
+nav.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+nav.toc a { display: flex; justify-content: space-between; align-items: center; gap: .5rem; min-height: var(--target-min); padding: .5rem .85rem; border: 1px solid var(--gov-border-strong); border-radius: var(--radius-lg); background: var(--gov-surface); color: var(--gov-fg); text-decoration: none; font-weight: 600; }
+nav.toc a:hover { border-color: var(--gov-gold-line); }
+nav.toc .count { color: var(--gov-fg-subtle); font-weight: 400; font-size: .9rem; }
+nav.toc .groups { display: none; }
+.tools { position: sticky; top: 0; z-index: 5; background: var(--gov-bg); padding: .75rem 0; border-bottom: 1px solid var(--gov-border); display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.tools label { color: var(--gov-fg-strong); font-weight: 600; }
+.tools input { flex: 1 1 16rem; min-height: var(--target-min); font: inherit; color: var(--gov-fg); background: var(--gov-surface-2); border: 1px solid var(--gov-border-strong); border-radius: var(--radius-md); padding: .4rem .75rem; }
+#match { color: var(--gov-fg-subtle); font-size: .95rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: .95rem; }
+section.chapter { margin-top: 2.5rem; scroll-margin-top: 5rem; }
+.chapter-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; border-bottom: 2px solid var(--gov-gold-line); padding-bottom: .5rem; }
+.chapter-intro p { margin: .5rem 0; color: var(--gov-fg-strong); }
+button.read { min-height: var(--target-min); font: inherit; font-weight: 600; color: var(--gov-primary-fg); background: var(--gov-primary); border: 0; border-radius: var(--radius-md); padding: .4rem 1rem; cursor: pointer; }
+button.read:hover { background: var(--gov-primary-hover); }
+button.read[aria-pressed="true"] { outline: 2px solid var(--gov-gold-line); }
+ol.screens { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; grid-template-columns: 1fr; }
+@media (min-width: 46rem) { ol.screens { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 110rem) { ol.screens { grid-template-columns: 1fr 1fr 1fr; } }
+li.screen { background: var(--gov-surface); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); padding: .85rem 1rem; display: flex; flex-direction: column; gap: .3rem; break-inside: avoid; }
+li.screen p { margin: 0; }
+.job { color: var(--gov-fg-strong); }
+.meta { font-size: .92rem; }
+.meta b { color: var(--gov-fg-strong); font-weight: 600; }
+.addr a { font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+.badge { align-self: flex-start; display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; font-weight: 600; padding: .15rem .55rem; border-radius: var(--radius-sm); border: 1px solid currentColor; }
+.badge::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: currentColor; }
+.badge.works { color: var(--status-success); }
+.badge.connect { color: var(--status-info); }
+.badge.connect::before { border-radius: 0; }
+.badge.partly { color: var(--status-warning); }
+.badge.partly::before { border-radius: 0; transform: rotate(45deg); }
+[hidden] { display: none !important; }
+footer { margin: 3rem 0 1rem; color: var(--gov-fg-subtle); font-size: .9rem; border-top: 1px solid var(--gov-border); padding-top: 1rem; }
+@media print {
+  :root { --gov-bg: #fff; --gov-surface: #fff; --gov-surface-2: #fff; --gov-border: #bbb; --gov-border-strong: #888;
+          --gov-fg: #111; --gov-fg-strong: #222; --gov-fg-muted: #333; --gov-fg-subtle: #555; --gov-link: #401f40; --gov-gold-fg: #785020; --gov-gold-line: #946622;
+          --status-success: #17744c; --status-info: #173a85; --status-warning: #8a5a00; color-scheme: light; }
+  html { font-size: 11pt; }
+  body { background: #fff; }
+  .tools, button.read, #match { display: none !important; }
+  .wrap { max-width: none; padding: 0; }
+  nav.toc { break-after: page; }
+  nav.toc ol { display: block; }
+  nav.toc li { margin: 0 0 .6rem; }
+  nav.toc a { display: block; border: 0; padding: 0; min-height: 0; background: none; color: #111; }
+  nav.toc .groups { display: block; font-weight: 400; color: #333; padding-left: 1.25rem; font-size: .95em; }
+  section.chapter { break-before: page; margin-top: 0; }
+  ol.screens { grid-template-columns: 1fr 1fr; gap: .4rem; }
+  li.screen { padding: .45rem .6rem; }
+  [hidden] { display: revert !important; }
+  .addr a::after { content: ""; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><p class="eyebrow">Guided tour</p><h1>A tour of the box, as it is today</h1>
+<section class="opening" aria-labelledby="what"><h2 id="what">What this is</h2>
+<p>This is a home program that runs on a small computer in your home, called a box.</p>
+<p>It keeps your own things in one place: your calendar, tasks, notes, music, messages and the assistant you talk to.</p>
+<p>It helps a household share what the people in it choose to share, and it helps a group run an organization.</p>
+<p>It also holds the tools of a community: where you live, elections, a chamber that makes laws, the people who carry them out, and the courts.</p>
+<p>Your things stay on your box unless you choose to connect an outside account or link to another box.</p>
+</section>
+<ul class="legend" aria-label="What the marks mean"><li><span class="badge works">Works</span></li><li><span class="badge connect">Works after you connect an account</span></li><li><span class="badge partly">Partly built</span></li></ul>
+<p>Each address below opens the real screen when this page is served by a box. An address with … needs one thing chosen first, so the link opens the list you choose it from.</p>
+</header>
+<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">Contents</h2><ol>
+<li><a href="#me"><span>Me</span><span class="count">59 screens</span></a><span class="groups">Your day, Your assistant, Talk and write, Media and projects, Your account and sign-in, Your privacy and profile</span></li>
+<li><a href="#household"><span>Household</span><span class="count">16 screens</span></a><span class="groups">The household, Screens in the home, Sound and voice in the home</span></li>
+<li><a href="#orgs"><span>Organizations</span><span class="count">21 screens</span></a><span class="groups">Start and run an organization, Work and trade, Teach</span></li>
+<li><a href="#community"><span>Community</span><span class="count">66 screens</span></a><span class="groups">Everyone, Resident, Voter, Candidate, Election board, Member of the chamber, Speaker, Executive, Judge, advocate and juror</span></li>
+<li><a href="#box"><span>This box</span><span class="count">34 screens</span></a><span class="groups">Care of the box, The assistant on this box, Reach and names, Linked boxes and copies, Owner&#x27;s console</span></li>
+</ol></nav>
+<div class="tools" role="search"><label for="q">Find a screen</label><input id="q" type="search" autocomplete="off" placeholder="For example: calendar, vote, backup"><span id="match" aria-live="polite"></span></div>
+<section class="chapter" id="me" aria-labelledby="me-h">
+<div class="chapter-head"><h2 id="me-h">Me</h2><button type="button" class="read" aria-pressed="false" aria-controls="me">Read aloud</button></div>
+<div class="chapter-intro"><p>This is your own space. Nobody else sees it unless you share a thing.</p><p>You plan your day, talk with your assistant, keep your contacts and play your media.</p><p>You also choose how you sign in and which outside accounts the box may use for you.</p></div>
+<div class="group"><h3>Your day</h3><ol class="screens">
+<li class="screen"><h4>Home</h4><p class="job">Shows today: your events, open tasks, unread mail, open questions, and tiles to your tools.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace">/workspace</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Calendar</h4><p class="job">Read and add events. You can choose a household calendar too.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/calendar">/workspace/calendar</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Tasks</h4><p class="job">Add tasks to lists and tick them off when done.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/tasks">/workspace/tasks</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Notes</h4><p class="job">Write notes and choose to share one with your household.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/notes">/workspace/notes</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Contacts</h4><p class="job">Read and change the people you know.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/contacts">/workspace/contacts</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Timers and alarms</h4><p class="job">Set timers and alarms.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/timers">/workspace/timers</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Labels and projects</h4><p class="job">Group your things under labels and projects.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/labels">/labels</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Routines</h4><p class="job">Make a list of steps that the box does for you on a signal or at a time.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/routines">/workspace/routines</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Outside workflows</h4><p class="job">Read the workflows of your outside workflow program and their runs.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/pipelines">/workspace/pipelines</a></p><span class="badge connect">Works after you connect an account</span></li>
+<li class="screen"><h4>Routine editor</h4><p class="job">Draw the steps of a routine as boxes and lines.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/routines/editor">/workspace/routines/editor</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Your assistant</h3><ol class="screens">
+<li class="screen"><h4>Talk with your assistant</h4><p class="job">Type to your assistant, read its answers and the choices it asks you to make.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/jarvis">/workspace/jarvis</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Voice</h4><p class="job">Turn the spoken assistant on or off and read what it heard lately.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/voice">/workspace/voice</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Questions from your assistant</h4><p class="job">Answer the open questions your assistant has for you.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/questions">/workspace/questions</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>What your assistant remembers</h4><p class="job">Read and remove what your assistant keeps about you.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/memory">/settings/memory</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>What your assistant watches</h4><p class="job">Choose the things your assistant keeps an eye on for you.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/watches">/settings/watches</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>What your assistant may do</h4><p class="job">Turn each thing the assistant can do on or off.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/tools">/settings/tools</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Assistant voices</h4><p class="job">Choose the voice and spoken name of your assistant.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/assistant-voices">/settings/assistant-voices</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Your voice print</h4><p class="job">Record your voice so the assistant knows it is you.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/voice-print">/settings/voice-print</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Which AI service the assistant uses</h4><p class="job">Put the AI services in order and share a key with people you choose.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/assistant-keys">/assistant-keys</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Talk and write</h3><ol class="screens">
+<li class="screen"><h4>Messages</h4><p class="job">Send messages and make calls to people on linked boxes.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/messages">/messages</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Mail</h4><p class="job">Read your mail and approve replies the assistant drafted.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/inbox">/workspace/inbox</a></p><span class="badge connect">Works after you connect an account</span></li>
+<li class="screen"><h4>Texts</h4><p class="job">Read and send phone text messages.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/texts">/workspace/texts</a></p><span class="badge connect">Works after you connect an account</span></li>
+<li class="screen"><h4>Phone</h4><p class="job">Make and take phone calls from the screen.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/phone">/workspace/phone</a></p><span class="badge connect">Works after you connect an account</span></li>
+<li class="screen"><h4>Call answering</h4><p class="job">Tell the box how to answer calls when you are away.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/receptionist">/workspace/receptionist</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>People outside</h4><p class="job">Read mail and phone threads with people who do not use a box.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/outside">/outside</a></p><span class="badge connect">Works after you connect an account</span></li>
+<li class="screen"><h4>Posts</h4><p class="job">Post to the people and circles you choose.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/posts">/posts</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Posts to outside accounts</h4><p class="job">Queue posts for your social media accounts.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/posts">/workspace/posts</a></p><span class="badge connect">Works after you connect an account</span></li>
+<li class="screen"><h4>Long posts</h4><p class="job">Write long posts and see who follows them.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/articles">/settings/articles</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Shared from your phone</h4><p class="job">See what your phone sent to the box.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/share-in">/share-in</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Media and projects</h3><ol class="screens">
+<li class="screen"><h4>Media</h4><p class="job">Browse and play the films and shows kept on the box.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/media">/workspace/media</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Media details</h4><p class="job">Fix titles and pictures of your media.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/media/details">/workspace/media/details</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Music</h4><p class="job">Play your music, make playlists and a queue.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/music">/workspace/music</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Videos</h4><p class="job">Watch the videos kept on this box.</p><p class="meta"><b>Who uses it:</b> Anybody signed in</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/videos">/videos</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Workouts</h4><p class="job">Keep workout programs and record sessions.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/workouts">/workspace/workouts</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Workout mode</h4><p class="job">Follow a workout on the TV or the phone.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/workouts/live">/workspace/workouts/live</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Content projects</h4><p class="job">Plan videos, cut them, translate them and make slide shows.</p><p class="meta"><b>Who uses it:</b> You, or an organization</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/content">/workspace/content</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Screen pictures</h4><p class="job">Keep pictures of your screen.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/screen-pictures">/workspace/screen-pictures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Your website</h4><p class="job">Make a small website that the box serves.</p><p class="meta"><b>Who uses it:</b> You, a household or an organization</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/sites">/settings/sites</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Your wallet</h4><p class="job">See your own money in the community. Only you see it.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy/wallet">/economy/wallet</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Your account and sign-in</h3><ol class="screens">
+<li class="screen"><h4>Settings</h4><p class="job">The start page of all settings, with the state of each.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings">/settings</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Sign-in safety</h4><p class="job">Add a second sign-in step, passkeys and a screen PIN, and close old sign-ins.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/connections/security">/connections/security</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Outside accounts</h4><p class="job">Connect your outside accounts, for example Microsoft, Google or Home Assistant.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/connections/services">/connections/services</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Guided setup of one account</h4><p class="job">Follow the steps to connect one outside account.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <span>/connections/services/…/setup</span>, opened from <a href="https://demo.worldofstatecraft.org/connections/services">/connections/services</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Saved keys and passwords</h4><p class="job">Keep the keys and passwords of outside services, and choose who may use each.</p><p class="meta"><b>Who uses it:</b> You, or an organization you act for</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/connections">/connections</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Where your keys are kept</h4><p class="job">See which of your boxes hold a copy of your keys.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/connections/homes">/connections/homes</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Payments</h4><p class="job">Add your payment handles and accounts, and make pay buttons.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/connections/payments">/connections/payments</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Phone calendar sync</h4><p class="job">Make a password that lets your phone read your calendar.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/calendar-sync">/settings/calendar-sync</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Mail on this box</h4><p class="job">Set up a mail address on this box.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/mail">/settings/mail</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Notifications</h4><p class="job">Choose which alerts come to which device.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/notifications">/settings/notifications</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Quiet hours</h4><p class="job">Set quiet hours, summaries and the way alerts reach you.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/notifier">/settings/notifier</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Your privacy and profile</h3><ol class="screens">
+<li class="screen"><h4>Who sees what</h4><p class="job">Choose who sees each part of your profile.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/audience">/settings/audience</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Profile card</h4><p class="job">Make the card that others see, with your links.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/profile-card">/settings/profile-card</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Your relationships</h4><p class="job">Name how you are tied to other people.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/relationships">/settings/relationships</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Locked area</h4><p class="job">Keep some things behind a PIN.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/locked-area">/settings/locked-area</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>What you share</h4><p class="job">See what you agreed to share with others, and stop it.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/sharing">/settings/sharing</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Your data</h4><p class="job">Take a copy of all your data, or close your account.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/my-data">/settings/my-data</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Your point on the map</h4><p class="job">Set your point on the map and the map background.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/map">/settings/map</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Addresses and domains</h4><p class="job">Give yourself, your household or your organization an address of its own.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/domains">/settings/domains</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>App permissions</h4><p class="job">See what this device lets the app do.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/system/app">/system/app</a></p><span class="badge works">Works</span></li>
+</ol></div>
+</section>
+<section class="chapter" id="household" aria-labelledby="household-h">
+<div class="chapter-head"><h2 id="household-h">Household</h2><button type="button" class="read" aria-pressed="false" aria-controls="household">Read aloud</button></div>
+<div class="chapter-intro"><p>A household is the people you live with or are close to.</p><p>Here you invite members, set the house rules and share calendars, notes and files.</p><p>You also set up the rooms of the home and the screens, speakers and microphones in them.</p></div>
+<div class="group"><h3>The household</h3><ol class="screens">
+<li class="screen"><h4>Your household</h4><p class="job">Invite members, give roles, set rules, share files and add the rooms of the home.</p><p class="meta"><b>Who uses it:</b> Household members; the head changes rules</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/household">/household</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Household meetings</h4><p class="job">Make motions, hold meetings and settle disputes in the household.</p><p class="meta"><b>Who uses it:</b> Household members</p><p class="meta addr"><b>Address:</b> <span>/household/…/proceedings</span>, opened from <a href="https://demo.worldofstatecraft.org/household">/household</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Who may join</h4><p class="job">Choose how a new member joins you, your household or your organization.</p><p class="meta"><b>Who uses it:</b> You, the household head</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/join-approval">/settings/join-approval</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Shared folders</h4><p class="job">Share folders of files in the home.</p><p class="meta"><b>Who uses it:</b> Household members</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/folders">/settings/folders</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Screens in the home</h3><ol class="screens">
+<li class="screen"><h4>Pair a screen</h4><p class="job">A new screen shows a short code. You type the code on another screen to add it.</p><p class="meta"><b>Who uses it:</b> A new screen</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/pair">/pair</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Apps and devices</h4><p class="job">Install the app on a phone, add a screen by its code, and name the room it is in.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/interfaces">/settings/interfaces</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Who is using this screen</h4><p class="job">Pick your name on a shared screen and unlock with your PIN or passkey.</p><p class="meta"><b>Who uses it:</b> Household members</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/display">/display</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Shared screen home</h4><p class="job">The home page of a shared screen, with your groups of tabs.</p><p class="meta"><b>Who uses it:</b> Household members</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/display/home">/display/home</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Guest mode</h4><p class="job">Lets a guest use a shared screen without your things.</p><p class="meta"><b>Who uses it:</b> Guests</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/display/guest">/display/guest</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Screen layouts</h4><p class="job">Choose the tiles a screen shows.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/display/screens">/display/screens</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Screen box settings</h4><p class="job">Touch settings, USB drives and Bluetooth of the box behind a screen.</p><p class="meta"><b>Who uses it:</b> Household members</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/display/box">/display/box</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Car screen</h4><p class="job">A simple screen for the car: assistant, calls, texts and media.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/car">/car</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Sound and voice in the home</h3><ol class="screens">
+<li class="screen"><h4>Sound</h4><p class="job">Choose where sound plays: this screen or a speaker.</p><p class="meta"><b>Who uses it:</b> You, household members</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/sound">/settings/sound</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Assistant sounds</h4><p class="job">Choose the sounds that confirm what the assistant heard, per person and per room.</p><p class="meta"><b>Who uses it:</b> You, household members</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/voice-sounds">/settings/voice-sounds</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Assistant modes</h4><p class="job">Choose how the assistant acts, and the usual mode of each room.</p><p class="meta"><b>Who uses it:</b> You, household members</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/assistant-modes">/settings/assistant-modes</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Home and TV</h4><p class="job">Control lights, the TV, heating and speakers.</p><p class="meta"><b>Who uses it:</b> You, household members</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/workspace/devices">/workspace/devices</a></p><span class="badge connect">Works after you connect an account</span></li>
+</ol></div>
+</section>
+<section class="chapter" id="orgs" aria-labelledby="orgs-h">
+<div class="chapter-head"><h2 id="orgs-h">Organizations</h2><button type="button" class="read" aria-pressed="false" aria-controls="orgs">Read aloud</button></div>
+<div class="chapter-intro"><p>An organization is a group that works together: a business, a club, a party, a co-operative or a common good company.</p><p>Here you start one, join one, elect its board and keep its money and papers.</p><p>Work and trade are here too: jobs, the market and agreements.</p></div>
+<div class="group"><h3>Start and run an organization</h3><ol class="screens">
+<li class="screen"><h4>All organizations</h4><p class="job">Find organizations and start a new one.</p><p class="meta"><b>Who uses it:</b> Anybody signed in</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/organizations">/organizations</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Your organizations</h4><p class="job">The organizations you belong to.</p><p class="meta"><b>Who uses it:</b> Members</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/organizations/mine">/organizations/mine</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Organization home</h4><p class="job">Members, the board, owners, money, documents, connected accounts and who may use them.</p><p class="meta"><b>Who uses it:</b> Members read; the agent and officers act</p><p class="meta addr"><b>Address:</b> <span>/organizations/…</span>, opened from <a href="https://demo.worldofstatecraft.org/organizations/mine">/organizations/mine</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Board elections</h4><p class="job">Elect the board and its chair.</p><p class="meta"><b>Who uses it:</b> The agent and board members</p><p class="meta addr"><b>Address:</b> <span>/organizations/…/board-elections</span>, opened from <a href="https://demo.worldofstatecraft.org/organizations/mine">/organizations/mine</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Organization money</h4><p class="job">Set dues, issue shares and read the books.</p><p class="meta"><b>Who uses it:</b> The agent, the board and staff given the task</p><p class="meta addr"><b>Address:</b> <span>/organizations/…/economy</span>, opened from <a href="https://demo.worldofstatecraft.org/organizations/mine">/organizations/mine</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Organization meetings</h4><p class="job">Make motions, hold meetings and settle disputes.</p><p class="meta"><b>Who uses it:</b> Members</p><p class="meta addr"><b>Address:</b> <span>/organizations/…/proceedings</span>, opened from <a href="https://demo.worldofstatecraft.org/organizations/mine">/organizations/mine</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Common good company</h4><p class="job">Keep the public list of what the company makes free for all, and its governors.</p><p class="meta"><b>Who uses it:</b> Read by anybody; the agent and board act</p><p class="meta addr"><b>Address:</b> <span>/organizations/…/cgc</span>, opened from <a href="https://demo.worldofstatecraft.org/organizations">/organizations</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Worker seats on the board</h4><p class="job">Shows how many board seats the workers elect for the number of workers.</p><p class="meta"><b>Who uses it:</b> Anybody</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/organizations/co-determination">/organizations/co-determination</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Sell, change or convert</h4><p class="job">Pass ownership on, change the structure, or turn the organization into a common good company.</p><p class="meta"><b>Who uses it:</b> Owners and the agent</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/organizations/transfers-conversions">/organizations/transfers-conversions</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Work and trade</h3><ol class="screens">
+<li class="screen"><h4>Work and trade</h4><p class="job">The start page of jobs, the market and agreements.</p><p class="meta"><b>Who uses it:</b> Anybody signed in</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy">/economy</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Jobs</h4><p class="job">Read job offers, apply, and hire for an organization you act for.</p><p class="meta"><b>Who uses it:</b> People looking for work; agents who hire</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy/work">/economy/work</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>One job offer</h4><p class="job">Read one job offer and answer it.</p><p class="meta"><b>Who uses it:</b> People looking for work</p><p class="meta addr"><b>Address:</b> <span>/economy/requests/…</span>, opened from <a href="https://demo.worldofstatecraft.org/economy/work">/economy/work</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Market</h4><p class="job">Offer goods and services and buy them.</p><p class="meta"><b>Who uses it:</b> Sellers and buyers</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy/market">/economy/market</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>One market offer</h4><p class="job">Read one offer and buy it.</p><p class="meta"><b>Who uses it:</b> Buyers</p><p class="meta addr"><b>Address:</b> <span>/economy/market/…</span>, opened from <a href="https://demo.worldofstatecraft.org/economy/market">/economy/market</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Agreements</h4><p class="job">Work and sale agreements with organizations and with people.</p><p class="meta"><b>Who uses it:</b> The people in the agreement</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy/agreements">/economy/agreements</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Agreements between people</h4><p class="job">Agreements between two or more people.</p><p class="meta"><b>Who uses it:</b> The people in the agreement</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy/resident-agreements">/economy/resident-agreements</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Share trades</h4><p class="job">Sell and buy shares between holders. The list of open offers is not built.</p><p class="meta"><b>Who uses it:</b> Share holders</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy/exchange">/economy/exchange</a></p><span class="badge partly">Partly built</span></li>
+<li class="screen"><h4>Shared funds</h4><p class="job">Keep money together with co-owners.</p><p class="meta"><b>Who uses it:</b> Co-owners</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy/joint-ledgers">/economy/joint-ledgers</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Payments to linked boxes</h4><p class="job">Pay an account on a linked box by its address.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy/linked">/economy/linked</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Teach</h3><ol class="screens">
+<li class="screen"><h4>Training material</h4><p class="job">Write and publish lessons for others.</p><p class="meta"><b>Who uses it:</b> The agent of the group that writes them</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/learn/manage">/learn/manage</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Video library manager</h4><p class="job">Upload videos and place them in lessons.</p><p class="meta"><b>Who uses it:</b> The owner of this box</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/videos/manage">/videos/manage</a></p><span class="badge works">Works</span></li>
+</ol></div>
+</section>
+<section class="chapter" id="community" aria-labelledby="community-h">
+<div class="chapter-head"><h2 id="community-h">Community</h2><button type="button" class="read" aria-pressed="false" aria-controls="community">Read aloud</button></div>
+<div class="chapter-intro"><p>A community is the chain of places you live in, from your neighborhood to the planet.</p><p>Every resident has the same right to vote and to stand for office.</p><p>You can read every page. What you can do on a page depends on your role.</p><p>The screens below are grouped by role, in the order a person meets them.</p></div>
+<div class="group"><h3>Everyone</h3><ol class="screens">
+<li class="screen"><h4>Today</h4><p class="job">What is live in your places: your elections, open petitions and new records.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/civic">/civic</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Roles in a community</h4><p class="job">Learn which roles exist and how to get one.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/explore">/explore</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Guided paths</h4><p class="job">Follow a guided path through a community task.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/journeys">/journeys</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Your profile</h4><p class="job">Your roles, the offices you held and your history.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/civic/record">/civic/record</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Confirm who you are</h4><p class="job">Confirm your identity.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/civic/identity">/civic/identity</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Places</h4><p class="job">Find a place, from your street to the planet.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/jurisdictions">/jurisdictions</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>A place</h4><p class="job">The home page of one place, with links to its chamber, elections, courts and more.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <span>/jurisdictions/…</span>, opened from <a href="https://demo.worldofstatecraft.org/jurisdictions">/jurisdictions</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Map of a place</h4><p class="job">The borders of a place on a map.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <span>/jurisdictions/…/map</span>, opened from <a href="https://demo.worldofstatecraft.org/jurisdictions">/jurisdictions</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Chambers and districts</h4><p class="job">The list of chambers and the maps of their voting districts.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>The square</h4><p class="job">Read and post in the public talk of your places.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/civic/square">/civic/square</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Halls</h4><p class="job">Read and post in the talk about how places are run.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/civic/halls">/civic/halls</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Live rooms</h4><p class="job">Find and join the live rooms of chambers, courts and committees.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/rooms">/rooms</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Private rooms</h4><p class="job">Private rooms and messages with people you choose.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/civic/rooms">/civic/rooms</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Watch a broadcast</h4><p class="job">Watch a live broadcast.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <span>/live/…</span>, opened from <a href="https://demo.worldofstatecraft.org/rooms">/rooms</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Public records</h4><p class="job">Read every public act of the community.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/system/public-records">/system/public-records</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>The record chain</h4><p class="job">Check that no public record was changed later.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/system/audit-chain">/system/audit-chain</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Amendments</h4><p class="job">Read the changes to the rules of the community.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/system/amendments">/system/amendments</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Clocks</h4><p class="job">Read the deadlines the rules set, for example the time between meetings.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/system/clocks">/system/clocks</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Terms of office</h4><p class="job">Read when each term of office starts and ends.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/system/term-sync">/system/term-sync</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Open questions about the rules</h4><p class="job">Read the questions about the rules that are not settled.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/system/constitutional-questions">/system/constitutional-questions</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Community money</h4><p class="job">The money of the community and the rules that move it.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy/units">/economy/units</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Stipend</h4><p class="job">The same small payment every resident gets.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy/stipend">/economy/stipend</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Give and find help</h4><p class="job">Ask for help, offer your time or skills, and agree on the help someone needs.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy/help">/economy/help</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Public accounts</h4><p class="job">The public accounts, budgets and income of a place.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/economy/treasury">/economy/treasury</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Learn</h4><p class="job">Lessons on how everything here works.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/learn">/learn</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Resident</h3><ol class="screens">
+<li class="screen"><h4>Where you live</h4><p class="job">Say where you live and confirm it. This gives you the vote.</p><p class="meta"><b>Who uses it:</b> Residents</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/civic/residency">/civic/residency</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Move</h4><p class="job">Move your home to a new place.</p><p class="meta"><b>Who uses it:</b> Residents</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/civic/relocation">/civic/relocation</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Petitions</h4><p class="job">Start, sign and follow petitions.</p><p class="meta"><b>Who uses it:</b> Residents</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/civic/petitions">/civic/petitions</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Public finance of a place</h4><p class="job">File a return, apply to a program, lend, and read the money movements.</p><p class="meta"><b>Who uses it:</b> Residents</p><p class="meta addr"><b>Address:</b> <span>/public-finance/…</span>, opened from <a href="https://demo.worldofstatecraft.org/jurisdictions">/jurisdictions</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Powers of a place</h4><p class="job">Read what a place may decide.</p><p class="meta"><b>Who uses it:</b> Residents</p><p class="meta addr"><b>Address:</b> <span>/jurisdictions/…/powers</span>, opened from <a href="https://demo.worldofstatecraft.org/jurisdictions">/jurisdictions</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Extra articles of a place</h4><p class="job">Read the extra rules a place added.</p><p class="meta"><b>Who uses it:</b> Residents</p><p class="meta addr"><b>Address:</b> <span>/jurisdictions/…/articles</span>, opened from <a href="https://demo.worldofstatecraft.org/jurisdictions">/jurisdictions</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Challenge a law</h4><p class="job">Ask the court whether a law breaks the rules.</p><p class="meta"><b>Who uses it:</b> Any resident</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/constitutional-challenges">/constitutional-challenges</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Voter</h3><ol class="screens">
+<li class="screen"><h4>An election</h4><p class="job">See the election in your place, its stage and its races.</p><p class="meta"><b>Who uses it:</b> Voters</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/elections">/elections</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>First ballot</h4><p class="job">Approve the candidates you accept.</p><p class="meta"><b>Who uses it:</b> Voters</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/elections/open-ballot">/elections/open-ballot</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Ranked ballot</h4><p class="job">Put the finalists in your order.</p><p class="meta"><b>Who uses it:</b> Voters</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/elections/ranked-ballot">/elections/ranked-ballot</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Results</h4><p class="job">Read the count, round by round.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/elections/results">/elections/results</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Referendums</h4><p class="job">See the questions put to the voters and their counts.</p><p class="meta"><b>Who uses it:</b> Voters</p><p class="meta addr"><b>Address:</b> <span>/legislatures/…/referendums</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Candidate</h3><ol class="screens">
+<li class="screen"><h4>Stand for office</h4><p class="job">Sign up to stand in an election.</p><p class="meta"><b>Who uses it:</b> Any resident</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/elections/candidacy">/elections/candidacy</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Election board</h3><ol class="screens">
+<li class="screen"><h4>Election board</h4><p class="job">Plan elections, check them, certify the results and fill empty seats.</p><p class="meta"><b>Who uses it:</b> Election board members</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/board">/board</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Fill an empty seat</h4><p class="job">Run a recount to fill a seat, or plan a special election.</p><p class="meta"><b>Who uses it:</b> Election board members</p><p class="meta addr"><b>Address:</b> <span>/vacancies/…</span>, opened from <a href="https://demo.worldofstatecraft.org/board">/board</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Member of the chamber</h3><ol class="screens">
+<li class="screen"><h4>Your chamber</h4><p class="job">The seats, the oath, empty seats and the way into a sitting.</p><p class="meta"><b>Who uses it:</b> Members of the chamber</p><p class="meta addr"><b>Address:</b> <span>/legislatures/…/chamber</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Sitting</h4><p class="job">Take part in a sitting and vote on motions.</p><p class="meta"><b>Who uses it:</b> Members of the chamber</p><p class="meta addr"><b>Address:</b> <span>/legislatures/…/session</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Past sittings</h4><p class="job">Read the record of past sittings.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <span>/legislatures/…/sessions</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Bills</h4><p class="job">Propose bills and vote on them.</p><p class="meta"><b>Who uses it:</b> Members of the chamber</p><p class="meta addr"><b>Address:</b> <span>/legislatures/…/bills</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>One bill</h4><p class="job">Read one bill, its votes and the talk about it.</p><p class="meta"><b>Who uses it:</b> Members of the chamber</p><p class="meta addr"><b>Address:</b> <span>/bills/…</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Committees</h4><p class="job">Rank the committees you want and follow their work.</p><p class="meta"><b>Who uses it:</b> Members of the chamber</p><p class="meta addr"><b>Address:</b> <span>/legislatures/…/committees</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>One committee</h4><p class="job">Hold committee meetings and votes.</p><p class="meta"><b>Who uses it:</b> Committee members and the chair</p><p class="meta addr"><b>Address:</b> <span>/committees/…</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Emergency powers</h4><p class="job">Declare, renew or end emergency powers, for at most 90 days.</p><p class="meta"><b>Who uses it:</b> Members of the chamber</p><p class="meta addr"><b>Address:</b> <span>/legislatures/…/emergency-powers</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Oversight</h4><p class="job">Ethics cases, removals and consent votes.</p><p class="meta"><b>Who uses it:</b> Members of the chamber; staff investigate</p><p class="meta addr"><b>Address:</b> <span>/legislatures/…/oversight</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Chamber rules</h4><p class="job">Change the rules a chamber may change.</p><p class="meta"><b>Who uses it:</b> Members of the chamber</p><p class="meta addr"><b>Address:</b> <span>/legislatures/…/settings</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Make offices and courts</h4><p class="job">Make an executive or a court by an act of the chamber.</p><p class="meta"><b>Who uses it:</b> Members of the chamber</p><p class="meta addr"><b>Address:</b> <span>/legislatures/…/institution-acts</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Start a place</h4><p class="job">Seat the first government of a place.</p><p class="meta"><b>Who uses it:</b> Members of the chamber</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/jurisdictions/bootstrap">/jurisdictions/bootstrap</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Join places together</h4><p class="job">Join two or more places into one.</p><p class="meta"><b>Who uses it:</b> Members of the chamber</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/jurisdictions/union-formation">/jurisdictions/union-formation</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Remove a layer</h4><p class="job">Remove a layer of government between two places.</p><p class="meta"><b>Who uses it:</b> Members of the chamber</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/jurisdictions/disintermediation">/jurisdictions/disintermediation</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Bring a place back</h4><p class="job">Restore a place that was joined or removed.</p><p class="meta"><b>Who uses it:</b> Members of the chamber</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/jurisdictions/restoration">/jurisdictions/restoration</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Speaker</h3><ol class="screens">
+<li class="screen"><h4>Speaker</h4><p class="job">Elect the Speaker, and the tools the Speaker uses to run a sitting.</p><p class="meta"><b>Who uses it:</b> The Speaker and members</p><p class="meta addr"><b>Address:</b> <span>/legislatures/…/speaker</span>, opened from <a href="https://demo.worldofstatecraft.org/legislatures">/legislatures</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Executive</h3><ol class="screens">
+<li class="screen"><h4>Executive</h4><p class="job">The members of the executive and how it was made.</p><p class="meta"><b>Who uses it:</b> Members of the executive</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/executive">/executive</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Orders and actions</h4><p class="job">Issue orders and actions inside the powers the law gives.</p><p class="meta"><b>Who uses it:</b> Members of the executive</p><p class="meta addr"><b>Address:</b> <span>/executives/…/actions</span>, opened from <a href="https://demo.worldofstatecraft.org/executive">/executive</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Departments</h4><p class="job">Make departments and watch over them.</p><p class="meta"><b>Who uses it:</b> Members of the executive</p><p class="meta addr"><b>Address:</b> <span>/executives/…/departments</span>, opened from <a href="https://demo.worldofstatecraft.org/executive">/executive</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>One department</h4><p class="job">Run one department.</p><p class="meta"><b>Who uses it:</b> The board of the department</p><p class="meta addr"><b>Address:</b> <span>/departments/…</span>, opened from <a href="https://demo.worldofstatecraft.org/executive">/executive</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Department reports</h4><p class="job">Report on the work of a department.</p><p class="meta"><b>Who uses it:</b> Department governors and officers</p><p class="meta addr"><b>Address:</b> <span>/departments/…/reporting</span>, opened from <a href="https://demo.worldofstatecraft.org/executive">/executive</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Judge, advocate and juror</h3><ol class="screens">
+<li class="screen"><h4>Court</h4><p class="job">The court home: judges, nominations and confirmations.</p><p class="meta"><b>Who uses it:</b> Judges</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/judiciary">/judiciary</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Cases</h4><p class="job">The list of cases of a court.</p><p class="meta"><b>Who uses it:</b> Judges and advocates</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/judiciary/docket">/judiciary/docket</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>One case</h4><p class="job">Hear a case, give orders and rule.</p><p class="meta"><b>Who uses it:</b> Judges and advocates</p><p class="meta addr"><b>Address:</b> <span>/cases/…</span>, opened from <a href="https://demo.worldofstatecraft.org/judiciary/docket">/judiciary/docket</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Advocate</h4><p class="job">Join the list of advocates and file for a client.</p><p class="meta"><b>Who uses it:</b> Advocates</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/judiciary/advocate">/judiciary/advocate</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Jury summons</h4><p class="job">Answer a jury summons.</p><p class="meta"><b>Who uses it:</b> Jurors</p><p class="meta addr"><b>Address:</b> <span>/judiciary/jury/…</span>, opened from <a href="https://demo.worldofstatecraft.org/judiciary">/judiciary</a></p><span class="badge works">Works</span></li>
+</ol></div>
+</section>
+<section class="chapter" id="box" aria-labelledby="box-h">
+<div class="chapter-head"><h2 id="box-h">This box</h2><button type="button" class="read" aria-pressed="false" aria-controls="box">Read aloud</button></div>
+<div class="chapter-intro"><p>The box is the small computer that runs all of this.</p><p>Here the owner sees its health, makes backups, installs updates and links it to other boxes.</p><p>Most screens here are for the owner of the box. Others can read them.</p></div>
+<div class="group"><h3>Care of the box</h3><ol class="screens">
+<li class="screen"><h4>Your box</h4><p class="job">What this box holds, which parts are on, and what kind of box it is.</p><p class="meta"><b>Who uses it:</b> The owner switches parts on and off</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node">/node</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Health</h4><p class="job">How well the box runs now.</p><p class="meta"><b>Who uses it:</b> Everyone on the box</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/health">/node/health</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Backups</h4><p class="job">The last backup, its check and where it goes.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/backups">/node/backups</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Update</h4><p class="job">Update the box, or go back to the last version.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/update">/node/update</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Kind of box</h4><p class="job">A full box, or a helper box that joins a main box.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/kind">/node/kind</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>People on this box</h4><p class="job">The accounts on this box.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/people">/node/people</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Tool bundles</h4><p class="job">Add and remove bundles of tools, and see the programs on the box.</p><p class="meta"><b>Who uses it:</b> You; the owner for the whole box</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/bundles">/node/bundles</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Maintenance actions</h4><p class="job">Run named care actions on the box.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/commands">/node/commands</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Media worker</h4><p class="job">Turn the media worker on and follow its jobs.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/media-worker">/node/media-worker</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Machines</h4><p class="job">See problems and devices on the home network.</p><p class="meta"><b>Who uses it:</b> The person who connected the network tools</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/machines">/machines</a></p><span class="badge connect">Works after you connect an account</span></li>
+<li class="screen"><h4>Setup list</h4><p class="job">Every setup step and its state.</p><p class="meta"><b>Who uses it:</b> You and the owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/setup/stage/all">/setup/stage/all</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Setup practice</h4><p class="job">Walk every setup step with sample answers. Nothing is saved.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/setup/rehearsal">/setup/rehearsal</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>The assistant on this box</h3><ol class="screens">
+<li class="screen"><h4>Assistant on this box</h4><p class="job">The AI services and what each may do. Some choices do not take effect yet.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/assistant">/node/assistant</a></p><span class="badge partly">Partly built</span></li>
+<li class="screen"><h4>Shared AI service</h4><p class="job">The AI service this box shares with its people.</p><p class="meta"><b>Who uses it:</b> The owner sets it</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/assistant/shared">/node/assistant/shared</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Reach and names</h3><ol class="screens">
+<li class="screen"><h4>Reach from outside</h4><p class="job">Let your phone reach the box away from home, by a tunnel, a linked box or an address of its own.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/reach">/node/reach</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Names of this box</h4><p class="job">The names of this box and the boxes that pass traffic for it.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/zone">/node/zone</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Your boxes</h4><p class="job">Pick and name the boxes you use, and where to reach this one.</p><p class="meta"><b>Who uses it:</b> You; the owner names the box</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/boxes">/settings/boxes</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Domain names and certificates</h4><p class="job">Domain name services and the record of certificates. Moving addresses are not built.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/operator/dns">/operator/dns</a></p><span class="badge partly">Partly built</span></li>
+</ol></div>
+<div class="group"><h3>Linked boxes and copies</h3><ol class="screens">
+<li class="screen"><h4>Linked boxes</h4><p class="job">Link boxes, answer requests to join, and offer what this box can share.</p><p class="meta"><b>Who uses it:</b> The owner acts</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/sharing">/node/sharing</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Data on this box</h4><p class="job">Who sees each kind of data and where copies go. Some choices do not take effect yet.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/node/data">/node/data</a></p><span class="badge partly">Partly built</span></li>
+<li class="screen"><h4>Copies of your data</h4><p class="job">Copies of your data on linked boxes.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/copies">/settings/copies</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Sync with your other boxes</h4><p class="job">Keep calendars and tasks the same on your other boxes.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/own-sync">/settings/own-sync</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>What runs where</h4><p class="job">Which box does each job.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/runs-where">/settings/runs-where</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Health of linked boxes</h4><p class="job">When each linked box last answered.</p><p class="meta"><b>Who uses it:</b> The owner retries</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/mesh-health">/settings/mesh-health</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Watch and copies between boxes</h4><p class="job">Boxes that watch each other and keep copies.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/node-care">/settings/node-care</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Two-box check</h4><p class="job">Test two linked boxes together.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/two-node-check">/settings/two-node-check</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Bring in data</h4><p class="job">Shows the commands that bring data in from other programs. The page starts nothing.</p><p class="meta"><b>Who uses it:</b> You</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/import">/settings/import</a></p><span class="badge works">Works</span></li>
+</ol></div>
+<div class="group"><h3>Owner&#x27;s console</h3><ol class="screens">
+<li class="screen"><h4>Owner overview</h4><p class="job">The overview of the box for its owner.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/operator">/operator</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Box identity</h4><p class="job">The signature of this box, the owner account and the device keys.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/operator/identity">/operator/identity</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Versions</h4><p class="job">The version of this box and of linked boxes, and proposed upgrades.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/operator/versioning">/operator/versioning</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Linked boxes and sync</h4><p class="job">Linked boxes, the ways they connect, and the sync log.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/operator/mesh">/operator/mesh</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Moderation</h4><p class="job">Moderation and the legal floor of the box.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/operator/moderation">/operator/moderation</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Translation of records</h4><p class="job">How public records are translated on this box.</p><p class="meta"><b>Who uses it:</b> The owner</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/settings/record-translation">/settings/record-translation</a></p><span class="badge works">Works</span></li>
+<li class="screen"><h4>Translations</h4><p class="job">How far each language of the screens is translated.</p><p class="meta"><b>Who uses it:</b> Everyone</p><p class="meta addr"><b>Address:</b> <a href="https://demo.worldofstatecraft.org/system/translations">/system/translations</a></p><span class="badge works">Works</span></li>
+</ol></div>
+</section>
+<footer><p>196 screens in five chapters. Each screen in this tour exists in the program today. The marks come from a reading of the program on 18 December 2026.</p><p><a href="../index.html">All design pages</a></p></footer>
+</div>
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var match = document.getElementById('match');
+  var total = document.querySelectorAll('li.screen').length;
+  function norm(s) { return s.toLowerCase(); }
+  function filter() {
+    var words = norm(q.value).split(/\s+/).filter(Boolean);
+    var shown = 0;
+    document.querySelectorAll('section.chapter').forEach(function (ch) {
+      var chShown = 0;
+      ch.querySelectorAll('.group').forEach(function (g) {
+        var gShown = 0;
+        g.querySelectorAll('li.screen').forEach(function (li) {
+          var text = norm(li.textContent);
+          var ok = words.every(function (w) { return text.indexOf(w) !== -1; });
+          li.hidden = !ok;
+          if (ok) gShown++;
+        });
+        g.hidden = gShown === 0;
+        chShown += gShown;
+      });
+      ch.hidden = chShown === 0;
+      shown += chShown;
+    });
+    match.textContent = words.length ? (shown + ' of ' + total + ' screens match.') : (total + ' screens.');
+  }
+  q.addEventListener('input', filter);
+  filter();
+
+  var synth = window.speechSynthesis;
+  var buttons = document.querySelectorAll('button.read');
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    buttons.forEach(function (b) { b.hidden = true; });
+    return;
+  }
+  var current = null;
+  function reset() {
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = b.dataset.label; });
+    current = null;
+  }
+  function chapterText(ch) {
+    var parts = [ch.querySelector('h2').textContent + '.'];
+    ch.querySelectorAll('.chapter-intro p').forEach(function (p) { parts.push(p.textContent); });
+    ch.querySelectorAll('.group').forEach(function (g) {
+      if (g.hidden) return;
+      parts.push(g.querySelector('h3').textContent + '.');
+      g.querySelectorAll('li.screen').forEach(function (li) {
+        if (li.hidden) return;
+        parts.push(li.querySelector('h4').textContent + '. ' + li.querySelector('.job').textContent + ' ' + li.querySelector('.badge').textContent + '.');
+      });
+    });
+    return parts;
+  }
+  buttons.forEach(function (b) {
+    b.dataset.label = b.textContent;
+    b.addEventListener('click', function () {
+      var mine = current === b;
+      synth.cancel();
+      reset();
+      if (mine) return;
+      var ch = document.getElementById(b.getAttribute('aria-controls'));
+      var lang = document.documentElement.lang || 'en';
+      var parts = chapterText(ch);
+      parts.forEach(function (text, i) {
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = lang;
+        if (i === parts.length - 1) { u.onend = function () { if (current === b) reset(); }; }
+        synth.speak(u);
+      });
+      current = b;
+      b.setAttribute('aria-pressed', 'true');
+      b.textContent = 'Stop reading';
+    });
+  });
+  window.addEventListener('beforeunload', function () { synth.cancel(); });
+})();
+</script>
+</body>
+</html>
