@@ -7,11 +7,18 @@
  * The node decides what each person may do (BoxAccess). The page shows what the node allows:
  * a manager (the display's owner or a household officer) opens drives and pairs devices; a guest
  * ejects a drive and connects a paired speaker, and pairs only when the household allowed it.
+ * Lane R2: the page sits in the one frame (Household space): cards, rows with the action at the end,
+ * and a state chip with a mark and a word for each drive and device.
  */
 import { computed, onMounted, reactive, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import SpaceHead from '@/Components/Frame/SpaceHead.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import HomeIcon from '@/Components/Household/HomeIcon.vue';
+import HhStatus from '@/Components/Household/HhStatus.vue';
+import '../../../css/cga/household.css';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -117,6 +124,9 @@ async function act(d, action) {
         await loadDevices();
     } catch (e) { btErr.value = e.message; } finally { btBusy.value = ''; }
 }
+const BT_ICON = { speaker: 'speaker', headset: 'audio', phone: 'phone', computer: 'monitor', display: 'monitor', tablet: 'phone' };
+const btState = d => (d.connected ? ['check', 'ok', t('c_personal.dbx_bt_connected')] : d.paired ? ['bluetooth', 'muted', t('c_personal.dbx_bt_paired')] : ['plus', 'info', t('c_personal.dbx_bt_new')]);
+const driveState = d => (d.mounted ? (d.read_only ? ['lock', 'info', t('c_personal.dbx_drive_is_ro')] : ['check', 'ok', t('c_personal.dbx_drive_is_open')]) : ['x', 'muted', t('c_personal.dbx_drive_is_closed')]);
 const canConnect = d => manager.value || (d.paired && ['speaker', 'headset'].includes(d.kind));
 async function saveGuestPair(v) {
     btErr.value = '';
@@ -134,68 +144,76 @@ onMounted(async () => {
 </script>
 
 <template>
-    <SettingsShell :title="t('c_personal.dbx_title')">
-        <template #intro>{{ t('c_personal.dbx_intro') }}</template>
+    <div class="frame-page hh-page">
+        <SpaceHead space="household" :title="t('c_personal.dbx_title')" :intro="t('c_personal.dbx_intro')" />
 
-        <section class="app-setting-card" aria-labelledby="dbx-touch">
-            <h2 id="dbx-touch">{{ t('c_personal.dbx_touch_title') }}</h2>
-            <p class="muted">{{ t('c_personal.dbx_touch_how') }}</p>
-            <p class="muted">{{ t('c_personal.dbx_touch_keys') }}</p>
-            <form v-if="can_set_touch" class="dbx-form" @submit.prevent="saveTouch">
-                <Field :label="t('c_personal.dbx_touch_edge')"><template #control="{ id }">
-                    <input :id="id" v-model="touchForm.edge_pct" type="number" :min="touch_limits.edge_pct[0]" :max="touch_limits.edge_pct[1]" step="1" class="field-input">
-                </template></Field>
-                <Field :label="t('c_personal.dbx_touch_press')"><template #control="{ id }">
-                    <input :id="id" v-model="touchForm.long_press_ms" type="number" :min="touch_limits.long_press_ms[0]" :max="touch_limits.long_press_ms[1]" step="50" class="field-input">
-                </template></Field>
-                <Btn variant="primary" type="submit">{{ t('c_personal.dbx_save') }}</Btn>
-                <p v-if="touchMsg" role="status">{{ touchMsg }}</p>
-                <p v-if="touchErr" role="alert" class="field-error">{{ touchErr }}</p>
-            </form>
-            <p v-else class="muted">{{ t('c_personal.dbx_touch_now', { edge: touch.edge_pct, ms: touch.long_press_ms }) }}</p>
-        </section>
+        <EmptyState v-if="!available" icon="info" :title="t('c_personal.dbx_no_service')" />
+        <EmptyState v-else-if="!level" icon="lock" :title="why || t('c_personal.dbx_not_here')" />
 
-        <p v-if="!available" class="muted">{{ t('c_personal.dbx_no_service') }}</p>
-        <p v-else-if="!level" class="muted">{{ why || t('c_personal.dbx_not_here') }}</p>
+        <div class="frame-grid">
+            <FrameCard :title="t('c_personal.dbx_touch_title')">
+                <p class="hh-note">{{ t('c_personal.dbx_touch_how') }}</p>
+                <p class="hh-note">{{ t('c_personal.dbx_touch_keys') }}</p>
+                <form v-if="can_set_touch" class="hh-form" @submit.prevent="saveTouch">
+                    <Field :label="t('c_personal.dbx_touch_edge')"><template #control="{ id }">
+                        <input :id="id" v-model="touchForm.edge_pct" type="number" :min="touch_limits.edge_pct[0]" :max="touch_limits.edge_pct[1]" step="1" class="field-input">
+                    </template></Field>
+                    <Field :label="t('c_personal.dbx_touch_press')"><template #control="{ id }">
+                        <input :id="id" v-model="touchForm.long_press_ms" type="number" :min="touch_limits.long_press_ms[0]" :max="touch_limits.long_press_ms[1]" step="50" class="field-input">
+                    </template></Field>
+                    <Btn variant="primary" type="submit">{{ t('c_personal.dbx_save') }}</Btn>
+                </form>
+                <p v-else>{{ t('c_personal.dbx_touch_now', { edge: touch.edge_pct, ms: touch.long_press_ms }) }}</p>
+                <HhStatus :notice="touchMsg" :error="touchErr" />
+            </FrameCard>
+
+            <FrameCard v-if="ready && manager" :title="t('c_personal.dbx_manage_title')">
+                <CheckboxField v-if="household" :model-value="guestPair" @update:model-value="saveGuestPair">{{ t('c_personal.dbx_guest_pair') }}</CheckboxField>
+                <details class="hh-more">
+                    <summary>{{ t('c_hhpages.dbx_key_summary') }}</summary>
+                    <p class="hh-note">{{ t('c_personal.dbx_display_key') }} <code>{{ display_key }}</code></p>
+                </details>
+            </FrameCard>
+        </div>
 
         <template v-if="ready">
-            <section class="app-setting-card" aria-labelledby="dbx-drives">
-                <h2 id="dbx-drives">{{ t('c_personal.dbx_drives_title') }}</h2>
-                <p class="muted">{{ t('c_personal.dbx_drives_note') }}</p>
-                <div class="dbx-line">
-                    <Btn variant="secondary" :disabled="driveBusy" @click="loadDrives">{{ t('c_personal.dbx_refresh') }}</Btn>
+            <FrameCard :title="t('c_personal.dbx_drives_title')">
+                <p class="hh-note">{{ t('c_personal.dbx_drives_note') }}</p>
+                <div class="hh-actions">
+                    <Btn variant="secondary" :disabled="driveBusy" @click="loadDrives"><HomeIcon name="refresh-cw" />{{ t('c_personal.dbx_refresh') }}</Btn>
                     <CheckboxField v-if="manager" v-model="write">{{ t('c_personal.dbx_drive_write') }}</CheckboxField>
                 </div>
-                <p v-if="driveMsg" role="status" class="dbx-notice">{{ driveMsg }}</p>
-                <p v-if="driveErr" role="alert" class="field-error">{{ driveErr }}</p>
-                <p v-if="!drives.length" class="muted">{{ t('c_personal.dbx_drives_none') }}</p>
-                <ul class="dbx-list">
-                    <li v-for="d in drives" :key="d.id" class="dbx-row">
-                        <span><strong>{{ driveName(d) }}</strong> <span class="muted">{{ sizeText(d.size) }} · {{ d.mounted ? (d.read_only ? t('c_personal.dbx_drive_is_ro') : t('c_personal.dbx_drive_is_open')) : t('c_personal.dbx_drive_is_closed') }}</span></span>
-                        <span class="dbx-acts">
+                <HhStatus :notice="driveMsg" :error="driveErr" />
+                <EmptyState v-if="!drives.length" icon="box" :title="t('c_personal.dbx_drives_none')" />
+                <ul v-else class="frame-list">
+                    <li v-for="d in drives" :key="d.id" class="frame-row">
+                        <span class="hh-lead" aria-hidden="true"><HomeIcon name="usb" /></span>
+                        <span class="frame-row-main"><span class="frame-row-t">{{ driveName(d) }}</span><span class="frame-row-s">{{ sizeText(d.size) }}</span></span>
+                        <span class="frame-chip" :class="`frame-chip--${driveState(d)[1]}`"><HomeIcon :name="driveState(d)[0]" />{{ driveState(d)[2] }}</span>
+                        <span class="frame-row-end">
                             <Btn v-if="manager" variant="primary" :disabled="driveBusy" @click="openDrive(d)">{{ t('c_personal.dbx_drive_open') }}</Btn>
                             <Btn variant="secondary" :disabled="driveBusy" @click="eject(d)">{{ t('c_personal.dbx_drive_eject') }}</Btn>
                         </span>
                     </li>
                 </ul>
                 <BoxDriveBrowser v-if="open" :key="open.id" :drive="open" />
-            </section>
+            </FrameCard>
 
-            <section class="app-setting-card" aria-labelledby="dbx-bt">
-                <h2 id="dbx-bt">{{ t('c_personal.dbx_bt_title') }}</h2>
-                <p class="muted">{{ canPair ? t('c_personal.dbx_bt_how') : t('c_personal.dbx_bt_guest') }}</p>
-                <div class="dbx-line">
-                    <Btn v-if="canPair" variant="primary" :disabled="scanning" @click="scan">{{ scanning ? t('c_personal.dbx_bt_scanning') : t('c_personal.dbx_bt_scan') }}</Btn>
-                    <Btn variant="secondary" :disabled="scanning" @click="loadDevices">{{ t('c_personal.dbx_refresh') }}</Btn>
+            <FrameCard :title="t('c_personal.dbx_bt_title')">
+                <p class="hh-note">{{ canPair ? t('c_personal.dbx_bt_how') : t('c_personal.dbx_bt_guest') }}</p>
+                <div class="hh-actions">
+                    <Btn v-if="canPair" variant="primary" :disabled="scanning" @click="scan"><HomeIcon name="bluetooth" />{{ scanning ? t('c_personal.dbx_bt_scanning') : t('c_personal.dbx_bt_scan') }}</Btn>
+                    <Btn variant="secondary" :disabled="scanning" @click="loadDevices"><HomeIcon name="refresh-cw" />{{ t('c_personal.dbx_refresh') }}</Btn>
                 </div>
                 <BoxPinPairing v-if="pairing" :key="pairing.address" :device="pairing" @done="pairDone" />
-                <p v-if="btMsg" role="status">{{ btMsg }}</p>
-                <p v-if="btErr" role="alert" class="field-error">{{ btErr }}</p>
-                <p v-if="!devices.length" class="muted">{{ t('c_personal.dbx_bt_none') }}</p>
-                <ul class="dbx-list">
-                    <li v-for="d in devices" :key="d.address" class="dbx-row">
-                        <span><strong>{{ d.name }}</strong> <span class="muted">{{ kindLabel(d.kind) }} · {{ d.connected ? t('c_personal.dbx_bt_connected') : d.paired ? t('c_personal.dbx_bt_paired') : t('c_personal.dbx_bt_new') }}</span></span>
-                        <span class="dbx-acts">
+                <HhStatus :notice="btMsg" :error="btErr" />
+                <EmptyState v-if="!devices.length" icon="box" :title="t('c_personal.dbx_bt_none')" />
+                <ul v-else class="frame-list">
+                    <li v-for="d in devices" :key="d.address" class="frame-row">
+                        <span class="hh-lead" aria-hidden="true"><HomeIcon :name="BT_ICON[d.kind] || 'bluetooth'" /></span>
+                        <span class="frame-row-main"><span class="frame-row-t">{{ d.name }}</span><span class="frame-row-s">{{ kindLabel(d.kind) }}</span></span>
+                        <span class="frame-chip" :class="`frame-chip--${btState(d)[1]}`"><HomeIcon :name="btState(d)[0]" />{{ btState(d)[2] }}</span>
+                        <span class="frame-row-end">
                             <Btn v-if="!d.paired && canPair" variant="primary" :disabled="!!btBusy || !!pairing" @click="act(d, 'pair')">{{ t('c_personal.dbx_bt_pair') }}</Btn>
                             <Btn v-if="d.paired && !d.connected && canConnect(d)" variant="secondary" :disabled="!!btBusy" @click="act(d, 'connect')">{{ t('c_personal.dbx_bt_connect') }}</Btn>
                             <Btn v-if="d.connected && canConnect(d)" variant="secondary" :disabled="!!btBusy" @click="act(d, 'disconnect')">{{ t('c_personal.dbx_bt_disconnect') }}</Btn>
@@ -203,23 +221,7 @@ onMounted(async () => {
                         </span>
                     </li>
                 </ul>
-            </section>
-
-            <section v-if="manager" class="app-setting-card" aria-labelledby="dbx-manage">
-                <h2 id="dbx-manage">{{ t('c_personal.dbx_manage_title') }}</h2>
-                <CheckboxField v-if="household" :model-value="guestPair" @update:model-value="saveGuestPair">{{ t('c_personal.dbx_guest_pair') }}</CheckboxField>
-                <p class="muted">{{ t('c_personal.dbx_display_key') }} <code>{{ display_key }}</code></p>
-            </section>
+            </FrameCard>
         </template>
-    </SettingsShell>
+    </div>
 </template>
-
-<style scoped>
-.dbx-form { display: grid; gap: 0.6rem; max-width: 28rem; }
-.dbx-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-block: 0.5rem; }
-.dbx-list { list-style: none; padding: 0; margin: 0.5rem 0; }
-.dbx-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding-block: 0.6rem; border-top: 1px solid var(--gov-border, currentColor); overflow-wrap: anywhere; }
-.dbx-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.dbx-acts :deep(.btn) { min-block-size: 3rem; }
-.dbx-notice { font-weight: 600; }
-</style>

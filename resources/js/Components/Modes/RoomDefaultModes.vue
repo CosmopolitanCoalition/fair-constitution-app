@@ -1,4 +1,6 @@
 <script setup>
+// Lane R2: drawn as a card of the one frame on the Assistant modes page.
+import HhStatus from '@/Components/Household/HhStatus.vue';
 /**
  * Lane voice-join - the default mode of each room, on the modes settings page.
  *
@@ -42,18 +44,17 @@ onMounted(() => call('/settings/assistant-modes/rooms', 'GET'));
 </script>
 
 <template>
-    <section class="settings-section">
-        <h2>{{ t('c_personal.vcj_rooms_title') }}</h2>
-        <p>{{ t('c_personal.vcj_rooms_help') }}</p>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="loaded && !rooms.length">{{ t('c_personal.vcj_rooms_none') }}</p>
-        <ul v-else class="settings-list">
-            <li v-for="room in rooms" :key="room.id">
+    <section class="frame-card" aria-labelledby="vcj-rooms">
+        <div class="frame-card-head"><h2 id="vcj-rooms">{{ t('c_personal.vcj_rooms_title') }}</h2></div>
+        <p class="hh-note">{{ t('c_personal.vcj_rooms_help') }}</p>
+        <HhStatus :notice="notice" :error="error" />
+        <p v-if="loaded && !rooms.length" class="hh-note">{{ t('c_personal.vcj_rooms_none') }} <a href="/household#rooms">{{ t('c_hhpages.rm_add_title') }}</a></p>
+        <ul v-else class="frame-list">
+            <li v-for="room in rooms" :key="room.id" class="frame-row">
                 <Field :label="room.household ? t('c_personal.vcj_room_label', { room: room.name, household: room.household }) : room.name"
                     :hint="t('c_personal.vcj_room_screens', { n: room.screens })">
                     <template #control="{ id, describedBy }">
-                        <select v-if="room.may_edit && !guest" :id="id" class="field-input" :value="room.default || ''" :disabled="busy" :aria-describedby="describedBy"
+                        <select v-if="room.may_edit && !guest" :id="id" class="select" :value="room.default || ''" :disabled="busy" :aria-describedby="describedBy"
                             @change="saveRoom(room, $event.target.value)">
                             <option value="">{{ t('c_personal.vcj_room_home') }}</option>
                             <option v-for="m in modes" :key="m.key" :value="m.key">{{ m.name }}</option>

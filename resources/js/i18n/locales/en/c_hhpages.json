@@ -65,5 +65,12 @@
   "dev_state_auto": "Automatic",
   "dev_state_heat_cool": "Heating or cooling",
   "dev_state_dry": "Drying",
-  "dev_state_fan_only": "Fan only"
+  "dev_state_fan_only": "Fan only",
+  "dbx_key_summary": "Code for support",
+  "ifc_room_hint": "Type the name your household uses for the room. Leave it empty if the device has no room yet.",
+  "ifc_devices_none_body": "Pair a phone, a screen or a speaker with the code it shows. It then appears here.",
+  "ifc_set_room": "Set the room",
+  "level_S1": "Speaks only",
+  "level_S2": "Speaks and shows what the owner shares",
+  "level_S3": "Everything, after a person signs in"
 }
