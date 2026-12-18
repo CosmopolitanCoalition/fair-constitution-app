@@ -6,6 +6,7 @@
  * them still has to answer an open proposal, and the approved links that can be added as members.
  * Every action answers with the whole state of this part of the page.
  */
+import HhStatus from '@/Components/Household/HhStatus.vue';
 import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
@@ -42,8 +43,7 @@ const answerWord = a => a === 'agree' ? t('c_personal.htb_answer_agree') : a ===
     <section v-if="state.ready && (state.votes.length || state.households.some(h => h.members.length || h.candidates.length))" class="app-setting-card">
         <h3>{{ t('c_personal.htb_title') }}</h3>
         <p class="muted">{{ t('c_personal.htb_intro') }}</p>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <HhStatus :notice="notice" :error="error" />
 
         <template v-if="state.votes.length">
             <h4>{{ t('c_personal.htb_votes_title') }}</h4>

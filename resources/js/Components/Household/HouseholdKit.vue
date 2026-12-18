@@ -4,6 +4,7 @@
  * succession triggers, and the switch for the organization toolkit.
  * Every action answers with the whole page state. The component passes it up with "changed".
  */
+import HhStatus from '@/Components/Household/HhStatus.vue';
 import { ref, computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -49,8 +50,7 @@ const detail = p => [p.details.person, p.details.name, p.details.email, p.detail
 
 <template>
     <div class="stack">
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <HhStatus :notice="notice" :error="error" />
 
         <template v-if="kit.proposals.length">
             <h4>{{ t('c_personal.hkt_proposals_title') }}</h4>
