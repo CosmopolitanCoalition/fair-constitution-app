@@ -1257,7 +1257,23 @@ def service_rows():
     return rows
 
 
-ACCOUNT_SHEET = ACCOUNT_SHEET + service_rows() + ACCOUNT_LATER
+PAYMENT_ROWS = [
+ {'n': 'Stripe', 'why': 'Payments. Take card payments and recurring payments. Start with a test account.',
+  'items': ['Secret key (test mode: it starts with sk_test_)', 'Webhook signing secret (it starts with whsec_), when you add a webhook'],
+  'how': [], 'get': [['Stripe dashboard: test API keys', 'https://dashboard.stripe.com/test/apikeys'], ['Stripe help: API keys', 'https://docs.stripe.com/keys'], ['Stripe help: webhooks and the signing secret', 'https://docs.stripe.com/webhooks']],
+  'enter': NODE_URL + '/connections/payments', 'note': 'Needs no web name for the key. A webhook needs the web name (item 2).'},
+ {'n': 'PayPal', 'why': 'Payments. Take PayPal payments. Start in sandbox mode.',
+  'items': ['Client ID of your PayPal app', 'Client secret of your PayPal app', 'Mode: sandbox or live'],
+  'how': [], 'get': [['PayPal developer dashboard: sandbox apps', 'https://developer.paypal.com/dashboard/applications/sandbox'], ['PayPal help: REST API', 'https://developer.paypal.com/api/rest/']],
+  'enter': NODE_URL + '/connections/payments', 'note': 'Needs no web name.'},
+ {'n': 'Payment handles (Zelle, Cash App, Venmo, PayPal.Me, a payment link, a bank note)', 'why': 'Payments. Text that people see so they can pay you. The box never calls these services.',
+  'items': ['The handle or link for each one you use'], 'how': [], 'get': [],
+  'enter': NODE_URL + '/connections/payments', 'note': 'No key. Only you see a handle until you open it to others.'},
+]
+for _r in ACCOUNT_LATER:
+    _r['items'] = [x for x in _r['items'] if not x.startswith('Stripe')]
+    _r['get'] = []
+ACCOUNT_SHEET = ACCOUNT_SHEET + service_rows() + PAYMENT_ROWS + ACCOUNT_LATER
 
 
 def load_needs():
