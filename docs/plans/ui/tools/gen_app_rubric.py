@@ -1400,7 +1400,7 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
 <p style="margin:.2rem 0 .8rem">Pages kept with this list: <a href="rubric/setup_flow">Fresh node setup flow</a> · <a href="rubric/walk_list">Defiant walk list</a> · <a href="rubric/grand_plan">Grand plan</a></p>
 <p class="stamp">%%STAMP%% · click a column to sort · click a row for the detail · done and moot are hidden until you toggle them</p>
 <div class="tiles" id="tiles"></div>
-<div class="note" style="border-inline-start-color:var(--good)"><b>One file to pay attention to.</b> The Work tab is the whole list in one sortable table. Open items carry the order of operations: fleet, then lane. The blocker column names the outside part a row waits on: a second node, a provider account, a device or an operator run. The Plan tab shows the grand plan: six stages, fourteen fleets, the lanes of each fleet and the rows that cover each lane. The Open Questions tab is the operator's decision channel, unchanged. The Archive tab holds every done and moot item, grouped by its original list and wave. Source of the rows is <code>work.json</code>.</div>
+<div class="note" style="border-inline-start-color:var(--good)"><b>One file to pay attention to.</b> The Work tab is the whole list in one sortable table. Open items carry the order of operations: fleet, then lane. The blocker column names the outside part a row waits on: a second node, a provider account, a device or an operator run. The Plan tab shows the grand plan: the stages in order, the fleets of each stage, the lanes of each fleet and the rows that cover each lane. The Open Questions tab is the operator's decision channel, unchanged. The Archive tab holds every done and moot item, grouped by its original list and wave. Source of the rows is <code>work.json</code>.</div>
 <div class="views" role="tablist">
   <button class="view-btn" role="tab" data-v="work" aria-selected="true">Work</button>
   <button class="view-btn" role="tab" data-v="plan" aria-selected="false">Plan</button>
@@ -1574,7 +1574,7 @@ function planView(){
   const ph={};D.phases.forEach(p=>ph[p.id]=p);
   const rowLine=id=>{const it=byId[id];if(!it)return '';const b=it.blocker&&it.blocker!=='none'?` <span class="srcbadge">${esc(it.blocker)}</span>`:'';return `<div class="lane-r"><span class="meta">${esc(it.id)}</span><span>${hi(it.title)}</span>${bpill(it)}${b}</div>`;};
   const match=t=>!q||String(t).toLowerCase().indexOf(q)>=0;
-  let h='<p class="stamp">Six stages, fourteen fleets. Each lane lists the rows that cover it. Open a fleet to see its lanes.</p>';
+  let h='<p class="stamp">The stages in order and the fleets of each. Within a fleet the lanes the desk can do come first. Each lane lists the rows that cover it. Open a fleet to see its lanes.</p>';
   D.stages.forEach(s=>{
     h+=`<h2 class="stage-h">${esc(s.name)}</h2>`;
     s.fleets.forEach(fid=>{
