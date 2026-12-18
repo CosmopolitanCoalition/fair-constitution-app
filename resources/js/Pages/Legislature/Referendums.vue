@@ -1,35 +1,37 @@
 <script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
- * Legislature/Referendums — FE-C9 (PHASE_C_DESIGN_frontend.md §B.9).
+ * Legislature/Referendums — questions put to the people, in the one frame (lane R4b).
  *
- * Delegation FormCard (F-LEG-023 — the threshold field is READ-ONLY,
- * derived from the act type, never editable) → supermajority VoteTally →
- * queue ("queues to the next jurisdiction-wide ballot · WF-ELE-07") →
- * results with the per-row modify Btn — disabled with the CLK-19
- * citation for population-supermajority acts.
+ * The path of a question as one step line · putting a question to the people (the share
+ * it needs is fixed by the kind of act, never chosen) and the chamber vote on it · the
+ * questions waiting for the next ballot · the results, each with its yes share against
+ * the share it needed, and the change action: off this term for an act the people passed
+ * by two thirds, with the reason in words.
  */
 import { computed, ref } from 'vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
 import Field from '@/Components/Ui/Field.vue';
-import HardenedChip from '@/Components/Ui/HardenedChip.vue';
-import StateStrip from '@/Components/Ui/StateStrip.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
-import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue'; // lane civic-endorse (W-0700)
+import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue';
+import { legWords } from '@/Components/Community/legWords.js';
+import { settingLabel } from '@/lib/referenceLabels.js';
 
-/* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
+const lw = legWords(t);
 
 const props = defineProps({
     surface: { type: Object, required: true },
@@ -50,18 +52,38 @@ const constitutionError = computed(() => page.props.errors?.constitution ?? null
 const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
 const bicameral = computed(() => props.legislature.mode === 'bicameral');
 
-const ACT_TYPE_LABELS = {
-    ordinary: t('c_legislature_pages_b.referendums.act_ordinary', 'Ordinary act — majority class'),
-    setting_change: t('c_legislature_pages_b.referendums.act_setting_change', 'Setting-change act — majority class'),
-    supermajority: t('c_legislature_pages_b.referendums.act_supermajority', 'Supermajority-class act'),
+const ACT = {
+    ordinary: () => t('c_civic_leg.bl_act_ordinary'),
+    setting_change: () => t('c_civic_leg.bl_act_setting'),
+    supermajority: () => t('c_civic_leg.bl_act_super'),
 };
-
-const THRESHOLD_LABELS = {
-    majority: t('c_legislature_pages_b.referendums.threshold_majority', 'Majority of the population'),
-    supermajority: t('c_legislature_pages_b.referendums.threshold_supermajority', 'Supermajority of the population (2/3)'),
+const actWord = (v) => (Object.prototype.hasOwnProperty.call(ACT, v) ? ACT[v]() : t('c_civic_frame.stage_unknown'));
+const THRESHOLD = {
+    majority: () => t('c_civic_leg.rf_need_majority'),
+    supermajority: () => t('c_civic_leg.rf_need_super'),
 };
+const thresholdWord = (v) => (Object.prototype.hasOwnProperty.call(THRESHOLD, v) ? THRESHOLD[v]() : t('c_civic_frame.stage_unknown'));
+const ORIGIN = {
+    delegation: () => t('c_legislature_pages_b.referendums.origin_delegation', 'Delegated by the chamber'),
+    petition: () => t('c_legislature_pages_b.referendums.origin_petition', 'Citizen petition'),
+};
+const originWord = (v) => (Object.prototype.hasOwnProperty.call(ORIGIN, v) ? ORIGIN[v]() : t('c_civic_frame.stage_unknown'));
 
-/* ------------------------------------------------ delegate (F-LEG-023) -- */
+/* The path of a question; a failed or struck question stops at the result. */
+const pathSteps = computed(() => ['queued', 'scheduled', 'voted', 'passed'].map((key) => ({ key, label: lw.referendum(key) })));
+
+/* The settings a setting-change question may name (SettingsController::REGISTER_KEYS). */
+const SETTING_KEYS = [
+    'election_interval_months', 'voting_method', 'legislature_min_seats', 'legislature_max_seats',
+    'special_election_min_days', 'special_election_max_days', 'supermajority_numerator', 'supermajority_denominator',
+    'max_days_between_meetings', 'emergency_powers_max_days', 'civil_appointment_years', 'judicial_appointment_years',
+    'residency_confirmation_days', 'initiative_petition_threshold_pct', 'judiciary_is_elected', 'worker_rep_min_employees',
+    'worker_rep_parity_employees', 'type_b_seats_per_child', 'critical_population_threshold',
+];
+const settingName = (key) => settingLabel(key, { translate: (k, fallback) => t(k, fallback) });
+
+/* ------------------------------------------------ put a question --------- */
+const askOpen = ref(false);
 const delegateForm = useForm({
     question: '',
     law_text: '',
@@ -70,10 +92,10 @@ const delegateForm = useForm({
     proposed_value: '',
 });
 
-/* The threshold display is DERIVED from the act type — never editable. */
+/* The share it needs comes from the kind of act; it is never chosen. */
 const derivedThreshold = computed(() => {
-    const entry = props.delegateForm.actTypes.find((t) => t.value === delegateForm.act_type);
-    return THRESHOLD_LABELS[entry?.threshold_derived ?? 'majority'];
+    const entry = props.delegateForm.actTypes.find((a) => a.value === delegateForm.act_type);
+    return thresholdWord(entry?.threshold_derived ?? 'majority');
 });
 
 function submitDelegation() {
@@ -86,7 +108,7 @@ function submitDelegation() {
         }))
         .post(props.urls.delegate, {
             preserveScroll: true,
-            onSuccess: () => delegateForm.reset(),
+            onSuccess: () => { delegateForm.reset(); askOpen.value = false; },
         });
 }
 
@@ -102,7 +124,7 @@ function cast(row, { value, explanation }) {
     });
 }
 
-/* -------------------------------------------------- modify (F-LEG-034) -- */
+/* -------------------------------------------------- change a result ----- */
 const modifyTarget = ref(null);
 const modifyForm = useForm({ text: '' });
 function submitModify(row) {
@@ -117,271 +139,175 @@ function submitModify(row) {
         });
 }
 
-const ORIGIN_LABELS = {
-    delegation: t('c_legislature_pages_b.referendums.origin_delegation', 'Delegated by the chamber'),
-    petition: t('c_legislature_pages_b.referendums.origin_petition', 'Citizen petition'),
-};
+function resultChip(row) {
+    if (!row.passed) return { tone: 'bad', icon: 'x', label: t('c_legislature_pages_b.referendums.failed_badge', 'Failed at the population threshold') };
+    if (row.shielded) return { tone: 'warn', icon: 'lock', label: t('c_civic_leg.rf_shielded') };
+    if (row.lapsed) return { tone: 'muted', icon: 'check', label: t('c_civic_leg.rf_lapsed') };
+    return { tone: 'ok', icon: 'check', label: t('c_civic_leg.rf_passed_majority') };
+}
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_legislature_pages_b.referendums.page_title', { name: legislature.name })">
-        <template #intro>
-            {{ t('c_legislature_pages_b.referendums.intro', 'The legislature can put any issue to the population by supermajority. The passage threshold is not chosen — it matches the kind of act: a question the legislature could pass by simple majority resolves by a majority of the population; one that would need a supermajority resolves by a population supermajority.') }}
+    <CivicPage :surface="surface" :title="t('c_legislature_pages_b.referendums.page_title', { name: legislature.name })">
+        <template #intro>{{ t('c_civic_leg.rf_intro') }}</template>
+        <template v-if="can.delegate" #actions>
+            <Btn variant="primary" :aria-expanded="askOpen ? 'true' : 'false'" aria-controls="ref-ask" @click="askOpen = !askOpen">{{ t('c_civic_leg.rf_ask') }}</Btn>
+        </template>
+        <template #about>
+            <p>{{ t('c_civic_leg.rf_about') }}</p>
         </template>
 
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
-        <Banner v-if="constitutionError" tone="emergency">{{ constitutionError }}</Banner>
+        <Banner v-if="constitutionError" tone="emergency" :title="t('c_civic_frame.refused_title')">{{ constitutionError }}</Banner>
 
-        <!-- ==================================== delegation (F-LEG-023) === -->
-        <FormCard
-            v-if="can.delegate && formMeta('F-LEG-023')"
-            :form="formMeta('F-LEG-023')"
-            :inertia-form="delegateForm"
-            :submit-label="t('c_legislature_pages_b.referendums.delegate_submit', 'Delegate to referendum')"
-            @submit="submitDelegation"
-        >
-            <Field :label="t('c_legislature_pages_b.referendums.question_label', 'Question put to the population')" :error="delegateForm.errors.question" required>
-                <template #control="{ id, invalid, describedBy }">
-                    <textarea
-                        :id="id"
-                        v-model="delegateForm.question"
-                        class="field-input"
-                        rows="2"
-                        :placeholder="t('c_legislature_pages_b.referendums.question_placeholder', { name: legislature.jurisdiction?.name ?? t('c_legislature_pages_b.referendums.this_jurisdiction', 'this jurisdiction') })"
-                        :aria-invalid="invalid ? 'true' : undefined"
-                        :aria-describedby="describedBy"
-                    ></textarea>
-                </template>
-            </Field>
-            <Field
-                :label="t('c_legislature_pages_b.referendums.law_text_label', 'Law text')"
-                :hint="t('c_legislature_pages_b.referendums.law_text_hint', 'The binding text the referendum enacts — not a summary.')"
-                :error="delegateForm.errors.law_text"
-                required
-            >
-                <template #control="{ id, invalid, describedBy }">
-                    <textarea
-                        :id="id"
-                        v-model="delegateForm.law_text"
-                        class="field-input"
-                        rows="3"
-                        :aria-invalid="invalid ? 'true' : undefined"
-                        :aria-describedby="describedBy"
-                    ></textarea>
-                </template>
-            </Field>
-            <div class="grid-2">
-                <Field :label="t('c_legislature_pages_b.referendums.act_type_label', 'Act type')" :error="delegateForm.errors.act_type">
-                    <template #control="{ id }">
-                        <select :id="id" v-model="delegateForm.act_type" class="select">
-                            <option v-for="tp in props.delegateForm.actTypes" :key="tp.value" :value="tp.value">
-                                {{ ACT_TYPE_LABELS[tp.value] ?? tp.value }}
-                            </option>
-                        </select>
+        <!-- ==================================== the path ================ -->
+        <FrameCard :title="t('c_civic_leg.rf_path_title')">
+            <CivicSteps :steps="pathSteps" :current="null" :label="t('c_civic_leg.rf_path_title')" />
+            <p class="civ-note frame-card-foot">{{ t('c_civic_leg.rf_path_note') }}</p>
+        </FrameCard>
+
+        <!-- ==================================== put a question ========== -->
+        <div v-if="can.delegate && askOpen && formMeta('F-LEG-023')" id="ref-ask">
+            <FormCard :form="formMeta('F-LEG-023')" :inertia-form="delegateForm" :submit-label="t('c_civic_leg.rf_ask_submit')" @submit="submitDelegation">
+                <p class="civ-note">{{ t('c_civic_leg.rf_ask_note', { need: legislature.supermajority, serving: legislature.serving }) }}</p>
+                <Field :label="t('c_legislature_pages_b.referendums.question_label', 'Question put to the population')" :error="delegateForm.errors.question" required>
+                    <template #control="{ id, invalid, describedBy }">
+                        <textarea :id="id" v-model="delegateForm.question" class="field-input" rows="2"
+                                  :placeholder="t('c_legislature_pages_b.referendums.question_placeholder', { name: legislature.jurisdiction?.name ?? t('c_legislature_pages_b.referendums.this_jurisdiction', 'this jurisdiction') })"
+                                  :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></textarea>
                     </template>
                 </Field>
-                <div class="field">
-                    <span class="field-label" id="ref-threshold-label">{{ t('c_legislature_pages_b.referendums.pop_threshold_label', 'Population threshold — fixed by act type') }}</span>
-                    <p class="amendable" aria-labelledby="ref-threshold-label" style="margin-block: var(--space-2) 0">
-                        <span class="amendable-value">{{ derivedThreshold }}</span>
-                        <span class="amendable-meta">{{ t('c_legislature_pages_b.referendums.threshold_meta', 'derived from the act type — never editable · matches the legislative equivalent · Art. II §6') }}</span>
-                    </p>
-                </div>
-            </div>
-            <template v-if="delegateForm.act_type === 'setting_change'">
-                <div class="grid-2">
-                    <Field :label="t('c_legislature_pages_b.referendums.setting_key_label', 'Setting key')" :error="delegateForm.errors.targets_setting_key" required>
-                        <template #control="{ id, invalid, describedBy }">
-                            <input
-                                :id="id"
-                                v-model="delegateForm.targets_setting_key"
-                                class="field-input"
-                                type="text"
-                                data-no-i18n
-                                placeholder="e.g. election_interval_months"
-                                :aria-invalid="invalid ? 'true' : undefined"
-                                :aria-describedby="describedBy"
-                            />
-                        </template>
-                    </Field>
-                    <Field
-                        :label="t('c_legislature_pages_b.referendums.proposed_value_label', 'Proposed value')"
-                        :hint="t('c_legislature_pages_b.referendums.proposed_value_hint', 'Bounds-checked PRE-VOTE through the protected validator — out-of-range is rejected before any vote.')"
-                        :error="delegateForm.errors.proposed_value"
-                        required
-                    >
-                        <template #control="{ id, invalid, describedBy }">
-                            <input
-                                :id="id"
-                                v-model="delegateForm.proposed_value"
-                                class="field-input"
-                                type="text"
-                                data-no-i18n
-                                :aria-invalid="invalid ? 'true' : undefined"
-                                :aria-describedby="describedBy"
-                            />
-                        </template>
-                    </Field>
-                </div>
-            </template>
-            <p class="citation" style="margin-block-end: var(--space-2)">
-                {{ t('c_legislature_pages_b.referendums.requires_supermajority', { supermajority: legislature.supermajority, serving: legislature.serving }) }}
-            </p>
-        </FormCard>
-        <Card v-else as="section" :title="t('c_legislature_pages_b.referendums.delegate_card_title', 'Delegate a question')">
-            <p class="gloss">
-                {{ t('c_legislature_pages_b.referendums.delegate_gloss_before', 'Delegation is filed by a serving member (F-LEG-023, R-09) — the resolution itself needs a supermajority of all serving. Any resident reads this register; petitions reach the same ballot through') }} <a href="/civic/petitions">{{ t('c_legislature_pages_b.referendums.petition_path', 'the petition path') }}</a>.
-            </p>
-        </Card>
-
-        <!-- ==================================== pending votes ============ -->
-        <Card v-if="pending.length" as="section" :title="t('c_legislature_pages_b.referendums.pending_title', 'Open delegation & modification votes')">
-            <div class="stack" style="gap: var(--space-3)">
-                <Card v-for="row in pending" :key="row.id" inset>
-                    <p style="margin-block-end: var(--space-1)">
-                        <strong>{{ row.label }}</strong>
-                        <span v-if="row.threshold_derived" class="citation"> · {{ THRESHOLD_LABELS[row.threshold_derived] }} {{ t('c_legislature_pages_b.referendums.on_the_ballot', 'on the ballot') }}</span>
-                    </p>
-                    <template v-if="row.vote">
-                        <VoteTally
-                            v-bind="row.vote.tally"
-                            basis="Art. II §6"
-                            :can-cast="can.delegate && row.vote.open && !row.vote.my_cast"
-                            :casting="casting === row.id"
-                            @cast="cast(row, $event)"
-                        />
-                        <details v-if="row.vote.casts.length" style="margin-block-start: var(--space-2)">
-                            <summary class="cc-small" style="cursor: pointer">{{ t('c_legislature_pages_b.referendums.published_casts', { n: row.vote.casts.length }) }}</summary>
-                            <VoteCastList :casts="row.vote.casts" :group-by-kind="bicameral" />
-                        </details>
+                <Field :label="t('c_legislature_pages_b.referendums.law_text_label', 'Law text')" :hint="t('c_legislature_pages_b.referendums.law_text_hint', 'The binding text the referendum enacts — not a summary.')" :error="delegateForm.errors.law_text" required>
+                    <template #control="{ id, invalid, describedBy }">
+                        <textarea :id="id" v-model="delegateForm.law_text" class="field-input" rows="3" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></textarea>
                     </template>
-                </Card>
-            </div>
-        </Card>
-
-        <!-- ==================================== queue ==================== -->
-        <Card as="section" :title="t('c_legislature_pages_b.referendums.queue_title', 'Queued for the next jurisdiction-wide ballot')">
-            <div v-if="queue.length" class="stack" style="gap: var(--space-3)">
-                <Card v-for="item in queue" :key="item.id" inset>
-                    <strong>{{ item.question }}</strong>
-                    <div class="cluster" style="margin-block-start: var(--space-2)">
-                        <StatusBadge :tone="item.status === 'scheduled' ? 'success' : 'info'" icon="clock">
-                            {{ item.status === 'scheduled' ? t('c_legislature_pages_b.referendums.scheduled', 'Scheduled') : t('c_legislature_pages_b.referendums.queued_badge', 'Queued — next jurisdiction-wide ballot') }}
-                        </StatusBadge>
-                        <span class="citation">
-                            {{ THRESHOLD_LABELS[item.threshold] }} · {{ ORIGIN_LABELS[item.origin] ?? item.origin }}
-                            <template v-if="item.via.petition_href">
-                                · <a :href="item.via.petition_href">{{ t('c_legislature_pages_b.referendums.petition_link', 'petition →') }}</a>
-                            </template>
-                        </span>
-                        <a v-if="item.election" :href="item.election.href" class="citation">{{ item.election.label }} →</a>
-                    </div>
-                    <!-- Lane civic-endorse (W-0700): public endorsements of this question. -->
-                    <CivicEndorsements kind="referendum" :subject-id="item.id" collapsed />
-                </Card>
-            </div>
-            <p v-else class="cc-small gloss">{{ t('c_legislature_pages_b.referendums.nothing_queued', 'Nothing queued — a delegated or petition-validated question rides the next jurisdiction-wide ballot.') }}</p>
-
-            <StateStrip
-                :states="machine"
-                :current="queue[0]?.status ?? null"
-                :aria-label="t('c_legislature_pages_b.referendums.state_machine_aria', 'Referendum question state machine')"
-                style="margin-block-start: var(--space-3)"
-            />
-            <p class="citation" style="margin-block-start: var(--space-2)">
-                {{ t('c_legislature_pages_b.referendums.queue_cite', 'Questions ride the next jurisdiction-wide ballot · WF-ELE-07 · ballots cast via Referendum vote · F-IND-008') }}
-            </p>
-        </Card>
-
-        <!-- ==================================== results ================== -->
-        <Card as="section" :title="t('c_legislature_pages_b.referendums.results_title', 'Resolved questions — results at the matching threshold')">
-            <div v-if="results.length" class="stack" style="gap: var(--space-4)">
-                <div v-for="row in results" :key="row.id">
-                    <div class="cluster" style="justify-content: space-between">
-                        <strong style="color: var(--gov-fg)">{{ row.title }}</strong>
-                        <StatusBadge v-if="row.shielded" tone="warning" icon="lock">
-                            {{ t('c_legislature_pages_b.referendums.shielded_badge', 'Population-supermajority act · shielded this term · CLK-19') }}
-                        </StatusBadge>
-                        <StatusBadge v-else-if="row.passed" tone="neutral" icon="check">
-                            {{ row.lapsed ? t('c_legislature_pages_b.referendums.lapsed_badge', 'Ordinary law — protection lapsed (WF-LEG-18)') : t('c_legislature_pages_b.referendums.majority_badge', 'Majority act · same-term changes need a supermajority') }}
-                        </StatusBadge>
-                        <StatusBadge v-else tone="danger" icon="x">{{ t('c_legislature_pages_b.referendums.failed_badge', 'Failed at the population threshold') }}</StatusBadge>
-                    </div>
-
-                    <ThresholdMeter
-                        :value="row.yes"
-                        :max="row.eligible"
-                        :threshold="null"
-                        :label="t('c_legislature_pages_b.referendums.yes_votes_label', { title: row.title })"
-                        style="margin-block-start: var(--space-2)"
-                    >
-                        {{ t('c_legislature_pages_b.referendums.yes_summary', { pct: row.yes_pct, yes: localeFmt.number(row.yes), eligible: localeFmt.number(row.eligible) }) }}
-                        <template #note>
-                            {{ t('c_legislature_pages_b.referendums.threshold_note', { threshold: THRESHOLD_LABELS[row.threshold].toLowerCase() }) }}
+                </Field>
+                <div class="civ-split">
+                    <Field :label="t('c_civic_leg.bl_field_kind')" :error="delegateForm.errors.act_type">
+                        <template #control="{ id }">
+                            <select :id="id" v-model="delegateForm.act_type" class="select">
+                                <option v-for="tp in props.delegateForm.actTypes" :key="tp.value" :value="tp.value">{{ actWord(tp.value) }}</option>
+                            </select>
                         </template>
-                    </ThresholdMeter>
-
-                    <div class="cluster" style="margin-block-start: var(--space-2)">
-                        <a v-if="row.law" :href="row.law.href" class="citation" data-no-i18n>{{ row.law.act_number }} →</a>
-                        <template v-if="row.law && can.modify">
-                            <Btn
-                                v-if="row.modifiable"
-                                variant="secondary"
-                                size="sm"
-                                @click="modifyTarget = modifyTarget === row.id ? null : row.id"
-                            >{{ t('c_legislature_pages_b.referendums.propose_modification', 'Propose modification') }}</Btn>
-                            <Btn
-                                v-else
-                                variant="secondary"
-                                size="sm"
-                                disabled
-                                :title="t('c_legislature_pages_b.referendums.blocked_note', 'Blocked this term · passed by population supermajority · CLK-19 · hardened')"
-                            >{{ t('c_legislature_pages_b.referendums.propose_modification', 'Propose modification') }}</Btn>
-                            <span v-if="!row.modifiable" class="citation">
-                                {{ t('c_legislature_pages_b.referendums.blocked_note', 'Blocked this term · passed by population supermajority · CLK-19 · hardened') }}
-                                <template v-if="row.shield_expires_with"> · {{ t('c_legislature_pages_b.referendums.shield_lapses', { label: row.shield_expires_with.election_label }) }}</template>
-                            </span>
-                            <span v-else class="citation">{{ t('c_legislature_pages_b.referendums.this_term_note', 'this term: chamber supermajority · F-LEG-034 · WF-LEG-19') }}</span>
-                        </template>
+                    </Field>
+                    <div class="field">
+                        <span id="ref-threshold-label" class="field-label">{{ t('c_civic_leg.rf_need_label') }}</span>
+                        <p aria-labelledby="ref-threshold-label" class="rf-need">
+                            <CivicChip tone="info" icon="lock">{{ derivedThreshold }}</CivicChip>
+                            <span class="civ-note">{{ t('c_civic_leg.rf_need_fixed') }}</span>
+                        </p>
                     </div>
-
-                    <div v-if="modifyTarget === row.id" class="stack" style="gap: var(--space-2); margin-block-start: var(--space-2)">
-                        <Field :label="t('c_legislature_pages_b.referendums.replacement_label', 'Replacement law text')" :error="modifyForm.errors.text ?? modifyForm.errors.constitution" required>
-                            <template #control="{ id, invalid, describedBy }">
-                                <textarea
-                                    :id="id"
-                                    v-model="modifyForm.text"
-                                    class="field-input"
-                                    rows="3"
-                                    :aria-invalid="invalid ? 'true' : undefined"
-                                    :aria-describedby="describedBy"
-                                ></textarea>
-                            </template>
-                        </Field>
-                        <Btn
-                            variant="primary"
-                            size="sm"
-                            :disabled="modifyForm.processing || !modifyForm.text.trim()"
-                            @click="submitModify(row)"
-                        >{{ t('c_legislature_pages_b.referendums.file_modification', 'File modification vote (F-LEG-034)') }}</Btn>
-                    </div>
-                    <!-- Lane civic-endorse (W-0700): public endorsements of this question. -->
-                    <CivicEndorsements kind="referendum" :subject-id="row.id" collapsed />
                 </div>
-            </div>
-            <p v-else class="cc-small gloss">{{ t('c_legislature_pages_b.referendums.no_resolved', 'No questions have resolved yet.') }}</p>
+                <div v-if="delegateForm.act_type === 'setting_change'" class="civ-split">
+                    <Field :label="t('c_civic_leg.bl_field_setting')" :error="delegateForm.errors.targets_setting_key" required>
+                        <template #control="{ id, invalid, describedBy }">
+                            <select :id="id" v-model="delegateForm.targets_setting_key" class="select" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy">
+                                <option value="">{{ t('c_civic_leg.bl_setting_pick') }}</option>
+                                <option v-for="key in SETTING_KEYS" :key="key" :value="key">{{ settingName(key) }}</option>
+                            </select>
+                        </template>
+                    </Field>
+                    <Field :label="t('c_legislature_pages_b.referendums.proposed_value_label', 'Proposed value')" :hint="t('c_civic_leg.rf_value_hint')" :error="delegateForm.errors.proposed_value" required>
+                        <template #control="{ id, invalid, describedBy }">
+                            <input :id="id" v-model="delegateForm.proposed_value" class="field-input" type="text" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy" />
+                        </template>
+                    </Field>
+                </div>
+            </FormCard>
+        </div>
+        <p v-if="!can.delegate" class="civ-note">
+            {{ t('c_civic_leg.rf_who_asks') }}
+            <a href="/civic/petitions">{{ t('c_civic_leg.rf_petitions') }}</a>
+        </p>
 
-            <p class="citation" style="margin-block-start: var(--space-3)">
-                <HardenedChip>{{ t('c_legislature_pages_b.referendums.shielded_chip', 'population-supermajority acts shielded from same-term modification · CLK-19') }}</HardenedChip>
-                {{ ' ' }}
-                {{ t('c_legislature_pages_b.referendums.convert_note', 'Art. II §6 — all referendum acts convert to ordinary law after the next general election certifies.') }}
-            </p>
-        </Card>
+        <!-- ==================================== open chamber votes ====== -->
+        <FrameCard v-if="pending.length" :title="t('c_civic_leg.rf_pending_title')">
+            <ul class="frame-list">
+                <li v-for="row in pending" :key="row.id" class="frame-row rf-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ row.label }}</span>
+                        <span v-if="row.threshold_derived" class="frame-row-s">{{ t('c_civic_leg.rf_on_ballot_needs', { need: thresholdWord(row.threshold_derived) }) }}</span>
+                        <span v-if="row.vote" class="rf-vote">
+                            <VoteTally v-bind="row.vote.tally" basis="Art. II §6" :can-cast="can.delegate && row.vote.open && !row.vote.my_cast" :casting="casting === row.id" @cast="cast(row, $event)" />
+                            <span v-if="row.vote.my_cast"><CivicChip tone="ok" icon="check">{{ t('c_civic_leg.cm_cast_recorded') }}</CivicChip></span>
+                            <span v-else-if="!can.delegate" class="civ-note">{{ t('c_civic_leg.rf_who_votes') }}</span>
+                            <details v-if="row.vote.casts.length">
+                                <summary class="rf-summary">{{ t('c_legislature_pages_b.referendums.published_casts', { n: row.vote.casts.length }) }}</summary>
+                                <div class="civ-scroll"><VoteCastList :casts="row.vote.casts" :group-by-kind="bicameral" /></div>
+                            </details>
+                        </span>
+                    </span>
+                </li>
+            </ul>
+        </FrameCard>
 
-        <template #about>
-            <p>
-                {{ t('c_legislature_pages_b.referendums.about', 'The CLK-19 shield is a validator gate, not a timer: an F-LEG-034 filing against a population-supermajority act is rejected pre-vote with the citation, and the rejection itself lands on the audit chain. The shield releases when the next general election certifies — referendum acts then amend through the ordinary path.') }}
-            </p>
-        </template>
-    </PageScaffold>
+        <!-- ==================================== waiting for the ballot === -->
+        <FrameCard :title="t('c_civic_leg.rf_queue_title')">
+            <ul v-if="queue.length" class="frame-list">
+                <li v-for="item in queue" :key="item.id" class="frame-row rf-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ item.question }}</span>
+                        <span class="frame-row-s">{{ thresholdWord(item.threshold) }} · {{ originWord(item.origin) }}</span>
+                        <span class="rf-chips">
+                            <CivicChip :tone="item.status === 'scheduled' ? 'ok' : 'info'" icon="clock">{{ lw.referendum(item.status) }}</CivicChip>
+                        </span>
+                        <CivicEndorsements kind="referendum" :subject-id="item.id" collapsed />
+                    </span>
+                    <span class="frame-row-end">
+                        <a v-if="item.via?.petition_href" :href="item.via.petition_href" class="btn btn--ghost btn--sm">{{ t('c_civic_leg.rf_petition') }}</a>
+                        <a v-if="item.election" :href="item.election.href" class="btn btn--secondary btn--sm">{{ item.election.label }}</a>
+                    </span>
+                </li>
+            </ul>
+            <EmptyState v-else icon="vote" :title="t('c_civic_leg.rf_queue_empty')" :body="t('c_civic_leg.rf_queue_empty_body')" />
+        </FrameCard>
+
+        <!-- ==================================== results ================= -->
+        <FrameCard :title="t('c_civic_leg.rf_results_title')">
+            <ul v-if="results.length" class="frame-list">
+                <li v-for="row in results" :key="row.id" class="frame-row rf-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ row.title }}</span>
+                        <span class="rf-chips"><CivicChip :tone="resultChip(row).tone" :icon="resultChip(row).icon">{{ resultChip(row).label }}</CivicChip></span>
+                        <ThresholdMeter :value="row.yes" :max="row.eligible" :threshold="null" :label="t('c_legislature_pages_b.referendums.yes_votes_label', { title: row.title })">
+                            {{ t('c_legislature_pages_b.referendums.yes_summary', { pct: row.yes_pct, yes: localeFmt.number(row.yes), eligible: localeFmt.number(row.eligible) }) }}
+                            <template #note>{{ t('c_civic_leg.rf_needed', { need: thresholdWord(row.threshold) }) }}</template>
+                        </ThresholdMeter>
+                        <span v-if="row.law && can.modify && !row.modifiable" class="frame-row-s">
+                            {{ t('c_civic_leg.rf_blocked') }}
+                            <template v-if="row.shield_expires_with"> {{ t('c_civic_leg.rf_shield_ends', { label: row.shield_expires_with.election_label }) }}</template>
+                        </span>
+                        <span v-else-if="row.law && can.modify" class="frame-row-s">{{ t('c_civic_leg.rf_change_needs') }}</span>
+                        <span v-if="modifyTarget === row.id" class="civ-form rf-modify">
+                            <Field :label="t('c_legislature_pages_b.referendums.replacement_label', 'Replacement law text')" :error="modifyForm.errors.text ?? modifyForm.errors.constitution" required>
+                                <template #control="{ id, invalid, describedBy }">
+                                    <textarea :id="id" v-model="modifyForm.text" class="field-input" rows="3" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></textarea>
+                                </template>
+                            </Field>
+                            <span class="civ-actions">
+                                <Btn variant="primary" size="sm" :disabled="modifyForm.processing || !modifyForm.text.trim()" @click="submitModify(row)">{{ t('c_civic_leg.rf_file_change') }}</Btn>
+                            </span>
+                        </span>
+                        <CivicEndorsements kind="referendum" :subject-id="row.id" collapsed />
+                    </span>
+                    <span class="frame-row-end">
+                        <a v-if="row.law" :href="row.law.href" class="btn btn--ghost btn--sm">{{ t('c_civic_leg.st_open_act', { act: row.law.act_number }) }}</a>
+                        <Btn v-if="row.law && can.modify" variant="secondary" size="sm" :disabled="!row.modifiable" :aria-expanded="modifyTarget === row.id ? 'true' : 'false'" @click="modifyTarget = modifyTarget === row.id ? null : row.id">
+                            {{ t('c_legislature_pages_b.referendums.propose_modification', 'Propose modification') }}
+                        </Btn>
+                    </span>
+                </li>
+            </ul>
+            <EmptyState v-else icon="bar-chart" :title="t('c_legislature_pages_b.referendums.no_resolved', 'No questions have resolved yet.')" :body="t('c_civic_leg.rf_results_empty_body')" />
+            <p class="civ-note frame-card-foot">{{ t('c_civic_leg.rf_convert') }}</p>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.rf-row { align-items: flex-start; }
+.rf-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block: var(--space-1); }
+.rf-vote, .rf-modify { display: flex; flex-direction: column; gap: var(--space-2); margin-block-start: var(--space-2); min-inline-size: 0; }
+.rf-need { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: var(--space-2) 0 0; }
+.rf-summary { cursor: pointer; min-block-size: var(--frame-target, 2.75rem); display: flex; align-items: center; }
+</style>

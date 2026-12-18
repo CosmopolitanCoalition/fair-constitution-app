@@ -1,40 +1,35 @@
 <script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
- * Legislature/Committees — FE-C6 (PHASE_C_DESIGN_frontend.md §B.5).
+ * Legislature/Committees — the committees of one legislature, in the one frame (lane R4b).
  *
- * Creation FormCard (F-LEG-009 → supermajority VoteTally) · allocation
- * formula card (faction-independent, ledger #q1) · preference ranker
- * (F-LEG-010 — RankList removable=false, every member ranks every
- * committee) · F-SPK-005 run affordance (Speaker-gated, with defaults for
- * members who have not submitted) + the assignment tie-break table showing
- * BOTH normalized vote shares on contested seats (ledger #q2 transparency)
- * · committee register with kind-ratio seat strips and chair-RCV cards.
- *
- * Every number on a meter is a server snapshot; the page never computes
- * a threshold.
+ * The committees as rows (state, seats, members, chair) with the chair ballot in each ·
+ * the creation act and its open votes · how many places each member gets · the member's
+ * own ranked preferences · the Speaker's assignment run and the seats it had to break
+ * ties on, with both vote shares shown. Every number on a meter is a server snapshot;
+ * the page never computes a threshold.
  */
 import { computed, ref, watch } from 'vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
-import DataTable from '@/Components/Ui/DataTable.vue';
 import Field from '@/Components/Ui/Field.vue';
-import StateStrip from '@/Components/Ui/StateStrip.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
-import TagChip from '@/Components/Ui/TagChip.vue';
 import RankList from '@/Components/Electoral/RankList.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
+import { legWords } from '@/Components/Community/legWords.js';
 
-/* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
+const lw = legWords(t);
 
 const props = defineProps({
     surface: { type: Object, required: true },
@@ -61,16 +56,29 @@ function fmt(iso) {
     return iso ? localeFmt.dateTime(new Date(iso)) : '—';
 }
 
-/* ------------------------------------------------ creation (F-LEG-009) */
+const CM_CHIP = { created: ['info', 'clock'], seated: ['ok', 'check'], dissolved: ['muted', 'minus'] };
+const cmChip = (s) => CM_CHIP[s] ?? ['muted', 'minus'];
+
+/* How many places each member gets, in words, from the server's numbers. */
+const shareLine = computed(() => {
+    const a = props.allocation;
+    if (!a?.total_reps) return t('c_civic_leg.cm_share_none');
+    return a.extras > 0
+        ? t('c_civic_leg.cm_share_extra', { seats: a.total_seats, reps: a.total_reps, base: a.base, extras: a.extras })
+        : t('c_civic_leg.cm_share', { seats: a.total_seats, reps: a.total_reps, base: a.base });
+});
+
+/* ------------------------------------------------ creation -------------- */
+const createOpen = ref(false);
 const createForm = useForm({ name: '', purpose: '', seats: 3 });
 function submitCreate() {
     createForm.post(props.urls.store, {
         preserveScroll: true,
-        onSuccess: () => createForm.reset(),
+        onSuccess: () => { createForm.reset(); createOpen.value = false; },
     });
 }
 
-/* ------------------------------------- proposal vote casting (F-LEG-004) */
+/* ------------------------------------- creation vote casting ------------ */
 const castingProposal = ref(null);
 function castProposal(proposal, { value, explanation }) {
     if (!proposal.cast_url) return;
@@ -83,7 +91,7 @@ function castProposal(proposal, { value, explanation }) {
     });
 }
 
-/* --------------------------------------------- preferences (F-LEG-010) */
+/* --------------------------------------------- preferences ------------- */
 const prefsSubmitted = computed(() => props.myPreferences?.submitted_at != null);
 
 function defaultRankItems() {
@@ -113,35 +121,19 @@ function submitPreferences() {
     prefsForm.post(props.urls.preferences, { preserveScroll: true });
 }
 
-/* ---------------------------------------------- assignment (F-SPK-005) */
+/* ---------------------------------------------- assignment ------------- */
 const assignForm = useForm({});
 function runAssignment() {
     assignForm.post(props.urls.assign, { preserveScroll: true });
 }
+const seatKindWord = (k) => (k === 'type_b' ? t('c_civic_frame.ch_panel_seat') : k === 'type_a' ? t('c_civic_frame.ch_district_seat') : '');
+const contests = computed(() => props.assignment?.tie_breaks ?? []);
 
-const tieBreakColumns = [
-    { key: 'committee', label: t('c_legislature_pages.committees.tb_col_committee', 'Committee') },
-    { key: 'won', label: t('c_legislature_pages.committees.tb_col_won', 'Seat taken by (share)') },
-    { key: 'lost', label: t('c_legislature_pages.committees.tb_col_lost', 'Next preference honored for (share)') },
-];
-const tieBreakRows = computed(() =>
-    (props.assignment?.tie_breaks ?? []).map((contest, i) => ({
-        id: i,
-        committee: contest.committee + (contest.kind && contest.kind !== 'all' ? ` · ${contest.kind}` : ''),
-        won: contest.winners.map((w) => `${w.name} (${w.share})`).join(', '),
-        lost: contest.losers.map((l) => `${l.name} (${l.share})`).join(', '),
-    })),
-);
-
-/* ------------------------------------------------ chair RCV (F-LEG-011) */
+/* ------------------------------------------------ chair ballot ---------- */
 const chairRankings = ref({}); // committee id → [{id,name,chips}]
 function chairItems(committee) {
     if (!chairRankings.value[committee.id]) {
-        chairRankings.value[committee.id] = (committee.chair_ballot?.candidates ?? []).map((c) => ({
-            id: c.id,
-            name: c.name,
-            chips: [],
-        }));
+        chairRankings.value[committee.id] = (committee.chair_ballot?.candidates ?? []).map((c) => ({ id: c.id, name: c.name, chips: [] }));
     }
     return chairRankings.value[committee.id];
 }
@@ -149,16 +141,12 @@ function chairItems(committee) {
 const castingChair = ref(null);
 function castChair(committee) {
     castingChair.value = committee.id;
-    router.post(
-        committee.chair_ballot.cast_url,
-        { rankings: chairItems(committee).map((i) => i.id) },
-        {
-            preserveScroll: true,
-            onFinish: () => {
-                castingChair.value = null;
-            },
+    router.post(committee.chair_ballot.cast_url, { rankings: chairItems(committee).map((i) => i.id) }, {
+        preserveScroll: true,
+        onFinish: () => {
+            castingChair.value = null;
         },
-    );
+    });
 }
 
 const launchingChair = ref(null);
@@ -171,82 +159,61 @@ function launchChairBallot(committee) {
         },
     });
 }
-
-const STATUS_TONES = { created: 'info', seated: 'success', dissolved: 'neutral' };
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_legislature_pages.committees.title', { name: legislature.name })">
-        <template #intro>
-            {{ t('c_legislature_pages.committees.intro', 'Committee seats are assigned from each member\'s own ranked preferences — every member answers for themselves, with no party machinery in between. When two members want the same last seat, it goes to whoever won the larger share of the vote at the election.') }}
+    <CivicPage :surface="surface" :title="t('c_legislature_pages.committees.title', { name: legislature.name })">
+        <template #intro>{{ t('c_civic_leg.cm_intro') }}</template>
+        <template v-if="can.create" #actions>
+            <Btn variant="primary" :aria-expanded="createOpen ? 'true' : 'false'" aria-controls="committee-create" @click="createOpen = !createOpen">{{ t('c_civic_leg.cm_new') }}</Btn>
+        </template>
+        <template #about>
+            <p>{{ t('c_civic_leg.cm_about') }}</p>
         </template>
 
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
-        <Banner v-if="constitutionError" tone="emergency">{{ constitutionError }}</Banner>
+        <Banner v-if="constitutionError" tone="emergency" :title="t('c_civic_frame.refused_title')">{{ constitutionError }}</Banner>
 
-        <!-- ================================== creation (F-LEG-009) ===== -->
-        <FormCard
-            v-if="can.create && formMeta('F-LEG-009')"
-            :form="formMeta('F-LEG-009')"
-            :inertia-form="createForm"
-            :submit-label="t('c_legislature_pages.committees.submit_create', 'File creation act')"
-            :processing-label="t('c_legislature_pages.committees.processing_create', 'Filing…')"
-            @submit="submitCreate"
-        >
-            <Field :label="t('c_legislature_pages.committees.field_name', 'Committee name')" :error="createForm.errors.name" required>
-                <template #control="{ id, invalid, describedBy }">
-                    <input
-                        :id="id"
-                        v-model="createForm.name"
-                        class="field-input"
-                        :aria-invalid="invalid ? 'true' : undefined"
-                        :aria-describedby="describedBy"
-                    />
-                </template>
-            </Field>
-            <Field :label="t('c_legislature_pages.committees.field_purpose', 'Purpose')" :error="createForm.errors.purpose">
-                <template #control="{ id, invalid, describedBy }">
-                    <textarea
-                        :id="id"
-                        v-model="createForm.purpose"
-                        class="field-input"
-                        rows="2"
-                        :aria-invalid="invalid ? 'true' : undefined"
-                        :aria-describedby="describedBy"
-                    ></textarea>
-                </template>
-            </Field>
-            <Field
-                :label="t('c_legislature_pages.committees.field_seats', 'Seats')"
-                :hint="bicameral
-                    ? t('c_personal.cmr_hint_seats')
-                    : t('c_legislature_pages.committees.hint_seats', 'The committee exists only when the supermajority vote adopts (Art. II §4).')"
-                :error="createForm.errors.seats"
-                required
+        <!-- ================================== creation ================== -->
+        <div v-if="can.create && createOpen && formMeta('F-LEG-009')" id="committee-create">
+            <FormCard
+                :form="formMeta('F-LEG-009')"
+                :inertia-form="createForm"
+                :submit-label="t('c_civic_leg.cm_create_submit')"
+                :processing-label="t('c_legislature_pages.committees.processing_create', 'Filing…')"
+                @submit="submitCreate"
             >
-                <template #control="{ id, invalid, describedBy }">
-                    <input
-                        :id="id"
-                        v-model.number="createForm.seats"
-                        class="field-input"
-                        type="number"
-                        min="1"
-                        max="99"
-                        :aria-invalid="invalid ? 'true' : undefined"
-                        :aria-describedby="describedBy"
-                    />
-                </template>
-            </Field>
-        </FormCard>
+                <p class="civ-note">{{ t('c_civic_leg.cm_create_note') }}</p>
+                <Field :label="t('c_legislature_pages.committees.field_name', 'Committee name')" :error="createForm.errors.name" required>
+                    <template #control="{ id, invalid, describedBy }">
+                        <input :id="id" v-model="createForm.name" class="field-input" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy" />
+                    </template>
+                </Field>
+                <Field :label="t('c_legislature_pages.committees.field_purpose', 'Purpose')" :error="createForm.errors.purpose">
+                    <template #control="{ id, invalid, describedBy }">
+                        <textarea :id="id" v-model="createForm.purpose" class="field-input" rows="2" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></textarea>
+                    </template>
+                </Field>
+                <Field
+                    :label="t('c_legislature_pages.committees.field_seats', 'Seats')"
+                    :hint="bicameral ? t('c_personal.cmr_hint_seats') : t('c_civic_leg.cm_hint_seats')"
+                    :error="createForm.errors.seats"
+                    required
+                >
+                    <template #control="{ id, invalid, describedBy }">
+                        <input :id="id" v-model.number="createForm.seats" class="field-input cm-seats" type="number" min="1" max="99" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy" />
+                    </template>
+                </Field>
+            </FormCard>
+        </div>
 
-        <!-- ================================== open creation votes ====== -->
-        <Card
+        <!-- ================================== open creation votes ======= -->
+        <FrameCard
             v-for="proposal in pendingProposals"
             :key="proposal.proposal_id"
-            as="section"
             :title="t('c_legislature_pages.committees.creation_vote_title', { name: proposal.name, seats: proposal.seats })"
         >
-            <p v-if="proposal.purpose" class="cc-small">{{ proposal.purpose }}</p>
+            <p v-if="proposal.purpose" class="civ-note">{{ proposal.purpose }}</p>
             <VoteTally
                 v-if="proposal.tally"
                 v-bind="proposal.tally"
@@ -254,219 +221,151 @@ const STATUS_TONES = { created: 'info', seated: 'success', dissolved: 'neutral' 
                 :casting="castingProposal === proposal.proposal_id"
                 @cast="castProposal(proposal, $event)"
             />
-            <p v-if="proposal.my_cast" class="citation">{{ t('c_legislature_pages.committees.cast_recorded', 'Your cast is recorded — casts are immutable (the record is the record).') }}</p>
-            <details v-if="proposal.casts.length" style="margin-block-start: var(--space-2)">
-                <summary class="cc-small" style="cursor: pointer">{{ t('c_legislature_pages.committees.published_casts', { count: proposal.casts.length }) }}</summary>
-                <VoteCastList :casts="proposal.casts" :group-by-kind="bicameral" />
+            <p v-if="proposal.my_cast" class="frame-card-foot"><CivicChip tone="ok" icon="check">{{ t('c_civic_leg.cm_cast_recorded') }}</CivicChip></p>
+            <p v-else-if="!can.create" class="civ-note frame-card-foot">{{ t('c_civic_leg.cm_who_votes') }}</p>
+            <details v-if="proposal.casts.length" class="frame-card-foot">
+                <summary class="cm-summary">{{ t('c_legislature_pages.committees.published_casts', { count: proposal.casts.length }) }}</summary>
+                <div class="civ-scroll"><VoteCastList :casts="proposal.casts" :group-by-kind="bicameral" /></div>
             </details>
-        </Card>
+        </FrameCard>
 
-        <!-- ================================== allocation =============== -->
-        <Card as="section" :title="t('c_legislature_pages.committees.allocation_title', 'Placement allocation')">
-            <p class="cc-small" data-no-i18n>{{ allocation.share_formula }}</p>
-            <p class="gloss">
-                {{ t('c_legislature_pages.committees.allocation_gloss', 'Placements distribute evenly across members — counts differ by at most one. Multi-org-endorsed and endorsement-less members are first-class: there is no faction layer anywhere in the procedure · ledger #q1.') }}
-            </p>
-            <p class="citation">
-                {{ t('c_legislature_pages.committees.allocation_counts', { seats: allocation.total_seats, committees: allocation.committee_count, reps: allocation.total_reps }) }}
-            </p>
-        </Card>
+        <!-- ================================== the committees ============ -->
+        <FrameCard :title="t('c_legislature_pages.committees.register_title', 'Committees')">
+            <EmptyState v-if="!committees.length" icon="users"
+                        :title="t('c_civic_leg.cm_empty_title')"
+                        :body="can.create ? t('c_civic_leg.cm_empty_member') : t('c_civic_leg.cm_empty_reader')">
+                <Btn v-if="can.create" variant="secondary" size="sm" @click="createOpen = true">{{ t('c_civic_leg.cm_new') }}</Btn>
+            </EmptyState>
 
-        <div class="grid-2">
-            <!-- ============================== preferences (F-LEG-010) == -->
-            <section class="card" aria-labelledby="prefs-h">
-                <h2 id="prefs-h">
-                    {{ t('c_legislature_pages.committees.prefs_h2', 'Your committee preferences') }}
-                    <StatusBadge v-if="prefsSubmitted" tone="success" icon="check">
-                        {{ t('c_legislature_pages.committees.prefs_submitted', { when: fmt(myPreferences.submitted_at) }) }}
-                    </StatusBadge>
-                </h2>
-                <template v-if="committees.length && can.submitPreferences">
-                    <p class="gloss">
-                        {{ t('c_legislature_pages.committees.prefs_gloss', 'Rank every committee — the assignment algorithm honors your order; ties break by normalized vote share (ledger #q2). Default order is committee creation order. Keyboard: ↑/↓ buttons or Alt+Arrow keys — no drag needed.') }}
-                    </p>
-                    <RankList
-                        v-model="prefItems"
-                        :seats="committees.length"
-                        :removable="false"
-                        :disabled="prefsForm.processing"
-                    />
-                    <div class="cluster" style="margin-block-start: var(--space-3)">
-                        <Btn
-                            variant="primary"
-                            size="sm"
-                            :disabled="prefsForm.processing"
-                            @click="submitPreferences"
-                        >{{ prefsSubmitted ? t('c_legislature_pages.committees.prefs_update', 'Update preferences') : t('c_legislature_pages.committees.prefs_submit', 'Submit preferences') }}</Btn>
-                        <span class="citation">
-                            {{ t('c_legislature_pages.committees.prefs_revise', 'You can revise your preferences. Changes apply to future assignments; recorded assignments stay unchanged.') }}
+            <ul v-else class="frame-list" :aria-label="t('c_legislature_pages.committees.register_title', 'Committees')">
+                <li v-for="committee in committees" :key="committee.id" class="frame-row cm-row">
+                    <span class="frame-row-main">
+                        <a :href="committee.href" class="frame-row-t">{{ committee.name }}</a>
+                        <span class="frame-row-s">
+                            {{ t('c_legislature_pages.committees.reg_seats', { n: committee.seats }) }}
+                            <template v-if="committee.by_kind"> · {{ t('c_civic_leg.cm_by_kind', { a: committee.by_kind.type_a, b: committee.by_kind.type_b }) }}</template>
+                            · {{ t('c_legislature_pages.committees.reg_bills', { n: committee.bills_count }) }}
                         </span>
+                        <span v-if="committee.by_kind" class="frame-row-s">
+                            {{ committee.split_basis
+                                ? t('c_personal.cmr_split_line', { a: committee.by_kind.type_a, b: committee.by_kind.type_b, ca: committee.split_basis.type_a, cb: committee.split_basis.type_b })
+                                : t('c_personal.cmr_split_line_unrecorded', { a: committee.by_kind.type_a, b: committee.by_kind.type_b }) }}
+                        </span>
+                        <span v-if="committee.purpose" class="frame-row-s">{{ committee.purpose }}</span>
+                        <span v-if="committee.created_by" class="frame-row-s">{{ t('c_civic_leg.cm_created_by', { summary: committee.created_by.summary }) }}</span>
+                        <span class="frame-row-s">
+                            <template v-if="committee.members.length">
+                                {{ t('c_civic_leg.cm_members') }}
+                                <template v-for="(member, mi) in committee.members" :key="mi"><template v-if="mi > 0">, </template>{{ member.name }}<template v-if="member.seat_kind"> ({{ seatKindWord(member.seat_kind) }})</template></template>
+                            </template>
+                            <template v-else>{{ t('c_civic_leg.cm_not_seated') }}</template>
+                        </span>
+                        <span v-for="(note, ni) in committee.notes" :key="ni" class="frame-row-s">
+                            <CivicChip tone="warn">{{ note }}</CivicChip> {{ t('c_civic_leg.cm_note_recheck') }}
+                        </span>
+
+                        <span class="cm-chips">
+                            <CivicChip :tone="cmChip(committee.status)[0]" :icon="cmChip(committee.status)[1]">{{ lw.committee(committee.status) }}</CivicChip>
+                            <template v-if="committee.chair">
+                                <CivicChip tone="ok" icon="landmark">{{ t('c_legislature_pages.committees.chair_badge', { name: committee.chair.name }) }}</CivicChip>
+                                <CivicChip v-if="committee.alternate" tone="info" icon="user">{{ t('c_legislature_pages.committees.alternate_badge', { name: committee.alternate.name }) }}</CivicChip>
+                            </template>
+                            <CivicChip v-else-if="committee.chair_ballot && committee.chair_ballot.status === 'open'" tone="warn" icon="clock">
+                                {{ t('c_legislature_pages.committees.chair_ballot_open', { cast: committee.chair_ballot.cast_count, expected: committee.chair_ballot.expected }) }}
+                            </CivicChip>
+                        </span>
+
+                        <!-- The chair ballot: every serving member ranks the committee's seated members. -->
+                        <span v-if="committee.chair_ballot && committee.chair_ballot.status === 'open' && can.voteChair && !committee.chair_ballot.my_cast" class="cm-ballot">
+                            <span class="civ-note">{{ t('c_civic_leg.cm_chair_rank') }}</span>
+                            <RankList :model-value="chairItems(committee)" :seats="1" :removable="false" @update:model-value="chairRankings[committee.id] = $event" />
+                            <span class="civ-actions">
+                                <Btn variant="primary" size="sm" :disabled="castingChair === committee.id" @click="castChair(committee)">{{ t('c_civic_leg.cm_chair_cast') }}</Btn>
+                            </span>
+                        </span>
+                        <span v-else-if="committee.chair_ballot && committee.chair_ballot.status === 'open' && committee.chair_ballot.my_cast" class="frame-row-s">
+                            {{ t('c_civic_leg.cm_chair_recorded') }}
+                        </span>
+                    </span>
+                    <span class="frame-row-end">
+                        <Btn
+                            v-if="!committee.chair && committee.status === 'seated' && !(committee.chair_ballot && committee.chair_ballot.status === 'open') && (can.runAssignment || can.voteChair)"
+                            variant="secondary"
+                            size="sm"
+                            :disabled="launchingChair === committee.id"
+                            @click="launchChairBallot(committee)"
+                        >{{ t('c_civic_leg.cm_open_chair') }}</Btn>
+                        <a :href="committee.href" class="btn btn--ghost btn--sm" :aria-label="t('c_civic_leg.cm_open_aria', { name: committee.name })">{{ t('c_civic_leg.cm_open') }}</a>
+                    </span>
+                </li>
+            </ul>
+        </FrameCard>
+
+        <div class="civ-split">
+            <!-- ============================== preferences ================ -->
+            <FrameCard :title="t('c_legislature_pages.committees.prefs_h2', 'Your committee preferences')">
+                <p v-if="prefsSubmitted"><CivicChip tone="ok" icon="check">{{ t('c_legislature_pages.committees.prefs_submitted', { when: fmt(myPreferences.submitted_at) }) }}</CivicChip></p>
+                <template v-if="committees.length && can.submitPreferences">
+                    <p class="civ-note">{{ t('c_civic_leg.cm_prefs_note') }}</p>
+                    <div class="frame-card-foot cm-rank">
+                        <RankList v-model="prefItems" :seats="committees.length" :removable="false" :disabled="prefsForm.processing" />
+                    </div>
+                    <div class="civ-actions frame-card-foot">
+                        <Btn variant="primary" size="sm" :disabled="prefsForm.processing" @click="submitPreferences">{{ prefsSubmitted ? t('c_legislature_pages.committees.prefs_update', 'Update preferences') : t('c_legislature_pages.committees.prefs_submit', 'Submit preferences') }}</Btn>
+                        <span class="civ-note">{{ t('c_legislature_pages.committees.prefs_revise', 'You can revise your preferences. Changes apply to future assignments; recorded assignments stay unchanged.') }}</span>
                     </div>
                 </template>
-                <p v-else class="gloss">
-                    {{ committees.length ? t('c_legislature_pages.committees.prefs_member_action', 'Preference ranking is a member action (R-09).') : t('c_legislature_pages.committees.prefs_none', 'No committees yet — preferences open once a creation act adopts.') }}
-                </p>
-            </section>
+                <EmptyState v-else-if="!committees.length" icon="list-checks" :title="t('c_civic_leg.cm_prefs_none_title')" :body="t('c_civic_leg.cm_prefs_none')" />
+                <p v-else class="civ-note">{{ t('c_civic_leg.cm_prefs_who') }}</p>
+            </FrameCard>
 
-            <!-- ============================== assignment (F-SPK-005) === -->
-            <section class="card" aria-labelledby="assign-h">
-                <h2 id="assign-h">{{ t('c_legislature_pages.committees.assign_h2', 'Assignment run') }}</h2>
-                <p class="cc-small">
-                    {{ t('c_legislature_pages.committees.assign_state', { submitted: preferencesState.submitted, serving: preferencesState.serving }) }}
-                </p>
-                <div v-if="can.runAssignment" class="cluster" style="margin-block-start: var(--space-2)">
-                    <Btn
-                        variant="primary"
-                        size="sm"
-                        :disabled="assignForm.processing"
-                        @click="runAssignment"
-                    >{{ t('c_legislature_pages.committees.run_assignment', 'Run assignment') }}</Btn>
-                    <span v-if="preferencesState.pending.length" class="citation">
-                        {{ t('c_legislature_pages.committees.assign_pending', 'Members who have not submitted preferences use committee creation order.') }}
-                    </span>
+            <!-- ============================== assignment ================= -->
+            <FrameCard :title="t('c_legislature_pages.committees.assign_h2', 'Assignment run')">
+                <dl class="civ-stats">
+                    <div><dt>{{ t('c_civic_leg.cm_prefs_in') }}</dt><dd>{{ preferencesState.submitted }}/{{ preferencesState.serving }}</dd></div>
+                    <div><dt>{{ t('c_civic_leg.cm_seats_total') }}</dt><dd>{{ allocation.total_seats }}</dd></div>
+                    <div><dt>{{ t('c_civic_leg.cm_committees_total') }}</dt><dd>{{ allocation.committee_count }}</dd></div>
+                </dl>
+                <p class="civ-note frame-card-foot">{{ shareLine }}</p>
+                <div v-if="can.runAssignment" class="civ-actions frame-card-foot">
+                    <Btn variant="primary" size="sm" :disabled="assignForm.processing" @click="runAssignment">{{ t('c_legislature_pages.committees.run_assignment', 'Run assignment') }}</Btn>
+                    <span v-if="preferencesState.pending.length" class="civ-note">{{ t('c_legislature_pages.committees.assign_pending', 'Members who have not submitted preferences use committee creation order.') }}</span>
                 </div>
-                <p v-else class="citation">{{ t('c_legislature_pages.committees.assign_speaker', 'The assignment run is the Speaker\'s administration (F-SPK-005 · R-10).') }}</p>
+                <p v-else class="civ-note frame-card-foot">{{ t('c_civic_leg.cm_assign_who') }}</p>
 
                 <template v-if="assignment">
-                    <p class="cc-small" style="margin-block-start: var(--space-3)">
-                        {{ t('c_legislature_pages.committees.last_run', { when: fmt(assignment.run_at), placements: assignment.placements, seq: assignment.audit_seq }) }}
-                    </p>
-                    <template v-if="tieBreakRows.length">
-                        <h3 style="font-size: var(--text-base)">{{ t('c_legislature_pages.committees.contested_h3', 'Contested seats — normalized-share tie-breaks') }}</h3>
-                        <DataTable
-                            :columns="tieBreakColumns"
-                            :rows="tieBreakRows"
-                            row-key="id"
-                            :caption="t('c_legislature_pages.committees.contested_caption', 'Contested committee seats resolved by normalized vote share')"
-                        />
-                        <p class="gloss">
-                            {{ t('c_legislature_pages.committees.contested_gloss', 'The winner is the largest vote share after normalizing quotas to account for one-person-one-vote deviations; the loser\'s next preference is honored in the same pass · Art. II §4 · as implemented (ledger #q2).') }}
-                        </p>
+                    <p class="civ-note frame-card-foot">{{ t('c_civic_leg.cm_last_run', { when: fmt(assignment.run_at), n: assignment.placements }) }}</p>
+                    <template v-if="contests.length">
+                        <h3 class="civ-section-title frame-card-foot">{{ t('c_civic_leg.cm_contested') }}</h3>
+                        <ul class="frame-list" :aria-label="t('c_civic_leg.cm_contested')">
+                            <li v-for="(contest, i) in contests" :key="i" class="frame-row">
+                                <span class="frame-row-main">
+                                    <span class="frame-row-t">{{ contest.committee }}<template v-if="contest.kind && contest.kind !== 'all'"> · {{ seatKindWord(contest.kind) || contest.kind }}</template></span>
+                                    <span class="frame-row-s">{{ t('c_civic_leg.cm_won', { list: contest.winners.map((w) => `${w.name} (${w.share})`).join(', ') }) }}</span>
+                                    <span class="frame-row-s">{{ t('c_civic_leg.cm_lost', { list: contest.losers.map((l) => `${l.name} (${l.share})`).join(', ') }) }}</span>
+                                </span>
+                            </li>
+                        </ul>
+                        <p class="civ-note frame-card-foot">{{ t('c_civic_leg.cm_contested_note') }}</p>
                     </template>
-                    <p v-else class="gloss" style="margin-block-start: var(--space-2)">
-                        {{ t('c_legislature_pages.committees.no_contested', 'No contested seats — every placement honored a preference without a tie-break.') }}
-                    </p>
+                    <p v-else class="civ-note frame-card-foot">{{ t('c_legislature_pages.committees.no_contested', 'No contested seats — every placement honored a preference without a tie-break.') }}</p>
                 </template>
-            </section>
+            </FrameCard>
         </div>
 
-        <!-- ================================== the register ============= -->
-        <Card as="section" :title="t('c_legislature_pages.committees.register_title', 'Committees')">
-            <p v-if="!committees.length" class="gloss">
-                {{ t('c_legislature_pages.committees.register_empty', 'No committees yet — any member may file the creation act above; the committee exists only when the supermajority adopts it.') }}
-            </p>
-
-            <div class="stack" style="gap: var(--space-3)">
-                <Card v-for="committee in committees" :key="committee.id" inset>
-                    <div class="cluster" style="justify-content: space-between">
-                        <h3 style="font-size: var(--text-base); margin: 0">
-                            <a :href="committee.href">{{ committee.name }}</a>
-                            {{ ' ' }}
-                            <StatusBadge :tone="STATUS_TONES[committee.status] ?? 'neutral'">{{ committee.status }}</StatusBadge>
-                        </h3>
-                        <span class="cc-small">
-                            {{ t('c_legislature_pages.committees.reg_seats', { n: committee.seats }) }}<template v-if="committee.by_kind">
-                                {{ t('c_legislature_pages.committees.reg_by_kind', { a: committee.by_kind.type_a, b: committee.by_kind.type_b }) }}
-                                <span class="citation">{{ t('c_legislature_pages.committees.reg_ratio', 'mirrors the chamber-kind ratio · Art. V §3') }}</span>
-                            </template>
-                            {{ t('c_legislature_pages.committees.reg_bills', { n: committee.bills_count }) }}
-                        </span>
-                    </div>
-
-                    <!-- Lane committee-ratio: the split and the two chamber counts it came from. -->
-                    <p v-if="committee.by_kind" class="cc-small">
-                        {{ committee.split_basis
-                            ? t('c_personal.cmr_split_line', { a: committee.by_kind.type_a, b: committee.by_kind.type_b, ca: committee.split_basis.type_a, cb: committee.split_basis.type_b })
-                            : t('c_personal.cmr_split_line_unrecorded', { a: committee.by_kind.type_a, b: committee.by_kind.type_b }) }}
-                    </p>
-
-                    <p v-if="committee.purpose" class="cc-small">{{ committee.purpose }}</p>
-
-                    <p v-if="committee.created_by" class="citation" data-no-i18n>
-                        Creation act: {{ committee.created_by.summary }}
-                    </p>
-
-                    <p class="cc-small" style="margin-block: var(--space-1)">
-                        <template v-for="(member, mi) in committee.members" :key="mi">
-                            <template v-if="mi > 0"> · </template>
-                            {{ member.name }}<TagChip v-if="member.seat_kind"> {{ member.seat_kind === 'type_b' ? t('c_legislature_pages.committees.type_b', 'type B') : t('c_legislature_pages.committees.type_a', 'type A') }}</TagChip>
-                        </template>
-                        <span v-if="!committee.members.length" class="gloss">{{ t('c_legislature_pages.committees.not_seated', 'not yet seated — run the assignment') }}</span>
-                    </p>
-
-                    <Banner v-for="(note, ni) in committee.notes" :key="ni" tone="warning" role="status">
-                        {{ note }} <span class="citation">{{ t('c_legislature_pages.committees.note_recheck', 're-check pending the chamber countback · WF-LEG-13') }}</span>
-                    </Banner>
-
-                    <!-- chair / alternate ------------------------------- -->
-                    <div class="cluster" style="margin-block-start: var(--space-2)">
-                        <template v-if="committee.chair">
-                            <StatusBadge tone="success" icon="check">{{ t('c_legislature_pages.committees.chair_badge', { name: committee.chair.name }) }}</StatusBadge>
-                            <StatusBadge v-if="committee.alternate" tone="info">{{ t('c_legislature_pages.committees.alternate_badge', { name: committee.alternate.name }) }}</StatusBadge>
-                            <span class="citation">{{ t('c_legislature_pages.committees.chair_rcv', 'whole-legislature RCV · F-LEG-011') }}</span>
-                        </template>
-                        <template v-else-if="committee.status === 'seated'">
-                            <template v-if="committee.chair_ballot && committee.chair_ballot.status === 'open'">
-                                <StatusBadge tone="warning" icon="clock">
-                                    {{ t('c_legislature_pages.committees.chair_ballot_open', { cast: committee.chair_ballot.cast_count, expected: committee.chair_ballot.expected }) }}
-                                </StatusBadge>
-                            </template>
-                            <template v-else>
-                                <Btn
-                                    v-if="can.runAssignment || can.voteChair"
-                                    variant="secondary"
-                                    size="sm"
-                                    :disabled="launchingChair === committee.id"
-                                    @click="launchChairBallot(committee)"
-                                >{{ t('c_legislature_pages.committees.open_chair_ballot', 'Open chair ballot (F-LEG-011)') }}</Btn>
-                                <span class="citation">{{ t('c_legislature_pages.committees.chair_candidates', 'whole-legislature RCV · candidates = the committee\'s seated members') }}</span>
-                            </template>
-                        </template>
-                    </div>
-
-                    <!-- chair ballot casting ---------------------------- -->
-                    <div
-                        v-if="committee.chair_ballot && committee.chair_ballot.status === 'open' && can.voteChair && !committee.chair_ballot.my_cast"
-                        style="margin-block-start: var(--space-2)"
-                    >
-                        <p class="gloss">
-                            {{ t('c_legislature_pages.committees.chair_rank_gloss', 'Rank the committee\'s seated members for chair — all serving members cast, Speaker included (constitutive election · Art. II §3 · as implemented).') }}
-                        </p>
-                        <RankList
-                            :model-value="chairItems(committee)"
-                            :seats="1"
-                            :removable="false"
-                            @update:model-value="chairRankings[committee.id] = $event"
-                        />
-                        <Btn
-                            variant="primary"
-                            size="sm"
-                            style="margin-block-start: var(--space-2)"
-                            :disabled="castingChair === committee.id"
-                            @click="castChair(committee)"
-                        >{{ t('c_legislature_pages.committees.cast_chair_ballot', 'Cast chair ballot (F-LEG-011)') }}</Btn>
-                    </div>
-                    <p
-                        v-else-if="committee.chair_ballot && committee.chair_ballot.status === 'open' && committee.chair_ballot.my_cast"
-                        class="citation"
-                        style="margin-block-start: var(--space-1)"
-                    >{{ t('c_legislature_pages.committees.chair_cast_recorded', 'Your chair ballot is recorded — rankings are public · Art. II §2.') }}</p>
-                </Card>
-            </div>
-        </Card>
-
-        <!-- ================================== seat machine ============= -->
-        <Card as="section" :title="t('c_legislature_pages.committees.seat_lifecycle_title', 'Committee seat lifecycle')">
-            <StateStrip :states="seatMachine" :aria-label="t('c_legislature_pages.committees.seat_lifecycle_aria', 'Committee seat state machine')" />
-            <p class="gloss">
-                {{ t('c_legislature_pages.committees.seat_lifecycle_gloss', 'tie_broken is the F-SPK-005 normalized-quota branch (ledger #q2); vacated seats refill by whole-house RCV among members at the chamber-minimum placement count (WF-LEG-13 — proportion-safe with no faction layer).') }}
-            </p>
-        </Card>
-
-        <template #about>
-            <p>
-                {{ t('c_legislature_pages.committees.about', 'Committee assignment is faction-independent: every member rank-orders every committee; placements honor rank order; ties break to the seat holder with the largest vote share after normalizing quotas. This preserves the proportional representation the STV election produced while making assignment independent of any party layer.') }}
-            </p>
-        </template>
-    </PageScaffold>
+        <!-- ================================== a seat's path ============= -->
+        <FrameCard :title="t('c_civic_leg.cm_seat_path')">
+            <CivicSteps :steps="lw.seatSteps()" :current="null" :label="t('c_civic_leg.cm_seat_path')" />
+            <p class="civ-note frame-card-foot">{{ t('c_civic_leg.cm_seat_note') }}</p>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.cm-row { align-items: flex-start; }
+.cm-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; margin-block-start: var(--space-1); }
+.cm-ballot { display: flex; flex-direction: column; gap: var(--space-2); margin-block-start: var(--space-2); }
+.cm-rank { display: block; }
+.cm-summary { cursor: pointer; min-block-size: var(--frame-target, 2.75rem); display: flex; align-items: center; }
+.cm-seats { inline-size: min(100%, 8rem); }
+</style>

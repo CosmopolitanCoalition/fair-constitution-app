@@ -1,34 +1,30 @@
 <script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
- * Legislature/Settings — FE-C5 (PHASE_C_DESIGN_frontend.md §B.11;
- * surface legislature/settings).
+ * Legislature/Settings — the rules this legislature can change by law, in the one
+ * frame (lane R4b).
  *
- * The 17-key amendable register: AmendableSetting rows with hardened
- * bounds + enacting-act provenance (or "founding value · inherited from
- * {ancestor}"), the civil/judicial lockstep pair joined, the hardened-
- * floor card, per-row "Propose change" deep-link into the Bills intro
- * (pre-targeted F-LEG-031 path with the same live bounds pre-flight),
- * and the changes-history table — the Phase C exit-criterion receipt.
- *
- * Zero writes on this surface: proposals are BILLS; values mutate only
- * at enactment.
+ * One row per setting: its name, value now, the limits no law can cross, where the
+ * value comes from, and "Propose a change" at the row end for a seated member. The
+ * civil and judicial terms move together and show as one row. The proposal panel
+ * checks the value live (POST /legislatures/{l}/bills/validate) and files the
+ * setting-change bill (POST /legislatures/{l}/settings/amend) or opens the full bill
+ * form. Nothing changes here: a value changes only when the bill becomes law.
  */
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import AmendableSetting from '@/Components/Ui/AmendableSetting.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
-import DataTable from '@/Components/Ui/DataTable.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
-import HardenedChip from '@/Components/Ui/HardenedChip.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import { settingLabel } from '@/lib/referenceLabels.js';
 
-/* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
 
 const props = defineProps({
@@ -45,42 +41,35 @@ const props = defineProps({
 const page = usePage();
 const { t } = useI18n();
 const flashStatus = computed(() => page.props.flash?.status ?? null);
+const constitutionError = computed(() => page.props.errors?.constitution ?? null);
+
+const name = (key) => settingLabel(key, { translate: (k, fallback) => t(k, fallback) });
 
 function displayValue(setting) {
-    if (setting.value === null || setting.value === undefined) return t('c_legislature_workspace.settings_page.val_default', '(default)');
-    if (typeof setting.value === 'boolean') return setting.value ? 'true' : 'false';
+    if (setting.value === null || setting.value === undefined) return t('c_civic_leg.st_default');
+    if (typeof setting.value === 'boolean') return setting.value ? t('c_civic_leg.st_yes') : t('c_civic_leg.st_no');
     return String(setting.value);
 }
 
 function boundsLine(setting) {
-    if (!setting.bounds) return t('c_legislature_workspace.settings_page.bounds_engine', 'engine-validated against its rule');
-    if (setting.bounds.allowed) return t('c_legislature_workspace.settings_page.bounds_allowed', { list: JSON.stringify(setting.bounds.allowed) }, 'allowed: {list}');
-    return t('c_legislature_workspace.settings_page.bounds_range', { min: setting.bounds.min, max: setting.bounds.max }, 'hardened range [{min}, {max}]');
+    if (!setting.bounds) return t('c_civic_leg.bl_bounds_engine');
+    if (setting.bounds.allowed) return t('c_civic_leg.bl_bounds_allowed', { list: [].concat(setting.bounds.allowed).join(', ') });
+    return t('c_civic_leg.bl_bounds_range', { min: setting.bounds.min, max: setting.bounds.max });
 }
 
+/* Where the value comes from, in words. */
 function provenance(setting) {
     if (setting.enacted_by) {
-        return t('c_legislature_workspace.settings_page.prov_set_by', { act: setting.enacted_by.act_number, date: localeFmt.date(new Date(setting.enacted_by.effective_at)) }, 'set by {act} · effective {date}');
+        return t('c_civic_leg.st_set_by', { act: setting.enacted_by.act_number, date: localeFmt.date(new Date(setting.enacted_by.effective_at)) });
     }
-    if (setting.inherited_from) {
-        return t('c_legislature_workspace.settings_page.prov_inherited', { name: setting.inherited_from.jurisdiction_name }, 'founding value · inherited from {name}');
+    if (setting.source?.kind === 'inherited' || setting.inherited_from) {
+        return t('c_civic_leg.st_from', { name: setting.source?.jurisdiction_name ?? setting.inherited_from?.jurisdiction_name ?? t('c_personal.str_source_parent', 'a parent place') });
     }
-    return t('c_legislature_workspace.settings_page.prov_default', 'Template default · in force since founding');
+    if (setting.source?.kind === 'own') return t('c_personal.str_source_own', 'Own setting');
+    return t('c_civic_leg.st_founding');
 }
 
-/* Lane settings-reach (W-0709): where the value comes from. "Own setting" when
-   this place amended it, "From <ancestor>" when it reaches down from a parent. */
-function sourceLabel(setting) {
-    const source = setting.source;
-    if (!source) return '';
-    if (source.kind === 'own') return t('c_personal.str_source_own', 'Own setting');
-    if (source.kind === 'inherited') {
-        return t('c_personal.str_source_from', { name: source.jurisdiction_name ?? t('c_personal.str_source_parent', 'a parent place') }, 'From {name}');
-    }
-    return t('c_personal.str_source_default', 'Default value');
-}
-
-/* The lockstep pair renders as one joined row. */
+/* The civil and judicial terms show as one joined row. */
 const rows = computed(() => {
     const out = [];
     let lockstepDone = false;
@@ -88,31 +77,29 @@ const rows = computed(() => {
         if (props.lockstepKeys.includes(setting.key)) {
             if (lockstepDone) continue;
             lockstepDone = true;
-            out.push({
-                joined: props.settings.filter((s) => props.lockstepKeys.includes(s.key)),
-                key: 'lockstep',
-            });
+            out.push({ key: 'lockstep', joined: props.settings.filter((s) => props.lockstepKeys.includes(s.key)) });
         } else {
-            out.push({ joined: null, key: setting.key, setting });
+            out.push({ key: setting.key, joined: null, setting });
         }
     }
     return out;
 });
 
-/* ----------------------------------------- pre-targeted bill panel ----- */
+/* ----------------------------------------- the proposal panel ---------- */
 const target = ref(null);
 const proposedValue = ref('');
 const preflight = ref(null);
 let timer = null;
-
 const targetSetting = computed(() => props.settings.find((s) => s.key === target.value) ?? null);
 
-function propose(key) {
+async function propose(key) {
     target.value = key;
     const setting = props.settings.find((s) => s.key === key);
     proposedValue.value = setting?.value ?? '';
     preflight.value = null;
+    await nextTick();
     document.getElementById('propose-panel')?.scrollIntoView({ block: 'nearest' });
+    document.getElementById('prop-value')?.focus();
 }
 
 watch(proposedValue, () => {
@@ -136,17 +123,11 @@ watch(proposedValue, () => {
     }, 350);
 });
 
-const deepLink = computed(() =>
-    target.value
-        ? `/legislatures/${props.legislature.id}/bills?intro=1&setting=${target.value}`
-        : null,
-);
+const deepLink = computed(() => (target.value ? `/legislatures/${props.legislature.id}/bills?intro=1&setting=${target.value}` : null));
+const outOfRange = computed(() => preflight.value !== null && preflight.value.ok === false);
 
-/* R-C — the direct F-LEG-031 amendment door: file the setting-change bill from
-   the register itself, without a detour through the full Bills intro. */
+/* File the setting-change bill straight from this page. */
 const amendForm = useForm({ setting_key: '', value: '' });
-const constitutionError = computed(() => page.props.errors?.constitution ?? null);
-
 function submitAmendment() {
     if (!target.value || proposedValue.value === '') return;
     amendForm.setting_key = target.value;
@@ -163,185 +144,123 @@ function fmt(iso) {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_legislature_workspace.settings_page.title', { name: legislature.name }, 'Constitutional settings register — {name}')">
-        <template #intro>
-            {{ t('c_legislature_workspace.settings_page.intro', 'These are the rules this legislature can change by passing a law (its "constitutional settings") — each one inside limits that no law can override. Out-of-range proposals are rejected before any vote is taken.') }}
+    <CivicPage :surface="surface" :title="t('c_civic_leg.st_title', { name: legislature.name })">
+        <template #intro>{{ t('c_civic_leg.st_intro') }}</template>
+        <template #about>
+            <p>{{ t('c_civic_leg.st_about') }}</p>
         </template>
 
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
 
-        <!-- ============================================== register ====== -->
-        <Card as="section" :title="t('c_legislature_workspace.settings_page.register_title', 'The amendable register')">
-            <div class="table-wrap">
-                <table class="table">
-                    <caption class="visually-hidden">{{ t('c_legislature_workspace.settings_page.register_caption', 'Amendable constitutional settings') }}</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ t('c_legislature_workspace.settings_page.col_setting', 'Setting') }}</th>
-                            <th scope="col">{{ t('c_legislature_workspace.settings_page.col_value', 'Value') }}</th>
-                            <th scope="col">{{ t('c_legislature_workspace.settings_page.col_bounds', 'Hardened bounds') }}</th>
-                            <th scope="col">{{ t('c_legislature_workspace.settings_page.col_set_by', 'Set by') }}</th>
-                            <th v-if="can.propose" scope="col"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <template v-for="row in rows" :key="row.key">
-                            <!-- The civil/judicial lockstep pair: one joined row. -->
-                            <tr v-if="row.joined">
-                                <td>
-                                    <span v-for="s in row.joined" :key="s.key" class="mono" data-no-i18n style="display: block">{{ s.key }}</span>
-                                    <span class="citation">{{ t('c_legislature_workspace.settings_page.lockstep_note', 'must stay in lockstep · CLK-09 / CLK-10') }}</span>
-                                </td>
-                                <td>
-                                    <AmendableSetting
-                                        v-for="s in row.joined"
-                                        :key="s.key"
-                                        :value="displayValue(s)"
-                                        :setting-key="s.key"
-                                        :citation="s.meta"
-                                        style="display: block; margin-block-end: var(--space-1)"
-                                    />
-                                </td>
-                                <td>
-                                    <span class="cc-small">{{ boundsLine(row.joined[0]) }}</span>
-                                    <span class="citation" style="display: block">{{ row.joined[0].basis }}</span>
-                                </td>
-                                <td>
-                                    <span class="citation">{{ provenance(row.joined[0]) }}</span>
-                                    <span class="cc-small" data-testid="setting-source" style="display: block">{{ sourceLabel(row.joined[0]) }}</span>
-                                </td>
-                                <td v-if="can.propose">
-                                    <Btn
-                                        v-for="s in row.joined"
-                                        :key="s.key"
-                                        variant="secondary"
-                                        size="sm"
-                                        style="display: block; margin-block-end: var(--space-1)"
-                                        @click="propose(s.key)"
-                                    >{{ t('c_legislature_workspace.settings_page.propose_change', 'Propose change') }}</Btn>
-                                </td>
-                            </tr>
-                            <tr v-else>
-                                <td class="mono" data-no-i18n>{{ row.setting.key }}</td>
-                                <td>
-                                    <AmendableSetting
-                                        :value="displayValue(row.setting)"
-                                        :setting-key="row.setting.key"
-                                        :citation="row.setting.meta"
-                                    />
-                                </td>
-                                <td>
-                                    <span class="cc-small">{{ boundsLine(row.setting) }}</span>
-                                    <span class="citation" style="display: block">{{ row.setting.basis }}</span>
-                                </td>
-                                <td>
-                                    <span class="citation">{{ provenance(row.setting) }}</span>
-                                    <span class="cc-small" data-testid="setting-source" style="display: block">{{ sourceLabel(row.setting) }}</span>
-                                    <Link
-                                        v-if="row.setting.enacted_by"
-                                        :href="row.setting.enacted_by.href"
-                                        style="display: block"
-                                    >{{ row.setting.enacted_by.act_number }} →</Link>
-                                </td>
-                                <td v-if="can.propose">
-                                    <Btn variant="secondary" size="sm" @click="propose(row.setting.key)">{{ t('c_legislature_workspace.settings_page.propose_change', 'Propose change') }}</Btn>
-                                </td>
-                            </tr>
-                        </template>
-                    </tbody>
-                </table>
-            </div>
-        </Card>
-
-        <!-- ======================================== hardened floor ====== -->
-        <Card as="section" :title="t('c_legislature_workspace.settings_page.floor_title', 'The hardened floor — what no act can change')">
-            <div class="stack" style="gap: var(--space-2)">
-                <p><HardenedChip>{{ t('c_legislature_workspace.settings_page.floor_supermajority', 'supermajority can never fall below majority + 1 · Art. VII') }}</HardenedChip></p>
-                <p><HardenedChip>{{ t('c_legislature_workspace.settings_page.floor_voting_method', 'voting_method — only a MORE proportional method, never FPTP or plurality · Art. II §2') }}</HardenedChip></p>
-                <p class="cc-small">{{ hardenedFloor.note }}</p>
-            </div>
-        </Card>
-
-        <!-- ======================================= propose panel ======== -->
-        <Card v-if="can.propose" id="propose-panel" as="section" :title="t('c_legislature_workspace.settings_page.propose_title', 'Propose a change — pre-targeted bill')">
-            <p v-if="!target" class="gloss">
-                {{ t('c_legislature_workspace.settings_page.propose_hint', 'Pick "Propose change" on any row above to pre-target a bill at that setting.') }}
-            </p>
-            <template v-else>
-                <Card inset>
-                    <p style="margin-block-end: var(--space-2)">
-                        {{ t('c_legislature_workspace.settings_page.pretargeted_at', 'Bill pre-targeted at') }} <span class="kbd" data-no-i18n>{{ target }}</span> {{ t('c_legislature_workspace.settings_page.current_value', '— current value') }}
-                        <strong data-no-i18n>{{ targetSetting ? displayValue(targetSetting) : '—' }}</strong>.
-                        <span class="citation" data-no-i18n>{{ targetSetting ? `${boundsLine(targetSetting)} · ${targetSetting.basis}` : '' }}</span>
-                    </p>
-                    <div class="cluster">
-                        <label class="field-label" for="prop-value" style="margin-block-end: 0">{{ t('c_legislature_workspace.settings_page.proposed_value', 'Proposed value') }}</label>
-                        <input id="prop-value" v-model="proposedValue" class="field-input" style="inline-size: 10rem" />
-                        <Btn
-                            variant="primary"
-                            size="sm"
-                            :disabled="(preflight !== null && preflight.ok === false) || amendForm.processing || proposedValue === ''"
-                            @click="submitAmendment"
-                        >
-                            {{ t('c_legislature_workspace.settings_page.propose_amendment', 'Propose amendment (F-LEG-031)') }}
-                        </Btn>
-                        <Link :href="`${deepLink}`">
-                            <Btn variant="secondary" size="sm" :disabled="preflight !== null && preflight.ok === false">
-                                {{ t('c_legislature_workspace.settings_page.draft_full_bill', 'or draft the full bill →') }}
+        <!-- ============================================== the settings == -->
+        <FrameCard :title="t('c_civic_leg.st_list_title')">
+            <EmptyState v-if="!rows.length" icon="sliders" :title="t('c_civic_leg.st_empty')" />
+            <ul v-else class="frame-list" :aria-label="t('c_legislature_workspace.settings_page.register_caption', 'Amendable constitutional settings')">
+                <li v-for="row in rows" :key="row.key" class="frame-row st-row">
+                    <!-- The civil and judicial terms: one joined row. -->
+                    <template v-if="row.joined">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ t('c_civic_leg.st_terms_title') }}</span>
+                            <span v-for="s in row.joined" :key="s.key" class="frame-row-s">
+                                {{ name(s.key) }}: <strong class="st-value">{{ displayValue(s) }}</strong>
+                            </span>
+                            <span class="frame-row-s">{{ boundsLine(row.joined[0]) }} · {{ provenance(row.joined[0]) }}</span>
+                            <span class="frame-row-s">{{ t('c_civic_leg.st_lockstep') }}</span>
+                        </span>
+                        <span v-if="can.propose" class="frame-row-end">
+                            <Btn v-for="s in row.joined" :key="s.key" variant="secondary" size="sm" :aria-label="t('c_civic_leg.st_propose_aria', { name: name(s.key) })" @click="propose(s.key)">
+                                {{ t('c_civic_leg.st_propose_one', { name: name(s.key) }) }}
                             </Btn>
-                        </Link>
+                        </span>
+                    </template>
+                    <template v-else>
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ name(row.setting.key) }}</span>
+                            <span class="frame-row-s">{{ t('c_civic_leg.st_value_now') }} <strong class="st-value">{{ displayValue(row.setting) }}</strong></span>
+                            <span class="frame-row-s">{{ boundsLine(row.setting) }} · {{ provenance(row.setting) }}</span>
+                            <Link v-if="row.setting.enacted_by" :href="row.setting.enacted_by.href" class="frame-row-s st-link">{{ t('c_civic_leg.st_open_act', { act: row.setting.enacted_by.act_number }) }}</Link>
+                        </span>
+                        <span v-if="can.propose" class="frame-row-end">
+                            <Btn variant="secondary" size="sm" :aria-label="t('c_civic_leg.st_propose_aria', { name: name(row.setting.key) })" @click="propose(row.setting.key)">{{ t('c_civic_leg.st_propose') }}</Btn>
+                        </span>
+                    </template>
+                </li>
+            </ul>
+            <p v-if="!can.propose" class="civ-note frame-card-foot">{{ t('c_civic_leg.st_who_may') }}</p>
+        </FrameCard>
+
+        <!-- ======================================= proposal panel ======= -->
+        <FrameCard v-if="can.propose" id="propose-panel" :title="t('c_civic_leg.st_propose_title')">
+            <EmptyState v-if="!target" icon="sliders" :title="t('c_civic_leg.st_pick_title')" :body="t('c_civic_leg.st_pick_body')" />
+            <template v-else>
+                <p>
+                    {{ t('c_civic_leg.st_changing', { name: name(target) }) }}
+                    {{ t('c_civic_leg.st_value_now') }} <strong>{{ targetSetting ? displayValue(targetSetting) : '—' }}</strong>
+                    <template v-if="targetSetting"> · {{ boundsLine(targetSetting) }}</template>
+                </p>
+                <div class="civ-form frame-card-foot">
+                    <div class="field">
+                        <label class="field-label" for="prop-value">{{ t('c_legislature_workspace.settings_page.proposed_value', 'Proposed value') }}</label>
+                        <input id="prop-value" v-model="proposedValue" class="field-input st-input" />
                     </div>
-                </Card>
-                <Banner v-if="constitutionError" tone="emergency" role="alert" :title="t('c_legislature_workspace.settings_page.rejected_title', 'Rejected — the engine blocked this amendment before any vote.')">
-                    {{ constitutionError }}
-                </Banner>
-                <Banner v-if="preflight && preflight.ok" tone="info" role="status" :title="t('c_legislature_workspace.settings_page.in_range_title', 'In range — the amendment may proceed to a vote.')">
-                    {{ t('c_legislature_workspace.settings_page.in_range_body', 'A direct filing lands an F-LEG-031 amendment bill; the value applies only when the chamber enacts it at a peg-quorum floor vote. · WF-LEG-14 · Art. VII.') }}
-                </Banner>
-                <Banner v-else-if="preflight && !preflight.ok" tone="emergency" :title="t('c_legislature_workspace.settings_page.rejected_prevote_title', 'Rejected pre-vote — outside hardened bounds.')">
-                    {{ preflight.message }}
-                    {{ t('c_legislature_workspace.settings_page.rejected_prevote_body', 'The Constitutional Engine blocks the bill before any vote is taken — no UI, admin panel, or legislative act can carry an out-of-range value; an actual filing of this value would land as a rejected=true audit-chain entry.') }}
-                    <span class="citation" data-no-i18n>{{ preflight.citation }} · hardened · WF-LEG-14</span>
-                </Banner>
+                    <p v-if="preflight && preflight.ok" role="status"><CivicChip tone="ok" icon="check">{{ t('c_civic_leg.bl_in_range') }}</CivicChip></p>
+                    <Banner v-else-if="outOfRange" tone="emergency" :title="t('c_civic_leg.bl_out_of_range')">
+                        {{ preflight.message }} {{ t('c_civic_leg.bl_out_of_range_body') }}
+                    </Banner>
+                    <Banner v-if="constitutionError" tone="emergency" role="alert" :title="t('c_civic_frame.refused_title')">{{ constitutionError }}</Banner>
+                    <div class="civ-actions">
+                        <Btn variant="primary" :disabled="outOfRange || amendForm.processing || proposedValue === ''" @click="submitAmendment">
+                            {{ t('c_civic_leg.st_file') }}
+                        </Btn>
+                        <Link v-if="!outOfRange" :href="`${deepLink}`" class="btn btn--secondary">{{ t('c_civic_leg.st_full_bill') }}</Link>
+                    </div>
+                    <p class="civ-note">{{ t('c_civic_leg.st_after') }}</p>
+                </div>
             </template>
-        </Card>
+        </FrameCard>
+
+        <!-- ======================================== what never changes == -->
+        <FrameCard :title="t('c_civic_leg.st_floor_title')">
+            <ul class="frame-list">
+                <li class="frame-row">
+                    <span class="civ-row-mark" aria-hidden="true"><Icon name="lock" size="sm" /></span>
+                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_civic_leg.st_floor_super') }}</span></span>
+                </li>
+                <li class="frame-row">
+                    <span class="civ-row-mark" aria-hidden="true"><Icon name="lock" size="sm" /></span>
+                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_civic_leg.st_floor_method') }}</span></span>
+                </li>
+                <li class="frame-row">
+                    <span class="civ-row-mark" aria-hidden="true"><Icon name="lock" size="sm" /></span>
+                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_civic_leg.st_floor_range') }}</span></span>
+                </li>
+            </ul>
+        </FrameCard>
 
         <!-- ======================================= changes history ====== -->
-        <Card as="section" :title="t('c_legislature_workspace.settings_page.history_title', 'Changes history — the enactment receipts')">
-            <p v-if="!changes.length" class="gloss">
-                {{ t('c_legislature_workspace.settings_page.no_changes', 'No setting changes on this page.') }}
-            </p>
-            <DataTable
-                v-else
-                :columns="[
-                    { key: 'setting_key', label: t('c_legislature_workspace.settings_page.col_change_setting', 'Setting'), mono: true },
-                    { key: 'change', label: t('c_legislature_workspace.settings_page.col_change', 'Change') },
-                    { key: 'act_number', label: t('c_legislature_workspace.settings_page.col_act', 'Act') },
-                    { key: 'applied_at', label: t('c_legislature_workspace.settings_page.col_effective', 'Effective') },
-                ]"
-                :rows="changes" row-key="id"
-                :caption="t('c_legislature_workspace.settings_page.history_caption', 'Setting changes — enacting acts')"
-            >
-                <template #cell-change="{ row }">
-                    <span class="mono" data-no-i18n>{{ row.old_value }} → {{ row.new_value }}</span>
-                    <span class="citation" style="display: block">
-                        {{ t('c_legislature_workspace.settings_page.clocks_rederived', 'dependent clocks re-derived ·') }}
-                        <Link :href="`/system/term-sync?legislature=${legislature.id}`">{{ t('c_term_sync.title') }}</Link>
+        <FrameCard :title="t('c_civic_leg.st_history_title')">
+            <EmptyState v-if="!changes.length" icon="clock" :title="t('c_civic_leg.st_history_empty')" :body="t('c_civic_leg.st_history_empty_body')" />
+            <ul v-else class="frame-list" :aria-label="t('c_legislature_workspace.settings_page.history_caption', 'Setting changes — enacting acts')">
+                <li v-for="row in changes" :key="row.id" class="frame-row st-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ name(row.setting_key) }}</span>
+                        <span class="frame-row-s">{{ t('c_civic_leg.st_change', { from: row.old_value ?? '—', to: row.new_value ?? '—' }) }} · {{ fmt(row.applied_at) }}</span>
+                        <span class="frame-row-s">{{ t('c_civic_leg.st_clocks') }}</span>
                     </span>
-                </template>
-                <template #cell-act_number="{ row }">
-                    <Link v-if="row.bill_href" :href="row.bill_href">{{ row.act_number }}</Link>
-                    <span v-else>{{ row.act_number ?? '—' }}</span>
-                </template>
-                <template #cell-applied_at="{ row }">{{ fmt(row.applied_at) }}</template>
-            </DataTable>
+                    <span class="frame-row-end">
+                        <Link v-if="row.bill_href" :href="row.bill_href" class="btn btn--ghost btn--sm">{{ t('c_civic_leg.st_open_act', { act: row.act_number ?? '—' }) }}</Link>
+                        <Link :href="`/system/term-sync?legislature=${legislature.id}`" class="btn btn--ghost btn--sm">{{ t('c_term_sync.title') }}</Link>
+                    </span>
+                </li>
+            </ul>
             <HistoryPager cursor-key="changes_cursor" :pages="change_pages" :only="['changes', 'change_pages']" :first="change_pages.first || `/legislatures/${legislature.id}/settings`" :label="t('c_legislature_workspace.settings_page.history_pages', 'Setting change history pages')" />
-        </Card>
-
-        <template #about>
-            <p>
-                {{ t('c_legislature_workspace.settings_page.about', 'A setting change is a bill whose enactment writes the constitutional_settings record (WF-LEG-14 wraps the ordinary WF-LEG-06 bill flow). Hardened-layer changes have only one door: constitutional amendment (WF-SYS-05).') }}
-            </p>
-        </template>
-    </PageScaffold>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.st-row { align-items: flex-start; }
+.st-value { color: var(--gov-fg); font-variant-numeric: tabular-nums; }
+.st-link { display: inline-flex; align-items: center; min-block-size: var(--frame-target, 2.75rem); }
+.st-input { inline-size: min(100%, 14rem); }
+</style>
