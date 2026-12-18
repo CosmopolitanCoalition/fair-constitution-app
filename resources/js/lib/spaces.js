@@ -69,6 +69,7 @@ export const SPACE_RULES = [
     ['/svc', 'none'],
     /* ---- Me: the person's own day, tools, accounts and settings */
     ['/workspace', 'me'],
+    ['/jarvis', 'me'],
     ['/keys', 'me'],
     ['/calendars', 'me'],
     ['/contacts', 'me'],
@@ -169,6 +170,7 @@ export const SPACE_RULES = [
     ['/machines', 'box'],
     ['/setup', 'box'],
     ['/operator', 'box'],
+    ['/horizon', 'box'],
     ['/assistant', 'box'],
     ['/baseline', 'box'],
     ['/geodata', 'box'],
