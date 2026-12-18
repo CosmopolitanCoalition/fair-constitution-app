@@ -17,6 +17,7 @@ export function micView(v) {
         return left > 0 ? { key: 'waiting', open: true, fault, left } : { key: 'closed', open: false, fault, left: 0 };
     }
     if (v.state === 'listening' || v.state === 'dictating') return { key: v.state, open: true, fault, left: 0 };
-    if (v.state === 'thinking' || v.state === 'speaking') return { key: v.state, open: false, fault, left: 0 };
+    // Lane wi-voice-state-card: transcribing is the time after the microphone closed and before the words are written down.
+    if (v.state === 'transcribing' || v.state === 'thinking' || v.state === 'speaking') return { key: v.state, open: false, fault, left: 0 };
     return { key: fault ? 'error' : 'closed', open: false, fault, left: 0 };
 }

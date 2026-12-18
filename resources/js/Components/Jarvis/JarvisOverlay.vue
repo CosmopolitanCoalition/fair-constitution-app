@@ -16,6 +16,12 @@ const voice = ref(null);
 // Lane assistant-modes (W-0733): the mode of this display, its layout and the dictated words to type.
 import ModeChip from '@/Components/Jarvis/ModeChip.vue';
 const displayMode = ref(null);
+// Lane wi-voice-state-card: one word and one look for each state, and the card of a record the assistant made.
+import AssistantStateBadge from '@/Components/Assistant/AssistantStateBadge.vue';
+import ResultCard from '@/Components/Assistant/ResultCard.vue';
+import { ASSISTANT_STATES, RESULT_SECONDS, resultCard } from '@/lib/assistantResult';
+import { roomLoopState } from '@/composables/roomVoiceState';
+const result = ref(null);
 
 const { t } = useI18n();
 const page = usePage();
@@ -26,7 +32,7 @@ let timer = null, alive = true;
 
 const key = computed(() => card.value ? card.value.type + card.value.id : '');
 const showCard = computed(() => !!card.value && !(hidden.value.key === key.value && now.value < hidden.value.until));
-const active = computed(() => ['listening', 'thinking', 'speaking', 'dictating'].includes(presence.value?.state));
+const active = computed(() => ['listening', 'transcribing', 'thinking', 'speaking', 'dictating'].includes(presence.value?.state));
 const showTalk = computed(() => {
     const p = presence.value;
     if (!p || !p.at || p.at === dismissed.value) return false;
@@ -34,6 +40,14 @@ const showTalk = computed(() => {
     return p.age < 10 && !!(p.heard || p.reply);
 });
 const stateLabel = computed(() => t(`c_personal.ov_${presence.value?.state ?? 'idle'}`));
+const badge = computed(() => (ASSISTANT_STATES.includes(presence.value?.state) ? presence.value.state : null));
+/* A card the node holds for this screen shows once, while it is new. */
+function takeResult(r) {
+    const c = resultCard(r);
+    if (!c || !c.n || (r.age ?? 0) >= RESULT_SECONDS || sessionStorage.getItem('jv_result') === c.n) return;
+    sessionStorage.setItem('jv_result', c.n);
+    result.value = r;
+}
 
 const panel = ref(JSON.parse(localStorage.getItem('jv_panel') || '{}'));
 function setPanel(arg) {
@@ -81,6 +95,8 @@ function take(j) {
     presence.value = j.presence; card.value = j.card; pending.value = j.pending; hasPhone.value = j.phone;
     if ('voice' in j) voice.value = j.voice; // Lane voice-loop (W-0551): an answer without it keeps the state shown
     if ('display_mode' in j) displayMode.value = j.display_mode; // Lane assistant-modes (W-0733)
+    if (j.result) takeResult(j.result); // Lane wi-voice-state-card
+    roomLoopState.value = j.presence?.age < 90 ? j.presence.state : null;
     duck(j.presence?.age < 90 ? j.presence.state : 'idle');
     follow(j.act);
     // W-0591: a page sent to this screen by name, or asked from this screen. It runs once.
@@ -107,6 +123,7 @@ const decide = approve => run(async () => {
     // An approved assistant action ran. Its answer stays on screen for a short time.
     ran.value = j.ran || '';
     if (ran.value) setTimeout(() => { ran.value = ''; }, 20000);
+    if (j.ran_result) result.value = j.ran_result; // Lane wi-voice-state-card: the record the approved tool made
 });
 const answer = body => run(async () => {
     await wapi(`/questions/${card.value.id}/answer`, 'POST', body);
@@ -148,7 +165,7 @@ function reportScreen() {
 }
 onMounted(() => { window.addEventListener('keydown', onKey); poll(); report = setInterval(reportScreen, 8000); setTimeout(reportScreen, 1500); });
 onBeforeUnmount(() => clearInterval(report));
-onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventListener('keydown', onKey); });
+onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventListener('keydown', onKey); roomLoopState.value = null; });
 </script>
 
 <template>
@@ -156,8 +173,9 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
     <VoiceLoopChip :voice="voice" />
     <ModeChip :mode="displayMode" />
     <button v-if="showTalk" class="talk" :class="panel.pos && `at-${panel.pos}`" :style="{ opacity: (panel.opacity || 100) / 100 }" type="button" :aria-label="t('c_personal.ov_hide_talk')" @click="dismissed = presence.at">
-        <span class="th">{{ stateLabel }}</span>
-        <span v-if="presence.heard" class="you" :class="{ live: presence.state === 'listening' || presence.state === 'dictating' }">{{ presence.heard }}</span>
+        <AssistantStateBadge v-if="badge" :state="badge" size="lg" />
+        <span v-else class="th">{{ stateLabel }}</span>
+        <span v-if="presence.heard" class="you" :class="{ live: ['listening', 'transcribing', 'dictating'].includes(presence.state) }">{{ presence.heard }}</span>
         <span v-if="presence.reply" class="rep">{{ presence.reply }}</span>
     </button>
     <section v-if="showCard" ref="cardEl" class="ask" data-jarvis-card tabindex="-1" role="dialog" aria-labelledby="ov-title">
@@ -186,6 +204,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
         <button type="button" class="hide" @click="hide">{{ t('c_personal.ov_hide') }}</button>
     </section>
     <p v-if="ran && !showCard" class="ask ran" role="status">{{ ran }}</p>
+    <ResultCard v-if="result" :result="result" floating @close="result = null" />
 </template>
 
 <style scoped>

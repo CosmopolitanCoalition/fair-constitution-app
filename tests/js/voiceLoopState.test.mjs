@@ -21,9 +21,13 @@ test('the microphone is open only while it records a request', () => {
     assert.deepEqual(micView({ state: 'listening', mic: 'open' }), { key: 'listening', open: true, fault: null, left: 0 });
     assert.equal(micView({ state: 'dictating', mic: 'open' }).open, true);
     assert.deepEqual(micView({ state: 'waiting', mic: 'open', left: 6 }), { key: 'waiting', open: true, fault: null, left: 6 });
-    for (const state of ['thinking', 'speaking', 'idle']) {
+    for (const state of ['transcribing', 'thinking', 'speaking', 'idle']) {
         assert.equal(micView({ state, mic: 'closed' }).open, false, state);
     }
+});
+
+test('after the speech ends the words are written down with the microphone closed (wi-voice-state-card)', () => {
+    assert.deepEqual(micView({ state: 'transcribing', mic: 'closed' }), { key: 'transcribing', open: false, fault: null, left: 0 });
 });
 
 test('after the answer the microphone shows closed, and a window with no time left is closed', () => {
@@ -42,7 +46,7 @@ test('no microphone and other failures carry their code', () => {
 });
 
 test('every state and failure has an English line, and the failure lines match the node', () => {
-    for (const key of ['closed', 'listening', 'dictating', 'waiting', 'thinking', 'speaking', 'none', 'offline', 'error']) {
+    for (const key of ['closed', 'listening', 'dictating', 'waiting', 'transcribing', 'thinking', 'speaking', 'none', 'offline', 'error']) {
         assert.ok(en[`vlp_state_${key}`], key);
     }
     for (const code of FAULTS) {

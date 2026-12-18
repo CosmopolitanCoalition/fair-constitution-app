@@ -73,6 +73,13 @@ class VoiceSatelliteApiController extends Controller
         if (\App\Services\Satellite\VoiceRelay::sendsToMain()) {
             $answer = app(\App\Services\Satellite\VoiceRelay::class)->turn($request->user(), $audio, array_intersect_key($data, array_flip(['session', 'tz', 'history', 'wakeless'])));
             unset($audio);
+            // Lane wi-voice-state-card: a record the main box made shows as a card on the screen of this board. Its id is on the main box.
+            $remote = \App\Services\Assistant\TurnResult::clean($answer['result'] ?? null, true);
+            unset($answer['result']);
+            if ($remote !== null) {
+                $answer['result'] = $remote;
+                rescue(fn () => app(\App\Services\Assistant\TurnResult::class)->show((string) $request->user()->id, $this->keyId($request), $remote), null, false);
+            }
 
             return response()->json($answer + ['heard' => '']);
         }
@@ -93,6 +100,13 @@ class VoiceSatelliteApiController extends Controller
             // Nothing was said. The board goes back to listening for the wake word.
             return response()->json(['mode' => 'ignored', 'text' => '', 'speech' => '', 'heard' => '', 'follow' => false, 'approval_window' => 0]);
         }
+        // Lane wi-voice-state-card: the words are written down. The screen of this board goes from "writing down your words" to thinking, with the words.
+        rescue(function () use ($request, $heard) {
+            $uid = (string) $request->user()->id;
+            $box = \App\Services\Assistant\Voice\VoiceBox::ofKey($uid, $this->keyId($request));
+            app(\App\Services\Assistant\Voice\VoiceLoopState::class)->put($uid, 'thinking', null, null, null, $box);
+            app(Approvals::class)->setPresence($uid, 'thinking', $heard, null, $box);
+        }, null, false);
         // The same voice path as a full room box, as the key's owner, with the same session and approval window.
         $sub = Request::create('/api/v1/assistant/voice', 'POST', array_filter([
             'message' => $heard, 'tz' => $data['tz'] ?? null, 'history' => $data['history'] ?? null,

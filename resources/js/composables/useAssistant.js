@@ -193,7 +193,8 @@ function load() {
     try {
         const raw = window.localStorage.getItem(STORE);
         const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.slice(-60).map(m => ({ ...m, deciding: false })) : [];
+        // Lane wi-voice-state-card: a confirmation card is shown for the live turn only, never again after a reload.
+        return Array.isArray(parsed) ? parsed.slice(-60).map(({ result, ...m }) => ({ ...m, deciding: false })) : [];
     } catch {
         return [];
     }
@@ -287,6 +288,8 @@ export function useAssistant() {
             if (data.relay_note) slot.relay_note = data.relay_note;
             // Lane voice-sounds (W-0731): a spoken turn says how to confirm it: a sound, a sentence or both (lib/voiceSounds.js).
             if (data.confirm) slot.confirm = data.confirm;
+            // Lane wi-voice-state-card: the record the turn made or changed, for the confirmation card.
+            if (data.result) slot.result = data.result;
             // A tool that needs a yes: the request rides with the reply, and the drawer shows its card.
             if (data.denied === 'approval-pending' && data.approval?.id) slot.approval = data.approval;
             // What became of a shared picture: whether the model saw it, and where it is when the person kept it.
@@ -312,7 +315,8 @@ export function useAssistant() {
             const { data } = await window.axios.post('/workspace/overlay/decide', { id: message.approval.id, approve });
             message.decision = approve ? 'approved' : 'rejected';
             if (approve && data.ran) {
-                thread.value.push({ id: Date.now().toString(36) + 'r' + thread.value.length, role: 'assistant', at: new Date().toISOString(), text: data.ran, tool: message.tool, ran: true });
+                thread.value.push({ id: Date.now().toString(36) + 'r' + thread.value.length, role: 'assistant', at: new Date().toISOString(), text: data.ran, tool: message.tool, ran: true,
+                    ...(data.ran_result ? { result: data.ran_result } : {}) });
             }
         } catch (e) {
             if (e?.response?.status === 409) message.decision = 'gone';

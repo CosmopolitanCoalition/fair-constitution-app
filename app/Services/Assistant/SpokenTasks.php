@@ -26,7 +26,7 @@ class SpokenTasks
     public function handle(string $uid, string $t, string $tz): ?string
     {
         if (preg_match('/^(?:add|create|make|new) (?:a |another )?(?:new )?(?:task|to do|todo)(?: to| called| named)? (.+)$/', $t, $m)
-            || preg_match('/^add (.+) to (?:my |the )?(?:tasks|task list|to do list|todo list)$/', $t, $m)) {
+            || preg_match('/^add (.+) to (?:my |the )?(?:tasks|task list|to do list|todo list|list|shopping list)$/', $t, $m)) {
             return $this->refused($uid) ?? $this->add($uid, $m[1], $tz);
         }
         if (preg_match('/^(?:move|push|put off|postpone|reschedule) (?:the |my )?(?:task )?(.+?) (?:to|until|till|for) ('.self::DAYS.')$/', $t, $m)) {
@@ -106,6 +106,8 @@ class SpokenTasks
         ]);
         app(\App\Services\Personal\ChangeFeed::class)->record($uid, 'task', $id, 'added');
         $this->remember($uid, $id);
+        // Lane wi-voice-state-card: the screen shows a card of the new task, with Open and Undo.
+        app(TurnResult::class)->made('task', $id, $title, 'Tasks');
 
         return 'Added the task: '.$title.($day ? ', due '.$this->dayWords($day) : '').'.';
     }
