@@ -1,23 +1,22 @@
 <script setup>
 /**
- * Learn/LearnHome — every track, open to everyone (contract
- * mockups/v3/learn/learn-home.html; K-2, ruling A5).
+ * Learn/LearnHome — every track, open to everyone (K-2, ruling A5), in the one frame.
  *
  * §5.0.2 rendered plainly: the page RECOMMENDS tracks by the roles you
- * hold; it never hides or refuses one. The recommendation banner is the
+ * hold; it never hides or refuses one. The recommendation note is the
  * standing form of the acquisition notice — informational, gating nothing.
+ * Each track is one card: its progress (done of total) and its lessons as rows.
  */
 import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import Banner from '@/Components/Ui/Banner.vue';
-import Card from '@/Components/Ui/Card.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 // Lane owner-guide (W-0616): the guide for a new node owner opens on this page at ?guide=new-owner.
-import { usePage } from '@inertiajs/vue3';
 import OwnerGuide from '@/Components/Learn/OwnerGuide.vue';
 import { OWNER_GUIDE_HREF, isOwnerGuideUrl } from '@/lib/ownerGuide.js';
 // Lane learn-text (W-0520): the set-up guides of the assistant open on this page at ?guide=<slug>.
@@ -34,10 +33,14 @@ const props = defineProps({
 
 const { t } = useI18n({ useScope: 'global' });
 
-const recommendedTracks = computed(() =>
-    props.tracks.filter((tr) => props.recommended.includes(tr.key)));
-const otherTracks = computed(() =>
-    props.tracks.filter((tr) => !props.recommended.includes(tr.key)));
+/* Recommended tracks first, then the rest; every track stays open to everyone. */
+const orderedTracks = computed(() => [
+    ...props.tracks.filter((tr) => props.recommended.includes(tr.key)),
+    ...props.tracks.filter((tr) => !props.recommended.includes(tr.key)),
+]);
+const isRecommended = (track) => props.recommended.includes(track.key);
+const doneCount = (track) => (track.modules ?? []).filter((m) => m.completed).length;
+const firstOpen = (track) => (track.modules ?? []).find((m) => !m.completed) ?? null;
 
 // Lane owner-guide (W-0616): true when the address asks for the guide for a new node owner.
 const inertiaPage = usePage();
@@ -47,71 +50,74 @@ const setupGuide = computed(() => setupGuideForUrl(inertiaPage.url));
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_learn.ui.title')">
+    <CivicPage :surface="surface" :title="t('c_learn.ui.title')" :area="t('c_civic_frame.area_learning')">
         <template #intro>{{ t('c_learn.ui.intro') }}</template>
+        <template v-if="ownerGuideOpen || setupGuide" #actions>
+            <Link href="/learn" class="btn btn--ghost"><Icon name="graduation-cap" size="sm" />{{ t('c_civic_frame.rb_learn_all') }}</Link>
+        </template>
 
         <!-- Lane owner-guide (W-0616): the guide for a new node owner replaces the track list. -->
-        <template v-if="ownerGuideOpen">
-            <Link href="/learn" class="btn"><Icon name="graduation-cap" size="sm" />{{ t('c_personal.ogd_back') }}</Link>
+        <FrameCard v-if="ownerGuideOpen" :title="t('c_personal.ogd_open')">
             <OwnerGuide />
-        </template>
+        </FrameCard>
         <!-- Lane learn-text (W-0520): a set-up guide of the assistant replaces the track list. -->
-        <template v-else-if="setupGuide">
-            <Link href="/learn" class="btn"><Icon name="graduation-cap" size="sm" />{{ t('c_personal.lrn_g_back') }}</Link>
+        <FrameCard v-else-if="setupGuide" :title="t('c_personal.lrn_g_list')">
             <AssistantSetupGuide :guide="setupGuide" />
-        </template>
+        </FrameCard>
         <template v-else>
-        <nav class="learning-paths" :aria-label="t('c_learn.ui.learning_paths', 'Ways to learn')">
-            <Link href="/explore" class="btn"><Icon name="users" size="sm" />{{ t('c_navigation.role-explorer', 'Explore civic roles') }}</Link>
-            <Link href="/journeys" class="btn"><Icon name="list-checks" size="sm" />{{ t('c_learn.ui.guided_journeys', 'Guided journeys') }}</Link>
-            <Link href="/videos" class="btn"><Icon name="play" size="sm" />{{ t('c_learn.ui.watch_videos', 'Watch videos') }}</Link>
-            <Link :href="OWNER_GUIDE_HREF" class="btn" :title="t('c_personal.ogd_open_hint')"><Icon name="sliders" size="sm" />{{ t('c_personal.ogd_open') }}</Link>
-        </nav>
-        <!-- Lane learn-text (W-0520): the set-up guides of the assistant. -->
-        <nav class="learning-paths" :aria-label="t('c_personal.lrn_g_list')">
-            <Link v-for="g in SETUP_GUIDES" :key="g.id" :href="setupGuideHref(g)" class="btn"><Icon name="message-square" size="sm" />{{ t(`c_personal.lrn_g_${g.id}_title`) }}</Link>
-        </nav>
-
-        <section v-if="recommendedTracks.length" aria-labelledby="rec-h" class="stack">
-            <h2 id="rec-h">{{ t('c_learn.ui.recommended') }}</h2>
-            <Banner tone="info">{{ t('c_learn.ui.notice') }}</Banner>
-            <Card v-for="track in recommendedTracks" :key="track.key">
-                <h3>
-                    <Link :href="`/learn/${track.key}`">{{ t(track.title) }}</Link>
-                </h3>
-                <ul class="lesson-list">
-                    <li v-for="m in track.modules" :key="m.key" class="lesson-row">
-                        <Link :href="`/learn/${track.key}/${m.key}`" class="lesson-title">{{ t(m.title) }}</Link>
-                        <span v-if="m.minutes" class="lesson-meta">{{ m.minutes }} {{ t('c_learn.ui.minutes') }}</span>
-                        <StatusBadge v-if="m.completed" tone="success">{{ t('c_learn.ui.completed') }}</StatusBadge>
+            <FrameCard v-for="track in orderedTracks" :key="track.key" :title="t(track.title)" :more="`/learn/${track.key}`" :more-label="t('c_civic_frame.rb_learn_open_track')">
+                <p class="civ-actions">
+                    <CivicChip v-if="track.modules?.length && doneCount(track) === track.modules.length" tone="ok" icon="check">{{ t('c_civic_frame.rb_learn_track_done') }}</CivicChip>
+                    <CivicChip v-else tone="info" icon="list-checks">{{ t('c_civic_frame.rb_learn_progress', { done: doneCount(track), total: track.modules?.length ?? 0 }) }}</CivicChip>
+                    <CivicChip v-if="isRecommended(track)" tone="info" icon="award">{{ t('c_civic_frame.rb_learn_recommended') }}</CivicChip>
+                </p>
+                <p v-if="isRecommended(track)" class="civ-note">{{ t('c_learn.ui.notice') }}</p>
+                <ul v-if="track.modules?.length" class="frame-list">
+                    <li v-for="(m, i) in track.modules" :key="m.key">
+                        <Link :href="`/learn/${track.key}/${m.key}`" class="frame-row">
+                            <span class="civ-row-mark" aria-hidden="true">{{ i + 1 }}</span>
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ t(m.title) }}</span>
+                                <span v-if="m.minutes" class="frame-row-s">{{ m.minutes }} {{ t('c_learn.ui.minutes') }}</span>
+                            </span>
+                            <span class="frame-row-end">
+                                <CivicChip v-if="m.completed" tone="ok" icon="check">{{ t('c_learn.ui.completed') }}</CivicChip>
+                                <CivicChip v-else-if="firstOpen(track)?.key === m.key" tone="info" icon="arrow-right">{{ t('c_civic_frame.rb_learn_next') }}</CivicChip>
+                                <Icon name="chevron-right" size="sm" class="civ-row-chev" />
+                            </span>
+                        </Link>
                     </li>
                 </ul>
-            </Card>
-        </section>
+                <EmptyState v-else icon="graduation-cap" :title="t('c_civic_frame.rb_learn_track_empty')" />
+            </FrameCard>
 
-        <section aria-labelledby="tracks-h" class="stack">
-            <h2 id="tracks-h">{{ t('c_learn.ui.all_tracks') }}</h2>
-            <p v-if="!tracks.length" class="gloss">
-                {{ t('c_learn.ui.nothing_published', 'Nothing is published yet — training content arrives with the world\'s curriculum.') }}
-            </p>
-            <Card v-for="track in otherTracks" :key="track.key">
-                <h3>
-                    <Link :href="`/learn/${track.key}`">{{ t(track.title) }}</Link>
-                </h3>
-                <ul class="lesson-list">
-                    <li v-for="m in track.modules" :key="m.key" class="lesson-row">
-                        <Link :href="`/learn/${track.key}/${m.key}`" class="lesson-title">{{ t(m.title) }}</Link>
-                        <span v-if="m.minutes" class="lesson-meta">{{ m.minutes }} {{ t('c_learn.ui.minutes') }}</span>
-                        <StatusBadge v-if="m.completed" tone="success">{{ t('c_learn.ui.completed') }}</StatusBadge>
+            <FrameCard v-if="!tracks.length" :title="t('c_learn.ui.all_tracks')">
+                <EmptyState icon="graduation-cap" :title="t('c_civic_frame.rb_learn_none_title')" :body="t('c_civic_frame.rb_learn_none_body')">
+                    <Link href="/learn/manage" class="btn btn--secondary btn--sm">{{ t('c_civic_frame.rb_learn_manage') }}</Link>
+                </EmptyState>
+            </FrameCard>
+
+            <FrameCard :title="t('c_learn.ui.learning_paths', 'Ways to learn')">
+                <ul class="frame-list">
+                    <li><Link href="/explore" class="frame-row"><span class="civ-row-mark" aria-hidden="true"><Icon name="users" size="sm" /></span><span class="frame-row-main"><span class="frame-row-t">{{ t('c_navigation.role-explorer', 'Explore civic roles') }}</span></span><Icon name="chevron-right" size="sm" class="civ-row-chev" /></Link></li>
+                    <li><Link href="/journeys" class="frame-row"><span class="civ-row-mark" aria-hidden="true"><Icon name="list-checks" size="sm" /></span><span class="frame-row-main"><span class="frame-row-t">{{ t('c_learn.ui.guided_journeys', 'Guided journeys') }}</span></span><Icon name="chevron-right" size="sm" class="civ-row-chev" /></Link></li>
+                    <li><Link href="/videos" class="frame-row"><span class="civ-row-mark" aria-hidden="true"><Icon name="play" size="sm" /></span><span class="frame-row-main"><span class="frame-row-t">{{ t('c_learn.ui.watch_videos', 'Watch videos') }}</span></span><Icon name="chevron-right" size="sm" class="civ-row-chev" /></Link></li>
+                    <li><Link :href="OWNER_GUIDE_HREF" class="frame-row"><span class="civ-row-mark" aria-hidden="true"><Icon name="sliders" size="sm" /></span><span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.ogd_open') }}</span><span class="frame-row-s">{{ t('c_personal.ogd_open_hint') }}</span></span><Icon name="chevron-right" size="sm" class="civ-row-chev" /></Link></li>
+                </ul>
+            </FrameCard>
+
+            <!-- Lane learn-text (W-0520): the set-up guides of the assistant. -->
+            <FrameCard :title="t('c_personal.lrn_g_list')">
+                <ul class="frame-list">
+                    <li v-for="g in SETUP_GUIDES" :key="g.id">
+                        <Link :href="setupGuideHref(g)" class="frame-row">
+                            <span class="civ-row-mark" aria-hidden="true"><Icon name="message-square" size="sm" /></span>
+                            <span class="frame-row-main"><span class="frame-row-t">{{ t(`c_personal.lrn_g_${g.id}_title`) }}</span></span>
+                            <Icon name="chevron-right" size="sm" class="civ-row-chev" />
+                        </Link>
                     </li>
                 </ul>
-            </Card>
-        </section>
+            </FrameCard>
         </template>
-
-    </PageScaffold>
+    </CivicPage>
 </template>
-
-<style scoped>
-.learning-paths { display: flex; flex-wrap: wrap; gap: .75rem; }
-</style>

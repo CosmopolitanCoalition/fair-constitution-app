@@ -1,7 +1,17 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+/**
+ * Rooms/Directory — the live rooms of one place, in the one frame. One kind of room at a time
+ * (chambers, committees, court hearings, my board rooms); the commons rooms and each
+ * institution's standing rooms sit above. Listing never provisions a room.
+ */
+import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
 const props = defineProps({ surface: Object, selectedPlace: Object, section: String, rooms: Array, commons: Array, pagination: Object, standingRooms: { type: Array, default: () => [] } });
@@ -14,64 +24,90 @@ const tabs = [
     ['boards', t('c_civic.directory.tab_boards', 'My board rooms')],
 ];
 const scope = () => props.selectedPlace ? '&jurisdiction=' + encodeURIComponent(props.selectedPlace.slug) : '';
+const ICON = { chambers: 'landmark', committees: 'users', courts: 'scale', boards: 'briefcase' };
 </script>
 
 <template>
-    <Head :title="t('c_civic.directory.head_title', 'Live rooms')" />
-    <div class="rooms-directory ndp">
-        <header><h1>{{ t('c_civic.directory.title', 'Live rooms') }}</h1><p>{{ t('c_civic.directory.lede', 'Find a place to talk, attend a hearing or join your institution. Rooms support text, voice and video.') }}</p></header>
-        <nav class="room-nav" :aria-label="t('c_civic.directory.nav_location', 'Room location')">
-            <strong v-if="selectedPlace">{{ selectedPlace.name }}</strong>
-            <Link v-if="selectedPlace" :href="'/jurisdictions/' + selectedPlace.slug">{{ t('c_civic.directory.place_overview', 'Place overview') }}</Link>
-            <Link href="/jurisdictions">{{ t('c_civic.directory.choose_another', 'Choose another place') }}</Link>
-            <Link href="/civic/rooms">{{ t('c_civic.directory.private_messages', 'Private messages & groups') }}</Link>
-        </nav>
-        <p v-if="!selectedPlace">{{ t('c_civic.directory.pick_place_a', 'Choose a place from the world browser, then open') }} <strong>{{ t('c_civic.directory.live_rooms_term', 'Live rooms') }}</strong> {{ t('c_civic.directory.pick_place_b', 'in its place tools. Your residence does not restrict the public rooms you can visit.') }}</p>
-        <div v-if="commons.length" class="room-grid">
-            <article v-for="room in commons" :key="room.href"><h2>{{ room.title }}</h2><p>{{ room.detail }}</p><Link :href="room.href">{{ t('c_civic.directory.open_room_arrow', 'Open room →') }}</Link></article>
-        </div>
+    <CivicPage :surface="surface" :title="t('c_civic.directory.title', 'Live rooms')" :area="t('c_civic_frame.area_rooms')">
+        <template #intro>{{ t('c_civic.directory.lede', 'Find a place to talk, attend a hearing or join your institution. Rooms support text, voice and video.') }}</template>
+        <template #actions>
+            <Link v-if="selectedPlace" :href="'/jurisdictions/' + selectedPlace.slug" class="btn btn--ghost">{{ t('c_civic.directory.place_overview', 'Place overview') }}</Link>
+            <Link href="/jurisdictions" class="btn btn--ghost">{{ t('c_civic.directory.choose_another', 'Choose another place') }}</Link>
+            <Link href="/civic/rooms" class="btn btn--ghost">{{ t('c_civic.directory.private_messages', 'Private messages & groups') }}</Link>
+        </template>
+
+        <FrameCard v-if="!selectedPlace" :title="t('c_civic.directory.nav_location', 'Room location')">
+            <EmptyState icon="map-pin" :title="t('c_civic_frame.rb_rooms_no_place_title')" :body="t('c_civic_frame.rb_rooms_no_place_body')">
+                <Link href="/jurisdictions" class="btn btn--secondary btn--sm">{{ t('c_civic.directory.choose_another', 'Choose another place') }}</Link>
+            </EmptyState>
+        </FrameCard>
+
+        <FrameCard v-if="commons.length" :title="t('c_civic_frame.rb_rooms_commons')">
+            <ul class="frame-list">
+                <li v-for="room in commons" :key="room.href">
+                    <Link :href="room.href" class="frame-row">
+                        <span class="civ-row-mark" aria-hidden="true"><Icon name="message-square" size="sm" /></span>
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ room.title }}</span>
+                            <span class="frame-row-s">{{ room.detail }}</span>
+                        </span>
+                        <span class="frame-row-end">{{ t('c_civic.directory.open_room', 'Open room') }}<Icon name="chevron-right" size="sm" class="civ-row-chev" /></span>
+                    </Link>
+                </li>
+            </ul>
+        </FrameCard>
+
         <!-- Lane minutes-rooms (W-0696): each institution's standing rooms, in its own order. -->
-        <section v-if="standingRooms.length" class="standing" :aria-label="t('c_personal.mnr_rooms_title')">
-            <article v-for="inst in standingRooms" :key="inst.type + inst.id">
-                <h2>{{ inst.title }}</h2>
-                <ol>
-                    <li v-for="room in inst.rooms" :key="room.id ?? room.href">
-                        <Link v-if="room.href" :href="room.href">{{ room.name }}</Link><span v-else>{{ room.name }}</span>
-                        · {{ categoryLabel(room.category) }}
-                    </li>
-                </ol>
-                <p v-if="!inst.rooms.length">{{ t('c_personal.mnr_rooms_none') }}</p>
-                <Link :href="inst.manage_href">{{ t('c_personal.mnr_rooms_open') }}</Link>
-            </article>
-        </section>
-        <nav class="room-nav room-tabs" :aria-label="t('c_civic.directory.nav_kinds', 'Kinds of room')">
-            <Link v-for="[key, label] in tabs" :key="key" :href="'/rooms?section=' + key + scope()" :aria-current="section === key ? 'page' : undefined">{{ label }}</Link>
-        </nav>
-        <p v-if="section === 'boards'">{{ t('c_civic.directory.boards_note', 'Only boards where you currently hold a seat appear here. Their rooms remain private.') }}</p>
-        <div class="room-grid">
-            <article v-for="room in rooms" :key="room.id"><h2>{{ room.title }}</h2><p>{{ room.detail }}</p><Link :href="room.href">{{ room.action ?? t('c_civic.directory.open_room', 'Open room') }} →</Link></article>
-        </div>
-        <p v-if="!rooms.length && (selectedPlace || section === 'boards')">{{ t('c_civic.directory.no_rooms', 'No rooms in this section. Try another kind of room or another place.') }}</p>
-        <nav class="room-nav" :aria-label="t('c_civic.directory.nav_pages', 'Room pages')">
-            <Link v-if="pagination.previous" :href="pagination.previous">{{ t('c_civic.directory.previous_rooms', 'Previous rooms') }}</Link>
-            <Link v-if="pagination.next" :href="pagination.next">{{ t('c_civic.directory.more_rooms', 'More rooms') }}</Link>
-        </nav>
-    </div>
+        <FrameCard v-for="inst in standingRooms" :key="inst.type + inst.id" :title="inst.title" :more="inst.manage_href" :more-label="t('c_personal.mnr_rooms_open')">
+            <ol v-if="inst.rooms.length" class="frame-list">
+                <li v-for="room in inst.rooms" :key="room.id ?? room.href">
+                    <Link v-if="room.href" :href="room.href" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ room.name }}</span>
+                            <span class="frame-row-s">{{ categoryLabel(room.category) }}</span>
+                        </span>
+                        <Icon name="chevron-right" size="sm" class="civ-row-chev" />
+                    </Link>
+                    <div v-else class="frame-row civ-row-off">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ room.name }}</span>
+                            <span class="frame-row-s">{{ categoryLabel(room.category) }}</span>
+                        </span>
+                    </div>
+                </li>
+            </ol>
+            <p v-else class="civ-note">{{ t('c_personal.mnr_rooms_none') }}</p>
+        </FrameCard>
+
+        <FrameCard v-if="selectedPlace || section === 'boards'" :title="t('c_civic.directory.nav_kinds', 'Kinds of room')">
+            <nav class="civ-actions dir-kinds" :aria-label="t('c_civic.directory.nav_kinds', 'Kinds of room')">
+                <Link v-for="[key, label] in tabs" :key="key" :href="'/rooms?section=' + key + scope()" class="btn btn--sm" :class="section === key ? 'btn--primary' : 'btn--ghost'" :aria-current="section === key ? 'page' : undefined">
+                    <Icon :name="ICON[key]" size="sm" />{{ label }}
+                </Link>
+            </nav>
+            <p v-if="section === 'boards'" class="civ-note">{{ t('c_civic.directory.boards_note', 'Only boards where you currently hold a seat appear here. Their rooms remain private.') }}</p>
+            <ul v-if="rooms.length" class="frame-list">
+                <li v-for="room in rooms" :key="room.id">
+                    <Link :href="room.href" class="frame-row">
+                        <span class="civ-row-mark" aria-hidden="true"><Icon :name="ICON[section] ?? 'home'" size="sm" /></span>
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ room.title }}</span>
+                            <span class="frame-row-s">{{ room.detail }}</span>
+                        </span>
+                        <span class="frame-row-end">{{ room.action ?? t('c_civic.directory.open_room', 'Open room') }}<Icon name="chevron-right" size="sm" class="civ-row-chev" /></span>
+                    </Link>
+                </li>
+            </ul>
+            <EmptyState v-else icon="search" :title="t('c_civic.directory.no_rooms', 'No rooms in this section. Try another kind of room or another place.')" />
+            <nav v-if="pagination?.previous || pagination?.next" class="civ-actions frame-card-foot" :aria-label="t('c_civic.directory.nav_pages', 'Room pages')">
+                <Link v-if="pagination.previous" :href="pagination.previous" class="btn btn--ghost btn--sm">{{ t('c_civic.directory.previous_rooms', 'Previous rooms') }}</Link>
+                <Link v-if="pagination.next" :href="pagination.next" class="btn btn--ghost btn--sm">{{ t('c_civic.directory.more_rooms', 'More rooms') }}</Link>
+            </nav>
+        </FrameCard>
+        <p class="civ-note">{{ t('c_civic_frame.rb_rooms_open_to_all') }}</p>
+    </CivicPage>
 </template>
 
 <style scoped>
-.rooms-directory { display: grid; gap: 1.5rem; }
-.rooms-directory header p { max-width: 48rem; }
-.room-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; }
-.rooms-directory a { display: inline-flex; align-items: center; min-height: 44px; }
-.rooms-directory a:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }
-.room-tabs { border-bottom: 1px solid var(--gov-border); }
-.room-tabs [aria-current="page"] { border-bottom: 3px solid var(--gov-accent); font-weight: bold; }
-.room-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap: 1rem; }
-article { padding: 1.2rem; border: 1px solid var(--gov-border); border-radius: .6rem; background: var(--gov-surface); }
-article h2 { font-size: 1.2rem; overflow-wrap: anywhere; }
-article p { color: var(--gov-text-muted); }
-/* Lane minutes-rooms (W-0696) */
-.standing { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap: 1rem; }
-.standing ol { padding-inline-start: 1.4rem; }
+.dir-kinds { margin-block-end: var(--space-3); }
 </style>

@@ -3,13 +3,16 @@
  * Rooms/StandingRooms (lane minutes-rooms, W-0696): the standing rooms of one legislature or
  * court, in its own order. Everyone can read this page. The institution's officer (the
  * Speaker or office staff of a legislature, a seated judge of a court) adds, renames,
- * reorders and retires rooms. Each change is one F-SPK-010 filing.
+ * reorders and retires rooms. Each change is one F-SPK-010 filing. Shown in the one frame.
  */
 import { computed, ref } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import Btn from '@/Components/Ui/Btn.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 
@@ -31,6 +34,7 @@ const newRoom = ref({ name: '', category: props.categories[0] ?? 'chambers' });
 const editing = ref({});
 const own = computed(() => state.value.rooms.filter(r => !r.formula));
 const categoryLabel = c => t('c_personal.mnr_cat_' + c);
+const roomsHref = computed(() => '/rooms' + (props.institution.place ? '?jurisdiction=' + encodeURIComponent(props.institution.place.slug) : ''));
 
 async function send(body, done) {
     busy.value = true; error.value = ''; notice.value = '';
@@ -62,49 +66,48 @@ function move(room, step) {
 </script>
 
 <template>
-    <Head :title="t('c_personal.mnr_rooms_title')" />
-    <div class="stack standing-rooms">
-        <header>
-            <h1>{{ t('c_personal.mnr_rooms_heading', { name: institution.title }) }}</h1>
-            <p>{{ t('c_personal.mnr_rooms_lede') }}</p>
-            <nav class="cluster" :aria-label="t('c_personal.mnr_rooms_nav')">
-                <Link :href="'/rooms' + (institution.place ? '?jurisdiction=' + encodeURIComponent(institution.place.slug) : '')">{{ t('c_personal.mnr_rooms_back') }}</Link>
-            </nav>
-        </header>
+    <CivicPage :title="t('c_personal.mnr_rooms_heading', { name: institution.title })" :area="t('c_civic_frame.area_rooms')">
+        <template #intro>{{ t('c_personal.mnr_rooms_lede') }}</template>
+        <template #actions>
+            <Link :href="roomsHref" class="btn btn--ghost">{{ t('c_personal.mnr_rooms_back') }}</Link>
+        </template>
 
-        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-        <p v-if="notice" role="status">{{ notice }}</p>
+        <p v-if="error" role="alert" class="civ-actions"><CivicChip tone="bad">{{ t('c_civic_frame.rb_not_saved') }}</CivicChip><span>{{ error }}</span></p>
+        <p v-if="notice" role="status" class="civ-actions"><CivicChip tone="ok">{{ notice }}</CivicChip></p>
 
-        <section class="card">
-            <h2>{{ t('c_personal.mnr_rooms_list') }}</h2>
-            <ol class="room-list">
-                <li v-for="room in state.rooms" :key="room.id ?? room.href">
-                    <div class="room-line">
-                        <Link v-if="room.href" :href="room.href">{{ room.name }}</Link>
-                        <strong v-else>{{ room.name }}</strong>
-                        <span> · {{ categoryLabel(room.category) }}</span>
-                        <span v-if="room.formula"> · {{ t('c_personal.mnr_rooms_formula') }}</span>
-                        <span v-if="room.in_use"> · {{ t('c_personal.mnr_rooms_in_use') }}</span>
+        <FrameCard :title="t('c_personal.mnr_rooms_list')">
+            <ol v-if="state.rooms.length" class="frame-list">
+                <li v-for="(room, i) in state.rooms" :key="room.id ?? room.href">
+                    <div class="frame-row">
+                        <span class="civ-row-mark" aria-hidden="true">{{ i + 1 }}</span>
+                        <span class="frame-row-main">
+                            <Link v-if="room.href" :href="room.href" class="frame-row-t">{{ room.name }}</Link>
+                            <span v-else class="frame-row-t">{{ room.name }}</span>
+                            <span class="frame-row-s">{{ categoryLabel(room.category) }}</span>
+                        </span>
+                        <span class="frame-row-end">
+                            <CivicChip v-if="room.formula" tone="muted" icon="lock">{{ t('c_personal.mnr_rooms_formula') }}</CivicChip>
+                            <CivicChip v-if="room.in_use" tone="info" icon="users">{{ t('c_personal.mnr_rooms_in_use') }}</CivicChip>
+                        </span>
                     </div>
-                    <div v-if="state.canArrange && !room.formula" class="room-tools">
+                    <div v-if="state.canArrange && !room.formula" class="civ-actions sr-tools">
                         <Field :label="t('c_personal.mnr_rooms_rename_label', { name: room.name })">
                             <template #control="{ id, describedBy }">
                                 <input :id="id" v-model="editing[room.id]" class="field-input" type="text" maxlength="120" :placeholder="room.name" :aria-describedby="describedBy" />
                             </template>
                         </Field>
-                        <Btn variant="secondary" :disabled="busy" @click="rename(room)">{{ t('c_personal.mnr_rooms_rename') }}</Btn>
-                        <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.mnr_rooms_up_label', { name: room.name })" @click="move(room, -1)">{{ t('c_personal.mnr_rooms_up') }}</Btn>
-                        <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.mnr_rooms_down_label', { name: room.name })" @click="move(room, 1)">{{ t('c_personal.mnr_rooms_down') }}</Btn>
-                        <Btn variant="secondary" :disabled="busy || room.in_use" @click="retire(room)">{{ t('c_personal.mnr_rooms_retire') }}</Btn>
+                        <button type="button" class="btn btn--secondary btn--sm" :disabled="busy" @click="rename(room)">{{ t('c_personal.mnr_rooms_rename') }}</button>
+                        <button type="button" class="btn btn--secondary btn--sm" :disabled="busy" :aria-label="t('c_personal.mnr_rooms_up_label', { name: room.name })" @click="move(room, -1)">{{ t('c_personal.mnr_rooms_up') }}</button>
+                        <button type="button" class="btn btn--secondary btn--sm" :disabled="busy" :aria-label="t('c_personal.mnr_rooms_down_label', { name: room.name })" @click="move(room, 1)">{{ t('c_personal.mnr_rooms_down') }}</button>
+                        <button type="button" class="btn btn--secondary btn--sm" :disabled="busy || room.in_use" @click="retire(room)">{{ t('c_personal.mnr_rooms_retire') }}</button>
                     </div>
                 </li>
             </ol>
-            <p v-if="!state.rooms.length">{{ t('c_personal.mnr_rooms_none') }}</p>
-        </section>
+            <EmptyState v-else icon="home" :title="t('c_personal.mnr_rooms_none')" />
+        </FrameCard>
 
-        <section v-if="state.canArrange" class="card">
-            <h2>{{ t('c_personal.mnr_rooms_add_title') }}</h2>
-            <form class="room-tools" @submit.prevent="add">
+        <FrameCard v-if="state.canArrange" :title="t('c_personal.mnr_rooms_add_title')">
+            <form class="civ-form" @submit.prevent="add">
                 <Field :label="t('c_personal.mnr_rooms_name')" required>
                     <template #control="{ id, describedBy }">
                         <input :id="id" v-model="newRoom.name" class="field-input" type="text" maxlength="120" required :aria-describedby="describedBy" />
@@ -117,16 +120,23 @@ function move(room, step) {
                         </select>
                     </template>
                 </Field>
-                <Btn type="submit" variant="primary" :disabled="busy || !newRoom.name.trim()">{{ t('c_personal.mnr_rooms_add') }}</Btn>
+                <div class="civ-actions">
+                    <button type="submit" class="btn btn--primary" :disabled="busy || !newRoom.name.trim()">{{ t('c_personal.mnr_rooms_add') }}</button>
+                </div>
             </form>
-        </section>
-        <p v-else>{{ signedIn ? t('c_personal.mnr_rooms_officer_only') : t('c_personal.mnr_rooms_sign_in') }}</p>
-    </div>
+        </FrameCard>
+        <FrameCard v-else :title="t('c_personal.mnr_rooms_add_title')">
+            <p class="civ-note">{{ t('c_personal.mnr_rooms_officer_only') }}</p>
+            <div v-if="!signedIn" class="civ-actions frame-card-foot">
+                <Link href="/login" class="btn btn--secondary btn--sm">{{ t('c_civic_frame.rb_lesson_sign_in') }}</Link>
+                <span class="civ-note">{{ t('c_personal.mnr_rooms_sign_in') }}</span>
+            </div>
+        </FrameCard>
+    </CivicPage>
 </template>
 
 <style scoped>
-.standing-rooms { max-inline-size: 60rem; margin-inline: auto; padding: var(--space-4); display: grid; gap: 1.2rem; }
-.room-list { padding-inline-start: 1.4rem; display: grid; gap: .8rem; }
-.room-tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
-.standing-rooms a { min-block-size: 44px; display: inline-flex; align-items: center; }
+.sr-tools { padding-block: 0 var(--space-3); padding-inline-start: calc(2.25rem + var(--space-3)); align-items: flex-end; }
+.sr-tools .field { flex: 1 1 14rem; margin: 0; }
+@media (max-width: 40rem) { .sr-tools { padding-inline-start: 0; } }
 </style>

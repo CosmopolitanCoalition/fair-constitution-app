@@ -7,11 +7,14 @@
  * (F-LEG-047). The engine refuses an act the place may not use.
  */
 import { computed, ref } from 'vue';
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n({ useScope: 'global' });
@@ -49,103 +52,104 @@ const fileAct = (act, form) => form.post(`/legislatures/${props.legislature.id}/
 </script>
 
 <template>
-    <Head :title="t('c_personal.pwa_title', { name: place.name })" />
+    <CivicPage :title="t('c_personal.pwa_title', { name: place.name })" :area="t('c_civic_frame.area_places')">
+        <template #intro>{{ t('c_personal.pwa_intro') }}</template>
+        <template #actions>
+            <CivicChip tone="info" icon="globe">{{ placeKind }}</CivicChip>
+        </template>
 
-    <div class="stack" style="gap: var(--space-4)">
-        <header>
-            <p class="eyebrow"><Link :href="`/jurisdictions/${place.slug}`">{{ place.name }}</Link></p>
-            <h1>{{ t('c_personal.pwa_title', { name: place.name }) }}</h1>
-            <p class="page-intro">{{ t('c_personal.pwa_intro') }}</p>
-            <p>{{ placeKind }}</p>
-        </header>
+        <p v-if="status" class="civ-note" role="status">{{ status }}</p>
+        <p v-if="problem" class="field-error" role="alert">{{ problem }}</p>
 
-        <p v-if="status" class="gloss" role="status">{{ status }}</p>
-        <p v-if="problem" class="gloss" role="alert" style="color: var(--status-danger-fg)">{{ problem }}</p>
-
-        <Card as="section" :title="t('c_personal.pwa_age_title')">
+        <FrameCard :title="t('c_personal.pwa_age_title')">
             <p>{{ t('c_personal.pwa_age_value', { years: age_of_majority.value }) }}</p>
-            <p class="muted">{{ age_of_majority.set_here ? t('c_personal.pwa_age_set_here') : t('c_personal.pwa_age_inherited', { years: age_of_majority.default }) }}</p>
-            <p class="muted">{{ t('c_personal.pwa_age_never_votes') }}</p>
+            <p class="civ-note">{{ age_of_majority.set_here ? t('c_personal.pwa_age_set_here') : t('c_personal.pwa_age_inherited', { years: age_of_majority.default }) }}</p>
+            <p class="civ-note">{{ t('c_personal.pwa_age_never_votes') }}</p>
             <!-- age-and-article lane (ruling 2026-12-14): the default and who changes it. -->
-            <p class="muted">{{ t('c_personal.aaa_age_rule', { years: age_of_majority.default }) }}</p>
-        </Card>
+            <p class="civ-note">{{ t('c_personal.aaa_age_rule', { years: age_of_majority.default }) }}</p>
+        </FrameCard>
 
-        <Card v-for="group in [{ id: 'reserved', rows: reserved }, { id: 'joint', rows: joint }]" :key="group.id" as="section" :title="t(`c_personal.pwa_group_${group.id}`)">
-            <p class="muted">{{ t(`c_personal.pwa_group_${group.id}_note`) }}</p>
-            <div class="table-wrap"><table class="table">
-                <caption class="visually-hidden">{{ t(`c_personal.pwa_group_${group.id}`) }}</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">{{ t('c_personal.pwa_col_power') }}</th>
-                        <th scope="col">{{ t('c_personal.pwa_col_levels') }}</th>
-                        <th scope="col">{{ t('c_personal.pwa_col_here') }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="p in group.rows" :key="p.key">
-                        <td>
-                            <strong>{{ p.name }}</strong>
-                            <p class="muted" style="margin: 0">{{ p.description }}</p>
-                            <span class="citation" data-no-i18n>{{ p.citation }}<template v-if="p.form"> · {{ p.form }}</template></span>
-                        </td>
-                        <td>{{ levelText(p.levels) }}</td>
-                        <td>
-                            <strong>{{ p.may_use ? t('c_personal.pwa_yes') : t('c_personal.pwa_no') }}</strong>
-                            <p class="muted" style="margin: 0">{{ reasonText(p.reason) }}</p>
-                        </td>
-                    </tr>
-                </tbody>
-            </table></div>
-        </Card>
-
-        <Card as="section" :title="t('c_personal.pwa_record_title')">
-            <p v-if="!declarations.length && !allocations.length" class="muted">{{ t('c_personal.pwa_record_none') }}</p>
-            <ul v-if="declarations.length">
-                <li v-for="d in declarations" :key="d.id">{{ t('c_personal.pwa_record_war', { title: d.title, date: d.declared_at.slice(0, 10) }) }}</li>
-            </ul>
-            <ul v-if="allocations.length">
-                <li v-for="a in allocations" :key="a.id">
-                    {{ t('c_personal.pwa_record_allocation', { purpose: a.purpose, amount: a.amount, date: a.ends_on }) }}
-                    <span class="muted"> · {{ a.status === 'ended' ? t('c_personal.pwa_status_ended') : t('c_personal.pwa_status_open') }}</span>
+        <FrameCard v-for="group in [{ id: 'reserved', rows: reserved }, { id: 'joint', rows: joint }]" :key="group.id" :title="t(`c_personal.pwa_group_${group.id}`)">
+            <p class="civ-note">{{ t(`c_personal.pwa_group_${group.id}_note`) }}</p>
+            <EmptyState v-if="!group.rows.length" icon="info" :title="t('c_civic_frame.rd_pw_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="p in group.rows" :key="p.key" class="frame-row pw-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ p.name }}</span>
+                        <span class="frame-row-s">{{ p.description }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.pwa_col_levels') }}: {{ levelText(p.levels) }}</span>
+                        <span class="frame-row-s">{{ reasonText(p.reason) }}</span>
+                        <span v-if="p.citation" class="civ-note" data-no-i18n>{{ p.citation }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <CivicChip v-if="p.may_use" tone="ok" icon="check">{{ t('c_personal.pwa_col_here') }}: {{ t('c_personal.pwa_yes') }}</CivicChip>
+                        <CivicChip v-else tone="muted" icon="minus">{{ t('c_personal.pwa_col_here') }}: {{ t('c_personal.pwa_no') }}</CivicChip>
+                    </span>
                 </li>
             </ul>
-        </Card>
+        </FrameCard>
 
-        <Card v-if="can.file && legislature" as="section" :title="t('c_personal.pwa_act_title')">
-            <p class="muted">{{ t('c_personal.pwa_act_note') }}</p>
-            <div class="cluster">
-                <Btn variant="secondary" size="sm" :disabled="!mayUse('war_declaration')" @click="open = 'war'">{{ t('c_personal.pwa_act_war') }}</Btn>
-                <Btn variant="secondary" size="sm" :disabled="!mayUse('military_allocation')" @click="open = 'allocation'">{{ t('c_personal.pwa_act_allocation') }}</Btn>
-                <Btn variant="secondary" size="sm" :disabled="!mayUse('age_of_majority')" @click="open = 'age'">{{ t('c_personal.pwa_act_age') }}</Btn>
-            </div>
+        <FrameCard :title="t('c_personal.pwa_record_title')">
+            <EmptyState v-if="!declarations.length && !allocations.length" icon="info" :title="t('c_personal.pwa_record_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="d in declarations" :key="'d' + d.id" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.pwa_record_war', { title: d.title, date: d.declared_at.slice(0, 10) }) }}</span></span>
+                </li>
+                <li v-for="a in allocations" :key="'a' + a.id" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.pwa_record_allocation', { purpose: a.purpose, amount: a.amount, date: a.ends_on }) }}</span></span>
+                    <span class="frame-row-end">
+                        <CivicChip v-if="a.status === 'ended'" tone="muted" icon="minus">{{ t('c_personal.pwa_status_ended') }}</CivicChip>
+                        <CivicChip v-else tone="info" icon="clock">{{ t('c_personal.pwa_status_open') }}</CivicChip>
+                    </span>
+                </li>
+            </ul>
+        </FrameCard>
 
-            <div v-if="open === 'war'" class="stack" style="gap: var(--space-2)">
-                <p class="muted">{{ t('c_personal.pwa_war_note') }}</p>
-                <label class="field-label" for="pwa-war-title">{{ t('c_personal.pwa_war_title') }}</label>
-                <input id="pwa-war-title" v-model="war.title" class="field-input" maxlength="200" />
-                <label class="field-label" for="pwa-war-statement">{{ t('c_personal.pwa_war_statement') }}</label>
-                <textarea id="pwa-war-statement" v-model="war.statement" class="field-input" rows="4" maxlength="10000"></textarea>
-                <Btn variant="primary" :disabled="war.processing || !war.title || !war.statement" @click="fileAct('war', war)">{{ t('c_personal.pwa_file') }}</Btn>
-            </div>
+        <FrameCard :title="t('c_personal.pwa_act_title')">
+            <template v-if="can.file && legislature">
+                <p class="civ-note">{{ t('c_personal.pwa_act_note') }}</p>
+                <div class="civ-actions frame-card-foot">
+                    <Btn variant="secondary" size="sm" :pressed="open === 'war'" :disabled="!mayUse('war_declaration')" @click="open = 'war'">{{ t('c_personal.pwa_act_war') }}</Btn>
+                    <Btn variant="secondary" size="sm" :pressed="open === 'allocation'" :disabled="!mayUse('military_allocation')" @click="open = 'allocation'">{{ t('c_personal.pwa_act_allocation') }}</Btn>
+                    <Btn variant="secondary" size="sm" :pressed="open === 'age'" :disabled="!mayUse('age_of_majority')" @click="open = 'age'">{{ t('c_personal.pwa_act_age') }}</Btn>
+                </div>
+                <p v-if="!mayUse('war_declaration') || !mayUse('military_allocation') || !mayUse('age_of_majority')" class="civ-note">{{ t('c_civic_frame.rd_pw_disabled_why') }}</p>
 
-            <div v-if="open === 'allocation'" class="stack" style="gap: var(--space-2)">
-                <p class="muted">{{ legislature.term_ends_on ? t('c_personal.pwa_alloc_note', { date: legislature.term_ends_on }) : t('c_personal.pwa_alloc_no_term') }}</p>
-                <label class="field-label" for="pwa-alloc-purpose">{{ t('c_personal.pwa_alloc_purpose') }}</label>
-                <input id="pwa-alloc-purpose" v-model="allocation.purpose" class="field-input" maxlength="160" />
-                <label class="field-label" for="pwa-alloc-amount">{{ t('c_personal.pwa_alloc_amount') }}</label>
-                <input id="pwa-alloc-amount" v-model="allocation.amount" class="field-input" inputmode="decimal" />
-                <label class="field-label" for="pwa-alloc-ends">{{ t('c_personal.pwa_alloc_ends') }}</label>
-                <input id="pwa-alloc-ends" v-model="allocation.ends_on" type="date" class="field-input" :max="legislature.term_ends_on || undefined" />
-                <Btn variant="primary" :disabled="allocation.processing || !allocation.purpose || !allocation.amount || !allocation.ends_on" @click="fileAct('allocation', allocation)">{{ t('c_personal.pwa_file') }}</Btn>
-            </div>
+                <div v-if="open === 'war'" class="civ-form pw-form frame-card-foot">
+                    <p class="civ-note">{{ t('c_personal.pwa_war_note') }}</p>
+                    <label class="field-label" for="pwa-war-title">{{ t('c_personal.pwa_war_title') }}</label>
+                    <input id="pwa-war-title" v-model="war.title" class="field-input" maxlength="200" />
+                    <label class="field-label" for="pwa-war-statement">{{ t('c_personal.pwa_war_statement') }}</label>
+                    <textarea id="pwa-war-statement" v-model="war.statement" class="field-input" rows="4" maxlength="10000"></textarea>
+                    <div class="civ-actions"><Btn variant="primary" :disabled="war.processing || !war.title || !war.statement" @click="fileAct('war', war)">{{ t('c_personal.pwa_file') }}</Btn></div>
+                </div>
 
-            <div v-if="open === 'age'" class="stack" style="gap: var(--space-2)">
-                <!-- age-and-article lane: no fixed bound (ruling 2026-12-14). -->
-                <p class="muted">{{ t('c_personal.aaa_age_rule', { years: age_of_majority.default }) }}</p>
-                <label class="field-label" for="pwa-age-value">{{ t('c_personal.pwa_age_new') }}</label>
-                <input id="pwa-age-value" v-model.number="age.value" type="number" class="field-input" :min="age_of_majority.min" :max="age_of_majority.max" step="1" style="inline-size: 8rem" />
-                <Btn variant="primary" :disabled="age.processing" @click="fileAct('age', age)">{{ t('c_personal.pwa_file') }}</Btn>
-            </div>
-        </Card>
-    </div>
+                <div v-if="open === 'allocation'" class="civ-form pw-form frame-card-foot">
+                    <p class="civ-note">{{ legislature.term_ends_on ? t('c_personal.pwa_alloc_note', { date: legislature.term_ends_on }) : t('c_personal.pwa_alloc_no_term') }}</p>
+                    <label class="field-label" for="pwa-alloc-purpose">{{ t('c_personal.pwa_alloc_purpose') }}</label>
+                    <input id="pwa-alloc-purpose" v-model="allocation.purpose" class="field-input" maxlength="160" />
+                    <label class="field-label" for="pwa-alloc-amount">{{ t('c_personal.pwa_alloc_amount') }}</label>
+                    <input id="pwa-alloc-amount" v-model="allocation.amount" class="field-input" inputmode="decimal" />
+                    <label class="field-label" for="pwa-alloc-ends">{{ t('c_personal.pwa_alloc_ends') }}</label>
+                    <input id="pwa-alloc-ends" v-model="allocation.ends_on" type="date" class="field-input" :max="legislature.term_ends_on || undefined" />
+                    <div class="civ-actions"><Btn variant="primary" :disabled="allocation.processing || !allocation.purpose || !allocation.amount || !allocation.ends_on" @click="fileAct('allocation', allocation)">{{ t('c_personal.pwa_file') }}</Btn></div>
+                </div>
+
+                <div v-if="open === 'age'" class="civ-form pw-form frame-card-foot">
+                    <!-- age-and-article lane: no fixed bound (ruling 2026-12-14). -->
+                    <p class="civ-note">{{ t('c_personal.aaa_age_rule', { years: age_of_majority.default }) }}</p>
+                    <label class="field-label" for="pwa-age-value">{{ t('c_personal.pwa_age_new') }}</label>
+                    <input id="pwa-age-value" v-model.number="age.value" type="number" class="field-input pw-age" :min="age_of_majority.min" :max="age_of_majority.max" step="1" />
+                    <div class="civ-actions"><Btn variant="primary" :disabled="age.processing" @click="fileAct('age', age)">{{ t('c_personal.pwa_file') }}</Btn></div>
+                </div>
+            </template>
+            <p v-else class="civ-note">{{ t('c_civic_frame.rd_pw_who_may') }}</p>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.pw-row { flex-wrap: wrap; align-items: flex-start; }
+.pw-form { max-inline-size: 40rem; }
+.pw-age { inline-size: 8rem; }
+</style>

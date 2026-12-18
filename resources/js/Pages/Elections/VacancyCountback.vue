@@ -1,33 +1,30 @@
 <script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
- * Elections/VacancyCountback — FE-B8 (PHASE_B_DESIGN_frontend.md §B.8).
+ * Elections/VacancyCountback — a vacant seat and its countback in the one frame (lane R4).
  *
- * Trigger card (F-LEG-036 inset record with the catalog-alias citation) ·
- * re-run card (StvBar list: struck member removed, winner reaches quota,
- * exhausted ballots) · branch cards driven by rerun.outcome (real data,
- * not a scenario toggle) — winner-found certifies (F-ELB-004), exhausted
- * schedules the special election (F-ELB-001) with a window-bounded date
- * Field whose min/max are UX only: the ENGINE rejects out-of-window dates
- * with the Art. II §5 / CLK-04 citation and the page surfaces that 422 as
- * the Field error.
+ * The vacancy and its path (CivicSteps), the re-run of the prior ballots with the
+ * vacated member removed (StvBar rows, shown as the count produced them), and the two
+ * outcomes: a winner the election board certifies, or exhausted ballots and a special
+ * election the board schedules inside the lawful window. The engine rejects a date
+ * outside the window and the page shows that refusal on the date field. Counting,
+ * ballot secrecy, props and endpoints are unchanged.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import FormCard from '@/Components/Surface/FormCard.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import { civicWords } from '@/Components/Community/civicWords.js';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
 import Field from '@/Components/Ui/Field.vue';
-import FormChip from '@/Components/Ui/FormChip.vue';
-import StateStrip from '@/Components/Ui/StateStrip.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import StvBar from '@/Components/Electoral/StvBar.vue';
 
-/* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
 
 const props = defineProps({
@@ -41,19 +38,55 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const words = civicWords(t);
 const page = usePage();
 const flashStatus = computed(() => page.props.flash?.status ?? null);
 const constitutionError = computed(() => page.props.errors?.constitution ?? null);
 
 function fmt(iso) {
-    return iso ? localeFmt.dateTime(new Date(iso)) : '—';
+    return iso ? localeFmt.dateTime(new Date(iso)) : t('c_civic_frame.not_yet');
 }
 
 const running = computed(() => props.rerun.outcome === 'running');
 const winnerFound = computed(() => props.rerun.outcome === 'winner');
 const exhausted = computed(() => props.rerun.outcome === 'exhausted');
 
-/* Countback-running → poll the live record (§B.8 edge). */
+/* The vacancy as a chip: tone and icon, and always the word. */
+const STATUS_CHIP = {
+    detected: ['info', 'info'],
+    declared: ['info', 'flag'],
+    countback_running: ['warn', 'clock'],
+    filled: ['ok', 'check'],
+    countback_failed: ['bad', 'alert-triangle'],
+    special_election_scheduled: ['info', 'vote'],
+};
+const statusChip = computed(() => STATUS_CHIP[props.vacancy.status] ?? ['muted', 'minus']);
+
+/* The path: the countback line, or the special-election line once the ballots ran out. */
+const FAILED_BRANCH = ['countback_failed', 'special_election_scheduled'];
+const pathSteps = computed(() => {
+    const base = props.machine.filter((s) => s !== 'filled' && !FAILED_BRANCH.includes(s));
+    const tail = FAILED_BRANCH.includes(props.vacancy.status) ? props.machine.filter((s) => FAILED_BRANCH.includes(s)) : props.machine.filter((s) => s === 'filled');
+    return [...base, ...tail].map((key) => ({ key, label: words.vacancy(key) }));
+});
+const pathFinished = computed(() => ['filled', 'special_election_scheduled'].includes(props.vacancy.status) && props.vacancy.status === pathSteps.value.at(-1)?.key);
+
+/* Why the seat is empty, in words. An unknown reason reads as "left the seat". */
+const REASON = {
+    resigned: () => t('c_civic_frame.ra_vc_reason_resigned'),
+    removed: () => t('c_civic_frame.ra_vc_reason_removed'),
+    death: () => t('c_civic_frame.ra_vc_reason_death'),
+    died: () => t('c_civic_frame.ra_vc_reason_death'),
+    incapacity: () => t('c_civic_frame.ra_vc_reason_incapacity'),
+    account_close: () => t('c_civic_frame.ra_vc_reason_account_close'),
+};
+const reasonWord = computed(() => (REASON[props.vacancy.reason ?? 'resigned'] ?? (() => t('c_civic_frame.ra_vc_reason_other')))());
+
+const title = computed(() => (props.vacancy.seat_no != null
+    ? t('c_elections.countback.title_seat', 'Vacancy countback — {office}, seat {no}', { named: { office: props.vacancy.office_label, no: props.vacancy.seat_no } })
+    : t('c_elections.countback.title', 'Vacancy countback — {office}', { named: { office: props.vacancy.office_label } })));
+
+/* Countback running: reload the live record until it lands. */
 let pollTimer = null;
 onMounted(() => {
     pollTimer = setInterval(() => {
@@ -78,8 +111,7 @@ const bars = computed(() =>
     })),
 );
 
-/* --------------------------------------------- winner branch (certify) - */
-
+/* --------------------------------------------- winner: certify -- */
 const certifying = ref(false);
 function certify() {
     certifying.value = true;
@@ -91,87 +123,85 @@ function certify() {
     });
 }
 
-/* ------------------------------------------- exhausted branch (special) */
-
-const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
+/* ------------------------------------- exhausted: special election -- */
+const formMeta = (id) => props.surface.forms?.find((f) => f.id === id);
+const canSchedule = computed(() => props.can.schedule && !!formMeta('F-ELB-001'));
 
 const specialForm = useForm({
     scheduled_for: props.specialElection?.scheduled_for ?? props.vacancy.window?.opens_on ?? '',
 });
 
 function submitSpecial() {
-    specialForm.post(`/vacancies/${props.vacancy.id}/special-election`, { preserveScroll: true });
+    specialForm
+        .transform((data) => ({ ...data, form_id: 'F-ELB-001' }))
+        .post(`/vacancies/${props.vacancy.id}/special-election`, { preserveScroll: true });
 }
 
-/* The engine 422 arrives as errors.constitution — surfaced ON the Field
-   (the page's signature moment, §B.8). */
+/* The engine refusal arrives as errors.constitution and shows on the date field. */
 const dateError = computed(
     () => specialForm.errors.scheduled_for ?? specialForm.errors.constitution ?? null,
 );
+
+const minDays = computed(() => props.vacancy.window?.min_days ?? 90);
+const maxDays = computed(() => props.vacancy.window?.max_days ?? 180);
 </script>
 
 <template>
-    <PageScaffold
-        :surface="surface"
-        :title="vacancy.seat_no != null
-            ? t('c_elections.countback.title_seat', 'Vacancy countback — {office}, seat {no}', { named: { office: vacancy.office_label, no: vacancy.seat_no } })
-            : t('c_elections.countback.title', 'Vacancy countback — {office}', { named: { office: vacancy.office_label } })"
-    >
+    <CivicPage :surface="surface" :title="title" :area="t('c_civic_frame.area_elections')">
         <template #intro>
-            {{ vacancy.member_name ?? t('c_elections.countback.the_member', 'The member') }}
-            {{ vacancy.reason === 'resigned' || !vacancy.reason ? t('c_elections.countback.resigned', 'resigned') : t('c_elections.countback.was_reason', 'was {reason}', { named: { reason: vacancy.reason } }) }}.
-            {{ t('c_elections.countback.intro', 'No new election is needed yet. The game re-runs the prior election ballots with the vacated member removed as a candidate (a vacancy countback). The voters\' original preferences decide the replacement. Only if those ballots run out does a special election follow.') }}
+            {{ t('c_civic_frame.ra_vc_intro', { who: vacancy.member_name ?? t('c_elections.countback.the_member', 'The member'), reason: reasonWord }) }}
         </template>
-
-        <p class="citation">{{ t('c_elections.countback.cite_method', 'Vacancies filled by countback of prior ballots · Art. II §5 · countback engine — hardened') }}</p>
+        <template #about>
+            <p>{{ t('c_elections.countback.intro', 'No new election is needed yet. The game re-runs the prior election ballots with the vacated member removed as a candidate (a vacancy countback). The voters\' original preferences decide the replacement. Only if those ballots run out does a special election follow.') }}</p>
+            <p>{{ t('c_civic_frame.ra_vc_about_term') }}</p>
+        </template>
 
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
         <Banner v-if="constitutionError" tone="emergency">{{ constitutionError }}</Banner>
 
-        <!-- ============================================ trigger ========== -->
-        <Card as="section" :title="t('c_elections.countback.trigger_title', 'Trigger')">
-            <Card inset>
-                <p style="margin-block-end: var(--space-1)">
-                    <strong>{{ t('c_elections.countback.vacancy_declaration', 'Vacancy declaration') }}</strong>
-                    {{ ' ' }}
-                    <FormChip form-id="F-LEG-036" />
-                </p>
-                <p class="cc-small" style="margin-block-end: var(--space-1)">
-                    {{ t('c_elections.countback.declare_body', 'Declare a seat vacant due to death, resignation, removal, or incapacity.') }}
-                </p>
-                <p class="citation">
-                    {{ t('c_elections.countback.declare_cite', 'available to R-09 Legislative Representative / R-10 Speaker · creates a vacancy record → triggers countback · Art. II §5') }}
-                </p>
-                <p class="citation">{{ t('c_elections.countback.catalog_alias', 'catalog alias: F-LEG-030 · workflows catalog (renumbering drift)') }}</p>
-            </Card>
-            <p class="cc-small" style="margin-block-start: var(--space-3)">
-                {{ t('c_elections.countback.declared_by', 'Declared by {who} on {when} — shown in your timezone, stored as UTC.', { named: { who: vacancy.declared_by, when: fmt(vacancy.declared_at) } }) }}
-            </p>
-            <StateStrip :states="machine" :current="vacancy.status" :aria-label="t('c_elections.countback.vacancy_machine', 'Vacancy state machine')" />
-        </Card>
+        <!-- The vacancy and its path -->
+        <FrameCard :title="t('c_civic_frame.ra_vc_vacancy')">
+            <p><CivicChip :tone="statusChip[0]" :icon="statusChip[1]">{{ words.vacancy(vacancy.status) }}</CivicChip></p>
+            <div class="civ-scroll ra-gap">
+                <CivicSteps :steps="pathSteps" :current="vacancy.status" :finished="pathFinished" :stopped="vacancy.status === 'countback_failed'" :label="t('c_elections.countback.vacancy_machine', 'Vacancy state machine')" class="ra-line" />
+            </div>
+            <dl class="civ-facts ra-gap">
+                <dt>{{ t('c_civic_frame.ra_vc_seat') }}</dt>
+                <dd>{{ vacancy.office_label }}<template v-if="vacancy.seat_no != null"> · {{ t('c_civic_frame.ra_vc_seat_no', { no: vacancy.seat_no }) }}</template></dd>
+                <dt>{{ t('c_civic_frame.ra_vc_member') }}</dt>
+                <dd>{{ vacancy.member_name ?? t('c_elections.countback.the_member', 'The member') }}</dd>
+                <dt>{{ t('c_civic_frame.ra_vc_reason') }}</dt>
+                <dd>{{ reasonWord }}</dd>
+                <dt>{{ t('c_civic_frame.ra_vc_declared') }}</dt>
+                <dd>{{ fmt(vacancy.declared_at) }} · {{ vacancy.declared_by }}</dd>
+            </dl>
+        </FrameCard>
 
-        <!-- ============================================ the re-run ======= -->
-        <Card as="section">
-            <template #title>
-                <h2>
-                    {{ t('c_elections.countback.rerun_title', 'The re-run') }}
-                    <StatusBadge v-if="winnerFound" tone="success" icon="check">
-                        {{ rerun.winner ? t('c_elections.countback.winner_found_named', 'Winner found — {name}', { named: { name: rerun.winner.name } }) : t('c_elections.countback.winner_found', 'Winner found') }}
-                    </StatusBadge>
-                    <StatusBadge v-else-if="exhausted" tone="danger" icon="alert-triangle">
-                        {{ t('c_elections.countback.failed_exhausted', 'Countback failed — ballots exhausted') }}
-                    </StatusBadge>
-                    <StatusBadge v-else tone="warning" icon="clock">{{ t('c_elections.countback.running', 'Countback running') }}</StatusBadge>
-                </h2>
-            </template>
-
-            <p v-if="rerun.source" class="cc-small">
-                {{ t('c_elections.countback.rerun_source_lead', 'Re-run source: the prior {label} — {total} valid ballots, {seats} {seatWord}, Droop quota', { named: { label: rerun.source.election_label, total: localeFmt.number(rerun.source.total_valid), seats: rerun.source.seats, seatWord: rerun.source.seats === 1 ? t('c_elections.countback.seat_one', 'seat') : t('c_elections.countback.seat_other', 'seats') } }) }}
-                <span class="citation" data-no-i18n>{{ rerun.source.quota_formula }}</span>.
-                {{ t('c_elections.countback.rerun_source_body', 'The engine strikes the vacated member and continues the count from the voters\' next preferences. The re-run is universal — every prior ballot counts, with no faction filtering anywhere in the procedure.') }}
+        <!-- The re-run of the prior ballots -->
+        <FrameCard :title="t('c_elections.countback.rerun_title', 'The re-run')">
+            <p>
+                <CivicChip v-if="winnerFound" tone="ok" icon="check">
+                    {{ rerun.winner ? t('c_civic_frame.ra_vc_winner_named', { name: rerun.winner.name }) : t('c_civic_frame.ra_vc_winner') }}
+                </CivicChip>
+                <CivicChip v-else-if="exhausted" tone="bad" icon="alert-triangle">{{ t('c_civic_frame.ra_vc_exhausted') }}</CivicChip>
+                <CivicChip v-else tone="warn" icon="clock">{{ t('c_elections.countback.running', 'Countback running') }}</CivicChip>
             </p>
 
-            <template v-if="bars.length && rerun.quota">
+            <dl v-if="rerun.source" class="civ-facts ra-gap">
+                <dt>{{ t('c_civic_frame.ra_vc_source') }}</dt>
+                <dd>{{ rerun.source.election_label }}</dd>
+                <dt>{{ t('c_civic_frame.ra_vc_valid') }}</dt>
+                <dd>{{ localeFmt.number(rerun.source.total_valid) }}</dd>
+                <dt>{{ t('c_civic_frame.ra_vc_seats') }}</dt>
+                <dd>{{ localeFmt.number(rerun.source.seats) }}</dd>
+                <template v-if="rerun.quota">
+                    <dt>{{ t('c_civic_frame.ra_vc_quota') }}</dt>
+                    <dd>{{ localeFmt.number(rerun.quota) }}<template v-if="rerun.source.quota_formula"> <span class="civ-note" data-no-i18n>({{ rerun.source.quota_formula }})</span></template></dd>
+                </template>
+            </dl>
+            <p v-if="rerun.source" class="civ-note ra-gap">{{ t('c_civic_frame.ra_vc_rerun_body') }}</p>
+
+            <div v-if="bars.length && rerun.quota" class="civ-scroll ra-gap">
                 <span class="visually-hidden">{{ t('c_elections.countback.droop_quota_sr', 'Droop quota {n}', { named: { n: localeFmt.number(rerun.quota) } }) }}</span>
                 <StvBar
                     v-for="bar in bars"
@@ -187,105 +217,58 @@ const dateError = computed(
                     :chips="bar.chips"
                     :quota-title="t('c_elections.countback.droop_quota_sr', 'Droop quota {n}', { named: { n: localeFmt.number(rerun.quota) } })"
                 />
-            </template>
-            <p v-else-if="running" class="gloss">
-                {{ t('c_elections.countback.running_body', 'The countback is re-running the stored ballots. This page refreshes itself until the record lands.') }}
-            </p>
+                <p class="civ-note ra-gap">{{ t('c_civic_frame.ra_vc_bar_key') }}</p>
+            </div>
+            <EmptyState v-else-if="running" icon="clock" :title="t('c_elections.countback.running', 'Countback running')" :body="t('c_elections.countback.running_body', 'The countback is re-running the stored ballots. This page refreshes itself until the record lands.')" />
+        </FrameCard>
 
-            <p class="gloss" style="margin-block-start: var(--space-2)">
-                {{ t('c_elections.countback.gold_tick', 'Gold tick = the Droop quota. A continuing candidate who reaches it fills the seat. Ballots with no remaining preference become exhausted.') }}
-            </p>
-            <p class="citation">
-                {{ t('c_elections.countback.rerun_cite', 'Re-run of prior ballots with the vacated member removed · Art. II §5 · universal — no faction filtering · STV with Droop quota — hardened') }}
-            </p>
-        </Card>
-
-        <!-- ============================================ branches ========= -->
-        <div class="grid-2">
-            <section
-                class="card"
-                :style="{ opacity: exhausted ? '.65' : '1' }"
-                aria-labelledby="found-h"
-            >
-                <h2 id="found-h">
-                    {{ t('c_elections.countback.branch_found', 'Branch: winner found') }}
-                    <StatusBadge v-if="winnerFound" tone="success" icon="check">{{ t('c_elections.countback.active_branch', 'active branch') }}</StatusBadge>
-                    <StatusBadge v-else-if="exhausted" tone="neutral">{{ t('c_elections.countback.not_taken', 'not taken') }}</StatusBadge>
-                    <StatusBadge v-else tone="neutral">{{ t('c_elections.countback.pending', 'pending') }}</StatusBadge>
-                </h2>
-                <p class="cc-small">
-                    {{ t('c_elections.countback.found_body', 'The countback yields a replacement. The election board certifies, the winner is seated by oath (F-LEG-001), and committee proportionality is re-checked.') }}
+        <!-- The two outcomes -->
+        <div class="civ-split">
+            <FrameCard :title="t('c_civic_frame.ra_vc_branch_winner')">
+                <p>
+                    <CivicChip v-if="winnerFound" tone="ok" icon="check">{{ t('c_civic_frame.ra_vc_taken') }}</CivicChip>
+                    <CivicChip v-else-if="exhausted" tone="muted" icon="minus">{{ t('c_civic_frame.ra_vc_not_taken') }}</CivicChip>
+                    <CivicChip v-else tone="muted" icon="clock">{{ t('c_civic_frame.ra_vc_pending') }}</CivicChip>
                 </p>
-                <Card inset style="margin-block-end: var(--space-3)">
-                    <p style="margin-block-end: var(--space-1)">
-                        <strong>{{ t('c_elections.countback.cert_form', 'Election results certification') }}</strong>
-                        {{ ' ' }}
-                        <FormChip form-id="F-ELB-004" />
-                    </p>
-                    <p class="citation">{{ t('c_elections.countback.cert_cite', 'available to R-08 Election Board Member · Art. II §2 (transparent election process)') }}</p>
-                </Card>
-                <div class="cluster">
-                    <template v-if="certification">
-                        <StatusBadge tone="success" icon="check">
-                            {{ t('c_elections.countback.certified_badge', '{name} certified · seated via oath F-LEG-001', { named: { name: certification.winner_name } }) }}
-                        </StatusBadge>
-                        <span class="citation">
-                            {{ t('c_elections.countback.committed_at', 'F-ELB-004 committed {when} · proportionality re-check queued (WF-LEG-13)', { named: { when: fmt(certification.certified_at) } }) }}
-                            <span class="planned-flag">{{ t('c_elections.countback.planned_c', 'Planned · Phase C') }}</span>
-                        </span>
-                    </template>
-                    <template v-else-if="can.certify">
-                        <Btn variant="primary" size="sm" :disabled="certifying" @click="certify">
-                            {{ t('c_elections.countback.certify_btn', 'Certify countback winner') }}
-                        </Btn>
-                        <span v-if="rerun.winner" class="citation">{{ t('c_elections.countback.certifies', 'certifies {name}', { named: { name: rerun.winner.name } }) }}</span>
-                    </template>
-                    <Btn
-                        v-else
-                        variant="secondary"
-                        size="sm"
-                        disabled
-                        :title="exhausted ? t('c_elections.countback.no_winner', 'No winner in this countback') : t('c_elections.countback.cert_auto', 'Certification follows the countback automatically')"
-                    >{{ t('c_elections.countback.certify_btn', 'Certify countback winner') }}</Btn>
+                <p class="ra-gap">{{ t('c_civic_frame.ra_vc_winner_body') }}</p>
+                <template v-if="certification">
+                    <dl class="civ-facts ra-gap">
+                        <dt>{{ t('c_civic_frame.ra_vc_certified') }}</dt>
+                        <dd>{{ certification.winner_name ?? t('c_civic_frame.not_yet') }}</dd>
+                        <dt>{{ t('c_civic_frame.ra_vc_certified_at') }}</dt>
+                        <dd>{{ fmt(certification.certified_at) }}</dd>
+                    </dl>
+                </template>
+                <div v-else class="civ-actions frame-card-foot">
+                    <Btn v-if="can.certify" variant="primary" :disabled="certifying" @click="certify">
+                        {{ t('c_elections.countback.certify_btn', 'Certify countback winner') }}
+                    </Btn>
+                    <Btn v-else variant="secondary" disabled>{{ t('c_elections.countback.certify_btn', 'Certify countback winner') }}</Btn>
+                    <span v-if="can.certify && rerun.winner" class="civ-note">{{ t('c_civic_frame.ra_vc_certifies', { name: rerun.winner.name }) }}</span>
+                    <span v-else-if="!can.certify" class="civ-note">{{ exhausted ? t('c_elections.countback.no_winner', 'No winner in this countback') : t('c_civic_frame.ra_vc_who_certifies') }}</span>
                 </div>
-                <p class="citation" style="margin-block-start: var(--space-3)">
-                    {{ t('c_elections.countback.prop_recheck', 'Committee proportionality re-checked after seating · WF-LEG-13') }}
-                </p>
-            </section>
+            </FrameCard>
 
-            <section
-                class="card"
-                :style="{ opacity: winnerFound || running ? '.65' : '1' }"
-                aria-labelledby="failed-h"
-            >
-                <h2 id="failed-h">
-                    {{ t('c_elections.countback.branch_exhausted', 'Branch: ballots exhausted') }}
-                    <StatusBadge v-if="exhausted" tone="danger" icon="alert-triangle">{{ t('c_elections.countback.active_branch', 'active branch') }}</StatusBadge>
-                    <StatusBadge v-else-if="winnerFound" tone="neutral">{{ t('c_elections.countback.not_taken', 'not taken') }}</StatusBadge>
-                    <StatusBadge v-else tone="neutral">{{ t('c_elections.countback.pending', 'pending') }}</StatusBadge>
-                </h2>
-                <p class="cc-small">
-                    {{ t('c_elections.countback.exhausted_body', 'No continuing candidate can reach the quota. The countback fails and a special election must be held no sooner than {min} and no later than {max} days after the vacancy.', { named: { min: vacancy.window?.min_days ?? 90, max: vacancy.window?.max_days ?? 180 } }) }}
+            <FrameCard :title="t('c_civic_frame.ra_vc_branch_exhausted')">
+                <p>
+                    <CivicChip v-if="exhausted" tone="bad" icon="alert-triangle">{{ t('c_civic_frame.ra_vc_taken') }}</CivicChip>
+                    <CivicChip v-else-if="winnerFound" tone="muted" icon="minus">{{ t('c_civic_frame.ra_vc_not_taken') }}</CivicChip>
+                    <CivicChip v-else tone="muted" icon="clock">{{ t('c_civic_frame.ra_vc_pending') }}</CivicChip>
                 </p>
-                <p class="citation">
-                    {{ t('c_elections.countback.special_window', 'Special election window · {min}–{max} days · CLK-04 · Art. II §5', { named: { min: vacancy.window?.min_days ?? 90, max: vacancy.window?.max_days ?? 180 } }) }}
-                </p>
+                <p class="ra-gap">{{ t('c_civic_frame.ra_vc_exhausted_body', { min: minDays, max: maxDays }) }}</p>
 
-                <Banner v-if="specialElection" tone="info" role="status">
-                    {{ t('c_elections.countback.special_scheduled', 'Special election scheduled — ranked window opens {when} (status: {status}). The order below refines dates within the window.', { named: { when: specialElection.scheduled_for, status: specialElection.status } }) }}
-                </Banner>
+                <dl v-if="specialElection" class="civ-facts ra-gap">
+                    <dt>{{ t('c_civic_frame.ra_vc_special') }}</dt>
+                    <dd><CivicChip tone="info" icon="vote">{{ words.electionStatus(specialElection.status) }}</CivicChip></dd>
+                    <dt>{{ t('c_civic_frame.ra_vc_special_opens') }}</dt>
+                    <dd>{{ specialElection.scheduled_for ?? t('c_civic_frame.not_yet') }}</dd>
+                </dl>
+                <p v-if="specialElection?.id" class="ra-gap"><a :href="`/elections/${specialElection.id}`">{{ t('c_civic_frame.ra_vc_open_special') }}</a></p>
 
-                <FormCard
-                    v-if="can.schedule && formMeta('F-ELB-001')"
-                    :form="formMeta('F-ELB-001')"
-                    :inertia-form="specialForm"
-                    :submit-label="t('c_elections.countback.schedule_special', 'Schedule special election')"
-                    :processing-label="t('c_elections.countback.scheduling', 'Scheduling…')"
-                    @submit="submitSpecial"
-                >
+                <form v-if="canSchedule" class="civ-form ra-gap" novalidate @submit.prevent="submitSpecial">
                     <Field
                         :label="t('c_elections.countback.special_date_label', 'Special election date (ranked window opens)')"
-                        :hint="t('c_elections.countback.special_date_hint', 'Window for this vacancy: {opens} to {closes} (latest start {latest} — the {days}-day ranked window must fit inside). The engine rejects dates outside the window.', { named: { opens: vacancy.window?.opens_on, closes: vacancy.window?.closes_on, latest: vacancy.window?.latest_start, days: vacancy.window?.ranked_window_days } })"
+                        :hint="t('c_civic_frame.ra_vc_date_hint', { opens: vacancy.window?.opens_on, closes: vacancy.window?.closes_on, latest: vacancy.window?.latest_start, days: vacancy.window?.ranked_window_days })"
                         :error="dateError"
                     >
                         <template #control="{ id, invalid, describedBy }">
@@ -301,43 +284,30 @@ const dateError = computed(
                             />
                         </template>
                     </Field>
-                </FormCard>
-                <p v-else-if="!exhausted" class="gloss">
-                    {{ t('c_elections.countback.scheduling_gated', 'Scheduling opens only if the countback exhausts.') }}
-                </p>
-
-                <p class="citation" style="margin-block-start: var(--space-3)">
-                    {{ t('c_elections.countback.opens_forms', 'Opens WF-ELE-04 · forms F-ELB-001, F-IND-011, F-IND-007, F-ELB-004') }}
-                </p>
-            </section>
+                    <div class="civ-actions">
+                        <Btn type="submit" variant="primary" :disabled="specialForm.processing">
+                            {{ specialForm.processing ? t('c_elections.countback.scheduling', 'Scheduling…') : t('c_elections.countback.schedule_special', 'Schedule special election') }}
+                        </Btn>
+                    </div>
+                </form>
+                <p v-else-if="!exhausted" class="civ-note ra-gap">{{ t('c_elections.countback.scheduling_gated', 'Scheduling opens only if the countback exhausts.') }}</p>
+                <p v-else class="civ-note ra-gap">{{ t('c_civic_frame.ra_vc_who_schedules') }}</p>
+            </FrameCard>
         </div>
 
-        <!-- ============================================ knock-on effects = -->
-        <Card as="section" :title="t('c_elections.countback.knockon_title', 'Knock-on effects')">
-            <div class="stack" style="gap: var(--space-3)">
-                <Card inset>
-                    <strong>{{ t('c_elections.countback.prop_pending', 'Committee proportionality re-check pending') }}</strong>
-                    <span class="citation" style="display: block">
-                        {{ t('c_elections.countback.prop_pending_cite', 're-check runs when the replacement is seated · WF-LEG-13 · Art. II §4') }}
-                        <span class="planned-flag">{{ t('c_elections.countback.planned_c', 'Planned · Phase C') }}</span>
-                    </span>
-                </Card>
-                <Card inset>
-                    <strong>{{ t('c_elections.countback.term_inherit', 'Term inheritance (CLK-10)') }}</strong>
-                    <span class="citation" style="display: block">
-                        {{ t('c_elections.countback.term_inherit_cite', 'a replacement term never outlives the term it fills. The inherited ends_on is written once and never moves · Art. II §5') }}
-                    </span>
-                </Card>
-            </div>
-        </Card>
-
-        <template #about>
-            <p>
-                {{ t('c_elections.countback.about_machine', 'Entity state machine: Vacancy. The strip above tracks the live record.') }}
-            </p>
-            <p>
-                {{ t('c_elections.countback.about_devseed', 'Phase B vacancies are dev-seeded (php artisan vacancy:declare). The F-LEG-036 declaration form itself arrives with Phase C Speaker tooling.') }}
-            </p>
-        </template>
-    </PageScaffold>
+        <!-- What follows the seat -->
+        <FrameCard :title="t('c_elections.countback.knockon_title', 'Knock-on effects')">
+            <dl class="civ-facts">
+                <dt>{{ t('c_civic_frame.ra_vc_committees') }}</dt>
+                <dd>{{ t('c_civic_frame.ra_vc_committees_body') }}</dd>
+                <dt>{{ t('c_civic_frame.ra_vc_term') }}</dt>
+                <dd>{{ t('c_civic_frame.ra_vc_term_body') }}</dd>
+            </dl>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.ra-gap { margin-block-start: var(--space-3); }
+.ra-line { min-inline-size: 32rem; }
+</style>

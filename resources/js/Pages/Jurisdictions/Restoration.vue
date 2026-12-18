@@ -15,13 +15,12 @@ import { router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import Banner from '@/Components/Ui/Banner.vue';
-import Card from '@/Components/Ui/Card.vue';
-import DataTable from '@/Components/Ui/DataTable.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import Icon from '@/Components/Ui/Icon.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { plainState } from '@/lib/plain.js';
 
 defineOptions({ layout: AppShellV2 });
@@ -97,6 +96,20 @@ const tiers = [
     { n: 3, label: t('c_jurisdictions.restoration.tier3_label', 'Individuals self-organize'), actor: t('c_jurisdictions.restoration.tier3_actor', 'Individuals — re-entering bootstrap from a dormant boundary') },
 ];
 
+/* The path of one restoration event: declared, confirmed by a court, then the three tiers.
+   Restored = every stage done; abandoned = stopped at the stage it had reached. */
+const eventSteps = [
+    { key: 'declared', label: t('c_civic_frame.rd_rs_step_declared') },
+    { key: 'confirmed', label: t('c_civic_frame.rd_rs_step_confirmed') },
+    ...tiers.map((tier) => ({ key: 'tier' + tier.n, label: t('c_jurisdictions.restoration.tier_heading', { n: tier.n, label: tier.label }) })),
+];
+const eventStep = (e) => {
+    if (!e.judicially_confirmed) return e.status === 'declared' ? 'confirmed' : 'declared';
+    return e.tier > 0 ? 'tier' + Math.min(e.tier, 3) : 'tier1';
+};
+const eventTone = (s) => (s === 'restored' ? 'ok' : ['declared', 'confirmed', 'restoring'].includes(s) ? 'bad' : 'muted');
+const eventIcon = (s) => (s === 'restored' ? 'check' : ['declared', 'confirmed', 'restoring'].includes(s) ? 'alert-triangle' : 'minus');
+
 const tierState = (n) => {
     const activeTiers = active.value.map((e) => e.tier).filter((t) => t > 0);
     if (activeTiers.length === 0) return 'standby';
@@ -106,96 +119,86 @@ const tierState = (n) => {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_jurisdictions.restoration.title', 'Rebuilding a lost government')">
+    <CivicPage :surface="surface" :title="t('c_jurisdictions.restoration.title', 'Rebuilding a lost government')" :area="t('c_civic_frame.area_places')">
         <template #intro>
             {{ t('c_jurisdictions.restoration.intro', 'When a fair government is countermanded, captured, or destroyed, restoration activates — and rebuilding elections cascade down three tiers, each activating only when the one above cannot act. Detection triggers a cascade of rebuilding elections. This page is the standing drill.') }}
         </template>
 
-        <Banner v-if="active.length === 0" tone="info" role="status">
-            <strong>{{ t('c_jurisdictions.restoration.dormant_strong', 'Restoration mode dormant — no activation condition detected.') }}</strong>
+        <p v-if="active.length === 0" class="civ-note" role="status">
+            <CivicChip tone="muted" icon="minus"><strong>{{ t('c_jurisdictions.restoration.dormant_strong', 'Restoration mode dormant — no activation condition detected.') }}</strong></CivicChip>
             {{ t('c_jurisdictions.restoration.dormant_rest', 'The walkthrough below is the standing drill; a declared and judicially confirmed event arms it.') }}
-        </Banner>
-        <Banner v-else tone="emergency" role="alert">
-            <strong>{{ t('c_jurisdictions.restoration.active_strong', 'Restoration active.') }}</strong>
+        </p>
+        <p v-else class="civ-note" role="alert">
+            <CivicChip tone="bad" icon="alert-triangle"><strong>{{ t('c_jurisdictions.restoration.active_strong', 'Restoration active.') }}</strong></CivicChip>
             {{ t('c_jurisdictions.restoration.active_body', { count: active.length }) }}
-        </Banner>
+        </p>
 
-        <Card as="section">
-            <template #title>{{ t('c_jurisdictions.restoration.conditions_title', 'Activation conditions') }}</template>
-            <p>
-                {{ t('c_jurisdictions.restoration.conditions_body', 'Detection is evidence-based and judicially reviewable — never a unilateral switch. A declared condition activates nothing until a court confirms it.') }}
-            </p>
-            <div class="grid-2">
-                <div v-for="c in conditions" :key="c">
-                    <h4><Icon :name="conditionCopy[c]?.icon || 'alert-triangle'" size="sm" /> {{ conditionCopy[c]?.title || plainState(c) }}</h4>
-                    <p>{{ conditionCopy[c]?.body }}</p>
-                    <StatusBadge v-if="conditionMet(c)" tone="danger">{{ t('c_jurisdictions.restoration.condition_met', 'Condition met') }}</StatusBadge>
-                    <StatusBadge v-else tone="neutral">{{ t('c_jurisdictions.restoration.not_detected', 'Not detected') }}</StatusBadge>
-                </div>
-            </div>
-        </Card>
+        <FrameCard :title="t('c_jurisdictions.restoration.conditions_title', 'Activation conditions')">
+            <p>{{ t('c_jurisdictions.restoration.conditions_body', 'Detection is evidence-based and judicially reviewable — never a unilateral switch. A declared condition activates nothing until a court confirms it.') }}</p>
+            <ul class="frame-list">
+                <li v-for="c in conditions" :key="c" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t"><Icon :name="conditionCopy[c]?.icon || 'alert-triangle'" size="sm" /> {{ conditionCopy[c]?.title || plainState(c) }}</span>
+                        <span class="frame-row-s">{{ conditionCopy[c]?.body }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <CivicChip v-if="conditionMet(c)" tone="bad" icon="alert-triangle">{{ t('c_jurisdictions.restoration.condition_met', 'Condition met') }}</CivicChip>
+                        <CivicChip v-else tone="muted" icon="minus">{{ t('c_jurisdictions.restoration.not_detected', 'Not detected') }}</CivicChip>
+                    </span>
+                </li>
+            </ul>
+        </FrameCard>
 
-        <Card as="section">
-            <template #title>{{ t('c_jurisdictions.restoration.cascade_title', 'The restoration cascade') }}</template>
-            <ol class="flow-steps">
-                <li v-for="tier in tiers" :key="tier.n" :aria-current="tierState(tier.n) === 'active' ? 'step' : undefined">
-                    <strong>{{ t('c_jurisdictions.restoration.tier_heading', { n: tier.n, label: tier.label }) }}</strong>
-                    <StatusBadge v-if="tierState(tier.n) === 'active'" tone="danger">{{ t('c_jurisdictions.restoration.tier_active', 'Active') }}</StatusBadge>
-                    <StatusBadge v-else-if="tierState(tier.n) === 'bypassed'" tone="neutral">{{ t('c_jurisdictions.restoration.tier_bypassed', 'Bypassed') }}</StatusBadge>
-                    <StatusBadge v-else tone="neutral" icon="clock">{{ t('c_jurisdictions.restoration.tier_standby', 'Standby') }}</StatusBadge>
-                    <p>{{ tier.actor }}</p>
+        <FrameCard :title="t('c_jurisdictions.restoration.cascade_title', 'The restoration cascade')">
+            <ol class="frame-list">
+                <li v-for="tier in tiers" :key="tier.n" class="frame-row" :aria-current="tierState(tier.n) === 'active' ? 'step' : undefined">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t('c_jurisdictions.restoration.tier_heading', { n: tier.n, label: tier.label }) }}</span>
+                        <span class="frame-row-s">{{ tier.actor }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <CivicChip v-if="tierState(tier.n) === 'active'" tone="bad" icon="alert-triangle">{{ t('c_jurisdictions.restoration.tier_active', 'Active') }}</CivicChip>
+                        <CivicChip v-else-if="tierState(tier.n) === 'bypassed'" tone="muted" icon="minus">{{ t('c_jurisdictions.restoration.tier_bypassed', 'Bypassed') }}</CivicChip>
+                        <CivicChip v-else tone="muted" icon="clock">{{ t('c_jurisdictions.restoration.tier_standby', 'Standby') }}</CivicChip>
+                    </span>
                 </li>
             </ol>
-            <p>
-                {{ t('c_jurisdictions.restoration.cascade_reuse', 'Rebuilding elections reuse the first-election machinery — ') }}<a href="/jurisdictions/bootstrap">{{ t('c_jurisdictions.restoration.cascade_link', 'how a place wakes up') }}</a>.
+            <p class="frame-card-foot">
+                {{ t('c_jurisdictions.restoration.cascade_reuse', 'Rebuilding elections reuse the first-election machinery — ') }}<a href="/jurisdictions/bootstrap" class="prose-link">{{ t('c_jurisdictions.restoration.cascade_link', 'how a place wakes up') }}</a>.
             </p>
-        </Card>
+        </FrameCard>
 
-        <Card v-if="events.length" as="section">
-            <template #title>{{ t('c_jurisdictions.restoration.events_title', 'Restoration events') }}</template>
-            <DataTable
-                :columns="[
-                    { key: 'jurisdiction', label: t('c_jurisdictions.restoration.col_place', 'Place') },
-                    { key: 'condition', label: t('c_jurisdictions.restoration.col_condition', 'Condition') },
-                    { key: 'confirmed', label: t('c_jurisdictions.restoration.col_review', 'Judicial review') },
-                    { key: 'tier', label: t('c_jurisdictions.restoration.col_tier', 'Tier') },
-                    { key: 'status', label: t('c_jurisdictions.restoration.col_status', 'Status') },
-                ]"
-                :rows="events"
-                row-key="id"
-            >
-                <template #cell-condition="{ row }">{{ conditionCopy[row.condition]?.title || plainState(row.condition) }}</template>
-                <template #cell-confirmed="{ row }">
-                    <StatusBadge v-if="row.judicially_confirmed" tone="success" icon="check">{{ t('c_jurisdictions.restoration.ev_confirmed', 'Confirmed') }}</StatusBadge>
-                    <StatusBadge v-else tone="neutral" icon="clock">{{ t('c_jurisdictions.restoration.ev_awaiting', 'Awaiting review') }}</StatusBadge>
-                </template>
-                <template #cell-tier="{ row }">
-                    <span data-no-i18n>{{ row.tier > 0 ? `Tier ${row.tier}` : '—' }}</span>
-                </template>
-                <template #cell-status="{ row }">
-                    <StatusBadge :tone="row.status === 'restored' ? 'success' : ['declared', 'confirmed', 'restoring'].includes(row.status) ? 'danger' : 'neutral'">
-                        {{ plainState(row.status) }}
-                    </StatusBadge>
-                </template>
-            </DataTable>
+        <FrameCard v-if="events.length" :title="t('c_jurisdictions.restoration.events_title', 'Restoration events')">
+            <p v-if="error && !busyId" class="civ-note" role="alert">{{ error }}</p>
+            <p v-if="notice && !busyId" class="civ-note" role="status">{{ notice }}</p>
+            <p v-if="busyId" class="civ-note" role="status">{{ t('c_jurisdictions.restoration.working', 'Working…') }}</p>
+            <ul class="frame-list">
+                <li v-for="e in events" :key="e.id" class="frame-row rs-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ e.jurisdiction }} · {{ conditionCopy[e.condition]?.title || plainState(e.condition) }}</span>
+                        <span class="frame-row-s">
+                            <CivicChip v-if="e.judicially_confirmed" tone="ok" icon="check">{{ t('c_jurisdictions.restoration.ev_confirmed', 'Confirmed') }}</CivicChip>
+                            <CivicChip v-else tone="muted" icon="clock">{{ t('c_jurisdictions.restoration.ev_awaiting', 'Awaiting review') }}</CivicChip>
+                            <template v-if="e.tier > 0"> {{ t('c_jurisdictions.restoration.col_tier', 'Tier') }} {{ e.tier }}</template>
+                        </span>
+                        <CivicSteps :steps="eventSteps" :current="eventStep(e)" :finished="e.status === 'restored'" :stopped="e.status === 'abandoned'" :label="t('c_civic_frame.rd_rs_steps_label')" />
 
-            <div v-if="viewer" class="door-actions">
-                <h4>{{ t('c_jurisdictions.restoration.move_forward', 'Move an event forward') }}</h4>
-                <div v-for="e in events" :key="e.id" class="door-block">
-                    <p><strong>{{ e.jurisdiction }}</strong> — {{ plainState(e.status) }}<span v-if="e.tier > 0" data-no-i18n> · tier {{ e.tier }}</span></p>
-                    <template v-if="!isTerminal(e)">
-                        <button v-if="e.status === 'declared'" type="button" :disabled="busyId === e.id" @click="confirm(e)">{{ t('c_jurisdictions.restoration.btn_confirm', 'Confirm on the judicial finding') }}</button>
-                        <p v-if="e.status === 'declared' && !e.judicial_finding" class="hint" role="status">{{ t('c_jurisdictions.restoration.no_finding', 'The tied review case has no constitutional finding yet — confirmation will be refused until it does.') }}</p>
-                        <button v-if="e.judicially_confirmed && e.tier < 3" type="button" :disabled="busyId === e.id" @click="enterTier(e)">{{ t('c_jurisdictions.restoration.enter_tier', { n: (e.tier || 0) + 1 }) }}</button>
-                        <button v-if="e.tier === 3" type="button" :disabled="busyId === e.id" @click="complete(e)">{{ t('c_jurisdictions.restoration.mark_restored', 'Mark restored') }}</button>
-                        <button type="button" :disabled="busyId === e.id" @click="abandon(e)">{{ t('c_jurisdictions.restoration.abandon', 'Abandon') }}</button>
-                    </template>
-                    <p v-else class="hint" role="status">{{ t('c_jurisdictions.restoration.event_terminal', { state: plainState(e.status) }) }}</p>
-                </div>
-                <p v-if="busyId" role="status">{{ t('c_jurisdictions.restoration.working', 'Working…') }}</p>
-                <p v-if="error && !busyId" role="alert">{{ error }}</p>
-                <p v-if="notice && !busyId" role="status">{{ notice }}</p>
-            </div>
+                        <div v-if="viewer" class="civ-actions">
+                            <template v-if="!isTerminal(e)">
+                                <button v-if="e.status === 'declared'" type="button" class="btn btn--primary btn--sm" :disabled="busyId === e.id" @click="confirm(e)">{{ t('c_jurisdictions.restoration.btn_confirm', 'Confirm on the judicial finding') }}</button>
+                                <button v-if="e.judicially_confirmed && e.tier < 3" type="button" class="btn btn--primary btn--sm" :disabled="busyId === e.id" @click="enterTier(e)">{{ t('c_jurisdictions.restoration.enter_tier', { n: (e.tier || 0) + 1 }) }}</button>
+                                <button v-if="e.tier === 3" type="button" class="btn btn--primary btn--sm" :disabled="busyId === e.id" @click="complete(e)">{{ t('c_jurisdictions.restoration.mark_restored', 'Mark restored') }}</button>
+                                <button type="button" class="btn btn--ghost btn--sm" :disabled="busyId === e.id" @click="abandon(e)">{{ t('c_jurisdictions.restoration.abandon', 'Abandon') }}</button>
+                            </template>
+                            <span v-else class="civ-note" role="status">{{ t('c_jurisdictions.restoration.event_terminal', { state: plainState(e.status) }) }}</span>
+                        </div>
+                        <p v-if="viewer && !isTerminal(e) && e.status === 'declared' && !e.judicial_finding" class="civ-note" role="status">{{ t('c_jurisdictions.restoration.no_finding', 'The tied review case has no constitutional finding yet — confirmation will be refused until it does.') }}</p>
+                    </span>
+                    <span class="frame-row-end">
+                        <CivicChip :tone="eventTone(e.status)" :icon="eventIcon(e.status)">{{ plainState(e.status) }}</CivicChip>
+                    </span>
+                </li>
+            </ul>
 
             <HistoryPager
                 v-if="events.length"
@@ -205,42 +208,41 @@ const tierState = (n) => {
                 cursor-key="restoration_cursor"
                 :label="t('c_jurisdictions.restoration.history_label', 'Restoration event history pages')"
             />
-        </Card>
+        </FrameCard>
 
-        <Card v-if="viewer" as="section">
-            <template #title>{{ t('c_jurisdictions.restoration.declare_title', 'Declare a restoration condition') }}</template>
-            <p>
-                {{ t('c_jurisdictions.restoration.declare_body', 'Declaration arms nothing on its own — a court must confirm the condition on the tied review case before the cascade runs (Art. VI §2).') }}
-            </p>
-            <form class="door-actions" @submit.prevent="declare">
-                <label for="restore-jurisdiction">{{ t('c_jurisdictions.restoration.lbl_jurisdiction', 'Jurisdiction') }}</label>
-                <input id="restore-jurisdiction" v-model="declareJurisdiction" :placeholder="t('c_jurisdictions.restoration.uuid_ph', 'UUID')" />
-                <label for="restore-condition">{{ t('c_jurisdictions.restoration.lbl_condition', 'Condition') }}</label>
-                <select id="restore-condition" v-model="declareCondition">
-                    <option v-for="c in conditions" :key="c" :value="c">{{ plainState(c) }}</option>
-                </select>
-                <label for="restore-case">{{ t('c_jurisdictions.restoration.lbl_case', 'Tied review case (optional)') }}</label>
-                <input id="restore-case" v-model="declareReviewCase" :placeholder="t('c_jurisdictions.restoration.case_ph', 'Review case UUID')" />
-                <button type="submit" :disabled="busyId === 'declare' || !declareJurisdiction.trim()">{{ t('c_jurisdictions.restoration.declare_btn', 'Declare the condition') }}</button>
+        <FrameCard v-if="viewer" :title="t('c_jurisdictions.restoration.declare_title', 'Declare a restoration condition')">
+            <p>{{ t('c_jurisdictions.restoration.declare_body', 'Declaration arms nothing on its own — a court must confirm the condition on the tied review case before the cascade runs (Art. VI §2).') }}</p>
+            <form class="civ-form rs-form" @submit.prevent="declare">
+                <label class="field" for="restore-jurisdiction">
+                    <span class="field-label">{{ t('c_jurisdictions.restoration.lbl_jurisdiction', 'Jurisdiction') }}</span>
+                    <input id="restore-jurisdiction" v-model="declareJurisdiction" class="field-input" :placeholder="t('c_jurisdictions.restoration.uuid_ph', 'UUID')" />
+                </label>
+                <label class="field" for="restore-condition">
+                    <span class="field-label">{{ t('c_jurisdictions.restoration.lbl_condition', 'Condition') }}</span>
+                    <select id="restore-condition" v-model="declareCondition" class="field-input">
+                        <option v-for="c in conditions" :key="c" :value="c">{{ conditionCopy[c]?.title || plainState(c) }}</option>
+                    </select>
+                </label>
+                <label class="field" for="restore-case">
+                    <span class="field-label">{{ t('c_jurisdictions.restoration.lbl_case', 'Tied review case (optional)') }}</span>
+                    <input id="restore-case" v-model="declareReviewCase" class="field-input" :placeholder="t('c_jurisdictions.restoration.case_ph', 'Review case UUID')" />
+                </label>
+                <div class="civ-actions">
+                    <button type="submit" class="btn btn--primary btn--sm" :disabled="busyId === 'declare' || !declareJurisdiction.trim()">{{ t('c_jurisdictions.restoration.declare_btn', 'Declare the condition') }}</button>
+                </div>
             </form>
-        </Card>
-        <p v-else class="hint">{{ t('c_jurisdictions.restoration.signin_hint', 'Sign in with a current legislative seat to declare a condition or move an event forward.') }}</p>
+        </FrameCard>
+        <p v-else class="civ-note">{{ t('c_jurisdictions.restoration.signin_hint', 'Sign in with a current legislative seat to declare a condition or move an event forward.') }}</p>
 
-        <div class="grid-2">
-            <Card as="section">
-                <template #title>{{ t('c_jurisdictions.restoration.legit_title', 'Legitimacy scoring') }}</template>
-                <p>
-                    {{ t('c_jurisdictions.restoration.legit_body', 'When more than one body claims to be the government, three criteria decide: minimize consent violations, balance interests uniformly, govern effectively.') }}
-                </p>
-                <p class="citation">{{ t('c_jurisdictions.restoration.legit_citation', 'Legitimacy criteria — authority by consent.') }}</p>
-            </Card>
-            <Card as="section">
-                <template #title>{{ t('c_jurisdictions.restoration.def_title', 'Defensive forces') }}</template>
-                <p>
-                    {{ t('c_jurisdictions.restoration.def_body_1', 'Forces are bound to protect the ') }}<strong>{{ t('c_jurisdictions.restoration.def_most_legit', 'most legitimate') }}</strong>{{ t('c_jurisdictions.restoration.def_body_2', ' government — not the incumbent, not the strongest, not their own chain of command\'s preference. During restoration, elections, sessions, and courts that still function cannot be disrupted.') }}
-                </p>
-                <p class="citation">{{ t('c_jurisdictions.restoration.def_citation', 'Defensive forces protect the most legitimate government.') }}</p>
-            </Card>
+        <div class="civ-split">
+            <FrameCard :title="t('c_jurisdictions.restoration.legit_title', 'Legitimacy scoring')">
+                <p>{{ t('c_jurisdictions.restoration.legit_body', 'When more than one body claims to be the government, three criteria decide: minimize consent violations, balance interests uniformly, govern effectively.') }}</p>
+                <p class="civ-note">{{ t('c_jurisdictions.restoration.legit_citation', 'Legitimacy criteria — authority by consent.') }}</p>
+            </FrameCard>
+            <FrameCard :title="t('c_jurisdictions.restoration.def_title', 'Defensive forces')">
+                <p>{{ t('c_jurisdictions.restoration.def_body_1', 'Forces are bound to protect the ') }}<strong>{{ t('c_jurisdictions.restoration.def_most_legit', 'most legitimate') }}</strong>{{ t('c_jurisdictions.restoration.def_body_2', ' government — not the incumbent, not the strongest, not their own chain of command\'s preference. During restoration, elections, sessions, and courts that still function cannot be disrupted.') }}</p>
+                <p class="civ-note">{{ t('c_jurisdictions.restoration.def_citation', 'Defensive forces protect the most legitimate government.') }}</p>
+            </FrameCard>
         </div>
 
         <template #about>
@@ -248,14 +250,10 @@ const tierState = (n) => {
                 {{ t('c_jurisdictions.restoration.about', 'Restoration is also a founding path — standing a world up from existing records is the same act as rebuilding one. Tier elections hand off to the bootstrap first election; tier 3 re-enters the jurisdiction bootstrap. Rebuilding is a branch, not an end state: the place returns to self-governing the moment a restored government is seated and certified.') }}
             </p>
         </template>
-    </PageScaffold>
+    </CivicPage>
 </template>
 
 <style scoped>
-.door-actions { border-block-start: 1px solid var(--border); margin-block-start: 1rem; padding-block-start: 1rem; display: grid; gap: .65rem; }
-.door-block { display: grid; gap: .5rem; padding-block: .5rem; }
-.door-actions button, .door-actions input, .door-actions select { min-block-size: 44px; font: inherit; }
-.door-actions input, .door-actions select { inline-size: 100%; max-inline-size: 26rem; }
-.door-actions button { inline-size: fit-content; }
-.hint { color: var(--gov-muted); }
+.rs-row { flex-wrap: wrap; align-items: flex-start; }
+.rs-form { max-inline-size: 30rem; }
 </style>

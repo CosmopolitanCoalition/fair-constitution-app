@@ -10,11 +10,11 @@
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ page: { type: Object, required: true } });
@@ -40,9 +40,9 @@ const languageChoices = computed(() => [state.value.source_language, ...(state.v
 
 function markOf(s) {
     if (!translatedView.value) return null;
-    if (s.state === 'reviewed') return { tone: 'success', label: t('c_personal.rtr_mark_reviewed') };
-    if (s.state === 'machine') return { tone: 'info', label: t('c_personal.rtr_mark_machine') };
-    return { tone: 'neutral', label: t('c_personal.rtr_mark_original') };
+    if (s.state === 'reviewed') return { tone: 'ok', icon: 'check', label: t('c_personal.rtr_mark_reviewed') };
+    if (s.state === 'machine') return { tone: 'info', icon: 'languages', label: t('c_personal.rtr_mark_machine') };
+    return { tone: 'muted', icon: 'file-text', label: t('c_personal.rtr_mark_original') };
 }
 const originalShown = s => showAll.value || !!shown.value[s.index];
 
@@ -87,67 +87,75 @@ async function showHistory(s) {
 </script>
 
 <template>
-    <PageScaffold :title="title">
-        <template #intro>
-            <p>{{ t('c_personal.rtr_legal_note') }}</p>
+    <CivicPage :title="title" :area="t('c_civic_frame.area_records')">
+        <template #intro>{{ t('c_personal.rtr_legal_note') }}</template>
+        <template #actions>
+            <Link href="/system/public-records" class="btn btn--ghost">{{ t('c_personal.rtr_back') }}</Link>
         </template>
 
         <Banner v-if="state.record.ballot && translatedView" tone="warning" :title="t('c_personal.rtr_ballot_title')">{{ t('c_personal.rtr_ballot_note') }}</Banner>
         <Banner v-if="translatedView && !state.complete" tone="info">{{ t('c_personal.rtr_partial', { done: state.translated, total: state.total }) }}</Banner>
         <Banner v-if="!state.promise.active" tone="info">{{ t('c_personal.rtr_promise_none') }}</Banner>
-        <p v-if="error" class="cc-small" role="alert">{{ error }}</p>
-        <p v-if="notice" class="cc-small" role="status">{{ notice }}</p>
+        <p v-if="error" class="civ-note" role="alert">{{ error }}</p>
+        <p v-if="notice" class="civ-note" role="status">{{ notice }}</p>
 
-        <Card>
-            <div class="cluster" style="gap: var(--space-2); align-items: end">
-                <label v-if="languageChoices.length > 1" class="stack" style="gap: var(--space-1)">
-                    <span>{{ t('c_personal.rtr_language') }}</span>
-                    <select :value="state.language" :disabled="busy" @change="load($event.target.value)">
+        <FrameCard v-if="languageChoices.length > 1 || translatedView" :title="t('c_personal.rtr_language')">
+            <div class="civ-actions rr-lang">
+                <div v-if="languageChoices.length > 1" class="field">
+                    <label class="field-label" for="rr-language">{{ t('c_personal.rtr_language') }}</label>
+                    <select id="rr-language" class="select" :value="state.language" :disabled="busy" @change="load($event.target.value)">
                         <option v-for="code in languageChoices" :key="code" :value="code">{{ code === state.source_language ? t('c_personal.rtr_original_language', { code }) : code }}</option>
                     </select>
-                </label>
+                </div>
                 <Btn v-if="translatedView" variant="secondary" size="sm" @click="showAll = !showAll">{{ showAll ? t('c_personal.rtr_hide_original_all') : t('c_personal.rtr_show_original_all') }}</Btn>
-                <Link href="/system/public-records" class="form-chip">{{ t('c_personal.rtr_back') }}</Link>
             </div>
-        </Card>
+        </FrameCard>
 
-        <Card>
-            <div class="stack" style="gap: var(--space-3)">
-                <template v-for="s in (titleSegment ? [titleSegment, ...body] : body)" :key="s.index">
-                    <div class="stack" style="gap: var(--space-1)">
-                        <div class="cluster" style="gap: var(--space-2)">
-                            <StatusBadge v-if="markOf(s)" :tone="markOf(s).tone">{{ markOf(s).label }}</StatusBadge>
-                            <Btn v-if="translatedView && s.state !== 'original'" variant="ghost" size="sm" @click="shown[s.index] = !shown[s.index]">{{ originalShown(s) ? t('c_personal.rtr_hide_original') : t('c_personal.rtr_show_original') }}</Btn>
-                        </div>
-                        <p :lang="s.state === 'original' ? state.source_language : state.language" style="white-space: pre-line" :style="s.part === 'title' ? 'font-weight: 600' : ''">{{ s.text }}</p>
-                        <blockquote v-if="translatedView && s.state !== 'original' && originalShown(s)" :lang="state.source_language" class="cc-small" style="white-space: pre-line; border-inline-start: 3px solid var(--gov-border); padding-inline-start: var(--space-2)">
-                            <strong>{{ t('c_personal.rtr_original_label') }}</strong> {{ s.original }}
-                        </blockquote>
-
-                        <div v-if="state.can_review && s.memory_id" class="stack" style="gap: var(--space-1)">
-                            <template v-if="editing[s.index] !== undefined">
-                                <label class="stack" style="gap: var(--space-1)">
-                                    <span>{{ t('c_personal.rtr_correct_label') }}</span>
-                                    <textarea v-model="editing[s.index]" rows="4" :lang="state.language" />
-                                </label>
-                                <div class="cluster" style="gap: var(--space-2)">
-                                    <Btn variant="primary" size="sm" :disabled="busy" @click="save(s, false)">{{ t('c_personal.rtr_save_reviewed') }}</Btn>
-                                    <Btn variant="ghost" size="sm" @click="cancel(s)">{{ t('c_personal.rtr_cancel') }}</Btn>
-                                </div>
-                            </template>
-                            <div v-else class="cluster" style="gap: var(--space-2)">
-                                <Btn variant="secondary" size="sm" :disabled="busy" @click="editing[s.index] = s.state === 'original' ? '' : s.text">{{ s.state === 'original' ? t('c_personal.rtr_write') : t('c_personal.rtr_correct') }}</Btn>
-                                <Btn v-if="s.state === 'machine'" variant="ghost" size="sm" :disabled="busy" @click="save(s, true)">{{ t('c_personal.rtr_accept') }}</Btn>
-                                <Btn v-if="s.state !== 'original'" variant="ghost" size="sm" @click="showHistory(s)">{{ t('c_personal.rtr_changes') }}</Btn>
-                            </div>
-                            <ul v-if="history[s.index]" class="cc-small">
-                                <li v-if="!history[s.index].length">{{ t('c_personal.rtr_no_changes') }}</li>
-                                <li v-for="(h, i) in history[s.index]" :key="i">{{ t('c_personal.rtr_change_line', { at: h.at, by: h.by || t('c_personal.rtr_someone') }) }}</li>
-                            </ul>
-                        </div>
+        <FrameCard :title="t('c_civic_frame.rc_rr_text')">
+            <ol class="rr-segments">
+                <li v-for="s in (titleSegment ? [titleSegment, ...body] : body)" :key="s.index" class="rr-segment">
+                    <div v-if="markOf(s) || (translatedView && s.state !== 'original')" class="civ-actions">
+                        <CivicChip v-if="markOf(s)" :tone="markOf(s).tone" :icon="markOf(s).icon">{{ markOf(s).label }}</CivicChip>
+                        <Btn v-if="translatedView && s.state !== 'original'" variant="ghost" size="sm" @click="shown[s.index] = !shown[s.index]">{{ originalShown(s) ? t('c_personal.rtr_hide_original') : t('c_personal.rtr_show_original') }}</Btn>
                     </div>
-                </template>
-            </div>
-        </Card>
-    </PageScaffold>
+                    <p :lang="s.state === 'original' ? state.source_language : state.language" class="rr-text" :class="{ 'rr-title': s.part === 'title' }">{{ s.text }}</p>
+                    <blockquote v-if="translatedView && s.state !== 'original' && originalShown(s)" :lang="state.source_language" class="rr-original">
+                        <strong>{{ t('c_personal.rtr_original_label') }}</strong> {{ s.original }}
+                    </blockquote>
+
+                    <div v-if="state.can_review && s.memory_id" class="civ-form">
+                        <template v-if="editing[s.index] !== undefined">
+                            <div class="field">
+                                <label class="field-label" :for="`rr-edit-${s.index}`">{{ t('c_personal.rtr_correct_label') }}</label>
+                                <textarea :id="`rr-edit-${s.index}`" v-model="editing[s.index]" class="field-input" rows="4" :lang="state.language" />
+                            </div>
+                            <div class="civ-actions">
+                                <Btn variant="primary" size="sm" :disabled="busy" @click="save(s, false)">{{ t('c_personal.rtr_save_reviewed') }}</Btn>
+                                <Btn variant="ghost" size="sm" @click="cancel(s)">{{ t('c_personal.rtr_cancel') }}</Btn>
+                            </div>
+                        </template>
+                        <div v-else class="civ-actions">
+                            <Btn variant="secondary" size="sm" :disabled="busy" @click="editing[s.index] = s.state === 'original' ? '' : s.text">{{ s.state === 'original' ? t('c_personal.rtr_write') : t('c_personal.rtr_correct') }}</Btn>
+                            <Btn v-if="s.state === 'machine'" variant="ghost" size="sm" :disabled="busy" @click="save(s, true)">{{ t('c_personal.rtr_accept') }}</Btn>
+                            <Btn v-if="s.state !== 'original'" variant="ghost" size="sm" @click="showHistory(s)">{{ t('c_personal.rtr_changes') }}</Btn>
+                        </div>
+                        <ul v-if="history[s.index]" class="civ-note">
+                            <li v-if="!history[s.index].length">{{ t('c_personal.rtr_no_changes') }}</li>
+                            <li v-for="(h, i) in history[s.index]" :key="i">{{ t('c_personal.rtr_change_line', { at: h.at, by: h.by || t('c_personal.rtr_someone') }) }}</li>
+                        </ul>
+                    </div>
+                </li>
+            </ol>
+            <p v-if="translatedView && !state.can_review" class="civ-note frame-card-foot">{{ t('c_civic_frame.rc_rr_who_reviews') }}</p>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.rr-lang { align-items: end; }
+.rr-segments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.rr-segment { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
+.rr-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.rr-title { font-weight: 600; font-size: var(--text-lg); }
+.rr-original { margin: 0; white-space: pre-line; overflow-wrap: anywhere; color: var(--gov-fg-muted); font-size: var(--text-sm); border-inline-start: 3px solid var(--gov-border); padding-inline-start: var(--space-2); }
+</style>

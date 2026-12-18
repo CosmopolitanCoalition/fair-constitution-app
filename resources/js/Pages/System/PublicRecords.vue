@@ -15,18 +15,16 @@ import { computed, ref } from 'vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
 import ChipToggle from '@/Components/Ui/ChipToggle.vue';
 import Field from '@/Components/Ui/Field.vue';
-import FilterBar from '@/Components/Ui/FilterBar.vue';
-import HardenedChip from '@/Components/Ui/HardenedChip.vue';
-import LogRow from '@/Components/Ui/LogRow.vue';
-import Stat from '@/Components/Ui/Stat.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import { referenceLabel } from '@/lib/referenceLabels.js';
 // Lane which-box (W-0550): the notice and the box indicator for a box that does not keep the community record.
 import NodeSourceNotice from '@/Components/Node/NodeSourceNotice.vue';
 
@@ -165,8 +163,20 @@ function submitStatement() {
         });
 }
 
+/* The record names the action, process or clock that made it; people read the plain name, never the code. */
 function viaChip(via) {
-    return via.form ?? via.workflow ?? via.clock ?? null;
+    const code = via.form ?? via.workflow ?? via.clock ?? null;
+    return code ? referenceLabel(code, { translate: (key, fallback) => t(key, fallback) }) : null;
+}
+
+/* Translation progress in words, never colour alone. */
+function translationChip(tr) {
+    const done = tr.done >= tr.total;
+    return {
+        tone: done ? 'ok' : 'warn',
+        icon: done ? 'check' : 'clock',
+        label: t('c_system.public_records.languages_count', '{done}/{total} languages', { named: { done: tr.done, total: tr.total } }),
+    };
 }
 
 function dateOf(iso) {
@@ -175,128 +185,149 @@ function dateOf(iso) {
 </script>
 
 <template>
-    <PageScaffold :surface="surface">
+    <CivicPage :surface="surface">
         <template #intro>
-            {{ t('c_system.public_records.intro', 'Every statement, bill, vote, and explanation made in your jurisdictions — published the moment it is recorded, readable by anyone, and never edited in place. This is the surface the constitution calls "public and readily available records".') }}
+            {{ t('c_civic_frame.rc_pr_intro') }}
+        </template>
+        <template #actions>
+            <Link href="/system/audit-chain" class="btn btn--ghost">{{ t('c_system.public_records.audit_chain_link', 'The audit chain') }}</Link>
+        </template>
+        <template #about>
+            <p>{{ t('c_system.public_records.intro', 'Every statement, bill, vote, and explanation made in your jurisdictions — published the moment it is recorded, readable by anyone, and never edited in place. This is the surface the constitution calls "public and readily available records".') }}</p>
+            <p>{{ t('c_system.public_records.this_page', 'This page') }} {{ t('c_system.public_records.vs_body_a', 'is the curated register citizens read — statements, votes with explanations, acts, certifications; corrections append superseding entries.') }}
+                {{ t('c_system.public_records.audit_chain_link', 'The audit chain') }} {{ t('c_system.public_records.vs_body_b', 'is the raw hash-linked log auditors verify — every state transition including rejections, payload hashes, and chain verification; nothing ever supersedes there.') }}</p>
+            <p>{{ t('c_civic_frame.rc_pr_never_suspended') }} <span class="citation" data-no-i18n>Art. II §2</span></p>
         </template>
 
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
         <Banner v-if="constitutionError" tone="emergency">{{ constitutionError }}</Banner>
 
-        <Banner tone="info" icon="lock" :title="t('c_system.public_records.append_only_title', 'This record is append-only.')">
-            {{ t('c_system.public_records.append_only_a', 'Corrections append a superseding entry; nothing is deleted or rewritten. Every entry is sealed into the') }} <Link href="/system/audit-chain" class="prose-link">{{ t('c_system.public_records.chained_log_link', 'cryptographically chained audit log') }}</Link>
-            {{ t('c_system.public_records.append_only_b', 'at commit time.') }} <span class="citation" data-no-i18n>Art. II §2 · WF-SYS-03 · WF-SYS-04</span>
-        </Banner>
-
         <!-- Lane which-box (W-0550): the records below come from a linked node, or the notice names what is missing. -->
-        <template v-if="node_source">
-            <NodeSourceNotice :source="node_source" />
-        </template>
+        <NodeSourceNotice v-if="node_source" :source="node_source" />
 
-        <div v-if="!node_source" class="cluster" style="gap: var(--space-6)">
-            <Stat :value="localeFmt.number(stats.total)" :label="t('c_system.public_records.stat_entries', 'entries on the record')" accent />
-            <Stat :value="localeFmt.number(stats.acts)" :label="t('c_system.public_records.stat_acts', 'acts')" />
-            <Stat :value="localeFmt.number(stats.votes)" :label="t('c_system.public_records.stat_votes', 'votes (with explanations)')" />
-            <Stat :value="localeFmt.number(stats.statements)" :label="t('c_system.public_records.stat_statements', 'statements')" />
-        </div>
+        <FrameCard v-if="!node_source" :title="t('c_civic_frame.rc_pr_counts')">
+            <dl class="civ-stats">
+                <div><dt>{{ t('c_system.public_records.stat_entries', 'entries on the record') }}</dt><dd>{{ localeFmt.number(stats.total) }}</dd></div>
+                <div><dt>{{ t('c_system.public_records.stat_acts', 'acts') }}</dt><dd>{{ localeFmt.number(stats.acts) }}</dd></div>
+                <div><dt>{{ t('c_system.public_records.stat_votes', 'votes (with explanations)') }}</dt><dd>{{ localeFmt.number(stats.votes) }}</dd></div>
+                <div><dt>{{ t('c_system.public_records.stat_statements', 'statements') }}</dt><dd>{{ localeFmt.number(stats.statements) }}</dd></div>
+            </dl>
+            <p class="civ-note frame-card-foot">
+                <CivicChip tone="info" icon="lock">{{ t('c_system.public_records.append_only_title', 'This record is append-only.') }}</CivicChip>
+                {{ t('c_system.public_records.append_only_a', 'Corrections append a superseding entry; nothing is deleted or rewritten. Every entry is sealed into the') }} <Link href="/system/audit-chain" class="prose-link">{{ t('c_system.public_records.chained_log_link', 'cryptographically chained audit log') }}</Link>
+                {{ t('c_system.public_records.append_only_b', 'at commit time.') }}
+            </p>
+        </FrameCard>
 
         <!-- ==================================== filters ================== -->
-        <FilterBar :label="t('c_system.public_records.filter_label', 'Filter the public record')">
-            <label class="cc-small" style="color: var(--gov-fg-muted)">
-                <span class="visually-hidden">{{ t('c_system.public_records.search_record', 'Search the record') }}</span>
-                <input
-                    v-model="q"
-                    class="field-input"
-                    style="inline-size: 13rem; padding-block: var(--space-1)"
-                    type="search"
-                    :placeholder="t('c_system.public_records.search_placeholder', 'Search title or author')"
-                    @keyup.enter="applyFilters"
-                    @change="applyFilters"
-                />
-            </label>
-            <!-- W-0440: a typed legislature search (prefix, at most 20 matches) replaces the
-                 planet-wide dropdown; the active legislature keeps its name from the server. -->
-            <label class="cc-small" style="color: var(--gov-fg-muted)">
-                <span class="visually-hidden">{{ t('c_system.public_records.legislature_label', 'Legislature') }}</span>
-                <input
-                    v-model="legislatureQuery"
-                    class="field-input"
-                    style="inline-size: 14rem; padding-block: var(--space-1)"
-                    type="search"
-                    list="public-records-legislatures"
-                    :placeholder="t('c_system.public_records.legislature_placeholder', 'Legislature name')"
-                    autocomplete="off"
-                    @input="searchLegislatures"
-                    @change="pickLegislature"
-                />
-                <datalist id="public-records-legislatures">
-                    <option v-for="l in legislatureOptions" :key="l.id" :value="l.name" />
-                </datalist>
-            </label>
-            <span v-if="activeLegislatureName" class="badge">
-                {{ activeLegislatureName }}
-                <button type="button" class="form-chip" style="margin-inline-start: var(--space-1)" @click="clearLegislature">{{ t('c_system.public_records.clear', 'clear') }}</button>
-            </span>
-            <span class="eyebrow">{{ t('c_system.public_records.kind_eyebrow', 'Kind') }}</span>
-            <span class="cluster" style="gap: var(--space-1)">
-                <ChipToggle
-                    v-for="kind in filters.kinds"
-                    :key="kind"
-                    :pressed="activeKinds.includes(kind)"
-                    @update:pressed="toggleKind(kind)"
-                >{{ KIND_LABELS[kind] ?? kind }}</ChipToggle>
-            </span>
-            <Btn variant="ghost" size="sm" :disabled="!hasFilters" @click="clearFilters">{{ t('c_system.public_records.clear_filters', 'Clear filters') }}</Btn>
-        </FilterBar>
+        <FrameCard :title="t('c_system.public_records.filter_label', 'Filter the public record')">
+            <form class="pr-filters" role="search" @submit.prevent="applyFilters">
+                <div class="field">
+                    <label class="field-label" for="pr-search">{{ t('c_system.public_records.search_record', 'Search the record') }}</label>
+                    <input
+                        id="pr-search"
+                        v-model="q"
+                        class="field-input"
+                        type="search"
+                        :placeholder="t('c_system.public_records.search_placeholder', 'Search title or author')"
+                        @change="applyFilters"
+                    />
+                </div>
+                <!-- W-0440: a typed legislature search (prefix, at most 20 matches) replaces the
+                     planet-wide dropdown; the active legislature keeps its name from the server. -->
+                <div class="field">
+                    <label class="field-label" for="pr-legislature">{{ t('c_system.public_records.legislature_label', 'Legislature') }}</label>
+                    <input
+                        id="pr-legislature"
+                        v-model="legislatureQuery"
+                        class="field-input"
+                        type="search"
+                        list="public-records-legislatures"
+                        :placeholder="t('c_system.public_records.legislature_placeholder', 'Legislature name')"
+                        autocomplete="off"
+                        @input="searchLegislatures"
+                        @change="pickLegislature"
+                    />
+                    <datalist id="public-records-legislatures">
+                        <option v-for="l in legislatureOptions" :key="l.id" :value="l.name" />
+                    </datalist>
+                </div>
+            </form>
+            <div v-if="activeLegislatureName" class="civ-actions frame-card-foot">
+                <CivicChip tone="info" icon="search">{{ activeLegislatureName }}</CivicChip>
+                <Btn variant="ghost" size="sm" @click="clearLegislature">{{ t('c_system.public_records.clear', 'clear') }}</Btn>
+            </div>
+            <fieldset class="pr-kinds frame-card-foot">
+                <legend class="civ-note">{{ t('c_system.public_records.kind_eyebrow', 'Kind') }}</legend>
+                <div class="civ-actions">
+                    <ChipToggle
+                        v-for="kind in filters.kinds"
+                        :key="kind"
+                        :pressed="activeKinds.includes(kind)"
+                        @update:pressed="toggleKind(kind)"
+                    >{{ KIND_LABELS[kind] ?? KIND_LABELS.other }}</ChipToggle>
+                </div>
+            </fieldset>
+            <div class="civ-actions frame-card-foot">
+                <Btn variant="secondary" size="sm" @click="applyFilters">{{ t('c_civic_frame.rc_pr_apply') }}</Btn>
+                <Btn variant="ghost" size="sm" :disabled="!hasFilters" @click="clearFilters">{{ t('c_system.public_records.clear_filters', 'Clear filters') }}</Btn>
+            </div>
+        </FrameCard>
 
         <!-- ==================================== the feed ================= -->
-        <Card as="section" :title="t('c_system.public_records.record_title', 'The record')">
-            <p class="citation" style="margin-block-end: var(--space-2)">{{ t('c_system.public_records.stored_utc', 'stored as UTC · shown in your timezone') }}</p>
+        <FrameCard :title="t('c_system.public_records.record_title', 'The record')">
+            <p class="civ-note">{{ t('c_system.public_records.stored_utc', 'stored as UTC · shown in your timezone') }}</p>
 
-            <div v-if="records.data.length" class="stack" style="gap: var(--space-1)" aria-live="polite">
-                <LogRow v-for="(record, i) in records.data" :key="record.seq ?? `linked-${i}`" :seq="record.seq !== null ? localeFmt.number(record.seq) : ''">
-                    <StatusBadge tone="neutral" icon="file-text">{{ KIND_LABELS[record.kind] ?? record.kind }}</StatusBadge>
-                    <div style="flex: 1 1 18rem; min-inline-size: 0">
-                        <strong style="color: var(--gov-fg)">{{ record.title }}</strong>
-                        <span class="citation" style="display: block">
-                            {{ record.actor_display }}
-                            <template v-if="record.jurisdiction?.name"> · {{ record.jurisdiction.name }}</template>
-                            <template v-if="viaChip(record.via)"> {{ t('c_system.public_records.via_label', '· via {chip}', { named: { chip: viaChip(record.via) } }) }}</template>
-                            · {{ dateOf(record.published_at) }}
-                            <template v-if="record.source"> · {{ t('c_personal.wbx_from_node', { node: record.source.name }) }}</template>
-                            <template v-if="record.subject?.href"> · <Link :href="record.subject.href">{{ record.subject.label }} →</Link></template>
-                            <template v-else-if="record.subject"> · {{ record.subject.label }}</template>
+            <ul v-if="records.data.length" class="frame-list" aria-live="polite">
+                <li v-for="(record, i) in records.data" :key="record.seq ?? `linked-${i}`">
+                    <div class="frame-row pr-row">
+                        <span class="frame-row-main">
+                            <span class="pr-kind"><CivicChip tone="muted" icon="file-text">{{ KIND_LABELS[record.kind] ?? KIND_LABELS.other }}</CivicChip>
+                                <span v-if="record.seq !== null" class="civ-note" data-no-i18n>#{{ localeFmt.number(record.seq) }}</span></span>
+                            <Link v-if="record.seq !== null" :href="`/records/${record.seq}`" class="frame-row-t">{{ record.title }}</Link>
+                            <span v-else class="frame-row-t">{{ record.title }}</span>
+                            <span class="frame-row-s">
+                                {{ record.actor_display }}
+                                <template v-if="record.jurisdiction?.name"> · {{ record.jurisdiction.name }}</template>
+                                <template v-if="viaChip(record.via)"> {{ t('c_system.public_records.via_label', '· via {chip}', { named: { chip: viaChip(record.via) } }) }}</template>
+                                · {{ dateOf(record.published_at) }}
+                                <template v-if="record.source"> · {{ t('c_personal.wbx_from_node', { node: record.source.name }) }}</template>
+                                <template v-if="record.subject?.href"> · <Link :href="record.subject.href" class="prose-link">{{ record.subject.label }}</Link></template>
+                                <template v-else-if="record.subject"> · {{ record.subject.label }}</template>
+                            </span>
+                            <span v-if="record.supersedes" class="frame-row-s">
+                                {{ t('c_system.public_records.supersedes', 'supersedes') }} <span data-no-i18n>#{{ localeFmt.number(record.supersedes.seq) }}</span> {{ t('c_system.public_records.supersedes_note', '— corrections append, never edit; both entries stay visible.') }}
+                            </span>
                         </span>
-                        <span v-if="record.supersedes" class="citation" style="display: block">
-                            {{ t('c_system.public_records.supersedes', 'supersedes') }} <span data-no-i18n>#{{ localeFmt.number(record.supersedes.seq) }}</span> {{ t('c_system.public_records.supersedes_note', '— corrections append, never edit; both entries stay visible.') }}
+                        <span class="frame-row-end civ-actions">
+                            <CivicChip v-if="record.translations.total > 0" :tone="translationChip(record.translations).tone" :icon="translationChip(record.translations).icon">
+                                {{ translationChip(record.translations).label }}
+                            </CivicChip>
+                            <!-- Lane record-translation (W-0705): the full record, in the reader's language where this node translates it. -->
+                            <Link v-if="record.seq !== null" class="btn btn--secondary btn--sm" :href="`/records/${record.seq}`">{{ t('c_personal.rtr_read_link') }}</Link>
+                            <Link
+                                v-if="record.audit_seq !== null"
+                                class="btn btn--ghost btn--sm"
+                                :href="`/system/audit-chain?seq=${record.audit_seq}`"
+                                :title="t('c_system.public_records.sealed_title', 'sealed into the audit chain at commit')"
+                            >{{ t('c_system.public_records.sealed_audit', 'sealed · audit') }} <span data-no-i18n>#{{ record.audit_seq }}</span></Link>
                         </span>
                     </div>
-                    <StatusBadge v-if="record.translations.total > 0" :tone="record.translations.done >= record.translations.total ? 'success' : 'warning'"
-                        :title="record.translations.locales.map((l) => `${l.code}: ${l.quality}`).join(' · ')">
-                        {{ t('c_system.public_records.languages_count', '{done}/{total} languages', { named: { done: record.translations.done, total: record.translations.total } }) }}
-                    </StatusBadge>
-                    <!-- Lane record-translation (W-0705): the full record, in the reader's language where this node translates it. -->
-                    <Link v-else-if="record.seq !== null" class="form-chip" :href="`/records/${record.seq}`">{{ t('c_personal.rtr_read_link') }}</Link>
-                    <Link
-                        v-if="record.audit_seq !== null"
-                        class="form-chip"
-                        :href="`/system/audit-chain?seq=${record.audit_seq}`"
-                        :title="t('c_system.public_records.sealed_title', 'sealed into the audit chain at commit')"
-                    >{{ t('c_system.public_records.sealed_audit', 'sealed · audit') }} <span class="form-id" data-no-i18n>#{{ record.audit_seq }}</span></Link>
-                </LogRow>
-            </div>
-            <p v-else class="cc-small gloss">
-                {{ t('c_system.public_records.no_records', 'No records match') }}
-                {{ hasFilters ? t('c_system.public_records.no_records_filtered', 'the current filters — the empty view is the filter, not the record.') : t('c_system.public_records.no_records_empty', '— the register fills as institutions act.') }}
-            </p>
+                </li>
+            </ul>
+            <EmptyState v-else icon="file-text"
+                :title="t('c_system.public_records.no_records', 'No records match')"
+                :body="hasFilters ? t('c_civic_frame.rc_pr_empty_filtered') : t('c_civic_frame.rc_pr_empty')">
+                <Btn v-if="hasFilters" variant="secondary" size="sm" @click="clearFilters">{{ t('c_system.public_records.clear_filters', 'Clear filters') }}</Btn>
+            </EmptyState>
 
-            <div class="cluster" style="margin-block-start: var(--space-3)">
-                <Btn v-if="records.next_cursor" variant="secondary" size="sm" @click="loadOlder">{{ t('c_system.public_records.older_entries', 'Older entries →') }}</Btn>
-                <span v-if="records.next_cursor" class="citation">{{ t('c_system.public_records.cursor_note', 'cursor pagination — the record is append-only; pages never shift') }}</span>
+            <div v-if="records.next_cursor" class="civ-actions frame-card-foot">
+                <Btn variant="secondary" size="sm" @click="loadOlder">{{ t('c_system.public_records.older_entries', 'Older entries →') }}</Btn>
+                <span class="civ-note">{{ t('c_civic_frame.rc_pr_cursor') }}</span>
             </div>
-        </Card>
+        </FrameCard>
 
-        <!-- ==================================== composer (F-LEG-006) ===== -->
+        <!-- ==================================== composer ================= -->
         <FormCard
             v-if="can.statement && formMeta('F-LEG-006')"
             :form="formMeta('F-LEG-006')"
@@ -343,21 +374,20 @@ function dateOf(iso) {
                     ></textarea>
                 </template>
             </Field>
-            <p class="citation" style="margin-block-end: var(--space-2)">
-                {{ t('c_system.public_records.composer_cite', 'entered verbatim into the immutable public record · WF-SYS-03 · sealed into the audit chain at commit') }}
-            </p>
+            <p class="civ-note">{{ t('c_civic_frame.rc_pr_composer_note') }}</p>
         </FormCard>
-
-        <!-- ==================================== hardened footer ========== -->
-        <Card as="section" :title="t('c_system.public_records.vs_title', 'Public records vs the audit chain')">
-            <p class="cc-small">
-                <strong>{{ t('c_system.public_records.this_page', 'This page') }}</strong> {{ t('c_system.public_records.vs_body_a', 'is the curated register citizens read — statements, votes with explanations, acts, certifications; corrections append superseding entries.') }}
-                {{ ' ' }}
-                <Link href="/system/audit-chain">{{ t('c_system.public_records.audit_chain_link', 'The audit chain') }}</Link> {{ t('c_system.public_records.vs_body_b', 'is the raw hash-linked log auditors verify — every state transition including rejections, payload hashes, and chain verification; nothing ever supersedes there.') }}
-            </p>
-            <p class="cc-small" style="margin-block-start: var(--space-2)">
-                <HardenedChip>{{ t('c_system.public_records.hardened_chip', 'Record-keeping cannot be suspended under emergency powers · nothing is publishable-optional · Art. II §2 · WF-SYS-03') }}</HardenedChip>
-            </p>
-        </Card>
-    </PageScaffold>
+        <FrameCard v-else :title="t('c_civic_frame.rc_pr_statement_title')">
+            <p class="civ-note">{{ t('c_civic_frame.rc_pr_statement_who') }}</p>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.pr-filters { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.pr-filters .field-input { inline-size: 100%; }
+.pr-kinds { border: 0; margin-inline: 0; padding: 0; min-inline-size: 0; }
+.pr-kind { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.pr-row { flex-wrap: wrap; align-items: flex-start; }
+.pr-row .frame-row-main { flex: 1 1 18rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.pr-row .frame-row-end { flex-wrap: wrap; }
+</style>

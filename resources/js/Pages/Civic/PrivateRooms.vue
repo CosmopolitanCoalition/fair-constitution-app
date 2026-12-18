@@ -12,15 +12,19 @@ const localeFmt = useLocaleFormat();
  * happens on /civic/rooms/new; the "Bring people in" panel then mints the room's invite link
  * (kind=space) — the only way in, since identities are pseudonymous and there is no user directory.
  * Rooms are OFF the public record: only the people in the room can read them (the "Art. I private half").
+ * Shown in the one frame: the page head, the share step, the conversations as rows, the note.
  */
 import { computed } from 'vue';
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import Card from '@/Components/Ui/Card.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import InviteButton from '@/Components/Invite/InviteButton.vue';
-import CommunityNav from '@/Components/Civic/CommunityNav.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -34,6 +38,13 @@ defineProps({
 
 const page = usePage();
 const flashStatus = computed(() => page.props.flash?.status ?? null);
+
+/* The path of a new conversation; right after creating one, the share step is the current one. */
+const steps = [
+    { key: 'name', label: t('c_civic_frame.rb_prc_step_name') },
+    { key: 'start', label: t('c_civic_frame.rb_prc_step_start') },
+    { key: 'share', label: t('c_civic_frame.rb_prc_step_share') },
+];
 
 // Avatar initials from the conversation title (the room has no separate avatar source).
 function initials(title) {
@@ -60,69 +71,66 @@ function whenLabel(iso) {
 </script>
 
 <template>
-    <Head :title="t('places.messages.title', 'Messages')" />
-
-    <div class="stack" style="gap: var(--space-4)">
-        <CommunityNav />
-        <header>
-            <p class="eyebrow">{{ t('places.messages.eyebrow', 'People, together · direct & group messages') }}</p>
-            <h1>{{ t('places.messages.title', 'Messages') }}</h1>
-            <p class="page-intro">
-                {{ t('places.messages.intro', 'Your direct and group messages — private, like a ballot; only the people in the room can read them.') }}
-            </p>
-        </header>
-
-        <p v-if="flashStatus" class="gloss" role="status" style="color: var(--status-success-fg)">{{ flashStatus }}</p>
-
-        <!-- Right after creating a conversation: bring people in with a link (the only way in). -->
-        <Card v-if="created" as="section">
-            <div class="stack" style="gap: var(--space-2)">
-                <h2 style="margin: 0">{{ t('places.messages.bring_people', 'Bring people in') }}</h2>
-                <p class="gloss">
-                    “{{ created.title }}” {{ t('places.messages.created_ready', 'is ready. Share this link — whoever opens it lands in this room with a seat saved.') }}
-                </p>
-                <InviteButton :spec="{ kind: 'space', space_id: created.id }" :label="t('places.messages.create_link', 'Create the invite link')" />
-                <p><Link :href="created.href || `/civic/rooms/${created.id}`" class="underline">{{ t('places.messages.open_conversation', 'Open the conversation') }}</Link></p>
-            </div>
-        </Card>
-
-        <div class="cluster" style="justify-content: space-between; align-items: center; gap: var(--space-3)">
-            <p class="gloss" style="margin: 0">{{ t('places.messages.tagline', 'Talk, files, voice, and video — a conversation, not a place you have to keep.') }}</p>
-            <Link href="/civic/rooms/new" class="btn btn--primary btn--sm">
+    <CivicPage :title="t('places.messages.title', 'Messages')" :area="t('c_community.messages', 'Messages')">
+        <template #intro>{{ t('places.messages.intro', 'Your direct and group messages — private, like a ballot; only the people in the room can read them.') }}</template>
+        <template #actions>
+            <Link href="/civic/rooms/new" class="btn btn--primary">
                 <Icon name="plus" size="sm" /> {{ t('places.messages.new_message', 'New message') }}
             </Link>
-        </div>
+            <Link href="/rooms" class="btn btn--ghost">{{ t('c_civic_frame.area_rooms') }}</Link>
+        </template>
 
-        <section v-if="rooms.length" class="card" style="padding: 0" :aria-label="t('places.messages.conversations', 'Conversations')">
-            <div class="msg-inbox">
-                <Link v-for="r in rooms" :key="r.id" class="conv-row" :href="r.href || `/civic/rooms/${r.id}`">
-                    <span class="conv-avatar" aria-hidden="true">{{ initials(r.title) }}</span>
-                    <span class="conv-main">
-                        <span class="conv-top">
-                            <strong>{{ r.title }}</strong>
-                            <span class="conv-when">{{ whenLabel(r.lastAt || r.openedAt) }}</span>
-                        </span>
-                        <span class="conv-sub">
-                            <Icon :name="r.memberCount > 1 ? 'users' : 'user'" size="sm" />
-                            {{ r.memberCount === 1 ? t('places.messages.just_you', 'Just you') : t('places.messages.people', { count: r.memberCount }) }}
-                            · {{ r.is_owner ? t('places.messages.you_own', 'you own this') : t('places.messages.member', 'member') }}
-                        </span>
-                        <span class="conv-preview">{{ r.preview || t('places.messages.no_messages', 'No messages yet') }}</span>
-                    </span>
-                </Link>
+        <p v-if="flashStatus" class="civ-actions" role="status"><CivicChip tone="ok">{{ flashStatus }}</CivicChip></p>
+
+        <!-- Right after creating a conversation: bring people in with a link (the only way in). -->
+        <FrameCard v-if="created" :title="t('places.messages.bring_people', 'Bring people in')">
+            <div class="civ-scroll pr-steps"><CivicSteps :steps="steps" current="share" :label="t('places.messages.bring_people', 'Bring people in')" /></div>
+            <p class="civ-note">“{{ created.title }}” {{ t('places.messages.created_ready', 'is ready. Share this link — whoever opens it lands in this room with a seat saved.') }}</p>
+            <div class="civ-actions frame-card-foot">
+                <InviteButton :spec="{ kind: 'space', space_id: created.id }" :label="t('places.messages.create_link', 'Create the invite link')" />
+                <Link :href="created.href || `/civic/rooms/${created.id}`" class="btn btn--secondary">{{ t('places.messages.open_conversation', 'Open the conversation') }}</Link>
             </div>
-        </section>
-        <p v-else class="gloss">
-            {{ t('places.messages.empty_before', 'No messages yet —') }} <Link href="/civic/rooms/new" class="underline">{{ t('places.messages.empty_start', 'start a conversation') }}</Link>{{ t('places.messages.empty_after', '.') }}
-        </p>
+        </FrameCard>
 
-        <div class="lr-note">
-            <div><Icon name="shield" size="sm" /></div>
-            <div>
-                <strong style="color: var(--gov-fg)">{{ t('places.messages.note_title', 'A group message is just people talking.') }}</strong>
+        <FrameCard :title="t('places.messages.conversations', 'Conversations')">
+            <p class="civ-note">{{ t('places.messages.tagline', 'Talk, files, voice, and video — a conversation, not a place you have to keep.') }}</p>
+            <ul v-if="rooms.length" class="frame-list">
+                <li v-for="r in rooms" :key="r.id">
+                    <Link class="frame-row" :href="r.href || `/civic/rooms/${r.id}`">
+                        <span class="civ-row-mark" aria-hidden="true">{{ initials(r.title) }}</span>
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ r.title }}</span>
+                            <span class="frame-row-s">
+                                {{ r.memberCount === 1 ? t('places.messages.just_you', 'Just you') : t('places.messages.people', { count: r.memberCount }) }}
+                                · {{ r.is_owner ? t('places.messages.you_own', 'you own this') : t('places.messages.member', 'member') }}
+                            </span>
+                            <span class="frame-row-s pr-preview">{{ r.preview || t('places.messages.no_messages', 'No messages yet') }}</span>
+                        </span>
+                        <span class="frame-row-end">
+                            <span class="civ-note">{{ whenLabel(r.lastAt || r.openedAt) }}</span>
+                            <Icon name="chevron-right" size="sm" class="civ-row-chev" />
+                        </span>
+                    </Link>
+                </li>
+            </ul>
+            <EmptyState v-else icon="message-square" :title="t('places.messages.no_messages', 'No messages yet')">
+                <Link href="/civic/rooms/new" class="btn btn--secondary btn--sm">{{ t('places.messages.empty_start', 'start a conversation') }}</Link>
+            </EmptyState>
+        </FrameCard>
+
+        <FrameCard :title="t('places.messages.note_title', 'A group message is just people talking.')">
+            <p class="civ-actions">
+                <CivicChip tone="info" icon="lock">{{ t('c_civic_frame.rb_pr_private') }}</CivicChip>
+            </p>
+            <p class="civ-note">
                 {{ t('places.messages.note_body', 'It is temporary, it grants no governance power, and it is private to its members — nobody else can read it. If a group wants to last, it can become an') }}
-                <Link href="/organizations" class="underline">{{ t('places.messages.organization', 'organization') }}</Link>{{ t('places.messages.note_tail', ' — but it never has to.') }}
-            </div>
-        </div>
-    </div>
+                <Link href="/organizations" class="prose-link">{{ t('places.messages.organization', 'organization') }}</Link>{{ t('places.messages.note_tail', ' — but it never has to.') }}
+            </p>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.pr-steps { margin-block-end: var(--space-3); }
+.pr-preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+</style>

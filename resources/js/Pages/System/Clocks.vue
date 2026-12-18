@@ -13,12 +13,12 @@ import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import Card from '@/Components/Ui/Card.vue';
-import DataTable from '@/Components/Ui/DataTable.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import DevClockControls from '@/Components/ShellV2/DevClockControls.vue';
-import Stat from '@/Components/Ui/Stat.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import { referenceLabel } from '@/lib/referenceLabels.js';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -127,27 +127,36 @@ function dateOf(iso) {
     return iso ? localeFmt.date(new Date(iso)) : null;
 }
 
-const columns = computed(() => [
-    { key: 'name', label: t('c_system.clocks.col_name', 'Name') },
-    { key: 'type', label: t('c_system.clocks.col_type', 'Type') },
-    { key: 'default', label: t('c_system.clocks.col_default', 'Default') },
-    { key: 'amendable', label: t('c_system.clocks.col_amendable', 'Amendable') },
-    { key: 'live', label: t('c_system.clocks.col_live', 'Live') },
-    { key: 'basis', label: t('c_system.clocks.col_basis', 'Basis'), mono: true },
-]);
+/* The clock kind in words; an unknown kind reads "not known", never its code. */
+const TYPE_KEYS = { recurring: 'c_civic_frame.rc_ck_type_recurring', derived: 'c_civic_frame.rc_ck_type_derived', countdown: 'c_civic_frame.rc_ck_type_countdown', window: 'c_civic_frame.rc_ck_type_window', threshold: 'c_civic_frame.rc_ck_type_threshold', flag: 'c_civic_frame.rc_ck_type_flag' };
+const typeWord = (type) => (TYPE_KEYS[type] ? t(TYPE_KEYS[type]) : t('c_civic_frame.stage_unknown'));
+/* The process a clock starts, by its plain name. */
+const firesWord = (wf) => (wf ? referenceLabel(wf, { translate: (key, fallback) => t(key, fallback) }) : null);
 </script>
-
 <template>
-    <PageScaffold :surface="surface">
+    <CivicPage :surface="surface">
         <template #intro>
             {{ t('c_system.clocks.intro', 'The scheduled sweeps that drive the world — every interval, deadline, window, and threshold that starts a process without anyone asking. Time and population do the triggering; officials never do, and nothing here needs a human to remember it.') }}
         </template>
+        <template #actions>
+            <Link href="/system/term-sync" class="btn btn--ghost">{{ t('c_civic_frame.rc_ck_term_sync') }}</Link>
+        </template>
+        <template #about>
+            <p>
+                {{ t('c_system.clocks.about', 'The scheduler itself is the engine behind term synchronization and 90-day meeting enforcement. This page doubles as the scheduler spec — the production scheduler implements exactly these clock records, one row, one trigger source. Amendable defaults change by legislative act; hardened and structural clocks are fixed in code. Clocks themselves hold no state — they move other things (elections, emergency powers, vacancies, residency claims) through their stages.') }}
+            </p>
+            <p>
+                {{ t('c_system.clocks.glossary', 'Glossary: quorum here always counts all serving members, never just those present; the Droop quota is the smallest vote count that mathematically guarantees a seat; the number of ballot finalists grows with the seats in the race.') }}
+            </p>
+        </template>
 
-        <div class="cluster" style="gap: var(--space-6)">
-            <Stat :value="stats.total" :label="t('c_system.clocks.stat_total', 'clocks in the registry')" accent />
-            <Stat :value="stats.amendable" :label="t('c_system.clocks.stat_amendable', 'amendable via settings')" />
-            <Stat :value="stats.hardened" :label="t('c_system.clocks.stat_hardened', 'hardened or structural')" />
-        </div>
+        <FrameCard :title="t('c_civic_frame.rc_ck_counts')">
+            <dl class="civ-stats">
+                <div><dt>{{ t('c_system.clocks.stat_total', 'clocks in the registry') }}</dt><dd>{{ stats.total }}</dd></div>
+                <div><dt>{{ t('c_system.clocks.stat_amendable', 'amendable via settings') }}</dt><dd>{{ stats.amendable }}</dd></div>
+                <div><dt>{{ t('c_system.clocks.stat_hardened', 'hardened or structural') }}</dt><dd>{{ stats.hardened }}</dd></div>
+            </dl>
+        </FrameCard>
 
         <!-- ============================= playtest time controls (P2+P3) ==
              Rendered ONLY when the server said the gate allows (sandbox
@@ -155,84 +164,67 @@ const columns = computed(() => [
              the read-only registry and nothing more. The component shows
              the dry run BEFORE apply, always, and renders the gate's
              refusal sentence verbatim if the controls shut mid-session. -->
-        <Card v-if="playtest" as="section" :title="t('c_system.clocks.playtest_title', 'Advance the world (playtest control)')">
-            <p class="cc-small">
+        <FrameCard v-if="playtest" :title="t('c_system.clocks.playtest_title', 'Advance the world (playtest control)')">
+            <p class="civ-note">
                 {{ t('c_system.clocks.playtest_body', 'Pulls every registered deadline closer instead of touching the wall clock — audit-marked as a dev action, dry run rendered before anything moves.') }}
             </p>
             <DevClockControls />
-        </Card>
+        </FrameCard>
 
         <!-- ==================================== the four families ======== -->
-        <Card v-for="fam in families" :key="fam.name" as="section">
-            <template #title>
-                <h2>{{ fam.label }} <span class="citation">{{ t('c_system.clocks.family_count', '{n} clocks', { named: { n: fam.rows.length } }) }}</span></h2>
-            </template>
-            <p class="cc-small">{{ fam.desc }}</p>
-            <DataTable :columns="columns" :rows="fam.rows" row-key="id" :caption="fam.label">
-                <template #cell-name="{ row }">
-                    <span style="color: var(--gov-fg-strong)">{{ t('c_system.clocks.' + row.id, row.name) }}</span>
-                    <span class="citation" style="display: block" data-no-i18n>
-                        {{ row.id }} · fires {{ row.fires_workflow }}
-                    </span>
-                </template>
-                <template #cell-default="{ row }">
-                    <template v-if="defaultOf(row)">{{ defaultOf(row) }}</template>
-                    <span v-else class="citation">{{ t('c_system.clocks.default_derived', 'derived — see the workflow it fires') }}</span>
-                </template>
-                <template #cell-amendable="{ row }">
-                    <StatusBadge v-if="row.amendable" tone="info" icon="sliders">{{ t('c_system.clocks.amendable_yes', 'Amendable') }}</StatusBadge>
-                    <StatusBadge v-else tone="neutral" icon="lock">{{ t('c_system.clocks.amendable_no', 'No — hardened') }}</StatusBadge>
-                </template>
-                <template #cell-live="{ row }">
-                    <template v-if="liveOf(row)">
-                        {{ t('c_system.clocks.armed_count', '{n} armed', { named: { n: liveOf(row).count } }) }}
-                        <span
-                            v-if="liveOf(row).next_fires_at"
-                            class="citation"
-                            style="display: block"
-                            data-no-i18n
-                        >next {{ dateOf(liveOf(row).next_fires_at) }}</span>
-                        <!-- Only ever shown when non-zero. A timer past its
-                             deadline that is still armed means the sweep did
-                             not fire it — a fault, not a status. -->
-                        <StatusBadge v-if="overdueOf(row)" tone="warning" icon="alert-triangle">
-                            {{ t('c_system.clocks.overdue_count', '{n} overdue', { named: { n: overdueOf(row) } }) }}
-                        </StatusBadge>
-                    </template>
-                    <template v-else>—</template>
-                </template>
-                <template #cell-basis="{ row }">
-                    <span data-no-i18n>{{ row.basis }}</span>
-                </template>
-            </DataTable>
-        </Card>
-
-        <!-- ==================================== reading the registry ===== -->
-        <Card as="section" :title="t('c_system.clocks.reading_title', 'Reading the registry')">
-            <ul style="margin-block-end: var(--space-2)">
-                <li>
-                    <strong>{{ t('c_system.clocks.reading_type_label', 'Type') }}</strong> {{ t('c_system.clocks.reading_type_body', 'is the scheduler contract: recurring intervals re-arm on fire; countdowns expire once; windows open and close; thresholds watch a quantity and fire on crossing.') }}
-                </li>
-                <li>
-                    <strong>{{ t('c_system.clocks.reading_amendable_label', 'Amendable') }}</strong> {{ t('c_system.clocks.reading_amendable_body', 'means a valid legislative act can change the default within fixed bounds — see') }} <Link href="/system/amendments">{{ t('c_system.clocks.amendments_link', 'amendments') }}</Link>{{ t('c_system.clocks.reading_amendable_body2', '; hardened and structural clocks are fixed in code.') }}
-                </li>
-                <li>
-                    <strong>{{ t('c_system.clocks.reading_live_label', 'Live') }}</strong> {{ t('c_system.clocks.reading_live_body', 'is what the scheduler is actually holding right now — armed timers and the soonest real deadline, straight from the timer table.') }}
-                </li>
-                <li>
-                    {{ t('c_system.clocks.reading_fire_body', 'Every fire event is appended to the') }}
-                    <Link href="/system/audit-chain">{{ t('c_system.clocks.audit_chain_link', 'audit chain') }}</Link>.
+        <FrameCard v-for="fam in families" :key="fam.name" :title="`${fam.label} · ${t('c_system.clocks.family_count', '{n} clocks', { named: { n: fam.rows.length } })}`">
+            <p class="civ-note">{{ fam.desc }}</p>
+            <ul class="frame-list frame-card-foot">
+                <li v-for="row in fam.rows" :key="row.id">
+                    <div class="frame-row ck-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ t('c_system.clocks.' + row.id, row.name) }}</span>
+                            <span class="frame-row-s">
+                                {{ typeWord(row.type) }} ·
+                                <template v-if="defaultOf(row)"><span data-no-i18n>{{ defaultOf(row) }}</span></template>
+                                <template v-else>{{ t('c_system.clocks.default_derived', 'derived — see the workflow it fires') }}</template>
+                                <template v-if="firesWord(row.fires_workflow)"> · {{ t('c_civic_frame.rc_ck_starts', { name: firesWord(row.fires_workflow) }) }}</template>
+                            </span>
+                            <span v-if="row.basis" class="frame-row-s" data-no-i18n>{{ row.basis }}</span>
+                            <span v-if="liveOf(row)" class="frame-row-s">
+                                {{ t('c_system.clocks.armed_count', '{n} armed', { named: { n: liveOf(row).count } }) }}<template v-if="liveOf(row).next_fires_at"> · {{ t('c_civic_frame.rc_ck_next', { date: dateOf(liveOf(row).next_fires_at) }) }}</template>
+                            </span>
+                        </span>
+                        <span class="frame-row-end civ-actions">
+                            <CivicChip v-if="row.amendable" tone="info" icon="sliders">{{ t('c_system.clocks.amendable_yes', 'Amendable') }}</CivicChip>
+                            <CivicChip v-else tone="muted" icon="lock">{{ t('c_system.clocks.amendable_no', 'No — hardened') }}</CivicChip>
+                            <!-- Only ever shown when non-zero. A timer past its deadline that is
+                                 still armed means the sweep did not fire it: a fault, not a status. -->
+                            <CivicChip v-if="overdueOf(row)" tone="warn" icon="alert-triangle">
+                                {{ t('c_system.clocks.overdue_count', '{n} overdue', { named: { n: overdueOf(row) } }) }}
+                            </CivicChip>
+                        </span>
+                    </div>
                 </li>
             </ul>
-            <p class="gloss">
-                {{ t('c_system.clocks.glossary', 'Glossary: quorum here always counts all serving members, never just those present; the Droop quota is the smallest vote count that mathematically guarantees a seat; the number of ballot finalists grows with the seats in the race.') }}
-            </p>
-        </Card>
+        </FrameCard>
+        <EmptyState v-if="!families.length" icon="clock" :title="t('c_civic_frame.rc_ck_empty')" />
 
-        <template #about>
-            <p>
-                {{ t('c_system.clocks.about', 'The scheduler itself is the engine behind term synchronization and 90-day meeting enforcement. This page doubles as the scheduler spec — the production scheduler implements exactly these clock records, one row, one trigger source. Amendable defaults change by legislative act; hardened and structural clocks are fixed in code. Clocks themselves hold no state — they move other things (elections, emergency powers, vacancies, residency claims) through their stages.') }}
+        <!-- ==================================== reading the registry ===== -->
+        <FrameCard :title="t('c_system.clocks.reading_title', 'Reading the registry')">
+            <dl class="civ-facts">
+                <dt>{{ t('c_system.clocks.reading_type_label', 'Type') }}</dt>
+                <dd>{{ t('c_system.clocks.reading_type_body', 'is the scheduler contract: recurring intervals re-arm on fire; countdowns expire once; windows open and close; thresholds watch a quantity and fire on crossing.') }}</dd>
+                <dt>{{ t('c_system.clocks.reading_amendable_label', 'Amendable') }}</dt>
+                <dd>{{ t('c_system.clocks.reading_amendable_body', 'means a valid legislative act can change the default within fixed bounds — see') }} <Link href="/system/amendments" class="prose-link">{{ t('c_system.clocks.amendments_link', 'amendments') }}</Link>{{ t('c_system.clocks.reading_amendable_body2', '; hardened and structural clocks are fixed in code.') }}</dd>
+                <dt>{{ t('c_system.clocks.reading_live_label', 'Live') }}</dt>
+                <dd>{{ t('c_system.clocks.reading_live_body', 'is what the scheduler is actually holding right now — armed timers and the soonest real deadline, straight from the timer table.') }}</dd>
+            </dl>
+            <p class="civ-note frame-card-foot">
+                {{ t('c_system.clocks.reading_fire_body', 'Every fire event is appended to the') }}
+                <Link href="/system/audit-chain" class="prose-link">{{ t('c_system.clocks.audit_chain_link', 'audit chain') }}</Link>.
             </p>
-        </template>
-    </PageScaffold>
+        </FrameCard>
+    </CivicPage>
 </template>
+
+<style scoped>
+.ck-row { flex-wrap: wrap; align-items: flex-start; }
+.ck-row .frame-row-main { flex: 1 1 16rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.ck-row .frame-row-end { flex-wrap: wrap; }
+</style>

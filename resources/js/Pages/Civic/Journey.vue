@@ -1,28 +1,25 @@
 <script setup>
 /**
- * Civic/Journey — one guided arc, redesigned 2026-09-10 (operator: "a series
- * of buttons with no actual content ... an overhaul to flesh these out and
- * unify the design").
+ * Civic/Journey — one guided walk of a civic procedure in the one frame (lane R4).
  *
- * Every step is a real card: what happens in the world, your part in it, and
- * a link to the page where it happens (config/cga/journeys.php carries the
- * content; the controller normalises legacy string steps to {label}). The
- * done toggle is a small control on the card, not the card itself. Progress
- * is durable (journey_progress, POST/DELETE /journeys/{id}/steps); finishing
- * the arc appends the medal to the achievements ledger and freezes the steps.
- * Soft-gate rule: a medal never changes a vote, a seat, or what you may do.
+ * The step line (CivicSteps) shows where the walk is. Each step then says what
+ * happens in the world, the person's part in it, and links to the page where it
+ * happens (config/cga/journeys.php carries the content; the controller turns legacy
+ * string steps into {label}). Progress is saved on the server (journey_progress,
+ * POST/DELETE /journeys/{id}/steps); finishing the walk adds the medal and freezes
+ * the steps. A medal never changes a vote, a seat, or what a person may do.
  */
 import { computed } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
-import FormChip from '@/Components/Ui/FormChip.vue';
 import Icon from '@/Components/Ui/Icon.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { useAnnounce } from '@/composables/useAnnounce';
 import { JOURNEYS_BY_ID } from '@/registry/journeys.js';
 
@@ -33,9 +30,9 @@ const props = defineProps({
     surface: { type: Object, required: true },
     /** From config/cga/journeys.php: {id, title, steps: [{label, what, you, href, form}], status, cls}. */
     journey: { type: Object, required: true },
-    /** The viewer's durable progress: {stepsDone: int[], completedAt}. */
+    /** The viewer's saved progress: {stepsDone: int[], completedAt}. */
     progress: { type: Object, default: () => ({ stepsDone: [], completedAt: null }) },
-    /** The earned medal, when the arc is complete: {id, title, earned_at}. */
+    /** The earned medal, when the walk is complete: {id, title, earned_at}. */
     achievement: { type: Object, default: null },
     /** "Understand it first": {track: string|null, href: string}. */
     learn: { type: Object, default: () => ({ track: null, href: '/learn' }) },
@@ -45,16 +42,10 @@ const { announce } = useAnnounce();
 const page = usePage();
 const signedIn = computed(() => !!page.props.auth?.user);
 
-const learnLabel = computed(() => {
-    const track = props.learn?.track;
-    if (!track) return t('c_civic.journey.learn_library', 'the Learn library');
-    const words = track.replace(/_/g, ' ');
-    return words.charAt(0).toUpperCase() + words.slice(1);
-});
+const journeyTitle = computed(() => t('c_journeys.' + props.journey.id + '.title', props.journey.title));
 
-/* Client display data (class label, flagship, your-part, earn copy) by id.
-   Journey display strings resolve through the c_journeys catalog, keyed by
-   journey id; the registry value stays the fallback. */
+/* Client display data (class label, flagship, your part, earn copy) by id. Journey
+   strings resolve through the c_journeys catalog by journey id; the registry value is the fallback. */
 const display = computed(() => JOURNEYS_BY_ID[props.journey.id] ?? null);
 const clsLabel = computed(() => {
     const clsId = display.value?.cls ?? props.journey.cls;
@@ -79,21 +70,24 @@ const steps = computed(() =>
 );
 
 const live = computed(() => props.journey.status === 'live');
-/* 'awarded': the server gives the medal and no step is ticked by hand. It is in this world, so no
-   'not live' banner; its steps are read only. */
+/* 'awarded': the server gives the medal and no step is marked by hand; its steps are read only. */
 const awarded = computed(() => props.journey.status === 'awarded');
 const stepsDone = computed(() => props.progress?.stepsDone ?? []);
 const doneCount = computed(() => stepsDone.value.length);
 const total = computed(() => steps.value.length);
 const complete = computed(() => props.progress?.completedAt != null);
 const pct = computed(() => (total.value ? Math.round((doneCount.value / total.value) * 100) : 0));
+const isDone = (index) => stepsDone.value.includes(index);
 const nextIndex = computed(() => steps.value.findIndex((_, i) => !isDone(i)));
 
-const isDone = (index) => stepsDone.value.includes(index);
+/* The step line: the current step is the first one not yet done. */
+const stepLabel = (step, index) => t('c_journeys.' + props.journey.id + '.step.' + index + '.label', step.label);
+const lineSteps = computed(() => steps.value.map((step, index) => ({ key: 's' + index, label: stepLabel(step, index) })));
+const lineCurrent = computed(() => (nextIndex.value >= 0 ? 's' + nextIndex.value : null));
 
 function toggleStep(index) {
     if (!live.value || !signedIn.value) return;
-    if (complete.value && isDone(index)) return; // frozen after completion (server rejects too)
+    if (complete.value && isDone(index)) return; // frozen after completion (the server rejects too)
     const marking = !isDone(index);
     const options = {
         preserveScroll: true,
@@ -108,73 +102,74 @@ function toggleStep(index) {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_journeys.' + journey.id + '.title', journey.title)">
+    <CivicPage :surface="surface" :title="t('c_journeys.' + journey.id + '.title', journey.title)" :area="t('c_civic_frame.area_learning')">
         <template #intro>
             {{ t('c_civic.journey.intro', 'Follow the real thing as it moves through the world. Each step tells you what happens, what your part is, and where to go. Mark a step when you have done it.') }}
         </template>
-
-        <div class="cluster" style="justify-content: space-between">
-            <div class="cluster">
-                <StatusBadge v-if="display?.flagship" tone="info" icon="award">{{ t('c_civic.journey.flagship', 'Flagship') }}</StatusBadge>
-                <span class="eyebrow">{{ clsLabel }}</span>
-            </div>
-            <StatusBadge v-if="complete" tone="success" icon="award">{{ t('c_civic.journey.complete', 'Journey complete') }}</StatusBadge>
-            <StatusBadge v-else-if="live || awarded" tone="info">{{ t('c_civic.journey.steps_done', { done: doneCount, total }) }}</StatusBadge>
-            <StatusBadge v-else tone="neutral" icon="clock">{{ t('c_civic.journey.coming_soon', 'Coming soon') }}</StatusBadge>
-        </div>
+        <template #actions>
+            <Link :href="learn.href" class="btn btn--secondary"><Icon name="book-open" size="sm" /> {{ t('c_civic_frame.ra_jy_lesson') }}</Link>
+            <Link href="/journeys" class="btn btn--ghost">{{ t('c_civic.journey.all_journeys', 'All journeys') }}</Link>
+        </template>
+        <template #about>
+            <p>{{ t('c_civic_frame.ra_jy_about') }}</p>
+        </template>
 
         <Banner v-if="!live && !awarded" tone="info">
             {{ t('c_civic.journey.not_live', 'This journey is not live in this world yet. Its steps are shown for reading and cannot be marked.') }}
         </Banner>
-        <p v-if="!signedIn" class="gloss">
-            {{ t('c_civic.journey.read_without_account', 'You can read every step without an account.') }}
-            <Link :href="`/continue?to=${encodeURIComponent('/journeys/' + journey.id)}`">{{ t('c_civic.journey.sign_in_save', 'Sign in to save your progress.') }}</Link>
-        </p>
 
-        <p style="margin: 0">
-            <strong>{{ t('c_civic.journey.your_part_label', 'Your part:') }}</strong> {{ yourPart }}.
-            <span class="gloss">
-                {{ t('c_civic.journey.new_to_this', 'New to this?') }}
-                <Link :href="learn.href">{{ t('c_civic.journey.read_lesson', 'Read the short lesson') }}<template v-if="learn.track">{{ t('c_civic.journey.lesson_colon', { label: learnLabel }) }}</template></Link>
-                {{ t('c_civic.journey.reading_never_gates', 'first. Reading never gates anything.') }}
-            </span>
-        </p>
-
-        <!-- ───────────────────────────────────────────────── the arc -->
-        <Card as="section">
-            <div class="meter" role="meter" aria-valuemin="0" :aria-valuemax="total" :aria-valuenow="doneCount" :aria-label="t('c_civic.journey.progress_aria', { done: doneCount, total })">
+        <!-- Where the walk is -->
+        <FrameCard :title="t('c_civic_frame.ra_jy_progress')">
+            <p class="civ-actions">
+                <CivicChip tone="info" icon="list-checks">{{ clsLabel }}</CivicChip>
+                <CivicChip v-if="display?.flagship" tone="info" icon="award">{{ t('c_civic.journey.flagship', 'Flagship') }}</CivicChip>
+                <CivicChip v-if="complete" tone="ok" icon="award">{{ t('c_civic.journey.complete', 'Journey complete') }}</CivicChip>
+                <CivicChip v-else-if="live || awarded" tone="info" icon="clock">{{ t('c_civic.journey.steps_done', { done: doneCount, total }) }}</CivicChip>
+                <CivicChip v-else tone="muted" icon="search">{{ t('c_civic_frame.ra_jy_read_only') }}</CivicChip>
+            </p>
+            <div v-if="signedIn" class="meter ra-gap" role="meter" aria-valuemin="0" :aria-valuemax="total" :aria-valuenow="doneCount" :aria-label="t('c_civic.journey.progress_aria', { done: doneCount, total })">
                 <span class="meter-fill" :class="{ 'meter-fill--met': complete }" :style="{ 'inline-size': `${pct}%` }"></span>
             </div>
+            <div v-if="lineSteps.length" class="civ-scroll ra-gap">
+                <CivicSteps :steps="lineSteps" :current="lineCurrent" :finished="complete || nextIndex < 0" :label="journeyTitle" class="ra-line" :style="{ '--ra-n': lineSteps.length }" />
+            </div>
+            <p class="ra-gap"><strong>{{ t('c_civic.journey.your_part_label', 'Your part:') }}</strong> {{ yourPart }}.</p>
+            <p class="civ-note ra-gap">{{ t('c_civic_frame.ra_jy_reading_never_gates') }}</p>
+            <p v-if="!signedIn" class="civ-note ra-gap">
+                {{ t('c_civic.journey.read_without_account', 'You can read every step without an account.') }}
+                <Link :href="`/continue?to=${encodeURIComponent('/journeys/' + journey.id)}`">{{ t('c_civic.journey.sign_in_save', 'Sign in to save your progress.') }}</Link>
+            </p>
+        </FrameCard>
 
-            <ol class="journey">
-                <li
-                    v-for="(step, index) in steps"
-                    :key="index"
-                    class="journey-step"
-                    :class="{ 'journey-step--done': isDone(index), 'journey-step--next': live && !complete && index === nextIndex }"
-                >
-                    <span class="journey-n" aria-hidden="true">
-                        <Icon v-if="isDone(index)" name="check" size="sm" />
-                        <template v-else>{{ index + 1 }}</template>
-                    </span>
-                    <div class="journey-body">
-                        <h3 class="journey-title">{{ t('c_journeys.' + journey.id + '.step.' + index + '.label', step.label) }}</h3>
-                        <p v-if="step.what" class="journey-what">{{ t('c_journeys.' + journey.id + '.step.' + index + '.what', step.what) }}</p>
-                        <p v-if="step.you" class="journey-you"><strong>{{ t('c_civic.journey.your_part_label', 'Your part:') }}</strong> {{ t('c_journeys.' + journey.id + '.step.' + index + '.you', step.you) }}</p>
-                        <div class="cluster journey-actions">
-                            <Btn v-if="step.href" :as="Link" :href="step.href" variant="secondary" size="sm" icon="arrow-right">{{ t('c_civic.journey.go_there', 'Go there') }}</Btn>
-                            <FormChip v-if="step.form" :form-id="step.form" />
-                            <template v-if="live && signedIn">
-                                <Btn v-if="!isDone(index)" variant="ghost" size="sm" @click="toggleStep(index)">{{ t('c_civic.journey.mark_done', 'Mark done') }}</Btn>
-                                <Btn v-else-if="!complete" variant="ghost" size="sm" icon="check" @click="toggleStep(index)">{{ t('c_civic.journey.done_undo', 'Done · undo') }}</Btn>
-                                <span v-else class="citation"><Icon name="check" size="sm" /> {{ t('c_civic.journey.done', 'Done') }}</span>
-                            </template>
-                        </div>
+        <!-- The steps -->
+        <FrameCard :title="t('c_civic_frame.ra_jy_steps')">
+            <ol class="frame-list ra-steps">
+                <li v-for="(step, index) in steps" :key="index" :aria-current="live && !complete && index === nextIndex ? 'step' : undefined">
+                    <div class="frame-row ra-row" :class="{ 'ra-next': live && !complete && index === nextIndex }">
+                        <span class="civ-row-mark" aria-hidden="true">
+                            <Icon v-if="isDone(index)" name="check" size="sm" />
+                            <template v-else>{{ index + 1 }}</template>
+                        </span>
+                        <span class="frame-row-main">
+                            <h3 class="frame-row-t ra-step-t">{{ t('c_journeys.' + journey.id + '.step.' + index + '.label', step.label) }}</h3>
+                            <span v-if="step.what" class="ra-what">{{ t('c_journeys.' + journey.id + '.step.' + index + '.what', step.what) }}</span>
+                            <span v-if="step.you" class="frame-row-s"><strong>{{ t('c_civic.journey.your_part_label', 'Your part:') }}</strong> {{ t('c_journeys.' + journey.id + '.step.' + index + '.you', step.you) }}</span>
+                            <span class="civ-actions ra-gap-s">
+                                <Link v-if="step.href" :href="step.href" class="btn btn--secondary btn--sm">{{ t('c_civic.journey.go_there', 'Go there') }} <Icon name="arrow-right" size="sm" /></Link>
+                                <template v-if="live && signedIn">
+                                    <Btn v-if="!isDone(index)" variant="ghost" size="sm" @click="toggleStep(index)">{{ t('c_civic.journey.mark_done', 'Mark done') }}</Btn>
+                                    <Btn v-else-if="!complete" variant="ghost" size="sm" icon="check" @click="toggleStep(index)">{{ t('c_civic.journey.done_undo', 'Done · undo') }}</Btn>
+                                </template>
+                            </span>
+                        </span>
+                        <span class="frame-row-end">
+                            <CivicChip v-if="isDone(index)" tone="ok" icon="check">{{ t('c_civic.journey.done', 'Done') }}</CivicChip>
+                            <CivicChip v-else-if="live && !complete && index === nextIndex" tone="info" icon="arrow-right">{{ t('c_civic_frame.step_now') }}</CivicChip>
+                        </span>
                     </div>
                 </li>
             </ol>
-
-            <p class="gloss" style="margin-block-start: var(--space-3)">
+            <p class="civ-note ra-gap">
                 <template v-if="complete">
                     {{ t('c_civic.journey.on_profile', 'This journey is on your profile:') }}
                     <Link href="/civic/record?tab=achievements">{{ t('c_civic.journey.see_achievements', 'see your achievements') }}</Link>{{ t('c_civic.journey.steps_frozen', '. Its steps are frozen.') }}
@@ -183,93 +178,34 @@ function toggleStep(index) {
                     {{ t('c_civic.journey.progress_yours', 'Your progress is yours alone. It is saved for you and does not change what the world does.') }}
                 </template>
             </p>
-        </Card>
+        </FrameCard>
 
-        <!-- ───────────────────────────────── what completing this earns -->
-        <Card as="section" :title="t('c_civic.journey.earns_title', 'What finishing this earns')">
-            <ul class="earn">
-                <li><strong>{{ t('c_civic.journey.medal_label', 'A medal on your profile.') }}</strong> {{ t('c_civic.journey.medal_joins', { title: t('c_journeys.' + journey.id + '.title', journey.title) }) }} <Link href="/civic/record?tab=achievements">{{ t('c_civic.journey.your_achievements', 'your achievements') }}</Link>.</li>
-                <li><strong>{{ t('c_civic.journey.head_start', 'A head start.') }}</strong> {{ earnLine }}.</li>
-                <li><strong>{{ t('c_civic.journey.stipend_bonus', 'A stipend bonus') }}</strong> {{ t('c_civic.journey.when_economy', 'when the economy pays it.') }} <StatusBadge tone="neutral" icon="clock">{{ t('c_civic.journey.coming', 'Coming') }}</StatusBadge></li>
-            </ul>
-            <p class="citation">{{ t('c_civic.journey.medal_never', 'A medal never changes a vote, a seat, or what you are allowed to do.') }}</p>
-        </Card>
-
-        <div class="cluster" style="justify-content: space-between">
-            <Link href="/journeys"><Icon name="arrow-right" size="sm" /> {{ t('c_civic.journey.all_journeys', 'All journeys') }}</Link>
-            <span v-if="achievement" class="cc-small"><Icon name="award" size="sm" /> {{ t('c_civic.journey.earned', { date: achievement.earned_at?.slice(0, 10) }) }}</span>
-        </div>
-    </PageScaffold>
+        <!-- What finishing this earns -->
+        <FrameCard :title="t('c_civic.journey.earns_title', 'What finishing this earns')">
+            <dl class="civ-facts">
+                <dt>{{ t('c_civic_frame.ra_jy_medal') }}</dt>
+                <dd>
+                    {{ t('c_civic.journey.medal_joins', { title: journeyTitle }) }}
+                    <Link href="/civic/record?tab=achievements">{{ t('c_civic.journey.your_achievements', 'your achievements') }}</Link>.
+                </dd>
+                <dt>{{ t('c_civic_frame.ra_jy_head_start') }}</dt>
+                <dd>{{ earnLine }}.</dd>
+            </dl>
+            <p class="civ-note ra-gap">{{ t('c_civic.journey.medal_never', 'A medal never changes a vote, a seat, or what you are allowed to do.') }}</p>
+            <p v-if="achievement" class="ra-gap"><CivicChip tone="ok" icon="award">{{ t('c_civic.journey.earned', { date: achievement.earned_at?.slice(0, 10) }) }}</CivicChip></p>
+        </FrameCard>
+    </CivicPage>
 </template>
 
 <style scoped>
-.journey {
-    list-style: none;
-    margin: var(--space-4) 0 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-3);
-}
-
-.journey-step {
-    display: grid;
-    grid-template-columns: 2.25rem 1fr;
-    gap: var(--space-3);
-    align-items: start;
-    padding: var(--space-3);
-    border: 1px solid var(--gov-border);
-    border-radius: var(--radius-md, 8px);
-    background: var(--gov-surface-2);
-}
-
-.journey-step--next {
-    border-color: var(--gov-accent);
-}
-
-.journey-step--done {
-    opacity: 0.72;
-}
-
-.journey-n {
-    display: inline-grid;
-    place-items: center;
-    inline-size: 2.25rem;
-    block-size: 2.25rem;
-    border-radius: 999px;
-    border: 1px solid var(--gov-border);
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-}
-
-.journey-step--done .journey-n {
-    background: var(--gov-good-s);
-    color: var(--gov-good);
-}
-
-.journey-title {
-    margin: 0;
-    font-size: 1.05rem;
-    line-height: 1.3;
-}
-
-.journey-what {
-    margin: var(--space-1) 0 0;
-}
-
-.journey-you {
-    margin: var(--space-1) 0 0;
-    color: var(--gov-fg-muted, inherit);
-}
-
-.journey-actions {
-    margin-block-start: var(--space-2);
-    align-items: center;
-}
-
-.earn {
-    margin: 0;
-    padding-inline-start: 1.2rem;
-    display: grid;
-    gap: var(--space-1);
-}
+.ra-gap { margin-block-start: var(--space-3); }
+.ra-gap-s { margin-block-start: var(--space-2); }
+.ra-row { flex-wrap: wrap; align-items: flex-start; }
+.ra-next .civ-row-mark { outline: 2px solid var(--gov-gold); outline-offset: 2px; }
+.ra-step-t { margin: 0; font-size: var(--text-base); }
+.ra-what { display: block; margin-block-start: var(--space-1); }
+.ra-steps { margin: 0; padding: 0; }
+.ra-line { min-inline-size: max(100%, calc(var(--ra-n, 6) * 7rem)); }
+.frame-row-main { min-inline-size: 0; overflow-wrap: anywhere; flex: 1 1 16rem; }
+.civ-row-mark { font-variant-numeric: tabular-nums; font-weight: 600; }
 </style>

@@ -8,22 +8,20 @@ const localeFmt = useLocaleFormat();
  * where their settings differ, agreeing one shared value per difference, and
  * ratifying by supermajority of the applicant population AND of the union's
  * constituent jurisdictions. Exit mirrors entry. The list renders real
- * union_processes with both ratification meters; the F-LEG-029 door files a
- * real chamber proposal (a seat is required — the service re-checks
+ * union_processes with both ratification meters; the chamber-proposal door files a
+ * real proposal (a seat is required — the service re-checks
  * everything, this page only reads capability).
  */
 import { router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import Banner from '@/Components/Ui/Banner.vue';
-import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
-import DataTable from '@/Components/Ui/DataTable.vue';
-import FormChip from '@/Components/Ui/FormChip.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
 import { plainState } from '@/lib/plain.js';
 
@@ -71,8 +69,28 @@ const applicantReferendum = (p) => act(p.id, `/jurisdictions/union-formation/${p
 const consent = (p) => act(p.id, `/jurisdictions/union-formation/${p.id}/consent`);
 const finalize = (p) => act(p.id, `/jurisdictions/union-formation/${p.id}/finalize`);
 
-const statusTone = (s) =>
-    s === 'passed' ? 'success' : s === 'failed' || s === 'expired' ? 'warning' : 'info';
+/* The four stages of a union, in order. A passed process has finished them all;
+   a failed or expired one stopped at the stage it had reached. */
+const steps = [
+    { key: 'differences', label: t('c_civic_frame.rd_un_step_differences') },
+    { key: 'referendum', label: t('c_civic_frame.rd_un_step_referendum') },
+    { key: 'consent', label: t('c_civic_frame.rd_un_step_consent') },
+    { key: 'finalize', label: t('c_civic_frame.rd_un_step_finalize') },
+];
+const stepOf = (p) => {
+    if (!p.applicant_supermajority_met) return 'referendum';
+    if (!p.constituent_vote || p.constituent_vote.status !== 'passed') return 'consent';
+    return 'finalize';
+};
+const statusChip = (s) =>
+    s === 'passed' ? { tone: 'ok', icon: 'check' }
+        : s === 'failed' ? { tone: 'bad', icon: 'x' }
+            : s === 'expired' ? { tone: 'muted', icon: 'clock' }
+                : { tone: 'info', icon: 'clock' };
+const kindLabel = (k) =>
+    k === 'formation' ? t('c_jurisdictions.union_formation.kind_formation', 'Founding union')
+        : k === 'join' ? t('c_jurisdictions.union_formation.kind_join', 'Joining a union')
+            : t('c_jurisdictions.union_formation.kind_leave', 'Leaving a union');
 
 const diffRows = (diff) =>
     Object.entries(diff || {}).map(([setting, d]) => ({
@@ -83,107 +101,90 @@ const diffRows = (diff) =>
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_jurisdictions.union_formation.title', 'Union formation')">
+    <CivicPage :surface="surface" :title="t('c_jurisdictions.union_formation.title', 'Union formation')" :area="t('c_civic_frame.area_places')">
         <template #intro>
             {{ t('c_jurisdictions.union_formation.intro', 'Two or more independent places form a union by checking where their settings and institutions differ, agreeing one shared value for each difference, and ratifying by supermajority — of the applicant population and of the union\'s constituent jurisdictions. Exit mirrors entry: no one-way doors.') }}
         </template>
 
-        <Banner v-if="processes.length === 0" tone="info" role="status">
-            <strong>{{ t('c_jurisdictions.union_formation.none_strong', 'No live case.') }}</strong> {{ t('c_jurisdictions.union_formation.none_before', 'Earth starts united, so no union is currently forming. The process below is real and waiting — a chamber proposal (') }}<span class="citation">F-LEG-029</span>{{ t('c_jurisdictions.union_formation.none_after', ') opens it.') }}
-        </Banner>
+        <FrameCard :title="t('c_jurisdictions.union_formation.ratification_meters', 'Ratification meters')">
+            <CivicSteps :steps="steps" :current="null" :label="t('c_civic_frame.rd_un_steps_label')" />
+            <p class="civ-note">{{ t('c_jurisdictions.union_formation.denominators', 'Denominators are whole populations, never just those voting.') }}</p>
+            <EmptyState v-if="processes.length === 0" icon="globe" :title="t('c_jurisdictions.union_formation.none_strong', 'No live case.')"
+                        :body="t('c_civic_frame.rd_un_none_body')" />
+        </FrameCard>
 
-        <Card v-for="p in processes" :key="p.id" as="section">
-            <template #title>
-                {{ p.kind === 'formation' ? t('c_jurisdictions.union_formation.kind_formation', 'Founding union') : p.kind === 'join' ? t('c_jurisdictions.union_formation.kind_join', 'Joining a union') : t('c_jurisdictions.union_formation.kind_leave', 'Leaving a union') }}
-                — {{ p.applicants.map(a => a.name).join(', ') }}
-                <template v-if="p.union_name"> · {{ p.union_name }}</template>
+        <p v-if="error && busyId === ''" class="civ-note" role="alert">{{ error }}</p>
+        <p v-if="notice && busyId === ''" class="civ-note" role="status">{{ notice }}</p>
+
+        <FrameCard v-for="p in processes" :key="p.id" :title="kindLabel(p.kind) + ' · ' + p.applicants.map(a => a.name).join(', ') + (p.union_name ? ' · ' + p.union_name : '')">
+            <div class="civ-actions">
+                <CivicChip :tone="statusChip(p.status).tone" :icon="statusChip(p.status).icon">{{ plainState(p.status) }}</CivicChip>
+                <span class="civ-note">{{ t('c_civic_frame.rd_opened_on', { date: localeFmt.date(new Date(p.opened_at)) }) }}</span>
+            </div>
+            <CivicSteps :steps="steps" :current="stepOf(p)" :finished="p.status === 'passed'" :stopped="['failed', 'expired'].includes(p.status)" :label="t('c_civic_frame.rd_un_steps_label')" />
+
+            <template v-if="diffRows(p.compatibility_diff).length">
+                <h3 class="civ-section-title">{{ t('c_jurisdictions.union_formation.col_setting', 'Setting') }}</h3>
+                <ul class="frame-list">
+                    <li v-for="row in diffRows(p.compatibility_diff)" :key="row.setting" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t" data-no-i18n>{{ plainState(row.setting) }}</span>
+                            <span class="frame-row-s">{{ row.values }}</span>
+                        </span>
+                        <span class="frame-row-end">
+                            <CivicChip v-if="row.aligned" tone="ok" icon="check">{{ t('c_jurisdictions.union_formation.aligned', 'Aligned') }}</CivicChip>
+                            <CivicChip v-else tone="warn">{{ t('c_jurisdictions.union_formation.needs_value', 'Needs one shared value') }}</CivicChip>
+                        </span>
+                    </li>
+                </ul>
             </template>
 
-            <p>
-                <StatusBadge :tone="statusTone(p.status)">{{ plainState(p.status) }}</StatusBadge>
-                <span class="citation" data-no-i18n>opened {{ localeFmt.date(new Date(p.opened_at)) }}</span>
-            </p>
-
-            <DataTable
-                v-if="diffRows(p.compatibility_diff).length"
-                :columns="[
-                    { key: 'setting', label: t('c_jurisdictions.union_formation.col_setting', 'Setting') },
-                    { key: 'values', label: t('c_jurisdictions.union_formation.col_values', 'Values') },
-                    { key: 'aligned', label: t('c_jurisdictions.union_formation.col_status', 'Status') },
-                ]"
-                :rows="diffRows(p.compatibility_diff)"
-                row-key="setting"
-            >
-                <template #cell-setting="{ row }"><span data-no-i18n>{{ plainState(row.setting) }}</span></template>
-                <template #cell-aligned="{ row }">
-                    <StatusBadge v-if="row.aligned" tone="success" icon="check">{{ t('c_jurisdictions.union_formation.aligned', 'Aligned') }}</StatusBadge>
-                    <StatusBadge v-else tone="warning">{{ t('c_jurisdictions.union_formation.needs_value', 'Needs one shared value') }}</StatusBadge>
+            <dl class="civ-facts">
+                <dt>{{ t('c_jurisdictions.union_formation.applicant_label', 'Applicant population referendum') }}</dt>
+                <dd>
+                    <CivicChip v-if="p.applicant_supermajority_met" tone="ok" icon="check">{{ t('c_jurisdictions.union_formation.supermajority_met', 'supermajority met') }}</CivicChip>
+                    <CivicChip v-else tone="muted" icon="clock">{{ t('c_jurisdictions.union_formation.not_yet_met', 'not yet met') }}</CivicChip>
+                </dd>
+                <template v-if="p.constituent_vote">
+                    <dt>{{ t('c_jurisdictions.union_formation.constituent_label', 'Constituent jurisdictions') }}</dt>
+                    <dd>
+                        {{ t('c_jurisdictions.union_formation.constituent_body', { yes: p.constituent_vote.yes, required: p.constituent_vote.required, total: p.constituent_vote.total }) }}
+                        <CivicChip :tone="statusChip(p.constituent_vote.status).tone">{{ plainState(p.constituent_vote.status) }}</CivicChip>
+                    </dd>
                 </template>
-            </DataTable>
+            </dl>
 
-            <h4>{{ t('c_jurisdictions.union_formation.ratification_meters', 'Ratification meters') }}</h4>
-            <p>{{ t('c_jurisdictions.union_formation.denominators', 'Denominators are whole populations, never just those voting.') }}</p>
-            <ThresholdMeter
-                :value="p.applicant_supermajority_met ? 1 : 0"
-                :max="1"
-                :threshold="1"
-                :label="t('c_jurisdictions.union_formation.applicant_label', 'Applicant population referendum')"
-            >
-                {{ t('c_jurisdictions.union_formation.applicant_body', 'Applicant population referendum') }}
-                <template #note>{{ p.applicant_supermajority_met ? t('c_jurisdictions.union_formation.supermajority_met', 'supermajority met') : t('c_jurisdictions.union_formation.not_yet_met', 'not yet met') }}</template>
-            </ThresholdMeter>
-            <ThresholdMeter
-                v-if="p.constituent_vote"
-                :value="p.constituent_vote.yes"
-                :max="p.constituent_vote.total"
-                :threshold="p.constituent_vote.required"
-                :label="t('c_jurisdictions.union_formation.constituent_label', 'Constituent jurisdictions')"
-            >
-                {{ t('c_jurisdictions.union_formation.constituent_body', { yes: p.constituent_vote.yes, required: p.constituent_vote.required, total: p.constituent_vote.total }) }}
-                <template #note>{{ plainState(p.constituent_vote.status) }}</template>
-            </ThresholdMeter>
+            <ul v-if="p.constituent_vote && p.constituent_vote.consents.length" class="frame-list">
+                <li v-for="row in p.constituent_vote.consents" :key="row.jurisdiction" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ row.jurisdiction }}</span></span>
+                    <span class="frame-row-end">
+                        <CivicChip v-if="row.result === 'yes'" tone="ok" icon="check">{{ t('c_jurisdictions.union_formation.res_consented', 'Consented') }}</CivicChip>
+                        <CivicChip v-else-if="row.result === 'no'" tone="bad" icon="x">{{ t('c_jurisdictions.union_formation.res_declined', 'Declined') }}</CivicChip>
+                        <CivicChip v-else tone="muted" icon="clock">{{ t('c_jurisdictions.union_formation.res_pending', 'Pending') }}</CivicChip>
+                    </span>
+                </li>
+            </ul>
 
-            <DataTable
-                v-if="p.constituent_vote && p.constituent_vote.consents.length"
-                :columns="[
-                    { key: 'jurisdiction', label: t('c_jurisdictions.union_formation.col_constituent', 'Constituent') },
-                    { key: 'result', label: t('c_jurisdictions.union_formation.col_decision', 'Decision') },
-                ]"
-                :rows="p.constituent_vote.consents"
-                row-key="jurisdiction"
-            >
-                <template #cell-result="{ row }">
-                    <StatusBadge v-if="row.result === 'yes'" tone="success" icon="check">{{ t('c_jurisdictions.union_formation.res_consented', 'Consented') }}</StatusBadge>
-                    <StatusBadge v-else-if="row.result === 'no'" tone="warning">{{ t('c_jurisdictions.union_formation.res_declined', 'Declined') }}</StatusBadge>
-                    <StatusBadge v-else tone="neutral" icon="clock">{{ t('c_jurisdictions.union_formation.res_pending', 'Pending') }}</StatusBadge>
-                </template>
-            </DataTable>
-
-            <div v-if="door.seat" class="door-actions">
-                <h4>{{ t('c_jurisdictions.union_formation.move_forward', 'Move this process forward') }}</h4>
-                <form class="door-row" @submit.prevent="applicantReferendum(p)">
-                    <label :for="`ar-${p.id}`">{{ t('c_jurisdictions.union_formation.ar_label', 'Applicant population — yes votes recorded') }}</label>
-                    <input :id="`ar-${p.id}`" v-model="referendumVotes[p.id]" type="number" min="0" inputmode="numeric" />
-                    <button type="submit" :disabled="busyId === p.id || p.status !== 'open'">{{ t('c_jurisdictions.union_formation.record_referendum', 'Record applicant referendum') }}</button>
+            <div v-if="door.seat" class="civ-form frame-card-foot">
+                <h3 class="civ-section-title">{{ t('c_jurisdictions.union_formation.move_forward', 'Move this process forward') }}</h3>
+                <form class="civ-form" @submit.prevent="applicantReferendum(p)">
+                    <label class="field" :for="`ar-${p.id}`">
+                        <span class="field-label">{{ t('c_jurisdictions.union_formation.ar_label', 'Applicant population — yes votes recorded') }}</span>
+                        <input :id="`ar-${p.id}`" v-model="referendumVotes[p.id]" class="field-input un-num" type="number" min="0" inputmode="numeric" />
+                    </label>
+                    <div class="civ-actions">
+                        <button type="submit" class="btn btn--secondary btn--sm" :disabled="busyId === p.id || p.status !== 'open'">{{ t('c_jurisdictions.union_formation.record_referendum', 'Record applicant referendum') }}</button>
+                    </div>
                 </form>
-                <button
-                    v-if="p.consentable_by_viewer"
-                    type="button"
-                    :disabled="busyId === p.id"
-                    @click="consent(p)"
-                >
-                    {{ t('c_jurisdictions.union_formation.open_consent', 'Open my chamber\'s consent vote') }}
-                </button>
-                <button type="button" :disabled="busyId === p.id || p.status !== 'open'" @click="finalize(p)">
-                    {{ t('c_jurisdictions.union_formation.finalize', 'Finalize the union') }}
-                </button>
-                <p v-if="p.status !== 'open'" class="hint" role="status">{{ t('c_jurisdictions.union_formation.process_closed', { state: plainState(p.status) }) }}</p>
-                <p v-if="busyId === p.id" role="status">{{ t('c_jurisdictions.union_formation.working', 'Working…') }}</p>
-                <p v-if="error && busyId === ''" role="alert">{{ error }}</p>
-                <p v-if="notice && busyId === ''" role="status">{{ notice }}</p>
+                <div class="civ-actions">
+                    <button v-if="p.consentable_by_viewer" type="button" class="btn btn--secondary btn--sm" :disabled="busyId === p.id" @click="consent(p)">{{ t('c_jurisdictions.union_formation.open_consent', 'Open my chamber\'s consent vote') }}</button>
+                    <button type="button" class="btn btn--primary btn--sm" :disabled="busyId === p.id || p.status !== 'open'" @click="finalize(p)">{{ t('c_jurisdictions.union_formation.finalize', 'Finalize the union') }}</button>
+                </div>
+                <p v-if="p.status !== 'open'" class="civ-note" role="status">{{ t('c_jurisdictions.union_formation.process_closed', { state: plainState(p.status) }) }}</p>
+                <p v-if="busyId === p.id" class="civ-note" role="status">{{ t('c_jurisdictions.union_formation.working', 'Working…') }}</p>
             </div>
-            <p v-else class="hint">{{ t('c_jurisdictions.union_formation.signin_hint', 'Sign in with a current legislative seat to record the referendum, open your chamber\'s consent vote, or finalize.') }}</p>
-        </Card>
+            <p v-else class="civ-note frame-card-foot">{{ t('c_jurisdictions.union_formation.signin_hint', 'Sign in with a current legislative seat to record the referendum, open your chamber\'s consent vote, or finalize.') }}</p>
+        </FrameCard>
 
         <HistoryPager
             v-if="processes.length"
@@ -194,61 +195,40 @@ const diffRows = (diff) =>
             :label="t('c_jurisdictions.union_formation.history_label', 'Union process history pages')"
         />
 
-        <Card as="section">
-            <template #title>{{ t('c_jurisdictions.union_formation.mirror_title', 'Join and exit mirror each other') }}</template>
-            <p>
-                {{ t('c_jurisdictions.union_formation.mirror_body', 'Joining an existing union runs the same entrance-clause process, and departure requires the same supermajorities. The entrance process and the exit process mirror each other — no one-way doors.') }}
-            </p>
-        </Card>
-
-        <Card as="section">
-            <template #title>{{ t('c_jurisdictions.union_formation.founding_title', 'The founding act') }}</template>
-            <p class="union-note">
-                {{ t('c_jurisdictions.union_formation.founding_note', 'This world is already unioned under Earth, so no union is forming now. This door is lawful and stands ready for future worlds and sub-unions.') }}
-            </p>
-            <p>
-                <FormChip form-id="F-LEG-029" />
-                {{ t('c_jurisdictions.union_formation.founding_body', 'A legislative representative proposes the union in their own chamber; the chamber\'s supermajority opens the ratification vote tracked above.') }}
-            </p>
+        <FrameCard :title="t('c_jurisdictions.union_formation.founding_title', 'The founding act')">
+            <p class="civ-note">{{ t('c_jurisdictions.union_formation.founding_note', 'This world is already unioned under Earth, so no union is forming now. This door is lawful and stands ready for future worlds and sub-unions.') }}</p>
+            <p>{{ t('c_jurisdictions.union_formation.founding_body', 'A legislative representative proposes the union in their own chamber; the chamber\'s supermajority opens the ratification vote tracked above.') }}</p>
 
             <template v-if="door.seat">
-                <p>
-                    {{ t('c_jurisdictions.union_formation.proposing_1', 'Proposing as a member of the ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ t('c_jurisdictions.union_formation.proposing_2', ' legislature. Pick the partner place(s):') }}
-                </p>
-                <div v-if="door.siblings.length" class="stack">
-                    <label v-for="s in door.siblings" :key="s.id" class="cluster">
+                <p>{{ t('c_jurisdictions.union_formation.proposing_1', 'Proposing as a member of the ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ t('c_jurisdictions.union_formation.proposing_2', ' legislature. Pick the partner place(s):') }}</p>
+                <fieldset v-if="door.siblings.length" class="civ-form un-fieldset">
+                    <legend class="visually-hidden">{{ t('c_jurisdictions.union_formation.proposing_2', ' legislature. Pick the partner place(s):') }}</legend>
+                    <label v-for="s in door.siblings" :key="s.id" class="civ-actions">
                         <input v-model="chosenSiblings" type="checkbox" :value="s.id" />
                         {{ s.name }}
                     </label>
-                    <Btn
-                        :disabled="submitting || chosenSiblings.length === 0"
-                        @click="propose"
-                    >
-                        {{ t('c_jurisdictions.union_formation.open_proposal', 'Open the chamber proposal') }}
-                    </Btn>
-                </div>
-                <p v-else>
-                    {{ t('c_jurisdictions.union_formation.no_siblings', 'No neighbouring places share a parent with yours — a founding union needs at least two independent partners.') }}
-                </p>
+                    <div class="civ-actions">
+                        <button type="button" class="btn btn--primary btn--sm" :disabled="submitting || chosenSiblings.length === 0" @click="propose">{{ t('c_jurisdictions.union_formation.open_proposal', 'Open the chamber proposal') }}</button>
+                    </div>
+                </fieldset>
+                <p v-else class="civ-note">{{ t('c_jurisdictions.union_formation.no_siblings', 'No neighbouring places share a parent with yours — a founding union needs at least two independent partners.') }}</p>
             </template>
-            <p v-else>
-                {{ t('c_jurisdictions.union_formation.proposing_requires', 'Proposing requires a current legislative seat. Anyone may watch the process; only a seated representative may open it.') }}
-            </p>
-        </Card>
+            <p v-else class="civ-note">{{ t('c_jurisdictions.union_formation.proposing_requires', 'Proposing requires a current legislative seat. Anyone may watch the process; only a seated representative may open it.') }}</p>
+        </FrameCard>
+
+        <FrameCard :title="t('c_jurisdictions.union_formation.mirror_title', 'Join and exit mirror each other')">
+            <p>{{ t('c_jurisdictions.union_formation.mirror_body', 'Joining an existing union runs the same entrance-clause process, and departure requires the same supermajorities. The entrance process and the exit process mirror each other — no one-way doors.') }}</p>
+        </FrameCard>
 
         <template #about>
             <p>
-                {{ t('c_jurisdictions.union_formation.about_1', 'Once ratified, the new encompassing jurisdiction is born self-governing, with the applicants as its constituents. Boundary questions between neighbours live on ') }}<a href="/federation">{{ t('c_jurisdictions.union_formation.about_link_fed', 'Between governments') }}</a>{{ t('c_jurisdictions.union_formation.about_2', '; removing a middle layer is the mirror-image path: ') }}<a href="/jurisdictions/disintermediation">{{ t('c_jurisdictions.union_formation.about_link_disinter', 'disintermediation') }}</a>.
+                {{ t('c_jurisdictions.union_formation.about_1', 'Once ratified, the new encompassing jurisdiction is born self-governing, with the applicants as its constituents. Boundary questions between neighbours live on ') }}<a href="/federation" class="prose-link">{{ t('c_jurisdictions.union_formation.about_link_fed', 'Between governments') }}</a>{{ t('c_jurisdictions.union_formation.about_2', '; removing a middle layer is the mirror-image path: ') }}<a href="/jurisdictions/disintermediation" class="prose-link">{{ t('c_jurisdictions.union_formation.about_link_disinter', 'disintermediation') }}</a>.
             </p>
         </template>
-    </PageScaffold>
+    </CivicPage>
 </template>
 
 <style scoped>
-.door-actions { border-block-start: 1px solid var(--border); margin-block-start: 1rem; padding-block-start: 1rem; display: grid; gap: .65rem; }
-.door-row { display: grid; gap: .5rem; }
-.door-actions button, .door-row input { min-block-size: 44px; font: inherit; }
-.door-row input { inline-size: 100%; max-inline-size: 20rem; }
-.door-actions button { inline-size: fit-content; }
-.hint { color: var(--gov-muted); }
+.un-num { max-inline-size: 20rem; }
+.un-fieldset { border: 0; margin: 0; padding: 0; }
 </style>
