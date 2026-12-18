@@ -17,9 +17,10 @@ class MediaController extends Controller
     /** Preview files made by media-tools/make_previews.py (Kodi-style names). They are art, not items. */
     private const SIDECAR = '/(-animatedfanart\.gif|-thumb\.jpg|-poster\.jpg|-fanart\.jpg|^folder(-animated)?\.(jpg|gif))$/i';
 
-    public function page()
+    public function page(Request $r)
     {
-        return Inertia::render('Personal/Media');
+        // Lane main-media: on a helper box with an active own-box link, the page offers the main box as a second source.
+        return Inertia::render('Personal/Media', ['main_box' => \App\Services\Satellite\MainMedia::offer($r->user())]);
     }
 
     public function browse(Request $r, Integrations $i)
@@ -132,14 +133,12 @@ class MediaController extends Controller
         return $root;
     }
 
-    /** The real path of a relative path, only if it stays inside the root. Dot segments and links outside are refused. */
+    /**
+     * The real path of a relative path, only if it stays inside the root. Dot segments and links outside are refused.
+     * Lane main-media: the one helper of PersonalMediaFolder, so the main box answers a helper box with the same rule.
+     */
     private function resolve(string $root, string $rel): ?string
     {
-        if (str_contains($rel, "\0") || preg_match('#(^|/)\.\.(/|$)#', $rel)) {
-            return null;
-        }
-        $real = realpath($rel === '' ? $root : $root.DIRECTORY_SEPARATOR.$rel);
-
-        return $real && ($real === $root || str_starts_with($real, $root.DIRECTORY_SEPARATOR)) ? $real : null;
+        return app(PersonalMediaFolder::class)->resolve($root, $rel);
     }
 }

@@ -230,6 +230,9 @@ Route::post('/own-sync', [\App\Http\Controllers\Federation\OwnSyncController::cl
 // Lane satellite-node (W-0726) - a satellite node of the same person sends a spoken request or asks for the speech of an answer, under its own-box link and the grant to call the assistant.
 Route::post('/voice-relay', [\App\Http\Controllers\Federation\VoiceRelayController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:120,1,sat-voice-relay']);
+// Lane main-media - a helper box of the same person lists a folder of the person's media library, or asks for a short-lived address of one file, under its own-box link and the grant to read the library. Only that person's library is read.
+Route::post('/main-media', [\App\Http\Controllers\Federation\MainMediaController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:240,1,sat-main-media']);
 // authority-handover lane (W-0690) - a pinned peer asks for one place, or the holder answers, sends the place and its sealed election keys, or undoes the handover. A message that arrives twice changes nothing.
 Route::post('/authority-handover', [\App\Http\Controllers\Federation\AuthorityHandoverController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:30,1,ahv-wire']);

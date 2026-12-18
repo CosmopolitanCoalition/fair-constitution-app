@@ -126,6 +126,8 @@ class SecurityHostileNodeTest extends TestCase
         ['POST', '/api/federation/own-sync', 'pinned', 'Person link and sync grant for the exact store. Bounded items. Twice changes nothing. Throttled.'],
         // Lane satellite-node (W-0726): the voice relay of a satellite node of the same person.
         ['POST', '/api/federation/voice-relay', 'pinned', 'Own-box person link and the grant to call the assistant. Bounded audio and text. Throttled.'],
+        // Lane main-media: a satellite lists and plays the owner's own media library.
+        ['POST', '/api/federation/main-media', 'pinned', 'Own-box person link and the grant to read the media library. Only the link person\'s folder; paths outside it refused. Throttled.'],
         // lane authority-handover (W-0690)
         ['POST', '/api/federation/authority-handover', 'pinned', 'One place under a community link. Twice changes nothing. Throttled.'],
         // Lane mapserve (W-0794): the map baseline files. Read only.
