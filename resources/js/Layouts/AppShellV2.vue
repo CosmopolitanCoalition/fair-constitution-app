@@ -41,6 +41,7 @@ import JurisdictionSwitcher from '@/Components/Shell/JurisdictionSwitcher.vue';
 import WhichBox from '@/Components/Node/WhichBox.vue';
 import SchemaUpdateBanner from '@/Components/SchemaUpdateBanner.vue';
 import SimulationBanner from '@/Components/Shell/SimulationBanner.vue';
+import DemoDisplayBanner from '@/Components/Shell/DemoDisplayBanner.vue';
 // BackgroundJobsWidget: hidden (operator ruling 2026-09-02). The background-jobs
 // strip was built so play could continue while maps generate, but it saw little
 // development and showed stale piles as live work. The component stays in
@@ -420,6 +421,7 @@ onBeforeUnmount(() => {
                 <FinishStartedBar v-if="user" :url="page.url" :person="String(user.id)" />
                 <DemoSessionBanner />
                 <SimulationBanner />
+                <DemoDisplayBanner />
                 <EmergencyBanner :emergencies="activeEmergencies" />
                 <!-- The guest notice is a full-width banner on document
                      surfaces, but on a FLUSH tool surface it is pure cost: it

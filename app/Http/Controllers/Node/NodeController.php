@@ -28,6 +28,8 @@ class NodeController extends Controller
             'can_switch' => (bool) $request->user()->is_operator,
             // W-0494 - how the Community kit runs: the simulation or a real community.
             'community' => \App\Support\CommunityMode::shared('/node'),
+            // W-0828 - the display-only community demo, and whether a real government stands.
+            'demo_display' => \App\Support\DemoDisplayMode::shared('/node') + ['government' => \App\Support\DemoDisplayMode::standingGovernment()],
             // Lane satellite-node (travel-box-shape): full or satellite, read only. It is chosen at the first setup.
             'node_kind' => \App\Services\Satellite\NodeKind::current(),
         ]);
