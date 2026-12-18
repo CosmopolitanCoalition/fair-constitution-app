@@ -19,15 +19,14 @@ import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import LegislatureWorkspaceNav from '@/Components/Legislature/LegislatureWorkspaceNav.vue';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
-import DataTable from '@/Components/Ui/DataTable.vue';
 import Field from '@/Components/Ui/Field.vue';
-import FormChip from '@/Components/Ui/FormChip.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
 import AgendaStrip from '@/Components/Legislature/AgendaStrip.vue';
 import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
@@ -147,11 +146,38 @@ function kindPresent(kind) {
     ).length;
 }
 
+/* Session and motion states in words (lane R4). */
+const SESSION_WORD = {
+    scheduled: () => t('c_civic_frame.ses_scheduled'),
+    open: () => t('c_civic_frame.ses_open'),
+    adjourned: () => t('c_civic_frame.ses_adjourned'),
+    failed_quorum: () => t('c_civic_frame.ses_failed_quorum'),
+    cancelled: () => t('c_civic_frame.ses_cancelled'),
+};
+const sessionWord = (s) => (Object.prototype.hasOwnProperty.call(SESSION_WORD, s) ? SESSION_WORD[s]() : t('c_civic_frame.stage_unknown'));
+const MOTION_WORD = {
+    submitted: () => t('c_civic_frame.mot_submitted'),
+    recognized: () => t('c_civic_frame.mot_recognized'),
+    debated: () => t('c_civic_frame.mot_debated'),
+    voted: () => t('c_civic_frame.mot_pending'),
+    adopted: () => t('c_civic_frame.mot_adopted'),
+    failed: () => t('c_civic_frame.mot_failed'),
+    withdrawn: () => t('c_civic_frame.mot_withdrawn'),
+};
+const motionWord = (s) => (Object.prototype.hasOwnProperty.call(MOTION_WORD, s) ? MOTION_WORD[s]() : t('c_civic_frame.stage_unknown'));
+const MOTION_KIND = {
+    procedural: () => t('c_legislature_workspace.session_console.motion_procedural', 'procedural'),
+    adjourn: () => t('c_legislature_workspace.session_console.motion_adjourn', 'adjourn'),
+    replace_speaker: () => t('c_legislature_workspace.session_console.motion_replace_speaker', 'replace speaker'),
+    other: () => t('c_legislature_workspace.session_console.motion_other', 'other'),
+};
+const motionKind = (k) => (Object.prototype.hasOwnProperty.call(MOTION_KIND, k) ? MOTION_KIND[k]() : t('c_civic_frame.mot_kind_other'));
+
 const attendanceBadges = computed(() => ({
-    present: { tone: 'success', icon: 'check', text: t('c_legislature_workspace.session_console.badge_present', 'Present') },
-    absent: { tone: 'warning', icon: 'alert-triangle', text: t('c_legislature_workspace.session_console.badge_absent', 'Absent') },
+    present: { tone: 'ok', icon: 'check', text: t('c_legislature_workspace.session_console.badge_present', 'Present') },
+    absent: { tone: 'warn', icon: 'alert-triangle', text: t('c_legislature_workspace.session_console.badge_absent', 'Absent') },
     compelled: { tone: 'info', icon: 'shield', text: t('c_legislature_workspace.session_console.badge_compelled', 'Compelled') },
-    excused: { tone: 'neutral', icon: null, text: t('c_legislature_workspace.session_console.badge_excused', 'Excused') },
+    excused: { tone: 'muted', icon: 'minus', text: t('c_legislature_workspace.session_console.badge_excused', 'Excused') },
 }));
 
 /* ------------------------------------------------------------ agenda --- */
@@ -245,13 +271,18 @@ function adjourn() {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_legislature_workspace.session_console.title', { name: legislature.name }, 'Session console — {name}')">
+    <CivicPage :surface="surface" :title="t('c_legislature_workspace.session_console.title', { name: legislature.name }, 'Session console — {name}')">
+        <template #intro>{{ t('c_civic_frame.ses_intro') }}</template>
+        <template #actions>
+            <Link :href="`/legislatures/${legislature.id}/sessions`" class="btn btn--ghost">{{ t('c_legislature_workspace.session_console.all_sessions', 'All sessions') }}</Link>
+            <Link v-if="session" :href="`/legislatures/${legislature.id}/session?session=${session.id}`" class="btn btn--ghost">{{ t('c_legislature_workspace.session_console.browse_full', 'Browse this session’s full record') }}</Link>
+        </template>
+        <template #about>
+            <p>{{ t('c_civic_frame.ses_about') }}</p>
+        </template>
+
         <LegislatureWorkspaceNav :workspace="workspace" active="session" />
-        <nav class="cluster" :aria-label="t('c_legislature_workspace.session_console.history_aria', 'Session history')">
-            <Link :href="`/legislatures/${legislature.id}/sessions`">{{ t('c_legislature_workspace.session_console.all_sessions', 'All sessions') }}</Link>
-            <Link v-if="session" :href="`/legislatures/${legislature.id}/session?session=${session.id}`">{{ t('c_legislature_workspace.session_console.browse_full', 'Browse this session’s full record') }}</Link>
-        </nav>
-        <nav v-if="session && live" class="cluster" :aria-label="text('session_sections')">
+        <nav v-if="session && live" class="civ-actions" :aria-label="text('session_sections')">
             <a href="#session-attendance">{{ text('attendance') }}</a>
             <a href="#session-agenda">{{ text('agenda') }}</a>
             <a href="#session-motions">{{ text('motions') }}</a>
@@ -269,15 +300,14 @@ function adjourn() {
         <!-- ============================================ CLK-02 due ====== -->
         <Banner v-if="dueBanner" :tone="dueBanner.days_left <= 14 ? 'warning' : 'info'" role="status">
             {{ t('c_legislature_workspace.session_console.due_banner', { days: dueBanner.days_left, unit: dueBanner.days_left === 1 ? t('c_legislature_workspace.session_console.day', 'day') : t('c_legislature_workspace.session_console.days', 'days'), due: dueBanner.due_at }, 'Session due in {days} {unit} (by {due}) — discretion can never produce "no session"; the scheduler compels it.') }}
-            <span class="citation" data-no-i18n>CLK-02 · WF-SYS-02 · Art. II §2</span>
         </Banner>
 
         <!-- ================================== speaker balloting ========= -->
-        <Card v-if="noSpeaker" as="section" :title="text('speaker_election')">
-            <p class="cc-small">{{ text('speaker_election_waiting') }}</p>
+        <FrameCard v-if="noSpeaker" :title="text('speaker_election')">
+            <p>{{ text('speaker_election_waiting') }}</p>
 
             <template v-if="speakerBallot?.vote && speakerBallot.vote.status === 'open'">
-                <p class="citation" style="margin-block: var(--space-2)">
+                <p class="civ-note ses-gap">
                     {{ t('c_legislature_workspace.session_console.balloting_open', { cast: speakerBallot.cast_count, serving: legislature.serving }, 'balloting open — {cast} of {serving} serving have cast · closes at full participation') }}
                 </p>
                 <VoteTally
@@ -289,51 +319,42 @@ function adjourn() {
                     :quorum="speakerBallot.vote.quorum"
                     :outcome="speakerBallot.vote.outcome"
                 />
-                <h3 v-if="can.vote" style="margin-block-start: var(--space-3)">{{ t('c_legislature_workspace.session_console.your_ranking', 'Your ranking') }}</h3>
+                <h3 v-if="can.vote" class="civ-section-title frame-card-foot">{{ t('c_legislature_workspace.session_console.your_ranking', 'Your ranking') }}</h3>
                 <RankList v-if="can.vote" v-model="speakerRanking" :seats="speakerRanking.length" :removable="false" />
-                <div v-if="can.vote" class="cluster">
-                    <Btn variant="primary" :disabled="castingBallot" @click="castSpeakerRanking">
-                        {{ t('c_legislature_workspace.session_console.file_ranking', 'File my ranking (F-LEG-008)') }}
-                    </Btn>
-                    <span class="citation">{{ t('c_legislature_workspace.session_console.public_rankings', 'public rankings — chamber votes are the opposite of ballots · Art. II §2') }}</span>
+                <div v-if="can.vote" class="civ-actions">
+                    <Btn variant="primary" :disabled="castingBallot" @click="castSpeakerRanking">{{ t('c_civic_frame.ses_file_ranking') }}</Btn>
+                    <span class="civ-note">{{ t('c_civic_frame.ses_public_rankings') }}</span>
                 </div>
             </template>
 
             <template v-else>
-                <div v-if="can.launchSpeakerBallot" class="cluster" style="margin-block-start: var(--space-2)">
+                <div v-if="can.launchSpeakerBallot" class="civ-actions ses-gap">
                     <Btn variant="primary" :disabled="launching" @click="launchBallot">{{ t('c_legislature_workspace.session_console.open_balloting', 'Open the speaker balloting') }}</Btn>
-                    <FormChip form-id="F-LEG-008" :name="t('c_legislature_workspace.session_console.speaker_vote_name', 'Speaker nomination/election vote')" />
                 </div>
                 <template v-if="speakerBallot?.vote && speakerBallot.vote.status === 'closed'">
-                    <p class="citation" style="margin-block-start: var(--space-3)">
-                        {{ t('c_legislature_workspace.session_console.last_balloting', { outcome: speakerBallot.vote.outcome }, 'last balloting closed {outcome} — a failed balloting never auto-loops; open a new ballot (WF-LEG-02)') }}
-                    </p>
+                    <p class="civ-note frame-card-foot">{{ t('c_civic_frame.ses_last_ballot') }}</p>
                 </template>
             </template>
 
             <template v-if="speakerBallot?.rounds?.rounds?.length">
-                <h3 style="margin-block-start: var(--space-3)">{{ t('c_legislature_workspace.session_console.round_record', 'Round record (protected counting engine)') }}</h3>
-                <div v-for="round in speakerBallot.rounds.rounds" :key="round.round" class="card card--inset" style="margin-block-end: var(--space-2)">
-                    <span class="eyebrow">{{ t('c_legislature_workspace.session_console.round_label', { n: round.round }, 'round {n}') }} — {{ round.action }}{{ round.subject ? ` · ${round.subject}` : '' }}</span>
-                    <p class="cc-small mono" data-no-i18n style="margin-block: var(--space-1) 0">
+                <h3 class="civ-section-title frame-card-foot">{{ t('c_civic_frame.ses_rounds') }}</h3>
+                <div v-for="round in speakerBallot.rounds.rounds" :key="round.round" class="ses-round">
+                    <span class="frame-row-t">{{ t('c_legislature_workspace.session_console.round_label', { n: round.round }, 'round {n}') }} — {{ round.action }}{{ round.subject ? ` · ${round.subject}` : '' }}</span>
+                    <p class="civ-note mono" data-no-i18n>
                         <template v-for="tally in round.tallies" :key="tally.member_id">
                             {{ tally.name }}: {{ tally.votes }}&ensp;
                         </template>
                     </p>
                 </div>
-                <p v-if="speakerBallot.rounds.winner" class="citation">
-                    {{ t('c_legislature_workspace.session_console.winner', { name: speakerBallot.rounds.winner }, 'winner: {name} — seated as Speaker · public record kind certification') }}
-                </p>
+                <p v-if="speakerBallot.rounds.winner"><CivicChip tone="ok" icon="check">{{ t('c_civic_frame.ses_winner', { name: speakerBallot.rounds.winner }) }}</CivicChip></p>
             </template>
-        </Card>
+        </FrameCard>
 
         <!-- ======================================== call & open ========= -->
-        <Card v-if="!live" as="section">
-            <template #title><h2>{{ t('c_legislature_workspace.session_console.call_open_title', 'Call & open a session') }}</h2></template>
-            <p v-if="!session" class="cc-small">
-                {{ t('c_legislature_workspace.session_console.no_session_ever', 'No session has ever been held — the first session constitutes the legislature (WF-LEG-01); see the') }}
-                <a :href="`/legislatures/${legislature.id}/chamber`">{{ t('c_legislature_workspace.session_console.chamber_checklist', 'Chamber checklist') }}</a>.
-            </p>
+        <FrameCard v-if="!live" :title="t('c_legislature_workspace.session_console.call_open_title', 'Call & open a session')">
+            <EmptyState v-if="!session" icon="landmark" :title="t('c_civic_frame.ses_never_title')" :body="t('c_civic_frame.ses_never_body')">
+                <Link :href="`/legislatures/${legislature.id}/chamber#first-sessions`" class="btn btn--ghost btn--sm">{{ t('c_legislature_workspace.session_console.chamber_checklist', 'Chamber checklist') }}</Link>
+            </EmptyState>
             <FormCard
                 v-if="can.isSpeaker && formMeta('F-SPK-001')"
                 :form="formMeta('F-SPK-001')"
@@ -346,54 +367,40 @@ function adjourn() {
                     {{ t('c_legislature_workspace.session_console.call_hint', 'Opens immediately: serving + quorum snapshot through the protected functions; attendance rows materialize absent until members register.') }}
                 </p>
             </FormCard>
-            <p v-else-if="!noSpeaker" class="gloss">
-                {{ t('c_legislature_workspace.session_console.called_by_speaker', 'Sessions are called by the chamber\'s Speaker (or the system under CLK-02).') }}
-            </p>
-        </Card>
+            <p v-else-if="!noSpeaker" class="civ-note">{{ t('c_civic_frame.ses_called_by') }}</p>
+        </FrameCard>
 
         <!-- ===================================== the live session ======= -->
         <template v-if="session && live">
-            <Card as="section">
-                <template #title>
-                    <h2>
-                        {{ t('c_legislature_workspace.session_console.session_no', { n: session.session_no }, 'Session {n}') }}
-                        <StatusBadge
-                            :tone="session.status === 'open' ? 'success' : session.status === 'failed_quorum' ? 'danger' : 'info'"
-                        >{{ session.status.replaceAll('_', ' ') }}</StatusBadge>
-                    </h2>
-                </template>
-                <p class="citation">
-                    {{ t('c_legislature_workspace.session_console.opened_line', { opened: fmt(session.opened_at), serving: session.serving_at_open }, 'opened {opened} · serving at open {serving} · stored as UTC') }}
-                </p>
-            </Card>
+            <FrameCard :title="t('c_legislature_workspace.session_console.session_no', { n: session.session_no }, 'Session {n}')">
+                <p><CivicChip :tone="session.status === 'open' ? 'ok' : session.status === 'failed_quorum' ? 'bad' : 'info'">{{ sessionWord(session.status) }}</CivicChip></p>
+                <p class="civ-note frame-card-foot">{{ t('c_civic_frame.ses_opened', { opened: fmt(session.opened_at), serving: session.serving_at_open }) }}</p>
+            </FrameCard>
 
             <!-- ================================ attendance & quorum ===== -->
-            <Card id="session-attendance" as="section" :title="t('c_legislature_workspace.session_console.attendance_title', 'Attendance & the quorum call')">
-                <div class="cluster" style="margin-block-end: var(--space-3)">
+            <FrameCard id="session-attendance" :title="t('c_legislature_workspace.session_console.attendance_title', 'Attendance & the quorum call')">
+                <div class="civ-actions ses-gap-end">
                     <Btn
                         v-if="can.attendance && !myAttendanceMarked"
                         variant="primary"
                         size="sm"
                         :disabled="marking"
                         @click="markPresent"
-                    >{{ t('c_legislature_workspace.session_console.i_am_present', 'I am present (F-LEG-002)') }}</Btn>
-                    <StatusBadge v-else-if="myAttendanceMarked" tone="success" icon="check">{{ t('c_legislature_workspace.session_console.attendance_registered', 'Your attendance is registered') }}</StatusBadge>
-                    <span class="citation">{{ t('c_legislature_workspace.session_console.attendance_note', 'attendance feeds the quorum call and the public record — never a vote denominator') }}</span>
+                    >{{ t('c_civic_frame.ses_present') }}</Btn>
+                    <CivicChip v-else-if="myAttendanceMarked" tone="ok" icon="check">{{ t('c_legislature_workspace.session_console.attendance_registered', 'Your attendance is registered') }}</CivicChip>
+                    <span class="civ-note">{{ t('c_civic_frame.ses_attendance_note') }}</span>
                 </div>
 
-                <div class="stack" style="gap: var(--space-1); margin-block-end: var(--space-3)">
-                    <div v-for="row in session.attendance" :key="row.member_id" class="roster-row">
-                        <span>
-                            <span class="mono">{{ row.seat_no }}</span> ·
-                            <strong style="color: var(--gov-fg)">{{ row.name }}</strong>
-                            <span v-if="bicameral" class="cc-small"> · {{ row.seat_kind === 'type_b' ? t('c_legislature_workspace.session_console.type_b_chip', 'type B') : t('c_legislature_workspace.session_console.type_a_chip', 'type A') }}</span>
+                <ul class="frame-list ses-gap-end" :aria-label="t('c_legislature_workspace.session_console.attendance_record', 'Attendance record')">
+                    <li v-for="row in session.attendance" :key="row.member_id" class="frame-row">
+                        <span class="civ-row-mark" aria-hidden="true">{{ row.seat_no }}</span>
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ row.name }}</span>
+                            <span v-if="bicameral" class="frame-row-s">{{ row.seat_kind === 'type_b' ? t('c_civic_frame.ch_panel_seat') : t('c_civic_frame.ch_district_seat') }}</span>
                         </span>
-                        <StatusBadge
-                            :tone="attendanceBadges[row.status]?.tone ?? 'neutral'"
-                            :icon="attendanceBadges[row.status]?.icon ?? undefined"
-                        >{{ attendanceBadges[row.status]?.text ?? row.status }}</StatusBadge>
-                    </div>
-                </div>
+                        <CivicChip :tone="attendanceBadges[row.status]?.tone ?? 'muted'" :icon="attendanceBadges[row.status]?.icon ?? undefined">{{ attendanceBadges[row.status]?.text ?? t('c_civic_frame.stage_unknown') }}</CivicChip>
+                    </li>
+                </ul>
 
                 <!-- The quorum meter(s): unicameral = one; bicameral = one
                      PER KIND — each kind meets its own peg quorum (q7). -->
@@ -406,85 +413,77 @@ function adjourn() {
                     >
                         {{ t('c_legislature_workspace.session_console.present_of', { present: presentCount, serving: session.serving_at_open }, '{present} of {serving} serving present') }}
                         <template #note>
-                            {{ t('c_legislature_workspace.session_console.peg_quorum_note', { req: session.quorum_required, serving: session.serving_at_open }, 'peg quorum {req} of {serving} — majorities compute against all serving members, never those present · Art. II §2') }}
+                            {{ t('c_civic_frame.ses_quorum_note', { req: session.quorum_required, serving: session.serving_at_open }) }}
                         </template>
                     </ThresholdMeter>
                 </template>
-                <div v-else class="grid-2">
+                <div v-else class="frame-grid">
                     <div
                         v-for="(req, kind) in session.quorum_required_by_kind"
                         :key="kind"
-                        class="card card--inset tally-kind"
+                        class="tally-kind"
                         :class="{ 'tally-kind--type-b': kind === 'type_b' }"
                     >
-                        <span class="eyebrow">{{ kind === 'type_a' ? t('c_legislature_workspace.session_console.kind_type_a', 'Type A · population-apportioned') : t('c_legislature_workspace.session_console.kind_type_b', 'Type B · one per constituent') }}</span>
+                        <span class="frame-row-t">{{ kind === 'type_a' ? t('c_civic_frame.ses_kind_a') : t('c_civic_frame.ses_kind_b') }}</span>
                         <ThresholdMeter
                             :value="kindPresent(kind)"
                             :max="session.serving_by_kind?.[kind] ?? 0"
                             :threshold="req"
-                            :label="t('c_legislature_workspace.session_console.quorum_kind_label', { kind }, 'Quorum of this kind — {kind}')"
+                            :label="kind === 'type_a' ? t('c_civic_frame.ses_kind_a') : t('c_civic_frame.ses_kind_b')"
                         >
                             {{ t('c_legislature_workspace.session_console.present_of', { present: kindPresent(kind), serving: session.serving_by_kind?.[kind] ?? 0 }, '{present} of {serving} serving present') }}
                             <template #note>
-                                {{ t('c_legislature_workspace.session_console.peg_quorum_kind_note', { req, serving: session.serving_by_kind?.[kind] ?? 0 }, 'peg quorum of this kind: {req} of {serving} serving · Art. V §3 · ledger #q7') }}
+                                {{ t('c_civic_frame.ses_quorum_note', { req, serving: session.serving_by_kind?.[kind] ?? 0 }) }}
                             </template>
                         </ThresholdMeter>
                     </div>
                 </div>
 
-                <div class="cluster" style="margin-block-start: var(--space-3)">
+                <div class="civ-actions frame-card-foot">
                     <Btn
                         v-if="can.publishQuorum"
                         variant="primary"
                         size="sm"
                         :disabled="publishing"
                         @click="publishQuorum"
-                    >{{ t('c_legislature_workspace.session_console.publish_quorum', 'Publish the quorum count (F-SPK-003)') }}</Btn>
-                    <StatusBadge v-if="session.quorum_met === true" tone="success" icon="check">{{ t('c_legislature_workspace.session_console.quorum_met', 'Quorum met — published') }}</StatusBadge>
-                    <StatusBadge v-else-if="session.quorum_met === false" tone="danger" icon="alert-triangle">{{ t('c_legislature_workspace.session_console.quorum_not_met', 'Quorum NOT met') }}</StatusBadge>
+                    >{{ t('c_civic_frame.ses_publish_quorum') }}</Btn>
+                    <CivicChip v-if="session.quorum_met === true" tone="ok" icon="check">{{ t('c_legislature_workspace.session_console.quorum_met', 'Quorum met — published') }}</CivicChip>
+                    <CivicChip v-else-if="session.quorum_met === false" tone="bad" icon="alert-triangle">{{ t('c_civic_frame.ses_quorum_not_met') }}</CivicChip>
                 </div>
 
                 <!-- WF-LEG-20 failure branch. -->
                 <template v-if="session.status === 'failed_quorum'">
-                    <Banner tone="warning" :title="t('c_legislature_workspace.session_console.quorum_failed_title', 'Quorum failed — WF-LEG-20.')" style="margin-block-start: var(--space-3)">
-                        {{ t('c_legislature_workspace.session_console.quorum_failed_body', 'Compel attendance, then re-publish the count when members arrive; or adjourn & reschedule inside the CLK-02 window. Repeated failure refers to the administrative office.') }}
-                        <span class="citation">{{ t('c_legislature_workspace.session_console.quorum_failed_note', 'Art. II §2 · the 90-day clock is still enforced — a failed-quorum session never resets it') }}</span>
-                    </Banner>
-                    <div class="cluster" style="margin-block-start: var(--space-2)">
-                        <Btn v-if="can.compel" variant="secondary" size="sm" :disabled="compelling" @click="compel">
-                            {{ t('c_legislature_workspace.session_console.issue_compulsion', 'Issue compulsion order (F-SPK-008)') }}
-                        </Btn>
+                    <Banner tone="warning" class="frame-card-foot" :title="t('c_civic_frame.ses_failed_title')">{{ t('c_civic_frame.ses_failed_body') }}</Banner>
+                    <div v-if="can.compel" class="civ-actions ses-gap">
+                        <Btn variant="secondary" size="sm" :disabled="compelling" @click="compel">{{ t('c_civic_frame.ses_compel') }}</Btn>
                     </div>
                 </template>
-            </Card>
+            </FrameCard>
 
             <!-- ============================================ agenda ====== -->
-            <Card id="session-agenda" as="section" :title="t('c_legislature_workspace.session_console.agenda_title', 'Agenda — constitutional order')">
-                <p class="citation">
-                    {{ t('c_legislature_workspace.session_console.agenda_note', 'slots 1–2 locked: outstanding emergency powers first, constitutional matters second — cannot be reordered or removed · Art. II §2; §7 · hardened') }}
-                </p>
+            <FrameCard id="session-agenda" :title="t('c_legislature_workspace.session_console.agenda_title', 'Agenda — constitutional order')">
+                <p class="civ-note">{{ t('c_civic_frame.ses_agenda_note') }}</p>
                 <AgendaStrip
                     :items="session.agenda"
                     :editable="can.setAgenda && session.status === 'open'"
                     @reorder="reorderAgenda"
                 />
-            </Card>
+            </FrameCard>
 
             <!-- =========================================== motions ====== -->
-            <Card id="session-motions" as="section" :title="t('c_legislature_workspace.session_console.motions_title', 'Motions')">
-                <div v-if="motions.length" class="stack" style="gap: var(--space-4); margin-block-end: var(--space-4)">
-                    <div v-for="motion in motions" :key="motion.id" class="card card--inset">
-                        <p style="margin-block-end: var(--space-1)">
-                            <strong style="color: var(--gov-fg)">{{ motion.text }}</strong>
-                            <StatusBadge
-                                :tone="motion.status === 'adopted' ? 'success' : motion.status === 'failed' ? 'danger' : 'info'"
-                                style="margin-inline-start: var(--space-2)"
-                            >{{ motion.status }}</StatusBadge>
-                        </p>
-                        <p class="citation">
-                            {{ motion.kind.replaceAll('_', ' ') }} · {{ t('c_legislature_workspace.session_console.moved_by', { name: motion.moved_by }, 'moved by {name}') }}
-                            <template v-if="motion.bill_id"> · <a :href="`/bills/${motion.bill_id}`">{{ t('c_legislature_workspace.session_console.bill_link', 'bill →') }}</a></template>
-                        </p>
+            <FrameCard id="session-motions" :title="t('c_legislature_workspace.session_console.motions_title', 'Motions')">
+                <ul v-if="motions.length" class="frame-list ses-motions">
+                    <li v-for="motion in motions" :key="motion.id" class="ses-motion">
+                        <div class="frame-row">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ motion.text }}</span>
+                                <span class="frame-row-s">
+                                    {{ motionKind(motion.kind) }} · {{ t('c_legislature_workspace.session_console.moved_by', { name: motion.moved_by }, 'moved by {name}') }}
+                                    <template v-if="motion.bill_id"> · <Link :href="`/bills/${motion.bill_id}`">{{ t('c_civic_frame.ses_the_bill') }}</Link></template>
+                                </span>
+                            </span>
+                            <CivicChip :tone="motion.status === 'adopted' ? 'ok' : motion.status === 'failed' ? 'bad' : 'info'">{{ motionWord(motion.status) }}</CivicChip>
+                        </div>
 
                         <template v-if="motion.vote">
                             <VoteTally
@@ -505,28 +504,27 @@ function adjourn() {
                             <!-- F-SPK-004 — the only Speaker vote, tie-state only. -->
                             <div
                                 v-if="motion.vote.outcome === 'tied' && can.isSpeaker"
-                                class="cluster"
-                                style="margin-block-start: var(--space-2)"
+                                class="civ-actions ses-gap"
                             >
-                                <label class="field-label" for="tiebreak-value" style="margin-block-end: 0">{{ t('c_legislature_workspace.session_console.tiebreak_label', 'Tie-breaking vote') }}</label>
-                                <select id="tiebreak-value" v-model="tiebreakValue" class="select" style="inline-size: auto">
+                                <label class="field-label ses-inline-label" for="tiebreak-value">{{ t('c_legislature_workspace.session_console.tiebreak_label', 'Tie-breaking vote') }}</label>
+                                <select id="tiebreak-value" v-model="tiebreakValue" class="select ses-auto">
                                     <option value="yes">{{ t('c_legislature_workspace.session_console.opt_yes', 'yes') }}</option>
                                     <option value="no">{{ t('c_legislature_workspace.session_console.opt_no', 'no') }}</option>
                                 </select>
                                 <Btn variant="primary" size="sm" :disabled="breaking === motion.vote.vote_id" @click="breakTie(motion.vote.vote_id)">
-                                    {{ t('c_legislature_workspace.session_console.break_tie', 'Break the tie (F-SPK-004)') }}
+                                    {{ t('c_civic_frame.ses_break_tie') }}
                                 </Btn>
                             </div>
-                            <details v-if="motion.casts?.length" style="margin-block-start: var(--space-2)">
-                                <summary class="citation" style="cursor: pointer">{{ t('c_legislature_workspace.session_console.published_casts', { n: motion.casts.length }, 'Published casts ({n})') }}</summary>
-                                <VoteCastList :casts="motion.casts" :group-by-kind="bicameral" />
+                            <details v-if="motion.casts?.length" class="about-surface ses-gap">
+                                <summary>{{ t('c_legislature_workspace.session_console.published_casts', { n: motion.casts.length }, 'Published casts ({n})') }}</summary>
+                                <div class="civ-scroll"><VoteCastList :casts="motion.casts" :group-by-kind="bicameral" /></div>
                             </details>
                             <!-- Lane civic-endorse (W-0700): public endorsements of this vote. They change no count. -->
                             <CivicEndorsements kind="chamber_vote" :subject-id="motion.vote.vote_id" collapsed />
                         </template>
-                    </div>
-                </div>
-                <p v-else class="gloss">{{ t('c_legislature_workspace.session_console.no_motions', 'No motions this session.') }}</p>
+                    </li>
+                </ul>
+                <EmptyState v-else icon="file-text" :title="t('c_legislature_workspace.session_console.no_motions', 'No motions this session.')" />
 
                 <FormCard
                     v-if="can.submitMotion && formMeta('F-LEG-007')"
@@ -563,14 +561,12 @@ function adjourn() {
                         </template>
                     </Field>
                 </FormCard>
-                <p v-else-if="can.isSpeaker" class="gloss">
-                    {{ t('c_legislature_workspace.session_console.speaker_presides', 'The Speaker presides and does not move or vote on business — only the tie-breaking vote (F-SPK-004) · Art. II §3.') }}
-                </p>
-            </Card>
+                <p v-else-if="can.isSpeaker" class="civ-note frame-card-foot">{{ t('c_civic_frame.ses_speaker_presides') }}</p>
+            </FrameCard>
 
             <!-- =========================== statements + adjournment ===== -->
-            <div id="session-minutes" class="grid-2">
-                <Card as="section" :title="t('c_legislature_workspace.session_console.statements_title', 'Statements — into the public record')">
+            <div id="session-minutes" class="frame-grid">
+                <FrameCard :title="t('c_legislature_workspace.session_console.statements_title', 'Statements — into the public record')">
                     <FormCard
                         v-if="can.statement && formMeta('F-LEG-006')"
                         :form="formMeta('F-LEG-006')"
@@ -581,7 +577,7 @@ function adjourn() {
                     >
                         <Field
                             :label="t('c_legislature_workspace.session_console.statement_label', 'Statement')"
-                            :hint="t('c_legislature_workspace.session_console.statement_hint', 'Entered verbatim into the immutable public record · WF-SYS-03.')"
+                            :hint="t('c_civic_frame.ses_statement_hint')"
                             :error="statementForm.errors.body ?? statementForm.errors.constitution"
                         >
                             <template #control="{ id, invalid, describedBy }">
@@ -596,10 +592,10 @@ function adjourn() {
                             </template>
                         </Field>
                     </FormCard>
-                    <p v-else class="gloss">{{ text('statement_empty') }}</p>
-                </Card>
+                    <p v-else class="civ-note">{{ text('statement_empty') }}</p>
+                </FrameCard>
 
-                <Card as="section" :title="t('c_legislature_workspace.session_console.adjourn_title', 'Adjourn & seal the minutes')">
+                <FrameCard :title="t('c_legislature_workspace.session_console.adjourn_title', 'Adjourn & seal the minutes')">
                     <FormCard
                         v-if="can.adjourn && formMeta('F-SPK-009')"
                         :form="formMeta('F-SPK-009')"
@@ -633,47 +629,33 @@ function adjourn() {
                             </template>
                         </Field>
                     </FormCard>
-                    <p v-else class="gloss">{{ t('c_legislature_workspace.session_console.adjourn_gloss', 'Adjournment is the Speaker\'s (or admin staff\'s) filing — F-SPK-009.') }}</p>
-                </Card>
+                    <p v-else class="civ-note">{{ t('c_civic_frame.ses_adjourn_by') }}</p>
+                </FrameCard>
             </div>
         </template>
 
         <!-- ============================== last adjourned session ======== -->
-        <Card v-else-if="session && !live" as="section">
-            <template #title>
-                <h2>
-                    {{ t('c_legislature_workspace.session_console.record_no', { n: session.session_no }, 'Session {n} — record') }}
-                    <StatusBadge :tone="session.status === 'adjourned' ? 'neutral' : 'danger'">{{ session.status.replaceAll('_', ' ') }}</StatusBadge>
-                </h2>
-            </template>
-            <p class="cc-small">
+        <FrameCard v-else-if="session && !live" :title="t('c_legislature_workspace.session_console.record_no', { n: session.session_no }, 'Session {n} — record')">
+            <p><CivicChip :tone="session.status === 'adjourned' ? 'muted' : 'bad'">{{ sessionWord(session.status) }}</CivicChip></p>
+            <p class="frame-card-foot">
                 {{ t('c_legislature_workspace.session_console.record_summary', { opened: fmt(session.opened_at), adjourned: fmt(session.adjourned_at), quorum: session.quorum_met ? t('c_legislature_workspace.session_console.q_met', 'met') : t('c_legislature_workspace.session_console.q_not_met', 'not met'), present: session.present, serving: session.serving_at_open, required: session.quorum_required }, 'Opened {opened} · adjourned {adjourned} · quorum {quorum} ({present} of {serving} serving present; required {required}).') }}
             </p>
-            <p v-if="session.minutes_record_href" class="citation">
-                {{ t('c_legislature_workspace.session_console.minutes_sealed', 'minutes sealed ·') }} <a :href="session.minutes_record_href">{{ t('c_legislature_workspace.session_console.audit_chain_entry', 'audit-chain entry →') }}</a>
+            <p v-if="session.minutes_record_href" class="civ-actions">
+                <a :href="session.minutes_record_href" class="btn btn--ghost btn--sm">{{ t('c_civic_frame.ses_minutes_sealed') }}</a>
             </p>
-            <DataTable
-                :columns="[
-                    { key: 'name', label: t('c_legislature_workspace.session_console.col_member', 'Member') },
-                    { key: 'status', label: t('c_legislature_workspace.session_console.col_attendance', 'Attendance') },
-                ]"
-                :rows="session.attendance"
-                row-key="member_id"
-                :caption="t('c_legislature_workspace.session_console.attendance_record', 'Attendance record')"
-            >
-                <template #cell-status="{ row }">
-                    <StatusBadge
-                        :tone="attendanceBadges[row.status]?.tone ?? 'neutral'"
-                    >{{ attendanceBadges[row.status]?.text ?? row.status }}</StatusBadge>
-                </template>
-            </DataTable>
-            <h3 style="margin-block-start: var(--space-4)">{{ text('agenda') }}</h3>
+            <ul class="frame-list frame-card-foot" :aria-label="t('c_legislature_workspace.session_console.attendance_record', 'Attendance record')">
+                <li v-for="row in session.attendance" :key="row.member_id" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ row.name }}</span></span>
+                    <CivicChip :tone="attendanceBadges[row.status]?.tone ?? 'muted'" :icon="attendanceBadges[row.status]?.icon ?? undefined">{{ attendanceBadges[row.status]?.text ?? t('c_civic_frame.stage_unknown') }}</CivicChip>
+                </li>
+            </ul>
+            <h3 class="civ-section-title frame-card-foot">{{ text('agenda') }}</h3>
             <AgendaStrip :items="session.agenda" :editable="false" />
-            <h3 style="margin-block-start: var(--space-4)">{{ text('motions') }}</h3>
-            <p v-if="!motions.length" class="gloss">{{ t('c_legislature_workspace.session_console.no_motions', 'No motions this session.') }}</p>
+            <h3 class="civ-section-title frame-card-foot">{{ text('motions') }}</h3>
+            <p v-if="!motions.length" class="civ-note">{{ t('c_legislature_workspace.session_console.no_motions', 'No motions this session.') }}</p>
             <details v-for="motion in motions" :key="motion.id" class="session-record-motion">
-                <summary>{{ motion.text }} · {{ motion.status }}</summary>
-                <p class="citation">{{ motion.moved_by }} <a v-if="motion.bill_id" :href="`/bills/${motion.bill_id}`"> · {{ $t('c_legislature_workspace.bills') }}</a></p>
+                <summary>{{ motion.text }} · {{ motionWord(motion.status) }}</summary>
+                <p class="civ-note">{{ motion.moved_by }} <Link v-if="motion.bill_id" :href="`/bills/${motion.bill_id}`"> · {{ t('c_civic_frame.ses_the_bill') }}</Link></p>
                 <VoteTally
                     v-if="motion.vote"
                     :mode="motion.vote.mode"
@@ -690,21 +672,23 @@ function adjourn() {
                 />
                 <VoteCastList v-if="motion.casts?.length" :casts="motion.casts" :group-by-kind="bicameral" />
             </details>
-        </Card>
-
-        <template #about>
-            <p>
-                {{ t('c_legislature_workspace.session_console.about', 'The session machine: scheduled → open → adjourned, with the failed-quorum branch (WF-LEG-20). Quorum counts precede everything; it is the call itself, not an agenda item.') }}
-            </p>
-        </template>
-    </PageScaffold>
+        </FrameCard>
+    </CivicPage>
 </template>
 
 <style scoped>
+.ses-gap { margin-block-start: var(--space-2); }
+.ses-gap-end { margin-block-end: var(--space-3); }
+.ses-round { margin-block-end: var(--space-2); }
+.ses-round p { margin: var(--space-1) 0 0; }
+.ses-motions { display: grid; gap: var(--space-4); }
+.ses-motion { list-style: none; }
+.ses-inline-label { margin-block-end: 0; }
+.ses-auto { inline-size: auto; }
 [id^="session-"] { scroll-margin-block-start: 8rem; }
 /* Lane minutes-rooms (W-0692): the draft minutes in the adjourn form. */
 .mnr-draft { display: grid; gap: var(--space-2); margin-block-end: var(--space-3); }
-.mnr-draft-text { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 24rem; overflow: auto; padding: var(--space-2); border: 1px solid var(--gov-border); border-radius: .4rem; }
+.mnr-draft-text { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 24rem; overflow: auto; padding: var(--space-2); border: 1px solid var(--gov-border); border-radius: var(--radius-md); }
 .session-record-motion { margin-block: var(--space-3); }
-.session-record-motion summary { cursor: pointer; padding-block: .6rem; }
+.session-record-motion summary { cursor: pointer; padding-block: var(--space-2); min-block-size: var(--frame-target, 2.75rem); }
 </style>

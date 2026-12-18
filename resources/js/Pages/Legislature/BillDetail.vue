@@ -20,14 +20,14 @@ import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import ThisItemInFront from '@/Components/Assistant/ThisItemInFront.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import CivicPage from '@/Components/Community/CivicPage.vue';
+import CivicSteps from '@/Components/Community/CivicSteps.vue';
+import CivicChip from '@/Components/Community/CivicChip.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Card from '@/Components/Ui/Card.vue';
-import DataTable from '@/Components/Ui/DataTable.vue';
-import FormChip from '@/Components/Ui/FormChip.vue';
 import LawDiff from '@/Components/Ui/LawDiff.vue';
-import LifecycleTracker from '@/Components/Ui/LifecycleTracker.vue';
 import BillWorkspaceNav from '@/Components/Legislature/BillWorkspaceNav.vue';
 import ConstituentConsentPanel from '@/Components/Legislature/ConstituentConsentPanel.vue';
 import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
@@ -71,6 +71,30 @@ const lifecycle = computed(() =>
         : [...HAPPY_PATH.slice(0, 5), props.bill.status],
 );
 
+/* A bill's state in words, and its path as the step line. A side end (tabled, failed,
+   withdrawn) shows as the stopped last step. */
+const BILL = {
+    introduced: () => t('c_civic_frame.bill_introduced'),
+    referred: () => t('c_civic_frame.bill_referred'),
+    in_committee: () => t('c_civic_frame.bill_in_committee'),
+    reported: () => t('c_civic_frame.bill_reported'),
+    on_floor: () => t('c_civic_frame.bill_on_floor'),
+    passed: () => t('c_civic_frame.bill_passed'),
+    enacted: () => t('c_civic_frame.bill_enacted'),
+    tabled: () => t('c_civic_frame.bill_tabled'),
+    failed: () => t('c_civic_frame.bill_failed'),
+    withdrawn: () => t('c_civic_frame.bill_withdrawn'),
+};
+const billWord = (s) => (Object.prototype.hasOwnProperty.call(BILL, s) ? BILL[s]() : t('c_civic_frame.stage_unknown'));
+const billSteps = computed(() => lifecycle.value.map((key) => ({ key, label: billWord(key) })));
+const billStopped = computed(() => ['tabled', 'failed', 'withdrawn'].includes(props.bill.status));
+const CHANGE = {
+    introduction: () => t('c_civic_frame.bill_v_intro'),
+    committee_amendment: () => t('c_civic_frame.bill_v_committee'),
+    floor_amendment: () => t('c_civic_frame.bill_v_floor'),
+};
+const changeWord = (k) => (Object.prototype.hasOwnProperty.call(CHANGE, k) ? CHANGE[k]() : k);
+
 function fmt(iso) {
     return iso ? localeFmt.dateTime(new Date(iso)) : '—';
 }
@@ -106,57 +130,47 @@ function chairReferToFloor() {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="bill.title">
+    <CivicPage :surface="surface" :title="bill.title">
+        <template #intro>{{ t('c_civic_frame.bill_intro', { place: legislature.name }) }}</template>
+        <template #about>
+            <p>{{ t('c_civic_frame.bill_about') }}</p>
+        </template>
+
         <BillWorkspaceNav :workspace="workspace" active="record" />
 
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
-        <Banner v-if="constitutionError" tone="emergency" :title="t('c_bill.bill_detail.rejected_title', 'Rejected by the Constitutional Engine.')">
-            {{ constitutionError }}
-        </Banner>
+        <Banner v-if="constitutionError" tone="emergency" :title="t('c_civic_frame.refused_title')">{{ constitutionError }}</Banner>
 
-        <!-- ======================================== scale & scope ======= -->
-        <Card as="section" :title="t('c_bill.bill_detail.scale_scope_title', 'Scale & scope — declared at introduction')">
-            <div class="grid-2">
-                <div>
-                    <span class="eyebrow">{{ t('c_bill.bill_detail.scale_eyebrow', 'Scale — jurisdictions bound') }}</span>
-                    <p style="margin-block-start: var(--space-1)">
-                        <template v-if="bill.scale.length">
-                            <span v-for="entry in bill.scale" :key="entry.id" class="tag-chip" style="margin-inline-end: var(--space-1)">
-                                {{ entry.name }}
-                            </span>
-                        </template>
-                        <span v-else class="gloss">{{ t('c_bill.bill_detail.own_jurisdiction', 'own jurisdiction') }}</span>
-                    </p>
-                </div>
-                <div>
-                    <span class="eyebrow">{{ t('c_bill.bill_detail.scope_eyebrow', 'Scope — judiciary') }}</span>
-                    <p style="margin-block-start: var(--space-1)">{{ bill.scope.label }}</p>
-                </div>
-            </div>
-            <p class="citation" style="margin-block-start: var(--space-2)">
-                {{ t('c_bill.bill_detail.scale_scope_note', 'fixed at introduction — no edit affordance exists anywhere · F-LEG-003 · Art. V §4') }}
-            </p>
-        </Card>
+        <!-- ======================================== where it stands ====== -->
+        <FrameCard :title="t('c_civic_frame.el_where')">
+            <CivicSteps :steps="billSteps" :current="bill.status" :finished="bill.status === 'enacted'" :stopped="billStopped" :label="t('c_civic_frame.bill_steps_label')" />
+            <p v-if="bill.status === 'failed'" class="frame-card-foot"><CivicChip tone="bad" icon="x">{{ t('c_civic_frame.bill_failed_note') }}</CivicChip></p>
+            <dl class="civ-facts frame-card-foot">
+                <dt>{{ t('c_bill.bill_detail.scale_eyebrow', 'Scale — jurisdictions bound') }}</dt>
+                <dd>
+                    <span v-if="bill.scale.length" class="bd-tags"><span v-for="entry in bill.scale" :key="entry.id" class="frame-chip frame-chip--muted">{{ entry.name }}</span></span>
+                    <template v-else>{{ t('c_bill.bill_detail.own_jurisdiction', 'own jurisdiction') }}</template>
+                </dd>
+                <dt>{{ t('c_bill.bill_detail.scope_eyebrow', 'Scope — judiciary') }}</dt>
+                <dd>{{ bill.scope.label }}</dd>
+            </dl>
+            <p class="civ-note">{{ t('c_civic_frame.bill_fixed') }}</p>
+        </FrameCard>
 
         <!-- ============================================ law text ======== -->
-        <Card id="bill-text" class="bill-record-section" as="section" :title="t('c_bill.law_text', { version: bill.current_version_no })">
-            <pre v-if="lawText" class="mono bill-law-text" data-no-i18n>{{ lawText }}</pre>
-            <p v-else class="gloss">{{ text('no_text') }}</p>
-        </Card>
+        <FrameCard id="bill-text" class="bill-record-section" :title="t('c_bill.law_text', { version: bill.current_version_no })">
+            <div v-if="lawText" class="civ-scroll"><pre class="mono bill-law-text" data-no-i18n>{{ lawText }}</pre></div>
+            <p v-else class="civ-note">{{ text('no_text') }}</p>
+        </FrameCard>
 
         <!-- ============================== committee + floor stages ====== -->
-        <div id="bill-votes" class="grid-2 bill-record-section">
-            <Card as="section">
-                <template #title>
-                    <h2>{{ t('c_bill.bill_detail.committee_stage', 'Committee stage') }} <FormChip form-id="F-LEG-005" /></h2>
-                </template>
-                <p v-if="bill.committee" class="citation" style="margin-block-end: var(--space-2)">
-                    {{ bill.committee.name }} ·
-                    <Link :href="bill.committee.href">{{ t('c_bill.bill_detail.committee_detail_link', 'committee detail →') }}</Link>
-                    {{ t('c_bill.bill_detail.committee_majority', '· majority of ALL committee members, not those present · Art. II §4') }}
-                    <template v-if="bicameral"> {{ t('c_bill.bill_detail.committee_per_kind', '· per-kind committee majorities (q7 binds at committee too)') }}</template>
+        <div id="bill-votes" class="frame-grid bill-record-section">
+            <FrameCard :title="t('c_bill.bill_detail.committee_stage', 'Committee stage')">
+                <p v-if="bill.committee" class="civ-note">
+                    <Link :href="bill.committee.href">{{ bill.committee.name }}</Link> ·
+                    {{ t('c_civic_frame.bill_committee_rule') }}
+                    <template v-if="bicameral"> {{ t('c_civic_frame.bill_both_kinds') }}</template>
                 </p>
-
                 <template v-if="committeeVote">
                     <VoteTally
                         :mode="committeeVote.tally.mode"
@@ -173,26 +187,19 @@ function chairReferToFloor() {
                         :casting="castingStage === 'committee'"
                         @cast="(payload) => castOn('committee', committeeVote, payload)"
                     />
-                    <details v-if="committeeVote.casts?.length" style="margin-block-start: var(--space-2)">
-                        <summary class="citation" style="cursor: pointer">{{ t('c_bill.bill_detail.published_casts', { n: committeeVote.casts.length }, 'Published casts ({n})') }}</summary>
-                        <VoteCastList :casts="committeeVote.casts" :group-by-kind="bicameral" />
+                    <details v-if="committeeVote.casts?.length" class="about-surface frame-card-foot">
+                        <summary>{{ t('c_bill.bill_detail.published_casts', { n: committeeVote.casts.length }, 'Published casts ({n})') }}</summary>
+                        <div class="civ-scroll"><VoteCastList :casts="committeeVote.casts" :group-by-kind="bicameral" /></div>
                     </details>
-                    <div v-if="can.referToFloor" class="cluster" style="margin-block-start: var(--space-3)">
-                        <Btn variant="primary" size="sm" :disabled="referringToFloor" @click="chairReferToFloor">
-                            {{ t('c_bill.bill_detail.refer_floor', 'Refer to the floor (F-CHR-003)') }}
-                        </Btn>
-                        <span class="citation">{{ t('c_bill.bill_detail.refer_enabled_note', 'enabled only after the committee vote passes — the engine independently rejects premature referral') }}</span>
+                    <div v-if="can.referToFloor" class="civ-actions frame-card-foot">
+                        <Btn variant="primary" size="sm" :disabled="referringToFloor" @click="chairReferToFloor">{{ t('c_civic_frame.bill_to_floor') }}</Btn>
+                        <span class="civ-note">{{ t('c_civic_frame.bill_to_floor_note') }}</span>
                     </div>
                 </template>
-                <p v-else class="gloss">
-                    {{ t('c_bill.bill_detail.no_committee_vote', 'No committee vote — direct-to-floor bills skip this stage by adopted motion.') }}
-                </p>
-            </Card>
+                <p v-else class="civ-note">{{ t('c_bill.bill_detail.no_committee_vote', 'No committee vote — direct-to-floor bills skip this stage by adopted motion.') }}</p>
+            </FrameCard>
 
-            <Card as="section">
-                <template #title>
-                    <h2>{{ t('c_bill.bill_detail.floor_vote', 'Floor vote') }} <FormChip form-id="F-LEG-004" /></h2>
-                </template>
+            <FrameCard :title="t('c_bill.bill_detail.floor_vote', 'Floor vote')">
                 <template v-if="floorVote">
                     <VoteTally
                         :mode="floorVote.tally.mode"
@@ -209,22 +216,21 @@ function chairReferToFloor() {
                         :casting="castingStage === 'floor'"
                         @cast="(payload) => castOn('floor', floorVote, payload)"
                     />
-                    <details v-if="floorVote.casts?.length" style="margin-block-start: var(--space-2)">
-                        <summary class="citation" style="cursor: pointer">{{ t('c_bill.bill_detail.published_casts', { n: floorVote.casts.length }, 'Published casts ({n})') }}</summary>
-                        <VoteCastList :casts="floorVote.casts" :group-by-kind="bicameral" />
+                    <details v-if="floorVote.casts?.length" class="about-surface frame-card-foot">
+                        <summary>{{ t('c_bill.bill_detail.published_casts', { n: floorVote.casts.length }, 'Published casts ({n})') }}</summary>
+                        <div class="civ-scroll"><VoteCastList :casts="floorVote.casts" :group-by-kind="bicameral" /></div>
                     </details>
                 </template>
 
                 <template v-else-if="can.refer">
-                    <p class="cc-small">
-                        {{ t('c_bill.bill_detail.move_by_motion', 'Move the bill by motion (F-LEG-007) —') }}
-                        {{ openSession ? t('c_bill.bill_detail.session_open', { n: openSession.session_no }, 'session {n} is open') : t('c_bill.bill_detail.requires_session', 'requires an open session (F-SPK-001)') }}.
+                    <p class="civ-note">
+                        {{ openSession ? t('c_civic_frame.bill_move_open', { n: openSession.session_no }) : t('c_civic_frame.bill_move_closed') }}
                     </p>
-                    <form novalidate @submit.prevent="refer">
+                    <form novalidate class="civ-form frame-card-foot" @submit.prevent="refer">
                         <div class="field">
                             <label class="field-label" for="refer-mode">{{ t('c_bill.bill_detail.path_label', 'Path') }}</label>
                             <select id="refer-mode" v-model="referForm.mode" class="select">
-                                <option value="floor">{{ t('c_bill.bill_detail.opt_direct_floor', 'direct to floor (the exit-criterion path)') }}</option>
+                                <option value="floor">{{ t('c_civic_frame.bill_path_floor') }}</option>
                                 <option value="committee" :disabled="!committees.length">{{ t('c_bill.bill_detail.opt_refer_committee', 'refer to committee') }}</option>
                             </select>
                         </div>
@@ -232,106 +238,83 @@ function chairReferToFloor() {
                             <label class="field-label" for="refer-committee">{{ t('c_bill.bill_detail.committee_label', 'Committee') }}</label>
                             <select id="refer-committee" v-model="referForm.committee_id" class="select">
                                 <option value="">{{ t('c_bill.bill_detail.opt_pick', '— pick —') }}</option>
-                                <option v-for="committee in committees" :key="committee.id" :value="committee.id">
-                                    {{ committee.name }}
-                                </option>
+                                <option v-for="committee in committees" :key="committee.id" :value="committee.id">{{ committee.name }}</option>
                             </select>
                         </div>
                         <p v-if="referForm.errors.constitution" class="field-error">{{ referForm.errors.constitution }}</p>
-                        <div class="cluster">
-                            <Btn type="submit" variant="primary" size="sm" :disabled="referForm.processing">
-                                {{ t('c_bill.bill_detail.move_it', 'Move it (F-LEG-007)') }}
-                            </Btn>
+                        <div class="civ-actions">
+                            <Btn type="submit" variant="primary" size="sm" :disabled="referForm.processing">{{ t('c_civic_frame.bill_move') }}</Btn>
                         </div>
                     </form>
                 </template>
-                <p v-else class="gloss">{{ t('c_bill.bill_detail.floor_opens', 'The floor vote opens when an adopted motion (or the committee chair) moves the bill.') }}</p>
-            </Card>
+                <EmptyState v-else icon="vote" :title="t('c_civic_frame.bill_no_floor')" :body="t('c_bill.bill_detail.floor_opens', 'The floor vote opens when an adopted motion (or the committee chair) moves the bill.')" />
+            </FrameCard>
         </div>
 
         <!-- ================================ constituent consents ======== -->
-        <!-- FE-D1: the inline card became the shared dual-supermajority
-             component (PHASE_D_DESIGN_frontend.md §A.1) — the floor tally
-             pairs with the multi_jurisdiction_votes process; both
-             `required` numbers stay engine snapshots. -->
-        <Card v-if="constituentProcess" as="section" :title="t('c_bill.bill_detail.constituent_title', 'Constituent jurisdictions — dual supermajority')">
+        <FrameCard v-if="constituentProcess" :title="t('c_bill.bill_detail.constituent_title', 'Constituent jurisdictions — dual supermajority')">
             <ConstituentConsentPanel
                 :legislature-vote="floorVote?.tally ?? null"
                 :legislature-label="legislature.name"
                 :process="constituentProcess"
                 basis="Art. V §6"
             />
-        </Card>
+        </FrameCard>
 
-        <Card id="bill-history" class="bill-record-section" as="section" :title="text('history_title')">
-            <LifecycleTracker :stages="lifecycle" :current="bill.status" />
-            <DataTable
-                v-if="versions.length"
-                style="margin-block-start: var(--space-3)"
-                :columns="[
-                    { key: 'version_no', label: text('version'), mono: true, align: 'right' },
-                    { key: 'change_kind', label: text('change') },
-                    { key: 'changed_by', label: text('changed_by') },
-                    { key: 'created_at', label: text('date') },
-                ]"
-                :rows="versions"
-                row-key="version_no"
-                :caption="text('version_caption')"
-            >
-                <template #cell-created_at="{ row }">{{ fmt(row.created_at) }}</template>
-            </DataTable>
-            <p v-else class="gloss">{{ text('no_versions') }}</p>
+        <!-- ============================================ history ========= -->
+        <FrameCard id="bill-history" class="bill-record-section" :title="text('history_title')">
+            <ul v-if="versions.length" class="frame-list" :aria-label="text('version_caption')">
+                <li v-for="row in versions" :key="row.version_no" class="frame-row">
+                    <span class="civ-row-mark" aria-hidden="true">{{ row.version_no }}</span>
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t('c_civic_frame.bill_version', { n: row.version_no }) }} · {{ changeWord(row.change_kind) }}</span>
+                        <span class="frame-row-s">{{ row.changed_by }} · {{ fmt(row.created_at) }}</span>
+                    </span>
+                </li>
+            </ul>
+            <p v-else class="civ-note">{{ text('no_versions') }}</p>
             <template v-if="diff">
-                <h3 style="margin-block-start: var(--space-4)">{{ t('c_bill.changes', { from: diff.from_version, to: diff.to_version }) }}</h3>
-                <LawDiff :segments="diff.segments" :label="t('c_bill.changes', { from: diff.from_version, to: diff.to_version })" />
+                <h3 class="civ-section-title frame-card-foot">{{ t('c_bill.changes', { from: diff.from_version, to: diff.to_version }) }}</h3>
+                <div class="civ-scroll"><LawDiff :segments="diff.segments" :label="t('c_bill.changes', { from: diff.from_version, to: diff.to_version })" /></div>
             </template>
-        </Card>
+        </FrameCard>
 
-        <!-- ===================================== enactment / failure ==== -->
-        <Card v-if="enactment" as="section" :title="t('c_bill.bill_detail.enacted_title', 'Enacted')">
+        <!-- ===================================== enactment ============== -->
+        <FrameCard v-if="enactment" :title="t('c_bill.bill_detail.enacted_title', 'Enacted')">
             <p>
-                <strong style="color: var(--gov-fg)" data-no-i18n>{{ enactment.law.act_number }}</strong>
-                {{ t('c_bill.bill_detail.effective', { date: fmt(enactment.effective_at) }, '— effective {date}.') }}
-                <Link :href="enactment.law.href">{{ t('c_bill.bill_detail.public_record_link', 'public record →') }}</Link>
+                <CivicChip tone="ok" icon="check"><span data-no-i18n>{{ enactment.law.act_number }}</span></CivicChip>
+                {{ t('c_civic_frame.bill_effective', { date: fmt(enactment.effective_at) }) }}
             </p>
-            <p class="citation">
-                {{ t('c_bill.bill_detail.versioned_note', 'versioned · published (WF-SYS-03) · open to Art. IV §5 challenge (Phase E) ·') }}
-                <a :href="enactment.record_href">{{ t('c_bill.bill_detail.sealed_link', 'sealed into the audit chain →') }}</a>
-            </p>
-            <Card v-if="enactment.setting_change" inset style="margin-block-start: var(--space-2)">
+            <div class="civ-actions frame-card-foot">
+                <Link :href="enactment.law.href" class="btn btn--secondary btn--sm">{{ t('c_civic_frame.bill_law') }}</Link>
+                <a :href="enactment.record_href" class="btn btn--ghost btn--sm">{{ t('c_civic_frame.bill_sealed') }}</a>
+            </div>
+            <p class="civ-note frame-card-foot">{{ t('c_civic_frame.bill_challenge') }}</p>
+            <div v-if="enactment.setting_change" class="frame-card-foot">
+                <h3 class="civ-section-title">{{ t('c_civic_frame.bill_setting_changed') }}</h3>
                 <p data-no-i18n>
                     <span class="mono">{{ enactment.setting_change.key }}</span>
                     {{ enactment.setting_change.old }} → <strong>{{ enactment.setting_change.new }}</strong>
                 </p>
-                <p class="citation">
-                    {{ t('c_bill.bill_detail.clocks_rederived', 'dependent clocks re-derived after commit ·') }}
-                    <Link :href="`/system/term-sync?legislature=${legislature.id}`">{{ t('c_term_sync.title') }}</Link> ·
-                    <Link :href="`/legislatures/${legislature.id}/settings`">{{ t('c_bill.bill_detail.settings_register_link', 'settings register →') }}</Link>
-                </p>
-            </Card>
-        </Card>
-
-        <Banner v-if="bill.status === 'failed'" tone="warning" :title="t('c_bill.bill_detail.failed_title', 'The bill failed.')">
-            {{ t('c_bill.bill_detail.failed_body', 'Archived with every member\'s public cast and explanation — the record above is permanent.') }} <span class="citation" data-no-i18n>Art. II §2</span>
-        </Banner>
-
-        <template #about>
-            <p>
-                {{ t('c_bill.bill_detail.about_lead', 'Entity state machine: Bill —') }} {{ machine.join(' → ') }}{{ t('c_bill.bill_detail.about_rest', '. In a bicameral chamber the committee and floor cards each render the dual per-kind tally natively — a failure in either kind, at either stage, fails the act (Art. V §3 · ledger #q7).') }}
-            </p>
-        </template>
+                <div class="civ-actions">
+                    <Link :href="`/system/term-sync?legislature=${legislature.id}`" class="btn btn--ghost btn--sm">{{ t('c_term_sync.title') }}</Link>
+                    <Link :href="`/legislatures/${legislature.id}/settings`" class="btn btn--ghost btn--sm">{{ t('c_civic_frame.bill_settings') }}</Link>
+                </div>
+            </div>
+        </FrameCard>
 
         <!-- Lane civic-endorse (W-0700): public endorsements of this bill, and of the law it became. -->
-        <Card as="section">
+        <section class="frame-card">
             <CivicEndorsements kind="bill" :subject-id="bill.id" />
-        </Card>
+        </section>
 
         <!-- W-0598: the item in front, so the assistant knows what "this" means on this page. It shows nothing. -->
         <ThisItemInFront item-kind="bill" :item-id="bill.id" :item-title="bill.title" />
-    </PageScaffold>
+    </CivicPage>
 </template>
 
 <style scoped>
 .bill-record-section { scroll-margin-block-start: 8rem; }
 .bill-law-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font-size: var(--text-sm); }
+.bd-tags { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
 </style>
