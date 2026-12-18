@@ -32,7 +32,7 @@ return [
     // A typed question on a satellite with no model of its own goes to the person's main node.
     // The satellite waits this many seconds for the answer. Then it answers by itself. It does not try again.
     'typed' => [
-        'timeout_s' => (int) env('SATELLITE_TYPED_TIMEOUT_S', 30),
+        'timeout_s' => (int) env('SATELLITE_TYPED_TIMEOUT_S', 60),
         // The most earlier lines of the conversation that go with the question.
         'history' => (int) env('SATELLITE_TYPED_HISTORY', 12),
     ],
