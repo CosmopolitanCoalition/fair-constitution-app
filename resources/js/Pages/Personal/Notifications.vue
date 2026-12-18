@@ -4,15 +4,22 @@
  * messages, calls and reminders, and the quiet hours in which only a call comes through.
  * The choices belong to the person and hold on every device. Switching notifications on or off
  * is for the device in the person's hand. The list shows every device that gets notifications.
+ *
+ * Lane R1b: the page in the Me pattern. This device first (state as a chip with a word), then the
+ * choices, then the devices as rows with the remove action at the row end.
  */
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { Link } from '@inertiajs/vue3';
 import MePage from '@/Components/Me/MePage.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { appInstalled } from '@/lib/installedApp';
 import { csrfFetch } from '@/lib/csrf';
 import { currentEndpointHash, disablePushHere, enablePushHere, pushSupported } from '@/lib/phoneApp';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
@@ -66,74 +73,99 @@ function day(value) {
     const d = new Date(String(value).replace(' ', 'T'));
     return Number.isNaN(d.getTime()) ? String(value) : localeFmt.date(d);
 }
+const KINDS = [
+    { key: 'messages', icon: 'message-square', label: 'phn_messages', does: 'phn_messages_does' },
+    { key: 'previews', icon: 'file-text', label: 'mxa_previews', does: 'mxa_previews_does', needs: 'messages' },
+    { key: 'calls', icon: 'phone', label: 'phn_calls', does: 'phn_calls_does' },
+    { key: 'reminders', icon: 'clock', label: 'phn_reminders', does: 'phn_reminders_does' },
+];
 </script>
 
 <template>
     <MePage settings :title="t('c_personal.phn_title')">
         <template #intro>{{ t('c_personal.phn_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
-        <section class="app-setting-card" aria-labelledby="phn-here">
-            <h2 id="phn-here">{{ t('c_personal.phn_here_title') }}</h2>
-            <p v-if="!supported">{{ t('c_personal.phn_here_unsupported') }}</p>
-            <template v-else>
-                <p v-if="here" role="status"><span class="settings-pill settings-pill--ok">{{ t('c_personal.phn_here_on') }}</span></p>
-                <p v-else>{{ t('c_personal.phn_here_off') }}</p>
-                <p v-if="needsInstall" class="muted">{{ t('c_personal.phn_here_install_first') }} <a href="/settings/interfaces">{{ t('c_personal.phn_here_install_link') }}</a></p>
-                <p v-if="permission === 'denied'" class="muted">{{ t('c_personal.phn_here_blocked') }}</p>
-                <div class="cluster">
-                    <Btn v-if="!here" variant="primary" :disabled="busy || permission === 'denied'" @click="turnOn">{{ t('c_personal.phn_here_turn_on') }}</Btn>
-                    <Btn v-else variant="secondary" :disabled="busy" @click="turnOff">{{ t('c_personal.phn_here_turn_off') }}</Btn>
-                </div>
-            </template>
-        </section>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</p>
+        <p v-if="error" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
 
-        <form class="app-setting-card" aria-labelledby="phn-what" @submit.prevent="save">
-            <h2 id="phn-what">{{ t('c_personal.phn_what_title') }}</h2>
-            <p>{{ t('c_personal.phn_what_body') }}</p>
-            <CheckboxField v-model="form.messages"><strong>{{ t('c_personal.phn_messages') }}</strong> · {{ t('c_personal.phn_messages_does') }}</CheckboxField>
-            <!-- Lane messages-across: the text of a message shows in its notice only when this is on. -->
-            <CheckboxField v-model="form.previews" :disabled="!form.messages"><strong>{{ t('c_personal.mxa_previews') }}</strong> · {{ t('c_personal.mxa_previews_does') }}</CheckboxField>
-            <CheckboxField v-model="form.calls"><strong>{{ t('c_personal.phn_calls') }}</strong> · {{ t('c_personal.phn_calls_does') }}</CheckboxField>
-            <CheckboxField v-model="form.reminders"><strong>{{ t('c_personal.phn_reminders') }}</strong> · {{ t('c_personal.phn_reminders_does') }}</CheckboxField>
-
-            <h3>{{ t('c_personal.phn_quiet_title') }}</h3>
-            <p>{{ t('c_personal.phn_quiet_body') }}</p>
-            <CheckboxField v-model="form.quiet_on">{{ t('c_personal.phn_quiet_on') }}</CheckboxField>
-            <div class="cluster">
-                <Field :label="t('c_personal.phn_quiet_from')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.quiet_from" type="time" required :disabled="!form.quiet_on"></template>
-                </Field>
-                <Field :label="t('c_personal.phn_quiet_until')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.quiet_until" type="time" required :disabled="!form.quiet_on"></template>
-                </Field>
-            </div>
-            <p class="muted">{{ t('c_personal.phn_quiet_zone', { zone: timezone }) }}</p>
-            <div class="cluster"><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.phn_save') }}</Btn></div>
-        </form>
-
-        <section class="app-setting-card" aria-labelledby="phn-devices">
-            <h2 id="phn-devices">{{ t('c_personal.phn_devices_title') }}</h2>
-            <p>{{ t('c_personal.phn_devices_body') }}</p>
-            <p v-if="!devices.length" class="muted">{{ t('c_personal.phn_devices_none') }}</p>
-            <ul class="settings-list">
-                <li v-for="d in devices" :key="d.id" class="cluster" style="justify-content: space-between">
-                    <span>
-                        <strong>{{ d.name || t('c_personal.phn_device_unnamed') }}</strong>
-                        <span v-if="d.id === here?.id" class="settings-pill settings-pill--ok">{{ t('c_personal.phn_device_this') }}</span>
-                        <span v-if="d.paired" class="settings-pill">{{ t('c_personal.phn_device_paired') }}</span>
-                        <br><span class="muted">{{ t('c_personal.phn_device_added', { when: day(d.added_at) }) }}</span>
+        <FrameCard :title="t('c_personal.phn_here_title')" mark="phone" space="me">
+            <ul class="frame-list">
+                <li class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ !supported ? t('c_personal.phn_here_unsupported') : here ? t('c_personal.phn_here_on') : t('c_personal.phn_here_off') }}</span>
+                        <span v-if="supported && permission === 'denied'" class="frame-row-s">{{ t('c_personal.phn_here_blocked') }}</span>
+                        <span v-if="supported && needsInstall" class="frame-row-s">{{ t('c_personal.phn_here_install_first') }} <Link href="/settings/interfaces">{{ t('c_personal.phn_here_install_link') }}</Link></span>
                     </span>
-                    <Btn variant="secondary" :disabled="busy" @click="remove(d)">{{ t('c_personal.phn_device_remove') }}</Btn>
+                    <span class="frame-row-end">
+                        <span v-if="!supported || permission === 'denied'" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_me.ntf_blocked') }}</span>
+                        <span v-else-if="here" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_me.ntf_on') }}</span>
+                        <span v-else class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_me.ntf_off') }}</span>
+                        <template v-if="supported">
+                            <Btn v-if="!here" variant="primary" size="sm" :disabled="busy || permission === 'denied'" @click="turnOn">{{ t('c_personal.phn_here_turn_on') }}</Btn>
+                            <Btn v-else variant="secondary" size="sm" :disabled="busy" @click="turnOff">{{ t('c_personal.phn_here_turn_off') }}</Btn>
+                        </template>
+                    </span>
                 </li>
             </ul>
-            <p class="muted">{{ t('c_personal.phn_devices_signout') }}</p>
-        </section>
+        </FrameCard>
 
-        <section class="app-setting-card" aria-labelledby="phn-more">
-            <h2 id="phn-more">{{ t('c_personal.phn_more_title') }}</h2>
-            <p>{{ t('c_personal.phn_more_body') }} <a href="/system/app">{{ t('c_personal.phn_more_link') }}</a></p>
-        </section>
+        <FrameCard :title="t('c_personal.phn_what_title')" mark="bell" space="me">
+            <p>{{ t('c_personal.phn_what_body') }}</p>
+            <form class="me-form" @submit.prevent="save">
+                <ul class="frame-list">
+                    <li v-for="k in KINDS" :key="k.key" class="frame-row">
+                        <div class="me-row-check">
+                            <CheckboxField v-model="form[k.key]" :disabled="k.needs ? !form[k.needs] : false">
+                                <span class="frame-row-main">
+                                    <span class="frame-row-t">{{ t('c_personal.' + k.label) }}</span>
+                                    <span class="frame-row-s">{{ t('c_personal.' + k.does) }}</span>
+                                </span>
+                            </CheckboxField>
+                        </div>
+                        <span class="frame-row-end"><span class="frame-mk sp-me" aria-hidden="true"><Icon :name="k.icon" size="sm" /></span></span>
+                    </li>
+                </ul>
+
+                <h3>{{ t('c_personal.phn_quiet_title') }}</h3>
+                <p>{{ t('c_personal.phn_quiet_body') }}</p>
+                <CheckboxField v-model="form.quiet_on">{{ t('c_personal.phn_quiet_on') }}</CheckboxField>
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.phn_quiet_from')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.quiet_from" type="time" required :disabled="!form.quiet_on"></template>
+                    </Field>
+                    <Field :label="t('c_personal.phn_quiet_until')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.quiet_until" type="time" required :disabled="!form.quiet_on"></template>
+                    </Field>
+                </div>
+                <p class="frame-row-s">{{ t('c_personal.phn_quiet_zone', { zone: timezone }) }}</p>
+                <div><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.phn_save') }}</Btn></div>
+            </form>
+        </FrameCard>
+
+        <FrameCard :title="t('c_personal.phn_devices_title')" mark="phone" space="me">
+            <p>{{ t('c_personal.phn_devices_body') }}</p>
+            <EmptyState v-if="!devices.length" icon="phone" :title="t('c_personal.phn_devices_none')" :body="t('c_me.ntf_devices_none_body')">
+                <Btn v-if="supported && !here" variant="ghost" size="sm" :disabled="busy || permission === 'denied'" @click="turnOn">{{ t('c_personal.phn_here_turn_on') }}</Btn>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="d in devices" :key="d.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ d.name || t('c_personal.phn_device_unnamed') }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.phn_device_added', { when: day(d.added_at) }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span v-if="d.id === here?.id" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.phn_device_this') }}</span>
+                        <span v-if="d.paired" class="frame-chip"><Icon name="key" size="sm" />{{ t('c_personal.phn_device_paired') }}</span>
+                        <Btn variant="ghost" size="sm" :disabled="busy" @click="remove(d)">{{ t('c_personal.phn_device_remove') }}</Btn>
+                    </span>
+                </li>
+            </ul>
+            <p class="frame-row-s">{{ t('c_personal.phn_devices_signout') }}</p>
+        </FrameCard>
+
+        <FrameCard :title="t('c_personal.phn_more_title')" mark="sliders" space="me">
+            <p>{{ t('c_personal.phn_more_body') }}</p>
+            <div class="frame-card-foot"><Link href="/system/app" class="btn btn--secondary btn--sm">{{ t('c_personal.phn_more_link') }}<Icon name="arrow-right" size="sm" /></Link></div>
+        </FrameCard>
     </MePage>
 </template>

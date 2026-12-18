@@ -11,11 +11,12 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { csrfFetch } from '@/lib/csrf';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 
 const props = defineProps({
     toolkits: Array, tools: Array, households: Array, can_node: Boolean,
@@ -34,7 +35,9 @@ const busy = ref(false), error = ref(''), notice = ref('');
 // Who the switches on the page are for: "me", "node", or the id of a household this person heads.
 const scope = ref('me');
 const home = computed(() => state.value.households.find(h => h.id === scope.value) || null);
-const toolsOf = kit => state.value.tools.filter(x => x.toolkit === kit.id);
+// Lane R1b: a tool that is not built is not listed. A kit with no built tool is not listed.
+const toolsOf = kit => state.value.tools.filter(x => x.toolkit === kit.id && x.status !== 'not_built');
+const kitsShown = computed(() => state.value.toolkits.filter(k => toolsOf(k).length));
 
 // Is the toolkit switch on, for the owner chosen above?
 const kitOn = kit => {
@@ -113,93 +116,108 @@ async function flip(kind, id, on, box = null) {
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
-        <section class="app-setting-card" aria-labelledby="tcs-who">
-            <h3 id="tcs-who">{{ t('c_personal.tcs_who') }}</h3>
-            <Field :label="t('c_personal.tcs_who_label')"><template #control="{ id }">
-                <select :id="id" v-model="scope" :disabled="busy" class="select">
-                    <option value="me">{{ t('c_personal.tcs_who_me') }}</option>
-                    <option v-for="h in state.households" :key="h.id" :value="h.id">{{ t('c_personal.tcs_who_household', { name: h.name }) }}</option>
-                    <option v-if="can_node" value="node">{{ t('c_personal.tcs_who_node') }}</option>
-                </select>
-            </template></Field>
-            <p class="muted">{{ scope === 'node' ? t('c_personal.tcs_who_node_note') : home ? t('c_personal.tcs_who_household_note') : t('c_personal.tcs_who_me_note') }}</p>
-            <p class="muted">{{ t('c_personal.tcs_order') }}</p>
+        <section class="frame-card" aria-labelledby="tcs-who">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="users" size="sm" /></span><h2 id="tcs-who">{{ t('c_personal.tcs_who') }}</h2></div>
+            <div class="me-form">
+                <Field :label="t('c_personal.tcs_who_label')"><template #control="{ id }">
+                    <select :id="id" v-model="scope" :disabled="busy" class="select">
+                        <option value="me">{{ t('c_personal.tcs_who_me') }}</option>
+                        <option v-for="h in state.households" :key="h.id" :value="h.id">{{ t('c_personal.tcs_who_household', { name: h.name }) }}</option>
+                        <option v-if="can_node" value="node">{{ t('c_personal.tcs_who_node') }}</option>
+                    </select>
+                </template></Field>
+            </div>
+            <p class="frame-row-s">{{ scope === 'node' ? t('c_personal.tcs_who_node_note') : home ? t('c_personal.tcs_who_household_note') : t('c_personal.tcs_who_me_note') }}</p>
+            <p class="frame-row-s">{{ t('c_personal.tcs_order') }}</p>
         </section>
 
-        <section v-for="kit in state.toolkits" :key="kit.id" class="app-setting-card" :aria-labelledby="`tcs-kit-${kit.id}`">
-            <h3 :id="`tcs-kit-${kit.id}`">{{ kit.name }}</h3>
-            <p class="muted">{{ kit.note }}</p>
-            <CheckboxField :model-value="kitOn(kit) && !kitLocked(kit)" :disabled="busy || kitLocked(kit)" @change="flip('toolkit', kit.id, $event.target.checked, $event.target)">{{ t('c_personal.tcs_kit_switch', { name: kit.name }) }}</CheckboxField>
-            <p v-if="kitLocked(kit)" class="muted">{{ t('c_personal.tcs_kit_locked') }}</p>
+        <EmptyState v-if="!kitsShown.length" icon="sparkles" :title="t('c_me.at_none')" :body="t('c_me.at_none_body')" />
 
-            <ul class="tcs-tools">
-                <li v-for="x in toolsOf(kit)" :key="x.id">
-                    <h4>{{ x.name }} <span class="settings-pill" :class="{ 'settings-pill--ok': x.status === 'built' }">{{ t(`c_personal.tcs_status_${x.status}`) }}</span></h4>
-                    <p>{{ x.does }}</p>
-                    <dl>
-                        <dt>{{ t('c_personal.tcs_reads') }}</dt><dd>{{ x.reads }}</dd>
-                        <dt>{{ t('c_personal.tcs_writes') }}</dt><dd>{{ x.writes }}</dd>
-                        <dt>{{ t('c_personal.tcs_asks') }}</dt><dd>{{ x.needs_approval ? t('c_personal.tcs_asks_yes') : t('c_personal.tcs_asks_no') }}</dd>
-                        <template v-if="now(x)">
-                            <dt>{{ t('c_personal.apm_now') }}</dt>
-                            <dd>
-                                <StatusBadge :tone="now(x).allowed ? 'success' : 'neutral'">{{ now(x).allowed ? t('c_personal.apm_allowed') : t('c_personal.apm_refused') }}</StatusBadge>
-                                <span v-if="!now(x).allowed"> {{ refusedWhy(now(x).reason) }}</span>
-                            </dd>
-                        </template>
+        <section v-for="kit in kitsShown" :key="kit.id" class="frame-card" :aria-labelledby="`tcs-kit-${kit.id}`">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sparkles" size="sm" /></span><h2 :id="`tcs-kit-${kit.id}`">{{ kit.name }}</h2></div>
+            <p class="frame-row-s">{{ kit.note }}</p>
+            <div class="frame-row at-kit">
+                <div class="me-row-check">
+                    <CheckboxField :model-value="kitOn(kit) && !kitLocked(kit)" :disabled="busy || kitLocked(kit)" @change="flip('toolkit', kit.id, $event.target.checked, $event.target)"><span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.tcs_kit_switch', { name: kit.name }) }}</span></span></CheckboxField>
+                </div>
+                <span v-if="kitLocked(kit)" class="frame-row-end"><span class="frame-chip frame-chip--muted"><Icon name="lock" size="sm" />{{ t('c_personal.tcs_kit_locked') }}</span></span>
+            </div>
+
+            <ul class="frame-list">
+                <li v-for="x in toolsOf(kit)" :key="x.id" class="frame-row at-tool">
+                    <div class="me-row-check">
+                        <CheckboxField :model-value="toolOn(x) && !toolLocked(x)" :disabled="busy || toolLocked(x)" :aria-label="t('c_personal.tcs_tool_switch', { name: x.name })" @change="flip('tool', x.id, $event.target.checked, $event.target)">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ x.name }}</span>
+                                <span class="frame-row-s">{{ x.does }}</span>
+                            </span>
+                        </CheckboxField>
+                    </div>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="x.status === 'built' ? 'frame-chip--ok' : 'frame-chip--warn'"><Icon :name="x.status === 'built' ? 'check' : 'alert-triangle'" size="sm" />{{ t(`c_personal.tcs_status_${x.status}`) }}</span>
+                        <span v-if="x.needs_approval" class="frame-chip frame-chip--info"><Icon name="shield" size="sm" />{{ t('c_personal.tcs_asks_yes') }}</span>
+                        <span v-if="now(x)" class="frame-chip" :class="now(x).allowed ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="now(x).allowed ? 'check' : 'x'" size="sm" />{{ now(x).allowed ? t('c_personal.apm_allowed') : t('c_personal.apm_refused') }}</span>
+                    </span>
+                    <dl class="at-facts">
+                        <div><dt>{{ t('c_personal.tcs_reads') }}</dt><dd>{{ x.reads }}</dd></div>
+                        <div><dt>{{ t('c_personal.tcs_writes') }}</dt><dd>{{ x.writes }}</dd></div>
+                        <div v-if="!x.needs_approval"><dt>{{ t('c_personal.tcs_asks') }}</dt><dd>{{ t('c_personal.tcs_asks_no') }}</dd></div>
                     </dl>
-                    <CheckboxField :model-value="toolOn(x) && !toolLocked(x)" :disabled="busy || toolLocked(x)" @change="flip('tool', x.id, $event.target.checked, $event.target)">{{ t('c_personal.tcs_tool_switch', { name: x.name }) }}</CheckboxField>
-                    <p v-if="!now(x) && why(x)" class="muted" role="note">{{ why(x) }}</p>
+                    <p v-if="now(x) && !now(x).allowed" class="at-why frame-row-s" role="note">{{ refusedWhy(now(x).reason) }}</p>
+                    <p v-else-if="!now(x) && why(x)" class="at-why frame-row-s" role="note">{{ why(x) }}</p>
                 </li>
             </ul>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="tcs-now">
-            <h3 id="tcs-now">{{ t('c_personal.apm_title') }}</h3>
-            <p class="muted">{{ t('c_personal.apm_intro') }}</p>
-            <p v-if="state.held_toolkits.length"><strong>{{ t('c_personal.apm_toolkits') }}</strong>
-                <StatusBadge v-for="k in state.held_toolkits" :key="k" tone="success">{{ kitName(k) }}</StatusBadge>
-            </p>
-            <h4>{{ t('c_personal.apm_refusals') }}</h4>
-            <p v-if="!state.refusals.length" class="muted">{{ t('c_personal.apm_refusals_none') }}</p>
-            <div v-else class="tcs-scroll">
-                <table class="psa-table me-table">
-                    <thead><tr><th scope="col">{{ t('c_personal.apm_col_when') }}</th><th scope="col">{{ t('c_personal.apm_col_what') }}</th><th scope="col">{{ t('c_personal.apm_col_why') }}</th></tr></thead>
-                    <tbody>
-                        <tr v-for="(r, i) in state.refusals" :key="i">
-                            <td :data-label="t('c_personal.apm_col_when')">{{ when(r.at) }}</td>
-                            <td :data-label="t('c_personal.apm_col_what')">{{ r.tool ? toolName(r.tool) : (r.store || t('c_personal.apm_no_tool')) }}</td>
-                            <td :data-label="t('c_personal.apm_col_why')">{{ refusedWhy(r.reason) }}<template v-if="r.owner"> {{ t('c_personal.rrl_refusal_owner', { name: r.owner }) }}</template></td>
-                        </tr>
-                    </tbody>
-                </table>
+        <section class="frame-card" aria-labelledby="tcs-now">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="shield" size="sm" /></span><h2 id="tcs-now">{{ t('c_personal.apm_title') }}</h2></div>
+            <p class="frame-row-s">{{ t('c_personal.apm_intro') }}</p>
+            <div v-if="state.held_toolkits.length" class="at-held">
+                <strong>{{ t('c_personal.apm_toolkits') }}</strong>
+                <span v-for="k in state.held_toolkits" :key="k" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ kitName(k) }}</span>
             </div>
+            <h3>{{ t('c_personal.apm_refusals') }}</h3>
+            <EmptyState v-if="!state.refusals.length" icon="check" :title="t('c_personal.apm_refusals_none')" />
+            <table v-else class="me-table">
+                <thead><tr><th scope="col">{{ t('c_personal.apm_col_when') }}</th><th scope="col">{{ t('c_personal.apm_col_what') }}</th><th scope="col">{{ t('c_personal.apm_col_why') }}</th></tr></thead>
+                <tbody>
+                    <tr v-for="(r, i) in state.refusals" :key="i">
+                        <td :data-label="t('c_personal.apm_col_when')">{{ when(r.at) }}</td>
+                        <td :data-label="t('c_personal.apm_col_what')">{{ r.tool ? toolName(r.tool) : (r.store || t('c_personal.apm_no_tool')) }}</td>
+                        <td :data-label="t('c_personal.apm_col_why')">{{ refusedWhy(r.reason) }}<template v-if="r.owner"> {{ t('c_personal.rrl_refusal_owner', { name: r.owner }) }}</template></td>
+                    </tr>
+                </tbody>
+            </table>
         </section>
 
-        <section v-if="owners.length" class="app-setting-card" aria-labelledby="rrl-policy">
-            <h3 id="rrl-policy">{{ t('c_personal.rrl_title') }}</h3>
-            <p class="muted">{{ t('c_personal.rrl_intro') }}</p>
-            <div v-for="o in owners" :key="o.kind + o.id" class="rrl-owner">
-                <h4>{{ o.kind === 'household' ? t('c_personal.rrl_owner_household', { name: o.name }) : t('c_personal.rrl_owner_organization', { name: o.name }) }}</h4>
-                <ul class="tcs-tools">
-                    <li v-for="s in o.stores" :key="s.id">
-                        <p><strong>{{ s.name }}</strong></p>
-                        <Field :label="t('c_personal.rrl_audience')"><template #control="{ id }">
-                            <select :id="id" v-model="s.audience" :disabled="busy" class="select">
-                                <option value="members">{{ t('c_personal.rrl_audience_members') }}</option>
-                                <option value="officers">{{ o.kind === 'household' ? t('c_personal.rrl_audience_head') : t('c_personal.rrl_audience_officers') }}</option>
-                                <option value="nobody">{{ t('c_personal.rrl_audience_nobody') }}</option>
-                            </select>
-                        </template></Field>
-                        <Field :label="t('c_personal.rrl_after')"><template #control="{ id }">
-                            <select :id="id" v-model="s.after" :disabled="busy" class="select">
-                                <option value="drop">{{ t('c_personal.rrl_after_drop') }}</option>
-                                <option value="read_only">{{ t('c_personal.rrl_after_read_only') }}</option>
-                                <option value="sealed">{{ t('c_personal.rrl_after_sealed') }}</option>
-                            </select>
-                        </template></Field>
-                        <CheckboxField v-if="s.after === 'sealed'" v-model="s.released" :disabled="busy">{{ t('c_personal.rrl_released') }}</CheckboxField>
-                        <p><Btn variant="primary" :disabled="busy" @click="savePolicy(o, s)">{{ t('c_personal.rrl_save', { name: s.name }) }}</Btn></p>
+        <section v-if="owners.length" class="frame-card" aria-labelledby="rrl-policy">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="folder" size="sm" /></span><h2 id="rrl-policy">{{ t('c_personal.rrl_title') }}</h2></div>
+            <p class="frame-row-s">{{ t('c_personal.rrl_intro') }}</p>
+            <div v-for="o in owners" :key="o.kind + o.id" class="at-owner">
+                <h3>{{ o.kind === 'household' ? t('c_personal.rrl_owner_household', { name: o.name }) : t('c_personal.rrl_owner_organization', { name: o.name }) }}</h3>
+                <ul class="frame-list">
+                    <li v-for="s in o.stores" :key="s.id" class="frame-row at-store">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ s.name }}</span></span>
+                        <div class="me-form-pair at-store-form">
+                            <Field :label="t('c_personal.rrl_audience')"><template #control="{ id }">
+                                <select :id="id" v-model="s.audience" :disabled="busy" class="select">
+                                    <option value="members">{{ t('c_personal.rrl_audience_members') }}</option>
+                                    <option value="officers">{{ o.kind === 'household' ? t('c_personal.rrl_audience_head') : t('c_personal.rrl_audience_officers') }}</option>
+                                    <option value="nobody">{{ t('c_personal.rrl_audience_nobody') }}</option>
+                                </select>
+                            </template></Field>
+                            <Field :label="t('c_personal.rrl_after')"><template #control="{ id }">
+                                <select :id="id" v-model="s.after" :disabled="busy" class="select">
+                                    <option value="drop">{{ t('c_personal.rrl_after_drop') }}</option>
+                                    <option value="read_only">{{ t('c_personal.rrl_after_read_only') }}</option>
+                                    <option value="sealed">{{ t('c_personal.rrl_after_sealed') }}</option>
+                                </select>
+                            </template></Field>
+                        </div>
+                        <span class="frame-row-end">
+                            <CheckboxField v-if="s.after === 'sealed'" v-model="s.released" :disabled="busy">{{ t('c_personal.rrl_released') }}</CheckboxField>
+                            <Btn variant="primary" size="sm" :disabled="busy" @click="savePolicy(o, s)">{{ t('c_personal.rrl_save', { name: s.name }) }}</Btn>
+                        </span>
                     </li>
                 </ul>
             </div>
@@ -208,10 +226,12 @@ async function flip(kind, id, on, box = null) {
 </template>
 
 <style scoped>
-.tcs-tools { padding: 0; list-style: none; }
-.tcs-tools > li { margin-block: 1rem; padding-block-end: 1rem; border-block-end: 1px solid var(--gov-border); overflow-wrap: anywhere; }
-.tcs-tools > li:last-child { border-block-end: 0; }
-.tcs-tools dt { font-weight: 600; }
-.tcs-tools dd { margin-inline-start: 0; margin-block-end: 0.5rem; }
-.tcs-scroll { overflow-x: auto; }
+/* A tool row: the switch and its chips on one line, then what it reads and changes, then why it does not run. */
+.at-tool, .at-store { flex-wrap: wrap; }
+.at-facts, .at-why, .at-store-form { flex-basis: 100%; margin: 0; }
+.at-facts { display: grid; gap: var(--space-1) var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); font-size: var(--text-sm); }
+.at-facts dt { font-weight: 600; }
+.at-facts dd { margin: 0; color: var(--gov-fg-muted); overflow-wrap: anywhere; }
+.at-held { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.at-owner { display: grid; gap: var(--space-2); }
 </style>

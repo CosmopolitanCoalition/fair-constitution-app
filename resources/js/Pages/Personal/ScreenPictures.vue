@@ -10,6 +10,8 @@ import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 
 const props = defineProps({ pictures: Array, max: Number });
 const { t } = useI18n();
@@ -36,31 +38,35 @@ async function remove(p) {
         <template #intro>{{ t('c_personal.shr_page_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-        <p v-if="!list.length" class="muted">{{ t('c_personal.shr_page_empty') }}</p>
-        <template v-else>
-            <p class="muted">{{ t('c_personal.shr_page_count', { n: list.length, max }) }}</p>
-            <ul class="shr-list">
-                <li v-for="p in list" :key="p.id" class="shr-item">
-                    <img :src="p.url" :alt="t('c_personal.shr_page_alt', { when: when(p.kept_at) })" loading="lazy">
-                    <div class="shr-meta">
-                        <strong>{{ p.name }}</strong>
-                        <span class="muted">{{ when(p.kept_at) }} · {{ size(p.bytes) }}</span>
-                        <span v-if="p.page" class="muted">{{ t('c_personal.shr_page_from', { page: p.page }) }}</span>
-                        <div class="shr-actions">
-                            <a class="btn btn--secondary btn--sm" :href="p.url" :download="p.name">{{ t('c_personal.shr_page_download') }}</a>
-                            <Btn variant="ghost" size="sm" :disabled="busy" @click="remove(p)">{{ t('c_personal.shr_page_delete') }}</Btn>
-                        </div>
-                    </div>
+
+        <section class="frame-card" aria-labelledby="shr-list">
+            <div class="frame-card-head">
+                <span class="frame-mk sp-me" aria-hidden="true"><Icon name="image" size="sm" /></span>
+                <h2 id="shr-list">{{ t('c_personal.shr_page_title') }}</h2>
+                <span v-if="list.length" class="frame-chip"><Icon name="image" size="sm" />{{ t('c_personal.shr_page_count', { n: list.length, max }) }}</span>
+            </div>
+            <EmptyState v-if="!list.length" icon="image" :title="t('c_me.scp_none_title')" :body="t('c_personal.shr_page_empty')">
+                <a class="btn btn--ghost btn--sm" href="/workspace/jarvis"><Icon name="sparkles" size="sm" />{{ t('c_me.scp_open_assistant') }}</a>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="p in list" :key="p.id" class="frame-row shr-row">
+                    <img class="me-thumb shr-thumb" :src="p.url" :alt="t('c_personal.shr_page_alt', { when: when(p.kept_at) })" loading="lazy">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ p.name }}</span>
+                        <span class="frame-row-s">{{ when(p.kept_at) }} · {{ size(p.bytes) }}</span>
+                        <span v-if="p.page" class="frame-row-s">{{ t('c_personal.shr_page_from', { page: p.page }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <a class="btn btn--secondary btn--sm" :href="p.url" :download="p.name"><Icon name="arrow-down" size="sm" />{{ t('c_personal.shr_page_download') }}</a>
+                        <Btn variant="ghost" size="sm" :disabled="busy" @click="remove(p)"><Icon name="x" size="sm" />{{ t('c_personal.shr_page_delete') }}</Btn>
+                    </span>
                 </li>
             </ul>
-        </template>
+        </section>
     </MePage>
 </template>
 
 <style scoped>
-.shr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
-.shr-item { display: flex; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-sm); background: var(--gov-surface); }
-.shr-item img { inline-size: min(16rem, 100%); block-size: auto; border: 1px solid var(--gov-border); border-radius: var(--radius-sm); }
-.shr-meta { display: flex; flex-direction: column; gap: .3rem; min-inline-size: 12rem; }
-.shr-actions { display: flex; gap: .4rem; margin-block-start: .4rem; }
+.shr-thumb { inline-size: clamp(5rem, 22vw, 10rem); block-size: auto; aspect-ratio: 16 / 10; border: 1px solid var(--gov-border); }
+@media (max-width: 40rem) { .shr-thumb { inline-size: 100%; } }
 </style>

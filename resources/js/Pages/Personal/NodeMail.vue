@@ -17,6 +17,9 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import { Link } from '@inertiajs/vue3';
 
 const props = defineProps({ view: Object });
 const { t } = useI18n();
@@ -70,78 +73,99 @@ async function copy(text) {
 <template>
     <MePage settings :title="t('c_personal.nml_title')">
         <template #intro>{{ t('c_personal.nml_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="!state.ready" class="muted">{{ t('c_personal.nml_not_ready') }}</p>
+        <template #actions>
+            <Link href="/settings/domains" class="btn btn--ghost btn--sm"><Icon name="globe" size="sm" />{{ t('c_personal.adr_nav') }}</Link>
+        </template>
 
-        <section class="app-setting-card" aria-labelledby="nml-me">
-            <h3 id="nml-me">{{ t('c_personal.nml_me_title') }}</h3>
-            <p v-if="state.my_address">{{ t('c_personal.nml_my_address', { address: state.my_address }) }}</p>
-            <p v-else class="muted">{{ t('c_personal.nml_no_address') }}</p>
-            <p>
-                <strong>{{ state.account.email }}</strong>
-                <span class="muted"> · {{ state.account.confirmed ? t('c_personal.nml_confirmed') : t('c_personal.nml_not_confirmed') }}</span>
-            </p>
-            <p v-if="state.account.waiting" class="muted">{{ t('c_personal.nml_waiting', { address: state.account.waiting }) }}</p>
-            <template v-if="state.account.can_send">
-                <Btn v-if="!state.account.confirmed" variant="secondary" :disabled="busy" @click="sendConfirm">{{ t('c_personal.nml_confirm_send') }}</Btn>
-                <form @submit.prevent="changeAddress">
-                    <Field id="nml-new" :label="t('c_personal.nml_change_label')"><template #control="{ id }">
-                        <input :id="id" v-model="newEmail" type="email" maxlength="255" autocomplete="email" class="field-input" required>
-                    </template></Field>
-                    <p class="muted">{{ t('c_personal.nml_change_note') }}</p>
-                    <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.nml_change_send') }}</Btn>
-                </form>
-            </template>
-            <p v-else class="muted">{{ t('c_personal.nml_cannot_send') }}</p>
+        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+        <p v-if="!state.ready" class="settings-notice"><Icon name="clock" size="sm" /> {{ t('c_personal.nml_not_ready') }}</p>
+
+        <section class="frame-card" aria-labelledby="nml-me">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="mail" size="sm" /></span><h2 id="nml-me">{{ t('c_personal.nml_me_title') }}</h2></div>
+            <EmptyState v-if="!state.my_address" icon="mail" :title="t('c_me.nm_no_address_title')" :body="t('c_personal.nml_no_address')">
+                <Link href="/settings/domains" class="btn btn--ghost btn--sm">{{ t('c_personal.adr_nav') }}</Link>
+            </EmptyState>
+            <p v-else>{{ t('c_personal.nml_my_address', { address: state.my_address }) }}</p>
+            <ul class="frame-list">
+                <li class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-s">{{ t('c_me.nm_signin_address') }}</span>
+                        <span class="frame-row-t">{{ state.account.email }}</span>
+                        <span v-if="state.account.waiting" class="frame-row-s">{{ t('c_personal.nml_waiting', { address: state.account.waiting }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span v-if="state.account.confirmed" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.nml_confirmed') }}</span>
+                        <span v-else class="frame-chip frame-chip--warn"><Icon name="clock" size="sm" />{{ t('c_personal.nml_not_confirmed') }}</span>
+                        <Btn v-if="state.account.can_send && !state.account.confirmed" variant="secondary" size="sm" :disabled="busy" @click="sendConfirm">{{ t('c_personal.nml_confirm_send') }}</Btn>
+                    </span>
+                </li>
+            </ul>
+            <form v-if="state.account.can_send" class="me-form" @submit.prevent="changeAddress">
+                <Field id="nml-new" :label="t('c_personal.nml_change_label')" :hint="t('c_personal.nml_change_note')"><template #control="{ id, describedBy }">
+                    <input :id="id" v-model="newEmail" type="email" maxlength="255" autocomplete="email" class="field-input" required :aria-describedby="describedBy">
+                </template></Field>
+                <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.nml_change_send') }}</Btn></div>
+            </form>
+            <p v-else class="frame-row-s">{{ t('c_personal.nml_cannot_send') }}</p>
             <template v-if="state.failed.length">
-                <h4>{{ t('c_personal.nml_failed_title') }}</h4>
-                <ul class="settings-list">
-                    <li v-for="(f, i) in state.failed" :key="i">{{ f.note }}</li>
+                <h3>{{ t('c_personal.nml_failed_title') }}</h3>
+                <ul class="frame-list">
+                    <li v-for="(f, i) in state.failed" :key="i" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ f.note }}</span></span>
+                        <span class="frame-row-end"><span class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_me.nm_not_sent') }}</span></span>
+                    </li>
                 </ul>
             </template>
         </section>
 
-        <section v-for="d in state.domains" :key="d.domain" class="app-setting-card" :aria-labelledby="`nml-d-${d.domain}`">
-            <h3 :id="`nml-d-${d.domain}`">{{ t('c_personal.nml_domain_title', { domain: d.domain }) }}</h3>
-            <p class="muted">{{ t('c_personal.nml_records_note') }}</p>
-            <ul class="settings-list">
-                <li v-for="r in d.records" :key="r.type + r.host" class="stack">
-                    <span><strong>{{ r.type }}</strong> {{ r.host }}</span>
-                    <code style="word-break: break-all">{{ r.value }}</code>
-                    <span class="cluster">
-                        <Btn variant="secondary" :disabled="busy" @click="copy(r.value)">{{ t('c_personal.nml_copy') }}</Btn>
-                        <span v-if="found(d, r) === true">{{ t('c_personal.nml_found') }}</span>
-                        <span v-else-if="found(d, r) === false" class="field-error">{{ t('c_personal.nml_missing') }}</span>
-                        <span v-else-if="checks[d.domain]" class="muted">{{ t('c_personal.nml_unknown') }}</span>
+        <section v-for="d in state.domains" :key="d.domain" class="frame-card" :aria-labelledby="`nml-d-${d.domain}`">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 :id="`nml-d-${d.domain}`">{{ t('c_personal.nml_domain_title', { domain: d.domain }) }}</h2></div>
+            <p class="frame-row-s">{{ t('c_personal.nml_records_note') }}</p>
+            <ul class="frame-list">
+                <li v-for="r in d.records" :key="r.type + r.host" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ r.type }} · {{ r.host }}</span>
+                        <code class="frame-row-s nm-value">{{ r.value }}</code>
+                    </span>
+                    <span class="frame-row-end">
+                        <span v-if="found(d, r) === true" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.nml_found') }}</span>
+                        <span v-else-if="found(d, r) === false" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.nml_missing') }}</span>
+                        <span v-else-if="checks[d.domain]" class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_personal.nml_unknown') }}</span>
+                        <Btn variant="ghost" size="sm" :disabled="busy" @click="copy(r.value)"><Icon name="copy" size="sm" />{{ t('c_personal.nml_copy') }}</Btn>
                     </span>
                 </li>
             </ul>
-            <div class="cluster">
-                <Btn variant="secondary" :disabled="busy" @click="check(d)">{{ t('c_personal.nml_check') }}</Btn>
-                <Btn v-if="d.can_key" variant="secondary" :disabled="busy" @click="makeKey(d)">{{ d.has_key ? t('c_personal.nml_key_renew') : t('c_personal.nml_key_make') }}</Btn>
+            <div class="frame-card-foot">
+                <Btn variant="secondary" :disabled="busy" @click="check(d)"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.nml_check') }}</Btn>
+                <Btn v-if="d.can_key" variant="secondary" :disabled="busy" @click="makeKey(d)"><Icon name="key" size="sm" />{{ d.has_key ? t('c_personal.nml_key_renew') : t('c_personal.nml_key_make') }}</Btn>
             </div>
-            <p class="muted">{{ t('c_personal.nml_check_note') }}</p>
+            <p class="frame-row-s">{{ t('c_personal.nml_check_note') }}</p>
         </section>
 
-        <section v-if="state.is_operator" class="app-setting-card" aria-labelledby="nml-op">
-            <h3 id="nml-op">{{ t('c_personal.nml_op_title') }}</h3>
-            <p class="muted">{{ state.own_server ? t('c_personal.nml_op_on') : t('c_personal.nml_op_off') }}</p>
-            <form @submit.prevent="saveSettings">
+        <section v-if="state.is_operator" class="frame-card" aria-labelledby="nml-op">
+            <div class="frame-card-head"><span class="frame-mk sp-box" aria-hidden="true"><Icon name="box" size="sm" /></span><h2 id="nml-op">{{ t('c_personal.nml_op_title') }}</h2></div>
+            <p>
+                <span v-if="state.own_server" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.nml_op_on') }}</span>
+                <span v-else class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_personal.nml_op_off') }}</span>
+            </p>
+            <form class="me-form" @submit.prevent="saveSettings">
                 <CheckboxField v-model="limits.enabled" name="nml-enabled">{{ t('c_personal.nml_op_enabled') }}</CheckboxField>
-                <Field v-for="k in LIMIT_KEYS" :id="`nml-${k}`" :key="k" :label="t(LIMIT_LABELS[k])"><template #control="{ id }">
-                    <input :id="id" v-model.number="limits[k]" type="number" min="0" class="field-input">
-                </template></Field>
-                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.nml_save') }}</Btn>
+                <div class="me-form-pair">
+                    <Field v-for="k in LIMIT_KEYS" :id="`nml-${k}`" :key="k" :label="t(LIMIT_LABELS[k])"><template #control="{ id }">
+                        <input :id="id" v-model.number="limits[k]" type="number" min="0" class="field-input">
+                    </template></Field>
+                </div>
+                <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.nml_save') }}</Btn></div>
             </form>
-            <h4>{{ t('c_personal.nml_server_title') }}</h4>
-            <p v-if="state.server" class="muted">{{ (state.server.lines || []).join(' ') }}</p>
-            <div class="cluster">
-                <Btn variant="secondary" :disabled="busy" @click="server('start')">{{ t('c_personal.nml_server_start') }}</Btn>
-                <Btn variant="secondary" :disabled="busy" @click="server('stop')">{{ t('c_personal.nml_server_stop') }}</Btn>
+            <h3>{{ t('c_personal.nml_server_title') }}</h3>
+            <p v-if="state.server && (state.server.lines || []).length" class="frame-row-s">{{ (state.server.lines || []).join(' ') }}</p>
+            <div class="frame-card-foot">
+                <Btn variant="secondary" :disabled="busy" @click="server('start')"><Icon name="play" size="sm" />{{ t('c_personal.nml_server_start') }}</Btn>
+                <Btn variant="secondary" :disabled="busy" @click="server('stop')"><Icon name="stop" size="sm" />{{ t('c_personal.nml_server_stop') }}</Btn>
             </div>
-            <h4>{{ t('c_personal.nml_steps_title') }}</h4>
-            <ol>
+            <h3>{{ t('c_personal.nml_steps_title') }}</h3>
+            <ol class="nm-steps">
                 <li>{{ t('c_personal.nml_step_config', { command: state.commands?.config }) }}</li>
                 <li>{{ t('c_personal.nml_step_dns') }}</li>
                 <li>{{ t('c_personal.nml_step_port') }}</li>
@@ -151,3 +175,9 @@ async function copy(text) {
         </section>
     </MePage>
 </template>
+
+<style scoped>
+/* A record value is long; it wraps at any point so it is read whole on a phone. */
+.nm-value { overflow-wrap: anywhere; word-break: break-all; }
+.nm-steps { margin: 0; padding-inline-start: var(--space-5); display: grid; gap: var(--space-2); }
+</style>

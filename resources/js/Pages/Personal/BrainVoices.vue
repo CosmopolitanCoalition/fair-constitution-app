@@ -11,6 +11,10 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({
@@ -52,54 +56,63 @@ async function save(brain) {
 
 <template>
     <MePage settings :title="t('c_personal.bvc_title')">
-        <template #intro>{{ t('c_personal.bvc_intro') }}</template>
+        <template #intro>{{ t('c_me.bv_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="!state.ready" role="status" class="settings-notice">{{ t('c_personal.bvc_not_ready') }}</p>
+        <p v-if="!state.ready" role="status" class="settings-notice"><Icon name="info" size="sm" /> {{ t('c_personal.bvc_not_ready') }}</p>
 
-        <section class="app-setting-card" aria-labelledby="bvc-voices">
-            <h3 id="bvc-voices">{{ t('c_personal.bvc_voices_title') }}</h3>
+        <section class="frame-card" aria-labelledby="bvc-voices">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="speaker" size="sm" /></span><h2 id="bvc-voices">{{ t('c_personal.bvc_voices_title') }}</h2></div>
             <p v-if="state.voices.length">{{ t('c_personal.bvc_voices_count', { n: state.voices.length, boxes: state.boxes.length }) }}</p>
-            <p v-else>{{ t('c_personal.bvc_voices_none') }}</p>
+            <EmptyState v-else icon="speaker" :title="t('c_me.bv_voices_none_title')" :body="t('c_personal.bvc_voices_none')" />
         </section>
 
-        <section v-for="b in state.brains" :key="b.key" class="app-setting-card" :aria-labelledby="'bvc-' + b.key">
-            <h3 :id="'bvc-' + b.key">{{ b.name }}<span v-if="b.key === state.current" class="muted"> ({{ t('c_personal.bvc_in_use') }})</span></h3>
-            <p v-if="b.model" class="muted">{{ t('c_personal.bvc_model', { model: b.model }) }}</p>
-            <p>{{ b.speaks_with ? t('c_personal.bvc_speaks_with', { voice: b.speaks_with }) : t('c_personal.bvc_speaks_default') }}</p>
-            <p v-if="!b.switchable" class="muted">{{ t('c_personal.bvc_not_switchable') }}</p>
-            <div v-if="forms[b.key]" class="stack">
-                <label>{{ t('c_personal.bvc_voice_label') }}
-                    <select v-model="forms[b.key].voice" :disabled="!state.voices.length">
-                        <option value="">{{ t('c_personal.bvc_voice_auto') }}</option>
-                        <option v-for="v in state.voices" :key="v" :value="v">{{ v }}</option>
-                    </select>
-                </label>
-                <label>{{ t('c_personal.bvc_name_label') }}
-                    <input v-model="forms[b.key].spoken_name" type="text" maxlength="60" :placeholder="t('c_personal.bvc_name_hint')" />
-                </label>
-                <label v-if="b.key !== 'rules' && b.key !== 'node'"><input v-model="forms[b.key].paid" type="checkbox" /> {{ t('c_personal.bvc_paid_label') }}</label>
-                <template v-if="b.key === 'local'">
-                    <label>{{ t('c_personal.bvc_keep_label') }}
-                        <input v-model="forms[b.key].keep_seconds" type="number" :min="state.keep_min" max="86400" inputmode="numeric" :placeholder="t('c_personal.bvc_keep_auto')" />
-                    </label>
-                    <p class="muted">{{ b.server_unload_seconds ? t('c_personal.bvc_keep_server', { n: b.server_unload_seconds }) : t('c_personal.bvc_keep_server_unknown') }}</p>
-                </template>
-                <div class="cluster">
-                    <Btn variant="primary" :disabled="!!busy || !state.ready" @click="save(b)">{{ t('c_personal.bvc_save') }}</Btn>
-                </div>
-            </div>
-        </section>
+        <EmptyState v-if="!state.brains.length" icon="sparkles" :title="t('c_me.bv_none')" :body="t('c_me.bv_none_body')">
+            <a href="/assistant-keys" class="btn btn--ghost btn--sm">{{ t('c_personal.aks_nav') }}</a>
+        </EmptyState>
 
-        <section class="app-setting-card" aria-labelledby="bvc-how">
-            <h3 id="bvc-how">{{ t('c_personal.bvc_how_title') }}</h3>
-            <ul class="settings-list">
-                <li>{{ t('c_personal.bvc_how_switch') }}</li>
-                <li>{{ t('c_personal.bvc_how_carry') }}</li>
-                <li>{{ t('c_personal.bvc_how_back') }}</li>
-                <li>{{ t('c_personal.bvc_how_offer') }}</li>
+        <div v-else class="frame-grid">
+            <section v-for="b in state.brains" :key="b.key" class="frame-card" :aria-labelledby="'bvc-' + b.key">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sparkles" size="sm" /></span><h2 :id="'bvc-' + b.key">{{ b.name }}</h2>
+                    <span v-if="b.key === state.current" class="frame-chip frame-chip--ok bv-now"><Icon name="check" size="sm" />{{ t('c_me.bv_in_use') }}</span></div>
+                <p v-if="b.model" class="frame-row-s">{{ t('c_personal.bvc_model', { model: b.model }) }}</p>
+                <p>{{ b.speaks_with ? t('c_personal.bvc_speaks_with', { voice: b.speaks_with }) : t('c_personal.bvc_speaks_default') }}</p>
+                <p v-if="!b.switchable" class="frame-row-s">{{ t('c_me.bv_not_switchable') }}</p>
+                <form v-if="forms[b.key]" class="me-form" @submit.prevent="save(b)">
+                    <Field :label="t('c_personal.bvc_voice_label')"><template #control="{ id }">
+                        <select :id="id" v-model="forms[b.key].voice" class="select" :disabled="!state.voices.length">
+                            <option value="">{{ t('c_personal.bvc_voice_auto') }}</option>
+                            <option v-for="v in state.voices" :key="v" :value="v">{{ v }}</option>
+                        </select>
+                    </template></Field>
+                    <Field :label="t('c_personal.bvc_name_label')"><template #control="{ id }">
+                        <input :id="id" v-model="forms[b.key].spoken_name" class="field-input" type="text" maxlength="60" :placeholder="t('c_personal.bvc_name_hint')">
+                    </template></Field>
+                    <CheckboxField v-if="b.key !== 'rules' && b.key !== 'node'" v-model="forms[b.key].paid">{{ t('c_personal.bvc_paid_label') }}</CheckboxField>
+                    <template v-if="b.key === 'local'">
+                        <Field :label="t('c_personal.bvc_keep_label')" :hint="b.server_unload_seconds ? t('c_personal.bvc_keep_server', { n: b.server_unload_seconds }) : t('c_personal.bvc_keep_server_unknown')"><template #control="{ id }">
+                            <input :id="id" v-model="forms[b.key].keep_seconds" class="field-input" type="number" :min="state.keep_min" max="86400" inputmode="numeric" :placeholder="t('c_personal.bvc_keep_auto')">
+                        </template></Field>
+                    </template>
+                    <div><Btn type="submit" variant="primary" :disabled="!!busy || !state.ready">{{ t('c_personal.bvc_save') }}</Btn></div>
+                </form>
+            </section>
+        </div>
+
+        <section class="frame-card" aria-labelledby="bvc-how">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="mic" size="sm" /></span><h2 id="bvc-how">{{ t('c_personal.bvc_how_title') }}</h2></div>
+            <ul class="bv-how">
+                <li>{{ t('c_me.bv_how_switch') }}</li>
+                <li>{{ t('c_me.bv_how_carry') }}</li>
+                <li>{{ t('c_me.bv_how_back') }}</li>
+                <li>{{ t('c_me.bv_how_offer') }}</li>
                 <li>{{ t('c_personal.bvc_how_keep') }}</li>
             </ul>
         </section>
     </MePage>
 </template>
+
+<style scoped>
+.bv-now { margin-inline-start: auto; }
+.bv-how { margin: 0; padding-inline-start: 1.25em; display: grid; gap: var(--space-2); }
+</style>
