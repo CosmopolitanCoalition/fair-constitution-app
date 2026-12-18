@@ -2,7 +2,7 @@
 import { useSpoken } from '@/lib/spokenAct';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { wapi } from '@/lib/workspaceApi';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -34,7 +34,7 @@ useSpoken('list', cmd => {
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.tx_intro') }}</template>
         <p v-if="error" role="alert" class="field-error">{{ error }} <a href="/connections/services">{{ t('c_personal.svc_goto') }}</a></p>
         <section class="app-setting-card" aria-labelledby="tx-th">
@@ -70,7 +70,7 @@ useSpoken('list', cmd => {
             </form>
         </section>
         <p v-if="notice" role="status">{{ notice }}</p>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>p.out { text-align: end; }</style>

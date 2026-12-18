@@ -8,7 +8,7 @@
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import BlockForm from '@/Components/Sites/BlockForm.vue';
 import { BLOCK_KINDS, kindLabelKey, newBlock } from '@/Components/Sites/blockKinds.js';
 import { csrfFetch } from '@/lib/csrf';
@@ -168,7 +168,7 @@ const writerKey = (w) => `${w.type}:${w.id}`;
 </script>
 
 <template>
-    <SettingsShell current="articles" :title="t('c_personal.lpo_title')">
+    <MePage settings :title="t('c_personal.lpo_title')">
         <template #intro>{{ t('c_personal.lpo_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -330,5 +330,5 @@ const writerKey = (w) => `${w.type}:${w.id}`;
                 </template>
             </section>
         </template>
-    </SettingsShell>
+    </MePage>
 </template>

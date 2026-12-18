@@ -4,7 +4,7 @@ import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { assistantItem } from '@/composables/useAssistant.js';
 import { usePage } from '@inertiajs/vue3';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
@@ -127,7 +127,7 @@ useSpoken('list', cmd => {
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.crm_intro') }}</template>
 
         <section class="app-setting-card" aria-labelledby="find-contact">
@@ -210,7 +210,7 @@ useSpoken('list', cmd => {
         </section>
 
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

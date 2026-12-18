@@ -1,7 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { wapi } from '@/lib/workspaceApi';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -26,7 +26,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.ph_intro') }}</template>
         <p v-if="error" role="alert" class="field-error">{{ error }} <a href="/connections/services">{{ t('c_personal.svc_goto') }}</a></p>
         <section class="app-setting-card" aria-labelledby="ph-st">
@@ -56,7 +56,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
                 </template>
             </div>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>.pad { display: grid; grid-template-columns: repeat(3, minmax(3rem, 5rem)); gap: 0.5rem; margin-block: 0.75rem; }</style>

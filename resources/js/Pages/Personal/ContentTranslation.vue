@@ -10,7 +10,7 @@
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import { csrfFetch } from '@/lib/csrf';
 
@@ -51,7 +51,7 @@ const review = reviewed => send(`${base.value}/review`, 'POST', { reviewed }, re
 </script>
 
 <template>
-    <PageScaffold :title="pg.item.name">
+    <MePage :title="pg.item.name">
         <template #intro>{{ t('c_personal.ttr_page_intro') }}</template>
         <p><Link :href="`/workspace/content/${pg.project.id}`">{{ t('c_personal.ttr_back', { name: pg.project.name }) }}</Link></p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
@@ -103,7 +103,7 @@ const review = reviewed => send(`${base.value}/review`, 'POST', { reviewed }, re
                 </tbody>
             </table>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

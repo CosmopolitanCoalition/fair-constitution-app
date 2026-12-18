@@ -8,7 +8,7 @@
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -77,7 +77,7 @@ async function history(g) {
 </script>
 
 <template>
-    <SettingsShell current="sharing" :title="t('c_personal.cns_title')">
+    <MePage settings :title="t('c_personal.cns_title')">
         <template #intro>{{ t('c_personal.cns_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -177,5 +177,5 @@ async function history(g) {
             <!-- lane linked-shares (W-0617): one calendar, note or file shared with a person on a linked node -->
             <LinkedShares manage @shared="call('/list', 'GET')" />
         </template>
-    </SettingsShell>
+    </MePage>
 </template>

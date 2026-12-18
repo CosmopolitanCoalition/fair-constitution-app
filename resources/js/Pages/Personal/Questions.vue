@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { wapi } from '@/lib/workspaceApi';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -32,7 +32,7 @@ const defer = q => run(async () => { await wapi(`/questions/${q.id}/answer`, 'PO
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.q_intro') }}</template>
 
         <section class="app-setting-card" aria-labelledby="q-add">
@@ -79,7 +79,7 @@ const defer = q => run(async () => { await wapi(`/questions/${q.id}/answer`, 'PO
         </section>
 
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

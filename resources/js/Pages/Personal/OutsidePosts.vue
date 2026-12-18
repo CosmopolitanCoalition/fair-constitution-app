@@ -11,7 +11,7 @@
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -197,7 +197,7 @@ async function resetRules(p) {
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.opq_title')">
+    <MePage :title="t('c_personal.opq_title')">
         <template #intro>{{ t('c_personal.opq_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -368,7 +368,7 @@ async function resetRules(p) {
                 </li>
             </ul>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

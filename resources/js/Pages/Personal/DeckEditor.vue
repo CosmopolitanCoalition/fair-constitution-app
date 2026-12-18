@@ -10,7 +10,7 @@
 import { computed, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import DeckSlide from '@/Components/Media/DeckSlide.vue';
@@ -94,7 +94,7 @@ function pick(entry) {
 </script>
 
 <template>
-    <PageScaffold :title="d.name">
+    <MePage :title="d.name">
         <template #intro>{{ t('c_personal.dck_editor_intro') }}</template>
         <p class="cluster">
             <Link :href="`/workspace/content/${d.project.id}`">{{ t('c_personal.dck_back_to_project', { name: d.project.name }) }}</Link>
@@ -201,7 +201,7 @@ function pick(entry) {
                 </template>
             </section>
         </div>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

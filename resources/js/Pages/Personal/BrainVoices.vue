@@ -9,7 +9,7 @@
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import { csrfFetch } from '@/lib/csrf';
 
@@ -51,7 +51,7 @@ async function save(brain) {
 </script>
 
 <template>
-    <SettingsShell current="assistant-voices" :title="t('c_personal.bvc_title')">
+    <MePage settings :title="t('c_personal.bvc_title')">
         <template #intro>{{ t('c_personal.bvc_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -101,5 +101,5 @@ async function save(brain) {
                 <li>{{ t('c_personal.bvc_how_keep') }}</li>
             </ul>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

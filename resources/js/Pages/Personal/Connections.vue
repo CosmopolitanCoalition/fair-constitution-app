@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -89,7 +89,7 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
 </script>
 
 <template>
-    <SettingsShell current="keys" :title="t('c_personal.set_nav_keys')">
+    <MePage settings :title="t('c_personal.set_nav_keys')">
         <template #intro>{{ t('c_personal.intro') }}</template>
 
         <section class="app-setting-card" aria-labelledby="keys-title">
@@ -258,5 +258,5 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
 
         <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </SettingsShell>
+    </MePage>
 </template>

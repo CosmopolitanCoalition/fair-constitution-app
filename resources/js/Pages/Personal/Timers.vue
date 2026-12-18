@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -88,7 +88,7 @@ onBeforeUnmount(() => { clearInterval(tickTimer); window.removeEventListener('cg
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.tmr_title')">
+    <MePage :title="t('c_personal.tmr_title')">
         <template #intro>{{ t('c_personal.tmr_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -180,7 +180,7 @@ onBeforeUnmount(() => { clearInterval(tickTimer); window.removeEventListener('cg
             <p class="muted">{{ t('c_personal.tmr_push_hint') }}</p>
             <Btn variant="primary" :disabled="busy" @click="saveSettings">{{ t('c_personal.tmr_save') }}</Btn>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

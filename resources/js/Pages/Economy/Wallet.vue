@@ -22,7 +22,7 @@ import { computed, ref, watch } from 'vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import WorkTradeNav from '@/Components/Economy/WorkTradeNav.vue';
 import Card from '@/Components/Ui/Card.vue';
 import Stat from '@/Components/Ui/Stat.vue';
@@ -152,7 +152,7 @@ const assetRows = () =>
 </script>
 
 <template>
-    <PageScaffold :title="t('c_economy.wallet.title', 'My wallet')">
+    <MePage :title="t('c_economy.wallet.title', 'My wallet')">
         <WorkTradeNav active="wallet" />
         <template #intro>
             {{ t('c_economy.wallet.intro', 'What you hold, and where it came from. This page is yours alone — balances are private in the same way a ballot is, and no one else can look yours up.') }}
@@ -340,7 +340,7 @@ const assetRows = () =>
                 </nav>
             </Card>
         </template>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

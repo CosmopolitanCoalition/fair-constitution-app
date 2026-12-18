@@ -7,7 +7,7 @@
  */
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -72,7 +72,7 @@ const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
 </script>
 
 <template>
-    <SettingsShell current="outside" :title="t('c_personal.olc_title')">
+    <MePage settings :title="t('c_personal.olc_title')">
         <template #intro>{{ t('c_personal.olc_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -245,7 +245,7 @@ const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
             <h3 id="twl-title">{{ t('c_personal.twl_title') }}</h3>
             <PhoneNumbers :phone="props.phone || {}" @changed="reload" />
         </section>
-    </SettingsShell>
+    </MePage>
 </template>
 
 <style scoped>

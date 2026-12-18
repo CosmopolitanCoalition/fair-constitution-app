@@ -2,7 +2,7 @@
 import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import Btn from '@/Components/Ui/Btn.vue';
 
@@ -38,7 +38,7 @@ const name = id => flows.value.find(f => String(f.id) === String(id))?.name || i
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.pl_intro') }}</template>
         <p v-if="error" role="alert" class="field-error">{{ error }} <a href="/connections/services">{{ t('c_personal.svc_goto') }}</a></p>
         <section v-if="flows.length" class="app-setting-card" aria-labelledby="pl-list">
@@ -68,7 +68,7 @@ const name = id => flows.value.find(f => String(f.id) === String(id))?.name || i
                 </g>
             </svg>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

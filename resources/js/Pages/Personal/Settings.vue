@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { kitFilter } from '@/lib/nodeKits.js';
 import { SETTINGS_NAV, settingsByGroup } from '@/registry/surfaces.js';
@@ -14,23 +14,23 @@ const operator = computed(() => !!usePage().props.auth?.user?.is_operator);
 const s = computed(() => props.state || {});
 /* Each tile says what the area is for in plain words, and its present state as a word, never as colour alone. */
 const tiles = computed(() => [
-    { href: '/civic/record?tab=settings', mark: '☺', title: t('c_personal.set_nav_profile'), body: t('c_personal.set_tile_profile'), pill: props.person?.name, ok: true },
-    { href: '/connections/security', mark: '🔒', title: t('c_personal.set_nav_security'), body: t('c_personal.set_tile_security'),
+    { href: '/civic/record?tab=settings', icon: 'user', title: t('c_personal.set_nav_profile'), body: t('c_personal.set_tile_profile'), pill: props.person?.name, ok: true },
+    { href: '/connections/security', icon: 'lock', title: t('c_personal.set_nav_security'), body: t('c_personal.set_tile_security'),
         pill: s.value.two_factor || s.value.passkeys ? t('c_personal.set_state_protected') : t('c_personal.set_state_password_only'), ok: !!(s.value.two_factor || s.value.passkeys) },
-    { href: '/connections/services', mark: '⇄', title: t('c_personal.set_nav_services'), body: t('c_personal.set_tile_services'),
+    { href: '/connections/services', icon: 'globe', title: t('c_personal.set_nav_services'), body: t('c_personal.set_tile_services'),
         pill: s.value.services ? t('c_personal.set_state_connected', { n: s.value.services }) : t('c_personal.set_state_none'), ok: s.value.services > 0 },
-    { href: '/connections', mark: '🗝', title: t('c_personal.set_nav_keys'), body: t('c_personal.set_tile_keys'),
+    { href: '/connections', icon: 'key', title: t('c_personal.set_nav_keys'), body: t('c_personal.set_tile_keys'),
         pill: t('c_personal.set_state_stored', { n: s.value.secrets || 0 }), ok: s.value.secrets > 0 },
-    { href: '/settings/interfaces', mark: '⌁', title: t('c_personal.ifc_nav'), body: t('c_personal.ifc_tile'),
+    { href: '/settings/interfaces', icon: 'sliders', title: t('c_personal.ifc_nav'), body: t('c_personal.ifc_tile'),
         pill: s.value.devices ? t('c_personal.ifc_tile_state', { n: s.value.devices }) : null, ok: s.value.devices > 0 },
-    { href: '/system/app', mark: '▣', title: t('c_personal.set_nav_app'), body: t('c_personal.set_tile_app') },
-    { href: '/system/accessibility', mark: 'Aa', title: t('c_personal.set_nav_access'), body: t('c_personal.set_tile_access') },
+    { href: '/system/app', icon: 'box', title: t('c_personal.set_nav_app'), body: t('c_personal.set_tile_app') },
+    { href: '/system/accessibility', icon: 'languages', title: t('c_personal.set_nav_access'), body: t('c_personal.set_tile_access') },
     /* W-0774: setup for every person; the rehearsal for the box owner only. */
-    { href: '/setup/stage/all', mark: '✓', title: t('c_setupcard.tile_setup'), body: t('c_setupcard.tile_setup_body') },
+    { href: '/setup/stage/all', icon: 'list-checks', title: t('c_setupcard.tile_setup'), body: t('c_setupcard.tile_setup_body') },
     /* Lane S1: run the first start again (language, look, sound, assistant, voice). */
-    { href: '/first-start?again=1', mark: '★', title: t('c_firststart.tile_title'), body: t('c_firststart.tile_body') },
-    ...(props.is_owner ? [{ href: '/setup/rehearsal', mark: '▷', title: t('c_personal.srh_title'), body: t('c_setupcard.tile_rehearse_body') }] : []),
-    ...(operator.value ? [{ href: '/node/people', mark: '☰', title: t('c_personal.set_nav_people'), body: t('c_personal.set_tile_people') }] : []),
+    { href: '/first-start?again=1', icon: 'sparkles', title: t('c_firststart.tile_title'), body: t('c_firststart.tile_body') },
+    ...(props.is_owner ? [{ href: '/setup/rehearsal', icon: 'play', title: t('c_personal.srh_title'), body: t('c_setupcard.tile_rehearse_body') }] : []),
+    ...(operator.value ? [{ href: '/node/people', icon: 'users', title: t('c_personal.set_nav_people'), body: t('c_personal.set_tile_people') }] : []),
 ]);
 
 /* Lane F1 (the one frame): every setting in its group, with a search. "Box settings" opens this
@@ -53,7 +53,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <SettingsShell current="home" :title="t('c_personal.set_title')">
+    <MePage settings :title="t('c_personal.set_title')">
         <template #intro>{{ t('c_personal.set_intro') }}</template>
         <p class="muted">{{ t('c_personal.set_signed_in_as', { name: person.name, email: person.email }) }}</p>
         <div class="frame-search">
@@ -85,11 +85,11 @@ onMounted(async () => {
         <h2 class="settings-tiles-title">{{ t('c_frame.set_state') }}</h2>
         <div class="settings-tiles">
             <Link v-for="tile in tiles" :key="tile.href" :href="tile.href" class="settings-tile">
-                <span class="settings-mark" aria-hidden="true">{{ tile.mark }}</span>
+                <span class="settings-mark" aria-hidden="true"><Icon :name="tile.icon" /></span>
                 <h3>{{ tile.title }}</h3>
                 <p>{{ tile.body }}</p>
-                <p v-if="tile.pill"><span class="settings-pill" :class="{ 'settings-pill--ok': tile.ok }">{{ tile.pill }}</span></p>
+                <p v-if="tile.pill"><span class="frame-chip" :class="tile.ok ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="tile.ok ? 'check' : 'info'" size="sm" />{{ tile.pill }}</span></p>
             </Link>
         </div>
-    </SettingsShell>
+    </MePage>
 </template>

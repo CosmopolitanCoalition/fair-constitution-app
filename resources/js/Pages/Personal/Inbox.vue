@@ -2,7 +2,7 @@
 import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import { useDraft } from '@/composables/useDraft';
@@ -85,7 +85,7 @@ useSpoken('list', cmd => {
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.mail_intro') }}</template>
 
         <section class="app-setting-card" aria-labelledby="mail-counts">
@@ -150,7 +150,7 @@ useSpoken('list', cmd => {
 
         <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

@@ -8,7 +8,7 @@
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import ContinueCard from '@/Components/Continue/ContinueCard.vue';
 import FinishCard from '@/Components/Setup/FinishCard.vue';
 import ContinueWatching from '@/Components/Jarvis/ContinueWatching.vue';
@@ -19,7 +19,11 @@ import { useDeviceMode } from '@/lib/deviceMode';
 import { homeLargeTiles, homeShowsCommunity, homeTilesFor } from '@/lib/homeTiles';
 import { nextPollDelay } from '@/lib/pollBackoff';
 import { parseTs } from '@/lib/workspaceApi';
-import { WORKSPACE_TILES, pageHref } from '@/registry/surfaces.js';
+import { WORKSPACE_TILES, pageById, pageHref } from '@/registry/surfaces.js';
+import Icon from '@/Components/Ui/Icon.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import { spaceOfUrl } from '@/lib/spaces.js';
 
 const props = defineProps({
     /** The person's own values: events, tasks_open, mail_unread, questions. */
@@ -33,7 +37,14 @@ const page = usePage();
 const { mode } = useDeviceMode();
 
 /* The tiles and every address come from the page registry (registry/surfaces.js, TILE_MENU). */
-const tiles = computed(() => homeTilesFor(mode.value, WORKSPACE_TILES, page.props.nodeKits?.off_paths));
+const tiles = computed(() => homeTilesFor(mode.value, WORKSPACE_TILES, page.props.nodeKits?.off_paths)
+    .map((tile) => ({ ...tile, icon: pageById(tile.id).icon || 'arrow-right', space: spaceOfUrl(tile.href) === 'none' ? 'me' : spaceOfUrl(tile.href) })));
+/* Lane R1: the three counts of "Right now", each a row that opens its page. */
+const counts = computed(() => props.now ? [
+    { key: 'tasks', n: props.now.tasks_open, label: t('c_personal.home_tasks', { n: props.now.tasks_open }), href: pageHref('workspace-tasks'), icon: 'list-checks' },
+    { key: 'mail', n: props.now.mail_unread, label: t('c_personal.home_mail', { n: props.now.mail_unread }), href: pageHref('workspace-inbox'), icon: 'file-text' },
+    { key: 'questions', n: props.now.questions, label: t('c_personal.home_questions', { n: props.now.questions }), href: pageHref('workspace-questions'), icon: 'info' },
+] : []);
 const large = computed(() => homeLargeTiles(mode.value));
 const showCommunity = computed(() => !!props.community && homeShowsCommunity(mode.value));
 const todayHref = pageHref('home');
@@ -69,78 +80,97 @@ onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.ohm_title')">
+    <MePage :title="t('c_frame.pg_me_home', 'Today')">
         <template #intro>{{ t('c_personal.ohm_intro') }}</template>
+        <template v-if="!large" #actions>
+            <a v-if="!page.props.jarvis" class="btn btn--ghost btn--sm" :href="'/jarvis/bar/on?to=' + here"><Icon name="message-square" size="sm" />{{ t('c_me.voice_layer_on') }}</a>
+            <a v-else class="btn btn--ghost btn--sm" :href="'/jarvis/bar/off?to=' + here" aria-pressed="true"><Icon name="message-square" size="sm" />{{ t('c_me.voice_layer_off') }}</a>
+        </template>
 
         <div class="ohm" :class="{ 'ohm--large': large }" :data-home-mode="mode">
             <!-- W-0774: the Finish setting up card. It fetches its own state and hides when every step is done or skipped. -->
             <FinishCard />
 
-            <section v-if="now" class="app-setting-card ohm-now" aria-labelledby="ohm-now">
-                <h2 id="ohm-now">{{ t('c_personal.home_now') }}</h2>
-                <p v-if="!now.events.length">{{ t('c_personal.home_free') }}</p>
-                <ul v-else>
-                    <li v-for="e in now.events" :key="e.id"><strong>{{ tm(e.starts_at) }}</strong> {{ e.title }}<span v-if="e.location" class="muted"> · {{ e.location }}</span></li>
-                </ul>
-                <p class="ohm-counts">
-                    <span>{{ t('c_personal.home_tasks', { n: now.tasks_open }) }}</span>
-                    <span>{{ t('c_personal.home_mail', { n: now.mail_unread }) }}</span>
-                    <span>{{ t('c_personal.home_questions', { n: now.questions }) }}</span>
-                </p>
-            </section>
+            <div class="frame-grid">
+                <section v-if="now" class="frame-card ohm-now" aria-labelledby="ohm-now">
+                    <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="clock" size="sm" /></span><h2 id="ohm-now">{{ t('c_personal.home_now') }}</h2>
+                        <Link :href="pageHref('workspace-calendar')" class="frame-card-more">{{ t('c_frame.open') }}<span class="visually-hidden"> {{ t('c_personal.home_now') }}</span></Link></div>
+                    <EmptyState v-if="!now.events.length" icon="clock" :title="t('c_personal.home_free')" :body="t('c_me.home_free_body')">
+                        <Link :href="pageHref('workspace-calendar')" class="btn btn--ghost btn--sm">{{ t('c_me.home_add_event') }}</Link>
+                    </EmptyState>
+                    <ul v-else class="frame-list">
+                        <li v-for="e in now.events" :key="e.id" class="frame-row">
+                            <span class="frame-chip"><Icon name="clock" size="sm" />{{ tm(e.starts_at) }}</span>
+                            <span class="frame-row-main"><span class="frame-row-t">{{ e.title }}</span><span v-if="e.location" class="frame-row-s">{{ e.location }}</span></span>
+                        </li>
+                    </ul>
+                    <ul class="frame-list ohm-counts">
+                        <li v-for="c in counts" :key="c.key">
+                            <Link :href="c.href" class="frame-row">
+                                <Icon :name="c.icon" size="sm" />
+                                <span class="frame-row-main"><span class="frame-row-t">{{ c.label }}</span></span>
+                                <span class="frame-chip" :class="c.n > 0 ? 'frame-chip--info' : 'frame-chip--muted'"><Icon :name="c.n > 0 ? 'arrow-right' : 'check'" size="sm" />{{ c.n > 0 ? t('c_frame.open') : t('c_me.none_now') }}</span>
+                            </Link>
+                        </li>
+                    </ul>
+                </section>
 
-            <!-- The Continue card mounts here. The block takes no room while it is empty. -->
-            <div class="ohm-continue" data-home-slot="continue"><ContinueCard /></div>
+                <!-- The Continue card mounts here. The block takes no room while it is empty. -->
+                <div class="ohm-continue" data-home-slot="continue"><ContinueCard /></div>
+
+                <AccountsCard />
+
+                <section v-if="showCommunity" class="frame-card ohm-community" aria-labelledby="ohm-community">
+                    <div class="frame-card-head"><span class="frame-mk sp-community" aria-hidden="true"><Icon name="landmark" size="sm" /></span><h2 id="ohm-community">{{ t('c_personal.ohm_community') }}</h2></div>
+                    <p v-if="community.place">{{ t('c_personal.ohm_place', { place: community.place.name }) }}</p>
+                    <p v-else>{{ t('c_personal.ohm_claim_open') }} <Link :href="residencyHref">{{ t('c_personal.ohm_claim_link') }}</Link></p>
+                    <ul v-if="community.items.length" class="frame-list">
+                        <li v-for="item in community.items" :key="item.type + item.id">
+                            <Link :href="item.href" class="frame-row">
+                                <span class="frame-row-main">
+                                    <span class="frame-row-t">
+                                        <template v-if="item.type === 'election'">{{ phaseText(item.phase) }}</template>
+                                        <template v-else>{{ t('c_personal.ohm_petition', { title: item.title }) }}</template>
+                                    </span>
+                                    <span v-if="item.place || (item.type === 'election' && item.closes_at)" class="frame-row-s">
+                                        <template v-if="item.place">{{ item.place }}</template><template v-if="item.place && item.type === 'election' && item.closes_at"> · </template><template v-if="item.type === 'election' && item.closes_at">{{ t('c_personal.ohm_closes', { day: day(item.closes_at) }) }}</template>
+                                    </span>
+                                </span>
+                                <Icon name="chevron-right" size="sm" />
+                            </Link>
+                        </li>
+                    </ul>
+                    <p v-else-if="community.place" class="muted">{{ t('c_personal.ohm_nothing_open') }}</p>
+                    <div class="frame-card-foot"><Link :href="todayHref" class="btn btn--secondary btn--sm">{{ t('c_personal.ohm_community_more') }}</Link></div>
+                </section>
+            </div>
+
             <ContinueWatching :limit="6" />
 
-            <nav class="ohm-tiles" :aria-label="t('c_personal.ohm_tiles')">
-                <Link v-for="tile in tiles" :key="tile.id" :href="tile.href" class="ohm-tile">{{ t(tile.labelKey, tile.label) }}</Link>
-            </nav>
-
-            <AccountsCard />
-
-            <section v-if="showCommunity" class="app-setting-card ohm-community" aria-labelledby="ohm-community">
-                <h2 id="ohm-community">{{ t('c_personal.ohm_community') }}</h2>
-                <p v-if="community.place">{{ t('c_personal.ohm_place', { place: community.place.name }) }}</p>
-                <p v-else>{{ t('c_personal.ohm_claim_open') }} <Link :href="residencyHref">{{ t('c_personal.ohm_claim_link') }}</Link></p>
-                <ul v-if="community.items.length">
-                    <li v-for="item in community.items" :key="item.type + item.id">
-                        <Link :href="item.href">
-                            <template v-if="item.type === 'election'">{{ phaseText(item.phase) }}</template>
-                            <template v-else>{{ t('c_personal.ohm_petition', { title: item.title }) }}</template>
+            <section class="ohm-places" aria-labelledby="ohm-tiles">
+                <h2 id="ohm-tiles" class="ohm-h2">{{ t('c_personal.ohm_tiles') }}</h2>
+                <ul class="me-tiles ohm-tiles">
+                    <li v-for="tile in tiles" :key="tile.id">
+                        <Link :href="tile.href" class="me-tile ohm-tile">
+                            <span class="frame-mk" :class="'sp-' + tile.space" aria-hidden="true"><Icon :name="tile.icon" size="sm" /></span>
+                            <span>{{ t(tile.labelKey, tile.label) }}</span>
                         </Link>
-                        <span v-if="item.place" class="muted"> · {{ item.place }}</span>
-                        <span v-if="item.type === 'election' && item.closes_at" class="muted"> · {{ t('c_personal.ohm_closes', { day: day(item.closes_at) }) }}</span>
                     </li>
                 </ul>
-                <p v-else-if="community.place">{{ t('c_personal.ohm_nothing_open') }}</p>
-                <p><Link :href="todayHref" class="btn btn--secondary">{{ t('c_personal.ohm_community_more') }}</Link></p>
             </section>
-
-            <p v-if="!large">
-                <a v-if="!page.props.jarvis" class="btn btn--secondary" :href="'/jarvis/bar/on?to=' + here">{{ t('c_personal.jbar_on') }}</a>
-                <a v-else class="btn btn--secondary" :href="'/jarvis/bar/off?to=' + here">{{ t('c_personal.jbar_off') }}</a>
-            </p>
 
             <SpacePages space="me" />
         </div>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>
-.ohm { display: grid; gap: 1rem; }
+.ohm { display: grid; gap: var(--space-5); }
 .ohm-continue:empty { display: none; }
-.ohm-counts { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
-.ohm-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; }
-.ohm-tile { display: flex; align-items: center; justify-content: center; min-height: 7rem; border-radius: 1rem; border: 1px solid var(--gov-border, currentColor);
-    background: var(--gov-surface, Canvas); color: inherit; text-decoration: none; font-size: 1.2rem; text-align: center; padding: 0.75rem; }
-.ohm-tile:hover { border-color: var(--gov-primary, currentColor); }
-.ohm-tile:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 2px; }
-/* A phone: one column, and a tile is a wide row a thumb reaches. */
-.ohm[data-home-mode='phone'] .ohm-tiles { grid-template-columns: 1fr; gap: 0.5rem; }
-.ohm[data-home-mode='phone'] .ohm-tile { min-height: 3.5rem; justify-content: flex-start; padding-inline: 1rem; }
-/* A television and a car: a few large tiles. */
-.ohm--large .ohm-tiles { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem; }
-.ohm--large .ohm-tile { min-height: 11rem; font-size: 1.8rem; border-width: 2px; }
-.ohm[data-home-mode='car'] .ohm-tiles { grid-template-columns: repeat(2, 1fr); }
+.ohm-now .frame-list + .ohm-counts { margin-block-start: var(--space-3); border-block-start: 1px solid var(--gov-border); }
+.ohm-h2 { margin: 0 0 var(--space-3); font-size: var(--text-lg); }
+/* A television and a car: a few large tiles, read across the room or at a glance. */
+.ohm--large .ohm-tile { min-block-size: calc(var(--frame-target, 3rem) * 2.5); font-size: var(--text-xl); border-width: 2px; }
+.ohm[data-home-mode='car'] .ohm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ohm[data-home-mode='phone'] .ohm-tiles { grid-template-columns: minmax(0, 1fr); }
 </style>

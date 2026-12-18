@@ -9,7 +9,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -71,7 +71,7 @@ const copy = (url) => navigator.clipboard?.writeText(url).then(() => { notice.va
 </script>
 
 <template>
-    <SettingsShell current="relationships" :title="t('c_personal.rrl_tie_title')">
+    <MePage settings :title="t('c_personal.rrl_tie_title')">
         <template #intro>{{ t('c_personal.rrl_tie_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -205,7 +205,7 @@ const copy = (url) => navigator.clipboard?.writeText(url).then(() => { notice.va
                 </div>
             </section>
         </template>
-    </SettingsShell>
+    </MePage>
 </template>
 
 <style scoped>

@@ -13,7 +13,7 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { clockOffset, formatLeft } from '@/lib/timerClock.js';
 import { keyStep, restLeft, setsOf } from '@/lib/workoutMode.js';
@@ -152,7 +152,7 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.wkt_title')">
+    <MePage :title="t('c_personal.wkt_title')">
         <p v-if="error" class="wkt-msg wkt-error" role="alert">{{ error }}</p>
         <p v-if="notice" class="wkt-msg" role="status">{{ notice }}</p>
         <p v-if="!canChange" class="muted">{{ t('c_personal.wkt_guest') }}</p>
@@ -252,7 +252,7 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
             </template>
             <p><a href="/workspace/workouts">{{ t('c_personal.wkt_to_workouts') }}</a></p>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

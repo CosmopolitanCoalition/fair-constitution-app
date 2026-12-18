@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -27,7 +27,7 @@ const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.voice_intro') }}</template>
         <section class="app-setting-card" aria-labelledby="vs">
             <h2 id="vs">{{ t('c_personal.voice_settings') }}</h2>
@@ -48,5 +48,5 @@ const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle
         </section>
         <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+    </MePage>
 </template>

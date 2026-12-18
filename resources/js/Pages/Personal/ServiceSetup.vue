@@ -5,7 +5,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Stepper from '@/Components/Ui/Stepper.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { RECIPES, NODE_RECIPES, COMMON_KINDS } from '@/lib/setupRecipes';
@@ -105,7 +105,7 @@ onMounted(() => go(at.value));
 </script>
 
 <template>
-    <PageScaffold :title="w('title', { name })">
+    <MePage :title="w('title', { name })">
         <p v-if="!steps.length" role="alert">{{ w('unknown') }}</p>
         <template v-else>
             <Stepper :steps="bar" />
@@ -198,5 +198,5 @@ onMounted(() => go(at.value));
                 <p v-if="error" role="alert" class="field-error">{{ error }}</p>
             </section>
         </template>
-    </PageScaffold>
+    </MePage>
 </template>

@@ -6,7 +6,7 @@
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -32,7 +32,7 @@ async function remove(p) {
 </script>
 
 <template>
-    <SettingsShell :title="t('c_personal.shr_page_title')">
+    <MePage settings :title="t('c_personal.shr_page_title')">
         <template #intro>{{ t('c_personal.shr_page_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
@@ -54,7 +54,7 @@ async function remove(p) {
                 </li>
             </ul>
         </template>
-    </SettingsShell>
+    </MePage>
 </template>
 
 <style scoped>

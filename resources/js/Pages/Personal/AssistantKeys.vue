@@ -7,7 +7,7 @@
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -118,7 +118,7 @@ const notTold = s => s.to_node && nodeKeys.value.told && nodeKeys.value.told[s.i
 </script>
 
 <template>
-    <SettingsShell current="assistant-keys" :title="t('c_personal.aks_nav')">
+    <MePage settings :title="t('c_personal.aks_nav')">
         <template #intro>{{ t('c_personal.aks_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -273,5 +273,5 @@ const notTold = s => s.to_node && nodeKeys.value.told && nodeKeys.value.told[s.i
             </ul>
             <p class="muted">{{ t('c_personal.sbk_counts_note') }}</p>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

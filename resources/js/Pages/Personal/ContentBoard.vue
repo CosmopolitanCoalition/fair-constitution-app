@@ -11,7 +11,7 @@
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import { mwkDuration } from '@/lib/mediaWorker';
@@ -60,7 +60,7 @@ useChangeFeed([CBD_FEED_KIND], () => load());
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.cbd_title')">
+    <MePage :title="t('c_personal.cbd_title')">
         <template #intro>{{ t('c_personal.cbd_intro') }}</template>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
         <p v-if="board.ready === false" role="status" class="settings-notice">{{ t('c_personal.cbd_not_ready') }}</p>
@@ -106,7 +106,7 @@ useChangeFeed([CBD_FEED_KIND], () => load());
                 </ul>
             </section>
         </div>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

@@ -6,7 +6,7 @@
  */
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { LABEL_KINDS, changeLabel, labelState, loadLabels, makeLabel, removeLabel } from '@/lib/labels';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -43,7 +43,7 @@ const remove = l => { if (window.confirm(t('c_personal.lbl_remove_ask', { name: 
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.lbl_title')">
+    <MePage :title="t('c_personal.lbl_title')">
         <template #intro>{{ t('c_personal.lbl_intro') }}</template>
 
         <section class="app-setting-card" aria-labelledby="lbl-add">
@@ -124,7 +124,7 @@ const remove = l => { if (window.confirm(t('c_personal.lbl_remove_ask', { name: 
 
         <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

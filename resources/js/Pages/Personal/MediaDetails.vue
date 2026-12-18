@@ -11,7 +11,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -82,7 +82,7 @@ onBeforeUnmount(() => clearInterval(timer));
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.mdt_title')">
+    <MePage :title="t('c_personal.mdt_title')">
         <template #intro>{{ t('c_personal.mdt_intro') }}</template>
         <p><Link href="/workspace/media">{{ t('c_personal.mdt_back') }}</Link></p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
@@ -170,7 +170,7 @@ onBeforeUnmount(() => clearInterval(timer));
                 <a v-if="run.provider.attribution.link" :href="run.provider.attribution.link" rel="noopener noreferrer" target="_blank">{{ run.provider.name }}</a>
             </p>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

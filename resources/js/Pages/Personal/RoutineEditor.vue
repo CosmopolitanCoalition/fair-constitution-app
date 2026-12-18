@@ -10,7 +10,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import { csrfFetch } from '@/lib/csrf';
 
@@ -241,7 +241,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.wfe_title')">
+    <MePage :title="t('c_personal.wfe_title')">
         <template #intro>{{ t('c_personal.wfe_intro') }}</template>
         <p><Link href="/workspace/routines">{{ t('c_personal.wfe_to_routines') }}</Link></p>
         <p v-if="!ready" class="muted" role="status">{{ t('c_personal.wfe_not_ready') }}</p>
@@ -433,7 +433,7 @@ onMounted(() => {
                 <Btn v-if="draft.id && current?.can_edit" variant="danger" :disabled="busy" @click="remove">{{ t('c_personal.wfe_remove') }}</Btn>
             </div>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

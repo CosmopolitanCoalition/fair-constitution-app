@@ -15,7 +15,7 @@
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -118,7 +118,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
 </script>
 
 <template>
-    <SettingsShell current="services" :title="inSetup ? t('c_setuppersonal.money_title') : t('c_personal.pay_title')">
+    <MePage settings :title="inSetup ? t('c_setuppersonal.money_title') : t('c_personal.pay_title')">
         <template #intro>{{ inSetup ? t('c_setuppersonal.money_intro') : t('c_personal.pay_intro') }}</template>
         <p class="settings-notice">{{ t('c_personal.pay_straight_note') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
@@ -337,5 +337,5 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
             </table>
             <p v-else class="muted">{{ t('c_personal.pay_reports_none') }}</p>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

@@ -6,7 +6,7 @@
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -48,7 +48,7 @@ const day = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getT
 </script>
 
 <template>
-    <SettingsShell current="memory" :title="t('c_personal.mem_title')">
+    <MePage settings :title="t('c_personal.mem_title')">
         <template #intro>{{ t('c_personal.mem_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -139,5 +139,5 @@ const day = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getT
 
         <!-- Lane convo-upkeep (W-0631): when older turns fold into a summary, and the guide note read first. -->
         <ConversationUpkeepSettings />
-    </SettingsShell>
+    </MePage>
 </template>

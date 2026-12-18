@@ -9,7 +9,7 @@
  */
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { chartPoints } from '@/lib/workoutMode.js';
 
 const props = defineProps({ exercise_id: { type: String, required: true } });
@@ -51,7 +51,7 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
 </script>
 
 <template>
-    <PageScaffold :title="data?.exercise?.name || t('c_personal.wkt_progress_title')">
+    <MePage :title="data?.exercise?.name || t('c_personal.wkt_progress_title')">
         <p v-if="error" class="wkt-error" role="alert">{{ error }}</p>
         <p><a href="/workspace/workouts">{{ t('c_personal.wkt_to_workouts') }}</a></p>
         <template v-if="data">
@@ -86,7 +86,7 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
             </section>
             <button v-if="data.more" type="button" class="btn btn--secondary" :disabled="busy" @click="load(data.next_window)">{{ t('c_personal.wkt_more') }}</button>
         </template>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>

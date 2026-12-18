@@ -2,10 +2,12 @@
 import { useSpoken } from '@/lib/spokenAct';
 import { nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import { answeredLabel, relayNote } from '@/lib/answeredBy';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Field from '@/Components/Ui/Field.vue';
 
 const { t, locale } = useI18n();
@@ -83,30 +85,42 @@ const byLabel = m => answeredLabel(m, t);
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.jarvis_intro') }}</template>
+        <template #actions>
+            <Btn variant="primary" size="sm" :disabled="busy" @click="fresh"><Icon name="plus" size="sm" />{{ t('c_personal.jarvis_new') }}</Btn>
+            <Btn variant="ghost" size="sm" :pressed="showMemory" @click="toggleMemory"><Icon name="book-open" size="sm" />{{ t('c_personal.jarvis_memory') }}</Btn>
+        </template>
 
         <div class="jv">
-            <aside class="app-setting-card jv-list" :aria-label="t('c_personal.jarvis_list')">
-                <Btn variant="primary" :disabled="busy" @click="fresh">{{ t('c_personal.jarvis_new') }}</Btn>
-                <ul>
-                    <li v-for="c in conversations" :key="c.id" :class="{ on: current?.id === c.id }">
-                        <Btn variant="ghost" class="jv-pick" @click="run(() => open(c.id))">{{ c.title }}<span class="muted"> · {{ c.channel === 'voice' ? t('c_personal.jarvis_voice') : '' }}</span></Btn>
-                        <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.ws_remove')" @click="remove(c)">×</Btn>
+            <section class="frame-card jv-list" aria-labelledby="jv-list-h">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="message-square" size="sm" /></span><h2 id="jv-list-h">{{ t('c_personal.jarvis_list') }}</h2></div>
+                <EmptyState v-if="!conversations.length" icon="sparkles" :title="t('c_me.jv_none')" :body="t('c_me.jv_none_body')" />
+                <ul v-else class="frame-list">
+                    <li v-for="c in conversations" :key="c.id" class="frame-row" :class="{ on: current?.id === c.id }">
+                        <button type="button" class="jv-pick" :aria-current="current?.id === c.id ? 'true' : undefined" @click="run(() => open(c.id))">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ c.title }}</span>
+                                <span v-if="c.channel === 'voice'" class="frame-row-s">{{ t('c_me.jv_spoken') }}</span>
+                            </span>
+                        </button>
+                        <Btn variant="ghost" size="sm" :disabled="busy" @click="remove(c)"><Icon name="x" size="sm" /><span class="visually-hidden">{{ t('c_personal.ws_remove') }} {{ c.title }}</span></Btn>
                     </li>
                 </ul>
-                <Btn variant="secondary" @click="toggleMemory">{{ t('c_personal.jarvis_memory') }}</Btn>
-            </aside>
+            </section>
 
-            <section class="app-setting-card jv-main" aria-labelledby="jv-thread">
-                <h2 id="jv-thread">{{ current ? current.title : t('c_personal.jarvis_title') }}</h2>
+            <section class="frame-card jv-main" aria-labelledby="jv-thread">
+                <div class="frame-card-head">
+                    <span class="frame-mk sp-me" aria-hidden="true"><Icon name="sparkles" size="sm" /></span>
+                    <h2 id="jv-thread">{{ current ? current.title : t('c_frame.assistant') }}</h2>
+                    <Btn v-if="current" variant="ghost" size="sm" :pressed="showChat" @click="showChat = !showChat"><Icon name="sliders" size="sm" />{{ t('c_personal.jarvis_chat_settings') }}</Btn>
+                </div>
                 <template v-if="current">
                     <p class="muted jv-meta">
-                        {{ t('c_personal.jarvis_usage', { turns: count(current.turns), tin: count(current.tokens_in), tout: count(current.tokens_out) }) }}
+                        {{ t('c_me.jv_usage', { turns: count(current.turns), tin: count(current.tokens_in), tout: count(current.tokens_out) }) }}
                         <span v-if="current.compacted_count"> · {{ t('c_personal.jarvis_compacted', { n: count(current.compacted_count) }) }}</span>
-                        <Btn variant="secondary" @click="showChat = !showChat">{{ t('c_personal.jarvis_chat_settings') }}</Btn>
                     </p>
-                    <form v-if="showChat" class="jv-settings" @submit.prevent="saveChat">
+                    <form v-if="showChat" class="me-form jv-settings" @submit.prevent="saveChat">
                         <Field :label="t('c_personal.jarvis_role')"><template #control="{ id }">
                             <textarea :id="id" v-model="chat.role_text" rows="3" maxlength="2000" :placeholder="t('c_personal.jarvis_role_hint')" class="field-input"></textarea>
                         </template></Field>
@@ -117,7 +131,7 @@ const byLabel = m => answeredLabel(m, t);
                                 <option value="local">{{ t('c_personal.jarvis_brain_local') }}</option>
                             </select>
                         </template></Field>
-                        <div class="jv-form">
+                        <div class="me-seg">
                             <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.jarvis_save') }}</Btn>
                             <Btn variant="secondary" :disabled="busy" @click="compact">{{ t('c_personal.jarvis_compact') }}</Btn>
                         </div>
@@ -127,7 +141,7 @@ const byLabel = m => answeredLabel(m, t);
                 <div ref="threadEl" class="jv-thread" role="log" aria-live="polite">
                     <p v-if="!messages.length" class="muted">{{ t('c_personal.jarvis_empty') }}</p>
                     <div v-for="m in messages" :key="m.id" class="jv-msg" :class="m.role">
-                        <span class="muted">{{ m.role === 'user' ? t('c_personal.jarvis_you') : 'Jarvis' }} · {{ when(m) }}</span>
+                        <span class="jv-who">{{ m.role === 'user' ? t('c_personal.jarvis_you') : t('c_frame.assistant') }} · {{ when(m) }}</span>
                         <p>{{ m.body }}</p>
                         <small v-if="byLabel(m)" class="muted jv-by">{{ byLabel(m) }}</small>
                         <small v-if="relayNote(m, t)" class="muted jv-by">{{ relayNote(m, t) }}</small>
@@ -140,41 +154,48 @@ const byLabel = m => answeredLabel(m, t);
             </section>
         </div>
 
-        <section v-if="showMemory" class="app-setting-card" aria-labelledby="jv-mem">
-            <h2 id="jv-mem">{{ t('c_personal.jarvis_memory') }}</h2>
+        <section v-if="showMemory" class="frame-card" aria-labelledby="jv-mem">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="book-open" size="sm" /></span><h2 id="jv-mem">{{ t('c_personal.jarvis_memory') }}</h2></div>
             <p class="muted">{{ t('c_personal.jarvis_memory_body') }}</p>
-            <h3>{{ t('c_personal.jarvis_guide') }}</h3>
-            <p v-if="!memory.guide.length" class="muted">{{ t('c_personal.notes_none') }}</p>
-            <ul><li v-for="g in memory.guide" :key="g.id">{{ g.body }}</li></ul>
-            <form @submit.prevent="saveGuide">
-                <Field :label="t('c_personal.jarvis_guide_add')"><template #control="{ id }"><input :id="id" v-model="addGuide" required maxlength="500" class="field-input"></template></Field>
-                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.notes_save') }}</Btn>
-            </form>
-            <h3>{{ t('c_personal.notes_s_decision') }}</h3>
-            <p v-if="!memory.decision.length" class="muted">{{ t('c_personal.notes_none') }}</p>
-            <ul><li v-for="d in memory.decision" :key="d.id"><strong v-if="d.title">{{ d.title }}: </strong>{{ d.body }}</li></ul>
+            <div class="frame-grid">
+                <div>
+                    <h3 class="jv-h3">{{ t('c_personal.jarvis_guide') }}</h3>
+                    <p v-if="!memory.guide.length" class="muted">{{ t('c_personal.notes_none') }}</p>
+                    <ul v-else class="frame-list"><li v-for="g in memory.guide" :key="g.id" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ g.body }}</span></span></li></ul>
+                    <form class="me-form" @submit.prevent="saveGuide">
+                        <Field :label="t('c_personal.jarvis_guide_add')"><template #control="{ id }"><input :id="id" v-model="addGuide" required maxlength="500" class="field-input"></template></Field>
+                        <div><Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.notes_save') }}</Btn></div>
+                    </form>
+                </div>
+                <div>
+                    <h3 class="jv-h3">{{ t('c_personal.notes_s_decision') }}</h3>
+                    <p v-if="!memory.decision.length" class="muted">{{ t('c_personal.notes_none') }}</p>
+                    <ul v-else class="frame-list"><li v-for="d in memory.decision" :key="d.id" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ d.title || d.body }}</span><span v-if="d.title" class="frame-row-s">{{ d.body }}</span></span></li></ul>
+                </div>
+            </div>
         </section>
 
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>
-.jv { display: grid; grid-template-columns: minmax(12rem, 18rem) 1fr; gap: 1rem; }
-[data-device='phone'] .jv { grid-template-columns: 1fr; }
-/* The same one column by width. It holds on a box where the shell does not stamp data-device yet. */
-@media (max-width: 700px) { .jv { grid-template-columns: 1fr; } }
-.jv-list ul { list-style: none; padding: 0; margin: 0.75rem 0; display: grid; gap: 0.25rem; }
-.jv-list li { display: flex; gap: 0.25rem; align-items: center; }
-.jv-list li.on .jv-pick { font-weight: 700; }
-.jv-pick { flex: 1; justify-content: flex-start; text-align: start; color: inherit; overflow-wrap: anywhere; }
-.jv-thread { max-height: 24rem; overflow-y: auto; display: grid; gap: 0.75rem; margin-block: 0.75rem; }
-.jv-msg p { margin: 0.15rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.jv-msg.user { justify-self: end; text-align: end; }
-.jv-form { display: flex; gap: 0.5rem; }
-.jv-form input { flex: 1; }
-.jv-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.jv-settings { display: grid; gap: 0.75rem; padding: 0.75rem; border: 1px solid var(--gov-border); border-radius: 0.5rem; }
+.jv { display: grid; grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+/* One column on a phone and on a narrow window. */
+@media (max-width: 48rem) { .jv { grid-template-columns: minmax(0, 1fr); } }
+.jv-list .frame-row { gap: var(--space-1); }
+.jv-list .frame-row.on { box-shadow: inset 3px 0 0 var(--gov-gold); background: color-mix(in oklch, var(--gov-primary) 18%, var(--gov-surface)); border-radius: var(--radius-md); }
+.jv-pick { flex: 1; min-inline-size: 0; display: flex; text-align: start; background: none; border: 0; padding: var(--space-1) var(--space-2); color: inherit; font: inherit; cursor: pointer; min-block-size: var(--frame-target, 2.75rem); }
+.jv-thread { max-block-size: 50vh; overflow-y: auto; display: grid; gap: var(--space-2); margin-block: var(--space-3); padding: var(--space-1); }
+.jv-msg { max-inline-size: 90%; justify-self: start; padding: var(--space-2) var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface-2, var(--gov-bg)); }
+.jv-msg.user { justify-self: end; background: color-mix(in oklch, var(--gov-primary) 18%, var(--gov-surface)); }
+.jv-who { font-size: var(--text-sm); color: var(--gov-fg-muted); font-weight: 600; }
+.jv-msg p { margin: var(--space-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jv-form { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.jv-form input { flex: 1 1 12rem; min-inline-size: 0; }
+.jv-meta { margin: 0 0 var(--space-2); }
+.jv-settings { padding: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); max-inline-size: none; }
 .jv-summary { white-space: pre-wrap; }
-.jv-by { display: block; font-size: 0.8em; }
+.jv-by { display: block; font-size: var(--text-xs); }
+.jv-h3 { font-size: var(--text-base); margin: 0 0 var(--space-2); }
 </style>

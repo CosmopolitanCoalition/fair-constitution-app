@@ -7,7 +7,7 @@
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -57,7 +57,7 @@ function when(value) {
 </script>
 
 <template>
-    <SettingsShell current="watches" :title="t('c_personal.wch_title')">
+    <MePage settings :title="t('c_personal.wch_title')">
         <template #intro>{{ t('c_personal.wch_intro') }}</template>
         <p v-if="!ready" class="settings-notice">{{ t('c_personal.wch_not_ready') }}</p>
         <p v-if="said" role="status" class="settings-notice">{{ said }}</p>
@@ -100,5 +100,5 @@ function when(value) {
                 </li>
             </ul>
         </section>
-    </SettingsShell>
+    </MePage>
 </template>

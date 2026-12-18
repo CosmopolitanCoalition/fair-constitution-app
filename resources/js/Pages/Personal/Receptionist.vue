@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import MePage from '@/Components/Me/MePage.vue';
 import { wapi } from '@/lib/workspaceApi';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -29,7 +29,7 @@ async function save() {
 </script>
 
 <template>
-    <PageScaffold>
+    <MePage>
         <template #intro>{{ t('c_personal.rcp_intro') }}</template>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
         <section class="app-setting-card" aria-labelledby="rcp-p">
@@ -67,7 +67,7 @@ async function save() {
                 <span v-if="saved" role="status">{{ t('c_personal.rcp_saved') }}</span>
             </div>
         </section>
-    </PageScaffold>
+    </MePage>
 </template>
 
 <style scoped>.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-block: 0.5rem; }</style>
