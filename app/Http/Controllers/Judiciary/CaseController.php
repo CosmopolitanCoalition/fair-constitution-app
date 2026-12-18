@@ -186,7 +186,7 @@ class CaseController extends Controller
 
         return back()->with(
             'status',
-            __('Case accepted — severity classified and the panel seated with conflict screening (F-JDG-001 · Art. IV §4). Recused judges are excluded and the draw re-runs.')
+            __('Case accepted — severity classified and the panel seated with conflict screening (Art. IV §4). Recused judges are excluded and the draw re-runs.')
         );
     }
 
@@ -202,7 +202,7 @@ class CaseController extends Controller
 
         return back()->with(
             'status',
-            __('Jury selection ordered — jurors drawn at random from the eligible pool; the selection seed is published to the audit chain (F-JDG-002 · Art. IV §4 · WF-JUD-04).')
+            __('Jury selection ordered — jurors drawn at random from the eligible pool; the selection seed is published to the audit chain (Art. IV §4).')
         );
     }
 
@@ -225,7 +225,7 @@ class CaseController extends Controller
 
         return back()->with(
             'status',
-            __('Opinion published to the public record — commentary on the law as written or edited; only the Art. IV §5 process can change a law\'s text (F-JDG-003 · Art. IV §4–§5).')
+            __('Opinion published to the public record — commentary on the law as written or edited; only the Art. IV §5 process can change a law\'s text (Art. IV §4–§5).')
         );
     }
 
@@ -247,7 +247,7 @@ class CaseController extends Controller
 
         return back()->with(
             'status',
-            __('Appeal filed — a new case opens at the appellate court and the original judgement rests as appealed; its verdict and opinion are preserved (F-IND-027 · Art. II §8).')
+            __('Appeal filed — a new case opens at the appellate court and the original judgement rests as appealed; its verdict and opinion are preserved (Art. II §8).')
         );
     }
 
@@ -262,7 +262,7 @@ class CaseController extends Controller
 
         return back()->with(
             'status',
-            __('Sentencing order issued on the guilty verdict — the outcome record carries the double-jeopardy flag (F-JDG-009 · Art. II §8).')
+            __('Sentencing order issued on the guilty verdict — the outcome record carries the double-jeopardy flag (Art. II §8).')
         );
     }
 
@@ -281,7 +281,7 @@ class CaseController extends Controller
 
         return back()->with(
             'status',
-            __('Warrant issued with a stated reason and (for an arrest) a maximum hold duration — the two constitutional facts are mandatory (F-JDG-010 · Art. II §8).')
+            __('Warrant issued with a stated reason and (for an arrest) a maximum hold duration — the two constitutional facts are mandatory (Art. II §8).')
         );
     }
 
@@ -296,7 +296,7 @@ class CaseController extends Controller
         $formId = (string) $request->input('form_id', '');
 
         if (! in_array($formId, ['F-ADV-002', 'F-ADV-003', 'F-ADV-004'], true)) {
-            return back()->withErrors(['constitution' => __('A case filing is a motion (F-ADV-002), evidence (F-ADV-003), or a brief (F-ADV-004).')]);
+            return back()->withErrors(['constitution' => __('A case filing is a motion, evidence, or a brief.')]);
         }
 
         $this->engine->file($formId, $request->user(), [
@@ -317,7 +317,7 @@ class CaseController extends Controller
             'judiciary_id' => (string) $case->judiciary_id,
         ]);
 
-        return back()->with('status', __('Hearing ordered — arguments are open on the record (F-JDG-011 · Art. IV §4).'));
+        return back()->with('status', __('Hearing ordered — arguments are open on the record (Art. IV §4).'));
     }
 
     /** F-JDG-012 — submit the case (heard → deliberation). */
@@ -328,7 +328,7 @@ class CaseController extends Controller
             'judiciary_id' => (string) $case->judiciary_id,
         ]);
 
-        return back()->with('status', __('Case submitted to deliberation — the only unrecorded space; the verdict is recorded (F-JDG-012 · Art. IV §4).'));
+        return back()->with('status', __('Case submitted to deliberation — the only unrecorded space; the verdict is recorded (Art. IV §4).'));
     }
 
     /** F-JDG-013 — dismiss a case not justiciable or withdrawn (filed/accepted → dismissed). */
@@ -340,7 +340,7 @@ class CaseController extends Controller
             'reason' => (string) $request->input('reason', ''),
         ]);
 
-        return back()->with('status', __('Case dismissed — the public record names the reason (F-JDG-013 · Art. IV §4).'));
+        return back()->with('status', __('Case dismissed — the public record names the reason (Art. IV §4).'));
     }
 
     /** F-JDG-014 — rule on a motion or evidence filing (an appended follow-up). */
@@ -358,7 +358,7 @@ class CaseController extends Controller
             'order_effect' => $request->filled('order_effect') ? (string) $request->input('order_effect') : null,
         ]);
 
-        return back()->with('status', __('Ruling appended to the docket with its written reason (F-JDG-014 · Art. IV §4).'));
+        return back()->with('status', __('Ruling appended to the docket with its written reason (Art. IV §4).'));
     }
 
     /**
@@ -514,8 +514,8 @@ class CaseController extends Controller
             'panelSize' => (int) $panel->size,
             'isFullCourt' => (bool) $panel->is_en_banc,
             'rule' => $panel->is_en_banc
-                ? __('Full court — all judges hear major constitutional questions · CLK-16 · Art. IV §4')
-                : __('≥3, odd, severity-scaled · CLK-16 · Art. IV §4'),
+                ? __('Full court — all judges hear major constitutional questions · Art. IV §4')
+                : __('≥3, odd, severity-scaled · Art. IV §4'),
         ];
     }
 

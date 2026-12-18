@@ -90,7 +90,7 @@ class VacancyController extends Controller
                 'declared_at'  => $vacancy->declared_at?->toIso8601String(),
                 'declared_by'  => $vacancy->declaredBy !== null
                     ? ($vacancy->declaredBy->display_name ?: $vacancy->declaredBy->name)
-                    : __('system (dev declaration — F-LEG-036 arrives in Phase C)'),
+                    : __('the system'),
                 'declared_via' => $vacancy->declared_via_form,
                 'reason'       => $member?->vacancy_reason,
                 'status'       => $vacancy->status,
@@ -141,14 +141,14 @@ class VacancyController extends Controller
         $board = $this->activeBoardFor(null, (string) $vacancy->jurisdiction_id);
         $standing = $this->boardActorFor($request->user(), $board);
 
-        abort_if($standing === false, 403, __('Certifying a countback requires standing on the election board (R-08).'));
+        abort_if($standing === false, 403, __('Certifying a countback requires standing on the election board.'));
 
         if (in_array($vacancy->status, [Vacancy::STATUS_DETECTED, Vacancy::STATUS_DECLARED], true)) {
             $vacancy = $this->vacancies->runCountback($vacancy);
 
             return back()->with('status', $vacancy->status === Vacancy::STATUS_FILLED
-                ? __('Countback complete — the replacement is certified and seated (F-ELB-004).')
-                : __('Countback exhausted — the special-election window is armed (CLK-04).'));
+                ? __('Countback complete — the replacement is certified and seated.')
+                : __('Countback exhausted — the special-election window is armed.'));
         }
 
         if ($vacancy->status === Vacancy::STATUS_COUNTBACK_RUNNING) {
@@ -182,7 +182,7 @@ class VacancyController extends Controller
         $board = $this->activeBoardFor(null, (string) $vacancy->jurisdiction_id);
         $standing = $this->boardActorFor($request->user(), $board);
 
-        abort_if($standing === false, 403, __('Scheduling a special election requires standing on the election board (R-08).'));
+        abort_if($standing === false, 403, __('Scheduling a special election requires standing on the election board.'));
 
         $jurisdictionId = (string) $vacancy->jurisdiction_id;
         $windowDays = max(1, $this->settings->resolveInt($jurisdictionId, 'ranked_window_days', 14));
@@ -238,7 +238,7 @@ class VacancyController extends Controller
 
         return back()->with(
             'status',
-            __('Special election scheduled — ranked window opens :date · scheduling order issued (F-ELB-001) · WF-ELE-04.', ['date' => $rankedOpens->toDateString()])
+            __('Special election scheduled — ranked window opens :date · scheduling order issued.', ['date' => $rankedOpens->toDateString()])
         );
     }
 

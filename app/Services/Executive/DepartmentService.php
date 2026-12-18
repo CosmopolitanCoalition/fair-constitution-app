@@ -151,7 +151,7 @@ class DepartmentService
         if (LegislatureMember::query()->where('legislature_id', $legislature->id)
                 ->whereIn('status', LegislatureMember::CURRENT_STATUSES)->exists()) {
             throw new ConstitutionalViolation(
-                __('A seated chamber charters its departments by vote (F-LEG-016); the system act is for unseated chambers only.'),
+                __('A seated chamber charters its departments by vote; the system act is for unseated chambers only.'),
                 'Art. II §9'
             );
         }
@@ -259,7 +259,7 @@ class DepartmentService
         if (LegislatureMember::query()->where('legislature_id', $legislature->id)
                 ->whereIn('status', LegislatureMember::CURRENT_STATUSES)->exists()) {
             throw new ConstitutionalViolation(
-                __('A seated chamber charters its departments by vote (F-LEG-016); the system act is for unseated chambers only.'),
+                __('A seated chamber charters its departments by vote; the system act is for unseated chambers only.'),
                 'Art. II §9'
             );
         }
@@ -656,7 +656,7 @@ class DepartmentService
 
         if ((string) $proposer->executive_id !== (string) $department->executive_id) {
             throw new ConstitutionalViolation(
-                __('F-EXE-002 is filed by a member of the OVERSEEING executive.'),
+                __('A policy proposal is filed by a member of the overseeing executive.'),
                 'Art. III §4'
             );
         }
@@ -728,7 +728,7 @@ class DepartmentService
         if ((string) $seat->board_id !== (string) $department->board_id
             || $seat->status !== BoardSeat::STATUS_SEATED) {
             throw new ConstitutionalViolation(
-                __('F-BOG-001 is filed by a seated member of THIS department\'s board (R-18).'),
+                __('A rule is filed by a seated member of this department\'s board.'),
                 'Art. III §4 · §6'
             );
         }
@@ -861,7 +861,7 @@ class DepartmentService
         if ((string) $seat->board_id !== (string) $department->board_id
             || $seat->status !== BoardSeat::STATUS_SEATED) {
             throw new ConstitutionalViolation(
-                __('F-BOG-002 is filed by a seated member of THIS department\'s board (R-18).'),
+                __('A report is filed by a seated member of this department\'s board.'),
                 'Art. III §4'
             );
         }

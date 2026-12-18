@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} meħtieġ · {pct}%",
   "signature_meter.label": "Firmaw petizzjoni — liġi {threshold}",
   "signature_meter.signatures": "{count} firma",
-  "signature_meter.threshold_note": "liġi {threshold} = {pct}% tal-popolazzjoni · CLK-17",
   "signature_meter.threshold_reached": "Liġi lagħet",
   "stage_bars.empty": "Xejn biex jibni għadu — dan jimali malli d-dinja jkollha fruntieri.",
   "stage_bars.to_review": "{count} biex jiġu rreveduti",

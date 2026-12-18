@@ -19,6 +19,7 @@ import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
+import PersonPicker from '@/Components/Community/PersonPicker.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -92,12 +93,12 @@ const vacancySteps = (status) => {
 };
 
 /* ------------------------------------------------ office creation ------ */
-const officeForm = useForm({ nominees_text: '' });
+const officeForm = useForm({ nominees: [] });
 function submitOffice() {
     officeForm
         .transform((data) => ({
             form_id: 'F-LEG-013',
-            nominees: data.nominees_text.split('\n').map((s) => s.trim()).filter(Boolean),
+            nominees: [...data.nominees],
         }))
         .post(props.urls.createOffice, { preserveScroll: true });
 }
@@ -263,7 +264,7 @@ const REASON_OPTIONS = [
                     >
                         <Field :label="t('c_civic_leg.ov_nominees')" :hint="t('c_civic_leg.ov_nominees_hint')" :error="officeForm.errors.nominees ?? officeForm.errors.constitution">
                             <template #control="{ id, invalid, describedBy }">
-                                <textarea :id="id" v-model="officeForm.nominees_text" class="field-input" rows="2" data-no-i18n :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></textarea>
+                                <PersonPicker :id="id" v-model="officeForm.nominees" multiple :search-url="urls.nomineeSearch" :invalid="invalid" :described-by="describedBy" />
                             </template>
                         </Field>
                     </FormCard>

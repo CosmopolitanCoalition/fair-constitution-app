@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} ಅಗತ್ಯವಿದೆ · {pct}%",
   "signature_meter.label": "ಅರ್ಜಿ ಸಹಿಗಳು — ಮಿತಿ {threshold}",
   "signature_meter.signatures": "{count} ಸಹಿಗಳು",
-  "signature_meter.threshold_note": "ಮಿತಿ {threshold} = ಜನಸಂಖ್ಯೆಯ {pct}% · CLK-17",
   "signature_meter.threshold_reached": "ಮಿತಿ ತಲುಪಿದೆ",
   "stage_bars.empty": "ಇನ್ನೂ ನಿರ್ಮಿಸಲು ಏನೂ ಇಲ್ಲ — ಪ್ರಪಂಚದ ಗಡಿಗಳು ಬಂದ ನಂತರ ಇದು ಭರ್ತಿಯಾಗುತ್ತದೆ.",
   "stage_bars.to_review": "ಪರಿಶೀಲಿಸಲು {count}",

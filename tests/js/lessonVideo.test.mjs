@@ -73,7 +73,7 @@ test('the PHP-readable map agrees with the registry and the catalog', () => {
 // A text-collecting renderer over compiled Lesson.vue. The heavy shell/UI
 // components and the real player are stubbed; the lessonContent composable and
 // the education registry load from source so the demo-note logic is real.
-const dict = { 'c_learn.ui.lesson_video_demo_note': 'This lesson uses the demo recording; a lesson-specific video is planned.' };
+const dict = { 'c_learn.ui.lesson_video_demo_note': 'This lesson shows the general demo recording, not a video made for this lesson.' };
 
 async function mountLesson(t, { surfaceId, video, videoBaseUrl = null }) {
     const nodes = el => [el, ...el.children.flatMap(nodes)];

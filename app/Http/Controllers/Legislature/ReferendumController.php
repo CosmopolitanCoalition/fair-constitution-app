@@ -63,6 +63,11 @@ class ReferendumController extends Controller
                     'value'             => $type,
                     'threshold_derived' => ReferendumService::deriveThreshold($type),
                 ], ReferendumQuestion::ACT_TYPES),
+                // The settings a setting-change question may name, with plain names.
+                'settings' => \App\Support\SettingLabels::options(array_values(array_filter(
+                    SettingsController::REGISTER_KEYS,
+                    fn (string $key) => $key !== \App\Services\Powers\AgeOfMajority::KEY,
+                ))),
             ],
             'can' => [
                 'delegate' => $viewer !== null,
@@ -98,7 +103,7 @@ class ReferendumController extends Controller
 
         return back()->with(
             'status',
-            __('Delegation filed (F-LEG-023) — supermajority floor vote open. On adoption the question queues to the next jurisdiction-wide ballot (WF-ELE-07); the threshold is derived from the act type, never editable (Art. II §6).')
+            __('Delegation filed — supermajority floor vote open. On adoption the question queues to the next jurisdiction-wide ballot; the threshold is derived from the act type, never editable (Art. II §6).')
         );
     }
 
@@ -117,7 +122,7 @@ class ReferendumController extends Controller
 
         return back()->with(
             'status',
-            __('Modification filed (F-LEG-034) for :act — same-term change to a referendum act runs at chamber supermajority (Art. II §6 · WF-LEG-19).', ['act' => $law->act_number])
+            __('Modification filed for :act — same-term change to a referendum act runs at chamber supermajority (Art. II §6).', ['act' => $law->act_number])
         );
     }
 
@@ -187,7 +192,7 @@ class ReferendumController extends Controller
                         : ['form' => 'F-LEG-023', 'act_href' => null],
                     'election'  => $election !== null ? [
                         'id'    => (string) $election->id,
-                        'label' => __(':kind election · :status', ['kind' => ucfirst((string) $election->kind), 'status' => $election->status]),
+                        'label' => \App\Support\StatusWords::election((string) $election->kind, (string) $election->status),
                         'href'  => "/elections/{$election->id}",
                     ] : null,
                     'status' => $question->status,
@@ -247,7 +252,7 @@ class ReferendumController extends Controller
                     'lapsed'     => $lapsed,
                     'modifiable' => $law !== null && ! $shielded,
                     'shield_expires_with' => $shieldElection !== null ? [
-                        'election_label' => __(':kind election · :status', ['kind' => ucfirst((string) $shieldElection->kind), 'status' => $shieldElection->status]),
+                        'election_label' => \App\Support\StatusWords::election((string) $shieldElection->kind, (string) $shieldElection->status),
                     ] : null,
                     'modify_url' => $law !== null ? "/laws/{$law->id}/referendum-modification" : null,
                 ];

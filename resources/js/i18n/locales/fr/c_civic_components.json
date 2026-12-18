@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} requis · {pct}%",
   "signature_meter.label": "Signatures de la pétition — seuil {threshold}",
   "signature_meter.signatures": "{count} signatures",
-  "signature_meter.threshold_note": "seuil {threshold} = {pct}% de la population · CLK-17",
   "signature_meter.threshold_reached": "Seuil atteint",
   "stage_bars.empty": "Rien à construire pour le moment — ceci se remplira une fois que le monde aura des frontières.",
   "stage_bars.to_review": "{count} à examiner",

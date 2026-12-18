@@ -155,7 +155,7 @@ class SessionController extends Controller
             'open_now'        => (bool) $request->boolean('open_now', true),
         ]);
 
-        return back()->with('status', __('Session called and opened (F-SPK-001) — attendance and the quorum call are live.'));
+        return back()->with('status', __('Session called and opened — attendance and the quorum call are live.'));
     }
 
     /**
@@ -181,7 +181,7 @@ class SessionController extends Controller
             'jurisdiction_id' => (string) $legislature->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Speaker balloting opened — every serving member files their ranking (F-LEG-008, supermajority RCV).'));
+        return back()->with('status', __('Speaker balloting opened — every serving member files their ranking (supermajority ranked-choice vote).'));
     }
 
     /** F-LEG-002 — own attendance. */
@@ -192,7 +192,7 @@ class SessionController extends Controller
             'jurisdiction_id' => (string) $session->legislature?->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Attendance registered (F-LEG-002) — feeds the quorum call, never a vote denominator.'));
+        return back()->with('status', __('Attendance registered — feeds the quorum call, never a vote denominator.'));
     }
 
     /** F-SPK-003 — quorum count publication. */
@@ -206,8 +206,8 @@ class SessionController extends Controller
         $met = (bool) ($result->recorded['met'] ?? false);
 
         return back()->with('status', $met
-            ? __('Quorum met — published to the public record (F-SPK-003).')
-            : __('Quorum NOT met — WF-LEG-20: compel attendance (F-SPK-008), then re-count or adjourn & reschedule.'));
+            ? __('Quorum met — published to the public record.')
+            : __('Quorum NOT met: compel attendance, then re-count or adjourn & reschedule.'));
     }
 
     /** F-SPK-002 — agenda tail reorder / slot-1 acknowledgment. */
@@ -220,7 +220,7 @@ class SessionController extends Controller
             'mark_addressed_ref_id' => $request->input('mark_addressed_ref_id'),
         ]);
 
-        return back()->with('status', __('Agenda updated (F-SPK-002) — the locked head is engine-composed and immutable.'));
+        return back()->with('status', __('Agenda updated — the locked head is engine-composed and immutable.'));
     }
 
     /** F-LEG-007 — motion (opens its procedural_motion vote in the same filing). */
@@ -236,7 +236,7 @@ class SessionController extends Controller
             'amendment_text'  => $request->input('amendment_text'),
         ]);
 
-        return back()->with('status', __('Motion submitted (F-LEG-007) — its majority vote is open; every cast publishes.'));
+        return back()->with('status', __('Motion submitted — its majority vote is open; every cast publishes.'));
     }
 
     /** F-LEG-006 — statement into the immutable public record. */
@@ -251,7 +251,7 @@ class SessionController extends Controller
             'subject_id'      => (string) $session->id,
         ]);
 
-        return back()->with('status', __('Statement entered verbatim into the immutable public record (F-LEG-006 · WF-SYS-03).'));
+        return back()->with('status', __('Statement entered verbatim into the immutable public record.'));
     }
 
     /** F-SPK-008 — attendance compulsion (WF-LEG-20). */
@@ -262,7 +262,7 @@ class SessionController extends Controller
             'jurisdiction_id' => (string) $session->legislature?->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Compulsion order issued (F-SPK-008) — recorded publicly; re-publish the quorum count when members arrive.'));
+        return back()->with('status', __('Compulsion order issued — recorded publicly; re-publish the quorum count when members arrive.'));
     }
 
     /** F-SPK-009 — minutes + adjournment; CLK-02 re-arms from the meeting. */
@@ -281,8 +281,8 @@ class SessionController extends Controller
         $dueBy = $session->legislature?->fresh()?->next_meeting_due_by?->toDateString();
 
         return back()->with('status', $dueBy !== null
-            ? __('Session adjourned — minutes sealed to the public record (F-SPK-009). CLK-02 re-armed: next meeting due by :due.', ['due' => $dueBy])
-            : __('Session adjourned — minutes sealed to the public record (F-SPK-009).'));
+            ? __('Session adjourned — minutes sealed to the public record. The next meeting is due by :due.', ['due' => $dueBy])
+            : __('Session adjourned — minutes sealed to the public record.'));
     }
 
     /**
@@ -307,7 +307,7 @@ class SessionController extends Controller
                 'explanation'     => $explanation,
             ]);
 
-            return back()->with('status', __('Ranking filed (F-LEG-008) — the ballot closes when every serving member has cast.'));
+            return back()->with('status', __('Ranking filed — the ballot closes when every serving member has cast.'));
         }
 
         if (in_array($vote->vote_type, ['committee_chair', 'committee_seat_fill'], true)) {
@@ -318,7 +318,7 @@ class SessionController extends Controller
                 'explanation'     => $explanation,
             ]);
 
-            return back()->with('status', __('Ranking filed (F-LEG-011).'));
+            return back()->with('status', __('Ranking filed.'));
         }
 
         $formId = $vote->body_type === ChamberVote::BODY_COMMITTEE ? 'F-LEG-005' : 'F-LEG-004';
@@ -346,7 +346,7 @@ class SessionController extends Controller
             'explanation'     => $request->input('explanation'),
         ]);
 
-        return back()->with('status', __('Tie broken (F-SPK-004) — recomputed against the unchanged peg threshold.'));
+        return back()->with('status', __('Tie broken — recomputed against the unchanged peg threshold.'));
     }
 
     // =========================================================================
@@ -449,7 +449,7 @@ class SessionController extends Controller
 
         $items[] = [
             'position' => 2, 'locked' => true, 'kind' => 'constitutional_matters',
-            'title'    => __('No constitutional matters before the chamber (Art. IV §5 challenges arrive in Phase E)'),
+            'title'    => __('No constitutional matters before the chamber'),
             'subject'  => null, 'status' => 'none', 'ref_id' => null,
         ];
 

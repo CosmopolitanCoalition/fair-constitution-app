@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} қажет · {pct}%",
   "signature_meter.label": "Петиция қолдары — шекті мән {threshold}",
   "signature_meter.signatures": "{count} қол",
-  "signature_meter.threshold_note": "шекті мән {threshold} = халықтың {pct}% · CLK-17",
   "signature_meter.threshold_reached": "Шекті мәнге жетті",
   "stage_bars.empty": "Әлі құрастыратын ештеңе жоқ — әлем шекаралары белгіленгенде толтырылады.",
   "stage_bars.to_review": "Қарау үшін {count}",

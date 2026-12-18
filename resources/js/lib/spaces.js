@@ -156,6 +156,7 @@ export const SPACE_RULES = [
     ['/committees', 'community'],
     ['/sessions', 'community'],
     ['/vacancies', 'community'],
+    ['/nominations', 'community'],
     ['/executive', 'community'],
     ['/executives', 'community'],
     ['/departments', 'community'],

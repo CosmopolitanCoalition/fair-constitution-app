@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} beharizka · {pct}%",
   "signature_meter.label": "Eskaerako sinaturenak — muga {threshold}",
   "signature_meter.signatures": "{count} sinaturenak",
-  "signature_meter.threshold_note": "muga {threshold} = populazioaren {pct}% · CLK-17",
   "signature_meter.threshold_reached": "Muga lortuta",
   "stage_bars.empty": "Hutsa dago oraindik — munduak muga izan neckline betetuko da.",
   "stage_bars.to_review": "{count} berrikusi",

@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} dibutuhkan · {pct}%",
   "signature_meter.label": "Tanda tangan petisi — ambang batas {threshold}",
   "signature_meter.signatures": "{count} tanda tangan",
-  "signature_meter.threshold_note": "ambang batas {threshold} = {pct}% populasi · CLK-17",
   "signature_meter.threshold_reached": "Ambang batas tercapai",
   "stage_bars.empty": "Belum ada yang bisa dibangun — bagian ini akan terisi setelah dunia memiliki batas.",
   "stage_bars.to_review": "{count} untuk ditinjau",

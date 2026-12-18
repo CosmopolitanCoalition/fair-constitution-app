@@ -82,7 +82,7 @@ class EmergencyPowerService
 
         if ($days < 1 || $days > $ceiling) {
             throw new ConstitutionalViolation(
-                __('Rejected pre-vote: :what of :days day(s) exceeds the :ceiling-day constitutional ceiling (resolved emergency_powers_max_days = :maxDays; hardened maximum 90 · CLK-03).', ['what' => $what, 'days' => $days, 'ceiling' => $ceiling, 'maxDays' => $resolvedMaxDays]),
+                __('Rejected pre-vote: :what of :days day(s) exceeds the :ceiling-day constitutional ceiling (resolved emergency_powers_max_days = :maxDays; hardened maximum 90).', ['what' => $what, 'days' => $days, 'ceiling' => $ceiling, 'maxDays' => $resolvedMaxDays]),
                 'Art. II §7'
             );
         }

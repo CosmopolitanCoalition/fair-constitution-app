@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Potrebno {threshold} · {pct}%",
   "signature_meter.label": "Podpisi peticije — prag {threshold}",
   "signature_meter.signatures": "{count} podpisov",
-  "signature_meter.threshold_note": "prag {threshold} = {pct}% prebivalstva · CLK-17",
   "signature_meter.threshold_reached": "Prag dosežen",
   "stage_bars.empty": "Še ni nič za graditi — to se dopolni, ko bodo znane meje sveta.",
   "stage_bars.to_review": "{count} za pregled",

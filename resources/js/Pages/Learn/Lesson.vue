@@ -141,7 +141,7 @@ const trackFinished = computed(() => props.modules.length > 0 && doneCount.value
                 :server-prefs="videoPrefs"
                 :prefs-endpoint="prefsEndpoint"
             />
-            <p v-if="videoIsDefault" class="civ-note frame-card-foot">{{ t('c_learn.ui.lesson_video_demo_note', 'This lesson uses the demo recording; a lesson-specific video is planned.') }}</p>
+            <p v-if="videoIsDefault" class="civ-note frame-card-foot">{{ t('c_learn.ui.lesson_video_demo_note', 'This lesson shows the general demo recording, not a video made for this lesson.') }}</p>
         </FrameCard>
 
         <FrameCard v-if="lesson" :title="t('c_learn.ui.lesson_heading', 'Before you begin')">

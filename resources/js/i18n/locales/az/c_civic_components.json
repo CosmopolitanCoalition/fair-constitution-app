@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} tələb olunur · {pct}%",
   "signature_meter.label": "Petisiya imzaları — hədd {threshold}",
   "signature_meter.signatures": "{count} imza",
-  "signature_meter.threshold_note": "hədd {threshold} = əhalinin {pct}%-i · CLK-17",
   "signature_meter.threshold_reached": "Həddə çatdı",
   "stage_bars.empty": "Hələ qurulacaq bir şey yoxdur — dünya sərhədləri müəyyən edildikdə bura dolacaq.",
   "stage_bars.to_review": "Nəzərdən keçirmək üçün {count}",

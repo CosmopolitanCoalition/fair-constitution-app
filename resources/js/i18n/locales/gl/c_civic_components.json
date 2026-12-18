@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Necesarios {threshold} · {pct}%",
   "signature_meter.label": "Asinaturas da petición — límite {threshold}",
   "signature_meter.signatures": "{count} assinaturas",
-  "signature_meter.threshold_note": "límite {threshold} = {pct}% da poboación · CLK-17",
   "signature_meter.threshold_reached": "Límite alcanzado",
   "stage_bars.empty": "Aínda non hai nada que construír; istoencherase cando o mundo teña límites.",
   "stage_bars.to_review": "{count} para revisar",

@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Cal {threshold} · {pct}%",
   "signature_meter.label": "Signatures de la petició — llindar {threshold}",
   "signature_meter.signatures": "{count} signatures",
-  "signature_meter.threshold_note": "llindar {threshold} = {pct}% de la població · CLK-17",
   "signature_meter.threshold_reached": "Llindar assolit",
   "stage_bars.empty": "Res per construir encara — això s'omplirà quan el món tingui límits.",
   "stage_bars.to_review": "{count} per revisar",

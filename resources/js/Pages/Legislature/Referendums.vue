@@ -72,15 +72,11 @@ const originWord = (v) => (Object.prototype.hasOwnProperty.call(ORIGIN, v) ? ORI
 /* The path of a question; a failed or struck question stops at the result. */
 const pathSteps = computed(() => ['queued', 'scheduled', 'voted', 'passed'].map((key) => ({ key, label: lw.referendum(key) })));
 
-/* The settings a setting-change question may name (SettingsController::REGISTER_KEYS). */
-const SETTING_KEYS = [
-    'election_interval_months', 'voting_method', 'legislature_min_seats', 'legislature_max_seats',
-    'special_election_min_days', 'special_election_max_days', 'supermajority_numerator', 'supermajority_denominator',
-    'max_days_between_meetings', 'emergency_powers_max_days', 'civil_appointment_years', 'judicial_appointment_years',
-    'residency_confirmation_days', 'initiative_petition_threshold_pct', 'judiciary_is_elected', 'worker_rep_min_employees',
-    'worker_rep_parity_employees', 'type_b_seats_per_child', 'critical_population_threshold',
-];
-const settingName = (key) => settingLabel(key, { translate: (k, fallback) => t(k, fallback) });
+/* The settings a setting-change question may name. The server sends each key with its plain name. */
+const settingOptions = computed(() => (props.delegateForm?.settings ?? []).map((row) => ({
+    key: row.key,
+    label: row.label || settingLabel(row.key, { translate: (k, fallback) => t(k, fallback) }),
+})));
 
 /* ------------------------------------------------ put a question --------- */
 const askOpen = ref(false);
@@ -203,7 +199,7 @@ function resultChip(row) {
                         <template #control="{ id, invalid, describedBy }">
                             <select :id="id" v-model="delegateForm.targets_setting_key" class="select" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy">
                                 <option value="">{{ t('c_civic_leg.bl_setting_pick') }}</option>
-                                <option v-for="key in SETTING_KEYS" :key="key" :value="key">{{ settingName(key) }}</option>
+                                <option v-for="opt in settingOptions" :key="opt.key" :value="opt.key">{{ opt.label }}</option>
                             </select>
                         </template>
                     </Field>

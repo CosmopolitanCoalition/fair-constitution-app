@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} आवश्यक · {pct}%",
   "signature_meter.label": "निवेदन हस्ताक्षर — न्यूनतम सीमा {threshold}",
   "signature_meter.signatures": "{count} हस्ताक्षर",
-  "signature_meter.threshold_note": "न्यूनतम सीमा {threshold} = जनसंख्याको {pct}% · CLK-17",
   "signature_meter.threshold_reached": "न्यूनतम सीमा पुग्यो",
   "stage_bars.empty": "अहिले निर्माण गर्न केही छैन — संसारको सीमा निर्धारण भएपछि यो भरिनेछ।",
   "stage_bars.to_review": "समीक्षाका लागि {count}",

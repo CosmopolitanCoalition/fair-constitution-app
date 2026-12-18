@@ -91,7 +91,7 @@ class CoDeterminationController extends Controller
                 'worker_rep_min_employees',
                 $explorerThresholds['min'],
                 100,
-                __('CLK-13 · Art. III §6'),
+                __('Art. III §6'),
                 __('must stay below the parity threshold'),
             ),
             'clk14' => $this->amendableCard(
@@ -99,7 +99,7 @@ class CoDeterminationController extends Controller
                 'worker_rep_parity_employees',
                 $explorerThresholds['parity'],
                 2000,
-                __('CLK-14 · Art. III §6'),
+                __('Art. III §6'),
                 __('must stay above the minimum threshold'),
             ),
             'jointChairForm' => SurfaceMeta::for('organizations/co-determination')['forms'][0] ?? null,

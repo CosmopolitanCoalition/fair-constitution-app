@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} të nevojshme · {pct}%",
   "signature_meter.label": "Nënshkrime të peticionit — pragu {threshold}",
   "signature_meter.signatures": "{count} nënshkrime",
-  "signature_meter.threshold_note": "pragu {threshold} = {pct}% e popullatës · CLK-17",
   "signature_meter.threshold_reached": "Pragu u arrit",
   "stage_bars.empty": "Asgjë për të ndërtuar ende — kjo plotësohet pasi bota të ketë kufij.",
   "stage_bars.to_review": "{count} për rishikim",

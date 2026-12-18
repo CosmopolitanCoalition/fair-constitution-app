@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} అవసరం · {pct}%",
   "signature_meter.label": "పిటిషన్ సంతకాలు — పరిమితి {threshold}",
   "signature_meter.signatures": "{count} సంతకాలు",
-  "signature_meter.threshold_note": "పరిమితి {threshold} = జనాభాలో {pct}% · CLK-17",
   "signature_meter.threshold_reached": "పరిమితి చేరుకుంది",
   "stage_bars.empty": "ఇంకా ఏమీ నిర్మించలేదు — ప్రపంచానికి సరిహద్దులు వచ్చిన తర్వాత ఇది నిండుతుంది.",
   "stage_bars.to_review": "సమీక్షించాల్సినవి {count}",

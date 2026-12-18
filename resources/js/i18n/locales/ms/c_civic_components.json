@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} diperlukan · {pct}%",
   "signature_meter.label": "Tandatangan petisyen — ambang {threshold}",
   "signature_meter.signatures": "{count} tandatangan",
-  "signature_meter.threshold_note": "ambang {threshold} = {pct}% penduduk · CLK-17",
   "signature_meter.threshold_reached": "Ambang dicapai",
   "stage_bars.empty": "Tiada apa yang boleh dibina lagi — ini akan diisi setelah dunia mempunyai sempadan.",
   "stage_bars.to_review": "{count} untuk disemak",

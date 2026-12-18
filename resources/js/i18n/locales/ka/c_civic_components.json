@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "საჭიროა {threshold} · {pct}%",
   "signature_meter.label": "პეტიციის ხელმოწერები — ზღვარი {threshold}",
   "signature_meter.signatures": "{count} ხელმოწერა",
-  "signature_meter.threshold_note": "ზღვარი {threshold} = მოსახლეობის {pct}% · CLK-17",
   "signature_meter.threshold_reached": "ზღვარი მიღწეულია",
   "stage_bars.empty": "საშენობლო მასალა ჯერ არ არსებობს — ეს შეივსება მას შემდეგ, რაც სამყაროს საზღვრები განისაზღვრება.",
   "stage_bars.to_review": "{count} განსახილველად",

@@ -132,8 +132,8 @@ class PetitionController extends Controller
 
         return back()->with(
             'status',
-            __('Petition registered (F-IND-009) — signature gathering opens immediately.')
-            . ($threshold !== null ? ' '.__('Threshold snapshot: :count signatures (CLK-17).', ['count' => $threshold]) : '')
+            __('Petition registered — signature gathering opens immediately.')
+            . ($threshold !== null ? ' '.__('Threshold snapshot: :count signatures.', ['count' => $threshold]) : '')
             . ($petitionId !== null ? ' '.__('Track it at /civic/petitions/:id.', ['id' => $petitionId]) : '')
         );
     }
@@ -197,7 +197,7 @@ class PetitionController extends Controller
             'review' => $this->reviewProps($petition),
             'ballot' => $question !== null && $election !== null ? [
                 'election_id' => (string) $election->id,
-                'label'       => __(':kind election · :status', ['kind' => ucfirst((string) $election->kind), 'status' => $election->status]),
+                'label'       => \App\Support\StatusWords::election((string) $election->kind, (string) $election->status),
                 'href'        => "/elections/{$election->id}",
             ] : null,
             'urls' => [
@@ -215,7 +215,7 @@ class PetitionController extends Controller
             'revoke'          => false,
         ]);
 
-        return back()->with('status', __('Signature appended to the record (F-IND-010) — revocable while the petition gathers.'));
+        return back()->with('status', __('Signature appended to the record — revocable while the petition gathers.'));
     }
 
     /** F-IND-010 — revoke the live signature (same form, revoke: true). */
@@ -227,7 +227,7 @@ class PetitionController extends Controller
             'revoke'          => true,
         ]);
 
-        return back()->with('status', __('Signature revoked (F-IND-010) — signatures stay revocable until the audited count freezes.'));
+        return back()->with('status', __('Signature revoked — signatures stay revocable until the audited count freezes.'));
     }
 
     // =========================================================================
@@ -276,12 +276,22 @@ class PetitionController extends Controller
 
     private function scopeLabel(Petition $petition): string
     {
-        // No judiciary exists in Phase C (scope_judiciary_id stays null) —
-        // the honest default: disputes go to the scale's own judiciary
-        // once Phase E seats one.
-        return __(':place judiciary hears disputes (forming · Phase E)', [
-            'place' => $petition->jurisdiction?->name ?? __('The jurisdiction'),
-        ]);
+        // Disputes go to the scale's own court. The label says whether that
+        // court sits now or not yet.
+        $place = $petition->jurisdiction?->name ?? __('The jurisdiction');
+
+        return $this->hasSeatedCourt($petition)
+            ? __('The :place court hears disputes', ['place' => $place])
+            : __(':place judiciary hears disputes once it is seated', ['place' => $place]);
+    }
+
+    /** True when the petition's place has a court that hears cases now. */
+    private function hasSeatedCourt(Petition $petition): bool
+    {
+        return $petition->jurisdiction_id !== null && \App\Models\Judiciary::query()
+            ->where('jurisdiction_id', (string) $petition->jurisdiction_id)
+            ->whereIn('status', \App\Models\Judiciary::OPERATING_STATUSES)
+            ->exists();
     }
 
     private function signedByMe(Petition $petition, ?User $user): bool
@@ -294,9 +304,9 @@ class PetitionController extends Controller
     }
 
     /**
-     * §B.13 review card — Phase C renders the F-JDG-008 stub HONESTLY:
-     * petitions HOLD at constitutional_review; the kill-path is
-     * constitutional, not skippable.
+     * §B.13 review card: petitions HOLD at constitutional_review; the
+     * kill-path is constitutional, not skippable. `stubbed` marks a petition
+     * that waits for (or passed without) a seated court.
      */
     private function reviewProps(Petition $petition): ?array
     {
@@ -322,7 +332,9 @@ class PetitionController extends Controller
 
         return [
             'status'              => $status,
-            'court_label'         => __(':place judiciary (forming)', ['place' => $petition->jurisdiction?->name ?? __('The')]),
+            'court_label'         => $this->hasSeatedCourt($petition)
+                ? __('The :place court', ['place' => $petition->jurisdiction?->name ?? __('The jurisdiction')])
+                : __(':place judiciary (not yet seated)', ['place' => $petition->jurisdiction?->name ?? __('The jurisdiction')]),
             'opinion_record_href' => null,
             'stubbed'             => $status === 'pending' || (bool) $petition->review_stub,
         ];

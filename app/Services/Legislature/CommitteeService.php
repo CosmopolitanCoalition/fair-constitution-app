@@ -99,7 +99,7 @@ class CommitteeService
         $minutes = trim($minutesBody);
 
         if ($minutes === '') {
-            throw new ConstitutionalViolation(__('Minutes carry text (WF-SYS-03).'), 'Art. II §2');
+            throw new ConstitutionalViolation(__('Minutes carry text.'), 'Art. II §2');
         }
 
         $committee   = $meeting->committee()->firstOrFail();
@@ -282,7 +282,7 @@ class CommitteeService
         if (LegislatureMember::query()->where('legislature_id', $legislature->id)
                 ->whereIn('status', LegislatureMember::CURRENT_STATUSES)->exists()) {
             throw new ConstitutionalViolation(
-                __('A seated chamber creates its committees by vote (F-LEG-009); the system act is for unseated chambers only.'),
+                __('A seated chamber creates its committees by vote; the system act is for unseated chambers only.'),
                 'Art. II §9'
             );
         }
@@ -348,7 +348,7 @@ class CommitteeService
         if (LegislatureMember::query()->where('legislature_id', $legislature->id)
                 ->whereIn('status', LegislatureMember::CURRENT_STATUSES)->exists()) {
             throw new ConstitutionalViolation(
-                __('A seated chamber creates its committees by vote (F-LEG-009); the system act is for unseated chambers only.'),
+                __('A seated chamber creates its committees by vote; the system act is for unseated chambers only.'),
                 'Art. II §9'
             );
         }
@@ -512,7 +512,7 @@ class CommitteeService
     {
         if ($committee->status !== Committee::STATUS_SEATED) {
             throw new ConstitutionalViolation(
-                __('Chair elections run on SEATED committees — run the F-SPK-005 assignment first.'),
+                __('Chair elections run on seated committees. Run the committee assignment first.'),
                 'CGA Forms Catalog (F-LEG-011)'
             );
         }
@@ -564,7 +564,7 @@ class CommitteeService
 
         if ($rankings === [] || $unknown !== []) {
             throw new ConstitutionalViolation(
-                __('Chair ballot rankings must name seated members of this committee (R-12 requires R-11).'),
+                __('Chair ballot rankings must name seated members of this committee.'),
                 'CGA Roles & Forms Chart (R-12)'
             );
         }

@@ -539,11 +539,6 @@
     "reason": "provider returned nothing",
     "provider": "ollama"
   },
-  "ui.lesson_video_demo_note": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
   "ui.minutes": {
     "status": "machine",
     "reason": "provider returned nothing",

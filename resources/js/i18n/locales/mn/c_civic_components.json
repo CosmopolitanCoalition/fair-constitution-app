@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} шаардлагатай · {pct}%",
   "signature_meter.label": "Өргөдлийн гарын үсэг — босго {threshold}",
   "signature_meter.signatures": "{count} гарын үсэг",
-  "signature_meter.threshold_note": "босго {threshold} = хүн амын {pct}% · CLK-17",
   "signature_meter.threshold_reached": "Босго хүрлээ",
   "stage_bars.empty": "Бариха зүйл байхгүй — ертөнц хил хязгаартай болмогц энд бөглөнө.",
   "stage_bars.to_review": "Хянах {count}",

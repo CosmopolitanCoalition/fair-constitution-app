@@ -261,7 +261,7 @@ class BoardConsoleController extends Controller
             'ranked_closes_at'   => $validated['ranked_closes_at'],
         ]);
 
-        return back()->with('status', __('Scheduling order issued — X pre-published per race (CLK-21).'));
+        return back()->with('status', __('Scheduling order issued — X pre-published per race.'));
     }
 
     /** F-ELB-002 — validate/reject one queue row (residency is the only check). */
@@ -297,7 +297,7 @@ class BoardConsoleController extends Controller
         $board    = $this->activeBoardFor(null, (string) $petition->jurisdiction_id);
         $standing = $this->boardActorFor($request->user(), $board);
 
-        abort_if($standing === false, 403, __('This filing requires standing on the petition jurisdiction\'s board (R-08).'));
+        abort_if($standing === false, 403, __('This filing requires standing on the petition jurisdiction\'s board.'));
 
         $result = $this->engine->file('F-ELB-005', $standing['actor'], [
             'petition_id'     => (string) $petition->id,
@@ -306,12 +306,12 @@ class BoardConsoleController extends Controller
 
         $audit = $result->recorded['audit_result'] ?? [];
 
-        return back()->with('status', __('Signature audit complete (F-ELB-005) — :valid of :checked valid (:pct%): :verdict', [
+        return back()->with('status', __('Signature audit complete — :valid of :checked valid (:pct%): :verdict', [
             'valid' => (int) ($audit['valid'] ?? 0),
             'checked' => (int) ($audit['checked'] ?? 0),
             'pct' => (string) ($audit['pct'] ?? '0.0'),
             'verdict' => ($audit['passed'] ?? false)
-                ? __('still above threshold — the petition holds at constitutional review (Phase E).')
+                ? __('still above threshold — the petition holds at constitutional review.')
                 : __('below threshold — the petition is invalidated (kill-path, Art. II §6).'),
         ]));
     }
@@ -357,7 +357,7 @@ class BoardConsoleController extends Controller
         $board = $this->activeBoardFor($election->election_board_id, $election->jurisdiction_id);
         $standing = $this->boardActorFor($request->user(), $board);
 
-        abort_if($standing === false, 403, __('This filing requires standing on the election\'s board (R-08).'));
+        abort_if($standing === false, 403, __('This filing requires standing on the election\'s board.'));
 
         return $standing['actor'];
     }

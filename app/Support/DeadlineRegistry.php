@@ -60,19 +60,19 @@ final class DeadlineRegistry
                 'table'  => 'elections',
                 'column' => 'finalist_cutoff_at',
                 'guard'  => "deleted_at IS NULL AND status NOT IN ('certified','final','cancelled')",
-                'why'    => __('When the finalist field freezes (CLK-18).'),
+                'why'    => __('When the finalist field freezes.'),
             ],
             [
                 'table'  => 'elections',
                 'column' => 'ranked_opens_at',
                 'guard'  => "deleted_at IS NULL AND status NOT IN ('certified','final','cancelled')",
-                'why'    => __('When ranked voting opens (CLK-01).'),
+                'why'    => __('When ranked voting opens.'),
             ],
             [
                 'table'  => 'elections',
                 'column' => 'ranked_closes_at',
                 'guard'  => "deleted_at IS NULL AND status NOT IN ('certified','final','cancelled')",
-                'why'    => __('When ranked voting closes (CLK-01).'),
+                'why'    => __('When ranked voting closes.'),
             ],
 
             [

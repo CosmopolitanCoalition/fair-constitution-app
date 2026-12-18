@@ -292,8 +292,8 @@ class PublicRecordsController extends Controller
         return back()->with(
             'status',
             $seq !== null
-                ? __('Statement entered verbatim into the immutable public record (F-LEG-006 · WF-SYS-03) — record #:seq, sealed into the audit chain at commit.', ['seq' => $seq])
-                : __('Statement entered verbatim into the immutable public record (F-LEG-006 · WF-SYS-03).')
+                ? __('Statement entered verbatim into the immutable public record — record #:seq, sealed into the audit chain at commit.', ['seq' => $seq])
+                : __('Statement entered verbatim into the immutable public record.')
         );
     }
 

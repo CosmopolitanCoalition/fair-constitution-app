@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Kailangan ng {threshold} · {pct}%",
   "signature_meter.label": "Mga lagda sa petisyon — threshold {threshold}",
   "signature_meter.signatures": "{count} na lagda",
-  "signature_meter.threshold_note": "threshold {threshold} = {pct}% ng populasyon · CLK-17",
   "signature_meter.threshold_reached": "Naabot na ang threshold",
   "stage_bars.empty": "Wala pang bubuuin — mapupunan ito kapag may mga hangganan na ang mundo.",
   "stage_bars.to_review": "{count} na dapat suriin",

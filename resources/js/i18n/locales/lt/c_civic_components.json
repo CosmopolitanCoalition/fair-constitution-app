@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} reikia · {pct}%",
   "signature_meter.label": "Peticijos parašai — riba {threshold}",
   "signature_meter.signatures": "{count} parašų",
-  "signature_meter.threshold_note": "riba {threshold} = {pct}% gyventojų · CLK-17",
   "signature_meter.threshold_reached": "Riba pasiekta",
   "stage_bars.empty": "Dar nėra ko kurti — tai užsipildys, kai pasaulis turės ribas.",
   "stage_bars.to_review": "{count} peržiūrėti",

@@ -137,7 +137,7 @@ class ExecutiveActionController extends Controller
 
         return back()->with(
             'status',
-            __('Order issued — scope validated pre-issuance; judicially reviewable at any time (F-EXE-005 · Art. IV §5).')
+            __('Order issued — scope validated pre-issuance; judicially reviewable at any time (Art. IV §5).')
         );
     }
 
@@ -154,7 +154,7 @@ class ExecutiveActionController extends Controller
 
         return back()->with(
             'status',
-            __('Policy proposed (F-EXE-002) — the board adopts, amends, or declines; proposals never bypass the board.')
+            __('Policy proposed — the board adopts, amends, or declines; proposals never bypass the board.')
         );
     }
 
@@ -172,7 +172,7 @@ class ExecutiveActionController extends Controller
 
         return back()->with(
             'status',
-            __('Investigation opened (F-EXE-004) — full and equal investigative power; findings publish to the public record.')
+            __('Investigation opened — full and equal investigative power; findings publish to the public record.')
         );
     }
 

@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} անհրաժեշտ է · {pct}%",
   "signature_meter.label": "Խնդրագրի ստորագրություններ — շեմը {threshold}",
   "signature_meter.signatures": "{count} ստորագրություն",
-  "signature_meter.threshold_note": "շեմ {threshold} = բնակչության {pct}% · CLK-17",
   "signature_meter.threshold_reached": "Շեմը հասնեց",
   "stage_bars.empty": "Դեռ կառուցելու ոչինչ չկա — սա կլրացվի, երբ աշխարհը կունենա սահմաններ:",
   "stage_bars.to_review": "{count} վերանայման համար",

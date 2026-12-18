@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} nodig · {pct}%",
   "signature_meter.label": "Handtekeningen petitie — drempel {threshold}",
   "signature_meter.signatures": "{count} handtekeningen",
-  "signature_meter.threshold_note": "drempel {threshold} = {pct}% van de bevolking · CLK-17",
   "signature_meter.threshold_reached": "Drempel bereikt",
   "stage_bars.empty": "Nog niets om te bouwen — dit wordt ingevuld zodra de wereld grenzen heeft.",
   "stage_bars.to_review": "{count} om te beoordelen",

@@ -529,7 +529,7 @@
   },
   "ui.lesson_video_demo_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "claude"
   },
   "ui.minutes": {
     "status": "machine",

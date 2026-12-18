@@ -25,6 +25,7 @@ import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
+import PersonPicker from '@/Components/Community/PersonPicker.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Field from '@/Components/Ui/Field.vue';
 import BoardStrip from '@/Components/Organizations/BoardStrip.vue';
@@ -48,6 +49,8 @@ const props = defineProps({
     removals: { type: Array, default: () => [] },
     reporting: { type: Object, default: null },
     can: { type: Object, default: () => ({ nominate: false, requestRemoval: false }) },
+    /** GET endpoint of the nominee search (residents of the department's place). */
+    nomineeSearchUrl: { type: String, default: null },
 });
 
 const page = usePage();
@@ -293,7 +296,8 @@ function longDate(value) {
             <p v-if="nominateReason" class="cj-reason" role="status">{{ nominateReason }}</p>
             <Field :label="t('c_civic_courts.dd_nominee_label')" :hint="t('c_civic_courts.dd_nominee_hint')" :error="nomination.errors.nominee_user_id" required>
                 <template #control="{ id, invalid, describedBy }">
-                    <input :id="id" v-model="nomination.nominee_user_id" class="field-input" type="text" autocomplete="off" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy" />
+                    <PersonPicker v-if="nomineeSearchUrl" :id="id" v-model="nomination.nominee_user_id" :search-url="nomineeSearchUrl" :invalid="invalid" :described-by="describedBy" :disabled="!can.nominate" />
+                    <input v-else :id="id" v-model="nomination.nominee_user_id" class="field-input" type="text" autocomplete="off" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy" />
                 </template>
             </Field>
             <Field :label="t('c_civic_courts.dd_dossier_label')" :hint="t('c_civic_courts.dd_dossier_hint')" :error="nomination.errors.dossier">

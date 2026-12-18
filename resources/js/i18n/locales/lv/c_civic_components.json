@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Nepieciešams {threshold} · {pct}%",
   "signature_meter.label": "Petīcijas paraksti — sliekšķis {threshold}",
   "signature_meter.signatures": "{count} paraksti",
-  "signature_meter.threshold_note": "sliekšķis {threshold} = {pct}% no iedzīvotājiem · CLK-17",
   "signature_meter.threshold_reached": "Sliekšķis sasniegts",
   "stage_bars.empty": "Vēl nav ko būvēt — šis josla aizpildīsies, kad pasaulei būs robežas.",
   "stage_bars.to_review": "{count} jāpārskata",

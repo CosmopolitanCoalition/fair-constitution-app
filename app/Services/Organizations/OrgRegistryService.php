@@ -86,7 +86,7 @@ class OrgRegistryService
         $jurisdictionExists = \App\Models\Jurisdiction::query()->whereKey($jurisdictionId)->exists();
 
         if (! $jurisdictionExists) {
-            throw new ConstitutionalViolation(__('F-IND-012 requires a valid jurisdiction_id.'), 'CGA Forms Catalog (F-IND-012)');
+            throw new ConstitutionalViolation(__('Organization registration needs a valid place.'), 'CGA Forms Catalog (F-IND-012)');
         }
 
         $slug = $this->uniqueSlug($jurisdictionId, $name);
@@ -196,7 +196,7 @@ class OrgRegistryService
     {
         if ($org->is_cgc) {
             throw new ConstitutionalViolation(
-                __('A Common Good Corporation dissolves only by legislative act (F-LEG-027).'),
+                __('A Common Good Corporation dissolves only by legislative act.'),
                 'Art. III §5'
             );
         }

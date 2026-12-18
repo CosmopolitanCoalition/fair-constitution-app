@@ -1799,14 +1799,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "vote_tally.kind_right_majority": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "vote_tally.kind_right_supermajority": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "vote_tally.kind_yes_of": {
     "status": "machine",
     "provider": "ollama"
@@ -1840,18 +1832,6 @@
     "provider": "ollama"
   },
   "vote_tally.rcv_outcome": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "vote_tally.right_committee": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "vote_tally.right_majority": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "vote_tally.right_supermajority": {
     "status": "machine",
     "provider": "ollama"
   },

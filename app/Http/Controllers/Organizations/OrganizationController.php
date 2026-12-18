@@ -265,7 +265,7 @@ class OrganizationController extends Controller
             'purpose' => $request->input('purpose') ?: null,
         ]);
 
-        return back()->with('status', __('Organization registered (F-IND-012 · Art. I) — association is the only requirement; the public record carries the entry.'));
+        return back()->with('status', __('Organization registered (Art. I) — association is the only requirement; the public record carries the entry.'));
     }
 
     // =========================================================================
@@ -444,7 +444,7 @@ class OrganizationController extends Controller
             'purpose' => $request->input('purpose'),
         ]);
 
-        return back()->with('status', __('Profile updated (F-ORG-001 · R-23).'));
+        return back()->with('status', __('Profile updated.'));
     }
 
     /**
@@ -467,7 +467,7 @@ class OrganizationController extends Controller
             'value'           => $validated['value'],
         ]);
 
-        return back()->with('status', __('Setting recorded (F-ORG-001) — an organization\'s own rule about itself, on the audit chain, never a constitutional value.'));
+        return back()->with('status', __('Setting recorded — an organization\'s own rule about itself, on the audit chain, never a constitutional value.'));
     }
 
     /** POST /organizations/{o}/memberships — F-IND-013 (R-01). */
@@ -478,7 +478,7 @@ class OrganizationController extends Controller
             'kind' => $request->input('kind') ?: null,
         ]);
 
-        return back()->with('status', __('Membership application filed (F-IND-013 · WF-ORG-03) — R-24 derives on the organization\'s acceptance.'));
+        return back()->with('status', __('Membership application filed — the membership starts when the organization accepts.'));
     }
 
     /**
@@ -505,8 +505,8 @@ class OrganizationController extends Controller
         ]);
 
         return back()->with('status', $validated['decision'] === 'decline'
-            ? __('Application declined (F-ORG-001) — the applicant may apply again.')
-            : __('Application accepted (F-ORG-001) — R-24 now derives from the active membership.'));
+            ? __('Application declined — the applicant may apply again.')
+            : __('Application accepted — the membership is now active.'));
     }
 
     /**
@@ -528,7 +528,7 @@ class OrganizationController extends Controller
             'agent_user_id'   => $validated['agent_user_id'],
         ]);
 
-        return back()->with('status', __('Agency transferred (F-ORG-001) — effective immediately; the new representative now manages this organization.'));
+        return back()->with('status', __('Agency transferred — effective immediately; the new representative now manages this organization.'));
     }
 
     /** POST /organizations/{o}/workers — F-IND-014, the headcount feed (R-01). */
@@ -540,7 +540,7 @@ class OrganizationController extends Controller
             'contract_terms' => $request->input('contract_terms') ?: null,
         ]);
 
-        return back()->with('status', __('Worker registration filed (F-IND-014 · Art. III §6) — activates on the organization\'s countersign; headcount feeds the co-determination scale (CLK-13 / CLK-14).'));
+        return back()->with('status', __('Worker registration filed (Art. III §6) — activates on the organization\'s countersign; headcount feeds the co-determination scale.'));
     }
 
     /** POST /organizations/{o}/documents — F-ORG-001 'manage_document_package' (R-23). */
@@ -555,7 +555,7 @@ class OrganizationController extends Controller
             'content' => (string) $request->input('content', ''),
         ]);
 
-        return back()->with('status', __('Document package version recorded (F-ORG-001) — internal packages never override the constitutional forms.'));
+        return back()->with('status', __('Document package version recorded — internal packages never override the constitutional forms.'));
     }
 
     /** POST /contracts/{contract}/cosign — F-ORG-001 'countersign_contract' (R-23). */
@@ -567,7 +567,7 @@ class OrganizationController extends Controller
             'contract_id' => (string) $contract->id,
         ]);
 
-        return back()->with('status', __('Contract countersigned (F-ORG-001) — both signatures on record; the contract takes effect only with both.'));
+        return back()->with('status', __('Contract countersigned — both signatures on record; the contract takes effect only with both.'));
     }
 
     /** POST /organizations/{o}/endorsements/{request}/grant — F-ORG-002 (R-23). */
@@ -579,7 +579,7 @@ class OrganizationController extends Controller
             'statement' => $request->input('statement') ?: null,
         ]);
 
-        return back()->with('status', __('Endorsement decided (F-ORG-002) — a grant is forced public and confers R-07 on the candidate.'));
+        return back()->with('status', __('Endorsement decided — a grant is always public and marks the candidate as endorsed.'));
     }
 
     /**
@@ -595,7 +595,7 @@ class OrganizationController extends Controller
             'request_id' => (string) $endorsementRequest->id,
         ]);
 
-        return back()->with('status', __('Endorsement withdrawn (F-ORG-002) — R-07 no longer derives from it; the organization may re-endorse at any time while the candidacy stands.'));
+        return back()->with('status', __('Endorsement withdrawn — the candidate is no longer endorsed by it; the organization may re-endorse at any time while the candidacy stands.'));
     }
 
     /**
@@ -610,7 +610,7 @@ class OrganizationController extends Controller
             'request_id' => (string) $endorsementRequest->id,
         ]);
 
-        return back()->with('status', __('Endorsement re-made (F-ORG-002) — forced public and confers R-07 on the candidate again.'));
+        return back()->with('status', __('Endorsement re-made — it is public and marks the candidate as endorsed again.'));
     }
 
     // -------------------------------------------------------------------------

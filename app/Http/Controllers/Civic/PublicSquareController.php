@@ -46,28 +46,28 @@ class PublicSquareController extends Controller
                     'label' => __('Imminent harm'),
                     'what' => __('A true threat of concrete, imminent violence against a person.'),
                     'why' => __('Speech that is itself an act of harm is not a viewpoint — the narrowest floor every free-speech order keeps.'),
-                    'basis' => __('Legal floor · true_threat (M-5)'),
+                    'basis' => __('Legal floor · a true threat of violence'),
                 ],
                 [
                     'key' => 'private_data',
                     'label' => __('Someone else’s private data'),
                     'what' => __('Publishing another person’s private, identifying data against their will (doxxing).'),
                     'why' => __('One person’s speech cannot erase another’s Art. I privacy — this protects a right, it does not police an opinion.'),
-                    'basis' => __('F-SOC-003 · rights_protection'),
+                    'basis' => __('Protects a right · privacy (Art. I)'),
                 ],
                 [
                     'key' => 'off_topic_flooding',
                     'label' => __('Off-topic flooding'),
                     'what' => __('Volume-based spam suppression — by behaviour and rate, never by what is said.'),
                     'why' => __('Keeping the room usable is not a viewpoint judgment; identical treatment whatever the message (Art. I equal treatment).'),
-                    'basis' => __('Anti-spam · M-4 (behavioural, content-neutral)'),
+                    'basis' => __('Anti-spam · judged by behaviour, never by content'),
                 ],
                 [
                     'key' => 'legal_floor',
                     'label' => __('The legal floor'),
                     'what' => __('CSAM matched by hash, or a specific court order naming the material.'),
                     'why' => __('The unavoidable legal minimum — a hash match or a named judicial order, never a discretionary content call.'),
-                    'basis' => __('Legal floor · csam_hashmatch / court_order_specific (M-5)'),
+                    'basis' => __('Legal floor · known abuse material or a specific court order'),
                 ],
             ],
             'no_viewpoint_path' => __('There is no “remove for content” or “community-guidelines” action anywhere in the code — the carve-out map knows only the classes above. A removal that isn’t one of them cannot be invoked.'),
@@ -139,7 +139,7 @@ class PublicSquareController extends Controller
             'thread_id'       => $validated['thread_id'] ?? null,
         ]);
 
-        return back()->with('status', __('Posted to the public square (F-SOC-001) — open discourse, residency-only, uncensorable (Art. I).'));
+        return back()->with('status', __('Posted to the public square — open discourse, residency-only, uncensorable (Art. I).'));
     }
 
     private function threadRow(SocialThread $thread): array

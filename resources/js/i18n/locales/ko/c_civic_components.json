@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold}명 필요 · {pct}%",
   "signature_meter.label": "청원 서명 — 임계치 {threshold}",
   "signature_meter.signatures": "{count}개 서명",
-  "signature_meter.threshold_note": "임계치 {threshold} = 인구의 {pct}% · CLK-17",
   "signature_meter.threshold_reached": "임계치 도달",
   "stage_bars.empty": "아직 구축할 내용이 없습니다 — 세계 경계가 설정되면 채워집니다.",
   "stage_bars.to_review": "검토 대상 {count}건",

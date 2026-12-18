@@ -799,7 +799,7 @@ class JudicialSeatService
 
         if (! $associated) {
             throw new ConstitutionalViolation(
-                __('F-LEG-021 nominee holds no active association with the jurisdiction — association is the ONLY eligibility check (Art. I; neutrality is a duty of office).'),
+                __('The nominee holds no active association with the jurisdiction. Association is the only eligibility check (Art. I; neutrality is a duty of office).'),
                 'Art. I'
             );
         }

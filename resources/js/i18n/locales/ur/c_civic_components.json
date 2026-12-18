@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} درکار · {pct}%",
   "signature_meter.label": "درخواست کے دستخط — حد {threshold}",
   "signature_meter.signatures": "{count} دستخط",
-  "signature_meter.threshold_note": "حد {threshold} = آبادی کا {pct}% · CLK-17",
   "signature_meter.threshold_reached": "حد مکمل ہو گئی",
   "stage_bars.empty": "ابھی بنانے کے لیے کچھ نہیں ہے — یہ اس وقت بھر جائے گا جب دنیا کی حدود طے ہو جائیں گی۔",
   "stage_bars.to_review": "{count} جائزے کے لیے",

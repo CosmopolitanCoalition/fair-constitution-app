@@ -107,7 +107,7 @@ class EmergencyPowerController extends Controller
 
         return back()->with(
             'status',
-            __('Invocation validated and sent to a supermajority vote (F-LEG-024) — the power activates only on adoption; CLK-03 auto-expiry arms with it (Art. II §7).')
+            __('Invocation validated and sent to a supermajority vote — the power activates only on adoption; its automatic expiry starts with it (Art. II §7).')
         );
     }
 
@@ -126,7 +126,7 @@ class EmergencyPowerController extends Controller
 
         return back()->with(
             'status',
-            __('Renewal filed (F-LEG-025) — a fresh supermajority with its own ≤ 90-day ceiling; nothing rolls over silently (Art. II §7 · CLK-03).')
+            __('Renewal filed — a fresh supermajority with its own ≤ 90-day ceiling; nothing rolls over silently (Art. II §7).')
         );
     }
 

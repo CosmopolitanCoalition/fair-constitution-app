@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Wymagane {threshold} · {pct}%",
   "signature_meter.label": "Podpisy pod petycją — próg {threshold}",
   "signature_meter.signatures": "{count} podpisów",
-  "signature_meter.threshold_note": "próg {threshold} = {pct}% populacji · CLK-17",
   "signature_meter.threshold_reached": "Osiągnięto próg",
   "stage_bars.empty": "Nie ma jeszcze czego budować — dane pojawią się po wyznaczeniu granic świata.",
   "stage_bars.to_review": "{count} do przeglądu",

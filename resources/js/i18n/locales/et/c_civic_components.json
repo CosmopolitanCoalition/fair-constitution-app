@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "Vajalik {threshold} · {pct}%",
   "signature_meter.label": "Petitsiooni allkirjad — lävi {threshold}",
   "signature_meter.signatures": "{count} allkirja",
-  "signature_meter.threshold_note": "lävi {threshold} = {pct}% rahvastikust · CLK-17",
   "signature_meter.threshold_reached": "Lävi saavutatud",
   "stage_bars.empty": "Ehitamiseks pole veel midagi — see täitub, kui maailmal on piirid.",
   "stage_bars.to_review": "{count} ülevaatamiseks",

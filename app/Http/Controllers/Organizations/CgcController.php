@@ -172,7 +172,7 @@ class CgcController extends Controller
 
         return back()->with(
             'status',
-            __('Removal requested (F-EXE-003) — grounds published; the creating legislature decides by ordinary majority of all serving members (hiring and firing — never the supermajority machinery).')
+            __('Removal requested — grounds published; the creating legislature decides by ordinary majority of all serving members (hiring and firing — never the supermajority machinery).')
         );
     }
 

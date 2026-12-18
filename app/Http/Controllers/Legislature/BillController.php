@@ -204,7 +204,7 @@ class BillController extends Controller
             'targets_finding_law_id' => $request->input('targets_finding_law_id') ?: null,
         ]);
 
-        return back()->with('status', __('Bill introduced (F-LEG-003) — version 1 recorded; scale & scope are fixed at introduction (Art. V §4).'));
+        return back()->with('status', __('Bill introduced — version 1 recorded; scale & scope are fixed at introduction (Art. V §4).'));
     }
 
     /**
@@ -409,7 +409,7 @@ class BillController extends Controller
                 'jurisdiction_id' => (string) $bill->jurisdiction_id,
             ]);
 
-            return back()->with('status', __('Referred to the floor (F-CHR-003) — the floor vote is open.'));
+            return back()->with('status', __('Referred to the floor — the floor vote is open.'));
         }
 
         $session = LegislatureSession::query()
@@ -420,7 +420,7 @@ class BillController extends Controller
 
         if ($session === null) {
             throw new ConstitutionalViolation(
-                'Referral moves in an open session — call one first (F-SPK-001).',
+                __('Referral moves in an open session. Call a session first.'),
                 'Art. II §2'
             );
         }
@@ -436,7 +436,7 @@ class BillController extends Controller
             'committee_id'    => $request->input('committee_id'),
         ]);
 
-        return back()->with('status', __('Motion submitted (F-LEG-007) — adoption applies the referral in the same transaction as the closing vote.'));
+        return back()->with('status', __('Motion submitted — adoption applies the referral in the same transaction as the closing vote.'));
     }
 
     // =========================================================================
@@ -500,7 +500,7 @@ class BillController extends Controller
             ->get(['jd.id', 'jd.status', 'j.name'])
             ->map(fn ($row) => [
                 'id'    => (string) $row->id,
-                'label' => $row->status === 'forming' ? __(':name judiciary (forming · Phase E)', ['name' => $row->name]) : __(':name judiciary', ['name' => $row->name]),
+                'label' => $row->status === 'forming' ? __(':name judiciary (not yet seated)', ['name' => $row->name]) : __(':name judiciary', ['name' => $row->name]),
                 'phase' => $row->status === 'forming' ? 'E' : null,
             ])
             ->values()
@@ -512,6 +512,7 @@ class BillController extends Controller
             ->reject(fn (string $key) => $key === \App\Services\Powers\AgeOfMajority::KEY) // powers-age lane: amended by F-LEG-047, not by a setting bill
             ->map(fn (string $key) => [
                 'key'     => $key,
+                'label'   => \App\Support\SettingLabels::name($key),
                 'current' => $this->settings->resolve($jid, $key),
                 'bounds'  => isset($bounds[$key])
                     ? array_intersect_key($bounds[$key], array_flip(['min', 'max', 'allowed', 'citation']))
@@ -525,7 +526,7 @@ class BillController extends Controller
             'scopeOptions' => $scopeOptions,
             'actTypes'     => [
                 ['value' => Bill::TYPE_ORDINARY, 'label' => __('Ordinary act'), 'threshold_gloss' => __('majority of all serving · Art. II §2')],
-                ['value' => Bill::TYPE_SETTING_CHANGE, 'label' => __('Amendable setting change'), 'threshold_gloss' => __('majority + pre-vote bounds validation · Art. VII · WF-LEG-14')],
+                ['value' => Bill::TYPE_SETTING_CHANGE, 'label' => __('Amendable setting change'), 'threshold_gloss' => __('majority + pre-vote bounds validation · Art. VII')],
                 ['value' => Bill::TYPE_SUPERMAJORITY, 'label' => __('Supermajority act'), 'threshold_gloss' => __('ceil(serving × 2/3) of all serving · Art. VII')],
                 ['value' => Bill::TYPE_DUAL_SUPERMAJORITY, 'label' => __('Dual-supermajority act'), 'threshold_gloss' => __('chamber supermajority + 2/3 of constituent jurisdictions · Art. V §6')],
             ],
@@ -643,7 +644,7 @@ class BillController extends Controller
     private function scopeLabel(Bill $bill): string
     {
         if ($bill->scope_judiciary_id === null) {
-            return __('default judiciary (forming · Phase E)');
+            return __('default judiciary (not yet seated)');
         }
 
         $name = DB::table('judiciaries as jd')

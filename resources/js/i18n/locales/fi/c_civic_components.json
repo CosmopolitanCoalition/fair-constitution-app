@@ -50,7 +50,6 @@
   "signature_meter.compact_note": "{threshold} tarvitaan · {pct}%",
   "signature_meter.label": "Vetoomuksen allekirjoitukset — kynnys {threshold}",
   "signature_meter.signatures": "{count} allekirjoitusta",
-  "signature_meter.threshold_note": "kynnys {threshold} = {pct}% väestöstä · CLK-17",
   "signature_meter.threshold_reached": "Kynnys saavutettu",
   "stage_bars.empty": "Ei vielä mitään rakennettavaa — tämä täyttyy, kun maailmalla on rajat.",
   "stage_bars.to_review": "{count} tarkistettavaa",

@@ -124,7 +124,7 @@ class CandidacyController extends Controller
                 'status' => $mine->status,
                 'office_label' => $mine->race !== null
                     ? ElectionController::raceLabel($mine->race)
-                    : __('Awaiting race binding (F-ELB-002)'),
+                    : __('Awaiting race binding'),
                 'validated_at' => $mine->validated_at?->toIso8601String(),
                 'rejection_reason' => $mine->rejection_reason,
             ],
@@ -156,7 +156,7 @@ class CandidacyController extends Controller
             'residency_attested' => true,
         ]);
 
-        return back()->with('status', __('Candidacy registered — awaiting board validation (F-ELB-002; residency is the only check).'));
+        return back()->with('status', __('Candidacy registered — awaiting board validation (residency is the only check).'));
     }
 
     // =========================================================================
@@ -236,7 +236,7 @@ class CandidacyController extends Controller
             'jurisdiction_id' => (string) $model->election?->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Endorsement requested — the organization\'s agent decides via F-ORG-002.'));
+        return back()->with('status', __('Endorsement requested — the organization\'s agent decides.'));
     }
 
     /** POST /candidates/{candidacy}/endorsement — F-IND-025 (a resident's own public endorsement; default private). */

@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} nødvendig · {pct}%",
   "signature_meter.label": "Signaturer til petisjon — terskel {threshold}",
   "signature_meter.signatures": "{count} signaturer",
-  "signature_meter.threshold_note": "terskel {threshold} = {pct}% av befolkningen · CLK-17",
   "signature_meter.threshold_reached": "Terskel nådd",
   "stage_bars.empty": "Ingenting å bygge ennå — dette fylles ut når verden har grenser.",
   "stage_bars.to_review": "{count} til gjennomgang",

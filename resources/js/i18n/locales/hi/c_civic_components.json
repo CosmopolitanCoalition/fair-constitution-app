@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} आवश्यक · {pct}%",
   "signature_meter.label": "याचिका हस्ताक्षर — सीमा {threshold}",
   "signature_meter.signatures": "{count} हस्ताक्षर",
-  "signature_meter.threshold_note": "सीमा {threshold} = जनसंख्या का {pct}% · CLK-17",
   "signature_meter.threshold_reached": "सीमा पूरी हुई",
   "stage_bars.empty": "अभी बनाने के लिए कुछ नहीं है — दुनिया की सीमाएं तय होने के बाद यह भर जाएगा।",
   "stage_bars.to_review": "{count} समीक्षा के लिए",

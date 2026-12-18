@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} kerak · {pct}%",
   "signature_meter.label": "Petitsiya imzolari — chegara {threshold}",
   "signature_meter.signatures": "{count} ta imzo",
-  "signature_meter.threshold_note": "chegara {threshold} = aholining {pct}% qismi · CLK-17",
   "signature_meter.threshold_reached": "Chegaraga yetildi",
   "stage_bars.empty": "Hali quriladigan narsa yo'q — dunyo chegaralari belgilangach, bu to'ldiriladi.",
   "stage_bars.to_review": "Ko'rib chiqish uchun {count}",

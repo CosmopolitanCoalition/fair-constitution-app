@@ -3,7 +3,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "% of jurisdiction population · CLK-17": {
+  "% of jurisdiction population": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -23,7 +23,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "5-year default · CLK-01": {
+  "5-year default": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -235,10 +235,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  ":name judiciary (forming · Phase E)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   ":name legislature": {
     "status": "machine",
     "provider": "ollama"
@@ -263,10 +259,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  ":p committee seat(s) ÷ :m serving member(s) = :base placement(s) each + :extras extra to the highest normalized vote share (ledger #q2)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   ":place chamber": {
     "status": "machine",
     "provider": "ollama"
@@ -276,14 +268,6 @@
     "provider": "ollama"
   },
   ":place executive": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":place judiciary (forming)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":place judiciary hears disputes (forming · Phase E)": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -343,7 +327,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A Common Good Corporation dissolves only by legislative act (F-LEG-027).": {
+  "A Common Good Corporation dissolves only by legislative act.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -419,7 +403,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A case filing is a motion (F-ADV-002), evidence (F-ADV-003), or a brief (F-ADV-004).": {
+  "A case filing is a motion, evidence, or a brief.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -827,11 +811,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A seated chamber charters its departments by vote (F-LEG-016); the system act is for unseated chambers only.": {
+  "A seated chamber charters its departments by vote; the system act is for unseated chambers only.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "A seated chamber creates its committees by vote (F-LEG-009); the system act is for unseated chambers only.": {
+  "A seated chamber creates its committees by vote; the system act is for unseated chambers only.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -939,7 +923,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Accepted — panel assignment with conflict screening is next (F-JDG-001)": {
+  "Accepted — panel assignment with conflict screening is next": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -987,7 +971,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Administrative office creation act filed (F-LEG-013) — majority vote open; staff nominees follow the appointment-consent pipeline.": {
+  "Administrative office creation act filed — majority vote open; staff nominees follow the appointment-consent pipeline.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1019,7 +1003,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Agency transferred (F-ORG-001) — effective immediately; the new representative now manages this organization.": {
+  "Agency transferred — effective immediately; the new representative now manages this organization.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1035,7 +1019,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Agenda updated (F-SPK-002) — the locked head is engine-composed and immutable.": {
+  "Agenda updated — the locked head is engine-composed and immutable.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1047,7 +1031,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Agreement offered (F-IND-020). It takes effect only when every party has signed — a one-sided contract never takes effect (Art. I).": {
+  "Agreement offered. It takes effect only when every party has signed — a one-sided contract never takes effect (Art. I).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1091,7 +1075,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Amendment bill introduced (F-LEG-031) for :key — it takes effect only when the chamber enacts it at a peg-quorum floor vote. Track it on the amendments ledger.": {
+  "Amendment bill introduced for :key — it takes effect only when the chamber enacts it at a peg-quorum floor vote. Track it on the amendments ledger.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1112,10 +1096,6 @@
     "provider": "ollama"
   },
   "An achievement never changes a vote, a seat, or what you are allowed to do.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "An active court hears this petition's constitutional review — use F-JDG-008, never the Phase C stub (the stub survives only for forming-court jurisdictions).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1243,10 +1223,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Anti-spam · M-4 (behavioural, content-neutral)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Anyone may watch a committee hearing (Art. II §2). Residents may raise a hand and testify; the seated members vote.": {
     "status": "machine",
     "provider": "ollama"
@@ -1255,7 +1231,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Appeal filed — a new case opens at the appellate court and the original judgement rests as appealed; its verdict and opinion are preserved (F-IND-027 · Art. II §8).": {
+  "Appeal filed — a new case opens at the appellate court and the original judgement rests as appealed; its verdict and opinion are preserved (Art. II §8).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1271,11 +1247,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Application accepted (F-ORG-001) — R-24 now derives from the active membership.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Application declined (F-ORG-001) — the applicant may apply again.": {
+  "Application declined — the applicant may apply again.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1287,7 +1259,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Applied (F-IND-019). The organization decides — if it accepts, the work agreement is recorded with both signatures, never one.": {
+  "Applied. The organization decides — if it accepts, the work agreement is recorded with both signatures, never one.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1319,15 +1291,15 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Approved (F-IND-023). If yours was the signature that completed the rule, the movement has settled — money moved in the same act as the consent.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Approved — revocable until the finalist cutoff.": {
     "status": "machine",
     "provider": "ollama"
   },
   "Approved — the applicant is admitted as a read-only mirror (authoritative for nothing).": {
+    "status": "machine",
+    "provider": "ollama"
+  },
+  "Approved. If yours was the signature that completed the rule, the movement has settled — money moved in the same act as the consent.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1803,6 +1775,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "Art. III §6": {
+    "status": "machine",
+    "provider": "ollama"
+  },
   "Art. III §6 (Work Councils) — THE co-determination headcount feed · CLK-13 / CLK-14": {
     "status": "machine",
     "provider": "ollama"
@@ -1963,10 +1939,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Assignment run complete (F-SPK-005) — :placements placement(s), :contests contested seat(s) resolved by normalized vote share (ledger #q2).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Association transfers with sustained residence · Art. V §1–2": {
     "status": "machine",
     "provider": "ollama"
@@ -1987,7 +1959,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Attendance compulsion follows a failed quorum count (WF-LEG-20).": {
+  "Attendance compulsion follows a failed quorum count.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1995,7 +1967,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Attendance registered (F-LEG-002) — feeds the quorum call, never a vote denominator.": {
+  "Attendance registered — feeds the quorum call, never a vote denominator.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2023,11 +1995,15 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Awaiting acceptance and panel assignment (F-JDG-001)": {
+  "Awaiting acceptance and panel assignment": {
     "status": "machine",
     "provider": "ollama"
   },
   "Awaiting court action": {
+    "status": "machine",
+    "provider": "ollama"
+  },
+  "Awaiting race binding": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2075,11 +2051,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Bill introduced (F-LEG-003) — version 1 recorded; scale & scope are fixed at introduction (Art. V §4).": {
+  "Bill introduced — version 1 recorded; scale & scope are fixed at introduction (Art. V §4).": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Bill referred to the floor (F-CHR-003) — the floor vote is open at the act's threshold class.": {
+  "Bill referred to the floor — the floor vote is open at the act's threshold class.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2151,7 +2127,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Bought (F-IND-021). Units moved on the named ownership plane, money on the wallet ledger — in one act, both or neither. No overdraft.": {
+  "Bought. Units moved on the named ownership plane, money on the wallet ledger — in one act, both or neither. No overdraft.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2167,7 +2143,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Brief / argument filing (F-ADV-004)": {
+  "Brief / argument filing": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2195,7 +2171,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Budget drafted (F-LEG-039). Move it to enactment for the chamber to vote.": {
+  "Budget drafted. Move it to enactment for the chamber to vote.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2223,7 +2199,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "CGC ownership never transfers privately — reorganization/sale is a legislative act (F-LEG-027).": {
+  "CGC ownership never transfers privately — reorganization/sale is a legislative act.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2251,31 +2227,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "CLK-05 threshold": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "CLK-09": {
     "status": "machine",
     "provider": "ollama"
   },
-  "CLK-09 · lockstep": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "CLK-13 · Art. III §6": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "CLK-14 · Art. III §6": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "CLK-16": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "CLK-16 · hardened · Art. IV §4": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2303,7 +2259,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Candidacy registered — awaiting board validation (F-ELB-002; residency is the only check).": {
+  "Candidacy registered — awaiting board validation (residency is the only check).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2359,7 +2315,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Case accepted — severity classified and the panel seated with conflict screening (F-JDG-001 · Art. IV §4). Recused judges are excluded and the draw re-runs.": {
+  "Case accepted — severity classified and the panel seated with conflict screening (Art. IV §4). Recused judges are excluded and the draw re-runs.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2367,7 +2323,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Case dismissed — the public record names the reason (F-JDG-013 · Art. IV §4).": {
+  "Case dismissed — the public record names the reason (Art. IV §4).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2375,11 +2331,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Case filed on behalf of your client — a docket number is assigned (F-ADV-001 · Art. IV §4).": {
+  "Case filed on behalf of your client — a docket number is assigned (Art. IV §4).": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Case filing — on behalf of client (F-ADV-001)": {
+  "Case filing — on behalf of client": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2387,7 +2343,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Case submitted to deliberation — the only unrecorded space; the verdict is recorded (F-JDG-012 · Art. IV §4).": {
+  "Case submitted to deliberation — the only unrecorded space; the verdict is recorded (Art. IV §4).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2403,7 +2359,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Certifying a countback requires standing on the election board (R-08).": {
+  "Certifying a countback requires standing on the election board.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2419,17 +2375,8 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Chair ballot rankings must name seated members of this committee (R-12 requires R-11).": {
+  "Chair balloting opened for :name — whole-legislature ranked-choice vote; candidates are the committee's seated members.": {
     "status": "machine",
-    "provider": "ollama"
-  },
-  "Chair balloting opened for :name — whole-legislature ranked-choice vote (F-LEG-011); candidates are the committee's seated members.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Chair elections run on SEATED committees — run the F-SPK-005 assignment first.": {
-    "status": "machine",
-    "reason": "ID token altered",
     "provider": "ollama"
   },
   "Chamber": {
@@ -2564,7 +2511,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Committee creation act filed (F-LEG-009) — the supermajority vote is open; the committee exists only on adoption · Art. II §4.": {
+  "Committee creation act filed — the supermajority vote is open; the committee exists only on adoption · Art. II §4.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2596,15 +2543,15 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Committee meeting adjourned (F-CHR-006) — minutes sealed into the public record.": {
+  "Committee meeting adjourned — minutes sealed into the public record.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Committee meeting called (F-CHR-001).": {
+  "Committee meeting called.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Committee meeting opened (F-CHR-005) — the hearing floor is live.": {
+  "Committee meeting opened — the hearing floor is live.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2612,7 +2559,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Committee preferences recorded (F-LEG-010) — input to the assignment algorithm; re-submittable until a run consumes them.": {
+  "Committee preferences recorded — input to the assignment algorithm; re-submittable until a run consumes them.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2620,7 +2567,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Committee report filed (F-CHR-004) — sealed into the public record (WF-SYS-03).": {
+  "Committee report filed — sealed into the public record.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2636,7 +2583,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Committees by supermajority; faction-independent assignment follows (F-SPK-005).": {
+  "Committees by supermajority; faction-independent assignment follows.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2668,7 +2615,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Compulsion order issued (F-SPK-008) — recorded publicly; re-publish the quorum count when members arrive.": {
+  "Compulsion order issued — recorded publicly; re-publish the quorum count when members arrive.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2684,7 +2631,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Consent recorded — both consents are now on record (F-ORG-005). Ownership transfers by mutual consent, never by a hostile path.": {
+  "Consent recorded — both consents are now on record. Ownership transfers by mutual consent, never by a hostile path.": {
+    "status": "machine",
+    "provider": "ollama"
+  },
+  "Consent vote": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2692,7 +2643,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Consented (F-ORG-009). If yours met the current structure's rule, the new structure is adopted — structure history stays on the public record.": {
+  "Consented. If yours met the current structure's rule, the new structure is adopted — structure history stays on the public record.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2752,7 +2703,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Contract countersigned (F-ORG-001) — both signatures on record; the contract takes effect only with both.": {
+  "Contract countersigned — both signatures on record; the contract takes effect only with both.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2765,10 +2716,6 @@
     "provider": "ollama"
   },
   "Conversion [:id] is not awaiting compensation (status: :status).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Conversion request filed (F-ORG-006) — a request, not an act. Both directions are legislature-only; the legislature decides by F-LEG-026 / F-LEG-027 (Art. III §5).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2804,11 +2751,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Countback complete — the replacement is certified and seated (F-ELB-004).": {
+  "Countback complete — the replacement is certified and seated.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Countback exhausted — the special-election window is armed (CLK-04).": {
+  "Countback exhausted — the special-election window is armed.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2948,7 +2895,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Delegation filed (F-LEG-023) — supermajority floor vote open. On adoption the question queues to the next jurisdiction-wide ballot (WF-ELE-07); the threshold is derived from the act type, never editable (Art. II §6).": {
+  "Delegation filed — supermajority floor vote open. On adoption the question queues to the next jurisdiction-wide ballot; the threshold is derived from the act type, never editable (Art. II §6).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2956,7 +2903,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Delegation revoked (F-ORG-011) — the person can no longer act for this organization.": {
+  "Delegation revoked — the person can no longer act for this organization.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3096,7 +3043,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Dissolution filed (F-ORG-007) — obligations settled, records archived, the audit chain preserved. A CGC dissolves only by legislative act (F-LEG-027).": {
+  "Dissolution filed — obligations settled, records archived, the audit chain preserved. A CGC dissolves only by legislative act.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3148,7 +3095,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Document package version recorded (F-ORG-001) — internal packages never override the constitutional forms.": {
+  "Document package version recorded — internal packages never override the constitutional forms.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3272,7 +3219,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Enactment moved (F-LEG-039). The chamber votes; on adoption the lines become appropriations.": {
+  "Enactment moved. The chamber votes; on adoption the lines become appropriations.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3284,23 +3231,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Endorsement decided (F-ORG-002) — a grant is forced public and confers R-07 on the candidate.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Endorsement re-made (F-ORG-002) — forced public and confers R-07 on the candidate again.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Endorsement recorded — private unless you chose to make it public.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Endorsement requested — the organization's agent decides via F-ORG-002.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Endorsement withdrawn (F-ORG-002) — R-07 no longer derives from it; the organization may re-endorse at any time while the candidacy stands.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3396,11 +3327,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Evidence docket open — submissions accepted (F-ADV-003)": {
+  "Evidence docket open — submissions accepted": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Evidence submission (F-ADV-003)": {
+  "Evidence submission": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3488,10 +3419,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "F-ADV-001 names the client by registered name or email — \":client\" did not resolve to a resident.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "F-BOG-001 is filed by a seated board member — system filings name no seat.": {
     "status": "machine",
     "provider": "ollama"
@@ -3532,10 +3459,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "F-ELB-005 audits a petition at its threshold (status: :status).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "F-ELB-008 requires a drawn polygon (geojson).": {
     "status": "machine",
     "provider": "ollama"
@@ -3552,31 +3475,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "F-EXE-001 is filed by a seated principal of the OVERSEEING executive (R-14/15/16).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-EXE-001 names an existing nominee.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "F-EXE-001 names the nominee.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "F-EXE-001 nominee holds no active association with the jurisdiction — association is the ONLY eligibility check (Art. I; neutrality is a duty of office).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-EXE-002 is filed by a member of the OVERSEEING executive.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "F-EXE-002 names a chartered department.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-EXE-003 is filed by a seated principal of the OVERSEEING executive (good-faith finding).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3592,27 +3495,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "F-IND-003 is filed by the resident — system filing is not defined.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-IND-005 is filed by the resident — system filing is not defined.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-IND-006 is system-filed only.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-IND-006 requires the claim_id of the residency claim being confirmed.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "F-IND-007 ballot submission · STV with Droop quota · Art. II §2": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-IND-012 requires a valid jurisdiction_id.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3624,27 +3507,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "F-IND-014 targets an unknown department.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-IND-014 targets an unknown or inactive organization.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "F-IND-015 is filed by the registering resident.": {
     "status": "machine",
     "provider": "ollama"
   },
   "F-IND-015 names the court (judiciary_id) to register with.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-IND-016 names the law it challenges (challenged_law_id).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-IND-016 records the asserted contradiction (claim_text).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3724,19 +3591,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "F-LEG-021 nominee holds no active association with the jurisdiction — association is the ONLY eligibility check (Art. I; neutrality is a duty of office).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "F-LEG-022 requires a valid proceeding_id.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-LEG-026 targets a private organization (a CGC cannot be acquired).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-LEG-027 targets a Common Good Corporation.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3797,10 +3652,6 @@
     "provider": "ollama"
   },
   "F-ORG-011 targets an unknown organization.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-SOC-003 · rights_protection": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3868,7 +3719,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Filing accepted for review — a docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (F-IND-017 → F-JDG-001 · Art. IV §4).": {
+  "Filing accepted for review — a docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3901,10 +3752,6 @@
     "provider": "ollama"
   },
   "Findings published — :code closed with no finding; the record stands.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Findings published — :code referred to a removal proceeding (F-SPK-007 designates the presider next).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3956,7 +3803,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Full court — all judges hear major constitutional questions · CLK-16 · Art. IV §4": {
+  "Full court — all judges hear major constitutional questions · Art. IV §4": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3997,10 +3844,6 @@
     "provider": "ollama"
   },
   "Governor consent must resolve the current nomination through its creating legislature's recorded vote.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Governor nominated (F-EXE-001) — the dossier is published and the F-LEG-020 consent vote is open in the legislature (majority of all serving).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4088,7 +3931,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Hearing ordered — arguments are open on the record (F-JDG-011 · Art. IV §4).": {
+  "Hearing ordered — arguments are open on the record (Art. IV §4).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4204,7 +4047,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Investigation opened (F-EXE-004) — full and equal investigative power; findings publish to the public record.": {
+  "Investigation opened — full and equal investigative power; findings publish to the public record.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4216,7 +4059,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Investigations are run by administrative-office staff (R-29).": {
+  "Investigations are run by administrative-office staff.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4225,10 +4068,6 @@
     "provider": "ollama"
   },
   "Invite key minted — copy it now; it is shown only once.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Invocation validated and sent to a supermajority vote (F-LEG-024) — the power activates only on adoption; CLK-03 auto-expiry arms with it (Art. II §7).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4356,7 +4195,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Jury selection ordered — jurors drawn at random from the eligible pool; the selection seed is published to the audit chain (F-JDG-002 · Art. IV §4 · WF-JUD-04).": {
+  "Jury selection ordered — jurors drawn at random from the eligible pool; the selection seed is published to the audit chain (Art. IV §4).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4397,14 +4236,6 @@
     "provider": "ollama"
   },
   "Left the cluster — this instance is no longer a mirror.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Legal floor · csam_hashmatch / court_order_specific (M-5)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Legal floor · true_threat (M-5)": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4468,7 +4299,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Listed (F-IND-022). Anyone in this world can see it and order it — the market is open (Art. III §5).": {
+  "Listed. Anyone in this world can see it and order it — the market is open (Art. III §5).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4528,7 +4359,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Marked as travel — nothing changes. Your residency and every association in your chain stay active; the system only asks again if a new sustained pattern forms (Art. V §1 · CLK-05).": {
+  "Marked as travel — nothing changes. Your residency and every association in your chain stay active; the system only asks again if a new sustained pattern forms (Art. V §1).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4540,7 +4371,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Meeting agenda set (F-CHR-002).": {
+  "Meeting agenda set.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4564,7 +4395,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Member priority facilitated (F-SPK-006) — added to the session's unlocked agenda tail; the filing is the priorities log.": {
+  "Member priority facilitated — added to the session's unlocked agenda tail; the filing is the priorities log.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4581,10 +4412,6 @@
     "provider": "ollama"
   },
   "Membership [:id] is not pending (status: :status).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Membership application filed (F-IND-013 · WF-ORG-03) — R-24 derives on the organization's acceptance.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4636,6 +4463,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "Minutes carry text.": {
+    "status": "machine",
+    "provider": "ollama"
+  },
   "Missing sealed payload.": {
     "status": "machine",
     "provider": "ollama"
@@ -4648,7 +4479,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Modification filed (F-LEG-034) for :act — same-term change to a referendum act runs at chamber supermajority (Art. II §6 · WF-LEG-19).": {
+  "Modification filed for :act — same-term change to a referendum act runs at chamber supermajority (Art. II §6).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4672,7 +4503,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Motion filing (F-ADV-002)": {
+  "Motion filing": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4680,11 +4511,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Motion submitted (F-LEG-007) — adoption applies the referral in the same transaction as the closing vote.": {
+  "Motion submitted — adoption applies the referral in the same transaction as the closing vote.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Motion submitted (F-LEG-007) — its majority vote is open; every cast publishes.": {
+  "Motion submitted — its majority vote is open; every cast publishes.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4752,11 +4583,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "No active legislature in your association chain — jurisdictions activate at critical population · CLK-06.": {
+  "No active legislature in your association chain — jurisdictions activate at critical population.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "No administrative office exists — the chamber creates one by majority act (F-LEG-013) before intake can docket (Art. II §2).": {
+  "No administrative office exists — the chamber creates one by majority act before intake can docket (Art. II §2).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4780,10 +4611,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "No constitutional matters before the chamber (Art. IV §5 challenges arrive in Phase E)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "No contiguous in-band straight cut found for a :ratio split of this region (48 candidate angles tried) — cut it by hand.": {
     "status": "machine",
     "provider": "ollama"
@@ -4804,7 +4631,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "No court in your association chain yet — judiciaries form when a legislature creates one · F-LEG-017.": {
+  "No court in your association chain yet — judiciaries form when a legislature creates one.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4828,11 +4655,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "No executive office in your association chain yet — F-LEG-014.": {
+  "No executive office in your association chain yet — offices form when a legislature delegates one.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "No executive office in your association chain yet — offices form when a legislature delegates one · F-LEG-014.": {
+  "No executive office in your association chain yet.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4940,11 +4767,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "No residency claim is under ping monitoring for this individual — declare residency (F-IND-003) first.": {
+  "No residency claim is under ping monitoring for this individual — declare residency first.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "No residency claim is under ping monitoring — declare residency (F-IND-003) first.": {
+  "No residency claim is under ping monitoring — declare residency first.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4989,6 +4816,10 @@
     "provider": "ollama"
   },
   "Nominating": {
+    "status": "machine",
+    "provider": "ollama"
+  },
+  "Nomination dossier": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5044,7 +4875,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Oath taken — you are seated (F-LEG-001 · Art. II §1). The public record carries the entry.": {
+  "Oath taken — you are seated (Art. II §1). The public record carries the entry.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5072,7 +4903,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Offered (F-IND-021). Your shares are listed at a fixed price — a buyer takes the whole offer, money and units moving together or not at all.": {
+  "Offered. Your shares are listed at a fixed price — a buyer takes the whole offer, money and units moving together or not at all.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5161,10 +4992,6 @@
     "provider": "ollama"
   },
   "Only a petition holding at constitutional review can be reviewed (status: :status).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Only a petition holding at constitutional review can be stub-validated (status: :status).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5292,7 +5119,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Only the transferee organization's agent may consent on its behalf (R-23).": {
+  "Only the transferee organization's agent may consent on its behalf.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5344,7 +5171,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Opened (F-IND-023). Fund it with a plain transfer to its account — and from here on, no movement leaves it without the agreed signatures.": {
+  "Opened. Fund it with a plain transfer to its account — and from here on, no movement leaves it without the agreed signatures.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5368,7 +5195,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Opinion published to the public record — commentary on the law as written or edited; only the Art. IV §5 process can change a law's text (F-JDG-003 · Art. IV §4–§5).": {
+  "Opinion published to the public record — commentary on the law as written or edited; only the Art. IV §5 process can change a law's text (Art. IV §4–§5).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5376,11 +5203,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Order issued — scope validated pre-issuance; judicially reviewable at any time (F-EXE-005 · Art. IV §5).": {
+  "Order issued — scope validated pre-issuance; judicially reviewable at any time (Art. IV §5).": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Ordered (F-IND-022). Nothing has moved yet — the seller accepts, and money and thing move together or not at all.": {
+  "Ordered. Nothing has moved yet — the seller accepts, and money and thing move together or not at all.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5432,7 +5259,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Organization registered (F-IND-012 · Art. I) — association is the only requirement; the public record carries the entry.": {
+  "Organization registered (Art. I) — association is the only requirement; the public record carries the entry.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5508,7 +5335,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Panel seated — motions and evidence accepted (F-ADV-002 / F-ADV-003)": {
+  "Panel seated — motions and evidence accepted": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5552,10 +5379,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Pending acceptance (F-JDG-001)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Pending classification": {
     "status": "machine",
     "provider": "ollama"
@@ -5584,7 +5407,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Petition registered (F-IND-009) — signature gathering opens immediately.": {
+  "Petition registered — signature gathering opens immediately.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5612,7 +5435,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Policy proposed (F-EXE-002) — the board adopts, amends, or declines; proposals never bypass the board.": {
+  "Policy proposed — the board adopts, amends, or declines; proposals never bypass the board.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5628,7 +5451,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Posted to the halls (F-SOC-001). File it as testimony to seal it into the append-only record (Art. II §2).": {
+  "Posted to the halls. File it as testimony to seal it into the append-only record (Art. II §2).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5636,7 +5459,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Posted to the public square (F-SOC-001) — open discourse, residency-only, uncensorable (Art. I).": {
+  "Posted to the public square — open discourse, residency-only, uncensorable (Art. I).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5652,7 +5475,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Presider designated (F-SPK-007) — the engine blocks the subject from presiding.": {
+  "Presider designated — the engine blocks the subject from presiding.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5684,10 +5507,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Proceeding kind [:kind] has no seated subjects in Phase C — judge/executive removal activates when those institutions seat (removal parity preserved in the enum).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Profile": {
     "status": "machine",
     "provider": "ollama"
@@ -5696,11 +5515,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Profile updated (F-ORG-001 · R-23).": {
+  "Profile updated — the change is on your record.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Profile updated — the change is on your record.": {
+  "Profile updated.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5712,7 +5531,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Proposed (F-IND-023). Your signature is on it; the movement waits until the ledger's rule is met — one signer never moves shared money alone.": {
+  "Proposed. Your signature is on it; the movement waits until the ledger's rule is met — one signer never moves shared money alone.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5784,7 +5603,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Quorum NOT met — WF-LEG-20: compel attendance (F-SPK-008), then re-count or adjourn & reschedule.": {
+  "Quorum NOT met: compel attendance, then re-count or adjourn & reschedule.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5792,7 +5611,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Quorum met — published to the public record (F-SPK-003).": {
+  "Quorum met — published to the public record.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5824,11 +5643,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Ranking filed (F-LEG-008) — the ballot closes when every serving member has cast.": {
+  "Ranking filed — the ballot closes when every serving member has cast.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Ranking filed (F-LEG-011).": {
+  "Ranking filed.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5892,11 +5711,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Redline proposed (F-IND-020). The other party accepts, rejects, or counters.": {
+  "Redline proposed. The other party accepts, rejects, or counters.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Redline resolved (F-IND-020). An accepted change voids the signatures — the parties re-sign the changed text.": {
+  "Redline resolved. An accepted change voids the signatures — the parties re-sign the changed text.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5932,15 +5751,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Referred to the floor (F-CHR-003) — the floor vote is open.": {
+  "Referred to the floor — the floor vote is open.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Registered (F-IND-024). It is yours, it has its own provenance, and every hand it passes through is recorded.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Registered as an advocate — your R-21 bar record is on file (F-IND-015 · Art. IV §4).": {
+  "Registered. It is yours, it has its own provenance, and every hand it passes through is recorded.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5952,7 +5767,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Rejected pre-vote: :what of :days day(s) exceeds the :ceiling-day constitutional ceiling (resolved emergency_powers_max_days = :maxDays; hardened maximum 90 · CLK-03).": {
+  "Rejected pre-vote: :what of :days day(s) exceeds the :ceiling-day constitutional ceiling (resolved emergency_powers_max_days = :maxDays; hardened maximum 90).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5972,7 +5787,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Removal proceeding opened (F-SPK-007) — the Speaker presides, never over their own case (Art. II §3).": {
+  "Removal proceeding opened — the Speaker presides, never over their own case (Art. II §3).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5980,11 +5795,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Removal requested (F-EXE-003) — grounds published; the creating legislature decides by ordinary majority of all serving members (hiring and firing — never the supermajority machinery).": {
+  "Removal requested — grounds published; the creating legislature decides by ordinary majority of all serving members (hiring and firing — never the supermajority machinery).": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Removal requested (F-EXE-003) — grounds published; the legislature decides by ordinary majority of all serving (hiring and firing — never the supermajority machinery).": {
+  "Removal requested — grounds published; the legislature decides by ordinary majority of all serving (hiring and firing — never the supermajority machinery).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5992,11 +5807,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Removal vote cast recorded (F-LEG-022) — published with your name · Art. II §2.": {
+  "Removal vote cast recorded — published with your name · Art. II §2.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Removal vote opened (F-LEG-022) — supermajority of ALL serving; vacancies stay in the denominator (Art. VII).": {
+  "Removal vote opened — supermajority of ALL serving; vacancies stay in the denominator (Art. VII).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6008,7 +5823,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Renewal filed (F-LEG-025) — a fresh supermajority with its own ≤ 90-day ceiling; nothing rolls over silently (Art. II §7 · CLK-03).": {
+  "Renewal filed — a fresh supermajority with its own ≤ 90-day ceiling; nothing rolls over silently (Art. II §7).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6020,7 +5835,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Report filed (F-BOG-002) — to the executive and the legislature, published to the public record (WF-SYS-03).": {
+  "Report filed — to the executive and the legislature, published to the public record.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6136,7 +5951,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Restructuring proposed (F-ORG-009). Your consent is on it; the change adopts only when the current structure's own rule is met — the organization stays private throughout.": {
+  "Restructuring proposed. Your consent is on it; the change adopts only when the current structure's own rule is met — the organization stays private throughout.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6160,7 +5975,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Rule filed (F-BOG-001) — in force, published for comment. Rules implement; they cannot exceed the charter and enabling acts. An emergency-enabled rule expires with the power (CLK-03).": {
+  "Rule filed — in force, published for comment. Rules implement; they cannot exceed the charter and enabling acts. An emergency-enabled rule expires with the power.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6176,7 +5991,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Ruling appended to the docket with its written reason (F-JDG-014 · Art. IV §4).": {
+  "Ruling appended to the docket with its written reason (Art. IV §4).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6228,11 +6043,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Scheduling a special election requires standing on the election board (R-08).": {
+  "Scheduling a special election requires standing on the election board.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Scheduling order issued — X pre-published per race (CLK-21).": {
+  "Scheduling order issued — X pre-published per race.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6252,11 +6067,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Screening answers recorded — flagged for voir dire review (Art. IV §4 · WF-JUD-04). A panel judge follows up; if a conflict is confirmed you are excused without penalty and the draw selects a replacement.": {
+  "Screening answers recorded — flagged for voir dire review (Art. IV §4). A panel judge follows up; if a conflict is confirmed you are excused without penalty and the draw selects a replacement.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Screening answers recorded — no conflicts declared (Art. IV §4 · WF-JUD-04). You remain in the panel pool; empanelment is confirmed at voir dire.": {
+  "Screening answers recorded — no conflicts declared (Art. IV §4). You remain in the panel pool; empanelment is confirmed at voir dire.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6293,6 +6108,10 @@
     "provider": "ollama"
   },
   "Seat :seat · :place legislature": {
+    "status": "machine",
+    "provider": "ollama"
+  },
+  "Seated": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6344,7 +6163,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Sent (F-IND-023). It is on the ledger, and the ledger is append-only — a transfer cannot be unsent, only sent back.": {
+  "Sent. It is on the ledger, and the ledger is append-only — a transfer cannot be unsent, only sent back.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6360,7 +6179,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Sentencing order issued on the guilty verdict — the outcome record carries the double-jeopardy flag (F-JDG-009 · Art. II §8).": {
+  "Sentencing order issued on the guilty verdict — the outcome record carries the double-jeopardy flag (Art. II §8).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6396,15 +6215,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Session adjourned — minutes sealed to the public record (F-SPK-009).": {
+  "Session adjourned — minutes sealed to the public record.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Session adjourned — minutes sealed to the public record (F-SPK-009). CLK-02 re-armed: next meeting due by :due.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Session called and opened (F-SPK-001) — attendance and the quorum call are live.": {
+  "Session called and opened — attendance and the quorum call are live.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6416,11 +6231,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Setting recorded (F-ORG-001) — an organization's own rule about itself, on the audit chain, never a constitutional value.": {
+  "Setting recorded — an organization's own rule about itself, on the audit chain, never a constitutional value.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Settled (F-IND-022). Money and thing moved in ONE transaction — both, or neither.": {
+  "Settled. Money and thing moved in ONE transaction — both, or neither.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6452,15 +6267,15 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Signature appended to the record (F-IND-010) — revocable while the petition gathers.": {
+  "Signature appended to the record — revocable while the petition gathers.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Signature audit complete (F-ELB-005) — :valid of :checked valid (:pct%): :verdict": {
+  "Signature audit complete — :valid of :checked valid (:pct%): :verdict": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Signature revoked (F-IND-010) — signatures stay revocable until the audited count freezes.": {
+  "Signature revoked — signatures stay revocable until the audited count freezes.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6468,7 +6283,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Signed (F-IND-020). When the last party signs, the agreement becomes active in the same act.": {
+  "Signed. When the last party signs, the agreement becomes active in the same act.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6520,10 +6335,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Speaker balloting opened — every serving member files their ranking (F-LEG-008, supermajority RCV).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Speaker ballotings concern chamber members.": {
     "status": "machine",
     "provider": "ollama"
@@ -6540,7 +6351,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Special election scheduled — ranked window opens :date · scheduling order issued (F-ELB-001) · WF-ELE-04.": {
+  "Special election scheduled — ranked window opens :date · scheduling order issued.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6592,11 +6403,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Statement entered verbatim into the immutable public record (F-LEG-006 · WF-SYS-03) — record #:seq, sealed into the audit chain at commit.": {
+  "Statement entered verbatim into the immutable public record — record #:seq, sealed into the audit chain at commit.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Statement entered verbatim into the immutable public record (F-LEG-006 · WF-SYS-03).": {
+  "Statement entered verbatim into the immutable public record.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6648,7 +6459,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Task delegated (F-ORG-011) — a scoped staff grant on the audit chain; it confers no constitutional office and you can revoke it.": {
+  "Task delegated — a scoped staff grant on the audit chain; it confers no constitutional office and you can revoke it.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6660,7 +6471,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Testimony entered verbatim into the immutable public record · WF-LEG-08 · WF-SYS-03.": {
+  "Testimony entered verbatim into the immutable public record.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6668,7 +6479,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Testimony filed (F-SOC-002) — sealed into the append-only record (Art. II §2).": {
+  "Testimony filed — sealed into the append-only record (Art. II §2).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6728,7 +6539,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The Speaker votes only to break ties (F-SPK-004) — they remain a serving member and stay in every denominator.": {
+  "The Speaker votes only to break ties — they remain a serving member and stay in every denominator.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6828,13 +6639,8 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The constitution is authored at founding. Once setup is complete, settings change only through an act of a legislature (F-LEG-031).": {
+  "The constitution is authored at founding. Once setup is complete, settings change only through an act of a legislature.": {
     "status": "machine",
-    "provider": "ollama"
-  },
-  "The conversion process has no resolvable F-LEG-015 act payload.": {
-    "status": "machine",
-    "reason": "ID token altered",
     "provider": "ollama"
   },
   "The courts are appointed.": {
@@ -7017,7 +6823,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The oath is taken by the seated member themself (F-LEG-001).": {
+  "The oath is taken by the seated member themself.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7249,11 +7055,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "This filing requires standing on the election's board (R-08).": {
+  "This filing requires standing on the election's board.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "This filing requires standing on the petition jurisdiction's board (R-08).": {
+  "This filing requires standing on the petition jurisdiction's board.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7369,7 +7175,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "This organization has no board yet — provision the board on the owner track first (F-ORG-003).": {
+  "This organization has no board yet — provision the board on the owner track first.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7545,11 +7351,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Threshold snapshot: :count signatures (CLK-17).": {
+  "Threshold snapshot: :count signatures.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Tie broken (F-SPK-004) — recomputed against the unchanged peg threshold.": {
+  "Tie broken — recomputed against the unchanged peg threshold.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7581,7 +7387,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Transfer initiated — your side has consented (F-ORG-005). The transferee must consent before anything moves; the engine rejects completion with anything less than both consents.": {
+  "Transfer initiated — your side has consented. The transferee must consent before anything moves; the engine rejects completion with anything less than both consents.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7637,16 +7443,6 @@
     "provider": "ollama"
   },
   "Unknown F-LEG-015 action [:action].": {
-    "status": "machine",
-    "reason": "ID token altered",
-    "provider": "ollama"
-  },
-  "Unknown F-LEG-027 branch [:branch].": {
-    "status": "machine",
-    "reason": "ID token altered",
-    "provider": "ollama"
-  },
-  "Unknown F-LEG-027 branch.": {
     "status": "machine",
     "reason": "ID token altered",
     "provider": "ollama"
@@ -7910,10 +7706,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Vacancy declared (F-LEG-036) — countback queued (Art. II §5 → WF-ELE-03).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Vacancy reason must be one of: :reasons.": {
     "status": "machine",
     "provider": "ollama"
@@ -7950,7 +7742,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Voir dire under way — challenge motions only (F-ADV-002)": {
+  "Voir dire under way — challenge motions only": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7990,7 +7782,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Warrant issued with a stated reason and (for an arrest) a maximum hold duration — the two constitutional facts are mandatory (F-JDG-010 · Art. II §8).": {
+  "Warrant issued with a stated reason and (for an arrest) a maximum hold duration — the two constitutional facts are mandatory (Art. II §8).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8002,15 +7794,15 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "When ranked voting closes (CLK-01).": {
+  "When ranked voting closes.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "When ranked voting opens (CLK-01).": {
+  "When ranked voting opens.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "When the finalist field freezes (CLK-18).": {
+  "When the finalist field freezes.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8022,7 +7814,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Withdrawn (F-IND-021). The offer is off the floor; nothing moved.": {
+  "Withdrawn. The offer is off the floor; nothing moved.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8050,7 +7842,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Worker registration filed (F-IND-014 · Art. III §6) — activates on the organization's countersign; headcount feeds the co-determination scale (CLK-13 / CLK-14).": {
+  "Worker registration filed (Art. III §6) — activates on the organization's countersign; headcount feeds the co-determination scale.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8078,10 +7870,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "You can answer only your own jury screening (R-22 of this summons).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "You can only hand on a thing you hold.": {
     "status": "machine",
     "provider": "ollama"
@@ -8090,7 +7878,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "You have no active jury summons — jurors are drawn per case from the residency pool (F-JDG-002).": {
+  "You have no active jury summons — jurors are drawn per case from the residency pool.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8314,7 +8102,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "ceiling 9 — mandatory subdivision above · CLK-07": {
+  "ceiling 9 — mandatory subdivision above": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8406,11 +8194,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "first worker board seat · CLK-13": {
+  "first worker board seat": {
     "status": "machine",
     "provider": "ollama"
   },
-  "floor 5 · CLK-08": {
+  "floor 5": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8435,6 +8223,10 @@
     "provider": "ollama"
   },
   "grant signature invalid": {
+    "status": "machine",
+    "provider": "ollama"
+  },
+  "hardened · Art. IV §4": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8470,7 +8262,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "majority + pre-vote bounds validation · Art. VII · WF-LEG-14": {
+  "majority + pre-vote bounds validation · Art. VII": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8522,7 +8314,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "never below 3, always odd · CLK-16": {
+  "never below 3, always odd": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8610,7 +8402,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "residents that boot a place · CLK-06": {
+  "residents that boot a place": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8670,7 +8462,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "severity-scaled · CLK-16 · Art. IV §4": {
+  "severity-scaled · Art. IV §4": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8683,10 +8475,6 @@
     "provider": "ollama"
   },
   "special_election_max_days must be ≥ special_election_min_days.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "still above threshold — the petition holds at constitutional review (Phase E).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8703,10 +8491,6 @@
     "provider": "ollama"
   },
   "sweep period · dual-door": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "system (dev declaration — F-LEG-036 arrives in Phase C)": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -9334,7 +9118,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "worker/shareholder parity · CLK-14": {
+  "worker/shareholder parity": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -9351,6 +9135,10 @@
     "provider": "ollama"
   },
   "your courts": {
+    "status": "machine",
+    "provider": "ollama"
+  },
+  "≥3, odd, severity-scaled · Art. IV §4": {
     "status": "machine",
     "provider": "ollama"
   },

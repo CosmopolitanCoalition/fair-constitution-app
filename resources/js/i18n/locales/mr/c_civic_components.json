@@ -51,7 +51,6 @@
   "signature_meter.compact_note": "{threshold} आवश्यक · {pct}%",
   "signature_meter.label": "याचिका स्वाक्षऱ्या — मर्यादा {threshold}",
   "signature_meter.signatures": "{count} स्वाक्षऱ्या",
-  "signature_meter.threshold_note": "मर्यादा {threshold} = लोकसंख्येच्या {pct}% · CLK-17",
   "signature_meter.threshold_reached": "मर्यादा पूर्ण झाली",
   "stage_bars.empty": "अद्याप काहीही तयार करायचे नाही — जगाच्या सीमा निश्चित झाल्यावर हे भरले जाईल.",
   "stage_bars.to_review": "पुनरावलोकनासाठी {count}",
