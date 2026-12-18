@@ -130,12 +130,13 @@ test('the header shows the person and never a role', () => {
 
 test('the frame shows the real logo from one owner, its shapes unaltered', () => {
     const logo = readFileSync('resources/js/Components/Brand/StatecraftLogo.vue', 'utf8');
-    const source = readFileSync('mockups/assets/img/logo-gold-white.svg', 'utf8');
+    const source = readFileSync('mockups/assets/img/social-square-purple.svg', 'utf8');
     const shapes = source.match(/<(?:ellipse|path)[^>]*><\/(?:ellipse|path)>/g) || [];
     assert.equal(shapes.length, 19);
+    assert.equal(logo.includes('<rect'), false, 'the square ground is left out');
     for (const shape of shapes) assert.ok(logo.includes(shape), 'the logo keeps ' + shape.slice(0, 40));
     // The design's emblem stays: a purple circle and a gold ring.
-    assert.match(logo, /fill="var\(--gov-primary\)"/);
+    assert.match(logo, /<circle cx="24" cy="24" r="21" fill="#643264" \/>/);
     assert.match(logo, /stroke="var\(--gov-gold\)"/);
     const shell = readFileSync('resources/js/Layouts/AppShellV2.vue', 'utf8');
     assert.match(shell, /import StatecraftLogo from '@\/Components\/Brand\/StatecraftLogo\.vue'/);
