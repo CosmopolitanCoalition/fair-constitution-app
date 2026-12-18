@@ -80,6 +80,7 @@ class FirstStartStartPointTest extends TestCase
             $t->text('first_run')->nullable();
             $t->uuid('first_run_owner_id')->nullable();
             $t->string('node_kind', 16)->nullable();
+            $t->text('node_kind_kits')->nullable();
             $t->uuid('server_id')->nullable();
             $t->text('public_key')->nullable();
             $t->text('private_key_encrypted')->nullable();
