@@ -25,9 +25,8 @@ class SpokenTasks
     /** What to say back, or null when the words are not a task command. $t is lower case with no punctuation. */
     public function handle(string $uid, string $t, string $tz): ?string
     {
-        if (preg_match('/^(?:add|create|make|new) (?:a |another )?(?:new )?(?:task|to do|todo)(?: to| called| named)? (.+)$/', $t, $m)
-            || preg_match('/^add (.+) to (?:my |the )?(?:tasks|task list|to do list|todo list|list|shopping list)$/', $t, $m)) {
-            return $this->refused($uid) ?? $this->add($uid, $m[1], $tz);
+        if (($title = self::addTitle($t)) !== null) {
+            return $this->refused($uid) ?? $this->add($uid, $title, $tz);
         }
         if (preg_match('/^(?:move|push|put off|postpone|reschedule) (?:the |my )?(?:task )?(.+?) (?:to|until|till|for) ('.self::DAYS.')$/', $t, $m)) {
             return $this->move($uid, $m[1], $m[2], $tz, self::named($t));
@@ -41,8 +40,46 @@ class SpokenTasks
             || preg_match('/^what do i (?:need|have) to do(?: (today|tomorrow|this week))?$/', $t, $m)) {
             return $this->refused($uid) ?? $this->due($uid, $m[1] ?? 'today', $tz);
         }
-        if (preg_match('/^(?:what are|read|read me|list|tell me) my (?:open )?(?:tasks|to dos|todos|to do list)$/', $t)) {
+        if (preg_match('/^(?:what are|read|read me|list|tell me) my (?:open )?(?:tasks|to dos|todos|to do list)$/', $t)
+            || preg_match('/^(?:what is|whats|what s|what do i have) on '.self::LIST.'$/', $t)) {
             return $this->refused($uid) ?? $this->due($uid, 'all', $tz);
+        }
+
+        return null;
+    }
+
+    /** The words that name the person's task list. */
+    private const LIST = '(?:my |the )?(?:tasks|task list|to do list|todo list|to dos|todos|list|shopping list|grocery list|errands list)';
+
+    /**
+     * Lane wl-assistant-faults: the title of a task the words ask to add, or null when the words do not ask to add one.
+     * The one owner of the add grammar: the spoken turn, the typed turn (both through VoiceCommands) and the phrase
+     * router of AssistantService read it here. The words are read as the voice loop gives them: lower case, no punctuation.
+     *  - "add a task buy milk", "make a task called buy milk"
+     *  - "add milk to my list", "add eggs to my shopping list", "put milk on my list"
+     *  - "put a task on my list that says buy milk", "add a task to my list called buy milk"
+     *  - "remind me to buy milk"
+     *  - "i need to buy milk add it to my tasks"
+     * A closing request to be told ("and tell me when it is done") is not part of the title.
+     */
+    public static function addTitle(string $t): ?string
+    {
+        $t = self::words($t);
+        $t = trim((string) preg_replace('/^(?:(?:please|can you|could you|would you|will you|kindly) )+/', '', $t));
+        $t = trim((string) preg_replace('/(?: (?:please|for me|thanks|thank you))+$/', '', $t));
+        $t = trim((string) preg_replace('/ (?:and )?(?:tell me|let me know|confirm)(?: (?:when|once|if|that) (?:it is|its|it s|that is|thats|it has been|it was|you have|youve|you did|you are) ?(?:done|added|finished|in|on it|it)?)?$/', '', $t));
+        $tries = [
+            // "put a task on my list that says X", "add a task to my list called X": the list words come before the title.
+            '/^(?:add|put|write|make|create) (?:a |an |another )?(?:new )?(?:task|to do|todo|reminder|item) (?:on|to|onto|in|into) '.self::LIST.' (?:that says|which says|that reads|saying|called|named|reading|for|to) (.+)$/',
+            '/^(?:add|create|make|new) (?:a |another )?(?:new )?(?:task|to do|todo)(?: to| called| named| that says| saying)? (.+)$/',
+            '/^(?:add|put|write) (.+?) (?:to|on|onto|in|into) '.self::LIST.'$/',
+            '/^remind me to (.+)$/',
+            '/^(?:i need to|i have to|i must|i should|i want to|i ought to|i gotta|i got to|dont let me forget to) (.+?) (?:and )?(?:add|put|write) (?:it|that|this) (?:to|on|onto|in|into) '.self::LIST.'$/',
+        ];
+        foreach ($tries as $re) {
+            if (preg_match($re, $t, $m) && trim($m[1]) !== '') {
+                return trim($m[1]);
+            }
         }
 
         return null;

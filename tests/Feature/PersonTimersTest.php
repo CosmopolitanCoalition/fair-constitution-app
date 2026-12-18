@@ -310,6 +310,10 @@ class PersonTimersTest extends TestCase
         $hid = app(Households::class)->home($a->id)->id;
         $this->actingAs($a)->postJson("/household/$hid/invite", ['email' => $b->email, 'role' => 'adult'])->assertOk();
         $this->actingAs($b)->postJson("/household/$hid/respond", ['accept' => true])->assertOk();
+        // The household invitation is a phone notice to Bo (W-0778, AppNotificationService::householdInvite). It is not a timer
+        // ring. It is checked here and cleared, so the checks below read only the rings.
+        $this->assertSame([$phoneB], array_column($this->sender->sent, 'endpoint'), 'The invitation went to Bo\'s phone only.');
+        $this->sender->sent = [];
 
         $this->say($a, 'set a timer for 1 minute called pasta');
         $id = (string) $this->timer($a)->id;

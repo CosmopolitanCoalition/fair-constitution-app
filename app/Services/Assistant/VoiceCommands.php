@@ -86,7 +86,7 @@ class VoiceCommands
     }
 
     /** What to say back, or null when this is not a command. An empty string means: done, say nothing. */
-    public function handle(string $uid, string $text, ?string $tz = null): ?string
+    public function handle(string $uid, string $text, ?string $tz = null, ?array $only = null): ?string
     {
         $this->tz = $tz && in_array($tz, \DateTimeZone::listIdentifiers(), true) ? $tz : (string) config('app.timezone');
         $t = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $text)))));
@@ -98,6 +98,12 @@ class VoiceCommands
         // Lane brain-voices (W-0732): a switch of the brain goes on to the assistant turn, which keeps it with the conversation.
         if (app(Brain\BrainSwitch::class)->claims($uid, $text)) {
             return null;
+        }
+
+        // Lane wl-assistant-faults: a caller that names steps ($only, CommandTurn::TYPED_STEPS) runs only those steps, in their
+        // order below. The network, layout and screen words stay with their tools on that path.
+        if ($only !== null) {
+            return $this->first($uid, $t, $text, $only);
         }
 
         // Lane network-voice (W-0738): the open problems, acknowledge, graph and access point words run the network tools,
@@ -129,7 +135,7 @@ class VoiceCommands
      * Lane voice-join: the spoken commands in their order. The first one that knows the words answers,
      * and its name is kept in $by. The order is pinned by tests/Feature/VoicePhraseOrderTest.php.
      */
-    private function first(string $uid, string $t, string $raw): ?string
+    private function first(string $uid, string $t, string $raw, ?array $only = null): ?string
     {
         $steps = [
             'mail' => fn () => $this->mail($uid, $t, $raw),
@@ -165,6 +171,9 @@ class VoiceCommands
             'routine_phrase' => fn () => app(SpokenRoutines::class)->phrase($uid, $t, $this->tz),
         ];
         foreach ($steps as $name => $step) {
+            if ($only !== null && ! in_array($name, $only, true)) {
+                continue;
+            }
             $said = $step();
             if ($said !== null) {
                 $this->by = $name;

@@ -101,18 +101,25 @@ class ReadContent
 
     /**
      * Is outside text in the context before the first tool runs? Text on the screen is: a page,
-     * a post or a message can hold it. An earlier answer of the assistant that used a tool is too:
-     * it may repeat what the tool read.
+     * a post or a message can hold it. The name of the item in front, or the facts of a civic item
+     * in front, are too. An earlier answer of the assistant that used a tool is too: it may repeat
+     * what the tool read.
+     *
+     * Lane wl-assistant-faults: only what the brain really reads counts. The screen text reaches a
+     * brain only when the person's words point at the screen (AssistantService::answerTurn clears it
+     * otherwise, ScreenContext::pointsAt). An earlier answer counts only while it is inside the recent
+     * messages a brain reads (config assistant.history_turns, AssistantService::recentMessages).
      *
      * @param  array<string, mixed>|null  $screen
      * @param  list<array<string, mixed>>  $history
      */
     public static function atStart(?array $screen, array $history): bool
     {
-        if ($screen !== null && trim((string) ($screen['text'] ?? '')) !== '' && (bool) config('assistant.screen_text_is_outside', true)) {
+        if ($screen !== null && (bool) config('assistant.screen_text_is_outside', true)
+            && (trim((string) ($screen['text'] ?? '')) !== '' || ! empty($screen['item']) || ! empty($screen['this']))) {
             return true;
         }
-        foreach ($history as $h) {
+        foreach (array_slice($history, -((int) config('assistant.history_turns', 12))) as $h) {
             // An answer about the person's own confirmed memories repeats nothing that others wrote.
             if (($h['role'] ?? '') === 'assistant' && is_string($h['tool'] ?? null) && ! in_array($h['tool'], ['', 'memory', 'propose_memory'], true)) {
                 return true;
