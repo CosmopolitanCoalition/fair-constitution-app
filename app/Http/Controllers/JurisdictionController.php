@@ -184,9 +184,10 @@ class JurisdictionController extends Controller
                 'map_accepted_at' => $instance?->map_accepted_at?->toIso8601String(),
                 // Sandbox worlds get the per-row Simulate control.
                 'is_sandbox'      => $instance?->game_mode === 'sandbox',
-                // Half-activated backlog (legislature, no board) — the bulk
-                // boot's badge. Cheap: an anti-join over activated places.
-                'half_activated'  => $this->halfActivatedCount(),
+                // Half-activated backlog (legislature, no board), the bulk
+                // boot's badge. Only the operator bar shows it, and the count
+                // reads every legislature, so a visitor's page skips it.
+                'half_activated'  => (bool) $request->user()?->is_operator ? $this->halfActivatedCount() : 0,
             ],
         ]);
     }

@@ -18,8 +18,9 @@ use Tests\TestCase;
  *     pull-start already carried, extended to the whole wizard spine.
  *
  * The pins run with NO database and NO world: refusal must land before any
- * read, or the gate is not a gate. Read endpoints (state, progress, summary,
- * review drills) deliberately stay public and are not pinned here.
+ * read, or the gate is not a gate. Read endpoints (state, progress) stay
+ * public. The step 3 summary and the step 2 review drills are operator reads,
+ * pinned in SetupSlowReadGateTest.
  */
 class SetupWindowOperatorGateTest extends TestCase
 {
