@@ -143,6 +143,8 @@ class HomeController extends Controller
             // (HandleInertiaRequests, FE-C9); rendering it here too would
             // double the alert.
             'emergency' => null,
+            // W-0828: the display demo block for the node's own place. Null when the demo is off.
+            'demo' => \App\Services\Demo\Display\DemoDisplayPages::forNodeHome(),
         ]);
     }
 

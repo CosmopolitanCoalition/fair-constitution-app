@@ -28,6 +28,8 @@ import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import BootFrontNotice from '@/Components/Map/BootFrontNotice.vue';
 // Lane authority-handover (W-0690): which node holds write authority over the place.
 import PlaceHolderNote from '@/Components/Federation/PlaceHolderNote.vue';
+// W-0828: the made-up government of a place with no legislature, while the display demo is active.
+import DemoDisplayBands from '@/Components/Demo/DemoDisplayBands.vue';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n({ useScope: 'global' });
@@ -53,6 +55,7 @@ const props = defineProps({
     map_href: { type: String, required: true },
     boot: { type: Object, default: null },
     holder: { type: Object, default: null }, // lane authority-handover (W-0690)
+    demo: { type: Object, default: null }, // W-0828: null unless the display demo is active and the place has no legislature
 });
 
 const j = computed(() => props.jurisdiction);
@@ -130,6 +133,9 @@ const fmt = (n) => localeFmt.number(Number(n ?? 0));
                     <Stat :value="reachPct ?? '—'" :label="reachPct ? t('c_gap_elections_jurisdictions.home.stat_confirmed', 'of people confirmed here') : t('c_gap_elections_jurisdictions.home.stat_reach_unmeasured', 'reach not measured yet')" accent />
                     <StatusBadge v-if="activation" :tone="activation.tone">{{ activation.label }}</StatusBadge>
                 </div>
+
+                <!-- W-0828: made-up data. Each band says so in its heading. -->
+                <DemoDisplayBands v-if="demo" :demo="demo" />
 
                 <div class="grid-2">
                     <!-- its government -->
