@@ -64,7 +64,7 @@ const props = defineProps({
     entityLabel: { type: String, default: null },
 });
 
-const fmt = (n) => (n === null || n === undefined ? '—' : localeFmt.number(Number(n)));
+const fmt = (n) => (n === null || n === undefined ? '' : localeFmt.number(Number(n)));
 const { t } = useI18n();
 const text = (key, fallback) => t('c_references.' + key, fallback);
 
@@ -115,17 +115,18 @@ const badge = computed(() => {
     return { tone: 'info', icon: 'users', text: text('growing_board_representation', 'Worker representation grows with the workforce') };
 });
 
-/* The receipt formula block — substituted live numbers, data-no-i18n. */
-const formulaGeneric = computed(
-    () =>
-        `worker_seats = max(1, round((W − ${fmt(props.thresholds.min)}) ÷ ` +
-        `(${fmt(props.thresholds.parity)} − ${fmt(props.thresholds.min)}) × owner_seats))   for W ≥ ${fmt(props.thresholds.min)}`,
-);
+/* The receipt formula block: substituted live numbers, the names in plain words. */
+const formulaGeneric = computed(() => {
+    const seats = t('c_plainwords.codet_worker_seats');
+    const owners = t('c_plainwords.codet_owner_seats');
+    return `${seats} = max(1, round((W − ${fmt(props.thresholds.min)}) ÷ ` +
+        `(${fmt(props.thresholds.parity)} − ${fmt(props.thresholds.min)}) × ${owners}))`;
+});
 const formulaSubstituted = computed(() => {
     const w = shownWorkers.value;
     const span = props.thresholds.parity - props.thresholds.min;
-    const result = w < props.thresholds.min ? '0 (below CLK-13)' : shownSeats.value;
-    return `             = max(1, round((${fmt(w)} − ${fmt(props.thresholds.min)}) ÷ ${fmt(span)} × ${props.ownerSeats})) = ${result}`;
+    const result = w < props.thresholds.min ? t('c_plainwords.codet_below_first') : shownSeats.value;
+    return `= max(1, round((${fmt(w)} − ${fmt(props.thresholds.min)}) ÷ ${fmt(span)} × ${props.ownerSeats})) = ${result}`;
 });
 
 function resetToLive() {
@@ -134,14 +135,14 @@ function resetToLive() {
 </script>
 
 <template>
-    <div class="stack" style="gap: var(--space-3)">
-        <p v-if="entityLabel" class="cc-small" style="margin: 0">
-            <strong style="color: var(--gov-fg)">{{ entityLabel }}</strong>
+    <div class="stack cds-root">
+        <p v-if="entityLabel" class="cc-small cds-flush">
+            <strong class="cds-entity">{{ entityLabel }}</strong>
             {{ t('c_references.co_det_scale.entity_line', { workers: fmt(workers), owner: ownerSeats }) }}
         </p>
 
         <!-- explorer slider -->
-        <div v-if="interactive" class="field" style="margin: 0">
+        <div v-if="interactive" class="field cds-flush">
             <label class="field-label" :for="sliderId">{{ text('co_det_scale.explorer_label', 'Worker headcount (explorer)') }}</label>
             <input
                 :id="sliderId"
@@ -181,7 +182,7 @@ function resetToLive() {
         </div>
 
         <!-- readout -->
-        <div :id="readoutId" class="cluster" style="gap: var(--space-6)" aria-live="polite">
+        <div :id="readoutId" class="cluster cds-readout" aria-live="polite">
             <Stat :value="fmt(shownWorkers)" :label="text('workers', 'Workers')" />
             <Stat :value="shownSeats" :label="text('worker_seats', 'Worker-elected seats')" accent />
             <Stat :value="ownerSeats" :label="text('owner_seats', 'Owner-elected seats')" />
@@ -189,8 +190,7 @@ function resetToLive() {
                 <StatusBadge :tone="badge.tone" :icon="badge.icon"><ReferenceText>{{ badge.text }}</ReferenceText></StatusBadge>
                 <span
                     v-if="shownNextStep !== null && shownWorkers >= thresholds.min"
-                    class="citation"
-                    style="display: block; margin-block-start: var(--space-1)"
+                    class="citation cds-next"
                 >{{ t('c_references.co_det_scale.next_seat_at', { count: fmt(shownNextStep) }) }}</span>
             </div>
         </div>
@@ -211,7 +211,8 @@ function resetToLive() {
             <div class="receipt" data-no-i18n>
                 <ReferenceText>{{ formulaGeneric }}<br />{{ formulaSubstituted }}</ReferenceText>
             </div>
-            <p class="citation" style="margin: 0">
+            <p class="citation cds-flush">{{ t('c_plainwords.codet_w_means', { min: fmt(thresholds.min) }) }}</p>
+            <p class="citation cds-flush">
                 <ReferenceText>
                     {{ t('c_references.co_det_scale.scales_uniformly', { min: fmt(thresholds.min), parity: fmt(thresholds.parity) }) }}
                 </ReferenceText>
@@ -221,6 +222,11 @@ function resetToLive() {
 </template>
 
 <style scoped>
+.cds-root { gap: var(--space-3); }
+.cds-flush { margin: 0; }
+.cds-entity { color: var(--gov-fg); }
+.cds-readout { gap: var(--space-6); }
+.cds-next { display: block; margin-block-start: var(--space-1); }
 .seat-calculation summary { cursor: pointer; }
 .seat-calculation .receipt { margin-block: var(--space-3); overflow-wrap: anywhere; }
 </style>

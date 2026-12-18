@@ -7,7 +7,7 @@
  *       …content cards…
  *   </PageScaffold>
  *
- * Renders, in order: <Head :title>, eyebrow (module label) + the page's ONE
+ * Renders, in order: <Head :title>, eyebrow (the area in plain words) + the page's ONE
  * <h1>, optional intro and the working page. The optional #about slot goes
  * into the shell's Learn flyout; reference metadata is rendered there once.
  *
@@ -22,10 +22,12 @@ import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import LearnContent from '@/Components/Surface/LearnContent.vue';
 import ReferenceText from '@/Components/Ui/ReferenceText.vue';
+import { areaWord } from '@/lib/areaWords.js';
 
-// This wrapper renders no hardcoded copy. Title and eyebrow come from the
-// server surface meta, and the intro and about text arrive through slots the
-// calling page owns. useI18n is present so the shell-component lane pin holds.
+// This wrapper renders no hardcoded copy. The title comes from the server
+// surface meta; the eyebrow is the surface module in plain words (lib/areaWords,
+// the same words CivicPage shows). The intro and about text arrive through
+// slots the calling page owns.
 const { t } = useI18n();
 
 const props = defineProps({
@@ -39,7 +41,8 @@ const injected = inject('cga:surface', null);
 const meta = computed(() => props.surface ?? injected?.value ?? null);
 
 const pageTitle = computed(() => props.title ?? meta.value?.title ?? '');
-const eyebrow = computed(() => meta.value?.module ?? null);
+/* The module is a code word ('electoral'); an unknown module shows no area. */
+const eyebrow = computed(() => areaWord(meta.value?.module, t) || null);
 </script>
 
 <template>

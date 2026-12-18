@@ -8803,7 +8803,7 @@
   "ssi_body": "Each wrong password, code, PIN or key sent for your account is listed here. After a few wrong tries the node waits before it accepts more. The wait ends by itself.",
   "ssi_none": "No wrong tries.",
   "ssi_node_title": "Wrong tries on this node",
-  "ssi_node_body": "The latest wrong tries on every account and code of this node. You can end a wait at once on the node console with the command signin:release.",
+  "ssi_node_body": "The latest wrong tries on every account and code of this node. A wait ends by itself after a short time. To end a wait at once, the owner of the box ends it on the computer that runs this node.",
   "ssi_known": "Known account",
   "ssi_unknown": "No such account or code",
   "ssi_outcome_wrong": "was wrong",

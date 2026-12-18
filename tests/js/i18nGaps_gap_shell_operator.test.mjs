@@ -49,8 +49,6 @@ const enDir = path.join(jsRoot, 'i18n/locales/en');
 const FILES = [
   ['Layouts', 'AppShellV2.vue'],
   ['Components/Shell', 'AppFooter.vue'],
-  ['Components/Shell', 'JurisdictionRail.vue'],
-  ['Components/Shell', 'JurisdictionSwitcher.vue'],
   ['Components/ShellV2', 'MenuNav.vue'],
   ['Components/ShellV2', 'DemoFlyout.vue'],
   ['Components', 'CosmicAddressPicker.vue'],
@@ -207,7 +205,7 @@ test('instrument — helpers detect wiring, keys, raw text and raw attributes', 
   assert.deepEqual(scan(astOf('<i aria-labelledby="an-id">{{ x }}</i>')).attrHits, []);
   assert.deepEqual(scan(astOf('<i :title="t(\'k\')">{{ x }}</i>')).attrHits, []);
   assert.deepEqual(scan(astOf('<i data-no-i18n title="Raw">{{ x }}</i>')).attrHits, []);
-  assert.equal(FILES.length, 24, 'the full lane file set');
+  assert.equal(FILES.length, 22, 'the full lane file set (JurisdictionRail and JurisdictionSwitcher were deleted 2026-12-18)');
   console.log(`  files: ${FILES.length}`);
 });
 

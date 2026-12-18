@@ -12,6 +12,7 @@
  * not in scope here.
  */
 import Icon from '@/Components/Ui/Icon.vue';
+import ReferenceText from '@/Components/Ui/ReferenceText.vue';
 
 defineProps({
     /** [{ label, icon?, state: 'done'|'active'|'pending' }] */
@@ -32,7 +33,8 @@ defineProps({
             :aria-current="step.state === 'active' ? 'step' : undefined"
         >
             <Icon v-if="step.icon" :name="step.icon" size="sm" />
-            {{ step.label }}
+            <!-- A code in a label (a form or role id) reads in plain words. -->
+            <ReferenceText>{{ step.label }}</ReferenceText>
         </li>
     </ol>
 </template>

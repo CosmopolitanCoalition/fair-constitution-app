@@ -10,7 +10,7 @@ import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SpacePages from '@/Components/Frame/SpacePages.vue';
-import { ROLE_LABELS } from '@/lib/roles.js';
+import { referenceLabel } from '@/lib/referenceLabels.js';
 import { STATE_LOOK, accountName } from '@/lib/accountsKeys.js';
 
 defineProps({
@@ -20,6 +20,8 @@ defineProps({
     accounts: { type: Array, default: () => [] },
 });
 const { t } = useI18n({ useScope: 'global' });
+/* A role in plain words (c_references.role.*); never the code. */
+const roleWord = (id) => referenceLabel(id, { translate: (key, fallback) => t(key, fallback) });
 </script>
 
 <template>
@@ -60,7 +62,7 @@ const { t } = useI18n({ useScope: 'global' });
 
             <FrameCard v-if="roles.length" :title="t('c_frame.org_roles')">
                 <ul class="frame-list">
-                    <li v-for="r in roles" :key="r" class="frame-row"><span class="frame-row-t">{{ ROLE_LABELS[r] ?? r }}</span></li>
+                    <li v-for="r in roles" :key="r" class="frame-row"><span class="frame-row-t">{{ roleWord(r) }}</span></li>
                 </ul>
             </FrameCard>
 

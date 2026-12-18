@@ -20,6 +20,7 @@ import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import LearnContent from '@/Components/Surface/LearnContent.vue';
 import ReferenceText from '@/Components/Ui/ReferenceText.vue';
+import { areaWord } from '@/lib/areaWords.js';
 import '../../../css/cga/community.css';
 
 const props = defineProps({
@@ -37,31 +38,11 @@ const meta = computed(() => props.surface ?? injected?.value ?? null);
 const frameTitle = inject('cga:page-title', null);
 const pageTitle = computed(() => props.title || meta.value?.title || frameTitle?.value || '');
 
-/* The surface module is a code word ('electoral', 'jurisdictions'); the eyebrow says the area in plain words. */
-const AREAS = {
-    civic: () => t('c_civic_frame.area_civic'),
-    shared: () => t('c_civic_frame.area_civic'),
-    electoral: () => t('c_civic_frame.area_elections'),
-    elections: () => t('c_civic_frame.area_elections'),
-    jurisdictions: () => t('c_civic_frame.area_places'),
-    legislature: () => t('c_civic_frame.area_chamber'),
-    'legislature-home': () => t('c_civic_frame.area_chamber'),
-    executive: () => t('c_civic_frame.area_executive'),
-    judiciary: () => t('c_civic_frame.area_courts'),
-    system: () => t('c_civic_frame.area_records'),
-    social: () => t('c_civic_frame.area_square'),
-    'live-rooms': () => t('c_civic_frame.area_rooms'),
-    education: () => t('c_civic_frame.area_learning'),
-    learn: () => t('c_civic_frame.area_learning'),
-    support: () => t('c_civic_frame.area_help'),
-    market: () => t('c_civic_frame.area_market'),
-    economy: () => t('c_civic_frame.area_money'),
-};
+/* The surface module is a code word ('electoral', 'jurisdictions'); the eyebrow says the area in plain words (lib/areaWords). */
 const areaLabel = computed(() => {
     if (props.area === false) return '';
     if (props.area) return props.area;
-    const mod = meta.value?.module ?? '';
-    return Object.prototype.hasOwnProperty.call(AREAS, mod) ? AREAS[mod]() : '';
+    return areaWord(meta.value?.module, t);
 });
 </script>
 
