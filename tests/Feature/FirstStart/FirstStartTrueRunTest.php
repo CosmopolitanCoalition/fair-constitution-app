@@ -271,7 +271,10 @@ class FirstStartTrueRunTest extends TestCase
     {
         $this->getJson('/api/first-start/steps/'.$step)->assertOk();
 
-        return $this->putJson('/api/first-start/steps/'.$step, $values)->assertOk()->json('answer');
+        $res = $this->putJson('/api/first-start/steps/'.$step, $values);
+        $this->assertSame(200, $res->status(), $step.': '.mb_substr((string) $res->getContent(), 0, 600));
+
+        return $res->json('answer');
     }
 
     public function test_the_true_first_run_from_an_empty_box_to_the_home(): void
