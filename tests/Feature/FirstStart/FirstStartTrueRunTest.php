@@ -68,7 +68,8 @@ class FirstStartTrueRunTest extends TestCase
     {
         parent::setUp();
         foreach (['first_start_runs', 'node_choices', 'operator_accounts', 'users', 'instance_settings', 'organizations', 'invites', 'setup_progress',
-            'org_staff_grants', 'household_setting_rules', 'household_homes', 'person_places', 'node_public_access', 'node_network_checks'] as $table) {
+            'org_staff_grants', 'household_setting_rules', 'household_homes', 'person_places', 'node_public_access', 'node_network_checks',
+            'jurisdictions', 'residency_confirmations'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::create('users', function ($t) {
@@ -110,6 +111,29 @@ class FirstStartTrueRunTest extends TestCase
             $t->string('status')->default('active');
             $t->timestamps();
             $t->softDeletes();
+        });
+        // The map rows of the fixture places (names only: the shapes are PostGIS, faked below) and the
+        // confirmed residencies the organization start reads for its home place.
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('slug')->nullable();
+            $t->smallInteger('adm_level');
+            $t->uuid('parent_id')->nullable();
+            $t->softDeletes();
+        });
+        foreach ([[self::J_PLANET, 'Earth', 0, null], [self::J_COUNTRY, 'Velmora', 1, self::J_PLANET], [self::J_TOWN, 'Marrowford', 4, self::J_COUNTRY],
+            [self::J_HOOD, 'Willow Bend', 6, self::J_TOWN], [self::J_WORK, 'Harbor Row', 6, self::J_TOWN]] as [$id, $name, $adm, $parent]) {
+            DB::table('jurisdictions')->insert(['id' => $id, 'name' => $name, 'slug' => Str::slug($name), 'adm_level' => $adm, 'parent_id' => $parent]);
+        }
+        Schema::create('residency_confirmations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id');
+            $t->uuid('jurisdiction_id');
+            $t->integer('depth')->nullable();
+            $t->boolean('is_active')->default(true);
+            $t->timestampTz('confirmed_at')->nullable();
+            $t->timestampsTz();
         });
         Schema::create('invites', function ($t) {
             $t->uuid('id')->primary();
