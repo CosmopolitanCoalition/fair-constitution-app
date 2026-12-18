@@ -1,0 +1,416 @@
+<?php
+
+namespace App\Services\Flows;
+
+use App\Domain\Forms\FormRegistry;
+use App\Services\FirstStart\FirstStart;
+
+/**
+ * Lane GF1: the linter of a flow definition, the server twin of validate() in
+ * resources/js/flows/definition.js. On top of the shape rules it checks the registries only the
+ * server knows: a form names an engine form with a handler, a service is on the FlowActs
+ * allow-list, a first-start server step has its FirstStart::HANDLERS class.
+ */
+class FlowValidator
+{
+    public const KINDS = ['choice', 'info', 'input', 'own', 'act'];
+
+    public const HOLDERS = ['person', 'box'];
+
+    public const MODES = ['real', 'practice'];
+
+    public const SCREEN_DIRS = [
+        'flows' => 'resources/js/Pages/Flows/screens',
+        'first-start' => 'resources/js/Pages/FirstStart/steps',
+    ];
+
+    public const RUN_TABLES = ['flow_runs', 'first_start_runs'];
+
+    public const FIELD_TYPES = ['text', 'textarea', 'number', 'date'];
+
+    private const KEY = '/^[a-z0-9_]+$/';
+
+    private const ROLE = '/^R-\d{2}$/';
+
+    private const FORM = '/^F-[A-Z]{3}-\d{3}$/';
+
+    /**
+     * The faults of a definition, as sentences. Empty: sound.
+     *
+     * @return list<string>
+     */
+    public function validate(mixed $def, ?string $file = null): array
+    {
+        if (! is_array($def) || array_is_list($def)) {
+            return ['flow: a definition is an object.'];
+        }
+        $out = [];
+        $name = is_string($def['id'] ?? null) ? $def['id'] : ($file ?? 'flow');
+        $fault = function (string $m) use (&$out, $name) {
+            $out[] = $name.': '.$m;
+        };
+        $cat = $this->catalogue($def['catalogue'] ?? null);
+        $key = function ($k, string $where) use ($fault, $cat, $def) {
+            if ($k === null) {
+                return;
+            }
+            if (! is_string($k) || ! preg_match(self::KEY, $k)) {
+                $fault($where.': "'.(is_scalar($k) ? $k : json_encode($k)).'" is not a key.');
+
+                return;
+            }
+            if ($cat !== null && ! array_key_exists($k, $cat)) {
+                $fault($where.': key '.$def['catalogue'].'.'.$k.' is not in the English catalogue.');
+            }
+        };
+        $list = fn ($v) => is_array($v) && array_is_list($v) && array_reduce($v, fn ($c, $x) => $c && is_string($x) && $x !== '', true);
+
+        if (! is_string($def['id'] ?? null) || ! preg_match(FlowRegistry::ID, $def['id'])) {
+            $fault('id must be kebab-case.');
+        }
+        if ($file !== null && $file !== ($def['id'] ?? '').'.json') {
+            $fault('the file name must be '.($def['id'] ?? '?').'.json.');
+        }
+        if (! is_int($def['version'] ?? null) || $def['version'] < 1) {
+            $fault('version must be a whole number from 1.');
+        }
+        if (! is_string($def['catalogue'] ?? null) || ! preg_match('/^c_[a-z0-9_]+$/', $def['catalogue'])) {
+            $fault('catalogue must name a c_ catalogue.');
+        } elseif ($cat === null) {
+            $fault('catalogue '.$def['catalogue'].' has no English file.');
+        }
+        if (empty($def['title'])) {
+            $fault('title is required.');
+        }
+        $key($def['title'] ?? null, 'title');
+        if (! array_key_exists((string) ($def['screens'] ?? ''), self::SCREEN_DIRS)) {
+            $fault('screens must be one of '.implode(', ', array_keys(self::SCREEN_DIRS)).'.');
+        }
+        if (isset($def['runs']) && ! in_array($def['runs'], self::RUN_TABLES, true)) {
+            $fault('runs must be one of '.implode(', ', self::RUN_TABLES).'.');
+        }
+        if (! $list($def['holders'] ?? null) || $def['holders'] === [] || array_diff($def['holders'], self::HOLDERS) !== []) {
+            $fault('holders must list person and/or box.');
+        }
+        $audienceOk = $list($def['audience'] ?? null) && $def['audience'] !== [];
+        foreach ($audienceOk ? $def['audience'] : [] as $a) {
+            if (! in_array($a, ['anyone', 'person', 'box'], true) && ! preg_match(self::ROLE, $a)) {
+                $audienceOk = false;
+            }
+        }
+        if (! $audienceOk) {
+            $fault('audience must list anyone, person, box or role ids.');
+        }
+        if (! is_string($def['space'] ?? null) || $def['space'] === '') {
+            $fault('space is required.');
+        }
+        if (isset($def['variants']) && ! $list($def['variants'])) {
+            $fault('variants must be a list of names.');
+        }
+        if (! $list($def['facts'] ?? [])) {
+            $fault('facts must be a list of names.');
+        }
+        if (! $list($def['extra_answers'] ?? [])) {
+            $fault('extra_answers must be a list of names.');
+        }
+        if (! $list($def['modes'] ?? null) || ! in_array('real', $def['modes'], true) || array_diff($def['modes'], self::MODES) !== []) {
+            $fault('modes must list real (and practice when GF2 builds it).');
+        }
+        if (isset($def['practice']) && ! is_string($def['practice'])) {
+            $fault('practice is a scenario id or null.');
+        }
+        if (isset($def['launch']) && ! (is_array($def['launch']) && array_is_list($def['launch']))) {
+            $fault('launch is a list.');
+        }
+        if (isset($def['done']) && (! is_string($def['done']) || ! str_starts_with($def['done'], '/') || str_starts_with($def['done'], '//'))) {
+            $fault('done is a path on this box.');
+        }
+        if (! is_array($def['steps'] ?? null) || ! array_is_list($def['steps']) || $def['steps'] === []) {
+            $fault('steps must be a non-empty list.');
+
+            return $out;
+        }
+
+        $screens = $this->screens((string) ($def['screens'] ?? ''));
+        $ids = [];
+        $before = array_values((array) ($def['extra_answers'] ?? []));
+        $facts = array_values((array) ($def['facts'] ?? []));
+        $byId = [];
+        foreach ($def['steps'] as $s) {
+            if (is_array($s) && is_string($s['id'] ?? null)) {
+                $byId[$s['id']] = $s;
+            }
+        }
+        $flowVariants = $def['variants'] ?? null;
+        $firstStart = ($def['runs'] ?? 'flow_runs') === 'first_start_runs';
+
+        foreach ($def['steps'] as $s) {
+            $w = 'step '.(is_array($s) && is_scalar($s['id'] ?? null) ? $s['id'] : '?');
+            if (! is_array($s) || array_is_list($s)) {
+                $fault($w.': a step is an object.');
+
+                continue;
+            }
+            $id = $s['id'] ?? null;
+            if (! is_string($id) || ! preg_match(FlowRegistry::ID, $id)) {
+                $fault($w.': id must be kebab-case.');
+            }
+            if (in_array($id, $ids, true)) {
+                $fault($w.': the id is used twice.');
+            }
+            $ids[] = $id;
+            $kind = $s['kind'] ?? null;
+            if (! in_array($kind, self::KINDS, true)) {
+                $fault($w.': kind must be one of '.implode(', ', self::KINDS).'.');
+            }
+            if ($kind === 'own' && (! is_string($s['screen'] ?? null) || $s['screen'] === '')) {
+                $fault($w.': an own step names its screen.');
+            } elseif (isset($s['screen']) && $screens !== null && ! in_array($s['screen'], $screens, true)) {
+                $fault($w.': screen '.$s['screen'].' is not in '.(self::SCREEN_DIRS[$def['screens']] ?? '?').'.');
+            }
+            if (isset($s['chapter'])) {
+                $key('ch_'.$s['chapter'], $w.' chapter');
+            }
+            if (empty($s['overlay']) && empty($s['planned']) && empty($s['say'])) {
+                $fault($w.': a shown step needs its caption key (say).');
+            }
+            foreach (['say', 'title', 'lede', 'next'] as $k) {
+                $key($s[$k] ?? null, $w.' '.$k);
+            }
+            if (in_array($kind, ['choice', 'info', 'input', 'act'], true) && empty($s['title'])) {
+                $fault($w.': a built-in screen needs its title key.');
+            }
+            if (isset($s['variants'])) {
+                if (! is_array($flowVariants)) {
+                    $fault($w.': variants need the variants of the flow (unreachable).');
+                } elseif (! $list($s['variants'])) {
+                    $fault($w.': variants must be a list.');
+                } elseif (is_array($flowVariants) && array_intersect($s['variants'], $flowVariants) === []) {
+                    $fault($w.': no variant of the flow shows it (unreachable).');
+                } elseif (is_array($flowVariants)) {
+                    foreach (array_diff($s['variants'], $flowVariants) as $v) {
+                        $fault($w.': variant '.$v.' is not a variant of the flow.');
+                    }
+                }
+            }
+            $knownWhen = ['answers' => $before, 'facts' => $facts];
+            $knownValid = ['answers' => [...$before, $id], 'facts' => $facts];
+            if (array_key_exists('when', $s)) {
+                foreach (Condition::check($s['when'], $knownWhen, $w.' when') as $m) {
+                    $fault(self::later($m, $byId));
+                }
+                if ($s['when'] === false) {
+                    $fault($w.': when is false (unreachable).');
+                }
+                foreach (Condition::refs($s['when']) as $r) {
+                    $parts = explode('.', $r);
+                    $target = $byId[$parts[1] ?? ''] ?? null;
+                    if (($target['kind'] ?? null) === 'choice' && ($parts[2] ?? null) === 'value' && is_array($target['options'] ?? null)) {
+                        $values = array_map(fn ($o) => $o['value'] ?? null, $target['options']);
+                        foreach (self::literalsFor($s['when'], $r) as $v) {
+                            if (! in_array($v, $values, true)) {
+                                $fault($w.': when compares '.$r.' with "'.(is_scalar($v) ? $v : json_encode($v)).'", which is no option of step '.$parts[1].'.');
+                            }
+                        }
+                    }
+                }
+            }
+            if (array_key_exists('valid', $s)) {
+                foreach (Condition::check($s['valid'], $knownValid, $w.' valid') as $m) {
+                    $fault($m);
+                }
+            }
+            if (isset($s['cite']) && ! $list($s['cite'])) {
+                $fault($w.': cite is a list of text ids.');
+            }
+            if (isset($s['closes']) && ! $list($s['closes'])) {
+                $fault($w.': closes is a list of setup step ids.');
+            }
+            if (isset($s['handsFree']) && ! is_bool($s['handsFree'])) {
+                $fault($w.': handsFree is true or false.');
+            }
+            if ($firstStart && ! empty($s['server']) && ! isset(FirstStart::HANDLERS[$id])) {
+                $fault($w.': a server step has no class in FirstStart::HANDLERS.');
+            }
+
+            match ($kind) {
+                'choice' => $this->choice($s, $w, $fault, $key),
+                'input' => $this->input($s, $w, $fault, $key),
+                'info' => $this->info($s, $w, $fault),
+                'act' => $this->act($s, $w, fn (string $m) => $fault(self::later($m, $byId)), $knownWhen),
+                default => null,
+            };
+            $before[] = $id;
+        }
+
+        return $out;
+    }
+
+    private function choice(array $s, string $w, \Closure $fault, \Closure $key): void
+    {
+        $opts = $s['options'] ?? null;
+        if (! is_array($opts) || ! array_is_list($opts) || count($opts) < 2) {
+            $fault($w.': a choice has two or more options.');
+
+            return;
+        }
+        $seen = [];
+        foreach ($opts as $o) {
+            $v = is_array($o) ? ($o['value'] ?? null) : null;
+            if (! is_string($v) || ! preg_match(FlowRegistry::ID, $v)) {
+                $fault($w.': an option value is kebab-case text.');
+            } elseif (in_array($v, $seen, true)) {
+                $fault($w.': option '.$v.' is used twice.');
+            }
+            $seen[] = $v;
+            if (empty($o['label'])) {
+                $fault($w.': an option needs its label key.');
+            }
+            $key($o['label'] ?? null, $w.' option label');
+            $key($o['desc'] ?? null, $w.' option desc');
+        }
+    }
+
+    private function input(array $s, string $w, \Closure $fault, \Closure $key): void
+    {
+        $fields = $s['fields'] ?? null;
+        if (! is_array($fields) || ! array_is_list($fields) || $fields === []) {
+            $fault($w.': an input step has fields.');
+
+            return;
+        }
+        $seen = [];
+        foreach ($fields as $f) {
+            $n = is_array($f) ? ($f['name'] ?? null) : null;
+            if (! is_string($n) || ! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $n)) {
+                $fault($w.': a field name is snake_case.');
+            } elseif (in_array($n, $seen, true)) {
+                $fault($w.': field '.$n.' is used twice.');
+            }
+            $seen[] = $n;
+            if (! in_array($f['type'] ?? null, self::FIELD_TYPES, true)) {
+                $fault($w.': field type must be one of '.implode(', ', self::FIELD_TYPES).'.');
+            }
+            if (empty($f['label'])) {
+                $fault($w.': a field needs its label key.');
+            }
+            $key($f['label'] ?? null, $w.' field label');
+            if (isset($f['max']) && (! is_int($f['max']) || $f['max'] < 1)) {
+                $fault($w.': max is a whole number.');
+            }
+        }
+    }
+
+    private function info(array $s, string $w, \Closure $fault): void
+    {
+        if (! isset($s['read'])) {
+            return;
+        }
+        $svc = $s['read']['service'] ?? null;
+        if (! is_string($svc)) {
+            $fault($w.': read names a service.');
+        } elseif (! isset(FlowActs::SERVICES[$svc])) {
+            $fault($w.': service '.$svc.' is not on the allow-list.');
+        } elseif (FlowActs::SERVICES[$svc]['writes']) {
+            $fault($w.': an info step reads; service '.$svc.' writes.');
+        }
+    }
+
+    private function act(array $s, string $w, \Closure $fault, array $known): void
+    {
+        $a = $s['act'] ?? null;
+        if (! is_array($a)) {
+            $fault($w.': an act step names its act.');
+
+            return;
+        }
+        $form = $a['form'] ?? null;
+        $service = $a['service'] ?? null;
+        if (is_string($form) === is_string($service)) {
+            $fault($w.': an act names one form or one service.');
+        }
+        if (is_string($form)) {
+            if (! preg_match(self::FORM, $form)) {
+                $fault($w.': form '.$form.' is not a form id.');
+            } elseif (! FormRegistry::exists($form) || FormRegistry::handlerFor(FormRegistry::canonical($form)) === null) {
+                $fault($w.': form '.$form.' has no handler in the engine.');
+            }
+            if (! empty($s['handsFree'])) {
+                $fault($w.': a step that files a form is never hands-free; it ends on a screen.');
+            }
+        }
+        if (is_string($service)) {
+            if (! isset(FlowActs::SERVICES[$service])) {
+                $fault($w.': service '.$service.' is not on the allow-list.');
+            } elseif (! FlowActs::SERVICES[$service]['writes']) {
+                $fault($w.': an act writes; service '.$service.' only reads (use an info step).');
+            }
+        }
+        if (isset($a['payload'])) {
+            if (! is_array($a['payload']) || array_is_list($a['payload'])) {
+                $fault($w.': payload is a map of refs.');
+            } else {
+                foreach ($a['payload'] as $k => $r) {
+                    foreach (Condition::check(['set' => $r], $known, $w.' payload '.$k) as $m) {
+                        $fault($m);
+                    }
+                }
+            }
+        }
+        if (isset($a['fixed']) && (! is_array($a['fixed']) || array_is_list($a['fixed']))) {
+            $fault($w.': fixed is a map of values.');
+        }
+    }
+
+    /** A ref to a step of the flow that is not before this one names the real fault. */
+    private static function later(string $m, array $byId): string
+    {
+        return preg_match('/answers\.([a-z0-9-]+)/', $m, $mm) && isset($byId[$mm[1]])
+            ? str_replace('names no known answer', 'reads the answer of a step that is not before it', $m)
+            : $m;
+    }
+
+    /** @return list<mixed> */
+    private static function literalsFor(mixed $cond, string $ref): array
+    {
+        if (! is_array($cond) || array_is_list($cond) || count($cond) !== 1) {
+            return [];
+        }
+        $op = array_key_first($cond);
+        $arg = $cond[$op];
+
+        return match (true) {
+            in_array($op, ['eq', 'ne'], true) => ($arg[0] ?? null) === $ref ? [$arg[1] ?? null] : [],
+            $op === 'in' => ($arg[0] ?? null) === $ref && is_array($arg[1] ?? null) ? $arg[1] : [],
+            in_array($op, ['all', 'any'], true) => is_array($arg) ? array_merge([], ...array_map(fn ($c) => self::literalsFor($c, $ref), $arg)) : [],
+            $op === 'not' => self::literalsFor($arg, $ref),
+            default => [],
+        };
+    }
+
+    /** @return array<string, mixed>|null the English catalogue of the flow */
+    private function catalogue(mixed $name): ?array
+    {
+        if (! is_string($name) || ! preg_match('/^c_[a-z0-9_]+$/', $name)) {
+            return null;
+        }
+        $file = resource_path('js/i18n/locales/en/'.$name.'.json');
+        if (! is_file($file)) {
+            return null;
+        }
+        $cat = json_decode((string) file_get_contents($file), true);
+
+        return is_array($cat) ? $cat : null;
+    }
+
+    /** @return list<string>|null the component names of the screens folder */
+    private function screens(string $dir): ?array
+    {
+        if (! isset(self::SCREEN_DIRS[$dir])) {
+            return null;
+        }
+        $path = base_path(self::SCREEN_DIRS[$dir]);
+
+        return is_dir($path) ? array_values(array_map(fn ($f) => basename($f, '.vue'), glob($path.'/*.vue') ?: [])) : [];
+    }
+}
