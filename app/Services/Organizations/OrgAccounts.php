@@ -214,36 +214,36 @@ class OrgAccounts
         $offered = in_array($service, array_column(self::services(), 'id'), true);
         $provider = $offered ? Integrations::provider($service) : null;
         if ($provider === null) {
-            return ['ok' => false, 'code' => 422, 'message' => 'That service is not offered for an organization.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('That service is not offered for an organization.')];
         }
         $name = trim($name);
         if ($name === '') {
-            return ['ok' => false, 'code' => 422, 'message' => 'Give the account a name.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('Give the account a name.')];
         }
         $clean = [];
         foreach ($provider['fields'] ?? [] as $f) {
             $key = (string) $f['key'];
             $value = trim((string) ($config[$key] ?? ''));
             if ($value === '' && ! empty($f['required'])) {
-                return ['ok' => false, 'code' => 422, 'message' => 'Fill in: '.($f['label'] ?? $key).'.'];
+                return ['ok' => false, 'code' => 422, 'message' => __('Fill in: :field.', ['field' => ($f['label'] ?? $key)])];
             }
             if ($value !== '') {
                 $clean[$key] = mb_substr($value, 0, 300);
             }
         }
         if (OAuthAccounts::spec($service, $clean) === null) {
-            return ['ok' => false, 'code' => 422, 'message' => 'The settings do not make a safe sign-in address.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('The settings do not make a safe sign-in address.')];
         }
         $live = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')
             ->limit(self::PER_ORGANIZATION + 1)->get(['provider', 'name']);
         if ($live->count() >= self::PER_ORGANIZATION) {
-            return ['ok' => false, 'code' => 422, 'message' => 'This organization has the largest number of accounts.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('This organization has the largest number of accounts.')];
         }
         if ($live->where('provider', $service)->count() >= self::PER_SERVICE) {
-            return ['ok' => false, 'code' => 422, 'message' => 'This organization has the largest number of accounts of this service.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('This organization has the largest number of accounts of this service.')];
         }
         if ($live->contains(fn ($r) => mb_strtolower((string) $r->name) === mb_strtolower($name))) {
-            return ['ok' => false, 'code' => 422, 'message' => 'The organization already has an account with that name. Use a different name.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('The organization already has an account with that name. Use a different name.')];
         }
 
         $id = (string) Str::uuid();
@@ -282,15 +282,15 @@ class OrgAccounts
         }
         $row = $this->account($organizationId, $accountId);
         if ($row === null) {
-            return ['ok' => false, 'code' => 404, 'message' => 'That account is not here.'];
+            return ['ok' => false, 'code' => 404, 'message' => __('That account is not here.')];
         }
         if (self::isKeyAccount($row)) { // lane post-org-join
-            return ['ok' => false, 'code' => 422, 'message' => 'This account uses a key. It has no sign-in.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('This account uses a key. It has no sign-in.')];
         }
         $config = self::config($row);
         $spec = OAuthAccounts::spec((string) $row->provider, $config);
         if ($spec === null || empty($config['client_id'])) {
-            return ['ok' => false, 'code' => 422, 'message' => 'The app settings of this account are not complete. Remove it and add it again.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('The app settings of this account are not complete. Remove it and add it again.')];
         }
         $state = Str::random(40);
         $verifier = Str::random(64);
@@ -321,10 +321,10 @@ class OrgAccounts
         $organizationId = (string) ($flow['organization'] ?? '');
         $back = redirect('/organizations/'.$organizationId);
         if (Integrations::base($provider) !== Integrations::base((string) ($flow['provider'] ?? '')) || time() - (int) ($flow['at'] ?? 0) > 600) {
-            return $back->with('status', 'The sign-in at the provider did not match this request. Start again.');
+            return $back->with('status', __('The sign-in at the provider did not match this request. Start again.'));
         }
         if (! $request->filled('code') || $request->user() === null) {
-            return $back->with('status', 'The provider did not approve the connection.');
+            return $back->with('status', __('The provider did not approve the connection.'));
         }
         $problem = $this->finish($request->user(), $organizationId, (string) ($flow['account'] ?? ''), (string) $request->query('code'), (string) ($flow['verifier'] ?? ''));
 
@@ -380,18 +380,18 @@ class OrgAccounts
         }
         $row = $this->account($organizationId, $accountId);
         if ($row === null) {
-            return ['ok' => false, 'code' => 404, 'message' => 'That account is not here.'];
+            return ['ok' => false, 'code' => 404, 'message' => __('That account is not here.')];
         }
         $change = ['updated_at' => now()];
         if ($name !== null) {
             $name = trim($name);
             if ($name === '') {
-                return ['ok' => false, 'code' => 422, 'message' => 'Give the account a name.'];
+                return ['ok' => false, 'code' => 422, 'message' => __('Give the account a name.')];
             }
             $taken = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')->where('id', '!=', $row->id)
                 ->limit(self::PER_ORGANIZATION)->pluck('name')->contains(fn ($n) => mb_strtolower((string) $n) === mb_strtolower($name));
             if ($taken) {
-                return ['ok' => false, 'code' => 422, 'message' => 'The organization already has an account with that name. Use a different name.'];
+                return ['ok' => false, 'code' => 422, 'message' => __('The organization already has an account with that name. Use a different name.')];
             }
             $change['name'] = mb_substr($name, 0, 60);
         }
@@ -417,7 +417,7 @@ class OrgAccounts
         }
         $row = $this->account($organizationId, $accountId);
         if ($row === null) {
-            return ['ok' => false, 'code' => 404, 'message' => 'That account is not here.'];
+            return ['ok' => false, 'code' => 404, 'message' => __('That account is not here.')];
         }
         DB::transaction(function () use ($row, $by) {
             DB::table('user_secrets')->where('id', $row->credential_id)->where('kind', CredentialAccess::ORG_ACCOUNT_KIND)->delete();
@@ -469,7 +469,7 @@ class OrgAccounts
         // Lane post-org-join: an account added with a key has no address to call from here. Its key goes to a sender through key().
         $peek = $this->has('org_accounts') && Str::isUuid($accountId) ? DB::table('org_accounts')->where('id', $accountId)->first() : null;
         if ($peek !== null && self::isKeyAccount($peek)) {
-            $refusal = ['code' => 422, 'message' => 'This account uses a key. It is used by the outside posts and the broadcasts.'];
+            $refusal = ['code' => 422, 'message' => __('This account uses a key. It is used by the outside posts and the broadcasts.')];
 
             return null;
         }
@@ -495,14 +495,14 @@ class OrgAccounts
     {
         $row = $this->account($organizationId, $accountId);
         if ($row === null) {
-            return ['ok' => false, 'code' => 404, 'message' => 'That account is not here.'];
+            return ['ok' => false, 'code' => 404, 'message' => __('That account is not here.')];
         }
         if (self::isKeyAccount($row)) { // lane post-org-join: a person who may not use the accounts learns nothing about the account
             if (! $this->mayUseAccounts($by, $organizationId)) {
-                return ['ok' => false, 'code' => 403, 'message' => 'Only an officer or a staff member of the organization uses its accounts.'];
+                return ['ok' => false, 'code' => 403, 'message' => __('Only an officer or a staff member of the organization uses its accounts.')];
             }
 
-            return ['ok' => false, 'code' => 422, 'message' => 'This account uses a key. It is tested when a post or a broadcast uses it.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('This account uses a key. It is tested when a post or a broadcast uses it.')];
         }
         $client = $this->client((string) $row->id, $by, 'read', $no);
         if ($client === null) {
@@ -513,7 +513,7 @@ class OrgAccounts
         try {
             $r = $client->get(ConnectorTemplates::fill($ping, $config));
         } catch (\Throwable) {
-            return ['ok' => false, 'code' => 200, 'message' => 'The service did not answer.'];
+            return ['ok' => false, 'code' => 200, 'message' => __('The service did not answer.')];
         }
 
         return ['ok' => $r->successful(), 'code' => 200, 'message' => $r->successful() ? 'The account answered.' : 'The service answered with '.$r->status().'.'];
@@ -623,7 +623,7 @@ class OrgAccounts
         $uses = array_values(array_unique(array_map('strval', $uses)));
         $row = $this->has('org_accounts') && Str::isUuid($accountId) ? DB::table('org_accounts')->where('id', $accountId)->first() : null;
         if ($row === null || $uses === []) {
-            $refusal = ['code' => 404, 'message' => 'That account is not here.'];
+            $refusal = ['code' => 404, 'message' => __('That account is not here.')];
 
             return null;
         }
@@ -688,17 +688,17 @@ class OrgAccounts
         $spec = OrgKeyServices::find($service);
         $name = trim($name);
         if ($spec === null) {
-            return ['ok' => false, 'code' => 422, 'message' => 'That service is not offered for an organization.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('That service is not offered for an organization.')];
         }
         if ($name === '') {
-            return ['ok' => false, 'code' => 422, 'message' => 'Give the account a name.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('Give the account a name.')];
         }
         $clean = [];
         foreach ($spec['fields'] as $f) {
             $value = trim((string) ($config[$f['key']] ?? ''));
             if ($value === '') {
                 if (! empty($f['required'])) {
-                    return ['ok' => false, 'code' => 422, 'message' => 'Fill in: '.$f['label'].'.'];
+                    return ['ok' => false, 'code' => 422, 'message' => __('Fill in: :field.', ['field' => $f['label']])];
                 }
 
                 continue;
@@ -711,7 +711,7 @@ class OrgAccounts
         }
         $secret = trim((string) $secret);
         if ($secret === '') {
-            return ['ok' => false, 'code' => 422, 'message' => 'Fill in: '.$spec['secret'].'.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('Fill in: :field.', ['field' => $spec['secret']])];
         }
         $why = OrgKeyServices::formProblem($spec['secret_form'] ?? null, $secret, (string) $spec['secret']);
         if ($why !== null) {
@@ -721,13 +721,13 @@ class OrgAccounts
         $live = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')
             ->limit(self::PER_ORGANIZATION + 1)->get(['provider', 'name']);
         if ($live->count() >= self::PER_ORGANIZATION) {
-            return ['ok' => false, 'code' => 422, 'message' => 'This organization has the largest number of accounts.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('This organization has the largest number of accounts.')];
         }
         if ($live->where('provider', $provider)->count() >= self::PER_SERVICE) {
-            return ['ok' => false, 'code' => 422, 'message' => 'This organization has the largest number of accounts of this service.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('This organization has the largest number of accounts of this service.')];
         }
         if ($live->contains(fn ($r) => mb_strtolower((string) $r->name) === mb_strtolower($name))) {
-            return ['ok' => false, 'code' => 422, 'message' => 'The organization already has an account with that name. Use a different name.'];
+            return ['ok' => false, 'code' => 422, 'message' => __('The organization already has an account with that name. Use a different name.')];
         }
         $clean['_auth'] = 'key';
         $id = (string) Str::uuid();

@@ -112,7 +112,7 @@ class ResidencyController extends Controller
         $d = $request->validate(['address' => ['required', 'string', 'min:4', 'max:200']]);
         abort_unless($lookup->available(), 404);
         $matches = $lookup->search($d['address']);
-        abort_if($matches === null, 502, 'The address service did not answer.');
+        abort_if($matches === null, 502, __('The address service did not answer.'));
 
         return response()->json(['matches' => $matches]);
     }

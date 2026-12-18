@@ -149,14 +149,14 @@ class VideoManagerController extends Controller
         $subject = $this->deriveSubject((string) ($validated['subject'] ?? ''), $title);
         if ($subject === '') {
             throw ValidationException::withMessages([
-                'subject' => 'The subject folder is empty after removing path separators. Enter a name with letters or digits.',
+                'subject' => __('The subject folder is empty after removing path separators. Enter a name with letters or digits.'),
             ]);
         }
 
         $slug = Str::slug($subject);
         if ($slug === '') {
             throw ValidationException::withMessages([
-                'subject' => 'The subject produces an empty slug. Use letters or digits.',
+                'subject' => __('The subject produces an empty slug. Use letters or digits.'),
             ]);
         }
         $id = 'v-'.$slug;
@@ -171,12 +171,12 @@ class VideoManagerController extends Controller
         // The master is required only when the subject folder has no master yet.
         if ($masterFile === null && ! $masterOnDisk) {
             throw ValidationException::withMessages([
-                'master' => 'A master film (.mp4) is required: this subject folder has no master yet.',
+                'master' => __('A master film (.mp4) is required: this subject folder has no master yet.'),
             ]);
         }
         if ($masterFile !== null && $masterOnDisk && ! $replaceMaster) {
             throw ValidationException::withMessages([
-                'master' => 'A master already exists for this subject. Tick "replace the master" to overwrite it.',
+                'master' => __('A master already exists for this subject. Tick "replace the master" to overwrite it.'),
             ]);
         }
 
@@ -350,7 +350,7 @@ class VideoManagerController extends Controller
 
         if (! Schema::hasTable('media_hidden_videos')) {
             throw ValidationException::withMessages([
-                'video_id' => 'This box needs its database update before a film can be hidden.',
+                'video_id' => __('This box needs its database update before a film can be hidden.'),
             ]);
         }
 

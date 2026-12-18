@@ -89,7 +89,7 @@ class OrgAssetsController extends Controller
     private function state(Request $r, string $organization): array
     {
         $view = $this->assets->view($r->user(), $organization);
-        abort_if($view === null, 403, 'Only the members of this organization see what it owns.');
+        abort_if($view === null, 403, __('Only the members of this organization see what it owns.'));
 
         return $view;
     }
