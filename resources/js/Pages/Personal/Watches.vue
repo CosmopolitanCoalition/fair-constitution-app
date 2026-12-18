@@ -12,6 +12,8 @@ import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 
 const props = defineProps({ active: Array, ended: Array, ready: Boolean });
 const { t } = useI18n();
@@ -27,6 +29,9 @@ const STATUS_KEYS = {
     expired: 'c_personal.wch_status_expired', gone: 'c_personal.wch_status_gone',
 };
 
+// Lane R1b: an ended watch as a chip, an icon and a word.
+const STATUS_ICONS = { done: ['frame-chip--ok', 'check'], cancelled: ['frame-chip--muted', 'x'], expired: ['frame-chip--muted', 'clock'], gone: ['frame-chip--warn', 'alert-triangle'] };
+const endChip = w => STATUS_ICONS[w.status] || STATUS_ICONS.done;
 function take(j) {
     active.value = j.active || [];
     ended.value = j.ended || [];
@@ -59,44 +64,56 @@ function when(value) {
 <template>
     <MePage settings :title="t('c_personal.wch_title')">
         <template #intro>{{ t('c_personal.wch_intro') }}</template>
-        <p v-if="!ready" class="settings-notice">{{ t('c_personal.wch_not_ready') }}</p>
+        <template #actions>
+            <Btn variant="ghost" size="sm" :disabled="busy" @click="refresh"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.wch_refresh') }}</Btn>
+        </template>
+        <p v-if="!ready" class="settings-notice"><Icon name="info" size="sm" /> {{ t('c_personal.wch_not_ready') }}</p>
         <p v-if="said" role="status" class="settings-notice">{{ said }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
-        <form class="app-setting-card" aria-labelledby="wch-new" @submit.prevent="make">
-            <h2 id="wch-new">{{ t('c_personal.wch_new_title') }}</h2>
-            <p>{{ t('c_personal.wch_new_body') }}</p>
-            <Field :label="t('c_personal.wch_new_label')">
-                <template #control="{ id }"><input :id="id" class="field-input" v-model="text" type="text" maxlength="300" required :placeholder="t('c_personal.wch_new_example')"></template>
-            </Field>
-            <div class="cluster"><Btn type="submit" variant="primary" :disabled="busy || !ready || !text.trim()">{{ t('c_personal.wch_new_save') }}</Btn></div>
-            <p class="muted">{{ t('c_personal.wch_new_voice') }}</p>
-        </form>
-
-        <section class="app-setting-card" aria-labelledby="wch-active">
-            <h2 id="wch-active">{{ t('c_personal.wch_active_title') }}</h2>
-            <div class="cluster"><Btn variant="secondary" :disabled="busy" @click="refresh">{{ t('c_personal.wch_refresh') }}</Btn></div>
-            <p v-if="!active.length" class="muted">{{ t('c_personal.wch_active_none') }}</p>
-            <ul class="settings-list">
-                <li v-for="w in active" :key="w.id">
-                    <span>{{ w.said }}</span>
-                    <span v-if="w.last_value !== null && w.last_value !== ''" class="muted"> · {{ t('c_personal.wch_last_value', { value: w.last_value }) }}</span>
-                    <span v-if="w.fired_count > 0" class="settings-pill">{{ t('c_personal.wch_fired', { n: w.fired_count }) }}</span>
-                    <div class="cluster"><Btn variant="secondary" :disabled="busy" @click="cancel(w.id)">{{ t('c_personal.wch_cancel') }}</Btn></div>
+        <section class="frame-card" aria-labelledby="wch-active">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="bell" size="sm" /></span><h2 id="wch-active">{{ t('c_personal.wch_active_title') }}</h2></div>
+            <EmptyState v-if="!active.length" icon="bell" :title="t('c_personal.wch_active_none')" :body="t('c_personal.wch_new_body')">
+                <a v-if="ready" href="#wch-new" class="btn btn--ghost btn--sm">{{ t('c_personal.wch_new_title') }}</a>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="w in active" :key="w.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ w.said }}</span>
+                        <span v-if="w.last_value !== null && w.last_value !== ''" class="frame-row-s">{{ t('c_personal.wch_last_value', { value: w.last_value }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span v-if="w.fired_count > 0" class="frame-chip frame-chip--info"><Icon name="bell" size="sm" />{{ t('c_personal.wch_fired', { n: w.fired_count }) }}</span>
+                        <Btn variant="ghost" size="sm" :disabled="busy" @click="cancel(w.id)">{{ t('c_personal.wch_cancel') }}</Btn>
+                    </span>
                 </li>
             </ul>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="wch-ended">
-            <h2 id="wch-ended">{{ t('c_personal.wch_ended_title') }}</h2>
-            <p v-if="!ended.length" class="muted">{{ t('c_personal.wch_ended_none') }}</p>
-            <ul class="settings-list">
-                <li v-for="w in ended" :key="w.id">
-                    <strong>{{ w.name }}</strong>
-                    <span class="settings-pill">{{ t(STATUS_KEYS[w.status] || STATUS_KEYS.done) }}</span>
-                    <br>
-                    <span v-if="w.ended_reason">{{ w.ended_reason }}</span>
-                    <span v-if="w.ended_at" class="muted"> · {{ when(w.ended_at) }}</span>
+        <section class="frame-card" aria-labelledby="wch-new">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="wch-new">{{ t('c_personal.wch_new_title') }}</h2></div>
+            <p>{{ t('c_personal.wch_new_body') }}</p>
+            <form class="me-form" @submit.prevent="make">
+                <Field :label="t('c_personal.wch_new_label')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="text" type="text" maxlength="300" required :placeholder="t('c_personal.wch_new_example')"></template>
+                </Field>
+                <div><Btn type="submit" variant="primary" :disabled="busy || !ready || !text.trim()">{{ t('c_personal.wch_new_save') }}</Btn></div>
+            </form>
+            <p class="frame-row-s"><Icon name="mic" size="sm" /> {{ t('c_personal.wch_new_voice') }}</p>
+        </section>
+
+        <section class="frame-card" aria-labelledby="wch-ended">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="clock" size="sm" /></span><h2 id="wch-ended">{{ t('c_personal.wch_ended_title') }}</h2></div>
+            <EmptyState v-if="!ended.length" icon="clock" :title="t('c_personal.wch_ended_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="w in ended" :key="w.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ w.name }}</span>
+                        <span v-if="w.ended_reason || w.ended_at" class="frame-row-s">{{ w.ended_reason }}<template v-if="w.ended_reason && w.ended_at"> · </template>{{ when(w.ended_at) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="endChip(w)[0]"><Icon :name="endChip(w)[1]" size="sm" />{{ t(STATUS_KEYS[w.status] || STATUS_KEYS.done) }}</span>
+                    </span>
                 </li>
             </ul>
         </section>

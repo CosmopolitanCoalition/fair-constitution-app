@@ -9,7 +9,8 @@ import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -35,10 +36,13 @@ const canShare = computed(() => draft.value.link_id && draft.value.what && draft
 const day = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : localeFmt.date(d); };
 // lane linked-shares (W-0617): one item with no name here shows its kind, never its id
 const ITEM_KINDS = { cal: 'calendar', note: 'note', file: 'file' };
-const whatName = w => (w.type === 'kind' ? t(`c_personal.cns_kind_${w.id}`) : (w.label || (ITEM_KINDS[w.type] ? t(`c_personal.lsh_kind_${ITEM_KINDS[w.type]}`) : w.id)));
+const whatName = w => (w.type === 'kind' ? t(`c_personal.cns_kind_${w.id}`) : (w.label || (ITEM_KINDS[w.type] ? t(`c_personal.lsh_kind_${ITEM_KINDS[w.type]}`) : t('c_me.cns_item'))));
 const verbNames = list => (list || []).map(v => t(`c_personal.cns_verb_${v}`)).join(', ');
 const until = g => (g.expires_at ? t('c_personal.cns_until', { day: day(g.expires_at) }) : t('c_personal.cns_until_withdrawn'));
-const tone = s => ({ active: 'success', expired: 'warning', link_ended: 'warning' }[s] || 'neutral');
+// Lane R1b: each state is a chip with a mark and a word, never a colour alone.
+const chip = s => ({ active: ['frame-chip--ok', 'check'], expired: ['frame-chip--warn', 'clock'], link_ended: ['frame-chip--warn', 'alert-triangle'] }[s] || ['frame-chip--muted', 'minus']);
+const statusWord = s => (['active', 'expired', 'link_ended', 'withdrawn', 'released'].includes(s) ? t(`c_personal.cns_status_${s}`) : t('c_personal.cns_svc_unknown'));
+const stepWord = s => (['grant', 'change', 'withdraw', 'release'].includes(s.action) ? t(`c_personal.cns_step_${s.action}`, { name: s.by || t('c_personal.cns_someone') }) : t('c_personal.cns_svc_unknown'));
 
 async function call(path, method, data, done) {
     busy.value = true; error.value = ''; notice.value = '';
@@ -79,32 +83,53 @@ async function history(g) {
 <template>
     <MePage settings :title="t('c_personal.cns_title')">
         <template #intro>{{ t('c_personal.cns_intro') }}</template>
+        <template #actions>
+            <a v-if="state.ready && state.links.length" href="#cns-new" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.cns_new_title') }}</a>
+            <Link href="/node/sharing" class="btn btn--ghost btn--sm"><Icon name="users" size="sm" />{{ t('c_personal.cns_links_page') }}</Link>
+        </template>
+
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="!state.ready" class="muted">{{ t('c_personal.cns_not_ready') }}</p>
-        <p class="muted">{{ t('c_personal.pmg_consent_links_note') }} <Link href="/node/sharing">{{ t('c_personal.pmg_consent_links_link') }}</Link></p>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
 
-        <template v-if="state.ready">
-            <section v-for="list in [{ id: 'given', given: true }, { id: 'received', given: false }]" :key="list.id" class="app-setting-card" :aria-labelledby="`cns-${list.id}`">
-                <h3 :id="`cns-${list.id}`">{{ t(`c_personal.cns_${list.id}_title`) }}</h3>
-                <p v-if="!state[list.id].length" class="muted">{{ t(`c_personal.cns_${list.id}_none`) }}</p>
-                <ul class="settings-list">
-                    <li v-for="g in state[list.id]" :key="g.id">
-                        <p>
-                            <strong>{{ whatName(g.what) }}</strong>
-                            · {{ list.given ? t('c_personal.cns_with', { name: g.to }) : t('c_personal.cns_from', { name: g.from }) }}
-                            <span v-if="g.node" class="muted"> · {{ t('c_personal.cns_other_box', { node: g.node }) }}</span>
-                            <StatusBadge :tone="tone(g.status)">{{ t(`c_personal.cns_status_${g.status}`) }}</StatusBadge>
-                        </p>
-                        <p class="muted">
-                            {{ list.given ? t('c_personal.cns_they_may', { verbs: verbNames(g.verbs) }) : t('c_personal.cns_you_may', { verbs: verbNames(g.verbs) }) }}
-                            · {{ until(g) }} · {{ t('c_personal.cns_since', { day: day(g.since) }) }}
-                        </p>
-                        <p v-if="!g.sound" role="alert" class="settings-notice settings-notice--error">{{ t('c_personal.cns_not_sound') }}</p>
-                        <p v-if="g.not_told" class="muted">{{ t('c_personal.cns_not_told') }}</p>
+        <section v-if="!state.ready" class="frame-card" aria-labelledby="cns-wait">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="clock" size="sm" /></span><h2 id="cns-wait">{{ t('c_personal.cns_nav') }}</h2></div>
+            <EmptyState icon="clock" :title="t('c_me.cns_wait_title')" :body="t('c_personal.cns_not_ready')" />
+        </section>
 
-                        <form v-if="edit[g.id]" @submit.prevent="save(g)">
-                            <fieldset>
+        <template v-else>
+            <p class="frame-row-s">{{ t('c_personal.pmg_consent_links_note') }} <Link href="/node/sharing">{{ t('c_personal.pmg_consent_links_link') }}</Link></p>
+
+            <section v-for="list in [{ id: 'given', given: true, icon: 'arrow-up' }, { id: 'received', given: false, icon: 'arrow-down' }]" :key="list.id" class="frame-card" :aria-labelledby="`cns-${list.id}`">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon :name="list.icon" size="sm" /></span><h2 :id="`cns-${list.id}`">{{ t(`c_personal.cns_${list.id}_title`) }}</h2></div>
+                <EmptyState v-if="!state[list.id].length" icon="users" :title="t(`c_personal.cns_${list.id}_none`)" :body="list.given ? t('c_personal.cns_new_note') : t('c_me.cns_received_none_body')">
+                    <a v-if="list.given && state.links.length" href="#cns-new" class="btn btn--ghost btn--sm">{{ t('c_personal.cns_new_title') }}</a>
+                    <Link v-else-if="list.given" href="/node/sharing" class="btn btn--ghost btn--sm">{{ t('c_personal.cns_links_page') }}</Link>
+                </EmptyState>
+                <ul v-else class="frame-list">
+                    <li v-for="g in state[list.id]" :key="g.id" class="frame-row cns-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ whatName(g.what) }}</span>
+                            <span class="frame-row-s">
+                                {{ list.given ? t('c_personal.cns_with', { name: g.to }) : t('c_personal.cns_from', { name: g.from }) }}<template v-if="g.node"> · {{ t('c_personal.cns_other_box', { node: g.node }) }}</template>
+                            </span>
+                            <span class="frame-row-s">
+                                {{ list.given ? t('c_personal.cns_they_may', { verbs: verbNames(g.verbs) }) : t('c_personal.cns_you_may', { verbs: verbNames(g.verbs) }) }}
+                                · {{ until(g) }} · {{ t('c_personal.cns_since', { day: day(g.since) }) }}
+                            </span>
+                            <span v-if="!g.sound" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ t('c_personal.cns_not_sound') }}</span>
+                            <span v-if="g.not_told" class="frame-row-s">{{ t('c_personal.cns_not_told') }}</span>
+                        </span>
+                        <span class="frame-row-end">
+                            <span class="frame-chip" :class="chip(g.status)[0]"><Icon :name="chip(g.status)[1]" size="sm" />{{ statusWord(g.status) }}</span>
+                            <Btn v-if="g.can_change && !edit[g.id]" variant="ghost" size="sm" :disabled="busy" @click="startEdit(g)">{{ t('c_personal.cns_change') }}</Btn>
+                            <Btn variant="ghost" size="sm" :aria-expanded="!!steps[g.id]" @click="history(g)">{{ steps[g.id] ? t('c_personal.cns_history_hide') : t('c_personal.cns_history') }}</Btn>
+                            <Btn v-if="g.can_end" variant="secondary" size="sm" :disabled="busy" @click="end(g, list.given)">
+                                {{ sure === g.id ? t('c_personal.cns_sure') : (list.given ? t('c_personal.cns_withdraw') : t('c_personal.cns_release')) }}
+                            </Btn>
+                        </span>
+
+                        <form v-if="edit[g.id]" class="me-form cns-wide" @submit.prevent="save(g)">
+                            <fieldset class="me-seg">
                                 <legend>{{ t('c_personal.cns_verbs_legend') }}</legend>
                                 <CheckboxField v-for="v in state.verbs" :key="v" :model-value="edit[g.id].verbs.includes(v)" @update:model-value="on => edit[g.id].verbs = on ? [...edit[g.id].verbs, v] : edit[g.id].verbs.filter(x => x !== v)">{{ t(`c_personal.cns_verb_${v}`) }}</CheckboxField>
                             </fieldset>
@@ -114,53 +139,50 @@ async function history(g) {
                                     <option v-for="d in DAYS" :key="d" :value="d">{{ t(`c_personal.cns_days_${d}`) }}</option>
                                 </select>
                             </template></Field>
-                            <div class="cluster">
+                            <div class="frame-card-foot">
                                 <Btn variant="primary" size="sm" type="submit" :disabled="busy || !edit[g.id].verbs.length">{{ t('c_personal.cns_save') }}</Btn>
                                 <Btn variant="ghost" size="sm" :disabled="busy" @click="stopEdit(g)">{{ t('c_personal.cns_cancel') }}</Btn>
                             </div>
                         </form>
 
-                        <div class="cluster">
-                            <Btn v-if="g.can_end" variant="secondary" size="sm" :disabled="busy" @click="end(g, list.given)">
-                                {{ sure === g.id ? t('c_personal.cns_sure') : (list.given ? t('c_personal.cns_withdraw') : t('c_personal.cns_release')) }}
-                            </Btn>
-                            <Btn v-if="g.can_change && !edit[g.id]" variant="ghost" size="sm" :disabled="busy" @click="startEdit(g)">{{ t('c_personal.cns_change') }}</Btn>
-                            <Btn variant="ghost" size="sm" :aria-expanded="!!steps[g.id]" @click="history(g)">{{ steps[g.id] ? t('c_personal.cns_history_hide') : t('c_personal.cns_history') }}</Btn>
-                        </div>
-
-                        <ol v-if="steps[g.id]" class="settings-list">
-                            <li v-for="s in steps[g.id]" :key="s.id">
-                                {{ day(s.at) }} · {{ t(`c_personal.cns_step_${s.action}`, { name: s.by || t('c_personal.cns_someone') }) }}
-                                <span v-if="s.verbs.length" class="muted"> · {{ verbNames(s.verbs) }}</span>
-                                <span v-if="s.expires_at" class="muted"> · {{ t('c_personal.cns_until', { day: day(s.expires_at) }) }}</span>
-                                <StatusBadge :tone="s.sound ? 'success' : 'danger'">{{ s.sound ? t('c_personal.cns_step_sound') : t('c_personal.cns_step_broken') }}</StatusBadge>
+                        <ol v-if="steps[g.id]" class="frame-list cns-wide" :aria-label="t('c_personal.cns_history')">
+                            <li v-for="s in steps[g.id]" :key="s.id" class="frame-row">
+                                <span class="frame-row-main">
+                                    <span class="frame-row-t">{{ stepWord(s) }}</span>
+                                    <span class="frame-row-s">{{ day(s.at) }}<template v-if="s.verbs.length"> · {{ verbNames(s.verbs) }}</template><template v-if="s.expires_at"> · {{ t('c_personal.cns_until', { day: day(s.expires_at) }) }}</template></span>
+                                </span>
+                                <span class="frame-row-end">
+                                    <span v-if="s.sound" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.cns_step_sound') }}</span>
+                                    <span v-else class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.cns_step_broken') }}</span>
+                                </span>
                             </li>
                         </ol>
                     </li>
                 </ul>
             </section>
 
-            <section class="app-setting-card" aria-labelledby="cns-new">
-                <h3 id="cns-new">{{ t('c_personal.cns_new_title') }}</h3>
-                <p v-if="!state.links.length" class="muted">
-                    {{ t('c_personal.cns_no_links') }}
-                    <Link href="/node/sharing">{{ t('c_personal.cns_links_page') }}</Link>
-                </p>
-                <form v-else @submit.prevent="share">
-                    <p class="muted">{{ t('c_personal.cns_new_note') }}</p>
-                    <Field :label="t('c_personal.cns_who')"><template #control="{ id }">
-                        <select :id="id" v-model="draft.link_id" @change="draft.what = ''" class="select">
-                            <option value="" disabled>{{ t('c_personal.cns_choose') }}</option>
-                            <option v-for="l in state.links" :key="l.id" :value="l.id">{{ l.with }}{{ l.node ? ` (${l.node})` : '' }}</option>
-                        </select>
-                    </template></Field>
-                    <Field :label="t('c_personal.cns_what')"><template #control="{ id }">
-                        <select :id="id" v-model="draft.what" :disabled="!whats.length" class="select">
-                            <option value="" disabled>{{ t('c_personal.cns_choose') }}</option>
-                            <option v-for="w in whats" :key="`${w.type}:${w.id}`" :value="`${w.type}:${w.id}`">{{ whatName(w) }}</option>
-                        </select>
-                    </template></Field>
-                    <fieldset>
+            <section class="frame-card" aria-labelledby="cns-new">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="cns-new">{{ t('c_personal.cns_new_title') }}</h2></div>
+                <EmptyState v-if="!state.links.length" icon="users" :title="t('c_me.cns_no_links_title')" :body="t('c_personal.cns_no_links')">
+                    <Link href="/node/sharing" class="btn btn--ghost btn--sm">{{ t('c_personal.cns_links_page') }}</Link>
+                </EmptyState>
+                <form v-else class="me-form" @submit.prevent="share">
+                    <p class="frame-row-s">{{ t('c_personal.cns_new_note') }}</p>
+                    <div class="me-form-pair">
+                        <Field :label="t('c_personal.cns_who')"><template #control="{ id }">
+                            <select :id="id" v-model="draft.link_id" @change="draft.what = ''" class="select">
+                                <option value="" disabled>{{ t('c_personal.cns_choose') }}</option>
+                                <option v-for="l in state.links" :key="l.id" :value="l.id">{{ l.with }}{{ l.node ? ` (${l.node})` : '' }}</option>
+                            </select>
+                        </template></Field>
+                        <Field :label="t('c_personal.cns_what')"><template #control="{ id }">
+                            <select :id="id" v-model="draft.what" :disabled="!whats.length" class="select">
+                                <option value="" disabled>{{ t('c_personal.cns_choose') }}</option>
+                                <option v-for="w in whats" :key="`${w.type}:${w.id}`" :value="`${w.type}:${w.id}`">{{ whatName(w) }}</option>
+                            </select>
+                        </template></Field>
+                    </div>
+                    <fieldset class="me-seg">
                         <legend>{{ t('c_personal.cns_verbs_legend') }}</legend>
                         <CheckboxField v-for="v in state.verbs" :key="v" :model-value="draft.verbs.includes(v)" @update:model-value="on => draft.verbs = on ? [...draft.verbs, v] : draft.verbs.filter(x => x !== v)">{{ t(`c_personal.cns_verb_${v}`) }}</CheckboxField>
                     </fieldset>
@@ -170,7 +192,7 @@ async function history(g) {
                             <option v-for="d in DAYS" :key="d" :value="d">{{ t(`c_personal.cns_days_${d}`) }}</option>
                         </select>
                     </template></Field>
-                    <Btn variant="primary" type="submit" :disabled="busy || !canShare">{{ t('c_personal.cns_share') }}</Btn>
+                    <div><Btn variant="primary" type="submit" :disabled="busy || !canShare">{{ t('c_personal.cns_share') }}</Btn></div>
                 </form>
             </section>
 
@@ -179,3 +201,9 @@ async function history(g) {
         </template>
     </MePage>
 </template>
+
+<style scoped>
+/* A row of a share: its edit form and its history take the whole width under the row. */
+.cns-row { flex-wrap: wrap; }
+.cns-wide { flex-basis: 100%; }
+</style>

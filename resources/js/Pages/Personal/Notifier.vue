@@ -4,13 +4,19 @@
  * The person sets quiet hours, digest times, the ways each priority reaches them and how many alike
  * signals go before the rest become one summary. The person says whether they are at home, sends a
  * test signal, and reads the record of every decision about signals to them.
+ *
+ * Lane R1b: the page in the Me pattern. Cards with a mark and a title, the kinds of alert as rows,
+ * the ways as checkboxes, the record as rows with chips (icon and word), never colour alone.
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
@@ -33,6 +39,8 @@ const DECISION_KEYS = {
     sent: 'c_personal.ntf_decision_sent', held: 'c_personal.ntf_decision_held',
     collapsed: 'c_personal.ntf_decision_collapsed', dropped: 'c_personal.ntf_decision_dropped',
 };
+/* The decision as a chip: an icon, a word, and the tone. The word carries the meaning, not the colour. */
+const DECISION_LOOK = { sent: ['check', 'ok'], held: ['clock', 'info'], collapsed: ['list-checks', 'info'], dropped: ['x', 'muted'] };
 const REASON_KEYS = {
     sent: 'c_personal.ntf_reason_sent', takes_screen: 'c_personal.ntf_reason_takes_screen', released: 'c_personal.ntf_reason_released',
     summary: 'c_personal.ntf_reason_summary', digest: 'c_personal.ntf_reason_digest', quiet_hours: 'c_personal.ntf_reason_quiet_hours',
@@ -41,7 +49,9 @@ const REASON_KEYS = {
     no_channel: 'c_personal.ntf_reason_no_channel', no_screen: 'c_personal.ntf_reason_no_screen', no_phone: 'c_personal.ntf_reason_no_phone',
 };
 const PRIORITY_KEYS = { 1: 'c_personal.ntf_p1', 2: 'c_personal.ntf_p2', 3: 'c_personal.ntf_p3' };
+const PRIORITY_ICONS = { 1: 'alert-triangle', 2: 'bell', 3: 'clock' };
 const PRESENCE_KEYS = { home: 'c_personal.ntf_presence_home', away: 'c_personal.ntf_presence_away', unknown: 'c_personal.ntf_presence_unknown' };
+const PRESENCE_ICONS = { home: 'home', away: 'log-out', unknown: 'info' };
 
 function copy(s) {
     const v = s || {};
@@ -98,118 +108,136 @@ function when(value) {
 <template>
     <MePage settings :title="t('c_personal.ntf_title')">
         <template #intro>{{ t('c_personal.ntf_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
-        <section class="app-setting-card" aria-labelledby="ntf-levels">
-            <h2 id="ntf-levels">{{ t('c_personal.ntf_levels_title') }}</h2>
-            <ul class="settings-list">
-                <li><strong>{{ t('c_personal.ntf_p1') }}</strong> · {{ t('c_personal.ntf_p1_does') }}</li>
-                <li><strong>{{ t('c_personal.ntf_p2') }}</strong> · {{ t('c_personal.ntf_p2_does') }}</li>
-                <li><strong>{{ t('c_personal.ntf_p3') }}</strong> · {{ t('c_personal.ntf_p3_does') }}</li>
-            </ul>
-            <p class="muted">{{ t('c_personal.ntf_order') }}</p>
-        </section>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</p>
+        <p v-if="error" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
 
-        <form class="app-setting-card" aria-labelledby="ntf-choices" @submit.prevent="save">
-            <h2 id="ntf-choices">{{ t('c_personal.ntf_channels_title') }}</h2>
-            <p>{{ t('c_personal.ntf_channels_body') }}</p>
-            <fieldset v-for="p in [1, 2]" :key="p" class="cluster">
-                <legend>{{ t(PRIORITY_KEYS[p]) }}</legend>
-                <CheckboxField v-for="c in channels" :key="c" :model-value="has(p, c)" @update:model-value="v => toggle(p, c, v)">{{ t(CHANNEL_KEYS[c]) }}</CheckboxField>
-            </fieldset>
-            <fieldset class="cluster">
-                <legend>{{ t('c_personal.ntf_p3_channels') }}</legend>
-                <CheckboxField v-for="c in digest_channels" :key="c" :model-value="has(3, c)" @update:model-value="v => toggle(3, c, v)">{{ t(CHANNEL_KEYS[c]) }}</CheckboxField>
-            </fieldset>
-
-            <h3>{{ t('c_personal.ntf_digest_title') }}</h3>
-            <p>{{ t('c_personal.ntf_digest_body') }}</p>
-            <div v-for="(time, i) in form.digest_times" :key="i" class="cluster">
-                <Field :label="t('c_personal.ntf_digest_time', { n: i + 1 })">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.digest_times[i]" type="time" required></template>
-                </Field>
-                <Btn variant="secondary" :disabled="busy" @click="removeTime(i)">{{ t('c_personal.ntf_digest_remove') }}</Btn>
-            </div>
-            <p v-if="!form.digest_times.length" class="muted">{{ t('c_personal.ntf_digest_none') }}</p>
-            <div class="cluster"><Btn variant="secondary" :disabled="busy || form.digest_times.length >= max_digests" @click="addTime">{{ t('c_personal.ntf_digest_add') }}</Btn></div>
-
-            <h3>{{ t('c_personal.ntf_quiet_title') }}</h3>
-            <p>{{ t('c_personal.ntf_quiet_body') }}</p>
-            <CheckboxField v-model="form.quiet_on">{{ t('c_personal.ntf_quiet_on') }}</CheckboxField>
-            <div class="cluster">
-                <Field :label="t('c_personal.ntf_quiet_from')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.quiet_from" type="time" required :disabled="!form.quiet_on"></template>
-                </Field>
-                <Field :label="t('c_personal.ntf_quiet_until')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.quiet_until" type="time" required :disabled="!form.quiet_on"></template>
-                </Field>
-            </div>
-            <p class="muted">{{ t('c_personal.ntf_zone', { zone: timezone }) }}</p>
-
-            <h3>{{ t('c_personal.ntf_flood_title') }}</h3>
-            <p>{{ t('c_personal.ntf_flood_body') }}</p>
-            <div class="cluster">
-                <Field :label="t('c_personal.ntf_flood_count')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model.number="form.flood_count" type="number" min="1" max="50" required></template>
-                </Field>
-                <Field :label="t('c_personal.ntf_flood_window')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model.number="form.flood_window_minutes" type="number" min="1" max="240" required></template>
-                </Field>
-            </div>
-            <div class="cluster"><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.ntf_save') }}</Btn></div>
-        </form>
-
-        <section class="app-setting-card" aria-labelledby="ntf-home">
-            <h2 id="ntf-home">{{ t('c_personal.ntf_presence_title') }}</h2>
-            <p>{{ t('c_personal.ntf_presence_body') }}</p>
-            <p role="status"><span class="settings-pill">{{ t(PRESENCE_KEYS[presence] || PRESENCE_KEYS.unknown) }}</span></p>
-            <div class="cluster">
-                <Btn variant="secondary" :disabled="busy" @click="mark('home')">{{ t('c_personal.ntf_presence_mark_home') }}</Btn>
-                <Btn variant="secondary" :disabled="busy" @click="mark('away')">{{ t('c_personal.ntf_presence_mark_away') }}</Btn>
-            </div>
-        </section>
-
-        <!-- Lane notifier-join -->
-        <form class="app-setting-card" aria-labelledby="ntj-title" @submit.prevent="saveJoin">
-            <h2 id="ntj-title">{{ t('c_personal.ntj_title') }}</h2>
-            <CheckboxField v-model="join.alarms_in_quiet">{{ t('c_personal.ntj_alarms_in_quiet') }}</CheckboxField>
-            <p class="muted">{{ t('c_personal.ntj_alarms_in_quiet_help') }}</p>
-            <Field :label="t('c_personal.ntj_entity')">
-                <template #control="{ id }"><input :id="id" class="field-input" v-model="join.presence_entity" type="text" autocomplete="off" spellcheck="false" :placeholder="t('c_personal.ntj_entity_example')"></template>
-            </Field>
-            <p class="muted">{{ t('c_personal.ntj_entity_help') }}</p>
-            <div class="cluster">
-                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.ntj_save') }}</Btn>
-                <Btn variant="secondary" :disabled="busy" @click="automatic">{{ t('c_personal.ntj_auto') }}</Btn>
-            </div>
-        </form>
-
-        <section class="app-setting-card" aria-labelledby="ntf-test">
-            <h2 id="ntf-test">{{ t('c_personal.ntf_test_title') }}</h2>
-            <p>{{ t('c_personal.ntf_test_body') }}</p>
-            <div class="cluster">
-                <Btn v-for="p in [1, 2, 3]" :key="p" variant="secondary" :disabled="busy" @click="test(p)">{{ t('c_personal.ntf_test_send', { level: t(PRIORITY_KEYS[p]) }) }}</Btn>
-            </div>
-        </section>
-
-        <section class="app-setting-card" aria-labelledby="ntf-record">
-            <h2 id="ntf-record">{{ t('c_personal.ntf_record_title') }}</h2>
-            <p>{{ t('c_personal.ntf_record_body') }}</p>
-            <div class="cluster"><Btn variant="secondary" :disabled="busy" @click="refresh">{{ t('c_personal.ntf_record_refresh') }}</Btn></div>
-            <p v-if="!record.length" class="muted">{{ t('c_personal.ntf_record_none') }}</p>
-            <ul class="settings-list">
-                <li v-for="r in record" :key="r.id">
-                    <strong>{{ r.title }}</strong>
-                    <span class="settings-pill">{{ t(PRIORITY_KEYS[r.priority]) }}</span>
-                    <span v-if="r.count > 1" class="settings-pill">{{ t('c_personal.ntf_record_count', { n: r.count }) }}</span>
-                    <br>
-                    <span>{{ t(CHANNEL_KEYS[r.channel] || CHANNEL_KEYS.none) }} · {{ t(DECISION_KEYS[r.decision] || DECISION_KEYS.dropped) }}<template v-if="r.reason && REASON_KEYS[r.reason]"> · {{ t(REASON_KEYS[r.reason]) }}</template></span>
-                    <br>
-                    <span class="muted">{{ t('c_personal.ntf_record_at', { when: when(r.at), source: r.source }) }}</span>
-                    <span v-if="r.decision === 'held' && !r.closed_at && r.release_at" class="muted"> · {{ t('c_personal.ntf_record_until', { when: when(r.release_at) }) }}</span>
+        <FrameCard :title="t('c_personal.ntf_levels_title')" mark="bell" space="me">
+            <ul class="frame-list">
+                <li v-for="p in [1, 2, 3]" :key="p" class="frame-row">
+                    <span class="frame-mk sp-me" aria-hidden="true"><Icon :name="PRIORITY_ICONS[p]" size="sm" /></span>
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t(PRIORITY_KEYS[p]) }}</span>
+                        <span class="frame-row-s">{{ t(`c_personal.ntf_p${p}_does`) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <Btn variant="ghost" size="sm" :disabled="busy" @click="test(p)">{{ t('c_personal.ntf_test_send', { level: t(PRIORITY_KEYS[p]) }) }}</Btn>
+                    </span>
                 </li>
             </ul>
-        </section>
+            <p class="frame-row-s">{{ t('c_personal.ntf_order') }}</p>
+            <p class="frame-row-s">{{ t('c_personal.ntf_test_body') }}</p>
+        </FrameCard>
+
+        <FrameCard :title="t('c_personal.ntf_channels_title')" mark="sliders" space="me">
+            <p>{{ t('c_personal.ntf_channels_body') }}</p>
+            <form class="me-form" @submit.prevent="save">
+                <fieldset v-for="p in [1, 2]" :key="p" class="ntr-ways">
+                    <legend><Icon :name="PRIORITY_ICONS[p]" size="sm" /> {{ t(PRIORITY_KEYS[p]) }}</legend>
+                    <div class="me-seg">
+                        <CheckboxField v-for="c in channels" :key="c" :model-value="has(p, c)" @update:model-value="v => toggle(p, c, v)">{{ t(CHANNEL_KEYS[c]) }}</CheckboxField>
+                    </div>
+                </fieldset>
+                <fieldset class="ntr-ways">
+                    <legend><Icon :name="PRIORITY_ICONS[3]" size="sm" /> {{ t('c_personal.ntf_p3_channels') }}</legend>
+                    <div class="me-seg">
+                        <CheckboxField v-for="c in digest_channels" :key="c" :model-value="has(3, c)" @update:model-value="v => toggle(3, c, v)">{{ t(CHANNEL_KEYS[c]) }}</CheckboxField>
+                    </div>
+                </fieldset>
+
+                <h3>{{ t('c_personal.ntf_digest_title') }}</h3>
+                <p>{{ t('c_personal.ntf_digest_body') }}</p>
+                <p v-if="!form.digest_times.length" class="frame-row-s">{{ t('c_personal.ntf_digest_none') }}</p>
+                <ul v-else class="frame-list">
+                    <li v-for="(time, i) in form.digest_times" :key="i" class="frame-row">
+                        <span class="frame-row-main">
+                            <Field :label="t('c_personal.ntf_digest_time', { n: i + 1 })">
+                                <template #control="{ id }"><input :id="id" class="field-input" v-model="form.digest_times[i]" type="time" required></template>
+                            </Field>
+                        </span>
+                        <span class="frame-row-end"><Btn variant="ghost" size="sm" :disabled="busy" @click="removeTime(i)">{{ t('c_personal.ntf_digest_remove') }}</Btn></span>
+                    </li>
+                </ul>
+                <div><Btn variant="secondary" size="sm" :disabled="busy || form.digest_times.length >= max_digests" @click="addTime"><Icon name="plus" size="sm" />{{ t('c_personal.ntf_digest_add') }}</Btn></div>
+
+                <h3>{{ t('c_personal.ntf_quiet_title') }}</h3>
+                <p>{{ t('c_personal.ntf_quiet_body') }}</p>
+                <CheckboxField v-model="form.quiet_on">{{ t('c_personal.ntf_quiet_on') }}</CheckboxField>
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.ntf_quiet_from')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.quiet_from" type="time" required :disabled="!form.quiet_on"></template>
+                    </Field>
+                    <Field :label="t('c_personal.ntf_quiet_until')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.quiet_until" type="time" required :disabled="!form.quiet_on"></template>
+                    </Field>
+                </div>
+                <p class="frame-row-s">{{ t('c_personal.ntf_zone', { zone: timezone }) }}</p>
+
+                <h3>{{ t('c_personal.ntf_flood_title') }}</h3>
+                <p>{{ t('c_personal.ntf_flood_body') }}</p>
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.ntf_flood_count')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model.number="form.flood_count" type="number" min="1" max="50" required></template>
+                    </Field>
+                    <Field :label="t('c_personal.ntf_flood_window')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model.number="form.flood_window_minutes" type="number" min="1" max="240" required></template>
+                    </Field>
+                </div>
+                <div><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.ntf_save') }}</Btn></div>
+            </form>
+        </FrameCard>
+
+        <div class="frame-grid">
+            <FrameCard :title="t('c_personal.ntf_presence_title')" mark="home" space="me">
+                <p>{{ t('c_personal.ntf_presence_body') }}</p>
+                <p role="status"><span class="frame-chip" :class="presence === 'home' ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="PRESENCE_ICONS[presence] || PRESENCE_ICONS.unknown" size="sm" />{{ t(PRESENCE_KEYS[presence] || PRESENCE_KEYS.unknown) }}</span></p>
+                <div class="frame-card-foot">
+                    <Btn variant="secondary" size="sm" :disabled="busy" :pressed="presence === 'home'" @click="mark('home')">{{ t('c_personal.ntf_presence_mark_home') }}</Btn>
+                    <Btn variant="secondary" size="sm" :disabled="busy" :pressed="presence === 'away'" @click="mark('away')">{{ t('c_personal.ntf_presence_mark_away') }}</Btn>
+                </div>
+            </FrameCard>
+
+            <!-- Lane notifier-join -->
+            <FrameCard :title="t('c_personal.ntj_title')" mark="clock" space="me">
+                <form class="me-form" @submit.prevent="saveJoin">
+                    <CheckboxField v-model="join.alarms_in_quiet">{{ t('c_personal.ntj_alarms_in_quiet') }}</CheckboxField>
+                    <p class="frame-row-s">{{ t('c_personal.ntj_alarms_in_quiet_help') }}</p>
+                    <Field :label="t('c_personal.ntj_entity')" :hint="t('c_personal.ntj_entity_help')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="join.presence_entity" type="text" autocomplete="off" spellcheck="false"></template>
+                    </Field>
+                    <div class="frame-card-foot">
+                        <Btn type="submit" variant="primary" size="sm" :disabled="busy">{{ t('c_personal.ntj_save') }}</Btn>
+                        <Btn variant="secondary" size="sm" :disabled="busy" @click="automatic">{{ t('c_personal.ntj_auto') }}</Btn>
+                    </div>
+                </form>
+            </FrameCard>
+        </div>
+
+        <FrameCard :title="t('c_personal.ntf_record_title')" mark="list-checks" space="me">
+            <p>{{ t('c_personal.ntf_record_body') }}</p>
+            <EmptyState v-if="!record.length" icon="bell" :title="t('c_personal.ntf_record_none')" :body="t('c_me.ntr_record_none_body')">
+                <Btn variant="ghost" size="sm" :disabled="busy" @click="test(2)">{{ t('c_personal.ntf_test_send', { level: t(PRIORITY_KEYS[2]) }) }}</Btn>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="r in record" :key="r.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ r.title }}</span>
+                        <span class="frame-row-s">{{ t(CHANNEL_KEYS[r.channel] || CHANNEL_KEYS.none) }}<template v-if="r.reason && REASON_KEYS[r.reason]"> · {{ t(REASON_KEYS[r.reason]) }}</template></span>
+                        <span class="frame-row-s">{{ when(r.at) }}<template v-if="r.decision === 'held' && !r.closed_at && r.release_at"> · {{ t('c_personal.ntf_record_until', { when: when(r.release_at) }) }}</template></span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip"><Icon :name="PRIORITY_ICONS[r.priority] || 'bell'" size="sm" />{{ t(PRIORITY_KEYS[r.priority] || PRIORITY_KEYS[2]) }}</span>
+                        <span class="frame-chip" :class="'frame-chip--' + (DECISION_LOOK[r.decision] || DECISION_LOOK.dropped)[1]"><Icon :name="(DECISION_LOOK[r.decision] || DECISION_LOOK.dropped)[0]" size="sm" />{{ t(DECISION_KEYS[r.decision] || DECISION_KEYS.dropped) }}</span>
+                        <span v-if="r.count > 1" class="frame-chip frame-chip--muted"><Icon name="list-checks" size="sm" />{{ t('c_personal.ntf_record_count', { n: r.count }) }}</span>
+                    </span>
+                </li>
+            </ul>
+            <div class="frame-card-foot"><Btn variant="secondary" size="sm" :disabled="busy" @click="refresh"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.ntf_record_refresh') }}</Btn></div>
+        </FrameCard>
     </MePage>
 </template>
+
+<style scoped>
+.ntr-ways { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.ntr-ways legend { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; margin-block-end: var(--space-2); }
+</style>

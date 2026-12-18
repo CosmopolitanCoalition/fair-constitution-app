@@ -2,6 +2,11 @@
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
+import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { appInstalled, installAvailable, installApp } from '@/lib/installedApp';
 import { csrfFetch } from '@/lib/csrf';
 import { currentLocation, locationEnabled, setLocationEnabled } from '@/lib/locationPermission';
@@ -107,73 +112,132 @@ function requestLocation() {
         error.value = e.code === 1 ? t('c_app.location_denied') : t('c_app.location_unavailable');
     });
 }
+/* Lane R1b: a browser permission as a chip, an icon and a word, never a colour alone. */
+const PERMISSION_CHIPS = {
+    granted: ['frame-chip--ok', 'check'], denied: ['frame-chip--warn', 'x'], prompt: ['frame-chip--info', 'info'],
+    default: ['frame-chip--info', 'info'], unknown: ['frame-chip--muted', 'info'], unsupported: ['frame-chip--muted', 'minus'],
+};
+const chipOf = state => PERMISSION_CHIPS[state] ?? PERMISSION_CHIPS.unknown;
+const saveChoices = () => perform(async () => { await savePreferences(); notice.value = t('c_app.saved'); });
+const sendTest = () => perform(async () => { await api(`/${currentId.value}/test`, 'POST'); notice.value = t('c_app.test_queued'); });
 function stopLocation() { setLocationEnabled(false); locationAllowed.value = false; notice.value = t('c_app.location_stopped'); }
 </script>
 
 <template>
     <MePage settings :title="t('c_app.settings')">
         <template #intro>{{ t('c_app.intro') }}</template>
-        <section class="app-setting-card" aria-labelledby="install-title">
-            <h2 id="install-title">{{ t('c_app.install_title') }}</h2>
+
+        <section class="frame-card" aria-labelledby="install-title">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="box" size="sm" /></span><h2 id="install-title">{{ t('c_app.install_title') }}</h2></div>
             <p>{{ t('c_app.install_body') }}</p>
-            <p v-if="appInstalled" role="status">{{ t('c_app.installed') }}</p>
-            <button v-else-if="installAvailable" class="btn btn--primary" @click="perform(installApp)" :disabled="busy">{{ t('c_app.install_button') }}</button>
-            <template v-else><p>{{ t('c_app.android_install') }}</p><p>{{ t('c_app.ios_install') }}</p></template>
-            <p class="muted">{{ t('c_app.online') }}</p>
+            <ul class="frame-list">
+                <li class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_me.ap_this_screen') }}</span></span>
+                    <span class="frame-row-end">
+                        <span v-if="appInstalled" class="frame-chip frame-chip--ok" role="status"><Icon name="check" size="sm" />{{ t('c_app.installed') }}</span>
+                        <Btn v-else-if="installAvailable" variant="primary" :disabled="busy" @click="perform(installApp)"><Icon name="plus" size="sm" />{{ t('c_app.install_button') }}</Btn>
+                        <span v-else class="frame-chip frame-chip--muted"><Icon name="info" size="sm" />{{ t('c_me.ap_install_by_hand') }}</span>
+                    </span>
+                </li>
+            </ul>
+            <template v-if="!appInstalled && !installAvailable">
+                <p>{{ t('c_app.android_install') }}</p>
+                <p>{{ t('c_app.ios_install') }}</p>
+            </template>
+            <p class="frame-row-s">{{ t('c_app.online') }}</p>
         </section>
-        <section class="app-setting-card" aria-labelledby="location-title">
-            <h2 id="location-title">{{ t('c_app.location_title') }}</h2>
+
+        <section class="frame-card" aria-labelledby="location-title">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="map-pin" size="sm" /></span><h2 id="location-title">{{ t('c_app.location_title') }}</h2></div>
             <p>{{ t('c_app.location_body') }}</p>
-            <p>{{ t('c_app.browser_permission') }} <strong>{{ t(`c_app.permission_${locationState}`) }}</strong></p>
-            <p v-if="!locationAllowed">{{ t('c_app.location_stopped') }}</p>
-            <p v-if="locationState === 'denied'">{{ t('c_app.location_denied') }}</p>
-            <div class="app-setting-actions">
-                <button class="btn btn--secondary" :disabled="busy" @click="requestLocation">{{ t('c_app.location_enable') }}</button>
-                <button v-if="locationAllowed" class="btn btn--secondary" @click="stopLocation">{{ t('c_app.location_stop') }}</button>
-                <a class="btn btn--secondary" href="/civic/residency">{{ t('c_app.residency') }}</a>
+            <ul class="frame-list">
+                <li class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t('c_me.ap_browser_permission') }}</span>
+                        <span v-if="!locationAllowed" class="frame-row-s">{{ t('c_app.location_stopped') }}</span>
+                        <span v-else-if="locationState === 'denied'" class="frame-row-s">{{ t('c_app.location_denied') }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="chipOf(locationState)[0]"><Icon :name="chipOf(locationState)[1]" size="sm" />{{ t(`c_app.permission_${locationState}`) }}</span>
+                    </span>
+                </li>
+            </ul>
+            <div class="frame-card-foot">
+                <Btn variant="primary" :disabled="busy" @click="requestLocation"><Icon name="map-pin" size="sm" />{{ t('c_app.location_enable') }}</Btn>
+                <Btn v-if="locationAllowed" variant="secondary" @click="stopLocation">{{ t('c_app.location_stop') }}</Btn>
+                <a class="btn btn--ghost" href="/civic/residency"><Icon name="home" size="sm" />{{ t('c_app.residency') }}</a>
             </div>
         </section>
-        <section class="app-setting-card" aria-labelledby="notifications-title">
-            <h2 id="notifications-title">{{ t('c_app.notifications_title') }}</h2>
+
+        <section class="frame-card" aria-labelledby="notifications-title">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="bell" size="sm" /></span><h2 id="notifications-title">{{ t('c_app.notifications_title') }}</h2></div>
             <p>{{ t('c_app.notifications_body') }}</p>
-            <p>{{ t('c_app.browser_permission') }} <strong>{{ t(`c_app.permission_${notificationState}`) }}</strong></p>
-            <p v-if="!signedIn"><a href="/login">{{ t('c_app.sign_in') }}</a></p>
-            <p v-else-if="!pushSupported">{{ t('c_app.push_unsupported') }}</p>
+            <ul class="frame-list">
+                <li class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t('c_me.ap_browser_permission') }}</span>
+                        <span v-if="signedIn && pushSupported && notificationState === 'denied'" class="frame-row-s">{{ t('c_app.notification_denied') }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="chipOf(notificationState)[0]"><Icon :name="chipOf(notificationState)[1]" size="sm" />{{ t(`c_app.permission_${notificationState}`) }}</span>
+                    </span>
+                </li>
+            </ul>
+
+            <EmptyState v-if="!signedIn" icon="lock" :title="t('c_me.ap_sign_in_title')" :body="t('c_me.ap_sign_in_body')">
+                <a class="btn btn--primary btn--sm" href="/login">{{ t('c_app.sign_in') }}</a>
+            </EmptyState>
+            <EmptyState v-else-if="!pushSupported" icon="bell" :title="t('c_me.ap_push_none_title')" :body="t('c_app.push_unsupported')" />
             <template v-else>
-                <p v-if="notificationState === 'denied'">{{ t('c_app.notification_denied') }}</p>
-                <fieldset :disabled="busy" class="app-preferences">
-                    <legend>{{ t('c_app.on_this_device') }}</legend>
-                    <label><input type="checkbox" v-model="prefs.invitations"> {{ t('c_app.invitations') }}</label>
-                    <label><input type="checkbox" v-model="prefs.messages"> {{ t('c_app.messages') }}</label>
-                    <label><input type="checkbox" v-model="prefs.clocks" :disabled="!places.length"> {{ t('c_app.clocks') }}</label>
-                    <p v-if="!places.length"><a href="/civic/residency">{{ t('c_app.clock_residency') }}</a></p>
+                <fieldset :disabled="busy" class="me-form ap-prefs">
+                    <legend class="field-label">{{ t('c_app.on_this_device') }}</legend>
+                    <CheckboxField v-model="prefs.invitations">{{ t('c_app.invitations') }}</CheckboxField>
+                    <CheckboxField v-model="prefs.messages">{{ t('c_app.messages') }}</CheckboxField>
+                    <CheckboxField v-model="prefs.clocks" :disabled="!places.length">{{ t('c_app.clocks') }}</CheckboxField>
+                    <p v-if="!places.length" class="frame-row-s"><a href="/civic/residency">{{ t('c_app.clock_residency') }}</a></p>
                     <template v-if="prefs.clocks">
-                        <label>{{ t('c_app.clock_place') }} <select v-model="prefs.clock_jurisdiction_id"><option v-for="place in places" :key="place.id" :value="place.id">{{ place.name }}</option></select></label>
-                        <label>{{ t('c_app.clock_lead') }} <select v-model="prefs.remind_minutes"><option :value="60">{{ t('c_app.hour') }}</option><option :value="1440">{{ t('c_app.day') }}</option></select></label>
-                        <p class="muted">{{ t('c_app.clock_scope') }}</p>
+                        <div class="me-form-pair">
+                            <Field :label="t('c_app.clock_place')">
+                                <template #control="{ id }"><select :id="id" v-model="prefs.clock_jurisdiction_id" class="select"><option v-for="place in places" :key="place.id" :value="place.id">{{ place.name }}</option></select></template>
+                            </Field>
+                            <Field :label="t('c_app.clock_lead')">
+                                <template #control="{ id }"><select :id="id" v-model="prefs.remind_minutes" class="select"><option :value="60">{{ t('c_app.hour') }}</option><option :value="1440">{{ t('c_app.day') }}</option></select></template>
+                            </Field>
+                        </div>
+                        <p class="frame-row-s">{{ t('c_app.clock_scope') }}</p>
                     </template>
                 </fieldset>
-                <div class="app-setting-actions">
-                    <button v-if="!device" class="btn btn--primary" :disabled="busy || checkingDevice || notificationState === 'denied'" @click="enablePush">{{ t('c_app.enable_notifications') }}</button>
+                <div class="frame-card-foot">
+                    <Btn v-if="!device" variant="primary" :disabled="busy || checkingDevice || notificationState === 'denied'" @click="enablePush"><Icon name="bell" size="sm" />{{ t('c_app.enable_notifications') }}</Btn>
                     <template v-else>
-                        <button class="btn btn--primary" :disabled="busy" @click="perform(async () => { await savePreferences(); notice = t('c_app.saved'); })">{{ t('c_app.save') }}</button>
-                        <button class="btn btn--secondary" :disabled="busy" @click="perform(async () => { await api(`/${currentId}/test`, 'POST'); notice = t('c_app.test_queued'); })">{{ t('c_app.test') }}</button>
-                        <button class="btn btn--secondary" :disabled="busy" @click="perform(() => disable(currentId))">{{ t('c_app.disable') }}</button>
+                        <Btn variant="primary" :disabled="busy" @click="saveChoices">{{ t('c_app.save') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy" @click="sendTest">{{ t('c_app.test') }}</Btn>
+                        <Btn variant="ghost" :disabled="busy" @click="perform(() => disable(currentId))">{{ t('c_app.disable') }}</Btn>
                     </template>
                 </div>
-                <details v-if="devices.length"><summary>{{ t('c_app.devices') }} ({{ devices.length }})</summary>
-                    <ul><li v-for="(d, index) in devices" :key="d.id">{{ d.id === currentId ? t('c_app.this_device') : t('c_app.device_number', { n: index + 1 }) }} <button class="btn btn--secondary" :disabled="busy" @click="perform(() => disable(d.id))">{{ t('c_app.remove') }}</button></li></ul>
-                </details>
             </template>
         </section>
-        <p v-if="notice" role="status">{{ notice }}</p>
+
+        <section v-if="signedIn && pushSupported && devices.length" class="frame-card" aria-labelledby="devices-title">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="phone" size="sm" /></span><h2 id="devices-title">{{ t('c_app.devices') }}</h2></div>
+            <ul class="frame-list">
+                <li v-for="(d, index) in devices" :key="d.id" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ d.id === currentId ? t('c_app.this_device') : t('c_app.device_number', { n: index + 1 }) }}</span></span>
+                    <span class="frame-row-end">
+                        <span v-if="d.id === currentId" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_app.this_device') }}</span>
+                        <Btn variant="ghost" size="sm" :disabled="busy" @click="perform(() => disable(d.id))">{{ t('c_app.remove') }}</Btn>
+                    </span>
+                </li>
+            </ul>
+        </section>
+
+        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-        <p>{{ t('c_app.browser_controls') }}</p>
+        <p class="frame-row-s">{{ t('c_app.browser_controls') }}</p>
     </MePage>
 </template>
 
 <style scoped>
-.app-setting-card{padding:var(--space-5);margin-block:var(--space-4)}
-.app-setting-card h2{margin-block:0 .75rem}.app-setting-card p{margin-block:.75rem}.app-setting-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-block:1rem}
-.app-preferences{border:0;padding:.5rem 0;display:grid;gap:.8rem}.app-preferences label{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.app-preferences select{max-width:100%}details{margin-block:1rem}li{margin-block:.75rem}
+.ap-prefs { border: 0; padding: 0; margin: var(--space-3) 0 0; min-inline-size: 0; }
+.ap-prefs legend { padding: 0; margin-block-end: var(--space-2); }
 </style>

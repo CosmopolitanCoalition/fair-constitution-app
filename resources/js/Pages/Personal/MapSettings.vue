@@ -13,6 +13,8 @@ import MePage from '@/Components/Me/MePage.vue';
 import BasemapChoiceForm from '@/Components/Map/BasemapChoiceForm.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({
@@ -55,62 +57,90 @@ const saveLayer = () => call('PUT', '/settings/map/layer', {
 <template>
     <MePage settings :title="t('c_personal.atb_title')">
         <template #intro>{{ t('c_personal.atb_intro') }}</template>
+        <template #actions>
+            <Link href="/atlas" class="btn btn--ghost btn--sm"><Icon name="map" size="sm" />{{ t('c_personal.atb_open_atlas') }}</Link>
+        </template>
+
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="!state.ready" class="settings-notice">{{ t('c_personal.atb_not_ready') }}</p>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+        <p v-if="!state.ready" class="settings-notice"><Icon name="clock" size="sm" /> {{ t('c_personal.atb_not_ready') }}</p>
 
-        <section class="app-setting-card" aria-labelledby="atb-me">
-            <h3 id="atb-me">{{ t('c_personal.atb_me_title') }}</h3>
-            <p>{{ state.on_map ? t('c_personal.atb_me_on') : t('c_personal.atb_me_off') }}</p>
-            <p class="muted">{{ t('c_personal.atb_me_note', { floor: state.k_floor }) }}</p>
-            <div class="cluster">
-                <Btn v-if="!state.on_map" variant="primary" :disabled="busy || !state.ready" @click="setMe(true)">{{ t('c_personal.atb_me_put') }}</Btn>
-                <Btn v-else variant="secondary" :disabled="busy" @click="setMe(false)">{{ t('c_personal.atb_me_remove') }}</Btn>
-                <Btn :as="Link" href="/atlas" variant="ghost">{{ t('c_personal.atb_open_atlas') }}</Btn>
-            </div>
-        </section>
-
-        <section class="app-setting-card" aria-labelledby="atb-orgs">
-            <h3 id="atb-orgs">{{ t('c_personal.atb_orgs_title') }}</h3>
-            <p class="muted">{{ t('c_personal.atb_orgs_note') }}</p>
-            <p v-if="!state.organizations.length">{{ t('c_personal.atb_orgs_none') }}</p>
-            <ul v-else class="settings-list">
-                <li v-for="o in state.organizations" :key="o.id" class="cluster" style="justify-content: space-between">
-                    <span><strong>{{ o.name }}</strong> <span class="muted">{{ o.listed ? t('c_personal.atb_shown') : t('c_personal.atb_hidden') }}</span></span>
-                    <Btn size="sm" :variant="o.listed ? 'secondary' : 'primary'" :disabled="busy" @click="setOrg(o, !o.listed)">{{ o.listed ? t('c_personal.atb_hide') : t('c_personal.atb_show') }}</Btn>
+        <section class="frame-card" aria-labelledby="atb-me">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="map-pin" size="sm" /></span><h2 id="atb-me">{{ t('c_personal.atb_me_title') }}</h2></div>
+            <ul class="frame-list">
+                <li class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ state.on_map ? t('c_personal.atb_me_on') : t('c_personal.atb_me_off') }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.atb_me_note', { floor: state.k_floor }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span v-if="state.on_map" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.atb_shown') }}</span>
+                        <span v-else class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_personal.atb_hidden') }}</span>
+                        <Btn v-if="!state.on_map" variant="primary" size="sm" :disabled="busy || !state.ready" @click="setMe(true)">{{ t('c_personal.atb_me_put') }}</Btn>
+                        <Btn v-else variant="secondary" size="sm" :disabled="busy" @click="setMe(false)">{{ t('c_personal.atb_me_remove') }}</Btn>
+                    </span>
                 </li>
             </ul>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="atb-node">
-            <h3 id="atb-node">{{ t('c_personal.atb_node_title') }}</h3>
-            <p class="muted">{{ t('c_personal.atb_node_note') }}</p>
-            <p>{{ state.node_listed ? t('c_personal.atb_node_on') : t('c_personal.atb_node_off') }}</p>
-            <p v-if="!state.is_operator" class="muted">{{ t('c_personal.atb_operator_only') }}</p>
-            <div v-else class="cluster">
-                <Btn :variant="state.node_listed ? 'secondary' : 'primary'" :disabled="busy" @click="setNode(!state.node_listed)">{{ state.node_listed ? t('c_personal.atb_hide') : t('c_personal.atb_node_list') }}</Btn>
-            </div>
+        <section class="frame-card" aria-labelledby="atb-orgs">
+            <div class="frame-card-head"><span class="frame-mk sp-organizations" aria-hidden="true"><Icon name="building" size="sm" /></span><h2 id="atb-orgs">{{ t('c_personal.atb_orgs_title') }}</h2></div>
+            <p class="frame-row-s">{{ t('c_personal.atb_orgs_note') }}</p>
+            <EmptyState v-if="!state.organizations.length" icon="building" :title="t('c_personal.atb_orgs_none')" :body="t('c_me.map_orgs_none_body')">
+                <Link href="/organizations" class="btn btn--ghost btn--sm">{{ t('c_me.map_open_orgs') }}</Link>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="o in state.organizations" :key="o.id" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ o.name }}</span></span>
+                    <span class="frame-row-end">
+                        <span v-if="o.listed" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.atb_shown') }}</span>
+                        <span v-else class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_personal.atb_hidden') }}</span>
+                        <Btn size="sm" :variant="o.listed ? 'secondary' : 'primary'" :disabled="busy" @click="setOrg(o, !o.listed)">{{ o.listed ? t('c_personal.atb_hide') : t('c_personal.atb_show') }}</Btn>
+                    </span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="frame-card" aria-labelledby="atb-node">
+            <div class="frame-card-head"><span class="frame-mk sp-box" aria-hidden="true"><Icon name="box" size="sm" /></span><h2 id="atb-node">{{ t('c_personal.atb_node_title') }}</h2></div>
+            <ul class="frame-list">
+                <li class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ state.node_listed ? t('c_personal.atb_node_on') : t('c_personal.atb_node_off') }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.atb_node_note') }}</span>
+                        <span v-if="!state.is_operator" class="frame-row-s">{{ t('c_personal.atb_operator_only') }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span v-if="state.node_listed" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.atb_shown') }}</span>
+                        <span v-else class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_personal.atb_hidden') }}</span>
+                        <Btn v-if="state.is_operator" size="sm" :variant="state.node_listed ? 'secondary' : 'primary'" :disabled="busy" @click="setNode(!state.node_listed)">{{ state.node_listed ? t('c_personal.atb_hide') : t('c_personal.atb_node_list') }}</Btn>
+                    </span>
+                </li>
+            </ul>
         </section>
 
         <BasemapChoiceForm :background="state.background" :can-edit="state.is_operator" />
 
-        <section class="app-setting-card" aria-labelledby="atb-layer">
-            <h3 id="atb-layer">{{ t('c_personal.atb_layer_title') }}</h3>
-            <p class="muted">{{ t('c_personal.atb_layer_note') }}</p>
-            <Field :label="t('c_personal.atb_grid')" :hint="t('c_personal.atb_grid_hint')">
-                <template #control="{ id, describedBy }">
-                    <input :id="id" v-model="grid" class="field-input" type="number" step="0.1" min="0.1" max="10" :disabled="!state.is_operator" :aria-describedby="describedBy" />
-                </template>
-            </Field>
-            <Field :label="t('c_personal.atb_floor')" :hint="t('c_personal.atb_floor_hint')">
-                <template #control="{ id, describedBy }">
-                    <input :id="id" v-model="floor" class="field-input" type="number" step="1" min="1" :disabled="!state.is_operator" :aria-describedby="describedBy" />
-                </template>
-            </Field>
-            <p class="muted">{{ t('c_personal.atb_people_shown', { n: state.people_shown }) }}</p>
-            <div v-if="state.is_operator" class="cluster">
-                <Btn variant="primary" :disabled="busy" @click="saveLayer">{{ t('c_personal.atb_layer_save') }}</Btn>
-            </div>
+        <section class="frame-card" aria-labelledby="atb-layer">
+            <div class="frame-card-head"><span class="frame-mk sp-box" aria-hidden="true"><Icon name="users" size="sm" /></span><h2 id="atb-layer">{{ t('c_personal.atb_layer_title') }}</h2></div>
+            <p class="frame-row-s">{{ t('c_personal.atb_layer_note') }}</p>
+            <form class="me-form" @submit.prevent="saveLayer">
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.atb_grid')" :hint="t('c_personal.atb_grid_hint')">
+                        <template #control="{ id, describedBy }">
+                            <input :id="id" v-model="grid" class="field-input" type="number" step="0.1" min="0.1" max="10" :disabled="!state.is_operator" :aria-describedby="describedBy" />
+                        </template>
+                    </Field>
+                    <Field :label="t('c_personal.atb_floor')" :hint="t('c_personal.atb_floor_hint')">
+                        <template #control="{ id, describedBy }">
+                            <input :id="id" v-model="floor" class="field-input" type="number" step="1" min="1" :disabled="!state.is_operator" :aria-describedby="describedBy" />
+                        </template>
+                    </Field>
+                </div>
+                <p class="frame-row-s">{{ t('c_personal.atb_people_shown', { n: state.people_shown }) }}</p>
+                <p v-if="!state.is_operator" class="frame-row-s">{{ t('c_personal.atb_operator_only') }}</p>
+                <div v-else><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.atb_layer_save') }}</Btn></div>
+            </form>
         </section>
     </MePage>
 </template>

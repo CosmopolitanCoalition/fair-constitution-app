@@ -13,6 +13,8 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 
 const props = defineProps({
     kinds: Array, order: Array, saved: Boolean, sources: Object, received: Array, issued: Array, can_issue: Object, two_factor_on: Boolean,
@@ -94,7 +96,9 @@ function usage(s) {
     return LIMITS.filter(k => s.limits[k] !== null).map((k) => {
         const span = k.endsWith('day') ? 'day' : 'month';
         const what = k.startsWith('requests') ? 'requests' : 'tokens';
-        return t(`c_personal.aks_limit_${k}`, { used: s.used ? s.used[span][what] : 0, max: s.limits[k] });
+        const args = { used: s.used ? s.used[span][what] : 0, max: s.limits[k] };
+        // Lane R1b: "text pieces", never the word token.
+        return what === 'tokens' ? t(`c_me.ak_limit_text_${span}`, args) : t(`c_personal.aks_limit_${k}`, args);
     });
 }
 
@@ -115,6 +119,11 @@ const useNodeKey = p => call(`/peer-subkeys/${p.id}/accept`, 'POST', null, t('c_
 const nodeKeyState = p => (p.state === 'offered' ? t('c_personal.sbk_state_offered') : t(`c_personal.aks_state_${p.state}`));
 const stopNodeKey = p => call(`/peer-subkeys/${p.id}/release`, 'POST', null, t('c_personal.sbk_stopped'));
 const notTold = s => s.to_node && nodeKeys.value.told && nodeKeys.value.told[s.id] === false;
+// Lane R1b: each state as a chip with an icon and a word, never a colour alone.
+const CHIPS = { live: ['frame-chip--ok', 'check'], offered: ['frame-chip--info', 'info'], ended: ['frame-chip--muted', 'x'], expired: ['frame-chip--muted', 'clock'] };
+const chipClass = st => (CHIPS[st] || CHIPS.ended)[0];
+const chipIcon = st => (CHIPS[st] || CHIPS.ended)[1];
+const kindName = k => t(`c_personal.aks_kind_${k}`);
 </script>
 
 <template>
@@ -123,54 +132,58 @@ const notTold = s => s.to_node && nodeKeys.value.told && nodeKeys.value.told[s.i
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
-        <section class="app-setting-card" aria-labelledby="aks-order">
-            <h2 id="aks-order">{{ t('c_personal.aks_order_title') }}</h2>
+        <section class="frame-card" aria-labelledby="aks-order">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="list-checks" size="sm" /></span><h2 id="aks-order">{{ t('c_personal.aks_order_title') }}</h2></div>
             <p>{{ t('c_personal.aks_order_body') }}</p>
-            <ol class="settings-list">
-                <li v-for="(r, i) in rows" :key="r.kind" class="cluster" style="justify-content: space-between">
-                    <span>
-                        <CheckboxField v-model="r.on"><strong>{{ t(`c_personal.aks_kind_${r.kind}`) }}</strong></CheckboxField>
-                        <span class="muted"> · {{ t(`c_personal.aks_kind_${r.kind}_does`) }}</span>
-                        <span class="settings-pill">{{ ready(r.kind) ? t('c_personal.aks_ready') : t('c_personal.aks_not_ready') }}</span>
-                        <span v-if="r.kind !== 'subkey' && state.sources[r.kind]?.model" class="muted"> · {{ state.sources[r.kind].model }}</span>
-                    </span>
-                    <span class="cluster">
-                        <a v-if="r.kind !== 'subkey'" href="/connections/services">{{ t('c_personal.aks_set_up') }}</a>
-                        <Btn variant="ghost" :disabled="busy || i === 0" :aria-label="t('c_personal.aks_up_of', { name: t(`c_personal.aks_kind_${r.kind}`) })" @click="move(i, -1)">{{ t('c_personal.aks_up') }}</Btn>
-                        <Btn variant="ghost" :disabled="busy || i === rows.length - 1" :aria-label="t('c_personal.aks_down_of', { name: t(`c_personal.aks_kind_${r.kind}`) })" @click="move(i, 1)">{{ t('c_personal.aks_down') }}</Btn>
+            <ol class="frame-list">
+                <li v-for="(r, i) in rows" :key="r.kind" class="frame-row">
+                    <div class="me-row-check">
+                        <CheckboxField v-model="r.on">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ kindName(r.kind) }}</span>
+                                <span class="frame-row-s">{{ t(`c_personal.aks_kind_${r.kind}_does`) }}<template v-if="r.kind !== 'subkey' && state.sources[r.kind]?.model"> · {{ state.sources[r.kind].model }}</template></span>
+                            </span>
+                        </CheckboxField>
+                    </div>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="ready(r.kind) ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="ready(r.kind) ? 'check' : 'minus'" size="sm" />{{ ready(r.kind) ? t('c_personal.aks_ready') : t('c_personal.aks_not_ready') }}</span>
+                        <a v-if="r.kind !== 'subkey'" href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_personal.aks_set_up') }}</a>
+                        <Btn variant="ghost" size="sm" :disabled="busy || i === 0" :aria-label="t('c_personal.aks_up_of', { name: kindName(r.kind) })" @click="move(i, -1)"><Icon name="arrow-up" size="sm" />{{ t('c_personal.aks_up') }}</Btn>
+                        <Btn variant="ghost" size="sm" :disabled="busy || i === rows.length - 1" :aria-label="t('c_personal.aks_down_of', { name: kindName(r.kind) })" @click="move(i, 1)"><Icon name="arrow-down" size="sm" />{{ t('c_personal.aks_down') }}</Btn>
                     </span>
                 </li>
             </ol>
-            <p class="muted">{{ state.sources.node ? t('c_personal.aks_node_yes') : t('c_personal.aks_node_no') }}</p>
-            <p class="muted">{{ t('c_personal.aks_local_note') }}</p>
-            <Btn variant="primary" :disabled="busy" @click="saveOrder">{{ t('c_personal.aks_save_order') }}</Btn>
+            <p class="frame-row-s">{{ state.sources.node ? t('c_personal.aks_node_yes') : t('c_personal.aks_node_no') }}</p>
+            <p class="frame-row-s">{{ t('c_personal.aks_local_note') }}</p>
+            <div class="frame-card-foot"><Btn variant="primary" :disabled="busy" @click="saveOrder">{{ t('c_personal.aks_save_order') }}</Btn></div>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="aks-received">
-            <h2 id="aks-received">{{ t('c_personal.aks_received_title') }}</h2>
+        <section class="frame-card" aria-labelledby="aks-received">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="key" size="sm" /></span><h2 id="aks-received">{{ t('c_personal.aks_received_title') }}</h2></div>
             <p>{{ t('c_personal.aks_received_body') }}</p>
-            <p v-if="!state.received.length" class="muted">{{ t('c_personal.aks_received_none') }}</p>
-            <ul class="settings-list">
-                <li v-for="s in state.received" :key="s.id">
-                    <div class="cluster" style="justify-content: space-between">
-                        <span>
-                            <strong>{{ s.label }}</strong> <span class="muted">· {{ t('c_personal.aks_from', { name: s.issuer }) }} · {{ s.model }}</span>
-                            <span class="settings-pill">{{ t(`c_personal.aks_state_${s.state}`) }}</span>
-                        </span>
-                        <Btn v-if="s.state === 'live'" variant="ghost" :disabled="busy" @click="end(s)">{{ t('c_personal.aks_stop_using') }}</Btn>
-                    </div>
-                    <p v-for="line in usage(s)" :key="line" class="muted">{{ line }}</p>
-                    <p v-if="s.expires_at" class="muted">{{ t('c_personal.aks_ends_on', { day: day(s.expires_at) }) }}</p>
+            <EmptyState v-if="!state.received.length" icon="key" :title="t('c_personal.aks_received_none')" :body="t('c_me.ak_received_none_body')" />
+            <ul v-else class="frame-list">
+                <li v-for="s in state.received" :key="s.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ s.label }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.aks_from', { name: s.issuer }) }} · {{ s.model }}</span>
+                        <span v-for="line in usage(s)" :key="line" class="frame-row-s">{{ line }}</span>
+                        <span v-if="s.expires_at" class="frame-row-s">{{ t('c_personal.aks_ends_on', { day: day(s.expires_at) }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="chipClass(s.state)"><Icon :name="chipIcon(s.state)" size="sm" />{{ t(`c_personal.aks_state_${s.state}`) }}</span>
+                        <Btn v-if="s.state === 'live'" variant="ghost" size="sm" :disabled="busy" @click="end(s)">{{ t('c_personal.aks_stop_using') }}</Btn>
+                    </span>
                 </li>
             </ul>
         </section>
 
-        <section v-if="roles.length" class="app-setting-card" aria-labelledby="aks-share">
-            <h2 id="aks-share">{{ t('c_personal.aks_share_title') }}</h2>
+        <section v-if="roles.length" class="frame-card" aria-labelledby="aks-share">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="users" size="sm" /></span><h2 id="aks-share">{{ t('c_personal.aks_share_title') }}</h2></div>
             <p>{{ t('c_personal.aks_share_body') }}</p>
-            <form @submit.prevent="share">
+            <form class="me-form" @submit.prevent="share">
                 <Field :label="t('c_personal.aks_share_as')"><template #control="{ id }">
-                    <select :id="id" v-model.number="form.as" @change="form.credential_id = ''" class="select">
+                    <select :id="id" v-model.number="form.as" class="select" @change="form.credential_id = ''">
                         <option v-for="(r, i) in roles" :key="`${r.type}-${r.id}`" :value="i">{{ t(`c_personal.aks_as_${r.type}`, { name: r.label }) }}</option>
                     </select>
                 </template></Field>
@@ -180,44 +193,57 @@ const notTold = s => s.to_node && nodeKeys.value.told && nodeKeys.value.told[s.i
                         <option v-for="c in keysFor" :key="c.id" :value="c.id">{{ c.name }}</option>
                     </select>
                 </template></Field>
-                <p v-if="!keysFor.length" class="muted">{{ t('c_personal.aks_key_none') }} <a href="/connections">{{ t('c_personal.set_nav_keys') }}</a></p>
-                <Field :label="t('c_personal.aks_email')"><template #control="{ id }"><input :id="id" v-model="form.email" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
-                <Field :label="t('c_personal.aks_label')"><template #control="{ id }"><input :id="id" v-model="form.label" required maxlength="80" :placeholder="t('c_personal.aks_label_hint')" class="field-input"></template></Field>
-                <Field :label="t('c_personal.aks_endpoint')"><template #control="{ id }"><input :id="id" v-model="form.endpoint" type="text" required maxlength="255" placeholder="https://api.example.com/v1" autocomplete="off" class="field-input"></template></Field>
-                <Field :label="t('c_personal.aks_model')"><template #control="{ id }"><input :id="id" v-model="form.model" type="text" required maxlength="120" autocomplete="off" class="field-input"></template></Field>
-                <fieldset>
+                <EmptyState v-if="!keysFor.length" icon="key" :title="t('c_personal.aks_key_none')">
+                    <a href="/connections" class="btn btn--ghost btn--sm">{{ t('c_personal.set_nav_keys') }}</a>
+                </EmptyState>
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.aks_email')"><template #control="{ id }"><input :id="id" v-model="form.email" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
+                    <Field :label="t('c_personal.aks_label')"><template #control="{ id }"><input :id="id" v-model="form.label" required maxlength="80" :placeholder="t('c_personal.aks_label_hint')" class="field-input"></template></Field>
+                </div>
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.aks_endpoint')"><template #control="{ id }"><input :id="id" v-model="form.endpoint" type="text" required maxlength="255" placeholder="https://api.example.com/v1" autocomplete="off" class="field-input"></template></Field>
+                    <Field :label="t('c_personal.aks_model')"><template #control="{ id }"><input :id="id" v-model="form.model" type="text" required maxlength="120" autocomplete="off" class="field-input"></template></Field>
+                </div>
+                <fieldset class="me-form">
                     <legend>{{ t('c_personal.aks_limits') }}</legend>
-                    <p class="muted">{{ t('c_personal.aks_limits_note') }}</p>
-                    <Field :label="t('c_personal.aks_requests_per_day')"><template #control="{ id }"><input :id="id" v-model="form.requests_per_day" type="number" min="1" inputmode="numeric" class="field-input"></template></Field>
-                    <Field :label="t('c_personal.aks_requests_per_month')"><template #control="{ id }"><input :id="id" v-model="form.requests_per_month" type="number" min="1" inputmode="numeric" class="field-input"></template></Field>
-                    <Field :label="t('c_personal.aks_tokens_per_day')"><template #control="{ id }"><input :id="id" v-model="form.tokens_per_day" type="number" min="1" inputmode="numeric" class="field-input"></template></Field>
-                    <Field :label="t('c_personal.aks_tokens_per_month')"><template #control="{ id }"><input :id="id" v-model="form.tokens_per_month" type="number" min="1" inputmode="numeric" class="field-input"></template></Field>
-                </fieldset>
-                <Field :label="t('c_personal.aks_days')"><template #control="{ id }"><input :id="id" v-model="form.days" type="number" min="1" max="3650" inputmode="numeric" class="field-input"></template></Field>
-                <Field v-if="state.two_factor_on" :label="t('c_personal.cred_code')"><template #control="{ id }"><input :id="id" v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" class="field-input"></template></Field>
-                <Btn variant="primary" type="submit" :disabled="busy || !form.credential_id">{{ t('c_personal.aks_share_button') }}</Btn>
-            </form>
-
-            <h3>{{ t('c_personal.aks_issued_title') }}</h3>
-            <p v-if="!state.issued.length" class="muted">{{ t('c_personal.aks_issued_none') }}</p>
-            <ul class="settings-list">
-                <li v-for="s in state.issued" :key="s.id">
-                    <div class="cluster" style="justify-content: space-between">
-                        <span>
-                            <strong>{{ s.label }}</strong> <span class="muted">· {{ t('c_personal.aks_to', { name: s.receiver }) }} · {{ s.issuer }} · {{ s.model }}</span>
-                            <span class="settings-pill">{{ t(`c_personal.aks_state_${s.state}`) }}</span>
-                        </span>
-                        <span class="cluster">
-                            <Btn variant="secondary" :aria-expanded="!!logs[s.id]" @click="toggleLog(s)">{{ logs[s.id] ? t('c_personal.aks_log_hide') : t('c_personal.aks_log_show') }}</Btn>
-                            <Btn v-if="s.state === 'live'" variant="ghost" :disabled="busy" @click="end(s)">{{ t('c_personal.aks_end') }}</Btn>
-                        </span>
+                    <p class="frame-row-s">{{ t('c_me.ak_limits_note') }}</p>
+                    <div class="me-form-pair">
+                        <Field :label="t('c_personal.aks_requests_per_day')"><template #control="{ id }"><input :id="id" v-model="form.requests_per_day" type="number" min="1" inputmode="numeric" class="field-input"></template></Field>
+                        <Field :label="t('c_personal.aks_requests_per_month')"><template #control="{ id }"><input :id="id" v-model="form.requests_per_month" type="number" min="1" inputmode="numeric" class="field-input"></template></Field>
                     </div>
-                    <p v-for="line in usage(s)" :key="line" class="muted">{{ line }}</p>
-                    <p v-if="s.expires_at" class="muted">{{ t('c_personal.aks_ends_on', { day: day(s.expires_at) }) }}</p>
-                    <div v-if="logs[s.id]">
-                        <p class="muted">{{ t('c_personal.aks_log_note') }}</p>
-                        <p v-if="!logs[s.id].days.length" class="muted">{{ t('c_personal.aks_log_none') }}</p>
-                        <table v-else class="psa-table me-table">
+                    <div class="me-form-pair">
+                        <Field :label="t('c_me.ak_text_day')"><template #control="{ id }"><input :id="id" v-model="form.tokens_per_day" type="number" min="1" inputmode="numeric" class="field-input"></template></Field>
+                        <Field :label="t('c_me.ak_text_month')"><template #control="{ id }"><input :id="id" v-model="form.tokens_per_month" type="number" min="1" inputmode="numeric" class="field-input"></template></Field>
+                    </div>
+                </fieldset>
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.aks_days')"><template #control="{ id }"><input :id="id" v-model="form.days" type="number" min="1" max="3650" inputmode="numeric" class="field-input"></template></Field>
+                    <Field v-if="state.two_factor_on" :label="t('c_personal.cred_code')"><template #control="{ id }"><input :id="id" v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" class="field-input"></template></Field>
+                </div>
+                <div><Btn variant="primary" type="submit" :disabled="busy || !form.credential_id">{{ t('c_personal.aks_share_button') }}</Btn></div>
+            </form>
+        </section>
+
+        <section v-if="roles.length" class="frame-card" aria-labelledby="aks-issued">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="bar-chart" size="sm" /></span><h2 id="aks-issued">{{ t('c_personal.aks_issued_title') }}</h2></div>
+            <EmptyState v-if="!state.issued.length" icon="key" :title="t('c_personal.aks_issued_none')" :body="t('c_me.ak_issued_none_body')" />
+            <ul v-else class="frame-list">
+                <li v-for="s in state.issued" :key="s.id" class="frame-row ak-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ s.label }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.aks_to', { name: s.receiver }) }} · {{ s.issuer }} · {{ s.model }}</span>
+                        <span v-for="line in usage(s)" :key="line" class="frame-row-s">{{ line }}</span>
+                        <span v-if="s.expires_at" class="frame-row-s">{{ t('c_personal.aks_ends_on', { day: day(s.expires_at) }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="chipClass(s.state)"><Icon :name="chipIcon(s.state)" size="sm" />{{ t(`c_personal.aks_state_${s.state}`) }}</span>
+                        <Btn variant="secondary" size="sm" :aria-expanded="!!logs[s.id]" @click="toggleLog(s)">{{ logs[s.id] ? t('c_personal.aks_log_hide') : t('c_personal.aks_log_show') }}</Btn>
+                        <Btn v-if="s.state === 'live'" variant="ghost" size="sm" :disabled="busy" @click="end(s)">{{ t('c_personal.aks_end') }}</Btn>
+                    </span>
+                    <div v-if="logs[s.id]" class="ak-log">
+                        <p class="frame-row-s">{{ t('c_personal.aks_log_note') }}</p>
+                        <p v-if="!logs[s.id].days.length" class="frame-row-s">{{ t('c_personal.aks_log_none') }}</p>
+                        <table v-else class="me-table">
                             <thead><tr><th scope="col">{{ t('c_personal.aks_log_day') }}</th><th scope="col">{{ t('c_personal.aks_log_requests') }}</th><th scope="col">{{ t('c_me.aks_text_pieces') }}</th><th scope="col">{{ t('c_personal.aks_log_stopped') }}</th></tr></thead>
                             <tbody>
                                 <tr v-for="d in logs[s.id].days" :key="d.day"><td :data-label="t('c_personal.aks_log_day')">{{ d.day }}</td><td :data-label="t('c_personal.aks_log_requests')">{{ d.requests }}</td><td :data-label="t('c_me.aks_text_pieces')">{{ d.tokens }}</td><td :data-label="t('c_personal.aks_log_stopped')">{{ d.stopped }}</td></tr>
@@ -229,49 +255,61 @@ const notTold = s => s.to_node && nodeKeys.value.told && nodeKeys.value.told[s.i
         </section>
 
         <!-- Lane subkeys (W-0530): share a key with a linked node, and keys other nodes share with this node. -->
-        <section v-if="roles.length && nodeKeys.ready" class="app-setting-card" aria-labelledby="sbk-share">
-            <h2 id="sbk-share">{{ t('c_personal.sbk_share_title') }}</h2>
+        <section v-if="roles.length && nodeKeys.ready" class="frame-card" aria-labelledby="sbk-share">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 id="sbk-share">{{ t('c_personal.sbk_share_title') }}</h2></div>
             <p>{{ t('c_personal.sbk_share_body') }}</p>
-            <p v-if="!nodeKeys.links.length" class="muted">{{ t('c_personal.sbk_links_none') }} <a href="/settings/sharing">{{ t('c_personal.sbk_sharing_link') }}</a></p>
-            <template v-else>
+            <EmptyState v-if="!nodeKeys.links.length" icon="globe" :title="t('c_personal.sbk_links_none')">
+                <a href="/settings/sharing" class="btn btn--ghost btn--sm">{{ t('c_personal.sbk_sharing_link') }}</a>
+            </EmptyState>
+            <div v-else class="me-form">
                 <Field :label="t('c_personal.sbk_node')"><template #control="{ id }">
                     <select :id="id" v-model="nodeForm.link_id" class="select">
                         <option value="" disabled>{{ t('c_personal.sbk_node_choose') }}</option>
                         <option v-for="l in nodeKeys.links" :key="l.id" :value="l.id">{{ l.node }}</option>
                     </select>
                 </template></Field>
-                <p class="muted">{{ t('c_personal.sbk_form_note') }}</p>
-                <Btn variant="primary" :disabled="busy || !form.credential_id || !nodeForm.link_id || !form.label || !form.endpoint || !form.model" @click="shareWithNode">{{ t('c_personal.sbk_share_button') }}</Btn>
-            </template>
-            <ul v-if="state.issued.some(notTold)" class="settings-list">
-                <li v-for="s in state.issued.filter(notTold)" :key="`told-${s.id}`" class="cluster" style="justify-content: space-between">
-                    <span><strong>{{ s.label }}</strong> <span class="muted">· {{ t('c_personal.aks_to', { name: s.receiver }) }} · {{ t('c_personal.sbk_not_told') }}</span></span>
-                    <Btn variant="secondary" :disabled="busy" @click="tellAgain(s)">{{ t('c_personal.sbk_tell_again') }}</Btn>
+                <p class="frame-row-s">{{ t('c_personal.sbk_form_note') }}</p>
+                <div><Btn variant="primary" :disabled="busy || !form.credential_id || !nodeForm.link_id || !form.label || !form.endpoint || !form.model" @click="shareWithNode">{{ t('c_personal.sbk_share_button') }}</Btn></div>
+            </div>
+            <ul v-if="state.issued.some(notTold)" class="frame-list">
+                <li v-for="s in state.issued.filter(notTold)" :key="`told-${s.id}`" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ s.label }}</span><span class="frame-row-s">{{ t('c_personal.aks_to', { name: s.receiver }) }}</span></span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.sbk_not_told') }}</span>
+                        <Btn variant="secondary" size="sm" :disabled="busy" @click="tellAgain(s)">{{ t('c_personal.sbk_tell_again') }}</Btn>
+                    </span>
                 </li>
             </ul>
         </section>
 
-        <section v-if="nodeKeys.ready && nodeKeys.received.length" class="app-setting-card" aria-labelledby="sbk-received">
-            <h2 id="sbk-received">{{ t('c_personal.sbk_received_title') }}</h2>
+        <section v-if="nodeKeys.ready && nodeKeys.received.length" class="frame-card" aria-labelledby="sbk-received">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 id="sbk-received">{{ t('c_personal.sbk_received_title') }}</h2></div>
             <p>{{ t('c_personal.sbk_received_body') }}</p>
-            <ul class="settings-list">
-                <li v-for="p in nodeKeys.received" :key="p.id">
-                    <div class="cluster" style="justify-content: space-between">
-                        <span>
-                            <strong>{{ p.label }}</strong> <span class="muted">· {{ t('c_personal.sbk_from_node', { name: p.issuer, node: p.node }) }} · {{ p.model }}</span>
-                            <span class="settings-pill">{{ nodeKeyState(p) }}</span>
-                        </span>
-                        <span v-if="nodeKeys.operator" class="cluster">
-                            <Btn v-if="p.state === 'offered'" variant="primary" :disabled="busy" @click="useNodeKey(p)">{{ t('c_personal.sbk_use') }}</Btn>
-                            <Btn v-if="p.state === 'offered'" variant="ghost" :disabled="busy" @click="stopNodeKey(p)">{{ t('c_personal.sbk_decline') }}</Btn>
-                            <Btn v-if="p.state === 'live'" variant="ghost" :disabled="busy" @click="stopNodeKey(p)">{{ t('c_personal.aks_stop_using') }}</Btn>
-                        </span>
-                    </div>
-                    <p v-for="line in usage(p)" :key="line" class="muted">{{ line }}</p>
-                    <p v-if="p.expires_at" class="muted">{{ t('c_personal.aks_ends_on', { day: day(p.expires_at) }) }}</p>
+            <ul class="frame-list">
+                <li v-for="p in nodeKeys.received" :key="p.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ p.label }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.sbk_from_node', { name: p.issuer, node: p.node }) }} · {{ p.model }}</span>
+                        <span v-for="line in usage(p)" :key="line" class="frame-row-s">{{ line }}</span>
+                        <span v-if="p.expires_at" class="frame-row-s">{{ t('c_personal.aks_ends_on', { day: day(p.expires_at) }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="chipClass(p.state)"><Icon :name="chipIcon(p.state)" size="sm" />{{ nodeKeyState(p) }}</span>
+                        <template v-if="nodeKeys.operator">
+                            <Btn v-if="p.state === 'offered'" variant="primary" size="sm" :disabled="busy" @click="useNodeKey(p)">{{ t('c_personal.sbk_use') }}</Btn>
+                            <Btn v-if="p.state === 'offered'" variant="ghost" size="sm" :disabled="busy" @click="stopNodeKey(p)">{{ t('c_personal.sbk_decline') }}</Btn>
+                            <Btn v-if="p.state === 'live'" variant="ghost" size="sm" :disabled="busy" @click="stopNodeKey(p)">{{ t('c_personal.aks_stop_using') }}</Btn>
+                        </template>
+                    </span>
                 </li>
             </ul>
-            <p class="muted">{{ t('c_personal.sbk_counts_note') }}</p>
+            <p class="frame-row-s">{{ t('c_personal.sbk_counts_note') }}</p>
         </section>
     </MePage>
 </template>
+
+<style scoped>
+/* A shared key's use log opens under its row, the full width of the row. */
+.ak-row { flex-wrap: wrap; }
+.ak-log { flex-basis: 100%; display: grid; gap: var(--space-2); }
+</style>

@@ -18,6 +18,10 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import SecretInput from '@/Components/Wizard/SecretInput.vue';
+import CopyValue from '@/Components/Wizard/CopyValue.vue';
+import '../../../css/cga/box-space.css';
 
 const props = defineProps({
     providers: Array, groups: Object, secrets: Array,
@@ -58,13 +62,13 @@ const answers = reactive({});
 const actionForms = reactive({});
 const another = reactive({});
 
-/* The state of one card in a word: connected, needs a sign-in, saved, or not set up. */
+/* The state of one card in a word and a mark: connected, needs a sign-in, saved, or not set up. Never a colour alone. */
 function state(p) {
-    if (!p.saved) return { word: t('c_personal.svc_state_none'), cls: '' };
-    if (p.saved.last_status && p.saved.last_status !== 'ok') return { word: t('c_personal.svc_state_problem'), cls: 'settings-pill--warn' };
-    if (p.oauth && !p.saved.account_connected) return { word: t('c_personal.svc_state_sign_in'), cls: 'settings-pill--warn' };
-    if (p.oauth || p.saved.last_status === 'ok') return { word: t('c_personal.svc_state_connected'), cls: 'settings-pill--ok' };
-    return { word: t('c_personal.svc_saved'), cls: 'settings-pill--ok' };
+    if (!p.saved) return { word: t('c_personal.svc_state_none'), cls: 'frame-chip--muted', icon: 'minus' };
+    if (p.saved.last_status && p.saved.last_status !== 'ok') return { word: t('c_personal.svc_state_problem'), cls: 'frame-chip--warn', icon: 'alert-triangle' };
+    if (p.oauth && !p.saved.account_connected) return { word: t('c_personal.svc_state_sign_in'), cls: 'frame-chip--warn', icon: 'user' };
+    if (p.oauth || p.saved.last_status === 'ok') return { word: t('c_personal.svc_state_connected'), cls: 'frame-chip--ok', icon: 'check' };
+    return { word: t('c_personal.svc_saved'), cls: 'frame-chip--ok', icon: 'check' };
 }
 const shown = computed(() => {
     const q = find.value.trim().toLowerCase();
@@ -162,7 +166,6 @@ const act = (p, a) => run(p.key, async () => {
     answers[p.key] = { name: a.name, ok: r.ok, status: r.status, text: typeof r.answer === 'string' ? r.answer : JSON.stringify(r.answer, null, 2) };
 });
 const params = (p, a) => actionForms[`${p.key}:${a.id}`] || (actionForms[`${p.key}:${a.id}`] = {});
-const copy = text => run('', async () => { await navigator.clipboard.writeText(text); notice.value = t('c_personal.copied'); });
 /* Lane many-accounts (W-0606): a further account of the same service. The person gives its name. The node picks
    a free key and copies the service settings of the open account, so the person only signs in with the other account. */
 const accountsOf = p => props.providers.filter(x => x.id === p.id && x.saved);
@@ -178,103 +181,110 @@ function addAnother(p) {
     });
 }
 </script>
-
 <template>
-    <MePage settings :title="inStep ? t(`c_setupconnect.part_${part}_t`) : t('c_personal.set_nav_services')">
+    <MePage :title="inStep ? t(`c_setupconnect.part_${part}_t`) : t('c_personal.set_nav_services')">
         <template #intro>{{ inStep ? t(`c_setupconnect.part_${part}_b`) : t('c_personal.svc_intro') }}</template>
+        <template v-if="!inStep" #actions>
+            <Link class="btn btn--ghost btn--sm" href="/connections/payments"><Icon name="briefcase" size="sm" />{{ t('c_personal.pay_link') }}</Link>
+            <Link class="btn btn--ghost btn--sm" href="/broadcasts/send"><Icon name="play" size="sm" />{{ t('c_personal.pbr_link') }}</Link>
+            <Link class="btn btn--ghost btn--sm" href="/settings"><Icon name="sliders" size="sm" />{{ t('c_me.all_settings') }}</Link>
+        </template>
+        <template #tabs>
+            <Field :label="t('c_personal.svc_find')">
+                <template #control="{ id }"><input :id="id" class="field-input" v-model="find" type="search" maxlength="60" :placeholder="t('c_personal.svc_find_hint')"></template>
+            </Field>
+        </template>
+
         <template v-if="inStep">
-            <p v-if="rehearsal" class="muted" role="note">{{ t('c_setupconnect.rehearsal_note') }}</p>
-            <p v-if="tiles.length" class="muted">{{ t('c_setupconnect.tiles_order') }}</p>
+            <p v-if="rehearsal" class="frame-chip frame-chip--info svc-note" role="note"><Icon name="info" size="sm" />{{ t('c_setupconnect.rehearsal_note') }}</p>
+            <p v-if="tiles.length" class="frame-row-s">{{ t('c_setupconnect.tiles_order') }}</p>
             <!-- Page 1: the cards that need no outside account. Install and notifications need a secure address. -->
-            <div v-if="part === 'no_account'" class="settings-tiles">
-                <article v-for="c in extra.cards || []" :key="c.id" class="settings-tile" :aria-labelledby="`cnx-${c.id}`" :aria-disabled="c.secure && !secure ? 'true' : null">
-                    <h3 :id="`cnx-${c.id}`">{{ t(`c_setupconnect.card_${c.id}_t`) }}</h3>
+            <div v-if="part === 'no_account'" class="frame-grid">
+                <section v-for="c in extra.cards || []" :key="c.id" class="frame-card" :aria-labelledby="`cnx-${c.id}`" :aria-disabled="c.secure && !secure ? 'true' : null">
+                    <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="box" size="sm" /></span><h2 :id="`cnx-${c.id}`">{{ t(`c_setupconnect.card_${c.id}_t`) }}</h2></div>
                     <p>{{ t(`c_setupconnect.card_${c.id}_b`) }}</p>
                     <template v-if="c.secure && !secure">
-                        <p class="muted">{{ t('c_setupconnect.needs_secure') }}</p>
-                        <p><a class="btn btn--secondary" :href="extra.reach_href">{{ t('c_setupconnect.needs_secure_link') }}</a></p>
+                        <p class="frame-chip frame-chip--warn svc-note"><Icon name="lock" size="sm" />{{ t('c_setupconnect.needs_secure') }}</p>
+                        <div class="frame-card-foot"><a class="btn btn--secondary" :href="extra.reach_href">{{ t('c_setupconnect.needs_secure_link') }}</a></div>
                     </template>
                     <template v-else-if="c.id === 'install'">
-                        <p v-if="appInstalled" class="muted">{{ t('c_setupconnect.card_install_done') }}</p>
-                        <Btn v-else-if="installAvailable" variant="primary" @click="installApp">{{ t('c_setupconnect.card_install_go') }}</Btn>
-                        <p v-else class="muted">{{ t('c_setupconnect.card_install_wait') }}</p>
+                        <p v-if="appInstalled" class="frame-chip frame-chip--ok svc-note"><Icon name="check" size="sm" />{{ t('c_setupconnect.card_install_done') }}</p>
+                        <div v-else-if="installAvailable" class="frame-card-foot"><Btn variant="primary" @click="installApp">{{ t('c_setupconnect.card_install_go') }}</Btn></div>
+                        <p v-else class="frame-row-s">{{ t('c_setupconnect.card_install_wait') }}</p>
                     </template>
-                    <p v-else-if="c.href"><a class="btn btn--secondary" :href="c.href">{{ t('c_setupconnect.card_open') }}</a></p>
-                </article>
+                    <div v-else-if="c.href" class="frame-card-foot"><a class="btn btn--secondary" :href="c.href">{{ t('c_setupconnect.card_open') }}</a></div>
+                </section>
             </div>
-            <p v-if="part === 'token' && extra.assistant_shared" class="settings-notice">{{ t('c_setupconnect.assistant_shared') }}</p>
-            <p v-if="part === 'provider_app' && !extra.reach_saved" class="settings-notice">{{ t('c_setupconnect.reach_first') }} <a :href="extra.reach_href">{{ t('c_setupconnect.needs_secure_link') }}</a></p>
+            <p v-if="part === 'token' && extra.assistant_shared" class="frame-chip frame-chip--info svc-note"><Icon name="info" size="sm" />{{ t('c_setupconnect.assistant_shared') }}</p>
+            <p v-if="part === 'provider_app' && !extra.reach_saved" class="frame-row-s">{{ t('c_setupconnect.reach_first') }} <a :href="extra.reach_href">{{ t('c_setupconnect.needs_secure_link') }}</a></p>
             <!-- S7.2: an opt-in look at the home network, and a device added by its address. -->
-            <section v-if="part === 'devices' && extra.discovery" class="app-setting-card" aria-labelledby="cnx-scan">
+            <section v-if="part === 'devices' && extra.discovery" class="frame-card" aria-labelledby="cnx-scan">
                 <template v-if="extra.discovery.scan_url">
-                    <h2 id="cnx-scan">{{ t('c_setupconnect.scan_ask') }}</h2>
-                    <p class="muted">{{ t('c_setupconnect.scan_note') }}</p>
-                    <Btn variant="primary" :disabled="busy === 'scan'" @click="scan">{{ t('c_setupconnect.scan_yes') }}</Btn>
-                    <p v-if="scanning" role="status">{{ t('c_setupconnect.scan_running') }}</p>
+                    <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="search" size="sm" /></span><h2 id="cnx-scan">{{ t('c_setupconnect.scan_ask') }}</h2></div>
+                    <p class="frame-row-s">{{ t('c_setupconnect.scan_note') }}</p>
+                    <div class="frame-card-foot"><Btn variant="primary" :disabled="busy === 'scan'" @click="scan">{{ t('c_setupconnect.scan_yes') }}</Btn></div>
+                    <p v-if="scanning" role="status" class="frame-row-s">{{ t('c_setupconnect.scan_running') }}</p>
                 </template>
-                <h2 v-else id="cnx-scan">{{ t('c_setupconnect.manual_t') }}</h2>
+                <div v-else class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="cnx-scan">{{ t('c_setupconnect.manual_t') }}</h2></div>
                 <template v-if="found">
                     <p role="status">{{ found.length ? t('c_setupconnect.scan_found', { n: found.length }) : t('c_setupconnect.scan_none') }}</p>
-                    <ul>
-                        <li v-for="d in found" :key="d.kind + d.address" class="cluster">
-                            <span><strong>{{ d.service }}</strong> {{ d.name || '' }} <span class="muted">{{ d.address }}{{ d.port ? ':' + d.port : '' }}</span></span>
-                            <Btn variant="secondary" @click="useFound(d)">{{ t('c_setupconnect.scan_connect') }}</Btn>
+                    <ul v-if="found.length" class="frame-list">
+                        <li v-for="d in found" :key="d.kind + d.address" class="frame-row">
+                            <span class="frame-row-main">
+                                <span class="frame-row-t">{{ d.service }}<template v-if="d.name"> · {{ d.name }}</template></span>
+                                <span class="frame-row-s">{{ d.address }}{{ d.port ? ':' + d.port : '' }}</span>
+                            </span>
+                            <span class="frame-row-end"><Btn variant="secondary" size="sm" @click="useFound(d)">{{ t('c_setupconnect.scan_connect') }}</Btn></span>
                         </li>
                     </ul>
                 </template>
                 <h3 v-if="extra.discovery.scan_url">{{ t('c_setupconnect.manual_t') }}</h3>
-                <form class="cluster" @submit.prevent="addByAddress">
-                    <Field :label="t('c_setupconnect.manual_kind')">
-                        <template #control="{ id }"><select :id="id" v-model="manual.kind" class="select">
-                                <option v-for="k in extra.discovery.kinds" :key="k" :value="k">{{ t(`c_setupconnect.kind_${k}`) }}</option>
-                            </select></template>
-                    </Field>
-                    <Field :label="t('c_setupconnect.manual_address')" :hint="t('c_setupconnect.manual_address_hint')">
-                        <template #control="{ id, describedBy }"><input :id="id" v-model="manual.address" :aria-describedby="describedBy" class="field-input" maxlength="260" required autocomplete="off" autocapitalize="off" spellcheck="false"></template>
-                    </Field>
-                    <Btn type="submit" variant="secondary" :disabled="busy === 'manual'">{{ t('c_setupconnect.manual_go') }}</Btn>
+                <form class="me-form" @submit.prevent="addByAddress">
+                    <div class="me-form-pair">
+                        <Field :label="t('c_setupconnect.manual_kind')">
+                            <template #control="{ id }"><select :id="id" v-model="manual.kind" class="select">
+                                    <option v-for="k in extra.discovery.kinds" :key="k" :value="k">{{ t(`c_setupconnect.kind_${k}`) }}</option>
+                                </select></template>
+                        </Field>
+                        <Field :label="t('c_setupconnect.manual_address')" :hint="t('c_setupconnect.manual_address_hint')">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="manual.address" :aria-describedby="describedBy" class="field-input" maxlength="260" required autocomplete="off" autocapitalize="off" spellcheck="false"></template>
+                        </Field>
+                    </div>
+                    <div><Btn type="submit" variant="secondary" :disabled="busy === 'manual'">{{ t('c_setupconnect.manual_go') }}</Btn></div>
                 </form>
-                <p class="muted">{{ t('c_setupconnect.owner_device_note') }}</p>
+                <p class="frame-row-s">{{ t('c_setupconnect.owner_device_note') }}</p>
             </section>
         </template>
-        <template v-else>
-        <p><Link class="btn btn--secondary" href="/broadcasts/send">{{ t('c_personal.pbr_link') }}</Link> <span class="muted">{{ t('c_personal.pbr_link_note') }}</span></p>
-        <!-- Lane pay-connections (W-0750): the Payments section of the connections area. -->
-        <p><Link class="btn btn--secondary" href="/connections/payments">{{ t('c_personal.pay_link') }}</Link> <span class="muted">{{ t('c_personal.pay_link_note') }}</span></p>
-        </template>
-
-        <Field :label="t('c_personal.svc_find')">
-            <template #control="{ id }"><input :id="id" class="field-input" v-model="find" type="search" maxlength="60" :placeholder="t('c_personal.svc_find_hint')"></template>
-        </Field>
 
         <!-- Open: the steps, in order, in plain words. -->
-        <section v-for="p in opened" :key="p.key" ref="openCard" class="app-setting-card settings-tile--open" :aria-labelledby="`svc-${p.key}`">
-            <div class="cluster" style="justify-content: space-between">
-                <h3 :id="`svc-${p.key}`">{{ p.name }}<span v-if="p.label" class="muted"> · {{ p.label }}</span> <span class="settings-pill" :class="state(p).cls">{{ state(p).word }}</span></h3>
-                <Btn variant="ghost" @click="toggle(p)">{{ t('c_personal.svc_close') }}</Btn>
+        <section v-for="p in opened" :key="p.key" ref="openCard" class="frame-card svc-open" :aria-labelledby="`svc-${p.key}`">
+            <div class="frame-card-head">
+                <span class="frame-mk sp-me" aria-hidden="true">{{ p.name.charAt(0) }}</span>
+                <h2 :id="`svc-${p.key}`">{{ p.name }}<span v-if="p.label" class="frame-row-s"> · {{ p.label }}</span></h2>
+                <span class="frame-chip" :class="state(p).cls"><Icon :name="state(p).icon" size="sm" />{{ state(p).word }}</span>
+                <Btn variant="ghost" size="sm" @click="toggle(p)"><Icon name="x" size="sm" />{{ t('c_personal.svc_close') }}</Btn>
             </div>
             <p>{{ p.does }}</p>
-            <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-            <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-            <p v-if="p.saved?.last_status && p.saved.last_status !== 'ok'" class="settings-notice settings-notice--error">{{ p.saved.last_message }}</p>
-            <p v-if="RECIPES[p.id] && !rehearsal"><a class="btn btn--secondary" :href="`/connections/services/${p.key}/setup`">{{ t('c_personal.srp_start') }}</a></p>
+            <p v-if="notice" role="status" class="frame-chip frame-chip--ok svc-note"><Icon name="check" size="sm" />{{ notice }}</p>
+            <p v-if="error" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
+            <p v-if="p.saved?.last_status && p.saved.last_status !== 'ok'" class="frame-chip frame-chip--warn svc-note"><Icon name="alert-triangle" size="sm" />{{ p.saved.last_message || t('c_personal.svc_state_problem') }}</p>
+            <div v-if="RECIPES[p.id] && !rehearsal" class="frame-card-foot"><a class="btn btn--primary" :href="`/connections/services/${p.key}/setup`"><Icon name="list-checks" size="sm" />{{ t('c_personal.srp_start') }}</a></div>
 
-            <ol class="settings-steps">
+            <ol class="svc-steps">
                 <li v-if="p.oauth">
-                    <h4>{{ t('c_personal.svc_step_app', { name: p.name }) }}</h4>
+                    <h3>{{ t('c_personal.svc_step_app', { name: p.name }) }}</h3>
                     <p>{{ t('c_personal.svc_step_app_body') }}</p>
-                    <p v-if="p.docs"><a class="btn btn--secondary" :href="p.docs" target="_blank" rel="noopener noreferrer">{{ t('c_personal.svc_open_docs', { name: p.name }) }}</a></p>
-                    <p>{{ t('c_personal.svc_oauth_redirect') }}</p>
-                    <div class="settings-copy"><code>{{ p.redirect_uri }}</code><Btn variant="secondary" @click="copy(p.redirect_uri)">{{ t('c_personal.copy') }}</Btn></div>
+                    <div v-if="p.docs" class="frame-card-foot"><a class="btn btn--secondary" :href="p.docs" target="_blank" rel="noopener noreferrer"><Icon name="external-link" size="sm" />{{ t('c_personal.svc_open_docs', { name: p.name }) }}</a></div>
+                    <CopyValue :label="t('c_me.svc_redirect')" :value="p.redirect_uri" />
                 </li>
                 <li v-else-if="p.secret && p.docs">
-                    <h4>{{ t('c_personal.svc_step_key', { name: p.name }) }}</h4>
+                    <h3>{{ t('c_personal.svc_step_key', { name: p.name }) }}</h3>
                     <p>{{ t('c_personal.svc_step_key_body') }}</p>
-                    <p><a class="btn btn--secondary" :href="p.docs" target="_blank" rel="noopener noreferrer">{{ t('c_personal.svc_open_docs', { name: p.name }) }}</a></p>
+                    <div class="frame-card-foot"><a class="btn btn--secondary" :href="p.docs" target="_blank" rel="noopener noreferrer"><Icon name="external-link" size="sm" />{{ t('c_personal.svc_open_docs', { name: p.name }) }}</a></div>
                 </li>
                 <li>
-                    <h4>{{ t('c_personal.svc_step_enter') }}</h4>
-                    <form @submit.prevent="save(p)">
+                    <h3>{{ t('c_personal.svc_step_enter') }}</h3>
+                    <form class="me-form" @submit.prevent="save(p)">
                         <!-- Lane many-accounts: the name the person gives this account. The lists of mail, events and contacts show it. -->
                         <Field :label="t('c_personal.mac_name')" :hint="t('c_personal.mac_name_hint')">
                             <template #control="{ id, describedBy }"><input :id="id" :aria-describedby="describedBy" class="field-input" v-model="form(p).label" :name="`${p.key}-account-name`" maxlength="60" autocomplete="off"></template>
@@ -283,11 +293,9 @@ function addAnother(p) {
                             <template #control="{ id }"><input :id="id" class="field-input" v-model="form(p).config[f.key]" :name="`${p.key}-${f.key}`" :required="f.required" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></template>
                         </Field>
                         <template v-if="p.secret">
-                            <Field :label="p.secret">
-                                <template #control="{ id }"><input :id="id" v-model="form(p).secret_value" type="text" class="field-input settings-secret" maxlength="8000" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" :name="`key-${p.key}`" :required="!p.secret_optional && !form(p).secret_id" :placeholder="form(p).secret_id ? t('c_personal.svc_secret_kept') : t('c_personal.svc_secret_paste')"></template>
-                            </Field>
-                            <p class="muted">{{ t('c_personal.svc_secret_note') }}</p>
-                            <details v-if="secrets.length">
+                            <SecretInput v-model="form(p).secret_value" :label="p.secret" :name="`key-${p.key}`" :hint="t('c_personal.svc_secret_note')"
+                                         :placeholder="form(p).secret_id ? t('c_personal.svc_secret_kept') : t('c_personal.svc_secret_paste')" />
+                            <details v-if="secrets.length" class="svc-more">
                                 <summary>{{ t('c_personal.svc_secret_pick') }}</summary>
                                 <Field :label="t('c_personal.svc_pick_secret')">
                                     <template #control="{ id }"><select :id="id" class="select" v-model="form(p).secret_id">
@@ -297,35 +305,37 @@ function addAnother(p) {
                                 </Field>
                             </details>
                         </template>
-                        <p v-if="p.stream?.how" class="muted">{{ p.stream.how }}</p>
-                        <Btn type="submit" variant="primary" :disabled="busy === p.key">{{ t('c_personal.svc_save') }}</Btn>
+                        <p v-if="p.stream?.how" class="frame-row-s">{{ p.stream.how }}</p>
+                        <div><Btn type="submit" variant="primary" :disabled="busy === p.key || (p.secret && !p.secret_optional && !form(p).secret_id && !form(p).secret_value)">{{ t('c_personal.svc_save') }}</Btn></div>
                     </form>
                 </li>
                 <li v-if="p.oauth">
-                    <h4>{{ t('c_personal.svc_step_sign_in', { name: p.name }) }}</h4>
-                    <p v-if="!p.saved" class="muted">{{ t('c_personal.svc_oauth_save_first') }}</p>
-                    <p v-else-if="rehearsal" class="muted">{{ t('c_setupconnect.rehearsal_note') }}</p>
+                    <h3>{{ t('c_personal.svc_step_sign_in', { name: p.name }) }}</h3>
+                    <p v-if="!p.saved" class="frame-row-s">{{ t('c_personal.svc_oauth_save_first') }}</p>
+                    <p v-else-if="rehearsal" class="frame-row-s">{{ t('c_setupconnect.rehearsal_note') }}</p>
                     <template v-else>
                         <p>{{ p.saved.account_connected ? t('c_personal.svc_oauth_connected') : t('c_personal.svc_step_sign_in_body', { name: p.name }) }}</p>
-                        <a class="btn" :class="p.saved.account_connected ? 'btn--secondary' : 'btn--primary'" :href="`/connections/services/${p.key}/oauth/start`">{{ p.saved.account_connected ? t('c_personal.svc_oauth_again') : t('c_personal.svc_sign_in_to', { name: p.name }) }}</a>
+                        <div class="frame-card-foot"><a class="btn" :class="p.saved.account_connected ? 'btn--secondary' : 'btn--primary'" :href="`/connections/services/${p.key}/oauth/start`">{{ p.saved.account_connected ? t('c_personal.svc_oauth_again') : t('c_personal.svc_sign_in_to', { name: p.name }) }}</a></div>
                     </template>
                 </li>
                 <li v-if="!p.reach">
-                    <h4>{{ t('c_personal.svc_step_check') }}</h4>
-                    <p v-if="!p.saved" class="muted">{{ t('c_personal.svc_check_later') }}</p>
+                    <h3>{{ t('c_personal.svc_step_check') }}</h3>
+                    <p v-if="!p.saved" class="frame-row-s">{{ t('c_personal.svc_check_later') }}</p>
                     <template v-else>
-                        <div class="app-setting-actions">
-                            <Btn variant="secondary" :disabled="busy === p.key" @click="test(p)">{{ t('c_personal.svc_test') }}</Btn>
-                            <Btn v-if="['microsoft', 'google'].includes(p.id) && p.saved.account_connected" variant="secondary" :disabled="busy === p.key" @click="sync(p)">{{ t('c_personal.svc_oauth_sync') }}</Btn>
+                        <div class="frame-card-foot">
+                            <Btn variant="secondary" :disabled="busy === p.key" @click="test(p)"><Icon name="check" size="sm" />{{ t('c_personal.svc_test') }}</Btn>
+                            <Btn v-if="['microsoft', 'google'].includes(p.id) && p.saved.account_connected" variant="secondary" :disabled="busy === p.key" @click="sync(p)"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.svc_oauth_sync') }}</Btn>
                         </div>
-                        <details v-if="p.actions?.length">
+                        <details v-if="p.actions?.length" class="svc-more">
                             <summary>{{ t('c_personal.svc_actions') }}</summary>
-                            <form v-for="a in p.actions" :key="a.id" @submit.prevent="act(p, a)">
+                            <form v-for="a in p.actions" :key="a.id" class="me-form svc-action" @submit.prevent="act(p, a)">
                                 <Field v-for="pa in a.params" :key="pa.key" :label="pa.label">
                                     <template #control="{ id }"><input :id="id" class="field-input" v-model="params(p, a)[pa.key]" :required="pa.required" maxlength="4000"></template>
                                 </Field>
-                                <Btn type="submit" variant="secondary" :disabled="busy === p.key">{{ a.name }}</Btn>
-                                <span v-if="a.method !== 'GET'" class="muted">{{ t('c_personal.svc_action_writes') }}</span>
+                                <div class="frame-card-foot">
+                                    <Btn type="submit" variant="secondary" :disabled="busy === p.key">{{ a.name }}</Btn>
+                                    <span v-if="a.method !== 'GET'" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.svc_action_writes') }}</span>
+                                </div>
                             </form>
                             <div v-if="answers[p.key]" role="status">
                                 <p><strong>{{ answers[p.key].name }}</strong>
@@ -339,81 +349,110 @@ function addAnother(p) {
 
             <template v-if="p.saved">
                 <!-- Lane many-accounts (W-0606): the person's accounts of this service by name, with add and remove. -->
-                <h4>{{ t('c_personal.mac_accounts_title', { name: p.name }) }}</h4>
-                <ul class="mac-accounts">
-                    <li v-for="a in accountsOf(p)" :key="a.key" class="cluster">
-                        <span><strong>{{ a.label || a.name }}</strong> <span class="settings-pill" :class="state(a).cls">{{ state(a).word }}</span></span>
-                        <span v-if="a.key === p.key" class="muted">{{ t('c_personal.mac_this_one') }}</span>
-                        <Btn v-else variant="secondary" @click="toggle(a)">{{ t('c_personal.svc_manage') }}</Btn>
+                <h3>{{ t('c_personal.mac_accounts_title', { name: p.name }) }}</h3>
+                <ul class="frame-list">
+                    <li v-for="a in accountsOf(p)" :key="a.key" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ a.label || a.name }}</span></span>
+                        <span class="frame-row-end">
+                            <span class="frame-chip" :class="state(a).cls"><Icon :name="state(a).icon" size="sm" />{{ state(a).word }}</span>
+                            <span v-if="a.key === p.key" class="frame-chip frame-chip--info"><Icon name="check" size="sm" />{{ t('c_me.svc_open_now') }}</span>
+                            <Btn v-else variant="secondary" size="sm" @click="toggle(a)">{{ t('c_personal.svc_manage') }}</Btn>
+                        </span>
                     </li>
                 </ul>
-                <form class="cluster" @submit.prevent="addAnother(p)">
+                <form class="me-form" @submit.prevent="addAnother(p)">
                     <Field :label="t('c_personal.mac_add_name')" :hint="t('c_personal.mac_add_note')">
                         <template #control="{ id, describedBy }"><input :id="id" :aria-describedby="describedBy" class="field-input" v-model="another[p.id]" maxlength="60" required></template>
                     </Field>
-                    <Btn type="submit" variant="secondary" :disabled="busy === p.key">{{ t('c_personal.mac_add_go') }}</Btn>
+                    <div><Btn type="submit" variant="secondary" :disabled="busy === p.key"><Icon name="plus" size="sm" />{{ t('c_personal.mac_add_go') }}</Btn></div>
                 </form>
                 <template v-if="copies(p)">
-                    <p class="muted">{{ t('c_personal.mac_remove_what') }}</p>
+                    <p class="frame-row-s">{{ t('c_personal.mac_remove_what') }}</p>
                     <CheckboxField v-model="keepItems[p.key]">{{ t('c_personal.mac_keep') }}</CheckboxField>
                 </template>
-                <p><Btn variant="danger" :disabled="busy === p.key" @click="remove(p)">{{ copies(p) ? t('c_personal.mac_remove') : t('c_personal.svc_remove') }}</Btn></p>
+                <div class="frame-card-foot"><Btn variant="danger" :disabled="busy === p.key" @click="remove(p)">{{ copies(p) ? t('c_personal.mac_remove') : t('c_personal.svc_remove') }}</Btn></div>
             </template>
         </section>
 
-        <template v-for="s in sections" :key="s.id">
-            <h2 class="settings-group-title">{{ s.name }}</h2>
-            <div class="settings-tiles">
-                <template v-for="p in s.items" :key="p.key">
-                    <!-- Closed: a tile with the name, what it does, its state and one button. -->
-                    <article class="settings-tile" :aria-labelledby="`svc-${p.key}`">
-                        <span class="settings-mark" :class="{ 'settings-mark--ok': p.saved }" aria-hidden="true">{{ p.name.charAt(0) }}</span>
-                        <h3 :id="`svc-${p.key}`">{{ p.name }}<span v-if="p.label" class="muted"> · {{ p.label }}</span></h3>
-                        <p>{{ p.does }}</p>
-                        <p><span class="settings-pill" :class="state(p).cls">{{ state(p).word }}</span></p>
-                        <p v-if="p.saved" class="muted">{{ ownerText(p) }}</p>
-                        <p v-if="part === 'token' && extra.assistant_shared && ['model', 'local_model'].includes(p.id)" class="muted">{{ t('c_setupconnect.assistant_shared') }}</p>
-                        <Btn :variant="p.saved ? 'secondary' : 'primary'" @click="toggle(p)">{{ p.saved ? t('c_personal.svc_manage') : t('c_personal.svc_connect') }}</Btn>
-                    </article>
-
-                </template>
-            </div>
-        </template>
-        <!-- Setup flow: the cards that match no chosen help tile, folded under More. -->
-        <details v-if="moreItems.length">
-            <summary>{{ t('c_setupconnect.more') }}</summary>
-            <p class="muted">{{ t('c_setupconnect.more_note') }}</p>
-            <div class="settings-tiles">
-                <article v-for="p in moreItems" :key="p.key" class="settings-tile" :aria-labelledby="`svc-more-${p.key}`">
-                    <h3 :id="`svc-more-${p.key}`">{{ p.name }}<span v-if="p.label" class="muted"> · {{ p.label }}</span></h3>
-                    <p>{{ p.does }}</p>
-                    <p><span class="settings-pill" :class="state(p).cls">{{ state(p).word }}</span></p>
-                    <p v-if="p.saved" class="muted">{{ ownerText(p) }}</p>
-                    <Btn :variant="p.saved ? 'secondary' : 'primary'" @click="toggle(p)">{{ p.saved ? t('c_personal.svc_manage') : t('c_personal.svc_connect') }}</Btn>
-                </article>
-            </div>
-        </details>
-        <p v-if="!sections.length && !moreItems.length" class="muted">{{ t('c_personal.svc_find_none') }}</p>
-        <!-- Lane setup-recipes (W-0561): the guided setups of the services of the node itself. -->
-        <template v-if="nodeCards.length">
-            <h2 class="settings-group-title">{{ inStep ? t('c_setupconnect.node_cards_t') : t('c_personal.srp_node_list_t') }}</h2>
-            <p class="muted">{{ t('c_personal.srp_node_list_b') }}</p>
-            <ul class="srp-node-list">
-                <li v-for="rid in nodeCards" :key="rid"><a :href="`/connections/setup/${rid}`">{{ t(`c_personal.srp_${rid}_name`) }}</a></li>
+        <!-- Closed: one row per service with its name, what it does, its state and one button. -->
+        <section v-for="s in sections" :key="s.id" class="frame-card" :aria-labelledby="`svc-group-${s.id}`">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon :name="s.id === 'mine' ? 'check' : 'box'" size="sm" /></span><h2 :id="`svc-group-${s.id}`">{{ s.name }}</h2></div>
+            <ul class="frame-list">
+                <li v-for="p in s.items" :key="p.key" class="frame-row">
+                    <span class="frame-row-main">
+                        <span :id="`svc-${p.key}`" class="frame-row-t">{{ p.name }}<template v-if="p.label"> · {{ p.label }}</template></span>
+                        <span class="frame-row-s">{{ p.does }}</span>
+                        <span v-if="p.saved" class="frame-row-s">{{ ownerText(p) }}</span>
+                        <span v-if="part === 'token' && extra.assistant_shared && ['model', 'local_model'].includes(p.id)" class="frame-row-s">{{ t('c_setupconnect.assistant_shared') }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="state(p).cls"><Icon :name="state(p).icon" size="sm" />{{ state(p).word }}</span>
+                        <Btn :variant="p.saved ? 'secondary' : 'primary'" size="sm" :aria-describedby="`svc-${p.key}`" @click="toggle(p)">{{ p.saved ? t('c_personal.svc_manage') : t('c_personal.svc_connect') }}</Btn>
+                    </span>
+                </li>
             </ul>
-        </template>
+        </section>
+        <!-- Setup flow: the cards that match no chosen help tile, folded under More. -->
+        <details v-if="moreItems.length" class="frame-card svc-more">
+            <summary>{{ t('c_setupconnect.more') }}</summary>
+            <p class="frame-row-s">{{ t('c_setupconnect.more_note') }}</p>
+            <ul class="frame-list">
+                <li v-for="p in moreItems" :key="p.key" class="frame-row">
+                    <span class="frame-row-main">
+                        <span :id="`svc-more-${p.key}`" class="frame-row-t">{{ p.name }}<template v-if="p.label"> · {{ p.label }}</template></span>
+                        <span class="frame-row-s">{{ p.does }}</span>
+                        <span v-if="p.saved" class="frame-row-s">{{ ownerText(p) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="state(p).cls"><Icon :name="state(p).icon" size="sm" />{{ state(p).word }}</span>
+                        <Btn :variant="p.saved ? 'secondary' : 'primary'" size="sm" :aria-describedby="`svc-more-${p.key}`" @click="toggle(p)">{{ p.saved ? t('c_personal.svc_manage') : t('c_personal.svc_connect') }}</Btn>
+                    </span>
+                </li>
+            </ul>
+        </details>
+        <EmptyState v-if="!sections.length && !moreItems.length && !opened.length" icon="search" :title="t('c_personal.svc_find_none')" :body="t('c_me.svc_find_none_body')">
+            <Btn v-if="find" variant="ghost" size="sm" @click="find = ''">{{ t('c_me.svc_find_clear') }}</Btn>
+        </EmptyState>
+        <!-- Lane setup-recipes (W-0561): the guided setups of the services of the node itself. -->
+        <section v-if="nodeCards.length" class="frame-card" aria-labelledby="svc-node">
+            <div class="frame-card-head"><span class="frame-mk sp-box" aria-hidden="true"><Icon name="box" size="sm" /></span><h2 id="svc-node">{{ inStep ? t('c_setupconnect.node_cards_t') : t('c_personal.srp_node_list_t') }}</h2></div>
+            <p class="frame-row-s">{{ t('c_personal.srp_node_list_b') }}</p>
+            <ul class="frame-list">
+                <li v-for="rid in nodeCards" :key="rid"><a class="frame-row" :href="`/connections/setup/${rid}`">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ t(`c_personal.srp_${rid}_name`) }}</span></span>
+                    <span class="frame-row-end"><Icon name="chevron-right" size="sm" /></span>
+                </a></li>
+            </ul>
+        </section>
         <!-- Setup flow: the step goes on. The cards save on their own forms. -->
-        <div v-if="inStep && setup" class="app-setting-actions">
-            <a v-if="setup.back_url" class="btn btn--secondary" :href="setup.back_url">{{ t('c_setupconnect.back') }}</a>
-            <Btn variant="primary" :disabled="stepBusy" @click="finishStep">{{ t('c_setupconnect.continue') }}</Btn>
+        <div v-if="inStep && setup" class="frame-card-foot">
+            <a v-if="setup.back_url" class="btn btn--secondary" :href="setup.back_url"><Icon name="arrow-left" size="sm" />{{ t('c_setupconnect.back') }}</a>
+            <Btn variant="primary" :disabled="stepBusy" @click="finishStep">{{ t('c_setupconnect.continue') }}<Icon name="arrow-right" size="sm" /></Btn>
             <p v-if="stepError" role="alert" class="field-error">{{ stepError }}</p>
         </div>
     </MePage>
 </template>
 
-.svc-answer { max-block-size: 20rem; overflow: auto; }
 <style scoped>
-/* Lane many-accounts: the list of a person's accounts of one service. */
-.mac-accounts { list-style: none; padding: 0; }
-.mac-accounts li { margin-block: 0.5rem; justify-content: space-between; overflow-wrap: anywhere; }
+/* A row wraps on a narrow screen, so its actions go under the text. */
+.frame-row { flex-wrap: wrap; }
+.svc-note { white-space: normal; justify-self: start; }
+.svc-open { border-color: var(--gov-primary); }
+.svc-open .frame-card-head { flex-wrap: wrap; }
+.svc-open .frame-mk { font-weight: 700; }
+/* The numbered steps of an open service. */
+.svc-steps { counter-reset: step; list-style: none; padding: 0; margin: var(--space-3) 0; display: grid; gap: var(--space-3); }
+.svc-steps > li { counter-increment: step; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-3); align-items: start;
+  padding: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface-2, var(--gov-surface)); }
+.svc-steps > li::before { content: counter(step); inline-size: 2rem; block-size: 2rem; border-radius: var(--radius-full); display: grid; place-items: center;
+  font-weight: 700; border: 2px solid var(--gov-fg-muted); color: var(--gov-fg); }
+.svc-steps > li > * { grid-column: 2; min-inline-size: 0; }
+.svc-steps h3 { margin: 0; font-size: var(--text-base); }
+.svc-more > summary { cursor: pointer; font-weight: 600; min-block-size: var(--frame-target); display: flex; align-items: center; }
+.svc-action { margin-block: var(--space-3); }
+.svc-answer { max-block-size: 20rem; overflow: auto; }
+@media (max-width: 40rem) {
+  .svc-steps > li { grid-template-columns: minmax(0, 1fr); }
+  .svc-steps > li > * { grid-column: 1; }
+}
 </style>

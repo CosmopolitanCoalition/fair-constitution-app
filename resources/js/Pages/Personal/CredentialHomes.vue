@@ -15,6 +15,9 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+import RadioGroup from '@/Components/Ui/RadioGroup.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 
 const props = defineProps({ state: Object, twoFactorOn: Boolean });
 const { t } = useI18n();
@@ -61,75 +64,95 @@ const toggle = key => {
     const list = form.value.connections;
     form.value.connections = list.includes(key) ? list.filter(k => k !== key) : [...list, key];
 };
-const statusText = h => t(`c_personal.crh_status_${h.status}`);
+// Lane R1b: the state of a home as a chip, an icon and a word.
+const CHIPS = { active: ['frame-chip--ok', 'check'], removing: ['frame-chip--info', 'clock'], removed: ['frame-chip--muted', 'x'], refused: ['frame-chip--warn', 'alert-triangle'] };
+const chip = h => CHIPS[h.status] || CHIPS.removed;
+const statusText = h => (CHIPS[h.status] ? t(`c_me.crh_chip_${h.status}`) : t('c_me.crh_chip_removed'));
+const whatOptions = computed(() => [{ value: 'all', label: t('c_personal.crh_all') }, { value: 'connections', label: t('c_personal.crh_some') }]);
 </script>
 
 <template>
     <MePage settings :title="t('c_personal.crh_title')">
         <template #intro>{{ t('c_personal.crh_intro') }}</template>
 
-        <p v-if="error" role="alert" class="app-error">{{ error }}</p>
-        <p v-if="notice" role="status">{{ notice }}</p>
-        <p v-if="warning" role="alert" class="app-setting-card"><strong>{{ warning }}</strong> {{ t('c_personal.crh_change_secret') }}</p>
-        <p v-if="!state.ready" class="muted">{{ t('c_personal.crh_not_ready') }}</p>
+        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
+        <p v-if="warning" role="alert" class="settings-notice settings-notice--error"><Icon name="alert-triangle" size="sm" /> <strong>{{ warning }}</strong> {{ t('c_personal.crh_change_secret') }}</p>
+        <p v-if="!state.ready" class="settings-notice"><Icon name="info" size="sm" /> {{ t('c_personal.crh_not_ready') }}</p>
 
-        <section class="app-setting-card" aria-labelledby="crh-homes-title">
-            <h2 id="crh-homes-title">{{ t('c_personal.crh_homes_title') }}</h2>
+        <section class="frame-card" aria-labelledby="crh-homes-title">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="home" size="sm" /></span><h2 id="crh-homes-title">{{ t('c_personal.crh_homes_title') }}</h2></div>
             <p>{{ t('c_personal.crh_homes_body') }}</p>
-            <p v-if="!(state.homes || []).length" class="muted">{{ t('c_personal.crh_no_homes') }}</p>
-            <ul>
-                <li v-for="h in state.homes || []" :key="h.id">
-                    <strong>{{ h.node }}</strong> {{ statusText(h) }}
-                    <span v-if="h.status === 'active'" class="muted"> · {{ t('c_personal.crh_holds', { n: h.held }) }}</span>
-                    <span v-if="h.selection === 'connections'" class="muted"> · {{ t('c_personal.crh_only_some', { list: h.connections.join(', ') }) }}</span>
-                    <span v-if="h.waiting && h.status === 'active'" class="muted"> · {{ t('c_personal.crh_waiting') }}</span>
-                    <p v-if="h.problem" class="muted">{{ h.problem }}</p>
-                    <p v-if="h.may_remain" role="alert"><strong>{{ t('c_personal.crh_may_remain', { node: h.node }) }}</strong> {{ t('c_personal.crh_change_secret') }}</p>
-                    <Btn v-if="h.status !== 'removed'" variant="secondary" :disabled="busy" @click="remove(h)">{{ t('c_personal.crh_remove') }}</Btn>
+            <EmptyState v-if="!(state.homes || []).length" icon="home" :title="t('c_personal.crh_no_homes')">
+                <a href="#crh-add-title" class="btn btn--ghost btn--sm">{{ t('c_personal.crh_add_title') }}</a>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="h in state.homes" :key="h.id" class="frame-row crh-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ h.node }}</span>
+                        <span v-if="h.status === 'active'" class="frame-row-s">{{ t('c_personal.crh_holds', { n: h.held }) }}</span>
+                        <span v-if="h.selection === 'connections'" class="frame-row-s">{{ t('c_me.crh_only_some', { list: h.connections.join(', ') }) }}</span>
+                        <span v-if="h.problem" class="frame-row-s">{{ h.problem }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="chip(h)[0]"><Icon :name="chip(h)[1]" size="sm" />{{ statusText(h) }}</span>
+                        <span v-if="h.waiting && h.status === 'active'" class="frame-chip frame-chip--info"><Icon name="clock" size="sm" />{{ t('c_me.crh_waiting') }}</span>
+                        <Btn v-if="h.status !== 'removed'" variant="ghost" size="sm" :disabled="busy" @click="remove(h)">{{ t('c_personal.crh_remove') }}</Btn>
+                    </span>
+                    <p v-if="h.may_remain" role="alert" class="crh-warn"><Icon name="alert-triangle" size="sm" /> <strong>{{ t('c_personal.crh_may_remain', { node: h.node }) }}</strong> {{ t('c_personal.crh_change_secret') }}</p>
                 </li>
             </ul>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="crh-add-title">
-            <h2 id="crh-add-title">{{ t('c_personal.crh_add_title') }}</h2>
+        <section class="frame-card" aria-labelledby="crh-add-title">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="crh-add-title">{{ t('c_personal.crh_add_title') }}</h2></div>
             <p>{{ t('c_personal.crh_add_body') }}</p>
-            <p v-if="!(state.choices || []).length" class="muted">{{ t('c_personal.crh_no_choices') }} <a href="/node/sharing">{{ t('c_personal.crh_sharing_link') }}</a></p>
-            <form v-else @submit.prevent="add">
+            <EmptyState v-if="!(state.choices || []).length" icon="globe" :title="t('c_me.crh_no_choices_title')" :body="t('c_personal.crh_no_choices')">
+                <a href="/node/sharing" class="btn btn--ghost btn--sm">{{ t('c_personal.crh_sharing_link') }}</a>
+            </EmptyState>
+            <form v-else class="me-form" @submit.prevent="add">
                 <Field :label="t('c_personal.crh_node')"><template #control="{ id }">
-                    <select :id="id" v-model="form.link_id" required class="field-input">
+                    <select :id="id" v-model="form.link_id" required class="select">
                         <option value="" disabled>{{ t('c_personal.crh_pick_node') }}</option>
                         <option v-for="c in state.choices" :key="c.link_id" :value="c.link_id">{{ c.node }}</option>
                     </select>
                 </template></Field>
-                <fieldset>
+                <fieldset class="me-form">
                     <legend>{{ t('c_personal.crh_what') }}</legend>
-                    <label><input v-model="form.selection" type="radio" value="all"> {{ t('c_personal.crh_all') }}</label>
-                    <label><input v-model="form.selection" type="radio" value="connections"> {{ t('c_personal.crh_some') }}</label>
-                    <div v-if="form.selection === 'connections'">
-                        <p v-if="!(state.connections || []).length" class="muted">{{ t('c_personal.crh_no_connections') }}</p>
+                    <RadioGroup v-model="form.selection" :options="whatOptions" :label="t('c_personal.crh_what')" />
+                    <div v-if="form.selection === 'connections'" class="me-form">
+                        <p v-if="!(state.connections || []).length" class="frame-row-s">{{ t('c_personal.crh_no_connections') }}</p>
                         <CheckboxField v-for="c in state.connections || []" :key="c.key" :model-value="form.connections.includes(c.key)" @update:model-value="toggle(c.key)">{{ c.name }}</CheckboxField>
                     </div>
                 </fieldset>
-                <p v-if="chosen" role="note"><strong>{{ t('c_personal.crh_confirm', { node: chosen.node }) }}</strong></p>
-                <Field :label="t('c_personal.crh_password')"><template #control="{ id }"><input :id="id" v-model="form.password" type="password" autocomplete="current-password" required class="field-input"></template></Field>
-                <Field v-if="twoFactorOn" :label="t('c_personal.crh_code')"><template #control="{ id }"><input :id="id" v-model="form.code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" class="field-input"></template></Field>
-                <Btn type="submit" :disabled="busy || !form.link_id || !form.password">{{ t('c_personal.crh_add_button') }}</Btn>
+                <p v-if="chosen" role="note" class="settings-notice"><Icon name="info" size="sm" /> {{ t('c_personal.crh_confirm', { node: chosen.node }) }}</p>
+                <div class="me-form-pair">
+                    <Field :label="t('c_personal.crh_password')"><template #control="{ id }"><input :id="id" v-model="form.password" type="password" autocomplete="current-password" required class="field-input"></template></Field>
+                    <Field v-if="twoFactorOn" :label="t('c_personal.crh_code')"><template #control="{ id }"><input :id="id" v-model="form.code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" class="field-input"></template></Field>
+                </div>
+                <div><Btn type="submit" variant="primary" :disabled="busy || !form.link_id || !form.password">{{ t('c_personal.crh_add_button') }}</Btn></div>
             </form>
         </section>
 
-        <section v-if="(state.credentials || []).length" class="app-setting-card" aria-labelledby="crh-renew-title">
-            <h2 id="crh-renew-title">{{ t('c_personal.crh_renew_title') }}</h2>
+        <section v-if="(state.credentials || []).length" class="frame-card" aria-labelledby="crh-renew-title">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="refresh-cw" size="sm" /></span><h2 id="crh-renew-title">{{ t('c_personal.crh_renew_title') }}</h2></div>
             <p>{{ t('c_personal.crh_renew_body') }}</p>
-            <ul>
-                <li v-for="c in state.credentials" :key="c.id">
-                    <Field :label="c.name"><template #control="{ id }">
-                        <select :id="id" :value="c.renewed_by || ''" :disabled="busy" class="field-input" @change="setRenewer(c.id, $event.target.value)">
+            <ul class="frame-list">
+                <li v-for="c in state.credentials" :key="c.id" class="frame-row">
+                    <span class="frame-row-main"><span :id="`crh-renew-${c.id}`" class="frame-row-t">{{ c.name }}</span></span>
+                    <span class="frame-row-end">
+                        <select :value="c.renewed_by || ''" :disabled="busy" class="select" :aria-labelledby="`crh-renew-${c.id}`" @change="setRenewer(c.id, $event.target.value)">
                             <option value="">{{ t('c_personal.crh_this_node') }}</option>
                             <option v-for="r in state.renewers || []" :key="r.server_id" :value="r.server_id">{{ r.node }}</option>
                         </select>
-                    </template></Field>
+                    </span>
                 </li>
             </ul>
         </section>
     </MePage>
 </template>
+
+<style scoped>
+.crh-row { flex-wrap: wrap; }
+.crh-warn { flex-basis: 100%; margin: 0; }
+</style>

@@ -9,6 +9,8 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { achievementTitle } from '@/lib/achievementTitle';
@@ -49,25 +51,36 @@ async function setShown(row, value) {
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
-        <section class="app-setting-card" aria-labelledby="mls-eco-earned">
-            <h3 id="mls-eco-earned">{{ t('c_personal.mls_eco_earned') }}</h3>
-            <p v-if="!state.earned.length" class="muted">{{ t('c_personal.mls_eco_none') }}</p>
-            <ul v-else class="settings-list">
-                <li v-for="row in state.earned" :key="row.award_key">
-                    <strong>{{ title(row.title_key) }}</strong>
-                    <span class="muted"> {{ t('c_personal.mls_eco_earned_on', { date: when(row.earned_at) }) }}</span>
-                    <CheckboxField v-model="row.shown" :disabled="busy" @update:model-value="v => setShown(row, v)">{{ t('c_personal.mls_eco_show') }}</CheckboxField>
-                    <p class="muted">{{ row.shown ? t('c_personal.mls_eco_shown_note') : t('c_personal.mls_eco_private_note') }}</p>
+        <section class="frame-card" aria-labelledby="mls-eco-earned">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="award" size="sm" /></span><h2 id="mls-eco-earned">{{ t('c_personal.mls_eco_earned') }}</h2></div>
+            <EmptyState v-if="!state.earned.length" icon="award" :title="t('c_personal.mls_eco_none')" :body="t('c_me.eca_none_body')">
+                <a class="btn btn--ghost btn--sm" href="/economy/market"><Icon name="briefcase" size="sm" />{{ t('c_me.eca_open_market') }}</a>
+            </EmptyState>
+            <ul v-else class="frame-list">
+                <li v-for="row in state.earned" :key="row.award_key" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ title(row.title_key) }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.mls_eco_earned_on', { date: when(row.earned_at) }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span v-if="row.shown" class="frame-chip frame-chip--info"><Icon name="user" size="sm" />{{ t('c_personal.mls_eco_shown_note') }}</span>
+                        <span v-else class="frame-chip frame-chip--muted"><Icon name="lock" size="sm" />{{ t('c_personal.mls_eco_private_note') }}</span>
+                        <CheckboxField v-model="row.shown" :disabled="busy" @update:model-value="v => setShown(row, v)">{{ t('c_personal.mls_eco_show') }}</CheckboxField>
+                    </span>
                 </li>
             </ul>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="mls-eco-all">
-            <h3 id="mls-eco-all">{{ t('c_personal.mls_eco_all') }}</h3>
-            <ul class="settings-list">
-                <li v-for="c in state.catalog" :key="c.key">
-                    {{ title(c.title_key) }}
-                    <span v-if="!earnedKeys.has(c.key)" class="muted"> {{ t('c_personal.mls_eco_not_yet') }}</span>
+        <section class="frame-card" aria-labelledby="mls-eco-all">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="list-checks" size="sm" /></span><h2 id="mls-eco-all">{{ t('c_personal.mls_eco_all') }}</h2></div>
+            <EmptyState v-if="!state.catalog.length" icon="list-checks" :title="t('c_me.eca_catalog_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="c in state.catalog" :key="c.key" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ title(c.title_key) }}</span></span>
+                    <span class="frame-row-end">
+                        <span v-if="earnedKeys.has(c.key)" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_me.eca_earned') }}</span>
+                        <span v-else class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_personal.mls_eco_not_yet') }}</span>
+                    </span>
                 </li>
             </ul>
         </section>

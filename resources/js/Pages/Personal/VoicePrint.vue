@@ -5,11 +5,16 @@
  * A person may teach the room speaker their voice. The print is sealed in their own space and never
  * leaves this node. They delete it here at any time. A voice alone never opens private items, a
  * locked area, a payment or a vote: the shared display still asks for a PIN or a passkey.
+ *
+ * Lane R1b: the page in the Me pattern. One card for the print (state as a chip with a word, the
+ * actions at the card foot), one card for the rules as a list of rows.
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
@@ -36,37 +41,51 @@ function remove() {
 }
 const refresh = () => call('GET', '/settings/voice-print/data', '');
 const when = v => { try { return localeFmt.dateTime ? localeFmt.dateTime(v) : new Date(v).toLocaleString(); } catch { return v; } };
+const RULES = [
+    ['lock', 'pas_print_rule_sealed'], ['box', 'pas_print_rule_node'], ['users', 'pas_print_rule_ask'],
+    ['shield', 'pas_print_rule_never'], ['x', 'pas_print_rule_delete'],
+];
 </script>
 
 <template>
     <MePage settings :title="t('c_personal.pas_print_title')">
         <template #intro>{{ t('c_personal.pas_print_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <template #actions>
+            <Btn variant="ghost" size="sm" :disabled="busy" @click="refresh"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.pas_print_refresh') }}</Btn>
+        </template>
 
-        <section class="app-setting-card" aria-labelledby="pas-print-now">
-            <h3 id="pas-print-now">{{ t('c_personal.pas_print_now') }}</h3>
-            <p v-if="state.print.enrolled">{{ t('c_personal.pas_print_have', { n: state.print.samples }) }}
-                <span v-if="state.print.updated_at" class="muted">{{ t('c_personal.pas_print_when', { when: when(state.print.updated_at) }) }}</span></p>
-            <p v-else>{{ t('c_personal.pas_print_none') }}</p>
-            <div class="cluster">
-                <Btn variant="primary" :disabled="busy || !state.can_enrol" @click="start">{{ state.print.enrolled ? t('c_personal.pas_print_again') : t('c_personal.pas_print_start') }}</Btn>
-                <Btn v-if="state.print.enrolled || state.waiting" variant="danger" :disabled="busy" @click="remove">{{ t('c_personal.pas_print_delete') }}</Btn>
-                <Btn variant="ghost" :disabled="busy" @click="refresh">{{ t('c_personal.pas_print_refresh') }}</Btn>
-            </div>
-            <p v-if="!state.can_enrol" class="muted">{{ t('c_personal.pas_print_own_device') }}</p>
-            <p v-if="state.waiting" role="status">{{ t('c_personal.pas_print_waiting') }}</p>
-        </section>
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</p>
+        <p v-if="error" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
 
-        <section class="app-setting-card" aria-labelledby="pas-print-rules">
-            <h3 id="pas-print-rules">{{ t('c_personal.pas_print_rules') }}</h3>
-            <ul class="settings-list">
-                <li>{{ t('c_personal.pas_print_rule_sealed') }}</li>
-                <li>{{ t('c_personal.pas_print_rule_node') }}</li>
-                <li>{{ t('c_personal.pas_print_rule_ask') }}</li>
-                <li>{{ t('c_personal.pas_print_rule_never') }}</li>
-                <li>{{ t('c_personal.pas_print_rule_delete') }}</li>
+        <FrameCard :title="t('c_personal.pas_print_now')" mark="mic" space="me">
+            <ul class="frame-list">
+                <li class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ state.print.enrolled ? t('c_personal.pas_print_have', { n: state.print.samples }) : t('c_personal.pas_print_none') }}</span>
+                        <span v-if="state.print.enrolled && state.print.updated_at" class="frame-row-s">{{ t('c_personal.pas_print_when', { when: when(state.print.updated_at) }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span v-if="state.waiting" class="frame-chip frame-chip--info"><Icon name="clock" size="sm" />{{ t('c_me.vp_waiting') }}</span>
+                        <span v-else-if="state.print.enrolled" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_me.vp_known') }}</span>
+                        <span v-else class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_me.vp_not_known') }}</span>
+                    </span>
+                </li>
             </ul>
-        </section>
+            <p v-if="state.waiting" role="status">{{ t('c_personal.pas_print_waiting') }}</p>
+            <p v-if="!state.can_enrol" class="frame-row-s">{{ t('c_personal.pas_print_own_device') }}</p>
+            <div class="frame-card-foot">
+                <Btn variant="primary" :disabled="busy || !state.can_enrol" @click="start"><Icon name="mic" size="sm" />{{ state.print.enrolled ? t('c_personal.pas_print_again') : t('c_personal.pas_print_start') }}</Btn>
+                <Btn v-if="state.print.enrolled || state.waiting" variant="danger" :disabled="busy" @click="remove">{{ t('c_personal.pas_print_delete') }}</Btn>
+            </div>
+        </FrameCard>
+
+        <FrameCard :title="t('c_personal.pas_print_rules')" mark="shield" space="me">
+            <ul class="frame-list">
+                <li v-for="[icon, key] in RULES" :key="key" class="frame-row">
+                    <span class="frame-mk sp-me" aria-hidden="true"><Icon :name="icon" size="sm" /></span>
+                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.' + key) }}</span></span>
+                </li>
+            </ul>
+        </FrameCard>
     </MePage>
 </template>
