@@ -85,7 +85,10 @@ where `kiosk/kiosk.sh` reads it in TV mode.
   only from the same listening session and the same voice key. Other words in that time run nothing.
   A high risk request is approved on the screen only.
 - The microphone closes after each answer. The screen shows the true state at every moment: listening,
-  waiting for yes or no with the seconds left, thinking, speaking, closed, no microphone, or not running.
+  waiting for yes or no with the seconds left, writing down your words (the microphone closed, the words are
+  not written down yet; on a helper box until the node returns them), thinking, speaking, closed, no
+  microphone, or not running. Each box keeps its own state, so a screen shows the loop of its own box.
+  Every change of state is sent to the screen in order; only word updates of one state are joined.
 - Failures: no microphone, speech to text down, speech output down, node not reachable, model down,
   tool refused, no permission and a refused key are each said and shown in one plain sentence that says
   what to do. The sentences are in `statecraft_voice/failures.py` and on the node in `VoiceFailures.php`.

@@ -52,29 +52,44 @@ class Approvals
         return $decided;
     }
 
-    /** What the room voice loop is doing. Held for two minutes in the cache, never stored. */
-    public function presence(string $uid): array
+    /**
+     * What the room voice loop is doing. Held for two minutes in the cache, never stored.
+     * Lane wi-voice-state-card: $screen is what the screen reads (Voice\VoiceBox::ofScreen). A screen
+     * bound to a box shows the loop of its own box. Null shows the newest loop of the person.
+     */
+    public function presence(string $uid, ?string $screen = null): array
     {
-        $p = Cache::get('jarvis:presence:'.$uid) ?? ['state' => 'idle', 'heard' => '', 'reply' => '', 'at' => 0];
+        $p = null;
+        foreach (Voice\VoiceBox::readKeys('jarvis:presence', $uid, $screen) as $key) {
+            if (is_array($p = Cache::get($key))) {
+                break;
+            }
+        }
+        $p = is_array($p) ? $p : ['state' => 'idle', 'heard' => '', 'reply' => '', 'at' => 0];
         $p['age'] = max(0, time() - (int) $p['at']);
 
         return $p;
     }
 
-    public function setPresence(string $uid, string $state, ?string $heard, ?string $reply): void
+    /** @param  array{box: ?string, bound: bool}|null  $box  the box of the loop (Voice\VoiceBox::ofKey); null writes the person's entry only */
+    public function setPresence(string $uid, string $state, ?string $heard, ?string $reply, ?array $box = null): void
     {
-        $old = Cache::get('jarvis:presence:'.$uid) ?? [];
+        $keys = Voice\VoiceBox::writeKeys('jarvis:presence', $uid, $box ?? ['box' => null, 'bound' => true]);
+        $old = Cache::get($keys[0]) ?? [];
         // W-0602: words that state a ballot choice are not held, even for the two minutes of this state.
         if ($heard !== null && TurnRedactor::isBallot($heard)) {
             $heard = TurnRedactor::BALLOT;
         }
         $fresh = $state === 'listening' && ($old['state'] ?? '') !== 'listening';
-        Cache::put('jarvis:presence:'.$uid, [
+        $entry = [
             'state' => $state,
             'heard' => $heard ?? ($fresh ? '' : ($old['heard'] ?? '')),
             'reply' => $reply ?? ($fresh ? '' : ($old['reply'] ?? '')),
             'at' => time(),
-        ], 120);
+        ];
+        foreach ($keys as $key) {
+            Cache::put($key, $entry, 120);
+        }
     }
 
     /**

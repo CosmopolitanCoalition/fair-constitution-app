@@ -18,6 +18,8 @@ class AppServiceProvider extends ServiceProvider
         // Lane atlas-boot (W-0718): one settings reader per request, so a saved map background is read back
         // by every holder of the reader in the same request cycle.
         $this->app->scoped(\App\Services\Atlas\AtlasSettings::class);
+        // Lane wi-voice-state-card: the record an assistant turn made, one holder per request.
+        $this->app->scoped(\App\Services\Assistant\TurnResult::class);
 
         // M-S media-scan seam (K3-I.4): the default provider is the fully-offline local hash list (the
         // privacy rail). An operator swaps in a cloud / IWF-NCMEC provider by re-binding this interface.

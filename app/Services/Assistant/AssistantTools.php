@@ -136,14 +136,18 @@ class AssistantTools
             DB::table('personal_calendars')->insert(['id' => $cal, 'user_id' => $userId, 'name' => 'Calendar', 'source' => 'native', 'created_at' => now(), 'updated_at' => now()]);
         }
         $title = mb_substr(trim((string) $args['title']), 0, 200);
+        $eventId = (string) Str::uuid();
         DB::table('personal_events')->insert([
-            'id' => (string) Str::uuid(), 'user_id' => $userId, 'calendar_id' => $cal, 'title' => $title,
+            'id' => $eventId, 'user_id' => $userId, 'calendar_id' => $cal, 'title' => $title,
             'starts_at' => $start->utc()->format('Y-m-d H:i:s'), 'ends_at' => $end->utc()->format('Y-m-d H:i:s'),
             'location' => trim((string) ($args['location'] ?? '')) !== '' ? mb_substr(trim((string) $args['location']), 0, 200) : null,
             'status' => 'confirmed', 'created_at' => now(), 'updated_at' => now(),
         ]);
 
-        return ['text' => 'Booked: '.$title.' on '.$start->format('D j M').' at '.$start->format('H:i').'.', 'data' => []];
+        // Lane wi-voice-state-card: the screen shows a card of the booked event, with Open and Undo.
+        app(TurnResult::class)->made('event', $eventId, $title.', '.$start->format('D j M H:i'), (string) (DB::table('personal_calendars')->where('id', $cal)->value('name') ?: 'Calendar'));
+
+        return ['text' => 'Booked: '.$title.' on '.$start->format('D j M').' at '.$start->format('H:i').'.', 'data' => ['event_id' => $eventId]];
     }
 
     /**
@@ -344,6 +348,8 @@ class AssistantTools
                 'priority' => 3, 'created_at' => now(), 'updated_at' => now(),
             ]);
             app(\App\Services\Personal\ChangeFeed::class)->record($userId, 'task', $id, 'added');
+            // Lane wi-voice-state-card: the screen shows a card of the new task, with Open and Undo.
+            app(TurnResult::class)->made('task', $id, Str::limit($title, 240, ''), 'Tasks');
 
             return ['text' => 'Added the task: '.Str::limit($title, 240, '').'.', 'data' => ['task_id' => $id]];
         }
@@ -371,6 +377,8 @@ class AssistantTools
             $id = (string) Str::uuid();
             DB::table('personal_notes')->insert(['id' => $id, 'user_id' => $userId, 'section' => $section, 'body' => Str::limit($body, 20000, ''), 'created_at' => now(), 'updated_at' => now()]);
             app(\App\Services\Personal\ChangeFeed::class)->record($userId, 'note', $id, 'added');
+            // Lane wi-voice-state-card: the screen shows a card of the new note, with Open and Undo.
+            app(TurnResult::class)->made('note', $id, Str::limit($body, 240), ['note' => 'Notes', 'backlog' => 'Backlog', 'idea' => 'Ideas', 'scratch' => 'Scratch pad', 'decision' => 'Decisions'][$section]);
 
             return ['text' => 'Saved to '.['note' => 'your notes', 'backlog' => 'the backlog', 'idea' => 'your ideas', 'scratch' => 'the scratch pad', 'decision' => 'your decisions'][$section].'.', 'data' => ['note_id' => $id]];
         }

@@ -327,6 +327,7 @@ def _voice_of(answer):
 class NoWords:
     """Stands in for the phrase writer of a full box. A satellite writes nothing down: the node does."""
     failed = 0
+    ended = False
 
     def add(self, pcm):
         pass

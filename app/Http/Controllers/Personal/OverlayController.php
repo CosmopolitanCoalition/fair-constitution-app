@@ -25,9 +25,14 @@ class OverlayController extends Controller
             $card = $q ? ['type' => 'question', 'id' => $q->id, 'title' => $q->question, 'options' => json_decode($q->options ?? 'null', true) ?: []] : null;
         }
 
-        return ['presence' => $approvals->presence($uid), 'card' => $card, 'pending' => $a->count(),
+        // Lane wi-voice-state-card: a screen bound to a box shows the voice loop of its own box. A browser that is not bound shows the newest loop.
+        $screen = \App\Services\Assistant\Voice\VoiceBox::ofScreen($r);
+
+        return ['presence' => $approvals->presence($uid, $screen), 'card' => $card, 'pending' => $a->count(),
             // Lane voice-loop (W-0551): the true state of the room voice loop and its microphone.
-            'voice' => rescue(fn () => app(\App\Services\Assistant\Voice\VoiceLoopState::class)->view($uid), null, false),
+            'voice' => rescue(fn () => app(\App\Services\Assistant\Voice\VoiceLoopState::class)->view($uid, $screen), null, false),
+            // Lane wi-voice-state-card: the record the last spoken turn made at this box, for the confirmation card.
+            'result' => rescue(fn () => app(\App\Services\Assistant\TurnResult::class)->forScreen($uid, $r), null, false),
             'act' => \App\Services\Assistant\VoiceCommands::screenAct($uid),
             // W-0591: the next act sent to this screen by name, or asked from this screen. It is given once.
             'screen_act' => rescue(fn () => app(\App\Services\Devices\ScreenActs::class)->next($r), null, false),
@@ -70,6 +75,7 @@ class OverlayController extends Controller
             }, null, false);
         }
 
-        return $this->state($r, $approvals) + ['ran' => $ran];
+        // Lane wi-voice-state-card: the record the approved tool made, for the confirmation card.
+        return $this->state($r, $approvals) + ['ran' => $ran, 'ran_result' => $ran !== null ? app(\App\Services\Assistant\TurnResult::class)->last() : null];
     }
 }

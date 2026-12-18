@@ -194,7 +194,7 @@ class VoiceRelay
      * No screen content, no picture, no file, no device id and no setting of this box goes with it.
      *
      * @param  list<array{role?: mixed, text?: mixed}>  $history
-     * @return array{text: string, mode: string, tool: ?string, denied: ?string, answered_by: ?string, answered_model: ?string}|null
+     * @return array{text: string, mode: string, tool: ?string, denied: ?string, answered_by: ?string, answered_model: ?string, result?: array<string, mixed>}|null
      */
     public function typed(User $by, string $message, array $history): ?array
     {
@@ -226,7 +226,7 @@ class VoiceRelay
             'denied' => ($answer['denied'] ?? null) === 'approval-pending' ? 'approval-on-main' : $str('denied', 64),
             'answered_by' => in_array($answer['answered_by'] ?? null, \App\Services\Assistant\AssistantService::ANSWERED_BY, true) ? (string) $answer['answered_by'] : null,
             'answered_model' => $str('answered_model', 120),
-        ];
+        ] + (($made = \App\Services\Assistant\TurnResult::clean($answer['result'] ?? null, true)) !== null ? ['result' => $made] : []);
     }
 
     /** One signed message to the main node under the person's own-box link. Null when it was not answered. */
@@ -331,7 +331,8 @@ class VoiceRelay
             return [503, ['state' => 'server_error']];
         }
         // An approval card stays on this node: the person decides it here. Its id is not sent back.
-        $out = array_intersect_key($reply, array_flip(['text', 'mode', 'tool', 'denied', 'answered_by', 'answered_model']));
+        // Lane wi-voice-state-card: the record the turn made goes back, so the asking box shows its card.
+        $out = array_intersect_key($reply, array_flip(['text', 'mode', 'tool', 'denied', 'answered_by', 'answered_model', 'result']));
 
         return [200, ['state' => 'ok'] + $out];
     }

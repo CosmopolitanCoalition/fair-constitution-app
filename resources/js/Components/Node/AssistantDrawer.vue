@@ -11,6 +11,11 @@ import BallotCards from '@/Components/Assistant/BallotCards.vue';
 import ConversationMeter from '@/Components/Assistant/ConversationMeter.vue'; // Lane convo-upkeep (W-0631)
 import { useVoiceConfirmSounds } from '@/composables/useVoiceConfirmSounds.js'; // Lane voice-sounds (W-0731)
 import { relayNote } from '@/lib/answeredBy'; // Lane typed-relay
+// Lane wi-voice-state-card: the word for what the assistant does now, and the card of a record it made.
+import AssistantStateBadge from '@/Components/Assistant/AssistantStateBadge.vue';
+import ResultCard from '@/Components/Assistant/ResultCard.vue';
+import { assistantState } from '@/lib/assistantResult';
+import { roomLoopState } from '@/composables/roomVoiceState';
 
 const { t } = useI18n();
 const page = usePage();
@@ -47,6 +52,7 @@ async function removeNow() {
 }
 const draft = ref('');
 const log = ref(null);
+const nowState = computed(() => assistantState({ loop: roomLoopState.value, micOn: listening.value, pending: thread.value.some(m => m.pending) }));
 const path = computed(() => (page.url || '').split('#')[0]);
 const title = computed(() => page.props.surface?.title || document.title || path.value);
 const suggestions = computed(() => suggestionsFor(path.value.split('?')[0]));
@@ -104,6 +110,7 @@ function onKey(e) { if (e.key === 'Escape') close(); }
             <h2>{{ t('c_node.drawer.title', 'Assistant') }}</h2>
             <Btn variant="ghost" size="sm" :aria-label="t('c_node.drawer.close', 'Close the assistant')" @click="close"><Icon name="x" size="sm" /></Btn>
         </header>
+        <AssistantStateBadge v-if="nowState" :state="nowState" class="drawer-state" />
         <p class="drawer-context muted">{{ t('c_node.drawer.here', 'You are on') }}: <strong>{{ title }}</strong></p>
         <p class="drawer-status" role="status">
             {{ t('c_node.drawer.status', 'Not connected yet. It will use only what you may use.') }}
@@ -130,6 +137,7 @@ function onKey(e) { if (e.key === 'Escape') close(); }
                     <p v-else class="muted" role="status">{{ t('c_personal.dra_' + m.decision) }}</p>
                     <p v-if="m.failed && !m.decision" class="field-error" role="alert">{{ t('c_personal.dra_failed') }}</p>
                 </section>
+                <ResultCard v-if="m.result && !m.pending" :result="m.result" class="drawer-result" @close="m.result = null" />
                 <p v-if="m.pictured" class="muted drawer-pictured">{{ t('c_personal.shr_sent') }}</p>
                 <p v-if="m.picture?.kept" class="muted drawer-pictured">{{ t('c_personal.shr_kept') }} <Link href="/workspace/screen-pictures">{{ t('c_personal.shr_kept_open') }}</Link></p>
                 <p v-else-if="m.picture?.keep_problem" class="field-error">{{ m.picture.keep_problem }}</p>
@@ -204,6 +212,8 @@ function onKey(e) { if (e.key === 'Escape') close(); }
 .assistant-drawer :deep(.btn), .assistant-drawer :deep(.checkbox) { min-block-size: var(--target-min); }
 .drawer-actions, .drawer-approval-row { flex-wrap: wrap; }
 .drawer-pictured { font-size: var(--text-sm); }
+.drawer-state { align-self: flex-start; }
+.drawer-result { margin-block-start: var(--space-2); }
 .drawer-suggest { display: flex; flex-wrap: wrap; gap: .35rem; }
 .drawer-form textarea { inline-size: 100%; resize: vertical; }
 .drawer-actions { display: flex; gap: .4rem; justify-content: flex-end; margin-block-start: .4rem; }

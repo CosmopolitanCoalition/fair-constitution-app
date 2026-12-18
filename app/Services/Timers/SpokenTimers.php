@@ -148,6 +148,8 @@ class SpokenTimers
         if (is_string($r)) {
             return $r;
         }
+        // Lane wi-voice-state-card: the screen shows a card of the new timer, with Open and Undo.
+        app(\App\Services\Assistant\TurnResult::class)->made('timer', (string) ($r['id'] ?? ''), ($name !== '' ? ucfirst($name).', ' : '').TimerWords::say($seconds), 'Timers');
 
         return ($name !== '' ? 'Timer '.$name.' set for ' : 'Timer set for ').TimerWords::say($seconds).'.'.($room ? ' It shows on the shared screen.' : '');
     }
@@ -160,6 +162,8 @@ class SpokenTimers
         }
         $local = $at->copy()->setTimezone($tz);
         $day = $local->isSameDay(now($tz)) ? 'today' : 'tomorrow';
+        // Lane wi-voice-state-card: the screen shows a card of the new alarm, with Open and Undo.
+        app(\App\Services\Assistant\TurnResult::class)->made('alarm', (string) ($r['id'] ?? ''), (trim($name) !== '' ? ucfirst(trim($name)).', ' : '').$local->format('g:i A').' '.$day, 'Alarms');
 
         return 'Alarm set for '.$local->format('g:i A').' '.$day.'.';
     }

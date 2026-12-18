@@ -110,6 +110,8 @@ class SpokenWatches
         }
         Cache::put('wch:last:'.$uid, (string) $w->id, 3600);
         $said = 'Watch set. '.$this->watches->describe($w, $tz);
+        // Lane wi-voice-state-card: the screen shows a card of the new watch, with Open and Undo.
+        app(\App\Services\Assistant\TurnResult::class)->made('watch', (string) $w->id, $this->watches->describe($w, $tz), 'Watches');
         $value = $found['source']['value'] ?? null;
         if (in_array($w->condition, ['above', 'below'], true) && is_numeric($value)) {
             $said .= ' It reads '.WatchWords::sayValue((float) $value * (float) $w->scale, $w->unit).' now.';

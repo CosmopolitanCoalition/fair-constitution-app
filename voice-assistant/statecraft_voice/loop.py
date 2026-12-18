@@ -397,6 +397,11 @@ def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", wi
         phrases.finish()
         return "", False, secs
     t_stop = time.time()
+    if not before and state in ("listening", "waiting"):
+        # Lane wi-voice-state-card: the microphone closed. Until the words are written down the screen says so,
+        # never "thinking". A phrase written down after this point shows under the same state.
+        phrases.ended = True
+        publish("transcribing", phrases.text())
     if seg is not None:
         phrases.add(bytes(buf[seg:]))
     text = clean(phrases.finish())
@@ -426,6 +431,7 @@ class Phrases:
         self.lang = str(cfg.get("language") or "en")
         self.live = int(cfg.get("live_port") or 0)   # 0 once the streaming engine failed in this request
         self.held = []                               # phrases that wait for the larger engine
+        self.ended = False                           # the microphone closed: the words still come in as "transcribing"
         self.th = threading.Thread(target=self._run, daemon=True)
         self.th.start()
 
@@ -473,7 +479,7 @@ class Phrases:
             self.words.append(text.strip())
             shown = (self.before.strip() + " " + HEYJ.sub("", self.text())).strip()
             if shown:
-                screen.show("dictating" if self.before else "listening", shown)
+                screen.show("dictating" if self.before else ("transcribing" if self.ended else "listening"), shown)
 
     def add(self, pcm):
         if len(pcm) >= RATE:   # at least half a second
@@ -708,7 +714,9 @@ def satellite_turn(heard, window, done):
         publish("idle")
         log("turn: nothing heard")
         return done
-    publish("thinking")
+    # Lane wi-voice-state-card: the node writes the words down. Until it returns them the screen says
+    # "Heard you. Writing down your words.", never "thinking".
+    publish("transcribing")
     t_rt = time.time()
     zone = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1]
     ans = satellite.ask(pcm, SESSION["id"], wakeless=bool(window), history=list(HISTORY), tz=zone)
@@ -717,6 +725,8 @@ def satellite_turn(heard, window, done):
     heard_text = ans.get("heard") or ""
     if heard_text:
         log("transcript: %s" % " ".join(heard_text.split()))
+        if not ans["ignored"] and not ans["fault"]:
+            publish("thinking", heard_text)
     if heard_text and not ans["ignored"] and not ans["fault"]:
         HISTORY.append({"role": "user", "text": heard_text})
         HISTORY.append({"role": "assistant", "text": ans["speech"]})

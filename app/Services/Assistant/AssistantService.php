@@ -62,8 +62,15 @@ class AssistantService
         // Lane brain-voices (W-0732): a spoken or typed switch of the brain of the conversation, the brief a
         // carry switch passes on, and the offer of another connection when the brain in use cannot answer.
         // BrainSwitch decides those. The turn itself is answered by answerTurn below.
+        // Lane wi-voice-state-card: the record this turn makes, for the confirmation card. Every brain runs its tools through runTool.
+        $made = app(TurnResult::class);
+        $made->reset();
         $reply = app(Brain\BrainSwitch::class)->around($userId, trim($message), $history, $chat,
             fn (array $h, array $c): array => $this->answerTurn($userId, $message, $h, $c));
+        // An answer a model wrote after a tool keeps the record the tool made. A relayed answer carries its own result.
+        if (! isset($reply['result']) && ($last = $made->last()) !== null) {
+            $reply['result'] = $last;
+        }
 
         // Lane wb-turn-model: every answer names what answered it. A switch line or an offer that BrainSwitch makes is the rules.
         return $reply + ['answered_by' => Brain\BrainRoster::RULES, 'answered_model' => null];
@@ -671,7 +678,7 @@ class AssistantService
      * $afterRead is true when outside text (a tool result, text on the screen, an earlier answer that used a tool)
      * was in the context when the brain asked for this call (lane sec-injection, W-0657).
      *
-     * @return array{text: string, mode: string, tool: ?string, denied: ?string, approval?: array<string, mixed>}
+     * @return array{text: string, mode: string, tool: ?string, denied: ?string, approval?: array<string, mixed>, result?: array{kind: string, id: string, title: string, list: ?string, link: string}}
      */
     private function runTool(string $userId, string $toolId, array $args, string $mode, bool $afterRead = false): array
     {
@@ -714,11 +721,15 @@ class AssistantService
 
             return ['text' => $ask['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => 'approval-pending', 'approval' => $ask['approval']];
         }
+        $made = app(TurnResult::class);
+        $before = $made->last();
         $r = $this->tools->run($d['permit'], $args);
         $this->audit($userId, $toolId);
         $this->screens->used($userId, $this->screen, $toolId);
+        // Lane wi-voice-state-card: a tool that made or changed a record passes it on: {kind, id, title, list, link}.
+        $result = $made->last() !== $before ? $made->last() : null;
 
-        return ['text' => $r['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
+        return ['text' => $r['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => null] + ($result !== null ? ['result' => $result] : []);
     }
 
     /**
@@ -809,6 +820,7 @@ class AssistantService
         if (! $d['allowed']) {
             $text = $d['text'];
         } else {
+            app(TurnResult::class)->reset();
             $text = $this->tools->run($d['permit'], json_decode((string) $a->tool_args, true) ?: [])['text'];
             $this->audit($userId, (string) $a->tool);
         }

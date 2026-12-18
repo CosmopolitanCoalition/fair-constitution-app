@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Services\Assistant\Approvals;
 use App\Services\Assistant\AssistantService;
 use App\Services\Assistant\Voice\ApprovalWindow;
+use App\Services\Assistant\TurnResult;
 use App\Services\Assistant\Voice\OwnSpeech;
+use App\Services\Assistant\Voice\VoiceBox;
 use App\Services\Assistant\Voice\VoiceFailures;
 use App\Services\Assistant\Voice\VoiceLoopState;
 use Illuminate\Http\JsonResponse;
@@ -28,13 +30,15 @@ class VoiceAssistantApiController extends Controller
         $d = $request->validate(['state' => 'required|in:'.implode(',', VoiceLoopState::STATES), 'heard' => 'nullable|string|max:4000', 'reply' => 'nullable|string|max:2000',
             'mic' => 'nullable|in:open,closed,none', 'fault' => 'nullable|in:'.implode(',', array_keys(VoiceFailures::SENTENCES)), 'window' => 'nullable|integer|min:0|max:60', 'beat' => 'nullable|boolean']);
         $uid = (string) $request->user()->id;
-        app(VoiceLoopState::class)->put($uid, $d['state'], $d['mic'] ?? null, $d['fault'] ?? null, isset($d['window']) ? (int) $d['window'] : null);
+        // Lane wi-voice-state-card: the state is kept for the box of this key, so two boxes of one owner do not overwrite each other.
+        $box = VoiceBox::ofKey($uid, (string) $request->attributes->get('api_key_id', ''));
+        app(VoiceLoopState::class)->put($uid, $d['state'], $d['mic'] ?? null, $d['fault'] ?? null, isset($d['window']) ? (int) $d['window'] : null, $box);
         // Lane brain-voices (W-0744): the display is running. The local model of its household is kept loaded while it runs.
         rescue(fn () => app(\App\Services\Assistant\Brain\BrainRoster::class)->seen($uid, (string) $request->attributes->get('api_key_id', '')), null, false);
         // The words panel knows the older states: waiting for a yes or no is listening, and a failure shows its sentence as the reply.
         // The loop repeats its state every 30 seconds. A repeat is not news: the words panel keeps its age and stays hidden.
         if (empty($d['beat'])) {
-            $approvals->setPresence($uid, ['waiting' => 'listening', 'error' => 'idle'][$d['state']] ?? $d['state'], $d['heard'] ?? null, $d['reply'] ?? null);
+            $approvals->setPresence($uid, ['waiting' => 'listening', 'error' => 'idle'][$d['state']] ?? $d['state'], $d['heard'] ?? null, $d['reply'] ?? null, $box);
         }
 
         return response()->json(['ok' => true]);
@@ -57,7 +61,30 @@ class VoiceAssistantApiController extends Controller
         return response()->json(['ok' => true], 201);
     }
 
+    /**
+     * One spoken turn. Lane wi-voice-state-card: a turn that made or changed a record carries it as
+     * "result" ({kind, id, title, list, link}), and the card goes to the screen of the box it was spoken at.
+     */
     public function turn(Request $request, AssistantService $assistant, Approvals $approvals): JsonResponse
+    {
+        $made = app(TurnResult::class);
+        $made->reset();
+        $response = $this->answer($request, $assistant, $approvals);
+        $out = $response->getData(true);
+        if (! is_array($out) || ($out['mode'] ?? '') === 'ignored') {
+            return $response;
+        }
+        $result = is_array($out['result'] ?? null) ? $out['result'] : $made->last();
+        if ($result === null) {
+            return $response;
+        }
+        $out['result'] = $result;
+        rescue(fn () => $made->show((string) $request->user()->id, (string) $request->attributes->get('api_key_id', ''), $result), null, false);
+
+        return response()->json($out, $response->getStatusCode());
+    }
+
+    private function answer(Request $request, AssistantService $assistant, Approvals $approvals): JsonResponse
     {
         $data = $request->validate([
             'message' => ['required', 'string', 'max:2000'],
