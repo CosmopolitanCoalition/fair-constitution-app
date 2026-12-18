@@ -38,6 +38,7 @@
 @import './cga/node-pages.css' layer(components);
 @import './cga/dev-bar.css' layer(components);
 @import './cga/device-modes.css' layer(components);
+@import './cga/frame.css' layer(components);
 
 /* Semantic governance tokens → Tailwind utilities (bg-gov-surface,
    text-gov-fg-muted, border-gov-border, text-status-danger, bg-adm-3 …).

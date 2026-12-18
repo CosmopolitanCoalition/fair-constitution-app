@@ -26,6 +26,8 @@ import DemoFlyout from '@/Components/ShellV2/DemoFlyout.vue';
 defineProps({
     /** Legacy operator/dev shells keep their own menu but share Learn. */
     learnOnly: { type: Boolean, default: false },
+    /** Lane F1 (the one frame): false hides the Menu flyout. The space navigation is the menu; Learn and Demo stay. */
+    menu: { type: Boolean, default: true },
     roles: { type: Array, default: () => ['R-00'] },
     currentNavId: { type: String, default: null },
     /** Demo/Dev mode is ON for this world (instance.sandbox — or an
@@ -90,7 +92,7 @@ onBeforeUnmount(() => {
 <template>
     <div ref="rootEl" class="cmdbar" :aria-label="learnOnly ? t('c_shell_components.cmd_bar.aria_learn', 'Learn') : t('c_shell_components.cmd_bar.aria_nav_learn', 'Navigation and learn')" @toggle.capture="onToggle">
         <div class="cmdbar-flies">
-            <details v-if="!learnOnly" class="cmdbar-fly" id="cmd-menu">
+            <details v-if="!learnOnly && menu" class="cmdbar-fly" id="cmd-menu">
                 <summary class="cmdbar-btn">
                     <Icon name="menu" size="sm" /><span class="cmdbar-lbl">{{ t('c_shell_components.cmd_bar.menu', 'Menu') }}</span>
                     <Icon name="chevron-down" size="sm" class="cmdbar-caret" />

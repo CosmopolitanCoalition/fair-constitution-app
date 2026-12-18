@@ -1,0 +1,316 @@
+/* =============================================================================
+   CGA — cga/frame.css. The one frame (lane F1, design public/design/frame).
+   The header (space, page, person), the space navigation, the notice slot, the
+   space home pages and Accounts and keys. Every colour is a shared token.
+
+   Screen forms. Another lane sets [data-screen] on the root (monitor, touch,
+   tv). Until it lands, the device mode of lib/deviceMode.js ([data-device])
+   gives the same forms: phone = touch, tv = tv. Both selectors are written.
+   ============================================================================= */
+
+:root {
+  /* The mark of each space. Each is a token of the shared ramp. */
+  --sp-me: var(--cc-gold-700);
+  --sp-household: var(--adm-5);
+  --sp-organizations: var(--adm-3);
+  --sp-community: var(--adm-1);
+  --sp-box: var(--cc-gray-600);
+  --frame-target: var(--target-min, 2.75rem);
+  --frame-rail-w: 15rem;
+}
+[data-screen="touch"], [data-device="phone"] { --frame-target: 3rem; }
+[data-screen="tv"], [data-device="tv"] { --frame-target: 3.5rem; }
+
+.sp-me { --sp: var(--sp-me); }
+.sp-household { --sp: var(--sp-household); }
+.sp-organizations { --sp: var(--sp-organizations); }
+.sp-community { --sp: var(--sp-community); }
+.sp-box { --sp: var(--sp-box); }
+
+/* The mark of a space: its sign on the space colour. */
+.frame-mk {
+  inline-size: 2rem; block-size: 2rem; flex: none;
+  display: inline-grid; place-items: center; border-radius: var(--radius-lg);
+  background: var(--sp, var(--gov-border-strong)); color: var(--cc-white);
+}
+[data-theme="hc"] .frame-mk { background: var(--gov-bg); border: 2px solid var(--gov-fg); color: var(--gov-fg); }
+
+/* ---------------------------------------------------------------- 1. HEADER */
+.frame-head .hdr-row { gap: var(--space-3); flex-wrap: nowrap; min-block-size: calc(var(--frame-target) + var(--space-2)); }
+.frame-head .wordmark { font-size: var(--text-sm); white-space: nowrap; }
+.frame-crumb { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+.frame-where { display: flex; flex-direction: column; min-inline-size: 0; line-height: 1.25; }
+.frame-space-name { font-size: var(--text-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gov-fg-muted); }
+.frame-page-name { font-size: var(--text-lg); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--gov-fg); }
+.frame-tools { display: flex; align-items: center; gap: var(--space-2); flex: none; }
+.frame-icon-btn {
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  inline-size: var(--frame-target); block-size: var(--frame-target); border-radius: var(--radius-full);
+  border: 1px solid var(--gov-border-strong); background: var(--gov-surface-2, var(--gov-surface));
+  color: var(--gov-fg); cursor: pointer; font: inherit; text-decoration: none; list-style: none;
+}
+.frame-icon-btn::-webkit-details-marker { display: none; }
+.frame-icon-btn:hover { border-color: var(--gov-fg-muted); color: var(--gov-fg); text-decoration: none; }
+.frame-icon-btn:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+.frame-icon-btn[aria-current="page"], .frame-icon-btn[aria-pressed="true"] { border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); }
+.frame-dot {
+  position: absolute; inset-block-start: -.3rem; inset-inline-end: -.3rem; min-inline-size: 1.25rem; block-size: 1.25rem;
+  padding-inline: .25rem; border-radius: var(--radius-full); display: grid; place-items: center;
+  background: var(--status-warning); color: var(--gov-bg); font-size: var(--text-xs); font-weight: 700;
+}
+/* The assistant ring: its state shows on the button. */
+.frame-ring { position: absolute; inset: -4px; border-radius: var(--radius-full); border: 3px solid transparent; pointer-events: none; }
+.frame-orb[data-state="listening"] .frame-ring { border-color: var(--gov-gold); animation: frame-pulse 1.2s ease-in-out infinite; }
+@keyframes frame-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .frame-orb[data-state="listening"] .frame-ring { animation: none; } }
+
+/* The person: initials and name. */
+.frame-person {
+  display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--frame-target);
+  padding: .2rem .9rem .2rem .25rem; border-radius: var(--radius-full); cursor: pointer; list-style: none;
+  border: 1px solid var(--gov-border-strong); background: var(--gov-surface-2, var(--gov-surface)); color: var(--gov-fg); font-weight: 600;
+}
+.frame-person::-webkit-details-marker { display: none; }
+.frame-person:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+.frame-lang { display: flex; align-items: center; gap: var(--space-2); margin-block: var(--space-2); }
+.frame-lang .select { inline-size: auto; flex: 1; }
+.frame-person-menu .popover-panel, .frame-bell-panel { inset-inline-end: 0; inset-inline-start: auto; min-inline-size: 16rem; }
+.frame-bell-list { list-style: none; margin: var(--space-2) 0; padding: 0; display: flex; flex-direction: column; max-block-size: 50vh; overflow: auto; }
+.frame-bell-list li { display: flex; flex-direction: column; padding-block: var(--space-2); border-block-start: 1px solid var(--gov-border); }
+.frame-bell-list li:first-child { border-block-start: 0; }
+.frame-bell-list li.is-closed { color: var(--gov-fg-muted); }
+.frame-bell-title { font-weight: 600; }
+.frame-bell-src { font-size: var(--text-sm); color: var(--gov-fg-muted); }
+.frame-bell-needs { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-md);
+  color: var(--status-warning-fg); background: color-mix(in oklch, var(--status-warning) 16%, var(--gov-surface)); text-decoration: none; }
+
+/* Learn and Demo in the header: the command bar loses its own bar; its sheets open below the header. */
+.frame-head .cmdbar {
+  position: static; min-block-size: 0; padding: 0; background: none; border: 0; box-shadow: none; justify-content: flex-end;
+}
+.frame-head .cmdbar-btn { min-block-size: var(--frame-target); }
+.frame-head .cmdbar-panel { inset-block-start: calc(var(--frame-target) + var(--space-4)); inset-block-end: auto; box-shadow: var(--shadow-lg, none); }
+.frame-head .cmdbar-caret { transform: rotate(0deg); }
+.frame-head .cmdbar-fly[open] > .cmdbar-btn .cmdbar-caret { transform: rotate(180deg); }
+
+/* A narrow screen keeps the page name and the buttons. */
+@media (max-width: 40rem) {
+  .frame-head .wordmark, .frame-pname, .frame-head .cmdbar-lbl { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .frame-person { padding: .2rem; }
+  .frame-space-name { display: none; }
+}
+[data-screen="touch"] .frame-head .wordmark, [data-device="phone"] .frame-head .wordmark { display: none; }
+
+/* --------------------------------------------------------- 2. THE NAVIGATION
+   The frame keeps the positions of device-modes.css (.app-shell--rail and
+   .app-shell--bar) and draws its own entries. */
+.app-shell--frame { --cmdbar-h: 0rem; }
+.app-shell.app-shell--v2.app-shell--frame { padding-block-end: var(--space-4); }
+.app-shell--frame.app-shell--rail { --shell-rail-w: var(--frame-rail-w); }
+.app-shell--frame.app-shell--rail .shell-menu { inset-block-end: 0; }
+.app-shell--frame.app-shell--bar { --cmdbar-h: calc(var(--frame-target) * 1.5 + env(safe-area-inset-bottom, 0px)); padding-block-end: calc(var(--cmdbar-h) + var(--space-4)); }
+
+.frame-space-list, .frame-sub { list-style: none; margin: 0; padding: 0; }
+.frame-space-list { display: flex; flex-direction: column; gap: .2rem; }
+.frame-space-link {
+  display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--frame-target);
+  padding: .35rem .55rem; border-radius: var(--radius-lg); position: relative;
+  color: var(--gov-fg-strong, var(--gov-fg)); text-decoration: none; font-weight: 600;
+}
+.frame-space-link:hover { background: color-mix(in oklch, var(--gov-fg) 6%, transparent); text-decoration: none; }
+.frame-space-link:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+.frame-space-link[aria-current] { background: color-mix(in oklch, var(--gov-primary) 32%, var(--gov-surface)); color: var(--gov-fg); }
+[data-theme="hc"] .frame-space-link[aria-current] { background: var(--gov-bg); outline: 2px solid var(--gov-fg); }
+.frame-space-short { display: none; }
+.frame-sub { margin: .2rem 0 .6rem 2.75rem; display: flex; flex-direction: column; gap: .1rem; }
+.frame-sub a {
+  display: flex; align-items: center; min-block-size: calc(var(--frame-target) * .85); padding: .2rem .7rem;
+  border-radius: var(--radius-md); color: var(--gov-fg-muted); text-decoration: none; font-size: var(--text-sm);
+}
+.frame-sub a:hover { color: var(--gov-fg); background: color-mix(in oklch, var(--gov-fg) 5%, transparent); }
+.frame-sub a[aria-current="page"] { color: var(--gov-fg); font-weight: 600; background: var(--gov-surface-2, var(--gov-surface)); box-shadow: inset 3px 0 0 var(--gov-gold); }
+
+/* A tablet rail is narrow: the spaces only, with the short name under the mark. */
+[data-device="tablet"] .app-shell--frame.app-shell--rail { --frame-rail-w: 6.5rem; }
+[data-device="tablet"] .frame-spaces .frame-space-link { flex-direction: column; gap: .15rem; text-align: center; font-size: var(--text-xs); }
+[data-device="tablet"] .frame-spaces .frame-space-full { display: none; }
+[data-device="tablet"] .frame-spaces .frame-space-short { display: inline; }
+
+/* The bar: touch screen and phone. Five equal buttons; the pages of the current space open as a sheet. */
+.app-shell--frame.app-shell--bar .frame-spaces,
+[data-screen="touch"] .app-shell--frame .frame-spaces {
+  position: fixed; inset-inline: 0; inset-block-end: 0; inset-block-start: auto; z-index: 1101;
+  inline-size: auto; block-size: var(--cmdbar-h); overflow: visible; display: flex;
+  padding: .25rem .5rem calc(.25rem + env(safe-area-inset-bottom, 0px));
+  background: var(--gov-surface); border-inline-end: 0; border-block-start: 1px solid var(--gov-border);
+}
+.app-shell--frame.app-shell--bar .frame-space-list,
+[data-screen="touch"] .app-shell--frame .frame-space-list { flex-direction: row; inline-size: 100%; gap: .25rem; }
+.app-shell--frame.app-shell--bar .frame-space-list > li,
+[data-screen="touch"] .app-shell--frame .frame-space-list > li { flex: 1; min-inline-size: 0; }
+.app-shell--frame.app-shell--bar .frame-space-link,
+[data-screen="touch"] .app-shell--frame .frame-space-link {
+  flex-direction: column; justify-content: center; gap: .15rem; block-size: 100%; padding: .25rem; font-size: var(--text-sm); text-align: center;
+}
+.app-shell--frame.app-shell--bar .frame-space-full,
+[data-screen="touch"] .app-shell--frame .frame-space-full { display: none; }
+.app-shell--frame.app-shell--bar .frame-space-short,
+[data-screen="touch"] .app-shell--frame .frame-space-short { display: inline; }
+[data-screen="touch"] .app-shell.app-shell--v2.app-shell--frame { padding-inline-start: 0; padding-block-end: calc(var(--frame-target) * 1.5 + var(--space-4)); }
+
+/* The sheet of pages, on a bar and on a TV row. */
+.app-shell--frame.app-shell--bar .frame-sub,
+[data-screen="touch"] .app-shell--frame .frame-sub,
+[data-screen="tv"] .app-shell--frame .frame-sub,
+[data-device="tv"] .app-shell--frame .frame-sub { display: none; }
+.app-shell--frame.app-shell--bar .frame-sub--open,
+[data-screen="touch"] .app-shell--frame .frame-sub--open {
+  display: flex; position: fixed; inset-inline: 0; inset-block-end: var(--cmdbar-h); margin: 0; z-index: 1100;
+  padding: var(--space-3); gap: var(--space-1); max-block-size: 60vh; overflow: auto;
+  background: var(--gov-surface); border-block-start: 1px solid var(--gov-border);
+}
+[data-screen="tv"] .app-shell--frame .frame-sub--open,
+[data-device="tv"] .app-shell--frame .frame-sub--open {
+  display: flex; flex-direction: row; flex-wrap: wrap; position: absolute; inset-inline-start: 0; inset-block-start: 100%; margin: var(--space-2) 0 0;
+  gap: var(--space-2); padding: var(--space-3); z-index: 1100; min-inline-size: 30rem;
+  background: var(--gov-surface); border: 1px solid var(--gov-border); border-radius: var(--radius-lg);
+}
+.frame-sub--open a { min-block-size: var(--frame-target); font-size: var(--text-base); }
+
+/* The TV: a row of large buttons under the header. */
+[data-screen="tv"] .app-shell.app-shell--v2.app-shell--frame,
+[data-device="tv"] .app-shell.app-shell--v2.app-shell--frame { padding-inline-start: 0; padding-block-end: var(--space-6, 2rem); }
+[data-screen="tv"] .app-shell--frame .frame-spaces,
+[data-device="tv"] .app-shell--frame .frame-spaces {
+  position: sticky; inset: auto; inset-block-start: calc(var(--frame-target) + var(--space-4)); z-index: 1050;
+  grid-row: 2; display: flex; block-size: auto; inline-size: auto; overflow: visible;
+  padding: var(--space-3) var(--space-8, 2.5rem) var(--space-1); background: var(--gov-bg); border: 0;
+}
+[data-screen="tv"] .app-shell--frame .frame-space-list,
+[data-device="tv"] .app-shell--frame .frame-space-list { flex-direction: row; gap: var(--space-3); }
+[data-screen="tv"] .app-shell--frame .frame-space-list > li,
+[data-device="tv"] .app-shell--frame .frame-space-list > li { position: relative; flex: none; }
+[data-screen="tv"] .app-shell--frame .frame-space-link,
+[data-device="tv"] .app-shell--frame .frame-space-link {
+  flex-direction: row; padding: .35rem 1.1rem .35rem .4rem; border-radius: var(--radius-full);
+  font-size: var(--text-lg); border: 2px solid var(--gov-border-strong);
+}
+[data-screen="tv"] .app-shell--frame :focus-visible,
+[data-device="tv"] .app-shell--frame :focus-visible { outline-width: 4px; outline-offset: 3px; }
+
+/* ---------------------------------------------------------- 3. NOTICE SLOT
+   The notices stand in order of urgency. Only the first one that shows is in sight. */
+.frame-notice-slot > :not(:empty) ~ * { display: none; }
+.frame-notice {
+  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
+  padding: var(--space-2) var(--space-4); border: 1px solid var(--status-warning); border-radius: var(--radius-lg);
+  background: color-mix(in oklch, var(--status-warning) 16%, var(--gov-surface)); color: var(--status-warning-fg);
+}
+.frame-notice p { margin: 0; flex: 1; min-inline-size: 14rem; }
+
+/* ------------------------------------------------------- 4. SPACE PAGES */
+.frame-page { display: flex; flex-direction: column; gap: var(--space-5); }
+.frame-page-head { display: flex; align-items: flex-end; gap: var(--space-4); flex-wrap: wrap; }
+.frame-page-head .frame-ph-text { flex: 1; min-inline-size: 16rem; }
+.frame-eyebrow { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-1); font-size: var(--text-xs); font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--gov-fg-muted); }
+.frame-eyebrow .frame-dotmark { inline-size: .7rem; block-size: .7rem; border-radius: var(--radius-full); background: var(--sp); }
+.frame-page-head h1 { margin: 0; font-size: var(--text-3xl); line-height: 1.2; }
+.frame-intro { margin: var(--space-1) 0 0; color: var(--gov-fg-muted); max-inline-size: 46rem; font-size: var(--text-lg); }
+[data-screen="tv"] .frame-page-head h1, [data-device="tv"] .frame-page-head h1 { font-size: var(--text-4xl); }
+
+.frame-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); align-items: start; }
+[data-screen="tv"] .frame-grid, [data-device="tv"] .frame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.frame-card { background: var(--gov-surface); border: 1px solid var(--gov-border); border-radius: var(--radius-xl); padding: var(--space-4); min-inline-size: 0; }
+[data-theme="hc"] .frame-card { border: 2px solid var(--gov-fg); }
+.frame-card-head { display: flex; align-items: center; gap: var(--space-3); margin-block-end: var(--space-3); }
+.frame-card-head h2 { margin: 0; font-size: var(--text-lg); flex: 1; line-height: 1.3; }
+.frame-card-more { font-weight: 600; font-size: var(--text-sm); min-block-size: var(--frame-target); display: inline-flex; align-items: center; }
+.frame-card-foot { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-block-start: var(--space-3); }
+.frame-big { font-size: var(--text-3xl); font-weight: 700; line-height: 1.1; }
+
+.frame-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.frame-row { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); border-block-start: 1px solid var(--gov-border); min-block-size: var(--frame-target); }
+.frame-row:first-child { border-block-start: 0; }
+.frame-row-main { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+.frame-row-t { font-weight: 600; overflow-wrap: anywhere; }
+.frame-row-s { color: var(--gov-fg-muted); font-size: var(--text-sm); }
+.frame-row-end { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
+a.frame-row { color: inherit; text-decoration: none; }
+a.frame-row:hover .frame-row-t { text-decoration: underline; }
+
+/* A state chip: an icon and a word, never a colour alone. */
+.frame-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .12rem .6rem; border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 600;
+  white-space: nowrap; border: 1px solid var(--gov-border-strong); color: var(--gov-fg); background: var(--gov-surface-2, var(--gov-surface)); }
+.frame-chip--ok { color: var(--status-success-fg); border-color: var(--status-success); background: color-mix(in oklch, var(--status-success) 18%, var(--gov-surface)); }
+.frame-chip--warn { color: var(--status-warning-fg); border-color: var(--status-warning); background: color-mix(in oklch, var(--status-warning) 18%, var(--gov-surface)); }
+.frame-chip--info { color: var(--status-info-fg); border-color: var(--status-info); background: color-mix(in oklch, var(--status-info) 16%, var(--gov-surface)); }
+.frame-chip--muted { color: var(--gov-fg-muted); }
+.frame-owner { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--text-sm); }
+.frame-owner .frame-mk { inline-size: 1.5rem; block-size: 1.5rem; border-radius: var(--radius-sm); }
+
+/* Filter chips. */
+.frame-filters { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.frame-fchip { display: inline-flex; align-items: center; gap: .45rem; min-block-size: var(--frame-target); padding: .25rem .9rem .25rem .35rem; border-radius: var(--radius-full);
+  border: 1px solid var(--gov-border-strong); background: var(--gov-surface); color: var(--gov-fg); font: inherit; font-weight: 600; cursor: pointer; }
+.frame-fchip .frame-mk { inline-size: 1.7rem; block-size: 1.7rem; border-radius: var(--radius-full); }
+.frame-fchip[aria-pressed="true"] { background: color-mix(in oklch, var(--gov-primary) 35%, var(--gov-surface)); border-color: var(--gov-fg-muted); }
+
+/* Progress. */
+.frame-bar { block-size: .55rem; border-radius: var(--radius-full); background: var(--gov-surface-2, var(--gov-bg)); border: 1px solid var(--gov-border); overflow: hidden; }
+.frame-bar > span { display: block; block-size: 100%; background: var(--gov-gold); border-radius: var(--radius-full); }
+.frame-bar--ok > span { background: var(--status-success); }
+
+/* The place chain. */
+.frame-places { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.frame-places li { display: flex; align-items: center; gap: .4rem; }
+.frame-place { display: inline-flex; align-items: center; gap: .5rem; min-block-size: var(--frame-target); padding: .25rem .9rem .25rem .5rem; border-radius: var(--radius-full);
+  border: 1px solid var(--gov-border-strong); background: var(--gov-surface-2, var(--gov-surface)); color: var(--gov-fg); text-decoration: none; }
+.frame-place[aria-current] { border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); font-weight: 700; }
+.frame-place small { color: var(--gov-fg-muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .06em; }
+
+/* The empty state: says what is missing and the step that fills it. */
+.frame-empty { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4); border: 1px dashed var(--gov-border-strong); border-radius: var(--radius-lg);
+  background: var(--gov-surface-2, var(--gov-surface)); }
+.frame-empty-art { inline-size: 3rem; block-size: 3rem; border-radius: var(--radius-full); display: grid; place-items: center; flex: none;
+  background: color-mix(in oklch, var(--gov-gold) 18%, var(--gov-surface)); color: var(--gov-gold); }
+.frame-empty h3 { margin: 0 0 .2rem; font-size: var(--text-base); }
+.frame-empty p { margin: 0; color: var(--gov-fg-muted); }
+
+/* All pages of a space. */
+.frame-allpages { border-block-start: 1px solid var(--gov-border); padding-block-start: var(--space-3); }
+.frame-allpages > summary { cursor: pointer; font-weight: 600; min-block-size: var(--frame-target); display: flex; align-items: center; }
+.frame-allpages-groups { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); margin-block-start: var(--space-3); }
+.frame-allpages h3 { margin: 0 0 var(--space-1); font-size: var(--text-sm); color: var(--gov-fg-muted); text-transform: uppercase; letter-spacing: .06em; }
+.frame-allpages ul { list-style: none; margin: 0; padding: 0; }
+.frame-allpages li a { display: flex; min-block-size: calc(var(--frame-target) * .8); align-items: center; }
+
+/* The setup stages as cards. */
+.fc-stages { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.fc-stage-card { background: var(--gov-surface); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+.fc-stage-card.is-now { border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); }
+.fc-stage-top { display: flex; align-items: center; gap: var(--space-2); }
+.fc-stage-top .fc-stage-name { flex: 1; font-weight: 600; }
+.fc-stage-card details > summary { cursor: pointer; font-size: var(--text-sm); color: var(--gov-fg-muted); min-block-size: calc(var(--frame-target) * .8); display: flex; align-items: center; }
+
+@media print {
+  .frame-spaces, .frame-tools, .frame-back { display: none !important; }
+}
+
+/* ------------------------------------------------------------ 5. SETTINGS
+   The settings list in seven groups (Settings/SettingsNav.vue) and the search on the home. */
+.settings-nav.settings-nav--grouped { flex-direction: column; overflow: visible; gap: var(--space-1); }
+.settings-nav--grouped .settings-group > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; gap: var(--space-2);
+  min-block-size: var(--frame-target); padding: var(--space-1) var(--space-2); font-weight: 700; color: var(--gov-fg);
+}
+.settings-nav--grouped .settings-group > summary::-webkit-details-marker { display: none; }
+.settings-nav--grouped .settings-group > summary::before {
+  content: ""; inline-size: .7rem; block-size: .7rem; border-radius: var(--radius-full); background: var(--sp, var(--gov-border-strong)); flex: none;
+}
+.settings-nav--grouped .settings-group > a { margin-block-end: var(--space-1); }
+.settings-owner { font-size: var(--text-xs); color: var(--gov-fg-muted); margin-inline-start: auto; }
+.frame-search { display: flex; align-items: center; gap: var(--space-2); max-inline-size: 36rem; margin-block: var(--space-3); }
+.frame-search .input { flex: 1; min-block-size: var(--frame-target); }
+.settings-groups .frame-card.is-target { border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); }
+.settings-tiles-title { margin-block: var(--space-6, 2rem) var(--space-3); font-size: var(--text-xl); }

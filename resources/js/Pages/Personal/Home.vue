@@ -12,6 +12,9 @@ import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import ContinueCard from '@/Components/Continue/ContinueCard.vue';
 import FinishCard from '@/Components/Setup/FinishCard.vue';
 import ContinueWatching from '@/Components/Jarvis/ContinueWatching.vue';
+// Lane F1 (the one frame): this page is the home of the Me space.
+import AccountsCard from '@/Components/Frame/AccountsCard.vue';
+import SpacePages from '@/Components/Frame/SpacePages.vue';
 import { useDeviceMode } from '@/lib/deviceMode';
 import { homeLargeTiles, homeShowsCommunity, homeTilesFor } from '@/lib/homeTiles';
 import { nextPollDelay } from '@/lib/pollBackoff';
@@ -94,6 +97,8 @@ onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
                 <Link v-for="tile in tiles" :key="tile.id" :href="tile.href" class="ohm-tile">{{ t(tile.labelKey, tile.label) }}</Link>
             </nav>
 
+            <AccountsCard />
+
             <section v-if="showCommunity" class="app-setting-card ohm-community" aria-labelledby="ohm-community">
                 <h2 id="ohm-community">{{ t('c_personal.ohm_community') }}</h2>
                 <p v-if="community.place">{{ t('c_personal.ohm_place', { place: community.place.name }) }}</p>
@@ -116,6 +121,8 @@ onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
                 <a v-if="!page.props.jarvis" class="btn btn--secondary" :href="'/jarvis/bar/on?to=' + here">{{ t('c_personal.jbar_on') }}</a>
                 <a v-else class="btn btn--secondary" :href="'/jarvis/bar/off?to=' + here">{{ t('c_personal.jbar_off') }}</a>
             </p>
+
+            <SpacePages space="me" />
         </div>
     </PageScaffold>
 </template>
