@@ -61,6 +61,9 @@ class FirstStartWhoWhereTest extends TestCase
         Schema::create('instance_settings', function ($t) {
             $t->uuid('id')->primary();
             $t->string('instance_name')->default('Unnamed Instance');
+            $t->string('map_mode')->nullable();
+            $t->string('time_mode')->nullable();
+            $t->integer('setup_step_completed')->default(0);
             $t->string('setup_mode')->nullable();
             $t->timestampTz('setup_completed_at')->nullable();
             $t->text('setup_completion_notes')->nullable();

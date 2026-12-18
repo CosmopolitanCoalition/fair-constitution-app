@@ -49,6 +49,9 @@ class FirstStartFlowTest extends TestCase
         Schema::create('instance_settings', function ($t) {
             $t->uuid('id')->primary();
             $t->string('instance_name')->default('Unnamed Instance');
+            $t->string('map_mode')->nullable();
+            $t->string('time_mode')->nullable();
+            $t->integer('setup_step_completed')->default(0);
             $t->string('setup_mode')->nullable();
             $t->timestampTz('setup_completed_at')->nullable();
             $t->text('setup_completion_notes')->nullable();
@@ -145,7 +148,7 @@ class FirstStartFlowTest extends TestCase
         $data = $this->actingAs($owner)->getJson('/api/first-start/steps/accounts')->assertOk()->assertJsonPath('signed_in', true)->json();
         $this->assertNotEmpty($data['services']);
         foreach ($data['services'] as $s) {
-            $this->assertMatchesRegularExpression('#^/connections/services/[a-z_]+/setup\?from=first-start$#', $s['href']);
+            $this->assertMatchesRegularExpression('#^/connections/services/[a-z0-9_]+/setup\?from=first-start$#', $s['href']);
             $this->assertFalse($s['connected']);
         }
         $this->assertSame('/assistant-keys?from=first-start', $data['model_keys']);

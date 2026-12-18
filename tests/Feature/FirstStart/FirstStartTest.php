@@ -159,10 +159,11 @@ class FirstStartTest extends TestCase
     {
         $this->putJson('/api/first-start/answer', ['step' => 'welcome', 'answer' => ['seen' => true]])->assertOk()
             ->assertJsonPath('answers.welcome.seen', true);
-        $this->putJson('/api/first-start/answer', ['step' => 'start', 'answer' => ['choice' => 'new']])->assertOk();
-        $this->getJson('/api/first-start')->assertJsonPath('answers.welcome.seen', true)->assertJsonPath('answers.start.choice', 'new');
+        $this->putJson('/api/first-start/answer', ['step' => 'find', 'answer' => ['joined' => true]])->assertOk();
+        $this->getJson('/api/first-start')->assertJsonPath('answers.welcome.seen', true)->assertJsonPath('answers.find.joined', true);
         // A step with a server class saves only through its own address.
         $this->putJson('/api/first-start/answer', ['step' => 'look', 'answer' => ['theme' => 'dark']])->assertStatus(422);
+        $this->putJson('/api/first-start/answer', ['step' => 'start', 'answer' => ['choice' => 'new']])->assertStatus(422);
         $this->putJson('/api/first-start/answer', ['step' => 'x', 'answer' => ['big' => str_repeat('a', 9000)]])->assertStatus(422);
     }
 

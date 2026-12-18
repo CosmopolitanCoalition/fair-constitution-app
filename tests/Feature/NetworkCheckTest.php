@@ -399,13 +399,14 @@ class NetworkCheckTest extends TestCase
         $this->assertSame('done', $a['state']);
         $this->assertSame(['answered' => true, 'reach' => 'abc'], $a['ports'][80]);
         $this->assertSame(['answered' => false, 'reach' => null], $a['ports'][443]);
-        Http::assertSentCount(2);
+        // A fake that throws records no request: port 443 shows as tried by its answer above.
+        Http::assertSent(fn ($r) => $r->url() === 'http://8.8.8.8/reach-check');
 
         // A home-network, shared or reserved address is never tried.
         foreach (['192.168.1.9', '100.64.1.1', '127.0.0.1', '169.254.169.254'] as $ip) {
             $this->assertSame('private', PeerPortCheck::answerFor($ip)['state'], $ip);
         }
-        Http::assertSentCount(2);
+        Http::assertSentCount(1); // the recorded port-80 request only: nothing more was sent
     }
 
     public function test_the_peer_entry_point_is_signed(): void
