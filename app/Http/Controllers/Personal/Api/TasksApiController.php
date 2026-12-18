@@ -73,7 +73,8 @@ class TasksApiController extends Controller
     public function destroy(Request $r, string $id)
     {
         $t = $this->own($r, $id);
-        DB::table('personal_tasks')->where('id', $t->id)->update(['deleted_at' => now()]);
+        // The change time moves too, so the person's own boxes read the delete at the next sync (OwnSyncStores::after).
+        DB::table('personal_tasks')->where('id', $t->id)->update(['deleted_at' => now(), 'updated_at' => now()]);
         app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $t->user_id], 'task', (string) $t->id, 'removed');
 
         return response()->noContent();
