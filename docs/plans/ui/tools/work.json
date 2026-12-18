@@ -25739,6 +25739,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17, later: read-only sweep of 435 pages on Voyager as the test owner: no server error and no broken page. Finding fixed on main 4aa79129 (bench 7 of 7): the setup review reads took 5 to 55 s and needed no sign-in; they now need the signed-in operator and a rate limit, and the public places list no longer runs the activation count for visitors. The slow queries themselves are not changed; notes for a later lane are in the merge. Not covered: 216 pages that need an id."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17, night: second read-only sweep on Voyager, pages that need an id: 121 requests, no server error, no wrong 404; 122 routes have no data on the test box and stay unchecked. Finding for the operator (map code, not changed): the population layer tile at world zoom, /api/rasters/0/0/0.png, stops at the 60 s statement limit with a 503 (RasterTileController.php:129); zoom 8 answers in 1.8 s. The children and siblings outline reads take about 10 s on the first request and are cached after."
         }
       ],
       "build": "built_outside",
@@ -36465,6 +36469,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17, later: all three lanes are on main 4aa79129 and on Voyager. Bench tests 42 of 42. Run on Voyager as the test owner (951,626 places loaded, no government): switch on; the community home page and the place page show the banner and the bands, each marked made-up data. Earth: 8,034,389,959 residents, 2,003 seats, 223 districts. Japan: 500 seats, 56 districts, Japanese names. San Marino: 32 seats, 4 districts, Italian names. Switch off: the demo prop is empty again. Seen in Edge on both pages. Rule changed by the desk: only a seated chamber hides the demo; a forming legislature with no members does not. Open: Poland got English names (the name maker has 14 languages and no Polish); Japanese names show the given name first; the legislature, executive and court detail pages have no demo; other nodes never receive demo data (pinned by a test); not yet seen on a light theme screen or on a box's own screen. The demo is left on at Voyager for the operator to see."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17, night: demo polish on main b548db96 and on all four boxes (bench 44 of 44). Names now come from 29 language lists with the right order: Poland shows Polish names with matching surname forms, Japan shows family name first with no space. The executive band lists departments. Member and district lists have a show-all control. Seen in Edge on the Poland page of Voyager. Note: for a place with a forming legislature the real header counts both chambers (Poland 418) and the demo band counts the district chamber only (338). Still open: not seen on a light theme screen; new English keys wait for the locale pass."
         }
       ]
     },
