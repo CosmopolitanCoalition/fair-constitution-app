@@ -8,6 +8,12 @@ use App\Models\AuditEntry;
 use App\Models\FederationPeer;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Services\Assistant\AssistantAccess;
+use App\Services\Assistant\AssistantService;
+use App\Services\Assistant\AssistantTools;
+use App\Services\Assistant\OneConversation;
+use App\Services\Assistant\ScreenContext;
+use App\Services\Assistant\ToolCatalog;
 use App\Services\Assistant\Voice\Synthesizer;
 use App\Services\Assistant\Voice\Transcriber;
 use App\Services\Consent\ConsentLedger;
@@ -649,5 +655,198 @@ class SatelliteNodeTest extends TestCase
         $this->aDown = false;
         DB::table('consent_grants')->where('what_id', 'assistant_memory')->update(['status' => 'withdrawn']);
         $this->assertNull($this->onB(fn () => $relay->speak($annB(), 'Hello', null)));
+    }
+
+    // ── (f) A typed question on a satellite with no model (lane typed-relay) ─────────────────
+
+    /** What the main node's assistant was asked over the relay, in order. */
+    private array $mainAsked = [];
+
+    /**
+     * The satellite runs the real assistant with no model: it gets the assistant tables, and no
+     * node model is set. The main node's assistant is a stand-in that answers as the owner's agent
+     * program, the way the measured main box answered. Only the main node's database selects it.
+     */
+    private function typedRelayNodes(): void
+    {
+        $this->onB(function () {
+            foreach (['2026_11_04_200000_create_node_choices_table', '2026_12_03_130000_create_assistant_conversations_and_questions',
+                '2026_12_03_140000_create_user_integrations_table', '2026_12_09_120000_create_assistant_approvals_table', '2026_12_12_140000_owned_credentials',
+                '2026_12_12_160000_signin_providers_and_two_factor', '2026_12_12_200000_create_user_sessions_table', '2026_12_13_100000_conversation_role_usage_summary',
+                '2026_12_13_130000_assistant_approvals_carry_a_tool', '2026_12_16_130000_create_assistant_keyset', '2026_12_16_160000_create_coding_agent_tables',
+                '2026_12_17_140000_coding_agent_answers_questions', '2026_12_22_100000_one_conversation_turns', '2027_01_02_110000_create_assistant_brain_voices'] as $m) {
+                (require base_path("database/migrations/$m.php"))->up();
+            }
+        });
+        config(['assistant.endpoint' => null, 'assistant.model' => null, 'assistant.api_key' => null, 'satellite.typed.timeout_s' => 5, 'satellite.typed.history' => 12]);
+        // The satellite signs with its own key, as in the voice relay test.
+        app()->instance(VoiceRelay::class, new VoiceRelay($this->bClient));
+        $record = function (array $asked): void {
+            $this->mainAsked[] = $asked;
+        };
+        app()->instance(AssistantService::class, new class($this->a, $record) extends AssistantService
+        {
+            public function __construct(private readonly string $mainDb, private readonly \Closure $record)
+            {
+                parent::__construct(app(AssistantAccess::class), app(AssistantTools::class), app(ScreenContext::class), app(ToolCatalog::class));
+            }
+
+            public function reply(string $userId, string $message, array $history = [], array $chat = []): array
+            {
+                if (DB::getDefaultConnection() !== $this->mainDb) {
+                    return parent::reply($userId, $message, $history, $chat);
+                }
+                ($this->record)(['user' => $userId, 'message' => $message, 'history' => $history, 'chat' => $chat]);
+
+                return ['text' => '17 times 23 is 391.', 'mode' => 'program', 'tool' => null, 'denied' => null,
+                    'approval' => ['id' => (string) Str::uuid()], 'answered_by' => 'program', 'answered_model' => 'claude-code'];
+            }
+        });
+    }
+
+    /** One turn on the satellite as Ann, through the assistant, with the mark the drawer's typed turn sets. */
+    private function askOnB(string $message, array $history = [], array $chat = ['relay' => true]): array
+    {
+        return $this->onB(fn () => app(AssistantService::class)->reply($this->annB, $message, $history, $chat));
+    }
+
+    /** @return list<array<string, mixed>> the bodies of the relayed requests that left the satellite */
+    private function relayedBodies(): array
+    {
+        return Http::recorded(fn (OutgoingRequest $req) => str_ends_with($req->url(), VoiceRelay::WIRE_PATH))
+            ->map(fn ($pair) => json_decode($pair[0]->body(), true))->values()->all();
+    }
+
+    public function test_a_typed_question_with_no_model_goes_to_the_main_node_and_names_it(): void
+    {
+        $this->typedRelayNodes();
+        $this->join();
+        $history = [['role' => 'user', 'text' => 'Hello', 'tool' => 'tasks'], ['role' => 'assistant', 'text' => 'Hi Ann'], ['role' => 'system', 'text' => 'not sent']];
+
+        $out = $this->askOnB('What is the capital of France?', $history, ['relay' => true, 'screen' => ['path' => '/node', 'text' => 'secret page text']]);
+        $this->assertSame('17 times 23 is 391.', $out['text']);
+        $this->assertSame('main', $out['answered_by']);
+        $this->assertSame('program', $out['answered_via']);
+        $this->assertSame('claude-code', $out['answered_model']);
+        // An approval card stays on the main node. Its id does not come back.
+        $this->assertArrayNotHasKey('approval', $out);
+        $this->assertArrayNotHasKey('relay_note', $out);
+
+        // Exactly the link, the op, the words and the short history crossed. No screen, picture, file or device.
+        $bodies = $this->relayedBodies();
+        $this->assertCount(1, $bodies);
+        $keys = array_keys($bodies[0]);
+        sort($keys);
+        $this->assertSame(['history', 'link', 'message', 'op'], $keys);
+        $this->assertSame('typed', $bodies[0]['op']);
+        $this->assertSame('What is the capital of France?', $bodies[0]['message']);
+        $this->assertSame([['role' => 'user', 'text' => 'Hello'], ['role' => 'assistant', 'text' => 'Hi Ann']], $bodies[0]['history']);
+        $this->assertStringNotContainsString('secret page text', json_encode($bodies[0]));
+
+        // The main node answered as Ann, its own person, as a typed turn.
+        $this->assertCount(1, $this->mainAsked);
+        $this->assertSame((string) $this->annA->id, $this->mainAsked[0]['user']);
+        $this->assertSame('typed', $this->mainAsked[0]['chat']['channel']);
+
+        // The stored facts keep the main node's key, and never the answer.
+        $this->assertSame(['answered_by' => 'main', 'answered_model' => 'claude-code', 'answered_via' => 'program'], OneConversation::answeredFacts($out));
+    }
+
+    public function test_a_typed_question_stays_on_the_satellite_when_it_has_a_model_or_the_owner_chose_this_box(): void
+    {
+        $this->typedRelayNodes();
+        $this->join();
+
+        // The satellite has a model of its own: it answers itself.
+        config(['assistant.endpoint' => 'https://model.example.test/v1', 'assistant.model' => 'small-local', 'assistant.api_key' => 'k']);
+        $out = $this->askOnB('What is the capital of France?');
+        $this->assertSame('node', $out['answered_by']);
+        config(['assistant.endpoint' => null, 'assistant.model' => null]);
+
+        // The conversation chose the built-in rules.
+        $this->assertSame('rules', $this->askOnB('What is the capital of France?', [], ['relay' => true, 'brain' => 'rules'])['answered_by']);
+
+        // The owner chose "this box" for the assistant.
+        $this->onB(fn () => VoiceRelay::save(VoiceRelay::HERE));
+        $this->assertSame('rules', $this->askOnB('What is the capital of France?')['answered_by']);
+        $this->onB(fn () => VoiceRelay::save(VoiceRelay::AUTO));
+
+        // A turn the caller did not mark (a locked display, a picture) never leaves the box.
+        $this->assertSame('rules', $this->askOnB('What is the capital of France?', [], [])['answered_by']);
+
+        $this->assertSame([], $this->relayedBodies());
+        $this->assertSame([], $this->mainAsked);
+
+        // With the choice back on automatic and no model, the same question goes.
+        $this->assertSame('main', $this->askOnB('What is the capital of France?')['answered_by']);
+    }
+
+    public function test_a_guest_never_relays_and_a_turn_the_rules_answer_stays_local(): void
+    {
+        $this->typedRelayNodes();
+        $this->join();
+
+        $guest = $this->askOnB('What is the capital of France?', [], ['relay' => true, 'guest_household' => (string) Str::uuid()]);
+        $this->assertSame('rules', $guest['answered_by']);
+
+        // A tool phrase runs the satellite's own tool.
+        $task = $this->askOnB('Add a task buy milk');
+        $this->assertSame('rules', $task['answered_by']);
+        $this->assertSame('tasks', $task['tool']);
+
+        $this->assertSame([], $this->relayedBodies());
+        $this->assertSame([], $this->mainAsked);
+    }
+
+    public function test_the_satellite_answers_itself_with_a_note_when_the_main_node_does_not_answer(): void
+    {
+        $this->typedRelayNodes();
+
+        // No own-box link yet: nothing is sent, and there is no main box to name.
+        $alone = $this->askOnB('What is the capital of France?');
+        $this->assertSame('rules', $alone['answered_by']);
+        $this->assertArrayNotHasKey('relay_note', $alone);
+        $this->assertSame([], $this->relayedBodies());
+
+        $this->join();
+        // The main node is out of reach. One try, no loop.
+        $this->aDown = true;
+        $down = $this->askOnB('What is the capital of France?');
+        $this->assertSame('rules', $down['answered_by']);
+        $this->assertSame('router', $down['mode']);
+        $this->assertSame('main_unreachable', $down['relay_note']);
+        $this->assertSame(['answered_by' => 'rules', 'answered_model' => null, 'relay_note' => 'main_unreachable'], OneConversation::answeredFacts($down));
+
+        // The main node refuses: the grant to call the assistant was withdrawn there.
+        $this->aDown = false;
+        DB::table('consent_grants')->where('what_id', 'assistant_memory')->update(['status' => 'withdrawn']);
+        $refused = $this->askOnB('What is the capital of France?');
+        $this->assertSame('main_unreachable', $refused['relay_note']);
+        $this->assertSame([], $this->mainAsked);
+    }
+
+    public function test_the_main_node_refuses_an_unsigned_or_unlinked_typed_relay(): void
+    {
+        $this->typedRelayNodes();
+        $this->join();
+        $body = ['link' => (string) Str::uuid(), 'op' => 'typed', 'message' => 'What is 17 times 23?', 'history' => []];
+
+        // No signature.
+        $status = $this->postJson(VoiceRelay::WIRE_PATH, $body)->getStatusCode();
+        $this->assertContains($status, [401, 403]);
+
+        // Signed by the satellite, but under a link that does not exist.
+        $this->assertSame(403, $this->bClient->post(self::A_URL, VoiceRelay::WIRE_PATH, $body)->status());
+
+        // Signed, under the real link, with no words.
+        $wire = (string) $this->onB(fn () => DB::table('peer_links')->where('direction', 'outgoing')->where('status', 'active')->value('wire_id'));
+        $this->assertSame(422, $this->bClient->post(self::A_URL, VoiceRelay::WIRE_PATH, ['link' => $wire, 'op' => 'typed', 'message' => ' '])->status());
+        $this->assertSame([], $this->mainAsked);
+
+        // A known key list: the main node's answer is "main", and only a known key of the main node is kept beside it.
+        $this->assertContains('main', AssistantService::ANSWERED_BY);
+        $this->assertSame(['answered_by' => 'main', 'answered_model' => null], OneConversation::answeredFacts(['answered_by' => 'main', 'answered_via' => 'Paris']));
+        $this->assertSame(['answered_by' => 'main', 'answered_model' => null], OneConversation::answeredFacts(['answered_by' => 'main', 'answered_via' => 'main']));
+        $this->assertSame(['answered_by' => 'rules', 'answered_model' => null], OneConversation::answeredFacts(['answered_by' => 'rules', 'relay_note' => 'Paris']));
     }
 }

@@ -377,7 +377,7 @@ class OneConversation
      * prompt, answer, key or token can reach this field.
      *
      * @param  array<string, mixed>  $reply
-     * @return array{answered_by?: ?string, answered_model?: ?string}
+     * @return array{answered_by?: ?string, answered_model?: ?string, answered_via?: string, relay_note?: string}
      */
     public static function answeredFacts(array $reply): array
     {
@@ -388,7 +388,18 @@ class OneConversation
         $model = $reply['answered_model'] ?? null;
         $model = is_string($model) && preg_match('/^[A-Za-z0-9._:\/@+\- ]{1,120}$/', $model) === 1 ? $model : null;
 
-        return ['answered_by' => $by, 'answered_model' => $model];
+        $facts = ['answered_by' => $by, 'answered_model' => $model];
+        // Lane typed-relay: an answer of the main node also keeps the main node's own key, when it is a known one.
+        $via = $reply['answered_via'] ?? null;
+        if ($by === AssistantService::MAIN && is_string($via) && $via !== AssistantService::MAIN && in_array($via, AssistantService::ANSWERED_BY, true)) {
+            $facts['answered_via'] = $via;
+        }
+        // Lane typed-relay: the main node did not answer, so this box answered. The note is a fixed code, never text.
+        if (($reply['relay_note'] ?? null) === 'main_unreachable') {
+            $facts['relay_note'] = 'main_unreachable';
+        }
+
+        return $facts;
     }
 
     private function fresh(string $userId): object

@@ -600,6 +600,8 @@
   "jarvis_by_node": "Answered by the model this node shares",
   "jarvis_by_program": "Answered by the agent program on this box",
   "jarvis_by_agent": "Answered by the coding agent",
+  "jarvis_by_main": "Answered by your main box",
+  "jarvis_main_no_answer": "Your main box did not answer, so this box answered by itself.",
   "jarvis_by_model": "{who} ({model})",
   "set_nav_household": "Household",
   "set_nav_household_hint": "The people you live with and what you share",

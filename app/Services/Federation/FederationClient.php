@@ -35,11 +35,12 @@ class FederationClient
         return $this->send('GET', $baseUrl, $target, '', $timeoutSeconds, ($options['stream'] ?? false) === true);
     }
 
-    public function post(string $baseUrl, string $path, array $payload = []): Response
+    /** A caller that must not wait long passes its own timeout in seconds. Null keeps the default. */
+    public function post(string $baseUrl, string $path, array $payload = [], ?int $timeoutSeconds = null): Response
     {
         $body = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
-        return $this->send('POST', $baseUrl, $path, (string) $body);
+        return $this->send('POST', $baseUrl, $path, (string) $body, $timeoutSeconds);
     }
 
     /**

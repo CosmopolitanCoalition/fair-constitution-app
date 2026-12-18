@@ -33,6 +33,9 @@ use Illuminate\Support\Str;
  * names the voice of the brain that holds the conversation. When the satellite then asks for the
  * speech of the answer, it sends that voice name, and the main node speaks with it. The audio is
  * held in memory for one request on both nodes and kept nowhere.
+ *
+ * Lane typed-relay: the same signed message, link and grant carry a typed question (op "typed") when
+ * the satellite has no model for the person. See typed() for the fields that cross.
  */
 class VoiceRelay
 {
@@ -122,6 +125,18 @@ class VoiceRelay
         return self::effective() === self::MAIN;
     }
 
+    /**
+     * Lane typed-relay: may a typed question go to the main node? Only on a satellite, and not when
+     * the owner chose "this box" for the assistant. The automatic choice decides only where speech
+     * is made into text, from the host's memory and cores. A typed question needs no speech engine,
+     * so "auto" and "main" both let it go. AssistantService asks this only when no model of this box
+     * answers the person.
+     */
+    public static function typedGoesToMain(): bool
+    {
+        return NodeKind::isSatellite() && self::choice() !== self::HERE;
+    }
+
     /** @return array<string, mixed> what the satellite page shows */
     public static function view(): array
     {
@@ -166,8 +181,56 @@ class VoiceRelay
         return is_string($wav) && str_starts_with($wav, 'RIFF') ? $wav : null;
     }
 
+    /**
+     * Lane typed-relay: sends one typed question to the main node and returns its answer. Null when
+     * there is no own-box link, or the main node did not answer in time, or it refused.
+     *
+     * Exactly these fields cross to the main node, and nothing else:
+     *   link     the wire id of the own-box link (as for every relayed request)
+     *   op       "typed"
+     *   message  the words the person typed, at most 4000 characters
+     *   history  the last lines of the conversation, each only {role: user|assistant, text}, at most
+     *            config satellite.typed.history lines of 2000 characters each
+     * No screen content, no picture, no file, no device id and no setting of this box goes with it.
+     *
+     * @param  list<array{role?: mixed, text?: mixed}>  $history
+     * @return array{text: string, mode: string, tool: ?string, denied: ?string, answered_by: ?string, answered_model: ?string}|null
+     */
+    public function typed(User $by, string $message, array $history): ?array
+    {
+        $message = mb_substr(trim($message), 0, 4000);
+        if ($message === '') {
+            return null;
+        }
+        $keep = max(0, (int) config('satellite.typed.history', 12));
+        $lines = [];
+        foreach ($keep > 0 ? array_slice(array_values($history), -$keep) : [] as $h) {
+            $role = is_array($h) ? ($h['role'] ?? null) : null;
+            $text = is_array($h) && is_string($h['text'] ?? null) ? trim($h['text']) : '';
+            if (in_array($role, ['user', 'assistant'], true) && $text !== '') {
+                $lines[] = ['role' => $role, 'text' => mb_substr($text, 0, 2000)];
+            }
+        }
+        $timeout = max(1, (int) config('satellite.typed.timeout_s', 30));
+        $answer = $this->post($by, ['op' => 'typed', 'message' => $message, 'history' => $lines], $timeout);
+        if (! is_array($answer) || ($answer['state'] ?? null) !== 'ok' || ! is_string($answer['text'] ?? null) || trim($answer['text']) === '') {
+            return null;
+        }
+        $str = fn (string $k, int $max): ?string => is_string($answer[$k] ?? null) && $answer[$k] !== '' ? mb_substr($answer[$k], 0, $max) : null;
+
+        return [
+            'text' => mb_substr($answer['text'], 0, 8000),
+            'mode' => preg_match('/^[a-z_]{1,16}$/', (string) ($answer['mode'] ?? '')) === 1 ? (string) $answer['mode'] : 'model',
+            'tool' => $str('tool', 64),
+            // A request that waits for a yes is decided on the main node. This box shows no card for it.
+            'denied' => ($answer['denied'] ?? null) === 'approval-pending' ? 'approval-on-main' : $str('denied', 64),
+            'answered_by' => in_array($answer['answered_by'] ?? null, \App\Services\Assistant\AssistantService::ANSWERED_BY, true) ? (string) $answer['answered_by'] : null,
+            'answered_model' => $str('answered_model', 120),
+        ];
+    }
+
     /** One signed message to the main node under the person's own-box link. Null when it was not answered. */
-    private function post(User $by, array $body): ?array
+    private function post(User $by, array $body, ?int $timeout = null): ?array
     {
         $link = app(OwnBox::class)->mainLink($by);
         if ($link === null) {
@@ -178,7 +241,7 @@ class VoiceRelay
             return null;
         }
         try {
-            $response = $this->client->post((string) $peer->url, self::WIRE_PATH, ['link' => (string) $link->wire_id] + $body);
+            $response = $this->client->post((string) $peer->url, self::WIRE_PATH, ['link' => (string) $link->wire_id] + $body, $timeout);
         } catch (\Throwable) {
             return null;
         }
@@ -202,7 +265,7 @@ class VoiceRelay
         }
         $wire = $body['link'] ?? null;
         $op = $body['op'] ?? null;
-        if (! is_string($wire) || ! Str::isUuid($wire) || ! in_array($op, ['turn', 'speak'], true)) {
+        if (! is_string($wire) || ! Str::isUuid($wire) || ! in_array($op, ['turn', 'speak', 'typed'], true)) {
             return [422, ['state' => 'invalid']];
         }
         $link = DB::table('peer_links')->where('wire_id', strtolower($wire))->where('peer_server_id', (string) $peer->server_id)->first();
@@ -222,7 +285,55 @@ class VoiceRelay
             return [403, ['state' => 'no_link']];
         }
 
-        return $op === 'speak' ? $this->answerSpeak($body) : $this->answerTurn($user, $body);
+        return match ($op) {
+            'speak' => $this->answerSpeak($body),
+            'typed' => $this->answerTyped($user, $peer, $body),
+            default => $this->answerTurn($user, $body),
+        };
+    }
+
+    /**
+     * Lane typed-relay: a typed question from a satellite of the same person. It runs as that person
+     * through AssistantService::reply, the same path a spoken relayed request ends in, so the same
+     * tool rules and approval cards apply. It joins the person's one conversation here, as a spoken
+     * relayed request does. The fixed voice steps (a spoken yes or no, the voice commands) and the
+     * maintenance actions of the owner do not run for typed words from another box.
+     *
+     * @return array{0: int, 1: array<string, mixed>}
+     */
+    private function answerTyped(User $user, FederationPeer $peer, array $body): array
+    {
+        $message = is_string($body['message'] ?? null) ? trim($body['message']) : '';
+        if ($message === '' || mb_strlen($message) > 4000 || (isset($body['history']) && ! is_array($body['history']))) {
+            return [422, ['state' => 'invalid']];
+        }
+        $history = [];
+        $keep = max(0, (int) config('satellite.typed.history', 12));
+        foreach ($keep > 0 ? array_slice(array_values((array) ($body['history'] ?? [])), -$keep) : [] as $h) {
+            if (is_array($h) && in_array($h['role'] ?? null, ['user', 'assistant'], true) && is_string($h['text'] ?? null)) {
+                $history[] = ['role' => $h['role'], 'text' => mb_substr($h['text'], 0, 2000)];
+            }
+        }
+        $uid = (string) $user->id;
+        $assistant = app(AssistantService::class);
+        $one = app(\App\Services\Assistant\OneConversation::class);
+        try {
+            if ($one->ready()) {
+                // The thread on this node is the history, as for a spoken relayed request.
+                $device = $one->device(null, null, 'box:'.mb_substr((string) $peer->server_id, 0, 59));
+                $reply = $one->turn($assistant, $uid, $message, 'typed', $device);
+            } else {
+                $reply = $assistant->reply($uid, $message, $history, ['channel' => 'typed']);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+
+            return [503, ['state' => 'server_error']];
+        }
+        // An approval card stays on this node: the person decides it here. Its id is not sent back.
+        $out = array_intersect_key($reply, array_flip(['text', 'mode', 'tool', 'denied', 'answered_by', 'answered_model']));
+
+        return [200, ['state' => 'ok'] + $out];
     }
 
     /** @return array{0: int, 1: array<string, mixed>} */
