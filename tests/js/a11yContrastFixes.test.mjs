@@ -65,9 +65,9 @@ test('W-0336 Atlas domain eyebrow accents clear AA on the card surface', () => {
 
 test('W-0336 bootstrap Continue button white text clears AA', () => {
     const boot = read('resources/js/Pages/Setup/Bootstrap.vue');
-    assert.ok(boot.includes('bg-emerald-700'), 'Continue button raised to emerald-700');
-    // The resting background must not be emerald-600 (a hover: state is fine).
-    assert.ok(!/(?<!hover:)bg-emerald-600/.test(boot), 'no resting white-on-emerald-600 button');
+    // Lane R5b: the page uses the shared primary button (tokens), so no hand-coloured button remains.
+    assert.match(boot, /<Btn v-else variant="primary"[^>]*@click="continueToFork"/, 'Continue is the shared primary button');
+    assert.ok(!/bg-emerald-\d+/.test(boot), 'no hand-coloured emerald button');
     // Tailwind v4 emerald-700 oklch(.508 .118 165.612)
     const ratio = contrast(hexToRgb('#ffffff'), oklchToRgb(0.508, 0.118, 165.612));
     assert.ok(ratio >= AA, `white on emerald-700 = ${ratio.toFixed(2)}`);

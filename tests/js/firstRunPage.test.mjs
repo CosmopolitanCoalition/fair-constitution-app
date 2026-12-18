@@ -105,7 +105,8 @@ async function mountPage(props) {
             : name === '@/composables/useSetupSubmit' ? { useSetupSubmit: () => ({ busy: Vue.ref(false), error: Vue.ref(null), errors: Vue.ref({}), send: async () => ({ ok: true }) }) }
             : name === '@/composables/useLocaleFormat' ? { useLocaleFormat: () => ({ number: (n) => String(n) }) }
             : name === '@/lib/ownerGuide.js' ? { OWNER_GUIDE_HREF: '/guide' }
-            : { default: { setup: () => () => Vue.h('div') } };
+            // A stub component renders its default slot (the page sits inside Setup/StepFrame, lane R5b).
+            : { default: { setup: (p, { slots }) => () => Vue.h('div', slots.default?.()) } };
         return new vm.SyntheticModule(Object.keys(values), function () {
             for (const [k, v] of Object.entries(values)) this.setExport(k, v);
         }, { context });

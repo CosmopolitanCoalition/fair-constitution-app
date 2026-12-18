@@ -5,14 +5,17 @@
  *                       (the one control, Setup/RegistrationChoice, also on the household page; it saves through POST /api/setup/connect/registration)
  *   box_defaults  S6.2   the daily release check and a second place for backups (owner)
  *   routine       S7.5   a morning brief at a time, and the daily digest
- * PROP CONTRACT (useSetupSubmit): all data arrives through props with `setup`; every save goes through useSetupSubmit. */
+ * PROP CONTRACT (useSetupSubmit): all data arrives through props with `setup`; every save goes through useSetupSubmit.
+ * Lane R5b: each part is one screen in the first-start pattern (Setup/StepFrame, Setup/ChoiceCards). */
 import { computed, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import StepFrame from '@/Components/Setup/StepFrame.vue';
+import ChoiceCards from '@/Components/Setup/ChoiceCards.vue';
+import SecretInput from '@/Components/Wizard/SecretInput.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
-import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import RegistrationChoice from '@/Components/Setup/RegistrationChoice.vue';
 import { useSetupSubmit } from '@/composables/useSetupSubmit';
 
@@ -86,57 +89,51 @@ const saveBox = () => {
 const routine = reactive({ brief: true, time: props.time, digest: false });
 const saveRoutine = () => send({ brief: !!routine.brief, time: routine.brief || routine.digest ? routine.time : null, digest: !!routine.digest });
 const skip = () => send(props.part === 'routine' ? { brief: false } : {});
+const formId = computed(() => `cnx-${props.part}`);
+const BACKUP_ICON = { none: 'minus', folder: 'folder', rsync: 'monitor', s3: 'box' };
 </script>
 
 <template>
-    <PageScaffold :title="title">
-        <p v-if="setup?.mode === 'rehearsal'" class="muted" role="note">{{ w('rehearsal_note') }}</p>
+    <StepFrame :title="title" :setup="setup" :error="error || ''">
+        <div v-if="setup?.mode === 'rehearsal'" role="note" class="wz-msg"><Icon name="info" size="sm" /><p>{{ w('rehearsal_note') }}</p></div>
 
         <!-- S5.2a: a shared screen. -->
-        <form v-if="part === 'screen'" class="app-setting-card stack" @submit.prevent="saveScreen">
-            <p v-if="has_pin" class="muted">{{ w('screen_has_pin') }}</p>
+        <form v-if="part === 'screen'" :id="formId" class="wz-form" @submit.prevent="saveScreen">
+            <p v-if="has_pin" class="frame-row-s">{{ w('screen_has_pin') }}</p>
             <Field :label="w('screen_pin')" :hint="w('screen_pin_hint')" :error="errors.pin?.[0]">
                 <template #control="{ id, describedBy }"><input :id="id" v-model="screen.pin" :aria-describedby="describedBy" class="field-input" inputmode="numeric" maxlength="8" autocomplete="off"></template>
             </Field>
+            <!-- The sign-in password of the account confirms the PIN: a password field, not a key. -->
             <Field v-if="screen.pin" :label="w('screen_password')" :hint="w('screen_password_hint')" :error="errors.password?.[0]">
                 <template #control="{ id, describedBy }"><input :id="id" v-model="screen.password" :aria-describedby="describedBy" class="field-input" type="password" autocomplete="current-password" required></template>
             </Field>
             <template v-if="ask_guests">
-                <h2>{{ w('screen_guests_ask') }}</h2>
-                <RadioGroup v-model="screen.screen_guests" name="screen-guests" :label="w('screen_guests_ask')" :options="[{ value: true, label: w('screen_guests_yes') }, { value: false, label: w('screen_guests_no') }]" />
-                <p class="muted">{{ w('screen_guests_note') }}</p>
+                <h2 class="bx-h3">{{ w('screen_guests_ask') }}</h2>
+                <ChoiceCards v-model="screen.screen_guests" :label="w('screen_guests_ask')" :options="[{ value: true, label: w('screen_guests_yes'), icon: 'users' }, { value: false, label: w('screen_guests_no'), icon: 'lock' }]" />
+                <p class="frame-row-s">{{ w('screen_guests_note') }}</p>
             </template>
-            <div class="cluster">
-                <a v-if="setup?.back_url" class="btn btn--secondary" :href="setup.back_url">{{ w('back') }}</a>
-                <Btn variant="secondary" :disabled="busy" @click="skip">{{ w('skip') }}</Btn>
-                <Btn type="submit" variant="primary" :disabled="busy">{{ w('continue') }}</Btn>
-            </div>
         </form>
 
         <!-- S6.1: your defaults, read from what the box uses now. -->
-        <form v-if="part === 'defaults'" class="app-setting-card stack" @submit.prevent="saveDefaults">
-            <p>{{ w('defaults_b') }}</p>
-            <ul class="cnx-rows">
-                <li v-for="r in rows" :key="r.id">
-                    {{ line(r) }}
-                    <a v-if="r.href && r.id !== 'registration'" :href="r.href">{{ w('defaults_change') }}</a>
-                </li>
-            </ul>
-            <div class="cluster">
-                <a v-if="setup?.back_url" class="btn btn--secondary" :href="setup.back_url">{{ w('back') }}</a>
-                <Btn type="submit" variant="primary" :disabled="busy">{{ w('continue') }}</Btn>
-            </div>
+        <form v-if="part === 'defaults'" :id="formId" class="wz-form" @submit.prevent="saveDefaults">
+                <p>{{ w('defaults_b') }}</p>
+                <ul class="frame-list">
+                    <li v-for="r in rows" :key="r.id" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ line(r) }}</span></span>
+                        <a v-if="r.href && r.id !== 'registration'" :href="r.href">{{ w('defaults_change') }}</a>
+                    </li>
+                </ul>
         </form>
         <!-- S6.1: who may make an account. The same control as on the household page, with one save path. -->
         <RegistrationChoice v-if="part === 'defaults' && is_owner && registration" :registration="registration" />
 
         <!-- S6.2: box defaults, for the owner. -->
-        <form v-if="part === 'box_defaults'" class="app-setting-card stack" @submit.prevent="saveBox">
-            <p v-if="!updates_ready || !backup_ready" class="settings-notice">{{ w('box_not_ready') }}</p>
+        <form v-if="part === 'box_defaults'" :id="formId" class="wz-form" @submit.prevent="saveBox">
+            <div v-if="!updates_ready || !backup_ready" class="wz-msg"><Icon name="alert-triangle" size="sm" /><p>{{ w('box_not_ready') }}</p></div>
             <CheckboxField v-model="box.daily_check">{{ w('box_daily') }}</CheckboxField>
-            <p class="muted">{{ w('box_daily_note') }}</p>
-            <h2>{{ w('box_backup_t') }}</h2>
-            <RadioGroup v-model="box.backup_kind" name="backup-kind" :label="w('box_backup_t')" :options="backup_kinds.map(k => ({ value: k, label: w(`box_backup_${k}`) }))" />
+            <p class="frame-row-s">{{ w('box_daily_note') }}</p>
+            <h2 class="bx-h3">{{ w('box_backup_t') }}</h2>
+            <ChoiceCards v-model="box.backup_kind" :label="w('box_backup_t')" :options="backup_kinds.map(k => ({ value: k, label: w(`box_backup_${k}`), icon: BACKUP_ICON[k] || 'box' }))" />
             <template v-if="box.backup_kind !== 'none'">
                 <Field :label="w('box_backup_dest')" :hint="w(`box_backup_dest_hint_${box.backup_kind}`)" :error="errors.destination?.[0]">
                     <template #control="{ id, describedBy }"><input :id="id" v-model="box.destination" :aria-describedby="describedBy" class="field-input" maxlength="300" autocomplete="off" spellcheck="false"></template>
@@ -145,40 +142,29 @@ const skip = () => send(props.part === 'routine' ? { brief: false } : {});
                     <Field :label="w('box_backup_endpoint')" :error="errors.endpoint?.[0]">
                         <template #control="{ id }"><input :id="id" v-model="box.endpoint" class="field-input" maxlength="300" autocomplete="off" spellcheck="false"></template>
                     </Field>
-                    <Field :label="w('box_backup_access_key')" :error="errors.access_key?.[0]">
-                        <template #control="{ id }"><input :id="id" v-model="box.access_key" class="field-input" maxlength="300" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true"></template>
-                    </Field>
+                    <SecretInput v-model="box.access_key" :label="w('box_backup_access_key')" :error="errors.access_key?.[0]" name="cnx-access-key" />
+                    <SecretInput v-model="box.secret" :label="w('box_backup_secret')" :error="errors.secret?.[0]" name="cnx-secret" />
                 </template>
-                <Field v-if="box.backup_kind !== 'folder'" :label="box.backup_kind === 's3' ? w('box_backup_secret') : w('box_backup_ssh_key')" :error="errors.secret?.[0]">
+                <Field v-if="box.backup_kind === 'rsync'" :label="w('box_backup_ssh_key')" :error="errors.secret?.[0]">
                     <template #control="{ id }"><textarea :id="id" v-model="box.secret" class="field-input settings-secret" rows="3" maxlength="8000" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true"></textarea></template>
                 </Field>
             </template>
-            <div class="cluster">
-                <a v-if="setup?.back_url" class="btn btn--secondary" :href="setup.back_url">{{ w('back') }}</a>
-                <Btn type="submit" variant="primary" :disabled="busy">{{ w('continue') }}</Btn>
-            </div>
         </form>
 
         <!-- S7.5: a first routine. -->
-        <form v-if="part === 'routine'" class="app-setting-card stack" @submit.prevent="saveRoutine">
-            <h2>{{ w('routine_ask') }}</h2>
-            <p v-if="has_brief" class="muted">{{ w('routine_has') }}</p>
+        <form v-if="part === 'routine'" :id="formId" class="wz-form" @submit.prevent="saveRoutine">
+            <h2 class="bx-h3">{{ w('routine_ask') }}</h2>
+            <p v-if="has_brief" class="frame-row-s">{{ w('routine_has') }}</p>
             <CheckboxField v-model="routine.brief">{{ w('routine_yes') }}</CheckboxField>
             <Field :label="w('routine_time')" :error="errors.time?.[0]">
                 <template #control="{ id }"><input :id="id" v-model="routine.time" class="field-input" type="time" required></template>
             </Field>
             <CheckboxField v-model="routine.digest">{{ w('routine_digest') }}</CheckboxField>
-            <div class="cluster">
-                <a v-if="setup?.back_url" class="btn btn--secondary" :href="setup.back_url">{{ w('back') }}</a>
-                <Btn variant="secondary" :disabled="busy" @click="skip">{{ w('skip') }}</Btn>
-                <Btn type="submit" variant="primary" :disabled="busy">{{ w('continue') }}</Btn>
-            </div>
         </form>
 
-        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+        <template #next>
+            <Btn v-if="part === 'screen' || part === 'routine'" variant="ghost" :disabled="busy" @click="skip">{{ w('skip') }}</Btn>
+            <Btn type="submit" :form="formId" variant="primary" :disabled="busy">{{ w('continue') }}</Btn>
+        </template>
+    </StepFrame>
 </template>
-
-<style scoped>
-.cnx-rows { display: grid; gap: 0.4rem; padding-inline-start: 1.25rem; }
-</style>

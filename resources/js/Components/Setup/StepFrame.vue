@@ -11,7 +11,7 @@
  * Slots: default (the question), next (the main act: a submit button or a link), lede.
  */
 import { computed } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
 import '../../../css/cga/box-space.css';
@@ -26,6 +26,10 @@ const props = defineProps({
 const { t } = useI18n({ useScope: 'global' });
 const backUrl = computed(() => props.back ?? props.setup?.back_url ?? null);
 const rehearsal = computed(() => props.setup?.mode === 'rehearsal');
+const page = usePage();
+/* The setup list links only from a step opened from it (/setup/walk, /setup/stage). The first run of a
+   new box (/setup/personal) comes before the list exists for its owner. */
+const fromList = computed(() => !rehearsal.value && /^\/setup\/(walk|stage)\//.test(page.url || ''));
 </script>
 
 <template>
@@ -33,7 +37,7 @@ const rehearsal = computed(() => props.setup?.mode === 'rehearsal');
     <div class="frame-page bx-page st-page sp-box">
         <header class="frame-page-head">
             <div class="frame-ph-text">
-                <p class="frame-eyebrow"><span class="frame-dotmark" aria-hidden="true"></span><Link href="/spaces/box/setup">{{ t('c_frame.pg_box_setup') }}</Link></p>
+                <p class="frame-eyebrow"><span class="frame-dotmark" aria-hidden="true"></span><Link v-if="fromList" href="/spaces/box/setup">{{ t('c_frame.pg_box_setup') }}</Link><template v-else>{{ t('c_frame.pg_box_setup') }}</template></p>
                 <h1>{{ title }}</h1>
                 <p v-if="$slots.lede" class="frame-intro"><slot name="lede" /></p>
             </div>
@@ -43,7 +47,7 @@ const rehearsal = computed(() => props.setup?.mode === 'rehearsal');
             <div v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ error }}</p></div>
             <nav class="wz-actions st-nav" :aria-label="t('c_boxpages.st_nav')">
                 <a v-if="backUrl" class="btn btn--ghost" :href="backUrl"><Icon name="chevron-left" size="sm" />{{ t('c_boxpages.st_back') }}</a>
-                <Link v-if="!rehearsal" href="/spaces/box/setup" class="btn btn--ghost">{{ t('c_boxpages.st_checklist') }}</Link>
+                <Link v-if="fromList" href="/spaces/box/setup" class="btn btn--ghost">{{ t('c_boxpages.st_checklist') }}</Link>
                 <span class="wz-grow"></span>
                 <slot name="next" />
             </nav>

@@ -311,6 +311,12 @@ class SetupController extends Controller
         if ($settings->setup_mode === \App\Services\Node\FirstRun::MODE && ! $ownerMade) {
             return redirect('/setup');
         }
+        // Lane R5b: a personal box made its owner on S1.3 and founds its roles on S8.3 (the role card
+        // and the channels moved there). This page asks nothing more of it, so it opens that step,
+        // which returns to the setup list.
+        if ($settings->setup_mode === \App\Services\Node\FirstRun::MODE) {
+            return redirect('/setup/walk/S8.3');
+        }
         // Once the account exists, a JOIN instance belongs on the join screen.
         if ($settings->setup_mode === 'join' && User::query()->exists()) {
             return redirect('/setup/join');

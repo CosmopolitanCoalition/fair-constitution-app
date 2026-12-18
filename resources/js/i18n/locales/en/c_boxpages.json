@@ -79,5 +79,22 @@
   "dns_nb_providers": "DNS providers other than Cloudflare",
   "dns_nb_providers_body": "Route 53, DigitalOcean and records written by hand are not built.",
   "dns_built_now": "Built and working now: one certificate for each name, through Cloudflare.",
-  "dns_about": "The box that holds a domain key works as its own sealed service. The key never leaves it. Boxes ask for names and certificates over the mesh. The links between boxes are on"
+  "dns_about": "The box that holds a domain key works as its own sealed service. The key never leaves it. Boxes ask for names and certificates over the mesh. The links between boxes are on",
+  "st_continue": "Continue",
+  "mf_title": "Start a new community, or copy one",
+  "mf_lede": "This box holds community tools. Choose where its community comes from.",
+  "mf_solo": "Start a new community here",
+  "mf_solo_note": "You write its rules, load its map and seat its first bodies. Other boxes may link to it later.",
+  "mf_join": "Copy a community from a host",
+  "mf_join_note": "This box gets the map, the rules and every body from a host box and keeps them current. People read it here. Changes are made on the host.",
+  "mf_once": "You choose this once. To choose again, the box is set up again from the start.",
+  "bs_lede": "The database comes first. Then the setup asks its next question.",
+  "bs_db": "The database",
+  "bs_ready": "Ready",
+  "bs_needed": "Needs setting up",
+  "bs_fresh": "The database is empty. It is set up in one step.",
+  "bs_current": "The database is up to date.",
+  "bs_pending": "Updates to apply: {n}",
+  "bs_busy": "A map data run is in progress. Wait until it ends.",
+  "bs_output": "What the update wrote"
 }
