@@ -7,12 +7,22 @@
  * Facts about the box and the browser (secure address, box kind, light install) come from
  * props.setup.context. Every save goes through useSetupSubmit, so the rehearsal shows this same
  * page with sample props and saves nothing.
+ *
+ * Lane R5b: drawn in the first-start pattern inside the frame (Setup/StepFrame). One question on
+ * each screen, choice cards for the language and the kind, Back and Continue in the same place on
+ * every part. The setup list holds these four steps; each returns to it.
  */
 import { computed, ref } from 'vue'
-import { Link } from '@inertiajs/vue3'
+import { Link, router } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import AccountFields from '@/Components/Setup/AccountFields.vue'
+import StepFrame from '@/Components/Setup/StepFrame.vue'
+import ChoiceCards from '@/Components/Setup/ChoiceCards.vue'
+import WizardSteps from '@/Components/Wizard/WizardSteps.vue'
+import Field from '@/Components/Ui/Field.vue'
+import Btn from '@/Components/Ui/Btn.vue'
+import Icon from '@/Components/Ui/Icon.vue'
 import { useSetupSubmit } from '@/composables/useSetupSubmit'
 import { useLocaleFormat } from '@/composables/useLocaleFormat'
 // Lane owner-guide (W-0616): the guide for a new node owner, opened beside the first run.
@@ -87,188 +97,121 @@ function saveAccount() {
     return send(body)
 }
 
+// The step row. A done step opens again; the address is the first run's or the setup list's.
+const at = computed(() => Math.max(0, props.steps.indexOf(part.value)))
+const stepRow = computed(() => props.steps.map((s, i) => ({ label: t(`c_personal.frs_step_${s}`), done: i < at.value })))
+const personalPath = computed(() => [props.setup?.next_url, props.setup?.back_url].some(u => String(u || '').startsWith('/setup/personal')))
+function goStep(i) {
+    if (i >= at.value || props.setup?.mode === 'rehearsal') return
+    router.visit(personalPath.value ? `/setup/personal/${props.steps[i]}` : `/setup/walk/S1.${i + 1}`)
+}
+const titles = { language: 'frs_language_title', kind: 'frs_kind_title', account: 'frs_account_title', finish: 'frs_finish_title' }
+const title = computed(() => t('c_personal.' + (titles[part.value] || 'frs_finish_title')))
+const languageOptions = computed(() => props.locales.map(l => ({ value: l.code, label: l.name })))
+const kindOptions = computed(() => [
+    { value: 'full', label: t('c_personal.frs_kind_full'), note: t('c_personal.frs_kind_full_note'), icon: 'box', disabled: kindLocked.value },
+    ...(props.satellite_offered ? [{ value: 'satellite', label: t('c_personal.frs_kind_satellite'), note: t('c_personal.frs_kind_satellite_note'), icon: 'radio', disabled: kindLocked.value }] : []),
+])
+const canRunLook = row => (row.state === 'yes' ? 'check' : row.state === 'no' ? 'alert-triangle' : 'minus')
+
 // S1.4 - finish. Setup ends and the browser opens the home page.
 const finish = () => send({}, { reload: true })
 </script>
 
 <template>
-    <div class="max-w-3xl mx-auto px-6 py-12 w-full">
-        <ol class="flex flex-wrap gap-2 mb-8 text-sm" :aria-label="t('c_personal.fno_steps_label')">
-            <li v-for="(s, i) in steps" :key="s"
-                class="px-3 py-1 rounded-full border"
-                :class="s === part ? 'border-emerald-600 text-status-success' : 'border-gov-border text-gov-fg-subtle'"
-                :aria-current="s === part ? 'step' : undefined">
-                {{ i + 1 }}. {{ t(`c_personal.frs_step_${s}`) }}
-            </li>
-        </ol>
+    <StepFrame :title="title" :setup="setup" :error="error || ''">
+        <template #lede>
+            <template v-if="part === 'language'">{{ t('c_personal.frs_language_intro') }}</template>
+            <template v-else-if="part === 'kind'">{{ kindLocked ? t('c_personal.frs_kind_locked') : t('c_personal.frs_kind_once') }}</template>
+            <template v-else-if="part === 'finish'">{{ t('c_personal.frs_finish_intro') }}</template>
+        </template>
 
-        <!-- Lane owner-guide (W-0616): the guide opens in a new tab, so the first run stays open here. -->
-        <p class="mb-6 text-sm text-gov-fg-muted">
-            <a :href="OWNER_GUIDE_HREF" target="_blank" rel="noopener" class="text-status-success underline">{{ t('c_personal.ogd_first_run_link') }}</a>
-            <span class="block text-gov-fg-subtle">{{ t('c_personal.ogd_first_run_hint') }}</span>
-        </p>
-
-        <div v-if="error" role="alert" class="mb-6 text-status-danger">{{ error }}</div>
+        <WizardSteps :steps="stepRow" :at="at" :label="t('c_personal.fno_steps_label')" @go="goStep" />
 
         <!-- S1.1 Language -->
-        <section v-if="part === 'language'">
-            <h1 class="text-2xl font-semibold text-gov-fg mb-2">{{ t('c_personal.frs_language_title') }}</h1>
-            <p class="text-gov-fg-muted mb-6">{{ t('c_personal.frs_language_intro') }}</p>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-3" role="radiogroup" :aria-label="t('c_personal.frs_language_title')">
-                <button v-for="l in locales" :key="l.code" type="button" role="radio" :lang="l.code"
-                    :aria-checked="chosenLocale === l.code ? 'true' : 'false'" @click="chosenLocale = l.code"
-                    class="min-h-14 text-left text-lg bg-gov-surface border rounded-xl px-4 py-3 transition-colors"
-                    :class="chosenLocale === l.code ? 'border-emerald-600 text-gov-fg' : 'border-gov-border text-gov-fg-strong hover:border-gov-border-strong'">
-                    {{ l.name }}
-                </button>
-            </div>
-            <button type="button" :disabled="busy" @click="saveLanguage"
-                class="mt-8 min-h-14 px-8 text-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded-md">
-                {{ t('c_personal.fno_continue') }}
-            </button>
+        <section v-if="part === 'language'" :aria-label="t('c_personal.frs_language_title')">
+            <ChoiceCards v-model="chosenLocale" :options="languageOptions" :label="t('c_personal.frs_language_title')" />
         </section>
 
         <!-- S1.2 What kind of box is this -->
-        <section v-else-if="part === 'kind'">
-            <h1 class="text-2xl font-semibold text-gov-fg mb-2">{{ t('c_personal.frs_kind_title') }}</h1>
-            <p v-if="kindLocked" class="text-gov-fg-muted mb-6">{{ t('c_personal.frs_kind_locked') }}</p>
-            <p v-else class="text-gov-fg-muted mb-6">{{ t('c_personal.frs_kind_once') }}</p>
+        <section v-else-if="part === 'kind'" :aria-label="t('c_personal.frs_kind_title')">
+            <ChoiceCards v-model="kind" :options="kindOptions" :label="t('c_personal.frs_kind_title')" />
+            <div v-if="suggest_satellite && !kindLocked" class="wz-msg"><Icon name="alert-triangle" size="sm" /><p>{{ t('c_personal.frs_kind_suggest') }}</p></div>
+            <div v-if="linkedOnly" class="wz-msg"><Icon name="info" size="sm" /><p>{{ t('c_personal.frs_kind_linked') }}</p></div>
 
-            <div class="grid md:grid-cols-2 gap-4" role="radiogroup" :aria-label="t('c_personal.frs_kind_title')">
-                <button type="button" role="radio" :aria-checked="kind === 'full' ? 'true' : 'false'" :disabled="kindLocked"
-                    @click="kind = 'full'"
-                    class="min-h-32 text-left bg-gov-surface border rounded-xl p-6 transition-colors disabled:cursor-default"
-                    :class="kind === 'full' ? 'border-emerald-600' : 'border-gov-border hover:border-gov-border-strong'">
-                    <span class="block text-gov-fg text-lg font-semibold mb-1">{{ t('c_personal.frs_kind_full') }}</span>
-                    <span class="block text-gov-fg-muted">{{ t('c_personal.frs_kind_full_note') }}</span>
-                </button>
-                <button v-if="satellite_offered" type="button" role="radio" :aria-checked="kind === 'satellite' ? 'true' : 'false'"
-                    :disabled="kindLocked" @click="kind = 'satellite'"
-                    class="min-h-32 text-left bg-gov-surface border rounded-xl p-6 transition-colors disabled:cursor-default"
-                    :class="kind === 'satellite' ? 'border-emerald-600' : 'border-gov-border hover:border-gov-border-strong'">
-                    <span class="block text-gov-fg text-lg font-semibold mb-1">{{ t('c_personal.frs_kind_satellite') }}</span>
-                    <span class="block text-gov-fg-muted">{{ t('c_personal.frs_kind_satellite_note') }}</span>
-                </button>
-            </div>
-
-            <p v-if="suggest_satellite && !kindLocked" class="mt-4 text-status-warning">{{ t('c_personal.frs_kind_suggest') }}</p>
-            <p v-if="linkedOnly" class="mt-4 text-status-info">{{ t('c_personal.frs_kind_linked') }}</p>
-
-            <label v-if="kind === 'satellite'" class="block mt-6">
-                <span class="block text-gov-fg-strong mb-1">{{ t('c_personal.frs_main_box') }}</span>
-                <input v-model="mainBox" type="url" maxlength="255" inputmode="url" autocomplete="off" spellcheck="false" :disabled="kindLocked"
-                    class="w-full bg-gov-surface-2 border border-gov-border rounded px-4 py-3 text-lg text-gov-fg" />
-                <span class="block text-sm text-gov-fg-subtle mt-1">{{ t('c_personal.frs_main_box_note') }}</span>
-                <span v-if="errors.main_box_url" class="block text-sm text-status-danger mt-1">{{ errors.main_box_url[0] }}</span>
-            </label>
+            <Field v-if="kind === 'satellite'" :label="t('c_personal.frs_main_box')" :hint="t('c_personal.frs_main_box_note')" :error="errors.main_box_url?.[0]">
+                <template #control="{ id, describedBy }"><input :id="id" v-model="mainBox" :aria-describedby="describedBy" type="url" maxlength="255" inputmode="url" autocomplete="off" spellcheck="false" :disabled="kindLocked" class="field-input"></template>
+            </Field>
 
             <!-- One line of the hardware check, the rest in a fold. -->
-            <div v-if="check" class="mt-6 bg-gov-surface border border-gov-border rounded-xl p-5">
-                <p class="text-gov-fg-strong">{{ t('c_personal.frs_check_line', { cores: check.host.cores ?? t('c_personal.fno_unknown'), memory: gb(check.host.memory_total) }) }}</p>
-                <details class="mt-3">
-                    <summary class="cursor-pointer text-status-success min-h-11 flex items-center">{{ t('c_personal.frs_check_details') }}</summary>
-                    <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm mt-3">
-                        <dt class="text-gov-fg-muted">{{ t('c_personal.fno_memory_free') }}</dt>
-                        <dd class="text-gov-fg">{{ gb(check.host.memory_free) }}</dd>
-                        <template v-for="disk in check.host.disks" :key="disk.id">
-                            <dt class="text-gov-fg-muted">{{ t(`c_personal.fno_disk_${disk.id}`) }}</dt>
-                            <dd class="text-gov-fg">{{ t('c_personal.fno_disk_free', { free: gb(disk.free), total: gb(disk.total) }) }}</dd>
-                        </template>
-                        <dt class="text-gov-fg-muted">{{ t('c_personal.fno_limit_memory') }}</dt>
-                        <dd class="text-gov-fg">{{ check.container.memory_limit == null ? t('c_personal.fno_no_limit') : gb(check.container.memory_limit) }}</dd>
-                        <dt class="text-gov-fg-muted">{{ t('c_personal.fno_limit_cpu') }}</dt>
-                        <dd class="text-gov-fg">{{ check.container.cpu_limit == null ? t('c_personal.fno_no_limit') : check.container.cpu_limit }}</dd>
+            <div v-if="check" class="bx-sub">
+                <p>{{ t('c_personal.frs_check_line', { cores: check.host.cores ?? t('c_personal.fno_unknown'), memory: gb(check.host.memory_total) }) }}</p>
+                <details class="bx-more">
+                    <summary>{{ t('c_personal.frs_check_details') }}</summary>
+                    <dl class="wz-facts">
+                        <div><dt>{{ t('c_personal.fno_memory_free') }}</dt><dd>{{ gb(check.host.memory_free) }}</dd></div>
+                        <div v-for="disk in check.host.disks" :key="disk.id"><dt>{{ t(`c_personal.fno_disk_${disk.id}`) }}</dt><dd>{{ t('c_personal.fno_disk_free', { free: gb(disk.free), total: gb(disk.total) }) }}</dd></div>
+                        <div><dt>{{ t('c_personal.fno_limit_memory') }}</dt><dd>{{ check.container.memory_limit == null ? t('c_personal.fno_no_limit') : gb(check.container.memory_limit) }}</dd></div>
+                        <div><dt>{{ t('c_personal.fno_limit_cpu') }}</dt><dd>{{ check.container.cpu_limit == null ? t('c_personal.fno_no_limit') : check.container.cpu_limit }}</dd></div>
                     </dl>
-                    <ul class="space-y-1 text-sm mt-3">
-                        <li v-for="s in check.services" :key="s.id" class="flex justify-between">
-                            <span class="text-gov-fg-strong">{{ t(`c_personal.fno_service_${s.id}`) }}</span>
-                            <span :class="s.ok ? 'text-status-success' : 'text-status-danger'">{{ s.ok ? t('c_personal.fno_answers') : t('c_personal.fno_no_answer') }}</span>
+                    <ul class="frame-list">
+                        <li v-for="s in check.services" :key="s.id" class="frame-row">
+                            <span class="frame-row-main"><span class="frame-row-t">{{ t(`c_personal.fno_service_${s.id}`) }}</span></span>
+                            <span class="frame-chip" :class="s.ok ? 'frame-chip--ok' : 'frame-chip--warn'"><Icon :name="s.ok ? 'check' : 'alert-triangle'" size="sm" />{{ s.ok ? t('c_personal.fno_answers') : t('c_personal.fno_no_answer') }}</span>
                         </li>
                     </ul>
-                    <ul class="space-y-2 text-sm mt-3">
-                        <li v-for="row in check.can_run" :key="row.id"
-                            :class="row.state === 'yes' ? 'text-status-success' : (row.state === 'no' ? 'text-status-warning' : 'text-gov-fg-strong')">
-                            {{ canRunText(row) }}
-                        </li>
-                        <li v-if="check.busy === true" class="text-status-warning">{{ t('c_personal.fno_busy') }}</li>
+                    <ul class="bx-marks">
+                        <li v-for="row in check.can_run" :key="row.id"><Icon :name="canRunLook(row)" size="sm" /><span>{{ canRunText(row) }}</span></li>
+                        <li v-if="check.busy === true"><Icon name="alert-triangle" size="sm" /><span>{{ t('c_personal.fno_busy') }}</span></li>
                     </ul>
                 </details>
-            </div>
-
-            <div class="mt-8 flex flex-wrap gap-3">
-                <Link v-if="setup.back_url" :href="setup.back_url" class="min-h-14 px-6 flex items-center border border-gov-border-strong text-gov-fg-strong rounded-md">{{ t('c_personal.fno_back') }}</Link>
-                <Link v-if="kindLocked && setup.next_url" :href="setup.next_url"
-                    class="min-h-14 px-8 flex items-center text-lg bg-emerald-600 hover:bg-emerald-500 text-white rounded-md">{{ t('c_personal.fno_continue') }}</Link>
-                <button v-else type="button" :disabled="busy" @click="saveKind"
-                    class="min-h-14 px-8 text-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded-md">
-                    {{ t('c_personal.fno_continue') }}
-                </button>
             </div>
         </section>
 
         <!-- S1.3 Your account and your box -->
-        <section v-else-if="part === 'account'">
-            <h1 class="text-2xl font-semibold text-gov-fg mb-6">{{ t('c_personal.frs_account_title') }}</h1>
-            <form class="space-y-8" @submit.prevent="saveAccount">
-                <div>
-                    <h2 class="text-lg text-gov-fg font-semibold mb-1">{{ t('c_personal.frs_account_half') }}</h2>
-                    <template v-if="has_owner">
-                        <p class="text-gov-fg-strong">{{ t('c_personal.frs_account_set', { name: owner?.name || '' }) }}</p>
-                        <p v-if="owner?.email" class="text-gov-fg-subtle">{{ owner.email }}</p>
-                    </template>
-                    <template v-else>
-                        <p class="text-gov-fg-muted mb-4">{{ t('c_personal.fno_owner_intro') }}</p>
-                        <AccountFields v-model="account" :errors="errors" />
-                    </template>
-                    <!-- A passkey belongs to an account: the line shows only when a person is signed in. -->
-                    <template v-if="owner">
-                        <p v-if="context.secure" class="mt-3">
-                            <a href="/connections/security" target="_blank" rel="noopener" class="text-status-success underline">{{ t('c_personal.frs_passkey_add') }}</a>
-                        </p>
-                        <p v-else class="mt-3 text-sm text-gov-fg-subtle">{{ t('c_personal.frs_passkey_later') }}</p>
-                    </template>
-                </div>
+        <form v-else-if="part === 'account'" id="frs-account" class="wz-form" @submit.prevent="saveAccount">
+            <h2 class="bx-h3">{{ t('c_personal.frs_account_half') }}</h2>
+            <template v-if="has_owner">
+                <p>{{ t('c_personal.frs_account_set', { name: owner?.name || '' }) }}</p>
+                <p v-if="owner?.email" class="frame-row-s">{{ owner.email }}</p>
+            </template>
+            <template v-else>
+                <p class="frame-row-s">{{ t('c_personal.fno_owner_intro') }}</p>
+                <AccountFields v-model="account" :errors="errors" />
+            </template>
+            <!-- A passkey belongs to an account: the line shows only when a person is signed in. -->
+            <template v-if="owner">
+                <p v-if="context.secure"><a href="/connections/security" target="_blank" rel="noopener">{{ t('c_personal.frs_passkey_add') }}</a></p>
+                <p v-else class="frame-row-s">{{ t('c_personal.frs_passkey_later') }}</p>
+            </template>
 
-                <div>
-                    <h2 class="text-lg text-gov-fg font-semibold mb-3">{{ t('c_personal.frs_box_half') }}</h2>
-                    <label class="block">
-                        <span class="block text-gov-fg-strong mb-1">{{ t('c_personal.fno_profile_name') }}</span>
-                        <input v-model="box.node_name" type="text" required maxlength="120"
-                            class="w-full bg-gov-surface-2 border border-gov-border rounded px-4 py-3 text-lg text-gov-fg" />
-                        <span class="block text-sm text-gov-fg-subtle mt-1">{{ t('c_personal.fno_profile_name_note') }}</span>
-                        <span v-if="errors.node_name" class="block text-sm text-status-danger mt-1">{{ errors.node_name[0] }}</span>
-                    </label>
-                    <!-- first-run-links (W-0612): the name other boxes see, in the More fold. -->
-                    <details v-if="links.available" class="mt-4">
-                        <summary class="cursor-pointer text-status-success min-h-11 flex items-center">{{ t('c_personal.frs_more') }}</summary>
-                        <label class="block mt-3">
-                            <span class="block text-gov-fg-strong mb-1">{{ t('c_personal.frl_link_name') }}</span>
-                            <input v-model="box.link_name" type="text" maxlength="255" autocomplete="off" spellcheck="false"
-                                class="w-full bg-gov-surface-2 border border-gov-border rounded px-4 py-3 text-lg text-gov-fg" />
-                            <span class="block text-sm text-gov-fg-subtle mt-1">{{ t('c_personal.frl_link_name_note') }}</span>
-                            <span v-if="errors.link_name" class="block text-sm text-status-danger mt-1">{{ errors.link_name[0] }}</span>
-                        </label>
-                    </details>
-                </div>
+            <h2 class="bx-h3">{{ t('c_personal.frs_box_half') }}</h2>
+            <Field :label="t('c_personal.fno_profile_name')" :hint="t('c_personal.fno_profile_name_note')" :error="errors.node_name?.[0]">
+                <template #control="{ id, describedBy }"><input :id="id" v-model="box.node_name" :aria-describedby="describedBy" type="text" required maxlength="120" class="field-input"></template>
+            </Field>
+            <!-- first-run-links (W-0612): the name other boxes see, in the More fold. -->
+            <details v-if="links.available" class="bx-more">
+                <summary>{{ t('c_personal.frs_more') }}</summary>
+                <Field :label="t('c_personal.frl_link_name')" :hint="t('c_personal.frl_link_name_note')" :error="errors.link_name?.[0]">
+                    <template #control="{ id, describedBy }"><input :id="id" v-model="box.link_name" :aria-describedby="describedBy" type="text" maxlength="255" autocomplete="off" spellcheck="false" class="field-input"></template>
+                </Field>
+            </details>
+        </form>
 
-                <div class="flex flex-wrap gap-3">
-                    <Link v-if="setup.back_url" :href="setup.back_url" class="min-h-14 px-6 flex items-center border border-gov-border-strong text-gov-fg-strong rounded-md">{{ t('c_personal.fno_back') }}</Link>
-                    <button type="submit" :disabled="busy"
-                        class="min-h-14 px-8 text-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded-md">
-                        {{ t('c_personal.fno_continue') }}
-                    </button>
-                </div>
-            </form>
-        </section>
+        <!-- Lane owner-guide (W-0616): the guide opens in a new tab, so the first run stays open here. -->
+        <p class="frame-row-s">
+            <a :href="OWNER_GUIDE_HREF" target="_blank" rel="noopener">{{ t('c_personal.ogd_first_run_link') }}</a>.
+            {{ t('c_personal.ogd_first_run_hint') }}
+        </p>
 
-        <!-- S1.4 Finish -->
-        <section v-else-if="part === 'finish'">
-            <h1 class="text-2xl font-semibold text-gov-fg mb-2">{{ t('c_personal.frs_finish_title') }}</h1>
-            <p class="text-gov-fg-muted mb-8">{{ t('c_personal.frs_finish_intro') }}</p>
-            <button type="button" :disabled="busy" @click="finish"
-                class="min-h-14 px-8 text-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded-md">
-                {{ t('c_personal.frs_finish_button') }}
-            </button>
-        </section>
-    </div>
+        <template #next>
+            <Btn v-if="part === 'language'" variant="primary" :disabled="busy" @click="saveLanguage">{{ t('c_personal.fno_continue') }}<Icon name="chevron-right" size="sm" /></Btn>
+            <template v-else-if="part === 'kind'">
+                <Link v-if="kindLocked && setup.next_url" :href="setup.next_url" class="btn btn--primary">{{ t('c_personal.fno_continue') }}<Icon name="chevron-right" size="sm" /></Link>
+                <Btn v-else variant="primary" :disabled="busy" @click="saveKind">{{ t('c_personal.fno_continue') }}<Icon name="chevron-right" size="sm" /></Btn>
+            </template>
+            <Btn v-else-if="part === 'account'" type="submit" form="frs-account" variant="primary" :disabled="busy">{{ t('c_personal.fno_continue') }}<Icon name="chevron-right" size="sm" /></Btn>
+            <Btn v-else-if="part === 'finish'" variant="primary" :disabled="busy" @click="finish">{{ t('c_personal.frs_finish_button') }}</Btn>
+        </template>
+    </StepFrame>
 </template>

@@ -4,12 +4,15 @@
  * when it last sent a message here, and its last error. Under each node it shows the deliveries
  * that wait for it, by kind and age. The node operator presses Retry for one node or for all.
  * Everyone else reads the page.
+ * Lane R5b: redrawn in the cards of the frame; the health of a node is a mark and a word.
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3'; // lane satellite-node
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
-import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import FrameCard from '@/Components/Frame/FrameCard.vue';
+import EmptyState from '@/Components/Frame/EmptyState.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import NodeBlockPanel from '@/Components/Mesh/NodeBlockPanel.vue'; // lane node-block-receipts
 import { csrfFetch } from '@/lib/csrf';
@@ -24,7 +27,8 @@ const busy = ref(false), error = ref(''), notice = ref('');
 let timer = null;
 
 const when = iso => (iso ? localeFmt.dateTime(new Date(iso)) : t('c_personal.mhl_never'));
-const tone = h => ({ good: 'success', trouble: 'danger' }[h] || 'neutral');
+/* The health of a node as a mark and a tone, never a colour alone. */
+const look = h => ({ good: ['check', 'ok'], trouble: ['alert-triangle', 'warn'] }[h] || ['minus', 'muted']);
 
 async function retry(node) {
     busy.value = true; error.value = ''; notice.value = '';
@@ -51,105 +55,100 @@ onBeforeUnmount(() => clearInterval(timer));
 <template>
     <SettingsShell current="mesh-health" :title="t('c_personal.mhl_title')">
         <template #intro>{{ t('c_personal.mhl_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <p v-if="!state.ready" role="status" class="settings-notice">{{ t('c_personal.mhl_not_ready') }}</p>
-        <p v-else-if="!state.enabled" role="status" class="settings-notice">{{ t('c_personal.mhl_links_off') }}</p>
+        <div v-if="notice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ notice }}</p></div>
+        <div v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ error }}</p></div>
+        <div v-if="!state.ready" role="status" class="wz-msg"><Icon name="info" size="sm" /><p>{{ t('c_personal.mhl_not_ready') }}</p></div>
+        <div v-else-if="!state.enabled" role="status" class="wz-msg"><Icon name="info" size="sm" /><p>{{ t('c_personal.mhl_links_off') }}</p></div>
 
-        <section class="app-setting-card" aria-labelledby="mhl-all">
-            <h3 id="mhl-all">{{ t('c_personal.mhl_all_title') }}</h3>
-            <p>{{ t('c_personal.mhl_waiting_total', { n: state.waiting_total }) }}</p>
-            <template v-if="state.operator">
-                <p class="muted">{{ t('c_personal.mhl_retry_note') }}</p>
-                <Btn variant="primary" :disabled="busy" @click="retry(null)">{{ t('c_personal.mhl_retry_all') }}</Btn>
-            </template>
-            <p v-else class="muted">{{ t('c_personal.mhl_operator_only') }}</p>
-        </section>
+        <div class="frame-grid">
+            <FrameCard :title="t('c_personal.mhl_all_title')" mark="globe" space="box">
+                <p class="frame-row-t">{{ t('c_personal.mhl_waiting_total', { n: state.waiting_total }) }}</p>
+                <template v-if="state.operator">
+                    <p class="frame-row-s">{{ t('c_personal.mhl_retry_note') }}</p>
+                    <div class="frame-card-foot"><Btn variant="primary" :disabled="busy" @click="retry(null)"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.mhl_retry_all') }}</Btn></div>
+                </template>
+                <p v-else class="frame-row-s"><Icon name="lock" size="sm" /> {{ t('c_personal.mhl_operator_only') }}</p>
+            </FrameCard>
 
-        <!-- Lane satellite-node (travel-box-shape): your own nodes, full or satellite. -->
-        <section v-if="own_nodes.length" class="app-setting-card" aria-labelledby="sat-own-nodes">
-            <h3 id="sat-own-nodes">{{ t('c_personal.sat_nodes_title') }}</h3>
-            <ul>
-                <li v-for="o in own_nodes" :key="o.link_id || 'here'">
-                    <strong>{{ o.name }}</strong>
-                    <StatusBadge :tone="o.kind === 'satellite' ? 'info' : 'success'">{{ o.kind === 'satellite' ? t('c_personal.sat_kind_satellite') : t('c_personal.sat_kind_full') }}</StatusBadge>
-                    <span v-if="o.here" class="muted"> {{ t('c_personal.sat_this_box') }}</span>
-                    <span v-if="!o.active" class="muted"> {{ t('c_personal.sat_link_ended') }}</span>
-                </li>
-            </ul>
-            <p><Link href="/node/kind">{{ t('c_personal.sat_open_kind') }}</Link></p>
-        </section>
+            <!-- Lane satellite-node (travel-box-shape): your own nodes, full or satellite. -->
+            <FrameCard v-if="own_nodes.length" :title="t('c_personal.sat_nodes_title')" mark="box" space="box" more="/node/kind" :more-label="t('c_personal.sat_open_kind')">
+                <ul class="frame-list">
+                    <li v-for="o in own_nodes" :key="o.link_id || 'here'" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ o.name }}</span>
+                            <span v-if="o.here" class="frame-row-s">{{ t('c_personal.sat_this_box') }}</span>
+                            <span v-if="!o.active" class="frame-row-s">{{ t('c_personal.sat_link_ended') }}</span>
+                        </span>
+                        <span class="frame-chip frame-chip--info"><Icon :name="o.kind === 'satellite' ? 'radio' : 'box'" size="sm" />{{ o.kind === 'satellite' ? t('c_personal.sat_kind_satellite') : t('c_personal.sat_kind_full') }}</span>
+                    </li>
+                </ul>
+            </FrameCard>
+        </div>
 
-        <p v-if="state.ready && state.nodes.length === 0" class="muted">{{ t('c_personal.mhl_no_nodes') }}</p>
+        <EmptyState v-if="state.ready && state.nodes.length === 0" icon="globe" :title="t('c_personal.mhl_no_nodes')" />
 
-        <section v-for="n in state.nodes" :key="n.server_id" class="app-setting-card" :aria-labelledby="`mhl-${n.server_id}`">
-            <h3 :id="`mhl-${n.server_id}`">{{ n.name }}</h3>
-            <p class="cluster">
-                <StatusBadge :tone="tone(n.health)">{{ t(`c_personal.mhl_health_${n.health}`) }}</StatusBadge>
-                <span class="settings-pill">{{ t(`c_personal.mhl_state_${n.state}`) }}</span>
-                <span v-if="n.address" class="muted mhl-address">{{ n.address }}</span>
+        <FrameCard v-for="n in state.nodes" :key="n.server_id" :title="n.name" mark="globe" space="box">
+            <p class="bx-chips">
+                <span class="frame-chip" :class="'frame-chip--' + look(n.health)[1]"><Icon :name="look(n.health)[0]" size="sm" />{{ t(`c_personal.mhl_health_${n.health}`) }}</span>
+                <span class="frame-chip frame-chip--muted"><Icon name="arrow-right" size="sm" />{{ t(`c_personal.mhl_state_${n.state}`) }}</span>
             </p>
-            <dl class="mhl">
+            <p v-if="n.address" class="frame-row-s">{{ n.address }}</p>
+            <dl class="wz-facts bx-facts">
                 <dt>{{ t('c_personal.mhl_last_answer') }}</dt>
                 <dd>{{ when(n.last_answer_at) }}</dd>
                 <dt>{{ t('c_personal.mhl_last_received') }}</dt>
                 <dd>{{ when(n.last_received_at) }}</dd>
                 <dt>{{ t('c_personal.mhl_last_error') }}</dt>
                 <dd>
-                    <template v-if="n.last_error">{{ n.last_error }} <span class="muted">({{ when(n.last_error_at) }})</span></template>
+                    <template v-if="n.last_error"><span class="bx-detail">{{ n.last_error }}</span> <span class="frame-row-s">({{ when(n.last_error_at) }})</span></template>
                     <template v-else>{{ t('c_personal.mhl_no_error') }}</template>
                 </dd>
             </dl>
-            <h4>{{ t('c_personal.mhl_waiting_title') }}</h4>
-            <p v-if="n.waiting_count === 0" class="muted">{{ t('c_personal.mhl_nothing_waits') }}</p>
-            <ul v-else class="mhl-list">
-                <li v-for="w in n.waiting" :key="w.kind">
-                    {{ t(`c_personal.mhl_kind_${w.kind}`) }}: <strong>{{ w.count }}</strong>
-                    <span class="muted"> · {{ t('c_personal.mhl_waiting_since', { at: when(w.oldest) }) }}</span>
+            <h3 class="bx-h3">{{ t('c_personal.mhl_waiting_title') }}</h3>
+            <p v-if="n.waiting_count === 0" class="frame-row-s">{{ t('c_personal.mhl_nothing_waits') }}</p>
+            <ul v-else class="frame-list">
+                <li v-for="w in n.waiting" :key="w.kind" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t(`c_personal.mhl_kind_${w.kind}`) }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.mhl_waiting_since', { at: when(w.oldest) }) }}</span>
+                    </span>
+                    <strong>{{ w.count }}</strong>
                 </li>
             </ul>
-            <Btn v-if="n.can_retry" variant="secondary" :disabled="busy" @click="retry(n)">{{ t('c_personal.mhl_retry_one') }}</Btn>
+            <div v-if="n.can_retry" class="frame-card-foot"><Btn variant="secondary" :disabled="busy" @click="retry(n)">{{ t('c_personal.mhl_retry_one') }}</Btn></div>
             <!-- Lane node-block-receipts (W-0691): the block of this node, and Block or Unblock for the operator. -->
             <NodeBlockPanel :node="n" @changed="j => (state = j)" />
-        </section>
+        </FrameCard>
 
-        <!-- Lane sec-hostile-node (W-0658): the messages from other nodes that this node refused. -->
-        <section v-if="state.ready" class="app-setting-card" aria-labelledby="shn-refused">
-            <h3 id="shn-refused">{{ t('c_personal.shn_title') }}</h3>
-            <p class="muted">{{ t('c_personal.shn_intro') }}</p>
-            <p v-if="!(state.refusals || []).length" class="muted">{{ t('c_personal.shn_none') }}</p>
-            <ul v-else class="mhl-list">
-                <li v-for="(r, i) in state.refusals" :key="`${r.server_id}-${r.reason}-${r.last_at}-${i}`">
-                    <strong>{{ r.name || t('c_personal.shn_unknown_node') }}</strong>:
-                    {{ t(`c_personal.shn_reason_${r.reason}`) }}
-                    <span class="muted"> · {{ when(r.last_at) }}</span>
-                    <span v-if="r.count > 1" class="muted"> · {{ t('c_personal.shn_times', { n: r.count }) }}</span>
-                </li>
-            </ul>
-        </section>
+        <div v-if="state.ready" class="frame-grid">
+            <!-- Lane sec-hostile-node (W-0658): the messages from other nodes that this node refused. -->
+            <FrameCard :title="t('c_personal.shn_title')" mark="shield" space="box">
+                <p class="frame-row-s">{{ t('c_personal.shn_intro') }}</p>
+                <EmptyState v-if="!(state.refusals || []).length" icon="shield" :title="t('c_personal.shn_none')" />
+                <ul v-else class="frame-list">
+                    <li v-for="(r, i) in state.refusals" :key="`${r.server_id}-${r.reason}-${r.last_at}-${i}`" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ r.name || t('c_personal.shn_unknown_node') }}</span>
+                            <span class="frame-row-s">{{ t(`c_personal.shn_reason_${r.reason}`) }} · {{ when(r.last_at) }}<template v-if="r.count > 1"> · {{ t('c_personal.shn_times', { n: r.count }) }}</template></span>
+                        </span>
+                    </li>
+                </ul>
+            </FrameCard>
 
-        <!-- Lane authority-handover (W-0690): the places this node handed to other nodes or took from them. -->
-        <section v-if="state.ready" class="app-setting-card" aria-labelledby="ahv-places">
-            <h3 id="ahv-places">{{ t('c_personal.ahv_mesh_title') }}</h3>
-            <p class="muted">{{ t('c_personal.ahv_mesh_intro') }}</p>
-            <p v-if="!(state.places_held || []).length" class="muted">{{ t('c_personal.ahv_mesh_none') }}</p>
-            <ul v-else class="mhl-list">
-                <li v-for="p in state.places_held" :key="p.id">
-                    <a v-if="p.slug" :href="`/jurisdictions/${p.slug}/handover`"><strong>{{ p.place_name }}</strong></a>
-                    <strong v-else>{{ p.place_name }}</strong>:
-                    {{ t(`c_personal.ahv_state_${p.side}_${p.status}`) }}
-                    <span v-if="p.holder" class="muted"> · {{ p.holder.here ? t('c_personal.ahv_holder_here', { node: p.holder.name }) : t('c_personal.ahv_holder_there', { node: p.holder.name }) }}</span>
-                    <span v-if="p.waiting" class="muted"> · {{ t('c_personal.ahv_waiting') }}</span>
-                </li>
-            </ul>
-        </section>
+            <!-- Lane authority-handover (W-0690): the places this node handed to other nodes or took from them. -->
+            <FrameCard :title="t('c_personal.ahv_mesh_title')" mark="map-pin" space="community">
+                <p class="frame-row-s">{{ t('c_personal.ahv_mesh_intro') }}</p>
+                <EmptyState v-if="!(state.places_held || []).length" icon="map-pin" :title="t('c_personal.ahv_mesh_none')" />
+                <ul v-else class="frame-list">
+                    <li v-for="p in state.places_held" :key="p.id" class="frame-row">
+                        <span class="frame-row-main">
+                            <a v-if="p.slug" :href="`/jurisdictions/${p.slug}/handover`" class="frame-row-t">{{ p.place_name }}</a>
+                            <span v-else class="frame-row-t">{{ p.place_name }}</span>
+                            <span class="frame-row-s">{{ t(`c_personal.ahv_state_${p.side}_${p.status}`) }}<template v-if="p.holder"> · {{ p.holder.here ? t('c_personal.ahv_holder_here', { node: p.holder.name }) : t('c_personal.ahv_holder_there', { node: p.holder.name }) }}</template><template v-if="p.waiting"> · {{ t('c_personal.ahv_waiting') }}</template></span>
+                        </span>
+                    </li>
+                </ul>
+            </FrameCard>
+        </div>
     </SettingsShell>
 </template>
-
-<style scoped>
-.mhl { display: grid; grid-template-columns: minmax(10rem, max-content) 1fr; gap: 0.25rem 1rem; margin: 0 0 0.75rem; }
-.mhl dt { font-weight: 600; } .mhl dd { margin: 0; overflow-wrap: anywhere; }
-.mhl-address { overflow-wrap: anywhere; }
-.mhl-list { margin: 0 0 0.75rem; padding-inline-start: 1.25rem; }
-@media (max-width: 30rem) { .mhl { grid-template-columns: 1fr; } }
-</style>

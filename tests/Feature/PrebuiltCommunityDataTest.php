@@ -574,13 +574,8 @@ class PrebuiltCommunityDataTest extends TestCase
     public function test_the_operator_page_does_not_claim_the_account_again(): void
     {
         $owner = $this->personalBox();
-        $this->actingAs($owner)->get('/setup/operator')->assertOk()->assertInertia(fn (Assert $p) => $p
-            ->component('Setup/OperatorSetup')
-            ->where('has_founder', true)
-            ->where('owner_from_first_run', true)
-            // The personal part set setup_completed_at, so founding is closed. The page hides the
-            // role buttons on this prop, because the roles endpoint refuses here.
-            ->where('founding', false));
+        // Lane R5b: the owner made the account on S1.3; the page opens the founding-roles step S8.3.
+        $this->actingAs($owner)->get('/setup/operator')->assertRedirect('/setup/walk/S8.3');
         $this->postJson('/api/setup/operator/roles/establish', [])->assertStatus(409);
         // The founder endpoint refuses a second account.
         $this->postJson('/api/setup/bootstrap/create-founder', [
