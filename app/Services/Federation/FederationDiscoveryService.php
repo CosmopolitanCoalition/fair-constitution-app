@@ -74,6 +74,8 @@ class FederationDiscoveryService
             'entry_endpoints' => $endpoints,
             'constitutional_version' => $settings->constitutionalVersion(),
             'app_release' => config('cga.app_release'),
+            // Lane start-point (S3): the kind this box reports, full or satellite (NodeKind). Public, like the name.
+            'node_kind' => \App\Services\Satellite\NodeKind::current(),
             // A joiner becomes a read-only MIRROR of an authoritative host, so only an authoritative,
             // set-up node with a callback URL advertises itself as joinable. A mirror still serves the
             // descriptor (it can vouch for its own host below) but does not present itself as the entry.
@@ -181,7 +183,7 @@ class FederationDiscoveryService
      *
      * @return list<array<string,mixed>>
      */
-    public function discoverOnLan(string $cidr): array
+    public function discoverOnLan(string $cidr, ?float $deadline = null): array
     {
         $hosts = $this->enumeratePrivateHosts($cidr); // throws on a non-private / oversized range
         $ports = $this->sweepPorts();
@@ -204,10 +206,19 @@ class FederationDiscoveryService
         // Concurrent probing in bounded batches so a /24 × ports doesn't open thousands of sockets at once.
         // withoutRedirecting: a LAN host must not 3xx us off to an internal target (redirect-to-internal).
         foreach (array_chunk($targets, 64) as $batch) {
+            // An optional deadline (lane start-point): no batch starts after it, and a batch never waits past it.
+            $wait = $timeout;
+            if ($deadline !== null) {
+                $left = $deadline - microtime(true);
+                if ($left <= 0) {
+                    break;
+                }
+                $wait = max(1, min($timeout, (int) ceil($left)));
+            }
             $responses = Http::pool(fn ($pool) => array_map(
                 fn (string $base) => $pool->as($base)
                     ->withoutRedirecting()
-                    ->timeout($timeout)
+                    ->timeout($wait)
                     ->acceptJson()
                     ->get($base.self::WELL_KNOWN_PATH),
                 $batch
@@ -254,6 +265,49 @@ class FederationDiscoveryService
         }
 
         return $this->descriptorFromResponse($response);
+    }
+
+    /**
+     * Lane start-point (S3): reads the descriptor at one address a person typed on the first-start
+     * screen. The address may be on the home network or public. Loopback, link-local (the cloud
+     * metadata range), shared CGNAT and other reserved addresses are refused, for a literal address
+     * and for every address a name resolves to. The well-known path only, no redirect, one short wait.
+     * Returns the candidate (toCandidate) or null. Never throws.
+     *
+     * @return array<string,mixed>|null
+     */
+    public function probeTyped(string $baseUrl, int $timeoutSeconds = 3): ?array
+    {
+        $base = $this->normalizeBaseUrl($baseUrl);
+        if ($base === null || ! $this->typedTargetAllowed($base)) {
+            return null;
+        }
+        try {
+            $response = Http::withoutRedirecting()->timeout(max(1, min(5, $timeoutSeconds)))->acceptJson()->get($base.self::WELL_KNOWN_PATH);
+        } catch (Throwable) {
+            return null;
+        }
+        $descriptor = $this->descriptorFromResponse($response);
+
+        return $descriptor === null ? null : $this->toCandidate($base, $descriptor, 'typed');
+    }
+
+    /** A typed target: every address it names is a private (RFC1918) or a public address. */
+    private function typedTargetAllowed(string $baseUrl): bool
+    {
+        $host = parse_url($baseUrl, PHP_URL_HOST);
+        if (! is_string($host) || $host === '') {
+            return false;
+        }
+        $host = trim($host, '[]');
+        $ips = filter_var($host, FILTER_VALIDATE_IP) !== false ? [$host] : $this->resolveHost($host);
+        foreach ($ips as $ip) {
+            if (! $this->isPrivateIpv4($ip) && ! $this->isPublicIp($ip)) {
+                return false;
+            }
+        }
+
+        return true; // a name that does not resolve cannot be reached
     }
 
     /**
@@ -346,10 +400,13 @@ class FederationDiscoveryService
 
     /**
      * @param  array<string,mixed>  $descriptor
-     * @return array{url:string,server_id:?string,name:string,version:?string,accepting_joins:bool,source:string}
+     * @return array{url:string,server_id:?string,name:string,version:?string,accepting_joins:bool,source:string,reached:string,reported_name:?string,node_kind:?string}
      */
     private function toCandidate(string $baseUrl, array $descriptor, string $source): array
     {
+        $reported = is_string($descriptor['name'] ?? null) ? mb_substr(trim($descriptor['name']), 0, 160) : '';
+        $kind = $descriptor['node_kind'] ?? null;
+
         // Prefer the node's self-declared callback URL (NORMALIZED — a descriptor is untrusted, so a path /
         // trailing slash / junk scheme can't flow into the join target or split the dedupe key); else the
         // URL we reached it at.
@@ -363,6 +420,11 @@ class FederationDiscoveryService
             'version' => isset($descriptor['constitutional_version']) ? (string) $descriptor['constitutional_version'] : null,
             'accepting_joins' => (bool) ($descriptor['accepting_joins'] ?? false),
             'source' => $source,
+            // Lane start-point (S3): the address this box reached, the name exactly as the box gave it
+            // (null when it gave none), and the kind it reports (null for a box that reports none).
+            'reached' => $baseUrl,
+            'reported_name' => $reported !== '' ? $reported : null,
+            'node_kind' => in_array($kind, \App\Services\Satellite\NodeKind::KINDS, true) ? $kind : null,
         ];
     }
 
