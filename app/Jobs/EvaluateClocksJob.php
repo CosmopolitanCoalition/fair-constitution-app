@@ -105,5 +105,9 @@ class EvaluateClocksJob implements ShouldQueue
         // not a deadline; the sweep is the safety net behind the
         // event-driven signature-insert check.
         EvaluatePetitionThresholdJob::dispatch();
+        // CLK-23 (ruling floor-vote-closing, 2026-12-19): floor votes past their
+        // closing time close. The job watches chamber_votes.closes_at, bounded
+        // and resumable; it needs no armed timer.
+        \App\Jobs\Clocks\CloseDueChamberVotesJob::dispatch();
     }
 }
