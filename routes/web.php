@@ -3112,6 +3112,8 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('case')->name('judiciary.cases.verdict');                    // verdict transition (judge-only; not a form)
     Route::post('/cases/{case}/jury-seating', [\App\Http\Controllers\Judiciary\CaseController::class, 'jurySeating'])
         ->whereUuid('case')->name('judiciary.cases.jury-seating');               // F-JDG-016 (ruling 2026-12-19)
+    Route::post('/cases/{case}/testimony', [\App\Http\Controllers\Judiciary\CaseController::class, 'testimony'])
+        ->whereUuid('case')->name('judiciary.cases.testimony');                  // F-JDG-017 (ruling 2026-12-19)
     Route::post('/cases/{case}/advocates', [\App\Http\Controllers\Judiciary\CaseController::class, 'advocateJoinder'])
         ->whereUuid('case')->name('judiciary.cases.advocates');                  // F-ADV-005 / F-IND-028 (ruling 2026-12-19)
     Route::post('/cases/{case}/appeals', [\App\Http\Controllers\Judiciary\CaseController::class, 'appeal'])

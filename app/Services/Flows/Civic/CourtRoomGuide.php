@@ -278,6 +278,9 @@ final class CourtRoomGuide
         } elseif ($open) {
             $lines[] = self::line('cr_wt_waiting_none', ['n' => count((array) $state['queue'])]);
         }
+        // Ruling 2026-12-19: the testimony of the hearing is kept on the docket of the case.
+        $kept = \App\Models\CaseFiling::query()->where('case_id', (string) $case->id)->where('filing_kind', \App\Models\CaseFiling::KIND_TESTIMONY)->count();
+        $lines[] = self::line('cr_wt_kept', ['n' => $kept]);
         $links = Rehearsal::open() ? [] : [['key' => 'cr_link_room', 'href' => '/rooms/court/'.$case->id]];
 
         return ['status' => 'read', 'words' => '', 'lines' => $lines, 'links' => $links, 'found' => true, 'may_act' => $open && $holder->user !== null,

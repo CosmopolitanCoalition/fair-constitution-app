@@ -1,6 +1,6 @@
 {
     "about": "Every constitutional form and the assistant tool that can file it. Written by: php artisan assistant:tool-coverage --write --note=\"why the list changed\". The pin test compares with_no_tool with the code.",
-    "total_forms": 158,
+    "total_forms": 159,
     "notes": {
         "without_general_form_tool": "W-0602, first pin. The ballot card files F-IND-007. No other form has a tool on a node without the general form tool. 2026-12-19: the referendum ballot card files F-IND-008 (ruling voice-ballot-kinds).",
         "with_general_form_tool": "Fleets 14 to 17 added sixteen forms and two handover forms; the list is regenerated from the code. 2026-12-19: the referendum ballot card files F-IND-008 (ruling voice-ballot-kinds). F-LEG-051 (the legislature strikes an executive order) has no tool yet. Ruling speaker-puts-question (2026-12-19) added F-SPK-011 and F-SPK-012; they have no field list yet."
@@ -131,6 +131,7 @@
             "F-JDG-014",
             "F-JDG-015",
             "F-JDG-016",
+            "F-JDG-017",
             "F-JDG-021",
             "F-ADV-001",
             "F-ADV-002",
@@ -265,6 +266,7 @@
             "F-JDG-014",
             "F-JDG-015",
             "F-JDG-016",
+            "F-JDG-017",
             "F-JDG-021",
             "F-ADV-001",
             "F-ADV-002",
@@ -1129,6 +1131,12 @@
         {
             "id": "F-JDG-016",
             "name": "Jury Seating Order",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-017",
+            "name": "Testimony Record",
             "via": "none",
             "tool": null
         },

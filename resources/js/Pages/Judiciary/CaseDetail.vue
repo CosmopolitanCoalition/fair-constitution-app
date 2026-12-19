@@ -59,6 +59,8 @@ const props = defineProps({
     /** { drawn, jurors, alternates, pool_size, pool_label, seed_audit_href } | null. */
     jury: { type: Object, default: null },
     /** Ruling 2026-12-19: { by_jury, size, cast, votes:[{ judge, is_presiding, outcome, reason }], on_panel, has_voted, can_vote }. */
+    /** Ruling 2026-12-19: [{ id, title, body }]: the testimony the court recorded in the hearing. */
+    testimony: { type: Array, default: () => [] },
     /** Ruling 2026-12-19: { joined, pending, can_request, can_invite, options }: the advocates of the case. */
     advocates: { type: Object, default: () => ({ joined: [], pending: [], can_request: false, can_invite: false, options: [] }) },
     judgment: { type: Object, default: () => ({ by_jury: false, size: 0, cast: 0, votes: [], on_panel: false, has_voted: false, can_vote: false }) },
@@ -114,6 +116,7 @@ const canAdvanceHearing = computed(() => isCourt.value && onPanel.value && ['pan
 const canDeliberate = computed(() => isCourt.value && onPanel.value && state.value === 'heard');
 const canRecordVerdict = computed(() => isCourt.value && state.value === 'deliberation');
 const canDismiss = computed(() => isCourt.value && ['filed', 'accepted'].includes(state.value));
+const canRecordTestimony = computed(() => isCourt.value && onPanel.value && state.value === 'heard');
 const canRuleFilings = computed(() => isCourt.value && onPanel.value && ['accepted', 'paneled', 'jury_empaneled', 'heard'].includes(state.value));
 
 /* The kind/severity header badge tone (mockup case-detail.html header). */
@@ -308,6 +311,12 @@ function submitVerdict() {
         preserveScroll: true,
         onSuccess: () => verdictForm.reset('summary'),
     });
+}
+
+/* Testimony (ruling 2026-12-19): a judge of the panel files what a witness said in the hearing. */
+const testimonyForm = useForm({ witness_name: '', body: '' });
+function submitTestimony() {
+    testimonyForm.post(`/cases/${props.case.id}/testimony`, { preserveScroll: true, onSuccess: () => testimonyForm.reset() });
 }
 
 /* The jury (ruling 2026-12-19): a judge of the panel clears or excuses each juror and seats the jury. */
@@ -589,6 +598,20 @@ function submitRuling() {
                 </p>
             </template>
 
+            <!-- Stage 7: the hearing, with the testimony the court recorded (ruling 2026-12-19) -->
+            <template v-else-if="activeStage === 7">
+                <p class="cj-measure">{{ t('c_civic_courts.cd_testimony_about') }}</p>
+                <ul v-if="testimony.length" class="frame-list">
+                    <li v-for="row in testimony" :key="row.id" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t" data-no-i18n>{{ row.title }}</span>
+                            <span v-if="row.body" class="frame-row-s cj-measure" data-no-i18n>{{ row.body }}</span>
+                        </span>
+                    </li>
+                </ul>
+                <p v-else class="civ-note">{{ t('c_civic_courts.cd_testimony_none') }}</p>
+            </template>
+
             <!-- Stage 8: the closed deliberation rooms -->
             <template v-else-if="activeStage === 8">
                 <ul class="frame-list">
@@ -749,6 +772,29 @@ function submitRuling() {
                 >
                     <p class="cj-reason">{{ t('c_institutions.case_detail.open_hearing_cite', 'Opens arguments once the panel (and any jury) is seated · Art. IV §4.') }}</p>
                     <p v-if="!canAdvanceHearing" class="cj-reason" role="status">{{ t('c_institutions.case_detail.open_hearing_gloss', 'Available once the case is paneled (and any jury empaneled).') }}</p>
+                </FormCard>
+
+                <!-- Testimony of a witness (F-JDG-017): on the docket of the case -->
+                <FormCard
+                    v-if="surfaceForm('F-JDG-017')"
+                    :form="surfaceForm('F-JDG-017')"
+                    :inertia-form="testimonyForm"
+                    :disabled="!canRecordTestimony"
+                    :submit-label="t('c_civic_courts.cd_testimony_button')"
+                    @submit="submitTestimony"
+                >
+                    <p class="cj-reason">{{ t('c_civic_courts.cd_testimony_note') }}</p>
+                    <Field :label="t('c_civic_courts.cd_testimony_witness')" :error="testimonyForm.errors.witness_name">
+                        <template #control="{ id, describedBy }">
+                            <input :id="id" v-model="testimonyForm.witness_name" type="text" class="input" maxlength="200" :aria-describedby="describedBy" :disabled="!canRecordTestimony" />
+                        </template>
+                    </Field>
+                    <Field :label="t('c_civic_courts.cd_testimony_text')" :error="testimonyForm.errors.body">
+                        <template #control="{ id, describedBy }">
+                            <textarea :id="id" v-model="testimonyForm.body" class="textarea" rows="4" :aria-describedby="describedBy" :disabled="!canRecordTestimony"></textarea>
+                        </template>
+                    </Field>
+                    <p v-if="!canRecordTestimony" class="cj-reason" role="status">{{ t('c_civic_courts.cd_testimony_when') }}</p>
                 </FormCard>
 
                 <!-- Send to deliberation (hearing → deliberation) -->

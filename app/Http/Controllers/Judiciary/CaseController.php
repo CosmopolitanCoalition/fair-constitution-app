@@ -145,6 +145,8 @@ class CaseController extends Controller
             'panel' => $this->panelProps($case),
             'motions' => $this->filingRows($case, CaseFiling::KIND_MOTION),
             'evidence' => $this->filingRows($case, CaseFiling::KIND_EVIDENCE),
+            // Ruling 2026-12-19: the testimony the court recorded in the hearing (the last 50 entries).
+            'testimony' => $this->testimonyRows($case),
             'jury' => $this->juryProps($case, $isJudge),
             // Ruling 2026-12-19: the vote of each judge of the panel on the judgment.
             'judgment' => $this->judgmentProps($request->user(), $case),
@@ -361,6 +363,21 @@ class CaseController extends Controller
         ]);
 
         return back()->with('status', __('Ruling appended to the docket with its written reason (Art. IV §4).'));
+    }
+
+    /**
+     * F-JDG-017 (operator ruling 2026-12-19, rubric witness-testimony-record): a judge of the
+     * panel files the testimony a witness gave in the hearing. It goes on the docket of the case.
+     */
+    public function testimony(Request $request, CourtCase $case): RedirectResponse
+    {
+        $this->engine->file('F-JDG-017', $request->user(), [
+            'case_id' => (string) $case->id,
+            'witness_name' => (string) $request->input('witness_name', ''),
+            'body' => (string) $request->input('body', ''),
+        ]);
+
+        return back()->with('status', __('The testimony is on the docket of the case (Art. IV §4).'));
     }
 
     /**
@@ -617,6 +634,21 @@ class CaseController extends Controller
                 // A filing with a ruling on it takes no second ruling control on the page.
                 'ruled' => $filing->ruling === null && in_array(\App\Domain\Forms\Handlers\MotionEvidenceRuling::BODY.((string) $filing->id), $ruled, true),
             ])
+            ->values()
+            ->all();
+    }
+
+    /** @return list<array{id: string, title: string, body: ?string}> */
+    private function testimonyRows(CourtCase $case): array
+    {
+        return CaseFiling::query()
+            ->where('case_id', (string) $case->id)
+            ->where('filing_kind', CaseFiling::KIND_TESTIMONY)
+            ->orderByDesc('seq')
+            ->limit(50)
+            ->get()
+            ->reverse()
+            ->map(fn (CaseFiling $f) => ['id' => (string) $f->id, 'title' => (string) $f->title, 'body' => $f->body])
             ->values()
             ->all();
     }

@@ -45,6 +45,21 @@
                     "handle": "world.case.person_handle"
                 }
             }
+        },
+        {
+            "after": "hand",
+            "by": "judge-a",
+            "label": "wt_other_record",
+            "act": {
+                "form": "F-JDG-017",
+                "payload": {
+                    "case_id": "world.case.id",
+                    "witness_user_id": "world.case.person_id"
+                },
+                "fixed": {
+                    "body": "Sample statement. The fence stood on the same line for ten years."
+                }
+            }
         }
     ],
     "prove": [

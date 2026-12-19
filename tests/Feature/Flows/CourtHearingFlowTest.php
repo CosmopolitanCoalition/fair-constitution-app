@@ -239,6 +239,44 @@ class CourtHearingFlowTest extends TestCase
         $this->assertStringContainsString('in deliberation', $vote($judges['ann'], 'liable')['refused']);
     }
 
+    public function test_testimony_given_in_a_hearing_is_filed_on_the_case_and_shows_in_its_docket(): void
+    {
+        // Operator ruling 2026-12-19 (rubric witness-testimony-record, work row W-0899): the court path.
+        [$case, $judges] = $this->realCourt('paneled');
+        $witness = $this->person('Wim');
+        $file = function (User $who, array $payload) use ($case): array {
+            try {
+                return app(ConstitutionalEngine::class)->file('F-JDG-017', $who, ['case_id' => $case] + $payload)->recorded;
+            } catch (\Throwable $e) {
+                return ['refused' => $e->getMessage()];
+            }
+        };
+        $said = 'The fence stood on the same line for ten years.';
+
+        // The hearing is not open: no testimony is recorded.
+        $this->assertStringContainsString('hearing of the case is open', $file($judges['ann'], ['witness_user_id' => $witness->id, 'body' => $said])['refused']);
+        DB::table('cases')->where('id', $case)->update(['status' => 'heard']);
+        // A judge of the court who is not on the panel does not file it. A record names the witness and holds the words.
+        $this->assertStringContainsString('panel of THIS case', $file($judges['di'], ['witness_user_id' => $witness->id, 'body' => $said])['refused']);
+        $this->assertStringContainsString('names the witness', $file($judges['ann'], ['body' => $said])['refused']);
+        $this->assertStringContainsString('what the witness said', $file($judges['ann'], ['witness_name' => 'Wim', 'body' => ' '])['refused']);
+        $this->assertSame(0, DB::table('case_filings')->count());
+
+        $filed = $file($judges['bo'], ['witness_user_id' => $witness->id, 'body' => $said]);
+        $this->assertSame(['testimony', 'Wim'], [$filed['filing_kind'] ?? null, $filed['witness_name'] ?? null], json_encode($filed));
+        // On the docket of the case, with the public record every docket entry has.
+        $entry = DB::table('case_filings')->where('case_id', $case)->sole();
+        $this->assertSame(['F-JDG-017', 'testimony', 'Testimony of Wim', $said, 'heard'],
+            [$entry->filing_form, $entry->filing_kind, $entry->title, $entry->body, $entry->accepted_at_state]);
+        $record = DB::table('public_records')->where('id', $entry->record_id)->sole();
+        $this->assertSame(['cases', $case, $said], [$record->subject_type, $record->subject_id, $record->body]);
+        // The guide of the hearing reads the docket: the entry is in it.
+        $read = app(CourtHearingGuide::class)->read($judges['ann'], ['subject' => ['id' => $case]]);
+        $this->assertContains('Testimony of Wim', array_map(fn ($l) => ((array) $l['args'])['title'] ?? null, $read['lines']));
+        // A witness with no account on this box is named in words.
+        $this->assertSame('Testimony of Ms Orchard', DB::table('case_filings')->where('id', $file($judges['cy'], ['witness_name' => 'Ms Orchard', 'body' => 'I saw it.'])['filing_id'])->value('title'));
+    }
+
     /**
      * A real appointed court with four seated judges and one civil case. Ann, Bo and Cy sit on its
      * panel; Di is a judge of the court and is not on the panel.

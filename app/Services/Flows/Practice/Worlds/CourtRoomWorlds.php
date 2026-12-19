@@ -132,7 +132,7 @@ final class CourtRoomWorlds
         $this->resident($person, $place);
         $handle = (string) app(MatrixIdentityProvisioner::class)->ensureFor($person)->matrix_user_id;
 
-        return $world + ['person_handle' => $handle];
+        return $world + ['person_handle' => $handle, 'person_id' => (string) $person->getKey()];
     }
 
     private function appeal(array $world, string $case, string $place, User $person, User $presiding): array

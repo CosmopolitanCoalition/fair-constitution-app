@@ -898,6 +898,7 @@ return [
             ['id' => 'F-JDG-014', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: motion / evidence ruling; an appended follow-up with a written reason'],
             ['id' => 'F-JDG-015', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: judgment vote; each judge of the panel votes once, the app counts, the majority carries'],
             ['id' => 'F-JDG-016', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: jury seating order; a judge of the panel clears or excuses each juror and seats the jury'],
+            ['id' => 'F-JDG-017', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: testimony record; a judge of the panel files what a witness said in the hearing'],
             ['id' => 'F-JDG-009', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. II §8: sentencing order; criminal outcome carries the double-jeopardy flag'],
             ['id' => 'F-JDG-010', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. I: warrant; stated reason and duration required'],
         ],

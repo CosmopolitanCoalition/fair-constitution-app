@@ -139,6 +139,8 @@ return [
         'F-JDG-015' => 'judiciary',
         // Operator ruling 2026-12-19 (rubric jury-remaining-steps): a judge of the panel clears or excuses each juror and seats the jury.
         'F-JDG-016' => 'judiciary',
+        // Operator ruling 2026-12-19 (rubric witness-testimony-record): testimony given in a hearing is kept on the docket of the case.
+        'F-JDG-017' => 'judiciary',
 
         // Advocates.
         'F-ADV-001' => 'advocate', 'F-ADV-002' => 'advocate',
