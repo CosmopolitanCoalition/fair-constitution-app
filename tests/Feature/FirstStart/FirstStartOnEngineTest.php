@@ -167,7 +167,8 @@ class FirstStartOnEngineTest extends TestCase
         $this->postJson('/first-start/who', ['name' => 'Mallory', 'box_name' => 'Mine', 'sign_in' => 'pair'])->assertStatus(423);
         $this->assertSame(0, DB::table('users')->count());
         $this->assertFalse(FirstStart::deviceFree($this->requestOfThisDevice()));
-        // A wrong token is no token.
+        // A wrong token is no token. (withCredentials: the JSON requests of a test carry cookies only then.)
+        $this->withCredentials();
         $this->withCookie(BoxClaim::COOKIE, Str::random(64))->getJson(self::FS)->assertStatus(423);
 
         $after = (array) $this->fsRun('box');
@@ -236,7 +237,7 @@ class FirstStartOnEngineTest extends TestCase
 
         // Now the first device is the other one.
         $this->fsSecondDevice();
-        $this->withCookie(BoxClaim::COOKIE, $first);
+        $this->withCredentials()->withCookie(BoxClaim::COOKIE, $first);
         $this->fsState()->assertStatus(423);
         $this->fsAnswer('look', ['theme' => 'light'])->assertStatus(423);
 
