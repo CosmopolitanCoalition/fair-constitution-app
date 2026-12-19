@@ -77,9 +77,10 @@ export function attachMapRemote(map, words = {}, doc = globalThis.document) {
         box.classList.toggle('map-remote--entered', state !== 'out');
     };
     /* On a television Leaflet's own keys are off: they take every arrow and hold the focus in the map. */
+    const had = !!map.keyboard?.enabled?.(); // a page may have switched them off itself: off a television that stays
     const setLeafletKeys = () => {
         if (!map.keyboard) return;
-        if (mapRemoteOn(doc)) { map.keyboard.disable(); box.tabIndex = 0; } else if (!map.keyboard.enabled()) map.keyboard.enable();
+        if (mapRemoteOn(doc)) { map.keyboard.disable(); box.tabIndex = 0; } else if (had && !map.keyboard.enabled()) map.keyboard.enable();
     };
     const onFocus = () => { setLeafletKeys(); show(); };
     const onBlur = () => { state = 'out'; show(); };
