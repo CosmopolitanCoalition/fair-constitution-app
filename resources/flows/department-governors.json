@@ -1,0 +1,81 @@
+{
+    "id": "department-governors",
+    "version": 1,
+    "title": "gv_title",
+    "catalogue": "c_flow_more",
+    "spoken_names": ["board of governors", "nominate a governor", "department governors"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-14", "R-15", "R-16", "R-09"],
+    "space": "community",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-department",
+    "learn": "gv_learn",
+    "minutes": 8,
+    "group": "executive",
+    "launch": [
+        { "surface": "executive.department.governors", "label": "gv_launch", "subject": "department" },
+        { "surface": "learn.executive", "label": "gv_launch", "mode": "practice" },
+        { "surface": "learn.board-of-governors", "label": "gv_launch", "mode": "practice" }
+    ],
+    "offer": [
+        { "role": "R-14", "reason": "gv_offer_role" },
+        { "role": "R-15", "reason": "gv_offer_role" },
+        { "role": "R-16", "reason": "gv_offer_role" }
+    ],
+    "done": "/",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "gv_what_h", "lede": "gv_what_lede", "say": "gv_what_say",
+            "cite": ["founding:III.4"], "handsFree": true },
+        { "id": "board", "kind": "info", "chapter": "board", "title": "gv_board_h", "lede": "gv_board_lede", "say": "gv_board_say",
+            "screen": "ExoFacts", "read": { "service": "gv.board" }, "cite": ["founding:III.4"] },
+        { "id": "nominee", "kind": "own", "screen": "MorePick", "spoken": "more-pick", "chapter": "nominate", "title": "gv_nominee_h", "say": "gv_nominee_say",
+            "read": { "service": "gv.people" }, "valid": { "set": "answers.nominee.id" }, "cite": ["founding:I"] },
+        { "id": "nominate", "kind": "act", "chapter": "nominate", "title": "gv_nominate_h", "lede": "gv_nominate_lede", "say": "gv_nominate_say",
+            "act": { "service": "gv.nominate", "label": "gv_nominate_button",
+                "payload": { "department_id": "facts.subject.id", "nominee": "answers.nominee.id" } },
+            "cite": ["founding:III.4"] },
+        { "id": "consent", "kind": "info", "chapter": "consent", "title": "gv_consent_h", "lede": "gv_consent_lede", "say": "gv_consent_say",
+            "cite": ["founding:III.4", "founding:II.2"], "handsFree": true },
+        { "id": "stance", "kind": "choice", "chapter": "consent", "title": "gv_stance_h", "lede": "gv_stance_lede", "say": "gv_stance_say",
+            "options": [
+                { "value": "yes", "label": "gv_stance_yes" },
+                { "value": "no", "label": "gv_stance_no" },
+                { "value": "abstain", "label": "gv_stance_abstain" }
+            ],
+            "valid": { "set": "answers.stance.value" } },
+        { "id": "vote", "kind": "act", "chapter": "consent", "title": "gv_vote_h", "lede": "gv_vote_lede", "say": "gv_vote_say",
+            "act": { "service": "gv.consent", "label": "gv_vote_button",
+                "payload": { "department_id": "facts.subject.id", "value": "answers.stance.value" } } },
+        { "id": "seated", "kind": "info", "chapter": "seat", "title": "gv_seated_h", "lede": "gv_seated_lede", "say": "gv_seated_say",
+            "screen": "ExoFacts", "read": { "service": "gv.seated" } },
+        { "id": "term", "kind": "info", "chapter": "seat", "title": "gv_term_h", "lede": "gv_term_lede", "say": "gv_term_say",
+            "cite": ["founding:II.9", "founding:III.4"], "handsFree": true },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "gv_check_h", "lede": "gv_check_lede", "say": "gv_check_say",
+            "questions": [
+                { "id": "who", "q": "gv_q_who", "answer": "principal",
+                    "options": [
+                        { "value": "chamber", "label": "gv_q_who_chamber" },
+                        { "value": "principal", "label": "gv_q_who_principal" }
+                    ] },
+                { "id": "consent", "q": "gv_q_consent", "answer": "all",
+                    "options": [
+                        { "value": "all", "label": "gv_q_consent_all" },
+                        { "value": "present", "label": "gv_q_consent_present" }
+                    ] },
+                { "id": "eligible", "q": "gv_q_eligible", "answer": "resident",
+                    "options": [
+                        { "value": "resident", "label": "gv_q_eligible_resident" },
+                        { "value": "trained", "label": "gv_q_eligible_trained" }
+                    ] },
+                { "id": "failed", "q": "gv_q_failed", "answer": "reopens",
+                    "options": [
+                        { "value": "reopens", "label": "gv_q_failed_reopens" },
+                        { "value": "ends", "label": "gv_q_failed_ends" }
+                    ] }
+            ] }
+    ]
+}

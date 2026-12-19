@@ -25,6 +25,7 @@ import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import PersonPicker from '@/Components/Community/PersonPicker.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -283,6 +284,9 @@ function longDate(value) {
             </ul>
             <EmptyState v-else icon="users" :title="t('c_civic_courts.dp_no_nominations')" :body="t('c_civic_courts.dd_no_nominations_body')" />
         </FrameCard>
+
+        <!-- Lane GF9: nominate a governor with a guide, or practise it on a sample first. -->
+        <FlowLaunchCards surface="executive.department.governors" :subject="'department:' + department.id" :level="3" />
 
         <FormCard
             v-if="formMeta('F-EXE-001')"

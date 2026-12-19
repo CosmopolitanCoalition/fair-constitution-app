@@ -20,6 +20,7 @@ import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -301,6 +302,9 @@ function launchChairBallot(committee) {
                 </li>
             </ul>
         </FrameCard>
+
+        <!-- Lane GF9: rank committees with a guide, or practise it on a sample first. -->
+        <FlowLaunchCards surface="legislature.committees.preferences" :subject="'legislature:' + legislature.id" :level="3" />
 
         <div class="civ-split">
             <!-- ============================== preferences ================ -->

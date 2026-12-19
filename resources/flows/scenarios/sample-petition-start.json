@@ -1,0 +1,21 @@
+{
+    "id": "sample-petition-start",
+    "version": 1,
+    "cast": [
+        { "as": "resident-a", "name": "Sample resident A" },
+        { "as": "resident-b", "name": "Sample resident B" },
+        { "as": "resident-c", "name": "Sample resident C" }
+    ],
+    "world": [
+        { "make": "more-town", "as": "town", "for": "holder",
+            "with": { "members": ["resident-a", "resident-b", "resident-c"] } }
+    ],
+    "subject": { "id": "world.town.id" },
+    "prove": [
+        { "name": "file",
+            "answers": {
+                "kind": { "value": "ordinary" },
+                "draft": { "title": "Sample petition for a Sunday library", "law_text": "Sample text. The sample library opens on Sundays." }
+            } }
+    ]
+}

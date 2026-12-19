@@ -151,6 +151,27 @@ class FlowActs
         'witness.stand' => ['writes' => true, 'fields' => ['case_id', 'handle'], 'class' => Civic\CourtRoomGuide::class],
         'verdict.case' => ['writes' => false, 'fields' => [], 'class' => Civic\CourtRoomGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'appeal.case' => ['writes' => false, 'fields' => [], 'class' => Civic\CourtRoomGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        // Lane GF9: referendum, petition start, committee preferences, emergency powers, department governors.
+        'rf.question' => ['writes' => false, 'fields' => [], 'class' => Civic\ReferendumGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'rf.ballot' => ['writes' => false, 'fields' => [], 'class' => Civic\ReferendumGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'rf.result' => ['writes' => false, 'fields' => [], 'class' => Civic\ReferendumGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'ps.place' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionStartGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'ps.file' => ['writes' => true, 'fields' => ['jurisdiction_id', 'title', 'law_text', 'act_type'], 'class' => Civic\PetitionStartGuide::class, 'forms' => ['F-IND-009']],
+        'ps.mine' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionStartGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'cp.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteePreferenceGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'cp.committees' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteePreferenceGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'cp.file' => ['writes' => true, 'fields' => ['legislature_id', 'rankings'], 'class' => Civic\CommitteePreferenceGuide::class, 'forms' => ['F-LEG-010']],
+        'cp.assigned' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteePreferenceGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'em.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\EmergencyPowersGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'em.declare' => ['writes' => true, 'fields' => ['legislature_id', 'cause', 'label', 'methods', 'duration_days'], 'class' => Civic\EmergencyPowersGuide::class, 'forms' => ['F-LEG-024']],
+        'em.vote' => ['writes' => true, 'fields' => ['legislature_id', 'kind', 'value'], 'class' => Civic\EmergencyPowersGuide::class, 'forms' => ['F-LEG-004']],
+        'em.power' => ['writes' => false, 'fields' => [], 'class' => Civic\EmergencyPowersGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'em.renew' => ['writes' => true, 'fields' => ['legislature_id', 'extension_days'], 'class' => Civic\EmergencyPowersGuide::class, 'forms' => ['F-LEG-025']],
+        'gv.board' => ['writes' => false, 'fields' => [], 'class' => Civic\GovernorGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'gv.people' => ['writes' => false, 'fields' => [], 'class' => Civic\GovernorGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'gv.nominate' => ['writes' => true, 'fields' => ['department_id', 'nominee'], 'class' => Civic\GovernorGuide::class, 'forms' => ['F-EXE-001']],
+        'gv.consent' => ['writes' => true, 'fields' => ['department_id', 'value'], 'class' => Civic\GovernorGuide::class, 'forms' => ['F-LEG-004']],
+        'gv.seated' => ['writes' => false, 'fields' => [], 'class' => Civic\GovernorGuide::class, 'sample_only' => true, 'reads_answers' => []],
     ];
 
     /** A run's subject: "<kind>:<uuid>", the one thing the run is about (a vote, a case). */

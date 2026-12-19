@@ -1,0 +1,208 @@
+{
+    "id": "sample-emergency",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        },
+        {
+            "as": "member-c",
+            "name": "Sample member C"
+        },
+        {
+            "as": "member-d",
+            "name": "Sample member D"
+        }
+    ],
+    "world": [
+        {
+            "make": "more-emergency",
+            "as": "chamber",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "member-a",
+                    "member-b",
+                    "member-c",
+                    "member-d"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.chamber.id"
+    },
+    "moves": [
+        {
+            "after": "declare",
+            "by": "member-a",
+            "label": "em_move_voted",
+            "act": {
+                "service": "em.vote",
+                "payload": {
+                    "legislature_id": "world.chamber.id"
+                },
+                "fixed": {
+                    "kind": "invoke",
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "declare",
+            "by": "member-b",
+            "label": "em_move_voted",
+            "act": {
+                "service": "em.vote",
+                "payload": {
+                    "legislature_id": "world.chamber.id"
+                },
+                "fixed": {
+                    "kind": "invoke",
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "declare",
+            "by": "member-c",
+            "label": "em_move_voted",
+            "act": {
+                "service": "em.vote",
+                "payload": {
+                    "legislature_id": "world.chamber.id"
+                },
+                "fixed": {
+                    "kind": "invoke",
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "declare",
+            "by": "member-d",
+            "label": "em_move_voted",
+            "act": {
+                "service": "em.vote",
+                "payload": {
+                    "legislature_id": "world.chamber.id"
+                },
+                "fixed": {
+                    "kind": "invoke",
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "renew",
+            "by": "member-a",
+            "label": "em_move_voted",
+            "act": {
+                "service": "em.vote",
+                "payload": {
+                    "legislature_id": "world.chamber.id"
+                },
+                "fixed": {
+                    "kind": "renew",
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "renew",
+            "by": "member-b",
+            "label": "em_move_voted",
+            "act": {
+                "service": "em.vote",
+                "payload": {
+                    "legislature_id": "world.chamber.id"
+                },
+                "fixed": {
+                    "kind": "renew",
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "renew",
+            "by": "member-c",
+            "label": "em_move_voted",
+            "act": {
+                "service": "em.vote",
+                "payload": {
+                    "legislature_id": "world.chamber.id"
+                },
+                "fixed": {
+                    "kind": "renew",
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "renew",
+            "by": "member-d",
+            "label": "em_move_voted",
+            "act": {
+                "service": "em.vote",
+                "payload": {
+                    "legislature_id": "world.chamber.id"
+                },
+                "fixed": {
+                    "kind": "renew",
+                    "value": "yes"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "ten-days",
+            "answers": {
+                "cause": {
+                    "value": "natural-disaster"
+                },
+                "draft": {
+                    "label": "Sample flood of the sample river",
+                    "methods": "Sample methods. The sample shelters open. Roads near the river close.",
+                    "days": 10
+                },
+                "stance": {
+                    "value": "yes"
+                },
+                "extend": {
+                    "days": 20
+                },
+                "renew-stance": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "name": "too-early",
+            "answers": {
+                "cause": {
+                    "value": "actual-invasion"
+                },
+                "draft": {
+                    "label": "Sample invasion of the sample border",
+                    "methods": "Sample methods. The sample border posts close.",
+                    "days": 60
+                },
+                "stance": {
+                    "value": "no"
+                },
+                "extend": {
+                    "days": 20
+                }
+            },
+            "expect": {
+                "renew": "refused"
+            }
+        }
+    ]
+}

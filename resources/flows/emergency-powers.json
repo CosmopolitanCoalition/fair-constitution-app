@@ -1,0 +1,116 @@
+{
+    "id": "emergency-powers",
+    "version": 1,
+    "title": "em_title",
+    "catalogue": "c_flow_more",
+    "spoken_names": ["emergency powers", "declare an emergency", "emergency declaration"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-09"],
+    "space": "community",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-emergency",
+    "learn": "em_learn",
+    "minutes": 12,
+    "group": "legislator",
+    "launch": [
+        { "surface": "legislature.emergency-powers.declare", "label": "em_launch", "subject": "legislature" },
+        { "surface": "learn.legislature", "label": "em_launch", "mode": "practice" }
+    ],
+    "offer": [
+        { "role": "R-09", "reason": "em_offer_role" }
+    ],
+    "done": "/",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "em_what_h", "lede": "em_what_lede", "say": "em_what_say",
+            "cite": ["founding:II.7"], "handsFree": true },
+        { "id": "limits", "kind": "info", "chapter": "learn", "title": "em_limits_h", "lede": "em_limits_lede", "say": "em_limits_say",
+            "cite": ["founding:II.7"], "handsFree": true },
+        { "id": "chamber", "kind": "info", "chapter": "chamber", "title": "em_chamber_h", "lede": "em_chamber_lede", "say": "em_chamber_say",
+            "screen": "ExoFacts", "read": { "service": "em.chamber" }, "cite": ["founding:VII"] },
+        { "id": "cause", "kind": "choice", "chapter": "declare", "title": "em_cause_h", "lede": "em_cause_lede", "say": "em_cause_say",
+            "options": [
+                { "value": "natural-disaster", "label": "em_cause_natural_disaster_o", "desc": "em_cause_natural_disaster_d" },
+                { "value": "actual-invasion", "label": "em_cause_actual_invasion_o", "desc": "em_cause_actual_invasion_d" }
+            ],
+            "valid": { "set": "answers.cause.value" }, "cite": ["founding:II.7"] },
+        { "id": "draft", "kind": "input", "chapter": "declare", "title": "em_draft_h", "lede": "em_draft_lede", "say": "em_draft_say",
+            "fields": [
+                { "name": "label", "type": "text", "label": "em_draft_label", "required": true, "max": 200 },
+                { "name": "methods", "type": "textarea", "label": "em_draft_methods", "required": true, "max": 4000 },
+                { "name": "days", "type": "number", "label": "em_draft_days", "required": true }
+            ],
+            "valid": { "all": [{ "set": "answers.draft.label" }, { "set": "answers.draft.methods" }, { "set": "answers.draft.days" }] } },
+        { "id": "declare", "kind": "act", "chapter": "declare", "title": "em_declare_h", "lede": "em_declare_lede", "say": "em_declare_say",
+            "act": { "service": "em.declare", "label": "em_declare_button",
+                "payload": { "legislature_id": "facts.subject.id", "cause": "answers.cause.value", "label": "answers.draft.label",
+                    "methods": "answers.draft.methods", "duration_days": "answers.draft.days" } },
+            "cite": ["founding:II.7"] },
+        { "id": "stance", "kind": "choice", "chapter": "vote", "title": "em_stance_h", "lede": "em_stance_lede", "say": "em_stance_say",
+            "when": { "eq": ["answers.declare.status", "accepted"] },
+            "options": [
+                { "value": "yes", "label": "em_stance_yes" },
+                { "value": "no", "label": "em_stance_no" },
+                { "value": "abstain", "label": "em_stance_abstain" }
+            ],
+            "valid": { "set": "answers.stance.value" } },
+        { "id": "vote", "kind": "act", "chapter": "vote", "title": "em_vote_h", "lede": "em_vote_lede", "say": "em_vote_say",
+            "when": { "eq": ["answers.declare.status", "accepted"] },
+            "act": { "service": "em.vote", "label": "em_vote_button",
+                "payload": { "legislature_id": "facts.subject.id", "value": "answers.stance.value" }, "fixed": { "kind": "invoke" } },
+            "cite": ["founding:VII"] },
+        { "id": "result", "kind": "info", "chapter": "vote", "title": "em_result_h", "lede": "em_result_lede", "say": "em_result_say",
+            "screen": "ExoFacts", "read": { "service": "em.power" } },
+        { "id": "extend", "kind": "input", "chapter": "renew", "title": "em_extend_h", "lede": "em_extend_lede", "say": "em_extend_say",
+            "fields": [
+                { "name": "days", "type": "number", "label": "em_extend_days", "required": true }
+            ],
+            "valid": { "set": "answers.extend.days" } },
+        { "id": "renew", "kind": "act", "chapter": "renew", "title": "em_renew_h", "lede": "em_renew_lede", "say": "em_renew_say",
+            "act": { "service": "em.renew", "label": "em_renew_button",
+                "payload": { "legislature_id": "facts.subject.id", "extension_days": "answers.extend.days" } },
+            "cite": ["founding:II.7"] },
+        { "id": "renew-stance", "kind": "choice", "chapter": "renew", "title": "em_stance_h", "lede": "em_renew_stance_lede", "say": "em_renew_stance_say",
+            "when": { "eq": ["answers.renew.status", "accepted"] },
+            "options": [
+                { "value": "yes", "label": "em_stance_yes" },
+                { "value": "no", "label": "em_stance_no" },
+                { "value": "abstain", "label": "em_stance_abstain" }
+            ],
+            "valid": { "set": "answers.renew-stance.value" } },
+        { "id": "renew-vote", "kind": "act", "chapter": "renew", "title": "em_vote_h", "lede": "em_renew_vote_lede", "say": "em_renew_vote_say",
+            "when": { "eq": ["answers.renew.status", "accepted"] },
+            "act": { "service": "em.vote", "label": "em_vote_button",
+                "payload": { "legislature_id": "facts.subject.id", "value": "answers.renew-stance.value" }, "fixed": { "kind": "renew" } } },
+        { "id": "renewed", "kind": "info", "chapter": "renew", "title": "em_renewed_h", "lede": "em_renewed_lede", "say": "em_renewed_say",
+            "screen": "ExoFacts", "read": { "service": "em.power" } },
+        { "id": "end", "kind": "info", "chapter": "end", "title": "em_end_h", "lede": "em_end_lede", "say": "em_end_say",
+            "cite": ["founding:II.7", "founding:IV"], "handsFree": true },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "em_check_h", "lede": "em_check_lede", "say": "em_check_say",
+            "questions": [
+                { "id": "cause", "q": "em_q_cause", "answer": "disaster",
+                    "options": [
+                        { "value": "unrest", "label": "em_q_cause_unrest" },
+                        { "value": "disaster", "label": "em_q_cause_disaster" }
+                    ] },
+                { "id": "longest", "q": "em_q_longest", "answer": "ninety",
+                    "options": [
+                        { "value": "ninety", "label": "em_q_longest_ninety" },
+                        { "value": "none", "label": "em_q_longest_none" }
+                    ] },
+                { "id": "need", "q": "em_q_need", "answer": "all",
+                    "options": [
+                        { "value": "present", "label": "em_q_need_present" },
+                        { "value": "all", "label": "em_q_need_all" }
+                    ] },
+                { "id": "renew", "q": "em_q_renew", "answer": "window",
+                    "options": [
+                        { "value": "window", "label": "em_q_renew_window" },
+                        { "value": "any", "label": "em_q_renew_any" }
+                    ] }
+            ] }
+    ]
+}

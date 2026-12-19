@@ -1,0 +1,184 @@
+<?php
+
+namespace App\Services\Flows\Civic;
+
+use App\Models\ChamberVote;
+use App\Models\ChamberVoteProposal;
+use App\Models\EmergencyPower;
+use App\Models\Legislature;
+use App\Services\ConstitutionalValidator;
+use App\Services\Flows\FlowHolder;
+use App\Services\SettingsResolver;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Lane GF9: the services of the flow `emergency-powers` (resources/flows/emergency-powers.json).
+ * A member of a legislature puts an emergency declaration to the chamber (F-LEG-024), votes on it
+ * (F-LEG-004), and in the last days of the power puts a renewal to the chamber (F-LEG-025). The
+ * power ends by itself at its expiry (CLK-03).
+ *
+ *   em.chamber  (read) the chamber, its serving members, the yes votes a declaration needs (two
+ *               thirds of ALL serving members), the longest power the place allows, any power in
+ *               force, and the person's seat. Answers may_act and why not.
+ *   em.declare  files F-LEG-024 with the cause, the name, the methods and the days.
+ *   em.vote     files F-LEG-004 on the chamber's newest open declaration vote (kind invoke) or
+ *               renewal vote (kind renew). The vote is found here at the moment of the act.
+ *   em.power    (read) the newest declaration of the chamber: the vote, or the power in force,
+ *               its end and the day its renewal window opens; the newest renewal and its vote.
+ *   em.renew    files F-LEG-025 on the newest power in force, with the extra days.
+ */
+final class EmergencyPowersGuide
+{
+    public const KEYS = [
+        'em_none', 'gate_practice', 'em_place', 'em_serving', 'em_need', 'em_ceiling', 'em_live', 'em_no_live', 'em_you_member',
+        'em_you_no_seat', 'em_vote_open', 'em_vote_failed', 'em_power', 'em_power_ends', 'em_power_window', 'em_power_window_open',
+        'em_power_ended', 'em_renew_open', 'em_renew_failed', 'em_renewed', 'em_cause_natural_disaster', 'em_cause_actual_invasion',
+        'em_no_vote',
+    ];
+
+    public const CAUSES = ['natural-disaster' => EmergencyPower::CAUSE_NATURAL_DISASTER, 'actual-invasion' => EmergencyPower::CAUSE_ACTUAL_INVASION];
+
+    public function run(string $id, FlowHolder $holder, array $payload): array
+    {
+        $leg = GuideChamber::of($payload, $holder);
+
+        return match ($id) {
+            'em.chamber' => $this->chamber($leg, $holder),
+            'em.declare' => CivicFiling::file('F-LEG-024', $holder->user, [
+                'legislature_id' => $leg !== null ? (string) $leg->id : null,
+                'cause' => self::CAUSES[(string) ($payload['cause'] ?? '')] ?? (string) ($payload['cause'] ?? ''),
+                'label' => trim((string) ($payload['label'] ?? '')),
+                'methods' => trim((string) ($payload['methods'] ?? '')),
+                'duration_days' => (int) ($payload['duration_days'] ?? 0),
+            ]),
+            'em.vote' => $this->vote($leg, $holder, $payload),
+            'em.power' => $this->power($leg),
+            'em.renew' => CivicFiling::file('F-LEG-025', $holder->user, [
+                'emergency_power_id' => $leg !== null ? $this->live($leg)?->id : null,
+                'extension_days' => (int) ($payload['extension_days'] ?? 0),
+            ]),
+        };
+    }
+
+    /** The longest power, in days, the place allows: its setting, never above the hardened 90. */
+    public static function ceiling(Legislature $leg): int
+    {
+        $max = app(SettingsResolver::class)->resolveInt((string) $leg->jurisdiction_id, 'emergency_powers_max_days', EmergencyPower::HARD_MAX_DAYS);
+
+        return min(EmergencyPower::HARD_MAX_DAYS, max(1, $max));
+    }
+
+    private function live(Legislature $leg): ?EmergencyPower
+    {
+        return EmergencyPower::query()->where('legislature_id', $leg->id)->whereIn('status', EmergencyPower::LIVE_STATUSES)
+            ->where('expires_at', '>', now())->orderByDesc('created_at')->orderByDesc('id')->first();
+    }
+
+    private function serving(Legislature $leg): int
+    {
+        $s = GuideChamber::serving($leg);
+
+        return $s['a'] + $s['b'];
+    }
+
+    private function chamber(?Legislature $leg, FlowHolder $holder): array
+    {
+        $base = ['status' => 'read', 'words' => '', 'who' => ['R-09']];
+        if ($leg === null) {
+            return $base + ['found' => false, 'may_act' => false, 'offer_practice' => true, 'why' => 'no_seat',
+                'lines' => [self::line('em_none'), self::line('gate_practice')]];
+        }
+        $lines = [];
+        if (($place = GuideChamber::placeName($leg)) !== null) {
+            $lines[] = self::line('em_place', ['place' => $place]);
+        }
+        $n = $this->serving($leg);
+        $place = (string) $leg->jurisdiction_id;
+        $settings = app(SettingsResolver::class);
+        $need = ConstitutionalValidator::supermajority($n, $settings->resolveInt($place, 'supermajority_numerator', 2),
+            $settings->resolveInt($place, 'supermajority_denominator', 3));
+        $lines[] = self::line('em_serving', ['n' => $n]);
+        $lines[] = self::line('em_need', ['need' => $need, 'n' => $n]);
+        $lines[] = self::line('em_ceiling', ['days' => self::ceiling($leg)]);
+        $live = $this->live($leg);
+        $lines[] = $live !== null ? self::line('em_live', ['label' => (string) $live->label, 'date' => $live->expires_at->toDateString()]) : self::line('em_no_live');
+        $seat = GuideChamber::seat($leg, $holder);
+        $lines[] = self::line($seat !== null ? 'em_you_member' : 'em_you_no_seat');
+        if ($seat === null) {
+            $lines[] = self::line('gate_practice');
+        }
+
+        return $base + ['found' => true, 'may_act' => $seat !== null, 'offer_practice' => $seat === null,
+            'why' => $seat !== null ? null : 'no_seat', 'legislature_id' => (string) $leg->id, 'lines' => $lines];
+    }
+
+    private function vote(?Legislature $leg, FlowHolder $holder, array $payload): array
+    {
+        $type = ($payload['kind'] ?? 'invoke') === 'renew' ? 'emergency_renew' : 'emergency_invoke';
+        $vote = $leg === null ? null : ChamberVote::query()->where('legislature_id', $leg->id)->where('vote_type', $type)
+            ->where('status', ChamberVote::STATUS_OPEN)->orderByDesc('opened_at')->orderByDesc('id')->first();
+        if ($vote === null) {
+            return ['form' => 'F-LEG-004', 'status' => 'refused', 'reason' => 'No vote of this kind is open in this chamber now.', 'citation' => 'Art. II §7'];
+        }
+
+        return CivicFiling::file('F-LEG-004', $holder->user, ['vote_id' => (string) $vote->id, 'value' => (string) ($payload['value'] ?? '')]);
+    }
+
+    /** @return array{yes: int, no: int, need: int} the tally of a vote, summed over its lanes */
+    private function tally(string $voteId): array
+    {
+        $t = DB::table('chamber_vote_tallies')->where('vote_id', $voteId)->selectRaw('sum(yes) as yes, sum(no) as no, sum(required_yes) as need')->first();
+
+        return ['yes' => (int) ($t->yes ?? 0), 'no' => (int) ($t->no ?? 0), 'need' => (int) ($t->need ?? 0)];
+    }
+
+    private function power(?Legislature $leg): array
+    {
+        if ($leg === null) {
+            return ['status' => 'read', 'lines' => [self::line('em_none')]];
+        }
+        $proposal = ChamberVoteProposal::query()->where('legislature_id', $leg->id)
+            ->where('proposal_kind', ChamberVoteProposal::KIND_EMERGENCY_INVOCATION)->orderByDesc('created_at')->orderByDesc('id')->first();
+        if ($proposal === null) {
+            return ['status' => 'read', 'lines' => [self::line('em_no_vote')]];
+        }
+        $label = (string) (((array) $proposal->payload)['label'] ?? '');
+        if ($proposal->status === ChamberVoteProposal::STATUS_OPEN) {
+            return ['status' => 'read', 'active' => false, 'lines' => [self::line('em_vote_open', ['label' => $label] + $this->tally((string) $proposal->vote_id))]];
+        }
+        $power = $proposal->vote_id !== null ? EmergencyPower::query()->where('invoke_vote_id', $proposal->vote_id)->first() : null;
+        if ($power === null) {
+            return ['status' => 'read', 'active' => false, 'lines' => [self::line('em_vote_failed', ['label' => $label] + $this->tally((string) $proposal->vote_id))]];
+        }
+        $lines = [self::line('em_power', ['label' => (string) $power->label], ['cause' => 'em_cause_'.$power->cause])];
+        $live = in_array($power->status, EmergencyPower::LIVE_STATUSES, true) && $power->expires_at->isFuture();
+        if (! $live) {
+            $lines[] = self::line('em_power_ended', ['date' => $power->expires_at->toDateString()]);
+
+            return ['status' => 'read', 'active' => false, 'lines' => $lines];
+        }
+        $lines[] = self::line('em_power_ends', ['date' => $power->expires_at->toDateString()]);
+        $window = (int) config('cga.emergency_renewal_window_days', 14);
+        $opens = $power->expires_at->copy()->subDays(max(1, $window));
+        $lines[] = $opens->isPast() ? self::line('em_power_window_open', ['days' => $window])
+            : self::line('em_power_window', ['date' => $opens->toDateString(), 'days' => $window]);
+        $renewal = ChamberVoteProposal::query()->where('legislature_id', $leg->id)
+            ->where('proposal_kind', ChamberVoteProposal::KIND_EMERGENCY_RENEWAL)->orderByDesc('created_at')->orderByDesc('id')->limit(20)->get()
+            ->first(fn (ChamberVoteProposal $p) => (string) (((array) $p->payload)['emergency_power_id'] ?? '') === (string) $power->id);
+        if ($renewal !== null) {
+            $lines[] = match ($renewal->status) {
+                ChamberVoteProposal::STATUS_OPEN => self::line('em_renew_open', $this->tally((string) $renewal->vote_id)),
+                ChamberVoteProposal::STATUS_ADOPTED => self::line('em_renewed', ['days' => (int) (((array) $renewal->payload)['extension_days'] ?? 0),
+                    'date' => $power->expires_at->toDateString()]),
+                default => self::line('em_renew_failed', $this->tally((string) $renewal->vote_id)),
+            };
+        }
+
+        return ['status' => 'read', 'active' => true, 'power_id' => (string) $power->id, 'lines' => $lines];
+    }
+
+    private static function line(string $key, array $args = [], array $keys = []): array
+    {
+        return ChamberVoteGuide::line($key, $args, $keys);
+    }
+}

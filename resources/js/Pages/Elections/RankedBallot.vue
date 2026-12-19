@@ -399,6 +399,8 @@ const aggScale = computed(() =>
                 <summary>{{ t('c_civic_frame.rb_ref_law') }}</summary>
                 <p class="rb-law">{{ referendum.law_text }}</p>
             </details>
+            <!-- Lane GF9: vote on this question with a guide, or practise it on a sample first. -->
+            <FlowLaunchCards surface="elections.ranked-ballot.referendum" :subject="'referendum:' + referendum.id" :level="4" />
             <p v-if="referendumVoted" class="frame-card-foot"><CivicChip tone="ok" icon="check-circle">{{ t('c_civic_frame.rb_ref_voted') }}</CivicChip></p>
             <form v-else-if="isRanked" class="civ-form frame-card-foot" @submit.prevent="commitReferendum">
                 <fieldset class="rb-choice">
