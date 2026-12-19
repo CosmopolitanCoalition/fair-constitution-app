@@ -105,8 +105,11 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
 
 .fs-eyebrow { margin: 0 0 .5rem; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gov-gold-fg); }
 .fs-h { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
-.fs-h:focus { outline: none; }
-.fs-h:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 6px; border-radius: 4px; }
+/* The title takes the focus by script when a screen opens, for a screen reader. It is not a control:
+   no ring on it, on any screen class, whatever the shared focus rules say (components.css draws a
+   box-shadow ring, appearance-shapes.css an outline on a TV and in high contrast). The controls keep
+   their rings. */
+.fs-h:focus, .fs-h:focus-visible, #fs-h:focus, #fs-h:focus-visible { outline: none !important; box-shadow: none !important; }
 .fs-lede { margin: .75rem 0 0; font-size: 1.125rem; color: var(--gov-fg-muted); max-width: 38rem; }
 .fs-h2 { margin: 2rem 0 .75rem; font-size: 1.125rem; font-weight: 600; }
 .fs-note { margin: 1.25rem 0 0; font-size: .875rem; color: var(--gov-fg-muted); display: flex; gap: .5rem; align-items: flex-start; }
@@ -168,6 +171,15 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
 .fs-btn--primary[aria-disabled='true'] { background: color-mix(in oklch, var(--gov-primary) 30%, var(--gov-surface)); color: var(--gov-fg-muted); cursor: not-allowed; }
 .fs-btn--ghost { background: transparent; color: var(--gov-fg); border-color: var(--gov-border-strong); }
 .fs-btn--text { background: transparent; color: var(--gov-fg-muted); padding-inline: 1em; text-decoration: underline; text-underline-offset: .25em; }
+.fs-btn--ghost[aria-disabled='true'] { color: var(--gov-fg-muted); cursor: not-allowed; }
+/* A button whose work runs (a practice act builds its sample world first): a turning mark before the words. */
+.fs-btn--busy, .fs-btn[aria-busy='true'] { cursor: progress; }
+.fs-btn--busy::before, .fs-btn[aria-busy='true']::before {
+    content: ''; inline-size: 1em; block-size: 1em; flex: none; border-radius: 50%;
+    border: .18em solid currentColor; border-inline-end-color: transparent; animation: fs-busy .8s linear infinite;
+}
+@keyframes fs-busy { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .fs-btn--busy::before, .fs-btn[aria-busy='true']::before { animation: none; border-inline-end-color: currentColor; opacity: .6; } }
 :root[data-screen='monitor'] .fs-btn--primary:not([aria-disabled='true']):hover { background: var(--gov-primary-hover); }
 :root[data-screen='monitor'] .fs-opt:hover, :root[data-screen='monitor'] .fs-switch:hover { border-color: var(--gov-border-strong); }
 .fs-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.25rem; }

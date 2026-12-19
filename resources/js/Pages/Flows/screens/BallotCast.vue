@@ -47,8 +47,9 @@ async function cast() {
             </li>
         </ol>
         <div v-if="ranking.length" class="fs-field">
-            <button type="button" class="fs-btn fs-btn--primary" :aria-disabled="flow.busy ? 'true' : 'false'" @click="cast">
-                {{ flow.busy ? w('act_filing') : rec?.status === 'refused' ? w('act_try_again') : w('rb_cast_button') }}
+            <button type="button" class="fs-btn fs-btn--primary" :class="{ 'fs-btn--busy': flow.busy }" :aria-disabled="flow.busy ? 'true' : 'false'"
+                :aria-busy="flow.busy ? 'true' : 'false'" @click="cast">
+                {{ flow.busy ? flow.busyText : rec?.status === 'refused' ? w('act_try_again') : w('rb_cast_button') }}
             </button>
         </div>
     </template>

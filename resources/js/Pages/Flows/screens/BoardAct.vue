@@ -46,8 +46,9 @@ async function file() {
         </template>
         <p v-if="practice && s().practice_unavailable" class="fs-note" role="note">{{ w('practice_unavailable') }}</p>
         <div v-else-if="!isCast || names.length" class="fs-field">
-            <button type="button" class="fs-btn fs-btn--primary" :aria-disabled="flow.busy ? 'true' : 'false'" @click="file">
-                {{ flow.busy ? w('act_filing') : rec?.status === 'refused' ? w('act_try_again') : isCast ? w('bc_cast_button') : w('bc_open_button') }}
+            <button type="button" class="fs-btn fs-btn--primary" :class="{ 'fs-btn--busy': flow.busy }" :aria-disabled="flow.busy ? 'true' : 'false'"
+                :aria-busy="flow.busy ? 'true' : 'false'" @click="file">
+                {{ flow.busy ? flow.busyText : rec?.status === 'refused' ? w('act_try_again') : isCast ? w('bc_cast_button') : w('bc_open_button') }}
             </button>
         </div>
     </template>
