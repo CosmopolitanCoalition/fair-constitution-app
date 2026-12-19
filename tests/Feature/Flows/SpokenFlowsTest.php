@@ -270,6 +270,7 @@ class SpokenFlowsTest extends TestCase
         $this->assertSame(['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'calendar-event', 'chamber-vote', 'committee-meeting', 'court-hearing',
             'invite-household', 'make-routine', 'pair-screen', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office'], array_keys($flows));
         $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
+        $this->assertSame(['one', [14]], SpokenAnswers::option('fifteen', array_fill(0, 15, 'x')), 'a list of fifteen guides is answered by number');
         $this->assertSame(['one', ['ranked-ballot']], SpokenIntents::resolve('vote', $flows, $words));
         $this->assertSame(['one', ['court-hearing']], SpokenIntents::resolve('hearing', $flows, $words));
         $this->assertSame(['one', ['add-task']], SpokenIntents::resolve('add a task', $flows, $words));
@@ -314,7 +315,7 @@ class SpokenFlowsTest extends TestCase
         $this->assertStringContainsString($this->t('c_flow', 'spoken_list'), $list['speech']);
         $this->assertStringContainsString('6: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
         $this->assertTrue($list['follow']);
-        $again = $this->on('nine', null, 'option');
+        $again = $this->on('twenty', null, 'option');
         $this->assertStringContainsString($this->t('c_flow', 'spoken_again_option'), $again['speech']);
         $this->assertSame(0, DB::table('flow_runs')->count(), 'nothing started on an answer that fits nothing');
         $started = $this->on('six', 'floor');

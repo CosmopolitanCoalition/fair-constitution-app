@@ -181,10 +181,12 @@ trait SpokenWalk
     private function itemsOf(array $walk, string $at): array
     {
         $refs = [];
-        array_walk_recursive($walk['answers'][$at] ?? [], function ($v) use (&$refs) {
+        $mine = (array) ($walk['answers'][$at] ?? []);
+        $sealed = (array) ($walk['sealed'] ?? []);
+        array_walk_recursive($mine, function ($v) use (&$refs) {
             $refs[] = $v;
         });
-        array_walk_recursive($walk['sealed'] ?? [], function ($v) use (&$refs) {
+        array_walk_recursive($sealed, function ($v) use (&$refs) {
             $refs[] = $v;
         });
         $out = [];
