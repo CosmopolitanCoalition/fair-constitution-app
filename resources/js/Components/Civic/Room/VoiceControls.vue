@@ -82,11 +82,12 @@ const deviceLabel = (d, resolved) => d.label || resolved;
             <template v-else>{{ t('c_civic_components.voice_controls.status_join', 'Join to listen. Your microphone and camera stay off until you turn them on.') }}</template>
         </p>
 
-        <!-- Device pickers — appear once connected (labels need a granted permission). -->
+        <!-- Device pickers — appear once connected (labels need a granted permission).
+             Lane F29-W3: the name of each picker is a word on the page, so a finger and a remote read it too. -->
         <div v-if="connected(connectionState)" class="flex flex-wrap items-center gap-3 text-xs text-gray-300">
-            <label v-if="devices.camera.length" class="inline-flex items-center gap-1" :title="t('c_civic_components.voice_controls.camera', 'Camera')">
+            <label v-if="devices.camera.length" class="inline-flex items-center gap-1">
                 <Video :size="13" class="shrink-0 opacity-70" aria-hidden="true" />
-                <span class="sr-only">{{ t('c_civic_components.voice_controls.camera_device', 'Camera device') }}</span>
+                <span>{{ t('c_civic_components.voice_controls.camera_device', 'Camera device') }}</span>
                 <select class="form-select rounded border-black/10 bg-transparent py-1 text-xs dark:border-white/10"
                     :disabled="connectionState !== 'connected' || mediaPending.camera"
                     :value="selectedDevices.camera" @change="emit('select-device', 'camera', $event.target.value)">
@@ -94,9 +95,9 @@ const deviceLabel = (d, resolved) => d.label || resolved;
                     <option v-for="(d, i) in devices.camera" :key="d.deviceId" :value="d.deviceId">{{ deviceLabel(d, t('c_civic_components.voice_controls.device_camera', { n: i + 1 })) }}</option>
                 </select>
             </label>
-            <label v-if="devices.mic.length" class="inline-flex items-center gap-1" :title="t('c_civic_components.voice_controls.microphone', 'Microphone')">
+            <label v-if="devices.mic.length" class="inline-flex items-center gap-1">
                 <Mic :size="13" class="shrink-0 opacity-70" aria-hidden="true" />
-                <span class="sr-only">{{ t('c_civic_components.voice_controls.microphone_device', 'Microphone device') }}</span>
+                <span>{{ t('c_civic_components.voice_controls.microphone_device', 'Microphone device') }}</span>
                 <select class="form-select rounded border-black/10 bg-transparent py-1 text-xs dark:border-white/10"
                     :disabled="connectionState !== 'connected' || mediaPending.mic"
                     :value="selectedDevices.mic" @change="emit('select-device', 'mic', $event.target.value)">
@@ -104,9 +105,9 @@ const deviceLabel = (d, resolved) => d.label || resolved;
                     <option v-for="(d, i) in devices.mic" :key="d.deviceId" :value="d.deviceId">{{ deviceLabel(d, t('c_civic_components.voice_controls.device_microphone', { n: i + 1 })) }}</option>
                 </select>
             </label>
-            <label v-if="devices.speaker.length" class="inline-flex items-center gap-1" :title="t('c_civic_components.voice_controls.speaker', 'Speaker')">
+            <label v-if="devices.speaker.length" class="inline-flex items-center gap-1">
                 <Volume2 :size="13" class="shrink-0 opacity-70" aria-hidden="true" />
-                <span class="sr-only">{{ t('c_civic_components.voice_controls.speaker_device', 'Speaker device') }}</span>
+                <span>{{ t('c_civic_components.voice_controls.speaker_device', 'Speaker device') }}</span>
                 <select class="form-select rounded border-black/10 bg-transparent py-1 text-xs dark:border-white/10"
                     :disabled="connectionState !== 'connected'"
                     :value="selectedDevices.speaker" @change="emit('select-device', 'speaker', $event.target.value)">

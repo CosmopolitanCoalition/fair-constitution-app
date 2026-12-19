@@ -340,7 +340,7 @@ function addAnother(p) {
                             <div v-if="answers[p.key]" role="status">
                                 <p><strong>{{ answers[p.key].name }}</strong>
                                     <span class="frame-chip" :class="answers[p.key].ok ? 'frame-chip--ok' : 'frame-chip--warn'"><Icon :name="answers[p.key].ok ? 'check' : 'alert-triangle'" size="sm" />{{ answers[p.key].ok ? t('c_me.svc_answer_ok') : t('c_me.svc_answer_bad') }}</span></p>
-                                <details><summary>{{ t('c_me.svc_answer_full') }}</summary><pre class="svc-answer">{{ answers[p.key].text }}</pre></details>
+                                <details><summary>{{ t('c_me.svc_answer_full') }}</summary><pre tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="svc-answer">{{ answers[p.key].text }}</pre></details>
                             </div>
                         </details>
                     </template>

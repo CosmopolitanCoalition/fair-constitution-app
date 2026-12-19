@@ -135,7 +135,7 @@ const dataChoices = computed(() => [
                 <p v-if="!state.newer"><StateChip state="ok">{{ t('c_personal.nup_up_to_date') }}</StateChip></p>
                 <p v-if="state.check.name"><strong>{{ state.check.name }}</strong></p>
                 <h3 class="bx-h3">{{ t('c_personal.nup_notes') }}</h3>
-                <pre class="bx-pre">{{ state.check.notes || t('c_personal.nup_no_notes') }}</pre>
+                <pre tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="bx-pre">{{ state.check.notes || t('c_personal.nup_no_notes') }}</pre>
                 <p class="frame-row-s">{{ t('c_personal.nup_changes_count', { count: state.check.migrations.length }) }}</p>
                 <div v-if="state.check.irreversible.length" class="wz-msg wz-msg--bad" role="note">
                     <Icon name="alert-triangle" size="sm" />

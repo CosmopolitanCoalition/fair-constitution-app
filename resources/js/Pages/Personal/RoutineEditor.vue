@@ -313,7 +313,7 @@ onMounted(() => {
                 <p v-if="test" class="frame-row-s" role="status">{{ t('c_personal.wfe_showing_test', { state: t(`c_personal.wfe_state_${test.status}`) }) }}</p>
                 <p v-else-if="current?.last_run" class="frame-row-s">{{ t('c_personal.wfe_showing_run', { state: t(`c_personal.wfe_state_${current.last_run.status}`) }) }}</p>
 
-                <div v-if="view === 'chart'" class="wfe-chart-wrap">
+                <div tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" v-if="view === 'chart'" class="wfe-chart-wrap">
                     <svg :viewBox="`0 0 ${chart.width} ${chart.height}`" :width="chart.width" :height="chart.height" class="wfe-chart" role="group" :aria-label="t('c_personal.wfe_chart_label')">
                         <defs>
                             <marker id="wfe-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="wfe-arrow" /></marker>

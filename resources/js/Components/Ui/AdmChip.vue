@@ -50,5 +50,5 @@ const resolvedTitle = computed(() => props.title ?? naturalLabel.value);
         class="adm-chip"
         :class="`adm-chip--${clamped}`"
         :title="resolvedTitle"
-    ><span aria-hidden="true">{{ label }}</span><span class="visually-hidden">{{ resolvedTitle }}</span></span>
+    ><span aria-hidden="true">{{ label }}</span><span class="touch-words">{{ resolvedTitle }}</span></span>
 </template>

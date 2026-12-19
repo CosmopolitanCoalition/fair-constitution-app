@@ -1,4 +1,5 @@
 <script setup>
+import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * The Assistant keys page. A person sets which model their assistant tries first: a model on their
  * own network, their own cloud key, or a key someone shares with them. The node operator, a
@@ -243,7 +244,7 @@ const kindName = k => t(`c_personal.aks_kind_${k}`);
                     <div v-if="logs[s.id]" class="ak-log">
                         <p class="frame-row-s">{{ t('c_personal.aks_log_note') }}</p>
                         <p v-if="!logs[s.id].days.length" class="frame-row-s">{{ t('c_personal.aks_log_none') }}</p>
-                        <table v-else class="me-table">
+                        <table v-stack-table v-else class="me-table">
                             <thead><tr><th scope="col">{{ t('c_personal.aks_log_day') }}</th><th scope="col">{{ t('c_personal.aks_log_requests') }}</th><th scope="col">{{ t('c_me.aks_text_pieces') }}</th><th scope="col">{{ t('c_personal.aks_log_stopped') }}</th></tr></thead>
                             <tbody>
                                 <tr v-for="d in logs[s.id].days" :key="d.day"><td :data-label="t('c_personal.aks_log_day')">{{ d.day }}</td><td :data-label="t('c_personal.aks_log_requests')">{{ d.requests }}</td><td :data-label="t('c_me.aks_text_pieces')">{{ d.tokens }}</td><td :data-label="t('c_personal.aks_log_stopped')">{{ d.stopped }}</td></tr>

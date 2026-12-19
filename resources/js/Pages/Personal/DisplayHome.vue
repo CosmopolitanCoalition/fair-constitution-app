@@ -137,8 +137,8 @@ const alertState = a => (a.dismissed_at ? ['check', 'muted', t('c_personal.scp_a
                         <Field :label="t('c_personal.scp_group_name')"><template #control="{ id }"><input :id="id" type="text" maxlength="60" autocomplete="off" :value="names[g.id] ?? g.name" @input="names[g.id] = $event.target.value" @keydown.enter.prevent="rename(g)" class="field-input"></template></Field>
                         <div class="hh-actions">
                             <Btn variant="secondary" @click="rename(g)">{{ t('c_personal.scp_group_rename') }}</Btn>
-                            <Btn variant="secondary" :disabled="i === 0" :aria-label="t('c_personal.scp_group_up', { name: g.name })" :title="t('c_personal.scp_group_up', { name: g.name })" @click="shell.move(g.id, -1)"><Icon name="arrow-up" /></Btn>
-                            <Btn variant="secondary" :disabled="i === shell.groups.value.length - 1" :aria-label="t('c_personal.scp_group_down', { name: g.name })" :title="t('c_personal.scp_group_down', { name: g.name })" @click="shell.move(g.id, 1)"><Icon name="arrow-down" /></Btn>
+                            <Btn variant="secondary" :disabled="i === 0" :aria-label="t('c_personal.scp_group_up', { name: g.name })" @click="shell.move(g.id, -1)"><Icon name="arrow-up" /><span>{{ t('c_frame.move_up') }}</span></Btn>
+                            <Btn variant="secondary" :disabled="i === shell.groups.value.length - 1" :aria-label="t('c_personal.scp_group_down', { name: g.name })" @click="shell.move(g.id, 1)"><Icon name="arrow-down" /><span>{{ t('c_frame.move_down') }}</span></Btn>
                             <Btn variant="ghost" @click="shell.close(g.id)">{{ t('c_personal.scp_group_close') }}</Btn>
                         </div>
                     </div>

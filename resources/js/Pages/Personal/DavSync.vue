@@ -1,4 +1,5 @@
 <script setup>
+import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * Lane dav-sync (W-0680): calendar and contact sync with phone and desktop apps.
  *
@@ -141,7 +142,7 @@ async function copy(text, what) {
         <section class="frame-card" aria-labelledby="dav-dns">
             <div class="frame-card-head"><span class="frame-mk sp-box" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 id="dav-dns">{{ t('c_personal.dav_dns_title') }}</h2></div>
             <p class="frame-row-s">{{ t('c_personal.dav_dns_intro') }}</p>
-            <table class="me-table">
+            <table v-stack-table class="me-table">
                 <thead><tr><th scope="col">{{ t('c_me.dav_rec_name') }}</th><th scope="col">{{ t('c_me.dav_rec_type') }}</th><th scope="col">{{ t('c_me.dav_rec_value') }}</th></tr></thead>
                 <tbody>
                     <tr v-for="(rec, i) in state.records" :key="i">

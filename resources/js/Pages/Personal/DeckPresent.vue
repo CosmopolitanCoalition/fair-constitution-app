@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
             <p v-else class="dck-present__empty">{{ t('c_personal.dck_empty') }}</p>
         </div>
 
-        <section v-if="showNotes && slide" class="dck-present__notes" aria-labelledby="dck-pnotes">
+        <section tabindex="0" v-if="showNotes && slide" class="dck-present__notes" aria-labelledby="dck-pnotes">
             <h2 id="dck-pnotes">{{ t('c_personal.dck_notes') }}</h2>
             <p>{{ slide.notes || t('c_personal.dck_no_notes') }}</p>
         </section>

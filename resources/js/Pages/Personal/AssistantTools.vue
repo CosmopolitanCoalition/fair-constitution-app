@@ -1,4 +1,5 @@
 <script setup>
+import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * The assistant tools page (W-0525). It lists every tool the assistant has, in plain words:
  * what it does, what it reads, what it changes, and whether it asks first.
@@ -180,7 +181,7 @@ async function flip(kind, id, on, box = null) {
             </div>
             <h3>{{ t('c_personal.apm_refusals') }}</h3>
             <EmptyState v-if="!state.refusals.length" icon="check" :title="t('c_personal.apm_refusals_none')" />
-            <table v-else class="me-table">
+            <table v-stack-table v-else class="me-table">
                 <thead><tr><th scope="col">{{ t('c_personal.apm_col_when') }}</th><th scope="col">{{ t('c_personal.apm_col_what') }}</th><th scope="col">{{ t('c_personal.apm_col_why') }}</th></tr></thead>
                 <tbody>
                     <tr v-for="(r, i) in state.refusals" :key="i">

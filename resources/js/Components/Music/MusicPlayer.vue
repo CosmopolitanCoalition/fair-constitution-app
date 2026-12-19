@@ -125,7 +125,7 @@ defineExpose({ setFull });
                 </select>
             </label>
             <p v-else-if="noSwitch" class="muted">{{ t('c_personal.mus_sound_no_switch', { n: now.audio_streams }) }}</p>
-            <ol v-if="full" class="mus-up">
+            <ol tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" v-if="full" class="mus-up">
                 <li v-for="(tr, i) in tracks" :key="i" :aria-current="i === at ? 'true' : undefined">{{ tr.hidden ? t('c_personal.mus_hidden') : tr.title }}</li>
             </ol>
         </template>

@@ -72,7 +72,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
-    <div class="bxp" role="dialog" aria-modal="false" :aria-label="t('c_personal.bxf_pin_title', { name: device.name })">
+    <div class="bxp" role="group" :aria-label="t('c_personal.bxf_pin_title', { name: device.name })">
         <h3>{{ t('c_personal.bxf_pin_title', { name: device.name }) }}</h3>
         <p v-if="state.state === 'starting' || state.state === 'waiting'" role="status">{{ t('c_personal.bxf_pin_wait') }}</p>
         <template v-else-if="state.state === 'confirm'">

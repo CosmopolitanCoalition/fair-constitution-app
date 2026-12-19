@@ -202,11 +202,11 @@ const approvalHtml = computed(() => {
                         <div class="text-xs text-gov-fg-subtle truncate">{{ fed.url }}</div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        <span class="text-[10px] uppercase tracking-wide rounded px-1.5 py-0.5"
+                        <span class="text-xs uppercase tracking-wide rounded px-1.5 py-0.5"
                             :class="fed.source === 'lan' ? 'bg-status-info/15 text-status-info' : 'bg-gov-border text-gov-fg-muted'">
                             {{ fed.source === 'lan' ? t('c_setup.join_host.source_lan', 'LAN') : t('c_setup.join_host.source_front_door', 'front door') }}
                         </span>
-                        <span v-if="!fed.accepting_joins" class="text-[10px] text-status-warning">{{ t('c_setup.join_host.not_open', 'not open') }}</span>
+                        <span v-if="!fed.accepting_joins" class="text-xs text-status-warning">{{ t('c_setup.join_host.not_open', 'not open') }}</span>
                         <button type="button" @click="choose(fed)"
                             class="bg-sky-700 hover:bg-sky-600 text-white px-3 py-1 rounded text-xs font-semibold">
                             {{ t('c_setup.join_host.use', 'Use') }}

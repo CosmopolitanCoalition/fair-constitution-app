@@ -7,6 +7,7 @@
    The read waits longer when nothing changes or the node is slow. A page that is out of view
    asks nothing, and asks at once when the person looks at it again. */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { trapFocus } from '@/lib/focusTrap.js'; // lane F29-W3: Tab stays in the open layer
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import { splitAlerts } from '@/lib/displayShell';
@@ -79,7 +80,8 @@ const levelName = a => t(`c_personal.scp_level_${['info', 'warning', 'urgent'].i
         </div>
         <p v-if="view.waiting" class="dal-more">{{ t('c_personal.scp_alert_more', { n: view.waiting }) }}</p>
     </div>
-    <div v-if="view.full" class="dal-full" :class="`dal-${view.full.level}`" role="alertdialog" aria-modal="true" aria-labelledby="dal-full-title">
+    <div v-if="view.full" class="dal-full" :class="`dal-${view.full.level}`" role="alertdialog" aria-modal="true" aria-labelledby="dal-full-title"
+         @keydown="trapFocus($event, $event.currentTarget)" @keydown.esc="dismiss(view.full)">
         <p class="dal-level">{{ levelName(view.full) }}</p>
         <h2 id="dal-full-title">{{ view.full.title }}</h2>
         <p v-if="view.full.body" class="dal-full-body">{{ view.full.body }}</p>

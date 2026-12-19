@@ -136,7 +136,7 @@ const REDLINE_KIND = computed(() => ({ add: t('c_orgspace_trade.redline_add'), e
                         <p v-else-if="!candidates.length" class="econ-note" role="status">{{ t('c_economy.resident_agreements.no_matching', { query: party_directory.query }) }}</p>
                         <p v-else class="econ-note" role="status">{{ t('c_economy.resident_agreements.results_count', { count: candidates.length, query: party_directory.query }) }}</p>
                         <div v-for="person in candidates" :key="person.id" class="ra-check">
-                            <input type="checkbox" :checked="draft.signers.includes(person.id)" :value="person.id"
+                            <input type="checkbox" class="check-target" :checked="draft.signers.includes(person.id)" :value="person.id"
                                 :aria-label="t('c_economy.resident_agreements.invite_aria', { name: person.name, id: person.id })" @change="chooseParty(person, $event.target.checked)" />
                             <SelectionIdentity :person="person" />
                         </div>

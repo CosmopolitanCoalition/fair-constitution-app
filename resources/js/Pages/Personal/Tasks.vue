@@ -1,6 +1,6 @@
 <script setup>
 import { useSpoken } from '@/lib/spokenAct';
-import { onMounted, ref, watch } from 'vue';
+import { nextTick, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link, usePage } from '@inertiajs/vue3';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
@@ -19,6 +19,9 @@ import { useOrgOwners } from '@/lib/orgAssetOwners.js'; // lane org-assets (W-06
 // Lane labels-projects (W-0604): the label filter of this list and the labels on each row.
 import LabelFilter from '@/Components/Labels/LabelFilter.vue';
 import ItemLabels from '@/Components/Labels/ItemLabels.vue';
+// Lane F29-W3: change a task and move it to another list with fields and buttons (touch, keys, TV remote); "Say it" in a car.
+import CarSayIt from '@/Components/Ui/CarSayIt.vue';
+import { taskDraft, taskPatch } from '@/lib/rowEdit.js';
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own items only.
@@ -69,6 +72,33 @@ const add = () => run(async () => {
 });
 const toggle = task => run(async () => { await wapi(`/tasks/${task.id}`, 'PATCH', { status: task.status === 'done' ? 'open' : 'done' }); await load(); });
 const remove = id => run(async () => { await wapi(`/tasks/${id}`, 'DELETE'); await load(); });
+
+/* Lane F29-W3: change one task in its own row: the title, the day it is due, the priority and the list
+   it is on (a move to another list). Save sends PATCH /tasks/{id}, the change the API has always had.
+   Escape, and Back on a TV remote, close the row without a change. */
+const editing = ref(null), draft = ref(null), notice = ref('');
+const focusSoon = sel => nextTick(() => document.querySelector(sel)?.focus());
+function openEdit(task) {
+    editing.value = task.id;
+    draft.value = taskDraft(task);
+    notice.value = '';
+    focusSoon(`[data-edit="${task.id}"] input`);
+}
+function closeEdit() {
+    const id = editing.value;
+    editing.value = null;
+    draft.value = null;
+    if (id) focusSoon(`[data-edit-open="${id}"]`);
+}
+const saveEdit = () => run(async () => {
+    const id = editing.value;
+    await wapi(`/tasks/${id}`, 'PATCH', taskPatch(draft.value));
+    editing.value = null;
+    draft.value = null;
+    notice.value = t('c_me.task_changed');
+    await load();
+    focusSoon(`[data-edit-open="${id}"]`);
+});
 const addProject = () => run(async () => { await wapi('/projects', 'POST', { name: newProject.value }); newProject.value = ''; await load(); });
 const due = task => task.due_at ? parseTs(task.due_at).toLocaleDateString(locale.value, { month: 'short', day: 'numeric' }) : '';
 const overdue = task => task.status === 'open' && task.due_at && parseTs(task.due_at) < new Date();
@@ -90,8 +120,8 @@ useSpoken('list', cmd => {
     <MePage page="workspace-tasks">
         <template #intro>{{ t('c_personal.tasks_intro') }}</template>
         <template #actions>
-            <a href="#add-task" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.tasks_add') }}</a>
-            <Link href="/workspace/routines" class="btn btn--ghost btn--sm">{{ t('c_personal.vrt_from_tasks') }}</Link>
+            <a href="#add-task" class="btn btn--primary btn--sm car-hide"><Icon name="plus" size="sm" />{{ t('c_personal.tasks_add') }}</a>
+            <Link href="/workspace/routines" class="btn btn--ghost btn--sm car-hide">{{ t('c_personal.vrt_from_tasks') }}</Link>
         </template>
         <template #tabs>
             <div class="me-seg" role="group" :aria-label="t('c_personal.tasks_show')">
@@ -99,11 +129,13 @@ useSpoken('list', cmd => {
                     <Icon v-if="filter.status === st" name="check" size="sm" />{{ t('c_personal.tasks_' + st) }}
                 </Btn>
             </div>
-            <Field :label="t('c_personal.tasks_project')">
+            <Field class="car-hide" :label="t('c_personal.tasks_project')">
                 <template #control="{ id }"><select :id="id" class="select" v-model="filter.project_id"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
             </Field>
-            <LabelFilter v-model="labelId" />
+            <LabelFilter v-model="labelId" class="car-hide" />
         </template>
+
+        <CarSayIt :example="t('c_me.car_ex_tasks')" />
 
         <section class="frame-card" aria-labelledby="list-task">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="list-checks" size="sm" /></span><h2 id="list-task">{{ t('c_personal.tasks_list') }}</h2></div>
@@ -127,14 +159,38 @@ useSpoken('list', cmd => {
                         <span v-if="overdue(task)" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_me.tasks_overdue') }}</span>
                         <span v-if="task.status === 'open' && task.priority && task.priority <= 2" class="frame-chip"><Icon name="flag" size="sm" />{{ priorityWord(task.priority) }}</span>
                         <span v-if="taskOrg(task)" class="frame-owner"><span class="frame-mk sp-organizations" aria-hidden="true"><Icon name="building" size="sm" /></span>{{ t('c_personal.oas_owned_by', { name: orgOwner.name(taskOrg(task)) || t('c_personal.oas_an_org') }) }}</span>
-                        <ItemLabels kind="task" :item-key="task.id" @changed="labelId && refresh()" />
-                        <Btn v-if="!taskOrg(task)" variant="ghost" size="sm" :disabled="busy" @click="remove(task.id)">{{ t('c_personal.ws_remove') }}</Btn>
+                        <ItemLabels class="car-hide" kind="task" :item-key="task.id" @changed="labelId && refresh()" />
+                        <Btn v-if="!taskOrg(task)" variant="secondary" size="sm" class="car-hide" :data-edit-open="task.id" :aria-expanded="editing === task.id ? 'true' : 'false'"
+                            :aria-label="t('c_me.task_edit_of', { title: task.title })" :disabled="busy" @click="editing === task.id ? closeEdit() : openEdit(task)"><Icon name="pencil" size="sm" />{{ t('c_me.row_edit') }}</Btn>
+                        <Btn v-if="!taskOrg(task)" variant="ghost" size="sm" class="car-hide" :aria-label="t('c_me.task_remove_of', { title: task.title })" :disabled="busy" @click="remove(task.id)">{{ t('c_personal.ws_remove') }}</Btn>
                     </span>
+                    <!-- The row editor. data-tv-layer keeps the arrows of a remote inside it; Back closes it. -->
+                    <form v-if="editing === task.id && draft" class="row-edit me-form car-hide" :data-edit="task.id" data-tv-layer
+                        :aria-label="t('c_me.task_edit_of', { title: task.title })" @submit.prevent="saveEdit" @keydown.esc.stop.prevent="closeEdit">
+                        <Field :label="t('c_personal.tasks_title')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="draft.title" required maxlength="240"></template>
+                        </Field>
+                        <div class="me-form-pair">
+                            <Field :label="t('c_personal.tasks_due')">
+                                <template #control="{ id }"><input :id="id" class="field-input" v-model="draft.due" type="date"></template>
+                            </Field>
+                            <Field :label="t('c_me.tasks_priority')">
+                                <template #control="{ id }"><select :id="id" class="select" v-model="draft.priority"><option v-for="n in 5" :key="n" :value="n">{{ priorityWord(n) }}</option></select></template>
+                            </Field>
+                        </div>
+                        <Field :label="t('c_me.task_move_list')">
+                            <template #control="{ id }"><select :id="id" class="select" v-model="draft.project_id"><option value="">{{ t('c_personal.tasks_no_project') }}</option><option v-for="p in projects.filter(p => !p.organization_id)" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
+                        </Field>
+                        <div class="row-moves">
+                            <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_me.row_save') }}</Btn>
+                            <Btn variant="ghost" :disabled="busy" @click="closeEdit">{{ t('c_me.row_close') }}</Btn>
+                        </div>
+                    </form>
                 </li>
             </ul>
         </section>
 
-        <div class="frame-grid">
+        <div class="frame-grid car-hide">
             <section class="frame-card" aria-labelledby="add-task">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="add-task">{{ t('c_personal.tasks_add') }}</h2></div>
                 <form class="me-form" @submit.prevent="add">
@@ -178,6 +234,14 @@ useSpoken('list', cmd => {
             </section>
         </div>
 
+        <p v-if="notice" role="status" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
     </MePage>
 </template>
+
+<style scoped>
+/* Lane F29-W3: the row editor takes the whole width of the row, under the task. */
+.ws-task { flex-wrap: wrap; }
+.ws-task .frame-row-end { flex-wrap: wrap; }
+.ws-task .row-edit { flex-basis: 100%; }
+</style>

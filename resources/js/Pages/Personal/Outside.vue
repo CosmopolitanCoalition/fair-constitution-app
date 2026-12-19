@@ -254,6 +254,9 @@ const channelReady = c => c.state === 'ready';
                 <div><Btn variant="ghost" :aria-expanded="more" @click="more = !more"><Icon :name="more ? 'chevron-down' : 'chevron-right'" size="sm" />{{ t('c_personal.olc_more') }}</Btn></div>
                 <template v-if="more">
                     <p class="muted">{{ t('c_personal.olc_more_note') }}</p>
+                    <!-- Lane F29-W3: eleven fields in three named parts, so a phone and a TV show one short part at a time. -->
+                    <fieldset class="me-fieldset">
+                    <legend>{{ t('c_me.olc_set_signing') }}</legend>
                     <Field :label="t('c_personal.olc_f_label')">
                         <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.label" type="text" maxlength="80" autocomplete="off"></template>
                     </Field>
@@ -268,6 +271,9 @@ const channelReady = c => c.state === 'ready';
                             <template #control="{ id }"><select :id="id" class="select" v-model="phone.config.format"><option v-for="f in choices?.formats || []" :key="f" :value="f">{{ t(`c_personal.olc_format_${f}`) }}</option></select></template>
                         </Field>
                     </div>
+                    </fieldset>
+                    <fieldset class="me-fieldset">
+                    <legend>{{ t('c_me.olc_set_send') }}</legend>
                     <div class="me-form-pair">
                         <Field :label="t('c_personal.olc_f_to_field')">
                             <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.to_field" type="text" maxlength="60" autocomplete="off"></template>
@@ -279,6 +285,9 @@ const channelReady = c => c.state === 'ready';
                             <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.text_field" type="text" maxlength="60" autocomplete="off"></template>
                         </Field>
                     </div>
+                    </fieldset>
+                    <fieldset class="me-fieldset">
+                    <legend>{{ t('c_me.olc_set_receive') }}</legend>
                     <div class="me-form-pair">
                         <Field :label="t('c_personal.olc_f_in_from')">
                             <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_from" type="text" maxlength="60" autocomplete="off"></template>
@@ -293,6 +302,7 @@ const channelReady = c => c.state === 'ready';
                             <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_name" type="text" maxlength="60" autocomplete="off"></template>
                         </Field>
                     </div>
+                    </fieldset>
                 </template>
                 <div class="frame-card-foot">
                     <Btn type="submit" variant="primary" :disabled="busy">{{ phone.id ? t('c_personal.olc_save') : t('c_personal.olc_add') }}</Btn>
