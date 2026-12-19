@@ -151,14 +151,6 @@ function submitProfile() {
 /* ---------------------------------------------- endorsement grant (F-ORG-002) */
 const grantForm = useForm({ decision: 'grant', statement: '' });
 
-/* F-ORG-001 'update_settings' — the org's own dials (v3.2 item 0d). */
-const settingsForm = useForm({ key: 'board_nomination_window_days', value: '' });
-
-function submitSettings() {
-    settingsForm.post(`/organizations/${props.organization.id}/settings`, {
-        preserveScroll: true,
-    });
-}
 function decide(requestId, decision) {
     grantForm.transform((d) => ({ ...d, decision })).post(
         `/organizations/${props.organization.id}/endorsements/${requestId}/grant`,
@@ -419,26 +411,6 @@ function contractStatusBadge(contract) {
                     </form>
                 </details>
 
-                <details v-if="can.manage || can.profile" class="org-disclosure">
-                    <summary>{{ t('c_orgspace.board_window_summary') }}</summary>
-                    <form class="org-form" novalidate @submit.prevent="submitSettings">
-                        <Field :label="t('c_institutions.org_detail.f_nomination_window', 'Open nomination window (days before ranking opens)')" :error="settingsForm.errors.value">
-                            <template #control="{ id }">
-                                <input :id="id" v-model="settingsForm.value" class="field-input" type="number" min="1" max="90" inputmode="numeric" />
-                            </template>
-                        </Field>
-                        <p class="org-muted">
-                            {{ t('c_institutions.org_detail.nomination_gloss_1', "How long a board election's nomination phase runs before ranking opens.") }}
-                            <template v-if="organization.settings?.board_nomination_window_days">
-                                {{ t('c_institutions.org_detail.currently_days', { days: organization.settings.board_nomination_window_days }) }}
-                            </template>
-                            <template v-else>{{ t('c_orgspace.window_unset') }}</template>
-                        </p>
-                        <div class="frame-card-foot">
-                            <Btn type="submit" variant="primary" size="sm" :disabled="settingsForm.processing">{{ t('c_institutions.org_detail.set_window', 'Set the window') }}</Btn>
-                        </div>
-                    </form>
-                </details>
             </section>
         </template>
 

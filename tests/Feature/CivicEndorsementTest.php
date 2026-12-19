@@ -437,8 +437,10 @@ class CivicEndorsementTest extends TestCase
         $after = [DB::table('chamber_votes')->where('id', $vote)->first(), DB::table('chamber_vote_tallies')->where('vote_id', $vote)->get()->all()];
         $this->assertEquals($before, $after, 'The vote and its tally are unchanged.');
 
-        // A closed vote takes no new endorsement.
+        // A closed vote takes an endorsement too (ruling 2026-12-19: at any time). The vote is unchanged.
         DB::table('chamber_votes')->where('id', $vote)->update(['status' => 'closed']);
-        $this->actingAs($ann)->postJson("/civic-endorsements/chamber_vote/$vote")->assertStatus(422);
+        $closed = DB::table('chamber_votes')->where('id', $vote)->first();
+        $this->actingAs($ann)->postJson("/civic-endorsements/chamber_vote/$vote")->assertOk();
+        $this->assertEquals($closed, DB::table('chamber_votes')->where('id', $vote)->first());
     }
 }
