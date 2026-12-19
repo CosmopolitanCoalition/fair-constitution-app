@@ -64,6 +64,7 @@ final class PracticeProver
         // Lane GF5-C (Flows/Home): the home flows' rows.
         'routines', 'routine_runs', 'device_pairings', 'personal_calendars', 'personal_events', 'households', 'household_members',
         'household_homes', 'household_link_invites', 'invites', 'assistant_refusals', 'sign_in_tries',
+        'juries', 'jury_members', 'matrix_identities', // lane GF6-A: the court room guides
     ];
 
     /** @var list<string> what the application reported while a step ran (a practice step reports its cause) */

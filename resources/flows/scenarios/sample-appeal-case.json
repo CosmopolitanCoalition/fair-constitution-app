@@ -1,0 +1,48 @@
+{
+    "id": "sample-appeal-case",
+    "version": 1,
+    "cast": [
+        {
+            "as": "judge-a",
+            "name": "Sample judge A"
+        },
+        {
+            "as": "judge-b",
+            "name": "Sample judge B"
+        },
+        {
+            "as": "judge-c",
+            "name": "Sample judge C"
+        }
+    ],
+    "world": [
+        {
+            "make": "appeal-case",
+            "as": "case",
+            "with": {
+                "title": "Sample case about a fence",
+                "court": "Sample town court",
+                "judges": [
+                    "judge-a",
+                    "judge-b",
+                    "judge-c"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.case.id"
+    },
+    "moves": [],
+    "prove": [
+        {
+            "name": "error",
+            "answers": {
+                "grounds": {
+                    "grounds": "Sample grounds. The court read the wrong map of the sample land.",
+                    "statement": "Sample statement. A later survey shows the line."
+                }
+            }
+        }
+    ]
+}

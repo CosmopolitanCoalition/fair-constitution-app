@@ -1,0 +1,335 @@
+{
+    "id": "judge-verdict",
+    "version": 1,
+    "title": "jv_title",
+    "spoken_names": [
+        "deliberate and decide",
+        "record a verdict",
+        "a verdict",
+        "judge verdict"
+    ],
+    "catalogue": "c_flow_court2",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-19",
+        "R-20"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-judge-case",
+    "learn": "jv_learn",
+    "minutes": 7,
+    "group": "judge",
+    "launch": [
+        {
+            "surface": "judiciary.case.verdict",
+            "label": "jv_launch",
+            "subject": "case",
+            "show": "may-act"
+        }
+    ],
+    "done": "/judiciary/docket",
+    "steps": [
+        {
+            "id": "case",
+            "kind": "info",
+            "chapter": "hearing",
+            "title": "jv_case_h",
+            "lede": "jv_case_lede",
+            "say": "jv_case_say",
+            "screen": "Crt2Facts",
+            "read": {
+                "service": "verdict.case"
+            },
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
+            "id": "close",
+            "kind": "info",
+            "chapter": "hearing",
+            "title": "jv_close_h",
+            "lede": "jv_close_lede",
+            "say": "jv_close_say",
+            "handsFree": true
+        },
+        {
+            "id": "deliberate",
+            "kind": "act",
+            "chapter": "deliberate",
+            "title": "jv_deliberate_h",
+            "lede": "jv_deliberate_lede",
+            "say": "jv_deliberate_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "form": "F-JDG-012",
+                "label": "jv_deliberate_button",
+                "payload": {
+                    "case_id": "facts.subject.id"
+                }
+            },
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
+            "id": "private",
+            "kind": "info",
+            "chapter": "deliberate",
+            "title": "jv_private_h",
+            "lede": "jv_private_lede",
+            "say": "jv_private_say",
+            "when": {
+                "eq": [
+                    "answers.deliberate.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "votes",
+            "kind": "input",
+            "chapter": "verdict",
+            "title": "jv_votes_h",
+            "lede": "jv_votes_lede",
+            "say": "jv_votes_say",
+            "when": {
+                "eq": [
+                    "answers.deliberate.status",
+                    "accepted"
+                ]
+            },
+            "fields": [
+                {
+                    "name": "panel_vote_for",
+                    "type": "number",
+                    "label": "jv_votes_for",
+                    "required": true
+                },
+                {
+                    "name": "panel_vote_against",
+                    "type": "number",
+                    "label": "jv_votes_against",
+                    "required": true
+                }
+            ],
+            "valid": {
+                "all": [
+                    {
+                        "set": "answers.votes.panel_vote_for"
+                    },
+                    {
+                        "set": "answers.votes.panel_vote_against"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "outcome",
+            "kind": "choice",
+            "chapter": "verdict",
+            "title": "jv_outcome_h",
+            "lede": "jv_outcome_lede",
+            "say": "jv_outcome_say",
+            "when": {
+                "eq": [
+                    "answers.deliberate.status",
+                    "accepted"
+                ]
+            },
+            "options": [
+                {
+                    "value": "liable",
+                    "label": "jv_opt_liable",
+                    "desc": "jv_opt_liable_d"
+                },
+                {
+                    "value": "not-liable",
+                    "label": "jv_opt_not_liable",
+                    "desc": "jv_opt_not_liable_d"
+                },
+                {
+                    "value": "guilty",
+                    "label": "jv_opt_guilty",
+                    "desc": "jv_opt_guilty_d"
+                },
+                {
+                    "value": "not-guilty",
+                    "label": "jv_opt_not_guilty",
+                    "desc": "jv_opt_not_guilty_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.outcome.value"
+            }
+        },
+        {
+            "id": "finding",
+            "kind": "input",
+            "chapter": "verdict",
+            "title": "jv_finding_h",
+            "lede": "jv_finding_lede",
+            "say": "jv_finding_say",
+            "when": {
+                "eq": [
+                    "answers.deliberate.status",
+                    "accepted"
+                ]
+            },
+            "fields": [
+                {
+                    "name": "summary",
+                    "type": "textarea",
+                    "label": "jv_finding_field",
+                    "required": true,
+                    "max": 2000
+                }
+            ],
+            "valid": {
+                "set": "answers.finding.summary"
+            }
+        },
+        {
+            "id": "decide",
+            "kind": "act",
+            "chapter": "verdict",
+            "title": "jv_decide_h",
+            "lede": "jv_decide_lede",
+            "say": "jv_decide_say",
+            "when": {
+                "eq": [
+                    "answers.deliberate.status",
+                    "accepted"
+                ]
+            },
+            "act": {
+                "service": "court.verdict",
+                "label": "jv_decide_button",
+                "payload": {
+                    "case_id": "facts.subject.id",
+                    "outcome": "answers.outcome.value",
+                    "panel_vote_for": "answers.votes.panel_vote_for",
+                    "panel_vote_against": "answers.votes.panel_vote_against",
+                    "summary": "answers.finding.summary"
+                }
+            },
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
+            "id": "decided",
+            "kind": "info",
+            "chapter": "appeal",
+            "title": "jv_decided_h",
+            "lede": "jv_decided_lede",
+            "say": "jv_decided_say",
+            "screen": "Crt2Facts",
+            "read": {
+                "service": "verdict.case"
+            },
+            "when": {
+                "eq": [
+                    "answers.decide.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "appeal",
+            "kind": "info",
+            "chapter": "appeal",
+            "title": "jv_appeal_h",
+            "lede": "jv_appeal_lede",
+            "say": "jv_appeal_say",
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "jv_check_h",
+            "lede": "jv_check_lede",
+            "say": "jv_check_say",
+            "questions": [
+                {
+                    "id": "order",
+                    "q": "jv_q_order",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "jv_q_order_a"
+                        },
+                        {
+                            "value": "second",
+                            "label": "jv_q_order_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "count",
+                    "q": "jv_q_count",
+                    "answer": "second",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "jv_q_count_b"
+                        },
+                        {
+                            "value": "second",
+                            "label": "jv_q_count_a"
+                        }
+                    ]
+                },
+                {
+                    "id": "dismiss",
+                    "q": "jv_q_dismiss",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "jv_q_dismiss_a"
+                        },
+                        {
+                            "value": "second",
+                            "label": "jv_q_dismiss_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "appeal",
+                    "q": "jv_q_appeal",
+                    "answer": "second",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "jv_q_appeal_b"
+                        },
+                        {
+                            "value": "second",
+                            "label": "jv_q_appeal_a"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

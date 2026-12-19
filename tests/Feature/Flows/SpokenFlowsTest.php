@@ -268,7 +268,8 @@ class SpokenFlowsTest extends TestCase
         $flows = app(SpokenFlows::class)->spokenFlows();
         $words = app(SpokenWords::class);
         $this->assertSame(['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'calendar-event', 'chamber-vote', 'committee-meeting', 'court-hearing',
-            'invite-household', 'make-routine', 'pair-screen', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office'], array_keys($flows));
+            'file-appeal', 'invite-household', 'judge-verdict', 'jury-service', 'make-routine', 'pair-screen', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office',
+            'witness-testimony'], array_keys($flows));
         $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
         $this->assertSame(['one', [14]], SpokenAnswers::option('fifteen', array_fill(0, 15, 'x')), 'a list of fifteen guides is answered by number');
         $this->assertSame(['one', ['ranked-ballot']], SpokenIntents::resolve('vote', $flows, $words));
@@ -813,7 +814,7 @@ class SpokenFlowsTest extends TestCase
         }
         // Every practice flow file is walked by voice: these here, the home flows in FlowHomeTest (their tables).
         $practice = array_keys(array_filter(app(SpokenFlows::class)->spokenFlows(), fn ($d) => in_array('practice', (array) ($d['modes'] ?? []), true)));
-        $here = array_values(array_diff($practice, FlowHomeTest::WALKS));
+        $here = array_values(array_diff($practice, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS));
         $this->assertSame([], array_values(array_diff(FlowHomeTest::WALKS, $practice)));
         $before = $this->everything();
         $head = $this->chainHead();

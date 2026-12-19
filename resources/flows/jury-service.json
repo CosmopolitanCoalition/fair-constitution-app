@@ -1,0 +1,337 @@
+{
+    "id": "jury-service",
+    "version": 1,
+    "title": "jy_title",
+    "spoken_names": [
+        "jury service",
+        "serve on a jury",
+        "juror",
+        "a jury summons"
+    ],
+    "catalogue": "c_flow_court2",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-22",
+        "R-03"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-jury-case",
+    "learn": "jy_learn",
+    "minutes": 7,
+    "group": "court",
+    "launch": [
+        {
+            "surface": "judiciary.jury.summons",
+            "label": "jy_launch",
+            "subject": "case"
+        }
+    ],
+    "done": "/judiciary",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "jy_what_h",
+            "lede": "jy_what_lede",
+            "say": "jy_what_say",
+            "handsFree": true,
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
+            "id": "summons",
+            "kind": "info",
+            "chapter": "summons",
+            "title": "jy_summons_h",
+            "lede": "jy_summons_lede",
+            "say": "jy_summons_say",
+            "screen": "Crt2Facts",
+            "read": {
+                "service": "jury.summons"
+            }
+        },
+        {
+            "id": "may",
+            "kind": "info",
+            "chapter": "summons",
+            "title": "jy_may_h",
+            "lede": "jy_may_lede",
+            "say": "jy_may_say",
+            "handsFree": true
+        },
+        {
+            "id": "q1",
+            "kind": "choice",
+            "chapter": "screening",
+            "title": "jy_q1_h",
+            "lede": "jy_q_lede",
+            "say": "jy_q1_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "options": [
+                {
+                    "value": "no",
+                    "label": "jy_no"
+                },
+                {
+                    "value": "yes",
+                    "label": "jy_yes"
+                }
+            ],
+            "valid": {
+                "set": "answers.q1.value"
+            }
+        },
+        {
+            "id": "q2",
+            "kind": "choice",
+            "chapter": "screening",
+            "title": "jy_q2_h",
+            "lede": "jy_q_lede",
+            "say": "jy_q2_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "options": [
+                {
+                    "value": "no",
+                    "label": "jy_no"
+                },
+                {
+                    "value": "yes",
+                    "label": "jy_yes"
+                }
+            ],
+            "valid": {
+                "set": "answers.q2.value"
+            }
+        },
+        {
+            "id": "q3",
+            "kind": "choice",
+            "chapter": "screening",
+            "title": "jy_q3_h",
+            "lede": "jy_q_lede",
+            "say": "jy_q3_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "options": [
+                {
+                    "value": "no",
+                    "label": "jy_no"
+                },
+                {
+                    "value": "yes",
+                    "label": "jy_yes"
+                }
+            ],
+            "valid": {
+                "set": "answers.q3.value"
+            }
+        },
+        {
+            "id": "q4",
+            "kind": "choice",
+            "chapter": "screening",
+            "title": "jy_q4_h",
+            "lede": "jy_q_lede",
+            "say": "jy_q4_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "options": [
+                {
+                    "value": "no",
+                    "label": "jy_no"
+                },
+                {
+                    "value": "yes",
+                    "label": "jy_yes"
+                }
+            ],
+            "valid": {
+                "set": "answers.q4.value"
+            }
+        },
+        {
+            "id": "q5",
+            "kind": "choice",
+            "chapter": "screening",
+            "title": "jy_q5_h",
+            "lede": "jy_q_lede",
+            "say": "jy_q5_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "options": [
+                {
+                    "value": "no",
+                    "label": "jy_no"
+                },
+                {
+                    "value": "yes",
+                    "label": "jy_yes"
+                }
+            ],
+            "valid": {
+                "set": "answers.q5.value"
+            }
+        },
+        {
+            "id": "screen",
+            "kind": "act",
+            "chapter": "screening",
+            "title": "jy_screen_h",
+            "lede": "jy_screen_lede",
+            "say": "jy_screen_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "service": "jury.screening",
+                "label": "jy_screen_button",
+                "payload": {
+                    "case_id": "facts.subject.id",
+                    "q1": "answers.q1.value",
+                    "q2": "answers.q2.value",
+                    "q3": "answers.q3.value",
+                    "q4": "answers.q4.value",
+                    "q5": "answers.q5.value"
+                }
+            },
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
+            "id": "attend",
+            "kind": "info",
+            "chapter": "hearing",
+            "title": "jy_attend_h",
+            "lede": "jy_attend_lede",
+            "say": "jy_attend_say",
+            "handsFree": true
+        },
+        {
+            "id": "deliberate",
+            "kind": "info",
+            "chapter": "deliberate",
+            "title": "jy_deliberate_h",
+            "lede": "jy_deliberate_lede",
+            "say": "jy_deliberate_say",
+            "handsFree": true
+        },
+        {
+            "id": "verdict",
+            "kind": "info",
+            "chapter": "verdict",
+            "title": "jy_verdict_h",
+            "lede": "jy_verdict_lede",
+            "say": "jy_verdict_say",
+            "handsFree": true
+        },
+        {
+            "id": "now",
+            "kind": "info",
+            "chapter": "verdict",
+            "title": "jy_now_h",
+            "lede": "jy_now_lede",
+            "say": "jy_now_say",
+            "screen": "Crt2Facts",
+            "read": {
+                "service": "jury.summons"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "jy_check_h",
+            "lede": "jy_check_lede",
+            "say": "jy_check_say",
+            "questions": [
+                {
+                    "id": "excuse",
+                    "q": "jy_q_excuse",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "jy_q_excuse_a"
+                        },
+                        {
+                            "value": "second",
+                            "label": "jy_q_excuse_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "room",
+                    "q": "jy_q_room",
+                    "answer": "second",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "jy_q_room_b"
+                        },
+                        {
+                            "value": "second",
+                            "label": "jy_q_room_a"
+                        }
+                    ]
+                },
+                {
+                    "id": "record",
+                    "q": "jy_q_record",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "jy_q_record_a"
+                        },
+                        {
+                            "value": "second",
+                            "label": "jy_q_record_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "agree",
+                    "q": "jy_q_agree",
+                    "answer": "second",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "jy_q_agree_b"
+                        },
+                        {
+                            "value": "second",
+                            "label": "jy_q_agree_a"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

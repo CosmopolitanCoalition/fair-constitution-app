@@ -1,0 +1,56 @@
+{
+    "id": "sample-witness-case",
+    "version": 1,
+    "cast": [
+        {
+            "as": "judge-a",
+            "name": "Sample judge A"
+        },
+        {
+            "as": "judge-b",
+            "name": "Sample judge B"
+        },
+        {
+            "as": "judge-c",
+            "name": "Sample judge C"
+        }
+    ],
+    "world": [
+        {
+            "make": "witness-case",
+            "as": "case",
+            "with": {
+                "title": "Sample case about a fence",
+                "court": "Sample town court",
+                "judges": [
+                    "judge-a",
+                    "judge-b",
+                    "judge-c"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.case.id"
+    },
+    "moves": [
+        {
+            "after": "hand",
+            "by": "judge-a",
+            "label": "wt_other_stand",
+            "act": {
+                "service": "witness.stand",
+                "payload": {
+                    "case_id": "world.case.id",
+                    "handle": "world.case.person_handle"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "statement",
+            "answers": {}
+        }
+    ]
+}

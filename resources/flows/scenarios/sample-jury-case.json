@@ -1,0 +1,109 @@
+{
+    "id": "sample-jury-case",
+    "version": 1,
+    "cast": [
+        {
+            "as": "judge-a",
+            "name": "Sample judge A"
+        },
+        {
+            "as": "judge-b",
+            "name": "Sample judge B"
+        },
+        {
+            "as": "judge-c",
+            "name": "Sample judge C"
+        },
+        {
+            "as": "juror-b",
+            "name": "Sample juror B"
+        },
+        {
+            "as": "juror-c",
+            "name": "Sample juror C"
+        }
+    ],
+    "world": [
+        {
+            "make": "jury-case",
+            "as": "case",
+            "with": {
+                "title": "Sample case about a broken window",
+                "court": "Sample town court",
+                "judges": [
+                    "judge-a",
+                    "judge-b",
+                    "judge-c"
+                ],
+                "members": [
+                    "juror-b",
+                    "juror-c"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.case.id"
+    },
+    "moves": [
+        {
+            "after": "screen",
+            "by": "judge-a",
+            "label": "jy_other_hearing",
+            "act": {
+                "form": "F-JDG-011",
+                "payload": {
+                    "case_id": "world.case.id"
+                }
+            }
+        },
+        {
+            "after": "screen",
+            "by": "judge-a",
+            "label": "jy_other_deliberation",
+            "act": {
+                "form": "F-JDG-012",
+                "payload": {
+                    "case_id": "world.case.id"
+                }
+            }
+        },
+        {
+            "after": "screen",
+            "by": "judge-a",
+            "label": "jy_other_verdict",
+            "act": {
+                "service": "jury.verdict",
+                "payload": {
+                    "case_id": "world.case.id"
+                },
+                "fixed": {
+                    "outcome": "not_guilty",
+                    "jury_unanimous": true
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "no-conflict",
+            "answers": {
+                "q1": {
+                    "value": "no"
+                },
+                "q2": {
+                    "value": "no"
+                },
+                "q3": {
+                    "value": "no"
+                },
+                "q4": {
+                    "value": "no"
+                },
+                "q5": {
+                    "value": "no"
+                }
+            }
+        }
+    ]
+}
