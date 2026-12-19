@@ -7,7 +7,6 @@ use App\Models\Election;
 use App\Models\LegislatureMember;
 use App\Models\Petition;
 use App\Models\User;
-use App\Services\Judiciary\CaseService;
 use App\Services\RoleService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -319,15 +318,16 @@ final class OfferFacts
     }
 
     /**
-     * A case where the person is an active party, with a verdict and no closing (an appealable
-     * status, CaseService::APPEALABLE_STATUSES). Reads the person's own party rows by their index.
+     * A case where the person is an active party, with a verdict and no closing. A closed case can
+     * be appealed too (ruling 2026-12-19), and the guide is not offered for it: a closed case would
+     * be offered with no end. Reads the person's own party rows by their index.
      */
     private function appealableCase(string $uid): ?array
     {
         $c = DB::table('case_parties as p')->join('cases as c', 'c.id', '=', 'p.case_id')
             ->leftJoin('judiciaries as ju', 'ju.id', '=', 'c.judiciary_id')
             ->where('p.party_user_id', $uid)->where('p.status', CaseParty::STATUS_ACTIVE)->whereNull('p.deleted_at')
-            ->whereIn('c.status', CaseService::APPEALABLE_STATUSES)->whereNull('c.deleted_at')
+            ->whereIn('c.status', [\App\Models\CourtCase::STATUS_DECIDED, \App\Models\CourtCase::STATUS_SENTENCED])->whereNull('c.deleted_at')
             ->orderByDesc('c.updated_at')->first(['c.id', 'ju.court_name as place', 'c.updated_at as since']);
 
         return $c === null ? null : ['subject' => 'case:'.strtolower((string) $c->id), 'place' => self::text($c->place), 'since' => self::text($c->since)];

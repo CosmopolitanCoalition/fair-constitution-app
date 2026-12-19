@@ -266,7 +266,8 @@ function submitDismiss() {
    reason when the viewer is not a party. An appealed original shows its appeal
    link(s); an appeal case shows a link back to the original + the en-banc note. */
 const canAppeal = computed(() => Boolean(props.can.appeal));
-const isDecidedOrSentenced = computed(() => ['decided', 'sentenced'].includes(state.value));
+/* Ruling 2026-12-19: a closed case can be appealed too. */
+const isDecidedOrSentenced = computed(() => ['decided', 'sentenced', 'closed'].includes(state.value));
 const showAppealFiling = computed(() => !isAppeal.value && isDecidedOrSentenced.value);
 const appealReason = computed(() =>
     canAppeal.value ? '' : t('c_institutions.case_detail.appeal_reason', 'Only a party to this case may appeal this judgement.'),

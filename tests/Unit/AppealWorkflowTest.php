@@ -327,14 +327,32 @@ final class AppealWorkflowTest extends TestCase
         self::assertNull($this->appealOf($original->fresh()), 'No appeal case is created.');
     }
 
-    public function test_dismissed_closed_and_appealed_cases_refuse(): void
+    public function test_dismissed_and_appealed_cases_refuse(): void
     {
         $appellant = $this->user(41);
-        foreach ([CourtCase::STATUS_DISMISSED, CourtCase::STATUS_CLOSED, CourtCase::STATUS_APPEALED] as $status) {
+        foreach ([CourtCase::STATUS_DISMISSED, CourtCase::STATUS_APPEALED] as $status) {
             $original = $this->original($status, CourtCase::KIND_CIVIL, $this->id(3), [$this->plaintiff($appellant)]);
             $this->refused(fn () => $this->controller()->appeal($this->req($appellant, ['grounds' => 'Too late.']), $original->fresh()));
             self::assertNull($this->appealOf($original->fresh()), "A {$status} case yields no appeal.");
         }
+    }
+
+    public function test_a_party_appeals_a_closed_case_and_the_appeal_case_opens(): void
+    {
+        // Operator ruling 2026-12-19 (rubric appeal-window-and-opinion, work row W-0956): a closed
+        // case can be appealed. Before the ruling a closed case was refused.
+        $appellant = $this->user(42);
+        $original = $this->original(CourtCase::STATUS_CLOSED, CourtCase::KIND_CIVIL, $this->id(3), [$this->plaintiff($appellant)]);
+
+        $this->controller()->appeal($this->req($appellant, ['grounds' => 'The court misread the statute.']), $original->fresh());
+
+        self::assertSame(CourtCase::STATUS_APPEALED, $original->fresh()->status);
+        $appeal = $this->appealOf($original->fresh());
+        self::assertNotNull($appeal, 'The appeal case opens.');
+        self::assertSame((string) $original->id, (string) $appeal->appeal_of_case_id);
+        self::assertSame(CourtCase::STATUS_FILED, $appeal->status);
+        // One appeal: the appealed case takes no second one.
+        $this->refused(fn () => $this->controller()->appeal($this->req($appellant, ['grounds' => 'Again.']), $original->fresh()));
     }
 
     public function test_grounds_are_required(): void

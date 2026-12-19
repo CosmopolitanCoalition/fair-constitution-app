@@ -159,9 +159,9 @@ class CaseController extends Controller
                 // The engine (JudicialActor::seat) is the boundary — this drives
                 // the form's enabled state, never a page 403.
                 'orderCourt' => $isJudge,
-                // IO-2 — a party to a decided/sentenced case may appeal (the
+                // IO-2 — a party to a decided, sentenced or closed case may appeal (the
                 // engine re-asserts the party check + the ESM edge on POST).
-                'appeal' => in_array($case->status, [CourtCase::STATUS_DECIDED, CourtCase::STATUS_SENTENCED], true)
+                'appeal' => in_array($case->status, CaseService::APPEALABLE_STATUSES, true)
                     && $this->isPartyTo($request->user(), $case),
                 // A seated judge of an appeal case's court may record the
                 // appellate outcome once the appeal case is decided/sentenced
@@ -236,7 +236,7 @@ class CaseController extends Controller
     /**
      * F-IND-027 — appeal a decided/sentenced judgement (IO-2). Files through
      * the engine: the actor must be a PARTY to the original (the handler
-     * re-asserts it) and the original must be decided or sentenced. The appeal
+     * re-asserts it) and the original must be decided, sentenced or closed. The appeal
      * is a NEW linked case at the parent judiciary (or the same court en banc);
      * the original moves to `appealed` untouched. A criminal appeal may only
      * affirm or vacate — double jeopardy is never disturbed (Art. II §8).

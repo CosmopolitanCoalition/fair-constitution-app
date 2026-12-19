@@ -463,7 +463,7 @@
   "education_judiciary_case_detail.s7_do": "Read the ruling",
   "education_judiciary_case_detail.s8_detail": "A case that is not justiciable, or is withdrawn, is dismissed with a stated reason.",
   "education_judiciary_case_detail.s8_do": "See a case dismissed",
-  "education_judiciary_case_detail.s9_detail": "A party to a decided or sentenced case may appeal. The grounds are a proven contradiction in law, or an error in the case that made the judgement invalid.",
+  "education_judiciary_case_detail.s9_detail": "A party to a decided, sentenced or closed case may appeal. The grounds are a proven contradiction in law, or an error in the case that made the judgement invalid.",
   "education_judiciary_case_detail.s9_do": "File an appeal",
   "education_judiciary_case_detail.why": "you cannot be tried twice for the same thing. Double jeopardy is enforced by the engine, not by a judge remembering. An appeal can correct an error, but a criminal appeal can only clear the accused: it can never send them back for another prosecution.",
   "education_judiciary_case_docket.learn": "Every case before this court, and how a case gets in.",

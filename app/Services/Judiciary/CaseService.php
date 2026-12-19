@@ -40,10 +40,15 @@ class CaseService
         CourtCase::STATUS_DELIBERATION => [CourtCase::STATUS_DECIDED],
         CourtCase::STATUS_DECIDED => [CourtCase::STATUS_SENTENCED, CourtCase::STATUS_CLOSED, CourtCase::STATUS_APPEALED],
         CourtCase::STATUS_SENTENCED => [CourtCase::STATUS_CLOSED, CourtCase::STATUS_APPEALED],
+        // Operator ruling 2026-12-19 (rubric appeal-window-and-opinion): a closed case can be appealed.
+        CourtCase::STATUS_CLOSED => [CourtCase::STATUS_APPEALED],
     ];
 
-    /** The two states a decided case may be appealed from (IO-2). */
-    public const APPEALABLE_STATUSES = [CourtCase::STATUS_DECIDED, CourtCase::STATUS_SENTENCED];
+    /**
+     * The states a judgement may be appealed from (IO-2): decided, sentenced, and closed
+     * (operator ruling 2026-12-19: the written opinion that closes a case does not end the appeal).
+     */
+    public const APPEALABLE_STATUSES = [CourtCase::STATUS_DECIDED, CourtCase::STATUS_SENTENCED, CourtCase::STATUS_CLOSED];
 
     public function __construct(
         private readonly PublicRecordService $records,

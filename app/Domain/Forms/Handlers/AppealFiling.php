@@ -73,13 +73,13 @@ class AppealFiling implements FormHandler
             throw new ConstitutionalViolation(__('F-IND-027 requires a valid case_id (the original case).'), 'CGA Forms Catalog');
         }
 
-        // Only a decided or sentenced case may be appealed — a dismissed,
-        // closed, or already-appealed case is not a live judgement to overturn
-        // ("All other Judgements can be overturned only by proven contradictions
-        // in law and errors found in the cases…" — Art. II §8).
+        // Only a decided, sentenced or closed case may be appealed (a closed case since the
+        // operator ruling of 2026-12-19). A dismissed or already-appealed case is not a live
+        // judgement to overturn ("All other Judgements can be overturned only by proven
+        // contradictions in law and errors found in the cases…": Art. II §8).
         if (! in_array($original->status, CaseService::APPEALABLE_STATUSES, true)) {
             throw new ConstitutionalViolation(
-                __('Only a decided or sentenced judgement can be appealed. This case is :status.', ['status' => $original->status]),
+                __('Only a decided, sentenced or closed judgement can be appealed. This case is :status.', ['status' => $original->status]),
                 'Art. II §8'
             );
         }

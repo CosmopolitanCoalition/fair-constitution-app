@@ -126,6 +126,15 @@ test('a party can appeal a decided judgement; it posts /cases/{id}/appeals with 
     assert.ok('statement' in post.data, 'the appeal payload carries the optional statement');
 });
 
+test('a closed case shows the appeal control to a party (ruling 2026-12-19)', async (t) => {
+    const f = await fixture(t, { case: { current_state: 'closed', current_stage: 10 } });
+    const button = f.button('Appeal this judgement');
+    assert.ok(button, 'the appeal control renders on a closed original');
+    // A dismissed case has no judgement to appeal: no control.
+    const dismissed = await fixture(t, { case: { current_state: 'dismissed', current_stage: 1 } });
+    assert.equal(dismissed.button('Appeal this judgement'), undefined);
+});
+
 test('a non-party sees the appeal control disabled with a status reason', async (t) => {
     const f = await fixture(t, { can: { orderCourt: false, appeal: false, record_appeal_outcome: false } });
     const button = f.button('Appeal this judgement');
