@@ -1,0 +1,13 @@
+{
+    "id": "sample-town",
+    "version": 1,
+    "cast": [],
+    "world": [
+        { "make": "town", "as": "town", "with": { "town": "Sample town", "region": "Sample region" } }
+    ],
+    "prove": [
+        { "name": "declare", "answers": { "place": { "jurisdiction_id": "read.place.places.0.id", "name": "read.place.places.0.name" }, "consent": { "value": "yes" } } },
+        { "name": "no-consent", "answers": { "place": { "jurisdiction_id": "read.place.places.0.id", "name": "read.place.places.0.name" }, "consent": { "value": "no" } },
+            "expect": { "declare": "refused" } }
+    ]
+}

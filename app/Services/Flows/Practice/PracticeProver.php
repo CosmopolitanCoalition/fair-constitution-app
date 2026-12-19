@@ -56,7 +56,7 @@ final class PracticeProver
      * ballot that stayed would show in the audit chain head, which a cast moves.
      */
     public const TABLES = [
-        'users', 'jurisdictions', 'residency_confirmations', 'elections', 'election_races', 'candidacies',
+        'users', 'jurisdictions', 'residency_claims', 'residency_confirmations', 'elections', 'election_races', 'candidacies',
         'organizations', 'boards', 'board_seats', 'legislatures', 'legislature_members', 'legislature_sessions', 'session_attendance',
         'bills', 'bill_versions', 'motions', 'chamber_votes', 'chamber_vote_tallies', 'vote_casts', 'judiciaries', 'judicial_seats',
         'advocates', 'cases', 'case_filings', 'case_parties', 'panels', 'panel_judges', 'verdicts', 'personal_tasks', 'public_records',

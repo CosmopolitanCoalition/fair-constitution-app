@@ -1,0 +1,81 @@
+{
+    "id": "stand-for-office",
+    "version": 1,
+    "title": "cand_title",
+    "catalogue": "c_flow_citizen",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-03"],
+    "space": "community",
+    "facts": ["mode"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-open-election",
+    "learn": "cand_learn",
+    "minutes": 6,
+    "group": "candidate",
+    "launch": [
+        { "surface": "elections.candidacy", "label": "cand_launch" }
+    ],
+    "done": "/elections",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "cand_what_h", "lede": "cand_what_lede", "say": "cand_what_say",
+            "cite": ["founding:I"], "handsFree": true },
+        { "id": "office", "kind": "own", "screen": "CitOffice", "chapter": "office", "say": "cand_office_say",
+            "read": { "service": "candidacy.open" }, "valid": { "set": "answers.office.why" } },
+        { "id": "closed", "kind": "info", "chapter": "office", "title": "cand_closed_h", "lede": "cand_closed_lede", "say": "cand_closed_say",
+            "when": { "ne": ["answers.office.why", "open"] } },
+        { "id": "attest", "kind": "choice", "chapter": "declare", "title": "cand_attest_h", "lede": "cand_attest_lede", "say": "cand_attest_say",
+            "when": { "eq": ["answers.office.why", "open"] },
+            "options": [
+                { "value": "yes", "label": "cand_attest_yes", "desc": "cand_attest_yes_d" },
+                { "value": "no", "label": "cand_attest_no", "desc": "cand_attest_no_d" }
+            ],
+            "valid": { "set": "answers.attest.value" } },
+        { "id": "statement", "kind": "input", "chapter": "declare", "title": "cand_statement_h", "lede": "cand_statement_lede", "say": "cand_statement_say",
+            "when": { "eq": ["answers.office.why", "open"] }, "optional": true,
+            "fields": [
+                { "name": "platform_statement", "type": "textarea", "label": "cand_statement_field", "max": 2000 }
+            ] },
+        { "id": "declare", "kind": "act", "chapter": "declare", "title": "cand_declare_h", "lede": "cand_declare_lede", "say": "cand_declare_say",
+            "when": { "eq": ["answers.office.why", "open"] },
+            "act": { "service": "candidacy.declare", "label": "cand_declare_button",
+                "payload": { "office": "answers.office", "office_name": "answers.office.place", "attest": "answers.attest.value",
+                    "platform_statement": "answers.statement.platform_statement" } },
+            "cite": ["founding:I"] },
+        { "id": "phases", "kind": "info", "chapter": "ballot", "title": "cand_phases_h", "lede": "cand_phases_lede", "say": "cand_phases_say",
+            "when": { "eq": ["answers.declare.status", "accepted"] }, "cite": ["founding:II.2"] },
+        { "id": "endorse", "kind": "info", "chapter": "ballot", "title": "cand_endorse_h", "lede": "cand_endorse_lede", "say": "cand_endorse_say",
+            "when": { "eq": ["answers.declare.status", "accepted"] } },
+        { "id": "page", "kind": "info", "screen": "CitFacts", "chapter": "page", "title": "cand_page_h", "lede": "cand_page_lede", "say": "cand_page_say",
+            "read": { "service": "candidacy.mine" },
+            "when": { "eq": ["answers.declare.status", "accepted"] } },
+        { "id": "not-declared", "kind": "info", "chapter": "page", "title": "cand_not_h", "lede": "cand_not_lede", "say": "cand_not_say",
+            "when": { "all": [{ "eq": ["answers.office.why", "open"] }, { "ne": ["answers.declare.status", "accepted"] }] } },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "cand_check_h", "lede": "cand_check_lede", "say": "cand_check_say",
+            "questions": [
+                { "id": "need", "q": "cand_q_need", "answer": "residency",
+                    "options": [
+                        { "value": "signatures", "label": "cand_q_need_signatures" },
+                        { "value": "residency", "label": "cand_q_need_residency" },
+                        { "value": "party", "label": "cand_q_need_party" }
+                    ] },
+                { "id": "when", "q": "cand_q_when", "answer": "approval",
+                    "options": [
+                        { "value": "approval", "label": "cand_q_when_approval" },
+                        { "value": "ranked", "label": "cand_q_when_ranked" }
+                    ] },
+                { "id": "finalists", "q": "cand_q_finalists", "answer": "approvals",
+                    "options": [
+                        { "value": "approvals", "label": "cand_q_finalists_approvals" },
+                        { "value": "board", "label": "cand_q_finalists_board" }
+                    ] },
+                { "id": "endorse", "q": "cand_q_endorse", "answer": "not-a-vote",
+                    "options": [
+                        { "value": "not-a-vote", "label": "cand_q_endorse_not_vote" },
+                        { "value": "a-vote", "label": "cand_q_endorse_vote" }
+                    ] }
+            ] }
+    ]
+}

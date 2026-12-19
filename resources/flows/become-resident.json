@@ -1,0 +1,70 @@
+{
+    "id": "become-resident",
+    "version": 1,
+    "title": "res_title",
+    "catalogue": "c_flow_citizen",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["person"],
+    "space": "community",
+    "facts": ["mode"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-town",
+    "learn": "res_learn",
+    "minutes": 5,
+    "group": "resident",
+    "launch": [
+        { "surface": "civic.residency", "label": "res_launch" }
+    ],
+    "done": "/residency",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "res_what_h", "lede": "res_what_lede", "say": "res_what_say",
+            "cite": ["founding:I"], "handsFree": true },
+        { "id": "private", "kind": "info", "chapter": "learn", "title": "res_private_h", "lede": "res_private_lede", "say": "res_private_say",
+            "handsFree": true },
+        { "id": "rule", "kind": "info", "screen": "CitFacts", "chapter": "rule", "title": "res_rule_h", "lede": "res_rule_lede", "say": "res_rule_say",
+            "read": { "service": "resident.rule" } },
+        { "id": "place", "kind": "own", "screen": "CitPlace", "chapter": "place", "say": "res_place_say",
+            "read": { "service": "resident.places" }, "valid": { "set": "answers.place.jurisdiction_id" } },
+        { "id": "consent", "kind": "choice", "chapter": "place", "title": "res_consent_h", "lede": "res_consent_lede", "say": "res_consent_say",
+            "options": [
+                { "value": "yes", "label": "res_consent_yes", "desc": "res_consent_yes_d" },
+                { "value": "no", "label": "res_consent_no", "desc": "res_consent_no_d" }
+            ],
+            "valid": { "set": "answers.consent.value" } },
+        { "id": "declare", "kind": "act", "chapter": "declare", "title": "res_declare_h", "lede": "res_declare_lede", "say": "res_declare_say",
+            "act": { "service": "resident.declare", "label": "res_declare_button",
+                "payload": { "place": "answers.place", "place_name": "answers.place.name", "consent": "answers.consent.value" } },
+            "cite": ["founding:I"] },
+        { "id": "home", "kind": "info", "screen": "CitFacts", "chapter": "home", "title": "res_home_h", "lede": "res_home_lede", "say": "res_home_say",
+            "read": { "service": "resident.home" },
+            "when": { "eq": ["answers.declare.status", "accepted"] } },
+        { "id": "not-declared", "kind": "info", "chapter": "home", "title": "res_not_h", "lede": "res_not_lede", "say": "res_not_say",
+            "when": { "ne": ["answers.declare.status", "accepted"] } },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "res_check_h", "lede": "res_check_lede", "say": "res_check_say",
+            "questions": [
+                { "id": "more", "q": "res_q_more", "answer": "nothing",
+                    "options": [
+                        { "value": "test", "label": "res_q_more_test" },
+                        { "value": "nothing", "label": "res_q_more_nothing" }
+                    ] },
+                { "id": "public", "q": "res_q_public", "answer": "count",
+                    "options": [
+                        { "value": "where", "label": "res_q_public_where" },
+                        { "value": "count", "label": "res_q_public_count" }
+                    ] },
+                { "id": "after", "q": "res_q_after", "answer": "deleted",
+                    "options": [
+                        { "value": "deleted", "label": "res_q_after_deleted" },
+                        { "value": "kept", "label": "res_q_after_kept" }
+                    ] },
+                { "id": "places", "q": "res_q_places", "answer": "every",
+                    "options": [
+                        { "value": "town", "label": "res_q_places_town" },
+                        { "value": "every", "label": "res_q_places_every" }
+                    ] }
+            ] }
+    ]
+}

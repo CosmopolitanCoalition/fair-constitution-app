@@ -1,0 +1,52 @@
+{
+    "id": "sample-advocate-case",
+    "version": 1,
+    "cast": [
+        { "as": "judge-a", "name": "Sample judge A" },
+        { "as": "judge-b", "name": "Sample judge B" },
+        { "as": "judge-c", "name": "Sample judge C" },
+        { "as": "client", "name": "Sample client" }
+    ],
+    "world": [
+        {
+            "make": "advocate-case",
+            "as": "case",
+            "with": {
+                "title": "Sample case about a shared wall",
+                "court": "Sample town court",
+                "judges": ["judge-a", "judge-b", "judge-c"],
+                "client": "client"
+            }
+        }
+    ],
+    "subject": { "id": "world.case.id" },
+    "moves": [
+        {
+            "after": "motion",
+            "by": "judge-a",
+            "label": "adv_other_motion",
+            "act": {
+                "form": "F-JDG-014",
+                "payload": { "case_id": "world.case.id" },
+                "fixed": { "filing_kind": "motion", "ruling": "granted", "title": "Sample ruling on the motion",
+                    "ruling_reason": "Sample reason. The other party has time to answer, so no party is harmed." }
+            }
+        },
+        {
+            "after": "evidence",
+            "by": "judge-a",
+            "label": "adv_other_evidence",
+            "act": {
+                "form": "F-JDG-014",
+                "payload": { "case_id": "world.case.id" },
+                "fixed": { "filing_kind": "evidence", "ruling": "admitted", "title": "Sample ruling on the evidence",
+                    "ruling_reason": "Sample reason. The document bears on the claim." }
+            }
+        }
+    ],
+    "prove": [
+        { "name": "first-case", "answers": {
+            "motion-text": { "title": "Sample motion for more time", "body": "Sample motion. The client asks for two more weeks to find a document." },
+            "evidence-text": { "title": "Sample letter about the wall", "body": "Sample text of a sample letter." } } }
+    ]
+}

@@ -56,10 +56,14 @@ final class Scenarios
             'casts' => ['candidates', 'voters']],
         'board' => ['with' => ['name', 'place', 'workers', 'owners', 'worker_side', 'orders'], 'names' => ['name', 'place'],
             'casts' => ['owners', 'worker_side']],
+        // Lane GF5-B (Worlds\CitizenWorlds): a sample town, an election in its approval phase, an advocate's case.
+        'town' => ['with' => ['town', 'region'], 'names' => ['town', 'region']],
+        'open-election' => ['with' => ['place'], 'names' => ['place']],
+        'advocate-case' => ['with' => ['title', 'court', 'judges', 'client'], 'names' => ['title', 'court']],
     ];
 
     /** The `with` keys that name cast members: one name, or a list of names. */
-    public const CAST_KEYS = ['members', 'speaker', 'absent', 'judges', 'advocate'];
+    public const CAST_KEYS = ['members', 'speaker', 'absent', 'judges', 'advocate', 'client'];
 
     /** The password text of a sample person: no hash of any password, so no sign-in can match it. */
     public const NO_SIGN_IN = '!practice: a sample person does not sign in';
@@ -278,6 +282,7 @@ final class Scenarios
         }
         $world = [];
         \App\Services\Flows\Civic\CivicWorlds::reset();
+        Worlds\CitizenWorlds::reset();
         foreach ((array) ($s['world'] ?? []) as $i => $thing) {
             $for = ($thing['for'] ?? 'holder') === 'holder' ? $holder->user : ($cast[$thing['for']]['user'] ?? null);
             $made = match ($thing['make']) {
@@ -285,6 +290,8 @@ final class Scenarios
                 'chamber' => app(Worlds\ChamberWorld::class)->build($for, $cast, (array) ($thing['with'] ?? [])),
                 'court' => app(Worlds\CourtWorld::class)->build($for, $cast, (array) ($thing['with'] ?? [])),
                 'election', 'board' => app(\App\Services\Flows\Civic\CivicWorlds::class)->build(
+                    (string) $thing['make'], (array) ($thing['with'] ?? []), $holder, $cast, (string) $s['id'], (string) ($thing['as'] ?? $i)),
+                'town', 'open-election', 'advocate-case' => app(Worlds\CitizenWorlds::class)->build(
                     (string) $thing['make'], (array) ($thing['with'] ?? []), $holder, $cast, (string) $s['id'], (string) ($thing['as'] ?? $i)),
             };
             if (isset($thing['as'])) {

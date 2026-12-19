@@ -1,0 +1,14 @@
+{
+    "id": "sample-open-election",
+    "version": 1,
+    "cast": [],
+    "world": [
+        { "make": "open-election", "as": "election", "with": { "place": "Sample town" } }
+    ],
+    "prove": [
+        { "name": "stand", "answers": { "office": { "why": "open", "election_id": "read.office.offices.0.election_id", "place": "read.office.offices.0.place" },
+            "attest": { "value": "yes" }, "statement": { "platform_statement": "Sample statement of a sample candidate." } } },
+        { "name": "no-attestation", "answers": { "office": { "why": "open", "election_id": "read.office.offices.0.election_id", "place": "read.office.offices.0.place" },
+            "attest": { "value": "no" } }, "expect": { "declare": "refused" } }
+    ]
+}

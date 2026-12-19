@@ -40,6 +40,8 @@ import Card from '@/Components/Ui/Card.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
+// Lane GF5-B: the guided flow of becoming a resident (resources/flows/become-resident.json launch).
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { addProtomapsBasemap } from '@/lib/protomapsBasemap.js';
 import { currentLocation } from '@/lib/locationPermission';
 
@@ -797,6 +799,9 @@ onBeforeUnmount(() => {
                 </form>
             </Card>
         </div>
+
+        <!-- Lane GF5-B: declare a home with a guide, or practise it on a sample town. -->
+        <FlowLaunchCards surface="civic.residency" />
 
         <!-- ═══════════════════ How this works (the fine print) ═══════════════════ -->
         <details class="more">

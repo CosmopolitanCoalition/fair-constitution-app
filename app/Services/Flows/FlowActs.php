@@ -77,6 +77,16 @@ class FlowActs
         'board.open' => ['writes' => true, 'fields' => ['organization_id'], 'class' => Civic\BoardFlow::class, 'forms' => ['F-ORG-010']],
         'board.cast' => ['writes' => true, 'fields' => ['organization_id', 'rankings'], 'class' => Civic\BoardFlow::class, 'forms' => ['F-ORG-010']],
         'board.result' => ['writes' => false, 'fields' => [], 'class' => Civic\BoardFlow::class, 'sample_only' => true, 'reads_answers' => []],
+        // Lane GF5-B: the citizen path (Civic/ResidencyGuide, Civic/CandidacyGuide, Civic/AdvocateGuide).
+        'resident.rule' => ['writes' => false, 'fields' => [], 'class' => Civic\ResidencyGuide::class],
+        'resident.places' => ['writes' => false, 'fields' => [], 'class' => Civic\ResidencyGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'resident.declare' => ['writes' => true, 'fields' => ['place', 'place_name', 'consent'], 'class' => Civic\ResidencyGuide::class, 'forms' => ['F-IND-003', 'F-IND-006']],
+        'resident.home' => ['writes' => false, 'fields' => [], 'class' => Civic\ResidencyGuide::class],
+        'candidacy.open' => ['writes' => false, 'fields' => [], 'class' => Civic\CandidacyGuide::class],
+        'candidacy.declare' => ['writes' => true, 'fields' => ['office', 'office_name', 'attest', 'platform_statement'], 'class' => Civic\CandidacyGuide::class, 'forms' => ['F-IND-011']],
+        'candidacy.mine' => ['writes' => false, 'fields' => [], 'class' => Civic\CandidacyGuide::class],
+        'advocate.gate' => ['writes' => false, 'fields' => [], 'class' => Civic\AdvocateGuide::class],
+        'advocate.case' => ['writes' => false, 'fields' => [], 'class' => Civic\AdvocateGuide::class, 'sample_only' => true, 'reads_answers' => []],
     ];
 
     /** A run's subject: "<kind>:<uuid>", the one thing the run is about (a vote, a case). */
