@@ -3118,6 +3118,12 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('case')->name('judiciary.cases.testimony');                  // F-JDG-017 (ruling 2026-12-19)
     Route::post('/cases/{case}/advocates', [\App\Http\Controllers\Judiciary\CaseController::class, 'advocateJoinder'])
         ->whereUuid('case')->name('judiciary.cases.advocates');                  // F-ADV-005 / F-IND-028 (ruling 2026-12-19)
+    Route::post('/cases/{case}/jury-disagreement', [\App\Http\Controllers\Judiciary\CaseController::class, 'juryDisagreement'])
+        ->whereUuid('case')->name('judiciary.cases.jury-disagreement');          // F-JDG-018 (ruling 2026-12-19, typed)
+    Route::post('/cases/{case}/double-jeopardy-claims', [\App\Http\Controllers\Judiciary\CaseController::class, 'doubleJeopardyClaim'])
+        ->whereUuid('case')->name('judiciary.cases.double-jeopardy-claims');     // F-IND-029 (ruling 2026-12-19, typed)
+    Route::post('/cases/{case}/double-jeopardy-votes', [\App\Http\Controllers\Judiciary\CaseController::class, 'doubleJeopardyVote'])
+        ->whereUuid('case')->name('judiciary.cases.double-jeopardy-votes');      // F-JDG-019 (ruling 2026-12-19, typed)
     Route::post('/cases/{case}/appeals', [\App\Http\Controllers\Judiciary\CaseController::class, 'appeal'])
         ->whereUuid('case')->name('judiciary.cases.appeals.store');              // F-IND-027 (IO-2)
 

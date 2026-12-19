@@ -7,7 +7,11 @@
         "appeal a judgement",
         "file an appeal"
     ],
-    "keywords": ["higher court", "review", "judgement"],
+    "keywords": [
+        "higher court",
+        "review",
+        "judgement"
+    ],
     "catalogue": "c_flow_court2",
     "screens": "flows",
     "runs": "flow_runs",
@@ -31,7 +35,7 @@
     ],
     "practice": "sample-appeal-case",
     "learn": "ap_learn",
-    "minutes": 4,
+    "minutes": 5,
     "group": "court",
     "launch": [
         {
@@ -42,7 +46,10 @@
     ],
     "done": "/judiciary/docket",
     "offer": [
-        { "work": "appealable-case", "reason": "ap_offer_work" }
+        {
+            "work": "appealable-case",
+            "reason": "ap_offer_work"
+        }
     ],
     "steps": [
         {
@@ -68,6 +75,17 @@
             "lede": "ap_rule_lede",
             "say": "ap_rule_say",
             "handsFree": true
+        },
+        {
+            "id": "jeopardy",
+            "kind": "info",
+            "chapter": "appeal",
+            "title": "ap_jeopardy_h",
+            "say": "ap_jeopardy_say",
+            "lede": "ap_jeopardy_lede",
+            "cite": [
+                "founding:II.8"
+            ]
         },
         {
             "id": "grounds",

@@ -36,7 +36,7 @@
     ],
     "practice": "sample-jury-case",
     "learn": "jy_learn",
-    "minutes": 10,
+    "minutes": 11,
     "group": "court",
     "launch": [
         {
@@ -264,6 +264,17 @@
             "lede": "jy_deliberate_lede",
             "say": "jy_deliberate_say",
             "handsFree": true
+        },
+        {
+            "id": "no-agree",
+            "kind": "info",
+            "chapter": "deliberate",
+            "title": "jy_noagree_h",
+            "say": "jy_noagree_say",
+            "lede": "jy_noagree_lede",
+            "cite": [
+                "founding:IV.4"
+            ]
         },
         {
             "id": "vote",

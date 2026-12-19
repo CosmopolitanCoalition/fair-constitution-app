@@ -32,6 +32,7 @@ final class SettingLabels
         'worker_rep_parity_employees' => 'Workers for an equal worker share of the board',
         'type_b_seats_per_child' => 'Equal seats per member place',
         'bill_readings' => 'Readings of a bill',
+        'appeal_period_days' => 'Time to appeal a closed case (days)',
         'critical_population_threshold' => 'Residents a place needs to start',
     ];
 

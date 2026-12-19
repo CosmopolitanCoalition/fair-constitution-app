@@ -63,7 +63,7 @@ final class CaseLifecycleControlsTest extends TestCase
 
         // Generic tables: fillable + id/timestamps/deleted_at, all text/nullable.
         foreach ([CourtCase::class, Judiciary::class, Jurisdiction::class, JudicialSeat::class,
-            Panel::class, PanelJudge::class, Verdict::class, \App\Models\JudgmentVote::class, PublicRecord::class,
+            Panel::class, PanelJudge::class, Verdict::class, \App\Models\JudgmentVote::class, \App\Models\DoubleJeopardyClaim::class, PublicRecord::class,
             InstanceSettings::class, User::class] as $class) {
             $model = new $class;
             DB::connection()->getSchemaBuilder()->create($model->getTable(), function (Blueprint $t) use ($model) {

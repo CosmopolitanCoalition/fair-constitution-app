@@ -90,6 +90,9 @@ class SettingsBoundsTest extends TestCase
             // Operator ruling 2026-12-19 (rubric bill-readings): "add that" (readings in the
             // flow of a bill). The number of readings is amendable, 1 to 3, default 3.
             'bill_readings',
+            // Operator ruling 2026-12-19 (rubric appeal-time-limit): "the appeals rules would be
+            // something to have a setting about instead of an arbitrary number." 0 = no limit.
+            'appeal_period_days',
             // Phase L (slice L-1) — the monetary levers, added under
             // constitutional review per this test's own instruction.
             // Rationale: the nine economy columns setup-wizard-v2 shipped were
@@ -167,6 +170,23 @@ class SettingsBoundsTest extends TestCase
             try {
                 $this->change('bill_readings', $value);
                 $this->fail("bill_readings={$value} was accepted");
+            } catch (ConstitutionalViolation $e) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    /** Operator ruling 2026-12-19 (rubric appeal-time-limit): no limit (0) up to ten years. */
+    public function test_the_time_to_appeal_is_bounded(): void
+    {
+        $this->change('appeal_period_days', 0);
+        $this->change('appeal_period_days', 30);
+        $this->change('appeal_period_days', 3650);
+
+        foreach ([-1, 3651] as $value) {
+            try {
+                $this->change('appeal_period_days', $value);
+                $this->fail("appeal_period_days={$value} was accepted");
             } catch (ConstitutionalViolation $e) {
                 $this->addToAssertionCount(1);
             }

@@ -141,6 +141,8 @@ return [
         'F-JDG-016' => 'judiciary',
         // Operator ruling 2026-12-19 (rubric witness-testimony-record): testimony given in a hearing is kept on the docket of the case.
         'F-JDG-017' => 'judiciary',
+        // Operator rulings 2026-12-19, typed (rubric jury-not-agree, double-jeopardy-claim): the order for a jury that does not agree, and the vote of a panel judge on a double jeopardy claim.
+        'F-JDG-018' => 'judiciary', 'F-JDG-019' => 'judiciary',
 
         // Advocates.
         'F-ADV-001' => 'advocate', 'F-ADV-002' => 'advocate',

@@ -379,8 +379,17 @@ final class CourtRoomGuide
         $party = $holder->user !== null && CaseParty::query()->where('case_id', (string) $case->id)
             ->where('party_user_id', (string) $holder->userId())->where('status', CaseParty::STATUS_ACTIVE)->exists();
         $lines[] = self::line($party ? 'cr_ap_party' : 'cr_ap_not_party');
-        $open = in_array($case->status, CaseService::APPEALABLE_STATUSES, true);
-        $lines[] = self::line($open ? 'cr_ap_open' : ($case->status === CourtCase::STATUS_APPEALED ? 'cr_ap_appealed' : 'cr_ap_closed'));
+        // Ruling 2026-12-19 (appeal-time-limit): the time to appeal a closed case is a setting. No limit by default.
+        $period = app(\App\Services\Judiciary\AppealPeriod::class);
+        $last = $period->lastDay($case);
+        $ended = $period->hasEnded($case);
+        $open = in_array($case->status, CaseService::APPEALABLE_STATUSES, true) && ! $ended;
+        $lines[] = $ended
+            ? self::line('cr_ap_time_ended', ['date' => $last->toDateString(), 'days' => (int) $period->daysFor($case)])
+            : self::line($open ? 'cr_ap_open' : ($case->status === CourtCase::STATUS_APPEALED ? 'cr_ap_appealed' : 'cr_ap_closed'));
+        if ($open && $last !== null) {
+            $lines[] = self::line('cr_ap_last_day', ['date' => $last->toDateString(), 'days' => (int) $period->daysFor($case)]);
+        }
         $links = [];
         foreach (CourtCase::query()->where('appeal_of_case_id', (string) $case->id)->orderBy('created_at')->limit(self::ENTRIES)->get() as $a) {
             // En banc: the same court hears the appeal (AppealFiling, no seated court above).

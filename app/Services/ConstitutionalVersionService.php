@@ -65,6 +65,10 @@ class ConstitutionalVersionService
      *    fingerprint from this step on. (2) ConstitutionalValidator gained the bound
      *    of one NEW setting, bill_readings (ruling bill-readings); no existing bound,
      *    count or threshold moved.
+     *  - APPEAL_PERIOD (2026-12-19, operator ruling appeal-time-limit):
+     *    ConstitutionalValidator::SETTING_BOUNDS gained the bound of one NEW setting,
+     *    appeal_period_days (the days to appeal a closed case). No existing bound,
+     *    count or threshold moved, so every election counts as before.
      *
      * ElectionVersionCompatibilityTest proves each step: it reverses the named
      * lines and reproduces the fingerprint before them.
@@ -75,9 +79,10 @@ class ConstitutionalVersionService
     public const FINGERPRINT_TRANSLATOR_SAFE = 'cv1.4aefb74ffb400d052f72a79b45477338';
     public const FINGERPRINT_FLOOR_VOTE_HOURS = 'cv1.e7394a4e3a53a5a68786540d13c9fff3';
     public const FINGERPRINT_ELECTION_LIFECYCLE = 'cv1.21746034a0105238e83e908187c8ed43';
+    public const FINGERPRINT_APPEAL_PERIOD = 'cv1.8d1286a4948c7b741e4d715a2b8754b0';
 
     /** The reviewed fingerprint of the surface as it is now. */
-    public const FINGERPRINT_CURRENT = self::FINGERPRINT_ELECTION_LIFECYCLE;
+    public const FINGERPRINT_CURRENT = self::FINGERPRINT_APPEAL_PERIOD;
 
     /**
      * May an election pinned at $pinned certify under the current surface.
@@ -94,7 +99,7 @@ class ConstitutionalVersionService
         // D021 and the steps after it hold the same election rules as the
         // current surface: the later steps changed no count and no threshold.
         // An election that carries one of these earlier marks therefore certifies.
-        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH, self::FINGERPRINT_TRANSLATOR_SAFE, self::FINGERPRINT_FLOOR_VOTE_HOURS], true)) { return true; }
+        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH, self::FINGERPRINT_TRANSLATOR_SAFE, self::FINGERPRINT_FLOOR_VOTE_HOURS, self::FINGERPRINT_ELECTION_LIFECYCLE], true)) { return true; }
 
         // Across D021 itself only an STV general or special election is
         // unchanged (the tiny-chamber threshold is not part of its count).

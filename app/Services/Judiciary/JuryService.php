@@ -36,7 +36,7 @@ class JuryService
      * pool, summon them, and advance the case to `jury_empaneled`. The seed is
      * published so the draw reproduces.
      */
-    public function empanel(CourtCase $case, ?string $seed = null, ?int $seats = null, ?int $alternates = null): Jury
+    public function empanel(CourtCase $case, ?string $seed = null, ?int $seats = null, ?int $alternates = null, array $exclude = []): Jury
     {
         if (! $case->jury_entitled || $case->jury_waived) {
             throw new ConstitutionalViolation(
@@ -65,6 +65,12 @@ class JuryService
             ->pluck('user_id')
             ->map(fn ($id) => (string) $id)
             ->all();
+
+        // A new jury after a jury that did not agree (ruling 2026-12-19): the jurors of the
+        // discharged jury are not drawn again for the same case.
+        if ($exclude !== []) {
+            $pool = array_values(array_diff($pool, array_map('strval', $exclude)));
+        }
 
         $poolSize = count($pool);
 

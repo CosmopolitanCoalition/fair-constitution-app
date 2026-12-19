@@ -281,6 +281,10 @@ class ConstitutionalValidator
         // Operator ruling 2026-12-19 (rubric bill-readings): the readings of a bill. The first
         // reading at introduction always happens; a body may set two or three (the default).
         'bill_readings' => ['min' => 1, 'max' => 3, 'citation' => 'Art. II §2 · as implemented'],
+        // Operator ruling 2026-12-19 (rubric appeal-time-limit): the days a party has to appeal a
+        // closed case. 0 means no limit, which is also the reading of an empty value (the default).
+        // Ten years is the ceiling, the longest term of a judge.
+        'appeal_period_days' => ['min' => 0, 'max' => 3650, 'citation' => 'Art. II §8 · as implemented'],
         // ── Phase L (slice L-1) — the monetary levers ────────────────────
         // The Template is SILENT on basic income, on compensation for office,
         // and on every rate: no clause mandates, forbids or sizes any of it.

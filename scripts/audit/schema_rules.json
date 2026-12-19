@@ -1551,7 +1551,7 @@
     "case_filings_filing_form_check": {
      "column": "filing_form",
      "nullable": false,
-     "source": "2027_01_16_120000_create_jury_votes_table.php",
+     "source": "2027_01_17_100000_court_rulings_of_the_evening.php",
      "values": [
       "F-IND-017",
       "F-ADV-001",
@@ -1568,7 +1568,9 @@
       "F-JDG-013",
       "F-JDG-014",
       "F-JDG-016",
-      "F-JDG-017"
+      "F-JDG-017",
+      "F-JDG-018",
+      "F-JDG-019"
      ]
     },
     "case_filings_filing_kind_check": {
@@ -3325,6 +3327,43 @@
     "state",
     "updated_at",
     "user_id"
+   ],
+   "uniques": 1
+  },
+  "double_jeopardy_claim_votes": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "case_id",
+    "claim_id",
+    "id",
+    "judicial_seat_id",
+    "sustain",
+    "voted_at"
+   ],
+   "uniques": 2
+  },
+  "double_jeopardy_claims": {
+   "checks": 1,
+   "closed_lists": {
+    "double_jeopardy_claims_status_check": {
+     "column": "status",
+     "nullable": false,
+     "source": "2027_01_17_100000_court_rulings_of_the_evening.php",
+     "values": [
+      "pending",
+      "sustained",
+      "refused"
+     ]
+    }
+   },
+   "partial_uniques": {},
+   "required": [
+    "case_id",
+    "filed_by_user_id",
+    "id",
+    "reason"
    ],
    "uniques": 1
   },

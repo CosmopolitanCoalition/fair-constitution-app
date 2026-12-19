@@ -84,6 +84,10 @@ class AppealFiling implements FormHandler
             );
         }
 
+        // Operator ruling 2026-12-19 (rubric appeal-time-limit): the time to appeal a closed case
+        // is an amendable setting. With no value in force there is no limit.
+        app(\App\Services\Judiciary\AppealPeriod::class)->assertOpen($original);
+
         // Standing beyond association: the appellant must be a PARTY to the
         // original case (Art. I association standing, like a case filing).
         $isParty = CaseParty::query()

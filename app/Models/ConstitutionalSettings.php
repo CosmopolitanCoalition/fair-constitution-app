@@ -63,6 +63,9 @@ class ConstitutionalSettings extends Model
         // Operator ruling 2026-12-19 (rubric bill-readings): the number of readings of a bill.
         // Nullable: a place inherits; the default (three) is in BillReadings.
         'bill_readings',
+        // Operator ruling 2026-12-19 (rubric appeal-time-limit): the days to appeal a closed case.
+        // Nullable: a place inherits; with no value in the chain there is no limit.
+        'appeal_period_days',
         // Wave 6 (item 7) — the activation curve + CLK-06 threshold, amendable.
         'critical_population_threshold',
         'activation_tier_enabled',
@@ -107,6 +110,7 @@ class ConstitutionalSettings extends Model
         'inflation_target_bps' => 'integer',
         'type_b_seats_per_child' => 'integer',
         'bill_readings' => 'integer',
+        'appeal_period_days' => 'integer',
         'critical_population_threshold' => 'integer',
         'activation_tier_enabled' => 'integer',
         'activation_tier_k' => 'integer',
