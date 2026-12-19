@@ -334,8 +334,8 @@ class PublicFinanceTest extends TestCase
             DB::table('budgets')->insert(['id' => $id, 'jurisdiction_id' => $this->place, 'legislature_id' => $legislature, 'currency_id' => $this->currency,
                 'fiscal_label' => $label, 'total' => '150.5', 'status' => $status, 'created_at' => now()->subMinutes($age), 'updated_at' => now()]);
             DB::table('budget_lines')->insert([
-                ['id' => (string) Str::uuid(), 'budget_id' => $id, 'line' => 'Roads', 'amount' => '100.5', 'department_id' => $department, 'created_at' => now()->subMinutes(2), 'updated_at' => now()],
-                ['id' => (string) Str::uuid(), 'budget_id' => $id, 'line' => 'Parks', 'amount' => '50', 'department_id' => null, 'created_at' => now()->subMinutes(1), 'updated_at' => now()],
+                ['id' => (string) Str::uuid(), 'budget_id' => $id, 'line' => 'Roads', 'amount' => '100.5', 'department_id' => $department, 'created_at' => now(), 'updated_at' => now()],
+                ['id' => (string) Str::uuid(), 'budget_id' => $id, 'line' => 'Parks', 'amount' => '50', 'department_id' => null, 'created_at' => now(), 'updated_at' => now()],
             ]);
             if ($proposal !== null) {
                 DB::table('chamber_vote_proposals')->insert(['id' => (string) Str::uuid(), 'legislature_id' => $legislature, 'proposal_kind' => 'budget_enactment',
@@ -356,8 +356,9 @@ class PublicFinanceTest extends TestCase
         $this->assertSame(['2030', '2029', '2028', '2027'], array_column($visitor->json('budget.drafts'), 'fiscal_label'));
         $this->assertSame(['draft', 'in_vote', 'vote_failed', 'enacted'], array_column($visitor->json('budget.drafts'), 'state'));
         $this->assertSame('150.5', $visitor->json('budget.drafts.0.total'));
-        $this->assertSame(['line' => 'Roads', 'amount' => '100.5', 'department' => 'Works'], collect($visitor->json('budget.drafts.0.lines.0'))->except('id')->all());
-        $this->assertNull($visitor->json('budget.drafts.0.lines.1.department'));
+        // The lines are listed by purpose.
+        $this->assertSame(['line' => 'Parks', 'amount' => '50', 'department' => null], collect($visitor->json('budget.drafts.0.lines.0'))->except('id')->all());
+        $this->assertSame(['line' => 'Roads', 'amount' => '100.5', 'department' => 'Works'], collect($visitor->json('budget.drafts.0.lines.1'))->except('id')->all());
         $this->assertNull($visitor->json('budget.drafts.0.vote_id'));
         $this->assertNotNull($visitor->json('budget.drafts.1.vote_id'), 'an open vote is named');
         $this->assertNull($visitor->json('budget.drafts.2.vote_id'));
@@ -483,28 +484,7 @@ class PublicFinanceTest extends TestCase
             $t->timestamps();
             $t->softDeletes();
         });
-        // Lane xf-gaps: the budgets card of the page reads these four tables.
-        $make('budgets', function ($t) {
-            $t->uuid('id')->primary();
-            $t->uuid('jurisdiction_id');
-            $t->uuid('legislature_id')->nullable();
-            $t->uuid('currency_id');
-            $t->string('fiscal_label', 64);
-            $t->decimal('total', 24, 6)->default(0);
-            $t->string('status', 16)->default('draft');
-            $t->timestampTz('enacted_at')->nullable();
-            $t->timestampsTz();
-            $t->softDeletesTz();
-        });
-        $make('budget_lines', function ($t) {
-            $t->uuid('id')->primary();
-            $t->uuid('budget_id');
-            $t->string('line', 160);
-            $t->decimal('amount', 24, 6);
-            $t->uuid('department_id')->nullable();
-            $t->uuid('appropriation_id')->nullable();
-            $t->timestampsTz();
-        });
+        // Lane xf-gaps: the budgets card of the page also reads these two tables (budgets and budget_lines are made below).
         $make('departments', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('jurisdiction_id');
@@ -606,14 +586,28 @@ class PublicFinanceTest extends TestCase
             $t->timestampTz('disbursed_at');
             $t->timestampTz('created_at')->nullable();
         });
+        // Lane xf-gaps: the budgets card of the page reads the place, the chamber, the label, the total
+        // and the state of a budget, and the purpose, the amount and the department of a line.
         $make('budgets', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('currency_id');
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->uuid('legislature_id')->nullable();
+            $t->string('fiscal_label', 64)->nullable();
+            $t->decimal('total', 24, 6)->default(0);
+            $t->string('status', 16)->default('draft');
+            $t->timestampTz('enacted_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
         });
         $make('budget_lines', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('budget_id');
             $t->uuid('appropriation_id')->nullable();
+            $t->string('line', 160)->nullable();
+            $t->decimal('amount', 24, 6)->nullable();
+            $t->uuid('department_id')->nullable();
+            $t->timestampsTz();
         });
     }
 

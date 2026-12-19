@@ -113,6 +113,9 @@ class OfferRolePlaceTest extends TestCase
         DB::table('boards')->insert(['id' => $board, 'boardable_type' => 'departments', 'boardable_id' => $department, 'owner_seats' => 3,
             'worker_seats' => 0, 'status' => 'active', 'created_at' => $now, 'updated_at' => $now]);
         $gov = $this->person('Gov');
+        // The first check keeps the roles a person holds. A role gained after it is offered.
+        $this->actingAs($gov);
+        $this->assertArrayNotHasKey('department-report', collect($this->getJson('/api/flows/offers')->assertOk()->json('offers'))->keyBy('flow')->all());
         DB::table('board_seats')->insert(['id' => (string) Str::uuid(), 'board_id' => $board, 'seat_class' => 'governor', 'seat_no' => 1,
             'holder_user_id' => $gov->id, 'status' => 'seated', 'created_at' => $now, 'updated_at' => $now]);
         app(RoleService::class)->flush();
@@ -121,7 +124,7 @@ class OfferRolePlaceTest extends TestCase
         $detail = app(OfferFacts::class)->roleDetail((string) $gov->id, 'R-18');
         $this->assertSame('Riverton Water Department', $detail['place'], json_encode($this->reported));
 
-        $this->actingAs($gov);
+        app(RoleService::class)->flush();
         $offer = collect($this->getJson('/api/flows/offers')->assertOk()->json('offers'))->keyBy('flow')->get('department-report');
         $this->assertSame('R-18', $offer['fact'] ?? null, json_encode($this->reported));
         $this->assertSame('Riverton Water Department', $offer['place']);

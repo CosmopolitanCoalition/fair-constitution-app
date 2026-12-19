@@ -35,7 +35,9 @@ class BudgetDrafts
             return [];
         }
         $ids = $budgets->pluck('id')->map(fn ($id) => (string) $id)->all();
-        $lines = DB::table('budget_lines')->whereIn('budget_id', $ids)->orderBy('created_at')->orderBy('id')
+        // The lines of one draft are written in the same second and have no position column. They
+        // are listed by purpose, so the order is the same on every read.
+        $lines = DB::table('budget_lines')->whereIn('budget_id', $ids)->orderBy('line')->orderBy('id')
             ->get(['id', 'budget_id', 'line', 'amount', 'department_id'])->groupBy('budget_id');
         $departments = $this->departmentNames($lines->flatten(1)->pluck('department_id')->filter()->unique()->all());
         $proposals = $this->newestProposals($budgets->pluck('legislature_id')->filter()->unique()->all());

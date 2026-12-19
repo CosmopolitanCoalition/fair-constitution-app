@@ -117,7 +117,7 @@ class BudgetDraftPageTest extends TestCase
         $this->assertSame('draft', $budget['state']);
         $this->assertSame($this->legislature, $budget['legislature_id']);
         $this->assertSame(0, bccomp('1500.5', (string) $budget['total'], 6), (string) $budget['total']);
-        $this->assertSame(['Roads', 'Parks'], array_column($budget['lines'], 'line'));
+        $this->assertSame(['Parks', 'Roads'], array_column($budget['lines'], 'line'), 'the lines are listed by purpose');
         $this->assertNull($budget['vote_id']);
         $this->assertSame(1, DB::table('budgets')->where('status', 'draft')->count());
         $this->assertSame(0, DB::table('appropriations')->count(), 'a draft sets no money aside');
