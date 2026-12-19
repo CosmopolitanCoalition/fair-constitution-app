@@ -1,6 +1,6 @@
 <script setup>
 /* Lane S1, step "language": the product's languages (config/locales.php through LanguageStep).
- * A pick changes the screens and the voice at once (Flow.vue watches the answer). The short list
+ * A pick changes the screens and the voice at once (the flow page watches the answer). The short list
  * shows the device's own languages first, then the most widely spoken ones (firstStart/languages.js),
  * then "All N languages". A search field finds any of the languages. */
 import { computed, onMounted, ref } from 'vue'

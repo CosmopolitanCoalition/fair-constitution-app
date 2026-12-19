@@ -151,6 +151,15 @@
   "add_task_launch": "Add a task with a guide",
   "add_task_file_button": "Save the task",
   "add_task_other_added": "{by} added a task to their own list.",
+  "held_title": "This box is being set up on another screen",
+  "held_lede": "Go on there. This screen shows nothing of that setup.",
+  "held_wait": "Is that screen gone? Wait {n} minutes. Then open this page again from your home network.",
+  "held_again": "Try again",
+  "btn_continue": "Continue",
+  "music_button": "Music",
+  "music_on": "Music is on",
+  "music_off": "Music is off",
+  "hear_sample": "Hello. This is how I sound when I answer you.",
   "add_task_offer_empty": "Your task list is empty. This guide adds your first task.",
   "spoken_option_offer": "{n}: {label}. {reason}"
 }

@@ -22,7 +22,8 @@ export function createRunClient({ flow, mode = 'real', subject = '', fetcher, er
         state: () => call('GET', ''),
         answer: (step, answer) => call('PUT', '/answer', { step, answer }),
         position: (at) => call('PUT', '/position', { at }),
-        next: (from) => call('POST', '/next', { from }),
+        // skip: "Skip for now" on an optional step (the server then does not wait for the step's `valid`).
+        next: (from, skip = false) => call('POST', '/next', skip ? { from, skip: true } : { from }),
         back: (from) => call('POST', '/back', { from }),
         restart: () => call('POST', '/restart'),
         finish: () => call('POST', '/finish'),

@@ -7,7 +7,7 @@
 //     conditions read earlier answers only, acts name a form with a handler or an allow-listed
 //     service, no unreachable step), and a broken definition is refused with the reason;
 //   - the path functions (engine.js) on the proof flow: the branch, Back across it, resume;
-//   - the first start reads its steps from resources/flows/first-start.json, in the same order;
+//   - the first start is a flow file like the others: no adapter, no page of its own (lane GF7);
 //   - the page's step navigation (navigator.js) against a fake API: Next waits for an answer, the
 //     input draft is saved before Next, Back follows the branch, the act is asked once;
 //   - the page and its screens compile and every c_flow key they use exists.
@@ -26,7 +26,7 @@ import { evaluate, check } from '../../resources/js/flows/condition.js';
 import * as engine from '../../resources/js/flows/engine.js';
 import { validate, SCREEN_DIRS } from '../../resources/js/flows/definition.js';
 import { createNavigator } from '../../resources/js/flows/navigator.js';
-import { STEPS, DEFINITION } from '../../resources/js/firstStart/steps.js';
+import { existsSync } from 'node:fs';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
@@ -118,12 +118,33 @@ test('the proof flow: the branch, Back across it, resume', () => {
     assert.equal(engine.canGoOn(steps, 'title', { title: { title: 'x' } }, f), true);
 });
 
-test('the first start reads its steps from resources/flows/first-start.json, in the same order', () => {
-    assert.equal(DEFINITION.id, 'first-start');
-    assert.deepEqual(STEPS.map((s) => s.id), DEFINITION.steps.map((s) => s.id));
-    assert.deepEqual(STEPS.map((s) => s.component), DEFINITION.steps.map((s) => s.screen));
-    const src = read('resources/js/firstStart/steps.js');
-    assert.doesNotMatch(src, /\{ id: 'welcome'/, 'no step list left in code');
+test('the first start is a flow file like the others: no adapter, no page of its own', () => {
+    const def = json('resources/flows/first-start.json');
+    assert.equal(def.id, 'first-start');
+    assert.equal(def.runs, undefined, 'its runs are in flow_runs, as every flow');
+    assert.equal(def.host, 'first-start');
+    assert.equal(def.presentation, 'welcome');
+    assert.equal(def.listed, false);
+    const here = (rel) => existsSync(new URL('../../' + rel, import.meta.url));
+    assert.equal(here('resources/js/firstStart/steps.js'), false, 'the adapter is gone');
+    assert.equal(here('resources/js/Pages/FirstStart/Flow.vue'), false, 'the page of its own is gone');
+    assert.equal(here('app/Http/Controllers/FirstStart/FirstStartController.php'), false, 'the API of its own is gone');
+    // The linter rules the first start brought, for every flow.
+    const env = { catalogue: json('resources/js/i18n/locales/en/c_firststart.json'), file: 'first-start.json' };
+    const broken = (mutate) => { const d = structuredClone(def); mutate(d); return validate(d, env).join('\n'); };
+    assert.equal(broken(() => {}), '');
+    assert.match(broken((d) => { d.host = 'no-such-host'; }), /host must be one of/);
+    assert.match(broken((d) => { delete d.host; }), /a flow the box may hold needs a host/);
+    assert.match(broken((d) => { delete d.host; }), /a server step needs a host/);
+    assert.match(broken((d) => { d.presentation = 'party'; }), /presentation must be one of/);
+    assert.match(broken((d) => { d.listed = 'no'; }), /listed is true or false/);
+    assert.match(broken((d) => { d.launch = [{ surface: 'me.home', label: 'brand' }]; }), /not listed has no launch cards/);
+    assert.match(broken((d) => { delete d.listed; }), /learn is required/);
+    assert.match(broken((d) => { d.runs = 'first_start_runs'; }), /runs must be one of flow_runs/);
+    assert.match(broken((d) => { delete d.steps[1].spoken; }), /an own step names its spoken form/);
+    // The opening tap is never a position: it needs no spoken form and no caption.
+    assert.equal(def.steps[0].overlay, true);
+    assert.equal(def.steps[0].spoken, undefined);
 });
 
 /** A fake flow API over the server rules (engine.js), with a count of acts. */

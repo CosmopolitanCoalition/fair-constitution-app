@@ -167,7 +167,7 @@ test('the linter: an own step of a flow page flow names its spoken form', () => 
     // Every own step of every flow page flow in the repository is marked.
     for (const file of readdirSync(new URL('../../resources/flows/', import.meta.url)).filter((f) => f.endsWith('.json'))) {
         const def = json('resources/flows/' + file);
-        if ((def.runs ?? 'flow_runs') !== 'flow_runs') continue;
-        for (const s of def.steps.filter((x) => x.kind === 'own')) assert.ok(s.spoken === 'screen' || spoken.has(s.spoken), file + ' ' + s.id);
+        // An overlay step is never a position (the opening tap): it has no spoken form.
+        for (const s of def.steps.filter((x) => x.kind === 'own' && !x.overlay)) assert.ok(s.spoken === 'screen' || spoken.has(s.spoken), file + ' ' + s.id);
     }
 });

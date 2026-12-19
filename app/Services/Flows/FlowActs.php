@@ -269,6 +269,11 @@ class FlowActs
     public function read(array $def, object $row, FlowHolder $holder, string $stepId): array
     {
         $step = $this->runs->shownStep($def, $row, $holder, $stepId);
+        // Lane GF7: a server step of a hosted flow reads its data from the host (the lists the step shows).
+        if (($step['kind'] ?? null) === 'own' && ! empty($step['server'])
+            && ($data = FlowHosts::of($def)->stepData($def, $row, $holder, $stepId)) !== null) {
+            return $data;
+        }
         $svc = $step['read']['service'] ?? null;
         // Lane GF3-B: an own screen may read too (the ballot screens read the race they show).
         if (! in_array($step['kind'] ?? null, ['info', 'own'], true) || ! is_string($svc) || ! isset(self::SERVICES[$svc]) || self::SERVICES[$svc]['writes']) {

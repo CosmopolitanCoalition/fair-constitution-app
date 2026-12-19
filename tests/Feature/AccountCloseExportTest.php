@@ -280,35 +280,34 @@ class AccountCloseExportTest extends TestCase
 
     public function test_the_purge_removes_the_persons_flow_and_first_start_answers_and_keeps_the_box_run(): void
     {
-        Schema::dropIfExists('first_start_runs');
+        // Lane GF7: the first start is a guided flow. Its answers are rows of flow_runs, as every flow's.
         Schema::dropIfExists('flow_runs');
-        foreach (['2027_01_12_100000_create_first_start_runs_table', '2027_01_13_100000_create_flow_runs_table'] as $m) {
-            (require base_path("database/migrations/$m.php"))->up();
-        }
+        (require base_path('database/migrations/2027_01_13_100000_create_flow_runs_table.php'))->up();
+        $first = fn (string $holder, ?string $userId, array $more = []) => DB::table('flow_runs')->insert($more + [
+            'id' => (string) Str::uuid(), 'flow_id' => 'first-start', 'holder' => $holder, 'user_id' => $userId, 'variant' => 'person',
+            'answers' => json_encode(['look' => ['theme' => 'dark']]), 'created_at' => now(), 'updated_at' => now()]);
         $ann = $this->user('ann@example.test');
         $bo = $this->user('bo@example.test');
         $answers = json_encode(['what' => ['text' => 'Water plants']]);
         foreach ([$ann, $bo] as $u) {
             DB::table('flow_runs')->insert(['id' => (string) Str::uuid(), 'flow_id' => 'add-task', 'holder' => 'person:'.$u->id, 'user_id' => $u->id,
                 'answers' => $answers, 'created_at' => now(), 'updated_at' => now()]);
-            DB::table('first_start_runs')->insert(['id' => (string) Str::uuid(), 'holder' => 'person:'.$u->id, 'user_id' => $u->id, 'mode' => 'person',
-                'answers' => $answers, 'created_at' => now(), 'updated_at' => now()]);
+            $first('person:'.$u->id, $u->id);
         }
-        // The box's own first start, finished by Ann as the owner. It belongs to the box.
-        DB::table('first_start_runs')->insert(['id' => (string) Str::uuid(), 'holder' => 'box', 'user_id' => $ann->id, 'mode' => 'box',
-            'answers' => $answers, 'finished_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        // A run the box holds (a restore ended it). It belongs to the box, not to a person.
+        $first('box', null, ['variant' => 'box', 'finished_at' => now()]);
 
         $this->closeAs($ann)->assertOk()->assertJsonPath('closed', true);
         app(AccountPurge::class)->work(5);
-        $this->assertSame(1, DB::table('flow_runs')->where('user_id', $ann->id)->count(), 'The answers stay for the waiting period.');
+        $this->assertSame(2, DB::table('flow_runs')->where('user_id', $ann->id)->count(), 'The answers stay for the waiting period.');
         $this->travel(31)->days();
         $this->assertSame(1, app(AccountPurge::class)->work(5)['finished']);
 
         $this->assertSame(0, DB::table('flow_runs')->where('holder', 'person:'.$ann->id)->count());
-        $this->assertSame(0, DB::table('first_start_runs')->where('holder', 'person:'.$ann->id)->count());
-        $this->assertSame(1, DB::table('first_start_runs')->where('holder', 'box')->count());
-        $this->assertSame(1, DB::table('flow_runs')->where('holder', 'person:'.$bo->id)->count());
-        $this->assertSame(1, DB::table('first_start_runs')->where('holder', 'person:'.$bo->id)->count());
+        $this->assertSame(0, DB::table('flow_runs')->where('user_id', $ann->id)->count(), 'the first-start answers go with the others');
+        $this->assertSame(1, DB::table('flow_runs')->where('holder', 'box')->count());
+        $this->assertSame(2, DB::table('flow_runs')->where('holder', 'person:'.$bo->id)->count());
+        $this->assertSame(1, DB::table('flow_runs')->where('holder', 'person:'.$bo->id)->where('flow_id', 'first-start')->count());
     }
 
     public function test_roles_are_vacated_public_acts_stay_and_a_sole_agent_is_held(): void

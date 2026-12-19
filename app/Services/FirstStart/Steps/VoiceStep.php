@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 /**
  * Lane S1, step "voice" (The voice): the box's voices and speeds (SpeechStyle). Shown only after
  * "talk with me". The person's choice is SpeechStyle::savePerson. "Hear it" plays the sample through
- * POST /settings/voice-sounds/hear for a signed-in person, and POST /api/first-start/speak before any
+ * POST /settings/voice-sounds/hear for a signed-in person, and POST /api/flows/first-start/speak before any
  * person exists.
  */
 class VoiceStep implements FirstStartStep

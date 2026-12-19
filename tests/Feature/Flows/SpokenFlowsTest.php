@@ -273,7 +273,7 @@ class SpokenFlowsTest extends TestCase
         $flows = app(SpokenFlows::class)->spokenFlows();
         $words = app(SpokenWords::class);
         $this->assertSame(['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'calendar-event', 'certify-election', 'chamber-vote', 'committee-meeting', 'court-hearing',
-            'executive-order', 'file-appeal', 'invite-household', 'judge-verdict', 'jury-service', 'make-routine', 'pair-screen', 'propose-bill', 'ranked-ballot', 'sign-petition',
+            'executive-order', 'file-appeal', 'first-start', 'invite-household', 'judge-verdict', 'jury-service', 'make-routine', 'pair-screen', 'propose-bill', 'ranked-ballot', 'sign-petition',
             'speaker-session', 'stand-for-office', 'start-organization', 'witness-testimony'], array_keys($flows));
         $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
         $this->assertSame(['one', [14]], SpokenAnswers::option('fifteen', array_fill(0, 15, 'x')), 'a list of fifteen guides is answered by number');
@@ -764,12 +764,12 @@ class SpokenFlowsTest extends TestCase
         $this->assertMatchesRegularExpression('/spoken_names is a list of short names/', $broken(function (&$d) { $d['spoken_names'] = ['Vote!']; }));
         foreach (app(SpokenFlows::class)->spokenFlows() as $id => $def) {
             foreach ($def['steps'] as $s) {
-                if (($s['kind'] ?? null) === 'own') {
+                if (($s['kind'] ?? null) === 'own' && empty($s['overlay'])) { // an overlay is no step of the path
                     $this->assertTrue(SpokenScreens::known($s['spoken'] ?? null), $id.' '.$s['id']);
                 }
             }
         }
-        // The first start keeps its own rules: it is not a flow of the flow page.
+        // Lane GF7: the first start is a flow like the others, with a spoken contract or "screen" on every step.
         $this->assertSame([], $v->validate(app(FlowRegistry::class)->get('first-start'), 'first-start.json'));
     }
 

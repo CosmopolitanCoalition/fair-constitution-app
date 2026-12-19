@@ -14,7 +14,7 @@ const HELLO_WORDS = ['Welcome', 'Bienvenidos', 'Bienvenue', 'Karibu', 'Willkomme
 const HELLO_MS = 2800
 const at = ref(0)
 let timer = null
-const title = computed(() => (props.flow.mode === 'box' ? t('c_firststart.welcome_title') : t('c_firststart.welcome_title_person')))
+const title = computed(() => (props.flow.variant === 'box' ? t('c_firststart.welcome_title') : t('c_firststart.welcome_title_person')))
 
 onMounted(() => {
     const calm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches

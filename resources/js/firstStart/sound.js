@@ -2,12 +2,12 @@
  * Lane S1: the sound of the first start. Nothing here is recorded speech.
  *
  *   chime(), blip(), ambient on/off   made in the browser (Web Audio), as in the approved design
- *   speak(text)                       the box's own local voice: POST /api/first-start/speak returns a WAV
+ *   speak(text)                       the box's own local voice: POST /api/flows/<id>/speak returns a WAV
  *                                     made by the box's speech service. A box with no speech service
  *                                     (503) or a language the box voice does not speak: the browser's
  *                                     own speech. Sound off or voice off: nothing.
  *   hear(voice, tempo)                the voice sample of the voice step: POST /settings/voice-sounds/hear
- *                                     for a signed-in person, POST /api/first-start/speak {sample} before.
+ *                                     for a signed-in person, POST /api/flows/<id>/speak {sample} before.
  *
  * The browser starts audio only after a touch or a key, so the flow starts all sound at "Tap to begin".
  */
@@ -149,6 +149,9 @@ export function boxSpeaks(lang) {
     return /^en\b/i.test(String(lang || 'en'));
 }
 
+/** The speak address of the first start (lane GF7: the flow API). A flow page passes its own. */
+const SPEAK_URL = '/api/flows/first-start/speak';
+
 let ticket = 0;
 
 /**
@@ -162,7 +165,7 @@ export async function speak(text, opts = {}) {
     if (boxVoiceWorks && boxSpeaks(opts.lang)) {
         try {
             // Lane GF1: a guided flow passes its own speak address (/api/flows/<id>/speak).
-            const blob = await postWav(opts.url || '/api/first-start/speak', { text, voice: opts.voice || null });
+            const blob = await postWav(opts.url || SPEAK_URL, { text, voice: opts.voice || null });
             if (mine !== ticket) return; // a newer caption came first
             await playWav(blob, opts);
             return;
@@ -175,13 +178,13 @@ export async function speak(text, opts = {}) {
 }
 
 /** The voice sample, in a chosen voice and tempo. */
-export async function hear(voice, { tempo = 1, volume = 100, signedIn = false, lang = 'en', fallbackText = '' } = {}) {
+export async function hear(voice, { tempo = 1, volume = 100, signedIn = false, lang = 'en', fallbackText = '', url = SPEAK_URL } = {}) {
     hush();
     const mine = ++ticket;
     try {
         const blob = signedIn
             ? await postWav('/settings/voice-sounds/hear', { voice: voice || null })
-            : await postWav('/api/first-start/speak', { sample: true, voice: voice || null });
+            : await postWav(url, { sample: true, voice: voice || null });
         if (mine === ticket) await playWav(blob, { tempo, volume });
     } catch {
         if (mine === ticket && fallbackText) browserSpeak(fallbackText, { lang, tempo, volume });

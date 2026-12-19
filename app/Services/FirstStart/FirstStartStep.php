@@ -4,11 +4,11 @@ namespace App\Services\FirstStart;
 
 /**
  * Lane S1: the server half of one first-start step. A step that changes a real setting has one
- * class that implements this, registered in FirstStart::HANDLERS under the step id the front end
- * uses (resources/js/firstStart/steps.js).
+ * class that implements this, registered in FirstStart::HANDLERS under the step id of the flow
+ * file (resources/flows/first-start.json, the step says `server: true`). FirstStartHost calls it.
  *
- *   GET  /api/first-start/steps/{id}  answers data($ctx)                   (the lists the step shows)
- *   PUT  /api/first-start/steps/{id}  validates rules($ctx), then apply()  (the real setting)
+ *   GET /api/flows/first-start/steps/{id}             answers data($ctx)   (the lists the step shows)
+ *   PUT /api/flows/first-start/answer {step, answer}  validates rules($ctx), then apply()  (the real setting)
  *
  * apply() returns the answer to keep in the run. The engine stores it under answers[{id}], so a
  * reload shows the same choice. When the first person of a box is made, FirstStart::adopt() calls

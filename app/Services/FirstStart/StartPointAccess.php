@@ -36,7 +36,8 @@ class StartPointAccess
         if ((bool) $request->user()?->is_operator) {
             return self::OWNER;
         }
-        if ($request->user() === null && FirstRun::firstVisitor() && self::local($request)) {
+        // Lane GF7: while one device runs the box's first start, only that device is the first visitor.
+        if ($request->user() === null && FirstRun::firstVisitor() && self::local($request) && FirstStart::deviceFree($request)) {
             return self::FIRST;
         }
 

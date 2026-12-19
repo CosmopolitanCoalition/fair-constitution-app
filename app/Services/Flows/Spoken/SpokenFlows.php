@@ -214,7 +214,7 @@ class SpokenFlows
         }
         $row = $this->runs->row($def, $holder, $mode, '');
         if ($row->finished_at !== null) {
-            $row = $this->runs->restart($row);
+            $row = $this->runs->restart($row, $def, $holder);
         }
 
         return $this->present($user, $holder, $def, $row, $this->fresh($def, $row), [$this->startLine($def, $mode)]);

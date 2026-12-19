@@ -19,7 +19,7 @@ const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'ut
 const json = (rel) => JSON.parse(read(rel));
 const CAT = englishCatalogue();
 const FLOW_FILES = readdirSync(new URL('../../resources/flows/', import.meta.url)).filter((f) => f.endsWith('.json'));
-const FLOWS = FLOW_FILES.map((f) => json('resources/flows/' + f)).filter((d) => (d.runs ?? 'flow_runs') === 'flow_runs');
+const FLOWS = FLOW_FILES.map((f) => json('resources/flows/' + f)).filter((d) => d.listed !== false); // lane GF7: a flow with listed false has no card
 
 /** A card as App\Services\Flows\FlowLaunch::card makes it. */
 function cardOf(def, over = {}) {

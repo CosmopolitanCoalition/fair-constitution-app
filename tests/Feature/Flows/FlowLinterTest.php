@@ -77,7 +77,24 @@ class FlowLinterTest extends TestCase
 
         $fs = $this->def('first-start');
         $fs['steps'][] = ['id' => 'no-handler', 'kind' => 'own', 'screen' => 'Done', 'chapter' => 'done', 'say' => 'say_done', 'server' => true];
-        $this->assertMatchesRegularExpression('/no class in FirstStart::HANDLERS/', implode("\n", $v->validate($fs)));
+        $this->assertMatchesRegularExpression('/a server step needs a host that serves it/', implode("\n", $v->validate($fs)));
+
+        // Lane GF7: the host of a flow, the box as a holder, the look, the card.
+        $first = function (callable $mutate) use ($v): string {
+            $d = $this->def('first-start');
+            $mutate($d);
+
+            return implode("\n", $v->validate($d));
+        };
+        $this->assertSame('', $first(function (&$d) {}));
+        $this->assertMatchesRegularExpression('/host must be one of first-start/', $first(function (&$d) { $d['host'] = 'nobody'; }));
+        $this->assertMatchesRegularExpression('/a flow the box may hold needs a host/', $first(function (&$d) { unset($d['host']); }));
+        $this->assertMatchesRegularExpression('/a flow the box may hold needs a host/', $broken(function (&$d) { $d['holders'] = ['box', 'person']; }));
+        $this->assertMatchesRegularExpression('/presentation must be one of welcome/', $first(function (&$d) { $d['presentation'] = 'party'; }));
+        $this->assertMatchesRegularExpression('/listed is true or false/', $first(function (&$d) { $d['listed'] = 'no'; }));
+        $this->assertMatchesRegularExpression('/a flow that is not listed has no launch cards/', $first(function (&$d) { $d['launch'] = [['surface' => 'me.tasks', 'label' => 'brand']]; }));
+        $this->assertMatchesRegularExpression('/learn is required/', $first(function (&$d) { $d['listed'] = true; }));
+        $this->assertMatchesRegularExpression('/runs must be one of flow_runs/', $first(function (&$d) { $d['runs'] = 'first_start_runs'; }));
     }
 
     public function test_the_condition_language_gives_every_answer_of_the_shared_table(): void
@@ -94,7 +111,7 @@ class FlowLinterTest extends TestCase
     {
         $def = $this->def('first-start');
         $early = ['welcome', 'language', 'look', 'colours', 'size', 'hearing', 'assistant'];
-        $box = ['variant' => 'box', 'mode' => 'box'];
+        $box = ['variant' => 'box', 'mode' => 'real'];
         $this->assertSame([...$early, 'start', 'who', 'home', 'uses', 'where', 'places', 'ready', 'accounts', 'done'], FlowPath::path($def, [], $box));
         $this->assertSame([...$early, 'start', 'restore', 'done'], FlowPath::path($def, ['start' => ['choice' => 'restore']], $box));
         $this->assertSame([...$early, 'home', 'done'], FlowPath::path($def, [], ['variant' => 'person']));

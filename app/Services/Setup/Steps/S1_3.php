@@ -116,6 +116,11 @@ class S1_3 extends BaseStepPage
         $reload = false;
         $user = $request->user();
 
+        // Lane GF7: while one device runs the box's first start, only that device makes the first owner
+        // (the same rule as WhoWhereController::who and SetupController::createFounder).
+        if (! $this->ownerExists() && ! \App\Services\FirstStart\FirstStart::deviceFree($request)) {
+            throw new HttpResponseException(response()->json(['error' => __(\App\Services\Flows\BoxClaim::HELD)], 423));
+        }
         if (FirstRun::wizardRunning()) {
             throw new HttpResponseException(response()->json(['error' => __('The community setup is running on this box.')], 409));
         }

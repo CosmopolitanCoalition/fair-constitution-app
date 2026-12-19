@@ -213,7 +213,8 @@ final class FlowOffers
     /** True for a flow the box may offer: a flow of the flow page, held by a person, with offer rules. */
     public static function offerable(array $def): bool
     {
-        return ($def['runs'] ?? FlowRuns::TABLE) === FlowRuns::TABLE
+        return ($def['listed'] ?? true) !== false
+            && ($def['runs'] ?? FlowRuns::TABLE) === FlowRuns::TABLE
             && in_array('person', (array) ($def['holders'] ?? []), true)
             && OfferRules::of($def) !== [];
     }

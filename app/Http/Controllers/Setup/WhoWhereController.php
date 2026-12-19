@@ -38,6 +38,10 @@ class WhoWhereController extends Controller
         if (! OwnerAccount::open()) {
             return response()->json(['error' => __('This box already has an owner.')], 409);
         }
+        // Lane GF7: while one device runs the box's first start, only that device makes the owner.
+        if (! \App\Services\FirstStart\FirstStart::deviceFree($request)) {
+            return response()->json(['error' => __(\App\Services\Flows\BoxClaim::HELD)], 423);
+        }
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'box_name' => ['required', 'string', 'max:120'],

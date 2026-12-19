@@ -14,6 +14,11 @@ use Illuminate\Support\Str;
  *
  * The answers of choice and input steps are checked against the step; an own screen keeps what it
  * sends (bounded). Act steps keep no answer of their own: FlowActs writes the act's outcome.
+ *
+ * Lane GF7: a flow may name a host (FlowHost). The host sets the variant of a new run, may hand an
+ * earlier run over to the holder before a run is made, makes the answers of its server steps real
+ * (an own step with `server: true`, and the flow's `extra_answers`), and hears of every kept answer.
+ * A run the box holds before any account is bound to one device (BoxClaim; the controller admits).
  */
 class FlowRuns
 {
@@ -46,7 +51,7 @@ class FlowRuns
     /** The facts a run's conditions may read. */
     public static function facts(object $row, FlowHolder $holder): array
     {
-        return ['mode' => (string) $row->mode, 'variant' => null, 'signed_in' => $holder->isPerson(),
+        return ['mode' => (string) $row->mode, 'variant' => isset($row->variant) && $row->variant !== '' ? (string) $row->variant : null, 'signed_in' => $holder->isPerson(),
             // Lane GF3-A: true when the run is about one thing (subject "<kind>:<uuid>"), or is a practice
             // run (its scenario makes the thing). An act reads the thing's keys (FlowActs::subject).
             'subject' => ['named' => $row->mode === 'practice' || preg_match(FlowActs::SUBJECT, (string) ($row->subject_ref ?? '')) === 1]];
@@ -66,10 +71,17 @@ class FlowRuns
         if (($row = $find()) !== null) {
             return $row;
         }
+        // The host may hand an earlier run over to this holder (the box run to the first person).
+        $host = FlowHosts::of($def);
+        $host->opening($def, $holder, $mode, $subject);
+        if (($row = $find()) !== null) {
+            return $row;
+        }
         DB::table(self::TABLE)->insertOrIgnore([
             'id' => (string) Str::uuid(), 'flow_id' => $def['id'], 'flow_version' => (int) ($def['version'] ?? 1),
             'holder' => $holder->key, 'user_id' => $holder->userId(), 'mode' => $mode, 'subject_ref' => $subject,
             'at' => null, 'answers' => json_encode(new \stdClass), 'acts' => json_encode(new \stdClass), 'pass' => 1,
+            'variant' => $host->variant($def, $holder),
             'finished_at' => null, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -94,7 +106,7 @@ class FlowRuns
     /**
      * The run as the page reads it.
      *
-     * @return array{id: string, flow: string, version: int, mode: string, subject: string, at: ?string, answers: object, acts: object, pass: int, finished: bool, path: list<string>}
+     * @return array{id: string, flow: string, version: int, mode: string, subject: string, variant: ?string, signed_in: bool, at: ?string, answers: object, acts: object, pass: int, finished: bool, path: list<string>}
      */
     public function state(array $def, object $row, FlowHolder $holder): array
     {
@@ -107,6 +119,9 @@ class FlowRuns
             'version' => (int) $row->flow_version,
             'mode' => (string) $row->mode,
             'subject' => (string) $row->subject_ref,
+            // Lane GF7: the page draws the path with the same facts as the server.
+            'variant' => $facts['variant'],
+            'signed_in' => $holder->isPerson(),
             'at' => FlowPath::resumeAt($def, $row->at, $answers, $facts),
             'answers' => (object) $answers,
             'acts' => (object) self::currentActs($row),
@@ -116,20 +131,37 @@ class FlowRuns
         ];
     }
 
-    /** Keeps the answer of a choice, input or own step that is on the run's path now. */
+    /**
+     * Keeps the answer of a choice, input or own step that is on the run's path now, or of one of
+     * the flow's `extra_answers` (an answer kept outside the steps: the sound buttons of the first
+     * start). The host of the flow makes the answer of a server step real first and says what to keep.
+     */
     public function answer(array $def, object $row, FlowHolder $holder, string $stepId, mixed $answer): object
     {
-        $step = $this->shownStep($def, $row, $holder, $stepId);
-        $clean = $this->clean($step, $answer);
-        $answers = self::decode($row->answers);
+        $extra = in_array($stepId, (array) ($def['extra_answers'] ?? []), true) && FlowPath::step($def, $stepId) === null;
+        $step = $extra ? ['id' => $stepId, 'kind' => 'own', 'server' => true] : $this->shownStep($def, $row, $holder, $stepId);
+        $host = FlowHosts::of($def);
+        if (($step['kind'] ?? null) === 'own' && ! empty($step['server']) && $host->serves($def, $stepId)) {
+            $clean = $host->stepAnswer($def, $row, $holder, $stepId, $this->clean($step, $answer)) ?? [];
+            $clean = $this->clean($step, $clean);
+        } else {
+            $clean = $this->clean($step, $answer);
+        }
+        // The host may have moved the run on (a step that hands it over): the answers are read again.
+        $answers = self::decode($this->fresh($row)->answers);
         $answers[$stepId] = $clean;
         $this->write($row->id, ['answers' => self::encode($answers), 'flow_version' => (int) ($def['version'] ?? 1)]);
+        $kept = $this->fresh($row);
+        $host->kept($def, $kept, $holder, $stepId, $clean);
 
-        return $this->fresh($row);
+        return $kept;
     }
 
-    /** Goes on from the step on screen. The last step finishes the run. */
-    public function next(array $def, object $row, FlowHolder $holder, string $from): object
+    /**
+     * Goes on from the step on screen. The last step finishes the run. $skip: "Skip for now" on an
+     * optional step. A skip does not wait for the step's `valid` rule; it never passes an act.
+     */
+    public function next(array $def, object $row, FlowHolder $holder, string $from, bool $skip = false): object
     {
         $step = $this->shownStep($def, $row, $holder, $from);
         $answers = self::decode($row->answers);
@@ -141,7 +173,7 @@ class FlowRuns
         if (in_array($kind, ['choice', 'input', 'check'], true) && empty($step['optional']) && ! array_key_exists($from, $answers)) {
             throw new FlowRefusal('Choose or fill in first.', 422);
         }
-        if (! FlowPath::canGoOn($def, $from, $answers, $facts)) {
+        if (! ($skip && ! empty($step['optional'])) && ! FlowPath::canGoOn($def, $from, $answers, $facts)) {
             throw new FlowRefusal('Choose or fill in first.', 422);
         }
         $next = FlowPath::next($def, $from, $answers, $facts);
@@ -185,9 +217,15 @@ class FlowRuns
      * choice. The pass goes up: the acts of the earlier pass stay as history and the act steps of
      * the new pass may file again.
      */
-    public function restart(object $row): object
+    public function restart(object $row, ?array $def = null, ?FlowHolder $holder = null): object
     {
-        $this->write($row->id, ['at' => null, 'finished_at' => null, 'pass' => (int) $row->pass + 1]);
+        $values = ['at' => null, 'finished_at' => null, 'pass' => (int) $row->pass + 1];
+        // Lane GF7: a finished run that starts again follows the variant its holder has now. A run
+        // that is started again in the middle keeps the list it is on.
+        if ($def !== null && $holder !== null && $row->finished_at !== null) {
+            $values['variant'] = FlowHosts::of($def)->variant($def, $holder);
+        }
+        $this->write($row->id, $values);
 
         return $this->fresh($row);
     }

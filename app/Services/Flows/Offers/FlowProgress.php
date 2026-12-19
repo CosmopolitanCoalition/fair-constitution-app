@@ -34,7 +34,9 @@ final class FlowProgress
      */
     public function of(?User $user): array
     {
-        $defs = array_filter($this->flows->all(), fn ($d) => ($d['runs'] ?? FlowRuns::TABLE) === FlowRuns::TABLE
+        // A flow with "listed": false (the first start) has no card, so it is in no path either.
+        $defs = array_filter($this->flows->all(), fn ($d) => ($d['listed'] ?? true) !== false
+            && ($d['runs'] ?? FlowRuns::TABLE) === FlowRuns::TABLE
             && in_array('person', (array) ($d['holders'] ?? []), true));
         $uid = $user !== null ? (string) $user->getKey() : null;
         $practice = $uid !== null ? $this->completions($uid) : [];

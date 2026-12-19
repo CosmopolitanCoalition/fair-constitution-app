@@ -17,6 +17,13 @@
  * answers at once from what came. A changed answer, act or pass makes the next read ask again.
  * `state.inflight[id]` is true while the read of step `id` is under way: Next waits on it.
  *
+ * Lane GF7: the facts come from the run (`variant`, `signed_in`), so a flow with variants draws the
+ * path its run follows. `keep(id, values)` keeps the answer of a step, or of an extra answer of the
+ * flow, and answers what the server kept; it rejects when the server refuses, and it is never
+ * dropped: it waits its turn behind a move, and a move waits behind it. `next({ decided })`: a
+ * screen with its own buttons has decided to go on; the server still checks. `signIn()`: a person
+ * signed in on this page (the first start made the owner).
+ *
  * Lane F29-W1: `adopt(run)` takes a run moved elsewhere (flows/follow.js asks for it); `state.moves`
  * counts the answers of the server the page took.
  */
@@ -32,7 +39,7 @@ function stampOf(run) {
 
 export function createNavigator({ definition, run, api, state = {} }) {
     const steps = definition.steps;
-    Object.assign(state, { run, at: run.at, error: '', busy: false, draft: null, lastAct: null, words: null, readFailed: false, finished: Boolean(run.finished), nextUrl: null, completion: null, inflight: {}, stamp: stampOf(run), moves: 0 });
+    Object.assign(state, { run, at: run.at, error: '', busy: false, draft: null, lastAct: null, words: null, readFailed: false, finished: Boolean(run.finished), nextUrl: null, completion: null, inflight: {}, stamp: stampOf(run), moves: 0, signedIn: false });
     const reads = new Map();
 
     /*
@@ -43,8 +50,8 @@ export function createNavigator({ definition, run, api, state = {} }) {
      */
     const facts = () => ({
         mode: state.run.mode,
-        variant: null,
-        signed_in: true,
+        variant: state.run.variant ?? null,
+        signed_in: state.signedIn || state.run.signed_in !== false,
         subject: { named: state.run.mode === 'practice' || SUBJECT.test(String(state.run.subject || '')) },
     });
     const answers = () => state.run.answers || {};
@@ -79,12 +86,20 @@ export function createNavigator({ definition, run, api, state = {} }) {
         state.readFailed = Boolean(failed);
     }
 
+    /* One request to the run at a time, in the order they were made: a move and a kept answer never race. */
+    let tail = Promise.resolve();
+    function inTurn(fn) {
+        const p = tail.then(fn);
+        tail = p.catch(() => {});
+        return p;
+    }
+
     async function call(fn) {
         if (state.busy) return null;
         state.busy = true;
         state.error = '';
         try {
-            return await fn();
+            return await inTurn(fn);
         } catch (e) {
             state.error = e?.message || 'error';
             return null;
@@ -158,12 +173,40 @@ export function createNavigator({ definition, run, api, state = {} }) {
             const id = state.at;
             return call(async () => take(await api.answer(id, values)));
         },
-        /** Goes on. Answers 'moved', 'finished' or null (refused or busy). */
-        async next() {
+        /**
+         * Lane GF7: keeps the answer of step `id` (or of an extra answer of the flow). Resolves to
+         * what the server kept; rejects when the server refuses (state.error has the words).
+         */
+        keep(id, values) {
+            return inTurn(async () => {
+                state.error = '';
+                try {
+                    const r = take(await api.answer(id, values));
+                    return r.answers?.[id];
+                } catch (e) {
+                    state.error = e?.message || 'error';
+                    throw e;
+                }
+            });
+        },
+        /** Lane GF7: the lists a `server` step shows. Asked anew each time; it waits on nothing. */
+        data(id = state.at) {
+            return api.read(id);
+        },
+        /** Lane GF7: a person signed in on this page. The path reads facts.signed_in. */
+        signIn() {
+            state.signedIn = true;
+        },
+        /**
+         * Goes on. Answers 'moved', 'finished' or null (refused or busy). decided: a screen with
+         * its own buttons said go on (flow.next()); the page's own check is passed over, the
+         * server's is not.
+         */
+        async next({ decided = false } = {}) {
             const s = step();
             // A press while the step still loads or moves does nothing; it is never a refusal.
             if (nav.waiting()) return null;
-            if (!nav.canNext()) {
+            if (!decided && !nav.canNext()) {
                 state.error = 'need_pick';
                 return null;
             }
@@ -185,7 +228,7 @@ export function createNavigator({ definition, run, api, state = {} }) {
             const s = step();
             if (!s?.optional) return null;
             state.draft = null;
-            const r = await call(async () => take(await api.next(s.id)));
+            const r = await call(async () => take(await api.next(s.id, true)));
             return r ? (state.finished ? 'finished' : 'moved') : null;
         },
         async back() {
