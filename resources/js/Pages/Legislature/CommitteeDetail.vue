@@ -38,6 +38,9 @@ const props = defineProps({
     committee: { type: Object, required: true },
     meeting: { type: Object, default: null },
     meetingContext: { type: Object, default: () => ({}) },
+    /* A committee vote is cast only while a meeting of the committee is open (the server holds the rule). */
+    meetingOpen: { type: Boolean, default: false },
+    alternateOnly: { type: Boolean, default: false },
     bills: { type: Array, default: () => [] },
     billPages: { type: Object, default: () => ({}) },
     reports: { type: Array, default: () => [] },
@@ -125,6 +128,14 @@ function submitOpen() {
     openForm
         .transform(() => ({ form_id: 'F-CHR-005' }))
         .post(`/meetings/${props.meeting.id}/open`, { preserveScroll: true });
+}
+
+/* F-CHR-005 with no called meeting: the chair opens a meeting now, also only for a vote. */
+const openNowForm = useForm({});
+function submitOpenNow() {
+    openNowForm
+        .transform(() => ({ form_id: 'F-CHR-005', chair_unavailable: props.alternateOnly }))
+        .post(props.urls.openNow, { preserveScroll: true });
 }
 
 const adjournForm = useForm({ minutes_title: '', minutes_body: '' });
@@ -246,7 +257,8 @@ function submitReport() {
         </FrameCard>
 
         <!-- ================================== meeting =================== -->
-        <FrameCard :title="t('c_legislature_pages.committee_detail.meeting_title', 'Meeting')">
+        <FrameCard id="committee-meeting" :title="t('c_legislature_pages.committee_detail.meeting_title', 'Meeting')">
+            <p class="civ-note">{{ t('c_civic_leg.cd_meeting_rule') }}</p>
             <template v-if="meeting">
                 <CivicSteps :steps="meetingSteps" :current="meeting.status === 'adjourned' ? null : meeting.status" :finished="meeting.status === 'adjourned'" :label="t('c_civic_leg.cd_mt_steps')" />
                 <p class="civ-note frame-card-foot">
@@ -327,12 +339,19 @@ function submitReport() {
                             <VoteTally
                                 v-bind="bill.vote.tally"
                                 stage="committee"
-                                :can-cast="can.vote && bill.vote.open && !bill.vote.my_cast"
+                                :can-cast="can.vote && meetingOpen && bill.vote.open && !bill.vote.my_cast"
                                 :casting="castingBill === bill.id"
                                 @cast="castBillVote(bill, $event)"
                             />
                             <span v-if="bill.vote.my_cast && bill.vote.open"><CivicChip tone="ok" icon="check">{{ t('c_civic_leg.cm_cast_recorded') }}</CivicChip></span>
                             <span v-else-if="bill.vote.open && !can.vote" class="civ-note">{{ t('c_civic_leg.cd_who_votes') }}</span>
+                            <span v-if="bill.vote.open && !meetingOpen" class="civ-note" role="status">
+                                {{ t('c_civic_leg.cd_vote_needs_meeting') }}
+                                <a v-if="!can.openNow" class="cd-link" href="#committee-meeting">{{ t('c_civic_leg.cd_vote_meeting_link') }}</a>
+                            </span>
+                            <span v-if="bill.vote.open && !meetingOpen && can.openNow">
+                                <Btn variant="primary" size="sm" :disabled="openNowForm.processing" @click="submitOpenNow">{{ t('c_civic_leg.cd_open_for_vote') }}</Btn>
+                            </span>
                             <details v-if="bill.vote.casts.length">
                                 <summary class="cd-summary">{{ t('c_legislature_pages.committee_detail.published_casts', { count: bill.vote.casts.length }) }}</summary>
                                 <div class="civ-scroll"><VoteCastList :casts="bill.vote.casts" :group-by-kind="bicameral" /></div>

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Engine\ConstitutionalEngine;
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Http\Controllers\Legislature\SettingsController;
 use App\Jobs\Clocks\CloseDueChamberVotesJob;
@@ -15,6 +16,7 @@ use App\Services\BillService;
 use App\Services\ChamberVoteService;
 use App\Services\ClockService;
 use App\Services\ConstitutionalValidator;
+use App\Services\RoleService;
 use App\Services\SessionService;
 use Database\Seeders\ClockRegistrySeeder;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +39,7 @@ class ChamberVoteRulingsTest extends TestCase
     {
         parent::setUp();
         $this->bootCivic(['legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions',
-            'chamber_votes', 'chamber_vote_tallies', 'vote_casts']);
+            'chamber_votes', 'chamber_vote_tallies', 'vote_casts', 'committee_meetings', 'committee_reports']);
     }
 
     protected function tearDown(): void
@@ -217,6 +219,105 @@ class ChamberVoteRulingsTest extends TestCase
         $this->assertNull(DB::table('chamber_votes')->where('id', $closed->id)->value('closes_at'), 'a closed vote is left as it is');
         // The vote is now past its time: the clock closes it at the next sweep.
         $this->assertSame(1, CloseDueChamberVotesJob::sweep(app(ChamberVoteService::class), 100, 50)['closed']);
+    }
+
+    // ── committee-vote-needs-meeting ────────────────────────────────────────────────────────────
+
+    public function test_a_committee_vote_is_cast_only_while_a_meeting_of_the_committee_is_open(): void
+    {
+        [$floor, $members] = $this->chamber(present: []);
+        [$committee, $vote] = $this->committee($floor, $members, ['ann', 'bo', 'cy']);
+        $votes = app(ChamberVoteService::class);
+        $engine = app(ConstitutionalEngine::class);
+
+        // No meeting is open: the vote is refused with the reason, by the form and by the bulk path.
+        try {
+            $engine->file('F-LEG-005', $this->userOf($members['bo']), ['vote_id' => (string) $vote->id, 'value' => 'yes']);
+            $this->fail('A committee vote was cast with no meeting open.');
+        } catch (ConstitutionalViolation $e) {
+            $this->assertStringContainsString('No meeting of this committee is open', $e->getMessage());
+            $this->assertStringContainsString('The chair opens a meeting', $e->getMessage());
+        }
+        try {
+            $votes->castManyYes($vote, [$members['bo']], 'F-LEG-005');
+            $this->fail('The bulk path cast a committee vote with no meeting open.');
+        } catch (ConstitutionalViolation) {
+            $this->addToAssertionCount(1);
+        }
+        $this->assertSame(0, DB::table('vote_casts')->where('vote_id', $vote->id)->count());
+
+        // A member who is not the chair cannot open a meeting.
+        try {
+            $engine->file('F-CHR-005', $this->userOf($members['bo']), ['committee_id' => $committee]);
+            $this->fail('A member who is not the chair opened a meeting.');
+        } catch (\Throwable) {
+            $this->assertFalse(ChamberVoteService::committeeMeetingOpen($committee));
+        }
+
+        // The chair opens a meeting only for the vote: one act, no call before it.
+        $opened = $engine->file('F-CHR-005', $this->userOf($members['ann']), ['committee_id' => $committee]);
+        $this->assertTrue(ChamberVoteService::committeeMeetingOpen($committee));
+        $this->assertSame(1, DB::table('committee_meetings')->where('committee_id', $committee)->where('status', 'open')->count());
+        // The same act again opens no second meeting.
+        $engine->file('F-CHR-005', $this->userOf($members['ann']), ['committee_id' => $committee]);
+        $this->assertSame(1, DB::table('committee_meetings')->where('committee_id', $committee)->count());
+
+        foreach (['ann', 'bo', 'cy'] as $name) {
+            $engine->file('F-LEG-005', $this->userOf($members[$name]), ['vote_id' => (string) $vote->id, 'value' => 'yes']);
+        }
+        $this->assertSame(ChamberVote::OUTCOME_ADOPTED, $vote->fresh()->outcome);
+
+        // A committee vote has no closing time of its own: the meeting rule holds it.
+        $this->assertNull($vote->fresh()->closes_at);
+    }
+
+    public function test_a_meeting_that_was_called_opens_for_the_vote_and_a_closed_meeting_does_not_count(): void
+    {
+        [$floor, $members] = $this->chamber(present: []);
+        [$committee, $vote] = $this->committee($floor, $members, ['ann', 'bo', 'cy']);
+        $engine = app(ConstitutionalEngine::class);
+        $chair = $this->userOf($members['ann']);
+
+        $called = $engine->file('F-CHR-001', $chair, ['committee_id' => $committee, 'agenda' => ['The bill']]);
+        $this->assertFalse(ChamberVoteService::committeeMeetingOpen($committee), 'a called meeting is not open');
+        $engine->file('F-CHR-005', $chair, ['committee_id' => $committee]);
+        $this->assertSame('open', DB::table('committee_meetings')->where('committee_id', $committee)->value('status'));
+        $this->assertSame(1, DB::table('committee_meetings')->where('committee_id', $committee)->count(), 'the called meeting opened; no second one was made');
+
+        $engine->file('F-LEG-005', $this->userOf($members['bo']), ['vote_id' => (string) $vote->id, 'value' => 'yes']);
+        $meeting = (string) DB::table('committee_meetings')->where('committee_id', $committee)->value('id');
+        $engine->file('F-CHR-006', $chair, ['meeting_id' => $meeting, 'minutes_body' => 'One vote was cast.']);
+
+        $this->expectException(ConstitutionalViolation::class);
+        $engine->file('F-LEG-005', $this->userOf($members['cy']), ['vote_id' => (string) $vote->id, 'value' => 'yes']);
+    }
+
+    /**
+     * A seated committee of the chamber with one bill before it and its committee vote open.
+     *
+     * @param  list<string>  $seats  the members who sit on it; the first chairs it
+     * @return array{string, ChamberVote}
+     */
+    protected function committee(ChamberVote $floor, array $members, array $seats): array
+    {
+        $now = now();
+        $committee = (string) Str::uuid();
+        DB::table('committees')->insert(['id' => $committee, 'legislature_id' => $floor->legislature_id, 'name' => 'Parks', 'purpose' => 'Parks.',
+            'seats' => count($seats), 'chair_member_id' => $members[$seats[0]]->id, 'status' => 'seated', 'created_at' => $now, 'updated_at' => $now]);
+        foreach ($seats as $name) {
+            DB::table('committee_seats')->insert(['id' => (string) Str::uuid(), 'committee_id' => $committee, 'member_id' => $members[$name]->id,
+                'status' => 'seated', 'seated_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+        }
+        $bill = (string) Str::uuid();
+        DB::table('bills')->insert(['id' => $bill, 'legislature_id' => $floor->legislature_id, 'jurisdiction_id' => $floor->jurisdiction_id,
+            'sponsor_member_id' => $members[$seats[0]]->id, 'title' => 'Park Benches Act', 'act_type' => 'ordinary',
+            'scale' => json_encode([(string) $floor->jurisdiction_id]), 'status' => 'in_committee', 'committee_id' => $committee]);
+        DB::table('bill_versions')->insert(['id' => (string) Str::uuid(), 'bill_id' => $bill, 'version_no' => 1, 'law_text' => 'Benches.',
+            'change_kind' => 'introduction']);
+        $vote = app(BillService::class)->openCommitteeVote(Bill::query()->findOrFail($bill), $committee, $members[$seats[0]]);
+        app(RoleService::class)->flush();
+
+        return [$committee, $vote];
     }
 
     /**

@@ -2823,6 +2823,8 @@ Route::middleware('auth')->group(function () {
         ->where('type', 'legislature|judiciary')->whereUuid('institution')->middleware('throttle:30,1,mnr-rooms-save')->name('rooms.institution.store'); // F-SPK-010
     Route::post('/committees/{committee}/meetings', [\App\Http\Controllers\Legislature\CommitteeController::class, 'storeMeeting'])
         ->whereUuid('committee')->name('committees.meetings');                // F-CHR-001
+    Route::post('/committees/{committee}/meetings/open-now', [\App\Http\Controllers\Legislature\CommitteeController::class, 'openMeetingNow'])
+        ->whereUuid('committee')->name('committees.meetings.open-now');       // F-CHR-005 (a meeting opened now, also only for a vote)
     Route::post('/meetings/{meeting}/agenda', [\App\Http\Controllers\Legislature\CommitteeController::class, 'meetingAgenda'])
         ->whereUuid('meeting')->name('meetings.agenda');                      // F-CHR-002
     Route::post('/meetings/{meeting}/open', [\App\Http\Controllers\Legislature\CommitteeController::class, 'openMeeting'])
