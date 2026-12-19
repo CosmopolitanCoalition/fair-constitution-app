@@ -962,6 +962,21 @@ class Auditor:
                 end = self.statement_end(mask, start, bc)
                 entries[am.group(1)] = (f, fn, start, end)
                 found = True
+            # rows pushed one by one: $rows[] = [...]
+            pushes = list(re.finditer(r'\$' + re.escape(m.group(1)) + r'\[\s*\]\s*=(?![=>])\s*', mask[bo:bc]))
+            for am in pushes:
+                start = bo + am.end()
+                end = self.statement_end(mask, start, bc)
+                sub = self.array_entries(f, fn, start, end, depth + 1)
+                if sub is None or not sub[0]:
+                    closed = False
+                    continue
+                found = True
+                entries.update(sub[0])
+                closed = closed and sub[1]
+            if not entries or re.search(r'\$' + re.escape(m.group(1)) + r'\s*(?:\+=|=\s*array_|=\s*\$)', mask[bo:bc]) \
+                    or re.search(r'&\s*\$' + re.escape(m.group(1)) + r'\b|foreach\s*\([^)]*\bas\b[^)]*\$' + re.escape(m.group(1)) + r'\b', mask[fn['sig'][0]:bc]):
+                closed = False
             if any(n == m.group(1) for _, n in fn['params']):
                 closed = False
             return (entries, closed) if found else ({}, False)
@@ -1138,10 +1153,12 @@ class Auditor:
 
         # D: inserts that leave out a required column
         D = []
+        d_checked = 0
         for w in self.writes:
             t = w['table']
             if t is None or not w['insert'] or not w['closed'] or w['method'] in ('upsert',):
                 continue
+            d_checked += 1
             required = set(self.rules[t]['required'])
             auto = {'id', 'created_at', 'updated_at', 'seq'}
             for mf in self.table_models.get(t, []):
@@ -1182,7 +1199,8 @@ class Auditor:
                 'required_columns': sum(len(r['required']) for r in self.rules.values()),
                 'models': len(self.models), 'writes_read': len(self.writes),
                 'writes_with_a_table': sum(1 for w in self.writes if w['table']),
-                'tables_with_a_write': len(covered),
+                'tables_with_a_write': len(covered), 'inserts_checked_for_required_columns': d_checked,
+                'inserts_checked_against_partial_uniques': len(C),
                 'tables_with_a_closed_list_and_a_write': len([t for t in covered if self.rules[t]['closed_lists']]),
             },
             'A_refused_values': A, 'A_constants': consts_bad, 'A_unattributed': unattributed,
@@ -1226,6 +1244,7 @@ def main(argv):
         return 1 if ('--strict' in argv and open_a) else 0
     c = result['counts']
     print('Rules read: %(tables)d tables, %(checks)d CHECK (%(closed_lists)d closed value lists), %(partial_uniques)d partial unique indexes, %(required_columns)d NOT NULL columns without a default.' % c)
+    print('Inserts checked for a left-out NOT NULL column: %(inserts_checked_for_required_columns)d.' % c)
     print('Code read: %(models)d models, %(writes_read)d writes (%(writes_with_a_table)d with a known table), %(tables_with_a_write)d tables written, %(tables_with_a_closed_list_and_a_write)d of them with a closed value list.' % c)
 
     def show(title, rows, fmt, kinds_open_only=False):

@@ -1,0 +1,109 @@
+{
+ "about": "The verdict of a person for each finding of scripts/audit/schema_audit.py that was read. Key: the `key` of the finding in --json (kind | rule or value | file). A class A finding without a verdict makes --strict fail.",
+ "read_on": "2026-12-19",
+ "confirmed_defects": [
+  {
+   "id": "R1-1",
+   "rule": "matrix_rooms_entity_type_check",
+   "what": "A court case live room (entity_type 'case', MatrixRoom::ENTITY_CASE, written by MatrixRoomCreationService for InstitutionRoomController / ProvisionMatrixRoomJob) was refused by the CHECK.",
+   "fix": "database/migrations/2027_01_14_140000_matrix_rooms_take_court_case_rooms.php adds 'case' to the list."
+  },
+  {
+   "id": "R1-2",
+   "rule": "org_memberships_end_reason_check",
+   "what": "AccountClose ended each membership with the reason text 'The account closed.'; the CHECK allows resigned, removed, transferred, dissolved. Closing an account left the memberships open on a real box.",
+   "fix": "AccountClose passes OrgMembership::END_REASON_RESIGNED; OrgMembershipService::end refuses a reason outside OrgMembership::END_REASONS."
+  },
+  {
+   "id": "R1-3",
+   "rule": "jurisdiction_maps_one_active_per_root",
+   "what": "The second adopted border settlement under one parent, and the second union change of one union, wrote a second active map of the root.",
+   "fix": "JurisdictionMap::openNextVersion archives the version in force, then writes the next one; BorderSettlementService and UnionService call it."
+  },
+  {
+   "id": "R1-4",
+   "rule": "mesh_operator_local_links_account_unique",
+   "what": "A linked operator account that proved a second device wrote a second live link row.",
+   "fix": "MeshOperatorService::linkByProof keeps the live link of the same identity and refuses another identity."
+  }
+ ],
+ "questions": [
+  {
+   "id": "board-election-ten-seats",
+   "rule": "election_races_one_at_large_per_kind",
+   "at": "app/Services/Organizations/OrgBoardElectionService.php:159",
+   "plain": "An organization board election with 10 or more seats of one class cannot open on a real box. The code makes one race per 9 seats; the database allows one at-large race of a kind per election. Either all seats go in one race, or the races get a group number."
+  },
+  {
+   "id": "sitting-member-wins-special",
+   "rule": "legislature_members_one_current",
+   "at": "app/Services/CertificationService.php:1164",
+   "plain": "A sitting member who stands in a special election for another seat of the same legislature and wins cannot be seated: the database allows one current seat per person per legislature, and certification does not end the old seat first. Either the old seat ends (a vacancy opens) when the win is certified, or another rule applies. Candidacy has no condition beyond residency, so a refusal at candidacy is not open."
+  },
+  {
+   "id": "two-open-proposals-one-office",
+   "rule": "admin_offices_one_live, departments_one_named_kind",
+   "at": "app/Services/Legislature/ChamberActService.php:486, app/Services/Executive/DepartmentService.php:491",
+   "plain": "Two members can each propose the administrative office (or the same named department) while neither exists. Both votes can pass; the second one then fails when it closes. Either a second proposal is refused while the first is open, or the second vote closes as not applied with a recorded reason."
+  }
+ ],
+ "verdicts": {
+  "AU|kind=organization|app/Services/Invites/OrganizationInvites.php": "Not a defect. The row is an invites row; that table has no CHECK on kind.",
+  "AU|status=done|app/Console/Commands/AutoscalePumpCommand.php": "Not a defect. The row is an autoscale_runs row; that table has no CHECK on status.",
+  "AU|status=failed|app/Console/Commands/AutoscalePumpCommand.php": "Not a defect. The row is an autoscale_runs row; that table has no CHECK on status.",
+  "AU|status=filled|app/Services/ElectionCertificationReconciliationService.php": "Not a defect. The row is a vacancies row and 'filled' is in vacancies_status_check.",
+  "AU|status=halted|app/Console/Commands/AutoscalePumpCommand.php": "Not a defect. The row is an autoscale_runs row; that table has no CHECK on status.",
+  "AU|status=mapping|app/Console/Commands/AutoscalePumpCommand.php": "Not a defect. The row is an autoscale_runs row; that table has no CHECK on status.",
+  "A|organizations.status=governors_nominated|app/Services/Executive/BoardGovernorService.php": "Not a defect. The write is inside `if ($department instanceof Department)`, so the row is a department and 'governors_nominated' is in departments_status_check. The auditor read the union type of the variable as an organization.",
+  "C|admin_offices_one_live|app/Services/Legislature/ChamberActService.php": "OPERATOR QUESTION (nothing changed). The guard runs when the office is proposed, the insert when the vote passes. Two open proposals both pass the guard; the second adoption fails. See questions[2].",
+  "C|approvals_one_active|app/Services/ApprovalService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|authority_claims_one_authority_per_jurisdiction|app/Services/Federation/AuthorityFlipService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|ballot_envelopes_ranked_one_per_voter|app/Domain/Ballots/BallotBox.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|ballot_envelopes_referendum_one_per_voter|app/Domain/Ballots/BallotBox.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|clusters_one_authority_cluster_per_jurisdiction|app/Services/Cluster/ClusterMembershipService.php": "Note. Same as clusters_one_self: no caller of form() in app/ or routes/.",
+  "C|clusters_one_self|app/Services/Cluster/ClusterMembershipService.php": "Note. form() writes is_self = true with no read first; a second call fails. No caller of form() in app/ or routes/.",
+  "C|committee_seats_one_live|app/Services/Legislature/CommitteeAssignmentService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|departments_one_named_kind|app/Services/Executive/DepartmentService.php": "Line 491 (adoption): OPERATOR QUESTION, same shape as admin_offices_one_live, see questions[2]. Lines 170 and 459: not a defect (guard in the same call; the caller plans only kinds not held).",
+  "C|election_board_members_one_seat|app/Services/ActivationService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|election_board_members_one_seat|app/Services/Legislature/ChamberActService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|election_board_members_one_seat|app/Support/AutoscaleEnumeration.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|election_board_members_system_uq|app/Services/ActivationService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|election_board_members_system_uq|app/Services/Legislature/ChamberActService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|election_board_members_system_uq|app/Support/AutoscaleEnumeration.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|election_boards_one_active|app/Services/ActivationService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|election_boards_one_active|app/Support/AutoscaleEnumeration.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|election_certifications_one_current|app/Domain/Forms/Handlers/ElectionResultsCertification.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|election_races_one_at_large_per_kind|app/Domain/Forms/Handlers/ElectionSchedulingOrder.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|election_races_one_at_large_per_kind|app/Services/ElectionLifecycleService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|election_races_one_at_large_per_kind|app/Services/Organizations/OrgBoardElectionService.php": "OPERATOR QUESTION (nothing changed). A board election with 10 or more seats of one class makes two at-large races of the same kind in one election; the index allows one. See questions[0].",
+  "C|election_races_type_b_unit_unique|app/Domain/Forms/Handlers/ElectionSchedulingOrder.php": "Note. Only an F-ELB-001 payload with two explicit at-large type_b races reaches the index; no caller in app/ or resources/js sends explicit races.",
+  "C|election_races_type_b_unit_unique|app/Services/ElectionLifecycleService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|elections_bootstrap_general_uq|app/Domain/Forms/Handlers/ElectionSchedulingOrder.php": "Note. Reached only by `jurisdiction:activate --replan` while the bootstrap election is past approval and the chamber has no member: ActivationService adopts an election in scheduled or approval_open only, the index covers every status but certified, final, cancelled. An operator command at an unusual time; not changed.",
+  "C|ldj_district_jurisdiction_unique|app/Http/Controllers/LegislatureController.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|ldj_district_jurisdiction_unique|app/Services/InitialDistrictMapService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|ldj_district_subdivision_unique|app/Domain/Forms/Handlers/ManualDistrictDraw.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|ldj_district_subdivision_unique|app/Http/Controllers/LegislatureController.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|legislature_members_one_current|app/Services/CertificationService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|legislature_members_one_current|app/Services/ElectionCertificationReconciliationService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|legislature_type_b_groupings_active_unique|app/Services/Legislature/TypeBDistrictMapper.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|matrix_rooms_room_id_unique|app/Services/Matrix/MatrixRoomCreationService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|mesh_operator_local_links_account_unique|app/Services/Identity/MeshOperatorService.php": "FIXED in this lane (linkByProof). Defect: a linked operator account that proved a second device wrote a second live link row. linkByProof now keeps the live link of the same identity and refuses another identity. mintIdentity (line 62) has no caller in app/ or routes/.",
+  "C|org_memberships_one_open_per_class|app/Services/Organizations/CoalitionSeedService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|org_memberships_one_open_per_class|app/Services/Organizations/OrgMembershipService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|org_memberships_one_open_per_class|app/Services/Organizations/OrgOwnershipService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|org_staff_grants_active_unique|app/Services/Organizations/OrgDelegationService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|org_workers_one_open_per_employer|app/Services/Organizations/OrgMembershipService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|panel_judges_one_presiding|app/Services/Judiciary/PanelService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|petition_signatures_one_live|app/Services/PetitionService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|read_write_requests_open_unique|app/Services/Federation/ReadWriteRequestService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|remedy_recommendations_challenge_law_unique|app/Services/Judiciary/MultiLawFindings.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|remedy_recommendations_challenge_unique|app/Services/Judiciary/ConstitutionalChallengeService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|remedy_recommendations_challenge_unique|app/Services/Judiciary/MultiLawFindings.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|residency_claims_one_pending_per_user|app/Services/ResidencyService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|social_spaces_jur_type_unique|app/Services/Social/PrivateRoomService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|sync_cursors_one_open_cold_per_peer|app/Services/Federation/ColdSyncService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|vote_casts_one_board_seat_cast|app/Services/ChamberVoteService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|vote_casts_one_member_cast|app/Services/ChamberVoteService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule.",
+  "C|vote_casts_one_tiebreak|app/Services/ChamberVoteService.php": "Read by hand: not a defect. The code reads the live row first and returns or refuses, or closes the old row first, or the key is new by construction, or the row is outside the WHERE rule."
+ }
+}

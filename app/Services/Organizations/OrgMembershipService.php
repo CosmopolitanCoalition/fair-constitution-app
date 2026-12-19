@@ -132,6 +132,11 @@ class OrgMembershipService
             );
         }
 
+        // The database holds a closed list of reasons. A free text here fails on a real box.
+        if (! in_array($reason, OrgMembership::END_REASONS, true)) {
+            throw new \InvalidArgumentException('A membership ends for one of: '.implode(', ', OrgMembership::END_REASONS).'.');
+        }
+
         $membership->forceFill([
             'status'     => OrgMembership::STATUS_ENDED,
             'ended_at'   => now(),

@@ -194,8 +194,7 @@ class AuthorityHandovers
     /** The legislature that decides for the place, or null when none is seated and the operator board decides. */
     public function seatedLegislature(string $jurisdictionId): ?Legislature
     {
-        return Legislature::query()->where('jurisdiction_id', $jurisdictionId)
-            ->where('status', Legislature::STATUS_ACTIVE)->whereNull('deleted_at')->first();
+        return Legislature::ofPlace($jurisdictionId, seatedOnly: true);
     }
 
     /** Records the chamber vote that now decides the request. */

@@ -39,6 +39,32 @@ class Legislature extends Model
     public const STATUS_ACTIVE    = 'active';
     public const STATUS_DISSOLVED = 'dissolved';
 
+    /** The statuses in which a legislature serves its place. A dissolved one does not. */
+    public const SERVING_STATUSES = [self::STATUS_ACTIVE, self::STATUS_FORMING];
+
+    /**
+     * THE legislature of a place: the one owner of this read.
+     *
+     * A place holds one live row (unique index legislatures_live_jurisdiction_uq, jurisdiction_id
+     * WHERE deleted_at IS NULL). The row serves while its status is forming or active. A deleted
+     * row and a dissolved row are not the legislature of the place. With $seatedOnly the row must
+     * be active (a chamber that can decide). The order is fixed (active first, then by id),
+     * so a store without the unique index gives the same answer.
+     */
+    public static function ofPlace(?string $jurisdictionId, bool $seatedOnly = false): ?self
+    {
+        if ($jurisdictionId === null || $jurisdictionId === '') {
+            return null;
+        }
+
+        return static::query()
+            ->where('jurisdiction_id', $jurisdictionId)
+            ->whereIn('status', $seatedOnly ? [self::STATUS_ACTIVE] : self::SERVING_STATUSES)
+            ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [self::STATUS_ACTIVE])
+            ->orderByDesc('id')
+            ->first();
+    }
+
     protected $fillable = [
         'id',
         'jurisdiction_id',

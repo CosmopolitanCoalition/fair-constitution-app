@@ -33,6 +33,11 @@ use Illuminate\Support\Facades\Schema;
  * statement built from PHP values, and a unique index a migration makes through the schema
  * builder. `flows:prove-practice` runs the sample worlds on the live PostgreSQL of a box for
  * those. What was left out of a table is listed in $leftOut.
+ *
+ * Lane R1: the same reading gives the rules as data, with no table made: closedLists() (a CHECK
+ * that is a list of allowed values on one column) and partialUniques() (a unique index with a
+ * WHERE rule). tests/Feature/Schema/SchemaRulesTest.php compares them with the constants of the
+ * models and with scripts/audit/schema_rules.json (the reading of scripts/audit/schema_rules.py).
  */
 trait BaselineTables
 {
@@ -136,14 +141,111 @@ trait BaselineTables
         Schema::enableForeignKeyConstraints();
     }
 
-    private function makeBaselineTable(string $name, array $fkTables): void
+    /** @var array<string, array> the reading of a baseline table, kept for the run */
+    private static array $read = [];
+
+    /** The names of the tables the baseline holds. @return list<string> */
+    public static function baselineTableNames(): array
     {
+        preg_match_all('/^CREATE TABLE public\.([a-z_0-9]+) \(/m', self::baseline(), $m);
+
+        return $m[1];
+    }
+
+    /**
+     * The CHECK rules of a baseline table that are a closed list of values on one column, as a box
+     * holds them today (the baseline, then the later migrations): rule name => [column, values, nullable].
+     *
+     * @return array<string, array{column: string, values: list<string>, nullable: bool}>
+     */
+    public static function closedLists(string $name): array
+    {
+        $read = self::readTable($name);
+        $out = [];
+        foreach ($read['checks'] as $rule => $expr) {
+            $list = self::closedList($expr, $read['columns']);
+            if ($list !== null) {
+                $out[$rule] = $list;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * The unique indexes of a baseline table that have a WHERE rule, as a box holds them today:
+     * index name => [columns, where].
+     *
+     * @return array<string, array{columns: string, where: string}>
+     */
+    public static function partialUniques(string $name): array
+    {
+        $out = [];
+        foreach (self::readTable($name)['uniques'] as $index => [$list, $where]) {
+            if ($where !== null) {
+                $out[$index] = ['columns' => $list, 'where' => $where];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * A CHECK as a closed list on one column, or null: `col IN (...)`, `col = ANY (ARRAY[...])`,
+     * `col = 'x'`, each with or without `col IS NULL OR`.
+     *
+     * @param  list<string>  $columns
+     * @return array{column: string, values: list<string>, nullable: bool}|null
+     */
+    public static function closedList(string $expr, array $columns): ?array
+    {
+        $lite = self::lite($expr, $columns);
+        if ($lite === null) {
+            return null;
+        }
+        $lists = [];
+        $e = (string) preg_replace_callback('/\s+IN\s*\(((?:\'(?:[^\']|\'\')*\'|[^()\'])*)\)/', function (array $m) use (&$lists) {
+            $lists[] = $m[1];
+
+            return ' IN #'.(count($lists) - 1).'#';
+        }, $lite);
+        $e = trim((string) preg_replace('/\s+/', ' ', str_replace(['(', ')', '"'], [' ', ' ', ''], $e)));
+        $values = null;
+        $column = null;
+        $nullable = false;
+        if (preg_match('/^(?:(\w+) IS NULL OR )?(\w+) IN #(\d+)#(?: OR (\w+) IS NULL)?$/', $e, $m)
+            && in_array($m[1], ['', $m[2]], true) && in_array($m[4] ?? '', ['', $m[2]], true)) {
+            preg_match_all('/\'((?:[^\']|\'\')*)\'/', $lists[(int) $m[3]], $v);
+            if (count($v[1]) !== count(explode(',', (string) preg_replace('/\'(?:[^\']|\'\')*\'/', 'x', $lists[(int) $m[3]])))) {
+                return null;
+            }
+            [$column, $values, $nullable] = [$m[2], $v[1], $m[1] !== '' || ($m[4] ?? '') !== ''];
+        } elseif (preg_match('/^(?:(\w+) IS NULL OR )?(\w+) = \'((?:[^\']|\'\')*)\'$/', $e, $m) && in_array($m[1], ['', $m[2]], true)) {
+            [$column, $values, $nullable] = [$m[2], [$m[3]], $m[1] !== ''];
+        }
+        if ($column === null || $values === [] || ! in_array($column, $columns, true)) {
+            return null;
+        }
+
+        return ['column' => $column, 'values' => array_map(fn (string $x) => str_replace("''", "'", $x), $values), 'nullable' => $nullable];
+    }
+
+    /**
+     * Reads one baseline table with no database: its sqlite column definitions, its column names,
+     * and its checks and unique rules after the later migrations.
+     *
+     * @return array{cols: list<string>, columns: list<string>, checks: array<string, string>, uniques: array<string, array{0: string, 1: ?string}>, leftOut: array<string, string>}
+     */
+    private static function readTable(string $name): array
+    {
+        if (isset(self::$read[$name])) {
+            return self::$read[$name];
+        }
         $sql = self::baseline();
         if (! preg_match('/^CREATE TABLE public\.'.preg_quote($name, '/').' \((.*?)^\);/ms', $sql, $m)) {
             throw new \RuntimeException("The baseline holds no table {$name}.");
         }
-        self::$carried[$name] = ['checks' => [], 'unique' => [], 'triggers' => [], 'foreign' => []];
-        self::$leftOut[$name] = [];
+        $leftOut = [];
         $cols = [];
         $columns = [];
         $checks = [];
@@ -196,7 +298,7 @@ trait BaselineTables
         preg_match_all('/^ALTER TABLE ONLY public\.'.preg_quote($name, '/').'\n\s+ADD CONSTRAINT (\S+) (UNIQUE|PRIMARY KEY) \(([^)]*)\)([^;]*);/m', $sql, $us, PREG_SET_ORDER);
         foreach ($us as $u) {
             if (str_contains($u[4], 'DEFERRABLE')) {
-                self::$leftOut[$name][$u[1]] = 'a deferred constraint';
+                $leftOut[$u[1]] = 'a deferred constraint';
             } else {
                 $uniques[$u[1]] = [$u[3], null];
             }
@@ -205,7 +307,7 @@ trait BaselineTables
         foreach ($ix as $i) {
             [$list, $tail] = self::balanced($i[2]);
             if ($list === null || ($tail !== '' && ! preg_match('/^ WHERE (.*)$/', $tail, $w))) {
-                self::$leftOut[$name][$i[1]] = 'the index needs PostgreSQL';
+                $leftOut[$i[1]] = 'the index needs PostgreSQL';
             } else {
                 $uniques[$i[1]] = [$list, $tail !== '' ? $w[1] : null];
             }
@@ -226,19 +328,28 @@ trait BaselineTables
             } elseif ($op[0] === 'check') {
                 unset($checks[$op[2]]);
                 if ($op[3] === null) {
-                    self::$leftOut[$name][$op[2]] = 'set by a later migration from PHP values';
+                    $leftOut[$op[2]] = 'set by a later migration from PHP values';
                 } else {
                     $checks[$op[2]] = $op[3];
                 }
             } elseif ($op[0] === 'unique') {
                 unset($uniques[$op[2]]);
                 if ($op[3] === null) {
-                    self::$leftOut[$name][$op[2]] = 'made by a later migration from PHP values';
+                    $leftOut[$op[2]] = 'made by a later migration from PHP values';
                 } else {
                     $uniques[$op[2]] = [$op[3], $op[4]];
                 }
             }
         }
+        return self::$read[$name] = ['cols' => $cols, 'columns' => $columns, 'checks' => $checks, 'uniques' => $uniques, 'leftOut' => $leftOut];
+    }
+
+    private function makeBaselineTable(string $name, array $fkTables): void
+    {
+        $sql = self::baseline();
+        ['cols' => $cols, 'columns' => $columns, 'checks' => $checks, 'uniques' => $uniques, 'leftOut' => $leftOut] = self::readTable($name);
+        self::$carried[$name] = ['checks' => [], 'unique' => [], 'triggers' => [], 'foreign' => []];
+        self::$leftOut[$name] = $leftOut;
         foreach ($checks as $rule => $expr) {
             $lite = self::lite($expr, $columns);
             if ($lite === null) {

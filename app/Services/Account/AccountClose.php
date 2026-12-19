@@ -280,7 +280,8 @@ class AccountClose
         if (Schema::hasTable('org_memberships')) {
             foreach (OrgMembership::query()->where('user_id', $userId)->where('status', OrgMembership::STATUS_ACTIVE)->get() as $m) {
                 $try('membership '.$m->id, function () use ($m, &$out) {
-                    app(OrgMembershipService::class)->end($m, 'The account closed.');
+                    // The person leaves: the closed list of reasons names this one "resigned".
+                    app(OrgMembershipService::class)->end($m, OrgMembership::END_REASON_RESIGNED);
                     $out['memberships']++;
                 });
             }

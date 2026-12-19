@@ -600,9 +600,7 @@ class BoardGovernorService
 
     private function legislatureOf(string $jurisdictionId): Legislature
     {
-        $legislature = Legislature::query()
-            ->where('jurisdiction_id', $jurisdictionId)
-            ->first();
+        $legislature = Legislature::ofPlace($jurisdictionId);
 
         if ($legislature === null) {
             throw new ConstitutionalViolation(
@@ -698,7 +696,7 @@ class BoardGovernorService
                 $legislature = $this->legislatureOf((string) $owner->jurisdiction_id);
             } else {
                 $legislature = Legislature::query()->whereKey($owner->created_by_legislature_id)
-                    ->where('jurisdiction_id', $owner->jurisdiction_id)->whereIn('status', [Legislature::STATUS_ACTIVE, Legislature::STATUS_FORMING])->first();
+                    ->where('jurisdiction_id', $owner->jurisdiction_id)->whereIn('status', Legislature::SERVING_STATUSES)->first();
                 $executive = Executive::query()->whereKey($owner->overseen_by_executive_id)
                     ->where('jurisdiction_id', $owner->jurisdiction_id)
                     ->whereIn('status', [Executive::STATUS_DELEGATED, Executive::STATUS_ELECTED, Executive::STATUS_CONVERSION_VOTED])->first();

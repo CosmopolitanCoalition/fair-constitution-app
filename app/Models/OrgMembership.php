@@ -25,6 +25,19 @@ class OrgMembership extends Model
     public const STATUS_ENDED    = 'ended';
     public const STATUS_DECLINED = 'declined';
 
+    public const END_REASON_RESIGNED    = 'resigned';
+    public const END_REASON_REMOVED     = 'removed';
+    public const END_REASON_TRANSFERRED = 'transferred';
+    public const END_REASON_DISSOLVED   = 'dissolved';
+
+    /** The reasons a membership ends (CHECK org_memberships_end_reason_check holds the same list). */
+    public const END_REASONS = [
+        self::END_REASON_RESIGNED,
+        self::END_REASON_REMOVED,
+        self::END_REASON_TRANSFERRED,
+        self::END_REASON_DISSOLVED,
+    ];
+
     protected $fillable = [
         'id',
         'organization_id',

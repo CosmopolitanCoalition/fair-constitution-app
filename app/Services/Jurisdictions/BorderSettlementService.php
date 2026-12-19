@@ -80,16 +80,11 @@ class BorderSettlementService
             $rootId = (string) (DB::table('jurisdictions')->where('id', $settlement->jurisdiction_a_id)->value('parent_id')
                 ?? $settlement->jurisdiction_a_id);
 
-            $nextVersion = (int) JurisdictionMap::query()->where('root_jurisdiction_id', $rootId)->max('version_no') + 1;
-
-            $map = JurisdictionMap::create([
-                'root_jurisdiction_id' => $rootId,
+            // The version in force is archived first: a root holds one active version.
+            $map = JurisdictionMap::openNextVersion($rootId, [
                 'name' => 'Border settlement '.$settlement->id,
-                'status' => JurisdictionMap::STATUS_ACTIVE,
-                'version_no' => $nextVersion,
                 'origin' => 'border',
                 'origin_process_id' => (string) $settlement->id,
-                'effective_start' => now()->toDateString(),
             ]);
 
             // Re-association of affected residents (point-in-polygon sweep) rides
