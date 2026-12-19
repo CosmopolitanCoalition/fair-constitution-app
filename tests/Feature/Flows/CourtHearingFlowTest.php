@@ -72,10 +72,10 @@ class CourtHearingFlowTest extends TestCase
 
         // The hearing order: the real form. Then the sample advocate files a motion, by script, through the real form.
         $open = $this->postJson('/api/flows/court-hearing/acts/open'.self::P)->assertOk()->json('act');
-        $this->assertSame('accepted', $open['status'], json_encode($open));
+        $this->assertSame('accepted', $open['status'], $this->told($open));
         $this->assertSame('F-JDG-011', $open['form']);
         $this->assertSame([['by' => 'Sample advocate', 'status' => 'accepted', 'form' => 'F-ADV-002']],
-            array_map(fn ($o) => ['by' => $o['by'], 'status' => $o['status'], 'form' => $o['form']], $open['others']), json_encode($open['others']));
+            array_map(fn ($o) => ['by' => $o['by'], 'status' => $o['status'], 'form' => $o['form']], $open['others']), $this->told($open['others']));
 
         $next('open', 'motion');
         $docket = $this->getJson('/api/flows/court-hearing/steps/motion'.self::P)->assertOk()->json();
@@ -93,11 +93,11 @@ class CourtHearingFlowTest extends TestCase
         $answer('reason', ['ruling_reason' => 'Two more weeks harm no party.']);
         $next('reason', 'rule');
         $rule = $this->postJson('/api/flows/court-hearing/acts/rule'.self::P)->assertOk()->json('act');
-        $this->assertSame('accepted', $rule['status'], json_encode($rule));
+        $this->assertSame('accepted', $rule['status'], $this->told($rule));
 
         $next('rule', 'deliberate');
         $deliberate = $this->postJson('/api/flows/court-hearing/acts/deliberate'.self::P)->assertOk()->json('act');
-        $this->assertSame('accepted', $deliberate['status'], json_encode($deliberate));
+        $this->assertSame('accepted', $deliberate['status'], $this->told($deliberate));
 
         // The decision. A count that does not sum to the panel is refused with the reason; then the right count.
         $next('deliberate', 'votes');
@@ -116,7 +116,7 @@ class CourtHearingFlowTest extends TestCase
         $next('votes', 'outcome');
         $next('outcome', 'decide');
         $decide = $this->postJson('/api/flows/court-hearing/acts/decide'.self::P)->assertOk()->json('act');
-        $this->assertSame('accepted', $decide['status'], json_encode($decide));
+        $this->assertSame('accepted', $decide['status'], $this->told($decide));
         $this->assertSame('liable', $decide['outcome']);
 
         $next('decide', 'decided');
@@ -137,6 +137,7 @@ class CourtHearingFlowTest extends TestCase
 
         // Nothing stays: no sample person, court, seat, case, docket entry, verdict, record or chain entry.
         $this->assertSame($before, $this->everything());
+        $this->assertSame([], $this->reported);
         $this->assertSame($head, $this->chainHead());
         $this->assertSame(1, DB::table('users')->count());
         $this->assertSame(0, DB::table('cases')->count());
@@ -177,7 +178,7 @@ class CourtHearingFlowTest extends TestCase
             $this->postJson('/api/flows/court-hearing/next'.$q, ['from' => $from])->assertOk();
         }
         $act = $this->postJson('/api/flows/court-hearing/acts/open'.$q)->assertOk()->json('act');
-        $this->assertSame('accepted', $act['status'], json_encode($act));
+        $this->assertSame('accepted', $act['status'], $this->told($act));
         $this->assertSame('heard', DB::table('cases')->where('id', $case)->value('status'));
         $this->assertSame('F-JDG-011', DB::table('case_filings')->where('case_id', $case)->value('filing_form'));
         // A second press files nothing more.
@@ -206,7 +207,7 @@ class CourtHearingFlowTest extends TestCase
 
         // A judge of the panel records it. The kebab-case choice is the verdict's own word.
         $on = $guide->verdict($judges['bo'], $payload);
-        $this->assertSame('accepted', $on['status'], json_encode($on));
+        $this->assertSame('accepted', $on['status'], $this->told($on));
         $verdict = DB::table('verdicts')->where('case_id', $case)->sole();
         $this->assertSame(['not_liable', 'panel', 1, 2], [$verdict->outcome, $verdict->decided_by, (int) $verdict->panel_vote_for, (int) $verdict->panel_vote_against]);
         $this->assertSame('decided', DB::table('cases')->where('id', $case)->value('status'));

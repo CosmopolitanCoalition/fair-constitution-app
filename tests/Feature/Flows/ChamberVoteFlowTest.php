@@ -116,10 +116,10 @@ class ChamberVoteFlowTest extends TestCase
 
         // The vote: the real form, the real gates. The sample members then vote by script.
         $act = $this->postJson('/api/flows/chamber-vote/acts/cast'.self::P)->assertOk()->json('act');
-        $this->assertSame('accepted', $act['status'], json_encode($act));
+        $this->assertSame('accepted', $act['status'], $this->told($act));
         $this->assertTrue($act['practice']);
         $this->assertSame('F-LEG-004', $act['form']);
-        $this->assertSame(['accepted', 'accepted', 'accepted'], array_column($act['others'], 'status'), json_encode($act['others']));
+        $this->assertSame(['accepted', 'accepted', 'accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
         $this->assertSame(['Sample member A', 'Sample member B', 'Sample member C'], array_column($act['others'], 'by'));
 
         // The tally: 3 yes of 5 serving, the vote closed, the question passed.
@@ -141,6 +141,7 @@ class ChamberVoteFlowTest extends TestCase
 
         // Nothing stays: no sample person, place, chamber, bill, vote, record or chain entry.
         $this->assertSame($before, $this->everything());
+        $this->assertSame([], $this->reported);
         $this->assertSame($head, $this->chainHead());
         $this->assertSame(1, DB::table('users')->count());
         $this->assertSame(0, DB::table('chamber_votes')->count());
@@ -171,8 +172,8 @@ class ChamberVoteFlowTest extends TestCase
         $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'why'])->assertOk()->assertJsonPath('at', 'cast-short');
 
         $act = $this->postJson('/api/flows/chamber-vote/acts/cast-short'.self::P)->assertOk()->json('act');
-        $this->assertSame('accepted', $act['status'], json_encode($act));
-        $this->assertSame(['accepted', 'accepted', 'accepted'], array_column($act['others'], 'status'), json_encode($act['others']));
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame(['accepted', 'accepted', 'accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
 
         // Four yes votes of five serving, and the vote fails: two members were present, quorum is three.
         $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'cast-short'])->assertOk()->assertJsonPath('at', 'result');
@@ -183,6 +184,7 @@ class ChamberVoteFlowTest extends TestCase
         $this->assertContains('leg_r_bill_failed', $this->keys($result));
 
         $this->assertSame($before, $this->everything());
+        $this->assertSame([], $this->reported);
     }
 
     public function test_real_mode_tells_a_person_with_no_seat_and_the_engine_refuses_with_the_reason(): void
@@ -239,7 +241,7 @@ class ChamberVoteFlowTest extends TestCase
             'actor_user_id' => $members['bo']->id, 'payload' => json_encode(['track_key' => 'legislature']),
             'prev_hash' => str_repeat('0', 64), 'hash' => str_repeat('1', 64)]);
         $act = $this->postJson('/api/flows/chamber-vote/acts/cast'.$q)->assertOk()->json('act');
-        $this->assertSame('accepted', $act['status'], json_encode($act));
+        $this->assertSame('accepted', $act['status'], $this->told($act));
         $this->assertSame('no', DB::table('vote_casts')->where('vote_id', $vote)->value('value'));
         $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => 'cast'])->assertOk()->assertJsonPath('at', 'result');
         $result = $this->getJson('/api/flows/chamber-vote/steps/result'.$q)->assertOk()->json();

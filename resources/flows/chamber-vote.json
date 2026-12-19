@@ -164,6 +164,7 @@
             "when": {
                 "set": "facts.subject.named"
             },
+            "optional": true,
             "fields": [
                 {
                     "name": "explanation",

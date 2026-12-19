@@ -52,6 +52,15 @@ trait CivicFlowFixture
 
     private static ?string $baseline = null;
 
+    /** Every exception the app reported during the test. A practice step that fails reports its cause. */
+    protected array $reported = [];
+
+    /** An act record with what the app reported, for the message of a failed check. */
+    protected function told(array $record): string
+    {
+        return json_encode(['record' => $record, 'reported' => $this->reported]);
+    }
+
     /** Makes one sqlite table with the columns of the baseline table of the same name. */
     protected function pgTable(string $name): void
     {
@@ -157,6 +166,11 @@ trait CivicFlowFixture
             ->andReturnUsing(fn () => (new Law)->forceFill(['id' => (string) Str::uuid()])));
         $this->mock(AssistantAccess::class, fn (MockInterface $m) => $m->shouldReceive('households')->andReturn([]));
         $this->mock(LockedAnswers::class, fn (MockInterface $m) => $m->shouldReceive('filter')->andReturnNull());
+
+        $this->reported = [];
+        $this->app->make(\Illuminate\Contracts\Debug\ExceptionHandler::class)->reportable(function (\Throwable $e) {
+            $this->reported[] = get_class($e).': '.$e->getMessage().' @ '.basename($e->getFile()).':'.$e->getLine();
+        });
 
         if (! config('app.key')) {
             config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
