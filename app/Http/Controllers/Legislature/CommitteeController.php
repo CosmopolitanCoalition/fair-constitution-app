@@ -359,6 +359,9 @@ class CommitteeController extends Controller
             'can'       => [
                 'call'         => ! $readOnly && ($isChair || $isAlternate),
                 'setAgenda'    => ! $readOnly && ($isChair || $isAlternate),
+                // F-CHR-005 / F-CHR-006: the chair (or the alternate) gavels a called meeting in, and an open one out.
+                'open'         => ! $readOnly && ($isChair || $isAlternate) && $meeting?->status === CommitteeMeeting::STATUS_SCHEDULED,
+                'adjourn'      => ! $readOnly && ($isChair || $isAlternate) && $meeting?->status === CommitteeMeeting::STATUS_OPEN,
                 'vote'         => ! $readOnly && ($isMember || ($isSpeaker && $isMember)),
                 'refer'        => ! $readOnly && ($isChair || $isAlternate),
                 'fileReport'   => ! $readOnly && ($isChair || $isAlternate),

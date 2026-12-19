@@ -170,6 +170,13 @@
       "show.layers_label",
       "show.mobile_details"
     ],
+    "c_legislature_pages.json": [
+      "committee_detail.adjourn_meeting",
+      "committee_detail.minutes_body",
+      "committee_detail.minutes_hint",
+      "committee_detail.minutes_title",
+      "committee_detail.open_meeting"
+    ],
     "c_navigation.json": [
       "assistant",
       "learn-flows",
