@@ -219,7 +219,7 @@ class FlowPracticeTest extends TestCase
         return $out;
     }
 
-    private function head(): array
+    private function chainHead(): array
     {
         $h = DB::table('audit_log')->orderByDesc('seq')->first();
 
@@ -325,7 +325,7 @@ class FlowPracticeTest extends TestCase
 
         $this->walkToSign('?mode=practice');
         $before = $this->rows();
-        $head = $this->head();
+        $head = $this->chainHead();
 
         $this->postJson('/api/flows/sign-practice/acts/sign?mode=practice')->assertOk()
             ->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.practice', true)->assertJsonPath('act.form', 'F-IND-010')
@@ -337,7 +337,7 @@ class FlowPracticeTest extends TestCase
         // Nothing stays: every table, the chain head, and every outside channel.
         $after = $this->rows();
         $this->assertSame($before, $after, 'every table holds the same rows (flow_runs keeps the practice record in its own row)');
-        $this->assertSame($head, $this->head(), 'the audit chain head is unchanged');
+        $this->assertSame($head, $this->chainHead(), 'the audit chain head is unchanged');
         Queue::assertNothingPushed();
         Bus::assertNothingDispatched();
         Notification::assertNothingSent();
@@ -364,7 +364,7 @@ class FlowPracticeTest extends TestCase
         $this->assertSame($before['practice_widgets'] + 2, $real['practice_widgets'], 'the row and the after-commit row');
         $this->assertSame($before['practice_clocks'] + 1, $real['practice_clocks']);
         $this->assertSame($before['audit_log'] + 1, $real['audit_log']);
-        $this->assertNotSame($head, $this->head());
+        $this->assertNotSame($head, $this->chainHead());
         $this->assertSame('yes', Cache::get('gf2-written'));
         Bus::assertDispatched(PracticeWriterJob::class);
         Notification::assertSentTimes(PracticeNotice::class, 1);
@@ -379,14 +379,14 @@ class FlowPracticeTest extends TestCase
         Queue::fake();
         $this->walkToSign('?mode=practice');
         $before = $this->rows();
-        $head = $this->head();
+        $head = $this->chainHead();
 
         $this->postJson('/api/flows/sign-practice/acts/sign?mode=practice')->assertOk()
             ->assertJsonPath('act.status', 'refused')->assertJsonPath('act.practice', true)
             ->assertJsonPath('act.reason', 'A petition needs its place.')->assertJsonPath('act.citation', 'Art. II §6')
             ->assertJsonPath('act.who', ['R-03']);
         $this->assertSame($before, $this->rows());
-        $this->assertSame($head, $this->head(), 'the rejection entry the engine wrote was rolled back');
+        $this->assertSame($head, $this->chainHead(), 'the rejection entry the engine wrote was rolled back');
         $this->assertSame([], self::$did, 'a refused filing never reached the handler');
 
         // A real refusal does keep its rejection entry: the engine's own rule.
