@@ -49,8 +49,14 @@ class OfficeTabParityTest extends TestCase
 
         $this->assertStringContainsString("'kind' => 'legislature'", $resolver,
             'the resolver must still emit the legislature kind the Vue branches on');
-        $this->assertStringContainsString("office.kind === 'legislature'", $vue,
-            'MyRecord.vue must still branch on the legislature kind the resolver emits');
+        // The page in the one frame (commit 2cfe0c50e) names the kind through an OFFICE_KIND map keyed
+        // by the resolver's kinds. Each kind the resolver emits is a key of that map.
+        foreach (['legislature', 'executive', 'judicial'] as $kind) {
+            $this->assertStringContainsString("'kind' => '$kind'", $resolver, "the resolver must still emit the $kind kind");
+            $this->assertMatchesRegularExpression("/OFFICE_KIND = computed\\(\\(\\) => \\(\\{[^}]*\\b$kind:/s", $vue,
+                "MyRecord.vue must still name the $kind kind the resolver emits");
+        }
+        $this->assertStringContainsString('OFFICE_KIND[office.kind]', $vue);
     }
 
     public function test_both_controllers_resolve_office_through_the_shared_service(): void
