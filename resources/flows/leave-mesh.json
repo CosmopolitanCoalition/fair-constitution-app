@@ -1,0 +1,210 @@
+{
+    "id": "leave-mesh",
+    "version": 1,
+    "title": "lm_title",
+    "spoken_names": [
+        "end a link with another box",
+        "end a link",
+        "end my link",
+        "leave the mesh"
+    ],
+    "keywords": [
+        "end link",
+        "leave",
+        "other box",
+        "stop sharing",
+        "withdraw"
+    ],
+    "catalogue": "c_flow_box",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-leave-mesh",
+    "learn": "lm_learn",
+    "minutes": 5,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "node.sharing",
+            "label": "lm_launch"
+        }
+    ],
+    "done": "/node/sharing",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "lm_what_h",
+            "lede": "lm_what_lede",
+            "say": "lm_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "lose",
+            "kind": "info",
+            "chapter": "what",
+            "title": "lm_lose_h",
+            "lede": "lm_lose_lede",
+            "say": "lm_lose_say",
+            "handsFree": true
+        },
+        {
+            "id": "back",
+            "kind": "info",
+            "chapter": "what",
+            "title": "lm_back_h",
+            "lede": "lm_back_lede",
+            "say": "lm_back_say",
+            "handsFree": true
+        },
+        {
+            "id": "state",
+            "kind": "info",
+            "chapter": "leave",
+            "title": "lm_state_h",
+            "lede": "lm_state_lede",
+            "say": "lm_state_say",
+            "read": {
+                "service": "leave.state"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "box",
+            "kind": "input",
+            "chapter": "leave",
+            "title": "lm_box_h",
+            "lede": "lm_box_lede",
+            "say": "lm_box_say",
+            "fields": [
+                {
+                    "name": "box",
+                    "type": "text",
+                    "label": "lm_box_label",
+                    "required": true,
+                    "max": 160
+                }
+            ],
+            "valid": {
+                "set": "answers.box.box"
+            }
+        },
+        {
+            "id": "end",
+            "kind": "act",
+            "chapter": "leave",
+            "title": "lm_end_h",
+            "lede": "lm_end_lede",
+            "say": "lm_end_say",
+            "act": {
+                "service": "leave.end",
+                "label": "lm_end_button",
+                "payload": {
+                    "box": "answers.box.box"
+                }
+            }
+        },
+        {
+            "id": "not-ended",
+            "kind": "info",
+            "chapter": "leave",
+            "title": "lm_not_ended_h",
+            "lede": "lm_not_ended_lede",
+            "say": "lm_not_ended_say",
+            "when": {
+                "ne": [
+                    "answers.end.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "leave",
+            "title": "lm_after_h",
+            "lede": "lm_after_lede",
+            "say": "lm_after_say",
+            "read": {
+                "service": "leave.state"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "lm_check_h",
+            "lede": "lm_check_lede",
+            "say": "lm_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "who",
+                    "q": "lm_check_who_q",
+                    "answer": "nobody",
+                    "options": [
+                        {
+                            "value": "nobody",
+                            "label": "lm_check_who_nobody"
+                        },
+                        {
+                            "value": "other",
+                            "label": "lm_check_who_other"
+                        }
+                    ]
+                },
+                {
+                    "id": "data",
+                    "q": "lm_check_data_q",
+                    "answer": "keeps",
+                    "options": [
+                        {
+                            "value": "keeps",
+                            "label": "lm_check_data_keeps"
+                        },
+                        {
+                            "value": "gone",
+                            "label": "lm_check_data_gone"
+                        }
+                    ]
+                },
+                {
+                    "id": "place",
+                    "q": "lm_check_place_q",
+                    "answer": "back",
+                    "options": [
+                        {
+                            "value": "back",
+                            "label": "lm_check_place_back"
+                        },
+                        {
+                            "value": "stays",
+                            "label": "lm_check_place_stays"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

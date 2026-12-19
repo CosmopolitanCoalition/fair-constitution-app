@@ -21,7 +21,7 @@ import { englishCatalogue } from './lib/enI18nStub.mjs';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
-const FLOWS = ['add-person', 'back-up-box', 'join-mesh', 'connect-account', 'voice-setup'];
+const FLOWS = ['add-person', 'back-up-box', 'join-mesh', 'leave-mesh', 'connect-account', 'voice-setup'];
 const CAT = englishCatalogue();
 const BOX = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_box.')).map(([k, v]) => [k.slice(11), v]));
 
@@ -34,6 +34,7 @@ function reply(service, mode) {
         case 'backup.state': return { service, status: 'read', may_act: true, target_set: false, page: '/node/backups',
             words: 'There is no people backup yet. No second place is set. The backups stay on this box only.' + (mode === 'practice' ? ' This is practice. Nothing starts.' : '') };
         case 'mesh.state': return { service, status: 'read', may_act: true, enabled: true, linked: 0, waiting: 1, page: '/node/sharing', words: 'This box is not linked to another box yet. One request waits.' };
+        case 'leave.state': return { service, status: 'read', may_act: true, links: 1, boxes: ['Sample box'], page: '/node/sharing', words: 'This box is linked with Sample box.' };
         case 'mesh.digits': return { service, status: 'read', id: 'req-1', box: 'Sample box', digits: '1234 5678 9012 3456 7890 1234', can_confirm: true, page: '/node/sharing' };
         case 'outside.state': return { service, status: 'read', kind: 'microsoft', page: '/connections/services/microsoft/setup', done: false,
             words: 'Your Microsoft account is not connected yet. Open its setup page, finish it there, then come back here.' };
@@ -108,10 +109,11 @@ const ALL = {
     'add-person': { invite: { status: 'accepted' } },
     'back-up-box': { second: { value: 'now' }, make: { status: 'accepted' }, verify: { status: 'accepted' } },
     'join-mesh': { allow: { status: 'accepted' }, side: { value: 'ask' }, digits: { id: 'req-1' }, match: { value: 'same' } },
+    'leave-mesh': { box: { box: 'Sample box' }, end: { status: 'refused' } },
     'connect-account': { which: { value: 'microsoft' }, test: { status: 'accepted' } },
     'voice-setup': { how: { value: 'voice' }, length: { value: 'short' } },
 };
-const NOT = new Set(['not-made', 'not-yet', 'not-asked']);
+const NOT = new Set(['not-made', 'not-yet', 'not-asked', 'not-ended']);
 
 async function show(id, at, mode, answers = ALL[id]) {
     const def = json('resources/flows/' + id + '.json');
@@ -178,7 +180,8 @@ test('the words of the box guides: plain, "box" never "node", no long dash, shor
         assert.equal(def.catalogue, 'c_flow_box');
         assert.equal(def.group, 'box');
         assert.ok(def.modes.includes('practice') && def.practice, id + ': practice');
-        assert.ok(def.offer?.length, id + ': an offer rule');
+        // Nothing offers the end of a link: the owner starts that guide.
+        if (id !== 'leave-mesh') assert.ok(def.offer?.length, id + ': an offer rule');
         for (const s of def.steps.filter((x) => x.kind === 'act')) {
             assert.ok(BOX[s.act.label], id + '/' + s.id + ': act label');
             assert.ok(!s.handsFree, id + '/' + s.id + ': an act ends on a screen');
