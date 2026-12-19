@@ -171,6 +171,16 @@ class PhpCatalogue_php_refusals_bTest extends TestCase
                 if (! ($j < $n && $toks[$j] === '(')) {
                     continue;
                 }
+                // A DECLARATION is not a call: ConstitutionalValidator declares
+                // the namespace-level __() that keeps its refusals independent
+                // of the translator. Its parameter list holds no message.
+                $p = $i - 1;
+                while ($p >= 0 && is_array($toks[$p]) && $toks[$p][0] === T_WHITESPACE) {
+                    $p--;
+                }
+                if ($p >= 0 && is_array($toks[$p]) && $toks[$p][0] === T_FUNCTION) {
+                    continue;
+                }
                 $k = $this->nextMeaningful($toks, $j + 1);
                 if (! ($k < $n && is_array($toks[$k]) && $toks[$k][0] === T_CONSTANT_ENCAPSED_STRING)) {
                     $missing[] = "$rel:".(is_array($toks[$k]) ? $toks[$k][2] : '?')." __() first argument is not a literal string";
