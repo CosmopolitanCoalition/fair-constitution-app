@@ -37,6 +37,7 @@ import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Stat from '@/Components/Ui/Stat.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import Hint from '@/Components/Ui/Hint.vue'; // lane F29-W3: the one hint, shown on hover, focus and tap
 
 /* v3 player chrome (MASTER_PLAN Phase 2+). */
 defineOptions({ layout: AppShellV2 });
@@ -264,13 +265,9 @@ const METERS = [
                         <p class="orc-duty">{{ t('c_operator_pages.roles.your_duty', { duty: t('c_operator_pages.roles.mesh_role.' + r.role + '.duty', r.duty) }) }}</p>
 
                         <div class="orc-channels">
-                            <span
-                                v-for="c in r.channels"
-                                :key="c"
-                                class="channel-chip"
-                                :class="`channel-chip--${chipKind(c)}`"
-                                :title="statePill(r.channel_states?.[c]).label"
-                            >{{ c }}</span>
+                            <Hint v-for="c in r.channels" :key="c" :text="statePill(r.channel_states?.[c]).label || ''" :label="c">
+                                <span class="channel-chip" :class="`channel-chip--${chipKind(c)}`">{{ c }}</span>
+                            </Hint>
                         </div>
 
                         <p style="margin: 0">
@@ -341,11 +338,9 @@ const METERS = [
 
                     <template #cell-what="{ row }">
                         <span style="font-size: var(--text-sm)">{{ t('c_operator_pages.roles.mesh_channel.' + row.capability + '.what', row.what) }}</span>
-                        <span
-                            v-if="row.affects_peer_subtree"
-                            class="relation-chip"
-                            :title="t('c_operator_pages.roles.meter_c_title', 'acts under a peer’s zone. Co-affected peers must consent')"
-                        >{{ t('c_operator_pages.roles.meter_c_chip', 'Meter C') }}</span>
+                        <Hint v-if="row.affects_peer_subtree" :text="t('c_operator_pages.roles.meter_c_title', 'acts under a peer’s zone. Co-affected peers must consent')" :label="t('c_operator_pages.roles.meter_c_chip', 'Meter C')">
+                            <span class="relation-chip">{{ t('c_operator_pages.roles.meter_c_chip', 'Meter C') }}</span>
+                        </Hint>
                     </template>
 
                     <template #cell-state="{ row }">
@@ -526,7 +521,7 @@ const METERS = [
                     {{ t('c_operator_pages.roles.waiting_intro', 'A governed channel is approved by a dual-meter (operators while no government is seated, the seated government the moment one exists) plus a third meter for the few channels that reach under a peer’s zone. The meters below are live reads; nothing here re-counts a vote.') }}
                 </p>
 
-                <div class="meter-abc" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-4)">
+                <div class="meter-abc" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4)">
                     <div
                         v-for="m in METERS"
                         :key="m.id"

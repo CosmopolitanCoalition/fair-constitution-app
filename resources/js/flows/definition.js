@@ -42,6 +42,8 @@
  *   spoken_names  optional (lane F29-W1): names a person may say for the flow ("vote", "chamber vote"),
  *               beside its title and the words of its id. Lower case words.
  *   done        optional: the page the finished flow opens (a path on this box; default /)
+ *   offer       optional (lane GF8): when the box offers the guide to a person, a list of
+ *               { role | work | empty, reason } (flows/offers.js). reason: a key of the catalogue.
  *   steps       in flow order
  *
  * A step:
@@ -84,6 +86,7 @@
  * ============================================================================================
  */
 import { check, refs } from './condition.js';
+import { offerFaults } from './offers.js';
 
 export const KINDS = Object.freeze(['choice', 'info', 'input', 'own', 'act', 'check']);
 export const MAX_QUESTIONS = 10;
@@ -146,6 +149,15 @@ export function validate(def, env = {}) {
         if (typeof def.group !== 'string' || !ID.test(def.group)) fault('group is required: a kebab-case group name (voter, legislator, judge, board, everyone).');
     }
     if (def.spoken_names !== undefined && (!list(def.spoken_names) || def.spoken_names.some((n) => !/^[a-z0-9]+( [a-z0-9]+){0,5}$/.test(n)))) fault('spoken_names is a list of short names in lower case words.');
+    if (def.offer !== undefined) {
+        if (!Array.isArray(def.offer)) fault('offer is a list of rules.');
+        else def.offer.forEach((r, i) => {
+            for (const m of offerFaults(r)) fault('offer ' + (i + 1) + ': ' + m);
+            if (r && typeof r === 'object') key(r.reason, 'offer ' + (i + 1) + ' reason');
+        });
+        if ((def.runs ?? 'flow_runs') !== 'flow_runs') fault('offer is for a flow of the flow page.');
+    }
+    if (def.id === 'offers') fault('id offers is the address of the offer list.');
     if (def.done !== undefined && (typeof def.done !== 'string' || !def.done.startsWith('/') || def.done.startsWith('//'))) fault('done is a path on this box.');
     if (!Array.isArray(def.steps) || def.steps.length === 0) { fault('steps must be a non-empty list.'); return out; }
 

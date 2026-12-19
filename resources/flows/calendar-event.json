@@ -38,6 +38,9 @@
             "label": "ce_launch"
         }
     ],
+    "offer": [
+        { "empty": "calendar", "reason": "ce_offer_empty" }
+    ],
     "done": "/workspace/calendar",
     "steps": [
         {

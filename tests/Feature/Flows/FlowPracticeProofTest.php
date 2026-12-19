@@ -190,7 +190,7 @@ class FlowPracticeProofTest extends TestCase
         $walked = ['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'certify-election', 'chamber-vote', 'committee-meeting', 'court-hearing', 'executive-order', 'propose-bill', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office', 'start-organization'];
         $noPractice = ['first-start'];
         $all = array_keys(app(FlowRegistry::class)->all());
-        $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, $noPractice)), 'A flow file no test walks.');
+        $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, $noPractice)), 'A flow file no test walks.');
         $this->assertSame([], array_values(array_intersect($walked, FlowHomeTest::WALKS)));
         $this->assertSame(array_values(array_diff($all, $noPractice)), array_keys($prover->practiceFlows()));
         $flows = array_intersect_key($prover->practiceFlows(), array_flip($walked));

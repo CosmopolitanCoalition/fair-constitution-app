@@ -72,6 +72,11 @@ final class Scenarios
         'exo-count' => ['with' => ['place', 'seats', 'candidates', 'applicant', 'orders', 'ballots'], 'names' => ['place']],
         'exo-town' => ['with' => [], 'names' => []],
         'exo-chamber' => ['with' => ['members'], 'names' => []],
+        // Lane GF6-A (Worlds/CourtRoomWorlds): the sample court of `court` moved on to a stage.
+        'heard-case' => ['with' => ['title', 'court', 'judges'], 'names' => ['title', 'court']],
+        'jury-case' => ['with' => ['title', 'court', 'judges', 'members'], 'names' => ['title', 'court']],
+        'witness-case' => ['with' => ['title', 'court', 'judges'], 'names' => ['title', 'court']],
+        'appeal-case' => ['with' => ['title', 'court', 'judges'], 'names' => ['title', 'court']],
     ];
 
     /** The `with` keys that name cast members: one name, or a list of names. */
@@ -308,6 +313,7 @@ final class Scenarios
                 'leg-session', 'leg-committee', 'leg-petition' => app(Worlds\LegislatureWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
                 'screen', 'event' => app(\App\Services\Flows\Home\HomeWorlds::class)->build((string) $thing['make'], $for, (array) ($thing['with'] ?? [])),
                 'exo-executive', 'exo-count', 'exo-town', 'exo-chamber' => app(Worlds\ExoWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
+                'heard-case', 'jury-case', 'witness-case', 'appeal-case' => app(Worlds\CourtRoomWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
             };
             if (isset($thing['as'])) {
                 $world[$thing['as']] = $made;

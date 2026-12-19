@@ -1,4 +1,5 @@
 <script setup>
+import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 // W-0611 - setup as one flow. Step 1 reviews the geography. Step 2 locks it (an operator act,
 // recorded with who and when). Step 3 starts district generation through the existing start
 // control and shows the existing progress. Step 4 links to the maps when generation ends.
@@ -173,7 +174,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
                 <p class="text-gov-fg-strong text-sm">{{ t('c_personal.sfl_places', { n: fmt.number(geo.places), people: fmt.number(geo.population) }) }}</p>
                 <p v-if="geo.counts_state === 'computing'" class="text-gov-fg-muted text-xs">{{ t('c_personal.sfl_counting') }}</p>
                 <p v-else-if="geo.counts_at" class="text-gov-fg-muted text-xs">{{ t('c_personal.sfl_counted_at', { at: fmt.dateTime(geo.counts_at) }) }}</p>
-                <table v-if="geo.levels && geo.levels.length" class="mt-3 text-sm text-gov-fg-strong w-full">
+                <table v-stack-table v-if="geo.levels && geo.levels.length" class="mt-3 text-sm text-gov-fg-strong w-full">
                     <caption class="sr-only">{{ t('c_personal.sfl_levels') }}</caption>
                     <thead>
                         <tr class="text-gov-fg-muted text-xs text-left">

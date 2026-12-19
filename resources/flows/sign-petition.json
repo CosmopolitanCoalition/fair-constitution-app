@@ -38,6 +38,9 @@
             "subject": "petition"
         }
     ],
+    "offer": [
+        { "work": "petition", "reason": "pt_offer_work" }
+    ],
     "done": "/civic/petitions",
     "steps": [
         {

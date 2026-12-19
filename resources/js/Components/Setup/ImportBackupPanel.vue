@@ -153,7 +153,7 @@ function startImport() {
         <div v-if="availableTables.length" class="mb-3">
             <button type="button"
                     @click="showTablePicker = !showTablePicker"
-                    class="text-[11px] text-gov-fg-muted hover:text-gov-fg-strong underline">
+                    class="text-xs text-gov-fg-muted hover:text-gov-fg-strong underline">
                 {{ showTablePicker ? t('c_setup_components.import_backup_panel.hide', 'Hide') : t('c_setup_components.import_backup_panel.choose_tables', 'Choose which tables to restore') }}
                 ({{ selectedTables.length }} / {{ availableTables.length }})
             </button>
@@ -162,27 +162,27 @@ function startImport() {
                 <div class="flex items-center gap-2 mb-2">
                     <button type="button" @click="selectAll"
                             :disabled="allSelected"
-                            class="text-[10px] px-2 py-0.5 rounded border bg-gov-border border-gov-border-strong text-gov-fg-strong hover:text-gov-fg disabled:opacity-50">
+                            class="text-xs px-2 py-0.5 rounded border bg-gov-border border-gov-border-strong text-gov-fg-strong hover:text-gov-fg disabled:opacity-50">
                         {{ t('c_setup_components.import_backup_panel.all', 'All') }}
                     </button>
                     <button type="button" @click="selectNone"
                             :disabled="noneSelected"
-                            class="text-[10px] px-2 py-0.5 rounded border bg-gov-border border-gov-border-strong text-gov-fg-strong hover:text-gov-fg disabled:opacity-50">
+                            class="text-xs px-2 py-0.5 rounded border bg-gov-border border-gov-border-strong text-gov-fg-strong hover:text-gov-fg disabled:opacity-50">
                         {{ t('c_setup_components.import_backup_panel.none', 'None') }}
                     </button>
-                    <span class="text-[10px] text-gov-fg-muted italic ml-2">
+                    <span class="text-xs text-gov-fg-muted italic ml-2">
                         {{ t('c_setup_components.import_backup_panel.picker_note', 'Only tables actually present in the uploaded bundle get restored. Un-selected tables on this instance are left alone.') }}
                     </span>
                 </div>
                 <div class="grid grid-cols-2 gap-x-3 gap-y-1">
                     <label v-for="t in availableTables" :key="t"
-                           class="flex items-center gap-2 text-[11px] text-gov-fg-strong">
+                           class="flex items-center gap-2 text-xs text-gov-fg-strong">
                         <input type="checkbox"
                                :value="t"
                                :checked="selectedTables.includes(t)"
                                @change="toggleTable(t)"
                                :disabled="disabled || importing" />
-                        <code class="text-[10px] text-gov-fg-strong">{{ t }}</code>
+                        <code class="text-xs text-gov-fg-strong">{{ t }}</code>
                     </label>
                 </div>
             </div>
@@ -216,7 +216,7 @@ function startImport() {
                 <div class="h-2 bg-emerald-700 transition-all duration-200"
                      :style="{ width: importPhase === 'uploading' ? (importProgress + '%') : '100%' }"></div>
             </div>
-            <div class="text-[11px] text-gov-fg-muted mt-1">
+            <div class="text-xs text-gov-fg-muted mt-1">
                 <template v-if="importPhase === 'uploading'">
                     {{ t('c_setup_components.import_backup_panel.uploading', 'Uploading…') }} {{ importProgress }}%
                 </template>

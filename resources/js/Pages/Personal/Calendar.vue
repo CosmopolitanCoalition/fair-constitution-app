@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useSpoken } from '@/lib/spokenAct';
 import { useI18n } from 'vue-i18n';
 import { assistantItem } from '@/composables/useAssistant.js';
@@ -17,6 +17,10 @@ import Field from '@/Components/Ui/Field.vue';
 import { useOrgOwners } from '@/lib/orgAssetOwners.js'; // lane org-assets (W-0603): names the organization that owns a row
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF5-C: the calendar-event guide while no event shows
 import LinkedShares from '@/Components/Sharing/LinkedShares.vue'; // lane linked-shares (W-0617): calendars and events shared from linked nodes
+// Lane F29-W3: change and move an event with buttons and fields (touch, keys, TV remote); "Say it" in a car.
+import CarSayIt from '@/Components/Ui/CarSayIt.vue';
+import { useDeviceMode } from '@/lib/deviceMode';
+import { EVENT_MOVES, eventDraft, eventPatch, shiftDraft } from '@/lib/rowEdit.js';
 
 const { t, locale } = useI18n();
 const { accountName } = useAccountNames(); // lane many-accounts
@@ -26,7 +30,9 @@ const orgOwner = useOrgOwners();
 // The organization that owns the calendar an event is on, when one does.
 const eventOrg = e => calendars.value.find(c => c.id === e.calendar_id)?.organization_id || null;
 const busy = ref(false), error = ref(''), notice = ref('');
-const view = ref('week');
+const { mode } = useDeviceMode();
+// A car shows one day: few rows, read at a glance.
+const view = ref(mode.value === 'car' ? 'day' : 'week');
 const anchor = ref(new Date());
 const monday = computed(() => weekStart(anchor.value));
 const events = ref([]);
@@ -107,6 +113,37 @@ const add = () => run(async () => {
     await load();
 });
 const cancel = id => run(async () => { await wapi(`/events/${id}/cancel`, 'POST'); await load(); });
+
+/* Lane F29-W3: change or move one event in its own row. The fields and four move buttons (a day or an
+   hour earlier or later) change the draft; Save sends it with PATCH /events/{id}, the change the API
+   has always had. Escape, and Back on a TV remote, close the row without a change. */
+const editing = ref(null), draft = ref(null);
+const focusSoon = sel => nextTick(() => document.querySelector(sel)?.focus());
+function openEdit(e) {
+    editing.value = e.id;
+    draft.value = eventDraft(e);
+    notice.value = '';
+    focusSoon(`[data-edit="${e.id}"] input`);
+}
+function closeEdit() {
+    const id = editing.value;
+    editing.value = null;
+    draft.value = null;
+    if (id) focusSoon(`[data-edit-open="${id}"]`);
+}
+function nudge(minutes) {
+    draft.value = shiftDraft(draft.value, minutes);
+    notice.value = t('c_me.cal_moved', { date: dayLabel(new Date(`${draft.value.date}T12:00`)), time: draft.value.start });
+}
+const saveEdit = () => run(async () => {
+    const id = editing.value;
+    await wapi(`/events/${id}`, 'PATCH', eventPatch(draft.value));
+    editing.value = null;
+    draft.value = null;
+    notice.value = t('c_me.cal_changed');
+    await load();
+    focusSoon(`[data-edit-open="${id}"]`);
+});
 const saveRules = next => run(async () => { rules.value = (await wapi('/availability', 'PUT', { rules: next.map(r => ({ weekday: r.weekday, starts_at: r.starts_at.slice(0, 5), ends_at: r.ends_at.slice(0, 5) })) })).data; });
 const addRule = () => saveRules([...rules.value, { ...rule.value, weekday: Number(rule.value.weekday) }]);
 const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
@@ -116,7 +153,7 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
     <MePage page="workspace-calendar">
         <template #intro>{{ t('c_personal.cal_intro') }}</template>
         <template #actions>
-            <a href="#add-title" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.cal_add') }}</a>
+            <a href="#add-title" class="btn btn--primary btn--sm car-hide"><Icon name="plus" size="sm" />{{ t('c_personal.cal_add') }}</a>
         </template>
         <template #tabs>
             <div class="me-seg" role="group" :aria-label="t('c_me.cal_move')">
@@ -124,10 +161,12 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
                 <Btn variant="secondary" size="sm" :disabled="busy" @click="today">{{ t('c_personal.ws_today') }}</Btn>
                 <Btn variant="secondary" size="sm" :disabled="busy" @click="shift(1)">{{ t('c_personal.ws_next') }}<Icon name="chevron-right" size="sm" /></Btn>
             </div>
-            <div class="me-seg" role="group" :aria-label="t('c_me.cal_view')">
+            <div class="me-seg car-hide" role="group" :aria-label="t('c_me.cal_view')">
                 <Btn v-for="v in ['day', 'week', 'month']" :key="v" size="sm" :variant="view === v ? 'primary' : 'secondary'" :pressed="view === v" :disabled="busy" @click="setView(v)"><Icon v-if="view === v" name="check" size="sm" />{{ t(`c_personal.cal_v_${v}`) }}</Btn>
             </div>
         </template>
+
+        <CarSayIt :example="t('c_me.car_ex_calendar')" />
 
         <section class="frame-card" aria-labelledby="week-title">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="clock" size="sm" /></span><h2 id="week-title">{{ title }}</h2></div>
@@ -146,9 +185,29 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
                             <span class="frame-row-end">
                                 <span v-if="eventOrg(e)" class="frame-owner"><span class="frame-mk sp-organizations" aria-hidden="true"><Icon name="building" size="sm" /></span>{{ t('c_personal.oas_owned_by', { name: orgOwner.name(eventOrg(e)) || t('c_personal.oas_an_org') }) }}</span>
                                 <span v-else-if="eventHousehold(e)" class="frame-owner"><span class="frame-mk sp-household" aria-hidden="true"><Icon name="home" size="sm" /></span>{{ eventHousehold(e).name }} · {{ t('c_personal.hh_shared') }}</span>
-                                <WhoCanSee v-if="e.user_id === me" kind="event" :id="e.id" />
-                                <Btn v-if="!eventOrg(e)" variant="ghost" size="sm" :disabled="busy" @click="cancel(e.id)">{{ t('c_personal.cal_cancel') }}</Btn>
+                                <WhoCanSee v-if="e.user_id === me" class="car-hide" kind="event" :id="e.id" />
+                                <Btn v-if="!eventOrg(e)" variant="secondary" size="sm" class="car-hide" :data-edit-open="e.id" :aria-expanded="editing === e.id ? 'true' : 'false'"
+                                    :aria-label="t('c_me.cal_edit_of', { title: e.title })" :disabled="busy" @click="editing === e.id ? closeEdit() : openEdit(e)"><Icon name="pencil" size="sm" />{{ t('c_me.row_edit') }}</Btn>
+                                <Btn v-if="!eventOrg(e)" variant="ghost" size="sm" class="car-hide" :aria-label="t('c_me.cal_cancel_of', { title: e.title })" :disabled="busy" @click="cancel(e.id)">{{ t('c_personal.cal_cancel') }}</Btn>
                             </span>
+                            <!-- The row editor. data-tv-layer keeps the arrows of a remote inside it; Back closes it. -->
+                            <form v-if="editing === e.id && draft" class="row-edit me-form car-hide" :data-edit="e.id" data-tv-layer
+                                :aria-label="t('c_me.cal_edit_of', { title: e.title })" @submit.prevent="saveEdit" @keydown.esc.stop.prevent="closeEdit">
+                                <Field :label="t('c_personal.cal_title')"><template #control="{ id }"><input :id="id" v-model="draft.title" required maxlength="200" class="field-input"></template></Field>
+                                <Field :label="t('c_personal.cal_date')"><template #control="{ id }"><input :id="id" v-model="draft.date" type="date" required class="field-input"></template></Field>
+                                <div class="me-form-pair">
+                                    <Field :label="t('c_personal.cal_start')"><template #control="{ id }"><input :id="id" v-model="draft.start" type="time" required class="field-input"></template></Field>
+                                    <Field :label="t('c_personal.cal_end')"><template #control="{ id }"><input :id="id" v-model="draft.end" type="time" required class="field-input"></template></Field>
+                                </div>
+                                <div class="row-moves" role="group" :aria-label="t('c_me.cal_move_event')">
+                                    <Btn v-for="[key, minutes] in EVENT_MOVES" :key="key" variant="secondary" size="sm" :disabled="busy" @click="nudge(minutes)">{{ t('c_me.cal_' + key) }}</Btn>
+                                </div>
+                                <Field :label="t('c_personal.cal_location')"><template #control="{ id }"><input :id="id" v-model="draft.location" maxlength="200" class="field-input"></template></Field>
+                                <div class="row-moves">
+                                    <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_me.row_save') }}</Btn>
+                                    <Btn variant="ghost" :disabled="busy" @click="closeEdit">{{ t('c_me.row_close') }}</Btn>
+                                </div>
+                            </form>
                         </li>
                     </ul>
                 </section>
@@ -156,7 +215,7 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
             <FlowLaunchCards v-if="!events.length" surface="me.calendar.empty" />
         </section>
 
-        <div class="frame-grid">
+        <div class="frame-grid car-hide">
             <section class="frame-card" aria-labelledby="add-title">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="add-title" tabindex="-1">{{ t('c_personal.cal_add') }}</h2></div>
                 <form class="me-form" @submit.prevent="add">
@@ -201,7 +260,7 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
         </div>
 
         <!-- lane linked-shares (W-0617): calendars and events shared from linked nodes, marked and read-only -->
-        <LinkedShares :kinds="['calendar', 'event']" />
+        <LinkedShares class="car-hide" :kinds="['calendar', 'event']" />
 
         <p v-if="notice" role="status" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
@@ -221,7 +280,8 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
 .ws-day.off { opacity: 0.6; }
 /* A day card holds its rows one under the other: the action goes under the title on a narrow day. */
 .ws-event { flex-wrap: wrap; }
-.ws-event .frame-row-end { flex-basis: 100%; justify-content: flex-start; }
+.ws-event .frame-row-end { flex-basis: 100%; justify-content: flex-start; flex-wrap: wrap; }
+.ws-event .row-edit { flex-basis: 100%; }
 /* On a phone, a small touch screen and a TV the month is a list of days, so no day is too narrow to read. */
 @media (max-width: 64rem) { .ws-month { grid-template-columns: minmax(0, 1fr); } }
 :is([data-screen="touch"], [data-screen="tv"]) .ws-month { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }

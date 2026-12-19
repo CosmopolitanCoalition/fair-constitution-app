@@ -24,6 +24,9 @@ import Icon from '@/Components/Ui/Icon.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { spaceOfUrl } from '@/lib/spaces.js';
+// Lane GF8: the guides offered to the person now (Learn by doing, at most three).
+import FlowOffers from '@/Components/Flows/FlowOffers.vue';
+import CarSayIt from '@/Components/Ui/CarSayIt.vue'; // lane F29-W3: "Say it" in a car, through the frame's voice button
 
 const props = defineProps({
     /** The person's own values: events, tasks_open, mail_unread, questions. */
@@ -88,6 +91,8 @@ onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
         </template>
 
         <div class="ohm" :class="{ 'ohm--large': large }" :data-home-mode="mode">
+            <!-- Lane F29-W3: in a car the home is today and the voice: "Say it" first, no video, no account or setup lists. -->
+            <CarSayIt :example="t('c_me.car_ex_today')" />
             <div class="frame-grid">
                 <section v-if="now" class="frame-card ohm-now" aria-labelledby="ohm-now">
                     <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="clock" size="sm" /></span><h2 id="ohm-now">{{ t('c_personal.home_now') }}</h2>
@@ -115,7 +120,7 @@ onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
                 <!-- The Continue card mounts here. The block takes no room while it is empty. -->
                 <div class="ohm-continue" data-home-slot="continue"><ContinueCard /></div>
 
-                <AccountsCard />
+                <AccountsCard class="car-hide" />
 
                 <section v-if="showCommunity" class="frame-card ohm-community" aria-labelledby="ohm-community">
                     <div class="frame-card-head"><span class="frame-mk sp-community" aria-hidden="true"><Icon name="landmark" size="sm" /></span><h2 id="ohm-community">{{ t('c_personal.ohm_community') }}</h2></div>
@@ -142,12 +147,15 @@ onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
                 </section>
             </div>
 
+            <!-- Lane GF8: Learn by doing. The guides the box offers for what the person does now. Nothing offered: nothing drawn. -->
+            <FlowOffers />
+
             <!-- The home is for today: what is on now comes first. Setup is one compact row below it
                  (W-0774 count). It hides when every step is closed, when the person hides it, and
                  while the About you notice shows. The full list is the overview /setup/stage/all. -->
-            <SetupRow />
+            <SetupRow class="car-hide" />
 
-            <ContinueWatching :limit="6" />
+            <ContinueWatching class="car-hide" :limit="6" />
 
             <section class="ohm-places" aria-labelledby="ohm-tiles">
                 <h2 id="ohm-tiles" class="ohm-h2">{{ t('c_personal.ohm_tiles') }}</h2>
@@ -161,7 +169,7 @@ onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
                 </ul>
             </section>
 
-            <SpacePages space="me" />
+            <SpacePages class="car-hide" space="me" />
         </div>
     </MePage>
 </template>

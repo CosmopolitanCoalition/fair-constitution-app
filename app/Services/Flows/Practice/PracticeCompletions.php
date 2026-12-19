@@ -73,7 +73,10 @@ final class PracticeCompletions
                 'passed_at' => $old?->passed_at ?? ($score['passed'] ? $now : null),
             ];
             if ($old === null) {
-                DB::table(self::TABLE)->insert($values + ['id' => (string) Str::uuid(), 'user_id' => $uid, 'flow_id' => $def['id'], 'created_at' => $now]);
+                // Lane GF8: the first finish keeps its check score once (two counts, no answer).
+                $first = \App\Services\Flows\Offers\FlowProgress::firstTry()
+                    ? ['first_right_count' => $score['right'], 'first_question_count' => $score['of']] : [];
+                DB::table(self::TABLE)->insert($values + $first + ['id' => (string) Str::uuid(), 'user_id' => $uid, 'flow_id' => $def['id'], 'created_at' => $now]);
             } else {
                 DB::table(self::TABLE)->where('id', $old->id)->update($values);
             }

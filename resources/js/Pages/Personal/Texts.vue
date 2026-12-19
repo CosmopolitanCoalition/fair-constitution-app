@@ -61,7 +61,7 @@ useSpoken('list', cmd => {
             </section>
             <section v-if="current" class="frame-card" aria-labelledby="tx-open">
                 <div class="frame-card-head"><h2 id="tx-open">{{ current.with }}</h2></div>
-                <div class="tx-thread" role="log">
+                <div tabindex="0" :aria-label="t('c_frame.scroll_box')" class="tx-thread" role="log">
                     <p v-for="(m, i) in current.messages" :key="i" class="tx-msg" :class="{ out: m.direction === 'out' }"><span class="tx-who">{{ m.direction === 'out' ? t('c_personal.jarvis_you') : current.with }}</span>{{ m.body }}</p>
                 </div>
                 <form class="me-form" @submit.prevent="send(current.with, reply, () => (reply = ''))">

@@ -168,6 +168,11 @@ const trackFinished = computed(() => props.modules.length > 0 && doneCount.value
                 <CivicChip :tone="result.passed ? 'ok' : 'warn'">{{ result.passed ? t('c_learn.ui.passed') : t('c_learn.ui.failed') }}</CivicChip>
                 <span>{{ t('c_learn.ui.score') }}: {{ result.score_pct }}%</span>
             </p>
+            <!-- Lane GF8: the lesson names a guided flow as its practice part, not done right yet. -->
+            <p v-if="result && result.practice_needed && result.practice_flow" class="civ-note lesson-practice" role="note">
+                {{ t('c_flow_launch.lesson_practice_needed') }}
+                <a :href="'/flows/' + result.practice_flow + '?mode=practice'">{{ t('c_flow_launch.lesson_practice_link') }}</a>
+            </p>
 
             <fieldset v-for="(q, qi) in questions" :key="q.key" class="lesson-q">
                 <legend><span class="civ-note">{{ qi + 1 }} / {{ questions.length }}</span> <strong>{{ t(q.prompt) }}</strong></legend>

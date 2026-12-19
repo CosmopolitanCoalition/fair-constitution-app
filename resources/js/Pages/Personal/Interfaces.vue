@@ -23,6 +23,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+import Hint from '@/Components/Ui/Hint.vue'; // lane F29-W3: the one hint, shown on hover, focus and tap
 
 const props = defineProps({ keys: Array, devices: Array, scopes: Array, allow: Array, layouts: Array, code_minutes: Number, notify_devices: Array, owners: Array, levels: Array, channels: Array, pair_address: String, pair_note: { type: String, default: null } });
 const { t, te } = useI18n();
@@ -217,7 +218,7 @@ const levelWord = l => (te(`c_hhpages.level_${l}`) ? t(`c_hhpages.level_${l}`) :
                         <span v-else class="frame-chip frame-chip--warn"><Icon name="home" size="sm" />{{ t('c_personal.prs_no_room') }}</span>
                         <span v-if="!d.collected" class="frame-chip frame-chip--info"><Icon name="clock" size="sm" />{{ t('c_personal.ifc_device_waiting') }}</span>
                         <!-- Lane voice-satellite (W-0726): a board that sends its spoken requests to the node as audio. -->
-                        <span v-if="d.satellite" class="frame-chip frame-chip--muted" :title="t('c_personal.vst_badge_hint')"><Icon name="mic" />{{ t('c_personal.vst_badge') }}</span>
+                        <Hint v-if="d.satellite" :text="t('c_personal.vst_badge_hint')" :label="t('c_personal.vst_badge')"><span class="frame-chip frame-chip--muted"><Icon name="mic" />{{ t('c_personal.vst_badge') }}</span></Hint>
                     </span>
                     <span class="frame-row-end">
                         <Btn v-if="d.mine" variant="ghost" :disabled="busy" @click="removeDevice(d)">{{ t('c_personal.ifc_device_remove') }}</Btn>

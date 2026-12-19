@@ -44,6 +44,9 @@
         }
     ],
     "done": "/board",
+    "offer": [
+        { "role": "R-08", "reason": "cert_offer_role" }
+    ],
     "steps": [
         {
             "id": "what",

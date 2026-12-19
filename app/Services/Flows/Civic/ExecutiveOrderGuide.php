@@ -79,8 +79,7 @@ final class ExecutiveOrderGuide
 
     private function seat(Executive $exe, FlowHolder $holder): ?ExecutiveMember
     {
-        return $holder->isPerson() ? ExecutiveMember::query()->where('executive_id', $exe->id)->where('user_id', (string) $holder->userId())
-            ->where('status', ExecutiveMember::STATUS_SEATED)->orderBy('rank')->first() : null;
+        return $holder->isPerson() ? \App\Domain\Forms\Support\ExecutiveActor::seatOf((string) $holder->userId(), (string) $exe->id) : null;
     }
 
     private function office(?Executive $exe, FlowHolder $holder): array

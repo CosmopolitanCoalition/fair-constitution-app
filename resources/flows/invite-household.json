@@ -37,6 +37,9 @@
             "label": "hi_launch"
         }
     ],
+    "offer": [
+        { "empty": "household", "reason": "hi_offer_empty" }
+    ],
     "done": "/household",
     "steps": [
         {

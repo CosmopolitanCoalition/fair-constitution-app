@@ -19,6 +19,10 @@
     "launch": [
         { "surface": "organizations.board", "label": "bc_launch" }
     ],
+    "offer": [
+        { "role": "R-26", "reason": "bc_offer_role" },
+        { "role": "R-27", "reason": "bc_offer_role" }
+    ],
     "done": "/",
     "steps": [
         { "id": "what", "kind": "info", "chapter": "learn", "title": "bc_what_h", "lede": "bc_what_lede", "say": "bc_what_say",

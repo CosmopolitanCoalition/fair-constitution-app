@@ -44,6 +44,9 @@
         }
     ],
     "done": "/",
+    "offer": [
+        { "role": "R-09", "reason": "pb_offer_role" }
+    ],
     "steps": [
         {
             "id": "what",

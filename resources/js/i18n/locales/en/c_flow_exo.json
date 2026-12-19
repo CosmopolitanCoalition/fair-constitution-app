@@ -318,5 +318,8 @@
     "pb_q_both_one": "Only the total of all members",
     "pb_q_law": "What happens to a law when it changes?",
     "pb_q_law_version": "It gets a new version. The old ones stay on record.",
-    "pb_q_law_replace": "The old text is deleted."
+    "pb_q_law_replace": "The old text is deleted.",
+    "eo_offer_role": "You hold a seat on the executive of {place}.",
+    "cert_offer_role": "You hold a seat on the election board of {place}.",
+    "pb_offer_role": "You hold a seat in the chamber of {place}. This guide helps you propose a bill."
 }

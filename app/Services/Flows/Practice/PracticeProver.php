@@ -67,6 +67,7 @@ final class PracticeProver
         // Lane GF6-B: the executive, election board and organization flows' rows.
         'executives', 'executive_members', 'executive_orders', 'election_boards', 'election_board_members', 'tabulations', 'tabulation_rounds',
         'race_results', 'election_certifications', 'terms',
+        'juries', 'jury_members', 'matrix_identities', // lane GF6-A: the court room guides
     ];
 
     /** @var list<string> what the application reported while a step ran (a practice step reports its cause) */

@@ -149,6 +149,37 @@ class ExecutiveOrderFlowTest extends TestCase
         $this->assertTrue($this->getJson('/api/flows?surface=executive.actions.order&subject=executive:'.$executive)->assertOk()->json('flows.0.may_act'));
     }
 
+    /**
+     * The Actions page form (POST /executives/{executive}/orders, ExecutiveActionController::storeOrder):
+     * the controller finds the issuing seat from the signed-in person's own seat (ExecutiveActor::seatOf),
+     * so the pre-issuance check reads it. A seated principal issues the order. A person with no seat is
+     * refused and no order issues.
+     */
+    public function test_the_actions_page_issues_an_order_for_an_office_holder_and_refuses_a_person_with_no_seat(): void
+    {
+        [$executive, $ann] = $this->realExecutive();
+        $law = (string) DB::table('laws')->value('id');
+        $form = ['title' => 'Repair the park benches', 'body' => 'The parks office repairs the benches of the town park.',
+            'enabling_type' => 'law', 'enabling_id' => $law, 'target_domain' => 'public_works'];
+
+        $bo = $this->person('Bo');
+        $this->actingAs($bo);
+        $refused = $this->postJson('/executives/'.$executive.'/orders', $form);
+        $this->assertContains($refused->status(), [403, 422], (string) $refused->getContent());
+        $this->assertSame(0, DB::table('executive_orders')->where('status', 'issued')->count());
+        $this->reported = [];
+
+        $this->actingAs($ann);
+        $this->from('/executives/'.$executive.'/actions')->post('/executives/'.$executive.'/orders', $form)
+            ->assertRedirect('/executives/'.$executive.'/actions')->assertSessionHasNoErrors();
+        $seat = (string) DB::table('executive_members')->where('executive_id', $executive)->where('user_id', $ann->id)->value('id');
+        $order = DB::table('executive_orders')->where('status', 'issued')->first();
+        $this->assertNotNull($order, json_encode(DB::table('executive_orders')->get()));
+        $this->assertSame($seat, (string) $order->issued_by_member_id);
+        $this->assertSame('Repair the park benches', $order->title);
+        $this->assertSame([], $this->reported);
+    }
+
     /** @return array{string, \App\Models\User} a delegated executive with one law in force; ann is a seated principal */
     private function realExecutive(): array
     {

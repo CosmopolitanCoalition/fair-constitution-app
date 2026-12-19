@@ -34,6 +34,7 @@ import Stat from '@/Components/Ui/Stat.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { HOST_PAGES } from '@/Components/Operator/hostNavigation.js';
 import { useI18n } from 'vue-i18n';
+import Hint from '@/Components/Ui/Hint.vue'; // lane F29-W3: the one hint, shown on hover, focus and tap
 
 /* Phase-4 restyle: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -191,16 +192,12 @@ const scope = computed(() => data.value?.scope ?? null);
                     <strong style="color: var(--gov-fg)">{{ text('node_readiness', 'Node readiness') }}</strong>
                     <span class="citation">{{ text('readiness_checks', { count: gates.length }) }}</span>
                     <span style="flex-basis: 100%"></span>
-                    <span
-                        v-for="g in gates"
-                        :key="g.key"
-                        class="gate-chip"
-                        :class="`gate-chip--${g.status}`"
-                        :title="g.detail"
-                    >
-                        <Icon :name="g.status === 'pass' ? 'check' : 'alert-triangle'" size="sm" />
-                        {{ g.label }}
-                    </span>
+                    <Hint v-for="g in gates" :key="g.key" :text="g.detail || ''" :label="g.label">
+                        <span class="gate-chip" :class="`gate-chip--${g.status}`">
+                            <Icon :name="g.status === 'pass' ? 'check' : 'alert-triangle'" size="sm" />
+                            {{ g.label }}
+                        </span>
+                    </Hint>
                 </div>
                 <p class="gloss">
                     {{ rollupNote }}
@@ -255,9 +252,9 @@ const scope = computed(() => data.value?.scope ?? null);
                                         {{ text('kind_self_asserted', 'self-asserted') }}
                                     </StatusBadge>
                                     <StatusBadge v-else tone="warning" icon="shield">{{ text('kind_governed', 'governed') }}</StatusBadge>
-                                    <span v-if="row.affects_peer_subtree" class="relation-chip" :title="text('meter_c_title', 'Acts under a peer\'s own zone. Every co-affected peer must consent')">
-                                        {{ text('meter_c', 'Meter C') }}
-                                    </span>
+                                    <Hint v-if="row.affects_peer_subtree" :text="text('meter_c_title', 'Acts under a peer\'s own zone. Every co-affected peer must consent')" :label="text('meter_c', 'Meter C')">
+                                        <span class="relation-chip">{{ text('meter_c', 'Meter C') }}</span>
+                                    </Hint>
                                 </template>
                                 <template #cell-what="{ row }">
                                     {{ row.what }}

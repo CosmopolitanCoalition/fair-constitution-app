@@ -47,6 +47,11 @@
         }
     ],
     "done": "/",
+    "offer": [
+        { "role": "R-14", "reason": "eo_offer_role" },
+        { "role": "R-15", "reason": "eo_offer_role" },
+        { "role": "R-16", "reason": "eo_offer_role" }
+    ],
     "steps": [
         {
             "id": "what",

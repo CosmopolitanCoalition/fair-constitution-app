@@ -1,4 +1,5 @@
 <script setup>
+import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * Lane node-watch-copies (W-0742, W-0668): the "Watch and copies" page.
  *
@@ -182,7 +183,7 @@ function runDrill() {
                     <span class="muted">{{ t('c_personal.nwc_home_next', { n: h.every_hours, at: when(h.next_run_at) }) }}</span>
                 </p>
                 <p v-if="!h.link_stands" class="settings-notice settings-notice--error">{{ t('c_personal.nwc_home_link_gone') }}</p>
-                <table v-if="h.copies.length" class="nwc-table">
+                <table v-stack-table v-if="h.copies.length" class="nwc-table">
                     <thead><tr>
                         <th scope="col">{{ t('c_personal.nwc_col_date') }}</th><th scope="col">{{ t('c_personal.nwc_col_size') }}</th>
                         <th scope="col">{{ t('c_personal.nwc_col_state') }}</th><th scope="col"><span class="visually-hidden">{{ t('c_personal.nwc_col_actions') }}</span></th>

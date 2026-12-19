@@ -1,4 +1,5 @@
 <script setup>
+import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -80,7 +81,7 @@ const bars = computed(() => {
                 </p>
                 <h3>{{ t('c_personal.nms_kits_title') }}</h3>
                 <p class="muted">{{ t('c_personal.nms_host_has', { size: size(measure.host.memory_bytes || null) }) }}</p>
-                <table class="ht">
+                <table v-stack-table class="ht">
                     <thead><tr>
                         <th scope="col">{{ t('c_personal.nms_kit') }}</th>
                         <th scope="col">{{ t('c_personal.nms_memory_need') }}</th>
@@ -99,7 +100,7 @@ const bars = computed(() => {
                 </table>
                 <p v-if="measure.kits.some(k => k.has_configured)" class="muted">{{ t('c_personal.nms_configured_note') }}</p>
                 <h3>{{ t('c_personal.nms_services_title') }}</h3>
-                <table class="ht">
+                <table v-stack-table class="ht">
                     <thead><tr>
                         <th scope="col">{{ t('c_personal.nms_service') }}</th>
                         <th scope="col">{{ t('c_personal.health_memory') }}</th>
@@ -127,14 +128,14 @@ const bars = computed(() => {
         <template v-if="snap?.system">
             <section class="app-setting-card" aria-labelledby="hp">
                 <h2 id="hp">{{ t('c_personal.health_programs') }}</h2>
-                <table class="ht">
+                <table v-stack-table class="ht">
                     <thead><tr><th scope="col">{{ t('c_personal.health_name') }}</th><th scope="col">{{ t('c_personal.health_cpu') }}</th><th scope="col">{{ t('c_personal.health_memory') }}</th></tr></thead>
                     <tbody><tr v-for="(p, i) in snap.system.processes" :key="i"><td>{{ p.name }}</td><td>{{ p.cpu }}%</td><td>{{ p.mem }}%</td></tr></tbody>
                 </table>
             </section>
             <section class="app-setting-card" aria-labelledby="hc">
                 <h2 id="hc">{{ t('c_personal.health_containers') }}</h2>
-                <table class="ht"><tbody>
+                <table v-stack-table class="ht"><tbody>
                     <tr v-for="c in snap.system.containers" :key="c.name"><td>{{ c.name }}</td><td>{{ c.status }}</td></tr>
                     <tr v-for="s in snap.system.services" :key="s.name"><td>{{ s.name }}</td><td>{{ s.state }}</td></tr>
                 </tbody></table>

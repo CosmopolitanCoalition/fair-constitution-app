@@ -1,4 +1,5 @@
 <script setup>
+import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * The Machines and network page (lane monitoring, W-0724 and W-0739).
  *
@@ -151,7 +152,7 @@ const dropSecret = s => act(async () => {
                     </ul>
 
                     <h3>{{ t('c_personal.mon_devices_title') }}</h3>
-                    <table class="mon-table">
+                    <table v-stack-table class="mon-table">
                         <thead><tr><th scope="col">{{ t('c_personal.mon_col_name') }}</th><th scope="col">{{ t('c_personal.mon_col_kind') }}</th><th scope="col">{{ t('c_personal.mon_col_state') }}</th></tr></thead>
                         <tbody>
                             <tr v-for="d in s.devices" :key="d.id">

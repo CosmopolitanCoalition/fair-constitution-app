@@ -19,6 +19,9 @@
     "launch": [
         { "surface": "me.tasks.empty", "label": "add_task_launch" }
     ],
+    "offer": [
+        { "empty": "task", "reason": "add_task_offer_empty" }
+    ],
     "done": "/workspace/tasks",
     "steps": [
         { "id": "title", "kind": "input", "chapter": "task", "title": "add_task_what_h", "lede": "add_task_what_lede", "say": "add_task_what_say",
