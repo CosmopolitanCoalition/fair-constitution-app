@@ -54,7 +54,10 @@
  *   input:      fields [{ name, type: text|textarea|number|date, label, required?, max? }]
  *   info:       read: { service } a read-only service whose words the step shows and says
  *   act:        act: { form: "F-XXX-000" } or { service: "<allow-listed id>" },
- *               payload: { key: ref } (refs into answers/facts), fixed: { key: value }
+ *               payload: { key: ref } (refs into answers/facts), fixed: { key: value },
+ *               sealed: [key, ...] (lane GF3-B) payload keys the step's own `screen` sends with the
+ *               act request (flow.act({ key: value })); the run never keeps them (a ballot's rankings)
+ *   own:        may also read: { service } like an info step (lane GF3-B)
  *   own:        the first-start flags: server, ownButtons, hero, next, overlay, planned
  *   check:      questions [{ id, q, options [{ value, label }], answer }], pass (share right, default 1).
  *               Graded on the server; the page never gets `answer`. A finished practice run records
@@ -207,7 +210,7 @@ export function validate(def, env = {}) {
                 }
             }
         }
-        if (s.kind === 'info' && s.read !== undefined) {
+        if ((s.kind === 'info' || s.kind === 'own') && s.read !== undefined) {
             const svc = s.read?.service;
             if (typeof svc !== 'string') fault(w + ': read names a service.');
             else if (env.services && !env.services[svc]) fault(w + ': service ' + svc + ' is not on the allow-list.');
@@ -231,6 +234,13 @@ export function validate(def, env = {}) {
                     }
                 }
                 if (a.fixed !== undefined && (!a.fixed || typeof a.fixed !== 'object' || Array.isArray(a.fixed))) fault(w + ': fixed is a map of values.');
+                if (a.sealed !== undefined) {
+                    const taken = new Set([...Object.keys(a.payload || {}), ...Object.keys(a.fixed || {})]);
+                    if (!Array.isArray(a.sealed) || a.sealed.length === 0 || a.sealed.some((k) => typeof k !== 'string' || !/^[a-z][a-z0-9_]{0,39}$/.test(k))) fault(w + ': sealed is a list of payload key names.');
+                    else if (a.sealed.some((k) => taken.has(k))) fault(w + ': a sealed key is not also a payload or fixed key.');
+                    if (!s.screen) fault(w + ': a sealed act names the screen that sends its values.');
+                    if (s.handsFree) fault(w + ': a sealed act ends on a screen; it is never hands-free.');
+                }
                 if (s.handsFree && hasForm) fault(w + ': a step that files a form is never hands-free; it ends on a screen.');
             }
         }

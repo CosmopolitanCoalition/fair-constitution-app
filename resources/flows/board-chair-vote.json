@@ -1,0 +1,69 @@
+{
+    "id": "board-chair-vote",
+    "version": 1,
+    "title": "bc_title",
+    "catalogue": "c_flow_civic_b",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-26", "R-27"],
+    "space": "organization",
+    "facts": ["mode"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-board",
+    "launch": [
+        { "surface": "organizations/board", "label": "bc_launch" },
+        { "surface": "organizations/co-determination", "label": "bc_launch" }
+    ],
+    "done": "/",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "bc_what_h", "lede": "bc_what_lede", "say": "bc_what_say",
+            "cite": ["founding:III.6"], "handsFree": true },
+        { "id": "public", "kind": "info", "chapter": "learn", "title": "bc_public_h", "lede": "bc_public_lede", "say": "bc_public_say",
+            "handsFree": true },
+        { "id": "board", "kind": "own", "screen": "BoardSeats", "chapter": "board", "say": "bc_board_say",
+            "read": { "service": "board.seats" }, "valid": { "set": "answers.board.why" }, "cite": ["founding:III.6"] },
+        { "id": "closed", "kind": "info", "chapter": "board", "title": "bc_closed_h", "lede": "bc_closed_lede", "say": "bc_closed_say",
+            "when": { "ne": ["answers.board.why", "open"] } },
+        { "id": "open-ballot", "kind": "act", "screen": "BoardAct", "chapter": "cast", "title": "bc_open_h", "lede": "bc_open_lede", "say": "bc_open_say",
+            "when": { "all": [{ "eq": ["answers.board.why", "open"] }, { "eq": ["answers.board.vote_open", false] }] },
+            "act": { "service": "board.open", "payload": { "organization_id": "answers.board.organization_id" } },
+            "handsFree": false },
+        { "id": "rank", "kind": "own", "screen": "BoardRank", "chapter": "rank", "say": "bc_rank_say",
+            "when": { "eq": ["answers.board.why", "open"] },
+            "read": { "service": "board.seats" }, "valid": { "set": "answers.rank.rankings" } },
+        { "id": "cast", "kind": "act", "screen": "BoardAct", "chapter": "cast", "title": "bc_cast_h", "lede": "bc_cast_lede", "say": "bc_cast_say",
+            "when": { "eq": ["answers.board.why", "open"] },
+            "act": { "service": "board.cast", "payload": { "organization_id": "answers.board.organization_id", "rankings": "answers.rank.rankings" } },
+            "cite": ["founding:III.6"], "handsFree": false },
+        { "id": "result", "kind": "own", "screen": "BoardResult", "chapter": "result", "say": "bc_result_say",
+            "when": { "eq": ["answers.board.why", "open"] },
+            "read": { "service": "board.result" } },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "bc_check_h", "lede": "bc_check_lede", "say": "bc_check_say",
+            "questions": [
+                { "id": "who", "q": "bc_q_who", "answer": "all",
+                    "options": [
+                        { "value": "all", "label": "bc_q_who_all" },
+                        { "value": "owners", "label": "bc_q_who_owners" }
+                    ] },
+                { "id": "few", "q": "bc_q_few", "answer": "none",
+                    "options": [
+                        { "value": "none", "label": "bc_q_few_none" },
+                        { "value": "one", "label": "bc_q_few_one" },
+                        { "value": "half", "label": "bc_q_few_half" }
+                    ] },
+                { "id": "parity", "q": "bc_q_parity", "answer": "equal",
+                    "options": [
+                        { "value": "equal", "label": "bc_q_parity_equal" },
+                        { "value": "smaller", "label": "bc_q_parity_smaller" },
+                        { "value": "larger", "label": "bc_q_parity_larger" }
+                    ] },
+                { "id": "public", "q": "bc_q_public", "answer": "public",
+                    "options": [
+                        { "value": "public", "label": "bc_q_public_public" },
+                        { "value": "secret", "label": "bc_q_public_secret" }
+                    ] }
+            ] }
+    ]
+}

@@ -30,7 +30,8 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  *   POST /api/flows/{flow}/back           {from}           one step back along the branch taken
  *   POST /api/flows/{flow}/restart                         from the first step again, answers kept
  *   POST /api/flows/{flow}/finish                          ends the run; answers {next}, and {completion} for practice
- *   POST /api/flows/{flow}/acts/{step}                     performs the act of an act step, once
+ *   POST /api/flows/{flow}/acts/{step}    {sealed?}        performs the act of an act step, once
+ *                                                          (sealed: the step's sealed values, never kept)
  *   GET  /api/flows/{flow}/steps/{step}                    the words of an info step's read service
  *   POST /api/flows/{flow}/speak          {text | sample, voice}  the box's own voice (WAV)
  *   GET  /api/flow-runs/{run}                              one of the caller's own runs, by id
@@ -146,13 +147,17 @@ class FlowController extends Controller
     public function act(Request $request, string $flow, string $step): JsonResponse
     {
         $out = null;
-        $res = $this->guard($request, $flow, function ($def, $row, $holder) use ($step, &$out) {
-            $out = $this->acts->perform($def, $row, $holder, $step);
+        // Lane GF3-B: the sealed values of a step (a ballot's rankings) come with this request only
+        // and are never kept (FlowActs::sealedValues).
+        $sealed = $request->input('sealed');
+        $res = $this->guard($request, $flow, function ($def, $row, $holder) use ($step, &$out, $sealed) {
+            $out = $this->acts->perform($def, $row, $holder, $step, is_array($sealed) ? $sealed : null);
 
             return $this->runs->fresh($row);
         });
         if ($res->getStatusCode() === 200 && $out !== null) {
-            $res->setData(['act' => $out['record'], 'again' => $out['again']] + (array) $res->getData(true));
+            $res->setData(['act' => $out['record'], 'again' => $out['again']] + (isset($out['receipt']) ? ['receipt' => $out['receipt']] : [])
+                + (array) $res->getData(true));
         }
 
         return $res;

@@ -43,6 +43,12 @@ final class Scenarios
     /** The builders: id => the `with` keys it takes and the keys that are names. */
     public const BUILDERS = [
         'task' => ['with' => ['title', 'day'], 'names' => ['title']],
+        // Lane GF3-B (Civic\CivicWorlds): `casts` keys list cast names ("holder" is the person
+        // practising); `orders` maps an order name to a ranking of cast names.
+        'election' => ['with' => ['place', 'seats', 'candidates', 'voters', 'orders'], 'names' => ['place'],
+            'casts' => ['candidates', 'voters']],
+        'board' => ['with' => ['name', 'place', 'workers', 'owners', 'worker_side', 'orders'], 'names' => ['name', 'place'],
+            'casts' => ['owners', 'worker_side']],
     ];
 
     /** @var array<string, array>|null */
@@ -135,6 +141,9 @@ final class Scenarios
                     $fault($where.': '.$k.' must be a plainly sample name ("Sample ...").');
                 }
             }
+            foreach (\App\Services\Flows\Civic\CivicWorlds::faults($make, $with, array_keys($cast)) as $m) {
+                $fault($where.': '.$m);
+            }
             if (isset($thing['as'])) {
                 if (! is_string($thing['as']) || ! preg_match(self::ID, $thing['as']) || isset($world[$thing['as']])) {
                     $fault($where.': as is a kebab-case name used once.');
@@ -202,10 +211,13 @@ final class Scenarios
             $cast[$c['as']] = ['user' => $this->samplePerson((string) $c['name']), 'name' => (string) $c['name']];
         }
         $world = [];
-        foreach ((array) ($s['world'] ?? []) as $thing) {
+        \App\Services\Flows\Civic\CivicWorlds::reset();
+        foreach ((array) ($s['world'] ?? []) as $i => $thing) {
             $for = ($thing['for'] ?? 'holder') === 'holder' ? $holder->user : ($cast[$thing['for']]['user'] ?? null);
             $made = match ($thing['make']) {
                 'task' => $this->task($for, (array) ($thing['with'] ?? [])),
+                'election', 'board' => app(\App\Services\Flows\Civic\CivicWorlds::class)->build(
+                    (string) $thing['make'], (array) ($thing['with'] ?? []), $holder, $cast, (string) $s['id'], (string) ($thing['as'] ?? $i)),
             };
             if (isset($thing['as'])) {
                 $world[$thing['as']] = $made;
