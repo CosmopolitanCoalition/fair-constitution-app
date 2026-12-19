@@ -4,6 +4,7 @@
     "title": "be_title",
     "catalogue": "c_flow_org",
     "spoken_names": ["board election", "elect the board", "organization board election"],
+    "keywords": ["directors", "board seats", "shareholders", "governance"],
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],

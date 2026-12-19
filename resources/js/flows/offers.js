@@ -10,7 +10,7 @@
  * one plain line on why the guide is offered now, with {place} when the fact has a place.
  */
 export const OFFER_WORK = Object.freeze(['open-vote', 'committee-meeting', 'petition', 'open-election', 'candidacy-open', 'appealable-case']);
-export const OFFER_EMPTY = Object.freeze(['task', 'calendar', 'routine', 'screen', 'household', 'residency']);
+export const OFFER_EMPTY = Object.freeze(['task', 'calendar', 'routine', 'screen', 'household', 'residency', 'box-people', 'backup', 'box-link', 'account', 'voice']);
 const ROLE = /^R-\d{2}$/;
 const KEY = /^[a-z0-9_]+$/;
 

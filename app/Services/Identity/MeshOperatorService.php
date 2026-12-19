@@ -261,7 +261,23 @@ class MeshOperatorService
         }
 
         return DB::transaction(function () use ($account, $meshOperatorId, $newDevicePublicKey, $from) {
+            // One live link per account (unique index mesh_operator_local_links_account_unique).
+            // A second device of the same identity binds its key and keeps the link.
+            $live = MeshOperatorLocalLink::query()
+                ->where('operator_account_id', $account->id)
+                ->whereNull('unlinked_at')
+                ->lockForUpdate()
+                ->first();
+
+            if ($live !== null && (string) $live->mesh_operator_id !== $meshOperatorId) {
+                throw new RuntimeException('Link refused: this account is linked to another mesh identity already.');
+            }
+
             $this->bindKey($meshOperatorId, $newDevicePublicKey); // signed by us
+
+            if ($live !== null) {
+                return $live;
+            }
 
             $link = MeshOperatorLocalLink::create([
                 'operator_account_id' => $account->id,

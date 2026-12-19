@@ -60,10 +60,7 @@ class AmendableSettingChange implements FormHandler
     {
         $jurisdictionId = (string) ($payload['jurisdiction_id'] ?? '');
 
-        $legislature = Legislature::query()
-            ->where('jurisdiction_id', $jurisdictionId)
-            ->where('status', Legislature::STATUS_ACTIVE)
-            ->first();
+        $legislature = Legislature::ofPlace($jurisdictionId, seatedOnly: true);
 
         if ($legislature === null) {
             throw new ConstitutionalViolation(

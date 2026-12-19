@@ -7,6 +7,7 @@
         "certify the election",
         "count and certify"
     ],
+    "keywords": ["results", "count", "tally", "election board"],
     "catalogue": "c_flow_exo",
     "screens": "flows",
     "runs": "flow_runs",

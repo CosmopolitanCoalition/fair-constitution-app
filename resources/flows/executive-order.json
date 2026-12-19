@@ -8,6 +8,7 @@
         "write an order",
         "issue an executive order"
     ],
+    "keywords": ["decree", "order", "executive"],
     "catalogue": "c_flow_exo",
     "screens": "flows",
     "runs": "flow_runs",

@@ -7,6 +7,7 @@
         "introduce a bill",
         "write a bill"
     ],
+    "keywords": ["law", "legislation", "draft"],
     "catalogue": "c_flow_exo",
     "screens": "flows",
     "runs": "flow_runs",

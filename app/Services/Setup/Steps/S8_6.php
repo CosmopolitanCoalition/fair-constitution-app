@@ -80,8 +80,7 @@ class S8_6 extends BaseStepPage
     {
         $walkIn = null;
         if ($placeId !== null && GuestCalls::walkInAllowed()) {
-            $id = rescue(fn () => Legislature::query()->where('jurisdiction_id', $placeId)
-                ->where('status', '!=', Legislature::STATUS_DISSOLVED)->orderBy('created_at')->value('id'), null, false);
+            $id = rescue(fn () => Legislature::ofPlace($placeId)?->id, null, false);
             $walkIn = $id === null ? null : '/guest-call/walk-in/legislature/'.$id;
         }
 

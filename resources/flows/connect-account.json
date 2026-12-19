@@ -1,0 +1,216 @@
+{
+    "id": "connect-account",
+    "version": 1,
+    "title": "ca_title",
+    "spoken_names": [
+        "connect an outside account",
+        "connect my email account",
+        "connect an account",
+        "connect google or microsoft"
+    ],
+    "catalogue": "c_flow_box",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-connect-account",
+    "learn": "ca_learn",
+    "minutes": 4,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "connections.services",
+            "label": "ca_launch"
+        }
+    ],
+    "offer": [
+        {
+            "empty": "account",
+            "reason": "ca_offer_empty"
+        }
+    ],
+    "done": "/connections/services",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "ca_what_h",
+            "lede": "ca_what_lede",
+            "say": "ca_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "reads",
+            "kind": "info",
+            "chapter": "what",
+            "title": "ca_reads_h",
+            "lede": "ca_reads_lede",
+            "say": "ca_reads_say",
+            "handsFree": true
+        },
+        {
+            "id": "which",
+            "kind": "choice",
+            "chapter": "pick",
+            "title": "ca_which_h",
+            "say": "ca_which_say",
+            "options": [
+                {
+                    "value": "microsoft",
+                    "label": "ca_which_microsoft",
+                    "desc": "ca_which_microsoft_d"
+                },
+                {
+                    "value": "google",
+                    "label": "ca_which_google",
+                    "desc": "ca_which_google_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.which.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "handover",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "pick",
+            "title": "ca_handover_h",
+            "say": "ca_handover_say",
+            "spoken": "screen",
+            "read": {
+                "service": "outside.state"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "ca_test_h",
+            "lede": "ca_test_lede",
+            "say": "ca_test_say",
+            "act": {
+                "service": "outside.check",
+                "label": "ca_test_button",
+                "payload": {
+                    "provider": "answers.which.value"
+                }
+            }
+        },
+        {
+            "id": "works",
+            "kind": "info",
+            "chapter": "test",
+            "title": "ca_works_h",
+            "lede": "ca_works_lede",
+            "say": "ca_works_say",
+            "when": {
+                "eq": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "ca_not_yet_h",
+            "lede": "ca_not_yet_lede",
+            "say": "ca_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "stop",
+            "kind": "info",
+            "chapter": "stop",
+            "title": "ca_stop_h",
+            "lede": "ca_stop_lede",
+            "say": "ca_stop_say",
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "ca_check_h",
+            "lede": "ca_check_lede",
+            "say": "ca_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "password",
+                    "q": "ca_check_password_q",
+                    "answer": "provider",
+                    "options": [
+                        {
+                            "value": "provider",
+                            "label": "ca_check_password_provider"
+                        },
+                        {
+                            "value": "box",
+                            "label": "ca_check_password_box"
+                        }
+                    ]
+                },
+                {
+                    "id": "sends",
+                    "q": "ca_check_sends_q",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "ca_check_sends_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "ca_check_sends_yes"
+                        }
+                    ]
+                },
+                {
+                    "id": "stop",
+                    "q": "ca_check_stop_q",
+                    "answer": "page",
+                    "options": [
+                        {
+                            "value": "page",
+                            "label": "ca_check_stop_page"
+                        },
+                        {
+                            "value": "never",
+                            "label": "ca_check_stop_never"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

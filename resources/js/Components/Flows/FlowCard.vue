@@ -21,6 +21,8 @@ const props = defineProps({
     level: { type: Number, default: 3 },
     /** Lane GF8: the person's own progress of this flow (FlowProgress), or null. */
     progress: { type: Object, default: null },
+    /** Lane GF13: the lessons that name this guide as their practice (Find\FlowLessons): { title, href }. */
+    lessons: { type: Array, default: () => [] },
 });
 
 const { t, te } = useI18n({ useScope: 'global' });
@@ -86,6 +88,9 @@ const headingId = computed(() => 'flow-card-' + props.card.id + (props.card.subj
             <span v-if="firstTry" class="flow-card-first">{{ firstTry }}</span>
         </p>
         <p v-if="why" class="flow-card-why" role="note">{{ why }}</p>
+        <p v-if="lessons.length" class="flow-card-lessons">
+            <a v-for="l in lessons" :key="l.href" :href="l.href" class="flow-card-lesson">{{ w('lesson_with', { title: t(l.title) }) }}</a>
+        </p>
         <div class="frame-card-foot flow-card-foot">
             <a v-if="open" :href="open.href" class="btn btn--primary btn--sm flow-card-continue">{{ continueText }}</a>
             <a v-if="startShown" :href="card.href" class="btn btn--sm flow-card-start" :class="open ? 'btn--secondary' : 'btn--primary'">{{ w('start') }}</a>
@@ -102,6 +107,8 @@ const headingId = computed(() => 'flow-card-' + props.card.id + (props.card.subj
 .flow-card-meta { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--text-sm, .875rem); color: var(--gov-fg-muted, inherit); }
 .flow-card-state.is-done { font-weight: 600; color: var(--gov-fg); }
 .flow-card-why { font-size: var(--text-sm, .875rem); }
+.flow-card-lessons { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.flow-card-lesson { min-block-size: 2.75rem; display: inline-flex; align-items: center; overflow-wrap: anywhere; }
 /* Touch and TV: the buttons keep a large target. A long label ("Continue: Cast your vote") wraps. */
 .flow-card-foot .btn { white-space: normal; text-align: center; }
 .flow-card-foot .btn { min-block-size: 2.75rem; }

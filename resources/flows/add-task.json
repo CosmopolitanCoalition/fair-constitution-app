@@ -3,6 +3,7 @@
     "version": 1,
     "title": "add_task_title",
     "spoken_names": ["add a task", "a task", "task", "to do"],
+    "keywords": ["todo", "chore", "reminder", "list"],
     "catalogue": "c_flow",
     "screens": "flows",
     "runs": "flow_runs",

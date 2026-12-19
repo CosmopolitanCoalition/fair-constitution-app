@@ -3,6 +3,7 @@
     "version": 1,
     "title": "cand_title",
     "spoken_names": ["stand for office", "run for office", "stand in an election", "be a candidate", "candidacy"],
+    "keywords": ["candidate", "campaign", "nominate"],
     "catalogue": "c_flow_citizen",
     "screens": "flows",
     "runs": "flow_runs",

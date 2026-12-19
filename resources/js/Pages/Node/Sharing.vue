@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF11: the box guide of this page
 import Icon from '@/Components/Ui/Icon.vue';
 import JoinLinks from '@/Components/Node/JoinLinks.vue';
 // Lane connect-node (W-0614): connect to another node, with the numbers both owners compare.
@@ -47,7 +48,10 @@ const linksVersion = ref(0);
                         </span>
                     </li>
                 </ul>
-                <EmptyState v-else icon="globe" :title="t('c_personal.pmg_links_no_peers')" />
+                <template v-else>
+                    <EmptyState icon="globe" :title="t('c_personal.pmg_links_no_peers')" />
+                    <FlowLaunchCards surface="node.sharing" />
+                </template>
             </FrameCard>
 
             <FrameCard :title="t('c_personal.pmg_links_paths')" mark="arrow-right" space="box">

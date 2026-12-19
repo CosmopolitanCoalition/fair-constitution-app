@@ -9,6 +9,7 @@ import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF11: the box guide of this page
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import StateChip from '@/Components/Node/StateChip.vue';
@@ -49,6 +50,7 @@ async function resetLink(person, clear) {
 <template>
     <NodeFrame page="node-people" :title="t('c_personal.set_nav_people')">
         <template #intro>{{ t('c_personal.people_intro') }}</template>
+        <FlowLaunchCards v-if="!q && total <= 1" surface="node.people" />
 
         <FrameCard :title="t('c_personal.people_title', { n: total })" mark="users" space="box">
             <p class="frame-row-s">{{ t('c_personal.people_registration') }}: <strong>{{ t(regKey(registration)) }}</strong></p>

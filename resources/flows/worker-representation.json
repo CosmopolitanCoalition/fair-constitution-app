@@ -4,6 +4,7 @@
     "title": "wr_title",
     "catalogue": "c_flow_org",
     "spoken_names": ["worker representation", "worker seats", "workers on the board"],
+    "keywords": ["employees", "union", "labor", "codetermination"],
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],

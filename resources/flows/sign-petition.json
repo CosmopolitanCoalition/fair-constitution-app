@@ -7,6 +7,8 @@
         "a petition",
         "petition"
     ],
+    "keywords": ["signature", "initiative", "sign"],
+    "starter": true,
     "catalogue": "c_flow_leg",
     "screens": "flows",
     "runs": "flow_runs",

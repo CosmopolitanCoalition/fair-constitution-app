@@ -9,6 +9,7 @@
         "book an event",
         "add an event"
     ],
+    "keywords": ["calendar", "appointment", "schedule", "date"],
     "catalogue": "c_flow_home",
     "screens": "flows",
     "runs": "flow_runs",

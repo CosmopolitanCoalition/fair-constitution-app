@@ -1,0 +1,231 @@
+{
+    "id": "add-person",
+    "version": 1,
+    "title": "ap_title",
+    "spoken_names": [
+        "add a person to my box",
+        "add a person",
+        "add someone",
+        "invite a person to my box"
+    ],
+    "catalogue": "c_flow_box",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-add-person",
+    "learn": "ap_learn",
+    "minutes": 4,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "node.people",
+            "label": "ap_launch"
+        }
+    ],
+    "offer": [
+        {
+            "empty": "box-people",
+            "reason": "ap_offer_empty"
+        }
+    ],
+    "done": "/settings/relationships",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "person",
+            "title": "ap_what_h",
+            "lede": "ap_what_lede",
+            "say": "ap_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "box",
+            "kind": "info",
+            "chapter": "person",
+            "title": "ap_box_h",
+            "lede": "ap_box_lede",
+            "say": "ap_box_say",
+            "read": {
+                "service": "people.box"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "sees",
+            "kind": "info",
+            "chapter": "share",
+            "title": "ap_sees_h",
+            "lede": "ap_sees_lede",
+            "say": "ap_sees_say",
+            "handsFree": true
+        },
+        {
+            "id": "private",
+            "kind": "info",
+            "chapter": "share",
+            "title": "ap_private_h",
+            "lede": "ap_private_lede",
+            "say": "ap_private_say",
+            "handsFree": true
+        },
+        {
+            "id": "who",
+            "kind": "input",
+            "chapter": "invite",
+            "title": "ap_who_h",
+            "lede": "ap_who_lede",
+            "say": "ap_who_say",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "text",
+                    "label": "ap_who_name",
+                    "required": true,
+                    "max": 120
+                },
+                {
+                    "name": "email",
+                    "type": "text",
+                    "label": "ap_who_email",
+                    "required": true,
+                    "max": 255
+                }
+            ],
+            "valid": {
+                "all": [
+                    {
+                        "set": "answers.who.name"
+                    },
+                    {
+                        "set": "answers.who.email"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "invite",
+            "kind": "act",
+            "chapter": "invite",
+            "title": "ap_invite_h",
+            "lede": "ap_invite_lede",
+            "say": "ap_invite_say",
+            "act": {
+                "service": "people.invite",
+                "label": "ap_invite_button",
+                "payload": {
+                    "name": "answers.who.name",
+                    "email": "answers.who.email"
+                }
+            }
+        },
+        {
+            "id": "handover",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "invite",
+            "title": "ap_handover_h",
+            "say": "ap_handover_say",
+            "spoken": "screen",
+            "read": {
+                "service": "people.page"
+            },
+            "when": {
+                "eq": [
+                    "answers.invite.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "not-made",
+            "kind": "info",
+            "chapter": "invite",
+            "title": "ap_not_made_h",
+            "lede": "ap_not_made_lede",
+            "say": "ap_not_made_say",
+            "when": {
+                "ne": [
+                    "answers.invite.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "ap_check_h",
+            "lede": "ap_check_lede",
+            "say": "ap_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "password",
+                    "q": "ap_check_password_q",
+                    "answer": "them",
+                    "options": [
+                        {
+                            "value": "them",
+                            "label": "ap_check_password_them"
+                        },
+                        {
+                            "value": "me",
+                            "label": "ap_check_password_me"
+                        }
+                    ]
+                },
+                {
+                    "id": "notes",
+                    "q": "ap_check_notes_q",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "ap_check_notes_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "ap_check_notes_yes"
+                        }
+                    ]
+                },
+                {
+                    "id": "send",
+                    "q": "ap_check_send_q",
+                    "answer": "me",
+                    "options": [
+                        {
+                            "value": "me",
+                            "label": "ap_check_send_me"
+                        },
+                        {
+                            "value": "box",
+                            "label": "ap_check_send_box"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

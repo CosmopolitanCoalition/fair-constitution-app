@@ -8,6 +8,7 @@
         "chair a session",
         "be the speaker"
     ],
+    "keywords": ["speaker", "floor", "agenda"],
     "catalogue": "c_flow_leg",
     "screens": "flows",
     "runs": "flow_runs",

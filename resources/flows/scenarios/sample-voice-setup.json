@@ -1,0 +1,37 @@
+{
+    "id": "sample-voice-setup",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "out-loud",
+            "answers": {
+                "how": {
+                    "value": "voice"
+                },
+                "length": {
+                    "value": "short"
+                },
+                "voice": {
+                    "voice": "read.voice.items.0.id"
+                }
+            }
+        },
+        {
+            "name": "words-only",
+            "answers": {
+                "how": {
+                    "value": "quiet"
+                },
+                "length": {
+                    "value": "full"
+                },
+                "voice": {
+                    "voice": "read.voice.items.1.id"
+                }
+            }
+        }
+    ]
+}

@@ -3,7 +3,6 @@
 namespace App\Services\Admin\Actions;
 
 use App\Services\Admin\AdminAction;
-use Illuminate\Support\Facades\Artisan;
 
 /** Starts a backup of the rows of real people. The backup runs on the queue, not in the page request. */
 class BackupNow extends AdminAction
@@ -40,7 +39,8 @@ class BackupNow extends AdminAction
 
     public function run(array $args): string
     {
-        Artisan::queue('backup:people');
+        // The owner asked through the admin commands, which only the owner uses (AdminCommands::mayUse).
+        app(\App\Services\Backup\BackupRequests::class)->make(true);
 
         return 'The backup has started. The backups page shows it when it is written.';
     }

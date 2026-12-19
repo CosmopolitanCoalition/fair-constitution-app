@@ -19,6 +19,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF11: the box guide of this page
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
 import '../../../css/cga/box-space.css';
@@ -195,6 +196,7 @@ function addAnother(p) {
             </Field>
         </template>
 
+        <FlowLaunchCards v-if="!inStep" surface="connections.services" />
         <template v-if="inStep">
             <p v-if="rehearsal" class="frame-chip frame-chip--info svc-note" role="note"><Icon name="info" size="sm" />{{ t('c_setupconnect.rehearsal_note') }}</p>
             <p v-if="tiles.length" class="frame-row-s">{{ t('c_setupconnect.tiles_order') }}</p>

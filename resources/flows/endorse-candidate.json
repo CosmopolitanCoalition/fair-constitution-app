@@ -4,6 +4,7 @@
     "title": "en_title",
     "catalogue": "c_flow_org",
     "spoken_names": ["endorse a candidate", "endorse", "endorsement", "support a candidate"],
+    "keywords": ["support", "recommend", "back a candidate"],
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],

@@ -8,6 +8,7 @@
         "a hearing",
         "court case"
     ],
+    "keywords": ["judge", "trial", "court"],
     "catalogue": "c_flow_civic_a",
     "screens": "flows",
     "runs": "flow_runs",

@@ -67,6 +67,8 @@ final class Scenarios
         // Lane GF5-C (Flows\Home\HomeWorlds): a sample screen waiting to be paired, a sample event today.
         'screen' => ['with' => ['name'], 'names' => ['name']],
         'event' => ['with' => ['title', 'at'], 'names' => ['title']],
+        // Lane GF11 (Flows\Box\BoxWorlds): a request to link from a sample box.
+        'box-link' => ['with' => ['name'], 'names' => ['name']],
         // Lane GF6-B (Worlds/ExoWorlds): an executive with a law in force, a counted election with its board, a town, a chamber.
         'exo-executive' => ['with' => ['law', 'members'], 'names' => ['law']],
         'exo-count' => ['with' => ['place', 'seats', 'candidates', 'applicant', 'orders', 'ballots'], 'names' => ['place']],
@@ -324,6 +326,7 @@ final class Scenarios
                     (string) $thing['make'], (array) ($thing['with'] ?? []), $holder, $cast, (string) $s['id'], (string) ($thing['as'] ?? $i)),
                 'leg-session', 'leg-committee', 'leg-petition' => app(Worlds\LegislatureWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
                 'screen', 'event' => app(\App\Services\Flows\Home\HomeWorlds::class)->build((string) $thing['make'], $for, (array) ($thing['with'] ?? [])),
+                'box-link' => app(\App\Services\Flows\Box\BoxWorlds::class)->build((string) $thing['make'], $for, (array) ($thing['with'] ?? [])),
                 'exo-executive', 'exo-count', 'exo-town', 'exo-chamber' => app(Worlds\ExoWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
                 'heard-case', 'jury-case', 'witness-case', 'appeal-case' => app(Worlds\CourtRoomWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
                 'more-referendum', 'more-town', 'more-committees', 'more-emergency', 'more-department' => app(Worlds\MoreWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),

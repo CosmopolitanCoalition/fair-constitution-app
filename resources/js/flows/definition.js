@@ -51,6 +51,10 @@
  *               board | everyone (a key group_<group> of c_flow_launch). Required on a listed flow.
  *   spoken_names  optional (lane F29-W1): names a person may say for the flow ("vote", "chamber vote"),
  *               beside its title and the words of its id. Lower case words.
+ *   keywords    optional (lane GF13): at most 8 short lower-case words the finder also reads
+ *               (App\Services\Flows\Find\FlowFind). The spoken path does not read them.
+ *   starter     optional (lane GF13): true for a guide most people start with. The Learn by doing
+ *               page leads with these for a person with no role and no open work.
  *   done        optional: the page the finished flow opens (a path on this box; default /)
  *   offer       optional (lane GF8): when the box offers the guide to a person, a list of
  *               { role | work | empty, reason } (flows/offers.js). reason: a key of the catalogue.
@@ -176,6 +180,10 @@ export function validate(def, env = {}) {
         if (typeof def.group !== 'string' || !ID.test(def.group)) fault('group is required: a kebab-case group name (voter, legislator, judge, board, everyone).');
     }
     if (def.spoken_names !== undefined && (!list(def.spoken_names) || def.spoken_names.some((n) => !/^[a-z0-9]+( [a-z0-9]+){0,5}$/.test(n)))) fault('spoken_names is a list of short names in lower case words.');
+    // Lane GF13: the finder's own words for the flow, and the guides most people start with.
+    if (def.keywords !== undefined && (!list(def.keywords) || def.keywords.length > 8 || def.keywords.some((n) => !/^[a-z0-9]+( [a-z0-9]+){0,3}$/.test(n)))) fault('keywords is a list of at most 8 short words in lower case.');
+    if (def.starter !== undefined && typeof def.starter !== 'boolean') fault('starter is true or false.');
+    else if (def.starter === true && (def.listed === false || !(Array.isArray(def.modes) && def.modes.includes('practice')))) fault('a starter guide is listed and may be practised.');
     if (def.offer !== undefined) {
         if (!Array.isArray(def.offer)) fault('offer is a list of rules.');
         else def.offer.forEach((r, i) => {

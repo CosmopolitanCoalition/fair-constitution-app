@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
-use App\Jobs\CheckNewestBackupsJob;
 use App\Services\Backup\BackupDelivery;
+use App\Services\Backup\BackupRequests;
 use App\Services\Backup\BackupStatus;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -60,8 +60,9 @@ class BackupsController extends Controller
     /** Starts a check of the newest backup of every kind. The page reads the result when it is recorded. */
     public function check(Request $r)
     {
-        abort_unless((bool) $r->user()->is_operator, 403);
-        CheckNewestBackupsJob::dispatch();
+        // One owner of the request: the Backups page and the back-up-box guide (BackupRequests).
+        $why = app(BackupRequests::class)->check((bool) $r->user()->is_operator);
+        abort_if($why !== null, 403, (string) $why);
 
         return response()->json($this->state($r));
     }

@@ -1,0 +1,25 @@
+{
+    "id": "sample-back-up-box",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "make-later",
+            "answers": {
+                "second": {
+                    "value": "later"
+                }
+            }
+        },
+        {
+            "name": "second-now",
+            "answers": {
+                "second": {
+                    "value": "now"
+                }
+            }
+        }
+    ]
+}

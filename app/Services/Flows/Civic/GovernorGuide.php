@@ -75,10 +75,10 @@ final class GovernorGuide
         return $mine !== null ? Department::query()->find((string) $mine) : null;
     }
 
-    /** The legislature that consents: the first of the place, as BoardGovernorService::legislatureOf finds it. */
+    /** The legislature that consents: the serving one of the place, as BoardGovernorService::legislatureOf finds it. */
     private function legislature(Department $dept): ?Legislature
     {
-        return Legislature::query()->where('jurisdiction_id', $dept->jurisdiction_id)->first();
+        return Legislature::ofPlace((string) $dept->jurisdiction_id);
     }
 
     /** @return array<string, int> the governor seats of the board by status */

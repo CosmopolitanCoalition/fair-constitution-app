@@ -591,11 +591,7 @@ class PeerUpgradeAgreementService
     /** The seated legislature governing the affected root (null = bootstrap mode). */
     private function seatedLegislatureFor(string $rootJurisdictionId): ?Legislature
     {
-        return Legislature::query()
-            ->where('jurisdiction_id', $rootJurisdictionId)
-            ->where('status', Legislature::STATUS_ACTIVE)
-            ->whereNull('deleted_at')
-            ->first();
+        return Legislature::ofPlace($rootJurisdictionId, seatedOnly: true);
     }
 
     /** The vetted de-facto board: active local operator accounts. */

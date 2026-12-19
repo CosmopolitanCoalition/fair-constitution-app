@@ -30,7 +30,7 @@ final class ExecutiveAlterationController extends Controller
 
         $legislature = $executive->source_legislature_id !== null
             ? Legislature::query()->find((string) $executive->source_legislature_id)
-            : Legislature::query()->where('jurisdiction_id', (string) $executive->jurisdiction_id)->where('status', '!=', 'dissolved')->first();
+            : Legislature::ofPlace((string) $executive->jurisdiction_id);
         abort_if($legislature === null, 404);
 
         $changes = ['target_type' => $data['target_type']];

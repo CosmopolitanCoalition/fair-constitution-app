@@ -1,0 +1,267 @@
+{
+    "id": "back-up-box",
+    "version": 1,
+    "title": "bk_title",
+    "spoken_names": [
+        "back up my box",
+        "make a backup",
+        "back up the box",
+        "backup"
+    ],
+    "catalogue": "c_flow_box",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-back-up-box",
+    "learn": "bk_learn",
+    "minutes": 4,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "node.backups",
+            "label": "bk_launch"
+        }
+    ],
+    "offer": [
+        {
+            "empty": "backup",
+            "reason": "bk_offer_empty"
+        }
+    ],
+    "done": "/node/backups",
+    "steps": [
+        {
+            "id": "holds",
+            "kind": "info",
+            "chapter": "what",
+            "title": "bk_holds_h",
+            "lede": "bk_holds_lede",
+            "say": "bk_holds_say",
+            "handsFree": true
+        },
+        {
+            "id": "left-out",
+            "kind": "info",
+            "chapter": "what",
+            "title": "bk_left_out_h",
+            "lede": "bk_left_out_lede",
+            "say": "bk_left_out_say",
+            "handsFree": true
+        },
+        {
+            "id": "where",
+            "kind": "info",
+            "chapter": "where",
+            "title": "bk_where_h",
+            "lede": "bk_where_lede",
+            "say": "bk_where_say",
+            "read": {
+                "service": "backup.state"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "second",
+            "kind": "choice",
+            "chapter": "where",
+            "title": "bk_second_h",
+            "say": "bk_second_say",
+            "options": [
+                {
+                    "value": "later",
+                    "label": "bk_second_later",
+                    "desc": "bk_second_later_d"
+                },
+                {
+                    "value": "now",
+                    "label": "bk_second_now",
+                    "desc": "bk_second_now_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.second.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "target",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "where",
+            "title": "bk_target_h",
+            "say": "bk_target_say",
+            "spoken": "screen",
+            "read": {
+                "service": "backup.state"
+            },
+            "when": {
+                "eq": [
+                    "answers.second.value",
+                    "now"
+                ]
+            }
+        },
+        {
+            "id": "make",
+            "kind": "act",
+            "chapter": "make",
+            "title": "bk_make_h",
+            "lede": "bk_make_lede",
+            "say": "bk_make_say",
+            "act": {
+                "service": "backup.make",
+                "label": "bk_make_button"
+            }
+        },
+        {
+            "id": "made",
+            "kind": "info",
+            "chapter": "make",
+            "title": "bk_made_h",
+            "lede": "bk_made_lede",
+            "say": "bk_made_say",
+            "when": {
+                "eq": [
+                    "answers.make.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-made",
+            "kind": "info",
+            "chapter": "make",
+            "title": "bk_not_made_h",
+            "lede": "bk_not_made_lede",
+            "say": "bk_not_made_say",
+            "when": {
+                "ne": [
+                    "answers.make.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "verify",
+            "kind": "act",
+            "chapter": "make",
+            "title": "bk_verify_h",
+            "lede": "bk_verify_lede",
+            "say": "bk_verify_say",
+            "act": {
+                "service": "backup.check",
+                "label": "bk_verify_button"
+            },
+            "when": {
+                "eq": [
+                    "answers.make.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "result",
+            "kind": "info",
+            "chapter": "make",
+            "title": "bk_result_h",
+            "lede": "bk_result_lede",
+            "say": "bk_result_say",
+            "read": {
+                "service": "backup.state"
+            },
+            "when": {
+                "eq": [
+                    "answers.verify.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "restore",
+            "kind": "info",
+            "chapter": "restore",
+            "title": "bk_restore_h",
+            "lede": "bk_restore_lede",
+            "say": "bk_restore_say",
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "bk_check_h",
+            "lede": "bk_check_lede",
+            "say": "bk_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "keys",
+                    "q": "bk_check_keys_q",
+                    "answer": "page",
+                    "options": [
+                        {
+                            "value": "page",
+                            "label": "bk_check_keys_page"
+                        },
+                        {
+                            "value": "flow",
+                            "label": "bk_check_keys_flow"
+                        }
+                    ]
+                },
+                {
+                    "id": "map",
+                    "q": "bk_check_map_q",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "bk_check_map_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "bk_check_map_yes"
+                        }
+                    ]
+                },
+                {
+                    "id": "restore",
+                    "q": "bk_check_restore_q",
+                    "answer": "new",
+                    "options": [
+                        {
+                            "value": "new",
+                            "label": "bk_check_restore_new"
+                        },
+                        {
+                            "value": "here",
+                            "label": "bk_check_restore_here"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

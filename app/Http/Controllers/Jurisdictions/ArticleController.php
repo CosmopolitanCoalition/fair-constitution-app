@@ -141,10 +141,6 @@ final class ArticleController extends Controller
 
     private function legislatureOf(Jurisdiction $jurisdiction): ?Legislature
     {
-        return Legislature::query()
-            ->where('jurisdiction_id', (string) $jurisdiction->id)
-            ->where('status', '!=', 'dissolved')
-            ->orderBy('created_at')
-            ->first();
+        return Legislature::ofPlace((string) $jurisdiction->id);
     }
 }
