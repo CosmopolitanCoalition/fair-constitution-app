@@ -98,8 +98,18 @@ final class AgreementGuide
     /** The person's newest agreement still offered (not in force, not ended), or null. */
     private function newest(string $uid): ?object
     {
-        return DB::table('resident_agreements')->where('initiator_user_id', $uid)->where('status', 'offered')->whereNull('deleted_at')
+        return $this->samples(DB::table('resident_agreements')->where('initiator_user_id', $uid)->where('status', 'offered')->whereNull('deleted_at'))
             ->orderByDesc('created_at')->orderByDesc('id')->first();
+    }
+
+    /**
+     * In practice, only the agreements with a sample party: a real agreement of the same second
+     * is never the one the practice reads or signs.
+     */
+    private function samples(\Illuminate\Database\Query\Builder $q, string $col = 'resident_agreements.id'): \Illuminate\Database\Query\Builder
+    {
+        return ! Rehearsal::open() ? $q : $q->whereExists(fn ($s) => $s->from('resident_agreement_signers as ps')->join('users as pu', 'pu.id', '=', 'ps.signer_user_id')
+            ->whereColumn('ps.agreement_id', $col)->where('pu.email', 'like', 'practice-%@practice.invalid'));
     }
 
     /** A sample party proposes a change to the first clause. Practice only. */
@@ -154,8 +164,8 @@ final class AgreementGuide
     private function sign(FlowHolder $holder): array
     {
         $uid = (string) $holder->userId();
-        $agreement = DB::table('resident_agreements as a')->join('resident_agreement_signers as s', 's.agreement_id', '=', 'a.id')
-            ->where('s.signer_user_id', $uid)->whereNull('s.signed_at')->where('a.status', 'offered')->whereNull('a.deleted_at')
+        $agreement = $this->samples(DB::table('resident_agreements as a')->join('resident_agreement_signers as s', 's.agreement_id', '=', 'a.id')
+            ->where('s.signer_user_id', $uid)->whereNull('s.signed_at')->where('a.status', 'offered')->whereNull('a.deleted_at'), 'a.id')
             ->orderByDesc('a.created_at')->orderByDesc('a.id')->value('a.id');
 
         return CivicFiling::file('F-IND-020', $holder->user, ['action' => 'sign_agreement', 'agreement_id' => (string) ($agreement ?? '')]);
@@ -164,7 +174,7 @@ final class AgreementGuide
     private function kept(FlowHolder $holder): array
     {
         $uid = $holder->isPerson() ? (string) $holder->userId() : null;
-        $a = $uid === null ? null : DB::table('resident_agreements')->where('initiator_user_id', $uid)->whereNull('deleted_at')
+        $a = $uid === null ? null : $this->samples(DB::table('resident_agreements')->where('initiator_user_id', $uid)->whereNull('deleted_at'))
             ->orderByDesc('created_at')->orderByDesc('id')->first();
         if ($a === null) {
             return ['status' => 'read', 'lines' => [self::line('ag_kept_none')]];
