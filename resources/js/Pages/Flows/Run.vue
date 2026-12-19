@@ -28,6 +28,7 @@ import StatecraftLogo from '@/Components/Brand/StatecraftLogo.vue'
 import * as sound from '@/firstStart/sound.js'
 import { createNavigator } from '@/flows/navigator.js'
 import { createRunClient } from '@/flows/runClient.js'
+import { flowView, screenName } from '@/flows/flowView.js'
 
 defineOptions({ layout: null })
 
@@ -48,10 +49,9 @@ const cat = props.definition.catalogue
 const own = (key) => cat === 'c_flow' || te(cat + '.' + key) || te(cat + '.' + key, 'en')
 const t = (key, args) => (key ? tt((own(key) ? cat : 'c_flow') + '.' + key, args || {}) : '')
 
-const BUILT_IN = { choice: 'Choice', input: 'Input', info: 'Info', act: 'Act', check: 'Check' }
 const SCREENS = import.meta.glob('./screens/*.vue', { eager: true })
 const componentFor = (s) => {
-    const name = s ? (s.kind === 'own' ? s.screen : s.screen || BUILT_IN[s.kind]) : null
+    const name = screenName(s)
     return name ? SCREENS['./screens/' + name + '.vue']?.default || null : null
 }
 
@@ -84,6 +84,8 @@ const practice = computed(() => state.run.mode === 'practice')
 const completionShown = ref(false)
 const cite = (id) => props.citations?.[id] || null
 const errorText = computed(() => (state.error === 'need_pick' ? t('need_pick') : state.error))
+// A move, an act or the read of the step under way: Back and Next wait (a practice act takes seconds).
+const waiting = computed(() => nav.waiting())
 
 function readSound() {
     try { return localStorage.getItem('cga-flow-sound') !== 'off' } catch { return true }
@@ -117,7 +119,8 @@ function wake() {
 const currentCaption = () => t(step.value?.say)
 
 async function goNext() {
-    if (state.busy) return
+    // A press while the step loads or moves does nothing: never "Choose or fill in first".
+    if (nav.waiting()) return
     if (!canNext.value) {
         say(t('need_pick'))
         state.error = 'need_pick'
@@ -129,6 +132,7 @@ async function goNext() {
     if (r === 'finished') await finish()
 }
 async function goBack() {
+    if (state.busy) return
     dir.value = 'back'
     await nav.back()
 }
@@ -154,34 +158,12 @@ async function again() {
     await nav.restart()
 }
 
-/* The screen's view of the flow. */
-const flow = computed(() => {
-    const s = step.value
-    return {
-        step: s,
-        get mine() { return state.run.answers?.[s?.id] },
-        get answers() { return state.run.answers || {} },
-        get busy() { return state.busy },
-        get words() { return state.words },
-        get lastAct() { return state.lastAct },
-        get readFailed() { return state.readFailed },
-        cite,
-        get actRecord() { return nav.actOf(s?.id) },
-        // Lane GF3-B: the act records of the run, by step id (a result screen reads an earlier act).
-        get acts() { return state.run.acts || {} },
-        mode: state.run.mode,
-        chapterText: chapterText.value,
-        t,
-        answer: (values) => nav.answer(values),
-        setDraft: (values) => nav.setDraft(values),
-        next: goNext,
-        back: goBack,
-        act: (sealed) => nav.act(sealed),
-        read: () => nav.read(),
-        say,
-        blip,
-    }
-})
+/* The screen's view of the flow (flows/flowView.js). One object per step: its getters read the
+ * state when the screen draws. */
+const flow = computed(() => flowView({
+    step: step.value, nav, state, t, cite, chapterText: chapterText.value,
+    next: goNext, back: goBack, say, blip,
+}))
 
 const shown = (el) => el && el.getClientRects().length > 0
 function focusEntry() {
@@ -302,14 +284,15 @@ onBeforeUnmount(() => {
         </div>
 
         <footer class="fs-nav">
-            <button v-if="hasBack" type="button" class="fs-btn fs-btn--ghost" @click="goBack">
+            <button v-if="hasBack" type="button" class="fs-btn fs-btn--ghost" :aria-disabled="state.busy ? 'true' : 'false'" @click="goBack">
                 <FsIcon name="back" /><span>{{ t('btn_back') }}</span>
             </button>
             <span class="fs-hint-tv" aria-hidden="true">{{ t('tv_hint') }}</span>
             <span class="fs-spacer" />
             <button v-if="state.finished" type="button" class="fs-btn fs-btn--text" @click="again">{{ t('btn_again') }}</button>
             <button v-if="step?.optional" type="button" class="fs-btn fs-btn--text" @click="skip">{{ t('btn_skip') }}</button>
-            <button id="fs-next" type="button" class="fs-btn fs-btn--primary" :aria-disabled="!canNext || state.busy ? 'true' : 'false'" @click="goNext">
+            <button id="fs-next" type="button" class="fs-btn fs-btn--primary" :aria-disabled="!canNext || waiting ? 'true' : 'false'"
+                    :aria-busy="waiting ? 'true' : 'false'" @click="goNext">
                 <span>{{ isLast ? t('btn_finish') : t('btn_next') }}</span><FsIcon name="next" />
             </button>
         </footer>
@@ -330,8 +313,7 @@ onBeforeUnmount(() => {
 /* The step area: the banner and the step stand together, centred in the height. */
 .fs-flow .fs-stage > .fs-screen { flex: none; }
 
-/* The title takes focus for a screen reader; no ring is drawn on that move. */
-.fs-flow :deep(.fs-h:focus), .fs-flow :deep(.fs-h:focus-visible) { outline: none; }
+/* The title ring: first-start.css (.fs-h, #fs-h) removes it on every screen class. */
 
 /* A wide monitor: the step, the header and the assistant column grow with the screen. */
 @media (min-width: 90rem) {

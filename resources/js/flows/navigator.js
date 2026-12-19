@@ -10,14 +10,40 @@
  *   api: { answer(step, values), next(from), back(from), restart(), finish(), act(step), read(step) }
  *        each resolves to the run state (act: { act, again, ...run }; finish: { next, ...run }; read: { words })
  *   state: an object to keep the state in (Run.vue passes a reactive one)
+ *
+ * Reads. The navigator owns the reads of the steps: one request per step while nothing in the run
+ * changes. A second read of a step whose read is under way gets the same answer (never a second
+ * request, never a dropped answer); a read of a step read already, with the same answers and acts,
+ * answers at once from what came. A changed answer, act or pass makes the next read ask again.
+ * `state.inflight[id]` is true while the read of step `id` is under way: Next waits on it.
  */
 import * as engine from './engine.js';
 
+/** A run's subject, as App\Services\Flows\FlowActs::SUBJECT reads it. */
+const SUBJECT = /^[a-z][a-z0-9_-]{0,39}:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+/** What a read depends on in a run: a change here makes the next read of a step ask again. */
+function stampOf(run) {
+    return JSON.stringify([run?.mode, run?.subject, run?.pass, run?.answers || {}, run?.acts || {}]);
+}
+
 export function createNavigator({ definition, run, api, state = {} }) {
     const steps = definition.steps;
-    Object.assign(state, { run, at: run.at, error: '', busy: false, draft: null, lastAct: null, words: null, readFailed: false, finished: Boolean(run.finished), nextUrl: null, completion: null });
+    Object.assign(state, { run, at: run.at, error: '', busy: false, draft: null, lastAct: null, words: null, readFailed: false, finished: Boolean(run.finished), nextUrl: null, completion: null, inflight: {}, stamp: stampOf(run) });
+    const reads = new Map();
 
-    const facts = () => ({ mode: state.run.mode, variant: null, signed_in: true });
+    /*
+     * The facts the path reads, as the server makes them (App\Services\Flows\FlowRuns::facts). A
+     * run is about one thing (facts.subject.named) when its subject is "<kind>:<uuid>" or it is a
+     * practice run (its scenario makes the thing). Without it the page drew a shorter path than the
+     * server walks (chamber-vote, court-hearing): a wrong last step, Back and progress.
+     */
+    const facts = () => ({
+        mode: state.run.mode,
+        variant: null,
+        signed_in: true,
+        subject: { named: state.run.mode === 'practice' || SUBJECT.test(String(state.run.subject || '')) },
+    });
     const answers = () => state.run.answers || {};
     const step = () => steps.find((s) => s.id === state.at) || null;
 
@@ -35,9 +61,17 @@ export function createNavigator({ definition, run, api, state = {} }) {
             state.readFailed = false;
         }
         state.run = rest;
+        state.stamp = stampOf(rest);
         state.at = rest.at;
         state.finished = Boolean(rest.finished);
         return r;
+    }
+
+    /* The words of an info step show on screen as the read answers. */
+    function showWords(id, r, failed) {
+        if (state.at !== id) return;
+        state.words = failed ? '' : typeof r?.words === 'string' ? r.words : '';
+        state.readFailed = Boolean(failed);
     }
 
     async function call(fn) {
@@ -60,6 +94,10 @@ export function createNavigator({ definition, run, api, state = {} }) {
         /** The act record of the step on screen in this pass, or null. */
         actOf(id = state.at) {
             return state.run.acts?.[id] || null;
+        },
+        /** True while a move, an act or the read of the step on screen is under way: Next waits. */
+        waiting() {
+            return Boolean(state.busy || state.inflight?.[state.at]);
         },
         hasBack() {
             return engine.prevStep(steps, state.at, answers(), facts()) !== null;
@@ -101,6 +139,8 @@ export function createNavigator({ definition, run, api, state = {} }) {
         /** Goes on. Answers 'moved', 'finished' or null (refused or busy). */
         async next() {
             const s = step();
+            // A press while the step still loads or moves does nothing; it is never a refusal.
+            if (nav.waiting()) return null;
             if (!nav.canNext()) {
                 state.error = 'need_pick';
                 return null;
@@ -155,26 +195,38 @@ export function createNavigator({ definition, run, api, state = {} }) {
             return r;
         },
         /**
-         * Reads the words of the info step on screen. A read never waits on the busy lock of the
-         * moves (the screen starts it the moment it shows) and never on sound. A failed read ends
-         * the wait: the screen says the words did not come instead of waiting for ever.
+         * Reads the step `id` (default: the step on screen). A read never waits on the busy lock of
+         * the moves (the screen starts it the moment it shows) and never on sound. A failed read ends
+         * the wait: the screen says the words did not come instead of waiting for ever. Answers the
+         * read service's answer, or null when it failed.
          */
-        async read() {
-            const id = state.at;
-            try {
-                const r = await api.read(id);
-                if (state.at === id) {
-                    state.words = typeof r?.words === 'string' ? r.words : '';
-                    state.readFailed = false;
+        read(id = state.at) {
+            const have = reads.get(id);
+            if (have && have.stamp === state.stamp) {
+                if (have.promise) return have.promise;
+                if (!have.failed) {
+                    showWords(id, have.data, false);
+                    return Promise.resolve(have.data);
                 }
-                return r;
-            } catch (e) {
-                if (state.at === id) {
-                    state.words = '';
-                    state.readFailed = true;
-                }
-                return null;
             }
+            const entry = { stamp: state.stamp, promise: null, data: null, failed: false };
+            reads.set(id, entry);
+            state.inflight = { ...state.inflight, [id]: true };
+            entry.promise = (async () => {
+                try {
+                    entry.data = await api.read(id);
+                } catch (e) {
+                    entry.failed = true;
+                }
+                entry.promise = null;
+                if (reads.get(id) === entry) {
+                    const { [id]: done, ...rest } = state.inflight;
+                    state.inflight = rest;
+                    showWords(id, entry.data, entry.failed);
+                }
+                return entry.failed ? null : entry.data;
+            })();
+            return entry.promise;
         },
     };
     return nav;

@@ -57,8 +57,9 @@ async function file() {
     <p v-else-if="!rec" class="fs-note">{{ flow.t('act_review') }}</p>
 
     <div v-if="!ended && !unavailable" class="fs-field">
-        <button type="button" class="fs-btn fs-btn--primary" :aria-disabled="flow.busy ? 'true' : 'false'" @click="file">
-            {{ flow.busy ? flow.t('act_filing') : rec?.status === 'refused' ? flow.t('act_try_again') : s().act?.form && name ? flow.t('act_file_form', { name }) : flow.t('act_file') }}
+        <button type="button" class="fs-btn fs-btn--primary" :class="{ 'fs-btn--busy': flow.busy }" :aria-disabled="flow.busy ? 'true' : 'false'"
+                :aria-busy="flow.busy ? 'true' : 'false'" @click="file">
+            {{ flow.busy ? flow.busyText : rec?.status === 'refused' ? flow.t('act_try_again') : s().act?.form && name ? flow.t('act_file_form', { name }) : flow.t('act_file') }}
         </button>
     </div>
 
