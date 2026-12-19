@@ -55,9 +55,18 @@ class JoinLinksController extends Controller
         return $this->answer($r, $this->links->withdraw($r->user(), $id));
     }
 
+    /**
+     * Ends a link. A community link that carries write authority for a place ends after the box
+     * has handed the place back: the answer then holds `notice`, the sentence that says so.
+     */
     public function end(Request $r, string $id): JsonResponse
     {
-        return $this->answer($r, $this->links->end($r->user(), $id));
+        [$error, $waiting] = $this->links->endWithTransition($r->user(), $id);
+        if ($error !== null || $waiting === null) {
+            return $this->answer($r, $error);
+        }
+
+        return response()->json($this->links->view($r->user()) + ['notice' => $waiting]);
     }
 
     /** The fresh lists after a change, or the sentence that says why nothing changed. */
