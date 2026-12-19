@@ -3,6 +3,7 @@
 namespace App\Services\Flows\Civic;
 
 use App\Domain\Forms\Handlers\BallotSubmission;
+use App\Models\BallotEnvelope;
 use App\Models\Election;
 use App\Models\ElectionRace;
 use App\Models\Organization;
@@ -76,7 +77,7 @@ final class BoardElectionGuide
             if ($race === null || ! app(OrgElectorateService::class)->isEligible($uid, $race)) {
                 continue;
             }
-            if (DB::table('ballot_envelopes')->where('race_id', $r->id)->where('user_id', $uid)->where('kind', 'ranked')->exists()) {
+            if (BallotEnvelope::query()->where('race_id', $r->id)->where('user_id', $uid)->where('kind', 'ranked')->exists()) {
                 $voted = true;
 
                 continue;
@@ -141,7 +142,7 @@ final class BoardElectionGuide
         $status = $race !== null ? DB::table('elections')->where('id', $race->election_id)->value('status') : null;
         $uid = $holder->isPerson() ? (string) $holder->userId() : null;
         $open = $race !== null && $status === Election::STATUS_RANKED_OPEN && $uid !== null
-            && ! DB::table('ballot_envelopes')->where('race_id', $raceId)->where('user_id', $uid)->where('kind', 'ranked')->exists();
+            && ! BallotEnvelope::query()->where('race_id', $raceId)->where('user_id', $uid)->where('kind', 'ranked')->exists();
         if (! $open) {
             return ['status' => 'read', 'open' => false, 'candidates' => [], 'lines' => [self::line('be_ballot_closed')]];
         }

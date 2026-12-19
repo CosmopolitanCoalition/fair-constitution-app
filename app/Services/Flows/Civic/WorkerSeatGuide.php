@@ -2,6 +2,7 @@
 
 namespace App\Services\Flows\Civic;
 
+use App\Models\BallotEnvelope;
 use App\Models\Election;
 use App\Models\ElectionRace;
 use App\Models\Organization;
@@ -86,7 +87,7 @@ final class WorkerSeatGuide
         foreach ($races as $r) {
             $race = ElectionRace::query()->find($r->id);
             if ($race !== null && app(OrgElectorateService::class)->isEligible($uid, $race)
-                && ! DB::table('ballot_envelopes')->where('race_id', $r->id)->where('user_id', $uid)->where('kind', 'ranked')->exists()) {
+                && ! BallotEnvelope::query()->where('race_id', $r->id)->where('user_id', $uid)->where('kind', 'ranked')->exists()) {
                 return (object) ['id' => (string) $r->id, 'jurisdiction_id' => (string) $r->jurisdiction_id];
             }
         }
