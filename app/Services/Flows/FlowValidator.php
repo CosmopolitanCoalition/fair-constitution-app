@@ -352,6 +352,21 @@ class FlowValidator
                     }
                 }
             }
+            // Lane D1 (ruling flow-founding-text, 2026-12-19): the source note of a step. One article or
+            // section of the founding text and one plain line. Written only where the rule in the code
+            // matches the text.
+            if (array_key_exists('source', $s)) {
+                $src = $s['source'];
+                if (! is_array($src) || array_is_list($src) || array_diff(array_keys($src), ['article', 'line']) !== []
+                    || ! is_string($src['article'] ?? null) || ! is_string($src['line'] ?? null)) {
+                    $fault($w.': source is { article, line }.');
+                } else {
+                    if (($m = app(FlowCitations::class)->fault('founding:'.$src['article'])) !== null) {
+                        $fault($w.': source '.$src['article'].' names no article or section of the founding text.');
+                    }
+                    $key($src['line'], $w.' source line');
+                }
+            }
             if (isset($s['closes']) && ! $list($s['closes'])) {
                 $fault($w.': closes is a list of setup step ids.');
             }

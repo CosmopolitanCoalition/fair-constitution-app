@@ -96,6 +96,7 @@ class FlowController extends Controller
             'signed_in' => $holder->isPerson(),
             'practice_built' => true,
             'citations' => (object) app(FlowCitations::class)->forFlow($def, (string) $row->subject_ref),
+            'sources' => (object) app(FlowCitations::class)->sources($def),
             'completion' => $row->mode === 'practice' && $holder->isPerson()
                 ? app(PracticeCompletions::class)->of((string) $holder->userId(), (string) $def['id']) : null,
         ] + $host->props($request, $def, $holder, $row));

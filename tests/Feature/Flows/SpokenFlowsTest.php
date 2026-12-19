@@ -436,6 +436,17 @@ class SpokenFlowsTest extends TestCase
 
         $this->on('next', 'quorum', 'next');
         $this->on('Next.', 'threshold', 'next');
+        // Ruling flow-founding-text (2026-12-19): "why" reads the source note of the step. The setting
+        // is off by default: the step then has no source note. The run stays on its step.
+        $this->assertFalse((bool) config('flows.founding_citations'), 'the setting is off by default');
+        $none = $this->on('Why?', 'threshold', 'next');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_why_none'), $none['speech']);
+        $this->assertStringNotContainsString('Founding text', $none['speech']);
+        config(['flows.founding_citations' => true]);
+        $said = $this->on('why is that', 'threshold', 'next');
+        $this->assertStringContainsString($this->t('c_flow_civic_a', 'src_threshold').' Founding text, Article II, Section 2: Legislatures: Basic Duties. '
+            .$this->t('c_flow', 'cite_advisory'), $said['speech']);
+        config(['flows.founding_citations' => false]);
         $branch = $this->on('next', 'branch', 'option');
         $this->assertStringContainsString('1: All members vote. 2: Too few members vote.', $branch['speech']);
         $two = $this->on('members vote', 'branch', 'option');
@@ -936,7 +947,7 @@ class SpokenFlowsTest extends TestCase
         $served = SpokenLexicon::for('en')->served();
         $fixture = json_decode((string) file_get_contents(base_path('voice-assistant/tests/fixtures/spoken_words_en.json')), true);
         $this->assertEquals($fixture, $served, 'the fixture of the voice loop tests is what the node serves for English');
-        $this->assertSame(['next', 'back', 'repeat', 'stop', 'skip', 'help', 'screen', 'restart'], array_keys($served['control']));
+        $this->assertSame(['next', 'back', 'repeat', 'stop', 'skip', 'help', 'screen', 'restart', 'why'], array_keys($served['control']));
         $this->withoutMiddleware(AuthenticateApiKey::class);
         $this->actingAs($this->ann);
         $this->assertEquals($served, $this->getJson('/api/v1/assistant/flows')->assertOk()->json('words'), 'served with the list of guides');

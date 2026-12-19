@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\Schema;
  *   check   each question with its options                                  an option by name or number
  *   act     the caption, what will be done, and the question                yes or no
  *   own     its spoken contract (SpokenScreen), or "This step needs a screen."
- * Every step also takes: next, back, repeat, stop, skip, help, "show me" (opens the flow on the
+ * Every step also takes: why (the source note of the step, FlowCitations::source), next, back, repeat, stop, skip, help, "show me" (opens the flow on the
  * paired screen) and "start again". An answer that fits nothing, or more than one thing, is asked
  * again in plain words. It is never guessed (SpokenAnswers).
  *
@@ -302,6 +302,7 @@ class SpokenFlows
             return match ($control) {
                 'repeat' => $this->present($user, $holder, $def, $row, $state, []),
                 'help' => $this->present($user, $holder, $def, $row, $state, [$this->words->t($def, 'spoken_help')]),
+                'why' => $this->present($user, $holder, $def, $row, $state, [$this->why($def, $step)]),
                 'back' => $this->back($user, $holder, $def, $row, $state),
                 'restart' => $this->present($user, $holder, $def, $this->runs->restart($row), ['held' => [], 'held_say' => [], 'pending' => []] + $state, []),
                 'screen' => $this->out($user, $state, $row, [$this->handOver($user, $def, $row)], ['wants' => 'next', 'needs_screen' => true, 'step' => $at]),
@@ -310,6 +311,24 @@ class SpokenFlows
         } catch (FlowRefusal $e) {
             return $this->present($user, $holder, $def, $this->runs->fresh($row), $state, [$e->getMessage()]);
         }
+    }
+
+    /**
+     * Lane D1 (ruling flow-founding-text, 2026-12-19): the source note of the step, said on "why".
+     * The one line, the article, and the line that the app's rules are the ones in force. A step with
+     * no note, or a box with the setting off, says that the step has no source note.
+     */
+    private function why(array $def, ?array $step): string
+    {
+        $src = app(\App\Services\Flows\FlowCitations::class)->source($step);
+        if ($src === null) {
+            return $this->words->t($def, 'spoken_why_none');
+        }
+        $where = $src['section'] !== null
+            ? $this->words->t($def, 'cite_section', ['article' => $src['article'], 'section' => $src['section'], 'name' => $src['name']])
+            : $this->words->t($def, 'cite_article', ['article' => $src['article'], 'name' => $src['name']]);
+
+        return implode(' ', [$this->words->t($def, $src['line']), $where.'.', $this->words->t($def, 'cite_advisory')]);
     }
 
     private function back(User $user, FlowHolder $holder, array $def, object $row, array $state): array

@@ -73,6 +73,10 @@
  *   when        the branch condition (resources/js/flows/condition.js). False: the step is skipped.
  *   valid       the condition for Next (absent: always)
  *   optional    true: "Skip for now" shows. A skip goes on without the step's `valid` rule.
+ *   source      the source note of the step: { article, line }. article: an article (II) or section
+ *               (II.2) of the founding text. line: the key of one plain line of the flow's catalogue.
+ *               Shown as a small "Why" disclosure, and said on the word "why", only when the setting
+ *               flows.founding_citations is on. Written only where the code's rule matches the text.
  *   cite        the citations it shows (App\Services\Flows\FlowCitations): "law:<law id>" (one law,
  *               while in force), "law:<kind>" (the laws in force of that kind in the run's place,
  *               subject jurisdiction:<id>), "founding:<II | II.2>" (the article number and name only,
@@ -260,6 +264,15 @@ export function validate(def, env = {}) {
         if (s.valid !== undefined) check(s.valid, knownValid, w + ' valid').forEach(fault);
         if (s.cite !== undefined && !Array.isArray(s.cite)) fault(w + ': cite is a list of citation ids.');
         else (s.cite || []).forEach((c) => { if (typeof c !== 'string' || !CITE.test(c)) fault(w + ': cite ' + c + ' is not law:<id>, law:<kind> or founding:<article>.'); });
+        if (s.source !== undefined) {
+            const src = s.source;
+            if (!src || typeof src !== 'object' || Array.isArray(src) || Object.keys(src).some((k) => !['article', 'line'].includes(k))
+                || typeof src.article !== 'string' || typeof src.line !== 'string') fault(w + ': source is { article, line }.');
+            else {
+                if (!SOURCE_ARTICLE.test(src.article)) fault(w + ': source ' + src.article + ' names no article or section of the founding text.');
+                key(src.line, w + ' source line');
+            }
+        }
         if (s.closes !== undefined && !list(s.closes)) fault(w + ': closes is a list of setup step ids.');
 
         if (s.kind === 'choice') {
@@ -361,6 +374,9 @@ export function validate(def, env = {}) {
     }
     return out;
 }
+
+/** Lane D1: the article (II) or section (II.2) a source note names. The server checks that it exists. */
+const SOURCE_ARTICLE = /^[IVX]+(\.\d{1,2})?$/;
 
 /** Lane GF4: the launch entries { surface, label, subject?, mode?, show? }. */
 export const SURFACE = /^[a-z][a-z0-9-]*(\.[a-z0-9-]+)*$/;

@@ -113,6 +113,9 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
 .fs-lede { margin: .75rem 0 0; font-size: 1.125rem; color: var(--gov-fg-muted); max-width: 38rem; }
 .fs-h2 { margin: 2rem 0 .75rem; font-size: 1.125rem; font-weight: 600; }
 .fs-note { margin: 1.25rem 0 0; font-size: .875rem; color: var(--gov-fg-muted); display: flex; gap: .5rem; align-items: flex-start; }
+.fs-why { margin: 1.25rem 0 0; font-size: .875rem; color: var(--gov-fg-muted); }
+.fs-why summary { cursor: pointer; min-block-size: 2.75rem; display: flex; align-items: center; font-weight: 600; }
+.fs-why p { margin: .25rem 0 0; }
 .fs-error { margin: 1rem 0 0; color: var(--status-danger); font-weight: 600; }
 
 /* Fields */

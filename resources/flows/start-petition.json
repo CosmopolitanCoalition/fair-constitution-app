@@ -22,7 +22,7 @@
     ],
     "done": "/",
     "steps": [
-        { "id": "what", "kind": "info", "chapter": "learn", "title": "ps_what_h", "lede": "ps_what_lede", "say": "ps_what_say",
+        { "id": "what", "source": { "article": "II.6", "line": "src_petition" }, "kind": "info", "chapter": "learn", "title": "ps_what_h", "lede": "ps_what_lede", "say": "ps_what_say",
             "cite": ["founding:II.6"], "handsFree": true },
         { "id": "place", "kind": "info", "chapter": "place", "title": "ps_place_h", "lede": "ps_place_lede", "say": "ps_place_say",
             "screen": "ExoFacts", "read": { "service": "ps.place" }, "cite": ["founding:I"] },

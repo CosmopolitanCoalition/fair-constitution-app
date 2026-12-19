@@ -250,5 +250,6 @@
     "court_other_motion": "{by} filed a motion.",
     "leg_offer_work": "A vote is open in the chamber of {place}, and you have not voted yet.",
     "leg_offer_role": "You hold a seat in the chamber of {place}.",
-    "court_offer_role": "You sit as a judge at {place}."
+    "court_offer_role": "You sit as a judge at {place}.",
+    "src_threshold": "An act passes with the consent of a majority of all serving members. Some acts need a supermajority of them."
 }
