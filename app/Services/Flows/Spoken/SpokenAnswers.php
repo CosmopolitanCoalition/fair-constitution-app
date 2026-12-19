@@ -40,7 +40,7 @@ final class SpokenAnswers
         return SpokenLexicon::current()->trim(SpokenLexicon::plain($said));
     }
 
-    /** The control word of the answer (next, back, repeat, stop, skip, help, screen, restart), or null. */
+    /** The control word of the answer (next, back, repeat, stop, skip, help, screen, restart, why), or null. */
     public static function control(string $said): ?string
     {
         return SpokenLexicon::current()->control(self::norm($said));

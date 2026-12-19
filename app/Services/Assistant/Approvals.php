@@ -96,24 +96,40 @@ class Approvals
      * A spoken yes, no or option number. Returns the words to say back, or null when
      * what was said is not an answer to anything waiting.
      */
-    public function spoken(string $uid, string $text): ?string
+    public function spoken(string $uid, string $text, string $keyId = ''): ?string
     {
         $t = trim((string) preg_replace('/[^a-z0-9 ]+/', '', strtolower($text)));
         $a = $this->pending($uid)->first();
         if ($a) {
-            if (preg_match('/^(yes )?(i )?(approve|approved|approve it|approve that|allow it|authorize)$/', $t)) {
+            // Rulings flow-voice-only-acts and voice-real-civic-act (2026-12-19): a high risk request is confirmed by voice
+            // after its read-back (Voice\SpokenConfirmation). A clear yes after the read-back is an answer to it too.
+            $confirm = app(Voice\SpokenConfirmation::class);
+            $read = $a->risk === 'high' && $confirm->wasRead($uid, (string) $a->id, $keyId);
+            if (preg_match('/^(yes )?(i )?(approve|approved|approve it|approve that|allow it|authorize)$/', $t) || ($read && Voice\SpokenConfirmation::clearYes($t))) {
                 // Lane sec-injection (W-0657): words the assistant is still saying are its own voice. They decide nothing.
                 if (Voice\OwnSpeech::echoes($uid, $t)) {
                     return 'I heard my own voice, so nothing was decided. Answer again when I have finished speaking.';
                 }
                 if ($a->risk === 'high') {
-                    return 'That one is high risk. Approve it on the screen.';
+                    $full = DB::table('assistant_approvals')->where('id', $a->id)->where('user_id', $uid)->first();
+                    if ($full === null || ! $confirm->covers($full)) {
+                        return Voice\SpokenConfirmation::NOT_READ;
+                    }
+                    if (! $read) {
+                        // Nothing was read back through this box yet: the request is read back now, and the yes is asked for.
+                        return $confirm->readBack($uid, $full, $keyId);
+                    }
+                    if (! Voice\SpokenConfirmation::clearYes($t)) {
+                        return Voice\SpokenConfirmation::UNCLEAR;
+                    }
+                    $confirm->forget($uid);
                 }
                 $this->decide($uid, $a->id, true, 'voice');
 
                 return 'Approved.';
             }
-            if (preg_match('/^(no )?(reject|rejected|reject it|reject that|deny|deny it|decline)$/', $t)) {
+            if (preg_match('/^(no )?(reject|rejected|reject it|reject that|deny|deny it|decline)$/', $t) || ($read && $t === 'no')) {
+                $confirm->forget($uid);
                 $this->decide($uid, $a->id, false, 'voice');
 
                 return 'Rejected.';

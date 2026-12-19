@@ -194,6 +194,12 @@ class ConstitutionalEngine
                     $recorded['_demo'] = ['session' => $demoId, 'bypassed' => $bypassed];
                 }
 
+                // Ruling flow-voice-only-acts (2026-12-19): a filing the person confirmed by a spoken
+                // yes is the same filing, with this mark on its record.
+                if ($actor !== null && ConfirmedBy::current() !== null) {
+                    $recorded['_confirmed_by'] = ConfirmedBy::current();
+                }
+
                 // Self-creating filings (F-IND-001): the actor does not exist
                 // until the handler creates them. Adopt the created individual
                 // as the actor so their own record slice (WI-8 My Record)
@@ -226,7 +232,7 @@ class ConstitutionalEngine
                     'form_id' => $canonical,
                     'citation' => $violation->citation,
                     'payload' => $this->sanitize($payload),
-                ],
+                ] + ($actor !== null && ConfirmedBy::current() !== null ? ['_confirmed_by' => ConfirmedBy::current()] : []),
                 ref: $canonical,
                 actorId: $actorId,
                 jurisdictionId: $jurisdictionId,

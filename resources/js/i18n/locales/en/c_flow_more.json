@@ -401,5 +401,7 @@
     "gv_nom_open": "{name} is nominated. The consent vote is open: {yes} yes, {no} no. It needs {need} yes.",
     "gv_nom_failed": "Consent for {name} failed: {yes} yes, {no} no. It needed {need} yes. The seat is open again.",
     "gv_nom_seated": "{name} is seated: {yes} yes, {no} no. The term ends on {date}.",
-    "gv_nom_operating": "Every governor seat is filled. The department now operates."
+    "gv_nom_operating": "Every governor seat is filled. The department now operates.",
+    "src_limit": "Emergency powers last at most ninety days, unless the limit is amended.",
+    "src_petition": "Residents can make a law directly with a petition that a set share of the people of their place sign."
 }

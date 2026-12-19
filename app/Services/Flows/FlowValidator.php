@@ -352,6 +352,21 @@ class FlowValidator
                     }
                 }
             }
+            // Lane D1 (ruling flow-founding-text, 2026-12-19): the source note of a step. One article or
+            // section of the founding text and one plain line. Written only where the rule in the code
+            // matches the text.
+            if (array_key_exists('source', $s)) {
+                $src = $s['source'];
+                if (! is_array($src) || array_is_list($src) || array_diff(array_keys($src), ['article', 'line']) !== []
+                    || ! is_string($src['article'] ?? null) || ! is_string($src['line'] ?? null)) {
+                    $fault($w.': source is { article, line }.');
+                } else {
+                    if (($m = app(FlowCitations::class)->fault('founding:'.$src['article'])) !== null) {
+                        $fault($w.': source '.$src['article'].' names no article or section of the founding text.');
+                    }
+                    $key($src['line'], $w.' source line');
+                }
+            }
             if (isset($s['closes']) && ! $list($s['closes'])) {
                 $fault($w.': closes is a list of setup step ids.');
             }
@@ -586,7 +601,7 @@ class FlowValidator
     /**
      * Lane GF4: the launch entries. { surface, label, subject?, mode?, show? }: the place on a page
      * (FlowLaunch::forSurface), the key of its label, the subject kind the page passes, practice
-     * only, and show only while the person may act.
+     * only, and show only while the person may act (may-act) or until the person finished the flow once (first).
      */
     private function launch(array $entries, \Closure $fault, \Closure $key, array $modes): void
     {
@@ -615,8 +630,8 @@ class FlowValidator
             if (isset($l['mode']) && ! (in_array($l['mode'], self::MODES, true) && in_array($l['mode'], $modes, true))) {
                 $fault($w.': mode is a mode of the flow.');
             }
-            if (isset($l['show']) && ! in_array($l['show'], ['always', 'may-act'], true)) {
-                $fault($w.': show is always or may-act.');
+            if (isset($l['show']) && ! in_array($l['show'], ['always', 'may-act', 'first'], true)) {
+                $fault($w.': show is always, may-act or first.');
             }
         }
     }

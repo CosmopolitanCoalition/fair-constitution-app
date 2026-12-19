@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\DB;
  * room loop. It opens when the spoken answer that asks for approval is sent. It lasts as long as
  * that answer takes to say, plus a few seconds from the settings. Only a plain yes or no inside
  * the window counts. Words from another session, another key, or after the window end are not
- * an answer. One answer closes the window. A high risk request is never approved by voice.
+ * an answer. One answer closes the window. A high risk request is approved by voice only after its
+ * read-back, by a clear yes (SpokenConfirmation).
  * The window is held in the cache only. Nothing about it is stored.
  */
 class ApprovalWindow
@@ -79,12 +80,23 @@ class ApprovalWindow
             return null;
         }
         Cache::forget(self::key($userId));
-        $a = DB::table('assistant_approvals')->where('id', $w['approval'])->where('user_id', $userId)->first(['id', 'status', 'risk', 'tool', 'expires_at']);
+        $a = DB::table('assistant_approvals')->where('id', $w['approval'])->where('user_id', $userId)->first();
         if (! $a || $a->status !== 'pending' || now()->greaterThan($a->expires_at)) {
             return ['said' => 'That request is no longer waiting.', 'tool' => null];
         }
+        // Rulings flow-voice-only-acts and voice-real-civic-act (2026-12-19): a high risk request is confirmed by voice
+        // only after its read-back through this key, and only by a clear yes of the closed list (SpokenConfirmation).
+        $confirm = app(SpokenConfirmation::class);
         if ($yes && $a->risk === 'high') {
-            return ['said' => 'That one is high risk. Approve it on the screen.', 'tool' => null];
+            if (! $confirm->covers($a) || ! $confirm->wasRead($userId, (string) $a->id, $keyId)) {
+                return ['said' => SpokenConfirmation::NOT_READ, 'tool' => null];
+            }
+            if (! SpokenConfirmation::clearYes($t)) {
+                return ['said' => SpokenConfirmation::UNCLEAR, 'tool' => null];
+            }
+        }
+        if ($a->risk === 'high') {
+            $confirm->forget($userId);
         }
         if (! app(Approvals::class)->decide($userId, (string) $a->id, $yes, 'voice')) {
             return ['said' => 'That request is no longer waiting.', 'tool' => null];

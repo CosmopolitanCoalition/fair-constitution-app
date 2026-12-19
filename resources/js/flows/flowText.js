@@ -70,6 +70,7 @@ export function keysOf(def) {
         add(s.title, w + ' title');
         add(s.say, w + ' say', true, true);
         add(s.lede, w + ' lede', s.kind === 'info');
+        add(s.source?.line, w + ' source', true);
         add(s.next, w + ' next');
         add(s.act?.label, w + ' act', true);
         (s.options || []).forEach((o) => add(o?.label, w + ' option ' + o?.value, true));

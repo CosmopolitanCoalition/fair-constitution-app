@@ -40,7 +40,7 @@ python -m statecraft_voice.pair "Living room"
 
 ## What it may not do
 
-1. A high risk request is approved on a screen only, never by voice.
+1. A high risk request is read back first. Only a clear yes after that approves it by voice.
 2. Your voice alone never opens your private items, a locked area, a payment or a vote.
 3. When you remove the device under Apps and devices, its key stops working at once.
 

@@ -26,10 +26,10 @@ namespace App\Services\Flows\Spoken;
 final class SpokenLexicon
 {
     /** The control words of a spoken run, in the order they are tried. */
-    public const CONTROLS = ['next', 'back', 'repeat', 'stop', 'skip', 'help', 'screen', 'restart'];
+    public const CONTROLS = ['next', 'back', 'repeat', 'stop', 'skip', 'help', 'screen', 'restart', 'why'];
 
     /** Kinds read as one pattern. */
-    private const PLAIN = ['next', 'back', 'repeat', 'stop', 'skip', 'help', 'screen', 'restart', 'yes', 'no', 'act_yes', 'noise', 'list', 'resume'];
+    private const PLAIN = ['next', 'back', 'repeat', 'stop', 'skip', 'help', 'screen', 'restart', 'why', 'yes', 'no', 'act_yes', 'noise', 'list', 'resume'];
 
     /** Kinds whose entries hold {name}, with the run mode they open. */
     private const NAMED = ['start_practice' => 'practice', 'start_real' => 'real', 'loose' => 'practice'];

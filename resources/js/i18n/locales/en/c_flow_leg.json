@@ -307,5 +307,6 @@
     "cm_offer_role": "You chair the committee {place}.",
     "cm_offer_alt": "You are the alternate chair of the committee {place}.",
     "pt_offer_work": "A petition takes names in {place}.",
-    "sp_offer_role": "You became Speaker of the chamber of {place}."
+    "sp_offer_role": "You became Speaker of the chamber of {place}.",
+    "src_tie": "The Speaker does not vote on an act, except to break a tie."
 }

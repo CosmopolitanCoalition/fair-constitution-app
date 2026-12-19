@@ -95,6 +95,7 @@ final class FlowText
             $add($s['title'] ?? null, $w.' title');
             $add($s['say'] ?? null, $w.' say', true, true);
             $add($s['lede'] ?? null, $w.' lede', ($s['kind'] ?? null) === 'info');
+            $add($s['source']['line'] ?? null, $w.' source', true);
             $add($s['next'] ?? null, $w.' next');
             $add($s['act']['label'] ?? null, $w.' act', true);
             foreach ((array) ($s['options'] ?? []) as $o) {

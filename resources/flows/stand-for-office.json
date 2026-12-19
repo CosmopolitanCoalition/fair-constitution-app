@@ -25,7 +25,7 @@
     ],
     "done": "/elections",
     "steps": [
-        { "id": "what", "kind": "info", "chapter": "learn", "title": "cand_what_h", "lede": "cand_what_lede", "say": "cand_what_say",
+        { "id": "what", "source": { "article": "I", "line": "src_stand" }, "kind": "info", "chapter": "learn", "title": "cand_what_h", "lede": "cand_what_lede", "say": "cand_what_say",
             "cite": ["founding:I"], "handsFree": true },
         { "id": "office", "kind": "own", "screen": "CitOffice", "chapter": "office", "say": "cand_office_say",
             "read": { "service": "candidacy.open" }, "valid": { "set": "answers.office.why" }, "spoken": "candidacy-office" },
@@ -50,7 +50,7 @@
                     "platform_statement": "answers.statement.platform_statement" } },
             "cite": ["founding:I"] },
         { "id": "phases", "kind": "info", "chapter": "ballot", "title": "cand_phases_h", "lede": "cand_phases_lede", "say": "cand_phases_say",
-            "when": { "eq": ["answers.declare.status", "accepted"] }, "cite": ["founding:II.2"] },
+            "when": { "eq": ["answers.declare.status", "accepted"] } },
         { "id": "endorse", "kind": "info", "chapter": "ballot", "title": "cand_endorse_h", "lede": "cand_endorse_lede", "say": "cand_endorse_say",
             "when": { "eq": ["answers.declare.status", "accepted"] } },
         { "id": "page", "kind": "info", "screen": "CitFacts", "chapter": "page", "title": "cand_page_h", "lede": "cand_page_lede", "say": "cand_page_say",

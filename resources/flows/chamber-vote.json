@@ -85,7 +85,7 @@
             ]
         },
         {
-            "id": "threshold",
+            "id": "threshold", "source": { "article": "II.2", "line": "src_threshold" },
             "kind": "info",
             "chapter": "count",
             "title": "leg_threshold_h",
