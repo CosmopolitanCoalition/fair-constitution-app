@@ -368,6 +368,11 @@
     ],
     "c_system.json": [
       "clocks.CLK-23"
+    ],
+    "places.json": [
+      "map_remote_enter",
+      "map_remote_move",
+      "map_remote_zoom"
     ]
   }
 }
