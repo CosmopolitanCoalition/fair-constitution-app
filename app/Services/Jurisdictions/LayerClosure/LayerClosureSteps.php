@@ -176,8 +176,10 @@ class LayerClosureSteps
                     ->update(['status' => 'ended', 'updated_at' => now()]);
             }
             if ($hasTerms && $seat->term_id !== null) {
+                // CLK-10: a term's expiry is written once, at creation. The early end is the
+                // status here and the date on the seat (judicial_seats.term_ends_on, above).
                 DB::table('terms')->where('id', (string) $seat->term_id)->where('status', 'active')
-                    ->update(['status' => 'completed', 'ends_on' => $on, 'updated_at' => now()]);
+                    ->update(['status' => 'completed', 'updated_at' => now()]);
             }
             if ($user !== null) {
                 app(RoleService::class)->flushUser($user);

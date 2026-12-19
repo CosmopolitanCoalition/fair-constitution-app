@@ -90,8 +90,19 @@ class PlannedSeatsIsInternalOnlyTest extends TestCase
 
         $handler = file_get_contents(base_path('app/Domain/Forms/Handlers/ManualDistrictDraw.php'));
         $this->assertStringContainsString("payload['planned_seats']", $handler);
-        // …and the handler must keep its own guard rather than trusting it blindly.
-        $this->assertStringContainsString('abs($plannedSeats - $seats) <= 1', $handler,
-            'the handler must still refuse a disagreement larger than one seat');
+        // THE LEAF LAW (operator ruling 2026-09-02, commit b1f2bbb80; the
+        // handler's own words: "A machine piece therefore files its PLANNED
+        // seats, always" and "THE MEASUREMENT IS A WITNESS, NOT A JUDGE").
+        // This pin asked for the 2026-07-26 guard, which refused a plan more
+        // than one seat from the measurement; the ruling replaced that guard.
+        // What the handler keeps, and what is pinned now: planned seats are
+        // adopted only as a whole number inside the resolved band, and a
+        // measurement more than one seat away is written to the log.
+        $this->assertStringContainsString('is_int($plannedSeats)', $handler);
+        $this->assertStringContainsString('$plannedSeats >= 1', $handler);
+        $this->assertStringContainsString('$plannedSeats <= $ceiling', $handler,
+            'planned seats above the district ceiling are never adopted');
+        $this->assertStringContainsString('abs($fractional - $plannedSeats) > 1.0', $handler,
+            'a measurement more than one seat from the plan stays on the record as a witness');
     }
 }

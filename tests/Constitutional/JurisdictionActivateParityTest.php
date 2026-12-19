@@ -36,6 +36,12 @@ class JurisdictionActivateParityTest extends TestCase
 
     public function test_the_web_activate_door_is_dev_gated(): void
     {
+        // The route file is read once, at boot. Setting the environment in
+        // setUp() comes after that, so the boot value decides.
+        if (env('APP_ENV') !== 'local') {
+            $this->markTestSkipped('The /dev routes are registered at boot only when APP_ENV is local (routes/web.php, the impersonation block). This runner booted with APP_ENV='.var_export(env('APP_ENV'), true).', so the routes are absent. The pin runs on a local box.');
+        }
+
         // W-0436: match the exact dev URI. A substring match on
         // 'jurisdictions/{jurisdiction}/activate' picked the first route in
         // table order, api/jurisdictions/{jurisdiction}/activate-legislature,

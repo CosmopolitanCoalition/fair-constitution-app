@@ -147,10 +147,15 @@ class ExecConversionDualSupermajorityTest extends TestCase
             'No reimplemented 2/3 arithmetic may live in the dual-process service — the math is the protected function alone.'
         );
 
-        // The per-total values the live process snapshots (1 constituent can
-        // NEVER reach supermajority — majority+1 floor = 2 > 1).
-        $this->assertSame(2, ConstitutionalValidator::supermajority(1), 'one constituent: required 2 — the dual leg cannot pass on a lone yes.');
-        $this->assertSame(3, ConstitutionalValidator::supermajority(2), 'two constituents: required 3 (majority+1 floor).');
+        // The per-total values the live process snapshots. Operator ruling
+        // 2026-09-20 (tiny chambers, CLAUDE.md): "one- and two-member bodies
+        // require unanimity for a supermajority decision. The majority-plus-one
+        // lower bound applies unchanged from three serving members upward".
+        // This pin read 2 and 3 for totals 1 and 2 (the older table, which
+        // asked for a member that does not exist); it is corrected to the
+        // ruling, which the protected function has followed since 8968410a5.
+        $this->assertSame(1, ConstitutionalValidator::supermajority(1), 'one constituent: required 1, which is unanimity.');
+        $this->assertSame(2, ConstitutionalValidator::supermajority(2), 'two constituents: required 2, which is unanimity.');
         $this->assertSame(3, ConstitutionalValidator::supermajority(3), 'three constituents: required 3.');
         $this->assertSame(4, ConstitutionalValidator::supermajority(5), 'five constituents: required 4.');
     }

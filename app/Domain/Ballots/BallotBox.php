@@ -213,6 +213,32 @@ class BallotBox
     }
 
     /**
+     * WHO has committed a ballot of one kind: the keyset read of the achievement
+     * state sweep (ACH-VOT-001 ranked, ACH-VOT-002 referendum). It lives here for
+     * the same reason participationCountFor() does: BallotBox owns the secrecy
+     * boundary and nothing else names these tables.
+     *
+     * It reads the voter-linked, CONTENT-FREE half only and returns exactly two
+     * columns: the envelope id (the paging key) and the user id. It returns no
+     * race, no question and no time, and it never reads `ballots`, so it proves
+     * THAT a person voted and cannot show how, where or when. Do not add
+     * race_id, committed_at or created_at to this select (see the line drawn in
+     * participationCountFor()).
+     *
+     * @return \Illuminate\Database\Query\Builder  rows of {k_id, holder_id}
+     */
+    public function participantKeyset(string $kind): \Illuminate\Database\Query\Builder
+    {
+        if (! in_array($kind, [BallotEnvelope::KIND_RANKED, BallotEnvelope::KIND_REFERENDUM], true)) {
+            throw new \InvalidArgumentException('Unknown ballot kind.');
+        }
+
+        return BallotEnvelope::query()->toBase()
+            ->where('kind', $kind)
+            ->select('id as k_id', 'user_id as holder_id');
+    }
+
+    /**
      * Decrypt a question's referendum ballots for the tally — same TRUST
      * BOUNDARY as decryptForCount(): legitimate callers are the tabulation
      * pipeline (ReferendumService::tallyForElection) and audit re-runs

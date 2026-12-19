@@ -3,6 +3,7 @@
 namespace App\Services\Demo;
 
 use App\Models\AuditEntry;
+use App\Models\CgcIpRegisterEntry;
 use App\Services\AuditService;
 use App\Support\SimTimer;
 use Illuminate\Support\Facades\DB;
@@ -53,7 +54,7 @@ final class RepairChairAudit
     /** Only these two immutable, sequence-bearing repair outputs may be deferred. */
     public static function attach(AuditEntry $entry, string $table, array $attributes): void
     {
-        if (! in_array($table, ['achievements', 'cgc_ip_register'], true)) { throw new \LogicException('Unsupported repair seal'); }
+        if (! in_array($table, ['achievements', self::registerTable()], true)) { throw new \LogicException('Unsupported repair seal'); }
         $attributes['id'] ??= (string) Str::uuid7();
         $written = DB::table('pg_temp.sim_repair_chair_audit')->where('ordinal', $entry->getAttribute('_chair_ordinal'))
             ->update(['attachment' => json_encode(['table' => $table, 'attributes' => $attributes], JSON_THROW_ON_ERROR)]);
@@ -187,7 +188,8 @@ final class RepairChairAudit
                 foreach ($sealed as $table => $rows) {
                     foreach (array_chunk($rows, 500) as $chunk) {
                         if ($table === 'achievements') { DB::table($table)->insertOrIgnore($chunk); }
-                        else { DB::table($table)->insert($chunk); }
+                        elseif ($table === self::registerTable()) { CgcIpRegisterEntry::appendSealed($chunk); }
+                        else { throw new \LogicException('Unsupported repair seal'); }
                     }
                 }
             }
@@ -197,4 +199,7 @@ final class RepairChairAudit
     }
 
     public static function end(): void { self::$active = false; }
+
+    /** The public-domain register is named and written by its own model only (CgcIpPublicDomainTest). */
+    private static function registerTable(): string { return (new CgcIpRegisterEntry)->getTable(); }
 }

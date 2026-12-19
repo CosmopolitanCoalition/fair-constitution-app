@@ -123,7 +123,15 @@ class JudiciaryCreationConversionTest extends TestCase
             $source,
             'Art. IV §3 — the constituent supermajority lane snapshots through ConstitutionalValidator::supermajority($total).'
         );
-        $this->assertSame(2, ConstitutionalValidator::supermajority(1), 'one constituent: required 2 — a lone yes never converts.');
+        // Operator ruling 2026-09-20 (tiny chambers, CLAUDE.md): "one- and
+        // two-member bodies require unanimity for a supermajority decision.
+        // The majority-plus-one lower bound applies unchanged from three
+        // serving members upward; zero-member bodies cannot adopt." This pin
+        // read 2 for a total of 1 (the older table); it is corrected to the
+        // ruling, which the protected function has followed since 8968410a5.
+        $this->assertSame(1, ConstitutionalValidator::supermajority(1), 'one constituent: required 1, which is unanimity.');
+        $this->assertSame(2, ConstitutionalValidator::supermajority(2), 'two constituents: required 2, which is unanimity.');
+        $this->assertSame(3, ConstitutionalValidator::supermajority(3), 'three constituents: majority plus one applies from three upward.');
     }
 
     /**

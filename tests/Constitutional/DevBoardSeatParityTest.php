@@ -119,6 +119,12 @@ class DevBoardSeatParityTest extends TestCase
     /** The web door carries the same gate — driving is never a public act. */
     public function test_the_web_route_is_dev_gated(): void
     {
+        // The route file is read once, at boot. Setting the environment in
+        // setUp() comes after that, so the boot value decides.
+        if (env('APP_ENV') !== 'local') {
+            $this->markTestSkipped('The /dev routes are registered at boot only when APP_ENV is local (routes/web.php, the impersonation block). This runner booted with APP_ENV='.var_export(env('APP_ENV'), true).', so the routes are absent. The pin runs on a local box.');
+        }
+
         $route = collect(Route::getRoutes()->getRoutes())
             ->first(fn ($r) => str_contains($r->uri(), 'board/seat'));
 

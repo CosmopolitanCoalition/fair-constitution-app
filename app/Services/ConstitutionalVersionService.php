@@ -38,18 +38,48 @@ class ConstitutionalVersionService
     private static ?string $cached = null;
 
     /**
-     * D021 changed ONLY supermajority(1/2), not STV, candidacy, seat allocation,
-     * or certification math. The complete hardened-surface fingerprints pin
-     * this one reviewed transition; any further surface edit fails closed.
+     * The reviewed fingerprints of the hardened surface, oldest first. A change
+     * to the surface that is not in this list fails closed.
+     *
+     *  - PRE_D021: before the tiny-chamber ruling.
+     *  - D021 (2026-09-20): changed ONLY supermajority(1/2), not STV, candidacy,
+     *    seat allocation, or certification math.
+     *  - CACHE_FLUSH (fb1a33928, 2026-11-01): four lines of DistrictingService
+     *    that clear the cached district layer call GeojsonDurableCache
+     *    ::flushLegislature in place of Cache::tags(...)->flush(). No seat, count
+     *    or threshold line changed. The fingerprint was not recorded with that
+     *    commit; it is recorded here (2026-12-18).
+     *  - TRANSLATOR_SAFE (2026-12-18): ConstitutionalValidator gained the
+     *    namespace-level __() at the top of the file, so a refusal is thrown
+     *    with or without a translator. No rule, bound or threshold changed.
+     *
+     * ElectionVersionCompatibilityTest proves each step: it reverses the named
+     * lines and reproduces the fingerprint before them.
+     */
+    public const FINGERPRINT_PRE_D021 = 'cv1.ac7230fe88c24e2fcd8f323f5e160b78';
+    public const FINGERPRINT_D021 = 'cv1.35f8a64e89b09eda7046ff11a3d94f6c';
+    public const FINGERPRINT_CACHE_FLUSH = 'cv1.86dfbbed5eaaeb3a85790a535c508616';
+    public const FINGERPRINT_TRANSLATOR_SAFE = 'cv1.4aefb74ffb400d052f72a79b45477338';
+
+    /**
+     * May an election pinned at $pinned certify under the current surface.
+     * The complete hardened-surface fingerprints pin the reviewed transitions;
+     * any further surface edit fails closed.
      * This does NOT declare federation or legislative-vote compatibility.
      */
     public function permitsElectionCertification(?string $pinned, string $kind, string $method): bool
     {
         $current = $this->derive();
         if ($pinned === null || $pinned === $current) { return true; }
+        if ($current !== self::FINGERPRINT_TRANSLATOR_SAFE) { return false; }
 
-        return $pinned === 'cv1.ac7230fe88c24e2fcd8f323f5e160b78'
-            && $current === 'cv1.35f8a64e89b09eda7046ff11a3d94f6c'
+        // D021 and the two steps after it hold the same rules as the current
+        // surface: the later steps changed no rule at all.
+        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH], true)) { return true; }
+
+        // Across D021 itself only an STV general or special election is
+        // unchanged (the tiny-chamber threshold is not part of its count).
+        return $pinned === self::FINGERPRINT_PRE_D021
             && in_array($kind, ['general', 'special'], true)
             && $method === 'stv_droop';
     }

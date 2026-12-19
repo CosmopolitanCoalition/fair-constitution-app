@@ -3,6 +3,7 @@
 namespace App\Services\Achievements;
 
 use App\Domain\Achievements\AchievementCatalog as Catalog;
+use App\Domain\Ballots\BallotBox;
 use App\Models\User;
 use App\Services\AchievementService;
 use Illuminate\Database\Query\Builder;
@@ -88,13 +89,13 @@ class AchievementStateSweep
                 'id',
             ],
             'ACH-VOT-001' => [
-                DB::table('ballot_envelopes')->where('kind', 'ranked')
-                    ->select('id as k_id', 'user_id as holder_id'),
+                // The secrecy boundary's owner supplies the read (BallotSecrecyTest): the
+                // voter-linked, content-free half only, with no race and no time.
+                app(BallotBox::class)->participantKeyset('ranked'),
                 'id',
             ],
             'ACH-VOT-002' => [
-                DB::table('ballot_envelopes')->where('kind', 'referendum')
-                    ->select('id as k_id', 'user_id as holder_id'),
+                app(BallotBox::class)->participantKeyset('referendum'),
                 'id',
             ],
             'ACH-LEG-009' => [
