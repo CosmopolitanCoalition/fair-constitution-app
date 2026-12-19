@@ -50,7 +50,7 @@ const visible = computed(() => props.phase !== 'approval' || props.context === '
         :title="t('c_institution_components.phase_banner.reg_open_title', 'Registration is open now.')"
     >
         {{ t('c_institution_components.phase_banner.reg_open_body', 'The approval phase is live — validated candidates appear on the open ballot immediately.') }}
-        <CitationLine text="CLK-18 · open since prior certification" />
+        <CitationLine :text="t('c_plainwords.cite_reg_open')" />
     </Banner>
 
     <!-- registration · ranked/certifying — window closed (CLK-18) -->
@@ -64,7 +64,7 @@ const visible = computed(() => props.phase !== 'approval' || props.context === '
         <template v-if="phase === 'ranked'">{{ t('c_institution_components.phase_banner.reg_ranked_lead', 'The ranked window is open;') }} </template>
         <template v-else>{{ t('c_institution_components.phase_banner.reg_tabulating_lead', 'Tabulation and certification are under way;') }} </template>
         {{ t('c_institution_components.phase_banner.reg_reopens', 'registration reopens for the next cycle the moment results certify.') }}
-        <CitationLine text="CLK-18 · closes at finalist cutoff · reopens at certification" />
+        <CitationLine :text="t('c_plainwords.cite_reg_closed')" />
     </Banner>
 
     <!-- open-ballot · ranked/certifying — finalists locked (CLK-21) -->
@@ -86,7 +86,7 @@ const visible = computed(() => props.phase !== 'approval' || props.context === '
             <template v-else>{{ t('c_institution_components.phase_banner.watch_count', 'watch the count') }}</template>.
         </template>
         {{ t('c_institution_components.phase_banner.frozen_cutoff', 'Standings below are the frozen cutoff.') }}
-        <CitationLine text="CLK-21 · finalist cutoff" />
+        <CitationLine :text="t('c_plainwords.cite_finalist_cutoff')" />
     </Banner>
 
     <!-- profile · ranked/certifying — standing frozen (CLK-21) -->
@@ -99,6 +99,6 @@ const visible = computed(() => props.phase !== 'approval' || props.context === '
     >
         <template v-if="isFinalist === true">{{ t('c_institution_components.phase_banner.profile_is_finalist', 'This candidate is a finalist on the ranked ballot.') }} </template>
         <template v-else-if="isFinalist === false">{{ t('c_institution_components.phase_banner.profile_not_finalist', 'This candidate did not reach the finalist line and remains write-in eligible.') }} </template>
-        <CitationLine text="CLK-21 · finalist cutoff · Art. II §2" />
+        <CitationLine :text="t('c_plainwords.cite_finalist_cutoff_art')" />
     </Banner>
 </template>

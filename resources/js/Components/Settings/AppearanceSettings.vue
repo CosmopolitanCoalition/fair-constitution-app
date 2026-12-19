@@ -120,7 +120,7 @@ async function clearBoxDefault() {
                     @keydown="onKey($event, group, index)"
                 >
                     <span v-if="option.swatch" class="look-swatch" aria-hidden="true"><i v-for="c in option.swatch" :key="c" :style="{ background: c }" /></span>
-                    <span v-if="option.sample" class="look-sample" aria-hidden="true" :style="{ fontSize: `${1 + (option.sample - 1) * 2.2}em` }">Aa</span>
+                    <span v-if="option.sample" class="look-sample" aria-hidden="true" data-no-i18n :style="{ fontSize: `${1 + (option.sample - 1) * 2.2}em` }">Aa</span>
                     <span class="look-opt-text">
                         <span class="look-opt-title">{{ option.title }}</span>
                         <span v-if="option.desc" class="look-opt-desc">{{ option.desc }}</span>

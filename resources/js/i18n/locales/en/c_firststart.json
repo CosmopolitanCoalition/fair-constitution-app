@@ -153,7 +153,7 @@
   "join_stage_none": "There is no request from this box.",
   "join_stage_sending": "The other box has not received the request yet. This box keeps trying.",
   "join_stage_compare": "Look at the other box. Do the numbers match?",
-  "join_stage_waiting": "Waiting for the owner of the other box to say yes there, on its page Connect to another node.",
+  "join_stage_waiting": "Waiting for the owner of the other box to say yes there, on its page Connect to another box.",
   "join_stage_joined": "The other box said yes. This box is now linked to it.",
   "join_stage_refused": "The request ended without a link. Nothing was shared.",
   "restore_title": "Bring back a backup",

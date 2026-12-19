@@ -79,7 +79,7 @@ function splitRounds(stv) {
         final: key[key.length - 1] ?? null,
         mid,
         midLabel: mid.length
-            ? t('c_elections.results.mid_label', 'Rounds {a}–{b} — expand any round for its vote transfers', { named: { a: mid[0].n, b: mid[mid.length - 1].n } })
+            ? t('c_elections.results.mid_label', 'Rounds {a} to {b}: expand any round for its vote transfers', { named: { a: mid[0].n, b: mid[mid.length - 1].n } })
             : null,
         electedRound: Object.fromEntries(stv.elected.map((e) => [e.name, e.round])),
     };
@@ -110,8 +110,8 @@ const writeIns = computed(() => {
 const writeInNote = computed(() => {
     const names = writeIns.value.join(', ');
     return writeIns.value.length === 1
-        ? t('c_elections.results.write_in_note_one', '{names} entered as a write-in and was tabulated identically — transfers flow onward like any other.', { named: { names } })
-        : t('c_elections.results.write_in_note_other', '{names} entered as write-ins and were tabulated identically — transfers flow onward like any other.', { named: { names } });
+        ? t('c_elections.results.write_in_note_one', '{names} entered as a write-in and was tabulated identically. Transfers flow onward like any other.', { named: { names } })
+        : t('c_elections.results.write_in_note_other', '{names} entered as write-ins and were tabulated identically. Transfers flow onward like any other.', { named: { names } });
 });
 
 const words = civicWords(t);
@@ -153,12 +153,12 @@ function switchRace(event) {
 const phaseBadge = computed(() => ({
     tabulating: { tone: 'info', icon: 'clock', label: t('c_elections.results.phase_tabulating', 'Tabulating') },
     certified: { tone: 'ok', icon: 'check-circle', label: t('c_elections.results.phase_certified', 'Certified') },
-    recount: { tone: 'warn', icon: 'refresh-cw', label: t('c_elections.results.phase_recount', 'Recount — audit re-run') },
+    recount: { tone: 'warn', icon: 'refresh-cw', label: t('c_elections.results.phase_recount', 'Recount: audit re-run') },
 }[props.election.certSubStep] ?? { tone: 'info', icon: 'clock', label: t('c_elections.results.phase_certifying', 'Certifying') }));
 </script>
 
 <template>
-    <CivicPage :surface="surface" :title="t('c_elections.results.title', 'Results — {race}', { named: { race: race.label } })">
+    <CivicPage :surface="surface" :title="t('c_elections.results.title', 'Results: {race}', { named: { race: race.label } })">
         <template #intro>
             {{ t('c_elections.results.intro', 'Every seat fills in this single count. Your vote moves to your next choice when your favorite either wins with room to spare or is eliminated, so no vote is wasted. Write-ins are counted exactly like finalists, and the full record below is public and auditable.') }}
         </template>
@@ -186,13 +186,13 @@ const phaseBadge = computed(() => ({
             <dl v-if="stv" class="civ-stats frame-card-foot">
                 <div><dt>{{ t('c_elections.results.stat_valid_ballots', 'valid ballots') }}</dt><dd>{{ localeFmt.number(stv.total) }}</dd></div>
                 <div><dt>{{ t('c_civic_frame.rs_quota') }}</dt><dd>{{ localeFmt.number(stv.quota) }}</dd></div>
-                <div><dt>{{ t('c_elections.results.stat_seats', 'seats — all filled in one count') }}</dt><dd>{{ stv.seats }}</dd></div>
+                <div><dt>{{ t('c_elections.results.stat_seats', 'seats, all filled in one count') }}</dt><dd>{{ stv.seats }}</dd></div>
                 <div><dt>{{ t('c_elections.results.stat_rounds', 'counting rounds') }}</dt><dd>{{ stv.rounds }}</dd></div>
             </dl>
         </FrameCard>
 
         <!-- ===================================== tabulating poll state === -->
-        <Banner v-if="tabulation.status === 'running'" tone="info" icon="clock" role="status" :title="t('c_elections.results.tab_running_title', 'Tabulating — instant count in progress.')">
+        <Banner v-if="tabulation.status === 'running'" tone="info" icon="clock" role="status" :title="t('c_elections.results.tab_running_title', 'Tabulating: instant count in progress.')">
             {{ t('c_civic_frame.rs_running') }}
         </Banner>
         <EmptyState v-else-if="tabulation.status === 'none'" icon="bar-chart"
@@ -201,7 +201,7 @@ const phaseBadge = computed(() => ({
 
         <template v-if="stv">
             <!-- ===================================== elected ============= -->
-            <FrameCard :title="t('c_elections.results.elected_title', 'Elected — {n} of {total} seats', { named: { n: stv.elected.length, total: stv.seats } })">
+            <FrameCard :title="t('c_elections.results.elected_title', 'Elected: {n} of {total} seats', { named: { n: stv.elected.length, total: stv.seats } })">
                 <ul class="frame-list">
                     <li v-for="winner in stv.elected" :key="winner.candidacy_id" class="frame-row">
                         <PersonaChip :name="winner.name" />
@@ -249,7 +249,7 @@ const phaseBadge = computed(() => ({
                 </ul>
                 <p class="civ-note frame-card-foot">{{ t('c_elections.results.audit_gloss', 'A recount is an audit re-run of the stored ballots through the same protected engine. There is no hand count. Identical inputs reproduce an identical record hash.') }}</p>
                 <details class="about-surface frame-card-foot">
-                    <summary>{{ t('c_elections.results.rerun_summary', 'Re-run record — {n} rounds', { named: { n: auditStv.rounds } }) }}</summary>
+                    <summary>{{ t('c_elections.results.rerun_summary', 'Re-run record: {n} rounds', { named: { n: auditStv.rounds } }) }}</summary>
                     <div class="about-surface-body civ-scroll">
                         <span class="visually-hidden">{{ t('c_elections.results.droop_quota_sr', 'Droop quota {n}', { named: { n: localeFmt.number(auditStv.quota) } }) }}</span>
                         <StvRound v-for="round in [...rerun.opening, ...rerun.mid, ...(rerun.final ? [rerun.final] : [])]" :key="round.n" :round="round" :quota="auditStv.quota" :scale="auditStv.scale" :elected-round="rerun.electedRound" :profile-href="profileHref" />

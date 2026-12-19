@@ -20,7 +20,7 @@ const sampledAt = computed(() => props.timings.find(row => row.sampled_at)?.samp
             <div v-for="card in cards" :key="card.key">
                 <div class="text-xs text-gray-400">{{ t(`c_setup.worker_activity.${card.key}`) }}</div>
                 <div class="text-lg text-white tabular-nums">
-                    <template v-if="card.avg_ms != null">{{ format.number(card.avg_ms, { maximumFractionDigits: 1 }) }} ms</template>
+                    <span v-if="card.avg_ms != null" data-no-i18n>{{ format.number(card.avg_ms, { maximumFractionDigits: 1 }) }} ms</span>
                     <span v-else>—</span>
                 </div>
                 <div class="text-xs text-gray-400">

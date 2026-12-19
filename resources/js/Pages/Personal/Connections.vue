@@ -31,8 +31,7 @@ const typeName = id => (props.types || []).find(x => x.id === id)?.name || t('c_
 const code = ref(''); // the authenticator code, asked for when the second factor is on
 const sharing = ref({}); // id -> { grants, uses, pending, email, organization_id, days, to_email, to_organization_id }
 const newKey = ref('');
-const newKeyShown = ref(false);
-const revealing = ref({}); // id -> { password, value, shown }
+const revealing = ref({}); // id -> { password, value }
 
 /* What a key may do, in words. A scope with no words keeps its own name. */
 const scopeName = s => {
@@ -64,7 +63,7 @@ const refresh = () => router.reload({ only: ['keys', 'secrets', 'shared', 'incom
 const createKey = () => run(async () => {
     const f = keyForm.value;
     const out = await call('/keys', 'POST', { name: f.name, scopes: f.scopes, days: f.days ? Number(f.days) : null });
-    newKey.value = out.key; newKeyShown.value = false;
+    newKey.value = out.key;
     keyForm.value = { name: '', days: '', scopes: [] };
     refresh();
 });
@@ -80,9 +79,8 @@ const saveSecret = () => run(async () => {
 const reveal = id => run(async () => {
     const state = revealing.value[id] || {};
     const out = await call(`/secrets/${id}/reveal`, 'POST', { password: state.password, code: code.value || null });
-    revealing.value = { ...revealing.value, [id]: { value: out.value, shown: false } };
+    revealing.value = { ...revealing.value, [id]: { value: out.value } };
 });
-const toggleShown = id => { revealing.value = { ...revealing.value, [id]: { ...revealing.value[id], shown: !revealing.value[id]?.shown } }; };
 const copyValue = id => run(async () => { await navigator.clipboard.writeText(revealing.value[id].value); notice.value = t('c_personal.copied'); });
 const hide = id => { const { [id]: _drop, ...rest } = revealing.value; revealing.value = rest; };
 const removeSecret = id => run(async () => { await call(`/secrets/${id}`, 'DELETE'); hide(id); refresh(); });
@@ -174,13 +172,9 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
             <div v-if="newKey" role="status" class="con-box">
                 <h3>{{ t('c_personal.new_key_title') }}</h3>
                 <p>{{ t('c_me.con_new_key_body') }}</p>
-                <Field :label="t('c_me.con_new_key')">
-                    <template #control="{ id }"><div class="wz-secret">
-                        <input :id="id" class="field-input" :class="{ 'is-hidden': !newKeyShown }" :value="newKey" type="text" readonly autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true">
-                        <Btn variant="ghost" :pressed="newKeyShown" @click="newKeyShown = !newKeyShown"><Icon name="lock" size="sm" />{{ newKeyShown ? t('c_personal.hide') : t('c_personal.reveal') }}</Btn>
-                        <Btn variant="secondary" @click="copyKey"><Icon name="copy" size="sm" />{{ t('c_personal.copy') }}</Btn>
-                    </div></template>
-                </Field>
+                <SecretInput :model-value="newKey" readonly :label="t('c_me.con_new_key')">
+                    <template #actions><Btn variant="secondary" @click="copyKey"><Icon name="copy" size="sm" />{{ t('c_personal.copy') }}</Btn></template>
+                </SecretInput>
             </div>
             <EmptyState v-if="!keys.length" icon="key" :title="t('c_personal.no_keys')" :body="t('c_me.con_keys_none_body')">
                 <a href="#add-key" class="btn btn--ghost btn--sm">{{ t('c_me.con_key_add') }}</a>
@@ -246,14 +240,12 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                     </span>
                     <!-- The value: the password again, then a hidden field with Show and Copy. -->
                     <div class="con-detail">
-                        <Field v-if="revealing[s.id]?.value !== undefined" :label="t('c_me.con_value')">
-                            <template #control="{ id }"><div class="wz-secret">
-                                <input :id="id" class="field-input" :class="{ 'is-hidden': !revealing[s.id].shown }" :value="revealing[s.id].value" type="text" readonly autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true">
-                                <Btn variant="ghost" :pressed="!!revealing[s.id].shown" @click="toggleShown(s.id)"><Icon name="lock" size="sm" />{{ revealing[s.id].shown ? t('c_personal.hide') : t('c_personal.reveal') }}</Btn>
+                        <SecretInput v-if="revealing[s.id]?.value !== undefined" :model-value="revealing[s.id].value" readonly :label="t('c_me.con_value')">
+                            <template #actions>
                                 <Btn variant="secondary" @click="copyValue(s.id)"><Icon name="copy" size="sm" />{{ t('c_personal.copy') }}</Btn>
                                 <Btn variant="ghost" @click="hide(s.id)"><Icon name="x" size="sm" />{{ t('c_me.con_value_close') }}</Btn>
-                            </div></template>
-                        </Field>
+                            </template>
+                        </SecretInput>
                         <form v-else class="con-reveal" @submit.prevent="reveal(s.id)">
                             <Field :label="t('c_me.con_reveal_password')"><template #control="{ id }"><input :id="id" type="password" autocomplete="current-password" class="field-input" :value="revealing[s.id]?.password || ''" @input="revealing = { ...revealing, [s.id]: { password: $event.target.value } }"></template></Field>
                             <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_me.con_reveal') }}</Btn>
@@ -371,7 +363,6 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
 
 <style scoped>
 /* A row wraps on a narrow screen, so its actions go under the text. */
-.frame-row { flex-wrap: wrap; }
 .con-secret, .con-draft { align-items: flex-start; }
 .con-detail { flex-basis: 100%; min-inline-size: 0; }
 .con-reveal { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-end; }

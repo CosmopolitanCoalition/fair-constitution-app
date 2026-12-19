@@ -89,7 +89,7 @@ async function addPlainGroundNote(map, mode) {
             const div = L.DomUtil.create('div', 'basemap-note');
             div.style.cssText = 'background: rgba(255,255,255,0.9); color: #222; padding: 4px 8px; border-radius: 4px; font-size: 12px; max-width: 18rem;';
             div.textContent = mode === 'local'
-                ? say('atb_plain_ground_local', 'No map background on this node yet. The places are drawn on a plain ground. The node operator can add the local map file, or choose a web map service in Map settings.')
+                ? say('atb_plain_ground_local', 'No map background on this box yet. The places are drawn on a plain ground. The box operator can add the local map file, or choose a web map service in Map settings.')
                 : say('atb_plain_ground_web', 'The map background could not load. The places are drawn on a plain ground.');
             return div;
         };

@@ -116,9 +116,8 @@ const quotaTitle = computed(() => t('c_institution_components.stv_round.quota_ti
 
         <details
             v-if="transfer"
-            class="about-surface"
+            class="about-surface sr-transfer"
             :open="defaultOpen"
-            style="margin-block-start: var(--space-2)"
         >
             <summary>
                 <Icon name="chevron-right" size="sm" />
@@ -137,7 +136,7 @@ const quotaTitle = computed(() => t('c_institution_components.stv_round.quota_ti
                     :href="href(row)"
                 />
                 <div v-if="transfer.exhausted" class="stv-cand">
-                    <span class="stv-cand-name" style="color: var(--gov-fg-subtle)">{{ t('c_institution_components.stv_round.exhausted', '→ exhausted (no further preference)') }}</span>
+                    <span class="stv-cand-name sr-exhausted">{{ t('c_institution_components.stv_round.exhausted', '→ exhausted (no further preference)') }}</span>
                     <span class="stv-track" aria-hidden="true"></span>
                     <span class="stv-votes">{{ localeFmt.number(transfer.exhausted) }}</span>
                 </div>
@@ -145,3 +144,8 @@ const quotaTitle = computed(() => t('c_institution_components.stv_round.quota_ti
         </details>
     </div>
 </template>
+
+<style scoped>
+.sr-transfer { margin-block-start: var(--space-2); }
+.sr-exhausted { color: var(--gov-fg-subtle); }
+</style>

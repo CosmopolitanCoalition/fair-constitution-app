@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "test": "node --experimental-vm-modules --test \"tests/js/*.mjs\""
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.11.1",

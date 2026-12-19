@@ -107,9 +107,9 @@ const canSubmit = computed(() =>
                 <h1 class="text-3xl font-bold text-gov-fg mb-2">
                     {{ t('c_setup.step0_cosmic_address.welcome', 'Welcome to the Cosmopolitan Coalition') }}
                 </h1>
-                <p class="text-gov-fg-strong leading-relaxed" v-html="t('c_setup.step0_cosmic_address.intro', 'This is the Cosmopolitan Governance App — a federated, open-source platform implementing <em>A Fair Constitution</em>. It models every institution the Template defines (residency, elections, legislatures, executives, judiciaries, organizations) as interactive, automatable software, from neighborhood scale up to planetary scale and beyond.')"></p>
+                <p class="text-gov-fg-strong leading-relaxed" v-html="t('c_setup.step0_cosmic_address.intro', 'This is the Cosmopolitan Governance App, a federated, open-source platform implementing <em>A Fair Constitution</em>. It models every institution the Template defines (residency, elections, legislatures, executives, judiciaries, organizations) as interactive, automatable software, from neighborhood scale up to planetary scale and beyond.')"></p>
                 <p class="text-gov-fg-muted text-sm mt-3">
-                    {{ t('c_setup.step0_cosmic_address.set_address', 'Let\'s set your cosmic address — the anchor your instance will federate under.') }}
+                    {{ t('c_setup.step0_cosmic_address.set_address', 'Let\'s set your cosmic address: the anchor your instance will federate under.') }}
                 </p>
             </header>
 
@@ -138,7 +138,7 @@ const canSubmit = computed(() =>
                         class="w-full bg-gov-surface-2 border border-gov-border-strong rounded-md px-3 py-2 text-gov-fg focus:border-blue-500 focus:outline-none"
                     />
                     <p class="text-xs text-gov-fg-muted mt-1">
-                        {{ t('c_setup.step0_cosmic_address.instance_name_help', 'A friendly label for this install — shown in nav and federation directories.') }}
+                        {{ t('c_setup.step0_cosmic_address.instance_name_help', 'A friendly label for this install, shown in nav and federation directories.') }}
                     </p>
                 </div>
 
@@ -168,7 +168,7 @@ const canSubmit = computed(() =>
                         >
                             <input type="radio" value="real" v-model="timeMode" class="sr-only" />
                             <div class="font-medium text-gov-fg">{{ t('c_setup.step0_cosmic_address.real_time', 'Real-time') }}</div>
-                            <p class="text-xs text-gov-fg-muted mt-1">{{ t('c_setup.step0_cosmic_address.real_time_help', 'Elections on wall-clock — 5-year default cycle.') }}</p>
+                            <p class="text-xs text-gov-fg-muted mt-1">{{ t('c_setup.step0_cosmic_address.real_time_help', 'Elections on wall-clock, 5-year default cycle.') }}</p>
                         </label>
                         <label
                             :class="[
@@ -178,7 +178,7 @@ const canSubmit = computed(() =>
                         >
                             <input type="radio" value="accelerated" v-model="timeMode" class="sr-only" />
                             <div class="font-medium text-gov-fg">{{ t('c_setup.step0_cosmic_address.accelerated', 'Accelerated') }}</div>
-                            <p class="text-xs text-gov-fg-muted mt-1">{{ t('c_setup.step0_cosmic_address.accelerated_help', 'Compressed simulation — pick seconds per simulated year.') }}</p>
+                            <p class="text-xs text-gov-fg-muted mt-1">{{ t('c_setup.step0_cosmic_address.accelerated_help', 'Compressed simulation: pick seconds per simulated year.') }}</p>
                         </label>
                     </div>
 

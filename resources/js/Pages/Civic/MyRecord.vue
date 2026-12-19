@@ -462,7 +462,7 @@ const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
         <div v-show="activeTab === 'wallet'" id="ppanel-wallet" role="tabpanel" aria-labelledby="ptab-wallet" class="mr-panel">
             <FrameCard :title="t('c_civic.my_record.wallet', 'Wallet')">
                 <p>{{ t('c_civic.my_record.wallet_gloss', 'Your balance, transfers, and holdings live on the wallet page.') }}</p>
-                <p class="civ-note"><Icon name="lock" size="sm" /> {{ t('c_civic.my_record.wallet_private', 'Private — like a ballot, only you can read it.') }}</p>
+                <p class="civ-note"><Icon name="lock" size="sm" /> {{ t('c_civic.my_record.wallet_private', 'Private. Like a ballot, only you can read it.') }}</p>
                 <div class="civ-actions">
                     <a href="/economy/wallet" class="btn btn--primary btn--sm">{{ t('c_civic.my_record.open_wallet', 'Open my wallet') }}</a>
                 </div>

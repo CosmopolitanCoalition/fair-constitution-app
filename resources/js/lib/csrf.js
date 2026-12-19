@@ -39,8 +39,8 @@ export async function csrfFetch(url, options = {}, t = null) {
         res = await attempt()
         if (res.status === 419) {
             const message = t
-                ? t('c_gap_elections_jurisdictions.csrf.session_refreshed', 'Your session refreshed mid-step. Reload the page and try again — nothing was lost.')
-                : 'Your session refreshed mid-step. Reload the page and try again — nothing was lost.'
+                ? t('c_gap_elections_jurisdictions.csrf.session_refreshed', 'Your session refreshed mid-step. Reload the page and try again. Nothing was lost.')
+                : 'Your session refreshed mid-step. Reload the page and try again. Nothing was lost.'
             throw new Error(message)
         }
     }

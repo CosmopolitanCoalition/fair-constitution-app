@@ -87,7 +87,7 @@ const doors = computed(() => [
 </script>
 
 <template>
-    <CivicPage :surface="surface" :title="t('c_legislature_workspace.speaker_tools.title', { name: legislature.name }, 'Speaker tools — {name}')">
+    <CivicPage :surface="surface" :title="t('c_legislature_workspace.speaker_tools.title', { name: legislature.name }, 'Speaker tools: {name}')">
         <template #intro>{{ t('c_civic_leg.sp_intro') }}</template>
         <template #about>
             <p>{{ t('c_civic_leg.sp_about') }}</p>

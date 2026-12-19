@@ -13,7 +13,8 @@ use Illuminate\Support\Str;
  * Lane account-close-export (W-0651): removes a closed account's private rows after the waiting period.
  *
  * Only the person's private rows are removed: their notes, contacts, calendars, tasks, mail,
- * routines, labels, timers, assistant history, keys, connections and their export archives. A row
+ * routines, labels, timers, assistant history, keys, connections, the answers of their guided flows
+ * and first start, and their export archives. A row
  * the person shared with a household that still exists stays with the household. A household of one
  * that closed with the account has its rows removed here, after the same waiting period.
  *
@@ -70,6 +71,8 @@ class AccountPurge
     private function plan(): array
     {
         $own = fn (Builder $q, string $uid) => $q->where('user_id', $uid);
+        // A run the person holds. A run the box holds ('box') stays, even when the person finished it.
+        $run = fn (Builder $q, string $uid) => $q->where('user_id', $uid)->where('holder', 'person:'.$uid);
         // A row with a household stays while that household exists.
         $private = function (Builder $q, string $uid, array $dead, string $table) {
             $q->where('user_id', $uid);
@@ -133,6 +136,9 @@ class AccountPurge
             ['web_push_subscriptions', $own],
             ['notification_settings', $own],
             ['household_files', $private],
+            // The answers of the person's guided flows and first start. The box's own run stays.
+            ['flow_runs', $run],
+            ['first_start_runs', $run],
         ];
     }
 

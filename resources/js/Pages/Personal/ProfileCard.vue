@@ -21,6 +21,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
     ready: { type: Boolean, default: false },
@@ -46,7 +48,7 @@ const draft = ref({ kind: 'website', label: '', address: '', audience: 'public',
 // The kinds picked for each new request and each approval, by link or exchange id.
 const picks = ref({});
 
-const when = v => (v ? new Date(v).toLocaleDateString() : '');
+const when = v => (v ? lf.date(v) : '');
 const refsFor = audience => ({ household: state.value.groups.households, organization: state.value.groups.organizations, circle: state.value.groups.circles }[audience] || []);
 const exchanges = computed(() => state.value.exchange?.exchanges || []);
 const handleKinds = computed(() => state.value.exchange?.kinds || []);
@@ -213,7 +215,7 @@ const groupAudience = a => ['household', 'organization', 'circle'].includes(a);
                         </Field>
                     </div>
                     <Field :label="t('c_personal.pfc_link_address')">
-                        <template #control="{ id }"><input :id="id" v-model="draft.address" class="field-input" type="url" maxlength="500" placeholder="https://"></template>
+                        <template #control="{ id }"><input :id="id" v-model="draft.address" class="field-input" type="url" maxlength="500" data-no-i18n placeholder="https://"></template>
                     </Field>
                     <div class="me-form-pair">
                         <Field :label="t('c_personal.pfc_who_sees')">

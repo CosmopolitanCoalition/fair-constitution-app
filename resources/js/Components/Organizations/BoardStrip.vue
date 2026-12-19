@@ -62,7 +62,7 @@ const seatedWorkerSeats = computed(() => workerSide.value.filter((s) => s.status
 const chair = computed(() => props.seats.find((s) => s.is_chair) ?? null);
 
 function pipLabel(seat) {
-    const cls = CLASS_LABELS.value[seat.seat_class] ?? seat.seat_class;
+    const cls = classLabel(seat);
     const who = seat.status === 'vacant'
         ? t('c_references.board_strip.vacant', 'vacant')
         : (seat.holder?.name ?? t('c_references.board_strip.vacant', 'vacant'));
@@ -71,8 +71,13 @@ function pipLabel(seat) {
     return t('c_references.board_strip.pip_label', { cls, chair: chairSuffix, who, term });
 }
 
+/* An unknown seat class reads as a plain "Board seat", never the code. */
+function classLabel(seat) {
+    return CLASS_LABELS.value[seat.seat_class] ?? t('c_plainwords.board_seat');
+}
+
 function seatTypeLabel(seat) {
-    const cls = CLASS_LABELS.value[seat.seat_class] ?? seat.seat_class;
+    const cls = classLabel(seat);
     return seat.is_chair ? t('c_references.board_strip.seat_type_chair', { cls }) : cls;
 }
 
@@ -104,7 +109,7 @@ const invalidBanner = computed(() => t('c_references.board_strip.invalid_banner'
 </script>
 
 <template>
-    <div class="stack" style="gap: var(--space-3)">
+    <div class="stack bs-root">
         <!-- the pip strip -->
         <div class="board-strip">
             <span
@@ -124,10 +129,10 @@ const invalidBanner = computed(() => t('c_references.board_strip.invalid_banner'
 
         <template v-if="!compact">
             <!-- stat cluster + text legend (color is never the only signal) -->
-            <p class="cc-small" style="margin: 0">
+            <p class="cc-small bs-flush">
                 {{ t('c_references.board_strip.legend_counts', { owner: ownerSide.length, worker: workerSide.length, chair: chair?.holder?.name ?? t('c_references.board_strip.unfilled', 'unfilled') }) }}
             </p>
-            <p class="citation" style="margin: 0">
+            <p class="citation bs-flush">
                 {{ t('c_references.board_strip.legend', 'legend: solid pip = owner-side seat · blue pip = worker-elected seat · dashed pip = vacant · gold ring = joint-elected chair') }}
             </p>
         </template>
@@ -146,15 +151,15 @@ const invalidBanner = computed(() => t('c_references.board_strip.invalid_banner'
         >
             <template #cell-member="{ row }">
                 <template v-if="row.holder">{{ row.holder.name }}</template>
-                <span v-else class="gloss">{{ t('c_references.board_strip.cell_vacant', '— vacant') }}</span>
+                <span v-else class="gloss">{{ t('c_references.board_strip.cell_vacant', '(vacant)') }}</span>
             </template>
             <template #cell-seat_type="{ row }">{{ seatTypeLabel(row) }}</template>
             <template #cell-term="{ row }">
                 <template v-if="row.term">
                     <span data-no-i18n>{{ row.term.starts_on }} → {{ row.term.ends_on }}</span>
-                    <span v-if="row.term.clock" class="citation" style="display: block">{{ clockLabel(row.term.clock) }}</span>
+                    <span v-if="row.term.clock" class="citation bs-block">{{ clockLabel(row.term.clock) }}</span>
                 </template>
-                <span v-else class="gloss">—</span>
+                <span v-else class="gloss">{{ t('c_plainwords.none') }}</span>
             </template>
             <template #cell-status="{ row }">
                 <StatusBadge :tone="statusBadge(row).tone" :icon="statusBadge(row).icon">
@@ -164,3 +169,9 @@ const invalidBanner = computed(() => t('c_references.board_strip.invalid_banner'
         </DataTable>
     </div>
 </template>
+
+<style scoped>
+.bs-root { gap: var(--space-3); }
+.bs-flush { margin: 0; }
+.bs-block { display: block; }
+</style>

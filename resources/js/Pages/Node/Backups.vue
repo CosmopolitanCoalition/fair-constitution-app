@@ -20,7 +20,7 @@ import { csrfFetch } from '@/lib/csrf';
 import { whenText } from '@/lib/boxPages.js';
 
 const props = defineProps({ ready: Boolean, can_manage: Boolean, target_set: Boolean, target: Object, kinds: Array, database: Object });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const state = ref({ ready: props.ready, can_manage: props.can_manage, target_set: props.target_set, target: props.target, kinds: props.kinds || [], database: props.database });
 const busy = ref(false), error = ref(''), notice = ref('');
 const blank = () => ({ kind: 'folder', destination: '', port: 22, endpoint: '', region: '', prefix: '', access_key: '', secret: '' });
@@ -58,7 +58,7 @@ const check = () => call('POST', '/check', null, t('c_personal.bkd_check_started
 onMounted(() => { fill(); timer = setInterval(refresh, 15000); });
 onBeforeUnmount(() => clearInterval(timer));
 
-const when = v => whenText(v, t('c_personal.bkd_none_yet'));
+const when = v => whenText(v, t('c_personal.bkd_none_yet'), locale.value);
 // The size in the unit that fits it. A backup of a few small files is shown in KB, never as "0.0 MB".
 const mb = n => {
     const b = Number(n) || 0;
@@ -151,7 +151,7 @@ const kindIcon = k => ({ people: 'users', matrix: 'message-square', files: 'fold
                     </template>
                     <template v-if="form.kind === 's3'">
                         <Field :label="t('c_personal.bkd_endpoint')">
-                            <template #control="{ id }"><input :id="id" class="field-input" v-model="form.endpoint" type="text" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://"></template>
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="form.endpoint" type="text" required maxlength="300" autocomplete="off" spellcheck="false" data-no-i18n placeholder="https://"></template>
                         </Field>
                         <Field :label="t('c_personal.bkd_region')">
                             <template #control="{ id }"><input :id="id" class="field-input" v-model="form.region" type="text" maxlength="40" autocomplete="off" spellcheck="false"></template>

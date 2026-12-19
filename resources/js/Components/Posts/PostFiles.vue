@@ -8,6 +8,7 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
+import Icon from '@/Components/Ui/Icon.vue';
 
 const props = defineProps({ files: { type: Array, default: () => [] }, postId: { type: String, default: '' }, mine: { type: Boolean, default: false } });
 const emit = defineEmits(['changed']);
@@ -27,7 +28,7 @@ async function removeFile(f) {
 
 <template>
     <div v-if="files.length" class="stack">
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <p v-if="error" role="alert"><span class="frame-chip frame-chip--danger"><Icon name="alert-triangle" size="sm" />{{ error }}</span></p>
         <figure v-for="f in files" :key="f.id" style="margin: 0">
             <img v-if="f.kind === 'picture'" :src="f.url" :alt="t('c_personal.prc_picture_alt', { name: f.name })" loading="lazy" style="max-width: 100%; height: auto; border-radius: 6px">
             <video v-else-if="f.kind === 'video'" :src="f.url" controls preload="metadata" style="max-width: 100%" :aria-label="t('c_personal.prc_video_label', { name: f.name })"></video>

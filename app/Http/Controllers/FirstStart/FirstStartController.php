@@ -3,16 +3,12 @@
 namespace App\Http\Controllers\FirstStart;
 
 use App\Http\Controllers\Controller;
-use App\Services\Assistant\Voice\SpeechStyle;
-use App\Services\Assistant\Voice\Synthesizer;
-use App\Services\Assistant\Voice\WavFile;
-use App\Services\Assistant\Voice\WyomingSpeech;
 use App\Services\FirstStart\FirstStart;
 use App\Services\FirstStart\FirstStartContext;
+use App\Services\Flows\FlowSpeech;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -126,21 +122,10 @@ class FirstStartController extends Controller
     public function speak(Request $request): HttpResponse
     {
         $this->ctx($request);
-        $d = $request->validate([
-            'text' => ['required_without:sample', 'nullable', 'string', 'max:400'],
-            'sample' => ['sometimes', 'boolean'],
-            'voice' => ['nullable', Rule::in(SpeechStyle::voiceNames())],
-        ]);
-        $voice = $d['voice'] ?? null;
+        // Lane GF1: the one speak owner of every guided flow (App\Services\Flows\FlowSpeech).
+        $d = $request->validate(FlowSpeech::rules());
         try {
-            if (! empty($d['sample'])) {
-                $wav = app(SpeechStyle::class)->hear($voice);
-            } else {
-                $tts = app()->bound(Synthesizer::class) ? app(Synthesizer::class) : new WyomingSpeech;
-                $text = trim((string) $d['text']);
-                $out = $voice !== null && method_exists($tts, 'synthesizeVoice') ? $tts->synthesizeVoice($text, $voice) : $tts->synthesize($text);
-                $wav = WavFile::bytes((string) $out['pcm'], (int) $out['rate'], (int) $out['width'], (int) $out['channels']);
-            }
+            $wav = app(FlowSpeech::class)->wav($d['text'] ?? null, ! empty($d['sample']), $d['voice'] ?? null);
         } catch (\Throwable $e) {
             report($e);
 

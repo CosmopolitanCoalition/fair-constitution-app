@@ -85,7 +85,7 @@ function submitRequest() {
 
         <!-- The rule, first. -->
         <Banner tone="info" :title="t('c_civic.identity_verification.banner_title', 'Verification is never a rights requirement.')">
-            {{ t('c_civic.identity_verification.banner_body', 'Voting and candidacy depend on jurisdictional residency alone — no identity check, document, course, or fee can ever be added between you and your rights. Skipping this page is always allowed and changes nothing.') }}
+            {{ t('c_civic.identity_verification.banner_body', 'Voting and candidacy depend on jurisdictional residency alone. No identity check, document, course, or fee can ever be added between you and your rights. Skipping this page is always allowed and changes nothing.') }}
         </Banner>
 
         <Banner v-if="flash" tone="info">{{ flash }}</Banner>

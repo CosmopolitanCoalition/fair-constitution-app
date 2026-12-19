@@ -172,6 +172,7 @@ const statusText = computed(() => {
                 :aria-controls="listId"
                 :aria-activedescendant="open && active >= 0 ? optionId(active) : undefined"
                 :aria-invalid="invalid ? 'true' : undefined"
+                :aria-label="id ? undefined : t('c_community.person_picker.label', 'Find a person')"
                 :aria-describedby="describedByAll"
                 :placeholder="t('c_community.person_picker.placeholder', 'Type a name')"
                 :disabled="disabled"

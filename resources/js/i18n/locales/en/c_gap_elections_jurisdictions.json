@@ -1,5 +1,5 @@
 {
-  "csrf.session_refreshed": "Your session refreshed mid-step. Reload the page and try again — nothing was lost.",
+  "csrf.session_refreshed": "Your session refreshed mid-step. Reload the page and try again. Nothing was lost.",
   "home.act_bootstrapping": "Setting up its government",
   "home.act_boundary_loaded": "Mapped, not yet awake",
   "home.act_critical_population": "Enough people to start",

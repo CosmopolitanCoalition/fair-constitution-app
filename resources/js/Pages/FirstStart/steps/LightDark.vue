@@ -10,6 +10,8 @@ import FsSwitch from '@/Components/FirstStart/FsSwitch.vue'
 const props = defineProps({ flow: { type: Object, required: true } })
 const { t } = useI18n()
 const look = useAppearance()
+// Next with no change keeps what the screen shows (the summary lists it).
+props.flow.confirm?.(() => ({ theme: look.theme.value, contrast: look.contrast.value }))
 
 async function choose(change) {
     props.flow.blip()

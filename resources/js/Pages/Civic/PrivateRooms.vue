@@ -72,7 +72,7 @@ function whenLabel(iso) {
 
 <template>
     <CivicPage :title="t('places.messages.title', 'Messages')" :area="t('c_community.messages', 'Messages')">
-        <template #intro>{{ t('places.messages.intro', 'Your direct and group messages — private, like a ballot; only the people in the room can read them.') }}</template>
+        <template #intro>{{ t('places.messages.intro', 'Your direct and group messages: private, like a ballot; only the people in the room can read them.') }}</template>
         <template #actions>
             <Link href="/civic/rooms/new" class="btn btn--primary">
                 <Icon name="plus" size="sm" /> {{ t('places.messages.new_message', 'New message') }}
@@ -85,7 +85,7 @@ function whenLabel(iso) {
         <!-- Right after creating a conversation: bring people in with a link (the only way in). -->
         <FrameCard v-if="created" :title="t('places.messages.bring_people', 'Bring people in')">
             <div class="civ-scroll pr-steps"><CivicSteps :steps="steps" current="share" :label="t('places.messages.bring_people', 'Bring people in')" /></div>
-            <p class="civ-note">“{{ created.title }}” {{ t('places.messages.created_ready', 'is ready. Share this link — whoever opens it lands in this room with a seat saved.') }}</p>
+            <p class="civ-note">“{{ created.title }}” {{ t('places.messages.created_ready', 'is ready. Share this link. Whoever opens it lands in this room with a seat saved.') }}</p>
             <div class="civ-actions frame-card-foot">
                 <InviteButton :spec="{ kind: 'space', space_id: created.id }" :label="t('places.messages.create_link', 'Create the invite link')" />
                 <Link :href="created.href || `/civic/rooms/${created.id}`" class="btn btn--secondary">{{ t('places.messages.open_conversation', 'Open the conversation') }}</Link>
@@ -93,7 +93,7 @@ function whenLabel(iso) {
         </FrameCard>
 
         <FrameCard :title="t('places.messages.conversations', 'Conversations')">
-            <p class="civ-note">{{ t('places.messages.tagline', 'Talk, files, voice, and video — a conversation, not a place you have to keep.') }}</p>
+            <p class="civ-note">{{ t('places.messages.tagline', 'Talk, files, voice, and video: a conversation, not a place you have to keep.') }}</p>
             <ul v-if="rooms.length" class="frame-list">
                 <li v-for="r in rooms" :key="r.id">
                     <Link class="frame-row" :href="r.href || `/civic/rooms/${r.id}`">
@@ -123,8 +123,8 @@ function whenLabel(iso) {
                 <CivicChip tone="info" icon="lock">{{ t('c_civic_frame.rb_pr_private') }}</CivicChip>
             </p>
             <p class="civ-note">
-                {{ t('places.messages.note_body', 'It is temporary, it grants no governance power, and it is private to its members — nobody else can read it. If a group wants to last, it can become an') }}
-                <Link href="/organizations" class="prose-link">{{ t('places.messages.organization', 'organization') }}</Link>{{ t('places.messages.note_tail', ' — but it never has to.') }}
+                {{ t('places.messages.note_body', 'It is temporary, it grants no governance power, and it is private to its members. Nobody else can read it. If a group wants to last, it can become an') }}
+                <Link href="/organizations" class="prose-link">{{ t('places.messages.organization', 'organization') }}</Link>{{ t('places.messages.note_tail', ', but it never has to.') }}
             </p>
         </FrameCard>
     </CivicPage>

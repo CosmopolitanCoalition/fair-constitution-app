@@ -8,11 +8,20 @@
  * props.setup.context; every save goes through useSetupSubmit, so the rehearsal shows this page
  * with sample props and saves nothing. The walk and the home search read the server with plain
  * reads; the walk reports its page to setup_progress only outside the rehearsal.
+ *
+ * Lane polish-2: each part is one screen in the first-start pattern (Setup/StepFrame,
+ * Setup/ChoiceCards). The main act sits at the end of the nav row on every part.
  */
 import { computed, onMounted, ref } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
+import StepFrame from '@/Components/Setup/StepFrame.vue'
+import ChoiceCards from '@/Components/Setup/ChoiceCards.vue'
+import Btn from '@/Components/Ui/Btn.vue'
+import Field from '@/Components/Ui/Field.vue'
+import CheckboxField from '@/Components/Ui/CheckboxField.vue'
+import Icon from '@/Components/Ui/Icon.vue'
 import CheckInDaysRow from '@/Components/Setup/CheckInDaysRow.vue'
 import LearnLink from '@/Components/ShellV2/LearnLink.vue'
 import { useSetupSubmit } from '@/composables/useSetupSubmit'
@@ -64,6 +73,14 @@ const props = defineProps({
 })
 
 const part = computed(() => props.part || props.setup?.part)
+const formId = 's8-form'
+const TITLES = { data: 'data_title', rules: 'rules_title', roles: 'roles_title', home: 'home_title', host: 'host_title', walk: 'walk_title' }
+const LEDES = { rules: 'rules_intro', roles: 'roles_intro', home: 'home_intro', host: 'host_intro' }
+const title = computed(() => (TITLES[part.value] ? t('c_setupstage8.' + TITLES[part.value]) : t('c_setupstage8.stage')))
+const lede = computed(() => {
+    if (part.value === 'home' && (!props.declares_here || homeState.value !== 'none')) return ''
+    return LEDES[part.value] ? t('c_setupstage8.' + LEDES[part.value]) : ''
+})
 const rehearsal = computed(() => props.setup?.mode === 'rehearsal')
 const { busy, error, send } = useSetupSubmit(() => props.setup, t)
 
@@ -92,13 +109,17 @@ const saveRules = async () => {
 
 // S8.3 roles
 const chosen = ref(props.channels.filter((c) => c.established).map((c) => c.capability))
-const toggle = (cap) => {
-    if (props.channels.find((c) => c.capability === cap)?.locked) return
-    chosen.value = chosen.value.includes(cap) ? chosen.value.filter((c) => c !== cap) : [...chosen.value, cap]
-}
 const saveAll = () => send({ mode: 'all' })
 const saveSome = () => send({ mode: 'some', capabilities: chosen.value })
 const anyLocked = computed(() => props.channels.some((c) => c.locked))
+// One card per channel. A locked channel shows its state and cannot be changed here.
+const channelOptions = computed(() => props.channels.map((c) => ({
+    value: c.capability,
+    label: c.established ? `${c.label} (${t('c_setupstage8.roles_on')})` : c.label,
+    note: [c.what, c.needs_setup ? t('c_setupstage8.roles_needs_setup') : '', c.locked ? t('c_setupstage8.roles_locked') : (c.governed ? t('c_setupstage8.roles_governed') : '')].filter(Boolean).join(' '),
+    icon: c.locked ? 'lock' : 'users',
+    disabled: busy.value || !!c.locked,
+})))
 const skipRoles = () => send({ mode: 'skip' })
 
 // S8.4 home
@@ -224,220 +245,187 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="max-w-3xl mx-auto px-6 py-12 w-full">
-        <p class="mb-2 text-sm text-gov-fg-subtle">{{ t('c_setupstage8.stage') }}</p>
-        <div v-if="error" role="alert" class="mb-6 text-status-danger">{{ error }}</div>
+    <StepFrame :title="title" :setup="setup" :error="error || ''">
+        <template v-if="lede" #lede>{{ lede }}</template>
 
         <!-- S8.1 Community data ready -->
-        <section v-if="part === 'data'">
-            <h1 class="text-2xl font-semibold text-gov-fg mb-4">{{ t('c_setupstage8.data_title') }}</h1>
+        <template v-if="part === 'data'">
             <template v-if="state === 'ready'">
-                <p class="text-gov-fg-strong mb-3">{{ t('c_setupstage8.data_ready') }}</p>
-                <ul class="mb-3 text-gov-fg-strong">
+                <p class="st-lede">{{ t('c_setupstage8.data_ready') }}</p>
+                <ul class="wz-copy-list">
                     <li>{{ t('c_setupstage8.data_places', { count: counts.places }) }}</li>
                     <li>{{ t('c_setupstage8.data_maps', { count: counts.maps }) }}</li>
                     <li>{{ t('c_setupstage8.data_chambers', { count: counts.chambers }) }}</li>
                 </ul>
-                <p class="text-gov-fg-muted mb-3">{{ t('c_setupstage8.data_people') }}</p>
-                <p v-if="!learn_ready" class="text-gov-fg-muted mb-6">{{ t('c_setupstage8.data_learn') }}</p>
-                <button type="button" class="btn btn--primary" :disabled="busy" @click="openCommunity">
-                    {{ busy ? t('c_setupstage8.saving') : t('c_setupstage8.data_open') }}
-                </button>
+                <p>{{ t('c_setupstage8.data_people') }}</p>
+                <div v-if="!learn_ready" class="wz-msg"><Icon name="info" size="sm" /><p>{{ t('c_setupstage8.data_learn') }}</p></div>
             </template>
             <template v-else-if="state === 'running'">
-                <p class="text-gov-fg-strong mb-2">{{ t('c_setupstage8.data_running') }}</p>
-                <p class="text-gov-fg-muted mb-4">{{ t('c_setupstage8.data_running_back') }}</p>
-                <Link :href="downloads_href" class="text-status-success underline">{{ t('c_setupstage8.data_downloads') }}</Link>
+                <div role="status" class="wz-msg"><Icon name="clock" size="sm" /><p>{{ t('c_setupstage8.data_running') }}</p></div>
+                <p>{{ t('c_setupstage8.data_running_back') }}</p>
             </template>
-            <template v-else>
-                <p class="text-gov-fg-strong mb-4">{{ state === 'parked' ? t('c_setupstage8.data_parked') : t('c_setupstage8.data_empty') }}</p>
-                <Link :href="downloads_href" class="text-status-success underline">{{ t('c_setupstage8.data_parked_link') }}</Link>
-            </template>
-        </section>
+            <div v-else role="status" class="wz-msg"><Icon name="info" size="sm" /><p>{{ state === 'parked' ? t('c_setupstage8.data_parked') : t('c_setupstage8.data_empty') }}</p></div>
+        </template>
 
         <!-- S8.2 Founding rules -->
-        <section v-else-if="part === 'rules'">
-            <h1 class="text-2xl font-semibold text-gov-fg mb-2">{{ t('c_setupstage8.rules_title') }}</h1>
-            <p class="text-gov-fg-muted mb-2">{{ t('c_setupstage8.rules_intro') }}</p>
-            <p class="text-gov-fg-muted mb-6">{{ t('c_setupstage8.rules_kept') }}</p>
-            <h2 class="text-lg font-semibold text-gov-fg mb-2">{{ t('c_setupstage8.rules_hard') }}</h2>
-            <ul class="mb-6 text-gov-fg-strong">
-                <li v-for="rule in hard" :key="rule.id">
-                    {{ ruleText(rule) }} <span class="text-gov-fg-subtle">({{ t('c_setupstage8.rules_locked') }})</span>
-                </li>
+        <template v-else-if="part === 'rules'">
+            <p>{{ t('c_setupstage8.rules_kept') }}</p>
+            <h2>{{ t('c_setupstage8.rules_hard') }}</h2>
+            <ul class="wz-copy-list">
+                <li v-for="rule in hard" :key="rule.id"><Icon name="lock" size="sm" /> {{ ruleText(rule) }} ({{ t('c_setupstage8.rules_locked') }})</li>
             </ul>
-            <h2 class="text-lg font-semibold text-gov-fg mb-2">{{ t('c_setupstage8.rules_amendable') }}</h2>
-            <ul class="mb-6 text-gov-fg-strong">
+            <h2>{{ t('c_setupstage8.rules_amendable') }}</h2>
+            <ul v-if="!editing" class="wz-copy-list">
                 <li v-for="rule in amendable" :key="rule.id">{{ ruleText(rule) }}</li>
             </ul>
-            <form v-if="editable && editing" class="mb-6 grid gap-3" @submit.prevent="saveRules">
-                <p class="text-gov-fg-muted">{{ t('c_setupstage8.rules_edit_intro') }}</p>
-                <label v-for="rule in amendable" :key="rule.id" class="grid gap-1 text-gov-fg-strong">
-                    <span>{{ t('c_setupstage8.rules_field_' + rule.id) }}</span>
-                    <input v-if="typeof rule.value === 'boolean'" v-model="draft[rule.id]" type="checkbox" class="justify-self-start">
-                    <input v-else v-model.number="draft[rule.id]" type="number" :step="rule.id === 'initiative_petition_threshold_pct' ? '0.01' : '1'" class="input">
-                </label>
-                <div class="flex flex-wrap gap-3">
-                    <button type="submit" class="btn btn--primary" :disabled="busy">{{ busy ? t('c_setupstage8.saving') : t('c_setupstage8.rules_save') }}</button>
-                    <button type="button" class="btn btn--ghost" :disabled="busy" @click="editing = false">{{ t('c_setupstage8.back') }}</button>
-                </div>
+            <form v-if="editable && editing" :id="formId" class="wz-form" @submit.prevent="saveRules">
+                <p>{{ t('c_setupstage8.rules_edit_intro') }}</p>
+                <template v-for="rule in amendable" :key="rule.id">
+                    <CheckboxField v-if="typeof rule.value === 'boolean'" v-model="draft[rule.id]">{{ t('c_setupstage8.rules_field_' + rule.id) }}</CheckboxField>
+                    <Field v-else :label="t('c_setupstage8.rules_field_' + rule.id)">
+                        <template #control="{ id }"><input :id="id" v-model.number="draft[rule.id]" type="number" :step="rule.id === 'initiative_petition_threshold_pct' ? '0.01' : '1'" class="field-input"></template>
+                    </Field>
+                </template>
             </form>
-            <div v-else-if="editable" class="flex flex-wrap gap-3">
-                <button type="button" class="btn btn--primary" :disabled="busy" @click="keepRules">{{ t('c_setupstage8.rules_keep') }}</button>
-                <button type="button" class="btn btn--ghost" :disabled="busy" @click="changeRules">{{ t('c_setupstage8.rules_change') }}</button>
-            </div>
-            <p v-else class="text-gov-fg-muted">{{ t('c_setupstage8.rules_closed') }}</p>
-        </section>
+            <p v-if="!editable" class="wz-msg"><Icon name="lock" size="sm" />{{ t('c_setupstage8.rules_closed') }}</p>
+        </template>
 
         <!-- S8.3 Founding roles and channels -->
-        <section v-else-if="part === 'roles'">
-            <h1 class="text-2xl font-semibold text-gov-fg mb-2">{{ t('c_setupstage8.roles_title') }}</h1>
-            <p class="text-gov-fg-muted mb-4">{{ t('c_setupstage8.roles_intro') }}</p>
-            <div class="mb-6 rounded border border-gov-border p-4">
-                <p class="text-gov-fg">{{ t('c_setupstage8.roles_owner', { name: owner }) }}</p>
-                <p class="text-gov-fg-muted text-sm">{{ t('c_setupstage8.roles_owner_note') }}</p>
-            </div>
+        <template v-else-if="part === 'roles'">
+            <div class="wz-msg"><Icon name="user" size="sm" /><p>{{ t('c_setupstage8.roles_owner', { name: owner }) }} {{ t('c_setupstage8.roles_owner_note') }}</p></div>
             <template v-if="open">
-                <ul class="mb-6 grid gap-3">
-                    <li v-for="c in channels" :key="c.capability" class="rounded border border-gov-border p-3">
-                        <label class="flex items-start gap-3">
-                            <input type="checkbox" :checked="chosen.includes(c.capability)" :disabled="busy || c.locked" @change="toggle(c.capability)">
-                            <span>
-                                <strong class="text-gov-fg">{{ c.label }}</strong>
-                                <span v-if="c.established" class="ml-2 text-status-success text-sm">{{ t('c_setupstage8.roles_on') }}</span>
-                                <span class="block text-gov-fg-muted text-sm">{{ c.what }}</span>
-                                <span v-if="c.needs_setup" class="block text-status-warning text-sm">{{ t('c_setupstage8.roles_needs_setup') }}</span>
-                                <span v-if="c.locked" class="block text-status-warning text-sm">{{ t('c_setupstage8.roles_locked') }}</span>
-                                <span v-else-if="c.governed" class="block text-gov-fg-subtle text-sm">{{ t('c_setupstage8.roles_governed') }}</span>
-                            </span>
-                        </label>
-                    </li>
-                </ul>
-                <p v-if="anyLocked" class="mb-4 text-gov-fg-muted">
+                <ChoiceCards v-model="chosen" multiple one :label="t('c_setupstage8.roles_title')" :options="channelOptions" />
+                <p v-if="anyLocked">
                     {{ t('c_setupstage8.roles_locked_note') }}
-                    <Link :href="console_href" class="text-status-success underline">{{ t('c_setupstage8.roles_console') }}</Link>
+                    <Link :href="console_href">{{ t('c_setupstage8.roles_console') }}</Link>
                 </p>
-                <div class="flex flex-wrap gap-3">
-                    <button type="button" class="btn btn--primary" :disabled="busy" @click="saveAll">{{ t('c_setupstage8.roles_all') }}</button>
-                    <button type="button" class="btn btn--ghost" :disabled="busy || !chosen.length" @click="saveSome">{{ t('c_setupstage8.roles_save') }}</button>
-                    <button type="button" class="btn btn--ghost" :disabled="busy" @click="skipRoles">{{ t('c_setupstage8.roles_skip') }}</button>
-                </div>
             </template>
             <template v-else>
-                <p class="text-gov-fg-muted mb-3">{{ t('c_setupstage8.roles_closed') }}</p>
-                <Link :href="console_href" class="text-status-success underline">{{ t('c_setupstage8.roles_console') }}</Link>
+                <p>{{ t('c_setupstage8.roles_closed') }}</p>
+                <p><Link :href="console_href">{{ t('c_setupstage8.roles_console') }}</Link></p>
             </template>
-        </section>
+        </template>
 
         <!-- S8.4 Say where you live -->
-        <section v-else-if="part === 'home'">
-            <h1 class="text-2xl font-semibold text-gov-fg mb-2">{{ t('c_setupstage8.home_title') }}</h1>
-            <template v-if="!declares_here">
-                <p class="text-gov-fg-strong">{{ t('c_setupstage8.home_elsewhere') }}</p>
-            </template>
+        <template v-else-if="part === 'home'">
+            <p v-if="!declares_here" class="st-lede">{{ t('c_setupstage8.home_elsewhere') }}</p>
             <template v-else-if="homeState !== 'none'">
-                <p class="text-gov-fg-strong mb-4">{{ homeState === 'confirmed' ? t('c_setupstage8.home_done') : t('c_setupstage8.home_waiting') }}</p>
+                <div role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ homeState === 'confirmed' ? t('c_setupstage8.home_done') : t('c_setupstage8.home_waiting') }}</p></div>
                 <CheckInDaysRow :data="check_in" always :residency_href="urls.residency" />
-                <p class="text-gov-fg-muted mt-4">{{ t('c_setupstage8.home_wake') }}</p>
-                <Link :href="urls.residency || '/civic/residency'" class="text-status-success underline">{{ t('c_setupstage8.home_page') }}</Link>
+                <p>{{ t('c_setupstage8.home_wake') }}</p>
+                <p><Link :href="urls.residency || '/civic/residency'">{{ t('c_setupstage8.home_page') }}</Link></p>
             </template>
             <template v-else>
-                <p class="text-gov-fg-muted mb-4">{{ t('c_setupstage8.home_intro') }}</p>
-                <div class="flex flex-wrap gap-3 mb-4">
-                    <button type="button" class="btn btn--primary" :disabled="busy" @click="useLocation">{{ t('c_setupstage8.home_locate') }}</button>
-                </div>
-                <form v-if="address_lookup" class="mb-4 grid gap-2" @submit.prevent="findAddress">
-                    <label for="s8-address" class="text-gov-fg-strong">{{ t('c_setupstage8.home_address_label') }}</label>
-                    <input id="s8-address" v-model="address" type="text" autocomplete="street-address" class="input">
-                    <button type="submit" class="btn btn--ghost">{{ t('c_setupstage8.home_address') }}</button>
+                <div><Btn variant="secondary" :disabled="busy" @click="useLocation"><Icon name="map-pin" size="sm" />{{ t('c_setupstage8.home_locate') }}</Btn></div>
+                <form v-if="address_lookup" class="wz-form" @submit.prevent="findAddress">
+                    <Field :label="t('c_setupstage8.home_address_label')">
+                        <template #control="{ id }"><input :id="id" v-model="address" type="text" autocomplete="street-address" class="field-input"></template>
+                    </Field>
+                    <div><Btn type="submit" variant="ghost">{{ t('c_setupstage8.home_address') }}</Btn></div>
                 </form>
-                <form class="mb-4 grid gap-2" @submit.prevent="search">
-                    <label for="s8-search" class="text-gov-fg-strong">{{ t('c_setupstage8.home_search_label') }}</label>
-                    <input id="s8-search" v-model="query" type="search" class="input">
-                    <button type="submit" class="btn btn--ghost">{{ t('c_setupstage8.home_search') }}</button>
+                <form class="wz-form" @submit.prevent="search">
+                    <Field :label="t('c_setupstage8.home_search_label')">
+                        <template #control="{ id }"><input :id="id" v-model="query" type="search" class="field-input"></template>
+                    </Field>
+                    <div><Btn type="submit" variant="ghost">{{ t('c_setupstage8.home_search') }}</Btn></div>
                 </form>
-                <ul v-if="results.length" class="mb-4 grid gap-2">
-                    <li v-for="row in results" :key="row.id">
-                        <button type="button" class="btn btn--ghost" @click="pick(row)">{{ row.name }}<span v-if="row.parent_name" class="text-gov-fg-subtle">, {{ row.parent_name }}</span></button>
-                    </li>
-                </ul>
-                <p v-if="lookError" role="status" class="mb-4 text-status-warning">{{ lookError }}</p>
-                <div v-if="found" class="mb-4">
-                    <h2 class="text-lg font-semibold text-gov-fg mb-2">{{ t('c_setupstage8.home_chain') }}</h2>
-                    <ol class="text-gov-fg-strong mb-4">
+                <ChoiceCards v-if="results.length" :model-value="found?.id ?? null" one :label="t('c_setupstage8.home_search_label')"
+                    :options="results.map((row) => ({ value: row.id, label: row.name, note: row.parent_name || '', icon: 'map-pin' }))"
+                    @update:model-value="(id) => pick(results.find((row) => row.id === id))" />
+                <p v-if="lookError" role="status" class="wz-msg"><Icon name="alert-triangle" size="sm" />{{ lookError }}</p>
+                <div v-if="found">
+                    <h2>{{ t('c_setupstage8.home_chain') }}</h2>
+                    <ol class="wz-copy-list">
                         <li v-for="row in chain" :key="row.id">{{ row.name }}</li>
                     </ol>
                 </div>
-                <p class="text-gov-fg-strong mb-2">{{ shownRule.instant ? t('c_setupstage8.home_rule_instant') : t('c_setupstage8.home_rule_window', { days: shownRule.days }) }}</p>
-                <p class="text-gov-fg-muted mb-2">{{ t('c_setupstage8.home_wake') }}</p>
-                <p class="text-gov-fg-muted mb-4">{{ t('c_setupstage8.home_wallet') }}</p>
-                <label class="flex items-start gap-3 mb-4 text-gov-fg-strong">
-                    <input v-model="consent" type="checkbox">
-                    <span>{{ t('c_setupstage8.home_consent') }}</span>
-                </label>
-                <button type="button" class="btn btn--primary" :disabled="busy || !found || !consent" @click="declare">{{ t('c_setupstage8.home_declare') }}</button>
+                <p>{{ shownRule.instant ? t('c_setupstage8.home_rule_instant') : t('c_setupstage8.home_rule_window', { days: shownRule.days }) }}</p>
+                <p>{{ t('c_setupstage8.home_wake') }}</p>
+                <p>{{ t('c_setupstage8.home_wallet') }}</p>
+                <CheckboxField v-model="consent">{{ t('c_setupstage8.home_consent') }}</CheckboxField>
             </template>
-        </section>
+        </template>
 
         <!-- S8.5 Host for other boxes -->
-        <section v-else-if="part === 'host'">
-            <h1 class="text-2xl font-semibold text-gov-fg mb-2">{{ t('c_setupstage8.host_title') }}</h1>
-            <p class="text-gov-fg-muted mb-4">{{ t('c_setupstage8.host_intro') }}</p>
-            <div class="grid gap-3 mb-6" role="radiogroup" :aria-label="t('c_setupstage8.host_intro')">
-                <button v-for="p in policies" :key="p" type="button" role="radio" :aria-checked="chosenPolicy === p ? 'true' : 'false'"
-                    class="rounded border p-4 text-left" :class="chosenPolicy === p ? 'border-emerald-600' : 'border-gov-border'" @click="chosenPolicy = p">
-                    <strong class="block text-gov-fg">{{ t('c_setupstage8.host_' + p) }}</strong>
-                    <span class="block text-gov-fg-muted text-sm">{{ t('c_setupstage8.host_' + p + '_note') }}</span>
-                </button>
-            </div>
-            <p v-if="waiting > 0" class="text-gov-fg-strong mb-4">
+        <template v-else-if="part === 'host'">
+            <ChoiceCards v-model="chosenPolicy" one :label="t('c_setupstage8.host_intro')"
+                :options="policies.map((p) => ({ value: p, label: t('c_setupstage8.host_' + p), note: t('c_setupstage8.host_' + p + '_note'), icon: p === 'open' ? 'unlock' : 'shield' }))" />
+            <p v-if="waiting > 0">
                 {{ t('c_setupstage8.host_waiting', { count: waiting }) }}
-                <Link :href="queue_href" class="text-status-success underline">{{ t('c_setupstage8.host_queue') }}</Link>
+                <Link :href="queue_href">{{ t('c_setupstage8.host_queue') }}</Link>
             </p>
-            <button type="button" class="btn btn--primary" :disabled="busy" @click="saveHost">{{ t('c_setupstage8.save') }}</button>
-        </section>
+        </template>
 
         <!-- S8.6 Walk the community tools -->
-        <section v-else-if="part === 'walk' && current">
-            <h1 class="text-2xl font-semibold text-gov-fg mb-1">{{ t('c_setupstage8.walk_title') }}</h1>
-            <p class="text-gov-fg-subtle mb-4">{{ t('c_setupstage8.walk_page', { page, pages }) }}</p>
-            <h2 class="text-xl font-semibold text-gov-fg mb-2">{{ t('c_setupstage8.walk_' + current.key + '_title') }}</h2>
-            <p class="text-gov-fg-muted mb-4">{{ t('c_setupstage8.walk_' + current.key + '_intro') }}</p>
-            <p v-if="current.key === 'place'" class="mb-4">
-                <Link v-if="placeHref" :href="placeHref" class="text-status-success underline">{{ t('c_setupstage8.walk_place_yours', { place: place.name }) }}</Link>
-                <span v-else class="text-gov-fg-muted">{{ t('c_setupstage8.walk_place_none') }}</span>
+        <template v-else-if="part === 'walk' && current">
+            <p class="wz-count">{{ t('c_setupstage8.walk_page', { page, pages }) }}</p>
+            <h2>{{ t('c_setupstage8.walk_' + current.key + '_title') }}</h2>
+            <p>{{ t('c_setupstage8.walk_' + current.key + '_intro') }}</p>
+            <p v-if="current.key === 'place'">
+                <Link v-if="placeHref" :href="placeHref">{{ t('c_setupstage8.walk_place_yours', { place: place.name }) }}</Link>
+                <span v-else>{{ t('c_setupstage8.walk_place_none') }}</span>
             </p>
-            <ul class="grid gap-3 mb-6">
-                <li v-for="stop in current.stops" :key="stop.index" class="rounded border border-gov-border p-3">
-                    <strong class="block text-gov-fg">{{ stopTitle(stop) }}</strong>
-                    <span class="block text-gov-fg-muted text-sm mb-1">{{ stopBlurb(stop) }}</span>
-                    <Link :href="stop.link" class="text-status-success underline text-sm">{{ t('c_setupstage8.walk_open') }}</Link>
+            <ul class="wz-copy-list s8-stops">
+                <li v-for="stop in current.stops" :key="stop.index">
+                    <Link :href="stop.link"><strong>{{ stopTitle(stop) }}</strong></Link>
+                    <span>{{ stopBlurb(stop) }}</span>
                 </li>
             </ul>
-            <div v-if="current.key === 'elections'" class="mb-6 grid gap-3">
-                <p class="text-gov-fg-strong">
+            <template v-if="current.key === 'elections'">
+                <p>
                     {{ t('c_setupstage8.walk_room') }}
-                    <Link :href="pageHref('rooms')" class="text-status-success underline">{{ t('c_setupstage8.walk_room_link') }}</Link>
+                    <Link :href="pageHref('rooms')">{{ t('c_setupstage8.walk_room_link') }}</Link>
                 </p>
-                <p class="text-gov-fg-muted">{{ t('c_setupstage8.walk_guest_note') }}</p>
-                <div class="flex flex-wrap items-center gap-3">
-                    <button v-if="guests.calls_ready" type="button" class="btn btn--ghost" :disabled="guestBusy" @click="inviteGuest">{{ t('c_setupstage8.walk_invite_guest') }}</button>
-                    <span v-else class="text-gov-fg-muted">{{ t('c_setupstage8.walk_calls_off') }}</span>
+                <p>{{ t('c_setupstage8.walk_guest_note') }}</p>
+                <div class="wz-actions">
+                    <Btn v-if="guests.calls_ready" variant="secondary" :disabled="guestBusy" @click="inviteGuest"><Icon name="user-plus" size="sm" />{{ t('c_setupstage8.walk_invite_guest') }}</Btn>
+                    <span v-else>{{ t('c_setupstage8.walk_calls_off') }}</span>
                     <Link v-if="guests.walk_in_href" :href="guests.walk_in_href" class="btn btn--ghost">{{ t('c_setupstage8.walk_join_guest') }}</Link>
                 </div>
-                <p v-if="guestError" role="status" class="text-status-warning">{{ guestError }}</p>
-            </div>
-            <p v-if="current.key === 'courts'" class="mb-6 flex flex-wrap gap-4">
-                <Link :href="pageHref('marketplace')" class="text-status-success underline">{{ t('c_setupstage8.walk_market') }}</Link>
-                <Link href="/setup/walk/S8.4a" class="text-status-success underline">{{ t('c_setupstage8.walk_money') }}</Link>
+                <p v-if="guestError" role="status" class="wz-msg"><Icon name="alert-triangle" size="sm" />{{ guestError }}</p>
+            </template>
+            <p v-if="current.key === 'courts'" class="wz-actions">
+                <Link :href="pageHref('marketplace')">{{ t('c_setupstage8.walk_market') }}</Link>
+                <Link href="/setup/walk/S8.4a">{{ t('c_setupstage8.walk_money') }}</Link>
             </p>
-            <div class="flex flex-wrap items-center gap-3">
-                <button v-if="page > 1" type="button" class="btn btn--ghost" @click="goPage(page - 1)">{{ t('c_setupstage8.back') }}</button>
-                <button v-if="page < pages" type="button" class="btn btn--primary" @click="goPage(page + 1)">{{ t('c_setupstage8.walk_next') }}</button>
-                <button v-else type="button" class="btn btn--primary" :disabled="busy" @click="finishWalk">{{ t('c_setupstage8.walk_finish') }}</button>
-                <Link :href="deeperHref" class="btn btn--ghost">{{ t('c_setupstage8.walk_deeper') }}</Link>
-                <LearnLink class="text-status-success underline">{{ t('c_setupstage8.learn_open') }}</LearnLink>
-            </div>
-        </section>
-    </div>
+            <p class="wz-actions">
+                <Link :href="deeperHref">{{ t('c_setupstage8.walk_deeper') }}</Link>
+                <LearnLink>{{ t('c_setupstage8.learn_open') }}</LearnLink>
+            </p>
+        </template>
+
+        <template #next>
+            <template v-if="part === 'data'">
+                <Btn v-if="state === 'ready'" variant="primary" :disabled="busy" @click="openCommunity">{{ busy ? t('c_setupstage8.saving') : t('c_setupstage8.data_open') }}</Btn>
+                <Link v-else :href="downloads_href" class="btn btn--primary">{{ state === 'running' ? t('c_setupstage8.data_downloads') : t('c_setupstage8.data_parked_link') }}</Link>
+            </template>
+            <template v-else-if="part === 'rules' && editable">
+                <template v-if="editing">
+                    <Btn variant="ghost" :disabled="busy" @click="editing = false">{{ t('c_setupstage8.back') }}</Btn>
+                    <Btn type="submit" :form="formId" variant="primary" :disabled="busy">{{ busy ? t('c_setupstage8.saving') : t('c_setupstage8.rules_save') }}</Btn>
+                </template>
+                <template v-else>
+                    <Btn variant="ghost" :disabled="busy" @click="changeRules">{{ t('c_setupstage8.rules_change') }}</Btn>
+                    <Btn variant="primary" :disabled="busy" @click="keepRules">{{ t('c_setupstage8.rules_keep') }}</Btn>
+                </template>
+            </template>
+            <template v-else-if="part === 'roles' && open">
+                <Btn variant="ghost" :disabled="busy" @click="skipRoles">{{ t('c_setupstage8.roles_skip') }}</Btn>
+                <Btn variant="secondary" :disabled="busy || !chosen.length" @click="saveSome">{{ t('c_setupstage8.roles_save') }}</Btn>
+                <Btn variant="primary" :disabled="busy" @click="saveAll">{{ t('c_setupstage8.roles_all') }}</Btn>
+            </template>
+            <Btn v-else-if="part === 'home' && declares_here && homeState === 'none'" variant="primary" :disabled="busy || !found || !consent" @click="declare">{{ t('c_setupstage8.home_declare') }}</Btn>
+            <Btn v-else-if="part === 'host'" variant="primary" :disabled="busy" @click="saveHost">{{ t('c_setupstage8.save') }}</Btn>
+            <template v-else-if="part === 'walk' && current">
+                <Btn v-if="page > 1" variant="ghost" @click="goPage(page - 1)">{{ t('c_setupstage8.back') }}</Btn>
+                <Btn v-if="page < pages" variant="primary" @click="goPage(page + 1)">{{ t('c_setupstage8.walk_next') }}</Btn>
+                <Btn v-else variant="primary" :disabled="busy" @click="finishWalk">{{ t('c_setupstage8.walk_finish') }}</Btn>
+            </template>
+        </template>
+    </StepFrame>
 </template>
+
+<style scoped>
+.s8-stops li { display: flex; flex-direction: column; gap: var(--space-1); padding-block: var(--space-2); border-block-end: 1px solid var(--gov-border); }
+.s8-stops a { min-block-size: var(--frame-target, 2.75rem); display: inline-flex; align-items: center; }
+</style>

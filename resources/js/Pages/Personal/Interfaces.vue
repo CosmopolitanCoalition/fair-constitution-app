@@ -330,7 +330,7 @@ const levelWord = l => (te(`c_hhpages.level_${l}`) ? t(`c_hhpages.level_${l}`) :
             <details class="hh-more">
                 <summary>{{ t('c_personal.ifc_maker_title') }}</summary>
                 <p>{{ t('c_personal.ifc_maker_body') }}</p>
-                <p><code>python -m statecraft_voice.pair</code></p>
+                <p><code data-no-i18n>python -m statecraft_voice.pair</code></p>
                 <p>{{ t('c_personal.dvs_screen_hint') }} <code class="ifc-key">{{ pairAddress }}</code></p>
                 <p v-if="pairNoteKey" class="hh-note">{{ t(pairNoteKey) }}</p>
                 <p class="hh-note">{{ t('c_personal.ifc_maker_note') }}</p>

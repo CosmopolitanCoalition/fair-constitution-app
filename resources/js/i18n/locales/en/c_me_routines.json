@@ -52,7 +52,7 @@
   "mdt_clear_one": "Clear the details of {name}",
   "vl_sample": "These films are samples from the Cosmopolitan Coalition website. They show how the player works: one film, narrated and captioned in many languages.",
   "vl_now": "Now playing",
-  "vl_empty_body": "This node has no films in its list.",
+  "vl_empty_body": "This box has no films in its list.",
   "vl_to_learn": "Open Learn",
   "vl_count": "{n} films",
   "vl_play": "Play",

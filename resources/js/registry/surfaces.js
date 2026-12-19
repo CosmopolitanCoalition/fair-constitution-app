@@ -40,7 +40,7 @@ export const AREAS = [
     { key: 'spaces', title: 'Spaces', kit: 'individual', titleKey: 'c_frame.area_spaces' },
     { key: 'workspace', title: 'My workspace', kit: 'individual' },
     { key: 'settings', title: 'Settings', kit: 'individual', titleKey: 'c_personal.prg_area_settings' },
-    { key: 'mynode', title: 'My node', kit: 'individual' },
+    { key: 'mynode', title: 'My box', kit: 'individual' },
     { key: 'screens', title: 'Screens and broadcasts', kit: 'individual', titleKey: 'c_personal.prg_area_screens' },
     { key: 'rooms', title: 'Rooms & the square', kit: 'community' },
     { key: 'me', title: 'Me & my account', kit: 'individual' },
@@ -53,7 +53,7 @@ export const AREAS = [
     { key: 'market', title: 'Market', kit: 'community' },
     { key: 'help', title: 'Learn & help', kit: 'individual' },
     { key: 'records', title: 'Records & the clock', kit: 'community' },
-    { key: 'node', title: 'Run a node', kit: 'individual' },
+    { key: 'node', title: 'Run a box', kit: 'individual' },
     { key: 'build-team', title: 'For the build team', kit: 'individual' },
 ];
 
@@ -158,14 +158,14 @@ const PAGE_ROWS = [
     { id: 'settings-credential-homes', label: 'Homes for my credentials', icon: 'lock', href: '/connections/homes', area: 'settings', labelKey: 'c_personal.crh_title' },
     { id: 'settings-node-care', label: 'Watch and copies', icon: 'shield', href: '/settings/node-care', area: 'settings', labelKey: 'c_personal.nwc_title' },
     { id: 'settings-folders', label: 'Home folders', icon: 'folder', href: '/settings/folders', area: 'settings', labelKey: 'c_personal.hsh_title' },
-    { id: 'settings-own-sync', label: 'Your other nodes', icon: 'refresh-cw', href: '/settings/own-sync', area: 'settings', labelKey: 'c_personal.hsh_sync_title' },
+    { id: 'settings-own-sync', label: 'Your other boxes', icon: 'refresh-cw', href: '/settings/own-sync', area: 'settings', labelKey: 'c_personal.hsh_sync_title' },
     { id: 'settings-runs-where', label: 'What runs where', icon: 'map', href: '/settings/runs-where', area: 'settings', labelKey: 'c_personal.ncp_nav' },
     // Lane account-close-export (W-0651): export my data, close my account.
-    { id: 'settings-mail', label: 'Mail on this node', icon: 'mail', href: '/settings/mail', area: 'settings', labelKey: 'c_personal.nml_title' },
+    { id: 'settings-mail', label: 'Mail on this box', icon: 'mail', href: '/settings/mail', area: 'settings', labelKey: 'c_personal.nml_title' },
     { id: 'settings-my-data', label: 'My data', icon: 'lock', href: '/settings/my-data', area: 'settings', labelKey: 'c_personal.ace_nav' },
     /* ---- My node */
-    { id: 'node-home', label: 'This node', icon: 'sliders', href: '/node', area: 'mynode' },
-    { id: 'node-people', label: 'Accounts on this node', icon: 'users', href: '/node/people', area: 'mynode' },
+    { id: 'node-home', label: 'This box', icon: 'sliders', href: '/node', area: 'mynode' },
+    { id: 'node-people', label: 'Accounts on this box', icon: 'users', href: '/node/people', area: 'mynode' },
     { id: 'node-health', label: 'Box health', icon: 'sliders', href: '/node/health', area: 'mynode' },
     { id: 'node-backups', label: 'Backups', icon: 'lock', href: '/node/backups', area: 'mynode' },
     { id: 'node-data', label: 'Datastores and permissions', icon: 'lock', href: '/node/data', area: 'mynode' },
@@ -185,7 +185,7 @@ const PAGE_ROWS = [
     { id: 'node-lab', label: 'Assistant lab', icon: 'check', href: '/node/lab', area: 'mynode', labelKey: 'c_personal.acl_nav_lab' },
     { id: 'node-community-dormant', label: 'Hosting a community on this box', icon: 'info', href: '/node/community-dormant', area: 'mynode', labelKey: 'c_personal.lin_title' },
     // Lane satellite-node (W-0722, W-0723, W-0726): full or satellite, and joining this box to its main node.
-    { id: 'node-kind', label: 'Box kind and main node', icon: 'sliders', href: '/node/kind', area: 'mynode', labelKey: 'c_personal.sat_nav' },
+    { id: 'node-kind', label: 'Box kind and main box', icon: 'sliders', href: '/node/kind', area: 'mynode', labelKey: 'c_personal.sat_nav' },
     { id: 'node-update', label: 'Update', icon: 'sliders', href: '/node/update', area: 'mynode', labelKey: 'c_personal.nup_nav' },
     { id: 'node-change-lab', label: 'Change lab', icon: 'sliders', href: '/node/lab/changes', area: 'mynode', labelKey: 'c_personal.lab_nav' },
     { id: 'node-reach', label: 'Reach from outside', icon: 'globe', href: '/node/reach', area: 'mynode', labelKey: 'c_personal.tun_nav' },
@@ -275,7 +275,7 @@ const PAGE_ROWS = [
        through the UI at all. The route has no role gate and the controller
        ships can.register = (signed in AND not yet an advocate), so the server
        always intended this for non-advocates. Art. I — the bar is open. */
-    { id: 'advocate-console', label: 'Advocates — register & file', icon: 'briefcase', href: '/judiciary/advocate', area: 'courts', contract: 'judiciary/advocate-console.html', roles: ['R-21', 'R-03'] },
+    { id: 'advocate-console', label: 'Advocates: register & file', icon: 'briefcase', href: '/judiciary/advocate', area: 'courts', contract: 'judiciary/advocate-console.html', roles: ['R-21', 'R-03'] },
     { id: 'juror-view', label: 'A juror’s view', icon: 'users', href: '/judiciary/jury', area: 'courts', contract: 'judiciary/juror-view.html', roles: ['R-22'] },
     /* ---- Organizations */
     { id: 'org-registry', label: 'Organizations', icon: 'building', href: '/organizations', area: 'organizations', contract: 'organizations/org-registry.html' },
@@ -319,7 +319,7 @@ const PAGE_ROWS = [
     { id: 'stipend', label: 'The civic stipend', icon: 'refresh-cw', href: '/economy/stipend', area: 'market', contract: 'economy/stipend.html' },
     { id: 'treasury', label: 'Public finance', icon: 'bar-chart', href: '/economy/treasury', area: 'market', contract: 'economy/treasury.html' },
     { id: 'economy-work', label: 'My work and hiring', icon: 'briefcase', href: '/economy/work', area: 'market', labelKey: 'c_personal.prg_economy_work' },
-    { id: 'economy-linked', label: 'Payments between linked nodes', icon: 'refresh-cw', href: '/economy/linked', area: 'market', labelKey: 'c_personal.sec_eco_title' },
+    { id: 'economy-linked', label: 'Payments between linked boxes', icon: 'refresh-cw', href: '/economy/linked', area: 'market', labelKey: 'c_personal.sec_eco_title' },
     { id: 'economy-help', label: 'Give and find help', icon: 'users', href: '/economy/help', area: 'market', labelKey: 'c_personal.prg_economy_help' },
     { id: 'resident-agreements', label: 'Agreements between people', icon: 'file-text', href: '/economy/resident-agreements', area: 'market', labelKey: 'c_personal.prg_resident_agreements' },
     /* ---- Learn & help */
@@ -345,12 +345,12 @@ const PAGE_ROWS = [
     { id: 'term-sync', label: 'Terms end together', icon: 'refresh-cw', href: '/system/term-sync', area: 'records', contract: 'system/term-sync.html' },
     { id: 'clocks', label: 'The clocks', icon: 'clock', href: '/system/clocks', area: 'records', contract: 'shared/clocks.html', public: true }, // public read (RULED §10-8)
     /* ---- Run a node */
-    { id: 'setup-wizard', label: 'Found the instance', icon: 'sliders', href: '/setup', area: 'node', contract: 'system/setup.html' },
+    { id: 'setup-wizard', label: 'Box setup', icon: 'sliders', href: '/setup', area: 'node', contract: 'system/setup.html' },
     /* The steps of first setup. The node opens the right one by itself. */
-    { id: 'setup-mode', label: 'Choose how this node joins', icon: 'sliders', href: '/setup/mode', area: 'node', labelKey: 'c_personal.prg_setup_mode', sitemap: false },
-    { id: 'setup-operator', label: 'Set up your node', icon: 'sliders', href: '/setup/operator', area: 'node', labelKey: 'c_personal.prg_setup_operator', sitemap: false },
+    { id: 'setup-mode', label: 'Choose how this box joins', icon: 'sliders', href: '/setup/mode', area: 'node', labelKey: 'c_personal.prg_setup_mode', sitemap: false },
+    { id: 'setup-operator', label: 'Set up your box', icon: 'sliders', href: '/setup/operator', area: 'node', labelKey: 'c_personal.prg_setup_operator', sitemap: false },
     { id: 'setup-join', label: 'Join an existing mesh', icon: 'globe', href: '/setup/join', area: 'node', labelKey: 'c_personal.prg_setup_join', sitemap: false },
-    { id: 'setup-bootstrap', label: 'Set up this node', icon: 'sliders', href: '/setup/bootstrap', area: 'node', labelKey: 'c_personal.prg_setup_bootstrap', sitemap: false },
+    { id: 'setup-bootstrap', label: 'Set up this box', icon: 'sliders', href: '/setup/bootstrap', area: 'node', labelKey: 'c_personal.prg_setup_bootstrap', sitemap: false },
     { id: 'setup-flow', label: 'Set up the map: places first, then districts', icon: 'sliders', href: '/setup/flow', area: 'node', labelKey: 'c_personal.sfl_title', sitemap: false },
     { id: 'setup-personal', label: 'First run for one person', icon: 'user', href: '/setup/personal', area: 'node', labelKey: 'c_personal.prg_setup_personal', sitemap: false },
     /* Lane S1: the first start, full screen, before the setup steps. */
@@ -374,7 +374,7 @@ const PAGE_ROWS = [
        (pageLearn.js pageForUrl); /setup/stage/all is the row setup-stage. */
     { id: 'setup-stage-step', label: 'One setup stage', icon: 'list-checks', href: '/setup/stage/S1', area: 'node', labelKey: 'c_personal.prg_setup_stage_step', sitemap: false, match: '^/setup/stage/(?!all$)[A-Za-z0-9.]+$' },
     { id: 'operator-login', label: 'Operator sign-in', icon: 'lock', href: '/operator/login', area: 'node', labelKey: 'c_personal.prg_operator_login', sitemap: false },
-    { id: 'operator-home', label: 'Host overview', icon: 'sliders', href: '/operator', area: 'node', contract: 'operator/operator-home.html' },
+    { id: 'operator-home', label: 'Box overview', icon: 'sliders', href: '/operator', area: 'node', contract: 'operator/operator-home.html' },
     { id: 'operator-roles', label: 'Roles & channels', icon: 'users', href: '/operator/roles', area: 'node', contract: 'operator/roles.html' },
     { id: 'operator-mesh', label: 'Mesh & peers', icon: 'globe', href: '/operator/mesh', area: 'node', contract: 'operator/mesh.html' },
     { id: 'operator-identity', label: 'Identity', icon: 'lock', href: '/operator/identity', area: 'node', contract: 'operator/identity.html' },
@@ -383,7 +383,7 @@ const PAGE_ROWS = [
     { id: 'operator-moderation', label: 'Moderation & the legal floor', icon: 'shield', href: '/operator/moderation', area: 'node', contract: 'operator/moderation.html' },
     { id: 'operator-operations', label: 'Operations (legacy console)', icon: 'sliders', href: '/operator/operations', area: 'node', contract: 'operator/console.html' },
     { id: 'federation-console', label: 'Federation console', icon: 'globe', href: '/operator/federation', area: 'node', contract: 'operator/mesh.html' },
-    { id: 'operator-node', label: 'Node profile', icon: 'sliders', href: '/operator/node', area: 'node', labelKey: 'c_personal.prg_operator_node' },
+    { id: 'operator-node', label: 'Box profile', icon: 'sliders', href: '/operator/node', area: 'node', labelKey: 'c_personal.prg_operator_node' },
     /* The mockup sidebar ends with this section (shell-v2.js "For the build
        team") — V3 synthesis S6. The four dev kits are app-ahead surfaces with
        no mockup rel (contract: null); they only register server-side in
@@ -414,7 +414,7 @@ const PLAYER_MENU = [
     { page: 'live-rooms' },
     { page: 'home' },
     { page: 'workspace-home', id: 'workspace', label: 'My workspace', icon: 'clock' },
-    { page: 'node-home', id: 'my-node', label: 'My node', icon: 'sliders' },
+    { page: 'node-home', id: 'my-node', label: 'My box', icon: 'sliders' },
     { page: 'jurisdiction-browser', icon: 'map' },
     { page: 'public-square' },
     { page: 'market' },
@@ -501,7 +501,7 @@ const HOST_MENU = [
     ['operations', 'operator-operations', 'settings', 'Resources and services'],
     ['dns', 'operator-dns', 'settings', 'DNS and certificates'],
     ['identity', 'operator-identity', 'settings', 'Identity and devices'],
-    ['node', 'operator-node', 'settings', 'Node profile'],
+    ['node', 'operator-node', 'settings', 'Box profile'],
     ['versioning', 'operator-versioning', 'settings', 'Versions and upgrades'],
     ['moderation', 'operator-moderation', 'settings', 'Moderation'],
 ];
@@ -687,33 +687,33 @@ export function bodyHref(kind, id) {
    contract (the Phase-10a acceptance checklist). Stops must be reachable by
    any signed-in player (no role-gated pages). */
 export const TOUR = [
-    { act: 'Arrive', href: '/register', title: 'Create your account', blurb: 'A name and a way back in. Nothing here is asked to prove you deserve a vote — living somewhere is the whole test.' },
+    { act: 'Arrive', href: '/register', title: 'Create your account', blurb: 'A name and a way back in. Nothing here is asked to prove you deserve a vote. Living somewhere is the whole test.' },
     { act: 'Arrive', href: '/launchpad', title: 'Explore the world', blurb: 'Choose a place or civic role, then continue into community, work, or learning.' },
     { act: 'Arrive', href: '/civic', title: 'Home', blurb: 'What’s happening now, and what’s yours to act on.' },
-    { act: 'Arrive', href: '/civic/record', title: 'My record', blurb: 'Your civic life in one place — residency, votes cast (never how), and your public acts.' },
-    { act: 'Arrive', href: '/journeys', title: 'Journeys', blurb: 'Learn by doing — each journey walks one real process; finishing one goes on your profile.' },
-    { act: 'Arrive', href: '/learn', title: 'Learn', blurb: 'Plain-language explanations of how any of this works. Reading costs nothing and unlocks nothing — knowing is not a qualification.' },
+    { act: 'Arrive', href: '/civic/record', title: 'My record', blurb: 'Your civic life in one place: residency, votes cast (never how), and your public acts.' },
+    { act: 'Arrive', href: '/journeys', title: 'Journeys', blurb: 'Learn by doing. Each journey walks one real process; finishing one goes on your profile.' },
+    { act: 'Arrive', href: '/learn', title: 'Learn', blurb: 'Plain-language explanations of how any of this works. Reading costs nothing and unlocks nothing. Knowing is not a qualification.' },
     { act: 'Arrive', href: '/civic/residency', title: 'Say where you live', blurb: 'Living in a place is the only requirement for every right here.' },
-    { act: 'Your place', href: '/jurisdictions', title: 'Places', blurb: 'Every place on Earth, planet to neighborhood — each governs itself.' },
-    { act: 'Your place', href: '/legislatures', title: 'Legislatures', blurb: 'Every chamber, sized by population — seats follow people.' },
-    { act: 'Speak & gather', href: '/civic/square', title: 'The public square', blurb: 'Open speech on the public record — no one can quietly remove it.' },
-    { act: 'Speak & gather', href: '/civic/rooms', title: 'Messages', blurb: 'Direct and group messages — private, like a ballot.' },
+    { act: 'Your place', href: '/jurisdictions', title: 'Places', blurb: 'Every place on Earth, planet to neighborhood. Each governs itself.' },
+    { act: 'Your place', href: '/legislatures', title: 'Legislatures', blurb: 'Every chamber, sized by population. Seats follow people.' },
+    { act: 'Speak & gather', href: '/civic/square', title: 'The public square', blurb: 'Open speech on the public record. No one can quietly remove it.' },
+    { act: 'Speak & gather', href: '/civic/rooms', title: 'Messages', blurb: 'Direct and group messages: private, like a ballot.' },
     { act: 'Speak & gather', href: '/civic/petitions', title: 'Petitions', blurb: 'Gather signatures to put a question to everyone.' },
-    { act: 'Speak & gather', href: '/civic/halls', title: 'The halls', blurb: 'Where a place talks to itself — threads bound to the bills, candidacies and petitions actually in front of it.' },
-    { act: 'Speak & gather', href: '/civic/commons/square', title: 'A place’s commons — the square', blurb: 'The square scoped to one jurisdiction: the same open record, only about here.' },
-    { act: 'Speak & gather', href: '/civic/commons/halls', title: 'A place’s commons — the halls', blurb: 'Testimony that can be sealed into the permanent record — speech that becomes evidence.' },
+    { act: 'Speak & gather', href: '/civic/halls', title: 'The halls', blurb: 'Where a place talks to itself: threads bound to the bills, candidacies and petitions actually in front of it.' },
+    { act: 'Speak & gather', href: '/civic/commons/square', title: 'A place’s commons: the square', blurb: 'The square scoped to one jurisdiction: the same open record, only about here.' },
+    { act: 'Speak & gather', href: '/civic/commons/halls', title: 'A place’s commons: the halls', blurb: 'Testimony that can be sealed into the permanent record: speech that becomes evidence.' },
     { act: 'An election', href: '/elections', title: 'An election', blurb: 'The race, its phase, and the clock.' },
-    { act: 'An election', href: '/elections/open-ballot', title: 'Open ballot', blurb: 'The approval phase — quietly approve the people you’d want on the ballot.' },
-    { act: 'An election', href: '/elections/ranked-ballot', title: 'Ranked ballot', blurb: 'Rank your choices — seats go out in fair shares, and no vote is wasted.' },
-    { act: 'An election', href: '/elections/results', title: 'Results', blurb: 'The count, round by round — watch votes move until every seat is filled.' },
-    { act: 'An election', href: '/elections/candidacy', title: 'Stand for office', blurb: 'If you live there, you can run — that’s the whole requirement.' },
-    { act: 'Organizations', href: '/organizations', title: 'Organizations', blurb: 'Parties, businesses, nonprofits — one open registry, no party machinery.' },
-    { act: 'The courts', href: '/judiciary/docket', title: 'The docket', blurb: 'Every case is public record — panels of judges, juries of residents.' },
-    { act: 'The record', href: '/system/public-records', title: 'Public records', blurb: 'The permanent public record — it cannot be quietly edited.' },
-    { act: 'The record', href: '/system/audit-chain', title: 'The audit chain', blurb: 'Every act, hash-chained — verify it yourself.' },
-    { act: 'The record', href: '/system/amendments', title: 'Amendments', blurb: 'The constitution changes through exactly two doors — both in the open.' },
+    { act: 'An election', href: '/elections/open-ballot', title: 'Open ballot', blurb: 'The approval phase: quietly approve the people you’d want on the ballot.' },
+    { act: 'An election', href: '/elections/ranked-ballot', title: 'Ranked ballot', blurb: 'Rank your choices. Seats go out in fair shares, and no vote is wasted.' },
+    { act: 'An election', href: '/elections/results', title: 'Results', blurb: 'The count, round by round. Watch votes move until every seat is filled.' },
+    { act: 'An election', href: '/elections/candidacy', title: 'Stand for office', blurb: 'If you live there, you can run. That’s the whole requirement.' },
+    { act: 'Organizations', href: '/organizations', title: 'Organizations', blurb: 'Parties, businesses, nonprofits: one open registry, no party machinery.' },
+    { act: 'The courts', href: '/judiciary/docket', title: 'The docket', blurb: 'Every case is public record: panels of judges, juries of residents.' },
+    { act: 'The record', href: '/system/public-records', title: 'Public records', blurb: 'The permanent public record. It cannot be quietly edited.' },
+    { act: 'The record', href: '/system/audit-chain', title: 'The audit chain', blurb: 'Every act, hash-chained. Verify it yourself.' },
+    { act: 'The record', href: '/system/amendments', title: 'Amendments', blurb: 'The constitution changes through exactly two doors, both in the open.' },
     { act: 'The record', href: '/system/clocks', title: 'The clocks', blurb: 'Every interval, deadline, and threshold that starts a process without anyone asking.' },
-    { act: 'Help', href: '/support/report', title: 'Report an issue', blurb: 'A bug, a question, or something that needs review — file it here.' },
+    { act: 'Help', href: '/support/report', title: 'Report an issue', blurb: 'A bug, a question, or something that needs review: file it here.' },
     /* Wave 2 pages (lanes 2/13/15) — appended, never inserted, so existing
        ?step=N links keep their positions. Only param-free landings that resolve
        on any world: record-detail pages (/economy/requests/{posting},
@@ -721,12 +721,12 @@ export const TOUR = [
        ?step on redirect, so they are reached from their parents in-app, not
        here. Acts reuse earlier groups where they fit; the index consolidates. */
     { act: 'Your place', href: '/jurisdictions/bootstrap', title: 'How a place wakes up', blurb: 'The critical-population threshold and the seven-step activation that brings a place to life.' },
-    { act: 'Your place', href: '/jurisdictions/union-formation', title: 'Union formation', blurb: 'How places join into one — by dual supermajority, with join and exit mirrored.' },
+    { act: 'Your place', href: '/jurisdictions/union-formation', title: 'Union formation', blurb: 'How places join into one: by dual supermajority, with join and exit mirrored.' },
     { act: 'Your place', href: '/jurisdictions/disintermediation', title: 'Removing a middle layer', blurb: 'Constituents fold up one level and keep governing themselves.' },
     { act: 'Your place', href: '/jurisdictions/restoration', title: 'Rebuilding a lost government', blurb: 'The restoration cascade, legitimacy scoring, and the defense of a place brought back.' },
     { act: 'Between governments', href: '/federation', title: 'Between governments', blurb: 'Federation, borders settled by supermajority, and how instances stay one world.' },
-    { act: 'The economy', href: '/economy/stipend', title: 'The civic stipend', blurb: 'A modest, unconditional share for taking part — paid to people, never to accounts.' },
-    { act: 'The economy', href: '/economy/agreements', title: 'Agreements', blurb: 'Every contract has a floor of terms — open one to see its signatures and the deal.' },
+    { act: 'The economy', href: '/economy/stipend', title: 'The civic stipend', blurb: 'A modest, unconditional share for taking part, paid to people, never to accounts.' },
+    { act: 'The economy', href: '/economy/agreements', title: 'Agreements', blurb: 'Every contract has a floor of terms. Open one to see its signatures and the deal.' },
     { act: 'The record', href: '/achievements', title: 'Achievements', blurb: 'Civic firsts, guided journeys, and a place’s milestones, sealed to an append-only record.' },
     /* Wave 3 (A2 "stops toward 117") — appended, never inserted, so existing
        ?step=N links keep their positions. EXISTING, non-dead surfaces only:
@@ -740,29 +740,29 @@ export const TOUR = [
        of a stable handle/UUID, and a dead stop is worse than none; /setup
        refuses once a world is founded, so operator-setup is a dead stop and is
        omitted. The index groups by act; step numbers are global append-order. */
-    { act: 'The economy', href: '/economy', title: 'The market', blurb: 'Your money, the open market, and public finance — the whole economy in one place.' },
-    { act: 'The economy', href: '/economy/wallet', title: 'My wallet', blurb: 'What you hold and what has moved — private to you, like a ballot.' },
-    { act: 'The economy', href: '/economy/market', title: 'The open market', blurb: 'Offers and requests between people — a two-sided market, settled in the open.' },
-    { act: 'The economy', href: '/economy/units', title: 'Units & money', blurb: 'What a unit is and how money is issued — abstract, with no payment rails.' },
-    { act: 'The economy', href: '/economy/treasury', title: 'Public finance', blurb: 'A place’s treasury, in the open — what came in, what went out, and why.' },
+    { act: 'The economy', href: '/economy', title: 'The market', blurb: 'Your money, the open market, and public finance: the whole economy in one place.' },
+    { act: 'The economy', href: '/economy/wallet', title: 'My wallet', blurb: 'What you hold and what has moved. Private to you, like a ballot.' },
+    { act: 'The economy', href: '/economy/market', title: 'The open market', blurb: 'Offers and requests between people: a two-sided market, settled in the open.' },
+    { act: 'The economy', href: '/economy/units', title: 'Units & money', blurb: 'What a unit is and how money is issued: abstract, with no payment rails.' },
+    { act: 'The economy', href: '/economy/treasury', title: 'Public finance', blurb: 'A place’s treasury, in the open: what came in, what went out, and why.' },
     { act: 'The economy', href: '/economy/joint-ledgers', title: 'Joint ledgers', blurb: 'Shared accounts that move only when the people who share them agree.' },
-    { act: 'Organizations', href: '/organizations/co-determination', title: 'Worker seats on the board', blurb: 'Past a threshold of employees, workers elect seats on the board — by the same fair count.' },
-    { act: 'Organizations', href: '/organizations/transfers-conversions', title: 'Ownership changes', blurb: 'How an organization changes hands or converts type — every step on the record.' },
-    { act: 'Your place', href: '/civic/relocation', title: 'Move somewhere new', blurb: 'Change where you live and your rights follow you — residency is the only key.' },
-    { act: 'The record', href: '/system/term-sync', title: 'Terms end together', blurb: 'Why civil and judicial terms move in lockstep — ten years, synchronized.' },
-    { act: 'The record', href: '/reach', title: 'Reach', blurb: 'How many have taken part — a gauge that measures, never a lever that rules.' },
-    { act: 'Help', href: '/support/tickets', title: 'Your reports', blurb: 'Everything you’ve filed and where it went — a bug, a question, or a call for review.' },
+    { act: 'Organizations', href: '/organizations/co-determination', title: 'Worker seats on the board', blurb: 'Past a threshold of employees, workers elect seats on the board, by the same fair count.' },
+    { act: 'Organizations', href: '/organizations/transfers-conversions', title: 'Ownership changes', blurb: 'How an organization changes hands or converts type, with every step on the record.' },
+    { act: 'Your place', href: '/civic/relocation', title: 'Move somewhere new', blurb: 'Change where you live and your rights follow you. Residency is the only key.' },
+    { act: 'The record', href: '/system/term-sync', title: 'Terms end together', blurb: 'Why civil and judicial terms move in lockstep: ten years, synchronized.' },
+    { act: 'The record', href: '/reach', title: 'Reach', blurb: 'How many have taken part: a gauge that measures, never a lever that rules.' },
+    { act: 'Help', href: '/support/tickets', title: 'Your reports', blurb: 'Everything you’ve filed and where it went: a bug, a question, or a call for review.' },
     { act: 'Help', href: '/system/accessibility', title: 'Accessibility', blurb: 'What’s built in, what’s still coming, and how to tell us where it falls short.' },
     { act: 'Help', href: '/system/constitutional-questions', title: 'The hard questions', blurb: 'The design decisions people ask about most, answered against the Template.' },
-    { act: 'Run a node', href: '/operator', title: 'Host overview', blurb: 'Review this node’s health and open its hosting controls.' },
-    { act: 'Run a node', href: '/operator/dns', title: 'DNS & certificates', blurb: 'How a node is reached on the network, and how it proves it’s really itself.' },
-    { act: 'Run a node', href: '/operator/moderation', title: 'Moderation & the legal floor', blurb: 'The only removals allowed — four narrow carve-outs, never a viewpoint.' },
-    { act: 'Run a node', href: '/operator/roles', title: 'Who runs this node', blurb: 'The people trusted with the machine — a separate question from who holds office, and it confers none.' },
-    { act: 'Run a node', href: '/operator/mesh', title: 'The mesh', blurb: 'Which other instances this one has met, and what it accepts from them.' },
-    { act: 'Run a node', href: '/operator/identity', title: 'Identity & keys', blurb: 'How this node proves it is itself, and how it recognises its neighbours.' },
-    { act: 'Run a node', href: '/operator/versioning', title: 'Versions & upgrades', blurb: 'What code this node is running — one world can span versions, so it has to be legible.' },
-    { act: 'Run a node', href: '/operator/operations', title: 'Day-to-day operations', blurb: 'Backups, queues and the jobs that keep the clocks turning.' },
-    { act: 'Run a node', href: '/operator/federation', title: 'Federation console', blurb: 'Peering, Full Faith & Credit, and which instance is authoritative for what.' },
+    { act: 'Run a box', href: '/operator', title: 'Box overview', blurb: 'Review this box’s health and open its hosting controls.' },
+    { act: 'Run a box', href: '/operator/dns', title: 'DNS & certificates', blurb: 'How a node is reached on the network, and how it proves it’s really itself.' },
+    { act: 'Run a box', href: '/operator/moderation', title: 'Moderation & the legal floor', blurb: 'The only removals allowed: four narrow carve-outs, never a viewpoint.' },
+    { act: 'Run a box', href: '/operator/roles', title: 'Who runs this box', blurb: 'The people trusted with the machine: a separate question from who holds office, and it confers none.' },
+    { act: 'Run a box', href: '/operator/mesh', title: 'The mesh', blurb: 'Which other instances this one has met, and what it accepts from them.' },
+    { act: 'Run a box', href: '/operator/identity', title: 'Identity & keys', blurb: 'How this node proves it is itself, and how it recognises its neighbours.' },
+    { act: 'Run a box', href: '/operator/versioning', title: 'Versions & upgrades', blurb: 'What code this node is running. One world can span versions, so it has to be legible.' },
+    { act: 'Run a box', href: '/operator/operations', title: 'Day-to-day operations', blurb: 'Backups, queues and the jobs that keep the clocks turning.' },
+    { act: 'Run a box', href: '/operator/federation', title: 'Federation console', blurb: 'Peering, Full Faith & Credit, and which instance is authoritative for what.' },
     /* The LIVE CIVIC ROOM keystone (lane 3, Slice 6 — landed 0f6ea40, desk-
        unblocked). The meeting UUID is a lane-3 demo artifact (San Marino's
        Committee on Public Works hearing): a public gallery read, walkable
@@ -770,7 +770,7 @@ export const TOUR = [
        coverage instrument confirms it resolves via /rooms/committee/{meeting}.
        More variants (a live legislative session) land as lane 3's step 5
        completes — appended under this act as they announce. */
-    { act: 'Live rooms', href: '/rooms/committee/019fae79-aceb-73a8-a87a-8e25969f1e62', title: 'A live committee hearing', blurb: 'A committee meets in the open — anyone may watch, residents may testify, and every word goes on the permanent record. The chair runs the room; the system runs the bureaucracy.' },
+    { act: 'Live rooms', href: '/rooms/committee/019fae79-aceb-73a8-a87a-8e25969f1e62', title: 'A live committee hearing', blurb: 'A committee meets in the open. Anyone may watch, residents may testify, and every word goes on the permanent record. The chair runs the room; the system runs the bureaucracy.' },
 ];
 
 /* The first-visit track — a stranger's short arc through the tour, a subset of
@@ -816,18 +816,18 @@ export const COMMUNITY_WALK = [
    `social` — match no surfaces.php module; they serve LearnFlyout's
    URL-segment fallback (e.g. /support/report) and are deliberate, not drift. */
 export const LEARN_BY_MODULE = {
-    civic: 'Your civic home — what’s happening now, and what’s yours to act on.',
-    electoral: 'How elections work here — anyone who lives in a place can vote and stand for office. Approvals pick the ballot; ranking fills the seats in fair shares, so no vote is wasted.',
-    legislature: 'How lawmaking works — bills are shaped in committee, debated on the floor, and every vote is counted against all serving seats, so absence never shrinks the bar.',
-    executive: 'The executive is the doing arm — it carries out the laws and runs the departments, and it answers to the legislature that created it.',
-    judiciary: 'How the courts work — panels of judges, advocates open to anyone, juries of residents, and rulings on the public record.',
-    organizations: 'Organizations — parties, businesses, nonprofits, and common-good corporations share one open registry. Anyone, person or organization, can endorse any candidate.',
-    jurisdictions: 'Places — every jurisdiction from a neighborhood to the planet: how they wake up, merge, split, and govern themselves.',
-    operator: 'Running a node — the volunteer servers the world runs on. Keeping it online buys no vote and no seat.',
+    civic: 'Your civic home: what’s happening now, and what’s yours to act on.',
+    electoral: 'How elections work here: anyone who lives in a place can vote and stand for office. Approvals pick the ballot; ranking fills the seats in fair shares, so no vote is wasted.',
+    legislature: 'How lawmaking works: bills are shaped in committee, debated on the floor, and every vote is counted against all serving seats, so absence never shrinks the bar.',
+    executive: 'The executive is the doing arm: it carries out the laws and runs the departments, and it answers to the legislature that created it.',
+    judiciary: 'How the courts work: panels of judges, advocates open to anyone, juries of residents, and rulings on the public record.',
+    organizations: 'Organizations: parties, businesses, nonprofits, and common-good corporations share one open registry. Anyone, person or organization, can endorse any candidate.',
+    jurisdictions: 'Places: every jurisdiction from a neighborhood to the planet: how they wake up, merge, split, and govern themselves.',
+    operator: 'Running a node: the volunteer servers the world runs on. Keeping it online buys no vote and no seat.',
     system: 'The permanent public record, the clocks that drive the world, and how an instance is founded.',
-    federation: 'Between governments — how instances discover each other, peer, and stay one world.',
+    federation: 'Between governments: how instances discover each other, peer, and stay one world.',
     support: 'Getting help and reporting anything that’s wrong.',
-    social: 'How the social layer works — the square, groups, and reaching people.',
+    social: 'How the social layer works: the square, groups, and reaching people.',
     economy: 'Find work, exchange goods and services, and review agreements before consenting to them.',
     rooms: 'Browse public meetings by place, or open a room for an institution you serve in.',
     learn: 'Choose a lesson, guided journey, or video. Learning is open to everyone.',

@@ -78,7 +78,7 @@ const yes = computed(() => props.tallies?.yes ?? 0);
 const no = computed(() => props.tallies?.no ?? 0);
 
 const leftCaption = computed(() => {
-    if (props.tallies === null) return t('c_institution_components.vote_tally.left_pending', 'pending — 0 of {serving} recorded', { named: { serving: props.serving } });
+    if (props.tallies === null) return t('c_institution_components.vote_tally.left_pending', 'pending, 0 of {serving} recorded', { named: { serving: props.serving } });
     if (props.thresholdClass === 'committee_majority') {
         return t('c_institution_components.vote_tally.left_committee', '{yes} yes of {serving} committee members', { named: { yes: yes.value, serving: props.serving } });
     }
@@ -113,13 +113,13 @@ const referenceLine = computed(() => {
 const outcomeBadge = computed(() => {
     switch (props.outcome) {
         case 'adopted':
-            return { tone: 'success', icon: 'check', text: t('c_institution_components.vote_tally.adopted', 'Adopted {yes}–{no}', { named: { yes: yes.value, no: no.value } }) };
+            return { tone: 'success', icon: 'check', text: t('c_institution_components.vote_tally.adopted', 'Adopted {yes} to {no}', { named: { yes: yes.value, no: no.value } }) };
         case 'failed':
-            return { tone: 'danger', icon: 'x', text: t('c_institution_components.vote_tally.failed', 'Failed {yes}–{no}', { named: { yes: yes.value, no: no.value } }) };
+            return { tone: 'danger', icon: 'x', text: t('c_institution_components.vote_tally.failed', 'Failed {yes} to {no}', { named: { yes: yes.value, no: no.value } }) };
         case 'tied':
-            return { tone: 'warning', icon: 'clock', text: t('c_institution_components.vote_tally.tied', 'Tied {yes}–{no} — awaiting the Speaker', { named: { yes: yes.value, no: no.value } }) };
+            return { tone: 'warning', icon: 'clock', text: t('c_institution_components.vote_tally.tied', 'Tied {yes} to {no}, awaiting the Speaker', { named: { yes: yes.value, no: no.value } }) };
         case 'tied_broken':
-            return { tone: 'success', icon: 'check', text: t('c_institution_components.vote_tally.tied_broken', 'Adopted {yes}–{no} — tie broken by the Speaker', { named: { yes: yes.value, no: no.value } }) };
+            return { tone: 'success', icon: 'check', text: t('c_institution_components.vote_tally.tied_broken', 'Adopted {yes} to {no}, tie broken by the Speaker', { named: { yes: yes.value, no: no.value } }) };
         default:
             return { tone: 'info', icon: 'clock', text: t('c_institution_components.vote_tally.vote_open', 'Vote open') };
     }
@@ -128,7 +128,7 @@ const outcomeBadge = computed(() => {
 const tiebreakLine = computed(() => {
     if (props.outcome !== 'tied_broken' && !props.speakerTiebreak) return null;
     /* The tie before the Speaker's vote, in a plain sentence. The form id sits in the Reference line. */
-    return t('c_institution_components.vote_tally.tiebreak_line', 'The vote was tied {yes}–{no}. The Speaker broke the tie.', { named: { yes: yes.value - 1, no: no.value } });
+    return t('c_institution_components.vote_tally.tiebreak_line', 'The vote was tied {yes} to {no}. The Speaker broke the tie.', { named: { yes: yes.value - 1, no: no.value } });
 });
 
 /* -------------------------------------------------------- bicameral ---- */
@@ -139,7 +139,7 @@ const combined = computed(() => {
         return {
             tone: 'info',
             icon: 'check',
-            title: t('c_institution_components.vote_tally.combined_pass', 'Both kinds agree {stage} — the act passes', { named: { stage: stageLabel.value } }),
+            title: t('c_institution_components.vote_tally.combined_pass', 'Both kinds agree {stage}. The act passes', { named: { stage: stageLabel.value } }),
             body: failBody,
         };
     }
@@ -149,21 +149,21 @@ const combined = computed(() => {
         return {
             tone: 'warning',
             icon: 'x',
-            title: t('c_institution_components.vote_tally.combined_fail', 'The act fails — {which} did not agree {stage}', { named: { which, stage: stageLabel.value } }),
+            title: t('c_institution_components.vote_tally.combined_fail', 'The act fails: {which} did not agree {stage}', { named: { which, stage: stageLabel.value } }),
             body: failBody,
         };
     }
     return {
         tone: 'info',
         icon: 'clock',
-        title: t('c_institution_components.vote_tally.combined_open', 'Vote open — both kinds must independently agree {stage}', { named: { stage: stageLabel.value } }),
+        title: t('c_institution_components.vote_tally.combined_open', 'Vote open: both kinds must independently agree {stage}', { named: { stage: stageLabel.value } }),
         body: failBody,
     };
 });
 
 const combinedCitation = computed(
     () =>
-        `Independent agreement of both seat kinds — ${isSupermajority.value ? 'supermajority' : 'majority'} ` +
+        `Independent agreement of both seat kinds: ${isSupermajority.value ? 'supermajority' : 'majority'} ` +
         'of all serving of each kind · Art. V §3 · as implemented (ledger #q7) · WF-LEG-07',
 );
 
@@ -197,7 +197,7 @@ function cast(value) {
                     :value="quorum.present"
                     :max="serving"
                     :threshold="quorum.required"
-                    :label="t('c_institution_components.vote_tally.quorum_label', 'Quorum — present of all serving')"
+                    :label="t('c_institution_components.vote_tally.quorum_label', 'Quorum: present of all serving')"
                 >
                     {{ t('c_institution_components.vote_tally.serving_present', '{present} of {serving} serving present', { named: { present: quorum.present, serving } }) }}
                     <template #note>{{ t('c_institution_components.vote_tally.peg_quorum_note', 'peg quorum: {req} of {serving} serving · Art. II §2', { named: { req: quorum.required, serving } }) }}</template>
@@ -208,7 +208,7 @@ function cast(value) {
                 :value="yes"
                 :max="serving"
                 :threshold="requiredYes"
-                :label="t('c_institution_components.vote_tally.favor_label', '{prefix} — of all serving', { named: { prefix: thresholdClass === 'rcv' ? t('c_institution_components.vote_tally.rcv_outcome', 'Supermajority RCV outcome') : t('c_institution_components.vote_tally.votes_in_favor', 'Votes in favor') } })"
+                :label="t('c_institution_components.vote_tally.favor_label', '{prefix}, of all serving', { named: { prefix: thresholdClass === 'rcv' ? t('c_institution_components.vote_tally.rcv_outcome', 'Supermajority RCV outcome') : t('c_institution_components.vote_tally.votes_in_favor', 'Votes in favor') } })"
             >
                 {{ leftCaption }}
                 <template #note>{{ rightCaption }}</template>
@@ -239,7 +239,7 @@ function cast(value) {
                             :value="kind.quorum.present"
                             :max="kind.serving"
                             :threshold="kind.quorum.required"
-                            :label="t('c_institution_components.vote_tally.kind_quorum_label', 'Quorum of this kind — {label}', { named: { label: kind.label } })"
+                            :label="t('c_institution_components.vote_tally.kind_quorum_label', 'Quorum of this kind: {label}', { named: { label: kind.label } })"
                         >
                             {{ t('c_institution_components.vote_tally.serving_present', '{present} of {serving} serving present', { named: { present: kind.quorum.present, serving: kind.serving } }) }}
                             <template #note>
@@ -251,7 +251,7 @@ function cast(value) {
                             :value="kind.yes ?? 0"
                             :max="kind.serving"
                             :threshold="kind.requiredYes"
-                            :label="t('c_institution_components.vote_tally.kind_favor_label', 'Votes in favor — {label}', { named: { label: kind.label } })"
+                            :label="t('c_institution_components.vote_tally.kind_favor_label', 'Votes in favor: {label}', { named: { label: kind.label } })"
                         >
                             {{ t('c_institution_components.vote_tally.kind_yes_of', '{yes} yes of {serving} (all serving of this kind)', { named: { yes: kind.yes ?? 0, serving: kind.serving } }) }}
                             <template #note>{{ kindRightCaption(kind) }}</template>
@@ -267,7 +267,7 @@ function cast(value) {
                 </div>
             </div>
 
-            <p class="gloss">{{ PEG_GLOSS }} {{ t('c_institution_components.vote_tally.bicameral_peg_extra', 'Each kind meets its own peg quorum — vacancies stay in the denominator.') }}</p>
+            <p class="gloss">{{ PEG_GLOSS }} {{ t('c_institution_components.vote_tally.bicameral_peg_extra', 'Each kind meets its own peg quorum. Vacancies stay in the denominator.') }}</p>
 
             <Banner v-if="combined" :tone="combined.tone" :icon="combined.icon" role="status" :title="combined.title">
                 {{ combined.body }}

@@ -2351,7 +2351,7 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "open_ballot_approval_phase_candidate_dis_97cd2bc0": {
+  "open_ballot_approval_phase_candidate_dis_ae8712ae": {
     "source_hash": "97cd2bc0626c1db998ca458e3f80ab03070673ed08500b43a46539c1937a7ff0",
     "shape": "flows:wfName",
     "file": "registry/flows.js",

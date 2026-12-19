@@ -120,7 +120,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
         <template #intro>
-            {{ t('c_operator_pages.versioning.intro', 'How a version changes hands across the mesh — what this node runs, what every peer advertises, and the open proposals waiting on consent. Every constitutional change is screened by the hardened filter first, then agreed by the people who actually hold the power.') }}
+            {{ t('c_operator_pages.versioning.intro', 'How a version changes hands across the mesh: what this node runs, what every peer advertises, and the open proposals waiting on consent. Every constitutional change is screened by the hardened filter first, then agreed by the people who actually hold the power.') }}
         </template>
 
         <Banner v-if="flash" tone="info" role="status">{{ flash }}</Banner>
@@ -128,7 +128,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
         <!-- Not an operator → the sign-in gate (the exact /operator/operations mechanism). -->
         <Card v-if="!authed" as="section" :title="t('c_operator_pages.versioning.signin_title', 'Operator sign-in required')">
             <p class="gloss">
-                {{ t('c_operator_pages.versioning.signin_body', 'Versions and upgrade proposals are shown only to a signed-in operator. Nothing is decided here without consent — a version change clears the meters, never a console.') }}
+                {{ t('c_operator_pages.versioning.signin_body', 'Versions and upgrade proposals are shown only to a signed-in operator. Nothing is decided here without consent. A version change clears the meters, never a console.') }}
             </p>
             <Btn as="a" href="/operator/login" variant="primary" size="sm">
                 {{ t('c_operator_pages.versioning.signin_btn', 'Sign in as an operator →') }}
@@ -141,7 +141,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                 <Icon name="shield" size="sm" />
                 <div>
                     <strong>{{ t('c_operator_pages.versioning.plane_off_strong', 'Off the constitutional plane.') }}</strong>
-                    {{ t('c_operator_pages.versioning.plane_off_body', 'Upgrading the software is an operator-plane capability, not a citizen privilege. The constitutional rules themselves are never edited from here — a version change is proposed, screened, and only then agreed by the people who actually hold the power.') }}
+                    {{ t('c_operator_pages.versioning.plane_off_body', 'Upgrading the software is an operator-plane capability, not a citizen privilege. The constitutional rules themselves are never edited from here. A version change is proposed, screened, and only then agreed by the people who actually hold the power.') }}
                 </div>
             </div>
 
@@ -158,11 +158,11 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                     </StatusBadge>
                     <StatusBadge v-else tone="neutral">{{ t('c_operator_pages.versioning.derived', 'derived from the rules in force') }}</StatusBadge>
                     <span class="citation">
-                        {{ t('c_operator_pages.versioning.const_version_cite', 'the constitutional version — a fingerprint of the hardened rules in force') }}
+                        {{ t('c_operator_pages.versioning.const_version_cite', 'the constitutional version: a fingerprint of the hardened rules in force') }}
                     </span>
                 </div>
                 <p class="cc-small gloss" style="margin-block-start: var(--space-3)">
-                    {{ t('c_operator_pages.versioning.three_kinds', 'Three kinds of version move independently. Only the constitutional one touches the hardened surface — it alone passes the filter and the meters below; app releases and schema bumps move mechanically.') }}
+                    {{ t('c_operator_pages.versioning.three_kinds', 'Three kinds of version move independently. Only the constitutional one touches the hardened surface. It alone passes the filter and the meters below; app releases and schema bumps move mechanically.') }}
                 </p>
             </Card>
 
@@ -173,7 +173,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                     <strong>{{ t('c_operator_pages.versioning.freeze_strong', 'A running election or session pins its version.') }}</strong>
                 </div>
                 <p class="cc-small" style="margin-block-start: var(--space-2)">
-                    {{ t('c_operator_pages.versioning.freeze_body', 'When play begins, the contest captures the constitutional version in force at that moment. Any agreed upgrade lands for the next contest — never the one mid-play — so no one can change the rules under the ballots already cast.') }}
+                    {{ t('c_operator_pages.versioning.freeze_body', 'When play begins, the contest captures the constitutional version in force at that moment. Any agreed upgrade lands for the next contest, never the one mid-play, so no one can change the rules under the ballots already cast.') }}
                 </p>
                 <p class="advanced-note" style="margin-block-start: var(--space-2)">
                     {{ t('c_operator_pages.versioning.freeze_note', 'Pinning is a pure function of the contest record; there is no manual override to thaw a running game.') }}
@@ -183,7 +183,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
             <!-- Peer versions -->
             <Card as="section" :title="t('c_operator_pages.versioning.peer_versions_title', 'Peer versions')">
                 <p class="cc-small gloss" style="margin-block-end: var(--space-3)">
-                    {{ t('c_operator_pages.versioning.peer_versions_body', 'Every peer advertises its constitutional version. A peer on a different version cannot be synced into — the mesh refuses fail-closed until both sides have agreed an upgrade.') }}
+                    {{ t('c_operator_pages.versioning.peer_versions_body', 'Every peer advertises its constitutional version. A peer on a different version cannot be synced into. The mesh refuses fail-closed until both sides have agreed an upgrade.') }}
                 </p>
                 <DataTable
                     v-if="peers.length"
@@ -210,13 +210,13 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                             {{ t('c_operator_pages.versioning.match', 'match') }}
                         </StatusBadge>
                         <StatusBadge v-else-if="row.version_match === false" tone="danger" icon="alert-triangle">
-                            {{ t('c_operator_pages.versioning.differs', 'differs — sync holds') }}
+                            {{ t('c_operator_pages.versioning.differs', 'differs, sync holds') }}
                         </StatusBadge>
                         <StatusBadge v-else tone="neutral">{{ t('c_operator_pages.versioning.match_unknown', 'unknown') }}</StatusBadge>
                     </template>
                 </DataTable>
                 <p v-else class="cc-small gloss">
-                    {{ t('c_operator_pages.versioning.no_peers', 'No peers yet — this box stands alone. Versions start to matter the moment a second box joins the mesh.') }}
+                    {{ t('c_operator_pages.versioning.no_peers', 'No peers yet. This box stands alone. Versions start to matter the moment a second box joins the mesh.') }}
                 </p>
                 <Banner
                     v-if="peers.length"
@@ -224,7 +224,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                     :title="t('c_operator_pages.versioning.failclosed_title', 'Fail-closed, not best-effort.')"
                     style="margin-block-start: var(--space-3)"
                 >
-                    {{ t('c_operator_pages.versioning.failclosed_body', 'A divergent version stops the sync rather than silently merging mismatched rules. The other side agrees the upgrade — through the same meters below — before its tail flows again.') }}
+                    {{ t('c_operator_pages.versioning.failclosed_body', 'A divergent version stops the sync rather than silently merging mismatched rules. The other side agrees the upgrade, through the same meters below, before its tail flows again.') }}
                 </Banner>
             </Card>
 
@@ -234,7 +234,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                     {{ t('c_operator_pages.versioning.proposals_body', "A proposal is screened first, agreed second. Each meter that applies must pass; a meter that doesn't apply to the proposal's kind or scope simply isn't needed.") }}
                 </p>
                 <Banner tone="warning" :title="t('c_operator_pages.versioning.screened_title', 'Screened first, and ungateable.')" role="status">
-                    {{ t('c_operator_pages.versioning.screened_body', 'Every proposal passes the hardened admissibility filter before any consent is counted. One that would lower proportionality, or drop the supermajority floor below majority-plus-one, is refused outright — no meter, no operator, and no amount of reach can wave it through.') }}
+                    {{ t('c_operator_pages.versioning.screened_body', 'Every proposal passes the hardened admissibility filter before any consent is counted. One that would lower proportionality, or drop the supermajority floor below majority-plus-one, is refused outright: no meter, no operator, and no amount of reach can wave it through.') }}
                 </Banner>
 
                 <div v-if="proposals.length" class="stack" style="gap: var(--space-3); margin-block-start: var(--space-3)">
@@ -266,20 +266,20 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                                 :tone="m.tone"
                                 :icon="m.icon"
                             >
-                                {{ m.label }} — {{ m.text }}
+                                {{ m.label }}: {{ m.text }}
                             </StatusBadge>
                         </div>
                         <div v-else class="cluster" style="margin-block-start: var(--space-2)">
-                            <StatusBadge tone="neutral">{{ t('c_operator_pages.versioning.no_meters', 'no meters — this kind moves mechanically') }}</StatusBadge>
+                            <StatusBadge tone="neutral">{{ t('c_operator_pages.versioning.no_meters', 'no meters, this kind moves mechanically') }}</StatusBadge>
                         </div>
                     </Card>
                 </div>
                 <p v-else class="cc-small gloss" style="margin-block-start: var(--space-3)">
-                    {{ t('c_operator_pages.versioning.no_proposals', 'No open proposals — the mesh agrees on the version in force.') }}
+                    {{ t('c_operator_pages.versioning.no_proposals', 'No open proposals. The mesh agrees on the version in force.') }}
                 </p>
 
                 <p class="citation" style="margin-block-start: var(--space-3)">
-                    {{ t('c_operator_pages.versioning.meters_cite', 'A and B are two legs of one seat — the operator board attests only while no government is seated; the moment one seats, its supermajority supersedes the board. C is every trust-established peer holding the home copy of a co-affected place (unanimous; it passes on its own when no such peer exists).') }}
+                    {{ t('c_operator_pages.versioning.meters_cite', 'A and B are two legs of one seat. The operator board attests only while no government is seated; the moment one seats, its supermajority supersedes the board. C is every trust-established peer holding the home copy of a co-affected place (unanimous; it passes on its own when no such peer exists).') }}
                 </p>
             </Card>
 
@@ -295,7 +295,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
 
         <template #about>
             <p>
-                {{ t('c_operator_pages.versioning.about', 'This console renders the versioning truth held by the upgrade-agreement service — it never re-implements a meter or moves a version itself. Proposals are driven through the mesh services; a regressive constitutional bump can never pass the hardened filter, no matter who consents.') }}
+                {{ t('c_operator_pages.versioning.about', 'This console renders the versioning truth held by the upgrade-agreement service. It never re-implements a meter or moves a version itself. Proposals are driven through the mesh services; a regressive constitutional bump can never pass the hardened filter, no matter who consents.') }}
             </p>
         </template>
     </NodeFrame>

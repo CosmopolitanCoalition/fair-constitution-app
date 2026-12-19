@@ -45,7 +45,7 @@ function submit() {
                 <span class="eyebrow">{{ t('c_front.operator_login.eyebrow', 'Infrastructure') }}</span>
                 <h1>{{ t('c_front.operator_login.title', 'Operator sign-in') }}</h1>
                 <p class="page-intro">
-                    {{ t('c_front.operator_login.intro', 'The operator console runs this instance and its place in the mesh — a separate login from your citizen account. Operator status confers no governance standing.') }}
+                    {{ t('c_front.operator_login.intro', 'The operator console runs this instance and its place in the mesh, a separate login from your citizen account. Operator status confers no governance standing.') }}
                 </p>
             </header>
 

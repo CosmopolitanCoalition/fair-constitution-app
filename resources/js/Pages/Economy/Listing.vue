@@ -95,7 +95,7 @@ const st = (code) => tradeState(code, t);
                         <div v-else><dt>{{ t('c_economy.listing.seller_account_label', 'Seller\'s account') }}</dt><dd class="mono">{{ shortId(listing.seller_account_id) }}</dd></div>
                     </dl>
                     <p v-if="listing.seller_org" class="econ-note">
-                        {{ t('c_economy.listing.org_trades', 'An organization trades under its own name — its listing is its public act.') }}
+                        {{ t('c_economy.listing.org_trades', 'An organization trades under its own name. Its listing is its public act.') }}
                         <template v-if="listing.seller_org.is_cgc"> {{ t('c_orgspace_trade.cgc_badge_note') }}</template>
                     </p>
                     <p v-else class="econ-note">{{ t('c_economy.listing.person_account_note', 'A person selling is shown as an account, not a name. Linking an account to a person is deliberately not something this page can do.') }}</p>
@@ -103,7 +103,7 @@ const st = (code) => tradeState(code, t);
 
                 <FrameCard :title="t('c_economy.listing.buying_it', 'Buying it')">
                     <template v-if="can_order">
-                        <p class="econ-note">{{ t('c_economy.listing.ordering_note', 'Ordering doesn\'t move anything on its own. The seller accepts, and then money and thing move together — both, or neither.') }}</p>
+                        <p class="econ-note">{{ t('c_economy.listing.ordering_note', 'Ordering doesn\'t move anything on its own. The seller accepts, and then money and thing move together: both, or neither.') }}</p>
                         <div class="frame-card-foot">
                             <Btn variant="primary" :disabled="buy.processing" @click="placeOrder">
                                 {{ buy.processing ? t('c_economy.listing.ordering', 'Ordering…') : t('c_economy.listing.order_for', { price: formatMoney(listing.price, currency) }) }}

@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { compileScript, parse } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const read = file => readFileSync(new URL('../../resources/js/' + file, import.meta.url), 'utf8');
 const snapshot = value => JSON.parse(JSON.stringify(value));
@@ -46,7 +47,7 @@ async function fixture(t) {
         else {
             const values = name === 'vue' ? Vue : name === '@inertiajs/vue3' ? { Link, usePage: () => page, useRemember: remember,
                 router: { post: (url, data, options) => posts.push({ url, data: snapshot(data), options }), get: (...args) => visits.push(args) },
-            } : name === 'vue-i18n' ? { useI18n: () => ({ t: (key, arg, fallback) => typeof arg === 'string' ? arg : fallback ?? key }) } : { default: file.endsWith('/Btn.vue') ? Btn : slots };
+            } : stubFor(name) ?? { default: file.endsWith('/Btn.vue') ? Btn : slots };
             module = new vm.SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context });
         }
         cache.set(file, module); return module;

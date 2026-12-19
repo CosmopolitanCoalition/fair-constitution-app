@@ -57,27 +57,30 @@ onMounted(() => call('/linked', 'GET'));
     <section class="frame-card" aria-labelledby="prc-linked">
         <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 id="prc-linked">{{ t('c_personal.prc_linked_title') }}</h2></div>
         <p class="muted">{{ t('c_personal.prc_linked_intro') }}</p>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
-        <Btn variant="secondary" :disabled="busy" @click="pull">{{ t('c_personal.prc_check_now') }}</Btn>
+        <p v-if="notice" role="status"><span class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</span></p>
+        <p v-if="error" role="alert"><span class="frame-chip frame-chip--danger"><Icon name="alert-triangle" size="sm" />{{ error }}</span></p>
+        <div><Btn variant="secondary" :disabled="busy" @click="pull">{{ t('c_personal.prc_check_now') }}</Btn></div>
         <p v-if="!posts.length" class="muted">{{ t('c_personal.prc_linked_empty') }}</p>
-        <article v-for="p in posts" :key="p.id" class="settings-tile" :aria-label="t('c_personal.cpo_post_by', { name: p.author })">
-            <p><strong>{{ p.author }}</strong>
-                <span class="settings-pill">{{ t('c_personal.prc_from_node', { node: p.source_node || t('c_personal.prc_other_node') }) }}</span>
-                <span class="muted">{{ when(p.at) }}</span></p>
-            <p style="white-space: pre-wrap">{{ p.body }}</p>
-            <PostFiles :files="p.files || []" />
-        </article>
+        <ul v-else class="frame-list">
+            <li v-for="p in posts" :key="p.id" class="frame-row lp-post">
+                <article class="frame-row-main" :aria-label="t('c_personal.cpo_post_by', { name: p.author })">
+                    <span class="frame-row-t">{{ p.author }}</span>
+                    <span class="frame-row-s">{{ t('c_personal.prc_from_node', { node: p.source_node || t('c_personal.prc_other_node') }) }} · {{ when(p.at) }}</span>
+                    <p class="lp-body">{{ p.body }}</p>
+                    <PostFiles :files="p.files || []" />
+                </article>
+            </li>
+        </ul>
 
         <h3>{{ t('c_personal.prc_circle_people_title') }}</h3>
         <p class="muted">{{ t('c_personal.prc_circle_people_intro') }}</p>
         <p v-if="!people.length" class="muted">{{ t('c_personal.prc_no_people') }}</p>
-        <div v-for="c in (people.length ? props.circles : [])" :key="c.id" class="settings-tile">
+        <div v-for="c in (people.length ? props.circles : [])" :key="c.id" class="lp-circle">
             <h4>{{ c.name }}</h4>
-            <ul class="settings-list">
-                <li v-for="p in (inCircle[c.id] || [])" :key="p.link_id" class="cluster" style="justify-content: space-between">
-                    <span>{{ t('c_personal.prc_person_on_node', { name: p.name, node: p.node || t('c_personal.prc_other_node') }) }}</span>
-                    <Btn variant="ghost" :disabled="busy" @click="dropLink(c, p)">{{ t('c_personal.cpo_circle_remove') }}</Btn>
+            <ul class="frame-list">
+                <li v-for="p in (inCircle[c.id] || [])" :key="p.link_id" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.prc_person_on_node', { name: p.name, node: p.node || t('c_personal.prc_other_node') }) }}</span></span>
+                    <span class="frame-row-end"><Btn variant="ghost" :disabled="busy" @click="dropLink(c, p)">{{ t('c_personal.cpo_circle_remove') }}</Btn></span>
                 </li>
             </ul>
             <form v-if="others(c).length" class="cluster" @submit.prevent="addLink(c)">
@@ -94,3 +97,11 @@ onMounted(() => call('/linked', 'GET'));
         </div>
     </section>
 </template>
+
+<style>
+/* LinkedPosts: the frame list and rows; every class here starts with lp-. */
+.lp-post { align-items: flex-start; }
+.lp-body { margin: var(--space-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lp-circle { display: flex; flex-direction: column; gap: var(--space-2); padding-block: var(--space-2); border-block-start: 1px solid var(--gov-border); }
+.lp-circle h4 { margin: 0; }
+</style>

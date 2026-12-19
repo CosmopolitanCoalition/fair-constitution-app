@@ -278,6 +278,39 @@ class AccountCloseExportTest extends TestCase
         $this->assertSame('Ann', DB::table('users')->where('id', $ann->id)->value('name'));
     }
 
+    public function test_the_purge_removes_the_persons_flow_and_first_start_answers_and_keeps_the_box_run(): void
+    {
+        Schema::dropIfExists('first_start_runs');
+        Schema::dropIfExists('flow_runs');
+        foreach (['2027_01_12_100000_create_first_start_runs_table', '2027_01_13_100000_create_flow_runs_table'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        $ann = $this->user('ann@example.test');
+        $bo = $this->user('bo@example.test');
+        $answers = json_encode(['what' => ['text' => 'Water plants']]);
+        foreach ([$ann, $bo] as $u) {
+            DB::table('flow_runs')->insert(['id' => (string) Str::uuid(), 'flow_id' => 'add-task', 'holder' => 'person:'.$u->id, 'user_id' => $u->id,
+                'answers' => $answers, 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('first_start_runs')->insert(['id' => (string) Str::uuid(), 'holder' => 'person:'.$u->id, 'user_id' => $u->id, 'mode' => 'person',
+                'answers' => $answers, 'created_at' => now(), 'updated_at' => now()]);
+        }
+        // The box's own first start, finished by Ann as the owner. It belongs to the box.
+        DB::table('first_start_runs')->insert(['id' => (string) Str::uuid(), 'holder' => 'box', 'user_id' => $ann->id, 'mode' => 'box',
+            'answers' => $answers, 'finished_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->closeAs($ann)->assertOk()->assertJsonPath('closed', true);
+        app(AccountPurge::class)->work(5);
+        $this->assertSame(1, DB::table('flow_runs')->where('user_id', $ann->id)->count(), 'The answers stay for the waiting period.');
+        $this->travel(31)->days();
+        $this->assertSame(1, app(AccountPurge::class)->work(5)['finished']);
+
+        $this->assertSame(0, DB::table('flow_runs')->where('holder', 'person:'.$ann->id)->count());
+        $this->assertSame(0, DB::table('first_start_runs')->where('holder', 'person:'.$ann->id)->count());
+        $this->assertSame(1, DB::table('first_start_runs')->where('holder', 'box')->count());
+        $this->assertSame(1, DB::table('flow_runs')->where('holder', 'person:'.$bo->id)->count());
+        $this->assertSame(1, DB::table('first_start_runs')->where('holder', 'person:'.$bo->id)->count());
+    }
+
     public function test_roles_are_vacated_public_acts_stay_and_a_sole_agent_is_held(): void
     {
         foreach (['organizations', 'boards', 'board_seats', 'org_staff_grants', 'feed_posts'] as $t) {

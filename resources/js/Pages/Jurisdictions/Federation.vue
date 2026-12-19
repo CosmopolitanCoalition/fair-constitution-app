@@ -9,7 +9,7 @@ const localeFmt = useLocaleFormat();
  * governed flow (Art. V §7).
  */
 import { computed, ref } from 'vue';
-import '../../../css/cga/box-space.css'; // lane R5b: the key field (.wz-secret)
+import '../../../css/cga/secret-field.css'; // the key field (.wz-secret)
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -239,9 +239,9 @@ const forgetBrokerCred = (domain) => {
         </FrameCard>
 
         <!-- Mesh Roles ★14 — the Role Board: a box's role = the SET of channels it has established -->
-        <FrameCard :title="t('c_jurisdictions.federation.role_board_title', 'Role board — capability channels')">
+        <FrameCard :title="t('c_jurisdictions.federation.role_board_title', 'Role board: capability channels')">
             <p class="civ-note">
-                {{ t('c_jurisdictions.federation.role_board_body', 'A box\'s role is the set of channels it has established — each qualified, requested, approved, and joined independently. Self-asserted channels are the operator\'s own infra choice; governed channels route through the mesh\'s dual-meter consent (the operator board, or a seated government).') }}
+                {{ t('c_jurisdictions.federation.role_board_body', 'A box\'s role is the set of channels it has established, each qualified, requested, approved, and joined independently. Self-asserted channels are the operator\'s own infra choice; governed channels route through the mesh\'s dual-meter consent (the operator board, or a seated government).') }}
             </p>
             <EmptyState v-if="!roles.channels?.length" icon="info" :title="t('c_civic_frame.rd_fed_no_channels')" />
             <ul v-else class="frame-list">
@@ -253,7 +253,7 @@ const forgetBrokerCred = (domain) => {
                         <ul v-if="c.gates?.length" class="fed-gates">
                             <li v-for="g in c.gates" :key="g.key">
                                 <CivicChip :tone="gateChip(g.status).tone">{{ gateChip(g.status).word }}</CivicChip>
-                                <span>{{ g.label }} <span class="civ-note">— {{ g.detail }}</span></span>
+                                <span>{{ g.label }} <span class="civ-note">: {{ g.detail }}</span></span>
                             </li>
                         </ul>
                         <span v-if="host.authed && c.kind === 'governed' && c.state === 'needs-config'" class="civ-note">{{ t('c_jurisdictions.federation.needs_config', 'drop the required token/key to qualify') }}</span>
@@ -298,7 +298,7 @@ const forgetBrokerCred = (domain) => {
         <!-- Mesh Roles — Broker credentials (operator-only): drop the Cloudflare token for a domain locally -->
         <FrameCard v-if="host.authed" :title="t('c_jurisdictions.federation.broker_title', 'Broker credentials')">
             <p class="civ-note">
-                {{ t('c_jurisdictions.federation.broker_body_1', 'To run the DNS/TLS broker role, drop a Cloudflare DNS-edit token for each domain you\'ll broker. The token is stored ') }}<strong>{{ t('c_jurisdictions.federation.broker_body_strong', 'encrypted on this box only') }}</strong>{{ t('c_jurisdictions.federation.broker_body_2', ' — it never federates, never appears in any response, and can\'t be read back here. After this (plus ') }}<code class="fed-mono" data-no-i18n>lego</code>{{ t('c_jurisdictions.federation.broker_body_3', ' on PATH), this box qualifies for ') }}<span class="fed-mono" data-no-i18n>broker.dns</span> /
+                {{ t('c_jurisdictions.federation.broker_body_1', 'To run the DNS/TLS broker role, drop a Cloudflare DNS-edit token for each domain you\'ll broker. The token is stored ') }}<strong>{{ t('c_jurisdictions.federation.broker_body_strong', 'encrypted on this box only') }}</strong>{{ t('c_jurisdictions.federation.broker_body_2', '. It never federates, never appears in any response, and can\'t be read back here. After this (plus ') }}<code class="fed-mono" data-no-i18n>lego</code>{{ t('c_jurisdictions.federation.broker_body_3', ' on PATH), this box qualifies for ') }}<span class="fed-mono" data-no-i18n>broker.dns</span> /
                 <span class="fed-mono" data-no-i18n>broker.tls</span>.
             </p>
             <ul v-if="roles.broker_credentials && roles.broker_credentials.length" class="frame-list">
@@ -330,9 +330,9 @@ const forgetBrokerCred = (domain) => {
         </FrameCard>
 
         <!-- G8b — Two-way mesh: setup + verification gates (the operator's "run the gates") -->
-        <FrameCard :title="t('c_jurisdictions.federation.mesh_title', 'Two-way mesh — setup & gates')">
+        <FrameCard :title="t('c_jurisdictions.federation.mesh_title', 'Two-way mesh: setup & gates')">
             <p class="civ-note">
-                {{ t('c_jurisdictions.federation.mesh_checklist_body', 'The operator\'s readiness checklist — green is ready, amber a step not yet done, red a hard blocker. Pair with a peer probe (below) to prove the two-way datapath before the rig\'s certification gates.') }}
+                {{ t('c_jurisdictions.federation.mesh_checklist_body', 'The operator\'s readiness checklist: green is ready, amber a step not yet done, red a hard blocker. Pair with a peer probe (below) to prove the two-way datapath before the rig\'s certification gates.') }}
             </p>
             <div class="civ-actions frame-card-foot">
                 <button type="button" class="btn btn--ghost btn--sm" @click="recheckGates">{{ t('c_jurisdictions.federation.mesh_recheck', 'Re-check') }}</button>
@@ -350,7 +350,7 @@ const forgetBrokerCred = (domain) => {
             <p class="civ-note frame-card-foot">
                 <strong>{{ t('c_jurisdictions.federation.advertised', 'Advertised:') }}</strong>
                 <span v-if="mesh.transports.length" class="fed-mono"> {{ mesh.transports.map((tp) => tp.transport).join(', ') }}</span>
-                <span v-else> {{ t('c_jurisdictions.federation.advertised_none', 'none — run transport:register') }}</span>
+                <span v-else> {{ t('c_jurisdictions.federation.advertised_none', 'none, run transport:register') }}</span>
             </p>
 
             <!-- operator actions -->
@@ -423,7 +423,7 @@ const forgetBrokerCred = (domain) => {
                 </div>
             </div>
             <p v-else class="civ-note frame-card-foot">
-                <a href="/operator/login" class="prose-link">{{ t('c_jurisdictions.federation.signin_operator', 'Sign in as operator') }}</a>{{ t('c_jurisdictions.federation.mesh_terminal_1', ' to discover, handshake, and probe peers — or use the terminal: ') }}<code class="fed-mono" data-no-i18n>php artisan mesh:gates</code>{{ t('c_jurisdictions.federation.mesh_terminal_2', ', ') }}<code class="fed-mono" data-no-i18n>mesh:doctor &lt;peer&gt;</code>.
+                <a href="/operator/login" class="prose-link">{{ t('c_jurisdictions.federation.signin_operator', 'Sign in as operator') }}</a>{{ t('c_jurisdictions.federation.mesh_terminal_1', ' to discover, handshake, and probe peers, or use the terminal: ') }}<code class="fed-mono" data-no-i18n>php artisan mesh:gates</code>{{ t('c_jurisdictions.federation.mesh_terminal_2', ', ') }}<code class="fed-mono" data-no-i18n>mesh:doctor &lt;peer&gt;</code>.
             </p>
         </FrameCard>
 
@@ -483,7 +483,7 @@ const forgetBrokerCred = (domain) => {
                 <!-- Step 1 — host & credential -->
                 <div v-if="joinStep === 1" class="civ-form fed-form">
                     <p>
-                        {{ t('c_jurisdictions.federation.step1_body_1', 'Adopt this instance into an existing cluster as a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ t('c_jurisdictions.federation.step1_body_2', ' of its public records — authoritative for nothing. With a join key it is admitted at once; without one, a request is queued for the host operator to vouch.') }}
+                        {{ t('c_jurisdictions.federation.step1_body_1', 'Adopt this instance into an existing cluster as a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ t('c_jurisdictions.federation.step1_body_2', ' of its public records, authoritative for nothing. With a join key it is admitted at once; without one, a request is queued for the host operator to vouch.') }}
                     </p>
                     <label class="field">
                         <span class="field-label">{{ t('c_jurisdictions.federation.lbl_host_url', 'Host URL') }}</span>
@@ -491,7 +491,7 @@ const forgetBrokerCred = (domain) => {
                         <span v-if="joinForm.errors.host_url" class="field-error">{{ joinForm.errors.host_url }}</span>
                     </label>
                     <label class="field">
-                        <span class="field-label">{{ t('c_jurisdictions.federation.lbl_join_key', 'Join key') }} {{ t('c_jurisdictions.federation.join_key_opt', '(optional — leave blank to request a vouch)') }}</span>
+                        <span class="field-label">{{ t('c_jurisdictions.federation.lbl_join_key', 'Join key') }} {{ t('c_jurisdictions.federation.join_key_opt', '(optional: leave blank to request a vouch)') }}</span>
                         <input v-model="joinForm.join_key" class="field-input fed-mono" type="text" :placeholder="t('c_jurisdictions.federation.join_key_ph', 'handle.secret')" />
                     </label>
                 </div>
@@ -500,7 +500,7 @@ const forgetBrokerCred = (domain) => {
                 <div v-else-if="joinStep === 2" class="civ-form fed-form">
                     <label class="civ-actions">
                         <input type="checkbox" checked disabled />
-                        <span>{{ t('c_jurisdictions.federation.step2_pub_1', 'The host\'s ') }}<strong>{{ t('c_jurisdictions.federation.step2_pub_records', 'public records') }}</strong>{{ t('c_jurisdictions.federation.step2_pub_2', ' — always pulled (this is what mirroring means).') }}</span>
+                        <span>{{ t('c_jurisdictions.federation.step2_pub_1', 'The host\'s ') }}<strong>{{ t('c_jurisdictions.federation.step2_pub_records', 'public records') }}</strong>{{ t('c_jurisdictions.federation.step2_pub_2', ', always pulled (this is what mirroring means).') }}</span>
                     </label>
                     <fieldset class="civ-form fed-fieldset">
                         <legend class="field-label">{{ t('c_jurisdictions.federation.lbl_scope', 'Scope') }}</legend>
@@ -513,7 +513,7 @@ const forgetBrokerCred = (domain) => {
                         <legend class="field-label">{{ t('c_jurisdictions.federation.lbl_geodata', 'Geodata') }}</legend>
                         <label class="civ-actions"><input v-model="joinForm.geodata_posture" type="radio" value="already_have" /> {{ t('c_jurisdictions.federation.geo_have', 'I already have the map archive') }}</label>
                         <label class="civ-actions"><input v-model="joinForm.geodata_posture" type="radio" value="pull_from_origin" /> {{ t('c_jurisdictions.federation.geo_pull', 'Pull geodata from the origin') }} <span class="civ-note">{{ t('c_civic_frame.rd_fed_geo_licence') }}</span></label>
-                        <label class="civ-actions"><input v-model="joinForm.geodata_posture" type="radio" value="skip" /> {{ t('c_jurisdictions.federation.geo_skip', 'Skip — text-only mirror') }}</label>
+                        <label class="civ-actions"><input v-model="joinForm.geodata_posture" type="radio" value="skip" /> {{ t('c_jurisdictions.federation.geo_skip', 'Skip: text-only mirror') }}</label>
                     </fieldset>
                 </div>
 
@@ -568,7 +568,7 @@ const forgetBrokerCred = (domain) => {
             <div v-else class="civ-form">
                 <!-- The minted key, shown ONCE (one-shot flash) -->
                 <div v-if="mintedKey" class="fed-box" role="status">
-                    <p><strong>{{ t('c_jurisdictions.federation.minted_copy', 'Copy this invite key now — it is shown only once:') }}</strong></p>
+                    <p><strong>{{ t('c_jurisdictions.federation.minted_copy', 'Copy this invite key now. It is shown only once:') }}</strong></p>
                     <code class="fed-mono fed-key">{{ mintedKey }}</code>
                 </div>
 
@@ -615,7 +615,7 @@ const forgetBrokerCred = (domain) => {
                             <span class="frame-row-s fed-mono">{{ r.applicant_server_id }}…</span>
                             <span v-if="r.requested_scope" class="frame-row-s">{{ t('c_jurisdictions.federation.scope_label', 'scope:') }} <span class="fed-mono">{{ r.requested_scope }}…</span></span>
                             <span v-if="r.note" class="frame-row-s">{{ r.note }}</span>
-                            <span v-if="r.requested_relation === 'co_member'" class="civ-note">{{ t('c_jurisdictions.federation.approve_note', 'Approving admits a read-only mirror only — read-write is the jurisdiction\'s government\'s call (Art. V §7).') }}</span>
+                            <span v-if="r.requested_relation === 'co_member'" class="civ-note">{{ t('c_jurisdictions.federation.approve_note', 'Approving admits a read-only mirror only. Read-write is the jurisdiction\'s government\'s call (Art. V §7).') }}</span>
                         </span>
                         <span class="frame-row-end">
                             <CivicChip v-if="r.requested_relation === 'co_member'" tone="warn">{{ t('c_jurisdictions.federation.intends_rw', 'intends read-write') }}</CivicChip>
@@ -642,7 +642,7 @@ const forgetBrokerCred = (domain) => {
                 </ul>
 
                 <p class="civ-note">
-                    {{ t('c_jurisdictions.federation.console_foot_1', 'Approving an adoption admits a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ t('c_jurisdictions.federation.console_foot_2', ' (authoritative for nothing). Read-write is a separate ') }}<strong>{{ t('c_jurisdictions.federation.console_foot_governed', 'governed') }}</strong>{{ t('c_jurisdictions.federation.console_foot_3', ' grant — decided by the jurisdiction\'s standing government (Art. V §7) or, where there is none, the de-facto operator board — not a console click.') }}
+                    {{ t('c_jurisdictions.federation.console_foot_1', 'Approving an adoption admits a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ t('c_jurisdictions.federation.console_foot_2', ' (authoritative for nothing). Read-write is a separate ') }}<strong>{{ t('c_jurisdictions.federation.console_foot_governed', 'governed') }}</strong>{{ t('c_jurisdictions.federation.console_foot_3', ' grant, decided by the jurisdiction\'s standing government (Art. V §7) or, where there is none, the de-facto operator board, not a console click.') }}
                 </p>
             </div>
         </FrameCard>
@@ -650,7 +650,7 @@ const forgetBrokerCred = (domain) => {
         <!-- Peers -->
         <FrameCard :title="t('c_jurisdictions.federation.peers_title', 'Peers') + ' (' + peers.length + ')'">
             <EmptyState v-if="peers.length === 0" icon="globe" :title="t('c_civic_frame.rd_fed_no_peers')">
-                <p class="civ-note">{{ t('c_jurisdictions.federation.no_peers', 'No peers yet — discover one with ') }}<code class="fed-mono" data-no-i18n>federation:peer:discover &lt;url&gt;</code>.</p>
+                <p class="civ-note">{{ t('c_jurisdictions.federation.no_peers', 'No peers yet. Discover one with ') }}<code class="fed-mono" data-no-i18n>federation:peer:discover &lt;url&gt;</code>.</p>
             </EmptyState>
             <ul v-else class="frame-list">
                 <li v-for="p in peers" :key="p.id" class="frame-row">

@@ -135,7 +135,7 @@ defineExpose({ setFull });
 <style scoped>
 .mus-player { padding: 1rem; border-radius: 0.75rem; border: 1px solid var(--gov-border-strong, currentColor); }
 .mus-player.full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.5rem;
-    background: var(--gov-surface); color: var(--gov-text); border: 0; border-radius: 0; font-size: 1.5rem; overflow: auto; }
+    background: var(--gov-surface); color: var(--gov-fg); border: 0; border-radius: 0; font-size: 1.5rem; overflow: auto; }
 .mus-player.full .btn { font-size: 1.4rem; min-height: 3.5rem; min-width: 6rem; }
 .mus-title { font-size: 1.4em; font-weight: 700; margin: 0; }
 .mus-sub { margin: 0.25rem 0; }

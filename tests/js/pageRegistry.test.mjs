@@ -106,6 +106,9 @@ const NOT_PAGES = new Set([
     '/settings/mail/data', '/node/update/data', // fleet 16: data reads of the mail and update pages
     // Lane node-watch-copies (W-0742, W-0668): the state of the Watch and copies page as JSON.
     '/settings/node-care/data',
+    // Data reads: the appearance state as JSON (AppearanceController::show, read by the Settings page) and
+    // the main box's media list for a satellite (MainBoxMediaController::browse).
+    '/settings/appearance', '/workspace/media/main/browse',
     // Lane two-node-check (W-0620): /data is the state of the page as JSON, and /export is the export block as plain text.
     '/settings/two-node-check/data', '/settings/two-node-check/export',
     // Data reads of fleet 8.
@@ -319,7 +322,7 @@ test('each menu is made from the rows', () => {
 test('the menu list files hold no address of their own', () => {
     // A quoted string that starts with a slash and a letter is an address.
     const address = /['"`]\/[a-z]/;
-    for (const rel of ['resources/js/Components/Node/nodeNavigation.js', 'resources/js/Components/Operator/hostNavigation.js']) {
+    for (const rel of ['resources/js/Components/Operator/hostNavigation.js']) {
         const source = read(rel);
         assert.doesNotMatch(source, address, rel + ' holds an address');
         assert.match(source, /registry\/surfaces\.js/, rel + ' does not read the registry');

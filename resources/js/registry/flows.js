@@ -143,11 +143,11 @@ export const FLOWS_BY_SURFACE = {
     },
     {
       "wf": "WF-CIV-08",
-      "wfName": "Open Ballot — Approval Phase & Candidate Discovery",
+      "wfName": "Open Ballot: Approval Phase & Candidate Discovery",
       "familyLabel": "Civic life",
       "total": 7,
       "minStep": 1,
-      "trigger": "Previous election certified — next cycle's open ballot auto-opens",
+      "trigger": "Previous election certified. Next cycle's open ballot auto-opens",
       "terminal": "Live, filterable candidate marketplace: profiles with public-record legislative votes & civic actions, individual + org endorsements, revocable approval voting, live jockeying standings with finalist line, (future) alignment matching; freezes at finalist cutoff",
       "steps": [
         {
@@ -301,7 +301,7 @@ export const FLOWS_BY_SURFACE = {
       "familyLabel": "Civic life",
       "total": 7,
       "minStep": 5,
-      "trigger": "Previous election certified — registration opens immediately",
+      "trigger": "Previous election certified. Registration opens immediately",
       "terminal": "Candidate in approval pool with live standing; top X (X = f(seats in race)) advance as finalists to ranked ballot; non-finalists remain write-in eligible (right to stand preserved); or withdrawn",
       "steps": [
         {
@@ -413,7 +413,7 @@ export const FLOWS_BY_SURFACE = {
       "familyLabel": "Civic life",
       "total": 7,
       "minStep": 1,
-      "trigger": "Previous election certified — registration opens immediately",
+      "trigger": "Previous election certified. Registration opens immediately",
       "terminal": "Candidate in approval pool with live standing; top X (X = f(seats in race)) advance as finalists to ranked ballot; non-finalists remain write-in eligible (right to stand preserved); or withdrawn",
       "steps": [
         {
@@ -540,12 +540,12 @@ export const FLOWS_BY_SURFACE = {
           "n": 5,
           "action": "Ranked voting period (multi-winner districts: rank for ALL seats)",
           "prev": "Term-sync clock fires finalist cutoff: top X per race lock onto the ranked ballot; all other validated candidates remain write-in eligible",
-          "next": "Voting closes → instant multi-winner PR-STV tabulation, Droop quota, fractional surplus transfers — fills EVERY seat in each race in one count",
+          "next": "Voting closes → instant multi-winner PR-STV tabulation, Droop quota, fractional surplus transfers: fills EVERY seat in each race in one count",
           "branches": []
         },
         {
           "n": 6,
-          "action": "Voting closes → instant multi-winner PR-STV tabulation, Droop quota, fractional surplus transfers — fills EVERY seat in each race in one count",
+          "action": "Voting closes → instant multi-winner PR-STV tabulation, Droop quota, fractional surplus transfers: fills EVERY seat in each race in one count",
           "prev": "Ranked voting period (multi-winner districts: rank for ALL seats)",
           "next": "Certify results under public chain of custody; factions may observe/audit",
           "branches": []
@@ -581,12 +581,12 @@ export const FLOWS_BY_SURFACE = {
           "n": 2,
           "action": "Instantiate bootstrap election board (flagged temporary)",
           "prev": "Verified-resident count crosses critical population (CLK-06)",
-          "next": "Run general election steps 3–8 of WF-ELE-01",
+          "next": "Run general election steps 3 to 8 of WF-ELE-01",
           "branches": []
         },
         {
           "n": 3,
-          "action": "Run general election steps 3–8 of WF-ELE-01",
+          "action": "Run general election steps 3 to 8 of WF-ELE-01",
           "prev": "Instantiate bootstrap election board (flagged temporary)",
           "next": null,
           "branches": [
@@ -713,8 +713,8 @@ export const FLOWS_BY_SURFACE = {
       "steps": [
         {
           "n": 2,
-          "action": "Run WF-ELE-01 steps 3–8 scoped to vacancy",
-          "prev": "Schedule special election inside 90–180 day window (CLK-04)",
+          "action": "Run WF-ELE-01 steps 3 to 8 scoped to vacancy",
+          "prev": "Schedule special election inside 90 to 180 day window (CLK-04)",
           "next": null,
           "branches": []
         }
@@ -779,9 +779,9 @@ export const FLOWS_BY_SURFACE = {
       "steps": [
         {
           "n": 1,
-          "action": "Schedule special election inside 90–180 day window (CLK-04)",
+          "action": "Schedule special election inside 90 to 180 day window (CLK-04)",
           "prev": null,
-          "next": "Run WF-ELE-01 steps 3–8 scoped to vacancy",
+          "next": "Run WF-ELE-01 steps 3 to 8 scoped to vacancy",
           "branches": []
         }
       ]
@@ -823,7 +823,7 @@ export const FLOWS_BY_SURFACE = {
         {
           "n": 7,
           "action": "Certify results under public chain of custody; factions may observe/audit",
-          "prev": "Voting closes → instant multi-winner PR-STV tabulation, Droop quota, fractional surplus transfers — fills EVERY seat in each race in one count",
+          "prev": "Voting closes → instant multi-winner PR-STV tabulation, Droop quota, fractional surplus transfers: fills EVERY seat in each race in one count",
           "next": "Auto-convert all winners to officeholders (R-09 legislators / executive seats / judges per race type); trigger seating; prior-session referendum acts become ordinary law; next cycle's approval phase opens (step 1)",
           "branches": [
             "cause for recount → WF-ELE-05",
@@ -893,7 +893,7 @@ export const FLOWS_BY_SURFACE = {
           "n": 1,
           "action": "Vacancy declared",
           "prev": null,
-          "next": "Re-run prior election ballots with the vacated member removed as candidate — universally, with no faction filtering",
+          "next": "Re-run prior election ballots with the vacated member removed as candidate, universally, with no faction filtering",
           "branches": []
         }
       ]
@@ -950,7 +950,7 @@ export const FLOWS_BY_SURFACE = {
       "total": 4,
       "minStep": 1,
       "trigger": "Death, resignation, removal, or relocation of member",
-      "terminal": "Seat refilled by countback, else special election in 90–180 days; committee proportionality re-checked",
+      "terminal": "Seat refilled by countback, else special election in 90 to 180 days; committee proportionality re-checked",
       "steps": [
         {
           "n": 1,
@@ -972,18 +972,18 @@ export const FLOWS_BY_SURFACE = {
       "steps": [
         {
           "n": 2,
-          "action": "Re-run prior election ballots with the vacated member removed as candidate — universally, with no faction filtering",
+          "action": "Re-run prior election ballots with the vacated member removed as candidate, universally, with no faction filtering",
           "prev": "Vacancy declared",
           "next": "Certify countback winner",
           "branches": [
             "New winner found → certify",
-            "Exhausted → countback-failed · special election (90–180 d · CLK-04)"
+            "Exhausted → countback-failed · special election (90 to 180 d · CLK-04)"
           ]
         },
         {
           "n": 3,
           "action": "Certify countback winner",
-          "prev": "Re-run prior election ballots with the vacated member removed as candidate — universally, with no faction filtering",
+          "prev": "Re-run prior election ballots with the vacated member removed as candidate, universally, with no faction filtering",
           "next": null,
           "branches": [
             "Committee proportionality re-check"
@@ -1430,7 +1430,7 @@ export const FLOWS_BY_SURFACE = {
         },
         {
           "n": 5,
-          "action": "Floor vote — peg quorum: majority (or stated supermajority) of ALL serving members",
+          "action": "Floor vote, peg quorum: majority (or stated supermajority) of ALL serving members",
           "prev": "Floor debate; amendments via motions",
           "next": "Enact: version law, link any settings changes, publish",
           "branches": [
@@ -1642,27 +1642,27 @@ export const FLOWS_BY_SURFACE = {
           "n": 5,
           "action": "Evidence submission & discovery: exhibits filed, witness lists exchanged, admissibility challenges ruled by panel",
           "prev": "Initial hearing: scheduling, advocate appearances, pre-trial motions (dismiss, consolidate, protective orders)",
-          "next": "If accused entitled: jury selection — random draw, voir dire filters, seating",
+          "next": "If accused entitled: jury selection (random draw, voir dire filters, seating)",
           "branches": []
         },
         {
           "n": 6,
-          "action": "If accused entitled: jury selection — random draw, voir dire filters, seating",
+          "action": "If accused entitled: jury selection (random draw, voir dire filters, seating)",
           "prev": "Evidence submission & discovery: exhibits filed, witness lists exchanged, admissibility challenges ruled by panel",
-          "next": "Arguments: openings, witness examination & cross, closings — all on public record",
+          "next": "Arguments: openings, witness examination & cross, closings, all on public record",
           "branches": []
         },
         {
           "n": 7,
-          "action": "Arguments: openings, witness examination & cross, closings — all on public record",
-          "prev": "If accused entitled: jury selection — random draw, voir dire filters, seating",
+          "action": "Arguments: openings, witness examination & cross, closings, all on public record",
+          "prev": "If accused entitled: jury selection (random draw, voir dire filters, seating)",
           "next": "Chambers & deliberation: panel confers in chambers; jury deliberates separately where seated",
           "branches": []
         },
         {
           "n": 8,
           "action": "Chambers & deliberation: panel confers in chambers; jury deliberates separately where seated",
-          "prev": "Arguments: openings, witness examination & cross, closings — all on public record",
+          "prev": "Arguments: openings, witness examination & cross, closings, all on public record",
           "next": "Enter judgement / verdict",
           "branches": []
         },
@@ -1891,9 +1891,9 @@ export const FLOWS_BY_SURFACE = {
           "prev": "Hear (full court for significant constitutional questions)",
           "next": "PATH A: modify/remove offending law within timeframe",
           "branches": [
-            "PATH A — legislature modifies/removes within timeframe",
-            "PATH B — supermajority override within veto window",
-            "PATH C — window closes without action"
+            "PATH A: legislature modifies/removes within timeframe",
+            "PATH B: supermajority override within veto window",
+            "PATH C: window closes without action"
           ]
         },
         {
@@ -2388,13 +2388,13 @@ export const FLOWS_BY_SURFACE = {
           "n": 4,
           "action": "Floor debate; amendments via motions",
           "prev": "Hearing, debate, amendments, committee vote (majority of all committee members)",
-          "next": "Floor vote — peg quorum: majority (or stated supermajority) of ALL serving members",
+          "next": "Floor vote, peg quorum: majority (or stated supermajority) of ALL serving members",
           "branches": []
         },
         {
           "n": 6,
           "action": "Enact: version law, link any settings changes, publish",
-          "prev": "Floor vote — peg quorum: majority (or stated supermajority) of ALL serving members",
+          "prev": "Floor vote, peg quorum: majority (or stated supermajority) of ALL serving members",
           "next": null,
           "branches": []
         }
@@ -2517,7 +2517,7 @@ export const FLOWS_BY_SURFACE = {
       "total": 4,
       "minStep": 2,
       "trigger": "Death, resignation, removal, or relocation of member",
-      "terminal": "Seat refilled by countback, else special election in 90–180 days; committee proportionality re-checked",
+      "terminal": "Seat refilled by countback, else special election in 90 to 180 days; committee proportionality re-checked",
       "steps": [
         {
           "n": 2,

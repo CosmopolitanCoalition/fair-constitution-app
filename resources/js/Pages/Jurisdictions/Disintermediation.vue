@@ -85,12 +85,12 @@ const statusChip = (s) =>
 <template>
     <CivicPage :surface="surface" :title="t('c_jurisdictions.disintermediation.title', 'Removing a middle layer')" :area="t('c_civic_frame.area_places')">
         <template #intro>
-            {{ t('c_jurisdictions.disintermediation.intro', 'A middle layer of government dissolves — and its constituents answer directly to the level above — only when every constituent agrees and the encompassing jurisdiction consents. The dissolved layer\'s laws do not vanish: they fold into each remaining place\'s own law. Everyone inside agrees, the level above agrees, and only then do the laws fold down.') }}
+            {{ t('c_jurisdictions.disintermediation.intro', 'A middle layer of government dissolves, and its constituents answer directly to the level above, only when every constituent agrees and the encompassing jurisdiction consents. The dissolved layer\'s laws do not vanish: they fold into each remaining place\'s own law. Everyone inside agrees, the level above agrees, and only then do the laws fold down.') }}
         </template>
 
         <FrameCard :title="t('c_jurisdictions.disintermediation.consent_meters', 'Consent meters')">
             <CivicSteps :steps="steps" :current="null" :label="t('c_civic_frame.rd_di_steps_label')" />
-            <p class="civ-note"><strong>{{ t('c_jurisdictions.disintermediation.unanimity_strong', 'Unanimity of constituents — not a supermajority.') }}</strong> {{ t('c_jurisdictions.disintermediation.unanimity_rest', 'One holdout stops the dissolution.') }}</p>
+            <p class="civ-note"><strong>{{ t('c_jurisdictions.disintermediation.unanimity_strong', 'Unanimity of constituents, not a supermajority.') }}</strong> {{ t('c_jurisdictions.disintermediation.unanimity_rest', 'One holdout stops the dissolution.') }}</p>
             <EmptyState v-if="processes.length === 0" icon="globe" :title="t('c_jurisdictions.disintermediation.none_strong', 'No live case.')"
                         :body="t('c_civic_frame.rd_di_none_body')" />
         </FrameCard>
@@ -127,7 +127,7 @@ const statusChip = (s) =>
                     <span class="frame-row-main"><span class="frame-row-t">{{ row.jurisdiction }}</span></span>
                     <span class="frame-row-end">
                         <CivicChip v-if="row.result === 'yes'" tone="ok" icon="check">{{ t('c_jurisdictions.disintermediation.result_passed', 'Dissolution act passed') }}</CivicChip>
-                        <CivicChip v-else-if="row.result === 'no'" tone="bad" icon="x">{{ t('c_jurisdictions.disintermediation.result_declined', 'Declined — dissolution stopped') }}</CivicChip>
+                        <CivicChip v-else-if="row.result === 'no'" tone="bad" icon="x">{{ t('c_jurisdictions.disintermediation.result_declined', 'Declined: dissolution stopped') }}</CivicChip>
                         <CivicChip v-else tone="muted" icon="clock">{{ t('c_jurisdictions.disintermediation.result_pending', 'Pending') }}</CivicChip>
                     </span>
                 </li>
@@ -135,7 +135,7 @@ const statusChip = (s) =>
 
             <template v-if="p.folded_acts.length">
                 <h3 class="civ-section-title">{{ t('c_jurisdictions.disintermediation.folded_title', 'The folded law') }}</h3>
-                <p class="civ-note">{{ t('c_jurisdictions.disintermediation.folded_body', 'Each former constituent inherited its own copy of every act, full version history preserved — so each can amend or repeal independently from now on.') }}</p>
+                <p class="civ-note">{{ t('c_jurisdictions.disintermediation.folded_body', 'Each former constituent inherited its own copy of every act, full version history preserved, so each can amend or repeal independently from now on.') }}</p>
                 <ul class="frame-list">
                     <li v-for="(row, i) in p.folded_acts" :key="i" class="frame-row">
                         <span class="frame-row-main">
@@ -181,7 +181,7 @@ const statusChip = (s) =>
             <p>{{ t('c_jurisdictions.disintermediation.vote_body', 'The vote is held in each constituent legislature and in the encompassing legislature. A representative proposes it in their own chamber; the parties follow from the chamber\'s place in the hierarchy.') }}</p>
             <template v-if="door.seat">
                 <template v-if="door.proposable">
-                    <p>{{ t('c_jurisdictions.disintermediation.proposing_1', 'Proposing as a member of the ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ t('c_jurisdictions.disintermediation.proposing_2', ' legislature — the middle layer to dissolve is ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ t('c_jurisdictions.disintermediation.proposing_3', ' itself (') }}{{ door.seat.child_count }}{{ t('c_jurisdictions.disintermediation.proposing_4', ' constituent places fold to its parent\'s level).') }}</p>
+                    <p>{{ t('c_jurisdictions.disintermediation.proposing_1', 'Proposing as a member of the ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ t('c_jurisdictions.disintermediation.proposing_2', ' legislature. The middle layer to dissolve is ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ t('c_jurisdictions.disintermediation.proposing_3', ' itself (') }}{{ door.seat.child_count }}{{ t('c_jurisdictions.disintermediation.proposing_4', ' constituent places fold to its parent\'s level).') }}</p>
                     <div class="civ-actions">
                         <button type="button" class="btn btn--primary btn--sm" :disabled="submitting" @click="propose">{{ t('c_jurisdictions.disintermediation.open_proposal', 'Open the chamber proposal') }}</button>
                     </div>
@@ -192,7 +192,7 @@ const statusChip = (s) =>
         </FrameCard>
 
         <FrameCard :title="t('c_jurisdictions.disintermediation.chain_title', 'The chain after dissolution')">
-            <p>{{ t('c_jurisdictions.disintermediation.chain_body', 'Each former constituent answers directly to the level above, and every resident\'s chain of places re-resolves automatically — you belong to every remaining level at once. The chain updates the moment the dissolution takes effect; nobody re-registers anything.') }}</p>
+            <p>{{ t('c_jurisdictions.disintermediation.chain_body', 'Each former constituent answers directly to the level above, and every resident\'s chain of places re-resolves automatically. You belong to every remaining level at once. The chain updates the moment the dissolution takes effect; nobody re-registers anything.') }}</p>
         </FrameCard>
 
         <template #about>

@@ -319,7 +319,7 @@ async function simulate(days = 30) {
             : (data?.message ?? t('c_civic.residency.sim_failed', { status: res.status }));
         if (res.ok) router.reload({ preserveScroll: true });
     } catch {
-        simulateResult.value = t('c_civic.residency.sim_network', 'Simulation failed — network error.');
+        simulateResult.value = t('c_civic.residency.sim_network', 'Simulation failed: network error.');
     } finally {
         simulating.value = false;
     }
@@ -374,7 +374,7 @@ async function devGrant() {
             grantResult.value = data?.message ?? t('c_civic.residency.grant_failed', { status: res.status });
         }
     } catch {
-        grantResult.value = t('c_civic.residency.grant_network', 'Grant failed — network error.');
+        grantResult.value = t('c_civic.residency.grant_network', 'Grant failed: network error.');
     } finally {
         granting.value = false;
     }
@@ -706,7 +706,7 @@ onBeforeUnmount(() => {
                     </form>
 
                     <div class="map-wrap res-gap-end">
-                        <div ref="pickerEl" class="boundary-map" role="region" :aria-label="t('c_civic.residency.map_click', 'Map — click where you live')"></div>
+                        <div ref="pickerEl" class="boundary-map" role="region" :aria-label="t('c_civic.residency.map_click', 'Map: click where you live')"></div>
                         <p v-if="basemapMissing" class="map-note">
                             {{ t('c_civic.residency.no_tiles', 'No map tiles are loaded on this box. Use your current location or search by name below.') }}
                         </p>

@@ -1,0 +1,19 @@
+{
+  "not_set": "Not set",
+  "none": "None",
+  "not_counted": "Not counted",
+  "holder_person": "Person",
+  "holder_organization": "Organization",
+  "holder_place": "Place",
+  "structure_chip": "Structure: {name}",
+  "board_seat": "Board seat",
+  "codet_worker_seats": "worker seats",
+  "codet_owner_seats": "owner seats",
+  "codet_below_first": "0 (below the first worker seat)",
+  "codet_w_means": "W is the number of workers. The formula applies from {min} workers.",
+  "profile_short": "Profile …{ref}",
+  "cite_reg_open": "CLK-18 · open since the last results were certified",
+  "cite_reg_closed": "CLK-18 · closes at the finalist cutoff · opens again when results are certified",
+  "cite_finalist_cutoff": "CLK-21 · finalist cutoff",
+  "cite_finalist_cutoff_art": "CLK-21 · finalist cutoff · Art. II §2"
+}

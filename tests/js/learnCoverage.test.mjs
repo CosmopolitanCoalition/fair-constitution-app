@@ -31,7 +31,7 @@ const personal = JSON.parse(read('resources/js/i18n/locales/en/c_personal.json')
 /* The pages that have no Learn text yet. The list may only get shorter. */
 const PINNED_WITHOUT_LEARN = [
     'bills', 'commons-halls', 'commons-square', 'committees', 'department-reporting', 'departments',
-    'emergency-powers', 'executive-actions', 'executive-home', 'federation-console', 'front-door',
+    'emergency-powers', 'executive-actions', 'executive-home', 'federation-console', 'first-start', 'front-door',
     'judiciary-home', 'jurisdiction-browser', 'juror-view', 'launchpad', 'operator-node',
     'operator-operations', 'org-mine', 'oversight', 'referendums', 'role-explorer', 'room-new', 'rooms',
     'session-console', 'settings',

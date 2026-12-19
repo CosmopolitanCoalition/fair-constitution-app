@@ -142,9 +142,9 @@ const cadenceWord = computed(() => (CADENCE[props.clock?.interval] ? CADENCE[pro
             </p>
         </FrameCard>
 
-        <FrameCard v-if="currency" :title="t('c_economy.units.subdivisions_title', 'Subdivisions — the measurement-standards power')">
+        <FrameCard v-if="currency" :title="t('c_economy.units.subdivisions_title', 'Subdivisions: the measurement-standards power')">
             <p class="civ-note">
-                {{ t('c_economy.units.subdivisions_desc', 'How the unit divides is the legislature\'s to define, the same way weights and measures are. A named subdivision is a display convention on the same ledger — never a second currency.') }}
+                {{ t('c_economy.units.subdivisions_desc', 'How the unit divides is the legislature\'s to define, the same way weights and measures are. A named subdivision is a display convention on the same ledger, never a second currency.') }}
             </p>
             <ul v-if="currency.subdivisions?.length" class="frame-list">
                 <li v-for="s in currency.subdivisions" :key="s.name ?? s" class="frame-row">
@@ -200,7 +200,7 @@ const cadenceWord = computed(() => (CADENCE[props.clock?.interval] ? CADENCE[pro
 
         <FrameCard :title="t('c_economy.units.levers_title', 'The levers')">
             <p class="civ-note">
-                {{ t('c_economy.units.levers_note', 'Each of these can be changed only by a passed act, recorded publicly, and only within the bounds shown. There is no way to set one directly — not for an operator, not for an administrator, not from this page.') }}
+                {{ t('c_economy.units.levers_note', 'Each of these can be changed only by a passed act, recorded publicly, and only within the bounds shown. There is no way to set one directly: not for an operator, not for an administrator, not from this page.') }}
             </p>
             <ul v-if="levers.length" class="frame-list">
                 <li v-for="l in levers" :key="l.key" class="frame-row lever">

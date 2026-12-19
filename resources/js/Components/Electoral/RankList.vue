@@ -130,7 +130,7 @@ function onItemKeydown(event, index) {
         >
             <!-- The CSS ::before counter is not reliably announced. -->
             <span class="visually-hidden">{{ t('c_institution_components.rank_list.rank_label', 'Rank {n}', { named: { n: index + 1 } }) }}</span>
-            <span style="flex: 1; color: var(--gov-fg)">
+            <span class="rl-name">
                 {{ entry.name }}
                 {{ ' ' }}
                 <TagChip v-for="chip in entry.chips ?? []" :key="chip">{{ chip }}</TagChip>
@@ -168,3 +168,7 @@ function onItemKeydown(event, index) {
         </li>
     </ol>
 </template>
+
+<style scoped>
+.rl-name { flex: 1; color: var(--gov-fg); }
+</style>

@@ -37,10 +37,10 @@ const props = defineProps({
 });
 
 const HARDENED_RULES = computed(() => [
-    t('c_system.amendments.rule_voting', 'Proportional voting with the Droop quota — never first-past-the-post or plurality'),
+    t('c_system.amendments.rule_voting', 'Proportional voting with the Droop quota, never first-past-the-post or plurality'),
     t('c_system.amendments.rule_quorum', 'Quorum & supermajority counted against all serving members'),
-    t('c_system.amendments.rule_districts', 'Districts of 5–9 seats — a chamber above 9 subdivides into districts; the chamber total itself has no ceiling'),
-    t('c_system.amendments.rule_secrecy', 'Ballot secrecy — identity cryptographically separated'),
+    t('c_system.amendments.rule_districts', 'Districts of 5 to 9 seats. A chamber above 9 subdivides into districts; the chamber total itself has no ceiling'),
+    t('c_system.amendments.rule_secrecy', 'Ballot secrecy: identity cryptographically separated'),
     t('c_system.amendments.rule_residency', 'Voting & candidacy: residency only, no other requirements'),
     t('c_system.amendments.rule_cgc_ip', 'Common-good-corporation intellectual property perpetually public domain'),
 ]);
@@ -53,7 +53,7 @@ const RATIFICATION_ROWS = computed(() => [
     },
     {
         change: t('c_system.amendments.ratify_article_change', 'Amend additional constitutional articles'),
-        threshold: t('c_system.amendments.ratify_article_threshold', 'Supermajority of constituent jurisdictions — or supermajority of the legislature where no constituents exist'),
+        threshold: t('c_system.amendments.ratify_article_threshold', 'Supermajority of constituent jurisdictions, or supermajority of the legislature where no constituents exist'),
         basis: t('c_system.amendments.ratify_article_basis', 'Constitutional amendment'),
     },
     {
@@ -124,7 +124,7 @@ const checkResult = computed(() => {
     if (Number.isNaN(n)) {
         return {
             ok: false,
-            message: t('c_system.amendments.check_not_number', '“{value}” is not a number — this setting takes {range}.', { named: {
+            message: t('c_system.amendments.check_not_number', '“{value}” is not a number. This setting takes {range}.', { named: {
                 value: raw,
                 range: rangeLabel(b),
             } }),
@@ -134,12 +134,12 @@ const checkResult = computed(() => {
     return {
         ok,
         message: ok
-            ? t('c_system.amendments.check_in_range', '{value} is within the hardened range ({min} – {max}).', { named: {
+            ? t('c_system.amendments.check_in_range', '{value} is within the hardened range ({min} to {max}).', { named: {
                 value: n,
                 min: b.min,
                 max: b.max,
             } })
-            : t('c_system.amendments.check_out_range', '{value} is out of range — the engine would refuse it pre-vote (allowed {min} – {max}).', { named: {
+            : t('c_system.amendments.check_out_range', '{value} is out of range. The engine would refuse it pre-vote (allowed {min} to {max}).', { named: {
                 value: n,
                 min: b.min,
                 max: b.max,
@@ -159,10 +159,10 @@ const checkResult = computed(() => {
         </template>
         <template #about>
             <p>
-                {{ t('c_system.amendments.about', 'This screen shows the two ways the constitution can change — the settings door runs through the amendable setting change and the ordinary bill flow, and every change is sealed in the audit chain. Amendable settings are scoped per jurisdiction; ratification climbs the nesting chain through constituent supermajorities. In engineering terms, the hardened layer is a set of protected files guarded by the constitutional test suite — a release deploys only when the full suite passes.') }}
+                {{ t('c_system.amendments.about', 'This screen shows the two ways the constitution can change. The settings door runs through the amendable setting change and the ordinary bill flow, and every change is sealed in the audit chain. Amendable settings are scoped per jurisdiction; ratification climbs the nesting chain through constituent supermajorities. In engineering terms, the hardened layer is a set of protected files guarded by the constitutional test suite. A release deploys only when the full suite passes.') }}
             </p>
             <p>
-                {{ t('c_system.amendments.floor_gloss', 'Supermajority, glossed: the share of every seated member — vacant seats still count in the denominator until refilled — so absence can never lower the bar.') }}
+                {{ t('c_system.amendments.floor_gloss', 'Supermajority, glossed: the share of every seated member (vacant seats still count in the denominator until refilled), so absence can never lower the bar.') }}
             </p>
         </template>
 
@@ -182,7 +182,7 @@ const checkResult = computed(() => {
                                     <span v-else>{{ s.enacted_by.act_number ?? t('c_civic_frame.rc_am_act') }}</span>
                                     · <span data-no-i18n>{{ dateOf(s.enacted_by.effective_at) }}</span>
                                 </template>
-                                <template v-else>{{ t('c_system.amendments.founding_value', 'founding value — unamended') }}</template>
+                                <template v-else>{{ t('c_system.amendments.founding_value', 'founding value, unamended') }}</template>
                             </span>
                         </span>
                         <span class="frame-row-end am-value" data-no-i18n>{{ valueOf(s.value) }}</span>
@@ -194,7 +194,7 @@ const checkResult = computed(() => {
             <!-- ==================== try a proposed value ================= -->
             <div v-if="checkable.length" class="civ-form frame-card-foot">
                 <h3 class="am-sub">{{ t('c_system.amendments.try_title', 'Try a proposed value') }}</h3>
-                <p class="civ-note">{{ t('c_system.amendments.try_body', 'A pre-vote hint only. The engine runs the same bounds check server-side when the amendment bill is filed — this screen enacts nothing.') }}</p>
+                <p class="civ-note">{{ t('c_system.amendments.try_body', 'A pre-vote hint only. The engine runs the same bounds check server-side when the amendment bill is filed. This screen enacts nothing.') }}</p>
                 <div class="am-check">
                     <div class="field">
                         <label class="field-label" for="am-setting">{{ t('c_system.amendments.field_setting', 'Setting') }}</label>
@@ -216,9 +216,9 @@ const checkResult = computed(() => {
 
         <div class="civ-split">
             <!-- ================================ door one ================== -->
-            <FrameCard :title="t('c_system.amendments.door_one_title', 'Door one — amendable variables')">
+            <FrameCard :title="t('c_system.amendments.door_one_title', 'Door one: amendable variables')">
                 <p class="civ-note">
-                    {{ t('c_system.amendments.door_one_body', 'Settings the constitution leaves to each jurisdiction, changed by a valid legislative act (an amendable setting change) through the ordinary bill flow. The engine blocks out-of-range values before the vote is even scheduled. Every applied change lands here, on the live ledger — appended, never edited.') }}
+                    {{ t('c_system.amendments.door_one_body', 'Settings the constitution leaves to each jurisdiction, changed by a valid legislative act (an amendable setting change) through the ordinary bill flow. The engine blocks out-of-range values before the vote is even scheduled. Every applied change lands here, on the live ledger, appended, never edited.') }}
                 </p>
                 <h3 class="am-sub frame-card-foot">{{ t('c_system.amendments.ledger_caption', 'Applied amendable-setting changes, newest first') }}</h3>
                 <ul v-if="changes.length" class="frame-list">
@@ -235,13 +235,13 @@ const checkResult = computed(() => {
                         </div>
                     </li>
                 </ul>
-                <EmptyState v-else icon="file-text" :title="t('c_system.amendments.no_amendments', 'No amendments yet — every change will appear here, appended, never edited.')" />
+                <EmptyState v-else icon="file-text" :title="t('c_system.amendments.no_amendments', 'No amendments yet. Every change will appear here, appended, never edited.')" />
             </FrameCard>
 
             <!-- ================================ door two ================== -->
-            <FrameCard :title="t('c_system.amendments.door_two_title', 'Door two — the hardened layer')">
+            <FrameCard :title="t('c_system.amendments.door_two_title', 'Door two: the hardened layer')">
                 <p class="civ-note">
-                    {{ t('c_system.amendments.door_two_body_a', 'Mechanics no act, admin panel, or office can touch. A change here is a new release of the software that must pass every automated constitutional check before it ships —') }} <strong>{{ t('c_system.amendments.door_two_body_strong', 'softening exists only through this door') }}</strong>{{ t('c_system.amendments.door_two_body_b', ', in the open, with the change and its checks on the public record.') }}
+                    {{ t('c_system.amendments.door_two_body_a', 'Mechanics no act, admin panel, or office can touch. A change here is a new release of the software that must pass every automated constitutional check before it ships:') }} <strong>{{ t('c_system.amendments.door_two_body_strong', 'softening exists only through this door') }}</strong>{{ t('c_system.amendments.door_two_body_b', ', in the open, with the change and its checks on the public record.') }}
                 </p>
                 <ul class="frame-list frame-card-foot">
                     <li v-for="(rule, ri) in HARDENED_RULES" :key="ri">
@@ -261,7 +261,7 @@ const checkResult = computed(() => {
         <FrameCard :title="t('c_system.amendments.floor_title', 'The supermajority floor')">
             <p>
                 {{ t('c_system.amendments.floor_body_a', 'The supermajority fraction is amendable, but its definition has a hardened floor: no redefinition may produce a threshold below') }} <strong>{{ t('c_system.amendments.floor_majority_plus', 'majority + 1') }}</strong> {{ t('c_system.amendments.floor_body_b', 'of all serving members. The default is two thirds, computed as') }}
-                <code data-no-i18n>ceil(serving_members × 2/3)</code> {{ t('c_system.amendments.floor_body_c', '— against members') }}
+                <code data-no-i18n>ceil(serving_members × 2/3)</code>{{ t('c_system.amendments.floor_body_c', ', against members') }}
                 <em>{{ t('c_system.amendments.floor_serving', 'serving') }}</em>{{ t('c_system.amendments.floor_body_d', ', never members present.') }}
             </p>
         </FrameCard>

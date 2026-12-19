@@ -9,6 +9,7 @@ import GeodataPullPanel from '@/Components/Geodata/GeodataPullPanel.vue'
 import StackedProgressBars from '@/Components/Setup/StackedProgressBars.vue'
 import ScanDetectorBars from '@/Components/Geodata/ScanDetectorBars.vue'
 import { csrfFetch } from '@/lib/csrf'
+import { useLocaleFormat } from '@/composables/useLocaleFormat'
 // Lane atlas-boot (W-0718): the map background choice, the same form as the Map settings page.
 import BasemapChoiceForm from '@/Components/Map/BasemapChoiceForm.vue'
 
@@ -23,6 +24,7 @@ defineOptions({
 })
 
 const { t } = useI18n()
+const lf = useLocaleFormat() // numbers in the app language
 
 const props = defineProps({
     step: { type: Number, required: true },
@@ -1888,7 +1890,7 @@ onBeforeUnmount(() => {
                     <div v-for="p in worldBuildView.phases" :key="p.key" class="mb-2 last:mb-0">
                         <div class="flex items-baseline justify-between text-[11px] mb-0.5">
                             <span class="text-gov-fg-strong">{{ p.label }}</span>
-                            <span class="text-gov-fg-muted font-mono tabular-nums">{{ p.done.toLocaleString() }} / {{ p.total.toLocaleString() }} ({{ p.pct }}%)</span>
+                            <span class="text-gov-fg-muted font-mono tabular-nums">{{ lf.number(p.done) }} / {{ lf.number(p.total) }} ({{ p.pct }}%)</span>
                         </div>
                         <div class="h-1.5 rounded bg-gov-border overflow-hidden">
                             <div class="h-full transition-all" :class="p.pct >= 100 ? 'bg-emerald-500' : 'bg-sky-500'" :style="{ width: p.pct + '%' }"></div>
@@ -1896,7 +1898,7 @@ onBeforeUnmount(() => {
                     </div>
                     <ul v-if="worldBuildView.checklist.length" class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
                         <li v-for="(c, i) in worldBuildView.checklist" :key="i" :class="c.warn ? 'text-status-danger' : 'text-gov-fg-muted'">
-                            {{ c.label }}: <span class="font-mono tabular-nums">{{ c.count.toLocaleString() }}</span>
+                            {{ c.label }}: <span class="font-mono tabular-nums">{{ lf.number(c.count) }}</span>
                         </li>
                     </ul>
                     <p v-if="worldBuildView.failed && worldBuildView.lastError" class="mt-2 text-[11px] text-status-danger font-mono break-all">{{ worldBuildView.lastError }}</p>

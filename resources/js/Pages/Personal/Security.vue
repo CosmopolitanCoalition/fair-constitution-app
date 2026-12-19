@@ -16,6 +16,7 @@ import { addPasskey, passkeysSupported } from '@/lib/passkeys';
 import { parseTs } from '@/lib/workspaceApi';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import SecretInput from '@/Components/Wizard/SecretInput.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
@@ -44,7 +45,6 @@ const status = computed(() => usePage().props.flash?.status ?? null);
 const busy = ref(false), error = ref(''), notice = ref('');
 const password = ref(''), code = ref('');
 const setup = ref(null); // { secret, uri } while the person adds the key to their app
-const setupShown = ref(false);
 const recovery = ref([]);
 const blank = () => ({ slug: '', name: '', issuer: '', client_id: '', credential_id: '', scopes: 'openid email profile', enabled: true, allow_registration: false });
 const prov = ref(blank());
@@ -70,7 +70,7 @@ const endSession = id => run(async () => { await call(id ? `/sessions/${id}` : '
 const removePasskey = id => run(async () => { await call(`/passkeys/${id}`, 'DELETE'); refresh(); });
 const makeReset = () => run(async () => { resetUrl.value = (await call('/reset-links', 'POST', reset.value)).url; reset.value = { email: '', clear_second_factor: false }; });
 
-const turnOn = () => run(async () => { setup.value = await call('/two-factor', 'POST', { password: password.value }); setupShown.value = false; password.value = ''; code.value = ''; });
+const turnOn = () => run(async () => { setup.value = await call('/two-factor', 'POST', { password: password.value }); password.value = ''; code.value = ''; });
 const confirm = () => run(async () => {
     recovery.value = (await call('/two-factor/confirm', 'POST', { code: code.value })).recovery_codes;
     setup.value = null; code.value = ''; refresh();
@@ -154,13 +154,9 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                     <h3>{{ t('c_personal.sec_setup_title') }}</h3>
                     <p>{{ t('c_personal.sec_setup_body') }}</p>
                     <div class="frame-card-foot"><a class="btn btn--primary" :href="setup.uri"><Icon name="phone" size="sm" />{{ t('c_personal.sec_setup_open') }}</a></div>
-                    <Field :label="t('c_personal.sec_setup_key')" :hint="t('c_me.sec_key_hidden')">
-                        <template #control="{ id, describedBy }"><div class="wz-secret">
-                            <input :id="id" :aria-describedby="describedBy" class="field-input" :class="{ 'is-hidden': !setupShown }" :value="setup.secret" type="text" readonly autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true">
-                            <Btn variant="ghost" :pressed="setupShown" @click="setupShown = !setupShown"><Icon name="lock" size="sm" />{{ setupShown ? t('c_personal.hide') : t('c_personal.reveal') }}</Btn>
-                            <Btn variant="secondary" :disabled="busy" @click="copySetupKey"><Icon name="copy" size="sm" />{{ t('c_personal.copy') }}</Btn>
-                        </div></template>
-                    </Field>
+                    <SecretInput :model-value="setup.secret" readonly :label="t('c_personal.sec_setup_key')" :hint="t('c_me.sec_key_hidden')">
+                        <template #actions><Btn variant="secondary" :disabled="busy" @click="copySetupKey"><Icon name="copy" size="sm" />{{ t('c_personal.copy') }}</Btn></template>
+                    </SecretInput>
                     <form class="me-form" @submit.prevent="confirm">
                         <Field :label="t('c_personal.sec_code')">
                             <template #control="{ id }"><input :id="id" class="field-input" v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required></template>
@@ -386,7 +382,6 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
 /* The PIN digits show as dots. The field stays a text field. */
 .sec-pin { letter-spacing: 0.3em; -webkit-text-security: disc; }
 /* A row wraps on a narrow screen, so its actions go under the text. */
-.frame-row { flex-wrap: wrap; }
 .sec-prov-row { align-items: flex-start; }
 .sec-status { white-space: normal; justify-self: start; }
 .sec-box { border: 1px solid var(--gov-border-strong); border-radius: var(--radius-lg); padding: var(--space-3); margin-block: var(--space-3); background: var(--gov-surface-2, var(--gov-surface)); }

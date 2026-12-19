@@ -271,11 +271,11 @@ function submitWithdrawEndorsement() {
     <CivicPage :surface="surface" :title="person.display" :area="t('c_civic_frame.area_square')">
         <template #intro>
             <template v-if="isSelf">
-                {{ t('c_gap_civic_social.person_profile.self_intro', 'Your public profile — exactly what everyone else sees. Settings, wallet and the rest of your private half live at') }}
+                {{ t('c_gap_civic_social.person_profile.self_intro', 'Your public profile: exactly what everyone else sees. Settings, wallet and the rest of your private half live at') }}
                 <Link href="/civic/record" class="prose-link">{{ t('c_gap_civic_social.person_profile.my_record', 'My record') }}</Link>.
             </template>
             <template v-else>
-                {{ t('c_gap_civic_social.person_profile.other_intro', 'One person, shown the same way everyone is. If they hold an office, their office record is just another tab — there is no separate kind of profile for officials.') }}
+                {{ t('c_gap_civic_social.person_profile.other_intro', 'One person, shown the same way everyone is. If they hold an office, their office record is just another tab. There is no separate kind of profile for officials.') }}
             </template>
         </template>
         <template #actions>
@@ -341,7 +341,7 @@ function submitWithdrawEndorsement() {
                             :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy" />
                     </template>
                 </Field>
-                <Field :label="t('c_gap_civic_social.person_profile.handle_label', 'Handle')" :error="profileForm.errors.handle" :hint="t('c_gap_civic_social.person_profile.handle_hint', '3–64 chars: a–z, 0–9, hyphen or underscore. Your {\u0027@\u0027}address.')">
+                <Field :label="t('c_gap_civic_social.person_profile.handle_label', 'Handle')" :error="profileForm.errors.handle" :hint="t('c_gap_civic_social.person_profile.handle_hint', '3 to 64 chars: a to z, 0 to 9, hyphen or underscore. Your {\u0027@\u0027}address.')">
                     <template #control="{ id, invalid, describedBy }">
                         <input :id="id" v-model="profileForm.handle" class="field-input" type="text" maxlength="64"
                             :placeholder="t('c_gap_civic_social.person_profile.handle_placeholder', 'e.g. jordan-r')"
@@ -358,9 +358,9 @@ function submitWithdrawEndorsement() {
                 <Field :label="t('c_gap_civic_social.person_profile.visibility_label', 'Visibility')" :error="profileForm.errors.visibility" :hint="t('c_civic_frame.rb_pp_visibility_hint')">
                     <template #control="{ id, invalid, describedBy }">
                         <select :id="id" v-model="profileForm.visibility" class="select" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy">
-                            <option value="public">{{ t('c_gap_civic_social.person_profile.visibility_public', 'Public — anyone can see your bio, handle and counts') }}</option>
+                            <option value="public">{{ t('c_gap_civic_social.person_profile.visibility_public', 'Public: anyone can see your bio, handle and counts') }}</option>
                             <option value="jurisdiction">{{ t('c_gap_civic_social.person_profile.visibility_jurisdiction', 'Your jurisdiction only') }}</option>
-                            <option value="private">{{ t('c_gap_civic_social.person_profile.visibility_private', 'Private — hidden from the public view') }}</option>
+                            <option value="private">{{ t('c_gap_civic_social.person_profile.visibility_private', 'Private: hidden from the public view') }}</option>
                         </select>
                     </template>
                 </Field>
@@ -394,7 +394,7 @@ function submitWithdrawEndorsement() {
         <section v-show="activeTab === 'overview'" id="ppanel-overview" role="tabpanel" aria-labelledby="ptab-overview" class="pp-panel">
             <FrameCard :title="t('c_gap_civic_social.person_profile.at_a_glance', 'At a glance')">
                 <p class="civ-note">
-                    <template v-if="isSelf">{{ t('c_gap_civic_social.person_profile.overview_self', 'This is your public profile. Everything on it is what any resident — or any visitor — can already see.') }}</template>
+                    <template v-if="isSelf">{{ t('c_gap_civic_social.person_profile.overview_self', 'This is your public profile. Everything on it is what any resident, or any visitor, can already see.') }}</template>
                     <template v-else>{{ t('c_gap_civic_social.person_profile.overview_other', { display: person.display }) }}</template>
                 </p>
                 <ul class="frame-list">
@@ -443,7 +443,7 @@ function submitWithdrawEndorsement() {
                     <CivicChip v-for="a in record.associations" :key="a.id" tone="ok" icon="map-pin">{{ a.name }}</CivicChip>
                 </p>
                 <p v-else-if="isSelf" class="civ-note">{{ t('c_gap_civic_social.person_profile.no_residency_yet', 'No confirmed residency yet.') }}</p>
-                <p v-else class="civ-note">{{ t('c_gap_civic_social.person_profile.residency_not_shown', 'Not shown — a person\'s named home chain appears when they choose a public profile. Where they act publicly (a candidacy, an office), that place is on those tabs.') }}</p>
+                <p v-else class="civ-note">{{ t('c_gap_civic_social.person_profile.residency_not_shown', 'Not shown. A person\'s named home chain appears when they choose a public profile. Where they act publicly (a candidacy, an office), that place is on those tabs.') }}</p>
             </FrameCard>
 
             <FrameCard :title="t('c_gap_civic_social.person_profile.civic_actions', 'Civic actions')">
@@ -478,7 +478,7 @@ function submitWithdrawEndorsement() {
                     cursor-key="profile_publications_cursor" :label="t('c_gap_civic_social.person_profile.published_record_pages', 'Published record pages')" />
             </FrameCard>
 
-            <FrameCard :title="t('c_gap_civic_social.person_profile.endorsements_given_heading', 'Endorsements given — public by their choice')">
+            <FrameCard :title="t('c_gap_civic_social.person_profile.endorsements_given_heading', 'Endorsements given: public by their choice')">
                 <ul v-if="givenEndorsements.length" class="frame-list">
                     <li v-for="en in givenEndorsements" :key="en.candidacy_id">
                         <Link :href="`/people?who=${en.user_id}&tab=candidacy&candidacy=${en.candidacy_id}`" class="frame-row">
@@ -524,7 +524,7 @@ function submitWithdrawEndorsement() {
                     </p>
                     <p v-if="cand.incumbent || cand.withdrawn" class="civ-actions">
                         <CivicChip v-if="cand.incumbent" tone="muted" icon="landmark">{{ t('c_gap_civic_social.person_profile.incumbent', 'incumbent') }}</CivicChip>
-                        <CivicChip v-if="cand.withdrawn" tone="bad">{{ t('c_gap_civic_social.person_profile.withdrawn_recorded', 'withdrawn — recorded on the public record') }}</CivicChip>
+                        <CivicChip v-if="cand.withdrawn" tone="bad">{{ t('c_gap_civic_social.person_profile.withdrawn_recorded', 'withdrawn, recorded on the public record') }}</CivicChip>
                     </p>
                     <p v-if="cand.statement" class="pp-pre">{{ cand.statement }}</p>
                     <EmptyState v-else icon="file-text" :title="t('c_gap_civic_social.person_profile.no_statement_yet', 'No platform statement published yet.')" />
@@ -542,7 +542,7 @@ function submitWithdrawEndorsement() {
                     <template v-if="standing">
                         <dl class="civ-stats">
                             <div><dt>{{ t('c_gap_civic_social.person_profile.full_race_rank', 'full-race rank') }}</dt><dd>{{ t('c_gap_civic_social.person_profile.rank_of', { rank: standing.rank, of: standing.of }) }}</dd></div>
-                            <div><dt>{{ t('c_gap_civic_social.person_profile.approvals_label', 'approvals — aggregate · updated daily') }}</dt><dd>{{ localeFmt.number(standing.approvals) }}</dd></div>
+                            <div><dt>{{ t('c_gap_civic_social.person_profile.approvals_label', 'approvals: aggregate · updated daily') }}</dt><dd>{{ localeFmt.number(standing.approvals) }}</dd></div>
                             <div><dt>{{ t('c_civic_frame.rb_pp_finalist_places') }}</dt><dd>{{ race?.finalist_count ?? '—' }}</dd></div>
                         </dl>
                         <div class="frame-card-foot">
@@ -569,7 +569,7 @@ function submitWithdrawEndorsement() {
                         </p>
                     </template>
                     <template v-else>
-                        <EmptyState icon="bar-chart" :title="!race ? t('c_civic_frame.rb_pp_awaiting_validation') : t('c_gap_civic_social.person_profile.no_standings', 'No standings aggregate exists for this race yet — see the count on the open ballot once the daily rollup runs.')">
+                        <EmptyState icon="bar-chart" :title="!race ? t('c_civic_frame.rb_pp_awaiting_validation') : t('c_gap_civic_social.person_profile.no_standings', 'No standings aggregate exists for this race yet. See the count on the open ballot once the daily rollup runs.')">
                             <Link v-if="race" :href="`/elections/${race.election_id}/open-ballot?race=${race.id}`" class="btn btn--secondary btn--sm">{{ t('c_gap_civic_social.person_profile.see_race_standings', 'See the race standings') }}</Link>
                         </EmptyState>
                     </template>
@@ -582,7 +582,7 @@ function submitWithdrawEndorsement() {
                         <!-- EO-5 — your own endorsement (F-IND-025/026). Never shown to the candidate. -->
                         <section v-if="!isOwner" class="endorse-control pp-endorse">
                             <h3 class="pp-h3">{{ t('c_gap_civic_social.person_profile.your_endorsement', 'Your endorsement') }}</h3>
-                            <p class="civ-note">{{ t('c_gap_civic_social.person_profile.endorsement_explainer', 'An endorsement is your own public act — separate from the secret approval vote, which is anonymous, and from an organisation\'s endorsement, which its agent grants.') }}</p>
+                            <p class="civ-note">{{ t('c_gap_civic_social.person_profile.endorsement_explainer', 'An endorsement is your own public act, separate from the secret approval vote, which is anonymous, and from an organisation\'s endorsement, which its agent grants.') }}</p>
 
                             <div v-if="!signedIn" class="civ-actions" role="note">
                                 <Link href="/login" class="btn btn--secondary btn--sm">{{ t('c_civic_frame.rb_lesson_sign_in') }}</Link>
@@ -591,7 +591,7 @@ function submitWithdrawEndorsement() {
 
                             <template v-else-if="endorsesNow">
                                 <p class="civ-actions" role="status">
-                                    <CivicChip tone="ok" :icon="viewerEndorsement.is_public ? 'globe' : 'lock'">{{ viewerEndorsement.is_public ? t('c_gap_civic_social.person_profile.you_endorse_public', 'You endorse this candidate — public on the record.') : t('c_gap_civic_social.person_profile.you_endorse_private', 'You endorse this candidate — private (only you can see it).') }}</CivicChip>
+                                    <CivicChip tone="ok" :icon="viewerEndorsement.is_public ? 'globe' : 'lock'">{{ viewerEndorsement.is_public ? t('c_gap_civic_social.person_profile.you_endorse_public', 'You endorse this candidate, public on the record.') : t('c_gap_civic_social.person_profile.you_endorse_private', 'You endorse this candidate, private (only you can see it).') }}</CivicChip>
                                 </p>
                                 <button v-if="canWithdrawEndorsement" type="button" class="btn btn--secondary btn--sm" :disabled="endorseBusy" @click="submitWithdrawEndorsement">
                                     {{ endorseBusy ? t('c_gap_civic_social.person_profile.withdrawing', 'Withdrawing…') : t('c_gap_civic_social.person_profile.withdraw_my_endorsement', 'Withdraw my endorsement') }}
@@ -620,7 +620,7 @@ function submitWithdrawEndorsement() {
 
                     <FrameCard :title="t('c_gap_civic_social.person_profile.record_rides_title', 'The record rides along')">
                         <p>
-                            {{ t('c_gap_civic_social.person_profile.record_rides_lead', 'Every candidacy carries the person\'s full public record with it — auto-attached, never editable by the candidate. It is the') }}
+                            {{ t('c_gap_civic_social.person_profile.record_rides_lead', 'Every candidacy carries the person\'s full public record with it, auto-attached, never editable by the candidate. It is the') }}
                             <a href="#ppanel-record" class="prose-link" @click.prevent="selectTab('record', true)">{{ t('c_gap_civic_social.person_profile.record_tab_word', 'Record tab') }}</a>
                             {{ t('c_gap_civic_social.person_profile.record_rides_tail', 'of this same profile.') }}
                         </p>
@@ -647,7 +647,7 @@ function submitWithdrawEndorsement() {
                                 <Field :label="t('c_civic_frame.rb_pp_ask_org')" :hint="t('c_civic_frame.rb_pp_ask_org_hint')" :error="requestForm.errors.organization_id || errors.constitution">
                                     <template #control="{ id, invalid, describedBy }">
                                         <select :id="id" v-model="requestForm.organization_id" class="field-input" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy">
-                                            <option value="" disabled>{{ t('c_gap_civic_social.person_profile.select_org', '— select an organization —') }}</option>
+                                            <option value="" disabled>{{ t('c_gap_civic_social.person_profile.select_org', 'Select an organization') }}</option>
                                             <option v-for="org in candidacyPanel.organizations" :key="org.id" :value="org.id">{{ org.name }}</option>
                                         </select>
                                     </template>
@@ -664,7 +664,7 @@ function submitWithdrawEndorsement() {
                 </div>
 
                 <!-- ──────────────────────────── manage (self only, F-CAN-001/003) -->
-                <FrameCard v-if="isOwner" :title="t('c_gap_civic_social.person_profile.manage_candidacy_title', 'Manage this candidacy — visible only to you')">
+                <FrameCard v-if="isOwner" :title="t('c_gap_civic_social.person_profile.manage_candidacy_title', 'Manage this candidacy: visible only to you')">
                     <form novalidate class="civ-form" @submit.prevent="submitStatement">
                         <Field :label="t('c_gap_civic_social.person_profile.platform_statement', 'Platform statement')" :hint="t('c_gap_civic_social.person_profile.platform_statement_hint', 'Public and self-managed; every save appends to your public record.')" :error="statementForm.errors.platform_statement">
                             <template #control="{ id, invalid, describedBy }">
@@ -681,7 +681,7 @@ function submitWithdrawEndorsement() {
                     <h3 class="pp-h3 pp-sep">{{ t('c_gap_civic_social.person_profile.withdraw_candidacy', 'Withdraw candidacy') }}</h3>
                     <p class="civ-note">{{ t('c_gap_civic_social.person_profile.withdrawal_window', 'Withdrawal is allowed until the ballot lock at the finalist cutoff. It is recorded permanently on the public record.') }}</p>
                     <p v-if="cand.withdrawn" class="civ-actions">
-                        <CivicChip tone="bad">{{ t('c_gap_civic_social.person_profile.withdrawn_badge', 'Withdrawn — recorded on the public record') }}</CivicChip>
+                        <CivicChip tone="bad">{{ t('c_gap_civic_social.person_profile.withdrawn_badge', 'Withdrawn, recorded on the public record') }}</CivicChip>
                     </p>
                     <div v-else-if="!candidacyPanel.can.withdraw" class="civ-actions">
                         <button type="button" class="btn btn--danger" disabled>{{ t('c_gap_civic_social.person_profile.withdraw_candidacy', 'Withdraw candidacy') }}</button>

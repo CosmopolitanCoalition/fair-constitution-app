@@ -193,7 +193,7 @@ const shiftedRows = computed(() =>
                     <span v-if="meshRefusal">{{ meshRefusal }}</span>
                 </p>
                 <p v-else class="clockctl-mesh-head clockctl-dim">
-                    {{ t('c_shell_components.dev_clock_controls.solo', 'Solo — no demo peers to coordinate with.') }}
+                    {{ t('c_shell_components.dev_clock_controls.solo', 'Solo: no demo peers to coordinate with.') }}
                 </p>
                 <div class="clockctl-mesh-controls">
                     <button
@@ -281,10 +281,10 @@ const shiftedRows = computed(() =>
                     {{ t('c_shell_components.dev_clock_controls.apply_btn', { days: planDays }) }}
                 </button>
                 <p v-if="meshRefusal" class="clockctl-dim clockctl-note">
-                    {{ t('c_shell_components.dev_clock_controls.advance_coordinator', 'Advance on the coordinator — it replays here on sync.') }}
+                    {{ t('c_shell_components.dev_clock_controls.advance_coordinator', 'Advance on the coordinator. It replays here on sync.') }}
                 </p>
                 <p v-else-if="!applyArmed" class="clockctl-dim clockctl-note">
-                    {{ t('c_shell_components.dev_clock_controls.preview_again', 'The day count changed — preview again before applying.') }}
+                    {{ t('c_shell_components.dev_clock_controls.preview_again', 'The day count changed. Preview again before applying.') }}
                 </p>
             </div>
 
@@ -294,7 +294,7 @@ const shiftedRows = computed(() =>
                     {{ t('c_shell_components.dev_clock_controls.advanced_in', { days: result.days }) }} <strong>{{ result.fired }}</strong> {{ t('c_shell_components.dev_clock_controls.timers_fired', 'timer(s) fired') }}<span v-if="result.failed">{{ t('c_shell_components.dev_clock_controls.refused_by', { count: result.failed }) }}</span>.
                 </p>
                 <ul v-if="shiftedRows.length" class="clockctl-shifted">
-                    <li v-for="[key, n] in shiftedRows" :key="key"><code>{{ key }}</code> — {{ t('c_shell_components.dev_clock_controls.rows_moved', { count: n }) }}</li>
+                    <li v-for="[key, n] in shiftedRows" :key="key"><code>{{ key }}</code>: {{ t('c_shell_components.dev_clock_controls.rows_moved', { count: n }) }}</li>
                 </ul>
             </div>
 

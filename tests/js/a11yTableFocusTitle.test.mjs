@@ -10,6 +10,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 function makeElement() {
     return function element(tag, text = '') {
@@ -50,7 +51,7 @@ test('W-0338 DataTable wrapper is focusable and named only when it overflows', a
     const element = makeElement();
     const { mod, context: ctx } = await compile('resources/js/Components/Ui/DataTable.vue', 'dt');
     await mod.link(name => {
-        const values = name === 'vue' ? Vue : { default: { setup: (_, { slots }) => () => Vue.h('section', slots.default?.()) } };
+        const values = name === 'vue' ? Vue : stubFor(name) ?? { default: { setup: (_, { slots }) => () => Vue.h('section', slots.default?.()) } };
         return new vm.SyntheticModule(Object.keys(values), function () { for (const [k, v] of Object.entries(values)) this.setExport(k, v); }, { context: ctx });
     });
     await mod.evaluate();
@@ -90,7 +91,8 @@ test('W-0338 CoverageOps table wrappers are named focusable regions', async () =
     for (const w of wrappers) {
         assert.match(w, /tabindex="0"/, w + ' is focusable');
         assert.match(w, /role="region"/, w + ' is a region');
-        assert.match(w, /aria-label="[^"]+\(scrollable\)"/, w + ' is named');
+        // The name now comes from the catalogue (:aria-label="t('…', '… (scrollable)')").
+        assert.match(w, /aria-label="[^"]*\(scrollable\)/, w + ' is named');
     }
     const { descriptor } = parse(source);
     compileScript(descriptor, { id: 'cov', inlineTemplate: true });
@@ -104,7 +106,10 @@ test('W-0338 Bootstrap renders a non-empty document title', async (t) => {
         const values = name === 'vue' ? Vue
             : name === '@inertiajs/vue3' ? { Head: plain, router: { visit() {} } }
             : name === '@/lib/csrf' ? { csrfFetch() {} }
-            : { default: plain };
+            // Bootstrap now sits in the setup StepFrame, which sets the document title from its
+            // title prop through Inertia's Head (pinned below); the stand-in renders that title.
+            : name.endsWith('/StepFrame.vue') ? { default: { props: ['title'], setup: (p, { slots }) => () => Vue.h('slotwrap', [Vue.h('title', p.title), slots.default?.()]) } }
+            : stubFor(name) ?? { default: plain };
         return new vm.SyntheticModule(Object.keys(values), function () { for (const [k, v] of Object.entries(values)) this.setExport(k, v); }, { context: ctx });
     });
     await mod.evaluate();
@@ -118,5 +123,7 @@ test('W-0338 Bootstrap renders a non-empty document title', async (t) => {
     assert.ok(title, '<title> rendered');
     const text = (title.text || title.children.map(c => c.text).join('')).trim();
     assert.ok(text.length > 0, 'title is non-empty');
-    assert.equal(text, 'Set up this node');
+    assert.equal(text, 'Set up this box');
+    const frame = await readFile(new URL('../../resources/js/Components/Setup/StepFrame.vue', import.meta.url), 'utf8');
+    assert.match(frame, /<Head :title="title" \/>/, 'StepFrame sets the document title from its title prop');
 });

@@ -68,7 +68,7 @@ const props = defineProps({
 const GLOSS = computed(() =>
     t(
         'c_institution_components.constituent_consent_panel.gloss',
-        'Both meters must clear their threshold — the legislature’s own supermajority and a supermajority of the constituent jurisdictions, each counted independently.',
+        'Both meters must clear their threshold: the legislature’s own supermajority and a supermajority of the constituent jurisdictions, each counted independently.',
     ),
 );
 const RESULT_LABELS = () => ({
@@ -134,7 +134,7 @@ const combined = computed(() => {
         return {
             tone: 'warning',
             icon: 'x',
-            title: t('c_institution_components.constituent_consent_panel.act_fails', 'The act fails — {which} did not clear the threshold', { named: { which: failing.join(t('c_institution_components.constituent_consent_panel.and_join', ' and ')) } }),
+            title: t('c_institution_components.constituent_consent_panel.act_fails', 'The act fails: {which} did not clear the threshold', { named: { which: failing.join(t('c_institution_components.constituent_consent_panel.and_join', ' and ')) } }),
         };
     }
     if (procPassed && (legPassed || leg === null)) {
@@ -144,13 +144,13 @@ const combined = computed(() => {
             title:
                 leg === null
                     ? t('c_institution_components.constituent_consent_panel.constituent_reached', 'Constituent supermajority reached')
-                    : t('c_institution_components.constituent_consent_panel.both_cleared', 'Both supermajorities cleared — the act is adopted'),
+                    : t('c_institution_components.constituent_consent_panel.both_cleared', 'Both supermajorities cleared. The act is adopted'),
         };
     }
     return {
         tone: 'info',
         icon: 'clock',
-        title: t('c_institution_components.constituent_consent_panel.open_both', 'Open — both supermajorities must clear, each counted independently'),
+        title: t('c_institution_components.constituent_consent_panel.open_both', 'Open: both supermajorities must clear, each counted independently'),
     };
 });
 </script>
@@ -205,7 +205,7 @@ const combined = computed(() => {
                     ...(hasVoteLinks ? [{ key: 'record', label: t('c_institution_components.constituent_consent_panel.col_record', 'Chamber vote') }] : []),
                 ]"
                 :rows="consents"
-                :caption="t('c_institution_components.constituent_consent_panel.table_caption', 'Constituent consents — each constituent legislature votes as a body')"
+                :caption="t('c_institution_components.constituent_consent_panel.table_caption', 'Constituent consents: each constituent legislature votes as a body')"
             >
                 <template #cell-jurisdiction="{ row }">
                     <span class="cluster" style="gap: var(--space-2)">
@@ -225,7 +225,7 @@ const combined = computed(() => {
                 </template>
             </DataTable>
             <p v-if="hasVoteLinks" class="citation" style="margin-block-start: var(--space-1)">
-                {{ t('c_institution_components.constituent_consent_panel.body_vote_note', 'each constituent legislature votes as a body — its own chamber-vote record linked above') }}
+                {{ t('c_institution_components.constituent_consent_panel.body_vote_note', 'each constituent legislature votes as a body: its own chamber-vote record linked above') }}
             </p>
         </div>
 

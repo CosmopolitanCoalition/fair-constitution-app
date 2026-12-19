@@ -155,7 +155,7 @@ const intro = computed(() => t('c_institutions.co_determination.intro_before', {
 
         <!-- ===================== a change in the board → a new chair ===== -->
         <FrameCard :title="t('c_institutions.co_determination.chair_title', 'Choosing a chair after board changes')">
-            <p class="og-text">{{ t('c_institutions.co_determination.chair_body', 'Any composition change — a seat added by the scale, a vacancy, a transfer — triggers a fresh joint chair election by the entire board. The board is valid only while its composition matches the scale; until the worker-track election and the joint chair election complete, the board cannot act.') }}</p>
+            <p class="og-text">{{ t('c_institutions.co_determination.chair_body', 'Any composition change (a seat added by the scale, a vacancy, a transfer) triggers a fresh joint chair election by the entire board. The board is valid only while its composition matches the scale; until the worker-track election and the joint chair election complete, the board cannot act.') }}</p>
             <div class="frame-card-foot">
                 <Link v-if="organization" :href="`/organizations/${organization.id}/board-elections`" class="btn btn--ghost btn--sm">{{ t('c_institutions.co_determination.chair_workspace', 'Board & elections workspace') }}</Link>
                 <Link v-else-if="focus?.entity.href" :href="focus.entity.href" class="btn btn--ghost btn--sm">{{ t('c_orgspace_gov.open_entity', { name: focus.entity.name }) }}</Link>

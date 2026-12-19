@@ -3,7 +3,7 @@
   "law_diff.label": "Law text changes",
   "law_diff.removed": "removed: ",
   "planned_banner.default_body": "This part of the world is designed ahead of the build. Nothing here is live yet, and no real money is anywhere.",
-  "planned_banner.title": "Planned — a preview.",
+  "planned_banner.title": "Planned: a preview.",
   "selection_identity.aria_org": "Organization record for {name}, reference {id}",
   "selection_identity.aria_profile": "Public profile for {name}, reference {id}",
   "selection_identity.org_reference": "Organization reference:",

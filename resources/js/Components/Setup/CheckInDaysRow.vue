@@ -58,6 +58,6 @@ const shown = computed(() => view.value !== null && (props.always || view.value.
 <style scoped>
 .checkin-row { display: grid; gap: .35rem; }
 .checkin-title { font-weight: 600; }
-.checkin-bar { block-size: .5rem; border-radius: .25rem; background: rgb(127 127 127 / .25); overflow: hidden; }
-.checkin-bar i { display: block; block-size: 100%; background: rgb(16 185 129); }
+.checkin-bar { block-size: .5rem; border-radius: .25rem; background: var(--gov-border); overflow: hidden; }
+.checkin-bar i { display: block; block-size: 100%; background: var(--status-success); }
 </style>

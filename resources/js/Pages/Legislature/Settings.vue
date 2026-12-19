@@ -240,7 +240,7 @@ function fmt(iso) {
         <!-- ======================================= changes history ====== -->
         <FrameCard :title="t('c_civic_leg.st_history_title')">
             <EmptyState v-if="!changes.length" icon="clock" :title="t('c_civic_leg.st_history_empty')" :body="t('c_civic_leg.st_history_empty_body')" />
-            <ul v-else class="frame-list" :aria-label="t('c_legislature_workspace.settings_page.history_caption', 'Setting changes — enacting acts')">
+            <ul v-else class="frame-list" :aria-label="t('c_legislature_workspace.settings_page.history_caption', 'Setting changes: enacting acts')">
                 <li v-for="row in changes" :key="row.id" class="frame-row st-row">
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ name(row.setting_key) }}</span>

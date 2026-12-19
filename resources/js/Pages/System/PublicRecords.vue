@@ -193,9 +193,9 @@ function dateOf(iso) {
             <Link href="/system/audit-chain" class="btn btn--ghost">{{ t('c_system.public_records.audit_chain_link', 'The audit chain') }}</Link>
         </template>
         <template #about>
-            <p>{{ t('c_system.public_records.intro', 'Every statement, bill, vote, and explanation made in your jurisdictions — published the moment it is recorded, readable by anyone, and never edited in place. This is the surface the constitution calls "public and readily available records".') }}</p>
-            <p>{{ t('c_system.public_records.this_page', 'This page') }} {{ t('c_system.public_records.vs_body_a', 'is the curated register citizens read — statements, votes with explanations, acts, certifications; corrections append superseding entries.') }}
-                {{ t('c_system.public_records.audit_chain_link', 'The audit chain') }} {{ t('c_system.public_records.vs_body_b', 'is the raw hash-linked log auditors verify — every state transition including rejections, payload hashes, and chain verification; nothing ever supersedes there.') }}</p>
+            <p>{{ t('c_system.public_records.intro', 'Every statement, bill, vote, and explanation made in your jurisdictions, published the moment it is recorded, readable by anyone, and never edited in place. This is the surface the constitution calls "public and readily available records".') }}</p>
+            <p>{{ t('c_system.public_records.this_page', 'This page') }} {{ t('c_system.public_records.vs_body_a', 'is the curated register citizens read: statements, votes with explanations, acts, certifications; corrections append superseding entries.') }}
+                {{ t('c_system.public_records.audit_chain_link', 'The audit chain') }} {{ t('c_system.public_records.vs_body_b', 'is the raw hash-linked log auditors verify: every state transition including rejections, payload hashes, and chain verification; nothing ever supersedes there.') }}</p>
             <p>{{ t('c_civic_frame.rc_pr_never_suspended') }} <span class="citation" data-no-i18n>Art. II §2</span></p>
         </template>
 
@@ -296,7 +296,7 @@ function dateOf(iso) {
                                 <template v-else-if="record.subject"> · {{ record.subject.label }}</template>
                             </span>
                             <span v-if="record.supersedes" class="frame-row-s">
-                                {{ t('c_system.public_records.supersedes', 'supersedes') }} <span data-no-i18n>#{{ localeFmt.number(record.supersedes.seq) }}</span> {{ t('c_system.public_records.supersedes_note', '— corrections append, never edit; both entries stay visible.') }}
+                                {{ t('c_system.public_records.supersedes', 'supersedes') }} <span data-no-i18n>#{{ localeFmt.number(record.supersedes.seq) }}</span>{{ t('c_system.public_records.supersedes_note', '. Corrections append, never edit; both entries stay visible.') }}
                             </span>
                         </span>
                         <span class="frame-row-end civ-actions">
@@ -344,7 +344,7 @@ function dateOf(iso) {
             </Field>
             <Field
                 :label="t('c_system.public_records.field_attach', 'Attach to')"
-                :hint="t('c_system.public_records.field_attach_hint', 'Statements attach to the bill, session, or vote they explain — readers see them in context.')"
+                :hint="t('c_system.public_records.field_attach_hint', 'Statements attach to the bill, session, or vote they explain. Readers see them in context.')"
                 :error="statement.errors.subject_type"
             >
                 <template #control="{ id }">
@@ -368,7 +368,7 @@ function dateOf(iso) {
                         v-model="statement.body"
                         class="field-input"
                         rows="4"
-                        :placeholder="t('c_system.public_records.statement_placeholder', 'Your statement, explanation, or position — published verbatim and permanently.')"
+                        :placeholder="t('c_system.public_records.statement_placeholder', 'Your statement, explanation, or position, published verbatim and permanently.')"
                         :aria-invalid="invalid ? 'true' : undefined"
                         :aria-describedby="describedBy"
                     ></textarea>

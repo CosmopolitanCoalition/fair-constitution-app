@@ -135,7 +135,7 @@ class ResourceOffers
             return 'This node is not ready for offers yet.';
         }
         if (! $this->isOwner($by)) {
-            return self::NOT_OWNER;
+            return __(self::NOT_OWNER);
         }
         if (! isset(self::RESOURCES[$resource])) {
             return 'Choose what you want to offer.';
@@ -173,7 +173,7 @@ class ResourceOffers
             return 'This offer was not found.';
         }
         if (! $this->isOwner($by)) {
-            return self::NOT_OWNER;
+            return __(self::NOT_OWNER);
         }
         $wasOn = (bool) $row->is_on;
         $old = (int) $row->amount;
@@ -209,7 +209,7 @@ class ResourceOffers
             return 'This node is not ready for offers yet.';
         }
         if (! $this->isOwner($by)) {
-            return self::NOT_OWNER;
+            return __(self::NOT_OWNER);
         }
         if (! isset(self::RESOURCES[$resource]) || $amount < 0) {
             return 'Choose what to share out, and how much.';
@@ -295,7 +295,7 @@ class ResourceOffers
             return 'This request was not found.';
         }
         if (! $this->isOwner($by)) {
-            return self::NOT_OWNER;
+            return __(self::NOT_OWNER);
         }
         if ($use->status !== 'asked') {
             return 'This request is already answered.';
@@ -623,7 +623,7 @@ class ResourceOffers
         $base = self::RESOURCES[$resource]['base'];
         $spare = $this->spare()[$base];
         if ($spare === null) {
-            return 'This node has not been measured yet. Run the measurement first, then switch the offer on.';
+            return __('This node has not been measured yet. Run the measurement first, then switch the offer on.');
         }
         $others = $this->offered($base, $exceptOfferId);
         if ($others + $amount > $spare) {

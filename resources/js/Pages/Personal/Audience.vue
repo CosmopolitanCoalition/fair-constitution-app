@@ -18,6 +18,8 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
     fields: { type: Array, default: () => [] },
@@ -51,7 +53,7 @@ async function showBusy(person) {
 }
 function when(span) {
     const opts = { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' };
-    return `${new Date(span.starts_at).toLocaleString(undefined, opts)} - ${new Date(span.ends_at).toLocaleString(undefined, opts)}`;
+    return `${lf.dateTime(span.starts_at, opts)} - ${lf.dateTime(span.ends_at, opts)}`;
 }
 /* The pages where each own item carries its own "Who can see this" line. */
 const ITEM_PAGES = [

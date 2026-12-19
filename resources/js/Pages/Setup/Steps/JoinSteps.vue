@@ -16,12 +16,20 @@
  * rehearsal shows this same page with sample props and saves nothing. A save that keeps the
  * person on the step answers with the address of this step, so the page opens again with fresh
  * props: each half of a chained page resumes where it stopped.
+ *
+ * Lane polish-2: the page in the first-start pattern (Setup/StepFrame, Setup/ChoiceCards): the
+ * frame gives the head, Back and the checklist link; skip or 'finish later' sits in the nav row.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import QrCode from '@/Components/Sharing/QrCode.vue'
+import StepFrame from '@/Components/Setup/StepFrame.vue'
+import ChoiceCards from '@/Components/Setup/ChoiceCards.vue'
+import Btn from '@/Components/Ui/Btn.vue'
+import Field from '@/Components/Ui/Field.vue'
+import Icon from '@/Components/Ui/Icon.vue'
 import { useSetupSubmit } from '@/composables/useSetupSubmit'
 
 const { t } = useI18n()
@@ -121,11 +129,14 @@ const orgCard = ref(props.request_away ? 'away' : null)
 const orgName = ref('')
 const orgType = ref(props.card?.types?.[0] || 'informal')
 const tiles = ref([])
-function toggleTile(tile) {
-    if (tile === 'none') { tiles.value = tiles.value.includes('none') ? [] : ['none']; return }
-    const rest = tiles.value.filter(x => x !== 'none')
-    tiles.value = rest.includes(tile) ? rest.filter(x => x !== tile) : [...rest, tile]
-}
+// 'None' stands alone: choosing it clears the others, and choosing another clears it.
+const tileModel = computed({
+    get: () => tiles.value,
+    set: (next) => {
+        const added = next.find(x => !tiles.value.includes(x))
+        tiles.value = added === 'none' ? ['none'] : next.filter(x => x !== 'none')
+    },
+})
 const orgCode = ref('')
 const startOrg = () => send({ action: 'start', name: orgName.value, type: orgType.value, tiles: tiles.value })
 const joinOrgHere = () => send({ action: 'here', code: orgCode.value })
@@ -170,271 +181,234 @@ const saveName = () => send({ name: treeName.value })
 const sourceKey = s => ({ bootstrap: 'c_setupjoin.source_front_door', directory: 'c_setupjoin.source_directory', lan: 'c_setupjoin.source_lan' }[s] || 'c_setupjoin.source_directory')
 const statusKey = s => ({ pending: 'c_setupjoin.status_waiting', approved: 'c_setupjoin.status_approved', refused: 'c_setupjoin.status_refused', withdrawn: 'c_setupjoin.status_withdrawn' }[s] || 'c_setupjoin.status_waiting')
 
-const btn = 'min-h-14 px-6 text-lg rounded-md disabled:bg-gray-700 disabled:text-gray-500'
-const primary = `${btn} bg-emerald-600 hover:bg-emerald-500 text-white`
-const plain = `${btn} border border-gov-border-strong text-gov-fg-strong`
-const input = 'w-full bg-gov-surface-2 border border-gov-border rounded px-4 py-3 text-lg text-gov-fg'
-const box = 'bg-gov-surface border border-gov-border rounded-xl p-5'
+const treeFormId = 'join-tree-form'
+const ORG_ICON = { start: 'plus', here: 'building', away: 'link' }
+const SHARE_ICON = { members: 'users', calendar: 'calendar', messages: 'message-circle', datastore: 'database', storage: 'hard-drive', compute: 'cpu' }
 </script>
 
 <template>
-    <main class="max-w-3xl mx-auto px-4 py-8 space-y-6">
-        <header>
-            <h1 class="text-2xl font-semibold text-gov-fg mb-2">{{ t(`c_setupjoin.${part}_title`) }}</h1>
-            <p class="text-gov-fg-muted">{{ t(`c_setupjoin.${part}_intro`) }}</p>
-        </header>
-
-        <p v-if="error" role="alert" class="text-status-danger">{{ error }}</p>
+    <StepFrame :title="t(`c_setupjoin.${part}_title`)" :setup="setup" :error="error || ''">
+        <template #lede>{{ t(`c_setupjoin.${part}_intro`) }}</template>
 
         <!-- S2.3 Join a household on this box -->
-        <section v-if="part === 'household_here'" class="space-y-4">
-            <div v-for="h in joined" :key="h.household_id" :class="box">
-                <p class="text-status-success">{{ t('c_setupjoin.household_joined', { name: h.name }) }}</p>
-            </div>
-            <div v-for="inv in invitations" :key="inv.household_id" :class="box">
-                <p class="text-gov-fg text-lg">{{ inv.by ? t('c_setupjoin.household_invited_by', { name: inv.name, by: inv.by }) : t('c_setupjoin.household_invited', { name: inv.name }) }}</p>
-                <div class="mt-3 flex flex-wrap gap-3">
-                    <button type="button" :class="primary" :disabled="busy" @click="answerInvite(inv.household_id, true)">{{ t('c_setupjoin.accept') }}</button>
-                    <button type="button" :class="plain" :disabled="busy" @click="answerInvite(inv.household_id, false)">{{ t('c_setupjoin.refuse') }}</button>
+        <template v-if="part === 'household_here'">
+            <div v-for="h in joined" :key="h.household_id" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ t('c_setupjoin.household_joined', { name: h.name }) }}</p></div>
+            <div v-for="inv in invitations" :key="inv.household_id" class="js-block">
+                <p class="st-lede">{{ inv.by ? t('c_setupjoin.household_invited_by', { name: inv.name, by: inv.by }) : t('c_setupjoin.household_invited', { name: inv.name }) }}</p>
+                <div class="wz-actions">
+                    <Btn variant="primary" :disabled="busy" @click="answerInvite(inv.household_id, true)">{{ t('c_setupjoin.accept') }}</Btn>
+                    <Btn variant="ghost" :disabled="busy" @click="answerInvite(inv.household_id, false)">{{ t('c_setupjoin.refuse') }}</Btn>
                 </div>
             </div>
-            <p v-if="!invitations.length" class="text-gov-fg-muted">{{ t('c_setupjoin.household_none_waiting') }}</p>
-            <form :class="box" @submit.prevent="askHere">
-                <label class="block">
-                    <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.head_email') }}</span>
-                    <input v-model="headEmail" type="email" maxlength="190" autocomplete="off" :class="input" />
-                    <span class="block text-sm text-gov-fg-subtle mt-1">{{ t('c_setupjoin.head_email_note') }}</span>
-                </label>
-                <button type="submit" class="mt-3" :class="primary" :disabled="busy || !headEmail.trim()">{{ t('c_setupjoin.ask_to_join') }}</button>
+            <p v-if="!invitations.length">{{ t('c_setupjoin.household_none_waiting') }}</p>
+            <form class="wz-form js-block" @submit.prevent="askHere">
+                <Field :label="t('c_setupjoin.head_email')" :hint="t('c_setupjoin.head_email_note')">
+                    <template #control="{ id, describedBy }"><input :id="id" v-model="headEmail" type="email" maxlength="190" autocomplete="off" class="field-input" :aria-describedby="describedBy" /></template>
+                </Field>
+                <div><Btn type="submit" variant="primary" :disabled="busy || !headEmail.trim()">{{ t('c_setupjoin.ask_to_join') }}</Btn></div>
             </form>
-            <p v-if="request" role="status" class="text-status-info">{{ t(statusKey(request.status)) }} {{ request.target }}</p>
-        </section>
+            <p v-if="request" role="status" class="wz-msg"><Icon name="clock" size="sm" />{{ t(statusKey(request.status)) }} {{ request.target }}</p>
+        </template>
 
         <!-- The connect half of a chained page: link the box, compare the digits. -->
-        <section v-if="chained && ['connect', 'confirm'].includes(stage)" class="space-y-4" data-half="connect">
-            <h2 class="text-xl text-gov-fg">{{ t('c_setupjoin.half_1') }}</h2>
+        <section v-if="chained && ['connect', 'confirm'].includes(stage)" class="js-block" data-half="connect">
+            <h2>{{ t('c_setupjoin.half_1') }}</h2>
             <template v-if="chain && !chain.links_on">
-                <p class="text-gov-fg-strong">{{ t('c_setupjoin.links_off') }}</p>
-                <button v-if="chain.operator" type="button" :class="primary" :disabled="busy" @click="allow">{{ t('c_setupjoin.links_allow') }}</button>
+                <p>{{ t('c_setupjoin.links_off') }}</p>
+                <div v-if="chain.operator"><Btn variant="primary" :disabled="busy" @click="allow">{{ t('c_setupjoin.links_allow') }}</Btn></div>
             </template>
             <template v-else-if="stage === 'connect'">
-                <form v-if="chain && chain.operator" :class="box" @submit.prevent="connect">
-                    <label class="block">
-                        <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.other_address') }}</span>
-                        <input v-model="address" type="text" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://box.example.org" :class="input" />
-                        <span class="block text-sm text-gov-fg-subtle mt-1">{{ t('c_setupjoin.reach_first') }}</span>
-                    </label>
-                    <button type="submit" class="mt-3" :class="primary" :disabled="busy || !address.trim()">{{ t('c_setupjoin.connect') }}</button>
+                <form v-if="chain && chain.operator" class="wz-form" @submit.prevent="connect">
+                    <Field :label="t('c_setupjoin.other_address')" :hint="t('c_setupjoin.reach_first')">
+                        <template #control="{ id, describedBy }"><input :id="id" v-model="address" type="text" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" data-no-i18n placeholder="https://box.example.org" class="field-input" :aria-describedby="describedBy" /></template>
+                    </Field>
+                    <div><Btn type="submit" variant="primary" :disabled="busy || !address.trim()">{{ t('c_setupjoin.connect') }}</Btn></div>
                 </form>
-                <p v-else class="text-status-warning">{{ t('c_setupjoin.owner_links_boxes') }}</p>
-                <p v-if="chain && chain.this_box" class="text-sm text-gov-fg-subtle">{{ t('c_setupjoin.this_box_address', { address: chain.this_box }) }}</p>
+                <p v-else class="wz-msg"><Icon name="lock" size="sm" />{{ t('c_setupjoin.owner_links_boxes') }}</p>
+                <p v-if="chain && chain.this_box">{{ t('c_setupjoin.this_box_address', { address: chain.this_box }) }}</p>
             </template>
-            <div v-else-if="connection" :class="box">
-                <p class="text-gov-fg-strong">{{ t('c_setupjoin.compare_digits', { node: connection.node }) }}</p>
-                <p class="my-4 font-mono text-3xl text-gov-fg tracking-wider" aria-live="polite">{{ connection.fingerprint }}</p>
-                <p v-if="connection.confirmed_here && !connection.confirmed_there" role="status" class="text-status-info">{{ t('c_setupjoin.waiting_other_owner') }}</p>
-                <div class="flex flex-wrap gap-3">
-                    <button v-if="connection.can_confirm" type="button" :class="primary" :disabled="busy" @click="confirmDigits">{{ t('c_setupjoin.digits_match') }}</button>
-                    <button v-if="connection.can_refuse" type="button" :class="plain" :disabled="busy" @click="mismatch">{{ t('c_setupjoin.digits_differ') }}</button>
-                    <button v-if="connection.can_resend" type="button" :class="plain" :disabled="busy" @click="resend">{{ t('c_setupjoin.send_again') }}</button>
-                    <button type="button" :class="plain" :disabled="busy" @click="checkAgain">{{ t('c_setupjoin.check_again') }}</button>
+            <div v-else-if="connection">
+                <p>{{ t('c_setupjoin.compare_digits', { node: connection.node }) }}</p>
+                <p class="js-digits" aria-live="polite">{{ connection.fingerprint }}</p>
+                <p v-if="connection.confirmed_here && !connection.confirmed_there" role="status" class="wz-msg"><Icon name="clock" size="sm" />{{ t('c_setupjoin.waiting_other_owner') }}</p>
+                <div class="wz-actions">
+                    <Btn v-if="connection.can_confirm" variant="primary" :disabled="busy" @click="confirmDigits">{{ t('c_setupjoin.digits_match') }}</Btn>
+                    <Btn v-if="connection.can_refuse" variant="ghost" :disabled="busy" @click="mismatch">{{ t('c_setupjoin.digits_differ') }}</Btn>
+                    <Btn v-if="connection.can_resend" variant="ghost" :disabled="busy" @click="resend">{{ t('c_setupjoin.send_again') }}</Btn>
+                    <Btn variant="ghost" :disabled="busy" @click="checkAgain">{{ t('c_setupjoin.check_again') }}</Btn>
                 </div>
             </div>
         </section>
 
         <!-- S2.4 the join half: ask to join a household on the linked box. -->
-        <section v-if="part === 'household_away' && stage === 'join'" class="space-y-4" data-half="join">
-            <h2 class="text-xl text-gov-fg">{{ t('c_setupjoin.half_2') }}</h2>
-            <form :class="box" @submit.prevent="askAway">
-                <label v-if="peers.length > 1 || !chain?.peer_id" class="block mb-3">
-                    <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.which_box') }}</span>
-                    <select v-model="peer" :class="input"><option v-for="p in peers" :key="p.id" :value="p.id">{{ p.name }}</option></select>
-                </label>
-                <label class="block">
-                    <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.head_email') }}</span>
-                    <input v-model="headEmail" type="email" maxlength="190" autocomplete="off" :class="input" />
-                </label>
-                <button type="submit" class="mt-3" :class="primary" :disabled="busy || !peer || !headEmail.trim()">{{ t('c_setupjoin.ask_to_join') }}</button>
-            </form>
-        </section>
+        <form v-if="part === 'household_away' && stage === 'join'" class="wz-form js-block" data-half="join" @submit.prevent="askAway">
+            <h2>{{ t('c_setupjoin.half_2') }}</h2>
+            <Field v-if="peers.length > 1 || !chain?.peer_id" :label="t('c_setupjoin.which_box')">
+                <template #control="{ id }"><select :id="id" v-model="peer" class="select"><option v-for="p in peers" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
+            </Field>
+            <Field :label="t('c_setupjoin.head_email')">
+                <template #control="{ id }"><input :id="id" v-model="headEmail" type="email" maxlength="190" autocomplete="off" class="field-input" /></template>
+            </Field>
+            <div><Btn type="submit" variant="primary" :disabled="busy || !peer || !headEmail.trim()">{{ t('c_setupjoin.ask_to_join') }}</Btn></div>
+        </form>
 
         <!-- S2.5 the join half: make this my own box, then wait with the QR code of the approval page. -->
-        <section v-if="part === 'pair'" class="space-y-4">
-            <p class="text-gov-fg-muted">{{ t('c_setupjoin.pair_same_email', { email }) }}</p>
-            <form v-if="stage === 'join'" :class="box" data-half="join" @submit.prevent="makeOwn">
-                <h2 class="text-xl text-gov-fg mb-3">{{ t('c_setupjoin.half_2') }}</h2>
-                <button type="submit" :class="primary" :disabled="busy || !peer">{{ t('c_setupjoin.make_own_box') }}</button>
-                <p class="text-sm text-gov-fg-subtle mt-2">{{ t('c_setupjoin.make_own_box_note') }}</p>
+        <template v-if="part === 'pair'">
+            <p>{{ t('c_setupjoin.pair_same_email', { email }) }}</p>
+            <form v-if="stage === 'join'" class="wz-form js-block" data-half="join" @submit.prevent="makeOwn">
+                <h2>{{ t('c_setupjoin.half_2') }}</h2>
+                <div><Btn type="submit" variant="primary" :disabled="busy || !peer">{{ t('c_setupjoin.make_own_box') }}</Btn></div>
+                <p>{{ t('c_setupjoin.make_own_box_note') }}</p>
             </form>
-            <div v-if="stage === 'waiting'" :class="box">
-                <p role="status" class="text-status-info">{{ t('c_setupjoin.pair_waiting') }}</p>
+            <div v-if="stage === 'waiting'" class="js-block">
+                <p role="status" class="wz-msg"><Icon name="clock" size="sm" />{{ t('c_setupjoin.pair_waiting') }}</p>
                 <template v-if="approve_url">
-                    <QrCode class="mt-4" :value="approve_url" :label="t('c_setupjoin.pair_qr_label')" />
-                    <p class="text-sm text-gov-fg-subtle mt-2">{{ t('c_setupjoin.pair_qr_note') }}</p>
+                    <QrCode :value="approve_url" :label="t('c_setupjoin.pair_qr_label')" />
+                    <p>{{ t('c_setupjoin.pair_qr_note') }}</p>
                 </template>
-                <button type="button" class="mt-3" :class="plain" :disabled="busy" @click="checkAgain">{{ t('c_setupjoin.check_again') }}</button>
+                <div><Btn variant="ghost" :disabled="busy" @click="checkAgain">{{ t('c_setupjoin.check_again') }}</Btn></div>
             </div>
-            <p v-if="stage === 'done'" class="text-status-success">{{ t('c_setupjoin.pair_done', { name: main?.name || '' }) }}</p>
-        </section>
+            <p v-if="stage === 'done'" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" />{{ t('c_setupjoin.pair_done', { name: main?.name || '' }) }}</p>
+        </template>
 
         <!-- S2.6 Shared calendar -->
-        <section v-if="part === 'calendar'" class="space-y-4">
-            <div v-for="h in households" :key="h.id" :class="box">
-                <p class="text-gov-fg text-lg">{{ h.name }}</p>
-                <p v-if="h.has_calendar" class="text-status-success mt-2">{{ t('c_setupjoin.calendar_ready') }}</p>
-                <button v-else type="button" class="mt-3" :class="primary" :disabled="busy" @click="makeCalendar(h.id)">{{ t('c_setupjoin.calendar_yes') }}</button>
+        <template v-if="part === 'calendar'">
+            <div v-for="h in households" :key="h.id" class="js-block">
+                <p class="st-lede">{{ h.name }}</p>
+                <p v-if="h.has_calendar" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" />{{ t('c_setupjoin.calendar_ready') }}</p>
+                <div v-else><Btn variant="primary" :disabled="busy" @click="makeCalendar(h.id)"><Icon name="calendar" size="sm" />{{ t('c_setupjoin.calendar_yes') }}</Btn></div>
             </div>
-            <p v-if="!households.length" class="text-gov-fg-muted">{{ t('c_setupjoin.calendar_no_household') }}</p>
-        </section>
+            <p v-if="!households.length">{{ t('c_setupjoin.calendar_no_household') }}</p>
+        </template>
 
         <!-- S2.7 Start or join an organization -->
-        <section v-if="part === 'organization'" class="space-y-4">
-            <p class="text-gov-fg-muted">{{ t('c_setupjoin.org_what') }}</p>
-            <div class="grid md:grid-cols-3 gap-4" role="radiogroup" :aria-label="t('c_setupjoin.organization_title')">
-                <button v-for="c in ['start', 'here', 'away']" :key="c" type="button" role="radio" :aria-checked="orgCard === c ? 'true' : 'false'"
-                    class="min-h-24 text-left bg-gov-surface border rounded-xl p-5" :class="orgCard === c ? 'border-emerald-600' : 'border-gov-border hover:border-gov-border-strong'"
-                    @click="orgCard = c">
-                    <span class="block text-gov-fg text-lg">{{ t(`c_setupjoin.org_card_${c}`) }}</span>
-                </button>
-            </div>
+        <template v-if="part === 'organization'">
+            <p>{{ t('c_setupjoin.org_what') }}</p>
+            <ChoiceCards v-model="orgCard" :label="t('c_setupjoin.organization_title')"
+                :options="['start', 'here', 'away'].map((c) => ({ value: c, label: t(`c_setupjoin.org_card_${c}`), icon: ORG_ICON[c] }))" />
 
-            <form v-if="orgCard === 'start'" :class="box" class="space-y-3" @submit.prevent="startOrg">
-                <label class="block">
-                    <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.org_name') }}</span>
-                    <input v-model="orgName" type="text" maxlength="160" :class="input" />
-                </label>
-                <label class="block">
-                    <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.org_type') }}</span>
-                    <select v-model="orgType" :class="input"><option v-for="ty in card?.types || []" :key="ty" :value="ty">{{ t(`c_setupjoin.org_type_${ty}`) }}</option></select>
-                </label>
-                <fieldset>
-                    <legend class="text-gov-fg-strong mb-2">{{ t('c_setupjoin.money_question') }}</legend>
-                    <div class="grid md:grid-cols-3 gap-3">
-                        <button v-for="tile in card?.money_tiles || []" :key="tile" type="button" :aria-pressed="tiles.includes(tile) ? 'true' : 'false'"
-                            class="min-h-14 text-left bg-gov-surface-2 border rounded-lg px-4 py-3" :class="tiles.includes(tile) ? 'border-emerald-600 text-gov-fg' : 'border-gov-border text-gov-fg-strong'"
-                            @click="toggleTile(tile)">{{ t(`c_setupjoin.money_${tile}`) }}</button>
-                    </div>
-                    <p class="text-sm text-gov-fg-subtle mt-2">{{ t('c_setupjoin.money_later') }}</p>
-                </fieldset>
-                <button type="submit" :class="primary" :disabled="busy || orgName.trim().length < 2">{{ t('c_setupjoin.org_start') }}</button>
+            <form v-if="orgCard === 'start'" class="wz-form js-block" @submit.prevent="startOrg">
+                <Field :label="t('c_setupjoin.org_name')">
+                    <template #control="{ id }"><input :id="id" v-model="orgName" type="text" maxlength="160" class="field-input" /></template>
+                </Field>
+                <Field :label="t('c_setupjoin.org_type')">
+                    <template #control="{ id }"><select :id="id" v-model="orgType" class="select"><option v-for="ty in card?.types || []" :key="ty" :value="ty">{{ t(`c_setupjoin.org_type_${ty}`) }}</option></select></template>
+                </Field>
+                <ChoiceCards v-model="tileModel" multiple :label="t('c_setupjoin.money_question')"
+                    :options="(card?.money_tiles || []).map((tile) => ({ value: tile, label: t(`c_setupjoin.money_${tile}`), icon: tile === 'none' ? 'x-circle' : 'wallet' }))" />
+                <p>{{ t('c_setupjoin.money_later') }}</p>
+                <div><Btn type="submit" variant="primary" :disabled="busy || orgName.trim().length < 2">{{ t('c_setupjoin.org_start') }}</Btn></div>
             </form>
 
-            <form v-if="orgCard === 'here'" :class="box" @submit.prevent="joinOrgHere">
-                <label class="block">
-                    <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.org_code') }}</span>
-                    <input v-model="orgCode" type="text" maxlength="190" autocomplete="off" :class="input" />
-                    <span class="block text-sm text-gov-fg-subtle mt-1">{{ t('c_setupjoin.org_code_note') }}</span>
-                </label>
-                <button type="submit" class="mt-3" :class="primary" :disabled="busy || !orgCode.trim()">{{ t('c_setupjoin.ask_to_join') }}</button>
-                <p v-if="request_here" role="status" class="text-status-info mt-2">{{ t(statusKey(request_here.status)) }} {{ request_here.target }}</p>
+            <form v-if="orgCard === 'here'" class="wz-form js-block" @submit.prevent="joinOrgHere">
+                <Field :label="t('c_setupjoin.org_code')" :hint="t('c_setupjoin.org_code_note')">
+                    <template #control="{ id, describedBy }"><input :id="id" v-model="orgCode" type="text" maxlength="190" autocomplete="off" class="field-input" :aria-describedby="describedBy" /></template>
+                </Field>
+                <div><Btn type="submit" variant="primary" :disabled="busy || !orgCode.trim()">{{ t('c_setupjoin.ask_to_join') }}</Btn></div>
+                <p v-if="request_here" role="status" class="wz-msg"><Icon name="clock" size="sm" />{{ t(statusKey(request_here.status)) }} {{ request_here.target }}</p>
             </form>
 
             <template v-if="orgCard === 'away'">
-                <p v-if="!chain?.operator" class="text-status-warning">{{ t('c_setupjoin.org_away_owner_only') }}</p>
-                <form v-else-if="stage === 'join'" :class="box" data-half="join" @submit.prevent="joinOrgAway">
-                    <h2 class="text-xl text-gov-fg mb-3">{{ t('c_setupjoin.half_2') }}</h2>
-                    <label class="block">
-                        <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.org_code') }}</span>
-                        <input v-model="orgCode" type="text" maxlength="190" autocomplete="off" :class="input" />
-                    </label>
-                    <button type="submit" class="mt-3" :class="primary" :disabled="busy || !peer || !orgCode.trim()">{{ t('c_setupjoin.ask_to_join') }}</button>
+                <p v-if="!chain?.operator" class="wz-msg"><Icon name="lock" size="sm" />{{ t('c_setupjoin.org_away_owner_only') }}</p>
+                <form v-else-if="stage === 'join'" class="wz-form js-block" data-half="join" @submit.prevent="joinOrgAway">
+                    <h2>{{ t('c_setupjoin.half_2') }}</h2>
+                    <Field :label="t('c_setupjoin.org_code')">
+                        <template #control="{ id }"><input :id="id" v-model="orgCode" type="text" maxlength="190" autocomplete="off" class="field-input" /></template>
+                    </Field>
+                    <div><Btn type="submit" variant="primary" :disabled="busy || !peer || !orgCode.trim()">{{ t('c_setupjoin.ask_to_join') }}</Btn></div>
                 </form>
-                <p v-if="request_away" role="status" class="text-status-info">{{ t(statusKey(request_away.status)) }} {{ request_away.node }}</p>
+                <p v-if="request_away" role="status" class="wz-msg"><Icon name="clock" size="sm" />{{ t(statusKey(request_away.status)) }} {{ request_away.node }}</p>
             </template>
 
-            <ul v-if="card?.plans?.length" class="space-y-2">
-                <li v-for="p in card.plans" :key="p.id" :class="box">
-                    <span class="text-gov-fg">{{ p.name }}</span>
-                    <span v-if="p.status === 'planned'" class="block text-status-warning text-sm">{{ t('c_setupjoin.org_plan_waits') }}</span>
+            <ul v-if="card?.plans?.length" class="wz-copy-list">
+                <li v-for="p in card.plans" :key="p.id">
+                    {{ p.name }}<template v-if="p.status === 'planned'">: {{ t('c_setupjoin.org_plan_waits') }}</template>
                 </li>
             </ul>
-        </section>
+        </template>
 
         <!-- S3.2 Find community boxes -->
-        <section v-if="part === 'search'" class="space-y-4">
-            <form :class="box" class="flex flex-wrap gap-3 items-end" @submit.prevent="search(false)">
-                <label class="block flex-1 min-w-60">
-                    <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.search_label') }}</span>
-                    <input v-model="query" type="search" maxlength="120" :class="input" />
-                </label>
-                <button type="submit" :class="primary" :disabled="searching || !search_url">{{ t('c_setupjoin.search') }}</button>
+        <template v-if="part === 'search'">
+            <form class="wz-form" role="search" @submit.prevent="search(false)">
+                <Field :label="t('c_setupjoin.search_label')">
+                    <template #control="{ id }"><input :id="id" v-model="query" type="search" maxlength="120" class="field-input" /></template>
+                </Field>
+                <div><Btn type="submit" variant="primary" :disabled="searching || !search_url"><Icon name="search" size="sm" />{{ t('c_setupjoin.search') }}</Btn></div>
             </form>
-            <div v-if="lan_known" :class="box">
-                <button v-if="!askLan" type="button" :class="plain" :disabled="searching || !search_url" @click="askLan = true">{{ t('c_setupjoin.lan_look') }}</button>
+            <div v-if="lan_known">
+                <Btn v-if="!askLan" variant="secondary" :disabled="searching || !search_url" @click="askLan = true">{{ t('c_setupjoin.lan_look') }}</Btn>
                 <template v-else>
-                    <p class="text-gov-fg-strong">{{ t('c_setupjoin.lan_ask') }}</p>
-                    <div class="mt-3 flex gap-3">
-                        <button type="button" :class="primary" :disabled="searching" @click="search(true)">{{ t('c_setupjoin.yes') }}</button>
-                        <button type="button" :class="plain" @click="askLan = false">{{ t('c_setupjoin.no') }}</button>
+                    <p>{{ t('c_setupjoin.lan_ask') }}</p>
+                    <div class="wz-actions">
+                        <Btn variant="primary" :disabled="searching" @click="search(true)">{{ t('c_setupjoin.yes') }}</Btn>
+                        <Btn variant="ghost" @click="askLan = false">{{ t('c_setupjoin.no') }}</Btn>
                     </div>
                 </template>
             </div>
-            <p v-if="searching" role="status" class="text-gov-fg-muted">{{ t('c_setupjoin.searching') }}</p>
-            <p v-if="searchError" role="alert" class="text-status-warning">{{ searchError }}</p>
-            <ul class="space-y-3" :aria-label="t('c_setupjoin.results')">
-                <li v-for="r in found" :key="r.url" :class="box" class="flex flex-wrap items-center gap-3 justify-between">
-                    <div>
-                        <p class="text-gov-fg text-lg">{{ r.name }}</p>
-                        <p class="text-sm text-gov-fg-muted break-all">{{ r.url }}</p>
-                        <p v-if="r.runs" class="text-sm text-gov-fg-muted">{{ t('c_setupjoin.runs_by', { who: r.runs }) }}</p>
-                        <p class="text-xs text-gov-fg-subtle">{{ t(sourceKey(r.source)) }}</p>
-                    </div>
-                    <button type="button" :class="primary" :disabled="busy" @click="pick(r.url)">{{ t('c_setupjoin.ask_to_join') }}</button>
+            <p v-if="searching" role="status">{{ t('c_setupjoin.searching') }}</p>
+            <p v-if="searchError" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" />{{ searchError }}</p>
+            <ul class="wz-copy-list" :aria-label="t('c_setupjoin.results')">
+                <li v-for="r in found" :key="r.url" class="js-result">
+                    <span class="js-result-text">
+                        <strong>{{ r.name }}</strong>
+                        <span class="js-url">{{ r.url }}</span>
+                        <span v-if="r.runs">{{ t('c_setupjoin.runs_by', { who: r.runs }) }}</span>
+                        <span>{{ t(sourceKey(r.source)) }}</span>
+                    </span>
+                    <Btn variant="primary" :disabled="busy" @click="pick(r.url)">{{ t('c_setupjoin.ask_to_join') }}</Btn>
                 </li>
             </ul>
-            <p v-if="!found.length && !searching" class="text-gov-fg-muted">{{ t('c_setupjoin.no_results') }}</p>
-            <form :class="box" @submit.prevent="pick(typed)">
-                <label class="block">
-                    <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.know_address') }}</span>
-                    <input v-model="typed" type="text" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://box.example.org" :class="input" />
-                </label>
-                <button type="submit" class="mt-3" :class="primary" :disabled="busy || !typed.trim()">{{ t('c_setupjoin.use_address') }}</button>
+            <p v-if="!found.length && !searching">{{ t('c_setupjoin.no_results') }}</p>
+            <form class="wz-form js-block" @submit.prevent="pick(typed)">
+                <Field :label="t('c_setupjoin.know_address')">
+                    <template #control="{ id }"><input :id="id" v-model="typed" type="text" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" data-no-i18n placeholder="https://box.example.org" class="field-input" /></template>
+                </Field>
+                <div><Btn type="submit" variant="secondary" :disabled="busy || !typed.trim()">{{ t('c_setupjoin.use_address') }}</Btn></div>
             </form>
-        </section>
+        </template>
 
         <!-- S3.3 the join half: what to share, the payments switch, send. -->
-        <section v-if="part === 'community'" class="space-y-4">
-            <form v-if="stage === 'join'" :class="box" class="space-y-3" data-half="join" @submit.prevent="askCommunity">
-                <h2 class="text-xl text-gov-fg">{{ t('c_setupjoin.half_2') }}</h2>
-                <fieldset>
-                    <legend class="text-gov-fg-strong mb-2">{{ t('c_setupjoin.share_what') }}</legend>
-                    <label v-for="s in share" :key="s" class="flex items-center gap-3 min-h-11 text-gov-fg-strong">
-                        <input v-model="shareOn" type="checkbox" :value="s" class="h-5 w-5" />{{ t(`c_setupjoin.share_${s}`) }}
-                    </label>
-                </fieldset>
-                <label class="flex items-center gap-3 min-h-11 text-gov-fg-strong">
-                    <input v-model="payments" type="checkbox" role="switch" class="h-5 w-5" />{{ t('c_setupjoin.payments_switch') }}
-                </label>
-                <p class="text-sm text-gov-fg-subtle">{{ t('c_setupjoin.payments_note') }}</p>
-                <button type="submit" :class="primary" :disabled="busy || !peer || (!shareOn.length && !payments)">{{ t('c_setupjoin.send_request') }}</button>
+        <template v-if="part === 'community'">
+            <form v-if="stage === 'join'" class="wz-form js-block" data-half="join" @submit.prevent="askCommunity">
+                <h2>{{ t('c_setupjoin.half_2') }}</h2>
+                <ChoiceCards v-model="shareOn" multiple :label="t('c_setupjoin.share_what')"
+                    :options="share.map((s) => ({ value: s, label: t(`c_setupjoin.share_${s}`), icon: SHARE_ICON[s] || 'box' }))" />
+                <label class="checkbox"><input v-model="payments" type="checkbox" role="switch" /><span>{{ t('c_setupjoin.payments_switch') }}</span></label>
+                <p>{{ t('c_setupjoin.payments_note') }}</p>
+                <div><Btn type="submit" variant="primary" :disabled="busy || !peer || (!shareOn.length && !payments)">{{ t('c_setupjoin.send_request') }}</Btn></div>
             </form>
-            <p class="text-gov-fg-muted">{{ t('c_setupjoin.community_link_note') }}</p>
-        </section>
+            <p>{{ t('c_setupjoin.community_link_note') }}</p>
+        </template>
 
         <!-- The status of a request on a chained page. -->
-        <section v-if="chained && ['waiting', 'done'].includes(stage) && part !== 'pair'" :class="box">
-            <p role="status" :class="stage === 'done' ? 'text-status-success' : 'text-status-info'">
+        <div v-if="chained && ['waiting', 'done'].includes(stage) && part !== 'pair'" class="js-block">
+            <p role="status" class="wz-msg" :class="{ 'wz-msg--ok': stage === 'done' }">
+                <Icon :name="stage === 'done' ? 'check' : 'clock'" size="sm" />
                 {{ stage === 'done' ? t('c_setupjoin.status_approved') : (part === 'household_away' ? t('c_setupjoin.waiting_adult') : t('c_setupjoin.status_waiting')) }}
             </p>
-            <p v-if="request?.note" class="text-gov-fg-muted mt-2">{{ request.note }}</p>
-            <button v-if="stage === 'waiting'" type="button" class="mt-3" :class="plain" :disabled="busy" @click="checkAgain">{{ t('c_setupjoin.check_again') }}</button>
-        </section>
+            <p v-if="request?.note">{{ request.note }}</p>
+            <div v-if="stage === 'waiting'"><Btn variant="ghost" :disabled="busy" @click="checkAgain">{{ t('c_setupjoin.check_again') }}</Btn></div>
+        </div>
 
         <!-- S3.5 Your name in the tree -->
-        <form v-if="part === 'tree_name'" :class="box" class="space-y-3" @submit.prevent="saveName">
-            <p v-if="!linked" class="text-status-warning">{{ t('c_setupjoin.tree_not_linked') }}</p>
-            <label class="block">
-                <span class="block text-gov-fg-strong mb-1">{{ t('c_setupjoin.tree_label') }}</span>
-                <input v-model="treeName" type="text" maxlength="255" autocomplete="off" spellcheck="false" :class="input" />
-                <span v-if="suggestion" class="block text-sm text-gov-fg-subtle mt-1">{{ t('c_setupjoin.tree_suggestion', { name: suggestion }) }}</span>
-                <span class="block text-sm text-gov-fg-subtle mt-1">{{ t('c_setupjoin.tree_note') }}</span>
-            </label>
-            <button type="submit" :class="primary" :disabled="busy || !treeName.trim()">{{ t('c_setupjoin.save') }}</button>
+        <form v-if="part === 'tree_name'" :id="treeFormId" class="wz-form" @submit.prevent="saveName">
+            <p v-if="!linked" class="wz-msg"><Icon name="info" size="sm" />{{ t('c_setupjoin.tree_not_linked') }}</p>
+            <Field :label="t('c_setupjoin.tree_label')" :hint="suggestion ? t('c_setupjoin.tree_suggestion', { name: suggestion }) + ' ' + t('c_setupjoin.tree_note') : t('c_setupjoin.tree_note')">
+                <template #control="{ id, describedBy }"><input :id="id" v-model="treeName" type="text" maxlength="255" autocomplete="off" spellcheck="false" class="field-input" :aria-describedby="describedBy" /></template>
+            </Field>
         </form>
 
-        <nav class="flex flex-wrap gap-3 pt-2">
-            <Link v-if="setup.back_url" :href="setup.back_url" :class="plain" class="flex items-center">{{ t('c_setupjoin.back') }}</Link>
-            <Link v-if="setup.next_url" :href="setup.next_url" :class="plain" class="flex items-center">{{ chained ? t('c_setupjoin.finish_later') : t('c_setupjoin.skip') }}</Link>
-        </nav>
-    </main>
+        <template #next>
+            <Link v-if="setup.next_url" :href="setup.next_url" class="btn btn--ghost">{{ chained ? t('c_setupjoin.finish_later') : t('c_setupjoin.skip') }}</Link>
+            <Btn v-if="part === 'tree_name'" type="submit" :form="treeFormId" variant="primary" :disabled="busy || !treeName.trim()">{{ t('c_setupjoin.save') }}</Btn>
+        </template>
+    </StepFrame>
 </template>
+
+<style scoped>
+.js-block { display: flex; flex-direction: column; gap: var(--space-3); padding-block: var(--space-3); border-block-start: 1px solid var(--gov-border); }
+.js-digits { font-family: var(--font-mono, monospace); font-size: var(--text-2xl, 1.75rem); letter-spacing: .08em; overflow-wrap: anywhere; }
+.js-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-2); border-block-end: 1px solid var(--gov-border); }
+.js-result-text { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
+.js-url { overflow-wrap: anywhere; color: var(--gov-fg-muted); }
+</style>

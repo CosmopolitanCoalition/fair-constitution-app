@@ -8,6 +8,8 @@ import FsOption from '@/Components/FirstStart/FsOption.vue'
 const props = defineProps({ flow: { type: Object, required: true } })
 const { t } = useI18n()
 const look = useAppearance()
+// Next with no change keeps what the screen shows (the summary lists it).
+props.flow.confirm?.(() => ({ scheme: look.scheme.value }))
 // The swatches show each set's own colours, so they are fixed here (from the approved design).
 const SCHEMES = [
     { id: 'standard', sw: ['#643264', '#d69d36', '#3fb27f'] },

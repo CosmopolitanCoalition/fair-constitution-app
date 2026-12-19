@@ -180,7 +180,7 @@ const hasDistricts = computed(() => props.races.some((race) => !race.at_large));
 <template>
     <CivicPage
         :surface="surface"
-        :title="election ? t('c_institutions.election_detail.page_title', '{kind} — {name}', { named: { kind: titleCase(election.kind_label ?? electionKindLabel(election.kind)), name: election.jurisdiction.name } }) : t('c_institutions.election_detail.page_title_fallback', 'Elections')"
+        :title="election ? t('c_institutions.election_detail.page_title', '{kind}: {name}', { named: { kind: titleCase(election.kind_label ?? electionKindLabel(election.kind)), name: election.jurisdiction.name } }) : t('c_institutions.election_detail.page_title_fallback', 'Elections')"
     >
         <template #intro>
             <template v-if="election">
@@ -193,7 +193,7 @@ const hasDistricts = computed(() => props.races.some((race) => !race.at_large));
         </template>
         <template v-if="election && !cancelled" #actions>
             <template v-if="phase === 'approval' && !scheduled">
-                <Link :href="`/elections/${election.id}/open-ballot`" class="btn btn--primary"><Icon name="vote" size="sm" />{{ t('c_institutions.election_detail.cta_open_ballot', 'Open ballot — approve candidates') }}</Link>
+                <Link :href="`/elections/${election.id}/open-ballot`" class="btn btn--primary"><Icon name="vote" size="sm" />{{ t('c_institutions.election_detail.cta_open_ballot', 'Open ballot: approve candidates') }}</Link>
                 <Link :href="`/elections/${election.id}/candidacy`" class="btn btn--secondary"><Icon name="user" size="sm" />{{ t('c_institutions.election_detail.cta_stand', 'Stand for office') }}</Link>
             </template>
             <Link v-else-if="phase === 'ranked'" :href="`/elections/${election.id}/ranked-ballot`" class="btn btn--primary"><Icon name="check" size="sm" />{{ t('c_institutions.election_detail.cta_rank', 'Rank your ballot') }}</Link>
@@ -210,7 +210,7 @@ const hasDistricts = computed(() => props.races.some((race) => !race.at_large));
             {{ errors.constitution }} {{ t('c_civic_frame.refused_recorded') }}
         </Banner>
         <!-- Art. II §7 — an emergency cannot suspend an election. -->
-        <Banner v-if="emergenciesActive" tone="info" role="status" :title="t('c_institutions.election_detail.emergency_title', 'This election proceeds — an emergency cannot suspend it.')">
+        <Banner v-if="emergenciesActive" tone="info" role="status" :title="t('c_institutions.election_detail.emergency_title', 'This election proceeds. An emergency cannot suspend it.')">
             {{ t('c_institutions.election_detail.emergency_body', 'Emergency powers are limited and can never suspend an election, a vote, or a candidacy. Whatever emergency is in effect, this election runs on its clock, untouched.') }}
         </Banner>
 
@@ -251,7 +251,7 @@ const hasDistricts = computed(() => props.races.some((race) => !race.at_large));
                 <p v-if="cancelled" class="frame-card-foot"><CivicChip tone="bad" icon="x-circle">{{ t('c_civic_frame.el_cancelled') }}</CivicChip></p>
                 <CivicSteps v-else :steps="stageSteps" :current="stageNow" :finished="status === 'final'" :label="t('c_civic_frame.el_steps_label')" />
                 <p v-if="status === 'audit_rerun'" class="frame-card-foot"><CivicChip tone="warn" icon="refresh-cw">{{ statusWords('audit_rerun') }}</CivicChip></p>
-                <p v-if="scheduled" class="civ-note frame-card-foot">{{ t('c_institutions.election_detail.not_open_yet', 'The approval phase has not opened yet — participation unlocks the moment it does.') }}</p>
+                <p v-if="scheduled" class="civ-note frame-card-foot">{{ t('c_institutions.election_detail.not_open_yet', 'The approval phase has not opened yet. Participation unlocks the moment it does.') }}</p>
                 <dl v-if="stats" class="civ-stats frame-card-foot">
                     <div><dt>{{ stats.races > 1 ? t('c_institutions.election_detail.seats_across', { n: stats.races }) : t('c_institutions.election_detail.seats_one', 'seats') }}</dt><dd>{{ stats.seats }}</dd></div>
                     <div><dt>{{ stats.races > 1 ? t('c_institutions.election_detail.finalist_across', 'finalist places across all districts') : t('c_institutions.election_detail.finalist_one', 'finalist places') }}</dt><dd>{{ stats.finalistPlaces }}</dd></div>

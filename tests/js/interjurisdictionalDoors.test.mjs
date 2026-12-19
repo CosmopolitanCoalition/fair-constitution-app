@@ -6,6 +6,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const read = (file) => readFileSync(new URL('../../resources/js/' + file, import.meta.url), 'utf8');
 const snapshot = (value) => JSON.parse(JSON.stringify(value));
@@ -19,7 +20,8 @@ async function fixture(t, pageFile, props) {
 
     const context = vm.createContext({ URL, console, document: globalThis.document });
     const cache = new Map();
-    const actual = new Set([pageFile]);
+    // The place browser's one place row is the shared PlaceRow (polish lane two): it renders for real.
+    const actual = new Set([pageFile, 'Components/Community/PlaceRow.vue']);
     const slots = { setup: (props, { slots }) => () => Vue.h('section', {}, [slots.default?.()]) };
     // A HistoryPager stub that surfaces its own cursorKey for assertion.
     const Pager = { props: ['pages', 'only', 'first', 'label', 'cursorKey'], setup: (p) => () => Vue.h('nav', { 'data-cursor-key': p.cursorKey }, `pager:${p.cursorKey}`) };
@@ -39,11 +41,10 @@ async function fixture(t, pageFile, props) {
             const values = name === 'vue' ? Vue
                 : name === '@inertiajs/vue3' ? { Link, Head, useForm: () => ({}), usePage: () => page,
                     router: { get: (...args) => visits.push(args), post: (url, data, options) => posts.push({ url, data: snapshot(data), options }) } }
-                : name === 'vue-i18n' ? { useI18n: () => ({ t: (key, arg, fallback) => (typeof arg === 'string' ? arg : fallback ?? key), n: (v) => String(v) }) }
                 : file === 'lib/plain.js' ? { plainState: (s) => String(s) }
                 : file === 'Components/Ui/HistoryPager.vue' ? { default: Pager }
                 : file === 'composables/useDemoMode' ? { useDemoMode: () => ({ isDemoMode: false }) }
-                : { default: slots };
+                : stubFor(name) ?? { default: slots };
             module = new vm.SyntheticModule(Object.keys(values), function () { for (const [k, v] of Object.entries(values)) this.setExport(k, v); }, { context });
         }
         cache.set(file, module); return module;
@@ -258,7 +259,8 @@ test('places: the ancestor trail and the legislative-map link render with place 
     // The full ancestor chain is present in the trail (place context retained).
     assert.ok(links.includes('/jurisdictions?parent=world'), 'trail keeps the world ancestor');
     assert.ok(links.includes('/jurisdictions?parent=country'), 'trail keeps the country ancestor');
-    assert.ok(links.includes('/jurisdictions?parent=state'), 'trail keeps the current place');
+    // The current place is the last step of the row, named, not a link to itself.
+    assert.match(f.text(), /State/, 'the row names the current place');
     // The legislative map is reachable from the child card, and the boundary map
     // from the parent scope — walking the tree AND its legislative maps.
     assert.ok(links.includes('/legislatures/leg-child1/districts'), 'a child card links to its legislative districts map');
@@ -281,7 +283,7 @@ test('places: the ancestor links update when a page swap moves the walk one leve
     await flush();
 
     const links = hrefs(f);
-    assert.ok(links.includes('/jurisdictions?parent=county'), 'the trail gains the newly entered place');
+    assert.match(f.text(), /County/, 'the row names the newly entered place');
     assert.ok(links.includes('/jurisdictions?parent=state'), 'the former place stays in the trail as an ancestor');
     assert.ok(links.includes('/jurisdictions/county/map'), 'the boundary-map link follows the walk to the new place');
 });

@@ -78,10 +78,10 @@ const memberLine = computed(() => {
                     <h1>{{ heading }}</h1>
                     <p class="page-intro">
                         <template v-if="isSpace">
-                            <strong>{{ destinationName }}</strong> {{ t('c_front.landing.space_intro', 'is a private room — they saved you a seat. Create an account and you’re in.') }}
+                            <strong>{{ destinationName }}</strong> {{ t('c_front.landing.space_intro', 'is a private room. They saved you a seat. Create an account and you’re in.') }}
                         </template>
                         <template v-else>
-                            {{ t('c_front.landing.open_intro_before', 'Step in and see what this is —') }} <strong>{{ destinationName }}</strong> {{ t('c_front.landing.open_intro_after', 'is already open. You don’t need an account to watch.') }}
+                            {{ t('c_front.landing.open_intro_before', 'Step in and see what this is:') }} <strong>{{ destinationName }}</strong> {{ t('c_front.landing.open_intro_after', 'is already open. You don’t need an account to watch.') }}
                         </template>
                     </p>
                 </header>
@@ -98,7 +98,7 @@ const memberLine = computed(() => {
                              commons read as "live right now". pill--live and its
                              dotlive stay reserved for a status that genuinely is. -->
                         <span class="pill pill--info">
-                            {{ preview.isPrivate ? t('c_front.landing.private_pill', 'A private room — invite only') : t('c_front.landing.public_pill', 'Anyone may watch') }}
+                            {{ preview.isPrivate ? t('c_front.landing.private_pill', 'A private room, invite only') : t('c_front.landing.public_pill', 'Anyone may watch') }}
                         </span>
                     </div>
                     <p v-if="memberLine" class="citation">
@@ -114,7 +114,7 @@ const memberLine = computed(() => {
                         <Btn as="a" href="/" variant="ghost">{{ t('c_front.landing.look_around', 'Look around first') }}</Btn>
                     </div>
                     <p class="cc-small" style="margin-block-start: var(--space-2)">
-                        {{ t('c_front.landing.land_note', 'Either way you’ll land right where this link points — the destination is already remembered.') }}
+                        {{ t('c_front.landing.land_note', 'Either way you’ll land right where this link points. The destination is already remembered.') }}
                     </p>
                 </Card>
             </template>
@@ -124,7 +124,7 @@ const memberLine = computed(() => {
                     <span class="eyebrow" data-no-i18n>World of Statecraft</span>
                     <h1>{{ t('c_front.landing.expired_title', 'This invite link has expired') }}</h1>
                     <p class="page-intro">
-                        {{ t('c_front.landing.expired_intro', 'That link is no longer valid — but the door is still open. Anyone can join.') }}
+                        {{ t('c_front.landing.expired_intro', 'That link is no longer valid, but the door is still open. Anyone can join.') }}
                     </p>
                 </header>
 
@@ -143,17 +143,17 @@ const memberLine = computed(() => {
                 </template>
                 <ul class="cc-small honest-list">
                     <li>
-                        <strong>{{ t('c_front.landing.honest_watch_strong', 'Watch any public room') }}</strong> {{ t('c_front.landing.honest_watch_body', '— every hearing, meeting, and vote happens in the open. The gallery is always free to sit in.') }}
+                        <strong>{{ t('c_front.landing.honest_watch_strong', 'Watch any public room') }}</strong>: {{ t('c_front.landing.honest_watch_body', 'every hearing, meeting, and vote happens in the open. The gallery is always free to sit in.') }}
                     </li>
                     <li>
-                        <strong>{{ t('c_front.landing.honest_browse_strong', 'Browse everything') }}</strong> {{ t('c_front.landing.honest_browse_body', '— every place on Earth, every record, every election, every law.') }}
+                        <strong>{{ t('c_front.landing.honest_browse_strong', 'Browse everything') }}</strong>: {{ t('c_front.landing.honest_browse_body', 'every place on Earth, every record, every election, every law.') }}
                     </li>
                     <li>
-                        <strong>{{ t('c_front.landing.honest_voice_strong', 'When you want a voice') }}</strong> {{ t('c_front.landing.honest_voice_mid', '— to speak on the record, vote, or run for office —') }} <a href="/register">{{ t('c_front.landing.honest_voice_link', 'create an account') }}</a> {{ t('c_front.landing.honest_voice_after', 'and say where you live. Living somewhere is the only requirement there is.') }}
+                        <strong>{{ t('c_front.landing.honest_voice_strong', 'When you want a voice') }}</strong>, {{ t('c_front.landing.honest_voice_mid', 'to speak on the record, vote, or run for office,') }} <a href="/register">{{ t('c_front.landing.honest_voice_link', 'create an account') }}</a> {{ t('c_front.landing.honest_voice_after', 'and say where you live. Living somewhere is the only requirement there is.') }}
                     </li>
                 </ul>
                 <p class="citation" style="margin-block-start: var(--space-3)">
-                    {{ t('c_front.landing.invite_note', 'An invite carries no power — nobody gains a vote, a seat, or an advantage by inviting you. It’s just a door.') }}
+                    {{ t('c_front.landing.invite_note', 'An invite carries no power. Nobody gains a vote, a seat, or an advantage by inviting you. It’s just a door.') }}
                 </p>
             </Card>
         </div>

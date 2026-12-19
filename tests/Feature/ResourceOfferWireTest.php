@@ -239,7 +239,7 @@ class ResourceOfferWireTest extends TestCase
         app('auth')->forgetGuards();
         $this->getJson('/node/offers/wire')->assertUnauthorized();
         $this->actingAs($bo)->postJson("/node/offers/$offer/send", ['link_id' => $link])
-            ->assertStatus(422)->assertJsonPath('message', 'Only the owner of this node can send an offer.');
+            ->assertStatus(422)->assertJsonPath('message', 'Only the owner of this box can send an offer.');
         Http::assertNothingSent();
 
         $this->actingAs($op)->postJson("/node/offers/$offer/send", ['link_id' => $link])->assertOk()
@@ -380,7 +380,7 @@ class ResourceOfferWireTest extends TestCase
 
         $values = ['replication_target' => 3, 'member_quota' => 2 * self::GIB, 'member_minimum' => 5 * self::GIB, 'own_disk_limit' => 8 * self::GIB];
         $this->actingAs($sam)->postJson('/node/offers/settings', $values)
-            ->assertStatus(422)->assertJsonPath('message', 'Only the owner of this node can change these settings.');
+            ->assertStatus(422)->assertJsonPath('message', 'Only the owner of this box can change these settings.');
         $this->actingAs($op)->postJson('/node/offers/settings', $values)->assertOk()
             ->assertJsonPath('settings.values.replication_target', 3)->assertJsonPath('settings.values.member_minimum', 5 * self::GIB)
             ->assertJsonPath('settings.values.own_memory_limit', null);

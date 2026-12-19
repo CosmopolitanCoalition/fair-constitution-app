@@ -51,7 +51,7 @@ const CLAIM_LABELS = {
     ping_monitoring: t('c_civic.relocation.label_ping_monitoring', 'Confirming by presence'),
     threshold_met: t('c_civic.relocation.label_threshold_met', 'Threshold met'),
     verified: t('c_civic.relocation.label_verified', 'Verified'),
-    active: t('c_civic.relocation.label_active', 'Active — home'),
+    active: t('c_civic.relocation.label_active', 'Active: home'),
     superseded: t('c_civic.relocation.label_superseded', 'Superseded'),
 };
 
@@ -68,7 +68,7 @@ const claimSteps = computed(() => props.machine.map((key) => ({ key, label: clai
 <template>
     <CivicPage :surface="surface" :title="detection ? t('c_civic.relocation.title_moved', 'It looks like you may have moved') : t('c_civic.relocation.title_default', 'Relocation')">
         <template #intro>
-            {{ t('c_civic.relocation.intro', 'Your residency follows where you actually live. When a sustained presence pattern forms outside your home jurisdiction, the system asks — it never reassigns you silently, and it never penalizes travel.') }}
+            {{ t('c_civic.relocation.intro', 'Your residency follows where you actually live. When a sustained presence pattern forms outside your home jurisdiction, the system asks. It never reassigns you silently, and it never penalizes travel.') }}
         </template>
         <template #actions>
             <Link :href="urls.residency" class="btn btn--ghost">{{ t('c_civic_frame.rel_your_home') }}</Link>
@@ -131,17 +131,17 @@ const claimSteps = computed(() => props.machine.map((key) => ({ key, label: clai
                 >
                     {{ t('c_civic.relocation.away_meter', { days: detection.away_days, threshold: detection.threshold_days, near: detection.detected_near?.label ?? '—' }) }}
                 </ThresholdMeter>
-                <p class="civ-note frame-card-foot">{{ t('c_civic.relocation.away_note', 'A move only completes when the away-pattern reaches the full residency threshold — the same standard your home verification used.') }}</p>
+                <p class="civ-note frame-card-foot">{{ t('c_civic.relocation.away_note', 'A move only completes when the away-pattern reaches the full residency threshold, the same standard your home verification used.') }}</p>
             </template>
             <EmptyState v-else icon="map-pin" :title="t('c_civic_frame.rel_detect_none_title')" :body="t('c_civic_frame.rel_detect_none_body')" />
         </FrameCard>
 
         <!-- ==================================== travel or move =========== -->
         <FrameCard :title="t('c_civic.relocation.travel_or_move', 'Travel, or a move?')">
-            <p>{{ t('c_civic.relocation.travel_or_move_body', 'Tell the system which this is. Either answer is final only when you say so — and a move still requires the full threshold pattern before anything transfers.') }}</p>
+            <p>{{ t('c_civic.relocation.travel_or_move_body', 'Tell the system which this is. Either answer is final only when you say so, and a move still requires the full threshold pattern before anything transfers.') }}</p>
             <div class="civ-actions frame-card-foot" role="group" :aria-label="t('c_civic.relocation.travel_or_move_aria', 'Travel or move')">
-                <Btn variant="secondary" :disabled="travellingForm.processing" @click="declareTravelling">{{ t('c_civic.relocation.im_travelling', "I'm travelling — keep my residency") }}</Btn>
-                <Link :href="urls.residency" class="btn btn--secondary">{{ t('c_civic.relocation.im_moving', "I'm moving — start re-association") }}</Link>
+                <Btn variant="secondary" :disabled="travellingForm.processing" @click="declareTravelling">{{ t('c_civic.relocation.im_travelling', "I'm travelling, keep my residency") }}</Btn>
+                <Link :href="urls.residency" class="btn btn--secondary">{{ t('c_civic.relocation.im_moving', "I'm moving, start re-association") }}</Link>
             </div>
             <p class="civ-note frame-card-foot">
                 {{ detection ? t('c_civic_frame.rel_travel_reset') : t('c_civic_frame.rel_travel_standing') }}
@@ -162,7 +162,7 @@ const claimSteps = computed(() => props.machine.map((key) => ({ key, label: clai
                     <span class="civ-row-mark" aria-hidden="true">2</span>
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ t('c_civic_frame.rel_step2_t') }}</span>
-                        <span class="frame-row-s">{{ t('c_civic.relocation.step2_outcome', 'Old associations remain fully active until then — no gap in voting or candidacy.') }}</span>
+                        <span class="frame-row-s">{{ t('c_civic.relocation.step2_outcome', 'Old associations remain fully active until then. No gap in voting or candidacy.') }}</span>
                     </span>
                 </li>
                 <li class="frame-row">
@@ -177,9 +177,9 @@ const claimSteps = computed(() => props.machine.map((key) => ({ key, label: clai
 
         <!-- ==================================== held offices ============= -->
         <FrameCard :title="t('c_civic.relocation.held_offices_title', 'Held offices and the grace period')">
-            <p>{{ t('c_civic.relocation.held_offices_body', 'An office tied to a jurisdiction is not dropped the instant you move — the grace period lets the institution prepare while you remain accountable.') }}</p>
+            <p>{{ t('c_civic.relocation.held_offices_body', 'An office tied to a jurisdiction is not dropped the instant you move. The grace period lets the institution prepare while you remain accountable.') }}</p>
             <p v-if="!heldOffices.length" class="frame-card-foot">
-                <CivicChip tone="muted" icon="check">{{ t('c_civic.relocation.no_office', 'You hold no office tied to your home jurisdiction — nothing to hand over') }}</CivicChip>
+                <CivicChip tone="muted" icon="check">{{ t('c_civic.relocation.no_office', 'You hold no office tied to your home jurisdiction. Nothing to hand over') }}</CivicChip>
             </p>
             <ul v-else class="frame-list frame-card-foot">
                 <li v-for="(office, oi) in heldOffices" :key="oi" class="frame-row rel-office">
@@ -199,7 +199,7 @@ const claimSteps = computed(() => props.machine.map((key) => ({ key, label: clai
                         </ThresholdMeter>
                     </span>
                     <CivicChip :tone="office.grace ? 'warn' : 'muted'" icon="clock">
-                        {{ office.grace ? t('c_civic.relocation.grace_running', 'Grace period running') : t('c_civic.relocation.no_move', 'No move in flight — nothing changes') }}
+                        {{ office.grace ? t('c_civic.relocation.grace_running', 'Grace period running') : t('c_civic.relocation.no_move', 'No move in flight. Nothing changes') }}
                     </CivicChip>
                 </li>
             </ul>

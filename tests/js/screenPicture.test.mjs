@@ -101,7 +101,9 @@ test('the browser limits sit inside what the node accepts', async () => {
     const php = await readFile(new URL('app/Services/Assistant/ScreenPictures.php', root), 'utf8');
     assert.ok(php.includes(`'${PICTURE.type}'`), 'the type the browser sends is on the node list');
     const chat = await readFile(new URL('app/Http/Controllers/Node/AssistantChatController.php', root), 'utf8');
-    assert.match(chat, /'picture\.consent' => \['required_with:picture', 'accepted'\]/);
+    // Consent is checked whenever a picture is sent: with no picture the rule is skipped, with one
+    // the value must be accepted (AssistantChatController, b6a4aa40).
+    assert.match(chat, /'picture\.consent' => \['exclude_without:picture', 'accepted'\]/);
 });
 
 test('a picture is taken only from a button, and a guest display has no button', async () => {
@@ -112,8 +114,8 @@ test('a picture is taken only from a button, and a guest display has no button',
     assert.ok(!/addEventListener|setInterval|localStorage|sessionStorage|indexedDB/.test(lib), 'nothing runs on its own and nothing is stored in the browser');
     // A key field is shown as dots by a style, not by type=password. The page drawing leaves its text out.
     assert.match(lib, /getPropertyValue\('-webkit-text-security'\)/, 'a field shown as dots is never drawn with its text');
-    const css = await readFile(new URL('resources/css/cga/settings.css', root), 'utf8');
-    assert.match(css, /input\.settings-secret \{ -webkit-text-security: disc/, 'key fields are masked by this style');
+    const css = await readFile(new URL('resources/css/cga/secret-field.css', root), 'utf8');
+    assert.match(css, /\.settings-secret\.is-hidden \{ -webkit-text-security: disc/, 'key fields are masked by this style until Show');
     const drawer = await readFile(new URL('resources/js/Components/Node/AssistantDrawer.vue', root), 'utf8');
     const calls = drawer.match(/capture(Display|Page)\(\)/g) || [];
     assert.equal(calls.length, 2, 'the drawer captures in one function');

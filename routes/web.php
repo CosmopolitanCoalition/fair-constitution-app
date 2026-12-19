@@ -1696,6 +1696,24 @@ Route::prefix('api/first-start')->group(function () {
     Route::put('/steps/{step}', [$fst, 'stepSave'])->where('step', '[a-z][a-z0-9-]{0,39}')->middleware('throttle:120,1,fst-step-save')->name('api.first-start.step.save');
 });
 
+// Lane GF1: one page and one API for every guided flow (resources/flows/<id>.json; FlowController has the contract).
+Route::get('/flows/{flow}', [\App\Http\Controllers\Flows\FlowController::class, 'page'])->where('flow', '[a-z][a-z0-9-]{0,39}')->name('flows.show');
+Route::get('/api/flow-runs/{run}', [\App\Http\Controllers\Flows\FlowController::class, 'run'])->middleware('throttle:120,1,flow-run')->name('api.flow-runs.show');
+Route::prefix('api/flows/{flow}')->where(['flow' => '[a-z][a-z0-9-]{0,39}'])->group(function () {
+    $fl = \App\Http\Controllers\Flows\FlowController::class;
+    $step = '[a-z][a-z0-9-]{0,39}';
+    Route::get('/', [$fl, 'state'])->middleware('throttle:120,1,flow-read')->name('api.flows.state');
+    Route::put('/answer', [$fl, 'answer'])->middleware('throttle:120,1,flow-answer')->name('api.flows.answer');
+    Route::put('/position', [$fl, 'position'])->middleware('throttle:240,1,flow-position')->name('api.flows.position');
+    Route::post('/next', [$fl, 'next'])->middleware('throttle:120,1,flow-move')->name('api.flows.next');
+    Route::post('/back', [$fl, 'back'])->middleware('throttle:120,1,flow-move')->name('api.flows.back');
+    Route::post('/restart', [$fl, 'restart'])->middleware('throttle:30,1,flow-restart')->name('api.flows.restart');
+    Route::post('/finish', [$fl, 'finish'])->middleware('throttle:30,1,flow-finish')->name('api.flows.finish');
+    Route::post('/acts/{step}', [$fl, 'act'])->where('step', $step)->middleware('throttle:30,1,flow-act')->name('api.flows.act');
+    Route::get('/steps/{step}', [$fl, 'stepData'])->where('step', $step)->middleware('throttle:120,1,flow-step-read')->name('api.flows.step');
+    Route::post('/speak', [$fl, 'speak'])->middleware('throttle:60,1,flow-speak')->name('api.flows.speak');
+});
+
 // W-0559 - the personal first run of a new node: what the box is for, the check, the owner account, the name, the finish page.
 Route::get('/setup/personal/{step?}', [\App\Http\Controllers\Setup\PersonalFirstRunController::class, 'page'])->where('step', '[a-z]+')->name('setup.personal');
 Route::post('/api/setup/personal/purpose', [\App\Http\Controllers\Setup\PersonalFirstRunController::class, 'purpose'])->middleware('throttle:30,1,fno-purpose')->name('api.setup.personal.purpose');
@@ -3576,3 +3594,7 @@ Route::get('/kiosk/enter', [\App\Http\Controllers\Auth\KioskEntryController::cla
     ->middleware(['signed', 'throttle:20,1,jv-kiosk-enter'])->name('kiosk.enter');
 
 require __DIR__.'/auth.php';
+
+// Polish lane two: an address no route answers gets the Error page inside the web group, so a
+// signed-in person sees it in the frame (MissingPageController; the renderer is in bootstrap/app.php).
+Route::fallback(\App\Http\Controllers\MissingPageController::class);

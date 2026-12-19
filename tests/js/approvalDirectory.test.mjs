@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
 import { renderToString } from '@vue/server-renderer';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const node = () => ({ children: [] });
 const renderer = Vue.createRenderer({
@@ -45,7 +46,7 @@ async function compiled(props, inlineTemplate = false, filename = 'Pages/Electio
         else if (name === '@inertiajs/vue3') values = { router, usePage: () => page, Link: component('Link') };
         else if (name.endsWith('/useAnnounce')) values = { useAnnounce: () => ({ announce: text => announcements.push(text) }) };
         else if (name.endsWith('/useJourneyNudge')) values = { useJourneyNudge: () => ({ show: Vue.ref(false), dismiss() {}, href: '/journey' }) };
-        else values = { default: component(name.split('/').at(-1).replace('.vue', '')) };
+        else values = stubFor(name) ?? { default: component(name.split('/').at(-1).replace('.vue', '')) };
         return new vm.SyntheticModule(Object.keys(values), function () {
             for (const [key, value] of Object.entries(values)) this.setExport(key, value);
         }, { context });
@@ -125,6 +126,6 @@ test('repeated display names have distinct public profile references and accessi
     const first = (await render('10000000-0000-4000-8000-000000001001')).html;
     const second = (await render('10000000-0000-4000-8000-000000001021')).html;
     assert.match(first, /Profile …000000001001/); assert.match(second, /Profile …000000001021/);
-    assert.match(first, /aria-label="Open Same name&#39;s candidate profile, reference 10000000-0000-4000-8000-000000001001"/);
+    assert.match(first, /aria-label="Open Same name(?:&#39;|’)s candidate profile, reference 10000000-0000-4000-8000-000000001001"/);
     assert.match(first, /Awaiting daily ranking/);
 });

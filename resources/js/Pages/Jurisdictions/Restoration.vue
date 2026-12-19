@@ -74,17 +74,17 @@ const conditionCopy = {
     countermanded: {
         icon: 'alert-triangle',
         title: t('c_jurisdictions.restoration.cond_countermanded_title', 'Countermanded'),
-        body: t('c_jurisdictions.restoration.cond_countermanded_body', 'Lawful acts are blocked or replaced by an authority with no constitutional basis — the government is overridden contrary to the constitution.'),
+        body: t('c_jurisdictions.restoration.cond_countermanded_body', 'Lawful acts are blocked or replaced by an authority with no constitutional basis. The government is overridden contrary to the constitution.'),
     },
     captured: {
         icon: 'shield',
         title: t('c_jurisdictions.restoration.cond_captured_title', 'Captured or disabled'),
-        body: t('c_jurisdictions.restoration.cond_captured_body', 'The institutions exist but no longer answer to their constituents — seized, coerced, or procedurally locked.'),
+        body: t('c_jurisdictions.restoration.cond_captured_body', 'The institutions exist but no longer answer to their constituents: seized, coerced, or procedurally locked.'),
     },
     destroyed: {
         icon: 'x',
         title: t('c_jurisdictions.restoration.cond_destroyed_title', 'Destroyed'),
-        body: t('c_jurisdictions.restoration.cond_destroyed_body', 'The institutions no longer exist — disaster, war, or collapse.'),
+        body: t('c_jurisdictions.restoration.cond_destroyed_body', 'The institutions no longer exist: disaster, war, or collapse.'),
     },
 };
 
@@ -93,7 +93,7 @@ const conditionMet = (condition) => active.value.some((e) => e.condition === con
 const tiers = [
     { n: 1, label: t('c_jurisdictions.restoration.tier1_label', 'Constituent jurisdictions elect'), actor: t('c_jurisdictions.restoration.tier1_actor', 'Constituent legislatures and populations') },
     { n: 2, label: t('c_jurisdictions.restoration.tier2_label', 'The encompassing jurisdiction calls elections'), actor: t('c_jurisdictions.restoration.tier2_actor', 'Encompassing legislature and election board') },
-    { n: 3, label: t('c_jurisdictions.restoration.tier3_label', 'Individuals self-organize'), actor: t('c_jurisdictions.restoration.tier3_actor', 'Individuals — re-entering bootstrap from a dormant boundary') },
+    { n: 3, label: t('c_jurisdictions.restoration.tier3_label', 'Individuals self-organize'), actor: t('c_jurisdictions.restoration.tier3_actor', 'Individuals, re-entering bootstrap from a dormant boundary') },
 ];
 
 /* The path of one restoration event: declared, confirmed by a court, then the three tiers.
@@ -121,11 +121,11 @@ const tierState = (n) => {
 <template>
     <CivicPage :surface="surface" :title="t('c_jurisdictions.restoration.title', 'Rebuilding a lost government')" :area="t('c_civic_frame.area_places')">
         <template #intro>
-            {{ t('c_jurisdictions.restoration.intro', 'When a fair government is countermanded, captured, or destroyed, restoration activates — and rebuilding elections cascade down three tiers, each activating only when the one above cannot act. Detection triggers a cascade of rebuilding elections. This page is the standing drill.') }}
+            {{ t('c_jurisdictions.restoration.intro', 'When a fair government is countermanded, captured, or destroyed, restoration activates, and rebuilding elections cascade down three tiers, each activating only when the one above cannot act. Detection triggers a cascade of rebuilding elections. This page is the standing drill.') }}
         </template>
 
         <p v-if="active.length === 0" class="civ-note" role="status">
-            <CivicChip tone="muted" icon="minus"><strong>{{ t('c_jurisdictions.restoration.dormant_strong', 'Restoration mode dormant — no activation condition detected.') }}</strong></CivicChip>
+            <CivicChip tone="muted" icon="minus"><strong>{{ t('c_jurisdictions.restoration.dormant_strong', 'Restoration mode dormant: no activation condition detected.') }}</strong></CivicChip>
             {{ t('c_jurisdictions.restoration.dormant_rest', 'The walkthrough below is the standing drill; a declared and judicially confirmed event arms it.') }}
         </p>
         <p v-else class="civ-note" role="alert">
@@ -134,7 +134,7 @@ const tierState = (n) => {
         </p>
 
         <FrameCard :title="t('c_jurisdictions.restoration.conditions_title', 'Activation conditions')">
-            <p>{{ t('c_jurisdictions.restoration.conditions_body', 'Detection is evidence-based and judicially reviewable — never a unilateral switch. A declared condition activates nothing until a court confirms it.') }}</p>
+            <p>{{ t('c_jurisdictions.restoration.conditions_body', 'Detection is evidence-based and judicially reviewable, never a unilateral switch. A declared condition activates nothing until a court confirms it.') }}</p>
             <ul class="frame-list">
                 <li v-for="c in conditions" :key="c" class="frame-row">
                     <span class="frame-row-main">
@@ -164,7 +164,7 @@ const tierState = (n) => {
                 </li>
             </ol>
             <p class="frame-card-foot">
-                {{ t('c_jurisdictions.restoration.cascade_reuse', 'Rebuilding elections reuse the first-election machinery — ') }}<a href="/jurisdictions/bootstrap" class="prose-link">{{ t('c_jurisdictions.restoration.cascade_link', 'how a place wakes up') }}</a>.
+                {{ t('c_jurisdictions.restoration.cascade_reuse', 'Rebuilding elections reuse the first-election machinery: ') }}<a href="/jurisdictions/bootstrap" class="prose-link">{{ t('c_jurisdictions.restoration.cascade_link', 'how a place wakes up') }}</a>.
             </p>
         </FrameCard>
 
@@ -192,7 +192,7 @@ const tierState = (n) => {
                             </template>
                             <span v-else class="civ-note" role="status">{{ t('c_jurisdictions.restoration.event_terminal', { state: plainState(e.status) }) }}</span>
                         </div>
-                        <p v-if="viewer && !isTerminal(e) && e.status === 'declared' && !e.judicial_finding" class="civ-note" role="status">{{ t('c_jurisdictions.restoration.no_finding', 'The tied review case has no constitutional finding yet — confirmation will be refused until it does.') }}</p>
+                        <p v-if="viewer && !isTerminal(e) && e.status === 'declared' && !e.judicial_finding" class="civ-note" role="status">{{ t('c_jurisdictions.restoration.no_finding', 'The tied review case has no constitutional finding yet. Confirmation will be refused until it does.') }}</p>
                     </span>
                     <span class="frame-row-end">
                         <CivicChip :tone="eventTone(e.status)" :icon="eventIcon(e.status)">{{ plainState(e.status) }}</CivicChip>
@@ -211,7 +211,7 @@ const tierState = (n) => {
         </FrameCard>
 
         <FrameCard v-if="viewer" :title="t('c_jurisdictions.restoration.declare_title', 'Declare a restoration condition')">
-            <p>{{ t('c_jurisdictions.restoration.declare_body', 'Declaration arms nothing on its own — a court must confirm the condition on the tied review case before the cascade runs (Art. VI §2).') }}</p>
+            <p>{{ t('c_jurisdictions.restoration.declare_body', 'Declaration arms nothing on its own. A court must confirm the condition on the tied review case before the cascade runs (Art. VI §2).') }}</p>
             <form class="civ-form rs-form" @submit.prevent="declare">
                 <label class="field" for="restore-jurisdiction">
                     <span class="field-label">{{ t('c_jurisdictions.restoration.lbl_jurisdiction', 'Jurisdiction') }}</span>
@@ -237,17 +237,17 @@ const tierState = (n) => {
         <div class="civ-split">
             <FrameCard :title="t('c_jurisdictions.restoration.legit_title', 'Legitimacy scoring')">
                 <p>{{ t('c_jurisdictions.restoration.legit_body', 'When more than one body claims to be the government, three criteria decide: minimize consent violations, balance interests uniformly, govern effectively.') }}</p>
-                <p class="civ-note">{{ t('c_jurisdictions.restoration.legit_citation', 'Legitimacy criteria — authority by consent.') }}</p>
+                <p class="civ-note">{{ t('c_jurisdictions.restoration.legit_citation', 'Legitimacy criteria: authority by consent.') }}</p>
             </FrameCard>
             <FrameCard :title="t('c_jurisdictions.restoration.def_title', 'Defensive forces')">
-                <p>{{ t('c_jurisdictions.restoration.def_body_1', 'Forces are bound to protect the ') }}<strong>{{ t('c_jurisdictions.restoration.def_most_legit', 'most legitimate') }}</strong>{{ t('c_jurisdictions.restoration.def_body_2', ' government — not the incumbent, not the strongest, not their own chain of command\'s preference. During restoration, elections, sessions, and courts that still function cannot be disrupted.') }}</p>
+                <p>{{ t('c_jurisdictions.restoration.def_body_1', 'Forces are bound to protect the ') }}<strong>{{ t('c_jurisdictions.restoration.def_most_legit', 'most legitimate') }}</strong>{{ t('c_jurisdictions.restoration.def_body_2', ' government, not the incumbent, not the strongest, not their own chain of command\'s preference. During restoration, elections, sessions, and courts that still function cannot be disrupted.') }}</p>
                 <p class="civ-note">{{ t('c_jurisdictions.restoration.def_citation', 'Defensive forces protect the most legitimate government.') }}</p>
             </FrameCard>
         </div>
 
         <template #about>
             <p>
-                {{ t('c_jurisdictions.restoration.about', 'Restoration is also a founding path — standing a world up from existing records is the same act as rebuilding one. Tier elections hand off to the bootstrap first election; tier 3 re-enters the jurisdiction bootstrap. Rebuilding is a branch, not an end state: the place returns to self-governing the moment a restored government is seated and certified.') }}
+                {{ t('c_jurisdictions.restoration.about', 'Restoration is also a founding path. Standing a world up from existing records is the same act as rebuilding one. Tier elections hand off to the bootstrap first election; tier 3 re-enters the jurisdiction bootstrap. Rebuilding is a branch, not an end state: the place returns to self-governing the moment a restored government is seated and certified.') }}
             </p>
         </template>
     </CivicPage>

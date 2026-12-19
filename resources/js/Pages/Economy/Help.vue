@@ -62,7 +62,7 @@ function create() {
                             <template #control="{ id, describedBy, invalid }"><textarea :id="id" v-model="form.need" class="field-input" rows="5" maxlength="10000" required :aria-describedby="describedBy" :aria-invalid="invalid" /></template>
                         </Field>
                         <Field :label="t('c_economy.help.privacy_label', 'Who can see this request?')" :error="form.errors.privacy">
-                            <template #control="{ id, describedBy }"><select :id="id" v-model="form.privacy" class="field-input" :aria-describedby="describedBy"><option value="private">{{ t('c_economy.help.privacy_private', 'Only me — save a draft') }}</option><option value="public">{{ t('c_economy.help.privacy_public', 'Public — people can offer help') }}</option></select></template>
+                            <template #control="{ id, describedBy }"><select :id="id" v-model="form.privacy" class="field-input" :aria-describedby="describedBy"><option value="private">{{ t('c_economy.help.privacy_private', 'Only me: save a draft') }}</option><option value="public">{{ t('c_economy.help.privacy_public', 'Public: people can offer help') }}</option></select></template>
                         </Field>
                         <p class="civ-note">{{ t('c_economy.help.privacy_note', 'Public requests are visible in the market. Replies are private between the requester and each person offering help. You can publish a draft later.') }}</p>
                         <div class="civ-actions">

@@ -31,7 +31,7 @@
  * The tour is a MODE (useTour): session-persistent, follows navigation,
  * Exit ends it — operator-settled semantics, verified in the mockups.
  */
-import { computed, onBeforeUnmount, onMounted, provide, useId, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, provide, ref, useId, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppFooter from '@/Components/Shell/AppFooter.vue';
@@ -65,6 +65,7 @@ import SpaceNav from '@/Components/Frame/SpaceNav.vue';
 import AccountNotice from '@/Components/Frame/AccountNotice.vue';
 import KioskHost from '@/Components/Frame/KioskHost.vue';
 import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
+import { OWN_TITLE_KEY } from '@/lib/frameTitle.js';
 import { spaceById, spaceHome, spaceOfUrl, pathOf, OWN_PLACE_ROW_PAGES } from '@/lib/spaces.js';
 import { useFrameNotices } from '@/lib/frameNotices.js';
 import { useAssistant } from '@/composables/useAssistant';
@@ -188,8 +189,12 @@ const spaceId = computed(() => {
     return id === 'none' ? 'me' : id;
 });
 const space = computed(() => spaceById(spaceId.value));
-/* The page title: the registry row whose address is the longest match, else the space. */
+/* The page title: the title the page head claims (lib/frameTitle.js), else the registry row whose
+   address is the longest match, else the space. */
+const ownTitle = ref(null);
+provide(OWN_TITLE_KEY, ownTitle);
 const pageTitle = computed(() => {
+    if (ownTitle.value?.title) return ownTitle.value.title;
     const here = pathOf(page.url ?? '/');
     let best = null;
     for (const row of PAGES) {
@@ -532,7 +537,7 @@ onBeforeUnmount(() => {
                 <Banner v-if="!user && surface && variant !== 'flush'"
                         tone="info" :title="t('c_gap_shell_operator.app_shell_v2.guest_title', 'You’re viewing as a guest')">
                     {{ t('c_gap_shell_operator.app_shell_v2.guest_public', 'These proceedings are public record (Art. II §2).') }}
-                    <a :href="continueHref"><strong>{{ t('c_gap_shell_operator.app_shell_v2.guest_signup', 'Sign up to take part') }}</strong></a> {{ t('c_gap_shell_operator.app_shell_v2.guest_after', '— speak, vote, and stand for office once your residency is confirmed.') }}
+                    <a :href="continueHref"><strong>{{ t('c_gap_shell_operator.app_shell_v2.guest_signup', 'Sign up to take part') }}</strong></a> {{ t('c_gap_shell_operator.app_shell_v2.guest_after', 'and speak, vote, and stand for office once your residency is confirmed.') }}
                 </Banner>
             </div>
 

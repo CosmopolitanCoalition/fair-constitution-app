@@ -61,9 +61,9 @@ const FAMILY_THRESHOLDS = 'Thresholds & floors';
 const FAMILY_FORMULAS = 'Formulas & flags';
 
 const FAMILIES = computed(() => [
-    { name: FAMILY_INTERVALS, label: t('c_system.clocks.family_intervals', 'Intervals & schedules'), desc: t('c_system.clocks.family_intervals_desc', 'Recurring and derived schedules — the clocks that re-arm themselves.') },
+    { name: FAMILY_INTERVALS, label: t('c_system.clocks.family_intervals', 'Intervals & schedules'), desc: t('c_system.clocks.family_intervals_desc', 'Recurring and derived schedules: the clocks that re-arm themselves.') },
     { name: FAMILY_DEADLINES, label: t('c_system.clocks.family_deadlines', 'Deadlines & windows'), desc: t('c_system.clocks.family_deadlines_desc', 'Countdowns, rolling deadlines, and bounded or continuous windows.') },
-    { name: FAMILY_THRESHOLDS, label: t('c_system.clocks.family_thresholds', 'Thresholds & floors'), desc: t('c_system.clocks.family_thresholds_desc', 'Quantity watchers — population, headcount, signatures, seats.') },
+    { name: FAMILY_THRESHOLDS, label: t('c_system.clocks.family_thresholds', 'Thresholds & floors'), desc: t('c_system.clocks.family_thresholds_desc', 'Quantity watchers: population, headcount, signatures, seats.') },
     { name: FAMILY_FORMULAS, label: t('c_system.clocks.family_formulas', 'Formulas & flags'), desc: t('c_system.clocks.family_formulas_desc', 'Derived values and term-scoped protections.') },
 ]);
 
@@ -99,7 +99,7 @@ function defaultOf(clock) {
     if (typeof dv.value === 'object') {
         // CLK-04 carries a {min_days, max_days} window.
         if (dv.value.min_days !== undefined && dv.value.max_days !== undefined) {
-            return `${dv.value.min_days}–${dv.value.max_days} ${unit}`.trim();
+            return `${dv.value.min_days} to ${dv.value.max_days} ${unit}`.trim();
         }
         return JSON.stringify(dv.value);
     }
@@ -136,14 +136,14 @@ const firesWord = (wf) => (wf ? referenceLabel(wf, { translate: (key, fallback) 
 <template>
     <CivicPage :surface="surface">
         <template #intro>
-            {{ t('c_system.clocks.intro', 'The scheduled sweeps that drive the world — every interval, deadline, window, and threshold that starts a process without anyone asking. Time and population do the triggering; officials never do, and nothing here needs a human to remember it.') }}
+            {{ t('c_system.clocks.intro', 'The scheduled sweeps that drive the world: every interval, deadline, window, and threshold that starts a process without anyone asking. Time and population do the triggering; officials never do, and nothing here needs a human to remember it.') }}
         </template>
         <template #actions>
             <Link href="/system/term-sync" class="btn btn--ghost">{{ t('c_civic_frame.rc_ck_term_sync') }}</Link>
         </template>
         <template #about>
             <p>
-                {{ t('c_system.clocks.about', 'The scheduler itself is the engine behind term synchronization and 90-day meeting enforcement. This page doubles as the scheduler spec — the production scheduler implements exactly these clock records, one row, one trigger source. Amendable defaults change by legislative act; hardened and structural clocks are fixed in code. Clocks themselves hold no state — they move other things (elections, emergency powers, vacancies, residency claims) through their stages.') }}
+                {{ t('c_system.clocks.about', 'The scheduler itself is the engine behind term synchronization and 90-day meeting enforcement. This page doubles as the scheduler spec. The production scheduler implements exactly these clock records, one row, one trigger source. Amendable defaults change by legislative act; hardened and structural clocks are fixed in code. Clocks themselves hold no state. They move other things (elections, emergency powers, vacancies, residency claims) through their stages.') }}
             </p>
             <p>
                 {{ t('c_system.clocks.glossary', 'Glossary: quorum here always counts all serving members, never just those present; the Droop quota is the smallest vote count that mathematically guarantees a seat; the number of ballot finalists grows with the seats in the race.') }}
@@ -166,7 +166,7 @@ const firesWord = (wf) => (wf ? referenceLabel(wf, { translate: (key, fallback) 
              refusal sentence verbatim if the controls shut mid-session. -->
         <FrameCard v-if="playtest" :title="t('c_system.clocks.playtest_title', 'Advance the world (playtest control)')">
             <p class="civ-note">
-                {{ t('c_system.clocks.playtest_body', 'Pulls every registered deadline closer instead of touching the wall clock — audit-marked as a dev action, dry run rendered before anything moves.') }}
+                {{ t('c_system.clocks.playtest_body', 'Pulls every registered deadline closer instead of touching the wall clock, audit-marked as a dev action, dry run rendered before anything moves.') }}
             </p>
             <DevClockControls />
         </FrameCard>
@@ -182,7 +182,7 @@ const firesWord = (wf) => (wf ? referenceLabel(wf, { translate: (key, fallback) 
                             <span class="frame-row-s">
                                 {{ typeWord(row.type) }} ·
                                 <template v-if="defaultOf(row)"><span data-no-i18n>{{ defaultOf(row) }}</span></template>
-                                <template v-else>{{ t('c_system.clocks.default_derived', 'derived — see the workflow it fires') }}</template>
+                                <template v-else>{{ t('c_system.clocks.default_derived', 'derived: see the workflow it fires') }}</template>
                                 <template v-if="firesWord(row.fires_workflow)"> · {{ t('c_civic_frame.rc_ck_starts', { name: firesWord(row.fires_workflow) }) }}</template>
                             </span>
                             <span v-if="row.basis" class="frame-row-s" data-no-i18n>{{ row.basis }}</span>
@@ -192,7 +192,7 @@ const firesWord = (wf) => (wf ? referenceLabel(wf, { translate: (key, fallback) 
                         </span>
                         <span class="frame-row-end civ-actions">
                             <CivicChip v-if="row.amendable" tone="info" icon="sliders">{{ t('c_system.clocks.amendable_yes', 'Amendable') }}</CivicChip>
-                            <CivicChip v-else tone="muted" icon="lock">{{ t('c_system.clocks.amendable_no', 'No — hardened') }}</CivicChip>
+                            <CivicChip v-else tone="muted" icon="lock">{{ t('c_system.clocks.amendable_no', 'No, hardened') }}</CivicChip>
                             <!-- Only ever shown when non-zero. A timer past its deadline that is
                                  still armed means the sweep did not fire it: a fault, not a status. -->
                             <CivicChip v-if="overdueOf(row)" tone="warn" icon="alert-triangle">
@@ -211,9 +211,9 @@ const firesWord = (wf) => (wf ? referenceLabel(wf, { translate: (key, fallback) 
                 <dt>{{ t('c_system.clocks.reading_type_label', 'Type') }}</dt>
                 <dd>{{ t('c_system.clocks.reading_type_body', 'is the scheduler contract: recurring intervals re-arm on fire; countdowns expire once; windows open and close; thresholds watch a quantity and fire on crossing.') }}</dd>
                 <dt>{{ t('c_system.clocks.reading_amendable_label', 'Amendable') }}</dt>
-                <dd>{{ t('c_system.clocks.reading_amendable_body', 'means a valid legislative act can change the default within fixed bounds — see') }} <Link href="/system/amendments" class="prose-link">{{ t('c_system.clocks.amendments_link', 'amendments') }}</Link>{{ t('c_system.clocks.reading_amendable_body2', '; hardened and structural clocks are fixed in code.') }}</dd>
+                <dd>{{ t('c_system.clocks.reading_amendable_body', 'means a valid legislative act can change the default within fixed bounds. See') }} <Link href="/system/amendments" class="prose-link">{{ t('c_system.clocks.amendments_link', 'amendments') }}</Link>{{ t('c_system.clocks.reading_amendable_body2', '; hardened and structural clocks are fixed in code.') }}</dd>
                 <dt>{{ t('c_system.clocks.reading_live_label', 'Live') }}</dt>
-                <dd>{{ t('c_system.clocks.reading_live_body', 'is what the scheduler is actually holding right now — armed timers and the soonest real deadline, straight from the timer table.') }}</dd>
+                <dd>{{ t('c_system.clocks.reading_live_body', 'is what the scheduler is actually holding right now: armed timers and the soonest real deadline, straight from the timer table.') }}</dd>
             </dl>
             <p class="civ-note frame-card-foot">
                 {{ t('c_system.clocks.reading_fire_body', 'Every fire event is appended to the') }}

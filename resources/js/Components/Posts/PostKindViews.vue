@@ -144,7 +144,7 @@ onBeforeUnmount(() => { if (listening && typeof document !== 'undefined') docume
                 {{ t(`c_personal.pkd_view_${name}`) }}
             </Btn>
         </div>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <p v-if="error" role="alert"><span class="frame-chip frame-chip--danger"><Icon name="alert-triangle" size="sm" />{{ error }}</span></p>
         <p v-if="view !== 'all' && busy && !items.length" role="status" class="muted">{{ t('c_personal.pkd_loading') }}</p>
         <p v-else-if="view !== 'all' && !items.length" class="muted">{{ t(`c_personal.pkd_empty_${view}`) }}</p>
 
@@ -200,19 +200,26 @@ onBeforeUnmount(() => { if (listening && typeof document !== 'undefined') docume
 
         <!-- Text and long videos: a list. -->
         <template v-if="(view === 'text' || view === 'long') && items.length">
-            <article v-for="p in items" :key="p.id" class="settings-tile" :aria-label="t('c_personal.cpo_post_by', { name: p.author })">
-                <p><strong>{{ p.author }}</strong> <span class="muted">{{ when(p.at) }}</span></p>
-                <p class="pkd-body">{{ p.body }}</p>
-                <PostFiles :files="p.files || []" :post-id="p.id" :mine="false" />
-            </article>
+            <ul class="frame-list">
+                <li v-for="p in items" :key="p.id" class="frame-row pkd-row">
+                    <article class="frame-row-main" :aria-label="t('c_personal.cpo_post_by', { name: p.author })">
+                        <span class="frame-row-t">{{ p.author }}</span>
+                        <span class="frame-row-s">{{ when(p.at) }}</span>
+                        <p class="pkd-body">{{ p.body }}</p>
+                        <PostFiles :files="p.files || []" :post-id="p.id" :mine="false" />
+                    </article>
+                </li>
+            </ul>
         </template>
 
         <!-- Live: rooms live now. -->
-        <ul v-if="view === 'live' && items.length" class="settings-list">
-            <li v-for="b in items" :key="b.id" class="cluster" style="justify-content: space-between">
-                <span><strong>{{ b.title }}</strong> <span class="muted">{{ t('c_personal.pkd_live_by', { name: b.by }) }}</span></span>
-                <a v-if="b.watch_url" :href="b.watch_url" class="btn btn--secondary">{{ t('c_personal.pkd_live_watch', { title: b.title }) }}</a>
-                <span v-else class="muted">{{ t('c_personal.pkd_live_elsewhere') }}</span>
+        <ul v-if="view === 'live' && items.length" class="frame-list">
+            <li v-for="b in items" :key="b.id" class="frame-row">
+                <span class="frame-row-main"><span class="frame-row-t">{{ b.title }}</span><span class="frame-row-s">{{ t('c_personal.pkd_live_by', { name: b.by }) }}</span></span>
+                <span class="frame-row-end">
+                    <a v-if="b.watch_url" :href="b.watch_url" class="btn btn--secondary">{{ t('c_personal.pkd_live_watch', { title: b.title }) }}</a>
+                    <span v-else class="frame-row-s">{{ t('c_personal.pkd_live_elsewhere') }}</span>
+                </span>
             </li>
         </ul>
 
@@ -223,7 +230,8 @@ onBeforeUnmount(() => { if (listening && typeof document !== 'undefined') docume
 
 <style>
 /* Lane post-kinds: every class here starts with pkd-, so the rules reach this part only. */
-.pkd-body { white-space: pre-wrap; }
+.pkd-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: var(--space-1) 0 0; }
+.pkd-row { align-items: flex-start; }
 .pkd-stage {
     position: fixed;
     inset: 0;

@@ -55,7 +55,7 @@ const submitOffer = () => sell.post('/economy/shares/offer', {
         <div class="frame-grid ex-grid">
             <!-- ------------------------------------------- shares for sale -->
             <FrameCard :title="t('c_economy.exchange.shares_for_sale', 'Shares for sale')">
-                <EmptyState v-if="!offers.length" icon="bar-chart" :title="t('c_orgspace_trade.no_shares_title')" :body="t('c_economy.exchange.none_for_sale', 'No shares are offered for sale right now. A holder lists some below; a buyer takes the whole offer at its fixed price — money and units move together or not at all.')" />
+                <EmptyState v-if="!offers.length" icon="bar-chart" :title="t('c_orgspace_trade.no_shares_title')" :body="t('c_economy.exchange.none_for_sale', 'No shares are offered for sale right now. A holder lists some below; a buyer takes the whole offer at its fixed price. Money and units move together or not at all.')" />
                 <ul v-else class="frame-list">
                     <li v-for="o in offers" :key="o.id" class="frame-row">
                         <span class="frame-row-main">

@@ -1,0 +1,249 @@
+/**
+ * Lane GF1: a flow definition. One JSON file per flow in resources/flows/<id>.json. The server
+ * reads the same files (App\Services\Flows\FlowRegistry) and checks them with the same rules
+ * (App\Services\Flows\FlowValidator); the linter tests run both.
+ *
+ * ============================================================================================
+ * CONTRACT FOR FLOW AUTHORS (it replaces the step contract that stood at the top of steps.js)
+ * ============================================================================================
+ * The file:
+ *   id          kebab-case, the file name without .json
+ *   version     a whole number from 1. Raise it when a step id changes meaning; a run keeps the
+ *               version it started on.
+ *   title       a key of the flow's catalogue: the page title
+ *   catalogue   the English catalogue of the flow's words: resources/js/i18n/locales/en/<catalogue>.json.
+ *               Every key in the file is a key of this catalogue. The file holds keys, never English.
+ *   screens     where `own` screens live: "flows" (resources/js/Pages/Flows/screens) or
+ *               "first-start" (resources/js/Pages/FirstStart/steps)
+ *   runs        "flow_runs" (default) or "first_start_runs" (the first start keeps its own table)
+ *   holders     who holds a run: "person" (a signed-in person), "box" (the box before any account)
+ *   audience    who the flow is for: "anyone", "person", or role ids (R-01 ...). Launch points read it.
+ *   space       the space it belongs to: personal | household | organization | community | all
+ *   variants    optional: the variants of the flow (the first start: box | owner | person)
+ *   facts       the facts a condition may read (facts.<name>)
+ *   extra_answers  answers kept outside the steps (the first start: "sound")
+ *   modes       the run modes it supports: "real", and "practice" once GF2 builds the rehearsal
+ *   practice    the practice scenario id (GF2), or null
+ *   launch      the places that open it (GF4): [{ surface, label }], or []
+ *   done        optional: the page the finished flow opens (a path on this box; default /)
+ *   steps       in flow order
+ *
+ * A step:
+ *   id          kebab-case, unique in the flow; the key of its answer
+ *   kind        choice | info | input | own | act
+ *   screen      own: the component file name in the `screens` folder. Other kinds use the built-in
+ *               screen of the kind and need no screen.
+ *   chapter     the progress label: key ch_<chapter>
+ *   say         the caption key: the assistant says it, the caption shows it
+ *   title, lede the heading keys of a built-in screen
+ *   variants    the variants that show the step (absent: every variant)
+ *   when        the branch condition (resources/js/flows/condition.js). False: the step is skipped.
+ *   valid       the condition for Next (absent: always)
+ *   optional    true: "Skip for now" shows
+ *   cite        the citations it shows, a list of text ids (the panel slot is empty in GF1)
+ *   closes      the setup steps it closes (SetupClosure vocabulary), a list
+ *   handsFree   true: the step may run with no screen (speech only). Never on a step that files a form.
+ *   choice:     options [{ value, label, desc? }], many: true for more than one
+ *   input:      fields [{ name, type: text|textarea|number|date, label, required?, max? }]
+ *   info:       read: { service } a read-only service whose words the step shows and says
+ *   act:        act: { form: "F-XXX-000" } or { service: "<allow-listed id>" },
+ *               payload: { key: ref } (refs into answers/facts), fixed: { key: value }
+ *   own:        the first-start flags: server, ownButtons, hero, next, overlay, planned
+ * ============================================================================================
+ */
+import { check, refs } from './condition.js';
+
+export const KINDS = Object.freeze(['choice', 'info', 'input', 'own', 'act']);
+export const HOLDERS = Object.freeze(['person', 'box']);
+export const MODES = Object.freeze(['real', 'practice']);
+export const SCREEN_DIRS = Object.freeze({
+    flows: 'resources/js/Pages/Flows/screens',
+    'first-start': 'resources/js/Pages/FirstStart/steps',
+});
+export const RUN_TABLES = Object.freeze(['flow_runs', 'first_start_runs']);
+export const FIELD_TYPES = Object.freeze(['text', 'textarea', 'number', 'date']);
+export const ID = /^[a-z][a-z0-9-]{0,39}$/;
+const KEY = /^[a-z0-9_]+$/;
+const ROLE = /^R-\d{2}$/;
+const AUDIENCE = ['anyone', 'person', 'box'];
+const FORM = /^F-[A-Z]{3}-\d{3}$/;
+
+/**
+ * The faults of a definition, as sentences. Empty: the definition is sound.
+ * env: { catalogue: {key: text} | null, screens: Set of component names | null,
+ *        forms: Set of form ids with a handler | null, services: { id: { writes } } | null,
+ *        file: the file name | null }
+ * A null part of env is not checked (the page checks shape only; the linter passes them all).
+ */
+export function validate(def, env = {}) {
+    const out = [];
+    const fault = (m) => out.push((def?.id || env.file || 'flow') + ': ' + m);
+    if (!def || typeof def !== 'object' || Array.isArray(def)) return ['flow: a definition is an object.'];
+    const cat = env.catalogue || null;
+    const key = (k, where) => {
+        if (k === undefined || k === null) return;
+        if (typeof k !== 'string' || !KEY.test(k)) { fault(where + ': "' + k + '" is not a key.'); return; }
+        if (cat && cat[k] === undefined) fault(where + ': key ' + def.catalogue + '.' + k + ' is not in the English catalogue.');
+    };
+
+    if (typeof def.id !== 'string' || !ID.test(def.id)) fault('id must be kebab-case.');
+    if (env.file && env.file !== def.id + '.json') fault('the file name must be ' + def.id + '.json.');
+    if (!Number.isInteger(def.version) || def.version < 1) fault('version must be a whole number from 1.');
+    if (typeof def.catalogue !== 'string' || !/^c_[a-z0-9_]+$/.test(def.catalogue)) fault('catalogue must name a c_ catalogue.');
+    key(def.title, 'title');
+    if (!def.title) fault('title is required.');
+    if (!(def.screens in SCREEN_DIRS)) fault('screens must be one of ' + Object.keys(SCREEN_DIRS).join(', ') + '.');
+    if (def.runs !== undefined && !RUN_TABLES.includes(def.runs)) fault('runs must be one of ' + RUN_TABLES.join(', ') + '.');
+    const list = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string' && x !== '');
+    if (!list(def.holders) || !def.holders.length || def.holders.some((h) => !HOLDERS.includes(h))) fault('holders must list person and/or box.');
+    if (!list(def.audience) || !def.audience.length || def.audience.some((a) => !AUDIENCE.includes(a) && !ROLE.test(a))) fault('audience must list anyone, person, box or role ids.');
+    if (typeof def.space !== 'string' || def.space === '') fault('space is required.');
+    if (def.variants !== undefined && !list(def.variants)) fault('variants must be a list of names.');
+    if (!list(def.facts ?? [])) fault('facts must be a list of names.');
+    if (!list(def.extra_answers ?? [])) fault('extra_answers must be a list of names.');
+    if (!list(def.modes) || !def.modes.includes('real') || def.modes.some((m) => !MODES.includes(m))) fault('modes must list real (and practice when GF2 builds it).');
+    if (def.practice !== null && def.practice !== undefined && typeof def.practice !== 'string') fault('practice is a scenario id or null.');
+    if (!Array.isArray(def.launch ?? [])) fault('launch is a list.');
+    if (def.done !== undefined && (typeof def.done !== 'string' || !def.done.startsWith('/') || def.done.startsWith('//'))) fault('done is a path on this box.');
+    if (!Array.isArray(def.steps) || def.steps.length === 0) { fault('steps must be a non-empty list.'); return out; }
+
+    const ids = new Set();
+    const before = new Set(def.extra_answers || []);
+    const facts = new Set(def.facts || []);
+    const allIds = new Set(def.steps.map((s) => s?.id));
+    const byId = new Map(def.steps.map((s) => [s?.id, s]));
+    const flowVariants = def.variants || null;
+    // A ref to a step of the flow that is not before this one names the real fault.
+    const later = (m) => {
+        const hit = /answers\.([a-z0-9-]+)/.exec(m);
+        return hit && allIds.has(hit[1]) ? m.replace('names no known answer', 'reads the answer of a step that is not before it') : m;
+    };
+
+    for (const s of def.steps) {
+        const w = 'step ' + (s?.id ?? '?');
+        if (!s || typeof s !== 'object') { fault(w + ': a step is an object.'); continue; }
+        if (typeof s.id !== 'string' || !ID.test(s.id)) fault(w + ': id must be kebab-case.');
+        if (ids.has(s.id)) fault(w + ': the id is used twice.');
+        ids.add(s.id);
+        if (!KINDS.includes(s.kind)) fault(w + ': kind must be one of ' + KINDS.join(', ') + '.');
+        if (s.kind === 'own') {
+            if (typeof s.screen !== 'string' || s.screen === '') fault(w + ': an own step names its screen.');
+            else if (env.screens && !env.screens.has(s.screen)) fault(w + ': screen ' + s.screen + ' is not in ' + SCREEN_DIRS[def.screens] + '.');
+        } else if (s.screen !== undefined && env.screens && !env.screens.has(s.screen)) {
+            fault(w + ': screen ' + s.screen + ' is not in ' + SCREEN_DIRS[def.screens] + '.');
+        }
+        if (s.chapter !== undefined) key('ch_' + s.chapter, w + ' chapter');
+        if (!s.overlay && !s.planned && !s.say) fault(w + ': a shown step needs its caption key (say).');
+        key(s.say, w + ' say');
+        key(s.title, w + ' title');
+        key(s.lede, w + ' lede');
+        key(s.next, w + ' next');
+        if (['choice', 'info', 'input', 'act'].includes(s.kind) && !s.title) fault(w + ': a built-in screen needs its title key.');
+        if (s.variants !== undefined) {
+            if (!flowVariants) fault(w + ': variants need the variants of the flow (unreachable).');
+            else if (!list(s.variants)) fault(w + ': variants must be a list.');
+            else if (flowVariants && !s.variants.some((v) => flowVariants.includes(v))) fault(w + ': no variant of the flow shows it (unreachable).');
+            else if (flowVariants) s.variants.filter((v) => !flowVariants.includes(v)).forEach((v) => fault(w + ': variant ' + v + ' is not a variant of the flow.'));
+        }
+        // when reads the answers of earlier steps only (and the facts). valid may read its own answer too.
+        const knownWhen = { answers: new Set(before), facts };
+        const knownValid = { answers: new Set([...before, s.id]), facts };
+        if (s.when !== undefined) {
+            check(s.when, knownWhen, w + ' when').forEach((m) => fault(later(m)));
+            if (s.when === false) fault(w + ': when is false (unreachable).');
+            for (const r of refs(s.when)) {
+                const [, head, field] = r.split('.');
+                const target = byId.get(head);
+                if (target?.kind === 'choice' && field === 'value' && Array.isArray(target.options)) {
+                    const values = new Set(target.options.map((o) => o.value));
+                    const lits = literalsFor(s.when, r);
+                    lits.filter((v) => !values.has(v)).forEach((v) => fault(w + ': when compares ' + r + ' with "' + v + '", which is no option of step ' + head + '.'));
+                }
+            }
+        }
+        if (s.valid !== undefined) check(s.valid, knownValid, w + ' valid').forEach(fault);
+        if (s.cite !== undefined && !list(s.cite)) fault(w + ': cite is a list of text ids.');
+        if (s.closes !== undefined && !list(s.closes)) fault(w + ': closes is a list of setup step ids.');
+
+        if (s.kind === 'choice') {
+            if (!Array.isArray(s.options) || s.options.length < 2) fault(w + ': a choice has two or more options.');
+            else {
+                const vals = new Set();
+                for (const o of s.options) {
+                    if (!o || typeof o.value !== 'string' || !ID.test(o.value)) fault(w + ': an option value is kebab-case text.');
+                    else if (vals.has(o.value)) fault(w + ': option ' + o.value + ' is used twice.');
+                    vals.add(o?.value);
+                    key(o?.label, w + ' option label');
+                    if (!o?.label) fault(w + ': an option needs its label key.');
+                    key(o?.desc, w + ' option desc');
+                }
+            }
+        }
+        if (s.kind === 'input') {
+            if (!Array.isArray(s.fields) || s.fields.length === 0) fault(w + ': an input step has fields.');
+            else {
+                const names = new Set();
+                for (const f of s.fields) {
+                    if (!f || typeof f.name !== 'string' || !/^[a-z][a-z0-9_]{0,39}$/.test(f.name)) fault(w + ': a field name is snake_case.');
+                    else if (names.has(f.name)) fault(w + ': field ' + f.name + ' is used twice.');
+                    names.add(f?.name);
+                    if (!FIELD_TYPES.includes(f?.type)) fault(w + ': field type must be one of ' + FIELD_TYPES.join(', ') + '.');
+                    if (!f?.label) fault(w + ': a field needs its label key.');
+                    key(f?.label, w + ' field label');
+                    if (f?.max !== undefined && (!Number.isInteger(f.max) || f.max < 1)) fault(w + ': max is a whole number.');
+                }
+            }
+        }
+        if (s.kind === 'info' && s.read !== undefined) {
+            const svc = s.read?.service;
+            if (typeof svc !== 'string') fault(w + ': read names a service.');
+            else if (env.services && !env.services[svc]) fault(w + ': service ' + svc + ' is not on the allow-list.');
+            else if (env.services && env.services[svc].writes) fault(w + ': an info step reads; service ' + svc + ' writes.');
+        }
+        if (s.kind === 'act') {
+            const a = s.act;
+            if (!a || typeof a !== 'object') fault(w + ': an act step names its act.');
+            else {
+                const hasForm = typeof a.form === 'string';
+                const hasService = typeof a.service === 'string';
+                if (hasForm === hasService) fault(w + ': an act names one form or one service.');
+                if (hasForm && !FORM.test(a.form)) fault(w + ': form ' + a.form + ' is not a form id.');
+                if (hasForm && env.forms && !env.forms.has(a.form)) fault(w + ': form ' + a.form + ' has no handler in the engine.');
+                if (hasService && env.services && !env.services[a.service]) fault(w + ': service ' + a.service + ' is not on the allow-list.');
+                if (hasService && env.services?.[a.service] && !env.services[a.service].writes) fault(w + ': an act writes; service ' + a.service + ' only reads (use an info step).');
+                if (a.payload !== undefined) {
+                    if (!a.payload || typeof a.payload !== 'object' || Array.isArray(a.payload)) fault(w + ': payload is a map of refs.');
+                    else for (const [k, r] of Object.entries(a.payload)) {
+                        check({ set: r }, knownWhen, w + ' payload ' + k).forEach((m) => fault(later(m)));
+                    }
+                }
+                if (a.fixed !== undefined && (!a.fixed || typeof a.fixed !== 'object' || Array.isArray(a.fixed))) fault(w + ': fixed is a map of values.');
+                if (s.handsFree && hasForm) fault(w + ': a step that files a form is never hands-free; it ends on a screen.');
+            }
+        }
+        if (s.handsFree !== undefined && typeof s.handsFree !== 'boolean') fault(w + ': handsFree is true or false.');
+        before.add(s.id);
+    }
+    return out;
+}
+
+/** The literal values a condition compares a ref with (eq, ne, in). */
+function literalsFor(cond, ref) {
+    const out = [];
+    const walk = (c) => {
+        if (!c || typeof c !== 'object') return;
+        const [op] = Object.keys(c);
+        const arg = c[op];
+        if ((op === 'eq' || op === 'ne') && arg?.[0] === ref) out.push(arg[1]);
+        else if (op === 'in' && arg?.[0] === ref && Array.isArray(arg[1])) out.push(...arg[1]);
+        else if (op === 'all' || op === 'any') (arg || []).forEach(walk);
+        else if (op === 'not') walk(arg);
+    };
+    walk(cond);
+    return out;
+}
+
+/** The steps of a definition as the path functions read them. */
+export function stepsOf(def) {
+    return Array.isArray(def?.steps) ? def.steps : [];
+}

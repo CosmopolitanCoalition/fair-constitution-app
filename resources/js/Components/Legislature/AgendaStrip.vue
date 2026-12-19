@@ -64,7 +64,7 @@ const statusText = (s) =>
     })[s];
 
 const LOCK_TITLE = computed(() =>
-    t('c_institution_components.agenda_strip.lock_title', 'Constitutional order — cannot be reordered or removed · Art. II §2; §7'),
+    t('c_institution_components.agenda_strip.lock_title', 'Constitutional order: cannot be reordered or removed · Art. II §2; §7'),
 );
 
 /* Focus-retention registry, keyed by stable position-at-mount id (the
@@ -109,7 +109,7 @@ async function move(index, dir, kind) {
 </script>
 
 <template>
-    <ol class="agenda-list" :aria-label="t('c_institution_components.agenda_strip.list_aria', 'Session agenda — constitutional order')">
+    <ol class="agenda-list" :aria-label="t('c_institution_components.agenda_strip.list_aria', 'Session agenda: constitutional order')">
         <li
             v-for="(item, index) in items"
             :key="itemKey(item)"

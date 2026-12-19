@@ -76,7 +76,7 @@ function fallbackCopy(text) {
         <slot>{{ t('c_institution_components.ballot_receipt.receipt_label', 'Receipt') }}</slot> {{ groupedCompact }}
     </p>
 
-    <div v-else class="stack" style="gap: var(--space-3)">
+    <div v-else class="stack br-root">
         <Banner tone="warning">
             {{ t('c_institution_components.ballot_receipt.shown_pre', 'This receipt is shown') }} <strong>{{ t('c_institution_components.ballot_receipt.shown_once', 'once') }}</strong>{{ t('c_institution_components.ballot_receipt.shown_post', '. Copy it now — it is never retrievable later, by you or by anyone.') }}
         </Banner>
@@ -92,3 +92,7 @@ function fallbackCopy(text) {
         </div>
     </div>
 </template>
+
+<style scoped>
+.br-root { gap: var(--space-3); }
+</style>

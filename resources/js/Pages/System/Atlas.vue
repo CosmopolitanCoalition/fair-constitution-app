@@ -378,7 +378,7 @@ const domains = computed(() => {
             icon: 'refresh-cw',
             accent: 'wong-green',
             planned: true,
-            lead: t('c_system.atlas.econ_lead', 'Money is an abstract unit of account — no payment rails, no custody. A wallet is private, like a ballot.'),
+            lead: t('c_system.atlas.econ_lead', 'Money is an abstract unit of account: no payment rails, no custody. A wallet is private, like a ballot.'),
             tiles: [
                 { n: dash(ec.mintedThisCycle), label: t('c_system.atlas.econ_minted', 'minted this cycle') },
                 { n: formatPop(ec.stipendRecipients), label: t('c_system.atlas.econ_stipend_recipients', 'stipend recipients') },
@@ -396,7 +396,7 @@ const domains = computed(() => {
             icon: 'users',
             accent: 'adm-4-fg',
             planned: true,
-            lead: t('c_system.atlas.people_lead', 'Individual achievements are private by default and confer no governance advantage — hard-separated from votes, seats, and money.'),
+            lead: t('c_system.atlas.people_lead', 'Individual achievements are private by default and confer no governance advantage, hard-separated from votes, seats, and money.'),
             tiles: [
                 { n: dash(pe.verifiedResidents), label: t('c_system.atlas.people_verified', 'verified residents'), tone: 'success' },
                 { n: dash(pe.namedRoleHolders), label: t('c_system.atlas.people_role_holders', 'named role-holders') },
@@ -414,7 +414,7 @@ const domains = computed(() => {
             title: t('c_system.atlas.mesh_title', 'The servers carrying the world'),
             icon: 'shield',
             accent: 'cc-blue-400',
-            lead: t('c_system.atlas.mesh_lead', 'Volunteer-run — keeping the world online buys no vote and no seat. If one node survives, the world survives.'),
+            lead: t('c_system.atlas.mesh_lead', 'Volunteer-run. Keeping the world online buys no vote and no seat. If one node survives, the world survives.'),
             tiles: [
                 { n: dash(me.nodes), label: t('c_system.atlas.mesh_nodes', 'nodes') },
                 { n: dash(me.alive), label: t('c_system.atlas.mesh_alive', 'alive now'), tone: 'success' },
@@ -511,7 +511,7 @@ const heroStats = computed(() => {
 <template>
     <CivicPage :surface="surface" :title="t('c_system.atlas.page_title', 'The Atlas')">
         <template #intro>
-            {{ t('c_system.atlas.intro', 'One screen for the whole game: a living map of every node, place, organization, and willing resident — and the vital signs of representation, justice, the economy, and the mesh. The health of the world, and of everyone playing it.') }}
+            {{ t('c_system.atlas.intro', 'One screen for the whole game: a living map of every node, place, organization, and willing resident, and the vital signs of representation, justice, the economy, and the mesh. The health of the world, and of everyone playing it.') }}
         </template>
 
         <!-- Honest posture. A synthetic world never masquerades as a live civilization. -->
@@ -534,7 +534,7 @@ const heroStats = computed(() => {
         <!-- ── the living map ──────────────────────────────────────────── -->
         <FrameCard :title="t('c_system.atlas.living_map', 'The living map')">
             <p class="civ-note">
-                {{ t('c_system.atlas.living_map_gloss', 'Every node, place, organization, and opt-in resident on one Earth. Approximate positions only — this is orientation, not surveillance.') }}
+                {{ t('c_system.atlas.living_map_gloss', 'Every node, place, organization, and opt-in resident on one Earth. Approximate positions only. This is orientation, not surveillance.') }}
             </p>
             <p v-if="mesh.nodes != null" class="frame-card-foot">
                 <CivicChip tone="ok" icon="globe">{{ t('c_system.atlas.nodes_alive_of', '{alive} of {total} nodes alive', { named: { alive: dash(mesh.alive), total: dash(mesh.nodes) } }) }}</CivicChip>
@@ -727,7 +727,7 @@ const heroStats = computed(() => {
                     <div class="atlas-reach-side">
                         <p class="civ-note">
                             {{ t('c_system.atlas.reach_gloss_a', 'Reach is the share of a place that is verified and present. It is a') }}
-                            <strong>{{ t('c_system.atlas.reach_gloss_strong', 'display-only transparency gauge — never a governance input') }}</strong>{{ t('c_system.atlas.reach_gloss_b', ', and never a per-person score.') }}
+                            <strong>{{ t('c_system.atlas.reach_gloss_strong', 'display-only transparency gauge, never a governance input') }}</strong>{{ t('c_system.atlas.reach_gloss_b', ', and never a per-person score.') }}
                         </p>
 
                         <svg
@@ -760,7 +760,7 @@ const heroStats = computed(() => {
         </div>
 
         <!-- ── growth ─────────────────────────────────────────────────── -->
-        <FrameCard :title="t('c_system.atlas.growth_title', 'Growth — the last year')">
+        <FrameCard :title="t('c_system.atlas.growth_title', 'Growth: the last year')">
             <div class="civ-split">
                 <div v-for="row in trendRows" :key="row.key" class="atlas-trend">
                     <div class="atlas-trend-top">
@@ -785,7 +785,7 @@ const heroStats = computed(() => {
                 </div>
             </div>
             <p class="civ-note frame-card-foot">
-                {{ t('c_system.atlas.growth_note', 'Growth and reach are shown to celebrate participation and keep the network honest — never as a lever on anyone’s rights.') }}
+                {{ t('c_system.atlas.growth_note', 'Growth and reach are shown to celebrate participation and keep the network honest, never as a lever on anyone’s rights.') }}
             </p>
         </FrameCard>
 

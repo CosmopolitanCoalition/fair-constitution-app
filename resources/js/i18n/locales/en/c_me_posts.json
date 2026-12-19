@@ -6,7 +6,7 @@
   "lpo_none_body": "Start an article with a title. It stays a draft that only you read until you publish it.",
   "lpo_not_ready_t": "Articles are not ready",
   "mdc_empty_uses": "Leave it empty to use {n}.",
-  "mdc_held_none_body": "A node shows here after it fetches a picture or a video of one of your posts.",
+  "mdc_held_none_body": "A box shows here after it fetches a picture or a video of one of your posts.",
   "olc_channels_none_b": "Add a mail account or a telephone service below. Then messages from people outside the mesh come in here.",
   "olc_channels_none_t": "No channels yet",
   "olc_no_account_b": "Connect a mail account under Services. Then add it here as a channel.",

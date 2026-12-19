@@ -37,7 +37,7 @@ const clock = computed(() => now.value.toLocaleString(locale.value, { weekday: '
 
 <template>
     <nav class="jbar" :aria-label="t('c_personal.jbar_label')">
-        <a class="jbrand" href="/civic">Statecraft</a>
+        <a class="jbrand" href="/civic" data-no-i18n>Statecraft</a>
         <div class="jgroups">
             <button v-for="g in GROUPS" :key="g.key" type="button" class="jtab" :class="{ on: g.key === group }" :aria-pressed="g.key === group" @click="picked = g.key">{{ t(`c_personal.grp_${g.key}`) }}</button>
         </div>

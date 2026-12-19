@@ -72,7 +72,7 @@ onMounted(() => {
 
             <form v-if="state.enabled && state.operator" @submit.prevent="start">
                 <Field :label="t('c_personal.cnn_address')" :hint="t('c_personal.cnn_address_hint')">
-                    <template #control="{ id }"><input :id="id" class="field-input" type="text" inputmode="url" autocapitalize="off" spellcheck="false" v-model="address" maxlength="300" autocomplete="off" placeholder="https://box.example.org"></template>
+                    <template #control="{ id }"><input :id="id" class="field-input" type="text" inputmode="url" autocapitalize="off" spellcheck="false" v-model="address" maxlength="300" autocomplete="off" data-no-i18n placeholder="https://box.example.org"></template>
                 </Field>
                 <Btn type="submit" variant="primary" :disabled="busy || !address.trim()">{{ t('c_personal.cnn_connect') }}</Btn>
             </form>

@@ -8,11 +8,13 @@
  *
  * Lane R1b: the page in the Me pattern. Requests waiting for the person come first, then the ties,
  * the invites sent, the words, and the household and organization rules, each as rows with the
- * action at the row end. An invite link is copied, never shown: it lets one person in.
+ * action at the row end. An invite link shows as text to select and as a QR code, so a TV or a
+ * kiosk with no clipboard can pass it on. It works once, for one person.
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3';
+import QrCode from '@/Components/Sharing/QrCode.vue';
 import MePage from '@/Components/Me/MePage.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
@@ -21,6 +23,8 @@ import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { wordLabel } from '@/lib/relationshipWords';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({ initial: { type: Object, default: () => ({}) } });
 const { t, te } = useI18n();
@@ -29,7 +33,7 @@ const error = ref(''), notice = ref(''), busy = ref(false);
 
 const words = computed(() => state.value.words || []);
 const label = (w) => wordLabel(t, te, w);
-const when = (v) => (v ? new Date(v).toLocaleDateString() : '');
+const when = (v) => (v ? lf.date(v) : '');
 
 const invite = ref({ email: '', word: '', own: '', name: '' });
 const newWord = ref('');
@@ -74,7 +78,6 @@ async function addWord() {
 const removeWord = (w) => call('/words/remove', 'POST', { word: w }, t('c_personal.rrl_tie_word_removed'));
 const setRule = (h, act, word, refuse) => call(`/households/${h.id}/rules`, 'POST', { act, word, refuse }, t('c_personal.rrl_tie_saved'));
 const memberWord = (o, m, word) => call(`/organizations/${o.id}/members/${m.user_id}`, 'POST', { word: word || null }, t('c_personal.rrl_tie_saved'));
-const copy = (url) => navigator.clipboard?.writeText(url).then(() => { notice.value = t('c_personal.rrl_tie_link_copied'); });
 </script>
 
 <template>
@@ -175,10 +178,10 @@ const copy = (url) => navigator.clipboard?.writeText(url).then(() => { notice.va
                             <span class="frame-row-t">{{ l.name }}</span>
                             <span class="frame-row-s">{{ l.email }}<template v-if="l.word"> · {{ label(l.word) }}</template></span>
                             <span class="frame-row-s">{{ t('c_personal.rrl_tie_link_note') }}</span>
+                            <QrCode class="rel-link-code" :value="l.url" :ends-at="l.expires_at" :label="t('c_personal.rrl_tie_link_qr_label', { name: l.name })" size="10rem" />
                         </span>
                         <span class="frame-row-end">
                             <span class="frame-chip frame-chip--info"><Icon name="clock" size="sm" />{{ t('c_personal.rrl_tie_link_until', { when: when(l.expires_at) }) }}</span>
-                            <Btn variant="secondary" size="sm" :disabled="busy" @click="copy(l.url)"><Icon name="copy" size="sm" />{{ t('c_personal.rrl_tie_link_copy') }}</Btn>
                             <Btn variant="ghost" size="sm" :disabled="busy" @click="cancelLink(l)">{{ t('c_personal.rrl_tie_link_cancel') }}</Btn>
                         </span>
                     </li>
@@ -251,6 +254,7 @@ const copy = (url) => navigator.clipboard?.writeText(url).then(() => { notice.va
 </template>
 
 <style scoped>
-.rel-row { flex-wrap: wrap; align-items: flex-start; }
+.rel-row { align-items: flex-start; }
+.rel-link-code { margin-block-start: var(--space-2); }
 .rel-row .field { margin-block-start: var(--space-2); max-inline-size: 24rem; }
 </style>

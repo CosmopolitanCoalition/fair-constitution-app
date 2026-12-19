@@ -17,7 +17,7 @@ const { t } = useI18n();
 <template>
     <div class="banner banner--demo planned-banner">
         <div>
-            <span class="banner-title">{{ t('c_ui_b.planned_banner.title', 'Planned — a preview.') }}</span>
+            <span class="banner-title">{{ t('c_ui_b.planned_banner.title', 'Planned: a preview.') }}</span>
             {{ extra || t('c_ui_b.planned_banner.default_body', 'This part of the world is designed ahead of the build. Nothing here is live yet, and no real money is anywhere.') }}
         </div>
     </div>

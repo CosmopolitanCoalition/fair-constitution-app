@@ -165,7 +165,7 @@ function issueShares() {
                 <EmptyState v-else icon="info" :title="t('c_economy.org_settings.no_dues', 'This organization charges no dues.')" :body="can_update_dues ? t('c_orgspace_gov.dues_set_below') : ''" />
 
                 <ul class="og-points">
-                    <li><strong>{{ t('c_economy.org_settings.rail_optin_strong', 'Always opt-in.') }}</strong>{{ t('c_economy.org_settings.rail_optin_body', ' A member joins and leaves freely; if dues lapse the membership ends — no right is ever withheld.') }}</li>
+                    <li><strong>{{ t('c_economy.org_settings.rail_optin_strong', 'Always opt-in.') }}</strong>{{ t('c_economy.org_settings.rail_optin_body', ' A member joins and leaves freely; if dues lapse the membership ends. No right is ever withheld.') }}</li>
                     <li><strong>{{ t('c_economy.org_settings.rail_gate_strong', 'Never a gate on a right.') }}</strong>{{ t('c_economy.org_settings.rail_gate_body', ' No due may attach to voting, candidacy, residency, or petitioning (Art. I · Art. II §8).') }}</li>
                     <li><strong>{{ t('c_economy.org_settings.rail_paid_strong', 'Paid by the member.') }}</strong>{{ t('c_economy.org_settings.rail_paid_body', ' Members make a dues payment each period. Payments are not automatic.') }}</li>
                 </ul>
@@ -221,7 +221,7 @@ function issueShares() {
                     <p v-else class="og-muted">{{ t('c_economy.org_settings.no_movements', 'No movements on this page.') }}</p>
                     <HistoryPager cursor-key="transactions_cursor" :pages="ledger.pagination" :only="['ledger']" :first="economyPath" :label="t('c_economy.org_settings.org_payment_pages', 'Organization payment pages')" />
                 </template>
-                <EmptyState v-else-if="!ledger.restricted" icon="info" :title="t('c_orgspace_gov.no_account_title')" :body="t('c_economy.org_settings.no_account', 'This organization holds no economic account yet — it opens when the org first transacts.')" />
+                <EmptyState v-else-if="!ledger.restricted" icon="info" :title="t('c_orgspace_gov.no_account_title')" :body="t('c_economy.org_settings.no_account', 'This organization holds no economic account yet. It opens when the org first transacts.')" />
             </FrameCard>
         </div>
 
@@ -249,7 +249,7 @@ function issueShares() {
             </template>
             <p v-if="sharePageError" class="og-err" role="alert">{{ sharePageError }}</p>
             <p class="og-muted">
-                {{ t('c_economy.org_settings.shares_note_before', 'An organization may issue equity') }} <strong>{{ t('c_economy.org_settings.shares_note_strong', 'shares') }}</strong> {{ t('c_economy.org_settings.shares_note_after', '— never a currency (that is reserved to the most-encompassing jurisdiction, Art. V §5). Ownership is a public fact recorded by name; the money that changes hands when a share trades stays on the private wallet ledger.') }}
+                {{ t('c_economy.org_settings.shares_note_before', 'An organization may issue equity') }} <strong>{{ t('c_economy.org_settings.shares_note_strong', 'shares') }}</strong>, {{ t('c_economy.org_settings.shares_note_after', 'never a currency (that is reserved to the most-encompassing jurisdiction, Art. V §5). Ownership is a public fact recorded by name; the money that changes hands when a share trades stays on the private wallet ledger.') }}
             </p>
 
             <div v-if="can_issue_shares" class="frame-card-foot">
@@ -303,7 +303,7 @@ function issueShares() {
         <div class="frame-grid">
             <!-- --------------------------------------------------- taxes -->
             <FrameCard :title="t('c_economy.org_settings.taxes_title', 'Taxes & levies')">
-                <p class="og-muted og-first">{{ t('c_economy.org_settings.taxes_desc', 'What the organization has declared and been assessed under public revenue law (Art. V §4). How a levy is computed — its base and rate — is public.') }}</p>
+                <p class="og-muted og-first">{{ t('c_economy.org_settings.taxes_desc', 'What the organization has declared and been assessed under public revenue law (Art. V §4). How a levy is computed (its base and rate) is public.') }}</p>
                 <ul v-if="taxes.length" class="frame-list">
                     <li v-for="tx in taxes" :key="tx.id" class="frame-row">
                         <span class="frame-row-main">
