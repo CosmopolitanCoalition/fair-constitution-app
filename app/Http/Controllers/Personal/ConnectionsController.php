@@ -273,7 +273,7 @@ class ConnectionsController extends Controller
         }
         abort_if(empty($d['email']), 422, 'Name a person or an organization to '.$verb.'.');
         $userId = DB::table('users')->where('email', mb_strtolower(trim((string) $d['email'])))->whereNull('deleted_at')->value('id');
-        abort_unless($userId, 422, 'No account on this node has that email.');
+        abort_unless($userId, 422, 'No account on this box has that email.');
 
         return ['user', (string) $userId];
     }

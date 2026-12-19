@@ -92,7 +92,7 @@ final class ICalendar
         }
         $fields = self::fieldsOf($master, $zone);
         if ($fields === null) {
-            return ['ok' => false, 'error' => 'The event has no start time the node can read.'];
+            return ['ok' => false, 'error' => 'The event has no start time the box can read.'];
         }
 
         return ['ok' => true, 'error' => null, 'fields' => $fields, 'uid' => $uid, 'repeats' => $repeats];

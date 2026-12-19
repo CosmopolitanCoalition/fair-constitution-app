@@ -368,7 +368,7 @@ class RecordTranslations
     public function review(User $user, string $memoryId, ?string $text): ?string
     {
         if (! $this->ready()) {
-            return 'This node has no translation memory yet.';
+            return 'This box has no translation memory yet.';
         }
         $row = DB::table('record_translation_memory')->where('id', $memoryId)->first();
         if ($row === null) {
@@ -428,7 +428,7 @@ class RecordTranslations
     public function save(User $operator, array $languages, bool $useNodeModel): void
     {
         if (! $this->ready()) {
-            throw ValidationException::withMessages(['languages' => 'This node needs its database update first.']);
+            throw ValidationException::withMessages(['languages' => 'This box needs its database update first.']);
         }
         $clean = $this->cleanLanguages($languages);
         $old = $this->settings();

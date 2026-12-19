@@ -86,7 +86,7 @@ class BillConversationController extends Controller
             ->first();
 
         if ($subforum === null || $subforum->space === null) {
-            return back()->with('status', __('This bill has no discussion space yet — it opens when the bill is live in the halls.'));
+            return back()->with('status', __('This bill has no discussion space yet. It opens when the bill is live in the halls.'));
         }
 
         // One canonical "discussion" thread per bill subforum: created on the first comment, appended
@@ -102,7 +102,7 @@ class BillConversationController extends Controller
             'jurisdiction_id' => (string) $subforum->space->jurisdiction_id,
             'space_type'      => 'halls',
             'subforum_id'     => (string) $subforum->id,
-            'title'           => 'Discussion — '.$bill->title, // used only when the thread is first created
+            'title'           => 'Discussion: '.$bill->title, // used only when the thread is first created
             'body'            => $data['body'],
             'thread_id'       => $thread?->id,
         ]);

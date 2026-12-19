@@ -96,7 +96,7 @@ class PaymentHandles
     public function add(User $by, string $ownerType, string $ownerId, string $kind, string $label, string $value, string $audience): ?string
     {
         if (! $this->ready()) {
-            return 'Payment handles are not set up on this node yet.';
+            return 'Payment handles are not set up on this box yet.';
         }
         if (! $this->owners->manages($by, $ownerType, $ownerId, 'spending')) {
             return 'You do not manage that holder.';

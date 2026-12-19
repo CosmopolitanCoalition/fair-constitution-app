@@ -67,7 +67,7 @@ class RecordTranslationController extends Controller
     public function save(Request $r): JsonResponse
     {
         DisplaySession::refuseGuestWrite($r);
-        abort_unless((bool) $r->user()->is_operator, 403, __('Only the operator of this node changes these settings.'));
+        abort_unless((bool) $r->user()->is_operator, 403, __('Only the operator of this box changes these settings.'));
         $d = $r->validate([
             'languages' => ['present', 'array', 'max:200'],
             'languages.*' => ['string', 'max:16'],
@@ -81,7 +81,7 @@ class RecordTranslationController extends Controller
     public function retry(Request $r): JsonResponse
     {
         DisplaySession::refuseGuestWrite($r);
-        abort_unless((bool) $r->user()->is_operator, 403, __('Only the operator of this node changes these settings.'));
+        abort_unless((bool) $r->user()->is_operator, 403, __('Only the operator of this box changes these settings.'));
         $this->translations->retryFailed();
 
         return response()->json($this->translations->summary($r->user()));

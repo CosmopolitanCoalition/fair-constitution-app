@@ -82,7 +82,7 @@ class Households
         }
         $user = \App\Support\RealPeople::byEmail($email);
         if (! $user) {
-            return 'No account on this node has that email address. The person makes an account first.';
+            return 'No account on this box has that email address. The person makes an account first.';
         }
         $row = DB::table('household_members')->where('household_id', $householdId)->where('user_id', $user->id)->first();
         if ($row && $row->status !== 'left') {
@@ -521,7 +521,7 @@ class Households
         if ($head) {
             return 'This household has a head. The head passes the role on from the Household page.';
         }
-        $problem = $this->passAgencyBySystem($householdId, $userId, 'The node operator named a new head for a household that had none.');
+        $problem = $this->passAgencyBySystem($householdId, $userId, 'The box operator named a new head for a household that had none.');
         if ($problem !== null) {
             return $problem;
         }
@@ -651,10 +651,10 @@ class Households
             return $problem;
         }
         if (! $this->hasLinkTable()) {
-            return 'Invite links are not set up on this node yet.';
+            return 'Invite links are not set up on this box yet.';
         }
         if (\App\Support\RegistrationGate::mode() === 'closed') {
-            return 'This node does not take new accounts. The operator of the node makes the account first.';
+            return 'This box does not take new accounts. The operator of the box makes the account first.';
         }
         $name = mb_substr(trim($name), 0, 120);
         $email = mb_strtolower(trim($email));
@@ -662,7 +662,7 @@ class Households
             return 'Enter the name and a working email address of the person.';
         }
         if (RealPeople::byEmail($email)) {
-            return 'That person already has an account on this node. Invite them with their email address instead.';
+            return 'That person already has an account on this box. Invite them with their email address instead.';
         }
         $relationship = $this->relationshipOrNull($relationship);
         // relationship-roles lane (W-0492): the word counts as the word of each head, so only a head writes it.

@@ -8,6 +8,7 @@ const localeFmt = useLocaleFormat();
  * every older mapper deep link is forwarded there by the controller.
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import LegislatureWorkspaceNav from '@/Components/Legislature/LegislatureWorkspaceNav.vue';
@@ -50,7 +51,7 @@ const mapState = (s) => (MAP_STATE[s] ? t('c_civic_leg.' + MAP_STATE[s]) : t('c_
 const totalSeats = computed(() => (props.legislature.type_a_seats ?? 0) + (props.legislature.type_b_seats ?? 0));
 
 function fmtDate(iso) {
-    if (!iso) return '—';
+    if (!iso) return noneWord();
     try {
         return localeFmt.date(new Date(iso));
     } catch {
@@ -58,7 +59,7 @@ function fmtDate(iso) {
     }
 }
 function fmtNum(n) {
-    return typeof n === 'number' ? localeFmt.number(n) : (n ?? '—');
+    return typeof n === 'number' ? localeFmt.number(n) : (n ?? noneWord());
 }
 </script>
 

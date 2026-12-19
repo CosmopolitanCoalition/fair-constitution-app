@@ -36,7 +36,7 @@ class WhoWhereController extends Controller
     public function who(Request $request): JsonResponse
     {
         if (! OwnerAccount::open()) {
-            return response()->json(['error' => __('This node already has an owner.')], 409);
+            return response()->json(['error' => __('This box already has an owner.')], 409);
         }
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],

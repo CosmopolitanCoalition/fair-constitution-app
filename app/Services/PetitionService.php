@@ -75,7 +75,7 @@ class PetitionService
 
         if (! in_array($jurisdictionId, $associations, true)) {
             throw new ConstitutionalViolation(
-                __('A petition is created inside the creator\'s own association chain — association is the only gate (Art. I).'),
+                __('A petition is created inside the creator\'s own association chain. Association is the only gate (Art. I).'),
                 'Art. I · Art. II §6'
             );
         }
@@ -95,7 +95,7 @@ class PetitionService
 
         if (! in_array($actType, Petition::ACT_TYPES, true)) {
             throw new ConstitutionalViolation(
-                __('Unknown petition act_type [:actType] — ordinary, setting_change, or supermajority (no dual_supermajority by petition).', ['actType' => $actType]),
+                __('Unknown petition act_type [:actType]: ordinary, setting_change, or supermajority (no dual_supermajority by petition).', ['actType' => $actType]),
                 'Art. II §6 · as implemented'
             );
         }
@@ -164,9 +164,9 @@ class PetitionService
 
         $this->records->publish(
             kind: 'other',
-            title: "Petition opened — {$petition->title}",
+            title: "Petition opened: {$petition->title}",
             body: sprintf(
-                "Gathering signatures toward %d (%s%% of the civic population of %d — CLK-17, snapshot at creation).\n\n%s",
+                "Gathering signatures toward %d (%s%% of the civic population of %d: CLK-17, snapshot at creation).\n\n%s",
                 $petition->threshold_count,
                 rtrim(rtrim(number_format($pct, 2), '0'), '.'),
                 $basis,
@@ -194,7 +194,7 @@ class PetitionService
 
         if (! in_array($fresh->status, Petition::SIGNABLE_STATUSES, true)) {
             throw new ConstitutionalViolation(
-                __('Petition is not open for signatures (status: :status) — the audited count froze at the threshold check.', ['status' => $fresh->status]),
+                __('Petition is not open for signatures (status: :status). The audited count froze at the threshold check.', ['status' => $fresh->status]),
                 'Art. II §6'
             );
         }
@@ -209,7 +209,7 @@ class PetitionService
 
         if ($association === null) {
             throw new ConstitutionalViolation(
-                __('Signing requires an active association with the petition\'s jurisdiction — association is the only gate.'),
+                __('Signing requires an active association with the petition\'s jurisdiction. Association is the only gate.'),
                 'Art. I'
             );
         }
@@ -222,7 +222,7 @@ class PetitionService
 
         if ($live) {
             throw new ConstitutionalViolation(
-                __('One live signature per person per petition — the existing signature stands (revocable while gathering).'),
+                __('One live signature per person per petition. The existing signature stands (revocable while gathering).'),
                 'Art. II §6 · as implemented'
             );
         }
@@ -301,11 +301,11 @@ class PetitionService
 
         $this->records->publish(
             kind: 'participation',
-            title: "Petition reached its signature threshold — {$petition->title}",
+            title: "Petition reached its signature threshold: {$petition->title}",
             body: sprintf(
                 '%d live signatures against a threshold of %d (%s%% of the civic population snapshot). '
                 .'The election board\'s independent signature audit follows (F-ELB-005); the audited '
-                .'count freezes here — signatures stay open during review.',
+                .'count freezes here: signatures stay open during review.',
                 $live,
                 (int) $petition->threshold_count,
                 (string) $petition->threshold_pct
@@ -420,12 +420,12 @@ class PetitionService
         $this->records->publish(
             kind: 'certification',
             title: sprintf(
-                'Petition signature audit — %s: %d of %d valid (%s%%) — %s',
+                'Petition signature audit: %s: %d of %d valid (%s%%): %s',
                 $fresh->title,
                 $valid,
                 $checked,
                 $result['pct'],
-                $passed ? 'still above threshold' : 'below threshold — petition invalidated'
+                $passed ? 'still above threshold' : 'below threshold: petition invalidated'
             ),
             body: $passed
                 ? sprintf(
@@ -436,7 +436,7 @@ class PetitionService
                     (int) $fresh->threshold_count
                 )
                 : sprintf(
-                    'Valid signatures (%d) fall below the threshold of %d — the petition is invalidated '
+                    'Valid signatures (%d) fall below the threshold of %d. The petition is invalidated '
                     .'(kill-path, Art. II §6 independent audit). Reasons: %s.',
                     $valid,
                     (int) $fresh->threshold_count,
@@ -488,7 +488,7 @@ class PetitionService
             event: 'petition.review.stub_validated',
             payload: [
                 'petition_id' => (string) $fresh->id,
-                'note' => 'Judiciary forming — F-JDG-008 review lands in Phase E; petition stub-validated',
+                'note' => 'Judiciary forming: F-JDG-008 review lands in Phase E; petition stub-validated',
                 'citation' => 'Art. II §6 · deferred',
             ],
             ref: 'F-JDG-008',
@@ -542,7 +542,7 @@ class PetitionService
         $record = $this->records->publish(
             kind: 'opinion',
             title: sprintf(
-                'Petition constitutional review — %s: %s',
+                'Petition constitutional review: %s: %s',
                 $fresh->title,
                 $outcome === 'cleared' ? 'cleared for the ballot' : 'struck (unconstitutional)'
             ),

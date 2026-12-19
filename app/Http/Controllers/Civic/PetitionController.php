@@ -132,7 +132,7 @@ class PetitionController extends Controller
 
         return back()->with(
             'status',
-            __('Petition registered — signature gathering opens immediately.')
+            __('Petition registered. Signature gathering opens immediately.')
             . ($threshold !== null ? ' '.__('Threshold snapshot: :count signatures.', ['count' => $threshold]) : '')
             . ($petitionId !== null ? ' '.__('Track it at /civic/petitions/:id.', ['id' => $petitionId]) : '')
         );
@@ -215,7 +215,7 @@ class PetitionController extends Controller
             'revoke'          => false,
         ]);
 
-        return back()->with('status', __('Signature appended to the record — revocable while the petition gathers.'));
+        return back()->with('status', __('Signature appended to the record, revocable while the petition gathers.'));
     }
 
     /** F-IND-010 — revoke the live signature (same form, revoke: true). */
@@ -227,7 +227,7 @@ class PetitionController extends Controller
             'revoke'          => true,
         ]);
 
-        return back()->with('status', __('Signature revoked — signatures stay revocable until the audited count freezes.'));
+        return back()->with('status', __('Signature revoked. Signatures stay revocable until the audited count freezes.'));
     }
 
     // =========================================================================

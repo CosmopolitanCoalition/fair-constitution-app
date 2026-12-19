@@ -137,9 +137,9 @@ class ReferendumService
 
         $this->records->publish(
             kind: 'act',
-            title: 'Referendum delegated — ' . mb_strimwidth((string) $payload['question'], 0, 120, '…'),
+            title: 'Referendum delegated: ' . mb_strimwidth((string) $payload['question'], 0, 120, '…'),
             body: sprintf(
-                "Delegated to referendum by supermajority resolution (F-LEG-023). Threshold: %s of the civic population — derived from the act type, never editable. The question rides the next jurisdiction-wide ballot (WF-ELE-07).\n\n%s",
+                "Delegated to referendum by supermajority resolution (F-LEG-023). Threshold: %s of the civic population. Derived from the act type, never editable. The question rides the next jurisdiction-wide ballot (WF-ELE-07).\n\n%s",
                 $question->threshold,
                 (string) $payload['law_text']
             ),
@@ -448,7 +448,7 @@ class ReferendumService
             $this->records->publish(
                 kind: 'certification',
                 title: sprintf(
-                    'Referendum %s — %s (%d yes / %d no; needed %d of %d civic population)',
+                    'Referendum %s: %s (%d yes / %d no; needed %d of %d civic population)',
                     $passed ? 'PASSED' : 'failed',
                     mb_strimwidth($question->question, 0, 100, '…'),
                     $yes,
@@ -458,7 +458,7 @@ class ReferendumService
                 ),
                 body: $passed && $law !== null
                     ? "Enacted as {$law->act_number}." . ($passedBySupermajority
-                        ? ' Passed by population supermajority — shielded from legislative modification until the next general election certifies (Art. II §6 · CLK-19).'
+                        ? ' Passed by population supermajority: shielded from legislative modification until the next general election certifies (Art. II §6 · CLK-19).'
                         : '')
                     : 'The question did not reach its population threshold; absent voters count exactly like a no.',
                 attrs: [
@@ -509,7 +509,7 @@ class ReferendumService
 
             $this->records->publish(
                 kind: 'act',
-                title: "{$law->act_number} — referendum act converted to ordinary law",
+                title: "{$law->act_number}: referendum act converted to ordinary law",
                 body: 'The next general election has certified; the Art. II §6 same-term protection has lapsed. '
                     . 'The act now amends through the ordinary legislative path (WF-LEG-18).',
                 attrs: [
@@ -642,7 +642,7 @@ class ReferendumService
 
         if (! in_array($actType, ReferendumQuestion::ACT_TYPES, true)) {
             throw new ConstitutionalViolation(
-                __('Unknown referendum act_type [:actType] — ordinary, setting_change, or supermajority.', ['actType' => $actType]),
+                __('Unknown referendum act_type [:actType]: ordinary, setting_change, or supermajority.', ['actType' => $actType]),
                 'Art. II §6 · as implemented'
             );
         }

@@ -119,7 +119,7 @@ class OutsidePostsController extends Controller
     public function rules(Request $r, string $platform): JsonResponse
     {
         DisplaySession::refuseGuestWrite($r);
-        abort_unless((bool) ($r->user()->is_operator ?? false), 403, 'Only the node operator changes the platform rules.');
+        abort_unless((bool) ($r->user()->is_operator ?? false), 403, 'Only the box operator changes the platform rules.');
         $d = $r->validate(['rules' => ['required', 'array']]);
         $problem = $this->rules->change($platform, (array) $d['rules'], (string) $r->user()->getKey());
         if ($problem !== null) {
@@ -133,7 +133,7 @@ class OutsidePostsController extends Controller
     public function resetRules(Request $r, string $platform): JsonResponse
     {
         DisplaySession::refuseGuestWrite($r);
-        abort_unless((bool) ($r->user()->is_operator ?? false), 403, 'Only the node operator changes the platform rules.');
+        abort_unless((bool) ($r->user()->is_operator ?? false), 403, 'Only the box operator changes the platform rules.');
         $this->rules->reset($platform);
 
         return response()->json(['platforms' => $this->posts->platformList()]);

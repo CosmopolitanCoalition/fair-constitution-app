@@ -239,7 +239,7 @@ class ChamberActService
         $law = $this->enactments->enactDirect(
             $legislature,
             'ordinary',
-            'Appropriations act — '.(string) $budget->fiscal_label,
+            'Appropriations act: '.(string) $budget->fiscal_label,
             'Enacts budget '.$budgetId.' ('.(string) $budget->fiscal_label.'). Each budget line stands as an appropriation administered by the executive.',
             $vote,
         );
@@ -671,7 +671,7 @@ class ChamberActService
             kind: 'certification',
             title: 'Election board member seated',
             body: sprintf(
-                'Appointee %s seated on board %s (civil appointment, %d years — Art. II §9).',
+                'Appointee %s seated on board %s (civil appointment, %d years: Art. II §9).',
                 (string) $appointment->nominee_user_id,
                 (string) $board->id,
                 $years
@@ -729,7 +729,7 @@ class ChamberActService
             kind: 'certification',
             title: 'Administrative office staffed',
             body: sprintf(
-                'Appointee %s seated at office %s (civil appointment, %d years — Art. II §9).',
+                'Appointee %s seated at office %s (civil appointment, %d years: Art. II §9).',
                 (string) $appointment->nominee_user_id,
                 (string) $office->id,
                 $years
@@ -877,7 +877,7 @@ class ChamberActService
 
         if (! $associated) {
             throw new ConstitutionalViolation(
-                __(':formId nominee [:userId] holds no active association with the jurisdiction — association is the only eligibility check (Art. I).', ['formId' => $formId, 'userId' => $userId]),
+                __(':formId nominee [:userId] holds no active association with the jurisdiction. Association is the only eligibility check (Art. I).', ['formId' => $formId, 'userId' => $userId]),
                 'Art. I'
             );
         }

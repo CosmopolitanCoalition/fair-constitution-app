@@ -42,7 +42,7 @@ class CodingAgentController extends Controller
     {
         DisplaySession::refuseGuestWrite($r);
         abort_unless($this->owner($r), 403);
-        abort_unless($this->agent->ready(), 422, 'This node cannot store the coding agent settings yet. Run the database update first.');
+        abort_unless($this->agent->ready(), 422, 'This box cannot store the coding agent settings yet. Run the database update first.');
         $d = $r->validate([
             'enabled' => 'required|boolean',
             'every_turn' => 'nullable|boolean',

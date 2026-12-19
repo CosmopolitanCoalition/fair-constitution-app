@@ -17,6 +17,7 @@ const localeFmt = useLocaleFormat();
  * Nothing here is computed.
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -33,7 +34,7 @@ defineOptions({ layout: AppShellV2 });
 const { t, te } = useI18n();
 /* A stored word in plain words: a catalogue word when one exists, else the word with spaces. Never a raw code. */
 const plain = (group, v) => {
-    if (v === null || v === undefined || v === '') return '—';
+    if (v === null || v === undefined || v === '') return noneWord();
     const key = 'c_orgspace_gov.' + group + '_' + v;
     if (typeof te === 'function' && te(key)) return t(key);
     const s = String(v).replaceAll('_', ' ');

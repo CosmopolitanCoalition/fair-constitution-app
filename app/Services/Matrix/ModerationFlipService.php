@@ -69,7 +69,7 @@ class ModerationFlipService
         if ($carveOut === 'm3_block') {
             return FlipDecision::refused(
                 $jurisdictionId, $carveOut, $seated, 'client_side',
-                "A per-user block is the resident's own client-side ignore list — never an appservice removal."
+                "A per-user block is the resident's own client-side ignore list. Never an appservice removal."
             );
         }
 
@@ -96,7 +96,7 @@ class ModerationFlipService
                 || ! $this->hasJudicialRole($attestation)) {
                 return FlipDecision::refused(
                     $jurisdictionId, $carveOut, $seated, 'refused',
-                    'A seated jurisdiction admits a carve-out ONLY under a live R-19/R-20 judicial attestation — '
+                    'A seated jurisdiction admits a carve-out ONLY under a live R-19/R-20 judicial attestation: '
                     .'the operator board is no longer honoured.'
                 );
             }
@@ -115,7 +115,7 @@ class ModerationFlipService
         if ($carveOut === 'm1_judicial') {
             return FlipDecision::refused(
                 $jurisdictionId, $carveOut, $seated, 'unavailable_no_judge',
-                'M-1 judicial removal is unavailable before a government is seated — there is no judge to order it.'
+                'M-1 judicial removal is unavailable before a government is seated. There is no judge to order it.'
             );
         }
 
@@ -146,7 +146,7 @@ class ModerationFlipService
     public function logFlip(FlipDecision $d, string $roomId, ?string $eventId = null): MatrixCarveoutLog
     {
         if (! $d->permitted) {
-            throw new LogicException('logFlip records only a PERMITTED carve-out — a refusal is never an action.');
+            throw new LogicException('logFlip records only a PERMITTED carve-out. A refusal is never an action.');
         }
 
         return DB::transaction(function () use ($d, $roomId, $eventId): MatrixCarveoutLog {

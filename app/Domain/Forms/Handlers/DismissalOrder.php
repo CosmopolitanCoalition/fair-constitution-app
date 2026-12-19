@@ -56,7 +56,7 @@ class DismissalOrder implements FormHandler
 
         if ($reason === '') {
             throw new ConstitutionalViolation(
-                'A dismissal order states its reason — the public record names why the case ended.',
+                'A dismissal order states its reason. The public record names why the case ended.',
                 'Art. IV §4'
             );
         }

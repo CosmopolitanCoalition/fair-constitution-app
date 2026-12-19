@@ -12,6 +12,7 @@ const localeFmt = useLocaleFormat();
  * form. Nothing changes here: a value changes only when the bill becomes law.
  */
 import { computed, nextTick, ref, watch } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -139,7 +140,7 @@ function submitAmendment() {
 }
 
 function fmt(iso) {
-    return iso ? localeFmt.dateTime(new Date(iso)) : '—';
+    return iso ? localeFmt.dateTime(new Date(iso)) : noneWord();
 }
 </script>
 
@@ -195,7 +196,7 @@ function fmt(iso) {
             <template v-else>
                 <p>
                     {{ t('c_civic_leg.st_changing', { name: name(target) }) }}
-                    {{ t('c_civic_leg.st_value_now') }} <strong>{{ targetSetting ? displayValue(targetSetting) : '—' }}</strong>
+                    {{ t('c_civic_leg.st_value_now') }} <strong>{{ targetSetting ? displayValue(targetSetting) : noneWord() }}</strong>
                     <template v-if="targetSetting"> · {{ boundsLine(targetSetting) }}</template>
                 </p>
                 <div class="civ-form frame-card-foot">
@@ -244,11 +245,11 @@ function fmt(iso) {
                 <li v-for="row in changes" :key="row.id" class="frame-row st-row">
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ name(row.setting_key) }}</span>
-                        <span class="frame-row-s">{{ t('c_civic_leg.st_change', { from: row.old_value ?? '—', to: row.new_value ?? '—' }) }} · {{ fmt(row.applied_at) }}</span>
+                        <span class="frame-row-s">{{ t('c_civic_leg.st_change', { from: row.old_value ?? noneWord(), to: row.new_value ?? noneWord() }) }} · {{ fmt(row.applied_at) }}</span>
                         <span class="frame-row-s">{{ t('c_civic_leg.st_clocks') }}</span>
                     </span>
                     <span class="frame-row-end">
-                        <Link v-if="row.bill_href" :href="row.bill_href" class="btn btn--ghost btn--sm">{{ t('c_civic_leg.st_open_act', { act: row.act_number ?? '—' }) }}</Link>
+                        <Link v-if="row.bill_href" :href="row.bill_href" class="btn btn--ghost btn--sm">{{ t('c_civic_leg.st_open_act', { act: row.act_number ?? noneWord() }) }}</Link>
                         <Link :href="`/system/term-sync?legislature=${legislature.id}`" class="btn btn--ghost btn--sm">{{ t('c_term_sync.title') }}</Link>
                     </span>
                 </li>

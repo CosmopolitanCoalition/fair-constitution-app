@@ -96,7 +96,7 @@ class Ties
             return 'Use letters, numbers and spaces for the word.';
         }
         if (! $this->ready('relationship_vocab')) {
-            return 'Relationship words are not set up on this node yet.';
+            return 'Relationship words are not set up on this box yet.';
         }
         if (in_array($w, $this->words($userId), true)) {
             return null;

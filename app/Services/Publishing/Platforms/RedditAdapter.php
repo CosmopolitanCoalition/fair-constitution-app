@@ -37,10 +37,10 @@ class RedditAdapter extends HttpPlatformAdapter
         'NO_LINKS' => ['This community does not take picture or link posts.', false],
         'NO_TEXT' => ['This community needs a text with the post.', false],
         'TOO_LONG' => ['Reddit says the title or the text is too long.', false],
-        'RATELIMIT' => ['Reddit asks this account to wait before it posts again. The node tries again later.', true],
+        'RATELIMIT' => ['Reddit asks this account to wait before it posts again. The box tries again later.', true],
         'USER_REQUIRED' => ['Reddit no longer accepts the sign-in of this account. Sign in again on the connections page.', false],
         'BAD_SR_NAME' => ['The name of the Reddit community is not valid.', false],
-        'SUBMIT_VALIDATION_FLAIR_REQUIRED' => ['This community asks for a flair on each post, which the node does not set yet.', false],
+        'SUBMIT_VALIDATION_FLAIR_REQUIRED' => ['This community asks for a flair on each post, which the box does not set yet.', false],
     ];
 
     public function name(): string
@@ -53,7 +53,7 @@ class RedditAdapter extends HttpPlatformAdapter
         $out = parent::check($draft);
         $videos = array_filter($draft->attachments, fn (array $f) => ($f['kind'] ?? '') !== 'image');
         if (count($draft->attachments) > 1 || $videos !== []) {
-            $out[] = 'This node sends a text post or a post with one picture to Reddit. Galleries and videos are not built yet.';
+            $out[] = 'This box sends a text post or a post with one picture to Reddit. Galleries and videos are not built yet.';
         }
 
         return $out;
@@ -109,11 +109,11 @@ class RedditAdapter extends HttpPlatformAdapter
             ->post(self::API['base'].self::API['asset'], ['filepath' => $name, 'mimetype' => self::mime($file)]));
         $action = (string) $r->json('args.action', '');
         if (! $r->successful() || $action === '') {
-            return $r->successful() ? PostResult::failed('Reddit did not give a place for the picture. The node tries again later.', true) : $this->failure($r);
+            return $r->successful() ? PostResult::failed('Reddit did not give a place for the picture. The box tries again later.', true) : $this->failure($r);
         }
         $action = str_starts_with($action, '//') ? 'https:'.$action : $action;
         if (! str_starts_with($action, 'https://')) {
-            return PostResult::failed('Reddit gave an upload place the node could not use.', false);
+            return PostResult::failed('Reddit gave an upload place the box could not use.', false);
         }
         $fields = [];
         $key = null;
@@ -126,7 +126,7 @@ class RedditAdapter extends HttpPlatformAdapter
             }
         }
         if ($key === null || $key === '') {
-            return PostResult::failed('Reddit gave an upload place the node could not use.', false);
+            return PostResult::failed('Reddit gave an upload place the box could not use.', false);
         }
         // The upload place is a storage address. It takes the fields and the file, and no token.
         $up = $this->uploader()->attach('file', fopen($path, 'rb'), $name)->post($action, $fields);

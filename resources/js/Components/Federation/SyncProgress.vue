@@ -8,6 +8,7 @@ const localeFmt = useLocaleFormat();
 //   • Audit history — a live record count (the cold cursor has no a-priori target).
 // ETA/elapsed math + the 2 s poll cadence mirror the setup component exactly.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -69,7 +70,7 @@ defineExpose({ start });
 
 // ── formatting — mirrors the setup wizard's StackedProgressBars ──────────────
 function fmtBytes(n) {
-    if (n == null || !Number.isFinite(n)) return '—';
+    if (n == null || !Number.isFinite(n)) return noneWord();
     if (n < 1024) return `${n} B`;
     const u = ['KB', 'MB', 'GB', 'TB'];
     let v = n / 1024;
@@ -81,10 +82,10 @@ function fmtBytes(n) {
     return `${v.toFixed(v < 10 ? 1 : 0)} ${u[i]}`;
 }
 function fmtNum(n) {
-    return n == null ? '—' : localeFmt.number(Number(n));
+    return n == null ? noneWord() : localeFmt.number(Number(n));
 }
 function fmtDuration(seconds) {
-    if (seconds == null || seconds < 0 || !Number.isFinite(seconds)) return '—';
+    if (seconds == null || seconds < 0 || !Number.isFinite(seconds)) return noneWord();
     const s = Math.round(seconds);
     if (s < 60) return `${s}s`;
     if (s < 3600) {

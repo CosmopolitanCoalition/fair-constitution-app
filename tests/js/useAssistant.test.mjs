@@ -16,7 +16,7 @@ const source = await readFile(new URL('../../resources/js/composables/useAssista
 const backoffSource = await readFile(new URL('../../resources/js/lib/pollBackoff.js', import.meta.url), 'utf8');
 const META = 'cga.assistant.conversation';
 const STORE = 'cga.assistant.thread';
-const FAILURE = 'The node did not answer. Check your connection and try again.';
+const FAILURE = 'The box did not answer. Check your connection and try again.';
 
 /* Loads a fresh copy of the module in its own context, so each test starts with its own thread. */
 async function fixture({ stored = null, meta = null, path = '/workspace/tasks', title = 'Tasks', mainText = '  Buy   milk\n today ', reply = null, fail = false, speech = false, server = null, device = null } = {}) {
@@ -238,7 +238,7 @@ test('suggestions follow the page, and the first matching prefix wins', async ()
     const { api } = await fixture();
     assert.deepEqual(Array.from(api.suggestionsFor('/workspace/tasks')), ['Add a task for tomorrow', 'What is overdue?']);
     assert.deepEqual(Array.from(api.suggestionsFor('/node/data')), ['What may the assistant read here?', 'Who can see my calendar?']);
-    assert.deepEqual(Array.from(api.suggestionsFor('/node/assistant/tools')), ['What does this node host?']);
+    assert.deepEqual(Array.from(api.suggestionsFor('/node/assistant/tools')), ['What does this box host?']);
     assert.deepEqual(Array.from(api.suggestionsFor('/nodes')), ['What can you do on this page?', 'What may you read for me?']);
 });
 

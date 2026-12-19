@@ -29,7 +29,7 @@ python -m statecraft_voice.pair "Living room"
 
 ## Check that it works
 
-1. Say: Hey Jarvis, what time is it. The speaker answers.
+1. Say the wake word, then: what time is it. The speaker answers.
 2. On Box health, read the speech accuracy that the box measured.
 
 ## What it may do

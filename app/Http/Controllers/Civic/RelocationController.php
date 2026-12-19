@@ -104,7 +104,7 @@ class RelocationController extends Controller
             module: 'residency',
             event: 'relocation.travelling_declared',
             payload: [
-                'note' => 'Resident marked the away pattern as travel — detection resets; '
+                'note' => 'Resident marked the away pattern as travel: detection resets; '
                     . 'residency and every association stay exactly as they are.',
             ],
             ref: 'WF-CIV-03',
@@ -114,7 +114,7 @@ class RelocationController extends Controller
 
         return back()->with(
             'status',
-            __('Marked as travel — nothing changes. Your residency and every association in your chain stay active; the system only asks again if a new sustained pattern forms (Art. V §1).')
+            __('Marked as travel. Nothing changes. Your residency and every association in your chain stay active; the system only asks again if a new sustained pattern forms (Art. V §1).')
         );
     }
 

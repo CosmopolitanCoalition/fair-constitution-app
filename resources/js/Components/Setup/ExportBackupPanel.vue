@@ -1,4 +1,5 @@
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>import { noneWord } from '@/lib/emptyValue.js';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -59,7 +60,7 @@ function formatRelative(iso) {
 }
 
 function formatEta(seconds) {
-    if (seconds == null || seconds < 0) return '—'
+    if (seconds == null || seconds < 0) return noneWord()
     if (seconds < 60)        return `${seconds}s`
     if (seconds < 3600)      return `${Math.floor(seconds / 60)}m ${seconds % 60}s`
     const h = Math.floor(seconds / 3600)

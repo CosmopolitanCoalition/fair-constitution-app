@@ -136,7 +136,7 @@ class Organization extends Model
         static::saving(function (self $org) {
             if ($org->is_cgc && $org->ip_is_public_domain === false) {
                 throw new \RuntimeException(
-                    'A Common Good Corporation\'s intellectual property is ALWAYS public domain — '
+                    'A Common Good Corporation\'s intellectual property is ALWAYS public domain: '
                     .'ip_is_public_domain cannot flip false on a CGC (Art. III §5).'
                 );
             }

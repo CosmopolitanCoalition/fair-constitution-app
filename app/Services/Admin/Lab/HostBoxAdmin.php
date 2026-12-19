@@ -99,12 +99,12 @@ class HostBoxAdmin implements BoxAdmin
     {
         $script = base_path('host-admin/box_admin.py');
         if (! is_file($script)) {
-            return ['ok' => false, 'error' => 'The box admin program is not on this node.'];
+            return ['ok' => false, 'error' => 'The box admin program is not on this box.'];
         }
         $r = $this->process->run(array_merge([(string) config('change_lab.python', 'python3'), $script, 'lab'], $verb), base_path(), $input,
             max(5, $seconds ?? (int) config('change_lab.call_seconds', 120)), self::OUTPUT_BYTES);
         if (! $r['started']) {
-            return ['ok' => false, 'error' => 'The box admin program did not start on this node.'];
+            return ['ok' => false, 'error' => 'The box admin program did not start on this box.'];
         }
         if ($r['timed_out']) {
             return ['ok' => false, 'error' => 'The box admin program was stopped at its time limit.'];

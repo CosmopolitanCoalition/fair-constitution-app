@@ -1,4 +1,5 @@
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>import { noneWord } from '@/lib/emptyValue.js';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
  * The simulated-world populate console.
@@ -135,7 +136,7 @@ const totalReview = computed(() => stages.value.reduce((a, s) => a + s.review, 0
  *  page must keep showing the moment it resumes. */
 const isTerminal = computed(() => ['done', 'failed'].includes(run.value?.status))
 
-const fmt = (n) => (n === null || n === undefined ? '—' : localeFmt.number(Number(n)))
+const fmt = (n) => (n === null || n === undefined ? noneWord() : localeFmt.number(Number(n)))
 
 async function poll() {
     if (polling.value) return

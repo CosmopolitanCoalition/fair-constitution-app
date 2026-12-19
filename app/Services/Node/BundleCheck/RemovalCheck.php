@@ -55,7 +55,7 @@ class RemovalCheck
             $parts = [];
             $places = [];
             foreach (BundlePrograms::forBundle($subjectId) as $programId) {
-                $parts[] = 'the program '.BundlePrograms::PROGRAMS[$programId]['name'].' stops when the bundle is blocked for the whole node';
+                $parts[] = 'the program '.BundlePrograms::PROGRAMS[$programId]['name'].' stops when the bundle is blocked for the whole box';
                 $places = array_merge($places, array_map('strval', BundlePrograms::PROGRAMS[$programId]['folders']));
             }
             $keeps = (string) $bundle['keeps'];
@@ -101,7 +101,7 @@ class RemovalCheck
             $lines[] = 'Your routine "'.$routine['name'].'" uses it in '.$routine['steps'].' '.($routine['steps'] === 1 ? 'step' : 'steps').'. That step will fail.';
         }
         if ($others['count'] > 0) {
-            $lines[] = ($others['at_least'] ? 'At least ' : '').$others['count'].' '.($others['count'] === 1 ? 'routine' : 'routines').' of other people on this node use it.';
+            $lines[] = ($others['at_least'] ? 'At least ' : '').$others['count'].' '.($others['count'] === 1 ? 'routine' : 'routines').' of other people on this box use it.';
         }
         if ($connections !== []) {
             $lines[] = 'These connections stay but nothing here uses them then: '.implode(', ', $connections).'.';
@@ -110,7 +110,7 @@ class RemovalCheck
             $lines[] = ucfirst($part).'.';
         }
         if ($lines === []) {
-            $lines[] = 'Nothing else on this node uses it.';
+            $lines[] = 'Nothing else on this box uses it.';
         }
 
         $how = $places === []

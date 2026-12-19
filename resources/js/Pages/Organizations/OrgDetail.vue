@@ -17,6 +17,7 @@ const localeFmt = useLocaleFormat();
  * here recomputes the co-determination scale.
  */
 import { computed, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -118,9 +119,9 @@ const sectionHref = (key) => '/organizations/' + encodeURIComponent(props.organi
 /* Plain words for a state. A state with no words of its own reads with spaces. */
 const stateWord = (prefix, v) => (v && te('c_orgspace.' + prefix + '_' + v) ? t('c_orgspace.' + prefix + '_' + v) : titleize(v));
 
-const titleize = (s) => (s ? String(s).replaceAll('_', ' ') : '—');
+const titleize = (s) => (s ? String(s).replaceAll('_', ' ') : noneWord());
 function fmtDate(iso) {
-    if (!iso) return '—';
+    if (!iso) return noneWord();
     try {
         return localeFmt.date(new Date(iso));
     } catch {

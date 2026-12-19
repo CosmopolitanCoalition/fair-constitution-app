@@ -58,7 +58,7 @@ class S1_4 extends BaseStepPage
         $settings = InstanceSettings::current();
         if (! $settings->isSetupComplete()) {
             if (FirstRun::available() && app(FirstRun::class)->step($settings) !== 'finish') {
-                throw new HttpResponseException(response()->json(['error' => __('Give the node a name first.')], 422));
+                throw new HttpResponseException(response()->json(['error' => __('Give the box a name first.')], 422));
             }
             app(FirstRun::class)->finish($settings);
         }

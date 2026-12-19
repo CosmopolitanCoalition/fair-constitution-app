@@ -11,6 +11,7 @@ const localeFmt = useLocaleFormat();
  * renders the instant-count banner and polls by partial reload.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { useI18n } from 'vue-i18n';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -51,7 +52,7 @@ const flashStatus = computed(() => page.props.flash?.status ?? null);
 const constitutionError = computed(() => page.props.errors?.constitution ?? null);
 
 function fmt(iso) {
-    return iso ? localeFmt.dateTime(new Date(iso)) : '—';
+    return iso ? localeFmt.dateTime(new Date(iso)) : noneWord();
 }
 
 /* -------------------------------------------------- tabulating poll ---- */

@@ -293,7 +293,7 @@ class MusicLibrary
     public function startScan(string $userId): ?string
     {
         if (! $this->ready()) {
-            return 'The music library is not set up on this node yet.';
+            return 'The music library is not set up on this box yet.';
         }
         if ($this->folder->root($userId) === null) {
             return 'Your media folder is not connected. Connect it under Connected services.';

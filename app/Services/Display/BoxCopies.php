@@ -58,7 +58,7 @@ class BoxCopies
         }
         $files = $this->cleanList($tree['files'] ?? null, ! ($tree['folder'] ?? true));
         if ($files === null) {
-            return [502, ['message' => 'The box gave a list of files the node cannot use.']];
+            return [502, ['message' => 'The box gave a list of files the box cannot use.']];
         }
         if ($files === []) {
             return [422, ['message' => 'There is nothing here the display can open, so there is nothing to copy.']];

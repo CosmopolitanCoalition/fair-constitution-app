@@ -71,7 +71,7 @@ class BorderSettlementService
         if (! $settlement->affected_supermajority_met) {
             $settlement->forceFill(['status' => BorderSettlement::STATUS_REJECTED])->save();
             throw new ConstitutionalViolation(
-                __('A boundary change is adopted only on a supermajority of the population in the AFFECTED AREA (Art. V §2) — the denominator is the affected sub-jurisdictions, never the whole jurisdiction.'),
+                __('A boundary change is adopted only on a supermajority of the population in the AFFECTED AREA (Art. V §2). The denominator is the affected sub-jurisdictions, never the whole jurisdiction.'),
                 'Art. V §2'
             );
         }

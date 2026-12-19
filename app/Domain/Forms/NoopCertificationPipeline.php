@@ -21,7 +21,7 @@ class NoopCertificationPipeline implements CertificationPipeline
         return [
             'winners'          => [],
             'next_election_id' => null,
-            'seating'          => 'deferred — WI-B5 pipeline binding pending',
+            'seating'          => 'deferred: WI-B5 pipeline binding pending',
         ];
     }
 

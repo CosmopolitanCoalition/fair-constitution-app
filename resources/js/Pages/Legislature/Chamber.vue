@@ -15,6 +15,7 @@ const localeFmt = useLocaleFormat();
  * meters live on other surfaces and render engine snapshots there.
  */
 import { computed, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import LegislatureWorkspaceNav from '@/Components/Legislature/LegislatureWorkspaceNav.vue';
@@ -66,7 +67,7 @@ const memberWord = (s) => (Object.prototype.hasOwnProperty.call(MEMBER, s) ? MEM
 const serving = computed(() => props.members.filter((m) => !m.vacant));
 
 function fmtDate(iso) {
-    if (!iso) return '—';
+    if (!iso) return noneWord();
     try {
         return localeFmt.date(new Date(iso));
     } catch {
@@ -126,8 +127,8 @@ function stepBadge(step) {
                 <dl class="civ-stats">
                     <div><dt>{{ t('c_legislature_workspace.chamber_page.seats', 'seats') }}</dt><dd>{{ legislature.seats }}</dd></div>
                     <div><dt>{{ t('c_legislature_workspace.chamber_page.serving', 'serving') }}</dt><dd>{{ legislature.serving }}</dd></div>
-                    <div><dt>{{ text('quorum') }}</dt><dd>{{ legislature.quorum ?? '—' }}</dd></div>
-                    <div><dt>{{ text('supermajority') }}</dt><dd>{{ legislature.supermajority ?? '—' }}</dd></div>
+                    <div><dt>{{ text('quorum') }}</dt><dd>{{ legislature.quorum ?? noneWord() }}</dd></div>
+                    <div><dt>{{ text('supermajority') }}</dt><dd>{{ legislature.supermajority ?? noneWord() }}</dd></div>
                     <template v-if="bicameral && legislature.by_kind">
                         <div><dt>{{ t('c_civic_frame.ch_district_seats') }}</dt><dd>{{ legislature.by_kind.type_a.serving }}/{{ legislature.by_kind.type_a.seats }}</dd></div>
                         <div><dt>{{ t('c_civic_frame.ch_panel_seats') }}</dt><dd>{{ legislature.by_kind.type_b.serving }}/{{ legislature.by_kind.type_b.seats }}</dd></div>
@@ -158,7 +159,7 @@ function stepBadge(step) {
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ row.name }}</span>
                             <span class="frame-row-s">
-                                {{ t('c_civic_frame.ch_seat', { n: row.seat_no ?? '—' }) }}
+                                {{ t('c_civic_frame.ch_seat', { n: row.seat_no ?? noneWord() }) }}
                                 <template v-if="bicameral"> · {{ row.seat_kind === 'type_b' ? t('c_civic_frame.ch_panel_seat') : t('c_civic_frame.ch_district_seat') }}</template>
                                 <template v-if="row.district_label"> · {{ row.district_label }}</template>
                                 · {{ t('c_civic_frame.ch_term', { from: fmtDate(row.seated_on), to: fmtDate(row.term_ends_on) }) }}
@@ -180,7 +181,7 @@ function stepBadge(step) {
             <div class="frame-grid">
                 <FrameCard :title="t('c_legislature_workspace.chamber_page.term_title', 'Term: one clock for every elected office')">
                     <dl class="civ-stats">
-                        <div><dt>{{ t('c_civic_frame.ch_days_left') }}</dt><dd>{{ legislature.term.days_remaining ?? '—' }}</dd></div>
+                        <div><dt>{{ t('c_civic_frame.ch_days_left') }}</dt><dd>{{ legislature.term.days_remaining ?? noneWord() }}</dd></div>
                     </dl>
                     <p class="civ-note frame-card-foot">
                         {{ legislature.term.ends_on ? t('c_civic_frame.ch_term_ends', { date: legislature.term.ends_on }) : t('c_civic_frame.ch_term_unset') }}
@@ -197,7 +198,7 @@ function stepBadge(step) {
                         <li v-for="vacancy in vacancies" :key="vacancy.id">
                             <Link :href="vacancy.href" class="frame-row">
                                 <span class="frame-row-main">
-                                    <span class="frame-row-t">{{ t('c_legislature_workspace.chamber_page.vac_seat', { n: vacancy.seat_no ?? '—' }, 'Seat {n}') }} · {{ vacancy.member_name }}</span>
+                                    <span class="frame-row-t">{{ t('c_legislature_workspace.chamber_page.vac_seat', { n: vacancy.seat_no ?? noneWord() }, 'Seat {n}') }} · {{ vacancy.member_name }}</span>
                                     <span class="frame-row-s">{{ words.vacancy(vacancy.status) }}</span>
                                 </span>
                                 <span class="civ-row-chev" aria-hidden="true">›</span>

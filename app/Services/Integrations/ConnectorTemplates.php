@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Http;
  */
 final class ConnectorTemplates
 {
-    public const GROUPS = ['accounts' => 'Accounts', 'social' => 'Streaming and social', 'messaging' => 'Messaging', 'devices' => 'Devices on your network', 'infra' => 'Infrastructure and web services', 'home' => 'Home and node'];
+    public const GROUPS = ['accounts' => 'Accounts', 'social' => 'Streaming and social', 'messaging' => 'Messaging', 'devices' => 'Devices on your network', 'infra' => 'Infrastructure and web services', 'home' => 'Home and box'];
 
     private static ?array $all = null;
 

@@ -11,6 +11,7 @@ const localeFmt = useLocaleFormat();
  * route, without pretending a screen can do it.
  */
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -63,7 +64,7 @@ const actLabel = (a) => (!a ? null : a.act_number ? t('c_economy.units.act_label
 
 /* Basis points are a specialist unit; nobody outside finance reads "120 bps".
    The mockup's v3 copy pass made the same call — show a percentage. */
-const asPercent = (bps) => (bps === null || bps === undefined ? '—' : `${(bps / 100).toFixed(2)}%`);
+const asPercent = (bps) => (bps === null || bps === undefined ? noneWord() : `${(bps / 100).toFixed(2)}%`);
 
 /* Values arrive as string | number | boolean | null. Render each honestly
    rather than stringifying a boolean into "true". */
@@ -192,8 +193,8 @@ const cadenceWord = computed(() => (CADENCE[props.clock?.interval] ? CADENCE[pro
                 <Stat :value="formatMoney(telemetry.in_circulation, currency)" :label="t('c_economy.units.stat_in_wallets', 'In wallets')" accent />
                 <Stat :value="formatMoney(telemetry.treasury_held, currency)" :label="t('c_economy.units.stat_in_treasuries', 'In treasuries')" />
                 <Stat :value="String(telemetry.funded_wallets) + ' / ' + String(telemetry.wallets)" :label="t('c_economy.units.stat_wallets_funded', 'Wallets funded / total')" />
-                <Stat :value="telemetry.top_decile_share_pct ? telemetry.top_decile_share_pct + '%' : '—'" :label="t('c_economy.units.stat_top_tenth', 'Held by the top tenth')" />
-                <Stat :value="telemetry.velocity_30d ? telemetry.velocity_30d + '×' : '—'" :label="t('c_economy.units.stat_turned_over', 'Turned over (30 days)')" />
+                <Stat :value="telemetry.top_decile_share_pct ? telemetry.top_decile_share_pct + '%' : noneWord()" :label="t('c_economy.units.stat_top_tenth', 'Held by the top tenth')" />
+                <Stat :value="telemetry.velocity_30d ? telemetry.velocity_30d + '×' : noneWord()" :label="t('c_economy.units.stat_turned_over', 'Turned over (30 days)')" />
             </div>
             <p class="civ-note">{{ t('c_economy.units.telemetry_note', 'The top tenth uses the funded balances collected for this report. Turnover uses recorded transfers in the 30 days ending when collection began. No account holder or location is disclosed.') }}</p>
         </FrameCard>

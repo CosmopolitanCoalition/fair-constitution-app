@@ -63,7 +63,7 @@ class MarketplaceService
         }
 
         if ($kind === 'good' && $assetId === null) {
-            throw new InvalidArgumentException('A good must point at a registered asset — the market sells things, not descriptions.');
+            throw new InvalidArgumentException('A good must point at a registered asset. The market sells things, not descriptions.');
         }
 
         if (bccomp($price, '0', 6) === -1) {
@@ -192,7 +192,7 @@ class MarketplaceService
                     'counterparty_id'           => $order->buyer_account_id,
                     'kind'                      => OrgContract::KIND_COMMERCIAL,
                     'terms'                     => sprintf(
-                        "Sale of \"%s\" — quantity %s at %s per unit.\n\nArt. I floor: no term of this agreement waives a constitutional right.",
+                        "Sale of \"%s\": quantity %s at %s per unit.\n\nArt. I floor: no term of this agreement waives a constitutional right.",
                         $listing->title,
                         $order->quantity,
                         $listing->price

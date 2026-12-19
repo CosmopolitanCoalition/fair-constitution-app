@@ -85,10 +85,10 @@ class PackImporter
             return 'The file is not a feature package.';
         }
         if (($d['format'] ?? null) !== self::FORMAT || ($d['version'] ?? null) !== self::VERSION) {
-            return 'The file is not a feature package of a version this node reads.';
+            return 'The file is not a feature package of a version this box reads.';
         }
         if (array_diff(array_map('strval', array_keys($d)), self::FILE_FIELDS) !== []) {
-            return 'The file has a field this node does not read.';
+            return 'The file has a field this box does not read.';
         }
         foreach (['features', 'flows'] as $k) {
             if (isset($d[$k]) && (! is_array($d[$k]) || ! array_is_list($d[$k]))) {

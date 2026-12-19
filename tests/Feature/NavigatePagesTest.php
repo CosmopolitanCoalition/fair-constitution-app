@@ -240,9 +240,9 @@ class NavigatePagesTest extends TestCase
         $this->kitsOn(['individual', 'community']);
 
         $reply = $this->says($ann, 'Open the household page');
-        $this->assertSame('I cannot open Household. That part is switched off on this node.', $reply['text']);
+        $this->assertSame('I cannot open Household. That part is switched off on this box.', $reply['text']);
         $this->assertSame(ScreenActs::TOOL, $reply['tool']);
-        $this->assertSame('I cannot open Organizations. That part is switched off on this node.', $this->says($ann, 'Go to organizations')['text']);
+        $this->assertSame('I cannot open Organizations. That part is switched off on this box.', $this->says($ann, 'Go to organizations')['text']);
         $answer = app(ScreenActs::class)->show((string) $ann->id, ['page' => 'household'], Request::create('/'));
         $this->assertSame('page-off', $answer['data']['refused']);
         $this->assertNull($this->waiting());
@@ -288,9 +288,9 @@ class NavigatePagesTest extends TestCase
 
         // Ann is not an operator of this node.
         $reply = $this->says($ann, 'Go to backups');
-        $this->assertSame('The Backups page is for the operator of this node.', $reply['text']);
+        $this->assertSame('The Backups page is for the operator of this box.', $reply['text']);
         // The registry names the page Box overview (box words, commit 684bee9c7).
-        $this->assertSame('The Box overview page is for the operator of this node.', $this->says($ann, 'Take me to the box overview')['text']);
+        $this->assertSame('The Box overview page is for the operator of this box.', $this->says($ann, 'Take me to the box overview')['text']);
         $this->assertNull($this->waiting());
         $answer = app(ScreenActs::class)->show((string) $ann->id, ['page' => 'backups'], Request::create('/'));
         $this->assertSame('operator-only', $answer['data']['refused']);

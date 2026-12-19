@@ -80,7 +80,7 @@ class JoinLinks
     public function send(User $by, string $kind, ?string $peerId, string $targetRef, array $scopes, ?string $message, bool $ownBox = false): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for join requests yet.';
+            return 'This box is not ready for join requests yet.';
         }
         if (! in_array($kind, self::KINDS, true)) {
             return 'Choose what you want to join.';
@@ -109,7 +109,7 @@ class JoinLinks
             return match ($kind) {
                 'household' => 'No household was found. Enter the email address of a head of the household.',
                 'organization' => 'No organization was found. Enter the code of the organization.',
-                default => 'No person with that email address was found on this node.',
+                default => 'No person with that email address was found on this box.',
             };
         }
         if ($kind === 'person' && $target['id'] === $me) {
@@ -146,17 +146,17 @@ class JoinLinks
     private function sendRemote(User $by, string $kind, string $peerId, string $targetRef, array $scopes, ?string $message, bool $ownBox = false): ?string
     {
         if (! $this->federationOn()) {
-            return 'Links to other nodes are switched off on this node.';
+            return 'Links to other boxes are switched off on this box.';
         }
         if (in_array($kind, self::NODE_KINDS, true) && ! $this->isOperator($by)) {
-            return 'Only the operator of this node can ask another node for this.';
+            return 'Only the operator of this box can ask another box for this.';
         }
         $peer = Str::isUuid($peerId) ? FederationPeer::query()->find($peerId) : null;
         if ($peer === null || ! $peer->isTrusted()) {
-            return 'This node does not know that node yet.';
+            return 'This box does not know that box yet.';
         }
         if ($kind !== 'community' && $targetRef === '') {
-            return 'Say who or what you want to join on the other node.';
+            return 'Say who or what you want to join on the other box.';
         }
 
         $me = (string) $by->id;
@@ -188,7 +188,7 @@ class JoinLinks
         // The other node may have answered that it holds no such target.
         $row = DB::table('join_requests')->where('id', $id)->first();
         if ($row !== null && $row->status === 'refused') {
-            return 'The other node did not find that. Check the address and send the request again.';
+            return 'The other box did not find that. Check the address and send the request again.';
         }
 
         return null;
@@ -677,7 +677,7 @@ class JoinLinks
         if ($row->owed === 'request' && in_array($state, ['not_found', 'invalid', 'conflict'], true)) {
             // The other node holds no such household, organization or person, or it did not take the request. The request ends here.
             DB::table('join_requests')->where('id', $id)->where('status', 'pending')->update([
-                'status' => 'refused', 'decision_note' => $state === 'not_found' ? 'The other node did not find it.' : 'The other node did not take the request.',
+                'status' => 'refused', 'decision_note' => $state === 'not_found' ? 'The other box did not find it.' : 'The other box did not take the request.',
                 'decided_at' => now(), 'owed' => null, 'updated_at' => now(),
             ]);
             $this->record((string) $row->wire_id, $state === 'not_found' ? 'not_found' : 'not_taken', null, (string) $row->peer_server_id, []);

@@ -17,6 +17,7 @@ const localeFmt = useLocaleFormat();
  * to this box as a rank.
  */
 import { computed, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -64,8 +65,8 @@ const accountStatusLabel = computed(() => {
     return s ? s.charAt(0).toUpperCase() + s.slice(1) : t('c_operator_pages.identity.status_unknown', 'Unknown');
 });
 
-const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
-const fmtDateTime = (iso) => (iso ? localeFmt.dateTime(new Date(iso)) : '—');
+const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : noneWord());
+const fmtDateTime = (iso) => (iso ? localeFmt.dateTime(new Date(iso)) : noneWord());
 
 /* ── the copy affordance (BallotReceipt pattern: secure-context + fallback) ── */
 
@@ -245,7 +246,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
                         <div class="stack" style="gap: var(--space-2)">
                             <div>
                                 <span class="citation">{{ t('c_operator_pages.identity.username', 'Username') }}</span><br />
-                                <strong>{{ account?.username ?? operator ?? '—' }}</strong>
+                                <strong>{{ account?.username ?? operator ?? noneWord() }}</strong>
                             </div>
                             <div>
                                 <span class="citation">{{ t('c_operator_pages.identity.mesh_operator_id', 'Mesh operator ID') }}</span><br />

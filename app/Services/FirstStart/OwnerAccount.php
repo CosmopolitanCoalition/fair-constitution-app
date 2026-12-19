@@ -65,7 +65,7 @@ class OwnerAccount
     public function make(Request $request, array $data): User
     {
         if (! self::open()) {
-            throw new HttpResponseException(response()->json(['error' => __('This node already has an owner.')], 409));
+            throw new HttpResponseException(response()->json(['error' => __('This box already has an owner.')], 409));
         }
 
         $way = in_array($data['sign_in'] ?? 'password', self::SIGN_IN, true) ? ($data['sign_in'] ?? 'password') : 'password';
@@ -113,7 +113,7 @@ class OwnerAccount
                 return $owner;
             });
         } catch (\DomainException) {
-            throw new HttpResponseException(response()->json(['error' => __('This node already has an owner.')], 409));
+            throw new HttpResponseException(response()->json(['error' => __('This box already has an owner.')], 409));
         }
 
         // The pairing way keeps this device signed in, so it can approve other screens later.

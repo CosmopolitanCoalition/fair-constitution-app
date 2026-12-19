@@ -49,7 +49,7 @@ class PetitionSignature implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'A petition is signed by a resident — system filing is not defined.',
+                'A petition is signed by a resident. System filing is not defined.',
                 'Art. I'
             );
         }

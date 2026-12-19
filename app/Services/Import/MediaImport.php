@@ -41,7 +41,7 @@ class MediaImport
             return ['ok' => false, 'state' => 'refused', 'message' => $checked['error']] + $base;
         }
         if (! $this->ledger->ready() || ! $this->worker->ready()) {
-            return ['ok' => false, 'state' => 'refused', 'message' => 'This node needs a database update before it can import. Run: php artisan migrate'] + $base;
+            return ['ok' => false, 'state' => 'refused', 'message' => 'This box needs a database update before it can import. Run: php artisan migrate'] + $base;
         }
         $userId = (string) $user->getKey();
         $root = $this->folder->root(MediaOwnerFolder::PERSON, $userId);
@@ -177,7 +177,7 @@ class MediaImport
         }
         $fits = FileCopy::fits($root, $bytes);
         $message = 'Dry run: '.$new.' files ('.ImportRunner::size($bytes).') would be copied, '.$before.' were brought in before. '
-            .($fits ? 'They fit on the disk.' : 'They do NOT fit on the disk with the free space the node keeps.').' Nothing was written.';
+            .($fits ? 'They fit on the disk.' : 'They do NOT fit on the disk with the free space the box keeps.').' Nothing was written.';
 
         return ['ok' => true, 'state' => 'done', 'files' => count($files), 'written' => $new, 'skipped' => $before, 'refused' => $refused, 'message' => $message];
     }

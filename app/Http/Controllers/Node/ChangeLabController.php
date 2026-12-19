@@ -118,12 +118,12 @@ class ChangeLabController extends Controller
     /** The node owner on their own signed-in session, the same check as the admin command mode. */
     private function ownerOnly(Request $r): void
     {
-        abort_unless($this->lab->mayUse($r), 403, 'Only the node owner uses the change lab, from their own signed-in device.');
+        abort_unless($this->lab->mayUse($r), 403, 'Only the box owner uses the change lab, from their own signed-in device.');
     }
 
     private function installed(): void
     {
-        abort_unless($this->lab->ready(), 422, 'This node cannot keep the change lab yet. Run the database update first.');
+        abort_unless($this->lab->ready(), 422, 'This box cannot keep the change lab yet. Run the database update first.');
     }
 
     private function switchedOn(): void

@@ -62,7 +62,7 @@ class RecountAuditOrder implements FormHandler
 
         if ($cause === '') {
             throw new ConstitutionalViolation(
-                'F-ELB-006 requires a stated cause — audit re-runs are never ordered silently.',
+                'F-ELB-006 requires a stated cause. Audit re-runs are never ordered silently.',
                 'CGA Forms Catalog (F-ELB-006)'
             );
         }
@@ -83,7 +83,7 @@ class RecountAuditOrder implements FormHandler
 
         if (! $certified) {
             throw new ConstitutionalViolation(
-                "Election [{$election->id}] has no current certification — an audit re-run challenges a "
+                "Election [{$election->id}] has no current certification. An audit re-run challenges a "
                 . 'sealed result.',
                 'CGA Forms Catalog (F-ELB-006)'
             );

@@ -69,7 +69,7 @@ class CaseFilingService
             if (! in_array($case->status, $window, true)) {
                 throw new ConstitutionalViolation(
                     sprintf(
-                        'A %s cannot be docketed while the case is %s — its attach-window has closed (Art. IV §4).',
+                        'A %s cannot be docketed while the case is %s. Its attach-window has closed (Art. IV §4).',
                         $kind,
                         $case->status
                     ),

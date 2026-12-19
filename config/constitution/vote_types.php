@@ -334,7 +334,7 @@ return [
     // = active jurisdiction associations, never WorldPop population.
 
     'referendum_majority' => [
-        'label'       => 'Referendum — simple majority issue',
+        'label'       => 'Referendum: simple majority issue',
         'category'    => 'population',
         'engine'      => 'population_ballot',
         'basis'       => 'population_majority',
@@ -346,7 +346,7 @@ return [
     ],
 
     'referendum_supermajority' => [
-        'label'       => 'Referendum — supermajority issue',
+        'label'       => 'Referendum: supermajority issue',
         'category'    => 'population',
         'engine'      => 'population_ballot',
         'basis'       => 'population_supermajority',

@@ -103,7 +103,7 @@ class ReferendumController extends Controller
 
         return back()->with(
             'status',
-            __('Delegation filed — supermajority floor vote open. On adoption the question queues to the next jurisdiction-wide ballot; the threshold is derived from the act type, never editable (Art. II §6).')
+            __('Delegation filed: supermajority floor vote open. On adoption the question queues to the next jurisdiction-wide ballot; the threshold is derived from the act type, never editable (Art. II §6).')
         );
     }
 
@@ -122,7 +122,7 @@ class ReferendumController extends Controller
 
         return back()->with(
             'status',
-            __('Modification filed for :act — same-term change to a referendum act runs at chamber supermajority (Art. II §6).', ['act' => $law->act_number])
+            __('Modification filed for :act. Same-term change to a referendum act runs at chamber supermajority (Art. II §6).', ['act' => $law->act_number])
         );
     }
 

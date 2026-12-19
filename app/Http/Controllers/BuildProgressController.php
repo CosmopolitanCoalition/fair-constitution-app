@@ -81,7 +81,7 @@ class BuildProgressController extends Controller
 
             return back()->with(
                 'status',
-                'Dry run — missing institutions by step: '.implode(', ', $missing).'. Nothing written.',
+                'Dry run: missing institutions by step: '.implode(', ', $missing).'. Nothing written.',
             );
         }
 
@@ -89,7 +89,7 @@ class BuildProgressController extends Controller
 
         return back()->with(
             'status',
-            'Provisioning queued — set-based and chunked; the build bars fill as it runs.',
+            'Provisioning queued: set-based and chunked; the build bars fill as it runs.',
         );
     }
 
@@ -198,7 +198,7 @@ class BuildProgressController extends Controller
                 // is drawn and waiting to be adopted — so the words point at
                 // the pending action instead. (Lane 9, from reading the page
                 // as a person rather than as its author.)
-                'note'  => 'Only for chambers too big to elect in one race. A DRAFT is not enough — '
+                'note'  => 'Only for chambers too big to elect in one race. A DRAFT is not enough: '
                     .'a map has to be adopted before the chamber has districts and can hold its election.',
             ],
             [
@@ -274,7 +274,7 @@ class BuildProgressController extends Controller
                 'binding'           => $binding,
                 'binding_label'     => $binding === InstitutionScaleService::BINDING_REAL
                     ? 'Institutions follow real population'
-                    : 'Population imposes nothing — every place gets its full set',
+                    : 'Population imposes nothing: every place gets its full set',
                 'legislatures'      => $legislatures,
                 'target'            => $target,
                 'skipped'           => $skipped,

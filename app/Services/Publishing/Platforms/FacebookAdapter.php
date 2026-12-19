@@ -120,7 +120,7 @@ class FacebookAdapter extends HttpPlatformAdapter
             $end = (int) $r->json('end_offset', $end);
         }
         if ($start < $end) {
-            return PostResult::failed('Facebook did not take the whole video. The node tries again later.', true);
+            return PostResult::failed('Facebook did not take the whole video. The box tries again later.', true);
         }
         $r = $this->client()->withToken($pageToken)->asForm()->post($url, [
             'upload_phase' => 'finish', 'upload_session_id' => (string) $session, 'description' => $draft->text,

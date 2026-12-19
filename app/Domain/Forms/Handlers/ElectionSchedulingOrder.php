@@ -283,7 +283,7 @@ class ElectionSchedulingOrder implements FormHandler
 
         if (! in_array($kind, self::WRITABLE_KINDS, true)) {
             throw new ConstitutionalViolation(
-                "Election kind [{$kind}] is not writable in Phase B (general/special only — engine gate).",
+                "Election kind [{$kind}] is not writable in Phase B (general/special only: engine gate).",
                 'CGA Forms Catalog (F-ELB-001)'
             );
         }
@@ -379,7 +379,7 @@ class ElectionSchedulingOrder implements FormHandler
 
         if ($dates['ranked_closes_at']->greaterThan($boundary)) {
             throw new ConstitutionalViolation(
-                "The order would delay the election past the lockstep boundary ({$boundary->toIso8601String()}) — "
+                "The order would delay the election past the lockstep boundary ({$boundary->toIso8601String()}): "
                 .'officials cannot delay elections.',
                 'Art. II §2'
             );
@@ -426,7 +426,7 @@ class ElectionSchedulingOrder implements FormHandler
         if (is_array($specs) && $specs !== []) {
             if ($election->races()->exists()) {
                 throw new ConstitutionalViolation(
-                    'This election already has races — published races (and their finalist counts) are frozen.',
+                    'This election already has races. Published races (and their finalist counts) are frozen.',
                     'Art. II §2 · as implemented'
                 );
             }

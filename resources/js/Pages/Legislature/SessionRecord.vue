@@ -1,6 +1,7 @@
 <script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { Head, Link } from '@inertiajs/vue3';
+import { noneWord } from '@/lib/emptyValue.js';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import LegislatureWorkspaceNav from '@/Components/Legislature/LegislatureWorkspaceNav.vue';
@@ -9,7 +10,7 @@ import VoteTally from '@/Components/Legislature/VoteTally.vue';
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
 defineProps({ legislature: Object, workspace: Object, session: Object, attendance: Object, motions: Object, records: Object, selectedMotion: Object, casts: Object, recordCheck: { type: Object, default: null } });
-const date = value => value ? localeFmt.dateTime(new Date(value)) : '—';
+const date = value => value ? localeFmt.dateTime(new Date(value)) : noneWord();
 const label = value => String(value ?? '').replaceAll('_', ' ');
 </script>
 
@@ -38,7 +39,7 @@ const label = value => String(value ?? '').replaceAll('_', ' ');
         </section>
         <section id="attendance" class="card">
             <h2>{{ t('c_legislature_pages_b.session_record.attendance', 'Attendance') }}</h2>
-            <p>{{ t('c_legislature_pages_b.session_record.quorum_line', { met: session.quorum_met === null ? t('c_legislature_pages_b.session_record.quorum_not_published', 'not published') : session.quorum_met ? t('c_legislature_pages_b.session_record.quorum_met', 'met') : t('c_legislature_pages_b.session_record.quorum_not_met', 'not met'), required: session.quorum_required ?? '—', serving: session.serving_at_open ?? '—' }) }}</p>
+            <p>{{ t('c_legislature_pages_b.session_record.quorum_line', { met: session.quorum_met === null ? t('c_legislature_pages_b.session_record.quorum_not_published', 'not published') : session.quorum_met ? t('c_legislature_pages_b.session_record.quorum_met', 'met') : t('c_legislature_pages_b.session_record.quorum_not_met', 'not met'), required: session.quorum_required ?? noneWord(), serving: session.serving_at_open ?? noneWord() }) }}</p>
             <p v-if="!attendance.data.length">{{ t('c_legislature_pages_b.session_record.no_attendance', 'No attendance entries were recorded.') }}</p>
             <ul><li v-for="row in attendance.data" :key="row.id">{{ row.name }} <span v-if="row.seat">· {{ t('c_legislature_pages_b.session_record.seat', { n: row.seat }) }}</span> · {{ label(row.status) }}</li></ul>
             <ArchivePager :page="attendance" :label="t('c_legislature_pages_b.session_record.attendance_pages', 'Attendance pages')" />

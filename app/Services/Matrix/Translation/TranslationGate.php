@@ -40,7 +40,7 @@ class TranslationGate
             return new TranslationResult(
                 admitted: false,
                 reason: "A private room's content can never be sent to a cloud translator (the K3-K privacy rail) "
-                    .'— use a local / on-device provider for private conversations.',
+                    .'use a local / on-device provider for private conversations.',
             );
         }
 

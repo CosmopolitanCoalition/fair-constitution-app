@@ -56,7 +56,7 @@ class ShareTrade implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'A share trade is an act of a person — the system trades none.',
+                'A share trade is an act of a person. The system trades none.',
                 'CGA Forms Catalog (F-IND-021)'
             );
         }

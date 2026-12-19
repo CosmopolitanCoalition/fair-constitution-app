@@ -59,7 +59,7 @@ class BillReferralToFloor implements FormHandler
 
         if ($bill->status !== Bill::STATUS_REPORTED) {
             throw new ConstitutionalViolation(
-                __('Referral to floor follows a passed committee vote — the bill stands [:status], not reported.', ['status' => $bill->status]),
+                __('Referral to floor follows a passed committee vote. The bill stands [:status], not reported.', ['status' => $bill->status]),
                 'Art. II §2 · as implemented'
             );
         }
@@ -68,7 +68,7 @@ class BillReferralToFloor implements FormHandler
 
         if ($committee === null) {
             throw new ConstitutionalViolation(
-                __('The bill has no committee — direct-to-floor bills move by motion, not F-CHR-003.'),
+                __('The bill has no committee. Direct-to-floor bills move by motion, not F-CHR-003.'),
                 'CGA Forms Catalog (F-CHR-003)'
             );
         }

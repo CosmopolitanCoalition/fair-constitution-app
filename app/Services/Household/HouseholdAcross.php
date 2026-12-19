@@ -76,18 +76,18 @@ class HouseholdAcross
     public function admit(User $by, string $householdId, string $linkId, string $role): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for members on other nodes yet.';
+            return 'This box is not ready for members on other boxes yet.';
         }
         if (! in_array($role, self::ROLES, true)) {
             return 'Choose adult or child.';
         }
         if (! app(JoinApproval::class)->householdMayDecide((string) $by->id, $householdId)) {
-            return 'Only a person who decides join requests for this household adds a member from another node.';
+            return 'Only a person who decides join requests for this household adds a member from another box.';
         }
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($link === null || $link->status !== 'active' || $link->kind !== 'household' || $link->direction !== 'incoming'
             || (string) $link->target_id !== $householdId || $link->peer_server_id === null) {
-            return 'This is not an approved link to this household from another node.';
+            return 'This is not an approved link to this household from another box.';
         }
         if (! $this->links->allows((string) $link->id, 'members')) {
             return 'This link does not allow membership. Ask the person for a link that includes members.';
@@ -269,7 +269,7 @@ class HouseholdAcross
         }
 
         if ($answer === 'refuse') {
-            $note = mb_substr('Said no on another node: '.$member->name.'.', 0, 255);
+            $note = mb_substr('Said no on another box: '.$member->name.'.', 0, 255);
             $changed = DB::table('household_proposals')->where('id', $p->id)->where('status', 'open')
                 ->update(['status' => 'refused', 'decided_at' => now(), 'note' => $note, 'updated_at' => now()]);
             if ($changed === 1) {
@@ -439,7 +439,7 @@ class HouseholdAcross
     public function answer(User $by, string $voteId, bool $agree): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for this yet.';
+            return 'This box is not ready for this yet.';
         }
         $row = Str::isUuid($voteId) ? DB::table('household_remote_votes')->where('id', $voteId)->where('user_id', (string) $by->id)->first() : null;
         if ($row === null) {
@@ -501,7 +501,7 @@ class HouseholdAcross
         }
         if (in_array($state, ['not_found', 'no_link', 'not_adult', 'already_answered', 'invalid'], true)) {
             DB::table('household_remote_votes')->where('id', $id)->update(['owed' => null, 'status' => 'failed',
-                'result_note' => 'The other node did not take your answer.', 'updated_at' => now()]);
+                'result_note' => 'The other box did not take your answer.', 'updated_at' => now()]);
 
             return false;
         }

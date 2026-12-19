@@ -85,9 +85,9 @@ class ContentTools
     /** The most items of one project a name is looked up in. */
     private const ITEMS = 200;
 
-    public const NOT_READY = 'Video projects are not set up on this node yet.';
+    public const NOT_READY = 'Video projects are not set up on this box yet.';
 
-    public const WORKER_OFF = 'The media worker is switched off on this node, so no work can start. The node operator switches it on under Node, Media worker.';
+    public const WORKER_OFF = 'The media worker is switched off on this box, so no work can start. The box operator switches it on under Box, Media worker.';
 
     public const NOT_OWNER = 'Only the owner of the project starts work on it. For a project of an organization that is an officer.';
 
@@ -336,7 +336,7 @@ class ContentTools
         if ($this->folder->root($ownerKind, $ownerId) === null) {
             return ['problem' => $ownerKind === MediaOwnerFolder::PERSON
                 ? 'Connect your media folder first. The files of a project are kept there.'
-                : 'The files folder of the organization cannot be used on this node.'];
+                : 'The files folder of the organization cannot be used on this box.'];
         }
         $base = ['problem' => null, 'user' => $user, 'project' => $project];
 
@@ -448,11 +448,11 @@ class ContentTools
     {
         $made = MediaJobKinds::make($kind);
         if ($made === null) {
-            return 'That kind of work is not known on this node.';
+            return 'That kind of work is not known on this box.';
         }
         $missing = $this->programs->missingFor($made);
         if ($missing !== []) {
-            return 'This node does not have the program '.implode(' or ', $missing).'. The node operator adds it first.';
+            return 'This box does not have the program '.implode(' or ', $missing).'. The box operator adds it first.';
         }
         $clean = $made->prepare($input, $projectId);
 

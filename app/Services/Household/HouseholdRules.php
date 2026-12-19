@@ -293,7 +293,7 @@ class HouseholdRules
     public function setRules(string $byId, string $householdId, array $changes): ?string
     {
         if (! $this->on()) {
-            return 'This node is not set up for household rules yet.';
+            return 'This box is not set up for household rules yet.';
         }
         $clean = [];
         foreach ($changes as $setting => $rule) {
@@ -323,7 +323,7 @@ class HouseholdRules
     public function setRequestDays(string $byId, string $householdId, int $days): ?string
     {
         if (! $this->on() || ! Schema::hasColumn('households', 'request_days')) {
-            return 'This node is not set up for household rules yet.';
+            return 'This box is not set up for household rules yet.';
         }
         if ($days < 1 || $days > self::MAX_REQUEST_DAYS) {
             return 'Choose a number of days from 1 to '.self::MAX_REQUEST_DAYS.'.';
@@ -574,7 +574,7 @@ class HouseholdRules
     private function openRequest(string $byId, string $householdId, string $act, array $payload, string $setting): string
     {
         if (! $this->hasRequestColumns()) {
-            return 'This needs two people, and this node cannot save requests yet.';
+            return 'This needs two people, and this box cannot save requests yet.';
         }
         DB::table('household_proposals')->insert([
             'id' => (string) Str::uuid(), 'household_id' => $householdId, 'act' => mb_substr($act, 0, 24), 'payload' => json_encode($payload),

@@ -665,7 +665,7 @@ class PostMediaCopies
         $used = $this->usedBytes();
         $nodes = DB::table(self::TABLE.' as c')->leftJoin('peer_links as l', 'l.id', '=', 'c.link_id')
             ->groupBy('c.link_id', 'l.peer_name')
-            ->selectRaw('c.link_id, l.peer_name as node, COUNT(*) as copies, SUM(c.bytes) as bytes')
+            ->selectRaw('c.link_id, l.peer_name as box, COUNT(*) as copies, SUM(c.bytes) as bytes')
             ->limit(100)->get()
             ->map(fn ($r) => ['node' => (string) ($r->node ?? ''), 'copies' => (int) $r->copies, 'bytes' => (int) $r->bytes])->values()->all();
 

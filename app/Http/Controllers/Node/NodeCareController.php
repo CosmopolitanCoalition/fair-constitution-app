@@ -149,7 +149,7 @@ class NodeCareController extends Controller
     private function operatorOnly(Request $r): void
     {
         DisplaySession::refuseGuestWrite($r);
-        abort_unless(DisplaySession::operator($r), 403, 'Only the owner of this node can do this.');
+        abort_unless(DisplaySession::operator($r), 403, 'Only the owner of this box can do this.');
     }
 
     private function answer(Request $r, ?string $why): JsonResponse

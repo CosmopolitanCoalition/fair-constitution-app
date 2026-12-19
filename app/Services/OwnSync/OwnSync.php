@@ -85,7 +85,7 @@ class OwnSync
     public function run(User $by, string $linkId): array|string
     {
         if (! $this->ready()) {
-            return 'This node needs a database update first.';
+            return 'This box needs a database update first.';
         }
         $owner = (string) $by->id;
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
@@ -97,11 +97,11 @@ class OwnSync
         }
         // Lane satellite-node (W-0723): own-sync runs only between two nodes of the same person.
         if (! \App\Services\Satellite\OwnBox::ready() || ! \App\Services\Satellite\OwnBox::isOwnBox($link)) {
-            return 'This link is not to your own box. Join your box to your main node as your own box first.';
+            return 'This link is not to your own box. Join your box to your main box as your own box first.';
         }
         $peer = FederationPeer::query()->where('server_id', $link->peer_server_id)->first();
         if ($peer === null || ! $peer->isTrusted() || (string) $peer->url === '') {
-            return 'This node cannot reach your other node now.';
+            return 'This box cannot reach your other box now.';
         }
 
         $total = ['sent' => 0, 'received' => 0, 'conflicts' => 0, 'stores' => []];
@@ -127,14 +127,14 @@ class OwnSync
                         'link' => (string) $link->wire_id, 'store' => $store, 'items' => $items, 'ack' => $from['theirs'],
                     ]);
                 } catch (\Throwable) {
-                    $problem = 'Your other node did not answer. Nothing was lost. Try again when it is in reach.';
+                    $problem = 'Your other box did not answer. Nothing was lost. Try again when it is in reach.';
                     break 2;
                 }
                 $answer = $response->json();
                 if (! $response->successful() || ! is_array($answer) || ($answer['state'] ?? null) !== 'ok') {
                     $problem = is_array($answer) && ($answer['state'] ?? null) === 'not_covered'
-                        ? 'Your other node does not allow this yet. On that node, allow sync for your '.$store.'.'
-                        : 'Your other node refused the sync. Check the link on both nodes.';
+                        ? 'Your other box does not allow this yet. On that box, allow sync for your '.$store.'.'
+                        : 'Your other box refused the sync. Check the link on both boxes.';
                     break 2;
                 }
                 // The other node took the items: the next page and the next run start after them.

@@ -53,7 +53,7 @@ class AdvocateCaseFiling implements FormHandler
 
         if (! isset($payload['filed_on_behalf_of_user_id'])) {
             throw new ConstitutionalViolation(
-                __('F-ADV-001 is filed ON BEHALF OF a client — name filed_on_behalf_of_user_id.'),
+                __('F-ADV-001 is filed ON BEHALF OF a client. Name filed_on_behalf_of_user_id.'),
                 'Art. IV §4'
             );
         }

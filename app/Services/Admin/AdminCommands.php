@@ -199,7 +199,7 @@ class AdminCommands
             $id = (string) $waiting->id;
         }
 
-        return ['status' => 'waiting', 'text' => 'That changes something on this node, so it needs your approval. Read what will run, then approve or reject it on your screen.', 'run_id' => $id,
+        return ['status' => 'waiting', 'text' => 'That changes something on this box, so it needs your approval. Read what will run, then approve or reject it on your screen.', 'run_id' => $id,
             'approval' => ['id' => (string) $approval->id, 'title' => (string) $approval->title, 'detail' => $approval->detail, 'risk' => (string) $approval->risk, 'expires_at' => (string) $approval->expires_at]];
     }
 

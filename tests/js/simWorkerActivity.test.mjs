@@ -6,6 +6,7 @@ import * as Vue from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { parse, compileScript } from '@vue/compiler-sfc';
 import * as activity from '../../resources/js/lib/simWorkerActivity.js';
+import { emptyValueStub } from './lib/enI18nStub.mjs';
 
 const base = new URL('../../resources/js/', import.meta.url);
 const setupCatalogue = JSON.parse(await readFile(new URL('i18n/locales/en/c_setup.json', base), 'utf8'));
@@ -88,6 +89,7 @@ async function render(relative, props) {
     const stub = { setup: (_, { slots }) => () => Vue.h('div', slots.default?.()) };
     await mod.link(async name => {
         const values = name === 'vue' ? Vue
+            : name.replace(/\.js$/, '').endsWith('/lib/emptyValue') ? emptyValueStub()
             : name === 'vue-i18n' ? { useI18n: () => ({ t }) }
             : name.endsWith('/simWorkerActivity') ? activity
             : name.endsWith('/useLocaleFormat') ? { useLocaleFormat: () => ({ number: n => String(n), time: n => String(n) }) }

@@ -155,7 +155,7 @@ class UnionService
         if (! $process->applicant_supermajority_met || ! $constituentPassed) {
             $process->forceFill(['status' => UnionProcess::STATUS_FAILED])->save();
             throw new ConstitutionalViolation(
-                __('A union change requires BOTH a supermajority of the APPLICANT population AND a supermajority of the UNION constituents (Art. V §7) — :reason', ['reason' => ! $process->applicant_supermajority_met
+                __('A union change requires BOTH a supermajority of the APPLICANT population AND a supermajority of the UNION constituents (Art. V §7): :reason', ['reason' => ! $process->applicant_supermajority_met
                     ? __('the applicant population did not reach supermajority.')
                     : __('the union constituents did not reach supermajority.')]),
                 'Art. V §7'

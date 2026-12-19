@@ -20,7 +20,7 @@ class ExecutiveActor
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                "{$formId} is filed by a seated executive member — system filings name no member.",
+                "{$formId} is filed by a seated executive member. System filings name no member.",
                 'CGA Roles & Forms Chart'
             );
         }

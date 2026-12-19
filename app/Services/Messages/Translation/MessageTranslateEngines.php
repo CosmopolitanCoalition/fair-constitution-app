@@ -29,7 +29,7 @@ class MessageTranslateEngines
     /** The name of the offline stub provider. It marks the text and translates nothing. */
     public const STUB = 'local-stub';
 
-    public const NOT_FOR_PRIVATE = 'Translation is not available for private messages on this node. Private messages are translated only by a translation engine on this node or by your own local model, and neither is set up. They are never sent to an outside service.';
+    public const NOT_FOR_PRIVATE = 'Translation is not available for private messages on this box. Private messages are translated only by a translation engine on this box or by your own local model, and neither is set up. They are never sent to an outside service.';
 
     public const NO_CONNECTION = 'Translation needs a model. Add your own "Assistant model" or "Local model" under Connections, then try again.';
 

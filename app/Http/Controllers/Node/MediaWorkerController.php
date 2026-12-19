@@ -36,7 +36,7 @@ class MediaWorkerController extends Controller
     public function toggle(Request $r): JsonResponse
     {
         DisplaySession::refuseGuestWrite($r);
-        abort_unless(DisplaySession::operator($r) && ! DisplaySession::isKiosk($r), 403, 'Only the node operator switches the media worker, from their own signed-in device.');
+        abort_unless(DisplaySession::operator($r) && ! DisplaySession::isKiosk($r), 403, 'Only the box operator switches the media worker, from their own signed-in device.');
         $d = $r->validate(['on' => ['required', 'boolean']]);
         $problem = $this->switch->set((bool) $d['on'], (string) $r->user()->id);
         if ($problem !== null) {

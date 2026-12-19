@@ -80,7 +80,7 @@ class ChainReconciliationService
     ): AuditChainReconciliation {
         $reason = trim($reason);
         if ($reason === '') {
-            throw new InvalidArgumentException('A reason is required to acknowledge a chain break — the record must say WHY.');
+            throw new InvalidArgumentException('A reason is required to acknowledge a chain break. The record must say WHY.');
         }
 
         $row = DB::table('audit_log')->where('seq', $breakSeq)->first(['seq', 'prev_hash']);
@@ -93,7 +93,7 @@ class ChainReconciliationService
         $observed = (string) $row->prev_hash;
 
         if ($observed === $expected) {
-            throw new InvalidArgumentException("Seq {$breakSeq} chains cleanly — there is nothing to reconcile.");
+            throw new InvalidArgumentException("Seq {$breakSeq} chains cleanly: there is nothing to reconcile.");
         }
 
         // The de-facto operator collective signs with an operator-plane account

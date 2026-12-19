@@ -50,7 +50,7 @@ class DisplayBoxController extends Controller
 
     public function saveTouch(Request $r): JsonResponse
     {
-        abort_unless(DisplaySession::operator($r), 403, 'Only the operator of this node changes the touch settings.');
+        abort_unless(DisplaySession::operator($r), 403, 'Only the operator of this box changes the touch settings.');
         $d = $r->validate([
             'edge_pct' => 'sometimes|integer|min:'.TouchSettings::LIMITS['edge_pct'][0].'|max:'.TouchSettings::LIMITS['edge_pct'][1],
             'long_press_ms' => 'sometimes|integer|min:'.TouchSettings::LIMITS['long_press_ms'][0].'|max:'.TouchSettings::LIMITS['long_press_ms'][1],

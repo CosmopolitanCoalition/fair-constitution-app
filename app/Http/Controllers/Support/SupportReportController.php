@@ -85,7 +85,7 @@ class SupportReportController extends Controller
         ]);
 
         return redirect()->route('support.report')
-            ->with('status', "Report filed — reference {$report->public_id}")
+            ->with('status', "Report filed: reference {$report->public_id}")
             ->with('support_report_public_id', $report->public_id);
     }
 

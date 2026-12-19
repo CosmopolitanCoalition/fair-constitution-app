@@ -93,11 +93,11 @@ final class SetupCheck
     private function publicAccess(bool $isOperator): array
     {
         if (! $isOperator) {
-            return self::out(false, 'operator_only', 'Only the operator of this node runs this check.');
+            return self::out(false, 'operator_only', 'Only the operator of this box runs this check.');
         }
         $access = app(PublicAccess::class);
         if (! $access->ready()) {
-            return self::out(false, 'not_saved', 'This node has no saved public address.');
+            return self::out(false, 'not_saved', 'This box has no saved public address.');
         }
         $r = $access->check();
         $detail = (string) ($r['detail'] ?? '');
@@ -136,7 +136,7 @@ final class SetupCheck
     {
         $base = rtrim((string) config('matrix.synapse_url', ''), '/');
         if ($base === '') {
-            return self::out(false, 'not_saved', 'The address of the chat server is not set on this node.');
+            return self::out(false, 'not_saved', 'The address of the chat server is not set on this box.');
         }
         try {
             $r = Http::timeout(5)->acceptJson()->get($base.'/_matrix/client/versions');
@@ -154,7 +154,7 @@ final class SetupCheck
     private function webPush(string $userId): array
     {
         if (! Schema::hasTable('web_push_subscriptions')) {
-            return self::out(false, 'no_device', 'This node keeps no notification devices yet.');
+            return self::out(false, 'no_device', 'This box keeps no notification devices yet.');
         }
         $device = DB::table('web_push_subscriptions')->where('user_id', $userId)->orderByDesc('created_at')->first();
         if ($device === null) {

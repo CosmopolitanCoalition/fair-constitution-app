@@ -160,7 +160,7 @@ class Decks
     public function build(User $user, string $projectId, string $concept, ?string $title = null, bool $useModel = true): array
     {
         if (! $this->ready()) {
-            return ['error' => 'This node needs a database update before that can be saved.'];
+            return ['error' => 'This box needs a database update before that can be saved.'];
         }
         $p = $this->projects->find($projectId);
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p)) {
@@ -575,7 +575,7 @@ class Decks
         [$ownerKind, $ownerId] = ContentProjects::owner($p);
         $root = $this->folder->root($ownerKind, $ownerId);
         if ($root === null) {
-            return [null, $ownerKind === MediaOwnerFolder::PERSON ? 'Connect your media folder first. Pictures come from there.' : 'The files folder of the organization cannot be used on this node.'];
+            return [null, $ownerKind === MediaOwnerFolder::PERSON ? 'Connect your media folder first. Pictures come from there.' : 'The files folder of the organization cannot be used on this box.'];
         }
         $full = $this->folder->resolve($root, $choice);
         if ($full === null || ! is_file($full)) {

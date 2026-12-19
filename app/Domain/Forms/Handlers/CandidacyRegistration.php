@@ -62,7 +62,7 @@ class CandidacyRegistration implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'A candidacy belongs to a person — the system cannot register one.',
+                'A candidacy belongs to a person. The system cannot register one.',
                 'Art. I'
             );
         }
@@ -77,7 +77,7 @@ class CandidacyRegistration implements FormHandler
 
         if (! $isOrgElection && ($payload['residency_attested'] ?? false) !== true) {
             throw new ConstitutionalViolation(
-                'Candidacy registration requires the residency attestation checkbox — the only '
+                'Candidacy registration requires the residency attestation checkbox: the only '
                 . 'attestation that may exist.',
                 'Art. I'
             );
@@ -114,7 +114,7 @@ class CandidacyRegistration implements FormHandler
 
             if (! $eligible) {
                 throw new ConstitutionalViolation(
-                    'no_class_membership — this board race belongs to the '
+                    'no_class_membership: this board race belongs to the '
                     . ($orgRace->electorate_type === 'workers' ? 'worker' : 'owner')
                     . ' class; the class check is the only permissible ground (residency and identity '
                     . 'conditions remain forbidden on org races).',
@@ -132,7 +132,7 @@ class CandidacyRegistration implements FormHandler
 
             if (! $associated) {
                 throw new ConstitutionalViolation(
-                    "The election's jurisdiction is not in your association chain — candidacy follows "
+                    "The election's jurisdiction is not in your association chain: candidacy follows "
                     . 'jurisdictional residency (and nothing else).',
                     'Art. I'
                 );

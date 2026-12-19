@@ -123,6 +123,6 @@ class RegisteredUserController extends Controller
             $landing = \App\Services\FirstStart\FirstStart::PATH;
         }
 
-        return redirect()->intended($landing)->with('status', 'Account created — your Individual record now exists.');
+        return redirect()->intended($landing)->with('status', 'Account created: your Individual record now exists.');
     }
 }

@@ -23,7 +23,7 @@ final class FixedStep extends BaseStep
     {
         $kind = (string) ($step['kind'] ?? '');
         if (! isset(Routines::KINDS[$kind])) {
-            return 'One step is not a kind this node knows.';
+            return 'One step is not a kind this box knows.';
         }
         $text = self::text($step['text'] ?? '', 300);
         if (Routines::KINDS[$kind] && $text === '') {

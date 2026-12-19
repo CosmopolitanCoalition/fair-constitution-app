@@ -23,7 +23,7 @@ class WebFingerController extends Controller
     {
         $resource = $r->query('resource');
         if (! is_string($resource) || trim($resource) === '') {
-            return response()->json(['error' => 'Give a resource, for example acct:name@node.'], 400, ['Access-Control-Allow-Origin' => '*']);
+            return response()->json(['error' => 'Give a resource, for example acct:name@box.'], 400, ['Access-Control-Allow-Origin' => '*']);
         }
         $hosts = array_values(array_filter([$r->getHost(), (string) parse_url((string) config('app.url', ''), PHP_URL_HOST)]));
         $userId = $this->card->findable($resource, $hosts);

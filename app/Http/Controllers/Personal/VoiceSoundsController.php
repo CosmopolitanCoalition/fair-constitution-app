@@ -90,7 +90,7 @@ class VoiceSoundsController extends Controller
         ]);
         $uid = (string) $r->user()->id;
         if (! VoiceConfirm::roomsReady()) {
-            return response()->json(['message' => 'Rooms are not ready on this node yet.'], 409);
+            return response()->json(['message' => 'Rooms are not ready on this box yet.'], 409);
         }
         $row = app(HomeRooms::class)->room($room);
         if ($row === null || ! app(HomeRooms::class)->mayEdit($uid, (string) $row->household_id)) {

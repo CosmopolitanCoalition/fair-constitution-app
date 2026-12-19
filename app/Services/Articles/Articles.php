@@ -545,7 +545,7 @@ class Articles
     private function needReady(): void
     {
         if (! $this->ready()) {
-            throw new ArticleRefused('This node is not ready for articles yet.');
+            throw new ArticleRefused('This box is not ready for articles yet.');
         }
     }
 }

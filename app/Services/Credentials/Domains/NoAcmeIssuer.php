@@ -7,6 +7,6 @@ class NoAcmeIssuer implements CertificateIssuer
 {
     public function request(string $domain): array
     {
-        return ['state' => self::NEEDS_ACME, 'note' => 'This node has no ACME service yet. The request is saved and waits for one.'];
+        return ['state' => self::NEEDS_ACME, 'note' => 'This box has no ACME service yet. The request is saved and waits for one.'];
     }
 }

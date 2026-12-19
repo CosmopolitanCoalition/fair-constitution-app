@@ -57,7 +57,7 @@ class NetworkTools
     /** The page that draws the last graph. */
     public const GRAPH_PAGE = '/machines/graph';
 
-    public const NOT_READY = 'Machine and network monitoring is not set up on this node yet.';
+    public const NOT_READY = 'Machine and network monitoring is not set up on this box yet.';
 
     private const RANGE_WORDS = ['hour' => 'the last hour', 'day' => 'the last day', 'week' => 'the last week'];
 
@@ -266,7 +266,7 @@ class NetworkTools
         $card = $this->approvals->create($userId, [
             'kind' => 'tool', 'risk' => 'normal', 'minutes' => max(1, (int) config('network_voice.card_minutes', 10)),
             'title' => mb_substr('Acknowledge in Zabbix: '.self::clean((string) $p->host).': '.self::clean((string) $p->name), 0, 200),
-            'detail' => 'The node tells Zabbix that this problem is acknowledged, with the note: "'.$this->note($userId).'" Nothing else changes in Zabbix.',
+            'detail' => 'The box tells Zabbix that this problem is acknowledged, with the note: "'.$this->note($userId).'" Nothing else changes in Zabbix.',
         ]);
         $id = (string) $card->id;
         DB::table('assistant_approvals')->where('id', $id)->update(['tool' => self::ACK, 'tool_args' => json_encode(['card' => $id, 'problem' => (string) $p->id])]);
@@ -293,7 +293,7 @@ class NetworkTools
         $problemId = (string) ((json_decode((string) $row->tool_args, true) ?: [])['problem'] ?? '');
         $p = Str::isUuid($problemId) ? DB::table('monitor_problems')->where('id', $problemId)->first() : null;
         if ($p === null) {
-            return self::say('That problem is not on this node any more. Nothing was sent.');
+            return self::say('That problem is not on this box any more. Nothing was sent.');
         }
         if ($p->status !== 'open') {
             return self::say('Zabbix already says that problem is resolved. Nothing was sent.');
@@ -350,7 +350,7 @@ class NetworkTools
         $u = DB::table('users')->where('id', $userId)->first();
         $name = $u ? trim((string) (($u->display_name ?? null) ?: ($u->name ?? ''))) : '';
 
-        return $name !== '' ? mb_substr($name, 0, 80) : 'a member of this node';
+        return $name !== '' ? mb_substr($name, 0, 80) : 'a member of this box';
     }
 
     // ── The graph ─────────────────────────────────────────────────────────────────────────────
@@ -586,7 +586,7 @@ class NetworkTools
         }
         $signal = $c['signal'] !== null ? ' The signal is '.$c['signal'].' dBm, which is '.self::signalWords($c['signal']).'.' : '';
         if ($ap === null) {
-            return self::say($name.' is on an access point that the device table does not know yet. The node reads the controller again in a few minutes.'.$signal,
+            return self::say($name.' is on an access point that the device table does not know yet. The box reads the controller again in a few minutes.'.$signal,
                 ['device' => $c['name'], 'access_point' => null, 'signal' => $c['signal']]);
         }
 
@@ -634,7 +634,7 @@ class NetworkTools
             return [$live, null];
         }
         if ($seen === [] && DB::table('monitor_sources')->where('kind', $kind)->exists()) {
-            return [[], 'You may not use the '.$name.' connection on this node. Ask the person who connected it to give it to your household or organization.'];
+            return [[], 'You may not use the '.$name.' connection on this box. Ask the person who connected it to give it to your household or organization.'];
         }
 
         return [[], $name.' is not connected. Connect it under Settings, Services.'];

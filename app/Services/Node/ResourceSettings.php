@@ -99,10 +99,10 @@ class ResourceSettings
     public function save(User $by, array $values): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for these settings yet.';
+            return 'This box is not ready for these settings yet.';
         }
         if (! ($by->is_operator ?? false)) {
-            return __('Only the owner of this node can change these settings.');
+            return __('Only the owner of this box can change these settings.');
         }
         $clean = [];
         foreach (['replication_target', 'member_quota', 'member_minimum', 'own_disk_limit', 'own_memory_limit'] as $key) {
@@ -143,18 +143,18 @@ class ResourceSettings
     public function setRoles(User $by, string $linkId, array $roles): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for these settings yet.';
+            return 'This box is not ready for these settings yet.';
         }
         if (! ($by->is_operator ?? false)) {
-            return 'Only the owner of this node can give roles.';
+            return 'Only the owner of this box can give roles.';
         }
         $roles = array_values(array_unique(array_filter($roles, fn ($r) => is_string($r) && in_array($r, self::ROLES, true))));
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($roles !== [] && ($link === null || $link->status !== 'active' || $link->kind !== 'community' || $link->direction !== 'incoming')) {
-            return 'Choose a member node with an active link to this community.';
+            return 'Choose a member box with an active link to this community.';
         }
         if (! Str::isUuid($linkId)) {
-            return 'Choose a member node with an active link to this community.';
+            return 'Choose a member box with an active link to this community.';
         }
         DB::transaction(function () use ($by, $linkId, $roles) {
             DB::table(self::ROLES_TABLE)->where('link_id', $linkId)->whereNotIn('role', $roles === [] ? ['-'] : $roles)->delete();

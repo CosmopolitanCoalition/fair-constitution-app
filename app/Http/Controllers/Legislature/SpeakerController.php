@@ -137,7 +137,7 @@ class SpeakerController extends Controller
 
         return back()->with(
             'status',
-            __('Member priority facilitated — added to the session\'s unlocked agenda tail; the filing is the priorities log.')
+            __('Member priority facilitated: added to the session\'s unlocked agenda tail; the filing is the priorities log.')
         );
     }
 

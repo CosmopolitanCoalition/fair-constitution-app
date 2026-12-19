@@ -1,4 +1,5 @@
 import { localeFormat } from '@/composables/useLocaleFormat';
+import { noneWord } from '@/lib/emptyValue.js';
 /**
  * Money formatting for the economy surfaces.
  *
@@ -74,7 +75,7 @@ export function isZeroMoney(amount) {
  * they trim only to the currency's precision): a quantity of one is "1".
  */
 export function formatQuantity(q) {
-    if (q === null || q === undefined || q === '') return '—';
+    if (q === null || q === undefined || q === '') return noneWord();
     const raw = String(q).trim();
     if (!/^-?\d+(\.\d+)?$/.test(raw)) return raw;
     if (!raw.includes('.')) return groupThousands(raw);
@@ -86,7 +87,7 @@ export function formatQuantity(q) {
 
 /** Plain integer counts: 1234 → "1,234". Null-safe. */
 export function formatCount(n) {
-    if (n === null || n === undefined || n === '') return '—';
+    if (n === null || n === undefined || n === '') return noneWord();
     const raw = String(n).trim();
     if (!/^-?\d+$/.test(raw)) return raw;
     return groupThousands(raw);
@@ -98,7 +99,7 @@ export function formatCount(n) {
  * showing something odd beats blanking a whole row.
  */
 export function formatWhen(iso, locale) {
-    if (!iso) return '—';
+    if (!iso) return noneWord();
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return String(iso);
     return localeFormat(locale).dateTime(d, {
@@ -112,7 +113,7 @@ export function formatWhen(iso, locale) {
 
 /** Shorten a uuid for display without pretending it is a name. */
 export function shortId(id) {
-    if (!id) return '—';
+    if (!id) return noneWord();
     const s = String(id);
     return s.length <= 12 ? s : `${s.slice(0, 8)}…`;
 }

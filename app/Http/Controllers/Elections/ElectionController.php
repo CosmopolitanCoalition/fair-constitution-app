@@ -435,11 +435,11 @@ class ElectionController extends Controller
         };
 
         $rows = [
-            ['stage' => __('Approval phase opens — registration + open ballot'), 'at' => $election->approval_opens_at,  'key' => 'CLK-18', 'ordinal' => 1],
-            ['stage' => __('Finalists confirmed — ranked ballot finalized'),     'at' => $election->finalist_cutoff_at, 'key' => 'CLK-21', 'ordinal' => 2],
+            ['stage' => __('Approval phase opens: registration + open ballot'), 'at' => $election->approval_opens_at,  'key' => 'CLK-18', 'ordinal' => 1],
+            ['stage' => __('Finalists confirmed, ranked ballot finalized'),     'at' => $election->finalist_cutoff_at, 'key' => 'CLK-21', 'ordinal' => 2],
             ['stage' => __('Ranked voting opens'),                              'at' => $election->ranked_opens_at,    'key' => 'CLK-01', 'ordinal' => 3],
             ['stage' => __('Ranked window closes'),                              'at' => $election->ranked_closes_at,   'key' => 'CLK-01', 'ordinal' => 4],
-            ['stage' => __('Tabulation & certification — winners seated'),       'at' => $election->certified_at,       'key' => 'F-ELB-004', 'ordinal' => 5],
+            ['stage' => __('Tabulation & certification: winners seated'),       'at' => $election->certified_at,       'key' => 'F-ELB-004', 'ordinal' => 5],
         ];
 
         return array_map(fn (array $row) => [

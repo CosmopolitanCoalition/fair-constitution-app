@@ -39,26 +39,26 @@ class PublicSquareController extends Controller
     {
         return [
             'headline' => __('This square cannot be censored for viewpoint.'),
-            'lede' => __('No control on this page removes a post, and no code path removes one for its content or opinion. The only removals are four narrow, content-neutral carve-outs — each judicially authorised and logged on the public record.'),
+            'lede' => __('No control on this page removes a post, and no code path removes one for its content or opinion. The only removals are four narrow, content-neutral carve-outs, each judicially authorised and logged on the public record.'),
             'carve_outs' => [
                 [
                     'key' => 'imminent_harm',
                     'label' => __('Imminent harm'),
                     'what' => __('A true threat of concrete, imminent violence against a person.'),
-                    'why' => __('Speech that is itself an act of harm is not a viewpoint — the narrowest floor every free-speech order keeps.'),
+                    'why' => __('Speech that is itself an act of harm is not a viewpoint: the narrowest floor every free-speech order keeps.'),
                     'basis' => __('Legal floor · a true threat of violence'),
                 ],
                 [
                     'key' => 'private_data',
                     'label' => __('Someone else’s private data'),
                     'what' => __('Publishing another person’s private, identifying data against their will (doxxing).'),
-                    'why' => __('One person’s speech cannot erase another’s Art. I privacy — this protects a right, it does not police an opinion.'),
+                    'why' => __('One person’s speech cannot erase another’s Art. I privacy. This protects a right, it does not police an opinion.'),
                     'basis' => __('Protects a right · privacy (Art. I)'),
                 ],
                 [
                     'key' => 'off_topic_flooding',
                     'label' => __('Off-topic flooding'),
-                    'what' => __('Volume-based spam suppression — by behaviour and rate, never by what is said.'),
+                    'what' => __('Volume-based spam suppression, by behaviour and rate, never by what is said.'),
                     'why' => __('Keeping the room usable is not a viewpoint judgment; identical treatment whatever the message (Art. I equal treatment).'),
                     'basis' => __('Anti-spam · judged by behaviour, never by content'),
                 ],
@@ -66,12 +66,12 @@ class PublicSquareController extends Controller
                     'key' => 'legal_floor',
                     'label' => __('The legal floor'),
                     'what' => __('CSAM matched by hash, or a specific court order naming the material.'),
-                    'why' => __('The unavoidable legal minimum — a hash match or a named judicial order, never a discretionary content call.'),
+                    'why' => __('The unavoidable legal minimum: a hash match or a named judicial order, never a discretionary content call.'),
                     'basis' => __('Legal floor · known abuse material or a specific court order'),
                 ],
             ],
-            'no_viewpoint_path' => __('There is no “remove for content” or “community-guidelines” action anywhere in the code — the carve-out map knows only the classes above. A removal that isn’t one of them cannot be invoked.'),
-            'logged' => __('Every carve-out is exercised by judicial authority and written to the public record (a moderation-flip entry) — the removal is as visible as the post was.'),
+            'no_viewpoint_path' => __('There is no “remove for content” or “community-guidelines” action anywhere in the code. The carve-out map knows only the classes above. A removal that isn’t one of them cannot be invoked.'),
+            'logged' => __('Every carve-out is exercised by judicial authority and written to the public record (a moderation-flip entry). The removal is as visible as the post was.'),
         ];
     }
 
@@ -139,7 +139,7 @@ class PublicSquareController extends Controller
             'thread_id'       => $validated['thread_id'] ?? null,
         ]);
 
-        return back()->with('status', __('Posted to the public square — open discourse, residency-only, uncensorable (Art. I).'));
+        return back()->with('status', __('Posted to the public square: open discourse, residency-only, uncensorable (Art. I).'));
     }
 
     private function threadRow(SocialThread $thread): array

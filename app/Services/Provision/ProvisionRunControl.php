@@ -262,12 +262,12 @@ class ProvisionRunControl
             return ['ok' => false, 'error' => 'No Step 4 run to roll back.', 'deleted' => []];
         }
         if (in_array($run->status, [ProvisionRun::STATUS_QUEUED, ProvisionRun::STATUS_RUNNING], true) && ! $force) {
-            return ['ok' => false, 'error' => "Run {$run->id} is {$run->status} — halt it first.", 'deleted' => []];
+            return ['ok' => false, 'error' => "Run {$run->id} is {$run->status}: halt it first.", 'deleted' => []];
         }
         $liveLanes = (int) DB::table('provision_worker_leases')
             ->where('last_seen_at', '>', now()->subMinutes(2))->count();
         if ($liveLanes > 0 && ! $force) {
-            return ['ok' => false, 'error' => "{$liveLanes} lane(s) still live — wait for them to park (≤2 min).", 'deleted' => []];
+            return ['ok' => false, 'error' => "{$liveLanes} lane(s) still live: wait for them to park (≤2 min).", 'deleted' => []];
         }
 
         $deleted = [

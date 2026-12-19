@@ -61,7 +61,7 @@ class JudicialActor
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                "{$formId} is filed by a serving judge — system filings name no judge.",
+                "{$formId} is filed by a serving judge. System filings name no judge.",
                 'CGA Roles & Forms Chart'
             );
         }
@@ -91,7 +91,7 @@ class JudicialActor
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                "{$formId} is filed by a registered advocate — system filings name no advocate.",
+                "{$formId} is filed by a registered advocate. System filings name no advocate.",
                 'CGA Roles & Forms Chart'
             );
         }
@@ -105,7 +105,7 @@ class JudicialActor
 
         if ($advocate === null) {
             throw new ConstitutionalViolation(
-                "{$formId} must be filed by an advocate registered with THIS court — register first (F-IND-015).",
+                "{$formId} must be filed by an advocate registered with THIS court: register first (F-IND-015).",
                 'Art. IV §4'
             );
         }

@@ -55,7 +55,7 @@ class WorkoutSessions
     public function start(string $userId, ?string $programId, ?string $dayId, string $freeName = ''): array
     {
         if (! $this->ready()) {
-            return ['id' => null, 'error' => 'Workouts are not set up on this node yet.'];
+            return ['id' => null, 'error' => 'Workouts are not set up on this box yet.'];
         }
         $programName = '';
         $dayName = mb_substr(trim($freeName), 0, 80);

@@ -108,7 +108,7 @@ class ExecutiveOrderService
 
             if ($department === null || (string) $department->executive_id !== (string) $executive->id) {
                 throw new ConstitutionalViolation(
-                    'The order names a department this executive does not oversee — an order cannot '
+                    'The order names a department this executive does not oversee: an order cannot '
                     . 'reach outside the executive\'s jurisdiction and delegated scope.',
                     'Art. III §2'
                 );
@@ -169,7 +169,7 @@ class ExecutiveOrderService
 
             $record = $this->records->publish(
                 kind: 'other',
-                title: "Executive order rejected pre-issuance — {$violation->citation}",
+                title: "Executive order rejected pre-issuance: {$violation->citation}",
                 body: sprintf(
                     "Order \"%s\" was rejected before issuance: %s (%s). The attempt is the record.",
                     (string) ($payload['title'] ?? 'Untitled order'),
@@ -230,7 +230,7 @@ class ExecutiveOrderService
 
         $record = $this->records->publish(
             kind: 'act',
-            title: "{$orderNo} — {$order->title}",
+            title: "{$orderNo}: {$order->title}",
             body: $order->body,
             attrs: [
                 'actor_user_id'   => $member->user_id !== null ? (string) $member->user_id : null,

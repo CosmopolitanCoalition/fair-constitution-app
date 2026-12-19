@@ -107,7 +107,7 @@ class CaptionTranslations
             'can_manage' => $this->projects->manages($user, $p), 'rows' => [], 'flags' => 0, 'problem' => null,
         ];
         if ($root === null) {
-            return ['problem' => $ownerKind === MediaOwnerFolder::PERSON ? 'The media folder of the owner is not connected on this node.' : 'The files folder of the organization cannot be used on this node.'] + $out;
+            return ['problem' => $ownerKind === MediaOwnerFolder::PERSON ? 'The media folder of the owner is not connected on this box.' : 'The files folder of the organization cannot be used on this box.'] + $out;
         }
         $translated = $this->read($root, $item);
         $sourceItem = $item->source_item_id !== null ? DB::table(ContentProjects::ITEMS)->where('id', $item->source_item_id)->where('project_id', $p->id)->whereNull('deleted_at')->first() : null;
@@ -162,7 +162,7 @@ class CaptionTranslations
         if ($root === null) {
             return $ownerKind === MediaOwnerFolder::PERSON
                 ? 'Connect your media folder first. The files of a project are kept there.'
-                : 'The files folder of the organization cannot be used on this node.';
+                : 'The files folder of the organization cannot be used on this box.';
         }
         $target = $this->folder->target($root, $p->folder.'/Captions/'.$name);
         if ($target === null) {

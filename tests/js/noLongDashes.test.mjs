@@ -36,3 +36,25 @@ test('no English catalogue value holds an em-dash or an en-dash', () => {
     assert.ok(seen > 5000, 'the scan reads the catalogues (' + seen + ')');
     assert.deepEqual(bad, [], 'a long dash in English text:\n' + bad.join('\n'));
 });
+
+/* Polish lane three: an empty value reads as a plain word through lib/emptyValue.js (noneWord,
+   orNone), never as a lone long dash. Scans the Vue pages and components and the JS modules.
+   Left out: the district pages and the map pages (another lane owns them) and the guided flows. */
+test('no page shows a lone long dash for an empty value', () => {
+    const SKIP = /(Legislature\/Districts\.vue|TypeBDistricts\.vue|Step3_Districts\.vue|System\/Atlas\.vue|GeodataFlagQueue\.vue|^flows\/|\/flows\/|^Pages\/Flows\/|^i18n\/)/;
+    const LONE = /(\?\?|\|\||[:?=(,]|return)\s*(['"`])\u2014\2|>\s*\u2014\s*</;
+    const bad = [];
+    const walk = (rel) => {
+        for (const entry of readdirSync(new URL('resources/js/' + rel, ROOT), { withFileTypes: true })) {
+            const path = rel + entry.name;
+            if (entry.isDirectory()) walk(path + '/');
+            else if (/\.(vue|js)$/.test(entry.name) && !SKIP.test(path)) {
+                readFileSync(new URL('resources/js/' + path, ROOT), 'utf8').split('\n').forEach((line, i) => {
+                    if (LONE.test(line) && !/^\s*(\/\/|\*|\/\*)/.test(line)) bad.push(`${path}:${i + 1}`);
+                });
+            }
+        }
+    };
+    walk('');
+    assert.deepEqual(bad, [], 'a lone long dash for an empty value; use noneWord() from lib/emptyValue.js:\n' + bad.join('\n'));
+});

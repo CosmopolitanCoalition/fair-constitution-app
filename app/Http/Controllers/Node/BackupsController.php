@@ -32,7 +32,7 @@ class BackupsController extends Controller
     public function target(Request $r)
     {
         abort_unless((bool) $r->user()->is_operator, 403);
-        abort_unless($this->delivery->ready(), 422, 'This node cannot store a backup target yet. Run the database update first.');
+        abort_unless($this->delivery->ready(), 422, 'This box cannot store a backup target yet. Run the database update first.');
         $d = $r->validate([
             'kind' => 'required|string|in:'.implode(',', BackupDelivery::TARGET_KINDS),
             'destination' => 'required|string|max:500',
@@ -51,7 +51,7 @@ class BackupsController extends Controller
     public function forget(Request $r)
     {
         abort_unless((bool) $r->user()->is_operator, 403);
-        abort_unless($this->delivery->ready(), 422, 'This node has no backup target.');
+        abort_unless($this->delivery->ready(), 422, 'This box has no backup target.');
         $this->delivery->clearTarget();
 
         return response()->json($this->state($r));

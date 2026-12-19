@@ -97,7 +97,7 @@ class MastodonAdapter extends HttpPlatformAdapter
             }
         }
 
-        return PostResult::failed('The Mastodon server did not finish the file in time. The node tries again later.', true);
+        return PostResult::failed('The Mastodon server did not finish the file in time. The box tries again later.', true);
     }
 
     /** The server address: https, a public name, no path. */

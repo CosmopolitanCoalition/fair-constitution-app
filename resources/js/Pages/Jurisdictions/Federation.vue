@@ -9,6 +9,7 @@ const localeFmt = useLocaleFormat();
  * governed flow (Art. V §7).
  */
 import { computed, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import '../../../css/cga/secret-field.css'; // the key field (.wz-secret)
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -118,7 +119,7 @@ const probe = () => probeForm.post('/federation/mesh/probe', { preserveScroll: t
 const recheckGates = () => router.reload({ only: ['mesh'], preserveScroll: true });
 const meshProbe = computed(() => props.mesh?.probe ?? null);
 
-const shortId = (id) => (id ? String(id).slice(0, 8) : '—');
+const shortId = (id) => (id ? String(id).slice(0, 8) : noneWord());
 
 /* Every state is a code word; each shows as a chip with an icon and a plain word, never colour alone. */
 const unknown = () => ({ tone: 'muted', word: t('c_civic_frame.stage_unknown') });
@@ -229,7 +230,7 @@ const forgetBrokerCred = (domain) => {
                 <dt>{{ t('c_jurisdictions.federation.dt_server_id', 'Server ID') }}</dt>
                 <dd class="fed-mono">{{ shortId(instance.server_id) }}</dd>
                 <dt>{{ t('c_jurisdictions.federation.dt_fingerprint', 'Key fingerprint') }}</dt>
-                <dd class="fed-mono">{{ instance.public_key_fp || '—' }}</dd>
+                <dd class="fed-mono">{{ instance.public_key_fp || noneWord() }}</dd>
                 <dt>{{ t('c_jurisdictions.federation.dt_mesh', 'Mesh') }}</dt>
                 <dd>
                     <CivicChip v-if="instance.enabled" tone="ok" icon="check">{{ t('c_jurisdictions.federation.mesh_enabled', 'enabled') }}</CivicChip>
@@ -538,7 +539,7 @@ const forgetBrokerCred = (domain) => {
 
                 <!-- Step 4 — review & submit -->
                 <div v-else class="civ-form fed-form">
-                    <p>{{ t('c_jurisdictions.federation.review_1', 'You will become a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ t('c_jurisdictions.federation.review_2', ' of ') }}<span class="fed-mono">{{ joinForm.host_url || '—' }}</span>{{ t('c_jurisdictions.federation.review_3', ', pulling its public records') }}<span v-if="joinScopeMode === 'subtree'">{{ t('c_jurisdictions.federation.review_scoped', ' (scoped to ') }}<span class="fed-mono">{{ joinForm.requested_scope_jurisdiction_id || '—' }}</span>)</span>.</p>
+                    <p>{{ t('c_jurisdictions.federation.review_1', 'You will become a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ t('c_jurisdictions.federation.review_2', ' of ') }}<span class="fed-mono">{{ joinForm.host_url || noneWord() }}</span>{{ t('c_jurisdictions.federation.review_3', ', pulling its public records') }}<span v-if="joinScopeMode === 'subtree'">{{ t('c_jurisdictions.federation.review_scoped', ' (scoped to ') }}<span class="fed-mono">{{ joinForm.requested_scope_jurisdiction_id || noneWord() }}</span>)</span>.</p>
                     <p>{{ t('c_jurisdictions.federation.review_geodata', 'Geodata:') }} <strong>{{ { already_have: t('c_jurisdictions.federation.geo_lbl_have', 'already have the archive'), pull_from_origin: t('c_jurisdictions.federation.geo_lbl_pull', 'pull from the origin'), skip: t('c_jurisdictions.federation.geo_lbl_skip', 'skip (text-only)') }[joinForm.geodata_posture] }}</strong>.</p>
                     <p>{{ t('c_jurisdictions.federation.review_admission', 'Admission:') }} <strong>{{ joinForm.join_key ? t('c_jurisdictions.federation.admission_onestep', 'one-step (join key supplied)') : t('c_jurisdictions.federation.admission_vouch', 'request a vouch') }}</strong>.</p>
                     <p>{{ t('c_jurisdictions.federation.review_you', 'You ') }}<strong>{{ joinForm.requested_relation === 'co_member' ? t('c_jurisdictions.federation.will', 'will') : t('c_jurisdictions.federation.will_not', 'will not') }}</strong>{{ t('c_jurisdictions.federation.review_pursue', ' pursue read-write afterward.') }}</p>
@@ -594,7 +595,7 @@ const forgetBrokerCred = (domain) => {
                     <li v-for="k in host.keys" :key="k.handle" class="frame-row">
                         <span class="frame-row-main">
                             <span class="frame-row-t fed-mono">{{ k.handle }}</span>
-                            <span class="frame-row-s">{{ t('c_jurisdictions.federation.th_uses', 'Uses') }}: {{ k.uses }}/{{ k.max_uses }} · {{ t('c_jurisdictions.federation.th_expires', 'Expires') }}: {{ k.expires_at ? localeFmt.dateTime(new Date(k.expires_at)) : '—' }}</span>
+                            <span class="frame-row-s">{{ t('c_jurisdictions.federation.th_uses', 'Uses') }}: {{ k.uses }}/{{ k.max_uses }} · {{ t('c_jurisdictions.federation.th_expires', 'Expires') }}: {{ k.expires_at ? localeFmt.dateTime(new Date(k.expires_at)) : noneWord() }}</span>
                         </span>
                         <span class="frame-row-end">
                             <CivicChip v-if="k.revoked_at" tone="bad" icon="x">{{ t('c_jurisdictions.federation.key_revoked', 'revoked') }}</CivicChip>
@@ -655,9 +656,9 @@ const forgetBrokerCred = (domain) => {
             <ul v-else class="frame-list">
                 <li v-for="p in peers" :key="p.id" class="frame-row">
                     <span class="frame-row-main">
-                        <span class="frame-row-t">{{ p.name || '—' }}</span>
+                        <span class="frame-row-t">{{ p.name || noneWord() }}</span>
                         <span class="frame-row-s fed-mono">{{ shortId(p.server_id) }} · {{ p.url }}</span>
-                        <span class="frame-row-s">{{ t('c_jurisdictions.federation.peer_heartbeat', 'Last heartbeat') }}: {{ p.last_heartbeat_at ? localeFmt.dateTime(new Date(p.last_heartbeat_at)) : '—' }}</span>
+                        <span class="frame-row-s">{{ t('c_jurisdictions.federation.peer_heartbeat', 'Last heartbeat') }}: {{ p.last_heartbeat_at ? localeFmt.dateTime(new Date(p.last_heartbeat_at)) : noneWord() }}</span>
                     </span>
                     <span class="frame-row-end"><CivicChip :tone="peerChip(p.status).tone">{{ peerChip(p.status).word }}</CivicChip></span>
                 </li>
@@ -671,7 +672,7 @@ const forgetBrokerCred = (domain) => {
                 <li v-for="s in sync" :key="s.seq" class="frame-row">
                     <span class="frame-row-main">
                         <span class="frame-row-t">#{{ s.seq }} · {{ directionWord(s.direction) }}</span>
-                        <span class="frame-row-s">{{ t('c_jurisdictions.federation.sync_seqs', 'Seqs') }}: <span class="fed-mono">{{ s.from_seq ?? '—' }} → {{ s.to_seq ?? '—' }}</span> · {{ s.created_at ? localeFmt.dateTime(new Date(s.created_at)) : '—' }}</span>
+                        <span class="frame-row-s">{{ t('c_jurisdictions.federation.sync_seqs', 'Seqs') }}: <span class="fed-mono">{{ s.from_seq ?? noneWord() }} → {{ s.to_seq ?? noneWord() }}</span> · {{ s.created_at ? localeFmt.dateTime(new Date(s.created_at)) : noneWord() }}</span>
                     </span>
                     <span class="frame-row-end"><CivicChip :tone="resultChip(s.result).tone">{{ resultChip(s.result).word }}</CivicChip></span>
                 </li>

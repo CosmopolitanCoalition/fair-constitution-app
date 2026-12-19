@@ -79,7 +79,7 @@ class RoomModes
     public function setForRoom(string $userId, string $roomId, ?string $modeKey): ?string
     {
         if (! self::ready()) {
-            return 'Rooms are not ready on this node yet.';
+            return 'Rooms are not ready on this box yet.';
         }
         $rooms = app(HomeRooms::class);
         $row = $rooms->room($roomId);

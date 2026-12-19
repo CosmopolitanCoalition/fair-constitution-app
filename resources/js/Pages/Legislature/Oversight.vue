@@ -10,6 +10,7 @@
  * reads it; a role gates only the actions, and each action says who may take it.
  */
 import { computed, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -428,7 +429,7 @@ const REASON_OPTIONS = [
             <ul v-if="vacancies.length" class="frame-list">
                 <li v-for="vacancy in vacancies" :key="vacancy.id" class="frame-row ov-row">
                     <span class="frame-row-main">
-                        <span class="frame-row-t">{{ t('c_legislature_pages_b.oversight.seat_label', { seat: vacancy.seat ?? '—' }) }}: {{ vacancy.member }}</span>
+                        <span class="frame-row-t">{{ t('c_legislature_pages_b.oversight.seat_label', { seat: vacancy.seat ?? noneWord() }) }}: {{ vacancy.member }}</span>
                         <span class="ov-steps">
                             <CivicSteps :steps="vacancySteps(vacancy.status)" :current="vacancy.status === 'filled' ? null : vacancy.status" :finished="vacancy.status === 'filled'" :stopped="vacancy.status === 'countback_failed'" :label="t('c_civic_leg.ov_vac_steps')" />
                         </span>

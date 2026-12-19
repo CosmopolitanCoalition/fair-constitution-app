@@ -15,6 +15,7 @@
  * day it arrives; `detection: null` renders the calm empty state.
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -129,7 +130,7 @@ const claimSteps = computed(() => props.machine.map((key) => ({ key, label: clai
                     :threshold="detection.threshold_days"
                     :label="t('c_civic_frame.rel_away_label')"
                 >
-                    {{ t('c_civic.relocation.away_meter', { days: detection.away_days, threshold: detection.threshold_days, near: detection.detected_near?.label ?? '—' }) }}
+                    {{ t('c_civic.relocation.away_meter', { days: detection.away_days, threshold: detection.threshold_days, near: detection.detected_near?.label ?? noneWord() }) }}
                 </ThresholdMeter>
                 <p class="civ-note frame-card-foot">{{ t('c_civic.relocation.away_note', 'A move only completes when the away-pattern reaches the full residency threshold, the same standard your home verification used.') }}</p>
             </template>

@@ -144,7 +144,7 @@ class ProfileManagement implements FormHandler
                 ->exists();
 
             if ($taken) {
-                throw new InvalidArgumentException('That handle is already taken — pick another.');
+                throw new InvalidArgumentException('That handle is already taken: pick another.');
             }
 
             $out['handle'] = $handle;

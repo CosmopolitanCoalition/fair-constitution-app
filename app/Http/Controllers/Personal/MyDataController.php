@@ -43,7 +43,7 @@ class MyDataController extends Controller
 
     public function start(Request $r)
     {
-        abort_unless($this->exports->ready(), 503, 'This node has not finished its update. Try again later.');
+        abort_unless($this->exports->ready(), 503, 'This box has not finished its update. Try again later.');
         $d = $r->validate(['include_media' => 'nullable|boolean']);
         $row = $this->exports->start($r->user(), (bool) ($d['include_media'] ?? false));
         if (is_string($row)) {
@@ -85,7 +85,7 @@ class MyDataController extends Controller
     /** Closes the person's own account. The person is signed out at once. */
     public function closeAccount(Request $r)
     {
-        abort_unless($this->close->ready(), 503, 'This node has not finished its update. Try again later.');
+        abort_unless($this->close->ready(), 503, 'This box has not finished its update. Try again later.');
         $d = $r->validate(['password' => 'nullable|string|max:300', 'code' => 'nullable|string|max:20', 'confirm' => 'required|string|max:255']);
         $user = $r->user();
         abort_unless(mb_strtolower(trim($d['confirm'])) === mb_strtolower(trim((string) $user->email)), 422, 'Type your email address exactly as it is shown to confirm.');

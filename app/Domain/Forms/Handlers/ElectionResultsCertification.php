@@ -119,7 +119,7 @@ class ElectionResultsCertification implements FormHandler
         if (! $versions->permitsElectionCertification($pinned, $election->kind, $election->voting_method)) {
             throw new ConstitutionalViolation(
                 "Election [{$election->id}] opened under constitutional_version [{$pinned}] but the deployed "
-                .'version has changed — certifying would seal a count under rules that moved mid-contest. '
+                .'version has changed: certifying would seal a count under rules that moved mid-contest. '
                 .'A constitutional-version upgrade cannot disrupt an electoral process in flight.',
                 'Art. II §7'
             );
@@ -207,7 +207,7 @@ class ElectionResultsCertification implements FormHandler
 
             if ($tabulation === null) {
                 throw new ConstitutionalViolation(
-                    "Race [{$race->id}] has no complete tabulation with a sealed record hash — "
+                    "Race [{$race->id}] has no complete tabulation with a sealed record hash: "
                     .'certification requires every race counted.',
                     'CGA Forms Catalog (F-ELB-004)'
                 );
@@ -243,7 +243,7 @@ class ElectionResultsCertification implements FormHandler
 
         if (! $corrected) {
             throw new ConstitutionalViolation(
-                "Election [{$election->id}] is already certified — a second certification requires an "
+                "Election [{$election->id}] is already certified. A second certification requires an "
                 ."audit re-run with outcome 'corrected' (F-ELB-006).",
                 'CGA Forms Catalog (F-ELB-004)'
             );

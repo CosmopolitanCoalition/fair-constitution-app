@@ -86,7 +86,7 @@ class BundlePrograms
         ],
         'tunnel' => [
             'name' => 'Tunnel',
-            'note' => 'Makes this node reachable from outside your home without an open port.',
+            'note' => 'Makes this box reachable from outside your home without an open port.',
             'profile' => 'tunnel',
             'services' => ['tunnel'],
             'folders' => ['storage/app/tunnel'],
@@ -107,7 +107,7 @@ class BundlePrograms
         // Lane node-mail (W-0501): Postfix in its own container. It takes mail for the node's domains only and hands it to the app.
         'mail_server' => [
             'name' => 'Mail server',
-            'note' => 'Takes mail for the domains of this node and sends the mail people approved.',
+            'note' => 'Takes mail for the domains of this box and sends the mail people approved.',
             'profile' => 'mail',
             'services' => ['mail'],
             'folders' => ['storage/app/mail'],
@@ -201,7 +201,7 @@ class BundlePrograms
             return 'That choice does not exist.';
         }
         if (! $this->ready()) {
-            return 'This node needs a database update before that can be saved.';
+            return 'This box needs a database update before that can be saved.';
         }
         $now = $at === null ? now() : \Illuminate\Support\Carbon::instance($at);
         $waiting = DB::table(self::TABLE)->where('program', $programId)->where('status', 'pending')->orderByDesc('requested_at')->first(['id', 'action']);
@@ -322,7 +322,7 @@ class BundlePrograms
     public function report(?string $requestId, ?string $programId, bool $ok, string $message, array $state): ?string
     {
         if (! $this->ready()) {
-            return 'This node needs a database update before that can be saved.';
+            return 'This box needs a database update before that can be saved.';
         }
         $now = now();
         $message = mb_substr(trim($message), 0, 300);

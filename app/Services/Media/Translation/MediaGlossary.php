@@ -143,7 +143,7 @@ class MediaGlossary
     public function add(User $user, string $ownerKind, string $ownerId, string $term, string $lang, string $required, ?string $note): ?string
     {
         if (! $this->ready()) {
-            return 'This node needs a database update before that can be saved.';
+            return 'This box needs a database update before that can be saved.';
         }
         if (! $this->manages($user, $ownerKind, $ownerId)) {
             return 'Only the owner changes this glossary. For an organization that is an officer.';

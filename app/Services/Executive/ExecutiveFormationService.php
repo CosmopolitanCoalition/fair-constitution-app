@@ -292,7 +292,7 @@ class ExecutiveFormationService
 
             $this->records->publish(
                 kind: 'act',
-                title: 'Executive office conversion adopted — no constituents to consent',
+                title: 'Executive office conversion adopted: no constituents to consent',
                 body: sprintf(
                     'Act %s: no direct constituent jurisdiction holds a legislature able to vote; '
                     . 'the conversion completes on the chamber supermajority alone (Art. III §3).',
@@ -333,7 +333,7 @@ class ExecutiveFormationService
 
         $this->records->publish(
             kind: 'act',
-            title: 'Executive office conversion adopted — constituent consent requested',
+            title: 'Executive office conversion adopted: constituent consent requested',
             body: sprintf(
                 'Act %s: dual-supermajority process %s opened across %d constituent legislature(s); '
                 . 'required: %d (Art. III §3 · Art. VII).%s',
@@ -529,7 +529,7 @@ class ExecutiveFormationService
             kind: 'act',
             title: 'Executive office conversion failed at constituent consent',
             body: sprintf(
-                'Process %s closed %s (%d yes / %d no of %d; required %d) — the office keeps its '
+                'Process %s closed %s (%d yes / %d no of %d; required %d). The office keeps its '
                 . 'current footing (Art. III §3 · Art. VII).',
                 (string) $process->id,
                 $process->status,

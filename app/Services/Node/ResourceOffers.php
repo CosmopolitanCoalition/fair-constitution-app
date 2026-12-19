@@ -54,7 +54,7 @@ class ResourceOffers
     /** How many rows each list on the page holds. */
     private const LIST_LIMIT = 100;
 
-    private const NOT_OWNER = 'Only the owner of this node can change what it offers.';
+    private const NOT_OWNER = 'Only the owner of this box can change what it offers.';
 
     private const NOT_LINKED = 'Only an approved link can use this offer.';
 
@@ -132,7 +132,7 @@ class ResourceOffers
     public function offer(User $by, string $resource, int $amount, string $audienceKind, ?string $audienceId, array $linkIds, bool $on): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for offers yet.';
+            return 'This box is not ready for offers yet.';
         }
         if (! $this->isOwner($by)) {
             return __(self::NOT_OWNER);
@@ -206,7 +206,7 @@ class ResourceOffers
     public function allot(User $by, string $resource, string $linkId, int $amount): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for offers yet.';
+            return 'This box is not ready for offers yet.';
         }
         if (! $this->isOwner($by)) {
             return __(self::NOT_OWNER);
@@ -623,11 +623,11 @@ class ResourceOffers
         $base = self::RESOURCES[$resource]['base'];
         $spare = $this->spare()[$base];
         if ($spare === null) {
-            return __('This node has not been measured yet. Run the measurement first, then switch the offer on.');
+            return __('This box has not been measured yet. Run the measurement first, then switch the offer on.');
         }
         $others = $this->offered($base, $exceptOfferId);
         if ($others + $amount > $spare) {
-            return 'This node can spare '.NodeMeasure::size(max(0, $spare - $others)).' for this. Offer that much or less.';
+            return 'This box can spare '.NodeMeasure::size(max(0, $spare - $others)).' for this. Offer that much or less.';
         }
 
         return null;
@@ -648,7 +648,7 @@ class ResourceOffers
         if ($kind === 'household' || $kind === 'organization') {
             $link = $audienceId !== null && Str::isUuid($audienceId) ? $here()->where('kind', $kind)->where('target_id', $audienceId)->first() : null;
             if ($link === null) {
-                return $kind === 'household' ? 'Choose a household that has a link on this node.' : 'Choose an organization that has a link on this node.';
+                return $kind === 'household' ? 'Choose a household that has a link on this box.' : 'Choose an organization that has a link on this box.';
             }
 
             return ['id' => $audienceId, 'label' => (string) $link->target_label, 'links' => null];

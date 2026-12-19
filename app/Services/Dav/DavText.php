@@ -71,7 +71,7 @@ final class DavText
     {
         $name = strtoupper(trim((string) (self::parseLine($lines[$pos])['value'] ?? '')));
         if (! preg_match('/^[A-Z0-9-]{1,40}$/', $name) || $depth > self::MAX_DEPTH) {
-            return [null, $pos, 'The text nests its parts in a way the node does not read.'];
+            return [null, $pos, 'The text nests its parts in a way the box does not read.'];
         }
         $pos++;
         $items = [];

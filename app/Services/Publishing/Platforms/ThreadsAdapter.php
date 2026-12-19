@@ -142,7 +142,7 @@ class ThreadsAdapter extends HttpPlatformAdapter
             $this->pause();
         }
 
-        return PostResult::failed('Threads did not finish the post in time. The node tries again later.', true);
+        return PostResult::failed('Threads did not finish the post in time. The box tries again later.', true);
     }
 
     protected function known(Response $r): ?array

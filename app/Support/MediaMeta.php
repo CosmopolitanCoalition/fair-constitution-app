@@ -133,8 +133,8 @@ final class MediaMeta
         }
 
         throw new InvalidArgumentException(
-            "Unknown media id [{$id}] — regenerate config/cga/media.php "
-            . '(node scripts/i18n/build_media_registry.mjs), upload it, or check the id.'
+            "Unknown media id [{$id}]: regenerate config/cga/media.php "
+            . '(box scripts/i18n/build_media_registry.mjs), upload it, or check the id.'
         );
     }
 

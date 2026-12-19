@@ -75,7 +75,7 @@ class DepartmentReportFiling implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                __('F-BOG-002 is filed by a seated board member — system filings name no seat.'),
+                __('F-BOG-002 is filed by a seated board member. System filings name no seat.'),
                 'Art. III §4'
             );
         }

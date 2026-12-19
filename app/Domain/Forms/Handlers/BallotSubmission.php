@@ -110,7 +110,7 @@ class BallotSubmission implements FormHandler
 
             if (! $eligible) {
                 throw new ConstitutionalViolation(
-                    'no_class_membership — this board race belongs to the '
+                    'no_class_membership: this board race belongs to the '
                     . ($race->electorate_type === ElectionRace::ELECTORATE_WORKERS ? 'worker' : 'owner')
                     . ' class (Art. III §6).',
                     'Art. III §6'
@@ -118,7 +118,7 @@ class BallotSubmission implements FormHandler
             }
         } elseif (! RaceFootprint::userInFootprint($userId, $race)) {
             throw new ConstitutionalViolation(
-                'Your active residency association does not resolve into this race — voting follows '
+                'Your active residency association does not resolve into this race: voting follows '
                 . 'jurisdictional association (Art. I).',
                 'Art. I'
             );
@@ -132,7 +132,7 @@ class BallotSubmission implements FormHandler
 
         if ($alreadyVoted) {
             throw new ConstitutionalViolation(
-                'A ballot envelope already exists for this race — one person, one vote.',
+                'A ballot envelope already exists for this race. One person, one vote.',
                 'Art. II §2'
             );
         }

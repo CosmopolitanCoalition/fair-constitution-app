@@ -76,23 +76,23 @@ class MediaWorker
     public function enqueue(string $kind, string $ownerKind, string $ownerId, ?string $projectId, array $input, ?string $byUserId): array
     {
         if (! $this->ready()) {
-            return ['error' => 'This node needs a database update before that can be saved.'];
+            return ['error' => 'This box needs a database update before that can be saved.'];
         }
         $made = MediaJobKinds::make($kind);
         if ($made === null) {
-            return ['error' => 'That kind of work is not known on this node.'];
+            return ['error' => 'That kind of work is not known on this box.'];
         }
         if (! in_array($ownerKind, MediaOwnerFolder::OWNER_KINDS, true) || ! Str::isUuid($ownerId)) {
             return ['error' => 'The owner of the files is not known.'];
         }
         $missing = $this->programs->missingFor($made);
         if ($missing !== []) {
-            return ['error' => 'This node does not have the program '.implode(' or ', $missing).'. The node operator adds it first.'];
+            return ['error' => 'This box does not have the program '.implode(' or ', $missing).'. The box operator adds it first.'];
         }
         if ($this->folder->root($ownerKind, $ownerId) === null) {
             return ['error' => $ownerKind === MediaOwnerFolder::PERSON
                 ? 'Connect your media folder first. The files of the work are kept there.'
-                : 'The files folder of the organization cannot be used on this node.'];
+                : 'The files folder of the organization cannot be used on this box.'];
         }
         $clean = $made->prepare($input, $projectId);
         if (is_string($clean)) {
@@ -210,7 +210,7 @@ class MediaWorker
 
         $kind = MediaJobKinds::make((string) $row->kind);
         if ($kind === null) {
-            return $this->fail($row, $claim, 'This kind of work is not known on this node.');
+            return $this->fail($row, $claim, 'This kind of work is not known on this box.');
         }
         $root = $this->folder->root((string) $row->owner_kind, (string) $row->owner_id);
         if ($root === null) {

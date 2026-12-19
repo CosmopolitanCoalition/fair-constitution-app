@@ -11,6 +11,7 @@ const localeFmt = useLocaleFormat();
  * flagged off-queue here, never silently hidden.
  */
 import { ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -66,7 +67,7 @@ const words = {
 };
 
 function dateOf(iso) {
-    return iso ? localeFmt.date(new Date(iso)) : '—';
+    return iso ? localeFmt.date(new Date(iso)) : noneWord();
 }
 </script>
 

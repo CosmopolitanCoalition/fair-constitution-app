@@ -66,7 +66,7 @@ class OathOfOffice implements FormHandler
 
         $this->records->publish(
             kind: 'participation',
-            title: 'Oath of office — member seated',
+            title: 'Oath of office: member seated',
             body: sprintf('Member %s took the oath and is seated (seat %s).', (string) $member->id, $member->seat_no),
             attrs: [
                 'actor_user_id'   => (string) $member->user_id,

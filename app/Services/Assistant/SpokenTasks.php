@@ -271,7 +271,7 @@ class SpokenTasks
     private function refused(string $uid): ?string
     {
         // The one permission check decides and records a refusal. The sentence names the tasks, so it stays here.
-        return $this->access->call($uid, 'tasks', 'voice')['allowed'] ? null : 'The assistant may not use your tasks. You can change that under My node.';
+        return $this->access->call($uid, 'tasks', 'voice')['allowed'] ? null : 'The assistant may not use your tasks. You can change that under This box.';
     }
 
     /** Lower case words with no punctuation, the same shape the voice loop gives a command. */

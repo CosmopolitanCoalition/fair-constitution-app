@@ -90,7 +90,7 @@ class OpinionRulingFiling implements FormHandler
             $allowed = Opinion::APPEAL_OUTCOMES[$case->kind] ?? Opinion::APPEAL_OUTCOMES['civil'];
 
             if (! in_array($appealOutcome, $allowed, true)) {
-                throw new ConstitutionalViolation(__('A :kind appeal is recorded as :allowed — a criminal appeal may only affirm or vacate, never order a re-trial.', ['kind' => $case->kind, 'allowed' => implode(' / ', $allowed)]),
+                throw new ConstitutionalViolation(__('A :kind appeal is recorded as :allowed. A criminal appeal may only affirm or vacate, never order a re-trial.', ['kind' => $case->kind, 'allowed' => implode(' / ', $allowed)]),
                     'Art. II §8'
                 );
             }

@@ -129,7 +129,7 @@ class LabAgentBrain implements AssistantBrain
     {
         $actions = array_map(fn ($a) => '- '.$a['id'].': '.$a['name'].($a['changes'] ? ' (changes something)' : ' (only reads)'), $this->commands->catalogue());
 
-        return "You work in a separate working copy of this node's app code. Your folder is that working copy. Change files only there."
+        return "You work in a separate working copy of this box's app code. Your folder is that working copy. Change files only there."
             ."\nNothing you change is live. The owner reads your change on the lab page and approves it or refuses it."
             ."\nNever change these paths. A change that touches one is refused:\n- ".implode("\n- ", ChangeLabGuard::NEVER).("\n- any file whose name starts with .env")
             ."\nDo not deploy, push, or change the database yourself."
@@ -193,10 +193,10 @@ class LabAgentBrain implements AssistantBrain
     private function refusedText(string $why): string
     {
         return match ($why) {
-            'not-owner' => 'Only the owner of this node can use the coding agent of the lab.',
-            'off' => 'The change lab is switched off on this node.',
+            'not-owner' => 'Only the owner of this box can use the coding agent of the lab.',
+            'off' => 'The change lab is switched off on this box.',
             'no-agent' => 'No coding agent program is installed on the box. The lab page says how to install one.',
-            default => 'The change lab is not set up on this node.',
+            default => 'The change lab is not set up on this box.',
         };
     }
 

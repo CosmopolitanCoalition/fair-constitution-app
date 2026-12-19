@@ -11,6 +11,7 @@ const localeFmt = useLocaleFormat();
  * the rails no emergency can cross · the ended powers.
  */
 import { computed, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -133,7 +134,7 @@ function cast(row, { value, explanation }) {
 }
 
 function fmtDate(iso) {
-    if (!iso) return '—';
+    if (!iso) return noneWord();
     try {
         return localeFmt.date(new Date(iso));
     } catch {

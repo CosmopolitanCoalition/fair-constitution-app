@@ -65,7 +65,7 @@ class WatchSources
                 'device' => $this->readDevice($w),
                 'timer' => $this->readTimer($w),
                 'calendar' => $this->readEvent($w),
-                default => self::gone('The watch has a source this node does not know.'),
+                default => self::gone('The watch has a source this box does not know.'),
             };
         } catch (\Throwable) {
             return ['value' => null, 'gone' => null, 'error' => true, 'down' => true];
@@ -166,10 +166,10 @@ class WatchSources
     private function timer(string $uid, string $subject): array
     {
         if (! Timers::ready()) {
-            return ['say' => 'This node has no timers yet.'];
+            return ['say' => 'This box has no timers yet.'];
         }
         if (! $this->access->decide($uid, 'tmr_timers')['allowed']) {
-            return ['say' => 'The assistant may not use your timers. You can change that under My node.'];
+            return ['say' => 'The assistant may not use your timers. You can change that under This box.'];
         }
         $rows = DB::table('person_timers')->where('user_id', $uid)->whereIn('status', Timers::ACTIVE)->orderBy('ends_at')->limit(Timers::MAX_ACTIVE)->get(['id', 'kind', 'name', 'ends_at']);
         $items = array_map(fn ($r) => (array) $r, $rows->all());
@@ -203,7 +203,7 @@ class WatchSources
             return ['say' => $no];
         }
         if (! Schema::hasTable('personal_events')) {
-            return ['say' => 'This node has no calendar yet.'];
+            return ['say' => 'This box has no calendar yet.'];
         }
         $q = DB::table('personal_events')->where('user_id', $uid)->whereNull('deleted_at')->where('status', '!=', 'cancelled')
             ->where('starts_at', '>', now())->orderBy('starts_at');
@@ -271,7 +271,7 @@ class WatchSources
     private function readTimer(object $w): array
     {
         if (! Timers::ready()) {
-            return self::gone('This node has no timers any more.');
+            return self::gone('This box has no timers any more.');
         }
         $t = DB::table('person_timers')->where('id', $w->source_ref)->where('user_id', $w->user_id)->first(['status']);
         if (! $t || $t->status === 'cancelled') {
@@ -287,7 +287,7 @@ class WatchSources
             return self::gone($no);
         }
         if (! Schema::hasTable('personal_events')) {
-            return self::gone('This node has no calendar any more.');
+            return self::gone('This box has no calendar any more.');
         }
         $e = DB::table('personal_events')->where('id', $w->source_ref)->where('user_id', $w->user_id)->first(['starts_at', 'status', 'deleted_at']);
         if (! $e || $e->deleted_at !== null || $e->status === 'cancelled') {

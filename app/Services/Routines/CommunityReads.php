@@ -29,7 +29,7 @@ class CommunityReads
         $places = DB::table('residency_confirmations')->where('user_id', $userId)->where('is_active', true)
             ->limit(self::MAX_PLACES)->pluck('jurisdiction_id')->map(fn ($id) => (string) $id)->unique()->values()->all();
         if ($places === []) {
-            return ['text' => 'You are not a resident of a community on this node yet.', 'data' => ['laws' => []]];
+            return ['text' => 'You are not a resident of a community on this box yet.', 'data' => ['laws' => []]];
         }
         $rows = DB::table('laws')->whereIn('jurisdiction_id', $places)->where('status', 'in_force')->whereNull('deleted_at')
             ->orderByDesc('enacted_at')->limit(self::MAX_LAWS)->get(['id', 'jurisdiction_id', 'act_number', 'title', 'enacted_at']);

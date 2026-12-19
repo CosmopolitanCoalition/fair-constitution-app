@@ -503,7 +503,7 @@ class RawRecordingTest extends TestCase
         $this->setEnv('CGA_MEDIA_STT_MODEL', null);
 
         $this->postJson("/workspace/content/$pid/recording/$rid/prepare")->assertStatus(422)
-            ->assertJsonPath('message', 'The speech-to-text program of this node has no model file yet. The node operator adds one first.');
+            ->assertJsonPath('message', 'The speech-to-text program of this box has no model file yet. The box operator adds one first.');
         $this->postJson("/workspace/content/$pid/recording/$rid/run/audio")->assertOk();
         $this->assertSame(1, DB::table('media_jobs')->count());
     }

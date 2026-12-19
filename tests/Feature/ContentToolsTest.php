@@ -486,7 +486,7 @@ class ContentToolsTest extends TestCase
 
         // A program is missing.
         $this->fake->missing('ffmpeg');
-        $this->assertSame('This node does not have the program ffmpeg. The node operator adds it first.', $this->says($ann, 'Make a vertical clip of the first minute')['text']);
+        $this->assertSame('This box does not have the program ffmpeg. The box operator adds it first.', $this->says($ann, 'Make a vertical clip of the first minute')['text']);
         $this->fake->missing(SpeechToText::program());
         $this->assertStringContainsString('This node does not have the program', (string) $this->says($ann, 'Prepare the recording')['text']);
 

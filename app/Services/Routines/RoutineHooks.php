@@ -37,7 +37,7 @@ final class RoutineHooks
     public function make(string $userId, string $routineId): string|array
     {
         if (! RoutineFlow::ready()) {
-            return 'This node needs a database update before a routine can have a hook address.';
+            return 'This box needs a database update before a routine can have a hook address.';
         }
         $r = DB::table('routines')->where('id', $routineId)->whereNull('deleted_at')->first();
         if (! $r || ! app(RoutineOwners::class)->may($userId, $r)) {

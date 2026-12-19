@@ -63,7 +63,7 @@ class CommitteeAssignmentAdministration implements FormHandler
         $this->records->publish(
             kind: 'certification',
             title: sprintf(
-                'Committee assignments certified — %d placement(s) across %d committee(s)',
+                'Committee assignments certified: %d placement(s) across %d committee(s)',
                 count($snapshot['placements']),
                 count($snapshot['committees'])
             ),

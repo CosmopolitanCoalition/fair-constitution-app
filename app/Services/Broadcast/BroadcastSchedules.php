@@ -67,10 +67,10 @@ class BroadcastSchedules
     public function create(User $user, array $d): array
     {
         if (! self::ready()) {
-            return ['error' => 'Scheduled broadcasts are not set up on this node yet.', 'status' => 422];
+            return ['error' => 'Scheduled broadcasts are not set up on this box yet.', 'status' => 422];
         }
         if (! Broadcasts::ready()) {
-            return ['error' => 'Broadcasting is not set up on this node.', 'status' => 422];
+            return ['error' => 'Broadcasting is not set up on this box.', 'status' => 422];
         }
         $uid = (string) $user->getKey();
         $room = (string) ($d['room'] ?? '');

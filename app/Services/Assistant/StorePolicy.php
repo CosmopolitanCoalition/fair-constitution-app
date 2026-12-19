@@ -210,7 +210,7 @@ class StorePolicy
             return $kind === 'household' ? 'Only the head of the household sets this.' : 'Only an officer of the organization sets this.';
         }
         if (! $this->tableExists()) {
-            return 'This node needs a database update before that can be saved.';
+            return 'This box needs a database update before that can be saved.';
         }
         $key = ['owner_kind' => $kind, 'owner_id' => $ownerId, 'store' => $storeId];
         $old = DB::table('store_policies')->where($key)->first();

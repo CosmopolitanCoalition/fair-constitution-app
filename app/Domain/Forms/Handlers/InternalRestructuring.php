@@ -56,7 +56,7 @@ class InternalRestructuring implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                __('Restructuring is the owners\' act — system filing is not defined.'),
+                __('Restructuring is the owners\' act. System filing is not defined.'),
                 'CGA Forms Catalog (F-ORG-009)'
             );
         }
@@ -71,7 +71,7 @@ class InternalRestructuring implements FormHandler
                     $actor,
                 ),
                 default => throw new ConstitutionalViolation(
-                    __('Unknown F-ORG-009 action [:action] — propose or consent.', ['action' => $action]),
+                    __('Unknown F-ORG-009 action [:action]: propose or consent.', ['action' => $action]),
                     'CGA Forms Catalog (F-ORG-009)'
                 ),
             };

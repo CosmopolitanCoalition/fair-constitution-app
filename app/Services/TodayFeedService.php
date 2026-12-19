@@ -116,19 +116,19 @@ class TodayFeedService
                 Election::STATUS_APPROVAL_OPEN => [
                     __('Approval open'),
                     __('Endorse every candidate you approve of; the ranked window opens next.'),
-                    __('Voting is open — your ballot only ever shows THAT you voted, never how.'),
+                    __('Voting is open. Your ballot only ever shows THAT you voted, never how.'),
                     $this->target('closesAt', $election->finalist_cutoff_at),
                 ],
                 Election::STATUS_FINALIST_CUTOFF => [
                     __('Finalist cutoff'),
                     __('Approval endorsements are being tallied to settle the finalist list.'),
-                    __('Watch the finalists settle — the ranked window opens next.'),
+                    __('Watch the finalists settle. The ranked window opens next.'),
                     $this->target('opensAt', $election->ranked_opens_at),
                 ],
                 default => [
                     __('Ranked open'),
                     __('Rank the finalists in the order you prefer.'),
-                    __('Voting is open — your ballot only ever shows THAT you voted, never how.'),
+                    __('Voting is open. Your ballot only ever shows THAT you voted, never how.'),
                     $this->target('closesAt', $election->ranked_closes_at),
                 ],
             };
@@ -137,7 +137,7 @@ class TodayFeedService
                 'id'           => 'election-'.$election->id,
                 'kind'         => 'election',
                 'status'       => 'open',
-                'title'        => __(':place — :kind', ['place' => $name, 'kind' => __(\App\Models\Election::kindLabel((string) $election->kind))]),
+                'title'        => __(':place, :kind', ['place' => $name, 'kind' => __(\App\Models\Election::kindLabel((string) $election->kind))]),
                 'what'         => $what,
                 'part'         => $part,
                 'jurisdiction' => $name,
@@ -174,10 +174,10 @@ class TodayFeedService
                 'id'           => 'session-'.$session->id,
                 'kind'         => 'session',
                 'status'       => $live ? 'live' : 'soon',
-                'title'        => __(':place — chamber session', ['place' => $name]),
+                'title'        => __(':place, chamber session', ['place' => $name]),
                 'what'         => $live
                     ? __('The chamber is in session; the agenda is being worked in order.')
-                    : __('The chamber convenes soon — the agenda posts with the call.'),
+                    : __('The chamber convenes soon. The agenda posts with the call.'),
                 'part'         => __('Watch from the gallery, or take the floor if you reside here.'),
                 'jurisdiction' => $name,
                 'pill'         => $live
@@ -225,10 +225,10 @@ class TodayFeedService
                 'id'           => 'hearing-'.$meeting->id,
                 'kind'         => 'hearing',
                 'status'       => $live ? 'live' : 'soon',
-                'title'        => __(':place — :committee hearing', ['place' => $name, 'committee' => $committee]),
+                'title'        => __(':place, :committee hearing', ['place' => $name, 'committee' => $committee]),
                 'what'         => $live
                     ? __('The committee is meeting in the open; testimony is being heard in order.')
-                    : __('A committee hearing convenes soon — its agenda posts with the call.'),
+                    : __('A committee hearing convenes soon. Its agenda posts with the call.'),
                 'part'         => __('Anyone may watch; residents may testify and go on the record.'),
                 'jurisdiction' => $name,
                 'pill'         => $live
@@ -265,7 +265,7 @@ class TodayFeedService
                 'what'         => $reached
                     ? __('The petition reached its threshold and is heading to the signature audit.')
                     : __('A petition is gathering signatures toward its threshold.'),
-                'part'         => __('Sign it if you reside here — signatures stay revocable until the audit.'),
+                'part'         => __('Sign it if you reside here. Signatures stay revocable until the audit.'),
                 'jurisdiction' => $name,
                 'pill'         => [
                     'tone'  => 'wait',
@@ -299,13 +299,13 @@ class TodayFeedService
                 'id'           => 'referendum-'.$question->id,
                 'kind'         => 'referendum',
                 'status'       => $voted ? 'open' : 'soon',
-                'title'        => __('Referendum — :question', ['question' => Str::limit($question->question, 90)]),
+                'title'        => __('Referendum: :question', ['question' => Str::limit($question->question, 90)]),
                 'what'         => $voted
                     ? __('Ballots are in; the result certifies against the whole civic population.')
                     : __('A referendum question is attached to the next jurisdiction-wide ballot.'),
                 'part'         => $voted
-                    ? __('Watch the certification — pass or fail resolves against everyone eligible.')
-                    : __('You decide this one directly — a single question, yes or no, on your ballot.'),
+                    ? __('Watch the certification: pass or fail resolves against everyone eligible.')
+                    : __('You decide this one directly: a single question, yes or no, on your ballot.'),
                 'jurisdiction' => $name,
                 'pill'         => $voted
                     ? ['tone' => 'info', 'label' => __('Awaiting certification')]
@@ -355,7 +355,7 @@ class TodayFeedService
             foreach ($phaseLabels as $column => $label) {
                 $at = $election->{$column};
                 if ($at !== null && $at->gt($now)) {
-                    $events[] = $this->calendarEvent($now, $at, __(':event — :place', ['event' => $label, 'place' => $name]), $name, '/elections/'.$election->id);
+                    $events[] = $this->calendarEvent($now, $at, __(':event, :place', ['event' => $label, 'place' => $name]), $name, '/elections/'.$election->id);
                 }
             }
         }
@@ -375,7 +375,7 @@ class TodayFeedService
             $events[] = $this->calendarEvent(
                 $now,
                 $session->scheduled_for,
-                __('Chamber session — :place', ['place' => $name]),
+                __('Chamber session: :place', ['place' => $name]),
                 $name,
                 "/legislatures/{$session->legislature_id}/chamber",
             );
@@ -397,7 +397,7 @@ class TodayFeedService
             $events[] = $this->calendarEvent(
                 $now,
                 $timer->fires_at,
-                __('Next general election — :place', ['place' => $name]),
+                __('Next general election: :place', ['place' => $name]),
                 $name,
                 $timer->jurisdiction?->slug ? '/jurisdictions/'.$timer->jurisdiction->slug : '/jurisdictions',
             );

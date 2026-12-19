@@ -85,7 +85,7 @@ class ExecutiveActService
 
         if (trim($delegatedScope) === '') {
             throw new ConstitutionalViolation(
-                'A delegation act states the delegated scope explicitly — it is the order-scope '
+                'A delegation act states the delegated scope explicitly. It is the order-scope '
                 . 'validation input (F-EXE-005).',
                 'Art. III §2'
             );
@@ -231,7 +231,7 @@ class ExecutiveActService
 
         if ($executive === null) {
             throw new ConstitutionalViolation(
-                "{$formId}: no executive row exists for this jurisdiction — the setup wizard "
+                "{$formId}: no executive row exists for this jurisdiction: the setup wizard "
                 . 'scaffolds one per legislature.',
                 'Art. III §1'
             );
@@ -258,7 +258,7 @@ class ExecutiveActService
 
         if (! $associated) {
             throw new ConstitutionalViolation(
-                "{$formId} nominee [{$userId}] holds no active association with the jurisdiction — "
+                "{$formId} nominee [{$userId}] holds no active association with the jurisdiction: "
                 . 'association is the only eligibility check (Art. I).',
                 'Art. I'
             );

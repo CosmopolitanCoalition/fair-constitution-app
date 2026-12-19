@@ -1,4 +1,5 @@
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>import { noneWord } from '@/lib/emptyValue.js';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -492,10 +493,10 @@ function admLabel(lvl) {
                                             {{ row.delta_pct }}%
                                         </td>
                                         <td class="px-2 py-1 text-right text-gov-fg-muted" v-if="cat.key !== 'aggregation_discrepancies'">
-                                            {{ row.population != null ? fmtInt(row.population) : '—' }}
+                                            {{ row.population != null ? fmtInt(row.population) : noneWord() }}
                                         </td>
                                         <td class="px-2 py-1 text-right text-gov-fg-muted" v-if="cat.key !== 'aggregation_discrepancies'">
-                                            {{ row.area_km2 != null ? fmtInt(row.area_km2) : '—' }}
+                                            {{ row.area_km2 != null ? fmtInt(row.area_km2) : noneWord() }}
                                         </td>
                                     </tr>
                                     <tr

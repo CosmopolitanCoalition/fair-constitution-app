@@ -108,12 +108,12 @@ class AuditChainController extends Controller
 
             return back()->with(
                 'status',
-                __('Chain verified — every link recomputed through head #:head in :ms ms.', ['head' => $head, 'ms' => $ms])
+                __('Chain verified: every link recomputed through head #:head in :ms ms.', ['head' => $head, 'ms' => $ms])
             );
         }
 
         return back()->withErrors([
-            'chain' => __('CHAIN BROKEN at seq #:seq — the link does not recompute. Investigate immediately.', ['seq' => $result]),
+            'chain' => __('CHAIN BROKEN at seq #:seq. The link does not recompute. Investigate immediately.', ['seq' => $result]),
         ]);
     }
 
@@ -133,7 +133,7 @@ class AuditChainController extends Controller
 
         $reason = trim((string) $request->input('reason', ''));
         if ($reason === '') {
-            return back()->withErrors(['reason' => __('A reason is required — the record must say WHY the break is grounded.')]);
+            return back()->withErrors(['reason' => __('A reason is required. The record must say WHY the break is grounded.')]);
         }
 
         $from = $request->input('from') !== null ? (int) $request->input('from') : null;
@@ -141,7 +141,7 @@ class AuditChainController extends Controller
         $unacked = array_values(array_filter($recon->detectBreaks($from), static fn ($b) => ! $b['acknowledged']));
 
         if ($unacked === []) {
-            return back()->with('status', __('No unacknowledged chain breaks — the chain is grounded.'));
+            return back()->with('status', __('No unacknowledged chain breaks. The chain is grounded.'));
         }
 
         [$operator, $founder] = $this->resolveSigner();
@@ -172,8 +172,8 @@ class AuditChainController extends Controller
         return back()->with(
             'status',
             $n === 1
-                ? __('Re-grounded :n chain break — signed by :signer. Run \'Verify the full chain\' to confirm.', ['n' => $n, 'signer' => $signer])
-                : __('Re-grounded :n chain breaks — signed by :signer. Run \'Verify the full chain\' to confirm.', ['n' => $n, 'signer' => $signer]),
+                ? __('Re-grounded :n chain break: signed by :signer. Run \'Verify the full chain\' to confirm.', ['n' => $n, 'signer' => $signer])
+                : __('Re-grounded :n chain breaks: signed by :signer. Run \'Verify the full chain\' to confirm.', ['n' => $n, 'signer' => $signer]),
         );
     }
 

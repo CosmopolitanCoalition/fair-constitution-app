@@ -138,7 +138,7 @@ class ProjectUploads
             throw new VideoUploadRefused('empty', 'This piece of the file is empty.');
         }
         if ($size > $this->chunkBytes()) {
-            throw new VideoUploadRefused('piece_too_big', 'This piece is larger than the node accepts.', 413, ['chunk_bytes' => $this->chunkBytes()]);
+            throw new VideoUploadRefused('piece_too_big', 'This piece is larger than the box accepts.', 413, ['chunk_bytes' => $this->chunkBytes()]);
         }
         if ($row->status !== 'open') {
             throw new VideoUploadRefused('closed', 'This upload is closed. Start it again.', 409);
@@ -148,7 +148,7 @@ class ProjectUploads
 
         $handle = @fopen($part, 'c+b');
         if ($handle === false) {
-            throw new VideoUploadRefused('disk', 'The node could not write the file.', 500);
+            throw new VideoUploadRefused('disk', 'The box could not write the file.', 500);
         }
         try {
             // One piece at a time for one file. The row is read again under the lock, so two
@@ -160,7 +160,7 @@ class ProjectUploads
             }
             $received = (int) $fresh->received_bytes;
             if ($offset !== $received) {
-                throw new VideoUploadRefused('offset', 'The node waits for another part of the file.', 409, ['received_bytes' => $received]);
+                throw new VideoUploadRefused('offset', 'The box waits for another part of the file.', 409, ['received_bytes' => $received]);
             }
             if ($received + $size > (int) $fresh->total_bytes) {
                 throw new VideoUploadRefused('too_long', 'The file is longer than its stated size.', 422, ['received_bytes' => $received]);
@@ -177,7 +177,7 @@ class ProjectUploads
             fflush($handle);
             if ($copied !== $size) {
                 ftruncate($handle, $received);
-                throw new VideoUploadRefused('disk', 'The node could not write the file.', 500);
+                throw new VideoUploadRefused('disk', 'The box could not write the file.', 500);
             }
             $received += $size;
             DB::table(self::TABLE)->where('id', $fresh->id)->update(['received_bytes' => $received, 'updated_at' => now()]);
@@ -220,7 +220,7 @@ class ProjectUploads
     private function managed(User $user, string $projectId): object
     {
         if (! $this->ready()) {
-            throw new VideoUploadRefused('not_ready', 'This node needs a database update before that can be saved.', 503);
+            throw new VideoUploadRefused('not_ready', 'This box needs a database update before that can be saved.', 503);
         }
         $p = $this->projects->find($projectId);
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p)) {
@@ -253,7 +253,7 @@ class ProjectUploads
         if ($root === null) {
             throw new VideoUploadRefused('no_folder', $ownerKind === MediaOwnerFolder::PERSON
                 ? 'Connect your media folder first. The files of a project are kept there.'
-                : 'The files folder of the organization cannot be used on this node.');
+                : 'The files folder of the organization cannot be used on this box.');
         }
 
         return $root;
@@ -264,7 +264,7 @@ class ProjectUploads
     {
         $path = $this->folder->target($root, MediaOwnerFolder::WORK.'/'.self::PARTS.'/'.$uploadId.'.part');
         if ($path === null) {
-            throw new VideoUploadRefused('disk', 'The node could not write the file.', 500);
+            throw new VideoUploadRefused('disk', 'The box could not write the file.', 500);
         }
 
         return $path;

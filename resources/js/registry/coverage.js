@@ -55,7 +55,7 @@ export function pathServed(path, matchers) {
    instrument stays green-with-record rather than red-on-a-known. Keyed by the
    config surface `nav` value; the note names who resolves it. */
 export const NAV_ALLOWLIST = {
-    translations: 'Lane 5 (Translation Scaling) — the translation board; its registry nav row lands at lane 5’s next pass.',
+    translations: 'Lane 5 (Translation Scaling): the translation board; its registry nav row lands at lane 5’s next pass.',
 };
 
 /**

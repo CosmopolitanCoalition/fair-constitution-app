@@ -89,7 +89,7 @@ class CodingAgent
     public function save(string $userId, array $d): ?string
     {
         if (! $this->isOwner($userId)) {
-            return 'Only the owner of this node can change the coding agent.';
+            return 'Only the owner of this box can change the coding agent.';
         }
         $onHost = $this->onHost();
         $folders = [];
@@ -141,7 +141,7 @@ class CodingAgent
         if (rescue(fn () => Schema::hasColumn('coding_agent_settings', 'answer_questions'), false, false)) {
             $values['answer_questions'] = $questions;
         } elseif ($questions) {
-            return 'This node needs its database update before the program can answer your questions.';
+            return 'This box needs its database update before the program can answer your questions.';
         }
         if (DB::table('coding_agent_settings')->where('user_id', $userId)->exists()) {
             DB::table('coding_agent_settings')->where('user_id', $userId)->update($values);
@@ -431,7 +431,7 @@ class CodingAgent
         $path = $this->resolve((string) ($args['path'] ?? ''));
         $content = (string) ($args['content'] ?? '');
         $text = match (true) {
-            ! $this->isOwner((string) $a->user_id) => 'Only the owner of this node can approve a write by the coding agent.',
+            ! $this->isOwner((string) $a->user_id) => 'Only the owner of this box can approve a write by the coding agent.',
             $path === null || $this->never($path) => 'That file is on the list the coding agent never writes to.',
             // The place the path leads to changed after the owner read the card. The owner approved the other place.
             $path !== (string) ($args['path'] ?? '') => 'The path now leads to a different place than the one approved. Nothing was written.',
@@ -553,7 +553,7 @@ class CodingAgent
     {
         $real = realpath($folder);
         if ($real === false || ! is_dir($real)) {
-            return 'This folder does not exist on the node: '.$folder;
+            return 'This folder does not exist on the box: '.$folder;
         }
         $norm = rtrim(str_replace('\\', '/', $real), '/');
         if ($norm === '' || preg_match('/^[A-Za-z]:$/', $norm)) {

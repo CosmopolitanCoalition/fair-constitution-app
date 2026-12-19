@@ -102,7 +102,7 @@ class ReferendumVote implements FormHandler
 
         if (! $associated) {
             throw new ConstitutionalViolation(
-                'Voting on this question requires an active association with its jurisdiction — '
+                'Voting on this question requires an active association with its jurisdiction: '
                 . 'voting follows jurisdictional association (Art. I).',
                 'Art. I'
             );

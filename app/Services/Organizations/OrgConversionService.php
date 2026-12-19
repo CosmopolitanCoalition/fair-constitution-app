@@ -110,7 +110,7 @@ class OrgConversionService
             // The validator pre-checks this too (pre-vote, rejected on the
             // chain); the service is the backstop.
             throw new ConstitutionalViolation(
-                __('A monopoly acquisition records the fair-market floor and its published valuation basis BEFORE any vote — fair-market compensation is the constitutional condition.'),
+                __('A monopoly acquisition records the fair-market floor and its published valuation basis BEFORE any vote. Fair-market compensation is the constitutional condition.'),
                 'Art. III §5'
             );
         }
@@ -152,7 +152,7 @@ class OrgConversionService
         $law = $this->enactments->enactDirect(
             $legislature,
             Law::KIND_ORDINARY,
-            'Monopoly Acquisition Act — ' . $org->name,
+            'Monopoly Acquisition Act: ' . $org->name,
             sprintf(
                 "Finding: %s. The legislature acquires %s for the public (Art. III §5). Fair-market floor: %s.\n\nValuation basis: %s",
                 (string) $payload['finding'],
@@ -196,7 +196,7 @@ class OrgConversionService
 
         if ($conversion->authorizing_law_id === null) {
             throw new ConstitutionalViolation(
-                __('A conversion proceeds only on an enacted authorizing law — CGCs are never self-converted.'),
+                __('A conversion proceeds only on an enacted authorizing law. CGCs are never self-converted.'),
                 'Art. III §5'
             );
         }
@@ -213,9 +213,9 @@ class OrgConversionService
         // chain), not a funds transfer (deferral §E.4.7).
         $record = $this->records->publish(
             kind: 'act',
-            title: "Acquisition compensation recorded — {$org->name}",
+            title: "Acquisition compensation recorded: {$org->name}",
             body: sprintf(
-                'Compensation of %s recorded for the acquisition of %s (fair-market floor %s — Art. III §5). '
+                'Compensation of %s recorded for the acquisition of %s (fair-market floor %s: Art. III §5). '
                 . 'Prior owners are paid at or above fair market value.',
                 number_format($compensation, 2),
                 $org->name,
@@ -351,7 +351,7 @@ class OrgConversionService
         foreach (array_keys($payload) as $key) {
             if (str_starts_with(strtolower((string) $key), 'ip_') || str_contains(strtolower((string) $key), 'reclaim')) {
                 throw new ConstitutionalViolation(
-                    __('CGC public-domain dedications are irreversible — no sale or reorganization may reclaim or privatize dedicated IP.'),
+                    __('CGC public-domain dedications are irreversible. No sale or reorganization may reclaim or privatize dedicated IP.'),
                     'Art. III §5'
                 );
             }
@@ -414,7 +414,7 @@ class OrgConversionService
                 $law = $this->enactments->enactDirect(
                     $legislature,
                     Law::KIND_CHARTER,
-                    'CGC Reorganization — ' . $org->name,
+                    'CGC Reorganization: ' . $org->name,
                     (string) $payload['charter'],
                     $vote,
                 );
@@ -428,7 +428,7 @@ class OrgConversionService
                 $law = $this->enactments->enactDirect(
                     $legislature,
                     Law::KIND_ORDINARY,
-                    'CGC Dissolution Act — ' . $org->name,
+                    'CGC Dissolution Act: ' . $org->name,
                     'Wind-down of ' . $org->name . ' by legislative act (WF-ORG-10, system actor).',
                     $vote,
                 );
@@ -446,7 +446,7 @@ class OrgConversionService
                 $law = $this->enactments->enactDirect(
                     $legislature,
                     Law::KIND_ORDINARY,
-                    'CGC Sale Act — ' . $org->name,
+                    'CGC Sale Act: ' . $org->name,
                     sprintf(
                         'Sale of %s to %s %s at recorded consideration %s. Existing public-domain dedications are '
                         . 'IRREVERSIBLE and survive the sale (Art. III §5); works produced after privatization follow private rules.',

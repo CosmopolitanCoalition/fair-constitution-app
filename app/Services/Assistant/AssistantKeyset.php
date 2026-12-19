@@ -247,7 +247,7 @@ class AssistantKeyset
         }
         $receiver = RealPeople::byEmail((string) $d['email']);
         if (! $receiver) {
-            return 'No account on this node has that email.';
+            return 'No account on this box has that email.';
         }
         $rid = (string) $receiver->id;
         if ($rid === $uid) {
@@ -257,7 +257,7 @@ class AssistantKeyset
         $as = (string) $d['as'];
         if ($as === 'operator') {
             if (! ($issuer->is_operator ?? false) || $credential->owner_type !== 'user' || (string) $credential->owner_id !== $uid) {
-                return 'Only the node operator can share a key for the node, and only a key of their own.';
+                return 'Only the box operator can share a key for the box, and only a key of their own.';
             }
         } elseif ($as === 'household') {
             $issuerId = (string) ($d['issuer_id'] ?? '');
@@ -486,7 +486,7 @@ class AssistantKeyset
             return (string) (DB::table('organizations')->where('id', $s->issuer_id)->value('name') ?? 'your organization');
         }
 
-        return 'the node operator';
+        return 'the box operator';
     }
 
     /**
@@ -499,7 +499,7 @@ class AssistantKeyset
         $uid = (string) $user->id;
         $as = [];
         if ($user->is_operator ?? false) {
-            $as[] = ['type' => 'operator', 'id' => null, 'label' => 'This node'];
+            $as[] = ['type' => 'operator', 'id' => null, 'label' => 'This box'];
         }
         $heads = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')
             ->where('m.user_id', $uid)->where('m.status', 'active')->where('m.role', 'head')->orderBy('h.name')->get(['h.id', 'h.name']);

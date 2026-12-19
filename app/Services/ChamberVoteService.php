@@ -101,7 +101,7 @@ class ChamberVoteService
 
         if ($config['engine'] !== 'chamber') {
             throw new InvalidArgumentException(
-                "Vote type [{$voteType}] runs on the [{$config['engine']}] engine — not a chamber vote."
+                "Vote type [{$voteType}] runs on the [{$config['engine']}] engine. Not a chamber vote."
             );
         }
 
@@ -139,7 +139,7 @@ class ChamberVoteService
         if ($session !== null
             && $session->pendingFirstBusiness() !== []
             && ! in_array($voteType, self::FIRST_BUSINESS_VOTE_TYPES, true)) {
-            throw new ConstitutionalViolation(__('Active emergency powers are the first order of business — general business (:votetype) cannot open while slot-1 agenda items are pending.', ['votetype' => $voteType]),
+            throw new ConstitutionalViolation(__('Active emergency powers are the first order of business. General business (:votetype) cannot open while slot-1 agenda items are pending.', ['votetype' => $voteType]),
                 'Art. II §2'
             );
         }
@@ -273,7 +273,7 @@ class ChamberVoteService
             }
 
             if (VoteCast::query()->where('vote_id', $fresh->id)->where('member_id', $member->id)->exists()) {
-                throw new ConstitutionalViolation(__('Member has already cast on this vote — casts are immutable (the record is the record).'),
+                throw new ConstitutionalViolation(__('Member has already cast on this vote. Casts are immutable (the record is the record).'),
                     'Art. II §2'
                 );
             }
@@ -287,7 +287,7 @@ class ChamberVoteService
             $record = $this->records->publish(
                 kind: 'vote',
                 title: sprintf(
-                    'Vote cast on %s — %s',
+                    'Vote cast on %s: %s',
                     $fresh->vote_type,
                     $fresh->vote_method === ChamberVote::METHOD_YES_NO ? $value : 'ranked ballot'
                 ),
@@ -366,7 +366,7 @@ class ChamberVoteService
             }
 
             if ($fresh->vote_method !== ChamberVote::METHOD_YES_NO) {
-                throw new ConstitutionalViolation(__('castManyYes is the yes/no bulk path — a ranked vote is cast through cast().'),
+                throw new ConstitutionalViolation(__('castManyYes is the yes/no bulk path. A ranked vote is cast through cast().'),
                     'Art. II §2'
                 );
             }
@@ -498,7 +498,7 @@ class ChamberVoteService
             }
 
             if ($fresh->body_type !== ChamberVote::BODY_BOARD) {
-                throw new ConstitutionalViolation(__('Board-seat casts belong to board votes — chamber members cast through their member row.'),
+                throw new ConstitutionalViolation(__('Board-seat casts belong to board votes. Chamber members cast through their member row.'),
                     'Art. III §6 · as implemented'
                 );
             }
@@ -527,7 +527,7 @@ class ChamberVoteService
             }
 
             if (VoteCast::query()->where('vote_id', $fresh->id)->where('board_seat_id', $seat->id)->exists()) {
-                throw new ConstitutionalViolation(__('This seat has already cast on this vote — casts are immutable (the record is the record).'),
+                throw new ConstitutionalViolation(__('This seat has already cast on this vote. Casts are immutable (the record is the record).'),
                     'Art. III §6 · as implemented'
                 );
             }
@@ -538,7 +538,7 @@ class ChamberVoteService
             $record = $this->records->publish(
                 kind: 'vote',
                 title: sprintf(
-                    'Board vote cast on %s — %s',
+                    'Board vote cast on %s: %s',
                     $fresh->vote_type,
                     $fresh->vote_method === ChamberVote::METHOD_YES_NO ? $value : 'ranked ballot'
                 ),
@@ -756,7 +756,7 @@ class ChamberVoteService
             }
 
             if ($fresh->threshold_basis === ChamberVote::BASIS_SUPERMAJORITY) {
-                throw new ConstitutionalViolation(__('A supermajority tie is unbreakable by a single vote — the tie-break never manufactures a supermajority.'),
+                throw new ConstitutionalViolation(__('A supermajority tie is unbreakable by a single vote. The tie-break never manufactures a supermajority.'),
                     'Art. II §3 · Art. VII'
                 );
             }
@@ -787,7 +787,7 @@ class ChamberVoteService
 
             $record = $this->records->publish(
                 kind: 'vote',
-                title: "Speaker tie-breaking vote — {$value}",
+                title: "Speaker tie-breaking vote: {$value}",
                 body: $explanation,
                 attrs: [
                     'actor_user_id'   => (string) $speakerMember->user_id,
@@ -975,7 +975,7 @@ class ChamberVoteService
         if ((int) ($lane['serving'] ?? 0) < 1) {
             return [
                 'code'    => 'no_members',
-                'message' => "{$chamber} has no members yet — hold an election. Nothing was refused; "
+                'message' => "{$chamber} has no members yet. Hold an election. Nothing was refused; "
                     .'there is nobody seated to consider it.',
             ];
         }
@@ -984,7 +984,7 @@ class ChamberVoteService
             return [
                 'code'    => 'no_quorum',
                 'message' => sprintf(
-                    '%s did not reach quorum — %d of %d serving members took part.',
+                    '%s did not reach quorum: %d of %d serving members took part.',
                     $chamber,
                     (int) ($lane['present'] ?? 0),
                     (int) $lane['serving'],
@@ -995,7 +995,7 @@ class ChamberVoteService
         return [
             'code'    => 'voted_down',
             'message' => sprintf(
-                '%s considered it and did not agree — %d yes of %d needed.',
+                '%s considered it and did not agree: %d yes of %d needed.',
                 $chamber,
                 (int) ($lane['yes'] ?? 0),
                 (int) ($lane['required_yes'] ?? 0),
@@ -1048,7 +1048,7 @@ class ChamberVoteService
     public static function assertMemberMayCast(bool $isSpeaker, string $voteMethod, string $viaForm): void
     {
         if ($isSpeaker && $voteMethod === ChamberVote::METHOD_YES_NO && $viaForm !== 'F-SPK-004') {
-            throw new ConstitutionalViolation(__('The Speaker votes only to break ties — they remain a serving member and stay in every denominator.'),
+            throw new ConstitutionalViolation(__('The Speaker votes only to break ties. They remain a serving member and stay in every denominator.'),
                 'Art. II §3'
             );
         }
@@ -1060,7 +1060,7 @@ class ChamberVoteService
         $config = config("constitution.vote_types.{$voteType}");
 
         if (! is_array($config)) {
-            throw new InvalidArgumentException("Unknown vote type [{$voteType}] — not in the 33-row registry.");
+            throw new InvalidArgumentException("Unknown vote type [{$voteType}]: not in the 33-row registry.");
         }
 
         return $config;
@@ -1101,7 +1101,7 @@ class ChamberVoteService
 
             if (($roster['lanes'] ?? []) === [] || ($roster['legislature_id'] ?? null) === null) {
                 throw new RuntimeException(
-                    "Committee [{$bodyId}] is unknown to the bound CommitteeRoster — "
+                    "Committee [{$bodyId}] is unknown to the bound CommitteeRoster: "
                     . 'the chamber-ops committees substrate is not wired yet (NoopCommitteeRoster).'
                 );
             }

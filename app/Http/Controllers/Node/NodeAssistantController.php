@@ -61,7 +61,7 @@ class NodeAssistantController extends Controller
     public function save(Request $r): JsonResponse
     {
         abort_unless(DisplaySession::operator($r), 403);
-        abort_unless($this->node->ready(), 422, 'This node cannot store the assistant setting yet. Run the database update first.');
+        abort_unless($this->node->ready(), 422, 'This box cannot store the assistant setting yet. Run the database update first.');
         $d = $r->validate([
             'enabled' => 'required|boolean',
             'endpoint' => 'nullable|string|max:300',
@@ -78,7 +78,7 @@ class NodeAssistantController extends Controller
     public function forget(Request $r): JsonResponse
     {
         abort_unless(DisplaySession::operator($r), 403);
-        abort_unless($this->node->ready(), 422, 'This node has no assistant setting.');
+        abort_unless($this->node->ready(), 422, 'This box has no assistant setting.');
         $this->node->forgetModel();
 
         return response()->json($this->node->summary(true));

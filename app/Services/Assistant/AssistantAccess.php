@@ -483,8 +483,8 @@ class AssistantAccess
     {
         return match (true) {
             $reason === 'switched-off' => 'You switched that tool off.',
-            $reason === 'kit-off' => 'That is switched off on this node.',
-            $reason === 'node-forbids' => 'This node does not allow that tool.',
+            $reason === 'kit-off' => 'That is switched off on this box.',
+            $reason === 'node-forbids' => 'This box does not allow that tool.',
             $reason === 'household-off' => 'Your household switched that tool off on this display.',
             str_starts_with($reason, 'missing-right') => 'You have not given the assistant that right on this store. Change it under Datastores and permissions.',
             $reason === 'role-not-held' => 'You do not hold the role that this needs right now.',

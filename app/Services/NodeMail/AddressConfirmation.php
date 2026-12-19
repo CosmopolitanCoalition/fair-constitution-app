@@ -52,7 +52,7 @@ class AddressConfirmation
     public function send(User $user, ?string $newEmail = null): ?string
     {
         if (! $this->ready() || ! $this->out->canSend()) {
-            return 'This node cannot send mail yet.';
+            return 'This box cannot send mail yet.';
         }
         $email = mb_strtolower(trim((string) ($newEmail ?? $user->email)));
         if (strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false || ! RealPeople::isReal($email)) {

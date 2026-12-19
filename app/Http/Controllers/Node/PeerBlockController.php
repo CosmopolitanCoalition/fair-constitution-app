@@ -44,11 +44,11 @@ class PeerBlockController extends Controller
     /** The operator check, the password and the second factor again. Returns the server id of the node. */
     private function confirmed(Request $r, string $id, array $d): string
     {
-        abort_unless(DisplaySession::operator($r), 403, 'Only the owner of this node can do this.');
+        abort_unless(DisplaySession::operator($r), 403, 'Only the owner of this box can do this.');
         abort_unless(Hash::check((string) $d['password'], (string) $r->user()->password), 422, 'Password is not correct.');
         app(TwoFactor::class)->demand((string) $r->user()->id, $d['code'] ?? null);
         $server = $this->health->serverOf($id);
-        abort_if($server === null, 404, 'This node was not found.');
+        abort_if($server === null, 404, 'This box was not found.');
 
         return $server;
     }

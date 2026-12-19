@@ -33,7 +33,7 @@ class PublicAccessController extends Controller
     public function save(Request $r): JsonResponse
     {
         abort_unless((bool) $r->user()->is_operator, 403);
-        abort_unless($this->access->ready(), 422, 'This node cannot store the address yet. Run the database update first.');
+        abort_unless($this->access->ready(), 422, 'This box cannot store the address yet. Run the database update first.');
         $d = $r->validate([
             'method' => 'required|string|in:'.implode(',', PublicAccess::METHODS),
             'host' => 'required|string|max:300',
@@ -49,7 +49,7 @@ class PublicAccessController extends Controller
     public function forget(Request $r): JsonResponse
     {
         abort_unless((bool) $r->user()->is_operator, 403);
-        abort_unless($this->access->ready(), 422, 'This node has no saved address.');
+        abort_unless($this->access->ready(), 422, 'This box has no saved address.');
         $before = SelfAddress::url();
         $this->access->clear();
         $this->tellPeersIfMoved($before);
@@ -61,7 +61,7 @@ class PublicAccessController extends Controller
     public function check(Request $r): JsonResponse
     {
         abort_unless((bool) $r->user()->is_operator, 403);
-        abort_unless($this->access->ready(), 422, 'This node has no saved address.');
+        abort_unless($this->access->ready(), 422, 'This box has no saved address.');
         $result = $this->access->check();
 
         return response()->json($this->state($r) + ['checked' => $result]);

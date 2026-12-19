@@ -22,7 +22,7 @@ class DoubleVoteException extends ConstitutionalViolation
     public function __construct(string $kind = 'ranked')
     {
         parent::__construct(
-            "A {$kind} ballot has already been committed by this voter in this race — one ballot per voter per race.",
+            "A {$kind} ballot has already been committed by this voter in this race. One ballot per voter per race.",
             'Art. II §2'
         );
     }

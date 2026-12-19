@@ -32,7 +32,7 @@ class ZoneRelayController extends Controller
     public function save(Request $r): JsonResponse
     {
         abort_unless((bool) $r->user()->is_operator, 403);
-        abort_unless($this->zone->ready(), 422, 'This node cannot store its names yet. Run the database update first.');
+        abort_unless($this->zone->ready(), 422, 'This box cannot store its names yet. Run the database update first.');
         $d = $r->validate([
             'ipv4' => 'sometimes|nullable|string|max:45',
             'ipv6' => 'sometimes|nullable|string|max:45',

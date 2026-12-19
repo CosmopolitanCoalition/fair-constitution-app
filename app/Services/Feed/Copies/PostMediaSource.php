@@ -294,14 +294,14 @@ class PostMediaSource
     public function askRemove(User $by, string $postId): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for this yet.';
+            return 'This box is not ready for this yet.';
         }
         if (! Str::isUuid($postId) || ! DB::table('feed_posts')->where('id', $postId)->where('author_id', (string) $by->id)->exists()) {
             return 'That post was not found.';
         }
         $links = DB::table(self::HOLDERS)->where('post_id', $postId)->limit(self::RUN_ROWS)->pluck('link_id')->map(fn ($v) => (string) $v)->unique()->values()->all();
         if ($links === []) {
-            return 'No other node holds a copy of this post.';
+            return 'No other box holds a copy of this post.';
         }
         DB::table(self::HOLDERS)->where('post_id', $postId)->update(['owed' => 'remove', 'owed_at' => now(), 'updated_at' => now()]);
         $this->deliver($links);

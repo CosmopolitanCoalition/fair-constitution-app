@@ -20,6 +20,7 @@ const localeFmt = useLocaleFormat();
  * it until retirement is settled).
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -79,7 +80,7 @@ const PEER_STATUS = {
     departed: { tone: 'neutral', icon: 'x', label: t('c_operator_pages.mesh.peer_departed', 'Departed') },
 };
 const peerStatus = (status) =>
-    PEER_STATUS[status] ?? { tone: 'neutral', icon: 'info', label: String(status ?? '—').replaceAll('_', ' ') };
+    PEER_STATUS[status] ?? { tone: 'neutral', icon: 'info', label: String(status ?? noneWord()).replaceAll('_', ' ') };
 
 /**
  * The relation chip records how we stand to each peer — a description,
@@ -103,10 +104,10 @@ const SYNC_RESULT = {
     rejected_non_authoritative: { tone: 'danger', icon: 'x', label: t('c_operator_pages.mesh.sync_non_auth', 'Rejected: not the home copy') },
 };
 const syncResult = (result) =>
-    SYNC_RESULT[result] ?? { tone: 'neutral', icon: 'info', label: String(result ?? '—').replaceAll('_', ' ') };
+    SYNC_RESULT[result] ?? { tone: 'neutral', icon: 'info', label: String(result ?? noneWord()).replaceAll('_', ' ') };
 
-const fmtWhen = (iso) => (iso ? localeFmt.dateTime(new Date(iso)) : '—');
-const shortId = (uuid) => (uuid ? String(uuid).slice(0, 8) : '—');
+const fmtWhen = (iso) => (iso ? localeFmt.dateTime(new Date(iso)) : noneWord());
+const shortId = (uuid) => (uuid ? String(uuid).slice(0, 8) : noneWord());
 
 /** How far behind our copy of a peer's record is, when both seqs are known. */
 function seqLag(p) {
@@ -117,12 +118,12 @@ function seqLag(p) {
 function versionOf(p) {
     const cv = p?.constitutional_version ?? null;
     const rel = p?.app_release ?? null;
-    if (cv === null && rel === null) return '—';
+    if (cv === null && rel === null) return noneWord();
     return [cv ?? '?', rel ?? '?'].join(' · ');
 }
 
 function syncRange(row) {
-    if (row?.from_seq == null && row?.to_seq == null) return '—';
+    if (row?.from_seq == null && row?.to_seq == null) return noneWord();
     return `#${row?.from_seq ?? '?'} → #${row?.to_seq ?? '?'}`;
 }
 
@@ -220,7 +221,7 @@ const syncColumns = [
                         <span class="citation" style="display: block" data-no-i18n>{{ shortId(row.server_id) }}</span>
                     </template>
                     <template #cell-url="{ row }">
-                        <span class="advanced-note" data-no-i18n>{{ row.url ?? '—' }}</span>
+                        <span class="advanced-note" data-no-i18n>{{ row.url ?? noneWord() }}</span>
                     </template>
                     <template #cell-status="{ row }">
                         <StatusBadge :tone="peerStatus(row.status).tone" :icon="peerStatus(row.status).icon">
@@ -240,7 +241,7 @@ const syncColumns = [
                     </template>
                     <template #cell-seq="{ row }">
                         <span class="advanced-note" data-no-i18n>
-                            {{ row.last_synced_seq ?? '—' }}<template v-if="row.peer_head_seq != null"> / {{ row.peer_head_seq }}</template>
+                            {{ row.last_synced_seq ?? noneWord() }}<template v-if="row.peer_head_seq != null"> / {{ row.peer_head_seq }}</template>
                         </span>
                         <span v-if="seqLag(row) !== null" class="citation" style="display: block">
                             {{ seqLag(row) === 0 ? t('c_operator_pages.mesh.caught_up', 'caught up') : t('c_operator_pages.mesh.behind', { n: seqLag(row) }) }}

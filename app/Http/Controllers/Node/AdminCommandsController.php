@@ -31,8 +31,8 @@ class AdminCommandsController extends Controller
     /** Asks for one action from the catalogue. A read runs now. A change waits for the approval screen. */
     public function run(Request $request)
     {
-        abort_unless($this->commands->mayUse($request), 403, 'Only the node owner runs maintenance actions, from their own signed-in device.');
-        abort_unless($this->commands->ready(), 422, 'This node cannot record maintenance actions yet. Run the database update first.');
+        abort_unless($this->commands->mayUse($request), 403, 'Only the box owner runs maintenance actions, from their own signed-in device.');
+        abort_unless($this->commands->ready(), 422, 'This box cannot record maintenance actions yet. Run the database update first.');
         $d = $request->validate(['action' => 'required|string|max:40', 'args' => 'nullable|array|max:4', 'args.*' => 'nullable|string|max:100']);
         $res = $this->commands->ask((string) $request->user()->id, $d['action'], $d['args'] ?? [], 'page');
         abort_if($res['status'] === 'refused', 422, $res['text']);

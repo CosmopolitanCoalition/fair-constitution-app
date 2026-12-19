@@ -283,7 +283,7 @@ class LedgerService
         foreach ($byCurrency as $cid => $sides) {
             if (bccomp($sides['debit'], $sides['credit'], 6) !== 0) {
                 throw new InvalidArgumentException(sprintf(
-                    'Unbalanced posting for currency %s: debits %s, credits %s. Value is conserved — every movement has both sides.',
+                    'Unbalanced posting for currency %s: debits %s, credits %s. Value is conserved. Every movement has both sides.',
                     $cid,
                     $sides['debit'],
                     $sides['credit']

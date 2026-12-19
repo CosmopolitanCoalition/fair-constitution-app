@@ -28,6 +28,7 @@
  * ({ jurisdiction: {id,name,adm_chip}, result, chamber_vote, decided_at }).
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { useI18n } from 'vue-i18n';
 import AdmChip from '@/Components/Ui/AdmChip.vue';
 import Banner from '@/Components/Ui/Banner.vue';
@@ -82,7 +83,7 @@ function resultLabel(r) {
 
 /* ---------------------------------------------- consent-row tolerance --- */
 function jurName(row) {
-    return typeof row.jurisdiction === 'string' ? row.jurisdiction : (row.jurisdiction?.name ?? '—');
+    return typeof row.jurisdiction === 'string' ? row.jurisdiction : (row.jurisdiction?.name ?? noneWord());
 }
 function jurAdm(row) {
     return typeof row.jurisdiction === 'object' ? (row.jurisdiction?.adm_chip ?? null) : null;
@@ -221,7 +222,7 @@ const combined = computed(() => {
                 </template>
                 <template v-if="hasVoteLinks" #cell-record="{ row }">
                     <a v-if="row.chamber_vote" :href="row.chamber_vote.href">{{ row.chamber_vote.summary }}</a>
-                    <span v-else class="gloss">—</span>
+                    <span v-else class="gloss">{{ noneWord() }}</span>
                 </template>
             </DataTable>
             <p v-if="hasVoteLinks" class="citation" style="margin-block-start: var(--space-1)">

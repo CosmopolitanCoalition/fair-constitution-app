@@ -27,7 +27,7 @@
     {"id":"workspace-content-board","href":"/workspace/content/board","label":"Content board","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["content board","workspace content board"]},
     {"id":"workspace-posts","href":"/workspace/posts","label":"Outside posts","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["outside posts","workspace posts"]},
     {"id":"workspace-media-details","href":"/workspace/media/details","label":"Media details","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["media details","workspace media details"]},
-    {"id":"workspace-jarvis","href":"/workspace/jarvis","label":"Jarvis","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["assistant","chat with the assistant","jarvis","workspace jarvis"]},
+    {"id":"workspace-jarvis","href":"/workspace/jarvis","label":"Assistant","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["assistant","chat with the assistant","workspace jarvis","jarvis"]},
     {"id":"workspace-questions","href":"/workspace/questions","label":"Questions","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["questions","workspace questions"]},
     {"id":"workspace-notes","href":"/workspace/notes","label":"Notes","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["notebook","journal","notes","workspace notes"]},
     {"id":"workspace-labels","href":"/labels","label":"Labels, tags and projects","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["labels tags and projects","workspace labels","labels"]},

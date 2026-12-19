@@ -59,7 +59,7 @@ class RestorationService
     {
         if (! $judicialFinding || $event->review_case_id === null) {
             throw new ConstitutionalViolation(
-                __('A restoration condition is activated only on a judicial constitutional finding — no Government may unilaterally declare Article VI active.'),
+                __('A restoration condition is activated only on a judicial constitutional finding. No Government may unilaterally declare Article VI active.'),
                 'Art. VI §2'
             );
         }
@@ -97,7 +97,7 @@ class RestorationService
         $current = (int) ($event->tier ?? 0);
         if ($tier !== $current + 1) {
             throw new ConstitutionalViolation(
-                __('Restoration tier :tier cannot be entered from tier :current — the cascade runs in order (constituents → encompassing → individuals).', ['tier' => $tier, 'current' => $current]),
+                __('Restoration tier :tier cannot be entered from tier :current. The cascade runs in order (constituents → encompassing → individuals).', ['tier' => $tier, 'current' => $current]),
                 'Art. VI §3'
             );
         }
@@ -135,7 +135,7 @@ class RestorationService
         }
         if ((int) ($event->tier ?? 0) !== 3) {
             throw new ConstitutionalViolation(
-                __('Restoration completes only from the third tier — the cascade runs constituents → encompassing → individuals in order.'),
+                __('Restoration completes only from the third tier. The cascade runs constituents → encompassing → individuals in order.'),
                 'Art. VI §3'
             );
         }

@@ -266,7 +266,7 @@ class DocketController extends Controller
 
             return back()->with(
                 'status',
-                __('Case filed on behalf of your client — a docket number is assigned (Art. IV §4).')
+                __('Case filed on behalf of your client. A docket number is assigned (Art. IV §4).')
             );
         }
 
@@ -285,7 +285,7 @@ class DocketController extends Controller
 
         return back()->with(
             'status',
-            __('Filing accepted for review — a docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4).')
+            __('Filing accepted for review. A docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4).')
         );
     }
 
@@ -365,7 +365,7 @@ class DocketController extends Controller
                 'double_jeopardy_note' => $case->kind === CourtCase::KIND_CRIMINAL
                     ? ($case->double_jeopardy_locked
                         ? __('double-jeopardy flag locked · Art. II §8')
-                        : __('criminal — will carry the double-jeopardy flag · Art. II §8'))
+                        : __('criminal: will carry the double-jeopardy flag · Art. II §8'))
                     : null,
                 // Art. IV §5 cases route to the challenge tracker; everything
                 // else to the case-detail lifecycle.

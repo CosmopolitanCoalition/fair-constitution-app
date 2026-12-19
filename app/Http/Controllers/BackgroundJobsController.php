@@ -71,7 +71,7 @@ class BackgroundJobsController extends Controller
         ") as $pile) {
             $streams[] = [
                 'key'   => 'map-pile-'.$pile->id,
-                'label' => 'Map sweep — '.$pile->name,
+                'label' => 'Map sweep: '.$pile->name,
                 'done'  => (int) $pile->done,
                 'total' => (int) $pile->total,
                 'state' => 'running',
@@ -89,7 +89,7 @@ class BackgroundJobsController extends Controller
         ") as $boot) {
             $streams[] = [
                 'key'   => 'boot-'.$boot->root_id,
-                'label' => 'Activating — '.$boot->name.' + children',
+                'label' => 'Activating: '.$boot->name.' + children',
                 'done'  => (int) $boot->done,
                 'total' => (int) $boot->total,
                 'state' => 'running',

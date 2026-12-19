@@ -158,11 +158,11 @@ final class RoutineFlow
             $kind = is_string($s['kind'] ?? null) ? $s['kind'] : '';
             $handler = self::kind($kind);
             if ($handler === null) {
-                return 'One step is not a kind this node knows.';
+                return 'One step is not a kind this box knows.';
             }
             $unknown = array_diff(array_map('strval', array_keys($s)), array_merge(self::SHARED, self::DISPLAY, $handler->fields()));
             if ($unknown !== []) {
-                return 'Step '.($i + 1).' has a field this node does not know: '.mb_substr((string) reset($unknown), 0, 40).'.';
+                return 'Step '.($i + 1).' has a field this box does not know: '.mb_substr((string) reset($unknown), 0, 40).'.';
             }
             $own = $handler->clean($userId, $s);
             if (is_string($own)) {
@@ -354,11 +354,11 @@ final class RoutineFlow
             return 'The file is not a routine file.';
         }
         if (($d['format'] ?? null) !== self::FORMAT || ! in_array($d['version'] ?? null, [1, self::VERSION], true)) {
-            return 'The file is not a routine file of a version this node reads.';
+            return 'The file is not a routine file of a version this box reads.';
         }
         $unknown = array_diff(array_map('strval', array_keys($d)), self::FILE_FIELDS);
         if ($unknown !== []) {
-            return 'The file has a field this node does not know: '.mb_substr((string) reset($unknown), 0, 40).'.';
+            return 'The file has a field this box does not know: '.mb_substr((string) reset($unknown), 0, 40).'.';
         }
         if (! is_string($d['name'] ?? null) || trim($d['name']) === '' || mb_strlen($d['name']) > 80) {
             return 'The routine in the file needs a name of at most 80 letters.';

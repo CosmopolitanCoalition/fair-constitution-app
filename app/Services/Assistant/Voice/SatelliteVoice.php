@@ -103,7 +103,7 @@ class SatelliteVoice
     {
         $b = $this->bounds();
         if (! in_array($rate, $b['rates'], true)) {
-            return [422, 'The node does not take audio at this sample rate.'];
+            return [422, 'The box does not take audio at this sample rate.'];
         }
         $len = strlen($bytes);
         if ($len === 0 || $len % 2 !== 0) {

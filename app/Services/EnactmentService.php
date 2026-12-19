@@ -183,7 +183,7 @@ class EnactmentService
 
         if ($shielded && $source !== LawVersion::SOURCE_JUDICIAL_REMEDY) {
             throw new ConstitutionalViolation(
-                __('Act :act_number was passed by population supermajority — the legislature cannot modify or repeal it until the next general election certifies (the shield lapses there).', ['act_number' => $law->act_number]),
+                __('Act :act_number was passed by population supermajority. The legislature cannot modify or repeal it until the next general election certifies (the shield lapses there).', ['act_number' => $law->act_number]),
                 'Art. II §6'
             );
         }
@@ -224,7 +224,7 @@ class EnactmentService
 
         $this->records->publish(
             kind: 'act',
-            title: "{$law->act_number} amended — version {$next}",
+            title: "{$law->act_number} amended: version {$next}",
             body: $text,
             attrs: [
                 'jurisdiction_id' => (string) $law->jurisdiction_id,
@@ -438,7 +438,7 @@ class EnactmentService
                 payload: [
                     'record_id'    => $recordId,
                     'kind'         => 'act',
-                    'title'        => "{$actNumber} — {$title}",
+                    'title'        => "{$actNumber}: {$title}",
                     'subject_type' => 'law',
                     'subject_id'   => $lawId,
                     'via_form'     => $viaForm,
@@ -451,7 +451,7 @@ class EnactmentService
             $recordRows[] = [
                 'id'              => $recordId,
                 'kind'            => 'act',
-                'title'          => "{$actNumber} — {$title}",
+                'title'          => "{$actNumber}: {$title}",
                 'body'            => $text,
                 'jurisdiction_id' => $jurisdictionId,
                 'legislature_id'  => $legislatureId,
@@ -539,7 +539,7 @@ class EnactmentService
 
         $this->records->publish(
             kind: 'act',
-            title: "{$actNumber} — {$title}",
+            title: "{$actNumber}: {$title}",
             body: $text,
             attrs: [
                 'jurisdiction_id' => $jurisdictionId,

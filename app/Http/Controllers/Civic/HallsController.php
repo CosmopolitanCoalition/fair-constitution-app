@@ -118,7 +118,7 @@ class HallsController extends Controller
 
         return back()->with(
             'status',
-            __('Testimony filed — sealed into the append-only record (Art. II §2).')
+            __('Testimony filed, sealed into the append-only record (Art. II §2).')
             .($recordId !== null ? ' '.__('Record :id.', ['id' => $recordId]) : '')
         );
     }

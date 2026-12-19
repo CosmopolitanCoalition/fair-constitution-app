@@ -285,7 +285,7 @@ class CommitteeAssignmentService
 
         if ($best === null) {
             throw new InvalidArgumentException(
-                'Exhaustion guard found no open committee — seat/budget bookkeeping violated P = Σ budgets.'
+                'Exhaustion guard found no open committee. Seat/budget bookkeeping violated P = Σ budgets.'
             );
         }
 
@@ -321,7 +321,7 @@ class CommitteeAssignmentService
 
         if ($committees->isEmpty()) {
             throw new ConstitutionalViolation(
-                'No created committees await assignment — file F-LEG-009 first.',
+                'No created committees await assignment: file F-LEG-009 first.',
                 'CGA Forms Catalog (F-SPK-005)'
             );
         }
@@ -488,7 +488,7 @@ class CommitteeAssignmentService
                 $notes[] = [
                     'committee_id' => (string) $committee->id,
                     'note'         => sprintf(
-                        '%d of %d seats filled — refill by whole-house RCV (WF-LEG-13).',
+                        '%d of %d seats filled. Refill by whole-house RCV (WF-LEG-13).',
                         $live->count(),
                         (int) $committee->seats
                     ),

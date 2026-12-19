@@ -79,7 +79,7 @@ class AppealFiling implements FormHandler
         // in law and errors found in the cases…" — Art. II §8).
         if (! in_array($original->status, CaseService::APPEALABLE_STATUSES, true)) {
             throw new ConstitutionalViolation(
-                __('Only a decided or sentenced judgement can be appealed — this case is :status.', ['status' => $original->status]),
+                __('Only a decided or sentenced judgement can be appealed. This case is :status.', ['status' => $original->status]),
                 'Art. II §8'
             );
         }
@@ -100,7 +100,7 @@ class AppealFiling implements FormHandler
 
         if ($grounds === '') {
             throw new ConstitutionalViolation(
-                __('F-IND-027 states the grounds — the contradiction in law or the error in the case (Art. II §8).'),
+                __('F-IND-027 states the grounds: the contradiction in law or the error in the case (Art. II §8).'),
                 'Art. II §8'
             );
         }

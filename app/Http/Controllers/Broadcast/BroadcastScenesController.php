@@ -25,7 +25,7 @@ class BroadcastScenesController extends Controller
     /** Save the whole list of scenes and which one is on. */
     public function save(Request $r)
     {
-        abort_unless(BroadcastScenes::ready(), 503, 'Scenes cannot be saved on this node yet.');
+        abort_unless(BroadcastScenes::ready(), 503, 'Scenes cannot be saved on this box yet.');
         $d = $r->validate([
             'scenes' => ['present', 'array', 'max:'.BroadcastScenes::MAX_SCENES],
             'scenes.*.id' => ['required', 'string', 'regex:/^[a-z0-9-]{1,40}$/', 'distinct'],
@@ -46,7 +46,7 @@ class BroadcastScenesController extends Controller
     /** Take a new overlay picture. It replaces the one the person had. */
     public function upload(Request $r)
     {
-        abort_unless(BroadcastScenes::ready(), 503, 'Scenes cannot be saved on this node yet.');
+        abort_unless(BroadcastScenes::ready(), 503, 'Scenes cannot be saved on this box yet.');
         $r->validate(['picture' => ['required', 'file', 'max:'.BroadcastScenes::PICTURE_MAX_KB, 'mimetypes:'.implode(',', array_keys(BroadcastScenes::PICTURE_TYPES))]]);
         $picture = $this->scenes->storePicture((string) $r->user()->id, $r->file('picture'));
         if (! $picture) {
@@ -74,7 +74,7 @@ class BroadcastScenesController extends Controller
     /** Remove the overlay picture. */
     public function removePicture(Request $r)
     {
-        abort_unless(BroadcastScenes::ready(), 503, 'Scenes cannot be saved on this node yet.');
+        abort_unless(BroadcastScenes::ready(), 503, 'Scenes cannot be saved on this box yet.');
         $this->scenes->removePicture((string) $r->user()->id);
 
         return response()->json(['picture' => null]);

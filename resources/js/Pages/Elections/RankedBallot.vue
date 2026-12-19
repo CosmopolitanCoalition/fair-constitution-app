@@ -17,6 +17,7 @@ const localeFmt = useLocaleFormat();
  * disables the commit button (UX only — never the boundary).
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { useI18n } from 'vue-i18n';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -79,7 +80,7 @@ onMounted(() => {
 onBeforeUnmount(() => clearInterval(closeTimer));
 
 function fmt(iso) {
-    return iso ? localeFmt.dateTime(new Date(iso)) : '—';
+    return iso ? localeFmt.dateTime(new Date(iso)) : noneWord();
 }
 
 /* ------------------------------------------------------- rank → review -- */

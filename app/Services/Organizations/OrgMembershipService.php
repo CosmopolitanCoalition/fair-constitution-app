@@ -49,7 +49,7 @@ class OrgMembershipService
 
         if ($expected === null) {
             throw new ConstitutionalViolation(
-                __('This organization carries no ownership structure — it accepts no membership class.'),
+                __('This organization carries no ownership structure. It accepts no membership class.'),
                 'CGA Forms Catalog (F-IND-013)'
             );
         }
@@ -330,7 +330,7 @@ class OrgMembershipService
             // Departments hire through the same registry (binding
             // contract); their labor contract rides without an org row.
             throw new ConstitutionalViolation(
-                __('Department worker contracts land with the executive scope — file against the department once its contracting surface ships.'),
+                __('Department worker contracts land with the executive scope. File against the department once its contracting surface ships.'),
                 'CGA Forms Catalog (F-IND-014) · as implemented'
             );
         }

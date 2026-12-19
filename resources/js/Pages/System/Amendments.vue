@@ -13,6 +13,7 @@ const localeFmt = useLocaleFormat();
  * bounds; the authoritative check runs server-side when the bill is filed.
  */
 import { computed, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -67,11 +68,11 @@ const RATIFICATION_ROWS = computed(() => [
 const settingName = (key) => settingLabel(key, { translate: (k, fallback) => t(k, fallback) });
 
 function dateOf(iso) {
-    return iso ? localeFmt.date(new Date(iso)) : '—';
+    return iso ? localeFmt.date(new Date(iso)) : noneWord();
 }
 
 function valueOf(value) {
-    if (value === null || value === undefined) return '—';
+    if (value === null || value === undefined) return noneWord();
     if (typeof value === 'boolean') return value ? t('c_civic_frame.rc_am_yes') : t('c_civic_frame.rc_am_no');
     return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
@@ -87,7 +88,7 @@ function rangeLabel(bounds) {
     if (bounds.min !== undefined && bounds.max !== undefined) {
         return `${bounds.min} – ${bounds.max}`;
     }
-    return '—';
+    return noneWord();
 }
 
 // ── "Try a proposed value" — a CLIENT-SIDE pre-vote hint against the shipped

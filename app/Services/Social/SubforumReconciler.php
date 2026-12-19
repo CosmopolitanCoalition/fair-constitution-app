@@ -91,7 +91,7 @@ class SubforumReconciler
                 $objects[] = [
                     'type'  => SocialSubforum::OBJECT_BILL,
                     'id'    => (string) $bill->id,
-                    'title' => 'Bill — '.$bill->title,
+                    'title' => 'Bill: '.$bill->title,
                 ];
             });
 
@@ -106,7 +106,7 @@ class SubforumReconciler
                 $objects[] = [
                     'type'  => SocialSubforum::OBJECT_PETITION,
                     'id'    => (string) $petition->id,
-                    'title' => 'Petition — '.$petition->title,
+                    'title' => 'Petition: '.$petition->title,
                 ];
             });
 
@@ -122,7 +122,7 @@ class SubforumReconciler
                 $objects[] = [
                     'type'  => SocialSubforum::OBJECT_REFERENDUM_QUESTION,
                     'id'    => (string) $rq->id,
-                    'title' => 'Referendum — '.$rq->question,
+                    'title' => 'Referendum: '.$rq->question,
                 ];
             });
 
@@ -137,7 +137,7 @@ class SubforumReconciler
                 $objects[] = [
                     'type'  => SocialSubforum::OBJECT_COMMITTEE_MEETING,
                     'id'    => (string) $meeting->id,
-                    'title' => 'Committee — '.((string) ($meeting->committee->name ?? 'Meeting')).$when,
+                    'title' => 'Committee: '.((string) ($meeting->committee->name ?? 'Meeting')).$when,
                 ];
             });
 
@@ -154,7 +154,7 @@ class SubforumReconciler
                 $objects[] = [
                     'type'  => SocialSubforum::OBJECT_CANDIDACY,
                     'id'    => (string) $candidacy->id,
-                    'title' => 'Candidacy — '.$this->pseudonymFor((string) $candidacy->user_id),
+                    'title' => 'Candidacy: '.$this->pseudonymFor((string) $candidacy->user_id),
                 ];
             });
 

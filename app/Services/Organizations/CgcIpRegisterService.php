@@ -40,7 +40,7 @@ class CgcIpRegisterService
     ): CgcIpRegisterEntry {
         if (! $org->is_cgc) {
             throw new ConstitutionalViolation(
-                __('IP dedications belong to Common Good Corporations — this organization is not a CGC.'),
+                __('IP dedications belong to Common Good Corporations. This organization is not a CGC.'),
                 'Art. III §5'
             );
         }
@@ -51,7 +51,7 @@ class CgcIpRegisterService
 
         $record = $this->records->publish(
             kind: 'act',
-            title: "Public-domain dedication — {$asset}",
+            title: "Public-domain dedication: {$asset}",
             body: sprintf(
                 '%s (%s) of %s is dedicated to the public domain, irreversibly (Art. III §5). %s',
                 $asset,

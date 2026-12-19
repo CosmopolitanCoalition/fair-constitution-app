@@ -66,7 +66,7 @@ class EmergencyPowerService
     {
         if (! in_array($cause, EmergencyPower::CAUSES, true)) {
             throw new ConstitutionalViolation(
-                __('Emergency powers exist for natural disaster or actual invasion only — cause :cause is rejected pre-vote (economic, political, or public-order rationales are not causes).', ['cause' => json_encode($cause)]),
+                __('Emergency powers exist for natural disaster or actual invasion only. Cause :cause is rejected pre-vote (economic, political, or public-order rationales are not causes).', ['cause' => json_encode($cause)]),
                 'Art. II §7'
             );
         }
@@ -127,7 +127,7 @@ class EmergencyPowerService
 
         if ($methods === '') {
             throw new ConstitutionalViolation(
-                __('An emergency declaration states its methods — "within constitutional order" is published, not implied.'),
+                __('An emergency declaration states its methods: "within constitutional order" is published, not implied.'),
                 'Art. II §7'
             );
         }
@@ -136,7 +136,7 @@ class EmergencyPowerService
 
         if (! $this->inSubtree($areaId, (string) $legislature->jurisdiction_id)) {
             throw new ConstitutionalViolation(
-                __('The declared area must be this legislature\'s jurisdiction or a descendant — never beyond its authority.'),
+                __('The declared area must be this legislature\'s jurisdiction or a descendant. Never beyond its authority.'),
                 'Art. II §7'
             );
         }
@@ -205,11 +205,11 @@ class EmergencyPowerService
 
         $this->records->publish(
             kind: 'act',
-            title: "Emergency powers invoked — {$power->label}",
+            title: "Emergency powers invoked: {$power->label}",
             body: sprintf(
-                'Cause: %s. Duration: %d day(s) — auto-expires %s; nothing rolls over silently (CLK-03). '
+                'Cause: %s. Duration: %d day(s). Auto-expires %s; nothing rolls over silently (CLK-03). '
                 ."Area: within this legislature's authority. Methods: %s\n\n"
-                .'Elections, sessions, courts, residency, petitions, and records cannot be disrupted — '
+                .'Elections, sessions, courts, residency, petitions, and records cannot be disrupted: '
                 .'enforced in code (Art. II §7).',
                 $power->cause,
                 $power->declared_duration_days,
@@ -241,7 +241,7 @@ class EmergencyPowerService
     {
         if (! in_array($power->status, EmergencyPower::LIVE_STATUSES, true)) {
             throw new ConstitutionalViolation(
-                __('An expired or struck power cannot be renewed (status: :status) — a new emergency requires a new declaration.', ['status' => $power->status]),
+                __('An expired or struck power cannot be renewed (status: :status). A new emergency requires a new declaration.', ['status' => $power->status]),
                 'Art. II §7'
             );
         }
@@ -258,7 +258,7 @@ class EmergencyPowerService
 
         if (now()->lt($opensAt)) {
             throw new ConstitutionalViolation(
-                __('The renewal window opens :opensAt (the final :windowDays days before expiry) — a renewal vote this early would pre-commit a future chamber.', ['opensAt' => $opensAt->toDateString(), 'windowDays' => $windowDays]),
+                __('The renewal window opens :opensAt (the final :windowDays days before expiry). A renewal vote this early would pre-commit a future chamber.', ['opensAt' => $opensAt->toDateString(), 'windowDays' => $windowDays]),
                 'Art. II §7 · as implemented'
             );
         }
@@ -302,7 +302,7 @@ class EmergencyPowerService
 
         if (! in_array($power->status, EmergencyPower::LIVE_STATUSES, true)) {
             throw new ConstitutionalViolation(
-                __('The power expired before the renewal vote closed (status: :status) — nothing rolls over silently; a new declaration is required.', ['status' => $power->status]),
+                __('The power expired before the renewal vote closed (status: :status). Nothing rolls over silently; a new declaration is required.', ['status' => $power->status]),
                 'Art. II §7'
             );
         }
@@ -331,7 +331,7 @@ class EmergencyPowerService
 
         // Cancel + re-arm CLK-03 (never move an armed timer).
         foreach ($this->armedTimers($power) as $timer) {
-            $this->clocks->cancel($timer, 'renewed by fresh supermajority — CLK-03 re-armed at the new expiry');
+            $this->clocks->cancel($timer, 'renewed by fresh supermajority: CLK-03 re-armed at the new expiry');
         }
 
         $this->clocks->arm(
@@ -345,7 +345,7 @@ class EmergencyPowerService
 
         $this->records->publish(
             kind: 'act',
-            title: "Emergency powers renewed — {$power->label}",
+            title: "Emergency powers renewed: {$power->label}",
             body: sprintf(
                 'Fresh supermajority extends the power by %d day(s): %s → %s. Each renewal carries its own '
                 .'≤ %d-day ceiling; nothing rolls over silently (Art. II §7 · CLK-03).',
@@ -395,8 +395,8 @@ class EmergencyPowerService
 
         $this->records->publish(
             kind: 'other',
-            title: "Emergency powers expired — {$fresh->label}",
-            body: 'The declared duration elapsed and the power expired automatically — no action was '
+            title: "Emergency powers expired: {$fresh->label}",
+            body: 'The declared duration elapsed and the power expired automatically: no action was '
                 .'required and none was possible; nothing rolls over silently (Art. II §7 · CLK-03).',
             attrs: [
                 'jurisdiction_id' => (string) $fresh->jurisdiction_id,

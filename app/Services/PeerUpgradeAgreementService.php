@@ -104,7 +104,7 @@ class PeerUpgradeAgreementService
 
             if ($toCv === $fromCv) {
                 throw new ConstitutionalViolation(
-                    __('There is nothing to agree — the constitutional_version is unchanged.'),
+                    __('There is nothing to agree. The constitutional_version is unchanged.'),
                     'Art. VII · as implemented',
                 );
             }
@@ -175,7 +175,7 @@ class PeerUpgradeAgreementService
         // consent on its behalf (the bootstrap-note transition, Art. II §2).
         if ($this->applicableConsentLeg($proposal->affected_root_jurisdiction_id) !== 'operator') {
             throw new ConstitutionalViolation(
-                __('This jurisdiction has a seated government — its supermajority consent (Meter B) supersedes the operator board; an operator cannot attest on its behalf.'),
+                __('This jurisdiction has a seated government. Its supermajority consent (Meter B) supersedes the operator board; an operator cannot attest on its behalf.'),
                 'Art. II §2',
             );
         }
@@ -236,7 +236,7 @@ class PeerUpgradeAgreementService
 
         if ($legislature === null) {
             throw new ConstitutionalViolation(
-                __('This jurisdiction has no seated government — the operator board stands in (Meter A); there is no seated leg to open.'),
+                __('This jurisdiction has no seated government. The operator board stands in (Meter A); there is no seated leg to open.'),
                 'Art. II §2',
             );
         }
@@ -410,13 +410,13 @@ class PeerUpgradeAgreementService
             if ($leg === 'seated') {
                 if (! $this->meterBPassed($proposal)) {
                     throw new ConstitutionalViolation(
-                        __('A constitutional-version upgrade to a jurisdiction with a seated government requires that government\'s supermajority consent (Meter B) — it has not been reached.'),
+                        __('A constitutional-version upgrade to a jurisdiction with a seated government requires that government\'s supermajority consent (Meter B). It has not been reached.'),
                         'Art. VII',
                     );
                 }
             } elseif (! $this->meterAPassed($proposal)) {
                 throw new ConstitutionalViolation(
-                    __('A constitutional-version upgrade in bootstrap mode requires the operator board\'s attestation (Meter A) — the scaling-consent threshold has not been reached.'),
+                    __('A constitutional-version upgrade in bootstrap mode requires the operator board\'s attestation (Meter A). The scaling-consent threshold has not been reached.'),
                     'Art. II §2',
                 );
             }
@@ -427,7 +427,7 @@ class PeerUpgradeAgreementService
             // lone instance, or a subtree we are wholly authoritative for.
             if (! $this->meterCPassed($proposal)) {
                 throw new ConstitutionalViolation(
-                    __('A constitutional-version upgrade affecting a subtree a peer is authoritative for requires that peer\'s mesh consent (Meter C) before the mesh resumes cross-counting — it has not been recorded for every co-affected peer.'),
+                    __('A constitutional-version upgrade affecting a subtree a peer is authoritative for requires that peer\'s mesh consent (Meter C) before the mesh resumes cross-counting. It has not been recorded for every co-affected peer.'),
                     'Art. VII',
                 );
             }

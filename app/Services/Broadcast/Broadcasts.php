@@ -48,7 +48,7 @@ class Broadcasts
     public function start(User $user, array $d, array $accountKeys): array
     {
         if (! self::ready()) {
-            return ['error' => 'Broadcasting is not set up on this node.'];
+            return ['error' => 'Broadcasting is not set up on this box.'];
         }
         $uid = (string) $user->getKey();
         $source = ($d['source'] ?? 'browser') === 'push' ? 'push' : 'browser';

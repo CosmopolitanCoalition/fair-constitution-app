@@ -1,4 +1,5 @@
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>import { noneWord } from '@/lib/emptyValue.js';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -62,7 +63,7 @@ const saving   = ref(false)
 const savedOk  = ref(false)
 
 function fmtInt(n) {
-    if (n == null) return '—'
+    if (n == null) return noneWord()
     return localeFmt.number(Number(n))
 }
 function admLabel(lvl) {
@@ -165,7 +166,7 @@ watch(
                     <div class="text-gov-fg-strong">{{ detail.row.iso_code }} · {{ admLabel(detail.row.adm_level) }}</div>
                     <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_parent', 'Parent') }}</div>
                     <div class="text-gov-fg-strong">
-                        {{ detail.row.parent_name || '—' }}
+                        {{ detail.row.parent_name || noneWord() }}
                         <span v-if="detail.row.parent_iso" class="text-gov-fg-muted">({{ detail.row.parent_iso }} · {{ admLabel(detail.row.parent_adm_level) }})</span>
                     </div>
                     <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</div>

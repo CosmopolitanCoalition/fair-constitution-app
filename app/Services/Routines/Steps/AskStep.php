@@ -73,7 +73,7 @@ final class AskStep extends BaseStep
                 'approval' => (string) $a->id, 'wait' => ['kind' => 'approval', 'id' => (string) $a->id]];
         }
         if (! Schema::hasTable('assistant_questions')) {
-            return ['outcome' => 'skipped', 'reason' => 'needs-update', 'said' => 'This node needs a database update before a routine can ask a question.'];
+            return ['outcome' => 'skipped', 'reason' => 'needs-update', 'said' => 'This box needs a database update before a routine can ask a question.'];
         }
         $id = (string) Str::uuid();
         DB::table('assistant_questions')->insert(['id' => $id, 'user_id' => $run->userId, 'question' => mb_substr($title, 0, 400),

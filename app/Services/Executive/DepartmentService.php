@@ -162,7 +162,7 @@ class DepartmentService
         $law = $this->enactments->enactFounding(
             $legislature,
             'charter',
-            "Department Charter — {$payload['name']}",
+            "Department Charter: {$payload['name']}",
             trim($charter['function_text'] . "\n\n" . ($charter['powers_text'] ?? '')),
             'F-LEG-016',
         );
@@ -200,7 +200,7 @@ class DepartmentService
 
         $this->records->publish(
             kind: 'act',
-            title: "Department chartered at founding — {$department->name}",
+            title: "Department chartered at founding: {$department->name}",
             body: sprintf(
                 'Department %s (%s) chartered by %s at the founding of this jurisdiction; oversight assigned to '
                 . 'executive %s; %d governor seat(s) await nomination and consent (F-EXE-001 → F-LEG-020).',
@@ -323,7 +323,7 @@ class DepartmentService
 
             // 1-2. The charter laws, set-based (law.enacted + records:law acts).
             $lawInputs = array_map(fn ($d) => [
-                'title' => "Department Charter — {$d['name']}",
+                'title' => "Department Charter: {$d['name']}",
                 'text'  => trim($d['function'] . "\n\n" . $d['powers']),
             ], $norm);
             $enacted = $this->enactments->enactFoundingMany($legislature, 'charter', $lawInputs, 'F-LEG-016');
@@ -400,7 +400,7 @@ class DepartmentService
                     payload: [
                         'record_id'    => $recordId,
                         'kind'         => 'act',
-                        'title'        => "Department chartered at founding — {$d['name']}",
+                        'title'        => "Department chartered at founding: {$d['name']}",
                         'subject_type' => 'departments',
                         'subject_id'   => $deptId,
                         'via_form'     => 'F-LEG-016',
@@ -413,7 +413,7 @@ class DepartmentService
                 $recordRows[] = [
                     'id'              => $recordId,
                     'kind'            => 'act',
-                    'title'           => "Department chartered at founding — {$d['name']}",
+                    'title'           => "Department chartered at founding: {$d['name']}",
                     'body'            => sprintf(
                         'Department %s (%s) chartered by %s at the founding of this jurisdiction; oversight assigned to '
                         . 'executive %s; %d governor seat(s) await nomination and consent (F-EXE-001 → F-LEG-020).',
@@ -483,7 +483,7 @@ class DepartmentService
         $law = $this->enactments->enactDirect(
             $legislature,
             'charter',
-            "Department Creation Act — {$payload['name']}",
+            "Department Creation Act: {$payload['name']}",
             trim($charter['function_text'] . "\n\n" . ($charter['powers_text'] ?? '')),
             $vote,
         );
@@ -534,7 +534,7 @@ class DepartmentService
 
         $this->records->publish(
             kind: 'act',
-            title: "Department chartered — {$department->name}",
+            title: "Department chartered: {$department->name}",
             body: sprintf(
                 'Department %s (%s) chartered by %s; oversight assigned to executive %s; %d governor '
                 . 'seat(s) await nomination and consent (F-EXE-001 → F-LEG-020).',
@@ -649,7 +649,7 @@ class DepartmentService
     ): array {
         if ($department->board_id === null) {
             throw new ConstitutionalViolation(
-                __('The department has no board to decide the proposal — proposals never bypass the board.'),
+                __('The department has no board to decide the proposal. Proposals never bypass the board.'),
                 'Art. III §4'
             );
         }
@@ -788,7 +788,7 @@ class DepartmentService
 
         $record = $this->records->publish(
             kind: 'act',
-            title: "Department rule filed — {$code}",
+            title: "Department rule filed: {$code}",
             body: (string) $payload['text'],
             attrs: [
                 'actor_user_id'   => $seat->holder_user_id !== null ? (string) $seat->holder_user_id : null,

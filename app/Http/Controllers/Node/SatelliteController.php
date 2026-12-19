@@ -55,7 +55,7 @@ class SatelliteController extends Controller
     /** The node owner sets where this box turns speech into text. */
     public function voice(Request $r): JsonResponse
     {
-        abort_unless((bool) $r->user()->is_operator, 403, 'Only the owner of this node can change this.');
+        abort_unless((bool) $r->user()->is_operator, 403, 'Only the owner of this box can change this.');
         $d = $r->validate(['choice' => ['required', 'string', 'in:auto,here,main']]);
         try {
             VoiceRelay::save($d['choice']);

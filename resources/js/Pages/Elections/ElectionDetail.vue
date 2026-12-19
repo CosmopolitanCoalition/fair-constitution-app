@@ -13,6 +13,7 @@ const localeFmt = useLocaleFormat();
  * `blockers[]` non-empty shows the district-map notice (Art. II §8).
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -66,8 +67,8 @@ const blocked = computed(() => props.blockers.length > 0);
 const phase = computed(() => props.election?.phase ?? null);
 const scheduled = computed(() => props.election?.status === 'scheduled');
 
-const fmt = (iso) => (iso ? localeFmt.dateTime(new Date(iso)) : '—');
-const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
+const fmt = (iso) => (iso ? localeFmt.dateTime(new Date(iso)) : noneWord());
+const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : noneWord());
 
 /* ─────────────────────────────────────── the stages, in plain words
    The engine's eight states (ElectionController::machine) read as the five

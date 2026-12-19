@@ -50,11 +50,11 @@ class NodeCopies
     public function choose(User $by, string $linkId, ?int $everyHours): ?string
     {
         if (! $this->ready()) {
-            return __('Copies are not ready on this node yet.');
+            return __('Copies are not ready on this box yet.');
         }
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->where('status', 'active')->whereNotNull('peer_server_id')->first() : null;
         if ($link === null || ! $this->links->allows((string) $link->id, 'storage')) {
-            return __('That node has not agreed to keep copies for this node. Ask it for storage on the Sharing page first.');
+            return __('That box has not agreed to keep copies for this box. Ask it for storage on the Sharing page first.');
         }
         $every = max(1, min(24 * 30, $everyHours ?? (int) config('node_care.copies.every_hours', 24)));
         $home = DB::table('node_copy_homes')->where('link_id', $link->id)->first();
@@ -139,7 +139,7 @@ class NodeCopies
         }
         $dir = $this->box->newest('people');
         if ($dir === null) {
-            return __('This node has no backup yet. The hourly backup makes one.');
+            return __('This box has no backup yet. The hourly backup makes one.');
         }
         $last = DB::table('node_copies')->where('home_id', $home->id)->whereIn('status', ['confirmed'])->orderByDesc('created_at')->first();
         if ($last !== null && $last->source_dir === $dir) {

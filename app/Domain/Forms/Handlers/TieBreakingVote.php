@@ -47,7 +47,7 @@ class TieBreakingVote implements FormHandler
     public function handle(?User $actor, array $payload): array
     {
         if ($actor === null) {
-            throw new ConstitutionalViolation(__('The tie-breaking vote is the Speaker\'s own — never the system\'s.'),
+            throw new ConstitutionalViolation(__('The tie-breaking vote is the Speaker\'s own: never the system\'s.'),
                 'Art. II §3'
             );
         }

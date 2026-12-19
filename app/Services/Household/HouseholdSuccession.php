@@ -30,7 +30,7 @@ class HouseholdSuccession
     public function name(string $byId, string $householdId, string $event, string $successorId): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not set up for succession triggers yet.';
+            return 'This box is not set up for succession triggers yet.';
         }
         // household-rules lane (W-0719): with per-setting rules the succession rule decides, after the choice is checked.
         $rules = app(HouseholdRules::class);

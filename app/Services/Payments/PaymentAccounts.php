@@ -49,7 +49,7 @@ class PaymentAccounts
     public function connect(User $by, string $ownerType, string $ownerId, string $providerId, array $in): ?string
     {
         if (! $this->ready()) {
-            return 'Payment connections are not set up on this node yet.';
+            return 'Payment connections are not set up on this box yet.';
         }
         if (! $this->owners->manages($by, $ownerType, $ownerId, 'spending')) {
             return 'You do not manage that holder.';

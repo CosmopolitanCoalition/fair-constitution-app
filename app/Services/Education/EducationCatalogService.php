@@ -127,7 +127,7 @@ class EducationCatalogService
         $trackId = DB::table('education_tracks')->where('key', $trackKey)->whereNull('deleted_at')->value('id');
 
         if ($trackId === null) {
-            throw new \RuntimeException("Education track '{$trackKey}' does not exist — publish its track before a module.");
+            throw new \RuntimeException("Education track '{$trackKey}' does not exist. Publish its track before a module.");
         }
 
         $existing = DB::table('education_modules')

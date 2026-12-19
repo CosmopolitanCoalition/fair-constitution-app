@@ -579,7 +579,7 @@ class OwnSyncTest extends TestCase
         $this->assertGreaterThan(0, DB::table('peer_refusals')->where('reason', 'refused_entry')->where('path', 'api/federation/own-sync')->count());
 
         // The car box says so in plain words.
-        $this->assertSame('Your other node refused the sync. Check the link on both nodes.', $this->syncFromB());
+        $this->assertSame('Your other box refused the sync. Check the link on both boxes.', $this->syncFromB());
     }
 
     // ── What waits to be sent (the two-box defect of 2026-12-17) ────────────────────────────
@@ -733,7 +733,7 @@ class OwnSyncTest extends TestCase
         $this->onB(fn () => $this->edit('personal_events', $event, ['notes' => 'Bring the form']));
         $task = $this->onB(fn () => $this->addTask($this->annB, 'Buy tyres'));
         $this->aDown = true;
-        $this->assertSame('Your other node did not answer. Nothing was lost. Try again when it is in reach.', $this->syncFromB());
+        $this->assertSame('Your other box did not answer. Nothing was lost. Try again when it is in reach.', $this->syncFromB());
         $this->assertSame(['calendar' => 1, 'tasks' => 1], $this->waitingOnB());
 
         $this->aDown = false;

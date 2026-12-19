@@ -91,14 +91,14 @@ class VacancyService
     ): Vacancy {
         if (! in_array($member->status, LegislatureMember::CURRENT_STATUSES, true)) {
             throw new ConstitutionalViolation(
-                "Seat [{$member->id}] is not currently held (status: {$member->status}) — only current seats can be vacated.",
+                "Seat [{$member->id}] is not currently held (status: {$member->status}). Only current seats can be vacated.",
                 'Art. II §5'
             );
         }
 
         if (! in_array($memberStatus, [LegislatureMember::STATUS_VACATED, LegislatureMember::STATUS_REMOVED], true)) {
             throw new ConstitutionalViolation(
-                "A vacancy declaration ends the seat as vacated or removed — not [{$memberStatus}].",
+                "A vacancy declaration ends the seat as vacated or removed: not [{$memberStatus}].",
                 'Art. II §5'
             );
         }
@@ -226,7 +226,7 @@ class VacancyService
         $winner = $this->firstEligibleReplacement($countback->replacements, $race, (string) $vacancy->legislature_id);
 
         if ($winner === null) {
-            return $this->failCountback($vacancy, $tabulation, 'ballots exhausted — no eligible new winner');
+            return $this->failCountback($vacancy, $tabulation, 'ballots exhausted: no eligible new winner');
         }
 
         $this->certification->certifyCountback($vacancy, $tabulation, $winner);
@@ -298,7 +298,7 @@ class VacancyService
                 payload: [
                     'legislature_id' => (string) $legislature->id,
                     'member_id'      => (string) $member->id,
-                    'note'           => 'Speaker seat vacated — replacement balloting is the next session\'s first general business.',
+                    'note'           => 'Speaker seat vacated: replacement balloting is the next session\'s first general business.',
                     'citation'       => 'Art. II §3 · §5',
                 ],
                 ref: 'ESM-13',

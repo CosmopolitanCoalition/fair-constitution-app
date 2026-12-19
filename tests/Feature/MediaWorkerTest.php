@@ -394,7 +394,7 @@ class MediaWorkerTest extends TestCase
         $this->postJson("/workspace/content/$pid/items/library", ['choice' => 'talk.mp4'])->assertOk();
         $item = DB::table('media_project_items')->where('project_id', $pid)->value('id');
         $this->postJson("/workspace/content/$pid/jobs", ['kind' => 'master', 'input' => ['item_id' => $item]])
-            ->assertStatus(422)->assertJsonPath('message', 'This node does not have the program ffprobe. The node operator adds it first.');
+            ->assertStatus(422)->assertJsonPath('message', 'This box does not have the program ffprobe. The box operator adds it first.');
         $this->assertSame(0, DB::table('media_jobs')->count());
     }
 

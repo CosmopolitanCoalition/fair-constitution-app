@@ -143,7 +143,7 @@ class HouseholdKit
             return null;
         }
         if (! Schema::hasTable('household_proposals')) {
-            return 'Every adult must agree to this, and this node cannot save proposals yet.';
+            return 'Every adult must agree to this, and this box cannot save proposals yet.';
         }
         $proposalId = (string) Str::uuid();
         DB::table('household_proposals')->insert(['id' => $proposalId, 'household_id' => $householdId, 'act' => $act,
@@ -257,7 +257,7 @@ class HouseholdKit
     public function setToolkit(string $byId, string $householdId, bool $on): ?string
     {
         if (! Schema::hasColumn('households', 'org_toolkit')) {
-            return 'This node is not set up for the organization toolkit yet.';
+            return 'This box is not set up for the organization toolkit yet.';
         }
         if ($problem = $this->gate($byId, $householdId, 'toolkit', ['on' => $on], 'Only the head of the household switches the organization toolkit.')) {
             return $problem;

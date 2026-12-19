@@ -68,20 +68,20 @@ class NodeWatches
     public function ask(User $by, string $linkId, string $contact, ?int $everyMinutes, ?int $misses): ?string
     {
         if (! $this->ready()) {
-            return __('Watches are not ready on this node yet.');
+            return __('Watches are not ready on this box yet.');
         }
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->where('status', 'active')->whereNotNull('peer_server_id')->first() : null;
         if ($link === null) {
-            return __('Choose a linked node first.');
+            return __('Choose a linked box first.');
         }
         $contact = mb_substr(trim($contact), 0, 190);
         if (! str_contains($contact, '@')) {
-            return __('Enter your address on that node, so it knows whom to tell.');
+            return __('Enter your address on that box, so it knows whom to tell.');
         }
         $open = DB::table('node_watches')->where('side', 'watched')->where('peer_server_id', (string) $link->peer_server_id)
             ->whereIn('status', ['pending', 'active'])->exists();
         if ($open) {
-            return __('That node already watches this node, or the ask waits there.');
+            return __('That box already watches this box, or the ask waits there.');
         }
         $every = $this->every($everyMinutes !== null ? $everyMinutes * 60 : null);
         $allowed = $this->misses($misses);
@@ -114,7 +114,7 @@ class NodeWatches
         }
         $row = DB::table('node_watches')->where('wire_id', $wire)->where('side', 'watched')->first();
         if ($row === null || (string) $row->peer_server_id !== $serverId) {
-            PeerRefusals::record($serverId, 'refused_entry', NodeCareWire::CHECK_PATH, 'node-watch: a check for a watch this node does not have');
+            PeerRefusals::record($serverId, 'refused_entry', NodeCareWire::CHECK_PATH, 'node-watch: a check for a watch this box does not have');
 
             return [404, ['state' => 'not_found']];
         }
@@ -185,7 +185,7 @@ class NodeWatches
                 $person = DB::table('users')->where('email', $address)->whereNull('deleted_at')->first(['id']);
             }
             if ($person === null) {
-                return __('No one on this node has that address. Ask the owner to make an account here first, or enter the address of a person on this node.');
+                return __('No one on this box has that address. Ask the owner to make an account here first, or enter the address of a person on this box.');
             }
             $update += ['status' => 'active', 'notify_user_id' => (string) $person->id, 'next_check_at' => now(), 'state' => 'unknown', 'misses' => 0];
         } else {
@@ -284,8 +284,8 @@ class NodeWatches
         }
         $name = $this->peerLabel($row);
         app(Notifier::class)->toPerson((string) $row->notify_user_id, 'node_watch', 1,
-            __('Your node :name is not answering', ['name' => $name]),
-            __('The last answer came at :time. This node checks it every :minutes minutes.', [
+            __('Your box :name is not answering', ['name' => $name]),
+            __('The last answer came at :time. This box checks it every :minutes minutes.', [
                 'time' => $since->utc()->format('Y-m-d H:i').' UTC', 'minutes' => max(1, intdiv((int) $row->every_seconds, 60)),
             ]),
             'nwc:'.$row->wire_id.':down:'.$since->timestamp);
@@ -300,7 +300,7 @@ class NodeWatches
         $since = $row->down_since !== null ? Carbon::parse($row->down_since) : $now;
         $for = CarbonInterval::seconds(max(0, $now->getTimestamp() - $since->getTimestamp()))->cascade()->forHumans(['parts' => 2]);
         app(Notifier::class)->toPerson((string) $row->notify_user_id, 'node_watch', 2,
-            __('Your node :name answers again', ['name' => $this->peerLabel($row)]),
+            __('Your box :name answers again', ['name' => $this->peerLabel($row)]),
             __('It was down for :time.', ['time' => $for]),
             'nwc:'.$row->wire_id.':back:'.$now->timestamp);
     }

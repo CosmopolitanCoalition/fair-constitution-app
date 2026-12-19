@@ -147,7 +147,7 @@ class ResidencyService implements ResidencyHandlerDelegate
 
         if ($claim === null) {
             throw new ConstitutionalViolation(
-                __('No residency claim is under ping monitoring for this individual — declare residency first.'),
+                __('No residency claim is under ping monitoring for this individual. Declare residency first.'),
                 'Art. I'
             );
         }
@@ -390,7 +390,7 @@ class ResidencyService implements ResidencyHandlerDelegate
 
         if ($claim === null) {
             throw new ConstitutionalViolation(
-                __('No residency claim is under ping monitoring — declare residency first.'),
+                __('No residency claim is under ping monitoring. Declare residency first.'),
                 'Art. I'
             );
         }
@@ -403,7 +403,7 @@ class ResidencyService implements ResidencyHandlerDelegate
 
         if ($point === null || $point->lat === null) {
             throw new ConstitutionalViolation(
-                __('Declared jurisdiction has no boundary geometry — cannot simulate pings.'),
+                __('Declared jurisdiction has no boundary geometry. Cannot simulate pings.'),
                 'Art. I'
             );
         }

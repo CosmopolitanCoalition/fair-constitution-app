@@ -42,7 +42,7 @@ class AdvocateController extends Controller
     {
         return [
             'F-ADV-001' => [
-                'label' => __('Case filing — on behalf of client'),
+                'label' => __('Case filing: on behalf of client'),
                 'hint' => __('Your client retains you; the retainer is recorded with the filing.'),
             ],
             'F-ADV-002' => [
@@ -65,16 +65,16 @@ class AdvocateController extends Controller
     {
         return [
             CourtCase::STATUS_FILED => [__('Filed'), 'neutral', __('Awaiting acceptance and panel assignment')],
-            CourtCase::STATUS_ACCEPTED => [__('Accepted'), 'info', __('Accepted — panel assignment with conflict screening is next')],
-            CourtCase::STATUS_PANELED => [__('Paneled'), 'info', __('Panel seated — motions and evidence accepted')],
-            CourtCase::STATUS_JURY_EMPANELED => [__('Jury selection'), 'info', __('Voir dire under way — challenge motions only')],
-            CourtCase::STATUS_HEARD => [__('Evidence docket'), 'info', __('Evidence docket open — submissions accepted')],
-            CourtCase::STATUS_DELIBERATION => [__('Deliberation'), 'neutral', __('In deliberation — no filings accepted; await judgement')],
-            CourtCase::STATUS_DECIDED => [__('Decided'), 'success', __('Judgement entered — opinions and sentencing follow (court action)')],
-            CourtCase::STATUS_SENTENCED => [__('Sentenced'), 'success', __('Sentenced — the order is on the public record')],
-            CourtCase::STATUS_CLOSED => [__('Closed'), 'neutral', __('Closed — no further filings')],
-            CourtCase::STATUS_DISMISSED => [__('Dismissed'), 'neutral', __('Dismissed — no further filings')],
-            CourtCase::STATUS_APPEALED => [__('Appealed'), 'warning', __('Appealed — re-enters the lifecycle at a wider panel')],
+            CourtCase::STATUS_ACCEPTED => [__('Accepted'), 'info', __('Accepted. Panel assignment with conflict screening is next')],
+            CourtCase::STATUS_PANELED => [__('Paneled'), 'info', __('Panel seated, motions and evidence accepted')],
+            CourtCase::STATUS_JURY_EMPANELED => [__('Jury selection'), 'info', __('Voir dire under way: challenge motions only')],
+            CourtCase::STATUS_HEARD => [__('Evidence docket'), 'info', __('Evidence docket open, submissions accepted')],
+            CourtCase::STATUS_DELIBERATION => [__('Deliberation'), 'neutral', __('In deliberation: no filings accepted; await judgement')],
+            CourtCase::STATUS_DECIDED => [__('Decided'), 'success', __('Judgement entered. Opinions and sentencing follow (court action)')],
+            CourtCase::STATUS_SENTENCED => [__('Sentenced'), 'success', __('Sentenced: the order is on the public record')],
+            CourtCase::STATUS_CLOSED => [__('Closed'), 'neutral', __('Closed: no further filings')],
+            CourtCase::STATUS_DISMISSED => [__('Dismissed'), 'neutral', __('Dismissed: no further filings')],
+            CourtCase::STATUS_APPEALED => [__('Appealed'), 'warning', __('Appealed: re-enters the lifecycle at a wider panel')],
         ];
     }
 
@@ -94,7 +94,7 @@ class AdvocateController extends Controller
 
         return back()->with(
             'status',
-            __('Registered as an advocate — your bar record is on file (Art. IV §4).')
+            __('Registered as an advocate. Your bar record is on file (Art. IV §4).')
         );
     }
 
@@ -220,7 +220,7 @@ class AdvocateController extends Controller
         }
 
         if ($panel->is_en_banc) {
-            return __('Full court — all :size judges', ['size' => $panel->size]);
+            return __('Full court: all :size judges', ['size' => $panel->size]);
         }
 
         return $case->jury_entitled

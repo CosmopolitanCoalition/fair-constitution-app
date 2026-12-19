@@ -23,7 +23,7 @@ use Illuminate\Validation\ValidationException;
 class NodeAssistant implements NodeModelKey
 {
     /** The vault name and provider of the node's model key. */
-    private const SECRET_NAME = 'Node assistant model';
+    private const SECRET_NAME = 'Box assistant model';
 
     private const SECRET_PROVIDER = 'node_model';
 
@@ -145,7 +145,7 @@ class NodeAssistant implements NodeModelKey
             $secretId = null;
         } elseif ($key !== '') {
             if (! Schema::hasTable('user_secrets')) {
-                throw ValidationException::withMessages(['key' => 'This node has no credential vault yet, so the key cannot be stored.']);
+                throw ValidationException::withMessages(['key' => 'This box has no credential vault yet, so the key cannot be stored.']);
             }
             $newId = PersonalSecrets::keep($operatorId, self::SECRET_NAME, self::SECRET_PROVIDER, $key);
             if ($secretId && $secretId !== $newId) {

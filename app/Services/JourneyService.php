@@ -94,7 +94,7 @@ class JourneyService
 
             if ($progress->completed_at !== null) {
                 throw ValidationException::withMessages([
-                    'step' => 'This journey is complete — its steps are frozen on your record.',
+                    'step' => 'This journey is complete: its steps are frozen on your record.',
                 ]);
             }
 
@@ -140,7 +140,7 @@ class JourneyService
 
         if (($journey['status'] ?? null) !== 'live') {
             throw ValidationException::withMessages([
-                'journey' => "Journey [{$journeyId}] is not live yet — planned journeys cannot be marked.",
+                'journey' => "Journey [{$journeyId}] is not live yet. Planned journeys cannot be marked.",
             ]);
         }
 

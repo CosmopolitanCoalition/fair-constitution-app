@@ -6,6 +6,7 @@ const localeFmt = useLocaleFormat();
 // their values never reach this page. Edit/apply controls are a later increment
 // (Tier-A instant edits, then the Tier-B host-apply supervisor + credential pass).
 import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
@@ -115,7 +116,7 @@ const tierTone = (tier) => ({ instant: 'success', restart: 'warning', locked: 'n
 const stateTone = (state) => ({ established: 'success', requested: 'warning', qualifiable: 'info', lapsed: 'danger', needs_config: 'neutral' }[state] || 'neutral');
 const certTone = (cert) => (cert.expired ? 'danger' : cert.expiring ? 'warning' : 'neutral');
 const applyTone = computed(() => ({ applied: 'info', failed: 'emergency' }[applyState.value?.lifecycle] || 'info'));
-const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
+const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : noneWord());
 </script>
 
 <template>
@@ -219,7 +220,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
 
                         <!-- A value that is only read here -->
                         <span v-else class="ndp-value" :class="{ 'ndp-value--unset': !it.configured }">
-                            {{ it.configured ? it.value : '—' }}
+                            {{ it.configured ? it.value : noneWord() }}
                         </span>
 
                         <span v-if="it.note" class="ndp-row-note">{{ it.note }}</span>
@@ -252,7 +253,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                     <ul v-else>
                         <li v-for="c in s.credentials" :key="c.domain">
                             <span class="ndp-value">{{ c.domain }}</span>
-                            <span class="muted">{{ t('c_operator_pages.operations.zone', { id: c.zone_id || '—' }) }}</span>
+                            <span class="muted">{{ t('c_operator_pages.operations.zone', { id: c.zone_id || noneWord() }) }}</span>
                             <StatusBadge tone="neutral">{{ c.source }}</StatusBadge>
                             <StatusBadge tone="success">{{ t('c_operator_pages.operations.token_stored', 'token stored ✓') }}</StatusBadge>
                         </li>

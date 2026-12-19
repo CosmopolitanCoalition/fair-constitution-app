@@ -11,6 +11,7 @@
  * Public read (build-team info only), reachable from "For the build team".
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -102,8 +103,8 @@ const tone = (s) =>
                         <tr v-for="r in navMatrix" :key="r.section + ':' + r.id">
                             <td class="mono">{{ r.id }}</td>
                             <td class="mono">{{ r.section }}</td>
-                            <td class="mono">{{ r.href ?? '—' }}</td>
-                            <td class="mono">{{ r.roles ? r.roles.join('/') : '—' }}</td>
+                            <td class="mono">{{ r.href ?? noneWord() }}</td>
+                            <td class="mono">{{ r.roles ? r.roles.join('/') : noneWord() }}</td>
                             <td><StatusBadge :tone="tone(r.status)">{{ r.status }}</StatusBadge></td>
                         </tr>
                     </tbody>
@@ -119,8 +120,8 @@ const tone = (s) =>
                     <tbody>
                         <tr v-for="s in surfaceMatrix" :key="s.id">
                             <td class="mono">{{ s.id }}</td>
-                            <td class="mono">{{ s.module ?? '—' }}</td>
-                            <td class="mono">{{ s.nav ?? '—' }}</td>
+                            <td class="mono">{{ s.module ?? noneWord() }}</td>
+                            <td class="mono">{{ s.nav ?? noneWord() }}</td>
                             <td><StatusBadge :tone="tone(s.navStatus)">{{ s.navStatus }}</StatusBadge></td>
                         </tr>
                     </tbody>

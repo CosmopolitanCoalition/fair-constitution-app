@@ -40,7 +40,7 @@ class OrgRestructureService
     {
         if ($org->structure === null) {
             throw new RuntimeException(
-                'This organization has no declared structure to restructure from — structure is declared at registration.'
+                'This organization has no declared structure to restructure from. Structure is declared at registration.'
             );
         }
 
@@ -63,7 +63,7 @@ class OrgRestructureService
             ->exists();
 
         if ($open) {
-            throw new RuntimeException('A restructuring proposal is already open — one at a time; consent to it or let it be abandoned.');
+            throw new RuntimeException('A restructuring proposal is already open. One at a time; consent to it or let it be abandoned.');
         }
 
         return DB::transaction(function () use ($org, $toStructure, $actor) {
@@ -123,7 +123,7 @@ class OrgRestructureService
                 ->exists();
 
             if ($already) {
-                throw new RuntimeException('Your consent is already on the record — once is enough.');
+                throw new RuntimeException('Your consent is already on the record: once is enough.');
             }
 
             $result = $this->recordConsent($restructureId, $org, $actor);
@@ -276,7 +276,7 @@ class OrgRestructureService
 
         if ($holders === []) {
             throw new RuntimeException(
-                'This organization has no ownership stakes on record — there is nobody whose consent a restructuring could collect.'
+                'This organization has no ownership stakes on record. There is nobody whose consent a restructuring could collect.'
             );
         }
 

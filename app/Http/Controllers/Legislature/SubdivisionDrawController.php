@@ -349,7 +349,7 @@ class SubdivisionDrawController extends Controller
                 && \App\Domain\Forms\Support\BoardProvenance::inSetupContext($legJurisdiction);
             if (! $activeFoundingMap) {
                 return response()->json([
-                    'error' => __('District map is not a draft (status: :status) — a standing government drafts new plans and votes them active.', ['status' => $map->status]),
+                    'error' => __('District map is not a draft (status: :status). A standing government drafts new plans and votes them active.', ['status' => $map->status]),
                 ], 422);
             }
         }
@@ -363,8 +363,8 @@ class SubdivisionDrawController extends Controller
         if ($liveDrawn > 0 && ! $replace) {
             return response()->json([
                 'error' => $liveDrawn === 1
-                    ? __('This scope already holds :count drawn district — accept with replace, or clear them first.', ['count' => $liveDrawn])
-                    : __('This scope already holds :count drawn districts — accept with replace, or clear them first.', ['count' => $liveDrawn]),
+                    ? __('This scope already holds :count drawn district. Accept with replace, or clear them first.', ['count' => $liveDrawn])
+                    : __('This scope already holds :count drawn districts. Accept with replace, or clear them first.', ['count' => $liveDrawn]),
             ], 422);
         }
 
@@ -480,12 +480,12 @@ class SubdivisionDrawController extends Controller
         $slivers = $row === null ? 0 : (int) $row->slivers_dropped;
         if ($parts === 0 || $row->gj === null) {
             return response()->json([
-                'error' => __('Nothing remains to draw — the whole area is already districted.'),
+                'error' => __('Nothing remains to draw. The whole area is already districted.'),
             ], 422);
         }
         if ($parts !== 1) {
             return response()->json([
-                'error' => __('The remainder is split into :parts pieces — draw those separately.', ['parts' => $parts]),
+                'error' => __('The remainder is split into :parts pieces. Draw those separately.', ['parts' => $parts]),
                 'slivers_dropped' => $slivers,
             ], 422);
         }

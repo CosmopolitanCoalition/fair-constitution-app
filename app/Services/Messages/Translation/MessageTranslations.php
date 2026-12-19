@@ -33,7 +33,7 @@ use Illuminate\Support\Str;
  */
 class MessageTranslations
 {
-    public const E2EE = 'This conversation is end-to-end encrypted. This node cannot read it, so it never translates it. Your browser translates it only when it has a translation engine of its own.';
+    public const E2EE = 'This conversation is end-to-end encrypted. This box cannot read it, so it never translates it. Your browser translates it only when it has a translation engine of its own.';
 
     public const FAILED = 'The translation did not work. Try again later.';
 
@@ -143,7 +143,7 @@ class MessageTranslations
             return ['problem' => 'Choose a language.', 'status' => 422];
         }
         if (! $this->ready()) {
-            return ['problem' => 'This node is not ready for this yet.', 'status' => 503];
+            return ['problem' => 'This box is not ready for this yet.', 'status' => 503];
         }
         $uid = (string) $me->id;
         $mine = fn () => DB::table('message_translate_choices')->where('user_id', $uid)->where('source_kind', $kind)->where('source_id', $source);

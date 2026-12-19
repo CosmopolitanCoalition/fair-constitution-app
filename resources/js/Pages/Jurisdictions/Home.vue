@@ -14,6 +14,7 @@ const localeFmt = useLocaleFormat();
  * behind this page is bounded (children preview LIMIT 12).
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -136,10 +137,10 @@ const electionStage = computed(() => {
         <!-- at a glance -->
         <FrameCard :title="t('c_gap_elections_jurisdictions.home.at_a_glance', 'At a glance')">
             <dl class="civ-stats">
-                <div><dt>{{ t('c_gap_elections_jurisdictions.home.stat_people', 'people') }}</dt><dd>{{ people ?? '—' }}</dd></div>
+                <div><dt>{{ t('c_gap_elections_jurisdictions.home.stat_people', 'people') }}</dt><dd>{{ people ?? noneWord() }}</dd></div>
                 <div><dt>{{ t('c_gap_elections_jurisdictions.home.stat_places_inside', 'places inside') }}</dt><dd>{{ hasChildren ? fmt(childCount) : '0' }}</dd></div>
-                <div><dt>{{ seats !== null ? t('c_gap_elections_jurisdictions.home.stat_seats', 'seats in its legislature') : t('c_gap_elections_jurisdictions.home.stat_no_legislature', 'no legislature yet') }}</dt><dd>{{ seats !== null ? fmt(seats) : '—' }}</dd></div>
-                <div><dt>{{ reachPct ? t('c_gap_elections_jurisdictions.home.stat_confirmed', 'of people confirmed here') : t('c_gap_elections_jurisdictions.home.stat_reach_unmeasured', 'reach not measured yet') }}</dt><dd>{{ reachPct ?? '—' }}</dd></div>
+                <div><dt>{{ seats !== null ? t('c_gap_elections_jurisdictions.home.stat_seats', 'seats in its legislature') : t('c_gap_elections_jurisdictions.home.stat_no_legislature', 'no legislature yet') }}</dt><dd>{{ seats !== null ? fmt(seats) : noneWord() }}</dd></div>
+                <div><dt>{{ reachPct ? t('c_gap_elections_jurisdictions.home.stat_confirmed', 'of people confirmed here') : t('c_gap_elections_jurisdictions.home.stat_reach_unmeasured', 'reach not measured yet') }}</dt><dd>{{ reachPct ?? noneWord() }}</dd></div>
             </dl>
             <p v-if="activation" class="frame-card-foot"><CivicChip :tone="activation.tone" :icon="activation.icon">{{ activation.label }}</CivicChip></p>
         </FrameCard>

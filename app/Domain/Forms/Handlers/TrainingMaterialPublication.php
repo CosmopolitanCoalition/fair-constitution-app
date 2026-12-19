@@ -73,7 +73,7 @@ class TrainingMaterialPublication implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'Publication is the authoring body\'s agent\'s act — system filing is not defined.',
+                'Publication is the authoring body\'s agent\'s act. System filing is not defined.',
                 'CGA Forms Catalog (F-EDU-002)'
             );
         }
@@ -130,7 +130,7 @@ class TrainingMaterialPublication implements FormHandler
         // real screen's Learn content, never an invented id.
         if (! is_array(config("cga.surfaces.{$surfaceId}"))) {
             throw new ConstitutionalViolation(
-                'A module points at a registered surface — add it to config/cga/surfaces.php first.',
+                'A module points at a registered surface. Add it to config/cga/surfaces.php first.',
                 'CGA Forms Catalog (F-EDU-002)'
             );
         }
@@ -141,7 +141,7 @@ class TrainingMaterialPublication implements FormHandler
 
         if (! $trackExists) {
             throw new ConstitutionalViolation(
-                'This track does not exist — a module joins a published track.',
+                'This track does not exist. A module joins a published track.',
                 'CGA Forms Catalog (F-EDU-002)'
             );
         }
@@ -157,7 +157,7 @@ class TrainingMaterialPublication implements FormHandler
 
             if (! $moduleExists) {
                 throw new ConstitutionalViolation(
-                    'This module was never published — a revise names an existing module.',
+                    'This module was never published. A revise names an existing module.',
                     'CGA Forms Catalog (F-EDU-002)'
                 );
             }
@@ -206,7 +206,7 @@ class TrainingMaterialPublication implements FormHandler
         foreach ($payload as $key => $value) {
             if (in_array(strtolower((string) $key), self::FORBIDDEN_KEYS, true)) {
                 throw new ConstitutionalViolation(
-                    'A publication never carries the question bank\'s answers — the catalog is server-side only.',
+                    'A publication never carries the question bank\'s answers. The catalog is server-side only.',
                     'K2_ENGINE_PLAN §2 (the answer-key rail)'
                 );
             }

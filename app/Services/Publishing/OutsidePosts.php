@@ -242,7 +242,7 @@ class OutsidePosts
     {
         $out = [];
         if ($this->rules->for($d->platform) === null) {
-            return ['Choose a platform this node knows.'];
+            return ['Choose a platform this box knows.'];
         }
         $account = $this->accounts->find($d->ownerType, $d->ownerId, $d->accountKind, $d->accountRef);
         if ($account === null) {
@@ -297,7 +297,7 @@ class OutsidePosts
     public function create(User $user, array $input): array
     {
         if (! $this->ready()) {
-            return ['ok' => false, 'status' => 422, 'message' => 'This node needs a database update before that can be saved.'];
+            return ['ok' => false, 'status' => 422, 'message' => 'This box needs a database update before that can be saved.'];
         }
         $who = $this->ownerOf($user, isset($input['owner']) ? (string) $input['owner'] : null);
         if ($who === null) {
@@ -501,7 +501,7 @@ class OutsidePosts
         $account = $this->accounts->find($ownerType, $ownerId, $kind, $ref);
         $platform = $account['platform'] ?? (array_key_exists('platform', $input) ? (string) $input['platform'] : ($old?->platform ?? ''));
         if (! preg_match('/^[a-z][a-z0-9_]{0,23}$/', $platform) || $this->rules->for($platform) === null) {
-            return ['error' => 'Choose a platform this node knows.'];
+            return ['error' => 'Choose a platform this box knows.'];
         }
         $body = array_key_exists('body', $input) ? (string) ($input['body'] ?? '') : ($old?->text ?? '');
         if (mb_strlen($body) > 100000) {

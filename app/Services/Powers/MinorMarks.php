@@ -49,7 +49,7 @@ class MinorMarks
     public function setBirthDate(string $byId, string $householdId, string $userId, ?string $birthDate): ?string
     {
         if (! $this->ready()) {
-            return 'Birth dates are not set up on this node yet.';
+            return 'Birth dates are not set up on this box yet.';
         }
         $households = app(Households::class);
         $by = $households->membership($byId, $householdId);

@@ -128,7 +128,7 @@ final class CommitteeRecordDirectories
             $bill = $bills->get($report->bill_id);
 
             return ['id' => (string) $report->id, 'bill_id' => $bill?->id,
-                'title' => $record?->title ?? __('Committee report — publication unavailable'),
+                'title' => $record?->title ?? __('Committee report: publication unavailable'),
                 'body' => $full ? $record?->body : null,
                 'excerpt' => $record?->body === null ? null : Str::limit($record->body, 350),
                 'filed_at' => $report->created_at?->toIso8601String(),

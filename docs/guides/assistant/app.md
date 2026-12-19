@@ -21,7 +21,7 @@ The assistant opens from every page of the app. You can type to it. You can also
 
 ## Check that it works
 
-1. Ask: what is on today. The answer shows in the drawer. A spoken turn from the room microphone also shows on the Jarvis page.
+1. Ask: what is on today. The answer shows in the drawer. A spoken turn from the room microphone also shows on the Assistant page.
 2. When the Speak button does not show, this browser cannot turn speech into text. Typing still works.
 
 ## What it may do
@@ -38,7 +38,7 @@ The assistant opens from every page of the app. You can type to it. You can also
 
 ## Pages it uses
 
-- Jarvis: `/workspace/jarvis`
+- Assistant: `/workspace/jarvis`
 - Assistant tools: `/settings/tools`
 - Assistant keys: `/assistant-keys`
 - Apps and devices: `/settings/interfaces`

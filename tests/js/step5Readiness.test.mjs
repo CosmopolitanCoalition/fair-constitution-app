@@ -6,6 +6,7 @@ import * as Vue from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { parse, compileScript } from '@vue/compiler-sfc';
 import * as workerActivity from '../../resources/js/lib/simWorkerActivity.js';
+import { emptyValueStub } from './lib/enI18nStub.mjs';
 
 // G1 — the Step 5 page surfaces the world-readiness rollup and gates the Lock
 // control on the guard. This also serves as the SFC syntax gate (no Vite dev
@@ -38,6 +39,7 @@ async function render(progress) {
         // The page is wired through vue-i18n (catalogue lane, 2026-09-15): the
         // stub resolves each key from the en catalogue, then the inline
         // default, and fills {named} parameters, as vue-i18n does.
+        if (name.replace(/\.js$/, '').endsWith('/lib/emptyValue')) return syn(emptyValueStub());
         if (name === 'vue-i18n') return syn({ useI18n: () => ({ t: translate }) });
         if (name.endsWith('/useLocaleFormat')) return syn({ useLocaleFormat: () => ({ number: v => String(v ?? 0) }) });
         // Head joined the page with the accessibility pass (every step page

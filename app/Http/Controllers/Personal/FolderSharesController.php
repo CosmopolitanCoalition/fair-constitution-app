@@ -65,7 +65,7 @@ class FolderSharesController extends Controller
         $d = $r->validate(['child_write' => 'required|boolean', 'guest_access' => 'required|string|in:read,none']);
         $me = $this->households->membership((string) $r->user()->id, $id);
         abort_unless($me !== null && $me->role === 'head', 403, 'Only the head of the household changes this.');
-        abort_unless($this->passwords->ready(), 503, 'This node needs a database update first.');
+        abort_unless($this->passwords->ready(), 503, 'This box needs a database update first.');
         $this->data->save($id, (string) $r->user()->id, (bool) $d['child_write'], $d['guest_access']);
 
         return response()->json(['state' => $this->view($r)]);

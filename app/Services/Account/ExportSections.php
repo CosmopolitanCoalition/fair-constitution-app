@@ -48,7 +48,7 @@ class ExportSections
         'tasks/tasks.json' => 'Your task lists and your tasks.',
         'messages/conversations.json' => 'The conversations you are in, with who is in each one.',
         'messages/<conversation>.json' => 'The messages of one conversation, oldest first.',
-        'messages/mail.json' => 'The mail the node keeps for you, and your drafts.',
+        'messages/mail.json' => 'The mail the box keeps for you, and your drafts.',
         'routines/routines.json' => 'Your routines and their recent runs.',
         'labels/labels.json' => 'Your labels, tags and projects, and what each one is on.',
         'assistant/assistant.json' => 'What you said to the assistant, its answers, and what it remembers about you.',

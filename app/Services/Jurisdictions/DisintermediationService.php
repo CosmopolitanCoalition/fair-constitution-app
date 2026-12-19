@@ -149,7 +149,7 @@ class DisintermediationService
         if (! $unanimous || ! $process->encompassing_consent) {
             $process->forceFill(['status' => DisintermediationProcess::STATUS_FAILED])->save();
             throw new ConstitutionalViolation(
-                __('Disintermediation requires UNANIMITY of all constituent jurisdictions AND the encompassing jurisdiction\'s consent (Art. V §8) — :reason', ['reason' => $unanimous ? __('the encompassing jurisdiction did not consent.') : __('the constituents were not unanimous.')]),
+                __('Disintermediation requires UNANIMITY of all constituent jurisdictions AND the encompassing jurisdiction\'s consent (Art. V §8): :reason', ['reason' => $unanimous ? __('the encompassing jurisdiction did not consent.') : __('the constituents were not unanimous.')]),
                 'Art. V §8'
             );
         }

@@ -155,7 +155,7 @@ class SessionController extends Controller
             'open_now'        => (bool) $request->boolean('open_now', true),
         ]);
 
-        return back()->with('status', __('Session called and opened — attendance and the quorum call are live.'));
+        return back()->with('status', __('Session called and opened. Attendance and the quorum call are live.'));
     }
 
     /**
@@ -172,7 +172,7 @@ class SessionController extends Controller
         abort_unless(
             $legislature->speaker_id === null,
             422,
-            __('The chamber has a Speaker — replacement runs through a replace_speaker motion (Art. II §3).')
+            __('The chamber has a Speaker. Replacement runs through a replace_speaker motion (Art. II §3).')
         );
 
         $this->engine->file('F-LEG-008', null, [
@@ -181,7 +181,7 @@ class SessionController extends Controller
             'jurisdiction_id' => (string) $legislature->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Speaker balloting opened — every serving member files their ranking (supermajority ranked-choice vote).'));
+        return back()->with('status', __('Speaker balloting opened. Every serving member files their ranking (supermajority ranked-choice vote).'));
     }
 
     /** F-LEG-002 — own attendance. */
@@ -192,7 +192,7 @@ class SessionController extends Controller
             'jurisdiction_id' => (string) $session->legislature?->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Attendance registered — feeds the quorum call, never a vote denominator.'));
+        return back()->with('status', __('Attendance registered, feeds the quorum call, never a vote denominator.'));
     }
 
     /** F-SPK-003 — quorum count publication. */
@@ -206,7 +206,7 @@ class SessionController extends Controller
         $met = (bool) ($result->recorded['met'] ?? false);
 
         return back()->with('status', $met
-            ? __('Quorum met — published to the public record.')
+            ? __('Quorum met, published to the public record.')
             : __('Quorum NOT met: compel attendance, then re-count or adjourn & reschedule.'));
     }
 
@@ -220,7 +220,7 @@ class SessionController extends Controller
             'mark_addressed_ref_id' => $request->input('mark_addressed_ref_id'),
         ]);
 
-        return back()->with('status', __('Agenda updated — the locked head is engine-composed and immutable.'));
+        return back()->with('status', __('Agenda updated. The locked head is engine-composed and immutable.'));
     }
 
     /** F-LEG-007 — motion (opens its procedural_motion vote in the same filing). */
@@ -236,7 +236,7 @@ class SessionController extends Controller
             'amendment_text'  => $request->input('amendment_text'),
         ]);
 
-        return back()->with('status', __('Motion submitted — its majority vote is open; every cast publishes.'));
+        return back()->with('status', __('Motion submitted. Its majority vote is open; every cast publishes.'));
     }
 
     /** F-LEG-006 — statement into the immutable public record. */
@@ -262,7 +262,7 @@ class SessionController extends Controller
             'jurisdiction_id' => (string) $session->legislature?->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Compulsion order issued — recorded publicly; re-publish the quorum count when members arrive.'));
+        return back()->with('status', __('Compulsion order issued, recorded publicly; re-publish the quorum count when members arrive.'));
     }
 
     /** F-SPK-009 — minutes + adjournment; CLK-02 re-arms from the meeting. */
@@ -281,8 +281,8 @@ class SessionController extends Controller
         $dueBy = $session->legislature?->fresh()?->next_meeting_due_by?->toDateString();
 
         return back()->with('status', $dueBy !== null
-            ? __('Session adjourned — minutes sealed to the public record. The next meeting is due by :due.', ['due' => $dueBy])
-            : __('Session adjourned — minutes sealed to the public record.'));
+            ? __('Session adjourned. Minutes sealed to the public record. The next meeting is due by :due.', ['due' => $dueBy])
+            : __('Session adjourned. Minutes sealed to the public record.'));
     }
 
     /**
@@ -307,7 +307,7 @@ class SessionController extends Controller
                 'explanation'     => $explanation,
             ]);
 
-            return back()->with('status', __('Ranking filed — the ballot closes when every serving member has cast.'));
+            return back()->with('status', __('Ranking filed. The ballot closes when every serving member has cast.'));
         }
 
         if (in_array($vote->vote_type, ['committee_chair', 'committee_seat_fill'], true)) {
@@ -332,8 +332,8 @@ class SessionController extends Controller
         ]);
 
         return back()->with('status', $explanation
-            ? __('Vote cast — published with your name and explanation (Art. II §2).')
-            : __('Vote cast — published with your name (Art. II §2).'));
+            ? __('Vote cast, published with your name and explanation (Art. II §2).')
+            : __('Vote cast, published with your name (Art. II §2).'));
     }
 
     /** F-SPK-004 — the only Speaker vote. */
@@ -346,7 +346,7 @@ class SessionController extends Controller
             'explanation'     => $request->input('explanation'),
         ]);
 
-        return back()->with('status', __('Tie broken — recomputed against the unchanged peg threshold.'));
+        return back()->with('status', __('Tie broken, recomputed against the unchanged peg threshold.'));
     }
 
     // =========================================================================

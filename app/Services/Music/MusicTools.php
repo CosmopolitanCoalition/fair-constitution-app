@@ -66,7 +66,7 @@ class MusicTools
     public function run(string $userId, string $toolId, array $args = []): array
     {
         if (! $this->library->ready()) {
-            return ['text' => 'The music library is not set up on this node yet.', 'data' => []];
+            return ['text' => 'The music library is not set up on this box yet.', 'data' => []];
         }
 
         return match ($toolId) {

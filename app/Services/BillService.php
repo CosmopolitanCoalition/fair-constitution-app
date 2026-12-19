@@ -155,7 +155,7 @@ class BillService
 
         $this->records->publish(
             kind: 'bill',
-            title: "Bill introduced — {$bill->title}",
+            title: "Bill introduced: {$bill->title}",
             body: $lawText,
             attrs: [
                 'actor_user_id' => (string) $sponsor->user_id,

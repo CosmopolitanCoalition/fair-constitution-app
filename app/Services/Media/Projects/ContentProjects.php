@@ -196,7 +196,7 @@ class ContentProjects
     public function create(User $user, string $name, ?string $organizationId = null): array
     {
         if (! $this->ready()) {
-            return ['error' => 'This node needs a database update before that can be saved.'];
+            return ['error' => 'This box needs a database update before that can be saved.'];
         }
         $name = trim($name);
         if ($name === '') {
@@ -485,6 +485,6 @@ class ContentProjects
     {
         return $ownerKind === MediaOwnerFolder::PERSON
             ? 'Connect your media folder first. The files of a project are kept there.'
-            : 'The files folder of the organization cannot be used on this node.';
+            : 'The files folder of the organization cannot be used on this box.';
     }
 }

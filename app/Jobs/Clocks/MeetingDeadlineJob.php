@@ -97,10 +97,10 @@ class MeetingDeadlineJob implements ShouldQueue
 
             $records->publish(
                 kind: 'violation',
-                title: 'Meeting deadline breached — the chamber has not met within ' . $days . ' days',
+                title: 'Meeting deadline breached: the chamber has not met within ' . $days . ' days',
                 body: "Art. II §2 requires the legislature to meet at least every {$days} days; "
                     . "no quorum-verified session has occurred since {$since}. This violation is "
-                    . 'recorded publicly and the deadline re-arms — the record chains one violation '
+                    . 'recorded publicly and the deadline re-arms. The record chains one violation '
                     . 'per period until the chamber meets (WF-SYS-02).',
                 attrs: [
                     'jurisdiction_id' => (string) $legislature->jurisdiction_id,

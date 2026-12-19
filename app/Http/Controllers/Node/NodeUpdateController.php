@@ -101,12 +101,12 @@ class NodeUpdateController extends Controller
     /** The node owner on their own signed-in session, the same check as the admin command mode. */
     private function ownerOnly(Request $r): void
     {
-        abort_unless($this->updates->mayUse($r), 403, 'Only the node owner updates the node, from their own signed-in device.');
+        abort_unless($this->updates->mayUse($r), 403, 'Only the box owner updates the box, from their own signed-in device.');
     }
 
     private function installed(): void
     {
-        abort_unless($this->updates->ready(), 422, 'This node cannot keep the update record yet. Run the database update first.');
+        abort_unless($this->updates->ready(), 422, 'This box cannot keep the update record yet. Run the database update first.');
     }
 
     /** @return array<string, mixed> */

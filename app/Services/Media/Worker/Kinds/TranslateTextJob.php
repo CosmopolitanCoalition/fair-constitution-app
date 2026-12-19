@@ -130,7 +130,7 @@ class TranslateTextJob implements MediaJobKind
         $limit = max(1, $this->sizing->jobMb(1)) * 1024 * 1024 / 8;
         $bytes = (int) @filesize($source);
         if ($bytes > $limit) {
-            throw new MediaStepFailed('The file is too large to translate on this node.');
+            throw new MediaStepFailed('The file is too large to translate on this box.');
         }
         $content = (string) @file_get_contents($source);
         if (! mb_check_encoding($content, 'UTF-8')) {

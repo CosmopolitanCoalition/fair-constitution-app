@@ -85,7 +85,7 @@ class BundleCheckController extends Controller
     {
         DisplaySession::refuseGuestWrite($request);
         $data = $request->validate(['action' => ['required', 'string', 'in:stop,proceed,confirm']]);
-        abort_unless($this->checks->ready(), 422, 'This node needs a database update before that can be saved.');
+        abort_unless($this->checks->ready(), 422, 'This box needs a database update before that can be saved.');
         $check = $this->checks->find($id);
         abort_if($check === null, 404);
         $userId = (string) $request->user()->id;
@@ -101,7 +101,7 @@ class BundleCheckController extends Controller
             // A start passes the same gate as the start button: the check confirmed here must be of the
             // declaration the catalogue holds now. A confirmation of an older declaration files nothing.
             $filed = match (true) {
-                ! $programs->ready() => 'This node needs a database update before that can be saved.',
+                ! $programs->ready() => 'This box needs a database update before that can be saved.',
                 $action === 'start' && ! $this->checks->cleared((string) $check->subject) => 'The decision is saved. The program has changed since this check. Run the check again before it starts.',
                 default => $programs->request((string) $check->subject, $action, $userId, 'check'),
             };
@@ -109,7 +109,7 @@ class BundleCheckController extends Controller
                 ? 'The decision is saved. A request to start it waits for the host step.'
                 : 'The decision is saved. A request to stop it waits for the host step. Its data stays.');
         } elseif ($data['action'] !== 'stop' && $check->subject_kind === 'package') {
-            $message = 'The decision is saved. This node installs no package from outside its catalogue by itself. The node operator installs it on the box.';
+            $message = 'The decision is saved. This box installs no package from outside its catalogue by itself. The box operator installs it on the box.';
         }
 
         return response()->json(['decision' => \App\Services\Node\BundleCheck\BundleChecks::DECISIONS[$data['action']], 'message' => $message, 'recent' => $this->checks->recent($userId, $operator)]);
@@ -120,7 +120,7 @@ class BundleCheckController extends Controller
     {
         DisplaySession::refuseGuestWrite($request);
         $data = $request->validate(['name' => ['required', 'string', 'max:120']]);
-        abort_unless($this->checks->ready(), 422, 'This node needs a database update before that can be saved.');
+        abort_unless($this->checks->ready(), 422, 'This box needs a database update before that can be saved.');
         $check = $this->checks->find($id);
         abort_if($check === null, 404);
         $operator = DisplaySession::operator($request) && ! DisplaySession::isKiosk($request);

@@ -77,7 +77,7 @@ class AssistantModesController extends Controller
     /** The operator sets how long a display stays in a mode with no use. Zero means it stays. */
     public function setIdle(Request $r)
     {
-        abort_unless(DisplaySession::operator($r), 403, 'Only the operator of this node sets the idle time, from a full sign-in.');
+        abort_unless(DisplaySession::operator($r), 403, 'Only the operator of this box sets the idle time, from a full sign-in.');
         $d = $r->validate(['minutes' => 'required|integer|min:0|max:'.(int) config('display.idle_max_minutes', 720)]);
         $this->modes->setIdleMinutes((int) $d['minutes'], $this->me($r));
 

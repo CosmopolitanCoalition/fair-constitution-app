@@ -94,7 +94,7 @@ class BallotTools
     public function run(string $userId, string $toolId, array $args): array
     {
         if (! BallotSeal::ready()) {
-            return self::say('This node needs a database update before the assistant can carry a ballot.');
+            return self::say('This box needs a database update before the assistant can carry a ballot.');
         }
         BallotSeal::sweep($userId);
         if (array_key_exists('card', $args)) {
@@ -228,7 +228,7 @@ class BallotTools
             } catch (\Throwable $e) {
                 // Only the kind of failure is logged. The message of a failure can hold values of the request.
                 Log::warning('A ballot card could not be cast.', ['error' => $e::class]);
-                $text = 'Nothing was cast. Something went wrong on this node. Use the ballot page.';
+                $text = 'Nothing was cast. Something went wrong on this box. Use the ballot page.';
             }
         }
         DB::table('assistant_approvals')->where('id', $cardId)->where('user_id', $userId)->update(['result' => mb_substr($text, 0, 4000), 'updated_at' => now()]);
@@ -494,7 +494,7 @@ class BallotTools
     {
         $race = ElectionRace::query()->find($raceId);
         if ($race === null) {
-            return [false, 'Nothing was cast. That race is not on this node any more.', null];
+            return [false, 'Nothing was cast. That race is not on this box any more.', null];
         }
         $this->receipts->take();
         $this->engine->file('F-IND-007', $user, [

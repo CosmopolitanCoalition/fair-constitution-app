@@ -444,7 +444,7 @@ class SetupController extends Controller
                 // otherwise (re-)dispatch the resumable, idempotent job and let the page poll progress.
                 $membership = $mirror->activeMirrorMembership();
                 if ($membership === null) {
-                    throw new \RuntimeException('No active mirror membership to resume — re-join from the host.');
+                    throw new \RuntimeException('No active mirror membership to resume. Re-join from the host.');
                 }
                 if ($membership->state !== \App\Models\ClusterMembership::STATE_LIVE) {
                     \App\Jobs\Federation\ClusterJoinJob::dispatch((string) $membership->id);
@@ -474,7 +474,7 @@ class SetupController extends Controller
             // failure. Say so distinctly so the operator re-submits (which now resumes) rather than reading
             // a dead end.
             $msg = $mirror->isMirror()
-                ? __('Connected, but the sync did not finish — re-submit to resume: :error', ['error' => $e->getMessage()])
+                ? __('Connected, but the sync did not finish. Re-submit to resume: :error', ['error' => $e->getMessage()])
                 : __('Join failed: :error', ['error' => $e->getMessage()]);
 
             return response()->json(['error' => $msg], 422);
@@ -1307,7 +1307,7 @@ class SetupController extends Controller
         // single-thread seeder with no run row — no completion, no phase 2.
         if (in_array($data['source'], ['archive', 'folder'], true)) {
             return response()->json([
-                'error' => __('Archive and folder ingestion run on the pull engine — use the pull-start endpoint.'),
+                'error' => __('Archive and folder ingestion run on the pull engine. Use the pull-start endpoint.'),
             ], 422);
         }
 
@@ -1885,7 +1885,7 @@ class SetupController extends Controller
             }
             $m['live'] = [
                 'label'   => $labels === []
-                    ? (count($cats) === 0 ? 'scan starting — 6 detectors'
+                    ? (count($cats) === 0 ? 'scan starting: 6 detectors'
                                           : count($cats) . ' detectors done')
                     : implode(' · ', array_slice($labels, 0, 3))
                       . ' — ' . number_format($flagsSoFar) . ' flags',
@@ -3881,7 +3881,7 @@ class SetupController extends Controller
         if ($exit !== 0) {
             return response()->json([
                 'ok'    => false,
-                'error' => trim(\Illuminate\Support\Facades\Artisan::output()) ?: __('Rewind refused — halt the run first and wait for workers to park.'),
+                'error' => trim(\Illuminate\Support\Facades\Artisan::output()) ?: __('Rewind refused: halt the run first and wait for workers to park.'),
             ], 409);
         }
 
@@ -4036,7 +4036,7 @@ class SetupController extends Controller
             || $provRun->status !== \App\Models\ProvisionRun::STATUS_DONE) {
             return response()->json([
                 'ok'    => false,
-                'error' => __('Lock Step 4 first — the simulation needs the scaled institutions in place before it can populate them.'),
+                'error' => __('Lock Step 4 first. The simulation needs the scaled institutions in place before it can populate them.'),
             ], 409);
         }
 
@@ -4137,7 +4137,7 @@ class SetupController extends Controller
         if ($report['pending']) {
             return response()->json([
                 'ok'        => false,
-                'error'     => __('Verification pending — the run finished but the acceptance scan (the verifying phase) never ran. Run the verify phase before locking. This cannot be forced past: nothing has been verified.'),
+                'error'     => __('Verification pending: the run finished but the acceptance scan (the verifying phase) never ran. Run the verify phase before locking. This cannot be forced past: nothing has been verified.'),
                 'readiness' => $report,
             ], 422);
         }
@@ -4200,7 +4200,7 @@ class SetupController extends Controller
         if (SetupLadder::applies(5, $settings) && empty($existingNotes['step5_verification'])) {
             return response()->json([
                 'ok'    => false,
-                'error' => __('Complete Step 5 verification first — the world-readiness scan must pass (or finish with documented exclusions) before setup can close.'),
+                'error' => __('Complete Step 5 verification first: the world-readiness scan must pass (or finish with documented exclusions) before setup can close.'),
             ], 422);
         }
 
@@ -4769,7 +4769,7 @@ class SetupController extends Controller
                 // keys its guidance rendering on (the message text is copy,
                 // not contract).
                 'map_acceptance_required' => true,
-                'error' => __('Accept the map data first — review and repair the data flags in the Jurisdiction Viewer, then Accept Map Data & Continue.'),
+                'error' => __('Accept the map data first: review and repair the data flags in the Jurisdiction Viewer, then Accept Map Data & Continue.'),
             ], 422);
         }
 
@@ -5010,7 +5010,7 @@ class SetupController extends Controller
             // Desktop's stop then start) reuses the old mount and the folder never
             // shows up. Say that explicitly; it's the #1 "the archive won't take" trap.
             'command'          => 'docker compose up -d',
-            'message'          => __('Saved. To apply it, re-run the start script from the app folder ("./get-started.sh --reconfigure" or ".\\get-started.ps1 -Reconfigure"), or run "docker compose up -d" directly — both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click "Re-check". Tip: next time, the start script asks for your map folder up front so no recreate is needed.'),
+            'message'          => __('Saved. To apply it, re-run the start script from the app folder ("./get-started.sh --reconfigure" or ".\\get-started.ps1 -Reconfigure"), or run "docker compose up -d" directly. Both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click "Re-check". Tip: next time, the start script asks for your map folder up front so no recreate is needed.'),
         ]);
     }
 

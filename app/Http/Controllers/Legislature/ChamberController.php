@@ -92,7 +92,7 @@ class ChamberController extends Controller
             'jurisdiction_id' => (string) $member->legislature?->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Oath taken — you are seated (Art. II §1). The public record carries the entry.'));
+        return back()->with('status', __('Oath taken. You are seated (Art. II §1). The public record carries the entry.'));
     }
 
     // -------------------------------------------------------------------------
@@ -141,7 +141,7 @@ class ChamberController extends Controller
                 'seated_on'       => $member->seated_on?->toDateString(),
                 'term_ends_on'    => $member->term_ends_on?->toDateString(),
                 'note'            => $member->status === LegislatureMember::STATUS_ELECTED
-                    ? __('elected — oath pending')
+                    ? __('elected, oath pending')
                     : null,
                 'endorsements'    => $candidacies
                     ->where('race_id', $member->elected_in_race_id)
@@ -173,7 +173,7 @@ class ChamberController extends Controller
                 'vote_share_norm' => null,
                 'district_label'  => null,
                 'status'          => 'vacant',
-                'note'            => __('vacant — :reason', ['reason' => $member->vacancy_reason ?? __('vacated')]),
+                'note'            => __('vacant: :reason', ['reason' => $member->vacancy_reason ?? __('vacated')]),
                 'endorsements'    => [],
             ]);
 
@@ -262,11 +262,11 @@ class ChamberController extends Controller
             ],
             [
                 'form_id' => 'F-LEG-008',
-                'name'    => __('Speaker election — supermajority RCV'),
+                'name'    => __('Speaker election: supermajority RCV'),
                 'desc'    => __('The chamber elects its politically neutral presiding officer.'),
                 'basis'   => 'Art. II §3',
                 'done_at' => $speakerSeatedAt !== null ? (string) $speakerSeatedAt : ($legislature->speaker_id !== null ? 'done' : null),
-                'note'    => $legislature->speaker_id === null ? __('no Speaker yet — first order of the first session') : null,
+                'note'    => $legislature->speaker_id === null ? __('no Speaker yet: first order of the first session') : null,
                 'act_href' => null,
             ],
             [
@@ -290,7 +290,7 @@ class ChamberController extends Controller
             [
                 'form_id' => 'F-LEG-013',
                 'name'    => __('Administrative office creation act'),
-                'desc'    => __('The independent admin office (I-ADM) — oversight intake and record-keeping.'),
+                'desc'    => __('The independent admin office (I-ADM): oversight intake and record-keeping.'),
                 'basis'   => 'Art. II §2',
                 'done_at' => $adminOffice?->created_at?->toIso8601String(),
                 'note'    => $adminOffice !== null ? __('office :status', ['status' => $adminOffice->status]) : null,

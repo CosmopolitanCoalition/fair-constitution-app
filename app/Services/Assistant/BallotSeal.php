@@ -122,7 +122,7 @@ class BallotSeal
             $app = (string) base64_decode(substr($app, 7), true);
         }
         if ($app === '') {
-            throw new RuntimeException('This node has no application key, so a ballot card cannot be sealed.');
+            throw new RuntimeException('This box has no application key, so a ballot card cannot be sealed.');
         }
 
         return hash_hkdf('sha256', $app, SODIUM_CRYPTO_SECRETBOX_KEYBYTES, 'assistant-ballot-card|'.strtolower($cardId).'|'.strtolower($userId));

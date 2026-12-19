@@ -112,7 +112,7 @@ class OrgRegistryService
 
         $record = $this->records->publish(
             kind: 'act',
-            title: "Organization registered — {$name}",
+            title: "Organization registered: {$name}",
             body: sprintf(
                 '%s (%s%s) registered under Art. I Economic Freedom; agent: the registering individual. '
                 . 'Association is the only requirement.',
@@ -212,7 +212,7 @@ class OrgRegistryService
 
         if ($openContracts > 0) {
             throw new ConstitutionalViolation(
-                __('Dissolution requires settled obligations — :openContracts contract(s) are still offered/active (end or void them first).', ['openContracts' => $openContracts]),
+                __('Dissolution requires settled obligations: :openContracts contract(s) are still offered/active (end or void them first).', ['openContracts' => $openContracts]),
                 'CGA Forms Catalog (F-ORG-007) · WF-ORG-10'
             );
         }
@@ -298,7 +298,7 @@ class OrgRegistryService
 
         $record = $this->records->publish(
             kind: 'act',
-            title: $caseId !== null ? "Organization dissolved by court order — {$org->name}" : "Organization dissolved — {$org->name}",
+            title: $caseId !== null ? "Organization dissolved by court order: {$org->name}" : "Organization dissolved: {$org->name}",
             body: $reason,
             attrs: [
                 'actor_user_id'   => $actor?->getKey() !== null ? (string) $actor->getKey() : null,

@@ -66,7 +66,7 @@ class SocialTestimonyFiling implements FormHandler
         }
 
         if ((string) $post->author_user_id !== (string) $actor->getKey()) {
-            throw new ConstitutionalViolation(__('Testimony enters YOUR own statement into the record — a resident cannot file another resident\'s post as testimony.'),
+            throw new ConstitutionalViolation(__('Testimony enters YOUR own statement into the record. A resident cannot file another resident\'s post as testimony.'),
                 'Art. I'
             );
         }
@@ -86,7 +86,7 @@ class SocialTestimonyFiling implements FormHandler
         // R-03 gate only proves residency SOMEWHERE; since the commons opened (Phase 5), a resident of A
         // can post in B's halls, so the seal must verify association with B specifically (Art. II §2).
         if (! $this->isAssociatedWith($actor, (string) $space->jurisdiction_id)) {
-            throw new ConstitutionalViolation(__('Filing testimony seals your statement into this jurisdiction\'s deliberative record — reserved to those associated with the jurisdiction. You may speak in its open commons, but not seal its record.'),
+            throw new ConstitutionalViolation(__('Filing testimony seals your statement into this jurisdiction\'s deliberative record. Reserved to those associated with the jurisdiction. You may speak in its open commons, but not seal its record.'),
                 'Art. II §2'
             );
         }

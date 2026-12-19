@@ -13,6 +13,7 @@ const localeFmt = useLocaleFormat();
  * this page links there once and has no second bar.
  */
 import { computed, nextTick, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -171,7 +172,7 @@ const entryFormatOptions = computed(() => {
 });
 
 function formatWhen(iso) {
-    if (!iso) return '—';
+    if (!iso) return noneWord();
     try {
         return localeFmt.dateTime(new Date(iso), entryFormatOptions.value);
     } catch {
@@ -180,7 +181,7 @@ function formatWhen(iso) {
 }
 
 function formatDate(iso) {
-    if (!iso) return '—';
+    if (!iso) return noneWord();
     try {
         return localeFmt.date(new Date(iso), { dateStyle: 'medium', timeZone: displayTimezone.value });
     } catch {
@@ -355,7 +356,7 @@ const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
                         <span class="civ-row-mark" aria-hidden="true"><Icon name="map-pin" size="sm" /></span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ assoc.name }}</span>
-                            <span class="frame-row-s">{{ t('c_civic_leg.mr_place_line', { days: assoc.days_confirmed ?? '—', date: formatDate(assoc.confirmed_at) }) }}</span>
+                            <span class="frame-row-s">{{ t('c_civic_leg.mr_place_line', { days: assoc.days_confirmed ?? noneWord(), date: formatDate(assoc.confirmed_at) }) }}</span>
                         </span>
                     </li>
                 </ul>
@@ -413,8 +414,8 @@ const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
                     <li v-for="rep in representatives" :key="rep.member_id" class="frame-row mr-row">
                         <span class="profile-avatar profile-avatar--sm" aria-hidden="true">{{ initialsOf(rep.name) }}</span>
                         <span class="frame-row-main">
-                            <span class="frame-row-t">{{ rep.name ?? '—' }}</span>
-                            <span class="frame-row-s">{{ rep.jurisdiction.name ?? '—' }} · {{ SEAT_KIND[rep.seat_type] ?? t('c_civic_frame.stage_unknown') }}</span>
+                            <span class="frame-row-t">{{ rep.name ?? noneWord() }}</span>
+                            <span class="frame-row-s">{{ rep.jurisdiction.name ?? noneWord() }} · {{ SEAT_KIND[rep.seat_type] ?? t('c_civic_frame.stage_unknown') }}</span>
                             <span v-if="rep.term_ends_on" class="frame-row-s">{{ t('c_civic_leg.mr_until', { date: formatDate(rep.term_ends_on) }) }}</span>
                         </span>
                         <span v-if="rep.is_speaker" class="frame-row-end"><CivicChip tone="info" icon="landmark">{{ t('c_civic_leg.sp_speaker') }}</CivicChip></span>
@@ -423,7 +424,7 @@ const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
                 <ul v-if="representativeChambers.length" class="frame-list frame-card-foot">
                     <li v-for="chamber in representativeChambers" :key="chamber.legislature_id" class="frame-row">
                         <span class="frame-row-main">
-                            <span class="frame-row-t">{{ chamber.jurisdiction.name ?? '—' }}</span>
+                            <span class="frame-row-t">{{ chamber.jurisdiction.name ?? noneWord() }}</span>
                             <span class="frame-row-s">{{ t('c_civic.my_record.reps_chamber_count', { count: chamber.members }) }}</span>
                         </span>
                         <span class="frame-row-end"><Link :href="chamber.href" class="btn btn--ghost btn--sm">{{ t('c_civic.my_record.reps_chamber_link') }}</Link></span>

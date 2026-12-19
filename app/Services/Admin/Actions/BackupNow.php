@@ -20,7 +20,7 @@ class BackupNow extends AdminAction
 
     public function description(): string
     {
-        return 'Starts a backup of the data of the real people on this node. It runs in the background and is checked when it is written.';
+        return 'Starts a backup of the data of the real people on this box. It runs in the background and is checked when it is written.';
     }
 
     public function changes(): bool

@@ -76,7 +76,7 @@ class ResidencyDeclaration implements FormHandler
 
         if (($payload['ping_consent'] ?? false) !== true) {
             throw new ConstitutionalViolation(
-                'Residency declaration requires explicit consent to location pings — verification cannot run without it.',
+                'Residency declaration requires explicit consent to location pings. Verification cannot run without it.',
                 'Art. I'
             );
         }

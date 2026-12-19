@@ -444,7 +444,7 @@ class OrgAssets
     private function refusal(User $user, string $organizationId): ?string
     {
         if (! $this->ready()) {
-            return 'Organization assets are not set up on this node yet.';
+            return 'Organization assets are not set up on this box yet.';
         }
 
         return $this->mayManage($user, $organizationId) ? null : self::OFFICERS_ONLY;

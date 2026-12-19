@@ -210,7 +210,7 @@ class OrgBoardSeatingService
 
         if ($tabulation === null) {
             throw new ConstitutionalViolation(
-                "Race [{$race->id}] has no complete tabulation — certification requires every race counted.",
+                "Race [{$race->id}] has no complete tabulation. Certification requires every race counted.",
                 'CGA Forms Catalog (F-ORG-003/004)'
             );
         }

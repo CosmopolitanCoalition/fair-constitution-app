@@ -15,6 +15,7 @@ const localeFmt = useLocaleFormat();
  * filing — 422s surface verbatim as errors.constitution.
  */
 import { computed, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import LegislatureWorkspaceNav from '@/Components/Legislature/LegislatureWorkspaceNav.vue';
@@ -64,7 +65,7 @@ const bicameral = computed(() => props.legislature.mode === 'bicameral');
 const noSpeaker = computed(() => !props.workspace.hasSpeaker);
 
 function fmt(iso) {
-    return iso ? localeFmt.dateTime(new Date(iso)) : '—';
+    return iso ? localeFmt.dateTime(new Date(iso)) : noneWord();
 }
 
 /* ------------------------------------------------------------- call ---- */

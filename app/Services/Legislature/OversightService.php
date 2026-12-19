@@ -79,7 +79,7 @@ class OversightService
         // judicial seats (Art. IV §4 removal parity).
         if (! in_array($subjectType, ['legislature_members', 'users', 'legislatures', 'executive_members', 'board_seats', 'judicial_seats'], true)) {
             throw new ConstitutionalViolation(
-                __('Investigation subjects are legislature_members, users, legislatures, executive_members, board_seats, or judicial_seats — not [:subjectType].', ['subjectType' => $subjectType]),
+                __('Investigation subjects are legislature_members, users, legislatures, executive_members, board_seats, or judicial_seats, not [:subjectType].', ['subjectType' => $subjectType]),
                 'CGA Forms Catalog (I-ADM)'
             );
         }
@@ -399,7 +399,7 @@ class OversightService
             kind: 'act',
             title: sprintf('%s proceeding closed: %s', ucfirst($proceeding->kind), $resolved),
             body: sprintf(
-                'Proceeding %s against %s %s closed with outcome "%s" (supermajority of all serving — Art. VII).',
+                'Proceeding %s against %s %s closed with outcome "%s" (supermajority of all serving: Art. VII).',
                 (string) $proceeding->id,
                 $proceeding->subject_type,
                 (string) $proceeding->subject_id,

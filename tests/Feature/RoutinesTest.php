@@ -284,7 +284,7 @@ class RoutinesTest extends TestCase
 
         // A person who switched the tasks tool off gets a plain refusal, and nothing is written.
         app(NodeChoices::class)->put((string) $a->id, 'tools', ['off' => ['tasks' => true]]);
-        $this->assertSame('The assistant may not use your tasks. You can change that under My node.', $this->say($a, 'add a task buy stamps'));
+        $this->assertSame('The assistant may not use your tasks. You can change that under My box.', $this->say($a, 'add a task buy stamps'));
         $this->assertSame(0, DB::table('personal_tasks')->where('title', 'Buy stamps')->count());
     }
 
@@ -299,7 +299,7 @@ class RoutinesTest extends TestCase
         foreach (['Text Ann saying I am on my way.', 'send a text', 'send a text to Ann', 'read my texts'] as $words) {
             $this->assertSame(NoTextProvider::NOT_SET_UP, $this->say($a, $words), $words);
         }
-        $this->assertSame('Texts are not set up on this node.', NoTextProvider::NOT_SET_UP);
+        $this->assertSame('Texts are not set up on this box.', NoTextProvider::NOT_SET_UP);
         $this->assertSame('Done.', $this->say($a, 'text only'), 'The answer style command keeps its words.');
         Http::assertNothingSent();
 

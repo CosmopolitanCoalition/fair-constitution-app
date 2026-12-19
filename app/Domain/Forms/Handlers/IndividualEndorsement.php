@@ -86,7 +86,7 @@ class IndividualEndorsement implements FormHandler
         // to approvals (ApprovalController::assertFootprint).
         if ($candidacy->race_id === null) {
             throw new ConstitutionalViolation(
-                'This candidacy is not yet bound to a race (awaiting board validation) — endorsements open once it is in the pool.',
+                'This candidacy is not yet bound to a race (awaiting board validation). Endorsements open once it is in the pool.',
                 'Art. II §2 · CGA open-ballot spec'
             );
         }
@@ -99,7 +99,7 @@ class IndividualEndorsement implements FormHandler
 
         if (! $inFootprint) {
             throw new ConstitutionalViolation(
-                'Endorsing requires jurisdictional association in this race — you can browse, not endorse, here.',
+                'Endorsing requires jurisdictional association in this race. You can browse, not endorse, here.',
                 'Art. I'
             );
         }

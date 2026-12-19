@@ -58,7 +58,7 @@ class NotifierJoinSettings
     public function save(string $userId, array $choices): array|string
     {
         if (! self::ready()) {
-            return 'This node has not run its database update yet.';
+            return 'This box has not run its database update yet.';
         }
         $set = [];
         if (array_key_exists('alarms_in_quiet', $choices)) {

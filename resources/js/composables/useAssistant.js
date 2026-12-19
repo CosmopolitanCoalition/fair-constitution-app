@@ -213,7 +213,7 @@ const SUGGESTIONS = [
     ['/node/data', ['What may the assistant read here?', 'Who can see my calendar?']],
     ['/node/sharing', ['Explain this link grant', 'What am I lending?']],
     ['/node/bundles', ['Which tools fit this box?', 'What does monitoring add?']],
-    ['/node', ['What does this node host?']],
+    ['/node', ['What does this box host?']],
     ['/legislature', ['Summarize the bill in front of me']],
     ['/elections', ['Explain my ballot']],
     ['/organizations', ['What are my roles here?']],
@@ -297,7 +297,7 @@ export function useAssistant() {
             // What became of a shared picture: whether the model saw it, and where it is when the person kept it.
             if (data.picture) slot.picture = { seen: !!data.picture.seen, kept: data.picture.kept || null, keep_problem: data.picture.keep_problem || null };
         } catch {
-            slot.text = 'The node did not answer. Check your connection and try again.';
+            slot.text = 'The box did not answer. Check your connection and try again.';
             mine.unsent = slot.unsent = true;
         }
         delete mine.sending;

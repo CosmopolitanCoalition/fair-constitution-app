@@ -107,7 +107,7 @@ class PrivateRoomController extends Controller
         // Land back on the Messages inbox with the share step open ("Bring people in") — the invite
         // link is THE way people arrive (no user directory, by design); the room is one click away.
         return redirect('/civic/rooms?created='.$space->id)
-            ->with('status', __('Your conversation is ready — share a link to bring people in.'));
+            ->with('status', __('Your conversation is ready. Share a link to bring people in.'));
     }
 
     /** GET /civic/rooms/{space} — member-gated room view (timeline + call + invite). */

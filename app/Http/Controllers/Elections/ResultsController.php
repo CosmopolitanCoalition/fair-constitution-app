@@ -50,7 +50,7 @@ class ResultsController extends Controller
         if (in_array($phase, ['approval', 'ranked'], true)) {
             return redirect("/elections/{$election->id}")->with(
                 'status',
-                __('No count exists yet — results appear once the ranked window closes and tabulation runs.')
+                __('No count exists yet. Results appear once the ranked window closes and tabulation runs.')
             );
         }
 
@@ -312,14 +312,14 @@ class ResultsController extends Controller
         $jurisdiction = $race->jurisdiction?->name ?? __('Race');
 
         if ($race->isAtLarge()) {
-            return __(':jurisdiction at-large — :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
+            return __(':jurisdiction at-large, :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
         }
 
         $number = $race->district?->district_number;
 
         return $number !== null
-            ? __(':jurisdiction — district :number · :seats seats', ['jurisdiction' => $jurisdiction, 'number' => $number, 'seats' => $race->seats])
-            : __(':jurisdiction — :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
+            ? __(':jurisdiction, district :number · :seats seats', ['jurisdiction' => $jurisdiction, 'number' => $number, 'seats' => $race->seats])
+            : __(':jurisdiction, :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
     }
 
     /** µv → full-precision vote string (up to 6 dp, trailing zeros trimmed). */
