@@ -182,7 +182,7 @@ final class PracticeProver
                 $this->walk($def, $scenario, $walk, (string) ($walk['name'] ?? 'walk '.($i + 1)), FlowHolder::person($person), $say, $reached, $moved);
             }
         } finally {
-            config(['flows.practice.keep_reads' => $kept]);
+            config(['flows.practice.keep_reads' => $kept ?? true]);
         }
         foreach ((array) $def['steps'] as $s) {
             if (($s['kind'] ?? null) === 'act' && ! isset($reached[$s['id']])) {
