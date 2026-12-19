@@ -2207,24 +2207,6 @@
   "step": "Nothing.",
   "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
- "W-0906": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
- },
- "W-0907": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
- },
- "W-0908": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
- },
  "W-0909": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2423,12 +2405,6 @@
   "step": "Nothing.",
   "desk_can": "Build it and test it."
  },
- "W-0948": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
  "W-0955": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2453,12 +2429,6 @@
   "step": "Nothing.",
   "desk_can": "Build it and test it."
  },
- "W-0967": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build the built-in path and the provider setting. An outside provider account is entered by the owner of the box later; the built-in path needs none."
- },
  "W-0968": {
   "group": "other",
   "thing": "A person who knows the judicial branch, and your approval of the design",
@@ -2478,12 +2448,6 @@
   "desk_can": "Nothing until then."
  },
  "W-0971": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0972": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
@@ -2514,36 +2478,6 @@
   "desk_can": "Build it and test it."
  },
  "W-0977": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0978": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0979": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0980": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0981": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0982": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
