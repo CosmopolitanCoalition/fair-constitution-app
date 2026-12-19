@@ -10185,5 +10185,18 @@
   "voice_mic_quiet": "The microphone is on, but the box heard nothing. Check that it is not muted.",
   "voice_mic_none": "This browser gives no microphone. Allow the microphone in the settings of the browser.",
   "people_invite_make": "Make the invite",
-  "bkd_make_now": "Back up now"
+  "bkd_make_now": "Back up now",
+  "srp_speech_to_text_need": "You need an account at a speech to text service and an API key from it. Most services charge for use.",
+  "srp_speech_to_text_key_t": "Make an API key",
+  "srp_speech_to_text_key_b": "In the account of the service, find the page for API keys. Create a key and copy it. Most services show it once.",
+  "srp_speech_to_text_f_endpoint": "The address of the programming interface of the service. The service must take audio at the path /audio/transcriptions under this address.",
+  "srp_speech_to_text_f_model": "The name of the speech model exactly as the service writes it in its documentation.",
+  "srp_speech_to_text_f_secret": "The API key you made in the step before.",
+  "srp_speech_to_text_done": "When you turn on the transcript of a public meeting, you can pick this account. The audio of a private room is never sent to it.",
+  "srp_translation_need": "You need a DeepL account with access to its programming interface, and the key from it.",
+  "srp_translation_key_t": "Copy the API key",
+  "srp_translation_key_b": "In your DeepL account, open the page for API keys. Copy the key. A key of the free plan ends with :fx.",
+  "srp_translation_f_base_url": "Type https://api-free.deepl.com for the free plan. Type https://api.deepl.com for a paid plan.",
+  "srp_translation_f_secret": "The API key you copied in the step before.",
+  "srp_translation_done": "The captions and the transcript of a public meeting you turn on can be translated with this account. The text of a private room is never sent to it."
 }

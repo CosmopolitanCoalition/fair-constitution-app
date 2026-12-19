@@ -1,0 +1,131 @@
+{
+    "id": "meeting-transcript",
+    "version": 1,
+    "title": "mt_title",
+    "spoken_names": [
+        "a transcript",
+        "keep a transcript",
+        "transcript",
+        "captions",
+        "live captions"
+    ],
+    "keywords": [
+        "transcript",
+        "captions",
+        "subtitles",
+        "translation"
+    ],
+    "catalogue": "c_transcript",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real"
+    ],
+    "learn": "mt_learn",
+    "minutes": 4,
+    "group": "everyone",
+    "launch": [
+        {
+            "surface": "rooms.transcript",
+            "label": "mt_launch"
+        }
+    ],
+    "done": "/rooms",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "mt_what_h",
+            "lede": "mt_what_lede",
+            "say": "mt_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "on",
+            "kind": "info",
+            "chapter": "room",
+            "title": "mt_on_h",
+            "lede": "mt_on_lede",
+            "say": "mt_on_say",
+            "handsFree": true
+        },
+        {
+            "id": "means",
+            "kind": "info",
+            "chapter": "room",
+            "title": "mt_means_h",
+            "lede": "mt_means_lede",
+            "say": "mt_means_say",
+            "handsFree": true
+        },
+        {
+            "id": "language",
+            "kind": "choice",
+            "chapter": "captions",
+            "title": "mt_lang_h",
+            "lede": "mt_lang_lede",
+            "say": "mt_lang_say",
+            "options": [
+                {
+                    "value": "spoken",
+                    "label": "mt_lang_spoken"
+                },
+                {
+                    "value": "mine",
+                    "label": "mt_lang_mine"
+                }
+            ],
+            "valid": {
+                "set": "answers.language.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "save",
+            "kind": "act",
+            "chapter": "captions",
+            "title": "mt_save_h",
+            "lede": "mt_save_lede",
+            "say": "mt_save_say",
+            "act": {
+                "service": "transcript.captions",
+                "label": "mt_save_button",
+                "payload": {
+                    "choice": "answers.language.value"
+                }
+            },
+            "cite": []
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "after",
+            "title": "mt_after_h",
+            "lede": "mt_after_lede",
+            "say": "mt_after_say",
+            "handsFree": true
+        },
+        {
+            "id": "private",
+            "kind": "info",
+            "chapter": "after",
+            "title": "mt_private_h",
+            "lede": "mt_private_lede",
+            "say": "mt_private_say",
+            "handsFree": true
+        }
+    ]
+}

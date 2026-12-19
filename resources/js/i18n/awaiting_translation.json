@@ -52,7 +52,8 @@
     "c_setupdata.json",
     "c_setupjoin.json",
     "c_setuppeople.json",
-    "c_setuppersonal.json"
+    "c_setuppersonal.json",
+    "c_transcript.json"
   ],
   "keys": {
     "c_achievements.json": [

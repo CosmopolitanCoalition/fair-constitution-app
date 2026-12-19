@@ -42,6 +42,7 @@ KEYWORDS = {
     'start-petition': ['initiative', 'collect signatures'],
     'vote-referendum': ['yes or no', 'ballot question', 'measure'],
     'witness-testimony': ['testify', 'evidence', 'statement'],
+    'meeting-transcript': ['transcript', 'captions', 'subtitles', 'translation'],
     # Lane GF12: the flows inside an organization.
     'board-election': ['directors', 'board seats', 'shareholders', 'governance'],
     'endorse-candidate': ['support', 'recommend', 'back a candidate'],

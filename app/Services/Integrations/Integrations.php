@@ -47,6 +47,11 @@ class Integrations
                 'fields' => [['key' => 'endpoint', 'label' => 'Endpoint (for example http://192.168.1.50:11434/v1)', 'required' => true], ['key' => 'model', 'label' => 'Model name', 'required' => true], ['key' => 'vision', 'label' => 'Can this model see pictures? Type yes or no', 'required' => false]]],
             ['id' => 'media', 'name' => 'Media library', 'does' => 'Browses and plays files from a folder on this box.', 'secret' => null,
                 'fields' => [['key' => 'root_path', 'label' => 'Folder on this box (for example /srv/media)', 'required' => true]]],
+            // Work row W-0967: the outside accounts a meeting transcript may use (App\Services\Transcripts\TranscriptAccounts). Never called for a private room.
+            ['id' => 'speech_to_text', 'name' => 'Speech to text account', 'does' => 'Turns the audio of a public meeting into text when you turn its transcript on and pick this account. With no account the box uses its built-in speech to text.', 'secret' => 'Speech service API key',
+                'fields' => [['key' => 'endpoint', 'label' => 'Endpoint (for example https://api.openai.com/v1)', 'required' => true], ['key' => 'model', 'label' => 'Model name (for example whisper-1)', 'required' => true]]],
+            ['id' => 'translation', 'name' => 'Translation account (DeepL)', 'does' => 'Translates the captions and the transcript of a public meeting into the language a person picks.', 'secret' => 'DeepL API key',
+                'fields' => [['key' => 'base_url', 'label' => 'Address (https://api-free.deepl.com or https://api.deepl.com)', 'required' => true]]],
             ['id' => 'model', 'name' => 'Assistant model', 'does' => 'The language model that answers free-form questions for you.', 'secret' => 'Model API key',
                 'fields' => [['key' => 'endpoint', 'label' => 'Endpoint (for example https://api.anthropic.com/v1)', 'required' => true], ['key' => 'model', 'label' => 'Model name', 'required' => true], ['key' => 'vision', 'label' => 'Can this model see pictures? Type yes or no', 'required' => false]]],
         ];
@@ -281,6 +286,24 @@ class Integrations
                 } else {
                     $r = $client->get(ConnectorTemplates::fill((string) ($template['ping'] ?? '/'), $cfg));
                 }
+
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? 'Connected.' : 'The service answered with '.$r->status().'.'];
+            }
+            if ($provider === 'speech_to_text') {
+                // The list of models answers with the key and sends no audio.
+                if (! self::safeUrl((string) ($cfg['endpoint'] ?? ''))) {
+                    return ['ok' => false, 'message' => 'The endpoint address is not allowed.'];
+                }
+                $r = Http::timeout(10)->withToken((string) $c['secret'])->get(rtrim((string) $cfg['endpoint'], '/').'/models');
+
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? 'The endpoint answered.' : 'The endpoint answered with '.$r->status().'.'];
+            }
+            if ($provider === 'translation') {
+                // The usage count answers with the key and translates nothing.
+                if (! self::safeUrl((string) ($cfg['base_url'] ?? ''))) {
+                    return ['ok' => false, 'message' => 'The address is not allowed.'];
+                }
+                $r = Http::timeout(10)->withHeaders(['Authorization' => 'DeepL-Auth-Key '.(string) $c['secret']])->get(rtrim((string) $cfg['base_url'], '/').'/v2/usage');
 
                 return ['ok' => $r->successful(), 'message' => $r->successful() ? 'Connected.' : 'The service answered with '.$r->status().'.'];
             }

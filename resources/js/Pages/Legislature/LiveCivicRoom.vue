@@ -15,6 +15,7 @@ import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 // Setup flow 19 (W-0784): 'Invite a guest' for a person in the hearing.
 import GuestHostPanel from '@/Components/Civic/Room/GuestHostPanel.vue';
+import TranscriptPanel from '@/Components/Civic/Room/TranscriptPanel.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { useLiveRoom } from '@/composables/useLiveRoom';
 import useAnnounce from '@/composables/useAnnounce';
@@ -121,6 +122,8 @@ function toggleHand() {
             :variant="variant" :roster="seating" :floor-holder="floorHolder" :display-names="displayNames" />
         <CivicFloor v-else :variant="variant" :roster="seating" :floor-holder="floorHolder" />
         <GuestHostPanel v-if="voice.enabled && voice.myUserId && guestCall" :kind="guestCall.kind" :id="guestCall.id" />
+        <!-- W-0967: the transcript of the sitting. Everyone sees whether it is kept. -->
+        <TranscriptPanel v-if="guestCall" :kind="guestCall.kind" :id="guestCall.id" :call-room="voice.roomId || null" :signed-in="!!voice.myUserId" />
 
         <div class="room-panels">
             <div class="stack">

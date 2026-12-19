@@ -1559,6 +1559,63 @@
                     "kind": "finish"
                 }
             ]
+        },
+        "speech_to_text": {
+            "page": "token",
+            "tiles": [],
+            "setup_hidden": true,
+            "steps": [
+                {
+                    "kind": "need"
+                },
+                {
+                    "key": "key",
+                    "kind": "read",
+                    "link": "https://platform.openai.com/docs/api-reference/audio/createTranscription"
+                },
+                {
+                    "kind": "fields",
+                    "fields": [
+                        "endpoint",
+                        "model",
+                        "secret"
+                    ]
+                },
+                {
+                    "kind": "check"
+                },
+                {
+                    "kind": "finish"
+                }
+            ]
+        },
+        "translation": {
+            "page": "token",
+            "tiles": [],
+            "setup_hidden": true,
+            "steps": [
+                {
+                    "kind": "need"
+                },
+                {
+                    "key": "key",
+                    "kind": "read",
+                    "link": "https://developers.deepl.com/docs"
+                },
+                {
+                    "kind": "fields",
+                    "fields": [
+                        "base_url",
+                        "secret"
+                    ]
+                },
+                {
+                    "kind": "check"
+                },
+                {
+                    "kind": "finish"
+                }
+            ]
         }
     },
     "node": {
