@@ -198,12 +198,15 @@ final class CivicWorlds
             'status' => Organization::STATUS_ACTIVE, 'board_id' => $board, 'created_at' => now(), 'updated_at' => now(),
         ]);
         $seats = [];
+        // A seat number is unique on the whole board (board_seats_one_seat_no), not per side: one count runs over both sides.
+        $seatNo = 0;
         foreach ([[BoardSeat::CLASS_OWNER_ELECTED, $owners], [BoardSeat::CLASS_WORKER_ELECTED, $workerSide]] as [$class, $refs]) {
-            foreach ($refs as $i => $ref) {
+            foreach ($refs as $ref) {
+                $seatNo++;
                 $u = $person($ref);
                 $seats[$ref] = $key('seat:'.$ref);
                 DB::table('board_seats')->insert([
-                    'id' => $seats[$ref], 'board_id' => $board, 'seat_class' => $class, 'seat_no' => $i + 1,
+                    'id' => $seats[$ref], 'board_id' => $board, 'seat_class' => $class, 'seat_no' => $seatNo,
                     'holder_user_id' => $u !== null ? (string) $u->getKey() : null, 'is_chair' => false,
                     'status' => BoardSeat::STATUS_SEATED, 'created_at' => now(), 'updated_at' => now(),
                 ]);
