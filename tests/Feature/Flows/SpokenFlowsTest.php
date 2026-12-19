@@ -336,7 +336,7 @@ class SpokenFlowsTest extends TestCase
         $this->assertStringContainsString($this->t('c_flow', 'spoken_list'), $list['speech']);
         $this->assertStringContainsString('11: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
         $this->assertTrue($list['follow']);
-        $again = $this->on('44', null, 'option'); // a number past the 43 guides
+        $again = $this->on('45', null, 'option'); // a number past the 44 guides
         $this->assertStringContainsString($this->t('c_flow', 'spoken_again_option'), $again['speech']);
         $this->assertSame(0, DB::table('flow_runs')->count(), 'nothing started on an answer that fits nothing');
         $started = $this->on('eleven', 'floor'); // lanes GF11, GF12 and GF14: add-person, back-up-box, board-election and budget-act come before it
