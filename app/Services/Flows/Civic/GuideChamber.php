@@ -2,6 +2,7 @@
 
 namespace App\Services\Flows\Civic;
 
+use App\Models\ChamberVoteTally;
 use App\Models\Legislature;
 use App\Models\LegislatureMember;
 use App\Services\Flows\FlowHolder;
@@ -50,6 +51,53 @@ final class GuideChamber
         $b = $rows->filter(fn ($m) => $m->seatKind() === 'type_b')->count();
 
         return ['a' => $rows->count() - $b, 'b' => $b];
+    }
+
+    /**
+     * Lane Q2: the numbers of a vote or a quorum as the real count reads them. One lane (one
+     * chamber): its lines. Two chambers (lanes type_a and type_b): a head line for each chamber,
+     * that chamber's own lines, then a line that says each chamber counts on its own. The
+     * numbers come from their owner (ChamberVoteService::lanesFor, SessionService::quorumPlan, a
+     * vote's chamber_vote_tallies); a guide does no arithmetic of its own.
+     *
+     * @param  array<string, array<string, int>>  $lanes  lane => numbers
+     * @param  string  $prefix  the catalogue keys {prefix}_lane_a, {prefix}_lane_b and {prefix}_two
+     * @param  \Closure(array<string, int>): list<array>  $lines  the lines of one lane's numbers
+     * @return list<array>
+     */
+    public static function byChamber(array $lanes, string $prefix, \Closure $lines): array
+    {
+        if (count($lanes) <= 1) {
+            return $lines($lanes === [] ? [] : reset($lanes));
+        }
+        $out = [];
+        foreach ($lanes as $lane => $numbers) {
+            $out[] = ChamberVoteGuide::line($lane === ChamberVoteTally::LANE_TYPE_A ? $prefix.'_lane_a' : $prefix.'_lane_b');
+            array_push($out, ...$lines($numbers));
+        }
+        $out[] = ChamberVoteGuide::line($prefix.'_two');
+
+        return $out;
+    }
+
+    /**
+     * Lane Q2: the tallies of a vote, one row per lane, as the vote counts them.
+     *
+     * @return array<string, array{yes: int, no: int, abstain: int, serving: int, quorum_required: int, required_yes: int}> lane => numbers
+     */
+    public static function tallies(?string $voteId): array
+    {
+        if ($voteId === null || $voteId === '') {
+            return [];
+        }
+        $out = [];
+        foreach (DB::table('chamber_vote_tallies')->where('vote_id', $voteId)->orderBy('lane')
+            ->get(['lane', 'yes', 'no', 'abstain', 'serving', 'quorum_required', 'required_yes']) as $t) {
+            $out[(string) $t->lane] = ['yes' => (int) $t->yes, 'no' => (int) $t->no, 'abstain' => (int) $t->abstain,
+                'serving' => (int) $t->serving, 'quorum_required' => (int) $t->quorum_required, 'required_yes' => (int) $t->required_yes];
+        }
+
+        return $out;
     }
 
     public static function placeName(Legislature $leg): ?string

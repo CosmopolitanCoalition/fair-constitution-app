@@ -101,35 +101,15 @@ class SessionService
         }
 
         $legislature = $session->legislature;
-
-        $members = LegislatureMember::query()
-            ->where('legislature_id', $legislature->id)
-            ->whereIn('status', LegislatureMember::CURRENT_STATUSES)
-            ->get(['id', 'seat_type']);
-
-        $serving   = $members->count();
-        $bicameral = (int) $legislature->type_b_seats > 0;
-
-        $servingByKind = $quorumByKind = null;
-
-        if ($bicameral) {
-            $a = $members->where('seat_type', 'a')->count();
-            $b = $members->where('seat_type', 'b')->count();
-
-            $servingByKind = ['type_a' => $a, 'type_b' => $b];
-            $quorumByKind  = [
-                'type_a' => ConstitutionalValidator::quorum($a),
-                'type_b' => ConstitutionalValidator::quorum($b),
-            ];
-        }
+        $plan = self::quorumPlan($legislature);
 
         $session->forceFill([
             'status'                  => LegislatureSession::STATUS_OPEN,
             'opened_at'               => now(),
-            'serving_at_open'         => $serving,
-            'quorum_required'         => ConstitutionalValidator::quorum($serving),
-            'serving_by_kind'         => $servingByKind,
-            'quorum_required_by_kind' => $quorumByKind,
+            'serving_at_open'         => $plan['serving'],
+            'quorum_required'         => $plan['quorum_required'],
+            'serving_by_kind'         => $plan['serving_by_kind'],
+            'quorum_required_by_kind' => $plan['quorum_required_by_kind'],
             'agenda'                  => $this->composeLockedHead($legislature, $session->agenda ?? []),
         ])->save();
 
@@ -211,26 +191,54 @@ class SessionService
         return $compelled;
     }
 
+    /**
+     * Lane Q2: the quorum a session of this legislature opens with NOW (the numbers open()
+     * snapshots). A two-chamber legislature (Type B seats) answers each chamber's serving count
+     * and quorum too: EVERY chamber must meet its own quorum. A guide reads these numbers here.
+     *
+     * @return array{serving: int, quorum_required: int, serving_by_kind: ?array{type_a: int, type_b: int}, quorum_required_by_kind: ?array{type_a: int, type_b: int}}
+     */
+    public static function quorumPlan(Legislature $legislature): array
+    {
+        $members = LegislatureMember::query()
+            ->where('legislature_id', $legislature->id)
+            ->whereIn('status', LegislatureMember::CURRENT_STATUSES)
+            ->get(['id', 'seat_type']);
+
+        $serving = $members->count();
+        $servingByKind = $quorumByKind = null;
+
+        if ((int) $legislature->type_b_seats > 0) {
+            $a = $members->where('seat_type', 'a')->count();
+            $b = $members->where('seat_type', 'b')->count();
+
+            $servingByKind = ['type_a' => $a, 'type_b' => $b];
+            $quorumByKind  = [
+                'type_a' => ConstitutionalValidator::quorum($a),
+                'type_b' => ConstitutionalValidator::quorum($b),
+            ];
+        }
+
+        return [
+            'serving'                 => $serving,
+            'quorum_required'         => ConstitutionalValidator::quorum($serving),
+            'serving_by_kind'         => $servingByKind,
+            'quorum_required_by_kind' => $quorumByKind,
+        ];
+    }
+
     // =========================================================================
     // F-SPK-003 — quorum count publication
     // =========================================================================
 
     /**
-     * Snapshot present vs quorum_required (per kind when bicameral —
-     * EVERY kind must meet its own peg quorum). Not met → failed_quorum
-     * (WF-LEG-20 branch); met → session stays/returns open.
+     * Lane Q2: the quorum count of a session as F-SPK-003 counts it, with no write: present vs
+     * the quorum snapshot, per chamber when there are two. publishQuorumCount() publishes this.
      *
-     * @return array{present: int, quorum_required: int, met: bool, by_kind: ?array}
+     * @return array{present: int, quorum_required: int, met: bool, by_kind: ?array<string, array{present: int, required: int, met: bool}>}
      */
-    public function publishQuorumCount(LegislatureSession $session): array
+    public static function quorumCount(LegislatureSession $session): array
     {
-        if (! in_array($session->status, [LegislatureSession::STATUS_OPEN, LegislatureSession::STATUS_FAILED_QUORUM], true)) {
-            throw new ConstitutionalViolation(
-                __('Quorum is counted in an open session.'),
-                'Art. II §2'
-            );
-        }
-
         $present = SessionAttendance::query()
             ->where('session_id', $session->id)
             ->whereIn('status', SessionAttendance::COUNTED_PRESENT)
@@ -259,6 +267,27 @@ class SessionService
                 $met = $met && $kindMet;
             }
         }
+
+        return ['present' => $present, 'quorum_required' => (int) $session->quorum_required, 'met' => $met, 'by_kind' => $byKind];
+    }
+
+    /**
+     * Snapshot present vs quorum_required (per kind when bicameral —
+     * EVERY kind must meet its own peg quorum). Not met → failed_quorum
+     * (WF-LEG-20 branch); met → session stays/returns open.
+     *
+     * @return array{present: int, quorum_required: int, met: bool, by_kind: ?array}
+     */
+    public function publishQuorumCount(LegislatureSession $session): array
+    {
+        if (! in_array($session->status, [LegislatureSession::STATUS_OPEN, LegislatureSession::STATUS_FAILED_QUORUM], true)) {
+            throw new ConstitutionalViolation(
+                __('Quorum is counted in an open session.'),
+                'Art. II §2'
+            );
+        }
+
+        ['present' => $present, 'met' => $met, 'by_kind' => $byKind] = self::quorumCount($session);
 
         $session->forceFill([
             'quorum_met' => $met,

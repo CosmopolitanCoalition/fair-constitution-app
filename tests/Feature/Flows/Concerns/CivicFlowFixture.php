@@ -43,7 +43,7 @@ use Mockery\MockInterface;
  */
 trait CivicFlowFixture
 {
-    use BaselineTables;
+    use BaselineTables, RefusalWords;
 
     /** The tables the role derivation reads (RoleService::rolesFor), beside the ones a flow writes. */
     protected const ROLE_TABLES = [
@@ -137,6 +137,8 @@ trait CivicFlowFixture
 
     protected function dropCivic(): void
     {
+        // Lane Q2: the standing check of the words of every refusal the test's runs hold.
+        $this->assertRefusalsInPlainWords();
         Schema::dropIfExists('flow_runs');
         Schema::dropIfExists('flow_completions');
         FlowRuns::forget();

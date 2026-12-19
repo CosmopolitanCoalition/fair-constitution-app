@@ -38,6 +38,7 @@ final class CommitteeMeetingFlow
         'cm_not_seated', 'cm_meeting_none', 'cm_meeting_scheduled', 'cm_meeting_open', 'cm_bills', 'cm_bills_none',
         'cm_b_none', 'cm_b_title', 'cm_b_need', 'cm_b_tally', 'cm_b_open', 'cm_b_reported', 'cm_b_tabled', 'cm_b_floor',
         'cm_b_not_meeting', 'cm_c_none', 'cm_c_open', 'cm_c_adjourned', 'cm_c_minutes', 'cm_c_floor', 'cm_c_bill',
+        'cm_lane_a', 'cm_lane_b', 'cm_two',
     ];
 
     /** The bill statuses that mean the bill is with the committee, or came out of it. */
@@ -174,11 +175,12 @@ final class CommitteeMeetingFlow
         $lines = [self::line('cm_b_title', ['title' => (string) $bill->title])];
         $vote = $this->lastVote($c, $bill);
         if ($vote !== null) {
-            $tally = DB::table('chamber_vote_tallies')->where('vote_id', $vote->id)->get(['yes', 'no', 'abstain', 'required_yes', 'serving']);
-            $need = (int) $tally->sum('required_yes');
-            $of = (int) $tally->sum('serving');
-            $lines[] = self::line('cm_b_need', ['r' => $need, 'n' => $of]);
-            $lines[] = self::line('cm_b_tally', ['yes' => (int) $tally->sum('yes'), 'no' => (int) $tally->sum('no'), 'abstain' => (int) $tally->sum('abstain')]);
+            // Lane Q2: each side of a two-chamber committee counts on its own: its numbers are never summed.
+            $lanes = GuideChamber::tallies((string) $vote->id);
+            array_push($lines, ...GuideChamber::byChamber($lanes, 'cm', fn (array $t) => [
+                self::line('cm_b_need', ['r' => $t['required_yes'] ?? 0, 'n' => $t['serving'] ?? 0]),
+                self::line('cm_b_tally', ['yes' => $t['yes'] ?? 0, 'no' => $t['no'] ?? 0, 'abstain' => $t['abstain'] ?? 0]),
+            ]));
             if ($vote->status === ChamberVote::STATUS_OPEN) {
                 $cast = VoteCast::query()->where('vote_id', $vote->id)->count();
                 $lines[] = self::line('cm_b_open', ['left' => max(0, (int) $vote->serving_snapshot - $cast)]);
@@ -195,9 +197,10 @@ final class CommitteeMeetingFlow
             $lines[] = self::line($status);
         }
 
+        $one = $vote !== null && count($lanes) === 1 ? reset($lanes) : null;
+
         return ['status' => 'read', 'words' => '', 'lines' => $lines, 'bill_status' => (string) $bill->status]
-            + ($vote !== null ? ['meter' => ['have' => (int) DB::table('chamber_vote_tallies')->where('vote_id', $vote->id)->sum('yes'),
-                'need' => (int) DB::table('chamber_vote_tallies')->where('vote_id', $vote->id)->sum('required_yes')]] : []);
+            + ($one !== null ? ['meter' => ['have' => $one['yes'], 'need' => $one['required_yes']]] : []);
     }
 
     private function closed(?Committee $c): array

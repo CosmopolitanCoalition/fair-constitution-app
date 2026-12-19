@@ -10,6 +10,7 @@ use App\Models\Department;
 use App\Models\ExecutiveMember;
 use App\Models\Legislature;
 use App\Models\LegislatureMember;
+use App\Services\ChamberVoteService;
 use App\Services\Flows\FlowHolder;
 use App\Services\SettingsResolver;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,7 @@ final class GovernorGuide
     public const KEYS = [
         'gv_none', 'gate_practice', 'gv_dept', 'gv_place', 'gv_seats', 'gv_you_principal', 'gv_you_member', 'gv_you_neither',
         'gv_need', 'gv_term', 'gv_people_none', 'gv_people_some', 'gv_person', 'gv_nom_none', 'gv_nom_open', 'gv_nom_failed',
-        'gv_nom_seated', 'gv_nom_operating',
+        'gv_nom_seated', 'gv_nom_operating', 'gv_lane_a', 'gv_lane_b', 'gv_two',
     ];
 
     public const WHO = ['R-14', 'R-15', 'R-16', 'R-09'];
@@ -119,6 +120,10 @@ final class GovernorGuide
             $lines[] = self::line('gv_you_neither');
         }
         $lines[] = self::line('gv_need');
+        // Lane Q2: in a two-chamber legislature each chamber consents on its own (the lanes of the real vote).
+        if ($leg !== null && count(app(ChamberVoteService::class)->lanesFor(ChamberVote::BODY_LEGISLATURE, (string) $leg->id, 'bog_consent')) > 1) {
+            $lines[] = self::line('gv_two');
+        }
         $lines[] = self::line('gv_term', ['years' => app(SettingsResolver::class)->resolveInt((string) $dept->jurisdiction_id, 'civil_appointment_years', 10)]);
         $may = ($principal && ($s[BoardSeat::STATUS_VACANT] ?? 0) > 0) || ($member && $this->openVote($dept) !== null);
         if (! $may) {
@@ -193,13 +198,13 @@ final class GovernorGuide
             return ['status' => 'read', 'lines' => [self::line('gv_nom_none')]];
         }
         $name = (string) (DB::table('users')->where('id', $a->nominee_user_id)->selectRaw('coalesce(display_name, name) as n')->value('n') ?? '');
-        $t = $a->consent_vote_id !== null
-            ? DB::table('chamber_vote_tallies')->where('vote_id', $a->consent_vote_id)->selectRaw('sum(yes) as yes, sum(no) as no, sum(required_yes) as need')->first()
-            : null;
-        $tally = ['yes' => (int) ($t->yes ?? 0), 'no' => (int) ($t->no ?? 0), 'need' => (int) ($t->need ?? 0)];
+        // Lane Q2: the consent vote's numbers per chamber, never summed (each chamber counts on its own).
+        $lanes = GuideChamber::tallies($a->consent_vote_id !== null ? (string) $a->consent_vote_id : null);
+        $tally = fn (string $key, array $args) => GuideChamber::byChamber($lanes, 'gv', fn (array $t) => [self::line($key, $args + [
+            'yes' => $t['yes'] ?? 0, 'no' => $t['no'] ?? 0, 'need' => $t['required_yes'] ?? 0])]);
         if ($a->status === Appointment::STATUS_SEATED && $a->term_id !== null) {
             $ends = DB::table('terms')->where('id', $a->term_id)->value('ends_on');
-            $lines = [self::line('gv_nom_seated', ['name' => $name, 'date' => substr((string) $ends, 0, 10)] + $tally)];
+            $lines = $tally('gv_nom_seated', ['name' => $name, 'date' => substr((string) $ends, 0, 10)]);
             if ($dept->refresh()->status === Department::STATUS_OPERATING) {
                 $lines[] = self::line('gv_nom_operating');
             }
@@ -207,8 +212,8 @@ final class GovernorGuide
             return ['status' => 'read', 'seated' => true, 'lines' => $lines];
         }
 
-        return ['status' => 'read', 'seated' => false, 'lines' => [self::line($a->status === Appointment::STATUS_NOMINATED ? 'gv_nom_open' : 'gv_nom_failed',
-            ['name' => $name] + $tally)]];
+        return ['status' => 'read', 'seated' => false, 'lines' => $tally($a->status === Appointment::STATUS_NOMINATED ? 'gv_nom_open' : 'gv_nom_failed',
+            ['name' => $name])];
     }
 
     private static function line(string $key, array $args = []): array

@@ -20,13 +20,14 @@ use Illuminate\Support\Facades\DB;
  *             share gives. Answers may_act and why not.
  *   ps.file   files F-IND-009 for the place with the title, the law text and the kind of law.
  *   ps.mine   (read) the newest petition of the person in the place: its count, the signatures it
- *             needs, where it is shared from, and that its creator signs it like anyone else.
+ *             needs, where its page is (in words; the screen links it), and that its creator signs
+ *             it like anyone else.
  */
 final class PetitionStartGuide
 {
     public const KEYS = [
         'ps_none', 'gate_practice', 'ps_place', 'ps_people', 'ps_rule', 'ps_you_resident', 'ps_you_not_resident',
-        'ps_mine_none', 'ps_mine_made', 'ps_mine_count', 'ps_mine_snapshot', 'ps_mine_link', 'ps_mine_sign', 'ps_kind_ordinary', 'ps_kind_super',
+        'ps_mine_none', 'ps_mine_made', 'ps_mine_count', 'ps_mine_snapshot', 'ps_mine_where', 'ps_mine_show', 'ps_mine_open', 'ps_mine_sign', 'ps_kind_ordinary', 'ps_kind_super',
     ];
 
     public const KINDS = ['ordinary' => 'ordinary', 'supermajority' => 'supermajority'];
@@ -72,7 +73,9 @@ final class PetitionStartGuide
 
     private function overview(?string $place, FlowHolder $holder): array
     {
-        $base = ['status' => 'read', 'words' => '', 'who' => ['R-05']];
+        // The flow's audience: R-05 (the role of F-IND-009) is granted with R-03 and on nothing more
+        // (RoleService::derive), so the people who may file are the associated residents, R-03.
+        $base = ['status' => 'read', 'words' => '', 'who' => ['R-03']];
         $name = $place !== null ? DB::table('jurisdictions')->where('id', $place)->value('name') : null;
         if ($name === null) {
             return $base + ['found' => false, 'may_act' => false, 'offer_practice' => true, 'why' => 'not_resident',
@@ -104,12 +107,17 @@ final class PetitionStartGuide
             return ['status' => 'read', 'lines' => [self::line('ps_mine_none')]];
         }
         $signed = DB::table('petition_signatures')->where('petition_id', $p->id)->whereNull('revoked_at')->count();
+        $place = (string) (DB::table('jurisdictions')->where('id', $p->jurisdiction_id)->value('name') ?? '');
 
-        return ['status' => 'read', 'petition_id' => (string) $p->id, 'lines' => [
+        // Lane Q2: no page address in words. The screen shows a link (`link`); a voice says where the
+        // page is and offers the screen ("show me" opens this step on the person's screen).
+        return ['status' => 'read', 'petition_id' => (string) $p->id,
+            'link' => ['href' => '/civic/petitions/'.$p->id, 'key' => 'ps_mine_open'], 'lines' => [
             self::line('ps_mine_made', ['title' => (string) $p->title], ['kind' => $p->act_type === 'supermajority' ? 'ps_kind_super' : 'ps_kind_ordinary']),
             self::line('ps_mine_count', ['n' => $signed, 'need' => (int) $p->threshold_count]),
             self::line('ps_mine_snapshot', ['pct' => rtrim(rtrim(number_format((float) $p->threshold_pct, 2, '.', ''), '0'), '.'), 'people' => (int) $p->population_basis]),
-            self::line('ps_mine_link', ['link' => '/civic/petitions/'.$p->id]),
+            self::line('ps_mine_where', ['place' => $place]),
+            self::line('ps_mine_show') + ['only' => 'voice'],
             self::line('ps_mine_sign'),
         ]];
     }

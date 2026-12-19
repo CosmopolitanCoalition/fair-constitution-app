@@ -75,6 +75,12 @@ class StartPetitionFlowTest extends TestCase
         $this->assertContains('ps_mine_made', $this->keys($mine), json_encode($mine));
         $this->assertSame(self::DRAFT['title'], $this->line($mine, 'ps_mine_made')['args']['title']);
         $this->assertSame(0, $this->line($mine, 'ps_mine_count')['args']['n'], 'filing does not sign');
+        // Lane Q2: no page address in the words. The screen links the page; a voice hears where it is and is offered the screen.
+        $this->assertStringNotContainsString('/civic/', json_encode($mine['lines']), 'no address in a line');
+        $this->assertSame('/civic/petitions/'.$mine['petition_id'], $mine['link']['href']);
+        $this->assertSame('ps_mine_open', $mine['link']['key']);
+        $this->assertNotSame('', (string) $this->line($mine, 'ps_mine_where')['args']['place']);
+        $this->assertSame('voice', $this->line($mine, 'ps_mine_show')['only']);
         $this->postJson('/api/flows/start-petition/finish'.self::P)->assertOk()->assertJsonPath('completion.passed', true);
 
         $this->assertSame($before, $this->everything());

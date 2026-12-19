@@ -1,7 +1,8 @@
 <script setup>
 /* Lane GF6-B: the screen of an info step of the flows executive-order, certify-election,
  * start-organization and propose-bill. The read service answers lines: a key of the flow's
- * catalogue with its numbers and names, and `keys` for a word that is itself a key
+ * catalogue with its numbers and names, and `keys` for a word that is itself a key, and an optional
+ * `link` ({ href, key }: a page of the app, with the key of its words; lane Q2)
  * (App\Services\Flows\Civic: ExecutiveOrderGuide, CertifyElectionGuide, OrganizationFoundingGuide,
  * BillProposalGuide). Each line shows as one short sentence, and the lines are said aloud. The
  * words show the moment they come, whether or not sound plays.
@@ -24,7 +25,12 @@ function text(line) {
     for (const [name, key] of Object.entries(line.keys || {})) args[name] = props.flow.t(key)
     return props.flow.t(line.key, args)
 }
-const lines = computed(() => (got.value?.lines || []).map(text).filter(Boolean))
+/* A line marked only: 'voice' is for a voice with no screen ("say show me"): the screen has the link. */
+const lines = computed(() => (got.value?.lines || []).filter((l) => l?.only !== 'voice').map(text).filter(Boolean))
+const link = computed(() => {
+    const l = got.value?.link
+    return l && typeof l.href === 'string' && l.href.startsWith('/') && typeof l.key === 'string' ? l : null
+})
 const offer = computed(() => props.flow.mode !== 'practice' && got.value?.offer_practice === true)
 const practiceHref = computed(() => (typeof window === 'undefined' ? '' : window.location.pathname) + '?mode=practice')
 
@@ -44,6 +50,9 @@ onMounted(async () => {
     <ul v-else class="exo-lines" aria-live="polite">
         <li v-for="(line, i) in lines" :key="i" class="fs-lede">{{ line }}</li>
     </ul>
+    <p v-if="link" class="fs-field">
+        <a class="fs-btn" :href="link.href">{{ flow.t(link.key) }}</a>
+    </p>
     <p v-if="offer" class="fs-field">
         <a class="fs-btn" :href="practiceHref">{{ flow.t(K.practice) }}</a>
     </p>

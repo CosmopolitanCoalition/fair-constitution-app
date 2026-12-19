@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Tests\Feature\Flows\Concerns\RefusalWords;
 use Tests\Feature\Flows\Concerns\SpokenWalk;
 use Tests\TestCase;
 
@@ -39,7 +40,7 @@ use Tests\TestCase;
  */
 class FlowHomeTest extends TestCase
 {
-    use SpokenWalk;
+    use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
     public const WALKS = ['calendar-event', 'invite-household', 'make-routine', 'pair-screen'];
@@ -113,6 +114,7 @@ class FlowHomeTest extends TestCase
 
     protected function tearDown(): void
     {
+        $this->assertRefusalsInPlainWords(); // lane Q2: the standing check of the words of a refusal
         FlowRuns::forget();
         parent::tearDown();
     }

@@ -248,7 +248,7 @@ class FlowActs
             $record = $this->rehearse($def, $row, $holder, $step, $sealed);
             $record['pass'] = (int) $row->pass;
             $record['at'] = now()->toIso8601String();
-            $record = self::keptRecord($step, $record);
+            $record = self::keptRecord($step, FlowRefusal::record($record));
             $this->keep($row, $stepId, $record);
 
             return ['record' => $record, 'again' => false];
@@ -273,7 +273,8 @@ class FlowActs
             ? app(\App\Domain\Ballots\BallotReceiptHolder::class)->take()?->ballotHash : null;
         $record['pass'] = (int) $row->pass;
         $record['at'] = now()->toIso8601String();
-        $record = self::keptRecord($step, $record);
+        // Lane Q2: the words of a refusal for a person, at the one place every act record passes.
+        $record = self::keptRecord($step, FlowRefusal::record($record));
         $this->keep($row, $stepId, $record);
 
         return ['record' => $record, 'again' => false] + ($receipt !== null ? ['receipt' => $receipt] : []);
