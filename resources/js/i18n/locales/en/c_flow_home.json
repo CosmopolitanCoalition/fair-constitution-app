@@ -220,5 +220,9 @@
   "ce_check_where_house": "On the household calendar",
   "ce_check_practice_q": "What does a practice run save?",
   "ce_check_practice_nothing": "Nothing",
-  "ce_check_practice_event": "The event"
+  "ce_check_practice_event": "The event",
+  "ce_offer_empty": "Your calendar is empty. This guide puts your first event in it.",
+  "hi_offer_empty": "Nobody else is in your household yet.",
+  "rt_offer_empty": "You have no routine yet. A routine does several things with one phrase.",
+  "ps_offer_empty": "No screen is paired with your box yet."
 }

@@ -1,0 +1,60 @@
+{
+    "id": "sample-executive",
+    "version": 1,
+    "cast": [
+        {
+            "as": "principal-a",
+            "name": "Sample principal A"
+        },
+        {
+            "as": "principal-b",
+            "name": "Sample principal B"
+        },
+        {
+            "as": "principal-c",
+            "name": "Sample principal C"
+        },
+        {
+            "as": "principal-d",
+            "name": "Sample principal D"
+        }
+    ],
+    "world": [
+        {
+            "make": "exo-executive",
+            "as": "executive",
+            "for": "holder",
+            "with": {
+                "law": "Sample public works act",
+                "members": [
+                    "principal-a",
+                    "principal-b",
+                    "principal-c",
+                    "principal-d"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.executive.id"
+    },
+    "prove": [
+        {
+            "name": "order",
+            "answers": {
+                "domain": {
+                    "value": "public-works"
+                },
+                "draft": {
+                    "title": "Sample order on park benches",
+                    "body": "Sample text. The parks office repairs the benches of the sample park."
+                },
+                "basis": {
+                    "id": "read.basis.items.0.id",
+                    "type": "read.basis.items.0.type",
+                    "name": "read.basis.items.0.name"
+                }
+            }
+        }
+    ]
+}

@@ -77,12 +77,17 @@ class SpokenFlowsTest extends TestCase
             'election_races', 'ballot_envelopes', 'ballots', 'legislature_district_jurisdictions',
             // The citizen and legislature flows walked by voice (as FlowPracticeProofTest boots them).
             'constitutional_settings', 'clock_timers', 'committee_meetings', 'committee_reports', 'petitions', 'petition_signatures',
+            // Lane GF6-B: the executive, election board, organization and bill flows.
+            'laws', 'law_versions', 'executive_orders', 'departments', 'emergency_powers', 'tabulations', 'tabulation_rounds', 'race_results',
+            'election_audits', 'election_certifications', 'vacancies', 'legislature_district_maps', 'legislature_districts',
+            'org_ownership_stakes', 'org_contracts', 'org_document_packages', 'referendum_questions',
         ], foreignKeys: true);
         Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
         Schema::create('legislature_type_b_panel_jurisdictions', function ($t) {
             $t->uuid('panel_id');
             $t->uuid('jurisdiction_id');
         });
+        \Tests\Feature\Flows\Concerns\ExoFlowSupport::pgLocks(); // lane GF6-B: the order number lock on sqlite
         Schema::create('personal_tasks', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('user_id')->nullable();
@@ -267,8 +272,9 @@ class SpokenFlowsTest extends TestCase
 
         $flows = app(SpokenFlows::class)->spokenFlows();
         $words = app(SpokenWords::class);
-        $this->assertSame(['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'calendar-event', 'chamber-vote', 'committee-meeting', 'court-hearing',
-            'first-start', 'invite-household', 'make-routine', 'pair-screen', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office'], array_keys($flows));
+        $this->assertSame(['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'calendar-event', 'certify-election', 'chamber-vote', 'committee-meeting', 'court-hearing',
+            'executive-order', 'file-appeal', 'first-start', 'invite-household', 'judge-verdict', 'jury-service', 'make-routine', 'pair-screen', 'propose-bill', 'ranked-ballot', 'sign-petition',
+            'speaker-session', 'stand-for-office', 'start-organization', 'witness-testimony'], array_keys($flows));
         $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
         $this->assertSame(['one', [14]], SpokenAnswers::option('fifteen', array_fill(0, 15, 'x')), 'a list of fifteen guides is answered by number');
         $this->assertSame(['one', ['ranked-ballot']], SpokenIntents::resolve('vote', $flows, $words));
@@ -313,12 +319,12 @@ class SpokenFlowsTest extends TestCase
         // The list, then a pick by number. A wrong number is asked again.
         $list = $this->on('What can I practice?', null, 'option');
         $this->assertStringContainsString($this->t('c_flow', 'spoken_list'), $list['speech']);
-        $this->assertStringContainsString('6: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
+        $this->assertStringContainsString('7: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
         $this->assertTrue($list['follow']);
-        $again = $this->on('twenty', null, 'option');
+        $again = $this->on('30', null, 'option'); // a number past the 23 guides
         $this->assertStringContainsString($this->t('c_flow', 'spoken_again_option'), $again['speech']);
         $this->assertSame(0, DB::table('flow_runs')->count(), 'nothing started on an answer that fits nothing');
-        $started = $this->on('six', 'floor');
+        $started = $this->on('seven', 'floor'); // lane GF6-B: certify-election is sixth
         $this->assertSame('chamber-vote', $started['flow']);
         $this->assertSame('practice', $this->flowRun('chamber-vote')->mode);
     }
@@ -813,7 +819,7 @@ class SpokenFlowsTest extends TestCase
         }
         // Every practice flow file is walked by voice: these here, the home flows in FlowHomeTest (their tables).
         $practice = array_keys(array_filter(app(SpokenFlows::class)->spokenFlows(), fn ($d) => in_array('practice', (array) ($d['modes'] ?? []), true)));
-        $here = array_values(array_diff($practice, FlowHomeTest::WALKS));
+        $here = array_values(array_diff($practice, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS));
         $this->assertSame([], array_values(array_diff(FlowHomeTest::WALKS, $practice)));
         $before = $this->everything();
         $head = $this->chainHead();
@@ -828,8 +834,9 @@ class SpokenFlowsTest extends TestCase
         }
         $this->assertSame([
             'add-task' => ['finishes'], 'advocate-first-case' => ['finishes'], 'become-resident' => ['finishes'], 'board-chair-vote' => ['finishes'],
-            'chamber-vote' => ['finishes'], 'committee-meeting' => ['finishes'], 'court-hearing' => ['finishes'], 'ranked-ballot' => ['finishes'],
-            'sign-petition' => ['finishes'], 'speaker-session' => ['finishes'], 'stand-for-office' => ['finishes'],
+            'certify-election' => ['finishes'], 'chamber-vote' => ['finishes'], 'committee-meeting' => ['finishes'], 'court-hearing' => ['finishes'],
+            'executive-order' => ['finishes'], 'propose-bill' => ['finishes'], 'ranked-ballot' => ['finishes'],
+            'sign-petition' => ['finishes'], 'speaker-session' => ['finishes'], 'stand-for-office' => ['finishes'], 'start-organization' => ['finishes'],
         ], $ends);
         foreach ($here as $id) {
             $this->assertSame(1, DB::table('flow_completions')->where('user_id', $this->ann->id)->where('flow_id', $id)->where('passed', true)->count(), $id.': passed by voice');

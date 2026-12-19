@@ -19,6 +19,9 @@
     "launch": [
         { "surface": "civic.residency", "label": "res_launch" }
     ],
+    "offer": [
+        { "empty": "residency", "reason": "res_offer_empty" }
+    ],
     "done": "/residency",
     "steps": [
         { "id": "what", "kind": "info", "chapter": "learn", "title": "res_what_h", "lede": "res_what_lede", "say": "res_what_say",

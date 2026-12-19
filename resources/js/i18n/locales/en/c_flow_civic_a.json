@@ -244,5 +244,8 @@
     "court_rule_button": "File the ruling",
     "court_deliberate_button": "Move to deliberation",
     "court_decide_button": "Record the decision",
-    "court_other_motion": "{by} filed a motion."
+    "court_other_motion": "{by} filed a motion.",
+    "leg_offer_work": "A vote is open in the chamber of {place}, and you have not voted yet.",
+    "leg_offer_role": "You hold a seat in the chamber of {place}.",
+    "court_offer_role": "You sit as a judge at {place}."
 }

@@ -50,6 +50,8 @@ const take = l => act(() => takeLabel(l.id, props.kind, props.itemKey));
 <style scoped>
 .lbl-item { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-inline-start: 0.4rem; }
 .lbl-chip::before { content: none; }
-.lbl-x { border: 0; background: none; color: inherit; cursor: pointer; min-width: 1.5rem; min-height: 1.5rem; font-size: 1rem; line-height: 1; }
+.lbl-x { border: 0; background: none; color: inherit; cursor: pointer; font-size: 1rem; line-height: 1; }
+/* Lane F29-W3: small under a mouse only; a finger and a remote get the target size of cga/civic-devices.css. */
+[data-screen="monitor"] .lbl-x { min-inline-size: 1.5rem; min-block-size: 1.5rem; }
 .lbl-add { width: auto; max-width: 14rem; }
 </style>

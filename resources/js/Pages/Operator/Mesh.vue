@@ -32,6 +32,7 @@ import DataTable from '@/Components/Ui/DataTable.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Stat from '@/Components/Ui/Stat.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import Hint from '@/Components/Ui/Hint.vue'; // lane F29-W3: the one hint, shown on hover, focus and tap
 
 defineOptions({ layout: AppShellV2 });
 
@@ -229,9 +230,9 @@ const syncColumns = [
                         </StatusBadge>
                     </template>
                     <template #cell-relation="{ row }">
-                        <span class="relation-chip" :title="relationGloss(row.relation)" data-no-i18n>
-                            {{ row.relation ?? 'sovereign' }}
-                        </span>
+                        <Hint :text="relationGloss(row.relation) || ''" :label="row.relation ?? 'sovereign'">
+                            <span class="relation-chip" data-no-i18n>{{ row.relation ?? 'sovereign' }}</span>
+                        </Hint>
                     </template>
                     <template #cell-version="{ row }">
                         <span class="advanced-note" data-no-i18n>{{ versionOf(row) }}</span>

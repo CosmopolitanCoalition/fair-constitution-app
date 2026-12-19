@@ -25,11 +25,7 @@ class ExecutiveActor
             );
         }
 
-        $member = ExecutiveMember::query()
-            ->where('executive_id', $executiveId)
-            ->where('user_id', (string) $actor->getKey())
-            ->where('status', ExecutiveMember::STATUS_SEATED)
-            ->first();
+        $member = self::seatOf((string) $actor->getKey(), $executiveId);
 
         if ($member === null) {
             throw new ConstitutionalViolation(
@@ -39,6 +35,22 @@ class ExecutiveActor
         }
 
         return $member;
+    }
+
+    /**
+     * The person's own SEATED member row on the executive, or null. The one owner of this read:
+     * the F-EXE handlers, the Actions page (ExecutiveActionController) and the executive-order
+     * guide (Flows/Civic/ExecutiveOrderGuide) find the acting seat here. A principal seat comes
+     * before an advisor seat (rank order).
+     */
+    public static function seatOf(string $userId, string $executiveId): ?ExecutiveMember
+    {
+        return ExecutiveMember::query()
+            ->where('executive_id', $executiveId)
+            ->where('user_id', $userId)
+            ->where('status', ExecutiveMember::STATUS_SEATED)
+            ->orderBy('rank')
+            ->first();
     }
 
     /** The executive named in the payload, or throw. */

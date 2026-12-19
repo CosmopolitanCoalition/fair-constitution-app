@@ -41,7 +41,7 @@ const shown = computed(() => view.value !== null && (props.always || view.value.
         <h3 class="checkin-title">{{ t('c_setupstage8.checkin_title') }}</h3>
         <p v-if="view.place">{{ t('c_setupstage8.checkin_place', { place: view.place }) }}</p>
         <template v-if="view.state === 'waiting'">
-            <div class="checkin-bar" role="progressbar" :aria-valuenow="view.days" aria-valuemin="0" :aria-valuemax="view.window">
+            <div class="checkin-bar" role="progressbar" :aria-label="t('c_setupstage8.checkin_title')" :aria-valuenow="view.days" aria-valuemin="0" :aria-valuemax="view.window">
                 <i :style="{ inlineSize: view.percent + '%' }"></i>
             </div>
             <p>{{ t('c_setupstage8.checkin_days', { days: view.days, window: view.window }) }}. {{ t('c_setupstage8.checkin_left', { left: view.left }) }}</p>

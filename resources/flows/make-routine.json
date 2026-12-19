@@ -36,6 +36,9 @@
             "label": "rt_launch"
         }
     ],
+    "offer": [
+        { "empty": "routine", "reason": "rt_offer_empty" }
+    ],
     "done": "/workspace/routines",
     "steps": [
         {

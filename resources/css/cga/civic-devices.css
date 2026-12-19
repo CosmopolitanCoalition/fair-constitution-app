@@ -1,7 +1,8 @@
 /* ============================================================================
-   CGA — cga/civic-devices.css  (lane F29-W2)
+   CGA — cga/civic-devices.css  (lanes F29-W2 and F29-W3)
 
-   The Community and Organizations pages on every screen and every input.
+   The pages of all five spaces (Me, Household, Organizations, Community and
+   This box) on every screen and every input.
    One place for the rules that make a control of these pages usable by a
    finger, by a TV remote and by keys, whatever class the page gave it:
 
@@ -9,38 +10,46 @@
      2. a check box or a radio button is selected by its whole label;
      3. a table reads as a stack of cards on a narrow screen (.table--stack);
      4. the rank list and the vote buttons have room at 360 pixels;
-     5. long fixed text wraps; a box that scrolls shows where the focus is.
+     5. long fixed text wraps; a box that scrolls shows where the focus is;
+     6. a player has the target size; the one hint (Ui/Hint.vue);
+     7. the car: few, large controls, no long typing, no video.
 
-   Scope: the main part of a page in the two spaces, and any CivicPage. The map
-   pages (the flush shell) and the map controls are outside it.
+   Scope: the main part of a page in every space of the frame, and any
+   CivicPage. The map pages (the flush shell) and the map controls are outside
+   it. The guided flows and first start draw their own frame (.fs) and are
+   outside it too.
    Tokens only. Sizes in rem. No colour alone carries a state.
    tests/js/civicDevices.test.mjs reads this file.
    ============================================================================ */
 
 /* ------------------------------------------------------------ 1. TARGETS */
-:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, :is(.app-shell--sp-community, .app-shell--sp-organizations):not(.app-shell--flush) .main-content)
+:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, .app-shell:not(.app-shell--flush) .main-content)
   :is(button, [role="button"], summary, select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="file"], [type="color"])):not(.leaflet-container *) {
   min-block-size: var(--frame-target, 3rem);
 }
-:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, :is(.app-shell--sp-community, .app-shell--sp-organizations):not(.app-shell--flush) .main-content)
+:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, .app-shell:not(.app-shell--flush) .main-content)
   :is(button, [role="button"]):not(.leaflet-container *) {
   min-inline-size: var(--frame-target, 3rem);
 }
 /* A link drawn as a row, a chip or a button is a target too. A link in a line of text is not. */
-:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, :is(.app-shell--sp-community, .app-shell--sp-organizations):not(.app-shell--flush) .main-content)
+:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, .app-shell:not(.app-shell--flush) .main-content)
   a:is(.btn, .frame-row, .frame-chip, .frame-fchip, .frame-card-more) {
   min-block-size: var(--frame-target, 3rem);
 }
 
 /* ------------------------------------------------- 2. CHECKS AND RADIOS */
-:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, :is(.app-shell--sp-community, .app-shell--sp-organizations):not(.app-shell--flush) .main-content)
+:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, .app-shell:not(.app-shell--flush) .main-content)
   label:has(> input:is([type="checkbox"], [type="radio"])) {
   display: inline-flex; align-items: center; gap: var(--space-2);
   min-block-size: var(--frame-target, 3rem); padding-inline-end: var(--space-2);
 }
-:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, :is(.app-shell--sp-community, .app-shell--sp-organizations):not(.app-shell--flush) .main-content)
+:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, .app-shell:not(.app-shell--flush) .main-content)
   input:is([type="checkbox"], [type="radio"]) {
   inline-size: 1.5rem; block-size: 1.5rem; flex: none;
+}
+/* A check box that stands beside a link (no label can hold both): the box itself is the target. */
+:is([data-screen="touch"], [data-screen="tv"]) input.check-target {
+  inline-size: var(--frame-target, 3rem); block-size: var(--frame-target, 3rem); min-block-size: var(--frame-target, 3rem); flex: none;
 }
 
 /* ------------------------------------------------------- 3. STACKED TABLE
@@ -82,9 +91,72 @@
 }
 
 /* ------------------------------------------- 5. FIXED TEXT, SCROLL BOXES */
-:is(.civ-page, :is(.app-shell--sp-community, .app-shell--sp-organizations):not(.app-shell--flush) .main-content) pre {
+:is(.civ-page, .app-shell:not(.app-shell--flush) .main-content) pre {
   white-space: pre-wrap; overflow-wrap: anywhere; max-inline-size: 100%;
 }
 /* A box that scrolls takes the focus (tabindex 0), so the arrow keys and a remote can scroll it. */
 .civ-scroll:focus-visible, .civ-scroll-stop:focus-visible { outline: 2px solid var(--gov-focus); outline-offset: 2px; }
 [data-screen="tv"] :is(.civ-scroll, .civ-scroll-stop):focus-visible { outline: var(--focus-ring-width, 5px) solid var(--gov-gold); outline-offset: var(--focus-ring-offset, 5px); }
+
+/* ------------------------------------------------ 6. PLAYERS AND THE HINT
+   A video or a sound with its own controls is a target too: the bar of the
+   player is as tall as a button. */
+:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, .app-shell:not(.app-shell--flush) .main-content) :is(video, audio)[controls] {
+  min-block-size: var(--frame-target, 3rem); max-inline-size: 100%;
+}
+:is(.civ-page, .app-shell:not(.app-shell--flush) .main-content) audio[controls] { inline-size: min(100%, 28rem); }
+
+/* THE ONE HINT (Components/Ui/Hint.vue). The words show on hover, on focus and
+   on a tap, in a box under the thing; Escape and Back close it. */
+.hint { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); max-inline-size: 100%; }
+.hint-btn {
+  display: inline-grid; place-items: center; flex: none;
+  inline-size: 1.5rem; block-size: 1.5rem; padding: 0; border-radius: 999px;
+  border: 1px solid var(--gov-border-strong); background: var(--gov-surface); color: var(--gov-fg-muted);
+  font: italic var(--weight-semibold) var(--text-xs) / 1 var(--font-display); cursor: help;
+}
+.hint-btn:focus-visible { outline: 2px solid var(--gov-focus); outline-offset: 2px; }
+:is([data-screen="touch"], [data-screen="tv"]) .hint-btn { inline-size: var(--frame-target, 3rem); block-size: var(--frame-target, 3rem); min-block-size: var(--frame-target, 3rem); font-size: var(--text-base); }
+.hint-tip {
+  display: none; position: absolute; inset-block-start: calc(100% + var(--space-1)); inset-inline-start: 0; z-index: 30;
+  inline-size: max-content; max-inline-size: min(20rem, 80vw); padding: var(--space-2) var(--space-3);
+  background: var(--gov-surface); color: var(--gov-fg); border: 1px solid var(--gov-border-strong); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md, 0 0.25rem 0.75rem rgb(0 0 0 / 0.15)); font-size: var(--text-sm); font-style: normal; font-weight: 400;
+  line-height: 1.4; white-space: normal; overflow-wrap: anywhere; text-align: start;
+}
+.hint-tip.is-open { display: block; }
+/* Words a mouse reads in a title and a finger or a remote reads on the page (Ui/AdmChip): hidden on a
+   computer screen (a screen reader still reads them), shown on touch and TV. */
+html:not([data-screen="touch"]):not([data-screen="tv"]) .touch-words { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:is([data-screen="touch"], [data-screen="tv"]) .touch-words { margin-inline-start: var(--space-1); font-weight: 400; }
+[data-screen="tv"] .hint-tip { font-size: var(--text-base); max-inline-size: min(28rem, 60vw); }
+
+/* ---------------------------------------------------------------- 7. CAR
+   A screen in a car: few, large, glanceable controls, and voice before
+   typing. The targets are the car size of device-modes.css (4.5rem). A part
+   marked .car-hide (a long form, a filter, a second card) is not drawn in a
+   car; a part marked .car-only (the "Say it" button, Components/Ui/CarSayIt.vue)
+   is drawn only there. No video plays in a car. */
+[data-device="car"] { --frame-target: var(--target-min, 4.5rem); }
+[data-device="car"] .car-hide { display: none !important; }
+html:not([data-device="car"]) .car-only { display: none !important; }
+[data-device="car"] :is(.civ-page, .app-shell .main-content) video { display: none !important; }
+[data-device="car"] :is(.civ-page, .app-shell .main-content) :is(.frame-row-t, .frame-card-head h2) { font-size: var(--text-xl); }
+[data-device="car"] :is(.civ-page, .app-shell .main-content) .frame-row { min-block-size: var(--frame-target, 4.5rem); }
+[data-device="car"] :is(.civ-page, .app-shell .main-content) .btn--sm { min-block-size: var(--frame-target, 4.5rem); font-size: var(--text-lg); padding-inline: var(--space-5); }
+[data-device="car"] .car-say { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+[data-device="car"] .car-say > .btn { min-block-size: var(--frame-target, 4.5rem); font-size: var(--text-xl); flex: 1 1 12rem; }
+[data-device="car"] .car-say > p { margin: 0; flex: 1 1 100%; font-size: var(--text-lg); color: var(--gov-fg-muted); }
+
+/* ----------------------------------------------------- 8. EDIT IN A ROW
+   The inline editor of a calendar event and of a task (Me space): one row
+   becomes a small form; the move buttons wrap on a narrow screen. */
+.row-edit { display: grid; gap: var(--space-3); inline-size: 100%; padding-block: var(--space-2); }
+.row-moves { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.row-moves > .btn { flex: 1 1 8rem; }
+
+/* ------------------------------------------------ 9. PARTS OF A LONG FORM
+   A long settings form is cut into named parts (a fieldset with a legend),
+   so a phone and a TV show a short part at a time. */
+.me-fieldset { display: grid; gap: var(--space-3); margin: 0; padding: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); min-inline-size: 0; }
+.me-fieldset > legend { padding-inline: var(--space-2); font-weight: var(--weight-semibold); }

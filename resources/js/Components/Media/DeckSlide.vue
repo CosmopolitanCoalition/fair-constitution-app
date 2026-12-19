@@ -82,7 +82,7 @@ const columns = computed(() => deckColumns(props.slide.body));
     padding: 5% 6%;
     display: flex;
     flex-direction: column;
-    font-size: 16px;
+    font-size: 1rem;
     font-size: 2.6cqw;
     line-height: 1.3;
 }

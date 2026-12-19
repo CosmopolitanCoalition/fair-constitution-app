@@ -159,5 +159,7 @@
   "music_button": "Music",
   "music_on": "Music is on",
   "music_off": "Music is off",
-  "hear_sample": "Hello. This is how I sound when I answer you."
+  "hear_sample": "Hello. This is how I sound when I answer you.",
+  "add_task_offer_empty": "Your task list is empty. This guide adds your first task.",
+  "spoken_option_offer": "{n}: {label}. {reason}"
 }

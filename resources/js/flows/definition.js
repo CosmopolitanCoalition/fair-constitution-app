@@ -26,7 +26,7 @@
  *               (a hero step, two sound buttons kept in the run under extra answer "sound", the
  *               opening tap of an `overlay` step, the orb with its light). Absent: the plain look.
  *   listed      optional (lane GF7): false for a flow the box opens itself (the first start). It has
- *               no card on the Learn by doing page: no learn, minutes or group, and no launch cards.
+ *               no card on the Learn by doing page: no learn, minutes or group, no launch cards and no offer.
  *   audience    who the flow is for: "anyone", "person", or role ids (R-01 ...). Launch points read it.
  *   space       the space it belongs to: personal | household | organization | community | all
  *   variants    optional: the variants of the flow (the first start: box | owner | person)
@@ -52,6 +52,8 @@
  *   spoken_names  optional (lane F29-W1): names a person may say for the flow ("vote", "chamber vote"),
  *               beside its title and the words of its id. Lower case words.
  *   done        optional: the page the finished flow opens (a path on this box; default /)
+ *   offer       optional (lane GF8): when the box offers the guide to a person, a list of
+ *               { role | work | empty, reason } (flows/offers.js). reason: a key of the catalogue.
  *   steps       in flow order
  *
  * A step:
@@ -102,6 +104,7 @@
  * ============================================================================================
  */
 import { check, refs } from './condition.js';
+import { offerFaults } from './offers.js';
 
 export const KINDS = Object.freeze(['choice', 'info', 'input', 'own', 'act', 'check']);
 export const MAX_QUESTIONS = 10;
@@ -165,6 +168,7 @@ export function validate(def, env = {}) {
     if (!Array.isArray(def.launch ?? [])) fault('launch is a list.');
     else launchFaults(def, fault, key);
     if (def.listed === false && Array.isArray(def.launch) && def.launch.length) fault('a flow that is not listed has no launch cards.');
+    if (def.listed === false && def.offer !== undefined) fault('a flow that is not listed has no offer.');
     if (def.listed !== false) {
         if (!def.learn) fault('learn is required: the key of one line on what the person learns.');
         key(def.learn, 'learn');
@@ -172,6 +176,15 @@ export function validate(def, env = {}) {
         if (typeof def.group !== 'string' || !ID.test(def.group)) fault('group is required: a kebab-case group name (voter, legislator, judge, board, everyone).');
     }
     if (def.spoken_names !== undefined && (!list(def.spoken_names) || def.spoken_names.some((n) => !/^[a-z0-9]+( [a-z0-9]+){0,5}$/.test(n)))) fault('spoken_names is a list of short names in lower case words.');
+    if (def.offer !== undefined) {
+        if (!Array.isArray(def.offer)) fault('offer is a list of rules.');
+        else def.offer.forEach((r, i) => {
+            for (const m of offerFaults(r)) fault('offer ' + (i + 1) + ': ' + m);
+            if (r && typeof r === 'object') key(r.reason, 'offer ' + (i + 1) + ' reason');
+        });
+        if ((def.runs ?? 'flow_runs') !== 'flow_runs') fault('offer is for a flow of the flow page.');
+    }
+    if (def.id === 'offers') fault('id offers is the address of the offer list.');
     if (def.done !== undefined && (typeof def.done !== 'string' || !def.done.startsWith('/') || def.done.startsWith('//'))) fault('done is a path on this box.');
     if (!Array.isArray(def.steps) || def.steps.length === 0) { fault('steps must be a non-empty list.'); return out; }
 

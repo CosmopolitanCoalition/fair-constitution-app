@@ -7,6 +7,7 @@
    A page that is out of view reads nothing, and reads at once when the person looks again.
    A guest or a locked display gets a refusal, and the strip then stays empty. */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { trapFocus } from '@/lib/focusTrap.js'; // lane F29-W3: Tab stays in the open layer
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import { clockOffset, formatLeft, isRinging, nextRead, secondsLeft } from '@/lib/timerClock.js';
@@ -115,7 +116,8 @@ onBeforeUnmount(() => {
         </a>
         <a v-if="counting.length > 4" href="/workspace/timers" class="tmr-chip">{{ t('c_personal.tmr_more', { n: counting.length - 4 }) }}</a>
     </div>
-    <div v-if="ringing.length" class="tmr-ring" role="alertdialog" aria-modal="true" aria-labelledby="tmr-ring-title">
+    <div v-if="ringing.length" class="tmr-ring" role="alertdialog" aria-modal="true" aria-labelledby="tmr-ring-title"
+         @keydown="trapFocus($event, $event.currentTarget)" @keydown.esc="stop(ringing[0])">
         <p id="tmr-ring-title" class="tmr-ring-kind">{{ t('c_personal.tmr_ringing') }}</p>
         <div v-for="x in ringing" :key="x.id" class="tmr-ring-one">
             <h2>{{ label(x) }}</h2>

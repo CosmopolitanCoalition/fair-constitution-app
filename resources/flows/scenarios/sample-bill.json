@@ -1,0 +1,54 @@
+{
+    "id": "sample-bill",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        },
+        {
+            "as": "member-c",
+            "name": "Sample member C"
+        },
+        {
+            "as": "member-d",
+            "name": "Sample member D"
+        }
+    ],
+    "world": [
+        {
+            "make": "exo-chamber",
+            "as": "chamber",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "member-a",
+                    "member-b",
+                    "member-c",
+                    "member-d"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.chamber.id"
+    },
+    "prove": [
+        {
+            "name": "introduce",
+            "answers": {
+                "kind": {
+                    "value": "ordinary"
+                },
+                "draft": {
+                    "title": "Sample bill on park hours",
+                    "law_text": "Sample text. The parks of the sample town open at seven."
+                }
+            }
+        }
+    ]
+}

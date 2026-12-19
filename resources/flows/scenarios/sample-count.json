@@ -1,0 +1,95 @@
+{
+    "id": "sample-count",
+    "version": 1,
+    "cast": [
+        {
+            "as": "cand-a",
+            "name": "Sample candidate A"
+        },
+        {
+            "as": "cand-b",
+            "name": "Sample candidate B"
+        },
+        {
+            "as": "cand-c",
+            "name": "Sample candidate C"
+        },
+        {
+            "as": "voter-1",
+            "name": "Sample voter 1"
+        },
+        {
+            "as": "voter-2",
+            "name": "Sample voter 2"
+        },
+        {
+            "as": "voter-3",
+            "name": "Sample voter 3"
+        },
+        {
+            "as": "voter-4",
+            "name": "Sample voter 4"
+        },
+        {
+            "as": "applicant",
+            "name": "Sample applicant"
+        }
+    ],
+    "world": [
+        {
+            "make": "exo-count",
+            "as": "count",
+            "for": "holder",
+            "with": {
+                "place": "Sample town",
+                "seats": 2,
+                "candidates": [
+                    "cand-a",
+                    "cand-b",
+                    "cand-c"
+                ],
+                "applicant": "applicant",
+                "orders": {
+                    "a_b": [
+                        "cand-a",
+                        "cand-b"
+                    ],
+                    "b_a": [
+                        "cand-b",
+                        "cand-a"
+                    ],
+                    "c_b": [
+                        "cand-c",
+                        "cand-b"
+                    ],
+                    "a_c": [
+                        "cand-a",
+                        "cand-c"
+                    ]
+                },
+                "ballots": {
+                    "voter-1": "a_b",
+                    "voter-2": "a_b",
+                    "voter-3": "b_a",
+                    "voter-4": "c_b",
+                    "cand-a": "a_c",
+                    "cand-b": "b_a",
+                    "cand-c": "c_b"
+                }
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.count.id"
+    },
+    "prove": [
+        {
+            "name": "certify",
+            "answers": {
+                "decide": {
+                    "value": "validate"
+                }
+            }
+        }
+    ]
+}

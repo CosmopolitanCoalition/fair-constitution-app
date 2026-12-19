@@ -135,7 +135,7 @@ const hasApplied = () => state.value.proposals.some(p => p.status === 'applied')
                     <article v-for="run in state.runs" :key="run.id" class="lab-item">
                         <p><span class="settings-pill">{{ run.status }}</span> <span class="muted">{{ when(run.created_at) }}</span></p>
                         <p><strong>{{ t('c_personal.lab_agent_asked_label') }}</strong> {{ run.request }}</p>
-                        <pre v-if="run.output" class="lab-pre">{{ run.output }}</pre>
+                        <pre tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" v-if="run.output" class="lab-pre">{{ run.output }}</pre>
                     </article>
                 </template>
                 <template v-else>
@@ -169,18 +169,18 @@ const hasApplied = () => state.value.proposals.some(p => p.status === 'applied')
                 <ul v-if="p.checks.length" class="lab-list">
                     <li v-for="(c, i) in p.checks" :key="i">
                         {{ c.name }} · {{ checkWord(c) }}
-                        <pre v-if="c.output" class="lab-pre">{{ c.output }}</pre>
+                        <pre tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" v-if="c.output" class="lab-pre">{{ c.output }}</pre>
                     </li>
                 </ul>
                 <p v-if="p.hash" class="muted">{{ t('c_personal.lab_hash', { hash: p.hash }) }}</p>
                 <div v-if="p.diff" class="cluster">
                     <Btn size="sm" :pressed="!!open[p.id]" @click="open[p.id] = !open[p.id]">{{ open[p.id] ? t('c_personal.lab_hide_diff') : t('c_personal.lab_show_diff') }}</Btn>
                 </div>
-                <pre v-if="p.diff && open[p.id]" class="lab-pre lab-diff">{{ p.diff }}</pre>
+                <pre tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" v-if="p.diff && open[p.id]" class="lab-pre lab-diff">{{ p.diff }}</pre>
                 <p v-if="p.base_commit" class="muted">{{ t('c_personal.lab_base', { base: p.base_commit.slice(0, 12) }) }}</p>
                 <p v-if="p.db_marker" class="muted">{{ t('c_personal.lab_db_backup', { at: p.db_marker.at || '' }) }}</p>
                 <p v-if="p.rollback_command" class="muted">{{ t('c_personal.lab_rollback_step') }} <code>{{ p.rollback_command }}</code></p>
-                <pre v-if="p.result" class="lab-pre">{{ p.result }}</pre>
+                <pre tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" v-if="p.result" class="lab-pre">{{ p.result }}</pre>
                 <div v-if="p.status === 'staged' && state.enabled" class="cluster">
                     <Btn variant="primary" :disabled="busy || state.busy || !open[p.id]" @click="approve(p)">{{ t('c_personal.lab_approve') }}</Btn>
                     <Btn variant="secondary" :disabled="busy" @click="reject(p)">{{ t('c_personal.lab_reject') }}</Btn>

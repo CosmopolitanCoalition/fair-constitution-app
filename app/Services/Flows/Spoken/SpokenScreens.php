@@ -28,6 +28,7 @@ final class SpokenScreens
         'first-start-colours' => \App\Services\FirstStart\FirstStartSpoken::class,
         'first-start-size' => \App\Services\FirstStart\FirstStartSpoken::class,
         'first-start-assistant' => \App\Services\FirstStart\FirstStartSpoken::class,
+        'exo-basis' => Screens\ExoSpoken::class,
     ];
 
     /** True when the value is the screen mark or a contract id. */

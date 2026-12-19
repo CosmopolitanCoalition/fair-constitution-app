@@ -74,7 +74,12 @@ function detach(n) {
 }
 const renderer = Vue.createRenderer({
     // v-model listens on the element itself.
-    createElement: (tag) => make('el', { tag, value: '', addEventListener() {}, removeEventListener() {}, focus() {}, scrollIntoView() {} }),
+    createElement: (tag) => {
+        const el = make('el', { tag, value: '', addEventListener() {}, removeEventListener() {}, focus() {}, scrollIntoView() {} });
+        // v-model on a select reads its options (lane F29-W3: the selects of Calendar and Tasks).
+        if (tag === 'select') Object.defineProperty(el, 'options', { get: () => all(el).filter((n) => n.type === 'el' && n.tag === 'option') });
+        return el;
+    },
     createText: (text) => make('text', { text }),
     createComment: (text) => make('comment', { text }),
     setText: (n, text) => { n.text = text; },

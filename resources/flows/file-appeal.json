@@ -1,0 +1,206 @@
+{
+    "id": "file-appeal",
+    "version": 1,
+    "title": "ap_title",
+    "spoken_names": [
+        "appeal",
+        "appeal a judgement",
+        "file an appeal"
+    ],
+    "catalogue": "c_flow_court2",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-03",
+        "R-21"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-appeal-case",
+    "learn": "ap_learn",
+    "minutes": 5,
+    "group": "court",
+    "launch": [
+        {
+            "surface": "judiciary.case.appeal",
+            "label": "ap_launch",
+            "subject": "case"
+        }
+    ],
+    "done": "/judiciary/docket",
+    "offer": [
+        { "work": "appealable-case", "reason": "ap_offer_work" }
+    ],
+    "steps": [
+        {
+            "id": "case",
+            "kind": "info",
+            "chapter": "appeal",
+            "title": "ap_case_h",
+            "lede": "ap_case_lede",
+            "say": "ap_case_say",
+            "screen": "Crt2Facts",
+            "read": {
+                "service": "appeal.case"
+            },
+            "cite": [
+                "founding:II.8"
+            ]
+        },
+        {
+            "id": "rule",
+            "kind": "info",
+            "chapter": "appeal",
+            "title": "ap_rule_h",
+            "lede": "ap_rule_lede",
+            "say": "ap_rule_say",
+            "handsFree": true
+        },
+        {
+            "id": "grounds",
+            "kind": "input",
+            "chapter": "appeal",
+            "title": "ap_grounds_h",
+            "lede": "ap_grounds_lede",
+            "say": "ap_grounds_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "fields": [
+                {
+                    "name": "grounds",
+                    "type": "textarea",
+                    "label": "ap_grounds_field",
+                    "required": true,
+                    "max": 2000
+                },
+                {
+                    "name": "statement",
+                    "type": "textarea",
+                    "label": "ap_statement_field",
+                    "max": 4000
+                }
+            ],
+            "valid": {
+                "set": "answers.grounds.grounds"
+            }
+        },
+        {
+            "id": "file",
+            "kind": "act",
+            "chapter": "appeal",
+            "title": "ap_file_h",
+            "lede": "ap_file_lede",
+            "say": "ap_file_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "form": "F-IND-027",
+                "label": "ap_file_button",
+                "payload": {
+                    "case_id": "facts.subject.id",
+                    "grounds": "answers.grounds.grounds",
+                    "statement": "answers.grounds.statement"
+                }
+            },
+            "cite": [
+                "founding:II.8"
+            ]
+        },
+        {
+            "id": "filed",
+            "kind": "info",
+            "chapter": "appeal",
+            "title": "ap_filed_h",
+            "lede": "ap_filed_lede",
+            "say": "ap_filed_say",
+            "screen": "Crt2Facts",
+            "read": {
+                "service": "appeal.case"
+            },
+            "when": {
+                "eq": [
+                    "answers.file.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "higher",
+            "kind": "info",
+            "chapter": "appeal",
+            "title": "ap_higher_h",
+            "lede": "ap_higher_lede",
+            "say": "ap_higher_say",
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "ap_check_h",
+            "lede": "ap_check_lede",
+            "say": "ap_check_say",
+            "questions": [
+                {
+                    "id": "who",
+                    "q": "ap_q_who",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "ap_q_who_a"
+                        },
+                        {
+                            "value": "second",
+                            "label": "ap_q_who_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "when",
+                    "q": "ap_q_when",
+                    "answer": "second",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "ap_q_when_b"
+                        },
+                        {
+                            "value": "second",
+                            "label": "ap_q_when_a"
+                        }
+                    ]
+                },
+                {
+                    "id": "criminal",
+                    "q": "ap_q_criminal",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "ap_q_criminal_a"
+                        },
+                        {
+                            "value": "second",
+                            "label": "ap_q_criminal_b"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

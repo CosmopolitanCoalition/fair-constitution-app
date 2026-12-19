@@ -236,5 +236,7 @@
   "bc_q_public_secret": "Yes. It is sealed.",
   "count_elect_majority": "{name} has more than half of the votes and wins.",
   "rb_learn": "How to rank the candidates and how the count reads your ballot.",
-  "bc_learn": "How the whole board elects its chair by ranked vote."
+  "bc_learn": "How the whole board elects its chair by ranked vote.",
+  "bc_offer_role": "You hold a seat on the board of {place}.",
+  "rb_offer_work": "A vote is open in {place}."
 }

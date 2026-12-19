@@ -95,7 +95,7 @@ const schemaCardOk   = computed(() => status.value.schema_state === 'up_to_date'
 
         <details v-if="migrationOutput" class="bx-more">
             <summary>{{ t('c_boxpages.bs_output') }}</summary>
-            <pre class="bx-pre">{{ migrationOutput }}</pre>
+            <pre tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="bx-pre">{{ migrationOutput }}</pre>
         </details>
 
         <template #next>

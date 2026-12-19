@@ -1,0 +1,294 @@
+<?php
+
+namespace App\Services\Flows\Offers;
+
+use App\Models\CaseParty;
+use App\Models\Election;
+use App\Models\LegislatureMember;
+use App\Models\Petition;
+use App\Models\User;
+use App\Services\Judiciary\CaseService;
+use App\Services\RoleService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Lane GF8: the facts an offer rule reads (OfferRules). Every fact is a read of the person's own rows:
+ * the roles the RoleService derives, the work open to the person now, and the tools the person has
+ * not used yet. Nothing here writes. Nothing here reads another person's rows for that person.
+ *
+ * Each read answers once per object (one request): the offers, the badge count and the spoken list
+ * ask the same facts. A table that is not on this box answers "no fact", so a box that has not run
+ * a database update offers nothing for it.
+ */
+final class OfferFacts
+{
+    private const CLAIM_GONE = ['superseded', 'lapsed'];
+
+    /** @var array<string, mixed> */
+    private array $memo = [];
+
+    /** @var array<string, bool> */
+    private static array $tables = [];
+
+    public function __construct(private readonly RoleService $roles) {}
+
+    /** @return list<string> the role ids the person holds now (derived, never stored) */
+    public function roles(User $user): array
+    {
+        return $this->memo['roles:'.$user->getKey()] ??= array_values(array_filter(
+            $this->roles->rolesFor($user), fn ($r) => is_string($r) && preg_match(OfferRules::ROLE, $r)));
+    }
+
+    /**
+     * Where the person holds a role and since when, when the role's own row says so.
+     *
+     * @return array{place: ?string, since: ?string}
+     */
+    public function roleDetail(string $uid, string $role): array
+    {
+        return $this->memo['role:'.$uid.':'.$role] ??= $this->safe(fn () => $this->readRole($uid, $role), ['place' => null, 'since' => null]);
+    }
+
+    /**
+     * The person's open work of one kind, newest first, or null.
+     *
+     * @return array{subject: string, place: ?string, since: ?string}|null
+     */
+    public function work(string $uid, string $kind): ?array
+    {
+        $key = 'work:'.$uid.':'.$kind;
+        if (! array_key_exists($key, $this->memo)) {
+            $this->memo[$key] = $this->safe(fn () => match ($kind) {
+                'open-vote' => $this->openVote($uid),
+                'committee-meeting' => $this->committeeMeeting($uid),
+                'petition' => $this->petition($uid),
+                'open-election' => $this->election($uid, [Election::STATUS_APPROVAL_OPEN, Election::STATUS_RANKED_OPEN], false),
+                'candidacy-open' => $this->election($uid, [Election::STATUS_APPROVAL_OPEN], true),
+                'appealable-case' => $this->appealableCase($uid),
+                default => null,
+            }, null);
+        }
+
+        return $this->memo[$key];
+    }
+
+    /** True when the person has not used the tool yet. A tool whose table is not on this box: false. */
+    public function isEmpty(string $uid, string $tool): bool
+    {
+        return $this->memo['empty:'.$uid.':'.$tool] ??= $this->safe(fn () => match ($tool) {
+            'task' => self::has('personal_tasks') && ! DB::table('personal_tasks')->where('user_id', $uid)->whereNull('deleted_at')->exists(),
+            'calendar' => self::has('personal_events') && ! DB::table('personal_events')->where('user_id', $uid)->whereNull('deleted_at')->exists(),
+            'routine' => self::has('routines') && ! DB::table('routines')->where('user_id', $uid)->whereNull('deleted_at')->exists(),
+            'screen' => self::has('device_pairings') && ! DB::table('device_pairings')->where('user_id', $uid)->whereIn('status', ['approved', 'paired'])->exists(),
+            'household' => $this->householdEmpty($uid),
+            'residency' => self::has('residency_claims') && ! DB::table('residency_claims')->where('user_id', $uid)->whereNull('deleted_at')
+                ->whereNotIn('status', self::CLAIM_GONE)->exists()
+                && ! DB::table('residency_confirmations')->where('user_id', $uid)->where('is_active', true)->exists(),
+            default => false,
+        }, false);
+    }
+
+    /** Forgets what this object read. Tests that change rows between two reads call it. */
+    public function forget(): void
+    {
+        $this->memo = [];
+        $this->roles->flush();
+    }
+
+    public static function has(string $table): bool
+    {
+        try {
+            return self::$tables[$table] ??= Schema::hasTable($table);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /** Forgets the table checks. Tests that make or drop a table call it. */
+    public static function reset(): void
+    {
+        self::$tables = [];
+    }
+
+    // ------------------------------------------------------------------ the reads
+
+    /** @return array{place: ?string, since: ?string} */
+    private function readRole(string $uid, string $role): array
+    {
+        $current = LegislatureMember::CURRENT_STATUSES;
+        $row = match ($role) {
+            'R-03', 'R-04', 'R-05' => DB::table('residency_confirmations as r')->join('jurisdictions as j', 'j.id', '=', 'r.jurisdiction_id')
+                ->where('r.user_id', $uid)->where('r.is_active', true)->orderBy('r.depth')->orderByDesc('r.confirmed_at')
+                ->first(['j.name as place', 'r.confirmed_at as since']),
+            'R-09' => DB::table('legislature_members as m')->join('legislatures as l', 'l.id', '=', 'm.legislature_id')
+                ->join('jurisdictions as j', 'j.id', '=', 'l.jurisdiction_id')
+                ->where('m.user_id', $uid)->whereIn('m.status', $current)->whereNull('m.deleted_at')->whereNull('l.deleted_at')
+                ->orderByDesc('m.seated_at')->first(['j.name as place', 'm.seated_at as since']),
+            'R-10' => DB::table('legislatures as l')->join('legislature_members as m', 'm.id', '=', 'l.speaker_id')
+                ->join('jurisdictions as j', 'j.id', '=', 'l.jurisdiction_id')
+                ->where('m.user_id', $uid)->whereIn('m.status', $current)->whereNull('m.deleted_at')->whereNull('l.deleted_at')
+                ->first(['j.name as place']),
+            'R-11' => DB::table('committee_seats as s')->join('committees as c', 'c.id', '=', 's.committee_id')
+                ->join('legislature_members as m', 'm.id', '=', 's.member_id')
+                ->where('m.user_id', $uid)->whereIn('m.status', $current)->whereNull('m.deleted_at')
+                ->where('s.status', 'seated')->where('c.status', '!=', 'dissolved')->whereNull('c.deleted_at')
+                ->orderByDesc('s.seated_at')->first(['c.name as place', 's.seated_at as since']),
+            'R-12', 'R-13' => DB::table('committees as c')->join('legislature_members as m', 'm.id', '=', $role === 'R-12' ? 'c.chair_member_id' : 'c.alternate_member_id')
+                ->where('m.user_id', $uid)->whereIn('m.status', $current)->whereNull('m.deleted_at')
+                ->where('c.status', '!=', 'dissolved')->whereNull('c.deleted_at')->first(['c.name as place']),
+            'R-08' => DB::table('election_board_members as m')->join('election_boards as b', 'b.id', '=', 'm.election_board_id')
+                ->join('jurisdictions as j', 'j.id', '=', 'b.jurisdiction_id')
+                ->where('m.user_id', $uid)->where('m.status', 'seated')->whereNull('m.deleted_at')
+                ->where('b.status', 'active')->whereNull('b.deleted_at')
+                ->orderByDesc('m.term_starts_on')->first(['j.name as place', 'm.term_starts_on as since']),
+            'R-14', 'R-15', 'R-16' => DB::table('executive_members as m')->join('executives as e', 'e.id', '=', 'm.executive_id')
+                ->join('jurisdictions as j', 'j.id', '=', 'e.jurisdiction_id')
+                ->where('m.user_id', $uid)->where('m.role', 'principal')->where('m.status', 'seated')->whereNull('m.deleted_at')
+                ->whereIn('e.status', ['delegated', 'elected'])->whereNull('e.deleted_at')
+                ->orderByDesc('m.joined_at')->first(['j.name as place', 'm.joined_at as since']),
+            'R-19', 'R-20' => DB::table('judicial_seats as s')->join('judiciaries as ju', 'ju.id', '=', 's.judiciary_id')
+                ->where('s.user_id', $uid)->where('s.status', 'seated')->whereNull('s.deleted_at')
+                ->where('ju.type', $role === 'R-19' ? 'appointed' : 'elected')->whereNull('ju.deleted_at')
+                ->orderByDesc('s.term_starts_on')->first(['ju.court_name as place', 's.term_starts_on as since']),
+            'R-21' => DB::table('advocates as a')->join('judiciaries as ju', 'ju.id', '=', 'a.judiciary_id')
+                ->where('a.user_id', $uid)->where('a.status', 'registered')->whereNull('a.deleted_at')->whereNull('ju.deleted_at')
+                ->orderByDesc('a.registered_at')->first(['ju.court_name as place', 'a.registered_at as since']),
+            'R-22' => DB::table('jury_members as m')->join('juries as ju', 'ju.id', '=', 'm.jury_id')
+                ->where('m.user_id', $uid)->whereIn('m.screening_status', ['summoned', 'screening', 'cleared', 'empaneled'])
+                ->whereNull('m.deleted_at')->whereNull('ju.deleted_at')->orderByDesc('m.created_at')->first(['m.created_at as since']),
+            'R-26', 'R-27', 'R-28' => $this->boardSeat($uid, $role),
+            default => null,
+        };
+
+        return ['place' => self::text($row->place ?? null), 'since' => self::text($row->since ?? null)];
+    }
+
+    private function boardSeat(string $uid, string $role): ?object
+    {
+        $q = DB::table('board_seats as s')->join('boards as b', 'b.id', '=', 's.board_id')
+            ->leftJoin('organizations as o', fn ($j) => $j->on('o.id', '=', 'b.boardable_id')->where('b.boardable_type', 'like', '%rganization%'))
+            ->where('s.holder_user_id', $uid)->where('s.status', 'seated')->whereNull('s.deleted_at')
+            ->where('b.status', '!=', 'dissolved')->whereNull('b.deleted_at');
+        match ($role) {
+            'R-26' => $q->where('s.seat_class', 'owner_elected'),
+            'R-27' => $q->where('s.seat_class', 'worker_elected'),
+            default => $q->where('s.is_chair', true),
+        };
+
+        return $q->first(['o.name as place']);
+    }
+
+    /** @return list<string> the places the person lives in now (active residency confirmations) */
+    private function places(string $uid): array
+    {
+        return $this->memo['places:'.$uid] ??= DB::table('residency_confirmations')->where('user_id', $uid)->where('is_active', true)
+            ->limit(100)->pluck('jurisdiction_id')->map(fn ($id) => (string) $id)->all();
+    }
+
+    private function openVote(string $uid): ?array
+    {
+        $v = DB::table('chamber_votes as v')
+            ->join('legislature_members as m', 'm.legislature_id', '=', 'v.legislature_id')
+            ->leftJoin('legislatures as l', 'l.id', '=', 'v.legislature_id')
+            ->leftJoin('jurisdictions as j', 'j.id', '=', 'l.jurisdiction_id')
+            ->where('m.user_id', $uid)->whereIn('m.status', LegislatureMember::CURRENT_STATUSES)->whereNull('m.deleted_at')
+            ->where('v.body_type', 'legislature')->where('v.status', 'open')
+            ->whereNotExists(fn ($q) => $q->from('vote_casts as c')->whereColumn('c.vote_id', 'v.id')->whereColumn('c.member_id', 'm.id'))
+            ->orderByDesc('v.opened_at')->first(['v.id', 'j.name as place', 'v.opened_at as since']);
+
+        return $v === null ? null : ['subject' => 'vote:'.strtolower((string) $v->id), 'place' => self::text($v->place), 'since' => self::text($v->since)];
+    }
+
+    private function committeeMeeting(string $uid): ?array
+    {
+        $m = DB::table('committee_meetings as cm')->join('committees as c', 'c.id', '=', 'cm.committee_id')
+            ->join('legislature_members as m', fn ($j) => $j->on('m.id', '=', 'c.chair_member_id')->orOn('m.id', '=', 'c.alternate_member_id'))
+            ->where('m.user_id', $uid)->whereIn('m.status', LegislatureMember::CURRENT_STATUSES)->whereNull('m.deleted_at')
+            ->where('c.status', '!=', 'dissolved')->whereNull('c.deleted_at')
+            ->whereIn('cm.status', ['scheduled', 'open'])
+            ->orderBy('cm.scheduled_for')->first(['c.id', 'c.name as place', 'cm.scheduled_for as since']);
+
+        return $m === null ? null : ['subject' => 'committee:'.strtolower((string) $m->id), 'place' => self::text($m->place), 'since' => self::text($m->since)];
+    }
+
+    private function petition(string $uid): ?array
+    {
+        $places = $this->places($uid);
+        if ($places === []) {
+            return null;
+        }
+        $p = DB::table('petitions as p')->join('jurisdictions as j', 'j.id', '=', 'p.jurisdiction_id')
+            ->whereIn('p.jurisdiction_id', $places)->whereIn('p.status', Petition::SIGNABLE_STATUSES)->whereNull('p.deleted_at')
+            ->whereNotExists(fn ($q) => $q->from('petition_signatures as s')->whereColumn('s.petition_id', 'p.id')
+                ->where('s.user_id', $uid)->whereNull('s.revoked_at'))
+            ->orderByDesc('p.created_at')->first(['p.id', 'j.name as place', 'p.created_at as since']);
+
+        return $p === null ? null : ['subject' => 'petition:'.strtolower((string) $p->id), 'place' => self::text($p->place), 'since' => self::text($p->since)];
+    }
+
+    private function election(string $uid, array $statuses, bool $notStanding): ?array
+    {
+        $places = $this->places($uid);
+        if ($places === []) {
+            return null;
+        }
+        $q = DB::table('elections as e')->join('jurisdictions as j', 'j.id', '=', 'e.jurisdiction_id')
+            ->whereIn('e.jurisdiction_id', $places)->whereIn('e.status', $statuses)->whereNull('e.deleted_at')
+            ->whereNotIn('e.kind', [Election::KIND_ORG_BOARD_OWNER, Election::KIND_ORG_BOARD_WORKER]);
+        if ($notStanding) {
+            $q->whereNotExists(fn ($c) => $c->from('candidacies as c')->whereColumn('c.election_id', 'e.id')
+                ->where('c.user_id', $uid)->whereNull('c.deleted_at'));
+        }
+        $e = $q->orderByDesc('e.updated_at')->first(['e.id', 'j.name as place', 'e.updated_at as since']);
+
+        return $e === null ? null : ['subject' => '', 'place' => self::text($e->place), 'since' => self::text($e->since)];
+    }
+
+    /**
+     * A case where the person is an active party, with a verdict and no closing (an appealable
+     * status, CaseService::APPEALABLE_STATUSES). Reads the person's own party rows by their index.
+     */
+    private function appealableCase(string $uid): ?array
+    {
+        $c = DB::table('case_parties as p')->join('cases as c', 'c.id', '=', 'p.case_id')
+            ->leftJoin('judiciaries as ju', 'ju.id', '=', 'c.judiciary_id')
+            ->where('p.party_user_id', $uid)->where('p.status', CaseParty::STATUS_ACTIVE)->whereNull('p.deleted_at')
+            ->whereIn('c.status', CaseService::APPEALABLE_STATUSES)->whereNull('c.deleted_at')
+            ->orderByDesc('c.updated_at')->first(['c.id', 'ju.court_name as place', 'c.updated_at as since']);
+
+        return $c === null ? null : ['subject' => 'case:'.strtolower((string) $c->id), 'place' => self::text($c->place), 'since' => self::text($c->since)];
+    }
+
+    private function householdEmpty(string $uid): bool
+    {
+        if (! self::has('household_members') || ! self::has('households')) {
+            return false;
+        }
+        $mine = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')
+            ->where('m.user_id', $uid)->where('m.status', 'active')->limit(20)->pluck('m.household_id')->all();
+        if ($mine === []) {
+            return true;
+        }
+
+        return ! DB::table('household_members')->whereIn('household_id', $mine)->where('status', 'active')
+            ->where(fn ($w) => $w->whereNull('user_id')->orWhere('user_id', '!=', $uid))->exists();
+    }
+
+    private static function text(mixed $v): ?string
+    {
+        return is_scalar($v) && (string) $v !== '' ? (string) $v : null;
+    }
+
+    /** A read that fails is reported and answers its default: an offer never breaks a page. */
+    private function safe(\Closure $read, mixed $default): mixed
+    {
+        try {
+            return $read();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $default;
+        }
+    }
+}

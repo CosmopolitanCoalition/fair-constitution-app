@@ -44,6 +44,9 @@
             "mode": "practice"
         }
     ],
+    "offer": [
+        { "role": "R-10", "reason": "sp_offer_role" }
+    ],
     "done": "/legislature",
     "steps": [
         {

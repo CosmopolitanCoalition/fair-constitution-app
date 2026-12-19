@@ -1,0 +1,384 @@
+<?php
+
+namespace App\Services\Flows\Civic;
+
+use App\Domain\Engine\ConstitutionalViolation;
+use App\Domain\Forms\Support\JudicialActor;
+use App\Models\CaseParty;
+use App\Models\CourtCase;
+use App\Models\JudicialSeat;
+use App\Models\Jury;
+use App\Models\JuryMember;
+use App\Models\PanelJudge;
+use App\Models\User;
+use App\Models\Verdict;
+use App\Services\Flows\FlowHolder;
+use App\Services\Flows\Practice\Rehearsal;
+use App\Services\Judiciary\CaseService;
+use App\Services\Judiciary\JurorScreening;
+use App\Services\Matrix\MatrixPostingGateService;
+use App\Services\Rooms\LiveFloorService;
+use App\Services\Rooms\RoomFloorService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+
+/**
+ * Lane GF6-A: what the court room guides read, and their acts that are not forms. The guides are
+ * resources/flows/jury-service.json, witness-testimony.json, judge-verdict.json and file-appeal.json.
+ * Lines are keys of the catalogue c_flow_court2 (ChamberVoteGuide::line); the screen is Crt2Facts.
+ *
+ * Reads (each takes the run's subject, a case):
+ *   jury.summons   the person's summons on the case's jury: the draw, the person's screening stage,
+ *                  the stage of the case, the deliberation room, the jury's verdict. With no case
+ *                  named: the person's open summonses, each with a link that starts this guide.
+ *   witness.room   the court room of the case: open or closed, the person's hand, the witness stand.
+ *   verdict.case   the case for a judge: its stage, where the person sits, the verdict and its
+ *                  finding, and whether an appeal is open now.
+ *   appeal.case    the case for a party: the verdict, whether the person is a party, whether an
+ *                  appeal is open now, and the appeals already filed.
+ *
+ * Acts (each takes the same steps, in the same order, as the page that offers the act today):
+ *   jury.screening  the juror's own answers to the five conflict questions (JurorController::screening,
+ *                   through the one owner JurorScreening). Not a form: a record the court reads.
+ *   jury.verdict    a judge on the panel records the jury's verdict (CaseController::verdict with
+ *                   decided_by = jury): a seated judge of this court, on this panel, the case row
+ *                   locked, then CaseService::recordVerdict with its own rules (a jury verdict is
+ *                   recorded only for a case with a jury, and only when the jury is unanimous).
+ *                   The sample judge files it by script in practice. The juror files nothing.
+ *   witness.hand    a hand raised in the court room (RoomFloorController, action raise).
+ *   witness.stand   the presiding judge places a waiting person on the witness stand
+ *                   (RoomFloorController, action witness). The sample judge does it by script.
+ *
+ * The orders of the court (F-JDG-011, 012) and the appeal (F-IND-027) are forms and go through
+ * the engine. This class adds no rule and removes none.
+ */
+final class CourtRoomGuide
+{
+    public const ENTRIES = 3;
+
+    /** The read and act ids of this guide. */
+    public const IDS = ['jury.summons', 'jury.screening', 'jury.verdict', 'witness.room', 'witness.hand', 'witness.stand', 'verdict.case', 'appeal.case'];
+
+    public function __construct(private readonly CaseService $cases) {}
+
+    public function run(string $id, FlowHolder $holder, array $payload): array
+    {
+        return match ($id) {
+            'jury.summons' => $this->summons($holder, $payload),
+            'jury.screening' => $this->screening($holder, $payload),
+            'jury.verdict' => $this->juryVerdict($holder, $payload),
+            'witness.room' => $this->room($holder, $payload),
+            'witness.hand' => $this->floor($holder, $payload, 'raise'),
+            'witness.stand' => $this->floor($holder, $payload, 'witness'),
+            'verdict.case' => $this->judgeCase($holder, $payload),
+            'appeal.case' => $this->appealCase($holder, $payload),
+        };
+    }
+
+    // ------------------------------------------------------------------ the shared lines
+
+    private static function line(string $key, array $args = [], array $keys = []): array
+    {
+        return ChamberVoteGuide::line($key, $args, $keys);
+    }
+
+    private function caseOf(mixed $id): ?CourtCase
+    {
+        return is_string($id) && preg_match('/^[0-9a-f-]{36}$/i', $id) ? CourtCase::query()->find($id) : null;
+    }
+
+    /** The subject case of a read, or of an act payload. */
+    private function subject(array $payload): ?CourtCase
+    {
+        return $this->caseOf($payload['subject']['id'] ?? $payload['case_id'] ?? null);
+    }
+
+    /** The case, its court and its stage. */
+    private function caseLines(CourtCase $case): array
+    {
+        $lines = [self::line('cr_case', ['title' => (string) $case->title, 'docket' => (string) $case->docket_no])];
+        $court = DB::table('judiciaries')->where('id', $case->judiciary_id)->value('court_name');
+        if ($court !== null) {
+            $lines[] = self::line('cr_court', ['court' => (string) $court]);
+        }
+        if (in_array($case->status, CourtHearingGuide::STATES, true)) {
+            $lines[] = self::line('cr_state_'.$case->status);
+        }
+
+        return $lines;
+    }
+
+    /** The verdict line, with its finding when the panel wrote one. */
+    private function verdictLines(CourtCase $case): array
+    {
+        $v = Verdict::query()->where('case_id', (string) $case->id)->first();
+        if ($v === null || ! in_array((string) $v->outcome, self::OUTCOMES, true)) {
+            return [];
+        }
+        $lines = [$v->decided_by === Verdict::BY_JURY
+            ? self::line('cr_verdict_jury', [], ['outcome' => 'cr_outcome_'.$v->outcome])
+            : self::line('cr_verdict_panel', ['for' => (int) $v->panel_vote_for, 'against' => (int) $v->panel_vote_against], ['outcome' => 'cr_outcome_'.$v->outcome])];
+        if (is_string($v->summary) && trim($v->summary) !== '') {
+            $lines[] = self::line('cr_finding', ['text' => trim($v->summary)]);
+        }
+        if ($v->double_jeopardy_flag) {
+            $lines[] = self::line('cr_double_jeopardy');
+        }
+
+        return $lines;
+    }
+
+    public const OUTCOMES = ['guilty', 'not_guilty', 'liable', 'not_liable', 'dismissed', 'for_petitioner', 'for_respondent'];
+
+    private function tag(): array
+    {
+        return Rehearsal::open() ? ['practice' => true] : [];
+    }
+
+    private function refused(string $service, string $reason, ?string $citation = null, array $who = []): array
+    {
+        return ['service' => $service, 'status' => 'refused', 'reason' => $reason, 'citation' => $citation, 'who' => $who];
+    }
+
+    // ------------------------------------------------------------------ jury-service
+
+    private function memberOf(CourtCase $case, ?User $user): ?JuryMember
+    {
+        if ($user === null) {
+            return null;
+        }
+        $jury = Jury::query()->where('case_id', (string) $case->id)->whereNull('deleted_at')->first();
+
+        return $jury === null ? null : JuryMember::query()->where('jury_id', (string) $jury->id)
+            ->where('user_id', (string) $user->getKey())->whereNull('deleted_at')->first();
+    }
+
+    private function summons(FlowHolder $holder, array $payload): array
+    {
+        $case = $this->subject($payload);
+        if ($case === null) {
+            return $this->mySummonses($holder) + $this->tag();
+        }
+        $lines = $this->caseLines($case);
+        $member = $this->memberOf($case, $holder->user);
+        $jury = $member?->jury;
+        $links = [];
+        if ($member === null || $jury === null) {
+            $lines[] = self::line('cr_jy_none');
+            $lines[] = self::line('cr_try_practice');
+
+            return ['status' => 'read', 'words' => '', 'lines' => $lines, 'links' => [], 'found' => true, 'may_act' => false,
+                'why' => 'none', 'offer_practice' => ! Rehearsal::open()] + $this->tag();
+        }
+        $lines[] = self::line('cr_jy_drawn', ['pool' => (int) $jury->pool_size, 'seats' => (int) $jury->seats, 'alternates' => (int) $jury->alternates]);
+        $lines[] = self::line('cr_jy_seat_'.($member->seat_kind === JuryMember::SEAT_ALTERNATE ? 'alternate' : 'juror'));
+        $lines[] = self::line('cr_jy_status_'.$member->screening_status);
+        $room = $case->status === CourtCase::STATUS_DELIBERATION;
+        $lines[] = self::line($room ? 'cr_jy_room_open' : 'cr_jy_room_closed');
+        array_push($lines, ...$this->verdictLines($case));
+        if (! Rehearsal::open()) {
+            $links[] = ['key' => 'cr_link_summons', 'href' => '/judiciary/jury/'.$member->id];
+        }
+        $open = app(JurorScreening::class)->isOpen($member);
+
+        return ['status' => 'read', 'words' => '', 'lines' => $lines, 'links' => $links, 'found' => true, 'may_act' => $open,
+            'why' => $open ? null : 'closed', 'offer_practice' => false, 'case_status' => (string) $case->status,
+            'screening' => (string) $member->screening_status] + $this->tag();
+    }
+
+    /** No case named: the person's summonses on a jury that is not discharged. */
+    private function mySummonses(FlowHolder $holder): array
+    {
+        $rows = $holder->user === null || Rehearsal::open() ? collect() : JuryMember::query()
+            ->where('user_id', (string) $holder->userId())->whereIn('screening_status', JuryMember::ACTIVE_SCREENING_STATUSES)
+            ->whereNull('deleted_at')->with('jury.case')->limit(5)->get();
+        $links = [];
+        foreach ($rows as $m) {
+            if ($m->jury?->case !== null) {
+                $links[] = ['key' => 'cr_link_case', 'args' => ['title' => (string) $m->jury->case->title], 'href' => '/flows/jury-service?subject=case:'.$m->jury->case->id];
+            }
+        }
+        $lines = $links === [] ? [self::line('cr_jy_none_any'), self::line('cr_try_practice')] : [self::line('cr_jy_choose', ['n' => count($links)])];
+
+        return ['status' => 'read', 'words' => '', 'lines' => $lines, 'links' => $links, 'found' => false, 'may_act' => false,
+            'why' => 'none', 'offer_practice' => $links === []];
+    }
+
+    private function screening(FlowHolder $holder, array $payload): array
+    {
+        $case = $this->subject($payload);
+        $member = $case === null ? null : $this->memberOf($case, $holder->user);
+        if ($member === null) {
+            return $this->refused('jury.screening', __('You can answer only your own jury screening.'), 'Art. IV §4', ['R-22']);
+        }
+        $screen = app(JurorScreening::class);
+        if (! $screen->isOpen($member)) {
+            return $this->refused('jury.screening', __('Screening is closed for this summons. Voir dire has moved on.'), 'Art. IV §4', ['R-22']);
+        }
+        $out = $screen->record($member, $holder->user, $payload);
+
+        return ['service' => 'jury.screening', 'status' => 'accepted', 'flagged' => $out['flagged'], 'who' => ['R-22']];
+    }
+
+    private function juryVerdict(FlowHolder $holder, array $payload): array
+    {
+        $case = $this->caseOf($payload['case_id'] ?? null);
+        if ($case === null) {
+            return $this->refused('jury.verdict', __('Unknown case.'));
+        }
+        $attrs = ['decided_by' => Verdict::BY_JURY, 'outcome' => str_replace('-', '_', (string) ($payload['outcome'] ?? '')), 'summary' => null,
+            'panel_vote_for' => null, 'panel_vote_against' => null, 'jury_unanimous' => ($payload['jury_unanimous'] ?? null) === true];
+        try {
+            $seat = JudicialActor::seat($holder->user, (string) $case->judiciary_id, 'court.verdict');
+            $this->cases->assertActorOnPanel($case, $seat);
+            DB::transaction(function () use ($case, $attrs): void {
+                CourtCase::query()->whereKey($case->getKey())->lockForUpdate()->first();
+                $this->cases->recordVerdict($case->refresh(), $attrs);
+            });
+        } catch (ConstitutionalViolation $e) {
+            return $this->refused('jury.verdict', $e->getMessage(), $e->citationForAPerson(), ['R-19', 'R-20']);
+        }
+
+        return ['service' => 'jury.verdict', 'status' => 'accepted', 'outcome' => $attrs['outcome'], 'who' => ['R-19', 'R-20']];
+    }
+
+    // ------------------------------------------------------------------ witness-testimony
+
+    private function handleOf(User $user): string
+    {
+        return app(MatrixPostingGateService::class)->matrixUserId($user);
+    }
+
+    private function room(FlowHolder $holder, array $payload): array
+    {
+        $case = $this->subject($payload);
+        if ($case === null) {
+            return ['status' => 'read', 'words' => '', 'lines' => [self::line('cr_wt_none'), self::line('cr_try_practice')], 'links' => [],
+                'found' => false, 'may_act' => false, 'why' => 'none', 'offer_practice' => ! Rehearsal::open()] + $this->tag();
+        }
+        $lines = $this->caseLines($case);
+        $open = ! in_array($case->status, CourtCase::TERMINAL_STATUSES, true);
+        $lines[] = self::line($open ? 'cr_wt_room_open' : 'cr_wt_room_closed');
+        $state = ['queue' => [], 'activeWitness' => null];
+        if ($open) {
+            $floor = app(LiveFloorService::class);
+            $state = $floor->state($floor->key('case', (string) $case->id));
+        }
+        $mine = $holder->user !== null && $open ? $this->handleOf($holder->user) : null;
+        if ($mine !== null && ($state['activeWitness'] ?? null) === $mine) {
+            $lines[] = self::line('cr_wt_on_stand');
+        } elseif ($mine !== null && in_array($mine, array_column((array) $state['queue'], 'handle'), true)) {
+            $lines[] = self::line('cr_wt_hand_up');
+        } elseif ($open) {
+            $lines[] = self::line('cr_wt_waiting_none', ['n' => count((array) $state['queue'])]);
+        }
+        $links = Rehearsal::open() ? [] : [['key' => 'cr_link_room', 'href' => '/rooms/court/'.$case->id]];
+
+        return ['status' => 'read', 'words' => '', 'lines' => $lines, 'links' => $links, 'found' => true, 'may_act' => $open && $holder->user !== null,
+            'why' => $open ? null : 'closed', 'offer_practice' => false, 'case_status' => (string) $case->status,
+            'on_stand' => $mine !== null && ($state['activeWitness'] ?? null) === $mine] + $this->tag();
+    }
+
+    /** A floor action of the court room, with the route's own gates (RoomFloorService::act). */
+    private function floor(FlowHolder $holder, array $payload, string $action): array
+    {
+        $service = $action === 'raise' ? 'witness.hand' : 'witness.stand';
+        $case = $this->caseOf($payload['case_id'] ?? null);
+        if ($case === null || $holder->user === null) {
+            return $this->refused($service, __('Unknown case.'));
+        }
+        $handle = $action === 'witness' ? (is_string($payload['handle'] ?? null) ? $payload['handle'] : null) : null;
+        try {
+            app(RoomFloorService::class)->act('court', (string) $case->id, $holder->user, $action, $handle);
+        } catch (HttpExceptionInterface $e) {
+            return $this->refused($service, $e->getMessage() !== '' ? $e->getMessage() : __('This institution is closed for live floor actions.'), null,
+                $action === 'witness' ? ['R-19', 'R-20'] : ['R-01']);
+        } catch (ValidationException $e) {
+            return $this->refused($service, (string) collect($e->errors())->flatten()->first());
+        }
+
+        return ['service' => $service, 'status' => 'accepted'];
+    }
+
+    // ------------------------------------------------------------------ judge-verdict
+
+    /** Where the person sits for this case: on its panel, on its court only, or on neither. */
+    private function seatOf(CourtCase $case, ?User $user): string
+    {
+        if ($user === null) {
+            return 'none';
+        }
+        $seat = JudicialSeat::query()->where('judiciary_id', (string) $case->judiciary_id)->where('user_id', (string) $user->getKey())
+            ->where('status', JudicialSeat::STATUS_SEATED)->whereNull('deleted_at')->first();
+        if ($seat === null) {
+            return 'none';
+        }
+        $panel = $case->panel;
+        $on = $panel !== null && PanelJudge::query()->where('panel_id', (string) $panel->id)->where('judicial_seat_id', (string) $seat->id)
+            ->where('status', PanelJudge::STATUS_SEATED)->whereNull('deleted_at')->exists();
+
+        return $on ? 'panel' : 'court';
+    }
+
+    private function judgeCase(FlowHolder $holder, array $payload): array
+    {
+        $case = $this->subject($payload);
+        if ($case === null) {
+            return ['status' => 'read', 'words' => '', 'lines' => [self::line('cr_jv_none'), self::line('cr_try_practice')], 'links' => [],
+                'found' => false, 'may_act' => false, 'why' => 'none', 'offer_practice' => ! Rehearsal::open()] + $this->tag();
+        }
+        $lines = $this->caseLines($case);
+        $panel = $case->panel;
+        $lines[] = $panel !== null ? self::line('cr_panel', ['n' => (int) $panel->size]) : self::line('cr_panel_none');
+        array_push($lines, ...$this->verdictLines($case));
+        $next = [CourtCase::STATUS_HEARD => 'cr_jv_next_heard', CourtCase::STATUS_DELIBERATION => 'cr_jv_next_deliberation',
+            CourtCase::STATUS_DECIDED => 'cr_jv_next_decided', CourtCase::STATUS_SENTENCED => 'cr_jv_next_decided'][$case->status] ?? null;
+        if ($next !== null) {
+            $lines[] = self::line($next);
+        }
+        $where = $this->seatOf($case, $holder->user);
+        $lines[] = self::line('cr_seat_'.$where);
+        if ($where === 'none') {
+            $lines[] = self::line('cr_try_practice');
+        }
+
+        return ['status' => 'read', 'words' => '', 'lines' => $lines, 'links' => [], 'found' => true, 'may_act' => $where === 'panel',
+            'why' => $where === 'panel' ? null : 'no_seat', 'offer_practice' => $where !== 'panel' && ! Rehearsal::open(),
+            'case_status' => (string) $case->status, 'panel_size' => $panel !== null ? (int) $panel->size : null] + $this->tag();
+    }
+
+    // ------------------------------------------------------------------ file-appeal
+
+    private function appealCase(FlowHolder $holder, array $payload): array
+    {
+        $case = $this->subject($payload);
+        if ($case === null) {
+            return ['status' => 'read', 'words' => '', 'lines' => [self::line('cr_ap_none'), self::line('cr_try_practice')], 'links' => [],
+                'found' => false, 'may_act' => false, 'why' => 'none', 'offer_practice' => ! Rehearsal::open()] + $this->tag();
+        }
+        $lines = $this->caseLines($case);
+        array_push($lines, ...$this->verdictLines($case));
+        $party = $holder->user !== null && CaseParty::query()->where('case_id', (string) $case->id)
+            ->where('party_user_id', (string) $holder->userId())->where('status', CaseParty::STATUS_ACTIVE)->exists();
+        $lines[] = self::line($party ? 'cr_ap_party' : 'cr_ap_not_party');
+        $open = in_array($case->status, CaseService::APPEALABLE_STATUSES, true);
+        $lines[] = self::line($open ? 'cr_ap_open' : ($case->status === CourtCase::STATUS_APPEALED ? 'cr_ap_appealed' : 'cr_ap_closed'));
+        $links = [];
+        foreach (CourtCase::query()->where('appeal_of_case_id', (string) $case->id)->orderBy('created_at')->limit(self::ENTRIES)->get() as $a) {
+            // En banc: the same court hears the appeal (AppealFiling, no seated court above).
+            $lines[] = self::line((string) $a->judiciary_id === (string) $case->judiciary_id ? 'cr_ap_filed_en_banc' : 'cr_ap_filed_parent', ['docket' => (string) $a->docket_no]);
+            if (! Rehearsal::open()) {
+                $links[] = ['key' => 'cr_link_case', 'args' => ['title' => (string) $a->docket_no], 'href' => '/cases/'.$a->id];
+            }
+        }
+        $may = $party && $open;
+        if (! $may && ! Rehearsal::open()) {
+            $lines[] = self::line('cr_try_practice');
+        }
+
+        return ['status' => 'read', 'words' => '', 'lines' => $lines, 'links' => $links, 'found' => true, 'may_act' => $may,
+            'why' => $may ? null : ($party ? 'closed' : 'none'), 'offer_practice' => ! $may && ! Rehearsal::open(),
+            'case_status' => (string) $case->status, 'party' => $party] + $this->tag();
+    }
+}

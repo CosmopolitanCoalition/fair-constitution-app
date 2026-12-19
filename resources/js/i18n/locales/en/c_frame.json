@@ -221,5 +221,11 @@
   "setup_row_text": "Setup: {done} of {total} steps done",
   "setup_row_continue": "Continue",
   "setup_row_all": "All steps",
-  "setup_row_hide": "Hide"
+  "setup_row_hide": "Hide",
+  "hint_more": "More about this",
+  "car_say": "Say it",
+  "car_say_hint": "Press, then say what to do. For example: {example}",
+  "scroll_box": "Scrolling text. The arrow keys move through it.",
+  "move_up": "Up",
+  "move_down": "Down"
 }

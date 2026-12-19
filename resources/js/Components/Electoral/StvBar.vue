@@ -20,6 +20,7 @@ import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import TagChip from '@/Components/Ui/TagChip.vue';
+import Hint from '@/Components/Ui/Hint.vue'; // lane F29-W3: the one hint, shown on hover, focus and tap
 
 const { t } = useI18n();
 
@@ -126,7 +127,7 @@ const linkTitle = computed(() => {
                 :aria-label="quotaTitle || undefined"
             ></span>
         </span>
-        <span class="stv-votes" :title="votesTitle || undefined">{{ displayVotes }}<span v-if="votesTitle || quotaTitle" class="visually-hidden"> {{ [votesTitle, quotaTitle].filter(Boolean).join('. ') }}</span></span>
+        <span class="stv-votes"><Hint v-if="votesTitle || quotaTitle" :text="[votesTitle, quotaTitle].filter(Boolean).join('. ')">{{ displayVotes }}</Hint><template v-else>{{ displayVotes }}</template></span>
     </div>
 </template>
 

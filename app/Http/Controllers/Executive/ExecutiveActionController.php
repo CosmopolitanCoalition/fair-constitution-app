@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Executive;
 
 use App\Domain\Engine\ConstitutionalEngine;
+use App\Domain\Forms\Support\ExecutiveActor;
 use App\Http\Controllers\Controller;
 use App\Models\Appropriation;
 use App\Models\Department;
@@ -123,9 +124,16 @@ class ExecutiveActionController extends Controller
      */
     public function storeOrder(Request $request, Executive $executive): RedirectResponse
     {
+        // The pre-issuance check (ExecutiveOrderService::preflight, the validator stage) reads the
+        // issuing seat from the payload. The seat is the signed-in person's own seat on THIS
+        // executive, found here (ExecutiveActor::seatOf), never taken from the request. No seat:
+        // no member id, and the check refuses the filing.
+        $seat = $request->user() !== null ? ExecutiveActor::seatOf((string) $request->user()->getKey(), (string) $executive->id) : null;
+
         $this->engine->file('F-EXE-005', $request->user(), [
             'action' => 'issue',
             'executive_id' => (string) $executive->id,
+            'issued_by_member_id' => $seat !== null ? (string) $seat->id : null,
             'jurisdiction_id' => (string) $executive->jurisdiction_id,
             'department_id' => $request->input('department_id') ?: null,
             'title' => (string) $request->input('title', ''),

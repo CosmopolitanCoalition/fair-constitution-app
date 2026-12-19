@@ -1,0 +1,187 @@
+{
+    "id": "witness-testimony",
+    "version": 1,
+    "title": "wt_title",
+    "spoken_names": [
+        "witness",
+        "speak as a witness",
+        "testimony",
+        "a witness statement"
+    ],
+    "catalogue": "c_flow_court2",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-witness-case",
+    "learn": "wt_learn",
+    "minutes": 5,
+    "group": "court",
+    "launch": [
+        {
+            "surface": "rooms.court.witness",
+            "label": "wt_launch",
+            "subject": "case"
+        }
+    ],
+    "done": "/judiciary/docket",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "wt_what_h",
+            "lede": "wt_what_lede",
+            "say": "wt_what_say",
+            "handsFree": true,
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
+            "id": "room",
+            "kind": "info",
+            "chapter": "room",
+            "title": "wt_room_h",
+            "lede": "wt_room_lede",
+            "say": "wt_room_say",
+            "screen": "Crt2Facts",
+            "read": {
+                "service": "witness.room"
+            }
+        },
+        {
+            "id": "record",
+            "kind": "info",
+            "chapter": "room",
+            "title": "wt_record_h",
+            "lede": "wt_record_lede",
+            "say": "wt_record_say",
+            "handsFree": true
+        },
+        {
+            "id": "hand",
+            "kind": "act",
+            "chapter": "stand",
+            "title": "wt_hand_h",
+            "lede": "wt_hand_lede",
+            "say": "wt_hand_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "service": "witness.hand",
+                "label": "wt_hand_button",
+                "payload": {
+                    "case_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "stand",
+            "kind": "info",
+            "chapter": "stand",
+            "title": "wt_stand_h",
+            "lede": "wt_stand_lede",
+            "say": "wt_stand_say",
+            "screen": "Crt2Facts",
+            "read": {
+                "service": "witness.room"
+            },
+            "when": {
+                "eq": [
+                    "answers.hand.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "speak",
+            "kind": "info",
+            "chapter": "stand",
+            "title": "wt_speak_h",
+            "lede": "wt_speak_lede",
+            "say": "wt_speak_say",
+            "handsFree": true
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "stand",
+            "title": "wt_after_h",
+            "lede": "wt_after_lede",
+            "say": "wt_after_say",
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "wt_check_h",
+            "lede": "wt_check_lede",
+            "say": "wt_check_say",
+            "questions": [
+                {
+                    "id": "who",
+                    "q": "wt_q_who",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "wt_q_who_a"
+                        },
+                        {
+                            "value": "second",
+                            "label": "wt_q_who_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "kept",
+                    "q": "wt_q_kept",
+                    "answer": "second",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "wt_q_kept_b"
+                        },
+                        {
+                            "value": "second",
+                            "label": "wt_q_kept_a"
+                        }
+                    ]
+                },
+                {
+                    "id": "doc",
+                    "q": "wt_q_doc",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "wt_q_doc_a"
+                        },
+                        {
+                            "value": "second",
+                            "label": "wt_q_doc_b"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

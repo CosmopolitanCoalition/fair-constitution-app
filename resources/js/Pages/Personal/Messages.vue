@@ -24,6 +24,7 @@ import Field from '@/Components/Ui/Field.vue';
 // Lane translate-button (W-0694): the translate control under a message, and the privacy line.
 import TranslateControl from '@/Components/Messages/TranslateControl.vue';
 import TranslateNote from '@/Components/Messages/TranslateNote.vue';
+import CarSayIt from '@/Components/Ui/CarSayIt.vue'; // lane F29-W3: "Say it" in a car, through the frame's voice button
 
 const props = defineProps({ list: Object, blocks: Array, reports: Array, groups: Object, new_encryption: Object, file_max_mb: Number, open: String });
 const { t } = useI18n();
@@ -219,7 +220,7 @@ onBeforeUnmount(() => clearInterval(timer));
     <MePage :title="t('c_personal.dmx_title')">
         <template #intro>{{ t('c_personal.dmx_intro') }}</template>
         <template #actions>
-            <a href="#dmx-new" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.dmx_new') }}</a>
+            <a href="#dmx-new" class="btn btn--primary btn--sm car-hide"><Icon name="plus" size="sm" />{{ t('c_personal.dmx_new') }}</a>
         </template>
         <p v-if="notice" role="status" class="frame-chip frame-chip--ok dmx-note"><Icon name="check" size="sm" />{{ notice }}</p>
         <p v-if="error" role="alert" class="frame-chip frame-chip--warn dmx-note"><Icon name="alert-triangle" size="sm" />{{ error }}</p>
@@ -263,7 +264,7 @@ onBeforeUnmount(() => clearInterval(timer));
                     <div v-if="next" class="frame-card-foot"><Btn variant="secondary" size="sm" :disabled="busy" @click="moreRows">{{ t('c_personal.dmx_more') }}</Btn></div>
                 </section>
 
-                <section class="frame-card" aria-labelledby="dmx-new">
+                <section class="frame-card car-hide" aria-labelledby="dmx-new">
                     <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="dmx-new">{{ t('c_personal.dmx_new') }}</h2></div>
                     <form class="me-form" @submit.prevent="start">
                         <Field :label="t('c_personal.dmx_address')">
@@ -312,10 +313,10 @@ onBeforeUnmount(() => clearInterval(timer));
 
                 <div class="me-seg dmx-tools">
                     <Btn v-if="!current.other_box" variant="secondary" size="sm" :disabled="busy || !!current.blocked_by_me" @click="startCall(true)"><Icon name="users" size="sm" />{{ t('c_personal.dmx_call') }}</Btn>
-                    <Btn variant="ghost" size="sm" :disabled="busy" :pressed="!!current.muted" @click="mute">{{ current.muted ? t('c_personal.dmx_unmute') : t('c_personal.dmx_mute') }}</Btn>
-                    <Btn v-if="current.kind === 'direct' && !current.blocked_by_me" variant="ghost" size="sm" :disabled="busy" @click="block()">{{ t('c_personal.dmx_block') }}</Btn>
-                    <Btn variant="ghost" size="sm" :disabled="busy" @click="reportFor = {}; reportText = ''">{{ t('c_personal.dmx_report') }}</Btn>
-                    <Btn v-if="current.kind === 'group'" variant="ghost" size="sm" :disabled="busy" @click="leave">{{ t('c_personal.dmx_leave') }}</Btn>
+                    <Btn variant="ghost" size="sm" class="car-hide" :disabled="busy" :pressed="!!current.muted" @click="mute">{{ current.muted ? t('c_personal.dmx_unmute') : t('c_personal.dmx_mute') }}</Btn>
+                    <Btn v-if="current.kind === 'direct' && !current.blocked_by_me" variant="ghost" size="sm" class="car-hide" :disabled="busy" @click="block()">{{ t('c_personal.dmx_block') }}</Btn>
+                    <Btn variant="ghost" size="sm" class="car-hide" :disabled="busy" @click="reportFor = {}; reportText = ''">{{ t('c_personal.dmx_report') }}</Btn>
+                    <Btn v-if="current.kind === 'group'" variant="ghost" size="sm" class="car-hide" :disabled="busy" @click="leave">{{ t('c_personal.dmx_leave') }}</Btn>
                 </div>
                 <ul v-if="current.kind === 'group'" class="frame-list">
                     <li v-for="m in current.members.filter(x => !x.me && x.user_id)" :key="m.user_id" class="frame-row">
@@ -324,7 +325,7 @@ onBeforeUnmount(() => clearInterval(timer));
                     </li>
                 </ul>
 
-                <form v-if="reportFor" class="me-form" @submit.prevent="report">
+                <form v-if="reportFor" class="me-form car-hide" @submit.prevent="report">
                     <p v-if="reportFor.id" class="muted">{{ t('c_personal.dmx_report_message', { name: reportFor.sender }) }}</p>
                     <Field :label="t('c_personal.dmx_report_why')">
                         <template #control="{ id }"><input :id="id" class="field-input" v-model="reportText" type="text" required maxlength="500"></template>
@@ -357,7 +358,7 @@ onBeforeUnmount(() => clearInterval(timer));
                             <p v-if="m.body" class="dmx-body">{{ m.body }}</p>
                             <TranslateControl v-if="m.body && !m.mine" kind="dm" :source="current.id" :message="m.id" :text="m.body" />
                             <p v-if="m.file"><a :href="m.file.url" download><Icon name="file-text" size="sm" /> {{ m.file.name }}</a> <span class="muted">{{ size(m.file.bytes) }}</span></p>
-                            <div class="me-seg dmx-msg-tools">
+                            <div class="me-seg dmx-msg-tools car-hide">
                                 <Btn variant="ghost" size="sm" :disabled="busy" @click="replyTo = m">{{ t('c_personal.dmx_reply') }}</Btn>
                                 <Btn v-if="m.delivery === 'failed'" variant="ghost" size="sm" :disabled="busy" @click="retry(m)">{{ t('c_personal.dmx_retry') }}</Btn>
                                 <Btn v-if="m.mine" variant="ghost" size="sm" :disabled="busy" @click="takeBack(m)">{{ t('c_personal.dmx_take_back') }}</Btn>
@@ -365,7 +366,9 @@ onBeforeUnmount(() => clearInterval(timer));
                             </div>
                         </article>
                     </div>
-                    <form v-if="!current.blocked_by_me" class="me-form dmx-compose" @submit.prevent="send">
+                    <!-- Lane F29-W3: no typing in a car. The reply goes by voice, through the frame's voice button. -->
+                    <CarSayIt v-if="!current.blocked_by_me" :example="t('c_me.car_ex_messages')" />
+                    <form v-if="!current.blocked_by_me" class="me-form dmx-compose car-hide" @submit.prevent="send">
                         <p v-if="replyTo" class="muted">{{ t('c_personal.dmx_replying', { name: replyTo.mine ? t('c_personal.dmx_you') : replyTo.sender }) }}
                             <Btn variant="ghost" size="sm" @click="replyTo = null">{{ t('c_personal.dmx_cancel') }}</Btn>
                         </p>
@@ -390,7 +393,7 @@ onBeforeUnmount(() => clearInterval(timer));
         </div>
 
         <div v-if="blocks.length || reports.length" class="frame-grid">
-            <section v-if="blocks.length" class="frame-card" aria-labelledby="dmx-blocks">
+            <section v-if="blocks.length" class="frame-card car-hide" aria-labelledby="dmx-blocks">
                 <div class="frame-card-head"><h2 id="dmx-blocks">{{ t('c_personal.dmx_blocks') }}</h2></div>
                 <p class="muted">{{ t('c_personal.dmx_blocks_hint') }}</p>
                 <ul class="frame-list">

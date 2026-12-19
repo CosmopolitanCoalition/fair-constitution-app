@@ -26,6 +26,7 @@ import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Field from '@/Components/Ui/Field.vue';
 import OrderScopeCard from '@/Components/Executive/OrderScopeCard.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import '../../../css/cga/community-courts.css';
 
 defineOptions({ layout: AppShellV2 });
@@ -257,6 +258,9 @@ function money(n) {
                 </ul>
             </template>
         </FrameCard>
+
+        <!-- Lane GF6-B: the guided flow of an order, beside the form. -->
+        <FlowLaunchCards surface="executive.actions.order" :subject="'executive:' + executive.id" :level="3" />
 
         <!-- ==================================== order form ============== -->
         <FormCard

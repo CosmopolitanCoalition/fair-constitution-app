@@ -1,4 +1,5 @@
 <script setup>
+import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * Personal/Payments (lane pay-connections, W-0750): the Payments section of the connections area.
  *
@@ -356,7 +357,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
         <section v-if="!inSetup" class="app-setting-card" aria-labelledby="pay-reports">
             <h2 id="pay-reports">{{ t('c_personal.pay_reports_title') }}</h2>
             <p>{{ t('c_personal.pay_reports_body') }}</p>
-            <table v-if="state.reports.length" class="data-table me-table">
+            <table v-stack-table v-if="state.reports.length" class="data-table me-table" tabindex="0" aria-labelledby="pay-reports">
                 <thead>
                     <tr>
                         <th scope="col">{{ t('c_personal.pay_report_when') }}</th>

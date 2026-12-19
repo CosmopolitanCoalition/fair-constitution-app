@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Flows;
 
 use App\Http\Controllers\Controller;
 use App\Services\Flows\FlowLaunch;
+use App\Services\Flows\Offers\FlowOffers;
+use App\Services\Flows\Offers\FlowProgress;
 use App\Support\SurfaceMeta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,11 +20,22 @@ use Inertia\Response;
  *        &subject=<kind>:<uuid>          the page's subject (an open vote, a case)
  *   GET /learn/flows                     the Learn by doing page (Pages/Learn/Flows.vue)
  *
+ * Lane GF8: the guides offered to a person now (Offers\FlowOffers) and the person's progress.
+ *   GET  /api/flows/offers               the person's offers, most relevant first, and how many are new
+ *   POST /api/flows/offers/seen          { flows: [id] } the Today strip showed them
+ *   POST /api/flows/offers/{flow}/dismiss { forever: bool } "Not now" or "Do not show again"
+ * Every answer is the signed-in person's own. No route takes another person: a household head, an
+ * operator or a peer reads only their own offers and progress here.
+ *
  * Reading is open to everyone, guests included: a guest sees each card with practice only.
  */
 class FlowLaunchController extends Controller
 {
-    public function __construct(private readonly FlowLaunch $launch) {}
+    public function __construct(
+        private readonly FlowLaunch $launch,
+        private readonly FlowOffers $offers,
+        private readonly FlowProgress $progress,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -44,6 +57,42 @@ class FlowLaunchController extends Controller
             'surface' => SurfaceMeta::for('learn/home'),
             'flows' => $this->launch->all($request->user()),
             'signed_in' => $request->user() !== null,
+            'offers' => fn () => $this->offers->for($request->user()),
+            'progress' => fn () => $this->progress->of($request->user()),
         ]);
+    }
+
+    /** The person's offers. A role gained since the last check sends its one notice first. */
+    public function offers(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if ($user === null) {
+            return response()->json(['offers' => [], 'new' => 0]);
+        }
+        try {
+            $this->offers->noticeRoleGains($user);
+        } catch (\Throwable $e) {
+            report($e); // A notice that fails never hides the offers.
+        }
+        $list = $this->offers->for($user);
+
+        return response()->json(['offers' => $list, 'new' => count(array_filter($list, fn ($o) => $o['new']))]);
+    }
+
+    public function seen(Request $request): JsonResponse
+    {
+        $d = $request->validate(['flows' => ['required', 'array', 'max:20'], 'flows.*' => ['string', 'max:40']]);
+
+        return response()->json(['marked' => $this->offers->seen($request->user(), $d['flows'])]);
+    }
+
+    public function dismiss(Request $request, string $flow): JsonResponse
+    {
+        $d = $request->validate(['forever' => ['sometimes', 'boolean']]);
+        if (! $this->offers->dismiss($request->user(), $flow, (bool) ($d['forever'] ?? false))) {
+            return response()->json(['message' => 'Unknown guide.'], 404);
+        }
+
+        return response()->json(['ok' => true]);
     }
 }

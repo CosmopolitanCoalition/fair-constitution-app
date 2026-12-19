@@ -90,7 +90,8 @@ onMounted(load);
                         <Btn v-if="st.can_manage && active && confirming !== d.id" variant="ghost" size="sm" :disabled="busy" @click="remove(d)">{{ t('c_personal.dck_remove') }}</Btn>
                     </div>
                     <!-- Lane post-org-join: the confirmation before a deck and its slides are removed. -->
-                    <div v-if="confirming === d.id" role="alertdialog" :aria-label="t('c_personal.poj_deck_remove_title')" class="stack">
+                    <!-- Lane F29-W3: an inline question, not a layer: a group; Escape (Back on a remote) keeps the deck. -->
+                    <div v-if="confirming === d.id" role="group" :aria-label="t('c_personal.poj_deck_remove_title')" class="stack" @keydown.esc.stop="confirming = null">
                         <p>{{ t('c_personal.poj_deck_remove_sure', { name: d.name, n: d.slides }) }}</p>
                         <div class="cluster">
                             <Btn variant="danger" size="sm" :disabled="busy" @click="remove(d)">{{ t('c_personal.poj_deck_remove_yes') }}</Btn>

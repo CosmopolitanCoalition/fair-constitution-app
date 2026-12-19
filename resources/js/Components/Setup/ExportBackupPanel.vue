@@ -195,7 +195,7 @@ onBeforeUnmount(() => {
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0 flex-1">
                             <div class="font-mono text-gov-fg-strong truncate">{{ e.export_id }}</div>
-                            <div class="text-[10px] text-gov-fg-muted">
+                            <div class="text-xs text-gov-fg-muted">
                                 {{ t('c_setup_components.export_backup_panel.started', 'started') }} {{ formatRelative(e.started_at) }}
                                 <template v-if="e.completed_at">
                                     · {{ t('c_setup_components.export_backup_panel.finished', 'finished') }} {{ formatRelative(e.completed_at) }}
@@ -204,44 +204,44 @@ onBeforeUnmount(() => {
                                     · {{ formatBytes(e.size_bytes) }}
                                 </template>
                             </div>
-                            <div v-if="e.error" class="text-[10px] text-status-danger mt-0.5">{{ e.error }}</div>
+                            <div v-if="e.error" class="text-xs text-status-danger mt-0.5">{{ e.error }}</div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <span v-if="e.status === 'running'"
-                                  class="text-[10px] px-2 py-0.5 rounded bg-blue-900 text-blue-200 border border-blue-700">
+                                  class="text-xs px-2 py-0.5 rounded bg-blue-900 text-blue-200 border border-blue-700">
                                 {{ t('c_setup_components.export_backup_panel.status_running', 'running') }}
                             </span>
                             <span v-else-if="e.status === 'done'"
-                                  class="text-[10px] px-2 py-0.5 rounded bg-emerald-900 text-emerald-200 border border-emerald-700">
+                                  class="text-xs px-2 py-0.5 rounded bg-emerald-900 text-emerald-200 border border-emerald-700">
                                 {{ t('c_setup_components.export_backup_panel.status_done', 'done') }}
                             </span>
                             <span v-else-if="e.status === 'failed'"
-                                  class="text-[10px] px-2 py-0.5 rounded bg-red-900 text-red-200 border border-red-700">
+                                  class="text-xs px-2 py-0.5 rounded bg-red-900 text-red-200 border border-red-700">
                                 {{ t('c_setup_components.export_backup_panel.status_failed', 'failed') }}
                             </span>
                             <span v-else-if="e.status === 'halted'"
-                                  class="text-[10px] px-2 py-0.5 rounded bg-amber-900 text-amber-200 border border-amber-700">
+                                  class="text-xs px-2 py-0.5 rounded bg-amber-900 text-amber-200 border border-amber-700">
                                 {{ t('c_setup_components.export_backup_panel.status_halted', 'halted') }}
                             </span>
                             <span v-else
-                                  class="text-[10px] px-2 py-0.5 rounded bg-gov-border text-gov-fg-muted border border-gov-border-strong">
+                                  class="text-xs px-2 py-0.5 rounded bg-gov-border text-gov-fg-muted border border-gov-border-strong">
                                 {{ e.status }}
                             </span>
                             <a v-if="e.archive_filename"
                                :href="`/api/export/jurisdictions/download/${e.archive_filename}`"
-                               class="text-[11px] text-status-info hover:text-status-info">
+                               class="text-xs text-status-info hover:text-status-info">
                                 ⬇ {{ t('c_setup_components.export_backup_panel.download', 'download') }}
                             </a>
                             <button v-if="e.status === 'running'"
                                     type="button"
                                     @click="haltExport(e.export_id)"
-                                    class="text-[11px] px-2 py-0.5 rounded bg-status-warning/15 border border-status-warning text-[var(--status-warning-fg)] hover:bg-amber-900">
+                                    class="text-xs px-2 py-0.5 rounded bg-status-warning/15 border border-status-warning text-[var(--status-warning-fg)] hover:bg-amber-900">
                                 ⏹ {{ t('c_setup_components.export_backup_panel.halt', 'halt') }}
                             </button>
                             <button v-if="e.status !== 'running'"
                                     type="button"
                                     @click="deleteExport(e.export_id)"
-                                    class="text-[11px] text-gov-fg-muted hover:text-status-danger">
+                                    class="text-xs text-gov-fg-muted hover:text-status-danger">
                                 {{ t('c_setup_components.export_backup_panel.delete', 'delete') }}
                             </button>
                         </div>
@@ -253,7 +253,7 @@ onBeforeUnmount(() => {
                             <div class="h-1.5 bg-blue-600 transition-all duration-300"
                                  :style="{ width: (exportPercent(e) ?? 5) + '%' }"></div>
                         </div>
-                        <div class="text-[10px] text-gov-fg-muted mt-1 flex flex-wrap gap-x-3">
+                        <div class="text-xs text-gov-fg-muted mt-1 flex flex-wrap gap-x-3">
                             <span v-if="exportPercent(e) != null">
                                 {{ exportPercent(e).toFixed(1) }}%
                             </span>

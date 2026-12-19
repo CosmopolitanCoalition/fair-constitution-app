@@ -26,6 +26,7 @@ import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { settingLabel } from '@/lib/referenceLabels.js';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -272,6 +273,9 @@ function boundsLabel(bounds) {
                 </li>
             </ul>
         </FrameCard>
+
+        <!-- Lane GF6-B: the guided flow of a bill, beside the introduction. -->
+        <FlowLaunchCards surface="legislature.bills.introduce" :subject="'legislature:' + legislature.id" :level="3" />
 
         <!-- ========================================== introduction ====== -->
         <FrameCard v-if="can.introduce" id="bill-intro" :title="t('c_legislature_pages.bills.introduce_h2', 'Introduce a bill')">

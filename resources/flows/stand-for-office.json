@@ -19,6 +19,9 @@
     "launch": [
         { "surface": "elections.candidacy", "label": "cand_launch" }
     ],
+    "offer": [
+        { "work": "candidacy-open", "reason": "cand_offer_work" }
+    ],
     "done": "/elections",
     "steps": [
         { "id": "what", "kind": "info", "chapter": "learn", "title": "cand_what_h", "lede": "cand_what_lede", "say": "cand_what_say",

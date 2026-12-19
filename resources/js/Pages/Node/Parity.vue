@@ -1,4 +1,5 @@
 <script setup>
+import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * Lane parity-page (W-0632, W-0536). The parity page of the home assistant's features.
  *
@@ -119,7 +120,7 @@ async function copy() {
             <div v-for="g in byGroup" :key="g.group" class="pty-group">
                 <h4>{{ groupName(g.group) }}</h4>
                 <div class="pty-scroll">
-                    <table class="pty-table">
+                    <table v-stack-table class="pty-table">
                         <thead>
                             <tr>
                                 <th scope="col">{{ t('c_personal.pty_col_feature') }}</th>
@@ -177,8 +178,8 @@ async function copy() {
         <section class="app-setting-card" aria-labelledby="pty-package">
             <h3 id="pty-package">{{ t('c_personal.pty_package_title') }}</h3>
             <p class="muted">{{ t('c_personal.pty_package_note') }}</p>
-            <div class="pty-scroll">
-                <table class="pty-table">
+            <div tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="pty-scroll">
+                <table v-stack-table class="pty-table">
                     <thead>
                         <tr>
                             <th scope="col">{{ t('c_personal.pty_col_group') }}</th>
@@ -207,7 +208,7 @@ async function copy() {
             <p class="muted">{{ t('c_personal.rpk_parity_note') }}</p>
             <p v-if="!(state.flows || []).length" class="muted">{{ t('c_personal.rpk_parity_none') }}</p>
             <div v-else class="pty-scroll">
-                <table class="pty-table">
+                <table v-stack-table class="pty-table">
                     <thead>
                         <tr>
                             <th scope="col">{{ t('c_personal.rpk_parity_col_flow') }}</th>

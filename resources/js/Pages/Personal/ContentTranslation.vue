@@ -1,4 +1,5 @@
 <script setup>
+import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * Lane text-translation (W-0637). One translation beside its source, line by line.
  *
@@ -80,7 +81,7 @@ const review = reviewed => send(`${base.value}/review`, 'POST', { reviewed }, re
                 <EmptyState v-if="!rows.length" icon="file-text" :title="onlyFlagged ? t('c_personal.ttr_no_flags') : t('c_me_content.tr_no_lines_title')" :body="onlyFlagged ? t('c_me_content.tr_no_flagged_body') : t('c_me_content.tr_no_lines_body')">
                     <Btn v-if="onlyFlagged" variant="ghost" size="sm" @click="onlyFlagged = false">{{ t('c_me_content.tr_show_all') }}</Btn>
                 </EmptyState>
-                <table v-else class="ttr-table me-table">
+                <table v-stack-table v-else class="ttr-table me-table">
                     <thead>
                         <tr>
                             <th scope="col">{{ t('c_personal.ttr_col_n') }}</th>

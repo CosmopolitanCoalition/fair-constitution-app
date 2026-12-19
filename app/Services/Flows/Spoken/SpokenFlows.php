@@ -120,9 +120,28 @@ class SpokenFlows
             if ($defs === []) {
                 return $this->out($user, null, null, [$this->words->t($none, 'spoken_none')]);
             }
+            // Lane GF8: the guides offered to the person now lead the list, each with its reason.
+            $reasons = [];
+            try {
+                foreach (app(\App\Services\Flows\Offers\FlowOffers::class)->for($user) as $o) {
+                    if (isset($defs[$o['flow']])) {
+                        $reasons[$o['flow']] = (string) $o['reason_text'];
+                    }
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+            $first = [];
+            foreach (array_keys($reasons) as $id) {
+                $first[$id] = $defs[$id];
+            }
+            $defs = $first + $defs;
             $lines = [$this->words->t($none, 'spoken_list')];
             foreach (array_values($defs) as $i => $def) {
-                $lines[] = $this->words->t($none, 'spoken_option', ['n' => $i + 1, 'label' => $this->words->t($def, $def['title'] ?? null)]);
+                $args = ['n' => $i + 1, 'label' => $this->words->t($def, $def['title'] ?? null)];
+                $lines[] = isset($reasons[$def['id']]) && $reasons[$def['id']] !== ''
+                    ? $this->words->t($none, 'spoken_option_offer', $args + ['reason' => $reasons[$def['id']]])
+                    : $this->words->t($none, 'spoken_option', $args);
             }
             $lines[] = $this->words->t($none, 'spoken_list_how');
 
