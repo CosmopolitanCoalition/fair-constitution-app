@@ -22,6 +22,7 @@ final class SpokenScreens
         'board-result' => Screens\BoardSpoken::class,
         'resident-place' => Screens\CitizenSpoken::class,
         'candidacy-office' => Screens\CitizenSpoken::class,
+        'exo-basis' => Screens\ExoSpoken::class,
     ];
 
     /** True when the value is the screen mark or a contract id. */

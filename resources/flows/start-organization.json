@@ -1,0 +1,357 @@
+{
+    "id": "start-organization",
+    "version": 1,
+    "title": "org_title",
+    "spoken_names": [
+        "start an organization",
+        "found an organization",
+        "start a business",
+        "register an organization"
+    ],
+    "catalogue": "c_flow_exo",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-03"
+    ],
+    "space": "organization",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-founding",
+    "learn": "org_learn",
+    "minutes": 6,
+    "group": "founder",
+    "launch": [
+        {
+            "surface": "organizations.start",
+            "label": "org_launch"
+        }
+    ],
+    "done": "/organizations",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "org_what_h",
+            "lede": "org_what_lede",
+            "say": "org_what_say",
+            "cite": [
+                "founding:I"
+            ],
+            "handsFree": true
+        },
+        {
+            "id": "kinds",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "org_kinds_h",
+            "lede": "org_kinds_lede",
+            "say": "org_kinds_say",
+            "cite": [
+                "founding:III.5"
+            ],
+            "handsFree": true
+        },
+        {
+            "id": "place",
+            "kind": "info",
+            "chapter": "place",
+            "title": "org_place_h",
+            "lede": "org_place_lede",
+            "say": "org_place_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "org.place"
+            }
+        },
+        {
+            "id": "kind",
+            "kind": "choice",
+            "chapter": "found",
+            "title": "org_kind_h",
+            "lede": "org_kind_lede",
+            "say": "org_kind_say",
+            "options": [
+                {
+                    "value": "business",
+                    "label": "org_kind_business",
+                    "desc": "org_kind_business_d"
+                },
+                {
+                    "value": "nonprofit",
+                    "label": "org_kind_nonprofit",
+                    "desc": "org_kind_nonprofit_d"
+                },
+                {
+                    "value": "political-party",
+                    "label": "org_kind_political_party",
+                    "desc": "org_kind_political_party_d"
+                },
+                {
+                    "value": "informal",
+                    "label": "org_kind_informal",
+                    "desc": "org_kind_informal_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.kind.value"
+            }
+        },
+        {
+            "id": "structure",
+            "kind": "choice",
+            "chapter": "found",
+            "title": "org_structure_h",
+            "lede": "org_structure_lede",
+            "say": "org_structure_say",
+            "when": {
+                "eq": [
+                    "answers.kind.value",
+                    "business"
+                ]
+            },
+            "options": [
+                {
+                    "value": "worker-owned",
+                    "label": "org_structure_worker_owned"
+                },
+                {
+                    "value": "member-owned",
+                    "label": "org_structure_member_owned"
+                },
+                {
+                    "value": "partnership",
+                    "label": "org_structure_partnership"
+                },
+                {
+                    "value": "equal-partnership",
+                    "label": "org_structure_equal_partnership"
+                },
+                {
+                    "value": "stock",
+                    "label": "org_structure_stock"
+                }
+            ],
+            "valid": {
+                "set": "answers.structure.value"
+            }
+        },
+        {
+            "id": "name",
+            "kind": "input",
+            "chapter": "found",
+            "title": "org_name_h",
+            "lede": "org_name_lede",
+            "say": "org_name_say",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "text",
+                    "label": "org_name_field",
+                    "required": true,
+                    "max": 120
+                },
+                {
+                    "name": "purpose",
+                    "type": "textarea",
+                    "label": "org_purpose_field",
+                    "max": 1000
+                }
+            ],
+            "valid": {
+                "set": "answers.name.name"
+            }
+        },
+        {
+            "id": "found",
+            "kind": "act",
+            "chapter": "found",
+            "title": "org_found_h",
+            "lede": "org_found_lede",
+            "say": "org_found_say",
+            "act": {
+                "service": "org.found",
+                "label": "org_found_button",
+                "payload": {
+                    "subject": "facts.subject",
+                    "name": "answers.name.name",
+                    "type": "answers.kind.value",
+                    "structure": "answers.structure.value",
+                    "purpose": "answers.name.purpose"
+                }
+            },
+            "cite": [
+                "founding:I"
+            ]
+        },
+        {
+            "id": "made",
+            "kind": "info",
+            "chapter": "board",
+            "title": "org_made_h",
+            "lede": "org_made_lede",
+            "say": "org_made_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "org.made"
+            },
+            "when": {
+                "eq": [
+                    "answers.found.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "seats",
+            "kind": "input",
+            "chapter": "board",
+            "title": "org_seats_h",
+            "lede": "org_seats_lede",
+            "say": "org_seats_say",
+            "when": {
+                "eq": [
+                    "answers.found.status",
+                    "accepted"
+                ]
+            },
+            "fields": [
+                {
+                    "name": "owner_seats",
+                    "type": "number",
+                    "label": "org_seats_field",
+                    "required": true,
+                    "max": 99
+                }
+            ],
+            "valid": {
+                "set": "answers.seats.owner_seats"
+            }
+        },
+        {
+            "id": "board",
+            "kind": "act",
+            "chapter": "board",
+            "title": "org_board_h",
+            "lede": "org_board_lede",
+            "say": "org_board_say",
+            "when": {
+                "eq": [
+                    "answers.found.status",
+                    "accepted"
+                ]
+            },
+            "act": {
+                "service": "org.board",
+                "label": "org_board_button",
+                "payload": {
+                    "owner_seats": "answers.seats.owner_seats"
+                }
+            },
+            "cite": [
+                "founding:III.6"
+            ]
+        },
+        {
+            "id": "codet",
+            "kind": "info",
+            "chapter": "board",
+            "title": "org_codet_h",
+            "lede": "org_codet_lede",
+            "say": "org_codet_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "org.codet"
+            },
+            "cite": [
+                "founding:III.6"
+            ]
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "org_check_h",
+            "lede": "org_check_lede",
+            "say": "org_check_say",
+            "questions": [
+                {
+                    "id": "need",
+                    "q": "org_q_need",
+                    "answer": "residency",
+                    "options": [
+                        {
+                            "value": "residency",
+                            "label": "org_q_need_residency"
+                        },
+                        {
+                            "value": "permit",
+                            "label": "org_q_need_permit"
+                        },
+                        {
+                            "value": "capital",
+                            "label": "org_q_need_capital"
+                        }
+                    ]
+                },
+                {
+                    "id": "board",
+                    "q": "org_q_board",
+                    "answer": "vacant",
+                    "options": [
+                        {
+                            "value": "founder",
+                            "label": "org_q_board_founder"
+                        },
+                        {
+                            "value": "vacant",
+                            "label": "org_q_board_vacant"
+                        }
+                    ]
+                },
+                {
+                    "id": "workers",
+                    "q": "org_q_workers",
+                    "answer": "settings",
+                    "options": [
+                        {
+                            "value": "settings",
+                            "label": "org_q_workers_settings"
+                        },
+                        {
+                            "value": "owners",
+                            "label": "org_q_workers_owners"
+                        }
+                    ]
+                },
+                {
+                    "id": "cgc",
+                    "q": "org_q_cgc",
+                    "answer": "chamber",
+                    "options": [
+                        {
+                            "value": "chamber",
+                            "label": "org_q_cgc_chamber"
+                        },
+                        {
+                            "value": "anyone",
+                            "label": "org_q_cgc_anyone"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

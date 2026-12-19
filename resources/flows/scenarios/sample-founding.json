@@ -1,0 +1,36 @@
+{
+    "id": "sample-founding",
+    "version": 1,
+    "cast": [],
+    "world": [
+        {
+            "make": "exo-town",
+            "as": "town",
+            "for": "holder",
+            "with": {}
+        }
+    ],
+    "subject": {
+        "id": "world.town.id"
+    },
+    "prove": [
+        {
+            "name": "found",
+            "answers": {
+                "kind": {
+                    "value": "business"
+                },
+                "structure": {
+                    "value": "worker-owned"
+                },
+                "name": {
+                    "name": "Sample workshop",
+                    "purpose": "Sample purpose: it mends bicycles."
+                },
+                "seats": {
+                    "owner_seats": 3
+                }
+            }
+        }
+    ]
+}

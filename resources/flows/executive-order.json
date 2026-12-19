@@ -1,0 +1,317 @@
+{
+    "id": "executive-order",
+    "version": 1,
+    "title": "eo_title",
+    "spoken_names": [
+        "executive order",
+        "issue an order",
+        "write an order",
+        "issue an executive order"
+    ],
+    "catalogue": "c_flow_exo",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-14",
+        "R-15",
+        "R-16"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-executive",
+    "learn": "eo_learn",
+    "minutes": 7,
+    "group": "executive",
+    "launch": [
+        {
+            "surface": "executive.actions.order",
+            "label": "eo_launch",
+            "subject": "executive"
+        },
+        {
+            "surface": "learn.executive",
+            "label": "eo_launch",
+            "mode": "practice"
+        }
+    ],
+    "done": "/",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "eo_what_h",
+            "lede": "eo_what_lede",
+            "say": "eo_what_say",
+            "cite": [
+                "founding:III.2"
+            ],
+            "handsFree": true
+        },
+        {
+            "id": "reach",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "eo_reach_h",
+            "lede": "eo_reach_lede",
+            "say": "eo_reach_say",
+            "cite": [
+                "founding:III.2",
+                "founding:II.7"
+            ],
+            "handsFree": true
+        },
+        {
+            "id": "office",
+            "kind": "info",
+            "chapter": "office",
+            "title": "eo_office_h",
+            "lede": "eo_office_lede",
+            "say": "eo_office_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "exo.office"
+            },
+            "cite": [
+                "founding:III.3"
+            ]
+        },
+        {
+            "id": "domain",
+            "kind": "choice",
+            "chapter": "draft",
+            "title": "eo_domain_h",
+            "lede": "eo_domain_lede",
+            "say": "eo_domain_say",
+            "options": [
+                {
+                    "value": "department-operations",
+                    "label": "eo_domain_department_operations"
+                },
+                {
+                    "value": "public-works",
+                    "label": "eo_domain_public_works"
+                },
+                {
+                    "value": "emergency-response",
+                    "label": "eo_domain_emergency_response"
+                },
+                {
+                    "value": "administration",
+                    "label": "eo_domain_administration"
+                },
+                {
+                    "value": "other",
+                    "label": "eo_domain_other"
+                },
+                {
+                    "value": "electoral-process",
+                    "label": "eo_domain_electoral_process"
+                }
+            ],
+            "valid": {
+                "set": "answers.domain.value"
+            },
+            "cite": [
+                "founding:II.7"
+            ]
+        },
+        {
+            "id": "draft",
+            "kind": "input",
+            "chapter": "draft",
+            "title": "eo_draft_h",
+            "lede": "eo_draft_lede",
+            "say": "eo_draft_say",
+            "fields": [
+                {
+                    "name": "title",
+                    "type": "text",
+                    "label": "eo_draft_title",
+                    "required": true,
+                    "max": 200
+                },
+                {
+                    "name": "body",
+                    "type": "textarea",
+                    "label": "eo_draft_body",
+                    "required": true,
+                    "max": 4000
+                }
+            ],
+            "valid": {
+                "all": [
+                    {
+                        "set": "answers.draft.title"
+                    },
+                    {
+                        "set": "answers.draft.body"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "basis",
+            "kind": "own",
+            "screen": "ExoPick",
+            "spoken": "exo-basis",
+            "chapter": "draft",
+            "title": "eo_basis_h",
+            "say": "eo_basis_say",
+            "read": {
+                "service": "exo.bases"
+            },
+            "valid": {
+                "set": "answers.basis.type"
+            },
+            "cite": [
+                "founding:III.2"
+            ]
+        },
+        {
+            "id": "scope",
+            "kind": "info",
+            "chapter": "scope",
+            "title": "eo_scope_h",
+            "lede": "eo_scope_lede",
+            "say": "eo_scope_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "exo.check"
+            },
+            "cite": [
+                "founding:III.2",
+                "founding:II.7"
+            ]
+        },
+        {
+            "id": "issue",
+            "kind": "act",
+            "chapter": "issue",
+            "title": "eo_issue_h",
+            "lede": "eo_issue_lede",
+            "say": "eo_issue_say",
+            "act": {
+                "service": "exo.issue",
+                "label": "eo_issue_button",
+                "payload": {
+                    "executive_id": "facts.subject.id",
+                    "target_domain": "answers.domain.value",
+                    "title": "answers.draft.title",
+                    "body": "answers.draft.body",
+                    "enabling_type": "answers.basis.type",
+                    "enabling_id": "answers.basis.id"
+                }
+            },
+            "cite": [
+                "founding:III.2"
+            ]
+        },
+        {
+            "id": "published",
+            "kind": "info",
+            "chapter": "issue",
+            "title": "eo_published_h",
+            "lede": "eo_published_lede",
+            "say": "eo_published_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "exo.published"
+            }
+        },
+        {
+            "id": "answer",
+            "kind": "info",
+            "chapter": "answer",
+            "title": "eo_answer_h",
+            "lede": "eo_answer_lede",
+            "say": "eo_answer_say",
+            "cite": [
+                "founding:IV.5"
+            ],
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "eo_check_h",
+            "lede": "eo_check_lede",
+            "say": "eo_check_say",
+            "questions": [
+                {
+                    "id": "reach",
+                    "q": "eo_q_reach",
+                    "answer": "law",
+                    "options": [
+                        {
+                            "value": "anything",
+                            "label": "eo_q_reach_anything"
+                        },
+                        {
+                            "value": "law",
+                            "label": "eo_q_reach_law"
+                        }
+                    ]
+                },
+                {
+                    "id": "elections",
+                    "q": "eo_q_elections",
+                    "answer": "never",
+                    "options": [
+                        {
+                            "value": "never",
+                            "label": "eo_q_elections_never"
+                        },
+                        {
+                            "value": "emergency",
+                            "label": "eo_q_elections_emergency"
+                        }
+                    ]
+                },
+                {
+                    "id": "who",
+                    "q": "eo_q_who",
+                    "answer": "principal",
+                    "options": [
+                        {
+                            "value": "principal",
+                            "label": "eo_q_who_principal"
+                        },
+                        {
+                            "value": "advisor",
+                            "label": "eo_q_who_advisor"
+                        }
+                    ]
+                },
+                {
+                    "id": "court",
+                    "q": "eo_q_court",
+                    "answer": "review",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "eo_q_court_none"
+                        },
+                        {
+                            "value": "review",
+                            "label": "eo_q_court_review"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

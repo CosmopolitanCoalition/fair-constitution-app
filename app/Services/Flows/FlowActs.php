@@ -121,6 +121,27 @@ class FlowActs
         'household.link' => ['writes' => false, 'fields' => [], 'class' => Home\HouseholdInviteGuide::class],
         'calendar.add' => ['writes' => true, 'fields' => ['title', 'day', 'time', 'minutes'], 'class' => Home\CalendarGuide::class],
         'calendar.day' => ['writes' => false, 'fields' => [], 'class' => Home\CalendarGuide::class],
+        // Lane GF6-B: the executive, election board, organization and bill flows (Civic/ExecutiveOrderGuide, CertifyElectionGuide, OrganizationFoundingGuide, BillProposalGuide).
+        'exo.office' => ['writes' => false, 'fields' => [], 'class' => Civic\ExecutiveOrderGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'exo.bases' => ['writes' => false, 'fields' => [], 'class' => Civic\ExecutiveOrderGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'exo.check' => ['writes' => false, 'fields' => [], 'class' => Civic\ExecutiveOrderGuide::class, 'sample_only' => true, 'reads_answers' => ['domain', 'draft', 'basis']],
+        'exo.issue' => ['writes' => true, 'fields' => ['executive_id', 'target_domain', 'title', 'body', 'enabling_type', 'enabling_id'], 'class' => Civic\ExecutiveOrderGuide::class, 'forms' => ['F-EXE-005']],
+        'exo.published' => ['writes' => false, 'fields' => [], 'class' => Civic\ExecutiveOrderGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'cert.board' => ['writes' => false, 'fields' => [], 'class' => Civic\CertifyElectionGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'cert.candidate' => ['writes' => false, 'fields' => [], 'class' => Civic\CertifyElectionGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'cert.validate' => ['writes' => true, 'fields' => ['board_id', 'decision'], 'class' => Civic\CertifyElectionGuide::class, 'forms' => ['F-ELB-002']],
+        'cert.closed' => ['writes' => false, 'fields' => [], 'class' => Civic\CertifyElectionGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'cert.count' => ['writes' => false, 'fields' => [], 'class' => Civic\CertifyElectionGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'cert.certify' => ['writes' => true, 'fields' => ['board_id'], 'class' => Civic\CertifyElectionGuide::class, 'forms' => ['F-ELB-004']],
+        'cert.seated' => ['writes' => false, 'fields' => [], 'class' => Civic\CertifyElectionGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'org.place' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
+        'org.found' => ['writes' => true, 'fields' => ['subject', 'name', 'type', 'structure', 'purpose'], 'class' => Civic\OrganizationFoundingGuide::class, 'forms' => ['F-IND-012']],
+        'org.made' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
+        'org.board' => ['writes' => true, 'fields' => ['owner_seats'], 'class' => Civic\OrganizationFoundingGuide::class, 'forms' => ['F-ORG-003']],
+        'org.codet' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
+        'bill.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\BillProposalGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'bill.introduce' => ['writes' => true, 'fields' => ['legislature_id', 'title', 'law_text', 'act_type'], 'class' => Civic\BillProposalGuide::class, 'forms' => ['F-LEG-003']],
+        'bill.mine' => ['writes' => false, 'fields' => [], 'class' => Civic\BillProposalGuide::class, 'sample_only' => true, 'reads_answers' => []],
     ];
 
     /** A run's subject: "<kind>:<uuid>", the one thing the run is about (a vote, a case). */
