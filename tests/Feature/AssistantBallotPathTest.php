@@ -699,6 +699,45 @@ class AssistantBallotPathTest extends TestCase
         $this->assertSame('no', BallotTools::yesOrNo('No', 'anything'));
     }
 
+    /**
+     * Lane N1, W-0962 (operator, 2026-12-19: "the assistant would just be able to bring up your ballot"):
+     * asked to vote, to vote on a referendum or to endorse, in a free sentence, the assistant opens the
+     * person's own page for that act, the page used by hand. No card is made and nothing is cast.
+     */
+    public function test_asked_to_vote_or_to_endorse_in_a_free_sentence_the_assistant_opens_the_persons_own_page(): void
+    {
+        $e = $this->election('ranked_open');
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $e['place']);
+
+        // An election ballot.
+        $reply = $this->say($ann, 'I want to vote.')->assertOk()->assertJsonPath('tool', BallotTools::CAST)
+            ->assertJsonPath('page.link', '/elections/ranked-ballot')->assertJsonPath('page.title', 'Your ballot');
+        $this->assertStringContainsString('Your ballot for', (string) $reply->json('text'));
+        $this->assertStringContainsString('your ballot page: /elections/ranked-ballot', (string) $reply->json('text'));
+        $this->assertStringContainsString('start the ballot guide', (string) $reply->json('text'), 'The answer says how to do it by voice with no screen.');
+        $this->assertNull($this->card($ann), 'Opening the ballot makes no card.');
+        $this->say($ann, 'Bring up my ballot.')->assertOk()->assertJsonPath('tool', BallotTools::CAST)->assertJsonPath('page.link', '/elections/ranked-ballot');
+
+        // A referendum ballot: it is on the same ballot page.
+        $q = $this->openQuestion($e['place']);
+        $reply = $this->say($ann, 'I want to vote on the referendum.')->assertOk()->assertJsonPath('tool', BallotTools::REFERENDUM)
+            ->assertJsonPath('page.link', '/elections/ranked-ballot');
+        $this->assertStringContainsString('The question is:', (string) $reply->json('text'));
+        $this->assertNull($this->card($ann));
+
+        // An endorsement: the assistant asks for the candidate and names the page where the person picks one.
+        $reply = $this->say($ann, 'I want to endorse a candidate.')->assertOk()->assertJsonPath('tool', 'frm_file_form')
+            ->assertJsonPath('page.link', '/flows/endorse-candidate');
+        $this->assertStringContainsString('Candidate you endorse', (string) $reply->json('text'));
+        $this->assertSame(0, DB::table('assistant_approvals')->where('user_id', $ann->id)->count(), 'No card waits.');
+        $this->assertSame(0, DB::table('ballot_envelopes')->count(), 'Nothing was cast.');
+
+        // A card made from spoken names still names the page.
+        $this->say($ann, "Cast my ballot: first {$e['names'][2]}, second {$e['names'][0]}.")->assertOk()->assertJsonPath('page.link', '/elections/ranked-ballot');
+        $this->assertNotNull($this->card($ann));
+    }
+
     public function test_names_are_read_in_the_order_they_are_said(): void
     {
         $people = [['id' => 'a', 'name' => 'Ann Lee'], ['id' => 'b', 'name' => 'Ann Lee Jones'], ['id' => 'c', 'name' => 'Omar Diaz'], ['id' => 'd', 'name' => 'Rank Ballot']];

@@ -87,6 +87,8 @@ Schedule::command('own-sync:catch-up')->everyMinute()->withoutOverlapping(5)->ru
 Schedule::command('consent:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // resource-offers lane (W-0506): offers, answers and endings that a linked node has not received yet are sent again. Nothing owed means one small query.
 Schedule::command('offers:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Work row W-0967: pieces of meeting audio whose queue message was lost are queued again, and the transcripts of ended meetings close. Nothing waiting means two small queries.
+Schedule::command('transcripts:pump')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Lane GF8: one notice for each role a person gained, naming the guide for it. Only people with a notice device; bounded chunks.
 Schedule::command('flows:role-notices')->everyTenMinutes()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane posts-reach (W-0541): ask each linked node for the posts it offers now, so withdrawn and narrowed posts leave this node. No link means one small query.

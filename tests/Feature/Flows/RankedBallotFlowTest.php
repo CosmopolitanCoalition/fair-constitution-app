@@ -551,6 +551,80 @@ class RankedBallotFlowTest extends TestCase
         \App\Services\Flows\Spoken\SpokenLexicon::forget();
     }
 
+    /**
+     * Lane N1, W-0962 (rulings of 2026-12-19): a free sentence to the box opens the real ballot by voice.
+     * The person ranks by voice, hears the private read-back and says yes. The ballot is cast once and the
+     * order is kept nowhere. No words that name a guide are needed.
+     */
+    public function test_a_free_sentence_opens_the_real_ballot_by_voice_and_a_spoken_yes_casts_it_once(): void
+    {
+        $e = $this->election();
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $e['place']);
+        $carry = null;
+        $say = function (string $words) use ($ann, &$carry): array {
+            $out = app(\App\Services\Flows\Spoken\SpokenFlows::class)->turn($ann, $words, $carry);
+            $carry = $out['carry'];
+            $this->assertSame('flow', $out['mode'], $words);
+            $this->assertFalse($out['needs_screen'], $words.': '.$out['speech']);
+
+            return $out;
+        };
+        $first = $say('I want to vote.');
+        $this->assertSame(['ranked-ballot', 'what'], [$first['flow'], $first['step']]);
+        $this->assertSame('real', DB::table('flow_runs')->where('flow_id', 'ranked-ballot')->value('mode'), 'the guide runs for real, not as practice');
+        foreach (['lower', 'secret', 'race', 'rank'] as $at) {
+            $this->assertSame($at, $say('next')['step']);
+        }
+        $back = $say('three then one');
+        $this->assertSame(['rank', 'yes', true], [$back['step'], $back['wants'], $back['private']]);
+        $kept = $say('yes');
+        $this->assertSame(['cast', 'yes', true], [$kept['step'], $kept['wants'], $kept['private']], 'the read-back before the cast is private');
+        $this->assertSame(0, DB::table('ballot_envelopes')->count());
+        $done = $say('yes');
+        $this->assertNotSame('cast', $done['step'], $done['speech']);
+        $store = iterator_to_array(app(BallotBox::class)->decryptForCount(ElectionRace::query()->findOrFail($e['race'])), false);
+        $this->assertSame([[$e['ids'][2], $e['ids'][0]]], $store);
+        $this->assertSame(1, DB::table('ballot_envelopes')->where('user_id', $ann->id)->count(), 'the ballot is cast once');
+        $row = DB::table('flow_runs')->where('flow_id', 'ranked-ballot')->sole();
+        foreach (array_merge($e['ids'], $e['names']) as $part) {
+            $this->assertStringNotContainsString($part, json_encode($row), 'the run holds a part of the ballot');
+        }
+        \App\Services\Flows\Spoken\SpokenLexicon::forget();
+    }
+
+    public function test_the_free_sentences_of_a_civic_act_open_its_real_guide_and_other_words_pass(): void
+    {
+        $e = $this->election();
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $e['place']);
+        $flows = app(\App\Services\Flows\Spoken\SpokenFlows::class);
+        foreach ([
+            'Vote on the referendum.' => 'vote-referendum', 'I would like to vote on the measure' => 'vote-referendum', 'Let me approve the measure.' => 'vote-referendum',
+            'I want to endorse a candidate.' => 'endorse-candidate', 'Endorse someone' => 'endorse-candidate', 'Open my endorsements' => 'endorse-candidate',
+            'Vote in the election' => 'ranked-ballot', 'Cast my ballot.' => 'ranked-ballot', 'Bring up my ballot' => 'ranked-ballot',
+        ] as $words => $flow) {
+            $intent = \App\Services\Flows\Spoken\SpokenIntents::parse($words);
+            $this->assertSame(['act', $flow, 'real'], [$intent['kind'] ?? null, $intent['flow'] ?? null, $intent['mode'] ?? null], $words);
+        }
+        // The words open the guide of the act for real, at its first step.
+        $out = $flows->turn($ann, 'I want to vote on the referendum.');
+        $this->assertSame(['flow', 'vote-referendum', 'what'], [$out['mode'], $out['flow'], $out['step']]);
+        $this->assertSame('real', DB::table('flow_runs')->where('flow_id', 'vote-referendum')->value('mode'));
+        $out = $flows->turn($ann, 'I want to endorse a candidate.');
+        $this->assertSame(['flow', 'endorse-candidate', 'what'], [$out['mode'], $out['flow'], $out['step']]);
+        $this->assertSame('real', DB::table('flow_runs')->where('flow_id', 'endorse-candidate')->value('mode'));
+
+        // Words with the choices in them, and words for other things, are no act of this list: they go on to the assistant.
+        foreach (['Cast my ballot: first Omar Diaz, second Ann Lee.', 'Vote yes on the referendum.', 'I want to add a task.', 'What is the vote count?', 'Endorse Omar Diaz.'] as $words) {
+            $this->assertNotSame('act', \App\Services\Flows\Spoken\SpokenIntents::parse($words)['kind'] ?? null, $words);
+            $this->assertSame('pass', $flows->turn($ann, $words)['mode'], $words);
+        }
+        // What the room loop is served does not change: the lists of acts are read by the node only.
+        $this->assertArrayNotHasKey('act', \App\Services\Flows\Spoken\SpokenLexicon::for('en')->served());
+        \App\Services\Flows\Spoken\SpokenLexicon::forget();
+    }
+
     public function test_real_mode_says_why_when_no_race_is_open_for_the_person_and_never_files(): void
     {
         $e = $this->election();

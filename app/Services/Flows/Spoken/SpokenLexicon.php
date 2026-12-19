@@ -43,6 +43,17 @@ final class SpokenLexicon
     /** @var array<string, list<array{0: string, 1: string}>> kind => [pattern, mode] */
     private array $named = [];
 
+    /**
+     * Lane N1 (rulings of 2026-12-19): the civic acts a person asks for in a free sentence, with the guide
+     * that does each one by voice: "I want to vote", "vote on the referendum", "endorse a candidate".
+     * The sentences are the lists spoken_words_act_<kind> of the person's language, whole sentences with
+     * no {name}. They are read by the node only; the lists the room loop reads (served()) do not change.
+     */
+    public const ACTS = ['referendum' => 'vote-referendum', 'endorse' => 'endorse-candidate', 'ballot' => 'ranked-ballot'];
+
+    /** @var array<string, string> flow id => anchored pattern of the sentences that ask for its act */
+    private array $acts = [];
+
     /** @var array<string, int> word => number */
     private array $numbers = [];
 
@@ -88,6 +99,12 @@ final class SpokenLexicon
                     $this->named[$kind][] = ['^'.$p.'$', $mode];
                 }
             }
+        }
+        foreach (self::ACTS as $kind => $flow) {
+            // Read apart from $read: these lists are no part of what the loop is served.
+            $text = (string) ($words->raw($this->locale, 'spoken_words_act_'.$kind) ?? $words->raw('en', 'spoken_words_act_'.$kind) ?? '');
+            $entries = array_values(array_filter(array_map(fn ($e) => self::compile($e, false), self::entries($text))));
+            $this->acts[$flow] = $entries === [] ? '^(?!)$' : '^(?:'.implode('|', $entries).')$';
         }
         foreach (['numbers', 'ordinals'] as $kind) {
             foreach (self::entries($read($kind)) as $i => $e) {
@@ -213,6 +230,12 @@ final class SpokenLexicon
     {
         return ['list' => $this->re['list'], 'resume' => $this->re['resume'],
             'start' => array_merge($this->named['start_practice'], $this->named['start_real']), 'loose' => $this->named['loose']];
+    }
+
+    /** @return array<string, string> flow id => the anchored pattern of the free sentences that ask for its act */
+    public function acts(): array
+    {
+        return $this->acts;
     }
 
     /**

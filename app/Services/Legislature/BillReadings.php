@@ -9,6 +9,7 @@ use App\Models\LegislatureSession;
 use App\Models\Motion;
 use App\Services\PublicRecordService;
 use App\Services\SettingsResolver;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -36,7 +37,11 @@ use Illuminate\Support\Str;
  *                adopted motion that sends the bill straight to the floor.
  *   passed_over  the one who runs the sitting moved past it and no member objected: the Speaker
  *                (F-LEG-052), or the committee chair who sends a reported bill to the floor.
- *   carried      the bill was in flight before readings existed (the migration).
+ *   carried      the bill was in flight before readings existed. An old bill needs no row: the
+ *                box holds the moment its readings began (began()), and a bill from before that
+ *                moment with no row for a reading reads as carried (carriedBefore()). A real row
+ *                always wins. A box that ran the first form of the migration holds carried rows
+ *                too; they stay and read the same.
  *
  * AN OBJECTION. A member may object to moving past the next reading (F-LEG-052). While an
  * objection stands, that reading is read or waived by a motion; it is not moved past.
@@ -70,11 +75,20 @@ class BillReadings
 
     public const CARRIED = 'carried';
 
+    /** The bill states past the floor: an old bill in one of them has every reading carried. */
+    public const PAST_FLOOR = [Bill::STATUS_ON_FLOOR, Bill::STATUS_PASSED, Bill::STATUS_FAILED, Bill::STATUS_ENACTED, Bill::STATUS_WITHDRAWN];
+
+    /** Where the box holds the moment its readings began: a key of instance_settings.setup_completion_notes. */
+    public const BEGAN_KEY = 'bill_readings_began_at';
+
     /** The bill states in which a reading is still given: before the floor. */
     public const OPEN_STATES = [Bill::STATUS_INTRODUCED, Bill::STATUS_REFERRED, Bill::STATUS_IN_COMMITTEE, Bill::STATUS_REPORTED];
 
     /** @var array<string, bool> */
     private static array $ready = [];
+
+    /** @var array<string, CarbonImmutable> the moment readings began, for each connection that holds one */
+    private static array $began = [];
 
     public function __construct(private readonly PublicRecordService $records) {}
 
@@ -91,6 +105,79 @@ class BillReadings
     public static function reset(): void
     {
         self::$ready = [];
+        self::$began = [];
+    }
+
+    /**
+     * The moment readings began on this box, or null when the box holds no such mark.
+     * One read of the one instance_settings row, kept for the life of the process once found.
+     */
+    public static function began(): ?CarbonImmutable
+    {
+        $key = DB::getDefaultConnection();
+        if (isset(self::$began[$key])) {
+            return self::$began[$key];
+        }
+        try {
+            $at = self::notes()[1][self::BEGAN_KEY] ?? null;
+
+            return is_string($at) && $at !== '' ? self::$began[$key] = CarbonImmutable::parse($at) : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Records the moment readings began, when the box holds none yet. A mark already there is
+     * kept. The database update calls this; it reads and writes the one instance_settings row.
+     * A box with no instance row has no bills from before: nothing is written.
+     */
+    public static function markBegan(?\DateTimeInterface $at = null): void
+    {
+        [$id, $notes] = self::notes();
+        if ($id === null || is_string($notes[self::BEGAN_KEY] ?? null)) {
+            return;
+        }
+        $notes[self::BEGAN_KEY] = CarbonImmutable::instance($at ?? now())->utc()->startOfSecond()->toIso8601String();
+        DB::table('instance_settings')->where('id', $id)->update(['setup_completion_notes' => json_encode($notes)]);
+        unset(self::$began[DB::getDefaultConnection()]);
+    }
+
+    /** @return array{0: ?string, 1: array<string, mixed>} the id of the live instance row and its notes */
+    private static function notes(): array
+    {
+        if (! Schema::hasTable('instance_settings')) {
+            return [null, []];
+        }
+        $row = DB::table('instance_settings')->whereNull('deleted_at')->orderBy('created_at')->first(['id', 'setup_completion_notes']);
+        if ($row === null) {
+            return [null, []];
+        }
+        $notes = is_string($row->setup_completion_notes) ? json_decode($row->setup_completion_notes, true) : $row->setup_completion_notes;
+
+        return [(string) $row->id, is_array($notes) ? $notes : []];
+    }
+
+    /**
+     * The readings an old bill carries with no row: none for a bill from the moment readings began
+     * or later; the first for a bill from before; every reading when that bill is past the floor.
+     * The time of a bill is its introduction, or its creation when it has none. A bill with no
+     * time at all is from before.
+     *
+     * @return array{0: int, 1: ?string} the last reading carried (0: none) and the time to show
+     */
+    private function carriedBefore(Bill $bill): array
+    {
+        $began = self::began();
+        if ($began === null) {
+            return [0, null];
+        }
+        $at = $bill->introduced_at ?? $bill->created_at;
+        if ($at !== null && ! $began->greaterThan($at)) {
+            return [0, null];
+        }
+
+        return [in_array($bill->status, self::PAST_FLOOR, true) ? self::MAX : 1, $at !== null ? (string) $at : null];
     }
 
     /** The number of readings of a bill of this place: the setting, kept inside its bounds. */
@@ -117,10 +204,18 @@ class BillReadings
         }
         $rows = DB::table(self::TABLE)->where('bill_id', $bill->id)->orderBy('reading_no')->get()->keyBy('reading_no');
         $objections = DB::table(self::OBJECTIONS)->where('bill_id', $bill->id)->selectRaw('reading_no, count(*) as n')->groupBy('reading_no')->pluck('n', 'reading_no');
-        $count = max($this->count((string) $bill->jurisdiction_id), (int) ($rows->keys()->max() ?? 0));
+        [$carried, $carriedAt] = $this->carriedBefore($bill);
+        $count = max($this->count((string) $bill->jurisdiction_id), (int) ($rows->keys()->max() ?? 0), $carried);
         $out = [];
         for ($no = 1; $no <= $count; $no++) {
             $r = $rows[$no] ?? null;
+            if ($r === null && $no <= $carried) {
+                // An old bill with no row for this reading: carried, as the rows of the first carry read.
+                $out[] = ['no' => $no, 'status' => self::CARRIED, 'by_member_id' => null, 'motion_id' => null,
+                    'recorded_at' => $carriedAt, 'objections' => (int) ($objections[$no] ?? 0)];
+
+                continue;
+            }
             $out[] = [
                 'no' => $no, 'status' => $r?->status, 'by_member_id' => $r?->by_member_id, 'motion_id' => $r?->motion_id,
                 'recorded_at' => $r !== null ? (string) $r->recorded_at : null, 'objections' => (int) ($objections[$no] ?? 0),

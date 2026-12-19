@@ -126,6 +126,8 @@ class FlowActs
         'household.link' => ['writes' => false, 'fields' => [], 'class' => Home\HouseholdInviteGuide::class],
         'calendar.add' => ['writes' => true, 'fields' => ['title', 'day', 'time', 'minutes'], 'class' => Home\CalendarGuide::class],
         'calendar.day' => ['writes' => false, 'fields' => [], 'class' => Home\CalendarGuide::class],
+        // Work row W-0967: the caption language of a person, for the meeting-transcript guide.
+        'transcript.captions' => ['writes' => true, 'fields' => ['choice'], 'class' => Home\TranscriptGuide::class],
         // Lane GF11 (Flows/Box): the guides for the owner of a box. Each calls the service of its page.
         'people.box' => ['writes' => false, 'fields' => [], 'class' => Box\PeopleGuide::class],
         'people.invite' => ['writes' => true, 'fields' => ['name', 'email'], 'class' => Box\PeopleGuide::class],
