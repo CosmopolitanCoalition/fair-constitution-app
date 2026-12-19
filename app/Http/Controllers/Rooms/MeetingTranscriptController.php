@@ -36,7 +36,7 @@ class MeetingTranscriptController extends Controller
 
     public function panel(Request $request): JsonResponse
     {
-        return response()->json($this->transcripts->state($request->user(), $this->ref($request)));
+        return response()->json($this->transcripts->state($request->user(), $this->ref($request)) + ['languages' => self::languages()]);
     }
 
     public function on(Request $request): JsonResponse

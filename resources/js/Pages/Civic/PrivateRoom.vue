@@ -22,6 +22,7 @@ import CallChatLayout from '@/Components/Civic/Room/CallChatLayout.vue';
 import InviteButton from '@/Components/Invite/InviteButton.vue';
 // Setup flow 19 (W-0784): 'Invite a guest' for a member of the room.
 import GuestHostPanel from '@/Components/Civic/Room/GuestHostPanel.vue';
+import TranscriptPanel from '@/Components/Civic/Room/TranscriptPanel.vue';
 // Lane qr-short-links (W-0702): the room's own short address as a QR code, to open it on another device.
 import QrCode from '@/Components/Sharing/QrCode.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
@@ -148,6 +149,8 @@ useLiveRoom({
                     <CivicChip v-if="roomId && !reachable" tone="warn">{{ t('c_civic_frame.rb_pr_offline') }}</CivicChip>
                 </p>
                 <GuestHostPanel v-if="guestCall && roomId" :kind="guestCall.kind" :id="guestCall.id" :start-open="guestsOpen" />
+                <!-- W-0967: the transcript of the room. Off until the owner turns it on; every member sees when it is on. -->
+                <TranscriptPanel v-if="guestCall && roomId" :kind="guestCall.kind" :id="guestCall.id" :call-room="roomId" :signed-in="!!myUserId" />
 
                 <CallChatLayout :room="roomId">
                 <template #call>

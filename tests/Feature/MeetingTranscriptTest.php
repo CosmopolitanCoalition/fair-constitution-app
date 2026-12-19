@@ -177,7 +177,7 @@ class MeetingTranscriptTest extends TestCase
 
     private function speak(User $who, array $room, string $line, ?string $wav = null)
     {
-        $this->heard[] = $line;
+        $this->heard = [$line];
 
         return $this->actingAs($who)->post('/rooms/transcript/audio', [
             'kind' => $room['kind'], 'id' => $room['id'],
@@ -354,7 +354,6 @@ class MeetingTranscriptTest extends TestCase
 
         // The owner removed the account: the box falls back to its built-in service and calls no outside service.
         unset($this->accounts->of[(string) $chair->id]);
-        $this->heard = [];
         $this->speak($member, $room, 'Back on the box.')->assertOk();
         $this->assertSame(1, $this->transcribed);
         Http::assertSentCount(1);
@@ -603,11 +602,13 @@ class MeetingTranscriptTest extends TestCase
         $this->speak($chair, $room, 'We adopt the water plan.')->assertOk();
         $t = $this->transcriptOf($room);
         $given = null;
-        $this->mock(TranscriptSummarizer::class, fn ($m) => $m->shouldReceive('summarize')->andReturnUsing(function ($text, $llm) use (&$given) {
-            $given = [$text, $llm['model']];
+        $this->mock(TranscriptSummarizer::class, function ($m) use (&$given) {
+            $m->shouldReceive('summarize')->andReturnUsing(function ($text, $llm) use (&$given) {
+                $given = [$text, $llm['model']];
 
-            return 'The body adopted the water plan.';
-        }));
+                return 'The body adopted the water plan.';
+            });
+        });
 
         $this->actingAs($reader)->postJson('/transcripts/'.$t->id.'/summary')->assertStatus(422)
             ->assertJsonPath('error', 'A summary needs your own model. Add "Assistant model" or "Local model" under Connections, then try again.');
