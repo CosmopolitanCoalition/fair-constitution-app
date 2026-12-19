@@ -8,6 +8,7 @@ use App\Services\Flows\Offers\LessonPractice;
 use App\Services\Flows\Offers\OfferFacts;
 use App\Services\RoleService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\Feature\Flows\Concerns\CivicFlowFixture;
 use Tests\TestCase;
@@ -30,6 +31,10 @@ class OfferRolePlaceTest extends TestCase
     {
         parent::setUp();
         $this->bootCivic(['departments']);
+        // The table of the offers (FlowOffers::available), as FlowOffersTest makes it.
+        Schema::dropIfExists('flow_offer_marks');
+        (require base_path('database/migrations/2027_01_14_100000_create_flow_offer_marks_table.php'))->up();
+        (require base_path('database/migrations/2027_01_14_100100_add_first_try_to_flow_completions.php'))->up();
         OfferFacts::reset();
         FlowProgress::reset();
         LessonPractice::reset();
@@ -38,6 +43,7 @@ class OfferRolePlaceTest extends TestCase
 
     protected function tearDown(): void
     {
+        Schema::dropIfExists('flow_offer_marks');
         $this->dropCivic();
         OfferFacts::reset();
         parent::tearDown();
