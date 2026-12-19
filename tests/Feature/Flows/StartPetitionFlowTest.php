@@ -115,7 +115,7 @@ class StartPetitionFlowTest extends TestCase
         $real = $this->walkMore('start-petition', '?subject=jurisdiction:'.$place, [
             'kind' => ['value' => 'supermajority'],
             'draft' => self::DRAFT,
-        ]);
+        ], 'check');
         $this->assertSame('accepted', $real['acts']['file']['status'], $this->told($real['acts']['file']));
         $this->assertSame(1, DB::table('petitions')->where('jurisdiction_id', $place)->where('act_type', 'supermajority')->count());
         $this->assertSame('ps_kind_super', $this->line($real['reads']['mine'], 'ps_mine_made')['keys']['kind']);

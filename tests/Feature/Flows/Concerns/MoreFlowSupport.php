@@ -75,13 +75,16 @@ trait MoreFlowSupport
             }
             if (array_key_exists($at, $answers)) {
                 $answer = is_callable($answers[$at]) ? ($answers[$at])($reads) : $answers[$at];
-                $this->putJson($base.'answer'.$query, ['step' => $at, 'answer' => $answer])->assertOk();
+                $res = $this->putJson($base.'answer'.$query, ['step' => $at, 'answer' => $answer]);
+                $this->assertSame(200, $res->status(), $flow.': answer at '.$at.' '.$res->getContent());
             }
             if ($kinds[$at] === 'act') {
                 $body = array_key_exists($at, $sealed) ? ['sealed' => is_callable($sealed[$at]) ? ($sealed[$at])($reads) : $sealed[$at]] : [];
                 $acts[$at] = $this->postJson($base.'acts/'.$at.$query, $body)->assertOk()->json('act');
             }
-            $next = $this->postJson($base.'next'.$query, ['from' => $at])->assertOk()->json();
+            $res = $this->postJson($base.'next'.$query, ['from' => $at]);
+            $this->assertSame(200, $res->status(), $flow.': next from '.$at.' '.$res->getContent());
+            $next = $res->json();
             if (($next['finished'] ?? false) === true) {
                 $at = '';
                 break;
