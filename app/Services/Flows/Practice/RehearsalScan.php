@@ -3,6 +3,7 @@
 namespace App\Services\Flows\Practice;
 
 use App\Domain\Forms\FormRegistry;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Lane GF2: which acts a rehearsal cannot hold. Rehearsal holds rows, jobs, broadcasts, mail,
@@ -25,6 +26,11 @@ use App\Domain\Forms\FormRegistry;
  * the depth so a change is deliberate.
  *
  * ALLOW: a call that changes nothing, with the reason.
+ *
+ * KEPT RESULTS (lane GF2b). A scan reads and searches every class file within reach, on every
+ * practice act. The result for a form is kept with the size and change time of every file it read
+ * and of this file. A later scan first compares those: all the same, the kept result stands; any
+ * difference, the scan runs again. So an update of the box is seen on the first act after it.
  */
 final class RehearsalScan
 {
@@ -60,6 +66,9 @@ final class RehearsalScan
     /** @var array<string, list<string>> */
     private array $forms = [];
 
+    /** @var list<string> the files the last reach() read */
+    private array $reached = [];
+
     public function __construct(private readonly ?string $appPath = null) {}
 
     /**
@@ -75,7 +84,49 @@ final class RehearsalScan
         }
         $class = FormRegistry::handlerFor($canonical);
 
-        return $this->forms[$canonical] = $class === null ? ['the form has no handler'] : $this->reach($class);
+        return $this->forms[$canonical] = $class === null ? ['the form has no handler'] : $this->kept($class);
+    }
+
+    /** The reach of a handler class, from the kept result while no file it read has changed. */
+    private function kept(string $class): array
+    {
+        // Only the application's own code is kept; a scan of another folder (a test's) always runs.
+        if ($this->appPath !== null) {
+            return $this->reach($class);
+        }
+        $key = 'flow-practice-scan:'.md5($class.'|'.self::DEPTH.'|'.app_path());
+        try {
+            $kept = Cache::get($key);
+            if (is_array($kept) && is_array($kept['hits'] ?? null) && is_array($kept['files'] ?? null) && $kept['files'] === self::stamps(array_keys($kept['files']))) {
+                return $kept['hits'];
+            }
+        } catch (\Throwable) {
+            // No cache: the scan runs.
+        }
+        $hits = $this->reach($class);
+        try {
+            Cache::put($key, ['hits' => $hits, 'files' => self::stamps([__FILE__, ...$this->reached])], 86400);
+        } catch (\Throwable) {
+            // Not kept: the next act scans again.
+        }
+
+        return $hits;
+    }
+
+    /**
+     * The size and change time of each file. A file that is gone has none.
+     *
+     * @param  list<string>  $files
+     * @return array<string, string>
+     */
+    private static function stamps(array $files): array
+    {
+        $out = [];
+        foreach ($files as $f) {
+            $out[$f] = is_file($f) ? filesize($f).':'.filemtime($f) : 'gone';
+        }
+
+        return $out;
     }
 
     /**
@@ -88,9 +139,13 @@ final class RehearsalScan
         $seen = [$class => true];
         $frontier = [$class];
         $hits = [];
+        $this->reached = [];
         for ($d = 0; $d <= self::DEPTH && $frontier !== []; $d++) {
             $next = [];
             foreach ($frontier as $c) {
+                if (($f = $this->file($c)) !== null) {
+                    $this->reached[] = $f;
+                }
                 $info = $this->info($c);
                 array_push($hits, ...$info['hits']);
                 foreach ($info['refs'] as $r) {

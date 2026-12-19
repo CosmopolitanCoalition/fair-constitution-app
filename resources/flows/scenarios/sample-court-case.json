@@ -49,5 +49,8 @@
                 }
             }
         }
+    ],
+    "prove": [
+        {"name": "ruling", "answers": {"motion-now": {"value": "rule"}, "ruling": {"value": "granted"}, "reason": {"ruling_reason": "Sample reason of the proof."}, "votes": {"panel_vote_for": 2, "panel_vote_against": 1}, "outcome": {"value": "liable"}}}
     ]
 }

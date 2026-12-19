@@ -28,5 +28,9 @@
                 }
             }
         }
+    ],
+    "prove": [
+        {"name": "no-day", "answers": {"title": {"title": "Sample task of the proof"}, "day": {"value": "no"}}},
+        {"name": "tomorrow", "answers": {"title": {"title": "Sample task of the proof"}, "day": {"value": "yes"}, "which-day": {"value": "tomorrow"}}}
     ]
 }

@@ -227,6 +227,12 @@ class FlowRuns
         return array_filter(self::decode($row->acts), fn ($a) => is_array($a) && (int) ($a['pass'] ?? 0) === $pass && ($a['status'] ?? null) !== 'filing');
     }
 
+    /** The answer of a step as it would be kept, checked against the step, and not kept (the practice proof walks in memory). */
+    public function checked(array $step, mixed $answer): array
+    {
+        return $this->clean($step, $answer);
+    }
+
     /** The answer of a step, checked against the step. */
     private function clean(array $step, mixed $answer): array
     {

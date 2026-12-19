@@ -45,5 +45,8 @@
         { "after": "cast", "by": "cand-d", "act": { "form": "F-IND-007", "payload": { "race_id": "world.election.race_id", "jurisdiction_id": "world.election.jurisdiction_id", "rankings": "world.election.orders.d_c" } } },
         { "after": "cast", "by": "cand-e", "act": { "form": "F-IND-007", "payload": { "race_id": "world.election.race_id", "jurisdiction_id": "world.election.jurisdiction_id", "rankings": "world.election.orders.e_c" } } },
         { "after": "cast", "by": "officer", "act": { "service": "ballot.tally", "payload": { "race_id": "world.election.race_id" } } }
+    ],
+    "prove": [
+        {"name": "ballot", "answers": {"race": {"why": "open", "race_id": "read.race.race_id", "election_id": "read.race.election_id", "jurisdiction_id": "read.race.jurisdiction_id"}, "rank": {"ready": true}}, "sealed": {"cast": {"rankings": ["read.rank.candidates.1.id", "read.rank.candidates.0.id"]}}}
     ]
 }

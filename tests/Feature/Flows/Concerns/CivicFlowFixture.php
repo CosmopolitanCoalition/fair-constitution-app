@@ -28,10 +28,11 @@ use Mockery\MockInterface;
  * Lane GF3-A: the fixture of the civic flow tests (chamber vote, court hearing).
  *
  * The tests run on the sqlite fixture connection. Each table is made from the BASELINE itself
- * (database/schema/pgsql-schema.sql): the same column names, the same NOT NULL rules and the same
- * plain defaults. A practice world that names a column the baseline does not hold, or leaves a
- * required column out, fails here. The check constraints, the triggers and the indexes of the
- * baseline are not carried.
+ * (database/schema/pgsql-schema.sql): the same column names, the same NOT NULL rules, the same
+ * plain defaults, the check constraints sqlite can read, every unique constraint and unique index
+ * (the partial ones too) and the append-only triggers (Concerns/BaselineTables). A practice world
+ * that names a column the baseline does not hold, leaves a required column out, writes a value a
+ * check refuses or a second row a unique index refuses, fails here.
  *
  * What runs for real: the flow API, FlowActs, the rehearsal, the scenario builders, the engine with
  * its role gate (RoleService over the real seat rows), its training gate and its validator, the form
@@ -42,6 +43,8 @@ use Mockery\MockInterface;
  */
 trait CivicFlowFixture
 {
+    use BaselineTables;
+
     /** The tables the role derivation reads (RoleService::rolesFor), beside the ones a flow writes. */
     protected const ROLE_TABLES = [
         'residency_claims', 'residency_confirmations', 'candidacies', 'elections', 'endorsements', 'election_board_members',
@@ -49,8 +52,6 @@ trait CivicFlowFixture
         'executive_members', 'executives', 'appointments', 'terms', 'judicial_seats', 'judiciaries', 'advocates', 'jury_members', 'juries',
         'admin_offices', 'legislatures', 'legislature_members',
     ];
-
-    private static ?string $baseline = null;
 
     /** Every exception the app reported during the test. A practice step that fails reports its cause. */
     protected array $reported = [];
@@ -61,60 +62,11 @@ trait CivicFlowFixture
         return json_encode(['record' => $record, 'reported' => $this->reported]);
     }
 
-    /** Makes one sqlite table with the columns of the baseline table of the same name. */
-    protected function pgTable(string $name): void
-    {
-        self::$baseline ??= (string) file_get_contents(base_path('database/schema/pgsql-schema.sql'));
-        if (! preg_match('/^CREATE TABLE public\.'.preg_quote($name, '/').' \((.*?)^\);/ms', self::$baseline, $m)) {
-            throw new \RuntimeException("The baseline holds no table {$name}.");
-        }
-        $cols = [];
-        foreach (preg_split('/\R/', trim($m[1])) as $line) {
-            $line = rtrim(trim($line), ',');
-            if ($line === '' || str_starts_with($line, 'CONSTRAINT') || ! preg_match('/^"?([a-z_0-9]+)"?\s+(.*)$/', $line, $c)) {
-                continue;
-            }
-            [$col, $rest] = [$c[1], $c[2]];
-            $int = preg_match('/^(bigint|integer|smallint)\b/', $rest) === 1;
-            if ($col === 'seq' && $int) {
-                $cols[] = '"seq" INTEGER PRIMARY KEY AUTOINCREMENT';
-
-                continue;
-            }
-            $default = preg_match('/ DEFAULT (.+?)(?: NOT NULL)?$/', $rest, $d) ? $d[1] : null;
-            $lit = null;
-            if ($default !== null) {
-                if (preg_match("/^'((?:[^']|'')*)'::/", $default, $q)) {
-                    $lit = $int && is_numeric($q[1]) ? $q[1] : "'".$q[1]."'";
-                } elseif (preg_match('/^-?\d+(\.\d+)?$/', $default)) {
-                    $lit = $default;
-                } elseif ($default === 'true' || $default === 'false') {
-                    $lit = $default === 'true' ? '1' : '0';
-                } elseif (in_array($default, ['CURRENT_TIMESTAMP', 'now()'], true)) {
-                    $lit = 'CURRENT_TIMESTAMP';
-                }
-            }
-            $sql = '"'.$col.'" '.($int ? 'INTEGER' : (str_starts_with($rest, 'boolean') ? 'BOOLEAN' : 'TEXT'));
-            if ($lit !== null) {
-                $sql .= ' DEFAULT '.$lit;
-            }
-            // A default the database computes (a new uuid) has no sqlite twin: the column stays open.
-            if (str_ends_with($rest, 'NOT NULL') && ($default === null || $lit !== null)) {
-                $sql .= ' NOT NULL';
-            }
-            $cols[] = $sql;
-        }
-        Schema::dropIfExists($name);
-        DB::statement('CREATE TABLE "'.$name.'" ('.implode(', ', $cols).')');
-    }
-
     /** The tables, the stand-ins and the request posture of a civic flow test. */
-    protected function bootCivic(array $tables): void
+    protected function bootCivic(array $tables, bool $foreignKeys = false): void
     {
         config(['cga.demo_session_capture' => false]);
-        foreach (array_unique(array_merge(['users', 'instance_settings', 'audit_log', 'public_records', 'jurisdictions'], self::ROLE_TABLES, $tables)) as $table) {
-            $this->pgTable($table);
-        }
+        $this->pgTables(array_merge(['users', 'instance_settings', 'audit_log', 'public_records', 'jurisdictions'], self::ROLE_TABLES, $tables), $foreignKeys);
         foreach (['org_staff_grants', 'flow_runs', 'flow_completions', 'education_tracks', 'education_modules'] as $table) {
             Schema::dropIfExists($table);
         }

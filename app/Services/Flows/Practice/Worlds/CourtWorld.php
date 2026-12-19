@@ -61,7 +61,10 @@ final class CourtWorld
             DB::table('judicial_seats')->insert(['id' => $seats[$key], 'judiciary_id' => $court, 'user_id' => (string) $user->getKey(), 'seat_number' => $n,
                 'status' => 'seated', 'seat_class' => 'committee_nominated', 'term_starts_on' => $now->toDateString(),
                 'term_ends_on' => $now->copy()->addYears(10)->toDateString(), 'created_at' => $now, 'updated_at' => $now]);
-            SampleOffices::trained($user, 'F-JDG-011');
+            // The sample training is for a judge who files: the person practising, and a cast judge with a scripted move.
+            if ($key === 'holder' || ($cast[$key]['acts'] ?? true)) {
+                SampleOffices::trained($user, 'F-JDG-011');
+            }
             SampleOffices::forget($user);
         }
         for ($n++; $n <= self::SEATS; $n++) {
