@@ -166,6 +166,8 @@ function lawLabel(law) {
 .cch-law { border: 1px solid var(--gov-border, currentColor); border-radius: var(--radius-2, 6px); padding: var(--space-3); display: grid; gap: var(--space-2); }
 .cch-windows { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); margin: 0; }
 .cch-windows dd { margin: 0; }
+/* A narrow screen reads each name above its value. */
+@media (max-width: 40rem) { .cch-windows { grid-template-columns: minmax(0, 1fr); } }
 .cch-form { display: grid; gap: var(--space-2); max-width: 40rem; }
 .cch-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .cch-check { display: flex; gap: var(--space-2); align-items: center; }

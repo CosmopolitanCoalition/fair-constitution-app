@@ -309,5 +309,6 @@ const maxDays = computed(() => props.vacancy.window?.max_days ?? 180);
 
 <style scoped>
 .ra-gap { margin-block-start: var(--space-3); }
-.ra-line { min-inline-size: 32rem; }
+/* The step line keeps its width on a wide screen only. A narrow screen reads the steps top to bottom. */
+@media (min-width: 40.01rem) { .ra-line { min-inline-size: 32rem; } }
 </style>

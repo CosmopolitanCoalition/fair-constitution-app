@@ -16,7 +16,7 @@ const localeFmt = useLocaleFormat();
  * mid-session → engine 422 with citation; a 30s client timer additionally
  * disables the commit button (UX only — never the boundary).
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { useI18n } from 'vue-i18n';
 import { Link, router, usePage } from '@inertiajs/vue3';
@@ -104,15 +104,43 @@ const guidance = computed(() =>
         : t('c_elections.ranked.guidance_full', 'All seats covered. Extra ranks only help your vote transfer further. Nothing is saved until you commit; closing this tab loses the draft.'),
 );
 
+/* Lane F29-W2: the focus never falls off the page. A press that removes its own button (Add, Clear,
+   Keep editing, Review) moves the focus to the next sensible control, so a TV remote, a keyboard and a
+   screen reader go on from there. `data-rb` names the controls; the page root is the search scope. */
+const pageRoot = ref(null);
+async function focusOn(...selectors) {
+    await nextTick();
+    const root = pageRoot.value?.$el?.parentElement ?? (typeof document !== 'undefined' ? document : null);
+    for (const sel of selectors) {
+        const el = root?.querySelector?.(sel);
+        if (el) { el.focus?.(); el.scrollIntoView?.({ block: 'nearest' }); return; }
+    }
+}
+
 function addFinalist(entry) {
     if (rankedIds.value.has(entry.candidacy_id)) return;
     ranking.value = [...ranking.value, { id: entry.candidacy_id, name: entry.name, write_in: false, chips: [] }];
+    announce(`${entry.name}: ${t('c_elections.ranked.ranked_hash', 'ranked #{n}', { named: { n: ranking.value.length } })}`);
+    // The Add button of this name is gone: go to the next name not yet ranked, else to Review.
+    focusOn('[data-rb="add"]', '[data-rb="review"]:not([disabled])');
+}
+
+function clearRanking() {
+    ranking.value = [];
+    reviewing.value = false;
+    focusOn('[data-rb="add"]', '[data-rb="writein"]');
+}
+
+function keepEditing() {
+    reviewing.value = false;
+    focusOn('[data-rb="review"]:not([disabled])', '[data-rb="add"]');
 }
 
 function review() {
     if (ranking.value.length === 0) return;
     reviewing.value = true;
-    requestAnimationFrame(() => (reviewCard.value?.$el ?? reviewCard.value)?.scrollIntoView?.({ block: 'nearest' }));
+    // The review card takes the focus, not the Commit button: a second press of OK must never commit by accident.
+    focusOn('[data-rb="review-card"]');
 }
 
 function commit() {
@@ -127,6 +155,7 @@ function commit() {
                 ranking.value = [];
                 reviewing.value = false;
                 announce(t('c_elections.ranked.announce_committed', 'Ballot committed. Copy your receipt now; it is shown once.'));
+                focusOn('[data-rb="receipt"]');
             },
             onFinish: () => {
                 committing.value = false;
@@ -166,6 +195,7 @@ function addWriteIn(match) {
         { id: match.candidacy_id, name: match.name, write_in: true, chips: [t('c_elections.ranked.writein_chip', 'write-in')] },
     ];
     announce(t('c_elections.ranked.announce_writein', '{name} added as a write-in, rank {rank}', { named: { name: match.name, rank: ranking.value.length } }));
+    focusOn('[data-rb="add-writein"]', '[data-rb="writein"]');
 }
 
 /* ------------------------------------------------- receipt self-check -- */
@@ -238,7 +268,7 @@ const aggScale = computed(() =>
 </script>
 
 <template>
-    <CivicPage :surface="surface" :title="t('c_elections.ranked.title', 'Ranked ballot: {race}', { named: { race: race.label } })">
+    <CivicPage ref="pageRoot" :surface="surface" :title="t('c_elections.ranked.title', 'Ranked ballot: {race}', { named: { race: race.label } })">
         <template #intro>
             {{ t('c_elections.ranked.intro', 'Rank as many candidates as you like. Ranking for all seats keeps your vote alive as the count unfolds. Your ballot is secret. Your receipt code lets you check it was counted.') }}
         </template>
@@ -273,7 +303,7 @@ const aggScale = computed(() =>
         </Banner>
 
         <!-- ======================================= committed just now ==== -->
-        <FrameCard v-if="committedNow" :title="t('c_elections.ranked.committed_title', 'Ballot committed')">
+        <FrameCard v-if="committedNow" data-rb="receipt" tabindex="-1" :title="t('c_elections.ranked.committed_title', 'Ballot committed')">
             <p>{{ t('c_elections.ranked.committed_body', 'Keep your receipt hash to verify your ballot was tabulated. The lookup is anonymized.') }}</p>
             <BallotReceipt :hash="receiptHash" :results-href="`/elections/${race.election_id}/results`" />
             <p class="civ-note frame-card-foot">{{ t('c_civic_frame.rb_custody') }}</p>
@@ -308,14 +338,14 @@ const aggScale = computed(() =>
                             <span v-if="rankIndex(entry.candidacy_id) >= 0" class="frame-row-s">{{ t('c_elections.ranked.ranked_hash', 'ranked #{n}', { named: { n: rankIndex(entry.candidacy_id) + 1 } }) }}</span>
                         </span>
                         <CivicChip v-if="rankedIds.has(entry.candidacy_id)" tone="ok" icon="check">{{ t('c_civic_frame.rb_in_ranking') }}</CivicChip>
-                        <Btn v-else variant="secondary" size="sm" @click="addFinalist(entry)">{{ t('c_elections.ranked.add_btn', 'Add') }}</Btn>
+                        <Btn v-else variant="secondary" size="sm" data-rb="add" :aria-label="t('c_elections.ranked.add_btn', 'Add') + ': ' + entry.name" @click="addFinalist(entry)">{{ t('c_elections.ranked.add_btn', 'Add') }}</Btn>
                     </li>
                 </ul>
                 <h3 class="frame-card-foot">{{ t('c_elections.ranked.writein_title', 'Write-in') }}</h3>
                 <p class="civ-note">{{ t('c_elections.ranked.writein_body', 'Any validated candidate may be written in, finalist or not. {n} validated non-finalists remain write-in eligible in this race.', { named: { n: writeInsAvailable } }) }}</p>
                 <Field :label="t('c_elections.ranked.writein_label', 'Write in a validated candidate')" :hint="t('c_elections.ranked.writein_hint', 'Search by name. Write-ins are search-driven, never enumerated.')">
                     <template #control="{ id, describedBy }">
-                        <input :id="id" v-model="writeInQuery" class="field-input" autocomplete="off" :aria-describedby="describedBy" />
+                        <input :id="id" v-model="writeInQuery" class="field-input" data-rb="writein" autocomplete="off" :aria-describedby="describedBy" />
                     </template>
                 </Field>
                 <p v-if="searching" class="civ-note" role="status">{{ t('c_elections.ranked.searching', 'Searching…') }}</p>
@@ -323,7 +353,7 @@ const aggScale = computed(() =>
                     <ul v-if="writeInResults.length" class="frame-list">
                         <li v-for="match in writeInResults" :key="match.candidacy_id" class="frame-row">
                             <span class="frame-row-main"><span class="frame-row-t">{{ match.name }}</span></span>
-                            <Btn variant="secondary" size="sm" @click="addWriteIn(match)">{{ t('c_elections.ranked.add_writein', 'Add write-in') }}</Btn>
+                            <Btn variant="secondary" size="sm" data-rb="add-writein" :aria-label="t('c_elections.ranked.add_writein', 'Add write-in') + ': ' + match.name" @click="addWriteIn(match)">{{ t('c_elections.ranked.add_writein', 'Add write-in') }}</Btn>
                         </li>
                     </ul>
                     <p v-else class="civ-note">{{ t('c_elections.ranked.no_match', 'No validated candidates match your search.') }}</p>
@@ -334,14 +364,14 @@ const aggScale = computed(() =>
                 <p class="civ-note">{{ t('c_elections.ranked.ranked_count', '{n} ranked', { named: { n: ranking.length } }) }} · {{ guidance }}</p>
                 <RankList v-model="ranking" :seats="race.seats" />
                 <div class="civ-actions frame-card-foot">
-                    <Btn variant="primary" :disabled="ranking.length === 0" @click="review">{{ t('c_elections.ranked.review_btn', 'Review ballot') }}</Btn>
-                    <Btn variant="ghost" :disabled="ranking.length === 0" @click="ranking = []; reviewing = false">{{ t('c_elections.ranked.clear_btn', 'Clear') }}</Btn>
+                    <Btn variant="primary" data-rb="review" :disabled="ranking.length === 0" @click="review">{{ t('c_elections.ranked.review_btn', 'Review ballot') }}</Btn>
+                    <Btn variant="ghost" :disabled="ranking.length === 0" @click="clearRanking">{{ t('c_elections.ranked.clear_btn', 'Clear') }}</Btn>
                 </div>
             </FrameCard>
         </div>
 
         <!-- ======================================= review & commit ======= -->
-        <div v-if="showBallotArea && reviewing" ref="reviewCard">
+        <div v-if="showBallotArea && reviewing" ref="reviewCard" data-rb="review-card" tabindex="-1" class="rb-review-card">
             <FrameCard :title="t('c_elections.ranked.review_title', 'Review and commit')">
                 <ol class="rb-review">
                     <li v-for="entry in ranking" :key="entry.id">
@@ -354,7 +384,7 @@ const aggScale = computed(() =>
                     <Btn variant="gold" :disabled="committing || windowClosed" @click="commit">
                         {{ committing ? t('c_elections.ranked.committing', 'Committing…') : t('c_elections.ranked.commit_btn', 'Commit ballot') }}
                     </Btn>
-                    <Btn variant="ghost" @click="reviewing = false">{{ t('c_elections.ranked.keep_editing', 'Keep editing') }}</Btn>
+                    <Btn variant="ghost" @click="keepEditing">{{ t('c_elections.ranked.keep_editing', 'Keep editing') }}</Btn>
                 </div>
             </FrameCard>
         </div>
@@ -395,6 +425,7 @@ const aggScale = computed(() =>
 </template>
 
 <style scoped>
+.rb-review-card:focus-visible, [data-rb="receipt"]:focus-visible { outline: 2px solid var(--gov-focus); outline-offset: 2px; }
 .rb-review { margin: 0; padding-inline-start: var(--space-6); display: grid; gap: var(--space-1); font-weight: 600; }
 .rb-choice { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .rb-choice legend { font-weight: 600; margin-block-end: var(--space-2); }

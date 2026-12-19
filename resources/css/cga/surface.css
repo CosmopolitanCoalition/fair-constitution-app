@@ -93,25 +93,25 @@
 .settings-notice--error { border-color: color-mix(in oklch, var(--status-danger) 60%, transparent); color: var(--status-danger-fg); }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   Defaults inside PageScaffold. A button, input, select or textarea that has
-   no class gets the shared look. :where() gives these rules no weight, so a
+   Defaults inside PageScaffold, a CivicPage and an organization page. A button,
+   input, select or textarea that has no class gets the shared look. :where() gives these rules no weight, so a
    class, a utility or a scoped page style always wins over them.
    ────────────────────────────────────────────────────────────────────────── */
-:where(.page-scaffold) :where(button:not([class]), input:not([class]):is([type="submit"], [type="button"], [type="reset"])) {
+:where(.page-scaffold, .civ-page, .app-shell--sp-organizations .frame-page) :where(button:not([class]), input:not([class]):is([type="submit"], [type="button"], [type="reset"])) {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   min-block-size: 2.75rem; padding-block: var(--space-2); padding-inline: var(--space-5);
   border: 1px solid var(--gov-border-strong); border-radius: var(--radius-md);
   background: var(--gov-surface-2); color: var(--gov-fg-strong);
   font-family: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--lh-sm); cursor: pointer;
   transition: background-color var(--dur) var(--ease-standard), border-color var(--dur) var(--ease-standard), color var(--dur) var(--ease-standard); }
-:where(.page-scaffold) :where(button:not([class]), input:not([class]):is([type="submit"], [type="button"], [type="reset"])):where(:hover) { border-color: var(--gov-fg-subtle); color: var(--gov-fg); }
+:where(.page-scaffold, .civ-page, .app-shell--sp-organizations .frame-page) :where(button:not([class]), input:not([class]):is([type="submit"], [type="button"], [type="reset"])):where(:hover) { border-color: var(--gov-fg-subtle); color: var(--gov-fg); }
 /* The button that sends a form is the main action of that form. */
-:where(.page-scaffold) :where(button:not([class])[type="submit"], input:not([class])[type="submit"]) { background: var(--gov-primary); border-color: var(--gov-primary); color: var(--gov-primary-fg); }
-:where(.page-scaffold) :where(button:not([class])[type="submit"], input:not([class])[type="submit"]):where(:hover) { background: var(--gov-primary-hover); border-color: var(--gov-primary-hover); color: var(--gov-primary-fg); }
-:where(.page-scaffold) :where(button:not([class]), input:not([class])):where([disabled], [aria-disabled="true"]) { opacity: .5; cursor: not-allowed; }
-:where(.page-scaffold) :where(
+:where(.page-scaffold, .civ-page, .app-shell--sp-organizations .frame-page) :where(button:not([class])[type="submit"], input:not([class])[type="submit"]) { background: var(--gov-primary); border-color: var(--gov-primary); color: var(--gov-primary-fg); }
+:where(.page-scaffold, .civ-page, .app-shell--sp-organizations .frame-page) :where(button:not([class])[type="submit"], input:not([class])[type="submit"]):where(:hover) { background: var(--gov-primary-hover); border-color: var(--gov-primary-hover); color: var(--gov-primary-fg); }
+:where(.page-scaffold, .civ-page, .app-shell--sp-organizations .frame-page) :where(button:not([class]), input:not([class])):where([disabled], [aria-disabled="true"]) { opacity: .5; cursor: not-allowed; }
+:where(.page-scaffold, .civ-page, .app-shell--sp-organizations .frame-page) :where(
   input:not([class]):not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"], [type="image"], [type="submit"], [type="button"], [type="reset"]),
   select:not([class]), textarea:not([class])) {
   max-inline-size: 100%; min-block-size: 2.75rem; padding: var(--space-2) var(--space-3); font: inherit; font-weight: var(--weight-regular);
   color: var(--gov-fg); background: var(--gov-bg); border: 1px solid var(--gov-border-strong); border-radius: var(--radius-md); }
-:where(.page-scaffold) :where(input:not([class]):is([type="checkbox"], [type="radio"])) { inline-size: 1.35rem; block-size: 1.35rem; flex: none; accent-color: var(--gov-primary); }
+:where(.page-scaffold, .civ-page, .app-shell--sp-organizations .frame-page) :where(input:not([class]):is([type="checkbox"], [type="radio"])) { inline-size: 1.35rem; block-size: 1.35rem; flex: none; accent-color: var(--gov-primary); }

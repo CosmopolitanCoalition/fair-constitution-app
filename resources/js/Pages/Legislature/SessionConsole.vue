@@ -614,7 +614,7 @@ function adjourn() {
                             <p class="gloss">{{ t('c_personal.mnr_draft_hint') }}</p>
                             <p v-if="draftLoading" role="status">{{ t('c_personal.mnr_draft_loading') }}</p>
                             <p v-else-if="draftError" role="alert">{{ draftError }}</p>
-                            <pre v-else-if="minutesDraft" class="mnr-draft-text">{{ minutesDraft.text }}</pre>
+                            <pre v-else-if="minutesDraft" class="mnr-draft-text civ-scroll-stop" tabindex="0" role="region" :aria-label="t('c_personal.mnr_draft_title')">{{ minutesDraft.text }}</pre>
                             <Btn type="button" variant="secondary" :disabled="draftLoading" @click="loadMinutesDraft">{{ t('c_personal.mnr_draft_refresh') }}</Btn>
                         </div>
                         <Field

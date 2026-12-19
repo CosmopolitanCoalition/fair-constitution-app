@@ -14,5 +14,6 @@ const { t } = useI18n();
     <span class="hardened" :title="t('c_references.rule_hint', 'Checked against the governing rules')">
         <Icon name="lock" size="sm" />
         <ReferenceText><slot>{{ t('c_references.constitutional_rule', 'Constitutional rule') }}</slot></ReferenceText>
+        <span class="visually-hidden">{{ t('c_references.rule_hint', 'Checked against the governing rules') }}</span>
     </span>
 </template>

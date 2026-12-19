@@ -693,7 +693,7 @@ function submitRuling() {
                         </div>
                         <Field v-else :label="t('c_institutions.case_detail.jury_unanimous_label', 'Jury unanimous')" :hint="t('c_institutions.case_detail.jury_unanimous_hint', 'A jury verdict is recorded only when the jury is unanimous.')" :error="verdictForm.errors.jury_unanimous">
                             <template #control="{ id, describedBy }">
-                                <input :id="id" v-model="verdictForm.jury_unanimous" type="checkbox" :aria-describedby="describedBy" />
+                                <label class="checkbox"><input :id="id" v-model="verdictForm.jury_unanimous" type="checkbox" :aria-describedby="describedBy" /> <span>{{ t('c_civic_frame.rb_ref_yes') }}</span></label>
                             </template>
                         </Field>
                         <Field :label="t('c_institutions.case_detail.summary_label', 'Summary (optional)')" :error="verdictForm.errors.summary">

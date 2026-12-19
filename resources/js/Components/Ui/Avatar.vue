@@ -14,5 +14,5 @@ defineProps({
         class="avatar"
         :title="title || undefined"
         :aria-hidden="title ? undefined : 'true'"
-    >{{ initials }}</span>
+    ><span aria-hidden="true">{{ initials }}</span><span v-if="title" class="visually-hidden">{{ title }}</span></span>
 </template>

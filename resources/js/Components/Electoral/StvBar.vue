@@ -123,9 +123,10 @@ const linkTitle = computed(() => {
                 class="stv-quota-mark"
                 :style="{ 'inset-inline-start': `${quotaPct.toFixed(1)}%` }"
                 :title="quotaTitle || undefined"
+                :aria-label="quotaTitle || undefined"
             ></span>
         </span>
-        <span class="stv-votes" :title="votesTitle || undefined">{{ displayVotes }}</span>
+        <span class="stv-votes" :title="votesTitle || undefined">{{ displayVotes }}<span v-if="votesTitle || quotaTitle" class="visually-hidden"> {{ [votesTitle, quotaTitle].filter(Boolean).join('. ') }}</span></span>
     </div>
 </template>
 
