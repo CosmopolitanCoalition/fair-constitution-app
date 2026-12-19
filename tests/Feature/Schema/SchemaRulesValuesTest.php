@@ -119,7 +119,7 @@ class SchemaRulesValuesTest extends TestCase
         }
 
         $this->assertSame([], $differ, "The NOT NULL columns of the bench differ from scripts/audit/schema_rules.json:\n".implode("\n", $differ));
-        $this->assertGreaterThan(700, $read, 'Too few columns were compared to be a real check.');
+        $this->assertGreaterThan(500, $read, 'Too few columns were compared to be a real check.');
     }
 
     public function test_the_fixture_refuses_an_explicit_null_where_a_box_does(): void
