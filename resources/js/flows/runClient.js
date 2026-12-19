@@ -26,7 +26,8 @@ export function createRunClient({ flow, mode = 'real', subject = '', fetcher, er
         back: (from) => call('POST', '/back', { from }),
         restart: () => call('POST', '/restart'),
         finish: () => call('POST', '/finish'),
-        act: (step) => call('POST', '/acts/' + encodeURIComponent(step)),
+        // sealed: the values a sealed act step sends from its screen (lane GF3-B); never kept.
+        act: (step, sealed) => call('POST', '/acts/' + encodeURIComponent(step), sealed ? { sealed } : undefined),
         read: (step) => call('GET', '/steps/' + encodeURIComponent(step)),
     };
 }

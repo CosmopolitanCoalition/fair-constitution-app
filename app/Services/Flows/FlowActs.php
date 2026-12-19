@@ -46,7 +46,18 @@ class FlowActs
     public const SERVICES = [
         'tasks.add' => ['writes' => true, 'fields' => ['title', 'day']],
         'tasks.read' => ['writes' => false, 'fields' => []],
+        // Lane GF3-B: the civic services of the ranked-ballot and board-chair-vote flows. `class`
+        // runs them; `forms` names the engine forms a service files, so practice scans them too.
+        'ballot.race' => ['writes' => false, 'fields' => [], 'class' => Civic\BallotFlow::class],
+        'ballot.tally' => ['writes' => true, 'fields' => ['race_id'], 'class' => Civic\BallotFlow::class],
+        'board.seats' => ['writes' => false, 'fields' => [], 'class' => Civic\BoardFlow::class],
+        'board.open' => ['writes' => true, 'fields' => ['organization_id'], 'class' => Civic\BoardFlow::class, 'forms' => ['F-ORG-010']],
+        'board.cast' => ['writes' => true, 'fields' => ['organization_id', 'rankings'], 'class' => Civic\BoardFlow::class, 'forms' => ['F-ORG-010']],
+        'board.result' => ['writes' => false, 'fields' => [], 'class' => Civic\BoardFlow::class],
     ];
+
+    /** The largest sealed value set of one act request, in bytes of JSON. */
+    public const MAX_SEALED_BYTES = 8192;
 
     public const CLAIM_SECONDS = 120;
 
@@ -57,16 +68,18 @@ class FlowActs
      *
      * @return array{record: array, again: bool}
      */
-    public function perform(array $def, object $row, FlowHolder $holder, string $stepId): array
+    public function perform(array $def, object $row, FlowHolder $holder, string $stepId, ?array $sealed = null): array
     {
         $step = $this->runs->shownStep($def, $row, $holder, $stepId);
         if (($step['kind'] ?? null) !== 'act' || ! is_array($step['act'] ?? null)) {
             throw new FlowRefusal('This step has no act.', 422);
         }
+        $sealed = self::sealedValues($step, $sealed);
         if ($row->mode === 'practice') {
-            $record = $this->rehearse($def, $row, $holder, $step);
+            $record = $this->rehearse($def, $row, $holder, $step, $sealed);
             $record['pass'] = (int) $row->pass;
             $record['at'] = now()->toIso8601String();
+            $record = self::keptRecord($step, $record);
             $this->keep($row, $stepId, $record);
 
             return ['record' => $record, 'again' => false];
@@ -78,7 +91,7 @@ class FlowActs
         }
         try {
             $facts = FlowRuns::facts($row, $holder);
-            $payload = $this->payload($step['act'], $this->onPath($def, FlowRuns::decode($this->runs->fresh($row)->answers), $facts), $facts);
+            $payload = $this->payload($step['act'], $this->onPath($def, FlowRuns::decode($this->runs->fresh($row)->answers), $facts), $facts) + $sealed;
             $record = isset($step['act']['form'])
                 ? $this->file((string) $step['act']['form'], $holder, $payload)
                 : $this->service((string) $step['act']['service'], $holder, $payload);
@@ -86,11 +99,64 @@ class FlowActs
             $this->release($row, $stepId);
             throw $e;
         }
+        // A ballot's receipt goes to the voter once, in this answer only (as on the ballot page).
+        $receipt = $sealed !== [] && ($record['status'] ?? null) === 'accepted'
+            ? app(\App\Domain\Ballots\BallotReceiptHolder::class)->take()?->ballotHash : null;
         $record['pass'] = (int) $row->pass;
         $record['at'] = now()->toIso8601String();
+        $record = self::keptRecord($step, $record);
         $this->keep($row, $stepId, $record);
 
-        return ['record' => $record, 'again' => false];
+        return ['record' => $record, 'again' => false] + ($receipt !== null ? ['receipt' => $receipt] : []);
+    }
+
+    /**
+     * Lane GF3-B: the sealed values of an act request. A step that lists `sealed` keys (a ballot's
+     * rankings) takes those values from its screen with the act request itself: they go into the
+     * act's payload and are never kept in the run (answers or acts), so the run holds no part of the
+     * choice. A step without `sealed` takes none. A sealed step asked without its values is refused
+     * before anything is filed, so no rejection entry is written.
+     *
+     * @return array<string, mixed>
+     */
+    public static function sealedValues(array $step, ?array $sent): array
+    {
+        $keys = (array) ($step['act']['sealed'] ?? []);
+        if ($keys === []) {
+            return [];
+        }
+        $sent ??= [];
+        $json = json_encode($sent);
+        if ($json === false || strlen($json) > self::MAX_SEALED_BYTES) {
+            throw new FlowRefusal('The values are too large.', 422);
+        }
+        $out = [];
+        foreach ($keys as $k) {
+            $v = $sent[$k] ?? null;
+            if ($v === null || $v === '' || $v === []) {
+                throw new FlowRefusal('This step takes its values from its own screen. Use the button on the screen.', 422);
+            }
+            $out[$k] = $v;
+        }
+
+        return $out;
+    }
+
+    /**
+     * The record a sealed step keeps: that the step was done and the plain outcome. No audit id,
+     * no receipt, no payload. In practice the sample others and the sample count stay too.
+     */
+    private static function keptRecord(array $step, array $record): array
+    {
+        if (((array) ($step['act']['sealed'] ?? [])) === []) {
+            return $record;
+        }
+        $keep = ['status', 'form', 'service', 'name', 'who', 'reason', 'citation', 'training', 'pass', 'at', 'practice', 'held'];
+        if (! empty($record['practice'])) {
+            $keep[] = 'others';
+        }
+
+        return array_intersect_key($record, array_flip($keep));
     }
 
     /** The words of an info step's read service. */
@@ -98,7 +164,8 @@ class FlowActs
     {
         $step = $this->runs->shownStep($def, $row, $holder, $stepId);
         $svc = $step['read']['service'] ?? null;
-        if (($step['kind'] ?? null) !== 'info' || ! is_string($svc) || ! isset(self::SERVICES[$svc]) || self::SERVICES[$svc]['writes']) {
+        // Lane GF3-B: an own screen may read too (the ballot screens read the race they show).
+        if (! in_array($step['kind'] ?? null, ['info', 'own'], true) || ! is_string($svc) || ! isset(self::SERVICES[$svc]) || self::SERVICES[$svc]['writes']) {
             throw new FlowRefusal('This step reads nothing.', 404);
         }
         if ($row->mode !== 'practice') {
@@ -120,7 +187,7 @@ class FlowActs
      * stays. The record says practice; held effects are counted (what the real act would also
      * have sent or queued).
      */
-    public function rehearse(array $def, object $row, FlowHolder $holder, array $step): array
+    public function rehearse(array $def, object $row, FlowHolder $holder, array $step, array $sealed = []): array
     {
         $act = $step['act'];
         $base = isset($act['form'])
@@ -131,13 +198,15 @@ class FlowActs
             return $base + ['status' => 'practice_unavailable', 'practice' => true,
                 'reason' => 'Practice is not available for this step. Nothing was filed.'];
         }
-        $out = app(Rehearsal::class)->run(function () use ($def, $row, $holder, $step) {
+        $out = app(Rehearsal::class)->run(function () use ($def, $row, $holder, $step, $sealed) {
             try {
                 $world = $this->stage($def, $row, $holder, $step['id']);
-                $record = $this->actOnce($def, $row, $holder, $step['act'], $world);
+                $record = $this->actOnce($def, $row, $holder, $step['act'], $world, $sealed);
                 if (($record['status'] ?? null) === 'accepted') {
                     $record['others'] = $this->moves($def, $row, $holder, $step['id'], $world);
                 }
+                // A sample ballot's receipt means nothing outside the rehearsal: it never leaves.
+                app(\App\Domain\Ballots\BallotReceiptHolder::class)->take();
 
                 return $record;
             } catch (\Throwable $e) {
@@ -160,14 +229,18 @@ class FlowActs
      */
     public function practiceBlock(array $act, ?array $def = null): array
     {
-        if (! isset($act['form'])) {
-            return [];
+        // Lane GF3-B: a service that files engine forms names them (`forms`); they are scanned too.
+        $forms = isset($act['form']) ? [(string) $act['form']] : (array) (self::SERVICES[$act['service'] ?? '']['forms'] ?? []);
+        $out = [];
+        foreach ($forms as $form) {
+            try {
+                array_push($out, ...app(RehearsalScan::class)->form($form));
+            } catch (\InvalidArgumentException) {
+                $out[] = 'not a form';
+            }
         }
-        try {
-            return app(RehearsalScan::class)->form((string) $act['form']);
-        } catch (\InvalidArgumentException) {
-            return ['not a form'];
-        }
+
+        return $out;
     }
 
     /**
@@ -192,6 +265,10 @@ class FlowActs
             if (($s['kind'] ?? null) !== 'act' || ! in_array($s['id'], $path, true) || ($acts[$s['id']]['status'] ?? null) !== 'accepted') {
                 continue;
             }
+            // A sealed act kept none of its values, so it cannot be replayed (lane GF3-B).
+            if (((array) ($s['act']['sealed'] ?? [])) !== []) {
+                continue;
+            }
             try {
                 $this->actOnce($def, $row, $holder, $s['act'], $world);
                 $this->moves($def, $row, $holder, $s['id'], $world);
@@ -204,10 +281,10 @@ class FlowActs
     }
 
     /** Runs one act of the run's holder with the run's answers. */
-    private function actOnce(array $def, object $row, FlowHolder $holder, array $act, array $world): array
+    private function actOnce(array $def, object $row, FlowHolder $holder, array $act, array $world, array $sealed = []): array
     {
         $facts = FlowRuns::facts($row, $holder);
-        $payload = $this->payload($act, $this->onPath($def, FlowRuns::decode($row->answers), $facts), $facts);
+        $payload = $this->payload($act, $this->onPath($def, FlowRuns::decode($row->answers), $facts), $facts) + $sealed;
 
         return isset($act['form'])
             ? $this->file((string) $act['form'], $holder, $payload)
@@ -381,6 +458,7 @@ class FlowActs
         return match ($id) {
             'tasks.add' => $this->tasksAdd($uid, $tz, $payload),
             'tasks.read' => ['service' => $id, 'status' => 'read', 'words' => app(SpokenTasks::class)->due($uid, 'all', $tz)],
+            default => ['service' => $id] + app(self::SERVICES[$id]['class'])->run($id, $holder, $payload),
         };
     }
 
