@@ -89,6 +89,53 @@ class RedlineAndAgreementTest extends TestCase
         });
     }
 
+    /**
+     * Operator ruling 2026-12-19 (rubric agreement-change-accept): "Nothing binds until all parties
+     * decide again. Anytime there's a change, we must make sure that everyone has consented to the
+     * change." A changed agreement loses every signature, the one of the party who proposed the
+     * change and the one of the first party included. It binds again only when ALL have signed again.
+     */
+    public function test_a_changed_agreement_binds_nothing_until_every_party_signs_again(): void
+    {
+        $this->onLivePg(function () {
+            $a = $this->user();
+            $b = $this->user();
+            $c = $this->user();
+            $agree = app(ResidentAgreementService::class);
+            $red = app(RedlineService::class);
+
+            $r = $agree->create('Deal', 'Original terms.', (string) $a->id, [(string) $b->id, (string) $c->id]);
+            $agree->sign($r['agreement_id'], (string) $b->id);
+            $agree->sign($r['agreement_id'], (string) $c->id);
+            $row = fn () => DB::table('resident_agreements')->where('id', $r['agreement_id'])->first();
+            $this->assertSame('active', $row()->status);
+
+            $clauseId = DB::table('clauses')->where('subject_type', 'resident')->where('subject_id', $r['agreement_id'])->value('id');
+            $proposal = $red->propose('resident', $r['agreement_id'], $clauseId, 'edit', 'Changed terms.', 'clearer', null, (string) $b->id);
+
+            // A proposed change that is not accepted changes nothing: the agreement still binds.
+            $this->assertSame('active', $row()->status);
+
+            $accepted = $red->acceptForAgreement($proposal['redline_id']);
+            $this->assertTrue($accepted['signatures_cleared']);
+            $this->assertSame('offered', $row()->status);
+            $this->assertNull($row()->effective_at, 'a changed agreement is in force for no one');
+            $signed = fn () => (int) DB::table('resident_agreement_signers')->where('agreement_id', $r['agreement_id'])->whereNotNull('signed_at')->count();
+            $this->assertSame(0, $signed(), 'every signature is lost, the proposer and the first party included');
+
+            // Two of three sign again: nothing binds.
+            $agree->sign($r['agreement_id'], (string) $a->id);
+            $agree->sign($r['agreement_id'], (string) $b->id);
+            $this->assertSame(2, $signed());
+            $this->assertSame('offered', $row()->status);
+
+            // The last party signs the changed text: it binds again.
+            $last = $agree->sign($r['agreement_id'], (string) $c->id);
+            $this->assertTrue($last['all_signed']);
+            $this->assertSame('active', $row()->status);
+        });
+    }
+
     public function test_a_bill_redline_is_not_accepted_by_a_party(): void
     {
         $this->onLivePg(function () {
