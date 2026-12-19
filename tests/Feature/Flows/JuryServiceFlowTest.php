@@ -260,7 +260,7 @@ class JuryServiceFlowTest extends TestCase
         $this->putJson('/api/flows/jury-service/answer'.$q, ['step' => 'check', 'answer' => ['values' => $this->rightAnswers('jury-service')]])->assertOk()
             ->assertJsonPath('answers.check.passed', true);
         $this->postJson('/api/flows/jury-service/next'.$q, ['from' => 'check'])->assertOk()->assertJsonPath('finished', true);
-        $this->postJson('/api/flows/jury-service/finish'.$q)->assertOk()->assertJsonPath('completion.passed', true);
+        $this->postJson('/api/flows/jury-service/finish'.$q)->assertOk();   // a real run keeps no practice completion
 
         // The second juror votes not guilty: every juror has voted and the jury does not agree. No verdict.
         $out = $votes->cast($j2, $userOf($j2), 'not_guilty');
