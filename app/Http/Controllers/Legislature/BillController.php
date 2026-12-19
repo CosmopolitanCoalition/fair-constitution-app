@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Legislature;
 
+use App\Services\Legislature\BillReadings;
 use App\Domain\Engine\ConstitutionalEngine;
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Http\Controllers\Controller;
@@ -329,6 +330,15 @@ class BillController extends Controller
         $isChair = $viewer !== null && $committee !== null
             && (string) ($committee->chair_member_id ?? '') === (string) $viewer->id;
 
+        // Ruling 2026-12-19 (bill-readings): the readings of the bill and what the viewer may do
+        // with the next one. BillReadings owns every rule; the buttons only mirror it.
+        $readingService = app(BillReadings::class);
+        $readings       = $readingService->of($bill);
+        $nextReading    = in_array($bill->status, BillReadings::OPEN_STATES, true) ? $readingService->next($bill) : null;
+        $speakerId      = $legislature->speaker_id !== null ? (string) $legislature->speaker_id : null;
+        $isSpeaker      = $viewer !== null && $speakerId !== null && (string) $viewer->id === $speakerId;
+        $mayRead        = $viewer !== null && ($speakerId !== null ? $isSpeaker : (string) $viewer->id === (string) $bill->sponsor_member_id);
+
         return Inertia::render('Legislature/BillDetail', [
             'surface' => SurfaceMeta::for('legislature/bill-detail'),
             'workspace' => BillWorkspace::for($bill),
@@ -350,6 +360,10 @@ class BillController extends Controller
                 'targets_setting' => $this->targetsSetting($bill),
             ],
             'machine'  => config('cga.state_machines.bill'),
+            'readings' => array_map(fn (array $r) => [
+                'no' => $r['no'], 'status' => $r['status'], 'recorded_at' => $r['recorded_at'], 'objections' => $r['objections'],
+            ], $readings),
+            'nextReading' => $nextReading,
             'versions' => $versions->map(fn (BillVersion $version) => [
                 'version_no'  => (int) $version->version_no,
                 'change_kind' => $version->change_kind,
@@ -388,12 +402,37 @@ class BillController extends Controller
                 'refer'         => $viewer !== null
                     && in_array($bill->status, [Bill::STATUS_INTRODUCED, Bill::STATUS_REFERRED], true),
                 'referToFloor'  => $isChair && $bill->status === Bill::STATUS_REPORTED,
+                'readingRead'   => $nextReading !== null && $mayRead,
+                'readingPass'   => $nextReading !== null && $isSpeaker,
+                'readingObject' => $nextReading !== null && $viewer !== null,
+                'readingWaive'  => $nextReading !== null && $viewer !== null && $openSession !== null,
             ],
         ]);
     }
 
     /**
-     * POST /bills/{bill}/refer — three engine doors:
+     * POST /bills/{bill}/readings — F-LEG-051: the next reading is read, moved past by the
+     * Speaker, or objected to by a member (ruling 2026-12-19, bill-readings).
+     */
+    public function reading(Request $request, Bill $bill): RedirectResponse
+    {
+        $action = (string) $request->input('action', 'read');
+        $this->engine->file('F-LEG-051', $request->user(), [
+            'bill_id'         => (string) $bill->id,
+            'jurisdiction_id' => (string) $bill->jurisdiction_id,
+            'action'          => $action,
+        ]);
+
+        return back()->with('status', match ($action) {
+            'pass'   => __('The reading was moved past. It is on the record of the bill.'),
+            'object' => __('Your objection is on the record. The reading is read, or the body waives it by a motion.'),
+            default  => __('The reading was given. It is on the record of the bill.'),
+        });
+    }
+
+    /**
+     * POST /bills/{bill}/refer — four engine doors:
+     *   mode=waive     → F-LEG-007 motion to waive the next reading (ordinary majority)
      *   mode=committee → F-LEG-007 referral motion (names the committee)
      *   mode=floor     → F-LEG-007 direct_to_floor motion
      *   mode=chair     → F-CHR-003 (after a passed committee vote — the
@@ -428,15 +467,23 @@ class BillController extends Controller
         $this->engine->file('F-LEG-007', $request->user(), [
             'session_id'      => (string) $session->id,
             'jurisdiction_id' => (string) $bill->jurisdiction_id,
-            'kind'            => $mode === 'committee' ? 'referral' : 'direct_to_floor',
-            'text'            => $mode === 'committee'
-                ? "Refer “{$bill->title}” to committee"
-                : "Move “{$bill->title}” directly to the floor",
+            'kind'            => match ($mode) {
+                'committee' => 'referral',
+                'waive'     => \App\Models\Motion::KIND_WAIVE_READING,
+                default     => 'direct_to_floor',
+            },
+            'text'            => match ($mode) {
+                'committee' => "Refer “{$bill->title}” to committee",
+                'waive'     => "Waive the next reading of “{$bill->title}”",
+                default     => "Move “{$bill->title}” directly to the floor",
+            },
             'bill_id'         => (string) $bill->id,
             'committee_id'    => $request->input('committee_id'),
         ]);
 
-        return back()->with('status', __('Motion submitted. Adoption applies the referral in the same transaction as the closing vote.'));
+        return back()->with('status', $mode === 'waive'
+            ? __('Motion submitted. If the body adopts it, the next reading is waived.')
+            : __('Motion submitted. Adoption applies the referral in the same transaction as the closing vote.'));
     }
 
     // =========================================================================

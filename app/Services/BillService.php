@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Legislature\BillReadings;
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Models\Bill;
 use App\Models\BillVersion;
@@ -153,7 +154,7 @@ class BillService
             'created_at' => now(),
         ]);
 
-        $this->records->publish(
+        $record = $this->records->publish(
             kind: 'bill',
             title: "Bill introduced: {$bill->title}",
             body: $lawText,
@@ -166,6 +167,10 @@ class BillService
                 'subject_id' => (string) $bill->id,
             ],
         );
+
+        // Ruling 2026-12-19 (bill-readings): the first reading is at introduction. The title and
+        // the text are read into the record by the publication above.
+        app(BillReadings::class)->first($bill, $sponsor, (string) $record->id);
 
         return $bill;
     }
@@ -253,6 +258,11 @@ class BillService
         }
 
         $this->assertStatus($bill, [Bill::STATUS_INTRODUCED, Bill::STATUS_REFERRED, Bill::STATUS_REPORTED, Bill::STATUS_IN_COMMITTEE]);
+
+        // Ruling 2026-12-19 (bill-readings): the second and the third reading are settled before
+        // the floor. A reading still due is waived by the adopted motion that sends the bill to
+        // the floor, or moved past by the one who runs the sitting when no member objects.
+        app(BillReadings::class)->settleForFloor($bill, $opener);
 
         $bill->forceFill(['status' => Bill::STATUS_ON_FLOOR])->save();
 

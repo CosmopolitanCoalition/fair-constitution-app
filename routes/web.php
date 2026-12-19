@@ -2637,6 +2637,8 @@ Route::middleware('auth')->group(function () {
         ->where('bill', \App\Support\ShortLinks::ROUTE_PATTERN)->middleware(\App\Http\Middleware\ShortLinkAddress::class.':bill,bill')->name('bills.show')->withoutMiddleware('auth'); // public read (Art. II §2)
     Route::post('/bills/{bill}/refer', [BillController::class, 'refer'])
         ->whereUuid('bill')->name('bills.refer');                             // F-LEG-007 / F-CHR-003
+    Route::post('/bills/{bill}/readings', [BillController::class, 'reading'])
+        ->whereUuid('bill')->name('bills.readings');                          // F-LEG-051 (ruling 2026-12-19)
     Route::get('/bills/{bill}/conversation', [\App\Http\Controllers\Legislature\BillConversationController::class, 'show'])
         ->whereUuid('bill')->name('bills.conversation')->withoutMiddleware('auth'); // public read — the conversation face
     Route::post('/bills/{bill}/comments', [\App\Http\Controllers\Legislature\BillConversationController::class, 'comment'])

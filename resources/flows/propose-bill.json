@@ -30,7 +30,7 @@
     ],
     "practice": "sample-bill",
     "learn": "pb_learn",
-    "minutes": 6,
+    "minutes": 7,
     "group": "legislator",
     "launch": [
         {
@@ -167,6 +167,18 @@
             }
         },
         {
+            "id": "readings",
+            "kind": "info",
+            "chapter": "path",
+            "title": "pb_readings_h",
+            "lede": "pb_readings_lede",
+            "say": "pb_readings_say",
+            "cite": [
+                "founding:II.2"
+            ],
+            "handsFree": true
+        },
+        {
             "id": "refer",
             "kind": "info",
             "chapter": "path",
@@ -231,6 +243,21 @@
                         {
                             "value": "motion",
                             "label": "pb_q_next_motion"
+                        }
+                    ]
+                },
+                {
+                    "id": "readings",
+                    "q": "pb_q_readings",
+                    "answer": "motion",
+                    "options": [
+                        {
+                            "value": "speaker",
+                            "label": "pb_q_readings_speaker"
+                        },
+                        {
+                            "value": "motion",
+                            "label": "pb_q_readings_motion"
                         }
                     ]
                 },

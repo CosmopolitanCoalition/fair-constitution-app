@@ -58,6 +58,9 @@ class ConstitutionalSettings extends Model
         'issuance_rate_bps',
         'inflation_target_bps',
         'type_b_seats_per_child',
+        // Operator ruling 2026-12-19 (rubric bill-readings): the number of readings of a bill.
+        // Nullable: a place inherits; the default (three) is in BillReadings.
+        'bill_readings',
         // Wave 6 (item 7) — the activation curve + CLK-06 threshold, amendable.
         'critical_population_threshold',
         'activation_tier_enabled',
@@ -100,6 +103,7 @@ class ConstitutionalSettings extends Model
         'issuance_rate_bps' => 'integer',
         'inflation_target_bps' => 'integer',
         'type_b_seats_per_child' => 'integer',
+        'bill_readings' => 'integer',
         'critical_population_threshold' => 'integer',
         'activation_tier_enabled' => 'integer',
         'activation_tier_k' => 'integer',

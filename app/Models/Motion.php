@@ -26,18 +26,34 @@ class Motion extends Model
     public const KIND_ADJOURN         = 'adjourn';
     public const KIND_REPLACE_SPEAKER = 'replace_speaker';
     public const KIND_OTHER           = 'other';
+    /** Ruling 2026-12-19 (bill-readings): a member moves to waive the next reading of a bill. */
+    public const KIND_WAIVE_READING   = 'waive_reading';
 
     public const KINDS = [
         self::KIND_PROCEDURAL, self::KIND_REFERRAL, self::KIND_DIRECT_TO_FLOOR,
         self::KIND_AMENDMENT, self::KIND_TABLE, self::KIND_ADJOURN,
-        self::KIND_REPLACE_SPEAKER, self::KIND_OTHER,
+        self::KIND_REPLACE_SPEAKER, self::KIND_OTHER, self::KIND_WAIVE_READING,
     ];
 
     /** Kinds whose adoption acts on a named bill. */
     public const BILL_KINDS = [
         self::KIND_REFERRAL, self::KIND_DIRECT_TO_FLOOR,
-        self::KIND_AMENDMENT, self::KIND_TABLE,
+        self::KIND_AMENDMENT, self::KIND_TABLE, self::KIND_WAIVE_READING,
     ];
+
+    /**
+     * An adopted motion to waive a reading takes effect when the motion is saved as adopted, in
+     * the transaction of the closing vote (SessionService::resolveMotionVote saves the outcome).
+     * BillReadings owns the effect: the next reading that is due is recorded as waived.
+     */
+    protected static function booted(): void
+    {
+        static::updated(function (Motion $motion): void {
+            if ($motion->kind === self::KIND_WAIVE_READING && $motion->wasChanged('status') && $motion->status === self::STATUS_ADOPTED) {
+                app(\App\Services\Legislature\BillReadings::class)->waiveByMotion($motion);
+            }
+        });
+    }
 
     public const STATUS_SUBMITTED  = 'submitted';
     public const STATUS_RECOGNIZED = 'recognized';

@@ -272,6 +272,9 @@ class ConstitutionalValidator
         'finalist_multiplier' => ['min' => 1, 'max' => 10, 'citation' => 'Art. II §2 · as implemented'],
         'ranked_window_days' => ['min' => 1, 'max' => 60, 'citation' => 'Art. II §2 · as implemented'],
         'approval_min_days' => ['min' => 1, 'max' => 365, 'citation' => 'Art. II §2 · as implemented'],
+        // Operator ruling 2026-12-19 (rubric bill-readings): the readings of a bill. The first
+        // reading at introduction always happens; a body may set two or three (the default).
+        'bill_readings' => ['min' => 1, 'max' => 3, 'citation' => 'Art. II §2 · as implemented'],
         // ── Phase L (slice L-1) — the monetary levers ────────────────────
         // The Template is SILENT on basic income, on compensation for office,
         // and on every rate: no clause mandates, forbids or sizes any of it.

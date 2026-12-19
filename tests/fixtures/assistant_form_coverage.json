@@ -1,6 +1,6 @@
 {
     "about": "Every constitutional form and the assistant tool that can file it. Written by: php artisan assistant:tool-coverage --write --note=\"why the list changed\". The pin test compares with_no_tool with the code.",
-    "total_forms": 150,
+    "total_forms": 151,
     "notes": {
         "without_general_form_tool": "W-0602, first pin. The ballot card files F-IND-007. No other form has a tool on a node without the general form tool.",
         "with_general_form_tool": "Fleets 14 to 17 added sixteen forms and two handover forms; the list is regenerated from the code."
@@ -93,6 +93,7 @@
             "F-LEG-036",
             "F-LEG-039",
             "F-LEG-048",
+            "F-LEG-051",
             "F-SPK-001",
             "F-SPK-002",
             "F-SPK-003",
@@ -220,6 +221,7 @@
             "F-LEG-047",
             "F-LEG-049",
             "F-LEG-050",
+            "F-LEG-051",
             "F-SPK-001",
             "F-SPK-002",
             "F-SPK-003",
@@ -855,6 +857,12 @@
         {
             "id": "F-LEG-050",
             "name": "Authority Handover Board Decision",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-051",
+            "name": "Bill Reading",
             "via": "none",
             "tool": null
         },
