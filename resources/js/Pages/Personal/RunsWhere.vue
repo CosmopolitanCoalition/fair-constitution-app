@@ -15,6 +15,8 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 // map-sources lane (W-0610): the map data section.
 import MapSourcesSection from '@/Components/MapSources/MapSourcesSection.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({ map: Object, is_operator: Boolean });
 const { t } = useI18n();
@@ -113,7 +115,7 @@ function whatToDo(row) {
                         </div>
                         <div v-if="open[keyOf(c)]?.summary" role="status" class="bx-row-actions">
                             <p v-if="open[keyOf(c)].summary.parent" class="frame-row-s">{{ t('c_personal.ncp_summary_parent', { name: open[keyOf(c)].summary.parent }) }}</p>
-                            <p v-if="open[keyOf(c)].summary.population !== null" class="frame-row-s">{{ t('c_personal.ncp_summary_population', { n: open[keyOf(c)].summary.population.toLocaleString() }) }}</p>
+                            <p v-if="open[keyOf(c)].summary.population !== null" class="frame-row-s">{{ t('c_personal.ncp_summary_population', { n: lf.number(open[keyOf(c)].summary.population) }) }}</p>
                             <p v-if="open[keyOf(c)].summary.records.length === 0" class="frame-row-s">{{ t('c_personal.ncp_summary_no_records') }}</p>
                             <template v-else>
                                 <p>{{ t('c_personal.ncp_summary_records') }}</p>

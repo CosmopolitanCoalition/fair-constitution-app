@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const read = file => readFileSync(new URL('../../resources/js/' + file, import.meta.url), 'utf8');
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -35,9 +36,8 @@ async function fixture(t) {
             const values = name === 'vue' ? Vue : name === '@inertiajs/vue3' ? { Link, usePage: () => page, router: { get: (...args) => visits.push(args) },
                 useForm: data => { let defaults = copy(data); const form = Vue.reactive({ ...data, processing: false, errors: {},
                     defaults(next) { defaults = copy(next); }, reset() { Object.assign(form, defaults); }, post() {}, patch() {} }); forms.push(form); return form; } }
-                : name === 'vue-i18n' ? { useI18n: () => ({ t: key => key }) }
                 : file === 'lib/achievementTitle' ? { achievementTitle: title => title }
-                : { default: file.endsWith('/Btn.vue') ? Btn : generic };
+                : stubFor(name) ?? { default: file.endsWith('/Btn.vue') ? Btn : generic };
             module = new vm.SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context });
         }
         cache.set(file, module); return module;

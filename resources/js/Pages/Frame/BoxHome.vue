@@ -68,7 +68,7 @@ const backupLine = computed(() => {
 
             <FrameCard :title="t('c_frame.box_storage')">
                 <template v-if="storage">
-                    <p class="frame-big">{{ gb(storage.free) }} GB</p>
+                    <p class="frame-big" data-no-i18n>{{ gb(storage.free) }} GB</p>
                     <p class="frame-row-s">{{ t('c_frame.box_storage_free', { total: gb(storage.total) }) }}</p>
                     <div class="frame-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="usedPct" :aria-label="t('c_frame.box_storage_used', { pct: usedPct })">
                         <span :style="{ inlineSize: usedPct + '%' }"></span>

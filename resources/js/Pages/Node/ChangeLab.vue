@@ -13,6 +13,8 @@ import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
     ready: Boolean, enabled: Boolean, two_factor_on: Boolean, box: Object, agent: Object, never: Array, busy: Boolean,
@@ -61,7 +63,7 @@ async function refresh() {
 onMounted(() => { timer = setInterval(refresh, 10000); });
 onBeforeUnmount(() => clearInterval(timer));
 
-const when = v => (v ? new Date(v).toLocaleString() : '');
+const when = v => (v ? lf.dateTime(v) : '');
 const checkWord = c => (c.ok === true ? t('c_personal.lab_check_passed') : c.ok === false ? t('c_personal.lab_check_failed') : t('c_personal.lab_check_not_run'));
 const hasApplied = () => state.value.proposals.some(p => p.status === 'applied');
 </script>
@@ -141,7 +143,7 @@ const hasApplied = () => state.value.proposals.some(p => p.status === 'applied')
                     <ol class="lab-list">
                         <li>{{ t('c_personal.lab_agent_install_1') }}</li>
                         <li>{{ t('c_personal.lab_agent_install_2') }}</li>
-                        <li>{{ t('c_personal.lab_agent_install_3') }} <code>python3 host-admin/box_admin.py lab agent-set PROGRAM</code></li>
+                        <li>{{ t('c_personal.lab_agent_install_3') }} <code data-no-i18n>python3 host-admin/box_admin.py lab agent-set PROGRAM</code></li>
                         <li>{{ t('c_personal.lab_agent_install_4') }}</li>
                     </ol>
                 </template>

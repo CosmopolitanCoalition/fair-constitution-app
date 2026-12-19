@@ -37,12 +37,15 @@ test('zero is zero: an empty place returns before the race-plan walk', () => {
 
 test('the election stage closes a short-by-law election and still reviews a real defect', () => {
     const src = stage('ElectionStage.php');
-    assert.match(src, /IdentityStage::populationOf\(\$scope, \$version\)/);
+    // Fielding moved to SimCandidateField (24994ae7); the stage closes on its too_few result.
+    const field = read('app', 'Services', 'Demo', 'SimCandidateField.php');
+    assert.match(field, /IdentityStage::populationOf\(\$place, \$version\)/);
+    assert.match(src, /if \(\$fielded\['too_few'\] !== \[\]\) \{\s+return self::tooFewResidents\(/);
     assert.match(src, /'election_id' => null,\s+'races' => \$races,\s+'candidacies' => 0,\s+'blocked_kinds' => \[IdentityStage::INACTIVE_TOO_FEW_RESIDENTS\]/);
-    // The original refusal stays for a scope that HAS the people.
-    assert.match(src, /Roster too small to contest this election/);
+    // The refusal stays for a scope that HAS the people.
+    assert.match(field, /Distinct eligible candidate pool exhausted in/);
     // A parent with one tiny constituent is never half-fielded.
-    assert.match(src, /count\(\$tooFew\) < count\(\$byScope\)/);
+    assert.match(field, /if \(count\(\$tooFew\) !== \$scopes->count\(\)\) \{ throw new \\RuntimeException\('Only some race scopes are short by law/);
 });
 
 test('the verify stage settles a lawful inactive place done', () => {

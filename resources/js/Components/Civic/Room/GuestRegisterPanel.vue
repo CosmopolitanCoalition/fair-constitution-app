@@ -63,7 +63,7 @@ function submit() {
 </template>
 
 <style scoped>
-.guest-register { border: 1px solid var(--gov-border); border-radius: .75rem; padding: 1rem; background: var(--gov-surface, #fff); display: grid; gap: .75rem; max-width: 36rem; }
+.guest-register { border: 1px solid var(--gov-border); border-radius: .75rem; padding: 1rem; background: var(--gov-surface); display: grid; gap: .75rem; max-width: 36rem; }
 .guest-register h2 { margin: 0; font-size: var(--text-lg, 1.125rem); }
 .guest-register__form { display: grid; gap: .75rem; }
 .guest-register__terms { display: flex; gap: .5rem; align-items: flex-start; }

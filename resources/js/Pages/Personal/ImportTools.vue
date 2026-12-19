@@ -17,6 +17,8 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
 import StateChip from '@/Components/Node/StateChip.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({ initial: { type: Object, default: () => ({}) } });
 const { t } = useI18n();
@@ -27,7 +29,7 @@ const commands = computed(() => state.value.commands || []);
 const runs = computed(() => state.value.runs || []);
 // The documented form of one line of a chat history file. It is data, so it is not a translated text.
 const chatExample = '{"conversation": "Trip", "role": "user", "text": "Where should we stay?", "at": "2025-03-01T10:00:00Z"}';
-const when = v => (v ? new Date(v).toLocaleString() : '');
+const when = v => (v ? lf.dateTime(v) : '');
 
 async function refresh() {
     busy.value = true; error.value = ''; notice.value = '';

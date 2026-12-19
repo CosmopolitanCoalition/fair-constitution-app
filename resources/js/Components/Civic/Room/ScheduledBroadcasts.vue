@@ -11,6 +11,8 @@ import { useI18n } from 'vue-i18n';
 import { CalendarClock } from 'lucide-vue-next';
 import Btn from '@/Components/Ui/Btn.vue';
 import { broadcast, endBroadcast } from '@/lib/roomBroadcast.js';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
     room: { type: String, required: true },
@@ -47,7 +49,7 @@ function resetForm() {
     form.value = { title: props.title, starts: local(start), ends: local(new Date(start.getTime() + 60 * 60 * 1000)), owner: owners.value[0] ? `${owners.value[0].type}:${owners.value[0].id}` : '', onNode: true, accounts: [], framing: 'landscape', scene: '' };
 }
 
-const when = (iso) => new Date(iso).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const when = (iso) => lf.dateTime(iso, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const statusText = (s) => tx('status_' + s.status);
 const canSave = computed(() => !saving.value && form.value.starts && form.value.ends && (form.value.onNode || form.value.accounts.length > 0));
 const visible = computed(() => ready.value && (next.value || mine.value.length || inRoom.value));

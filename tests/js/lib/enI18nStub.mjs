@@ -37,10 +37,15 @@ export function useI18nStub() {
 
 /* Pure page helpers (no imports of their own) load as themselves. */
 const tradeStates = await import(new URL('../../../resources/js/lib/tradeStates.js', import.meta.url));
+const PURE = {};
+for (const file of ['Components/Community/civicWords.js', 'Components/Community/legWords.js', 'lib/referenceLabels.js']) {
+    PURE[file.replace(/\.js$/, '')] = await import(new URL('../../../resources/js/' + file, import.meta.url));
+}
 
 /** Stubs by module name for the vm loader, or null when the name is not one of them. */
 export function stubFor(name) {
     if (name.endsWith('/lib/tradeStates.js')) return { ...tradeStates };
+    for (const [file, mod] of Object.entries(PURE)) if (name.replace(/\.js$/, '').endsWith('/' + file)) return { ...mod };
     if (name === 'vue-i18n') return { useI18n: useI18nStub };
     if (name.endsWith('/lib/csrf') || name === '@/lib/csrf') return { csrfFetch: async () => ({ ok: true, json: async () => ({}) }) };
     if (name.endsWith('useLocaleFormat')) return { useLocaleFormat: () => ({ date: (d) => String(d), dateTime: (d) => String(d), number: (v) => String(v), time: (d) => String(d) }) };

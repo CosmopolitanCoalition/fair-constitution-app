@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { computed, ref, reactive } from 'vue';
 import { nextInterval } from '../../resources/js/composables/liveRoomPolicy.js';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 async function page(filename, props, exposed) {
     const file = await readFile(new URL('../../resources/js/Pages/Legislature/' + filename, import.meta.url), 'utf8');
@@ -22,6 +23,7 @@ async function page(filename, props, exposed) {
         else if (name.endsWith('useLiveRoom')) values = { useLiveRoom: options => { polls.push(options); return { isStale: ref(false) }; } };
         else if (name.endsWith('useAnnounce')) values = { default: () => ({ announce() {} }) };
         else if (name.endsWith('roomPresentation.js')) values = { personLabel: person => person.display_name || person.identity };
+        else if (stubFor(name)) values = stubFor(name);
         return new vm.SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context });
     });
     await mod.evaluate();

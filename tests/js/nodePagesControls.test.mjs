@@ -20,6 +20,7 @@ const ALLOWED = [
     ['Components/Node/WhichBox.vue', 3, 'A chip that opens a small panel, and two small buttons inside that panel. The chip holds a status badge and two lines of text, which the shared button does not take.'],
     ['Pages/Device/Car.vue', 3, 'The car screen needs targets 5rem tall and large text. Btn and Field have no large size.'],
     ['Pages/Device/Pair.vue', 2, 'The pairing screen is read from across a room. Btn has no large size.'],
+    ['Pages/Node/AssistantStart.vue', 1, 'A large help tile that toggles on and off with aria-pressed, the same as the person tiles of a shared screen. Btn always adds the .btn look and has no tile variant.'],
     ['Components/Node/AssistantDrawer.vue', 1, 'The message box has a label that is not shown. Field always shows its label.'],
 ];
 
@@ -60,8 +61,9 @@ test('no plain button, input, select or textarea outside the allow list', () => 
         if (plain.length > (allowed[rel] ?? 0)) over.push(`${rel}: ${plain.length} plain, ${allowed[rel] ?? 0} allowed`);
     }
     assert.deepEqual(over, []);
-    // The count can go down, never up: 12 plain controls remain (9, plus 3 of the box chip added 2026-12-14), all in the allow list.
-    assert.ok(total <= 12, `plain controls: ${total}`);
+    // The count can go down, never up: 13 plain controls remain (9, plus 3 of the box chip added 2026-12-14,
+    // plus the help tile of the assistant interview, f46510d6), all in the allow list.
+    assert.ok(total <= 13, `plain controls: ${total}`);
 });
 
 test('every allowed file exists and gives a reason', () => {

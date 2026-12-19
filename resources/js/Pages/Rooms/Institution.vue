@@ -21,6 +21,7 @@ import { useLiveRoom } from '@/composables/useLiveRoom';
 // Lane translate-button (W-0694): the translate control under a message, and the privacy line.
 import TranslateControl from '@/Components/Messages/TranslateControl.vue';
 import TranslateNote from '@/Components/Messages/TranslateNote.vue';
+import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 
 defineOptions({ layout: AppShellV2 });
@@ -119,10 +120,10 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
             </p>
             <p v-if="variant === 'court'" class="civ-note">{{ text('witness_position_note', 'The presiding judge can invite a waiting participant to the witness stand. Formal testimony is recorded through the case workspace.') }}</p>
             <div v-if="floorControls.canRequest || floorControls.canPreside" class="civ-actions inst-floor-actions">
-                <button v-if="floorControls.canRequest" type="button" class="btn btn--secondary" :disabled="floorForm.processing" @click="floorAction(floorControls.myHandRaised ? 'lower' : 'raise')">{{ floorControls.myHandRaised ? text('lower_hand', 'Lower my hand') : text('raise_hand', 'Raise my hand') }}</button>
+                <Btn variant="secondary" v-if="floorControls.canRequest" :disabled="floorForm.processing" @click="floorAction(floorControls.myHandRaised ? 'lower' : 'raise')">{{ floorControls.myHandRaised ? text('lower_hand', 'Lower my hand') : text('raise_hand', 'Raise my hand') }}</Btn>
                 <template v-if="floorControls.canPreside">
-                    <button type="button" class="btn btn--primary" :disabled="floorForm.processing || !floorControls.queue?.length" @click="floorAction('recognize')">{{ text('recognize_next', 'Recognize next speaker') }}</button>
-                    <button type="button" class="btn btn--secondary" :disabled="floorForm.processing || !floorHolder" @click="floorAction('yield')">{{ text('yield_floor', 'Yield the floor') }}</button>
+                    <Btn variant="primary" :disabled="floorForm.processing || !floorControls.queue?.length" @click="floorAction('recognize')">{{ text('recognize_next', 'Recognize next speaker') }}</Btn>
+                    <Btn variant="secondary" :disabled="floorForm.processing || !floorHolder" @click="floorAction('yield')">{{ text('yield_floor', 'Yield the floor') }}</Btn>
                 </template>
             </div>
             <p v-else class="civ-note">{{ t('c_civic_frame.rb_inst_floor_who') }}</p>
@@ -132,8 +133,8 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
                     <span class="civ-row-mark" aria-hidden="true">{{ i + 1 }}</span>
                     <span class="frame-row-main"><span class="frame-row-t">{{ person.display_name || senderName(person.handle) }}</span></span>
                     <span v-if="floorControls.canPreside" class="frame-row-end">
-                        <button type="button" class="btn btn--secondary btn--sm" :disabled="floorForm.processing" :aria-label="text('recognize_aria', { name: person.display_name || senderName(person.handle) })" @click="floorAction('recognize', person.handle)">{{ text('recognize_person', 'Recognize') }}</button>
-                        <button v-if="variant === 'court'" type="button" class="btn btn--secondary btn--sm" :disabled="floorForm.processing" :aria-label="text('invite_witness_aria', { name: person.display_name || senderName(person.handle) })" @click="floorAction('witness', person.handle)">{{ text('call_witness', 'Invite to witness stand') }}</button>
+                        <Btn variant="secondary" size="sm" :disabled="floorForm.processing" :aria-label="text('recognize_aria', { name: person.display_name || senderName(person.handle) })" @click="floorAction('recognize', person.handle)">{{ text('recognize_person', 'Recognize') }}</Btn>
+                        <Btn variant="secondary" size="sm" v-if="variant === 'court'" :disabled="floorForm.processing" :aria-label="text('invite_witness_aria', { name: person.display_name || senderName(person.handle) })" @click="floorAction('witness', person.handle)">{{ text('call_witness', 'Invite to witness stand') }}</Btn>
                     </span>
                 </li>
             </ol>
@@ -159,7 +160,7 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
                     </template>
                 </Field>
                 <div class="civ-actions">
-                    <button type="submit" class="btn btn--primary" :disabled="compose.processing || !compose.body.trim()">{{ text('send_message', 'Send message') }}</button>
+                    <Btn variant="primary" type="submit" :disabled="compose.processing || !compose.body.trim()">{{ text('send_message', 'Send message') }}</Btn>
                 </div>
             </form>
             <p v-else class="civ-note frame-card-foot">{{ t('c_civic_frame.rb_inst_write_who') }}</p>

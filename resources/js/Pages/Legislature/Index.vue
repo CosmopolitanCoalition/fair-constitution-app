@@ -91,7 +91,7 @@ function formatDate(iso) {
             <ul class="frame-list" :aria-label="t('c_legislature_workspace.index.caption', 'Legislatures, by jurisdiction')">
                 <li v-for="row in legislatures" :key="row.id" class="frame-row ix-row">
                     <span class="frame-row-main">
-                        <Link :href="`/legislatures/${row.slug}`" class="frame-row-t">{{ row.jurisdiction }}</Link>
+                        <Link :href="`/legislatures/${row.slug}`" class="frame-row-t prose-link">{{ row.jurisdiction }}</Link>
                         <span class="frame-row-s">
                             {{ admNatural(row.adm_level) }}
                             · {{ t('c_civic_leg.ix_seats', { n: localeFmt.number((row.type_a_seats ?? 0) + (row.type_b_seats ?? 0)) }) }}

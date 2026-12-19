@@ -24,6 +24,9 @@ const pages = readdirSync(dir).filter(name => /^[M-Z].*\.vue$/.test(name)).sort(
 const ALLOWED = [
     { page: 'Posts.vue', tag: 'select', has: "c_personal.cpo_narrow", why: 'A small menu in a row of buttons. It has an aria-label and no visible label, and Ui/Field always shows a label. It carries the shared class "select".' },
     { page: 'Sound.vue', tag: 'input', has: 'choose(SCREEN)', why: 'A radio whose label holds two lines of text. Ui/RadioGroup takes one plain line for each choice.' },
+    { page: 'RoutineEditor.vue', tag: 'input', has: 'type="file"', why: 'A visually hidden file input inside a label drawn as a button. Ui/Btn cannot open a file chooser.' },
+    { page: 'Settings.vue', tag: 'input', has: 'id="set-search"', why: 'The settings search bar: an icon and a field with a hidden label in one bar. Ui/Field always shows a label. It carries the shared class "input".' },
+    { page: 'TwoNodeCheck.vue', tag: 'textarea', has: 'id="tnc-export-text"', why: 'A read-only copy box under a card that already shows its title; its label is screen-reader only. Ui/Field always shows a label.' },
     { page: 'Sound.vue', tag: 'input', has: 'choose(s.id)', why: 'A radio whose label holds a name, a pill and a status line, with two buttons in the same row. Ui/RadioGroup takes one plain line for each choice.' },
 ];
 
@@ -93,7 +96,9 @@ test('a control inside a Field carries the shared class and the id of its label'
             const at = block.search(/<(input|select|textarea)[\s>]/);
             assert.ok(at >= 0, `${page}: a Field with no control`);
             const tag = block.slice(at, tagEnd(block, at));
-            assert.match(tag, /:id="id"/, `${page}: ${tag.slice(0, 60)}`);
+            // The slot's id may be renamed where the page script already holds an \`id\` (ServiceSetup.vue: { id: fid }).
+            const slotId = block.match(/#control="\{\s*id:\s*(\w+)/)?.[1] ?? 'id';
+            assert.ok(tag.includes(`:id="${slotId}"`), `${page}: ${tag.slice(0, 60)}`);
             assert.match(tag, /class="(field-input|select)[ "]/, `${page}: ${tag.slice(0, 60)}`);
         }
     }

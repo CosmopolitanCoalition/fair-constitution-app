@@ -400,7 +400,7 @@ onMounted(load);
                             <span v-if="x.description" class="me-prose">{{ x.description }}</span>
                             <form v-if="canChange && linkOpen[x.id]" class="me-form wkm-gap" @submit.prevent="saveLink(x).then(() => { linkOpen[x.id] = !!error; })">
                                 <Field :label="t('c_personal.wkm_link')" :hint="t('c_personal.wkm_link_hint')">
-                                    <template #control="{ id, describedBy }"><input :id="id" type="url" class="field-input" maxlength="500" placeholder="https://"
+                                    <template #control="{ id, describedBy }"><input :id="id" type="url" class="field-input" maxlength="500" data-no-i18n placeholder="https://"
                                             :value="linkDraft[x.id] ?? (x.link || '')" :aria-describedby="describedBy" @input="linkDraft[x.id] = $event.target.value"></template>
                                 </Field>
                                 <div class="frame-card-foot">

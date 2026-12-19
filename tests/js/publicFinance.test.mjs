@@ -5,7 +5,12 @@ import vm from 'node:vm';
 import * as Vue from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { parse, compileScript } from '@vue/compiler-sfc';
-import * as money from '../../resources/js/lib/money.js';
+import { registerViteAlias } from './lib/viteAlias.mjs';
+import { stubFor } from './lib/enI18nStub.mjs';
+
+// money.js imports '@/composables/useLocaleFormat' (the Vite alias); the hook resolves it.
+registerViteAlias();
+const money = await import('../../resources/js/lib/money.js');
 
 const base = new URL('../../resources/js/', import.meta.url);
 async function render(overrides = {}) {
@@ -28,7 +33,7 @@ async function render(overrides = {}) {
             if (name.endsWith('/money.js')) return synthetic(money);
             if (name.endsWith('/HistoryPager.vue') || name.endsWith('/DataTable.vue')) return load(name.slice(2));
             if (name.endsWith('/Stat.vue')) return synthetic({ default: { props: ['value', 'label'], setup: props => () => Vue.h('div', `${props.label}: ${props.value}`) } });
-            return synthetic({ default: plain });
+            return synthetic(stubFor(name) ?? { default: plain });
         });
         return mod;
     }
@@ -70,7 +75,7 @@ test('actual pagers expose every selected history and report snapshots retain th
     for (const label of ['Places', 'Public accounts', 'Ledger history', 'Issuance history', 'Budgets', 'Budget spending lines', 'Borrowing history', 'Revenue sources', 'Levies']) {
         assert.match(html, new RegExp(`aria-label="${label}"[^>]*>.*?Previous.*?Next.*?First page`, 's'));
     }
-    assert.match(html, /Schools — F2\.123456/); assert.match(html, /0\.123456 on per capita/);
+    assert.match(html, /Schools: F2\.123456/); assert.match(html, /0\.123456 on per capita/);
     assert.match(html, /Last completed currency report:/); assert.match(html, /A newer report is being collected/);
     assert.match(html, /including pseudonymous economic accounts/);
 });

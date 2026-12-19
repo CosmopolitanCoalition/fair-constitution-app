@@ -145,5 +145,5 @@ html[data-dbx-nav="hidden"] .shell-dock { display: none; }
     border-radius: 0.75rem; border: 1px solid var(--gov-border, currentColor); background: var(--gov-surface, Canvas); color: inherit;
     box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.35); }
 .dbx-menu-btn { min-block-size: 3rem; padding: 0.5rem 1rem; border: 0; border-radius: 0.5rem; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.dbx-menu-btn:hover, .dbx-menu-btn:focus-visible { background: var(--gov-hover, rgb(127 127 127 / 0.2)); outline: 3px solid var(--gov-focus, Highlight); }
+.dbx-menu-btn:hover, .dbx-menu-btn:focus-visible { background: var(--gov-surface-raised); outline: 3px solid var(--gov-focus, Highlight); }
 </style>

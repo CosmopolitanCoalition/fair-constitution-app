@@ -19,7 +19,7 @@
 // covers its guidance at the data layer: operator/home resolves an authored
 // entry in the generated registry, alongside the three auth ids.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
@@ -27,6 +27,7 @@ import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
 import { EDUCATION_BY_SURFACE } from '../../resources/js/registry/education.js';
+import { LOCALES as LOCALE_REGISTRY } from '../../resources/js/i18n/locales.generated.js';
 
 const rootPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = name => readFileSync(path.join(rootPath, name), 'utf8');
@@ -78,7 +79,9 @@ function harness() {
         vue: Vue,
         '@inertiajs/vue3': { Link, Head: { render: () => null }, useForm, usePage: () => page,
             router: { on(name, fn) { assert.equal(name, 'navigate'); navigation.add(fn); return () => navigation.delete(fn); } } },
-        'vue-i18n': { useI18n: () => ({ t: (key, fallback) => dictionary[key] ?? fallback ?? key }) },
+        'vue-i18n': { useI18n: () => ({ t: (key, fallback) => dictionary[key] ?? fallback ?? key, locale: Vue.ref('en') }) },
+        // The i18n bootstrap needs Vite (createI18n + glob imports); the register page reads only its locale list.
+        '@/i18n/index.js': { ALL_LOCALES: LOCALE_REGISTRY },
     };
     const cache = new Map();
     function moduleFor(specifier, importer = rootPath) {
@@ -91,7 +94,9 @@ function harness() {
             }
             return cache.get(specifier);
         }
-        const filename = specifier.startsWith('@/') ? path.join(rootPath, 'resources/js', specifier.slice(2)) : path.resolve(path.dirname(importer), specifier);
+        let filename = specifier.startsWith('@/') ? path.join(rootPath, 'resources/js', specifier.slice(2)) : path.resolve(path.dirname(importer), specifier);
+        // Vite resolves extensionless imports ('@/lib/csrf', '@/lib/passkeys'); so does the harness.
+        if (!path.extname(filename) && existsSync(filename + '.js')) filename += '.js';
         if (cache.has(filename)) return cache.get(filename);
         // Stub the leaf UI kit and the two sibling flyouts. CmdBar + LearnFlyout
         // and the page SFC under test stay REAL, so the Learn wiring is exercised.

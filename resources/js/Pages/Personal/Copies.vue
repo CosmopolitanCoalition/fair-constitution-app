@@ -18,6 +18,8 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 // Lane copies-restore: the panel that reads a copy back, and the key file out and in.
 import CopyRestorePanel from '@/Components/Personal/CopyRestorePanel.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 async function reloadLists() {
     try {
         const r = await fetch('/settings/copies/data', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
@@ -50,7 +52,7 @@ const otherBoxes = copy => boxes.value.filter(b => b.link_id !== copy.link_id);
 
 const ownerName = o => (o.type === 'person' ? t('c_personal.rep_owner_me') : t('c_personal.rep_owner_household', { name: o.name || '' }));
 const boxName = b => (b.node ? `${b.node} (${b.target})` : b.target);
-const when = v => (v ? new Date(v).toLocaleString() : t('c_personal.rep_never'));
+const when = v => (v ? lf.dateTime(v) : t('c_personal.rep_never'));
 /* The health of a copy as a mark and a tone, never a colour alone. */
 const HEALTH = { good: ['check', 'ok'], sending: ['clock', 'info'], bad: ['alert-triangle', 'warn'], silent: ['alert-triangle', 'warn'], stopping: ['clock', 'muted'], stopped: ['minus', 'muted'] };
 const health = h => HEALTH[h] || ['minus', 'muted'];

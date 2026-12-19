@@ -220,7 +220,7 @@ const SHARE_ICON = { members: 'users', calendar: 'calendar', messages: 'message-
             <template v-else-if="stage === 'connect'">
                 <form v-if="chain && chain.operator" class="wz-form" @submit.prevent="connect">
                     <Field :label="t('c_setupjoin.other_address')" :hint="t('c_setupjoin.reach_first')">
-                        <template #control="{ id, describedBy }"><input :id="id" v-model="address" type="text" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://box.example.org" class="field-input" :aria-describedby="describedBy" /></template>
+                        <template #control="{ id, describedBy }"><input :id="id" v-model="address" type="text" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" data-no-i18n placeholder="https://box.example.org" class="field-input" :aria-describedby="describedBy" /></template>
                     </Field>
                     <div><Btn type="submit" variant="primary" :disabled="busy || !address.trim()">{{ t('c_setupjoin.connect') }}</Btn></div>
                 </form>
@@ -361,7 +361,7 @@ const SHARE_ICON = { members: 'users', calendar: 'calendar', messages: 'message-
             <p v-if="!found.length && !searching">{{ t('c_setupjoin.no_results') }}</p>
             <form class="wz-form js-block" @submit.prevent="pick(typed)">
                 <Field :label="t('c_setupjoin.know_address')">
-                    <template #control="{ id }"><input :id="id" v-model="typed" type="text" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://box.example.org" class="field-input" /></template>
+                    <template #control="{ id }"><input :id="id" v-model="typed" type="text" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" data-no-i18n placeholder="https://box.example.org" class="field-input" /></template>
                 </Field>
                 <div><Btn type="submit" variant="secondary" :disabled="busy || !typed.trim()">{{ t('c_setupjoin.use_address') }}</Btn></div>
             </form>

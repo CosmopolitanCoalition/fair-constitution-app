@@ -15,6 +15,8 @@ import Icon from '@/Components/Ui/Icon.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({ check: Object, is_operator: Boolean });
 const { t } = useI18n();
@@ -29,7 +31,7 @@ const latest = computed(() => state.value.latest);
 const byStep = computed(() => Object.fromEntries((latest.value?.steps || []).map(s => [s.step, s])));
 /* A step result as a mark and a tone, never a colour alone. */
 const look = s => ({ seen_working: ['check', 'ok'], fault: ['alert-triangle', 'warn'], not_installed: ['minus', 'muted'], skipped: ['minus', 'info'] }[s] || ['minus', 'muted']);
-const when = iso => (iso ? new Date(iso).toLocaleString() : '');
+const when = iso => (iso ? lf.dateTime(iso) : '');
 
 async function call(path, done) {
     busy.value = true; error.value = ''; notice.value = ''; copied.value = false;

@@ -23,6 +23,8 @@ import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { wordLabel } from '@/lib/relationshipWords';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({ initial: { type: Object, default: () => ({}) } });
 const { t, te } = useI18n();
@@ -31,7 +33,7 @@ const error = ref(''), notice = ref(''), busy = ref(false);
 
 const words = computed(() => state.value.words || []);
 const label = (w) => wordLabel(t, te, w);
-const when = (v) => (v ? new Date(v).toLocaleDateString() : '');
+const when = (v) => (v ? lf.date(v) : '');
 
 const invite = ref({ email: '', word: '', own: '', name: '' });
 const newWord = ref('');

@@ -101,7 +101,9 @@ test('the browser limits sit inside what the node accepts', async () => {
     const php = await readFile(new URL('app/Services/Assistant/ScreenPictures.php', root), 'utf8');
     assert.ok(php.includes(`'${PICTURE.type}'`), 'the type the browser sends is on the node list');
     const chat = await readFile(new URL('app/Http/Controllers/Node/AssistantChatController.php', root), 'utf8');
-    assert.match(chat, /'picture\.consent' => \['required_with:picture', 'accepted'\]/);
+    // Consent is checked whenever a picture is sent: with no picture the rule is skipped, with one
+    // the value must be accepted (AssistantChatController, b6a4aa40).
+    assert.match(chat, /'picture\.consent' => \['exclude_without:picture', 'accepted'\]/);
 });
 
 test('a picture is taken only from a button, and a guest display has no button', async () => {

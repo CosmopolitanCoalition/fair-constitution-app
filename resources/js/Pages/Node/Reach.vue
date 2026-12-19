@@ -16,6 +16,8 @@ import ReachCheckStep from '@/Components/Reach/ReachCheckStep.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
     ready: Boolean, can_manage: Boolean, method: String, host: String, token_stored: Boolean, last_check: Object,
@@ -49,7 +51,7 @@ const save = () => call('POST', '', form.value, t('c_personal.tun_saved')).then(
 const remove = () => call('DELETE', '', null, t('c_personal.tun_removed')).then(ok => { if (ok) form.value = { method: 'tunnel', host: '', token: '' }; });
 const check = () => call('POST', '/address-check', null, '');
 
-const when = v => (v ? new Date(v).toLocaleString() : '');
+const when = v => (v ? lf.dateTime(v) : '');
 const statuses = ['reachable', 'wrong_host', 'certificate', 'not_reachable', 'refused', 'no_address'];
 const statusKey = s => (statuses.includes(s) ? s : 'not_reachable');
 /* Lane R5: a check result as a mark and a tone, never a colour alone. */
@@ -99,7 +101,7 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
             <p v-if="!state.host">{{ t('c_personal.tun_now_none') }}</p>
             <dl v-else class="tun">
                 <dt>{{ t('c_personal.tun_address') }}</dt>
-                <dd><strong>https://{{ state.host }}</strong></dd>
+                <dd><strong data-no-i18n>https://{{ state.host }}</strong></dd>
                 <dt>{{ t('c_personal.tun_way') }}</dt>
                 <dd>{{ t(`c_personal.tun_way_${state.method}`) }}</dd>
                 <template v-if="state.method === 'tunnel'">
@@ -163,7 +165,7 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
                         </select></template>
                     </Field>
                     <Field :label="t('c_personal.tun_host_label')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.host" type="text" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="home.example.org"></template>
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.host" type="text" required maxlength="300" autocomplete="off" spellcheck="false" data-no-i18n placeholder="home.example.org"></template>
                     </Field>
                     <SecretInput v-if="form.method === 'tunnel'" v-model="form.token" :label="t('c_personal.tun_token_label')" name="reach-token" />
                     <p v-if="form.method === 'tunnel'" class="muted">{{ state.token_stored ? t('c_personal.tun_token_keep_note') : t('c_personal.tun_token_note') }}</p>

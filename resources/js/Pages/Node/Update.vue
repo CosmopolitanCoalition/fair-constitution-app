@@ -27,7 +27,7 @@ const props = defineProps({
     ready: Boolean, two_factor_on: Boolean, daily_check: Boolean, current: Object, check: Object, newer: Boolean, box: Object,
     run: Object, busy: Boolean, history: Array, poll_seconds: Number,
 });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const pick = p => ({ ready: p.ready, two_factor_on: p.two_factor_on, daily_check: p.daily_check, current: p.current || {}, check: p.check || null,
     newer: p.newer, box: p.box || {}, run: p.run || null, busy: p.busy, history: p.history || [], poll_seconds: p.poll_seconds || 3 });
 const state = ref(pick(props));
@@ -72,7 +72,7 @@ watch(() => [state.value.busy, away.value], plan);
 onMounted(plan);
 onBeforeUnmount(() => clearInterval(timer));
 
-const when = v => whenText(v);
+const when = v => whenText(v, '', locale.value);
 const short = c => (c ? String(c).slice(0, 12) : '');
 const versionText = v => (v && v.version ? v.version : t('c_personal.nup_not_release'));
 const stepName = n => t(`c_personal.nup_step_${n}`);

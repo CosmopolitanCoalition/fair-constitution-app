@@ -28,6 +28,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 // Lane bundle-check (W-0747): the check before an install or a removal.
 import BundleCheck from '@/Components/Node/BundleCheck.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
     sets: Array, can_node: Boolean, bundles: Array, external: Array, host: Object, programs: Array, can_programs: Boolean,
@@ -98,7 +100,7 @@ const programs = ref(props.programs || []);
 // The result of the last live check of each program, by program id.
 const programChecks = ref({});
 const mb = bytes => Math.round((bytes || 0) / 1048576);
-const when = iso => iso ? new Date(iso).toLocaleString() : '';
+const when = iso => iso ? lf.dateTime(iso) : '';
 const programLook = s => ({ running: ['check', 'ok'], stopped: ['minus', 'muted'], unhealthy: ['alert-triangle', 'warn'] })[s] || ['minus', 'muted'];
 const programsOf = b => programs.value.filter(p => p.bundles.some(x => x.id === b.id));
 // The newest health of one program: the live check when there is one, else the last host report.

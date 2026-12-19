@@ -1,0 +1,306 @@
+<?php
+
+namespace App\Services\Flows;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * Lane GF1: the runs of guided flows, one row per holder, flow, run mode and subject (flow_runs).
+ * The server keeps the position and decides Next and Back with the same path rules as the page
+ * (FlowPath), so a reload, another device or a power cut resumes on the same step.
+ *
+ * The answers of choice and input steps are checked against the step; an own screen keeps what it
+ * sends (bounded). Act steps keep no answer of their own: FlowActs writes the act's outcome.
+ */
+class FlowRuns
+{
+    public const TABLE = 'flow_runs';
+
+    public const MODES = ['real', 'practice'];
+
+    /** The largest answer kept for one step, in bytes of JSON (the first start's bound). */
+    public const MAX_ANSWER_BYTES = 8192;
+
+    public const SUBJECT = '/^[A-Za-z0-9:_-]{0,120}$/';
+
+    private static ?bool $ready = null;
+
+    public static function available(): bool
+    {
+        try {
+            return self::$ready ??= Schema::hasTable(self::TABLE);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /** Forgets the cached table check. Tests call it after they make the table. */
+    public static function forget(): void
+    {
+        self::$ready = null;
+    }
+
+    /** The facts a run's conditions may read. */
+    public static function facts(object $row, FlowHolder $holder): array
+    {
+        return ['mode' => (string) $row->mode, 'variant' => null, 'signed_in' => $holder->isPerson()];
+    }
+
+    /** The holder's run of the flow, made when it does not exist yet. */
+    public function row(array $def, FlowHolder $holder, string $mode = 'real', string $subject = ''): object
+    {
+        if (! in_array($mode, self::MODES, true)) {
+            throw new FlowRefusal('Unknown run mode.', 422);
+        }
+        if (! preg_match(self::SUBJECT, $subject)) {
+            throw new FlowRefusal('Unknown subject.', 422);
+        }
+        $find = fn () => DB::table(self::TABLE)->where('holder', $holder->key)->where('flow_id', $def['id'])
+            ->where('mode', $mode)->where('subject_ref', $subject)->first();
+        if (($row = $find()) !== null) {
+            return $row;
+        }
+        DB::table(self::TABLE)->insertOrIgnore([
+            'id' => (string) Str::uuid(), 'flow_id' => $def['id'], 'flow_version' => (int) ($def['version'] ?? 1),
+            'holder' => $holder->key, 'user_id' => $holder->userId(), 'mode' => $mode, 'subject_ref' => $subject,
+            'at' => null, 'answers' => json_encode(new \stdClass), 'acts' => json_encode(new \stdClass), 'pass' => 1,
+            'finished_at' => null, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return $find();
+    }
+
+    /** A run by its id, only when the holder holds it. */
+    public function own(string $id, FlowHolder $holder): ?object
+    {
+        if (! Str::isUuid($id)) {
+            return null;
+        }
+
+        return DB::table(self::TABLE)->where('id', $id)->where('holder', $holder->key)->first();
+    }
+
+    public function fresh(object $row): object
+    {
+        return DB::table(self::TABLE)->where('id', $row->id)->first();
+    }
+
+    /**
+     * The run as the page reads it.
+     *
+     * @return array{id: string, flow: string, version: int, mode: string, subject: string, at: ?string, answers: object, acts: object, pass: int, finished: bool, path: list<string>}
+     */
+    public function state(array $def, object $row, FlowHolder $holder): array
+    {
+        $answers = self::decode($row->answers);
+        $facts = self::facts($row, $holder);
+
+        return [
+            'id' => (string) $row->id,
+            'flow' => (string) $row->flow_id,
+            'version' => (int) $row->flow_version,
+            'mode' => (string) $row->mode,
+            'subject' => (string) $row->subject_ref,
+            'at' => FlowPath::resumeAt($def, $row->at, $answers, $facts),
+            'answers' => (object) $answers,
+            'acts' => (object) self::currentActs($row),
+            'pass' => (int) $row->pass,
+            'finished' => $row->finished_at !== null,
+            'path' => FlowPath::path($def, $answers, $facts),
+        ];
+    }
+
+    /** Keeps the answer of a choice, input or own step that is on the run's path now. */
+    public function answer(array $def, object $row, FlowHolder $holder, string $stepId, mixed $answer): object
+    {
+        $step = $this->shownStep($def, $row, $holder, $stepId);
+        $clean = $this->clean($step, $answer);
+        $answers = self::decode($row->answers);
+        $answers[$stepId] = $clean;
+        $this->write($row->id, ['answers' => self::encode($answers), 'flow_version' => (int) ($def['version'] ?? 1)]);
+
+        return $this->fresh($row);
+    }
+
+    /** Goes on from the step on screen. The last step finishes the run. */
+    public function next(array $def, object $row, FlowHolder $holder, string $from): object
+    {
+        $step = $this->shownStep($def, $row, $holder, $from);
+        $answers = self::decode($row->answers);
+        $facts = self::facts($row, $holder);
+        $kind = $step['kind'] ?? 'own';
+        if ($kind === 'act' && ! isset(self::currentActs($row)[$from])) {
+            throw new FlowRefusal('This step files its act first.', 422);
+        }
+        if (in_array($kind, ['choice', 'input'], true) && empty($step['optional']) && ! array_key_exists($from, $answers)) {
+            throw new FlowRefusal('Choose or fill in first.', 422);
+        }
+        if (! FlowPath::canGoOn($def, $from, $answers, $facts)) {
+            throw new FlowRefusal('Choose or fill in first.', 422);
+        }
+        $next = FlowPath::next($def, $from, $answers, $facts);
+        if ($next === null) {
+            $this->write($row->id, ['at' => $from, 'finished_at' => now()]);
+        } else {
+            $this->write($row->id, ['at' => $next]);
+        }
+
+        return $this->fresh($row);
+    }
+
+    /** One step back, along the branch the answers took. */
+    public function back(array $def, object $row, FlowHolder $holder, string $from): object
+    {
+        $this->shownStep($def, $row, $holder, $from);
+        $prev = FlowPath::prev($def, $from, self::decode($row->answers), self::facts($row, $holder));
+        if ($prev !== null) {
+            $this->write($row->id, ['at' => $prev, 'finished_at' => null]);
+        }
+
+        return $this->fresh($row);
+    }
+
+    /** Keeps the position: a step that shows on the run's path. */
+    public function moveTo(array $def, object $row, FlowHolder $holder, string $at): object
+    {
+        $this->shownStep($def, $row, $holder, $at);
+        if ($row->at !== $at) {
+            $this->write($row->id, ['at' => $at]);
+        }
+
+        return $this->fresh($row);
+    }
+
+    /**
+     * Starts the run again from the first step. The answers stay, so each step shows the earlier
+     * choice. The pass goes up: the acts of the earlier pass stay as history and the act steps of
+     * the new pass may file again.
+     */
+    public function restart(object $row): object
+    {
+        $this->write($row->id, ['at' => null, 'finished_at' => null, 'pass' => (int) $row->pass + 1]);
+
+        return $this->fresh($row);
+    }
+
+    public function finish(object $row): object
+    {
+        if ($row->finished_at === null) {
+            $this->write($row->id, ['finished_at' => now()]);
+        }
+
+        return $this->fresh($row);
+    }
+
+    /** The step, when it is a step of the flow and on the run's path now. */
+    public function shownStep(array $def, object $row, FlowHolder $holder, string $stepId): array
+    {
+        $step = FlowPath::step($def, $stepId);
+        if ($step === null) {
+            throw new FlowRefusal('Unknown step.', 404);
+        }
+        if (! FlowPath::isShown($step, self::decode($row->answers), self::facts($row, $holder))) {
+            throw new FlowRefusal('This step is not on your path now.', 409);
+        }
+
+        return $step;
+    }
+
+    /** The acts of the current pass, by step id. */
+    public static function currentActs(object $row): array
+    {
+        $pass = (int) $row->pass;
+
+        return array_filter(self::decode($row->acts), fn ($a) => is_array($a) && (int) ($a['pass'] ?? 0) === $pass && ($a['status'] ?? null) !== 'filing');
+    }
+
+    /** The answer of a step, checked against the step. */
+    private function clean(array $step, mixed $answer): array
+    {
+        if (! is_array($answer)) {
+            throw new FlowRefusal('An answer is an object.', 422);
+        }
+        $json = json_encode($answer, JSON_UNESCAPED_UNICODE);
+        if ($json === false || strlen($json) > self::MAX_ANSWER_BYTES) {
+            throw new FlowRefusal('The answer is too large.', 422);
+        }
+
+        return match ($step['kind'] ?? null) {
+            'choice' => $this->cleanChoice($step, $answer),
+            'input' => $this->cleanInput($step, $answer),
+            'own' => $answer,
+            default => throw new FlowRefusal('This step keeps no answer.', 422),
+        };
+    }
+
+    private function cleanChoice(array $step, array $answer): array
+    {
+        $values = array_map(fn ($o) => $o['value'], $step['options']);
+        if (! empty($step['many'])) {
+            $picked = $answer['values'] ?? null;
+            if (! is_array($picked) || ! array_is_list($picked) || array_diff($picked, $values) !== [] || count(array_unique($picked)) !== count($picked)) {
+                throw new FlowRefusal('Choose from the options.', 422);
+            }
+
+            return ['values' => array_values($picked)];
+        }
+        $v = $answer['value'] ?? null;
+        if (! is_string($v) || ! in_array($v, $values, true)) {
+            throw new FlowRefusal('Choose one of the options.', 422);
+        }
+
+        return ['value' => $v];
+    }
+
+    private function cleanInput(array $step, array $answer): array
+    {
+        $out = [];
+        foreach ($step['fields'] as $f) {
+            $v = $answer[$f['name']] ?? null;
+            if (is_string($v)) {
+                $v = trim($v);
+            }
+            if ($v === null || $v === '') {
+                if (! empty($f['required'])) {
+                    throw new FlowRefusal('Fill in every field that is needed.', 422);
+                }
+
+                continue;
+            }
+            $v = match ($f['type']) {
+                'number' => is_numeric($v) ? $v + 0 : throw new FlowRefusal('A number is needed.', 422),
+                'date' => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : throw new FlowRefusal('A date is needed.', 422),
+                default => is_string($v) ? $v : throw new FlowRefusal('Text is needed.', 422),
+            };
+            if (is_string($v) && isset($f['max']) && mb_strlen($v) > (int) $f['max']) {
+                throw new FlowRefusal('The text is too long.', 422);
+            }
+            $out[$f['name']] = $v;
+        }
+
+        return $out;
+    }
+
+    public function write(string $id, array $values): void
+    {
+        DB::table(self::TABLE)->where('id', $id)->update($values + ['updated_at' => now()]);
+    }
+
+    /** @return array<string, mixed> */
+    public static function decode(mixed $raw): array
+    {
+        if (is_array($raw)) {
+            return $raw;
+        }
+        $v = is_string($raw) ? json_decode($raw, true) : null;
+
+        return is_array($v) ? $v : [];
+    }
+
+    public static function encode(array $v): string
+    {
+        return json_encode($v === [] ? new \stdClass : $v, JSON_UNESCAPED_UNICODE);
+    }
+}

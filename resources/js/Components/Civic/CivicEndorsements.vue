@@ -14,6 +14,8 @@ import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
     // bill | law | referendum | petition | chamber_vote
@@ -90,7 +92,7 @@ function withdraw(activeOn, organizationId = null) {
 function fmt(at) {
     if (!at) return '';
     const d = new Date(String(at).replace(' ', 'T'));
-    return Number.isNaN(d.getTime()) ? String(at) : d.toLocaleDateString();
+    return Number.isNaN(d.getTime()) ? String(at) : lf.date(d);
 }
 
 onMounted(() => {

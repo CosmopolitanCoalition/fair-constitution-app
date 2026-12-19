@@ -13,6 +13,8 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({ ready: Boolean, can_manage: Boolean, on: Boolean, settings: Object, problem: String, limits: Object, runs: Array, on_host: Boolean, question_problem: String });
 const { t } = useI18n();
@@ -53,7 +55,7 @@ async function refresh() {
 onMounted(() => { fill(); timer = setInterval(refresh, 10000); });
 onBeforeUnmount(() => clearInterval(timer));
 
-const when = v => (v ? new Date(v).toLocaleString() : '');
+const when = v => (v ? lf.dateTime(v) : '');
 </script>
 
 <template>
