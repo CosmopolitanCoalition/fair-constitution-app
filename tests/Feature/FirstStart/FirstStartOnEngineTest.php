@@ -73,6 +73,9 @@ class FirstStartOnEngineTest extends TestCase
             $t->string('setup_mode')->nullable();
             $t->timestampTz('setup_completed_at')->nullable();
             $t->text('setup_completion_notes')->nullable();
+            $t->text('hosted_node_types')->nullable();
+            $t->text('node_scopes')->nullable();
+            $t->boolean('federation_enabled')->default(false);
             $t->timestampsTz();
             $t->softDeletesTz();
         });

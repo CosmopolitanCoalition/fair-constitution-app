@@ -83,10 +83,8 @@ class FlowController extends Controller
             }
             abort($e->status, $e->getMessage());
         }
-        if ($request->boolean('again')) {
-            if ($host->again($def, $holder, $row)) {
-                $row = $this->runs->restart($row, $def, $holder);
-            }
+        if ($request->boolean('again') && $host->again($def, $holder, $row)) {
+            $row = $this->runs->restart($row, $def, $holder);
         } elseif (($to = $host->redirect($request, $def, $holder, $row)) !== null) {
             return redirect($to);
         }

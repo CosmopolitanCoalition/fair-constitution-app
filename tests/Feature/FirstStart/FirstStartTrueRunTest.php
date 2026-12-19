@@ -169,6 +169,7 @@ class FirstStartTrueRunTest extends TestCase
         ] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
+        $this->fsTables();
         // An empty box: the settings row of a fresh install, with only the Individual kit saved, so the
         // answers of "What you want" visibly switch their kits on.
         DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'hosted_node_types' => json_encode(['individual']), 'created_at' => now(), 'updated_at' => now()]);
