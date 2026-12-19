@@ -10,6 +10,14 @@ migration, no database) and the code, and reports:
   B  a value of a CHECK value list that no code writes                       (a note)
   C  a row inserted where a partial unique index can already hold a match    (to read by hand)
   D  an insert that leaves out a NOT NULL column that has no default         (to read by hand)
+  D2 an explicit null written to a NOT NULL column, on insert and on update  (a failure on a box)
+  FK a constant, or the id of a row of another table, in a foreign key       (a failure on a box)
+  LEN a text that can be longer than its varchar(n) column                   (a failure on a box)
+  RNG a number constant outside the range of a CHECK                         (a failure on a box)
+
+The four classes D2, FK, LEN, RNG are in scripts/audit/schema_audit_values.py. A finding of them is
+`certain` (the value is in the written expression) or `possible` (through a parameter, a `?->`
+chain, or an input with no rule in the file).
 
 How a write is found: a call of create / insert / update / firstOrCreate / updateOrCreate / fill /
 forceFill (and their kin) with an array, `new Model([...])`, and `$model->column = value`. The
@@ -24,7 +32,8 @@ the finding is not a defect). A finding with no verdict makes `--strict` fail.
 
     python scripts/audit/schema_audit.py              the report
     python scripts/audit/schema_audit.py --json       the same as JSON
-    python scripts/audit/schema_audit.py --strict     exit 1 when a class A finding has no verdict
+    python scripts/audit/schema_audit.py --strict     exit 1 when a class A, D2, FK, LEN or RNG finding has no verdict
+    python scripts/audit/schema_audit.py --self-check exit 1 when the auditor does not find a defect it must find
     python scripts/audit/schema_audit.py --table cases   one table
 """
 from __future__ import annotations
@@ -37,6 +46,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import schema_rules as sr  # noqa: E402
+import schema_audit_values as sv  # noqa: E402
 
 ROOT = sr.ROOT
 APP = ROOT / 'app'
@@ -307,8 +317,8 @@ class Code:
 
 
 class Auditor:
-    def __init__(self):
-        self.schema = sr.load()
+    def __init__(self, without=()):
+        self.schema = sr.load(tuple(without))
         self.rules = sr.rules(self.schema)
         self.code = Code()
         self.models = {}  # fqn -> table
@@ -1182,7 +1192,13 @@ class Auditor:
             if missing:
                 D.append({'table': t, 'missing': missing, 'at': '%s:%d' % (w['file'].rel, w['file'].line(w['pos'])), 'how': w['method']})
 
+        values = sv.Values(self, mask_strings, match_fwd, split_args)
+        D2 = values.explicit_nulls()
+        FK = values.foreign_keys()
+        LEN = values.lengths()
+        RNG = values.ranges()
         if only_table:
+            D2, FK, LEN, RNG = ([x for x in rows if x['table'] == only_table] for rows in (D2, FK, LEN, RNG))
             A = [x for x in A if x['table'] == only_table]
             B = [x for x in B if x['table'] == only_table]
             C = [x for x in C if x['table'] == only_table]
@@ -1202,7 +1218,17 @@ class Auditor:
                 'tables_with_a_write': len(covered), 'inserts_checked_for_required_columns': d_checked,
                 'inserts_checked_against_partial_uniques': len(C),
                 'tables_with_a_closed_list_and_a_write': len([t for t in covered if self.rules[t]['closed_lists']]),
+                'not_null_columns': sum(1 for tb in self.schema.tables.values() for c in tb['columns'].values() if c['notnull']),
+                'foreign_keys': sum(len(tb['fks']) for tb in self.schema.tables.values()),
+                'varchar_columns': sum(1 for tb in self.schema.tables.values() for c in tb['columns'].values() if c['len']),
+                'range_rules': values.range_rules,
+                'writes_to_a_not_null_column_read_for_null': values.read['D2'],
+                'writes_to_a_foreign_key_read': values.read['FK'], 'writes_to_a_foreign_key_not_read': values.read['FK_not_read'],
+                'writes_to_a_varchar_read': values.read['LEN'], 'free_text_writes_to_a_varchar': values.read['LEN_free_text'],
+                'free_text_writes_with_no_rule_in_the_file': values.read['LEN_no_rule'],
+                'writes_to_a_range_column_read': values.read['RNG'], 'writes_to_a_range_column_not_read': values.read['RNG_not_read'],
             },
+            'D2_explicit_null': D2, 'FK_not_a_row': FK, 'LEN_too_long': LEN, 'RNG_out_of_range': RNG,
             'A_refused_values': A, 'A_constants': consts_bad, 'A_unattributed': unattributed,
             'B_never_written': B, 'C_partial_unique_inserts': C, 'D_missing_required': D,
             'models_without_a_table': self.unmapped_models,
@@ -1219,10 +1245,42 @@ def key_of(kind: str, x: dict) -> str:
         return 'AU|%s=%s|%s' % (x['column'], ','.join(x['values']), x['at'].rsplit(':', 1)[0])
     if kind == 'C':
         return 'C|%s|%s' % (x['index'], x['at'].rsplit(':', 1)[0])
+    if kind == 'D2':
+        return 'D2|%s.%s|%s' % (x['table'], x['column'], x['at'].rsplit(':', 1)[0])
+    if kind == 'FK':
+        return 'FK|%s.%s|%s' % (x['table'], x['column'], x['at'].rsplit(':', 1)[0])
+    if kind == 'LEN':
+        return 'LEN|%s.%s|%s' % (x['table'], x['column'], x['at'].rsplit(':', 1)[0])
+    if kind == 'RNG':
+        return 'RNG|%s=%s|%s' % (x['rule'], x['value'], x['at'].rsplit(':', 1)[0])
     return 'D|%s|%s|%s' % (x['table'], ','.join(x['missing']), x['at'].rsplit(':', 1)[0])
 
 
+MUST_FIND = [
+    # (migration left out, class, table, column, file): the defect the first set missed (found by hand, 2026-12-19).
+    ('2027_01_14_150000_candidacies_residency_attested_may_be_empty', 'D2_explicit_null', 'candidacies', 'residency_attested_at',
+     'app/Domain/Forms/Handlers/CandidacyRegistration.php'),
+]
+
+
+def self_check() -> int:
+    """The auditor reads the rules as they were before a fix, and must report the defect the fix closed."""
+    failed = 0
+    for (migration, name, table, column, file) in MUST_FIND:
+        result = Auditor(without=(migration,)).run(table)
+        hits = [x for x in result[name] if x['column'] == column and x['at'].startswith(file + ':')]
+        today = [x for x in Auditor().run(table)[name] if x['column'] == column and x['at'].startswith(file + ':')]
+        ok = bool(hits) and not today
+        failed += 0 if ok else 1
+        print('%s  %s.%s at %s, rules without %s: %s; rules of today: %s' % (
+            'ok  ' if ok else 'FAIL', table, column, hits[0]['at'] if hits else file, migration,
+            'reported (%s)' % hits[0]['level'] if hits else 'NOT reported', 'reported' if today else 'not reported'))
+    return 1 if failed else 0
+
+
 def main(argv):
+    if '--self-check' in argv:
+        return self_check()
     only = argv[argv.index('--table') + 1] if '--table' in argv else None
     result = Auditor().run(only)
     reviewed = json.loads(REVIEWED.read_text(encoding='utf-8')) if REVIEWED.exists() else {}
@@ -1232,19 +1290,29 @@ def main(argv):
         return verdicts.get(key_of(kind, x))
 
     open_a = 0
-    for kind, name in (('A', 'A_refused_values'), ('AC', 'A_constants'), ('AU', 'A_unattributed'), ('C', 'C_partial_unique_inserts'), ('D', 'D_missing_required')):
+    open_v = 0
+    for kind, name in (('A', 'A_refused_values'), ('AC', 'A_constants'), ('AU', 'A_unattributed'), ('C', 'C_partial_unique_inserts'), ('D', 'D_missing_required'),
+                       ('D2', 'D2_explicit_null'), ('FK', 'FK_not_a_row'), ('LEN', 'LEN_too_long'), ('RNG', 'RNG_out_of_range')):
         for x in result[name]:
             x['key'] = key_of(kind, x)
             x['verdict'] = verdict(kind, x)
             if kind in ('A', 'AC', 'AU') and x['verdict'] is None:
                 open_a += 1
+            if kind in ('D2', 'FK', 'LEN', 'RNG') and x['verdict'] is None:
+                open_v += 1
     result['counts']['class_A_without_a_verdict'] = open_a
+    result['counts']['class_D2_FK_LEN_RNG_without_a_verdict'] = open_v
+    open_a += open_v
     if '--json' in argv:
         print(json.dumps(result, indent=1, sort_keys=True))
         return 1 if ('--strict' in argv and open_a) else 0
     c = result['counts']
     print('Rules read: %(tables)d tables, %(checks)d CHECK (%(closed_lists)d closed value lists), %(partial_uniques)d partial unique indexes, %(required_columns)d NOT NULL columns without a default.' % c)
     print('Inserts checked for a left-out NOT NULL column: %(inserts_checked_for_required_columns)d.' % c)
+    print('Also read: %(not_null_columns)d NOT NULL columns, %(foreign_keys)d foreign keys, %(varchar_columns)d varchar(n) columns, %(range_rules)d number ranges of a CHECK.' % c)
+    print('Writes read for an explicit null: %(writes_to_a_not_null_column_read_for_null)d. Foreign key writes read: %(writes_to_a_foreign_key_read)d (not read: %(writes_to_a_foreign_key_not_read)d). '
+          'Varchar writes read: %(writes_to_a_varchar_read)d (free text: %(free_text_writes_to_a_varchar)d, of them with no rule in the file: %(free_text_writes_with_no_rule_in_the_file)d). '
+          'Range writes read: %(writes_to_a_range_column_read)d (not read: %(writes_to_a_range_column_not_read)d).' % c)
     print('Code read: %(models)d models, %(writes_read)d writes (%(writes_with_a_table)d with a known table), %(tables_with_a_write)d tables written, %(tables_with_a_closed_list_and_a_write)d of them with a closed value list.' % c)
 
     def show(title, rows, fmt, kinds_open_only=False):
@@ -1274,11 +1342,19 @@ def main(argv):
          kinds_open_only=True)
     show('D  inserts that leave out a NOT NULL column without a default (to read by hand)', result['D_missing_required'],
          lambda x: "%s misses %s at %s (%s)" % (x['table'], x['missing'], x['at'], x['how']), kinds_open_only=True)
+    show('D2 an explicit null written to a NOT NULL column', result['D2_explicit_null'],
+         lambda x: "%(level)s: %(table)s.%(column)s at %(at)s (%(how)s, on %(on)s): %(how_null)s; rule %(rule)s (default %(default)s)" % x)
+    show('FK a value that is no row of the referenced table', result['FK_not_a_row'],
+         lambda x: "%(level)s: %(table)s.%(column)s at %(at)s (%(how)s) writes %(writes)s (%(value)s); rule %(rule)s -> %(references)s [%(rule_source)s]" % x)
+    show('LEN a text that can be longer than its column', result['LEN_too_long'],
+         lambda x: "%(level)s: %(table)s.%(column)s at %(at)s (%(how)s): %(why)s; rule %(rule)s" % x)
+    show('RNG a number constant outside a CHECK range', result['RNG_out_of_range'],
+         lambda x: "%(level)s: %(table)s.%(column)s = %(value)s at %(at)s (%(how)s); rule %(rule)s [%(rule_source)s]: %(check)s" % x)
     if result['models_without_a_table']:
         print('\n== models whose table the rules do not hold: %d' % len(result['models_without_a_table']))
         for rel, t in result['models_without_a_table']:
             print('  %s -> %s' % (rel, t))
-    print('\nClass A findings without a verdict: %d' % open_a)
+    print('\nClass A findings without a verdict: %d. Class D2, FK, LEN, RNG findings without a verdict: %d.' % (open_a - open_v, open_v))
     return 1 if ('--strict' in argv and open_a) else 0
 
 

@@ -2428,7 +2428,7 @@
     "constitutional_settings_amendment_route_check": {
      "column": "last_amendment_route",
      "nullable": true,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_14_160000_setting_amendment_route_holds_its_values.php",
      "values": [
       "legislative_supermajority",
       "constituent_supermajority",
@@ -3642,7 +3642,7 @@
    "required": [
     "jurisdiction_id"
    ],
-   "uniques": 2
+   "uniques": 4
   },
   "emergency_power_renewals": {
    "checks": 1,
@@ -8364,8 +8364,7 @@
    "partial_uniques": {},
    "required": [
     "id",
-    "name",
-    "user_id"
+    "name"
    ],
    "uniques": 1
   },
@@ -8390,8 +8389,7 @@
     "ends_at",
     "id",
     "starts_at",
-    "title",
-    "user_id"
+    "title"
    ],
    "uniques": 2
   },
@@ -8413,8 +8411,7 @@
    "partial_uniques": {},
    "required": [
     "body",
-    "id",
-    "user_id"
+    "id"
    ],
    "uniques": 1
   },
@@ -8424,8 +8421,7 @@
    "partial_uniques": {},
    "required": [
     "id",
-    "title",
-    "user_id"
+    "title"
    ],
    "uniques": 2
   },
@@ -10116,8 +10112,7 @@
    "partial_uniques": {},
    "required": [
     "id",
-    "name",
-    "user_id"
+    "name"
    ],
    "uniques": 1
   },

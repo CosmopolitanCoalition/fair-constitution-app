@@ -46,9 +46,20 @@ class PublicRecordService
         'education_progress',
     ];
 
+    /** public_records.title is varchar(255). */
+    public const MAX_TITLE_CHARS = 255;
+
     public function __construct(
         private readonly AuditService $audit,
     ) {
+    }
+
+    /** A headline that fits public_records.title: at most MAX_TITLE_CHARS characters, cut with three dots. */
+    public static function fitTitle(string $title): string
+    {
+        return mb_strlen($title) > self::MAX_TITLE_CHARS
+            ? mb_substr($title, 0, self::MAX_TITLE_CHARS - 3).'...'
+            : $title;
     }
 
     /**
@@ -70,6 +81,11 @@ class PublicRecordService
         if (! in_array($kind, PublicRecord::KINDS, true)) {
             throw new InvalidArgumentException("Unknown public-record kind [{$kind}].");
         }
+
+        // public_records.title holds 255 characters. A headline made from parts (a verdict names the
+        // case title, the docket number and the outcome) can be longer than its parts allow alone;
+        // PostgreSQL refused the whole act. The headline is cut to fit; the body holds the full text.
+        $title = self::fitTitle($title);
 
         $subjectType = $attrs['subject_type'] ?? null;
 
@@ -167,7 +183,8 @@ class PublicRecordService
         }
 
         // Same guards as publish(), for every record, BEFORE any write.
-        foreach ($records as $r) {
+        foreach ($records as $i => $r) {
+            $records[$i]['title'] = self::fitTitle((string) $r['title']);
             if (! in_array($r['kind'], PublicRecord::KINDS, true)) {
                 throw new InvalidArgumentException("Unknown public-record kind [{$r['kind']}].");
             }

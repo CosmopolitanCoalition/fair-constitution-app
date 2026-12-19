@@ -11,8 +11,14 @@ use Illuminate\Support\Facades\Schema;
  * fails on PostgreSQL on one of these rules cannot be written any more:
  *
  *   columns         the same names; a column the baseline does not hold is refused by the insert.
- *   NOT NULL        carried, unless the default is one only PostgreSQL computes (a new uuid).
- *   defaults        the plain ones (a text, a number, true or false, the time now).
+ *   NOT NULL        carried, as a box holds it today: a column a later migration opened
+ *                   (ALTER COLUMN ... DROP NOT NULL, or ->nullable()->change()) is open, one it closed
+ *                   is closed. So an explicit null in a NOT NULL column fails here as it does on
+ *                   PostgreSQL (lane R2). A uuid column with the default gen_random_uuid() is NOT NULL
+ *                   too, with a sqlite default that makes a new uuid.
+ *   defaults        the plain ones (a text, a number, true or false, the time now, a new uuid).
+ *   length          a varchar(n) or char(n) column refuses a text of more than n characters (a CHECK
+ *                   on length()), as PostgreSQL does. sqlite holds no length by itself (lane R2).
  *   CHECK           carried when the rule reads only columns, texts, numbers and the plain
  *                   operators (= <> < > IN, IS NULL, AND, OR, NOT). The lists of allowed values
  *                   (status, kind, class) and the either-or rules are of this kind.
@@ -43,8 +49,14 @@ trait BaselineTables
 {
     private static ?string $baselineSql = null;
 
-    /** @var array<string, array{checks: list<string>, unique: list<string>, triggers: list<string>, foreign: list<string>}> */
+    /** @var array<string, array{checks: list<string>, unique: list<string>, triggers: list<string>, foreign: list<string>, lengths: array<string, int>}> */
     public static array $carried = [];
+
+    /**
+     * A new uuid as sqlite makes it, for a column whose baseline default is gen_random_uuid(): the
+     * column is NOT NULL here as on a box, and a row written with no id still gets one.
+     */
+    private const SQLITE_UUID = "(lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || substr('89ab', 1 + (abs(random()) % 4), 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6))))";
 
     /** @var array<string, array<string, string>> table => rule name => why it was left out */
     public static array $leftOut = [];
@@ -59,7 +71,8 @@ trait BaselineTables
     /**
      * What the migrations after the baseline change on tables, in file order and in the order of
      * each file's up(): ['column', table, name, type, chain], ['check', table, name, ?expr],
-     * ['drop_check', table, name], ['unique', table, name, ?list, ?where], ['drop_index', name].
+     * ['drop_check', table, name], ['unique', table, name, ?list, ?where], ['drop_index', name],
+     * ['null', table, column, open?] (NOT NULL dropped or set), ['length', table, column, n].
      *
      * @return list<array>
      */
@@ -78,8 +91,25 @@ trait BaselineTables
             foreach ($blocks as $b) {
                 preg_match_all('/\$\w+->(uuid|foreignUuid|string|char|text|longText|integer|unsignedInteger|smallInteger|unsignedSmallInteger|tinyInteger|unsignedTinyInteger|bigInteger|unsignedBigInteger|boolean|timestampTz|timestamp|dateTimeTz|date|json|jsonb|decimal|float|double)\(\'([a-z_0-9]+)\'([^;]*);/', $b[0][0], $cols, PREG_SET_ORDER);
                 foreach ($cols as $c) {
+                    if (str_contains($c[3], '->change(')) {
+                        // A change of a column that exists: what the call says of null, and of the length of a text.
+                        $found[] = [$b[0][1], ['null', $b[1][0], $c[2], str_contains($c[3], '->nullable(')]];
+                        if (in_array($c[1], ['string', 'char'], true)) {
+                            $found[] = [$b[0][1], ['length', $b[1][0], $c[2], preg_match('/^\s*,\s*(\d+)/', $c[3], $n) ? (int) $n[1] : 255]];
+                        }
+
+                        continue;
+                    }
                     $found[] = [$b[0][1], ['column', $b[1][0], $c[2], $c[1], $c[3]]];
                 }
+            }
+            preg_match_all('/ALTER TABLE\s+"?([a-z_0-9]+)"?\s+ALTER COLUMN\s+"?([a-z_0-9]+)"?\s+(DROP|SET)\s+NOT NULL/i', $up, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($m as $x) {
+                $found[] = [$x[0][1], ['null', $x[1][0], $x[2][0], strtoupper($x[3][0]) === 'DROP']];
+            }
+            preg_match_all('/ALTER TABLE\s+"?([a-z_0-9]+)"?\s+ALTER COLUMN\s+"?([a-z_0-9]+)"?\s+TYPE\s+(?:character varying|varchar|character|char)\s*\((\d+)\)/i', $up, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($m as $x) {
+                $found[] = [$x[0][1], ['length', $x[1][0], $x[2][0], (int) $x[3][0]]];
             }
             preg_match_all('/ALTER TABLE\s+"?([a-z_0-9]+)"?\s+DROP CONSTRAINT\s+(?:IF EXISTS\s+)?"?([a-z_0-9]+)"?/', $up, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
             foreach ($m as $x) {
@@ -234,7 +264,7 @@ trait BaselineTables
      * Reads one baseline table with no database: its sqlite column definitions, its column names,
      * and its checks and unique rules after the later migrations.
      *
-     * @return array{cols: list<string>, columns: list<string>, checks: array<string, string>, uniques: array<string, array{0: string, 1: ?string}>, leftOut: array<string, string>}
+     * @return array{cols: list<string>, columns: list<string>, checks: array<string, string>, uniques: array<string, array{0: string, 1: ?string}>, leftOut: array<string, string>, required: list<string>, notNull: list<string>, lengths: array<string, int>}
      */
     private static function readTable(string $name): array
     {
@@ -246,7 +276,10 @@ trait BaselineTables
             throw new \RuntimeException("The baseline holds no table {$name}.");
         }
         $leftOut = [];
-        $cols = [];
+        $cols = [];      // column name => the sqlite definition without NOT NULL
+        $notNull = [];   // column name => true when the column refuses a null
+        $lengths = [];   // column name => the most characters a varchar(n) or char(n) column holds
+        $required = [];  // column name => true when NOT NULL with no default (as PostgreSQL holds it)
         $columns = [];
         $checks = [];
         foreach (preg_split('/\R/', trim($m[1])) as $line) {
@@ -263,9 +296,12 @@ trait BaselineTables
             $columns[] = $col;
             $int = preg_match('/^(bigint|integer|smallint)\b/', $rest) === 1;
             if ($col === 'seq' && $int) {
-                $cols[] = '"seq" INTEGER PRIMARY KEY AUTOINCREMENT';
+                $cols[$col] = '"seq" INTEGER PRIMARY KEY AUTOINCREMENT';
 
                 continue;
+            }
+            if (preg_match('/^(?:character varying|character)\((\d+)\)/', $rest, $len)) {
+                $lengths[$col] = (int) $len[1];
             }
             $default = preg_match('/ DEFAULT (.+?)(?: NOT NULL)?$/', $rest, $d) ? $d[1] : null;
             $lit = null;
@@ -278,6 +314,8 @@ trait BaselineTables
                     $lit = $default === 'true' ? '1' : '0';
                 } elseif (in_array($default, ['CURRENT_TIMESTAMP', 'now()'], true)) {
                     $lit = 'CURRENT_TIMESTAMP';
+                } elseif ($default === 'gen_random_uuid()') {
+                    $lit = self::SQLITE_UUID;
                 }
             }
             // A number column keeps number affinity, so a CHECK that compares it compares numbers.
@@ -287,11 +325,14 @@ trait BaselineTables
             if ($lit !== null) {
                 $def .= ' DEFAULT '.$lit;
             }
-            // A default the database computes (a new uuid) has no sqlite twin: the column stays open.
+            // A default only PostgreSQL computes (a sequence) has no sqlite twin: the column stays open.
             if (str_ends_with($rest, 'NOT NULL') && ($default === null || $lit !== null)) {
-                $def .= ' NOT NULL';
+                $notNull[$col] = true;
             }
-            $cols[] = $def;
+            if (str_ends_with($rest, 'NOT NULL') && $default === null) {
+                $required[$col] = true;
+            }
+            $cols[$col] = $def;
         }
         // Unique constraints, primary keys and unique indexes of the baseline, by name.
         $uniques = [];
@@ -321,7 +362,31 @@ trait BaselineTables
             } elseif ($op[0] === 'column') {
                 if (! in_array($op[2], $columns, true)) {
                     $columns[] = $op[2];
-                    $cols[] = self::laterColumn($op[2], $op[3], $op[4]);
+                    [$cols[$op[2]], $closed, $length] = self::laterColumn($op[2], $op[3], $op[4]);
+                    if ($closed) {
+                        $notNull[$op[2]] = true;
+                    }
+                    if ($closed && ! str_contains($op[4], '->default(') && ! str_contains($op[4], '->useCurrent(')) {
+                        $required[$op[2]] = true;
+                    }
+                    if ($length !== null) {
+                        $lengths[$op[2]] = $length;
+                    }
+                }
+            } elseif ($op[0] === 'null') {
+                if (in_array($op[2], $columns, true) && $op[2] !== 'seq') {
+                    if ($op[3]) {
+                        unset($notNull[$op[2]], $required[$op[2]]);
+                    } else {
+                        $notNull[$op[2]] = true;
+                        if (! str_contains($cols[$op[2]], ' DEFAULT ')) {
+                            $required[$op[2]] = true;
+                        }
+                    }
+                }
+            } elseif ($op[0] === 'length') {
+                if (in_array($op[2], $columns, true)) {
+                    $lengths[$op[2]] = $op[3];
                 }
             } elseif ($op[0] === 'drop_check') {
                 unset($checks[$op[2]]);
@@ -341,15 +406,58 @@ trait BaselineTables
                 }
             }
         }
-        return self::$read[$name] = ['cols' => $cols, 'columns' => $columns, 'checks' => $checks, 'uniques' => $uniques, 'leftOut' => $leftOut];
+        $defs = [];
+        foreach ($cols as $col => $def) {
+            $defs[] = $def.(isset($notNull[$col]) ? ' NOT NULL' : '');
+        }
+
+        return self::$read[$name] = ['cols' => $defs, 'columns' => $columns, 'checks' => $checks, 'uniques' => $uniques, 'leftOut' => $leftOut,
+            'required' => array_keys($required), 'notNull' => array_keys($notNull), 'lengths' => $lengths];
+    }
+
+    /**
+     * The columns of a baseline table that PostgreSQL holds NOT NULL with no default, as a box holds
+     * them today. An insert must give each one a value that is not null.
+     *
+     * @return list<string>
+     */
+    public static function requiredColumns(string $name): array
+    {
+        return self::readTable($name)['required'];
+    }
+
+    /**
+     * The columns of a baseline table that refuse a null on the bench (NOT NULL as a box holds it
+     * today, with or without a default).
+     *
+     * @return list<string>
+     */
+    public static function notNullColumns(string $name): array
+    {
+        return self::readTable($name)['notNull'];
+    }
+
+    /**
+     * The most characters each varchar(n) or char(n) column of a baseline table holds, as a box
+     * holds it today.
+     *
+     * @return array<string, int>
+     */
+    public static function columnLengths(string $name): array
+    {
+        return self::readTable($name)['lengths'];
     }
 
     private function makeBaselineTable(string $name, array $fkTables): void
     {
         $sql = self::baseline();
-        ['cols' => $cols, 'columns' => $columns, 'checks' => $checks, 'uniques' => $uniques, 'leftOut' => $leftOut] = self::readTable($name);
-        self::$carried[$name] = ['checks' => [], 'unique' => [], 'triggers' => [], 'foreign' => []];
+        ['cols' => $cols, 'columns' => $columns, 'checks' => $checks, 'uniques' => $uniques, 'leftOut' => $leftOut, 'lengths' => $lengths] = self::readTable($name);
+        self::$carried[$name] = ['checks' => [], 'unique' => [], 'triggers' => [], 'foreign' => [], 'lengths' => $lengths];
         self::$leftOut[$name] = $leftOut;
+        // A varchar(n) column refuses a longer text, as PostgreSQL does (it counts characters, and so does length()).
+        foreach ($lengths as $col => $n) {
+            $cols[] = 'CONSTRAINT "'.$name.'_'.$col.'_length" CHECK (length("'.$col.'") <= '.$n.')';
+        }
         foreach ($checks as $rule => $expr) {
             $lite = self::lite($expr, $columns);
             if ($lite === null) {
@@ -390,8 +498,12 @@ trait BaselineTables
         }
     }
 
-    /** A column a later migration adds in a Schema::table block: its builder type and the rest of the call chain. */
-    private static function laterColumn(string $col, string $type, string $chain): string
+    /**
+     * A column a later migration adds in a Schema::table block: its builder type and the rest of the call chain.
+     *
+     * @return array{0: string, 1: bool, 2: ?int} the sqlite definition without NOT NULL, whether it refuses a null, the length of a text
+     */
+    private static function laterColumn(string $col, string $type, string $chain): array
     {
         $sql = '"'.$col.'" '.(str_contains(strtolower($type), 'integer') ? 'INTEGER' : ($type === 'boolean' ? 'BOOLEAN'
             : (in_array($type, ['decimal', 'float', 'double'], true) ? 'NUMERIC' : 'TEXT')));
@@ -401,11 +513,10 @@ trait BaselineTables
             $sql .= ' DEFAULT '.$lit;
         }
         // Not nullable with a default the bench cannot read (a call, a constant): the column stays open.
-        if (! str_contains($chain, '->nullable(') && ($lit !== null || ! str_contains($chain, '->default('))) {
-            $sql .= ' NOT NULL';
-        }
+        $closed = ! str_contains($chain, '->nullable(') && ($lit !== null || ! str_contains($chain, '->default('));
+        $length = in_array($type, ['string', 'char'], true) ? (preg_match('/^\s*,\s*(\d+)/', $chain, $n) ? (int) $n[1] : 255) : null;
 
-        return $sql;
+        return [$sql, $closed, $length];
     }
 
     private function uniqueIndex(string $table, string $name, string $list, ?string $where, array $columns): void
