@@ -4,7 +4,7 @@
     "title": "gv_title",
     "catalogue": "c_flow_more",
     "spoken_names": ["board of governors", "nominate a governor", "department governors"],
-    "keywords": ["governor", "department"],
+    "keywords": ["governor", "department", "nomination", "consent"],
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],
@@ -15,7 +15,7 @@
     "modes": ["real", "practice"],
     "practice": "sample-department",
     "learn": "gv_learn",
-    "minutes": 8,
+    "minutes": 7,
     "group": "executive",
     "launch": [
         { "surface": "executive.department.governors", "label": "gv_launch", "subject": "department" },

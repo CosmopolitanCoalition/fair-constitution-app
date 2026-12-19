@@ -1,0 +1,19 @@
+{
+    "about": "Lane Q1: the rules of the words of a guided flow. One file, read by resources/js/flows/flowText.js and app/Services/Flows/FlowText.php. A ceiling may only go down.",
+    "say_max_words": 45,
+    "sentence_max_words": 20,
+    "long_dash": "[\\u2013\\u2014]",
+    "jargon": ["node", "nodes", "instance", "instances", "payload", "jurisdiction", "jurisdictions", "endpoint", "uuid", "json", "api"],
+    "form_id": "\\bF-[A-Z]{3}-\\d{3}\\b",
+    "terms": [
+        { "use": "box", "not": ["server", "servers"] },
+        { "use": "guide", "not": ["tutorial", "tutorials", "walkthrough", "walkthroughs"] },
+        { "use": "practice", "not": ["practise", "practised", "practising", "practises"] },
+        { "use": "organization", "not": ["organisation", "organisations", "org", "orgs"] },
+        { "use": "the election board", "not": ["Election Board", "Election board", "board of elections", "elections board", "electoral board"], "case": true },
+        { "use": "resident", "not": ["citizen", "citizens"] }
+    ],
+    "screen_only": ["\\bclick\\w*", "\\btap(s|ped)?\\b", "\\bscroll\\w*", "\\bbuttons?\\b", "\\bpress(es)?\\b", "\\b(shows?|shown|see|listed|written) (above|below)\\b", "\\bbelow\\b"],
+    "minutes": { "step": 0.5, "act": 1, "question": 0.25, "floor": 2 },
+    "ceilings": { "dash": 0, "jargon": 0, "form": 0, "term": 0, "screen": 0, "say": 0, "sentence": 0, "repeat": 0, "minutes": 0 }
+}

@@ -16,7 +16,7 @@
     "modes": ["real", "practice"],
     "practice": "sample-town",
     "learn": "res_learn",
-    "minutes": 5,
+    "minutes": 6,
     "group": "resident",
     "launch": [
         { "surface": "civic.residency", "label": "res_launch" }

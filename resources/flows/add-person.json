@@ -8,6 +8,7 @@
         "add someone",
         "invite a person to my box"
     ],
+    "keywords": ["new account", "invite", "people", "user"],
     "catalogue": "c_flow_box",
     "screens": "flows",
     "runs": "flow_runs",
@@ -29,7 +30,7 @@
     ],
     "practice": "sample-add-person",
     "learn": "ap_learn",
-    "minutes": 4,
+    "minutes": 5,
     "group": "box",
     "launch": [
         {

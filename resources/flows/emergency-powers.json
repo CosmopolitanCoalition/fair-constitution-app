@@ -4,7 +4,7 @@
     "title": "em_title",
     "catalogue": "c_flow_more",
     "spoken_names": ["emergency powers", "declare an emergency", "emergency declaration"],
-    "keywords": ["emergency", "disaster", "crisis"],
+    "keywords": ["emergency", "disaster", "invasion", "crisis"],
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],
@@ -15,7 +15,7 @@
     "modes": ["real", "practice"],
     "practice": "sample-emergency",
     "learn": "em_learn",
-    "minutes": 12,
+    "minutes": 11,
     "group": "legislator",
     "launch": [
         { "surface": "legislature.emergency-powers.declare", "label": "em_launch", "subject": "legislature" },

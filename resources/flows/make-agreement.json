@@ -15,7 +15,7 @@
     "modes": ["real", "practice"],
     "practice": "sample-agreement",
     "learn": "ag_learn",
-    "minutes": 6,
+    "minutes": 7,
     "group": "everyone",
     "launch": [
         { "surface": "economy.resident-agreements", "label": "ag_launch" }

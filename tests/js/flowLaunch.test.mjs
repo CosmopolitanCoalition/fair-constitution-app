@@ -47,8 +47,8 @@ test('FlowCard: the person may act now: Start and Practice first, the minutes an
     const text = m.text();
     assert.match(text, new RegExp(CAT['c_flow_civic_b.rb_title']));
     assert.match(text, new RegExp(CAT['c_flow_civic_b.rb_learn']));
-    assert.match(text, /Takes about 5 minutes\./);
-    assert.match(text, /Not practised yet\./);
+    assert.match(text, /Takes about 6 minutes\./);
+    assert.match(text, /Not practiced yet\./);
     const a = links(m);
     assert.deepEqual(a.map((l) => l.text), ['Start', 'Practice first']);
     assert.equal(a[0].href, '/flows/ranked-ballot');

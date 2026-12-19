@@ -4,7 +4,7 @@
     "title": "rb_title",
     "catalogue": "c_flow_civic_b",
     "spoken_names": ["vote", "voting", "ballot", "cast a ballot"],
-    "keywords": ["election", "rank", "candidates", "stv"],
+    "keywords": ["election", "rank", "candidates", "ranked choice"],
     "starter": true,
     "screens": "flows",
     "runs": "flow_runs",
@@ -16,7 +16,7 @@
     "modes": ["real", "practice"],
     "practice": "sample-election",
     "learn": "rb_learn",
-    "minutes": 5,
+    "minutes": 6,
     "group": "voter",
     "launch": [
         { "surface": "elections.ranked-ballot", "label": "rb_launch" },

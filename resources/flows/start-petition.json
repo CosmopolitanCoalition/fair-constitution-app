@@ -4,7 +4,7 @@
     "title": "ps_title",
     "catalogue": "c_flow_more",
     "spoken_names": ["start a petition", "new petition", "initiative petition"],
-    "keywords": ["initiative", "collect signatures"],
+    "keywords": ["initiative", "collect signatures", "signatures", "propose a law"],
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],
@@ -15,7 +15,7 @@
     "modes": ["real", "practice"],
     "practice": "sample-petition-start",
     "learn": "ps_learn",
-    "minutes": 6,
+    "minutes": 5,
     "group": "resident",
     "launch": [
         { "surface": "civic.petitions.create", "label": "ps_launch", "subject": "jurisdiction" }

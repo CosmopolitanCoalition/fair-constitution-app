@@ -15,7 +15,7 @@
     "modes": ["real", "practice"],
     "practice": "sample-open-election",
     "learn": "cand_learn",
-    "minutes": 6,
+    "minutes": 7,
     "group": "candidate",
     "launch": [
         { "surface": "elections.candidacy", "label": "cand_launch" }

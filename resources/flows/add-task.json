@@ -15,7 +15,7 @@
     "modes": ["real", "practice"],
     "practice": "sample-task-list",
     "learn": "add_task_learn",
-    "minutes": 2,
+    "minutes": 4,
     "group": "everyone",
     "launch": [
         { "surface": "me.tasks.empty", "label": "add_task_launch" }

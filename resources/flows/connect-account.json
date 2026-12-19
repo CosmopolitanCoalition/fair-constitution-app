@@ -8,6 +8,7 @@
         "connect an account",
         "connect google or microsoft"
     ],
+    "keywords": ["outlook", "gmail", "email", "contacts", "google", "microsoft"],
     "catalogue": "c_flow_box",
     "screens": "flows",
     "runs": "flow_runs",
@@ -29,7 +30,7 @@
     ],
     "practice": "sample-connect-account",
     "learn": "ca_learn",
-    "minutes": 4,
+    "minutes": 5,
     "group": "box",
     "launch": [
         {

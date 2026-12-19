@@ -1,0 +1,38 @@
+{
+    "about": "Lane Q1: one table of lines and the text rules each breaks. tests/js/flowText.test.mjs (resources/js/flows/flowText.js) and tests/Feature/Flows/FlowTextTest.php (App\\Services\\Flows\\FlowText) both read it and must give the same answer.",
+    "lines": [
+        { "text": "Your ballot is secret.", "spoken": true, "say": true, "want": [] },
+        { "text": "Your ballot is secret \u2014 nobody sees it.", "want": ["dash"] },
+        { "text": "Two dates, 1\u20132 May.", "want": ["dash"] },
+        { "text": "The node keeps your file.", "want": ["jargon"] },
+        { "text": "Each jurisdiction holds a race.", "want": ["jargon"] },
+        { "text": "The box files F-IND-007 for you.", "want": ["form"] },
+        { "text": "You can practise first.", "want": ["term"] },
+        { "text": "The Election Board checks it.", "want": ["term"] },
+        { "text": "The election board checks it.", "want": [] },
+        { "text": "Ask the org first.", "want": ["term"] },
+        { "text": "{org} counts {n} workers.", "want": [] },
+        { "text": "The server keeps it.", "want": ["term"] },
+        { "text": "Press the button to file it.", "spoken": true, "want": ["screen"] },
+        { "text": "Press the button to file it.", "spoken": false, "want": [] },
+        { "text": "The reason shows above.", "spoken": true, "want": ["screen"] },
+        { "text": "The court above hears the appeal.", "spoken": true, "want": [] },
+        { "text": "Tap Next.", "spoken": true, "want": ["screen"] },
+        { "text": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty.", "spoken": true, "want": [] },
+        { "text": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone.", "spoken": true, "want": ["sentence"] },
+        { "text": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone.", "spoken": false, "want": [] },
+        { "text": "One two three four five six seven eight nine ten. One two three four five six seven eight nine ten. One two three four five six seven eight nine ten. One two three four five six seven eight nine ten. One two three four five six.", "spoken": true, "say": true, "want": ["say"] },
+        { "text": "One two three four five six seven eight nine ten. One two three four five six seven eight nine ten. One two three four five six seven eight nine ten. One two three four five six seven eight nine ten. One two three four five.", "spoken": true, "say": true, "want": [] },
+        { "text": "Seats to fill in {place}: {seats}. It closes on {date}.", "spoken": true, "say": true, "want": [] }
+    ],
+    "minutes": [
+        { "kinds": ["info", "info", "act", "check:4"], "want": 3 },
+        { "kinds": ["info", "info", "info", "info", "own", "own", "own", "own", "act", "check:4"], "want": 6 },
+        { "kinds": ["input", "check:2"], "want": 2 },
+        { "kinds": ["info", "info", "info", "info", "info", "info", "choice", "choice", "choice", "input", "input", "act", "act", "act", "act", "check:4"], "want": 11 }
+    ],
+    "repeat": [
+        { "say": "The invite was not made. The step before gave the reason.", "lede": "The step before gave the reason. Fix it and try again.", "want": 1 },
+        { "say": "The invite was not made.", "lede": "The step before gave the reason. Fix it and try again.", "want": 0 }
+    ]
+}

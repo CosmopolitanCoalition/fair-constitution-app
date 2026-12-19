@@ -268,7 +268,7 @@ class FlowHomeTest extends TestCase
         $this->next($f, $q, 'pair', 'paired');
         $this->getJson('/api/flows/'.$f.'/steps/paired'.$q)->assertOk()->assertJsonPath('words', 'Your screens: Sample screen (signing in).');
         $this->assertSame(0, DB::table('device_pairings')->count());
-        $this->finishPractice($f, 'paired', ['password' => 'no', 'code' => 'once', 'remove' => 'yes']);
+        $this->finishPractice($f, 'paired', ['password' => 'no', 'code' => 'once', 'approve' => 'mine']);
         $this->assertSame($before, $this->rows());
 
         // Real mode: a real screen asks for a code; the flow approves it through the same path as the Interfaces page.

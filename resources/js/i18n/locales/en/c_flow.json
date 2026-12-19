@@ -139,7 +139,7 @@
   "spoken_rank_lost": "I do not hold your order now. Say back to rank again, or cast on your screen.",
   "ch_check": "Check",
   "add_task_check_h": "Check what you learned",
-  "add_task_check_lede": "Two short questions. They grant nothing; they help you remember.",
+  "add_task_check_lede": "Two short questions. They grant nothing. They help you remember.",
   "add_task_check_say": "Two short questions to finish.",
   "add_task_check_where_q": "Where does a task you add go?",
   "add_task_check_where_own": "On your own list",
