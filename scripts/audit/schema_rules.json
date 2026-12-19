@@ -6616,6 +6616,76 @@
    ],
    "uniques": 1
   },
+  "meeting_caption_choices": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "language",
+    "updated_at",
+    "user_id"
+   ],
+   "uniques": 1
+  },
+  "meeting_transcript_chunks": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "bytes",
+    "ends_at",
+    "id",
+    "path",
+    "starts_at",
+    "status",
+    "transcript_id"
+   ],
+   "uniques": 1
+  },
+  "meeting_transcript_segments": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "created_at",
+    "ends_at",
+    "id",
+    "source",
+    "starts_at",
+    "text",
+    "transcript_id"
+   ],
+   "uniques": 1
+  },
+  "meeting_transcript_translations": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "created_at",
+    "language",
+    "means",
+    "segment_id",
+    "text",
+    "transcript_id"
+   ],
+   "uniques": 1
+  },
+  "meeting_transcripts": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "means",
+    "room_id",
+    "room_kind",
+    "started_at",
+    "status",
+    "title"
+   ],
+   "uniques": 1
+  },
   "mesh_operator_identities": {
    "checks": 0,
    "closed_lists": {},
