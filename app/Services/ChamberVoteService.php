@@ -975,7 +975,7 @@ class ChamberVoteService
         if ((int) ($lane['serving'] ?? 0) < 1) {
             return [
                 'code'    => 'no_members',
-                'message' => "{$chamber} has no members yet. Hold an election. Nothing was refused; "
+                'message' => "{$chamber} has no members yet: hold an election. Nothing was refused; "
                     .'there is nobody seated to consider it.',
             ];
         }
