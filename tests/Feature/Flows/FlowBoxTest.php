@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Tests\Feature\Flows\Concerns\RefusalWords;
 use Tests\Feature\Flows\Concerns\SpokenWalk;
 use Tests\TestCase;
 
@@ -42,7 +43,7 @@ use Tests\TestCase;
  */
 class FlowBoxTest extends TestCase
 {
-    use SpokenWalk;
+    use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
     public const WALKS = ['add-person', 'back-up-box', 'connect-account', 'join-mesh', 'voice-setup'];
@@ -147,6 +148,7 @@ class FlowBoxTest extends TestCase
 
     protected function tearDown(): void
     {
+        $this->assertRefusalsInPlainWords(); // lane Q2: the standing check of the words of a refusal
         FlowRuns::forget();
         parent::tearDown();
     }

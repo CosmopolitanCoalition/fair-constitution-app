@@ -145,13 +145,7 @@ class ChamberVoteService
         }
 
         // ── Per-lane threshold snapshots (PROTECTED functions only) ─────────
-        $numerator   = $this->settings->resolveInt($jurisdictionId, 'supermajority_numerator', 2);
-        $denominator = $this->settings->resolveInt($jurisdictionId, 'supermajority_denominator', 3);
-
-        $lanes = [];
-        foreach ($laneCounts as $lane => $serving) {
-            $lanes[$lane] = self::laneThresholds((int) $serving, $thresholdBasis, $numerator, $denominator);
-        }
+        $lanes = $this->thresholdsFor($jurisdictionId, $laneCounts, $thresholdBasis);
 
         $vote = ChamberVote::create([
             'body_type'           => $bodyType,
@@ -1066,9 +1060,48 @@ class ChamberVoteService
         return $config;
     }
 
+    /**
+     * Lane Q2: the lanes a vote of this type on this body would open with NOW, and each lane's
+     * serving count, quorum and yes votes needed. The same resolution open() snapshots (the body's
+     * lanes per kind, the vote type's basis, the place's supermajority fraction), so a guide that
+     * states these numbers reads them here and does no arithmetic of its own. A two-chamber body
+     * answers two lanes (type_a, type_b); every other body one lane (all).
+     *
+     * @return array<string, array{serving: int, quorum_required: int, required_yes: int}> lane => thresholds
+     */
+    public function lanesFor(string $bodyType, string $bodyId, string $voteType): array
+    {
+        $config = self::voteTypeConfig($voteType);
+        $basis = in_array($config['basis'], ['supermajority', 'rcv_supermajority'], true)
+            ? ChamberVote::BASIS_SUPERMAJORITY
+            : ChamberVote::BASIS_MAJORITY;
+        [, $jurisdictionId, $laneCounts] = $this->resolveBody($bodyType, $bodyId, ($config['bicameral'] ?? 'n/a') === 'per_kind');
+
+        return $this->thresholdsFor($jurisdictionId, $laneCounts, $basis);
+    }
+
     // =========================================================================
     // Internals
     // =========================================================================
+
+    /**
+     * The thresholds of each lane, from the place's supermajority fraction.
+     *
+     * @param  array<string, int>  $laneCounts  lane => serving
+     * @return array<string, array{serving: int, quorum_required: int, required_yes: int}>
+     */
+    private function thresholdsFor(string $jurisdictionId, array $laneCounts, string $thresholdBasis): array
+    {
+        $numerator   = $this->settings->resolveInt($jurisdictionId, 'supermajority_numerator', 2);
+        $denominator = $this->settings->resolveInt($jurisdictionId, 'supermajority_denominator', 3);
+
+        $lanes = [];
+        foreach ($laneCounts as $lane => $serving) {
+            $lanes[$lane] = self::laneThresholds((int) $serving, $thresholdBasis, $numerator, $denominator);
+        }
+
+        return $lanes;
+    }
 
     /**
      * @return array{0: ?Legislature, 1: string, 2: array<string, int>}

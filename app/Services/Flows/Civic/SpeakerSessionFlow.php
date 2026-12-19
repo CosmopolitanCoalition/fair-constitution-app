@@ -6,10 +6,9 @@ use App\Models\ChamberVote;
 use App\Models\Legislature;
 use App\Models\LegislatureMember;
 use App\Models\LegislatureSession;
-use App\Models\SessionAttendance;
 use App\Models\VoteCast;
-use App\Services\ConstitutionalValidator;
 use App\Services\Flows\FlowHolder;
+use App\Services\SessionService;
 use App\Services\SettingsResolver;
 use Illuminate\Support\Facades\DB;
 
@@ -46,6 +45,7 @@ final class SpeakerSessionFlow
         'sp_q_none', 'sp_q_session', 'sp_q_present', 'sp_q_need', 'sp_q_met', 'sp_q_short', 'sp_q_not_counted', 'sp_q_self',
         'sp_q_compel', 'sp_r_none', 'sp_r_question', 'sp_r_tally', 'sp_r_open', 'sp_r_adopted', 'sp_r_failed', 'sp_r_tied',
         'sp_r_broke', 'sp_r_speaker', 'sp_c_none', 'sp_c_open', 'sp_c_adjourned', 'sp_c_minutes', 'sp_c_clock', 'sp_c_no_clock',
+        'sp_lane_a', 'sp_lane_b', 'sp_two',
     ];
 
     public function run(string $id, FlowHolder $holder, array $payload): array
@@ -124,11 +124,6 @@ final class SpeakerSessionFlow
         return ['member' => $member, 'speaker' => $member !== null && (string) $leg->speaker_id === (string) $member->id];
     }
 
-    private function serving(Legislature $leg): int
-    {
-        return LegislatureMember::query()->where('legislature_id', $leg->id)->whereIn('status', LegislatureMember::CURRENT_STATUSES)->count();
-    }
-
     private function chamber(?Legislature $leg, FlowHolder $holder): array
     {
         $base = ['status' => 'read', 'words' => '', 'who' => ['R-10']];
@@ -137,14 +132,21 @@ final class SpeakerSessionFlow
                 'lines' => [self::line('sp_none'), self::line('gate_practice')]];
         }
         $seat = $this->seat($leg, $holder);
-        $serving = $this->serving($leg);
         $lines = [];
         $place = DB::table('jurisdictions')->where('id', $leg->jurisdiction_id)->value('name');
         if ($place !== null) {
             $lines[] = self::line('sp_place', ['place' => (string) $place]);
         }
-        $lines[] = self::line('sp_serving', ['n' => $serving]);
-        $lines[] = self::line('sp_quorum_rule', ['q' => ConstitutionalValidator::quorum($serving), 'n' => $serving]);
+        // Lane Q2: the quorum a session opens with, from SessionService (each chamber on its own when there are two).
+        $plan = SessionService::quorumPlan($leg);
+        $lanes = $plan['quorum_required_by_kind'] === null
+            ? ['all' => ['serving' => $plan['serving'], 'required' => $plan['quorum_required']]]
+            : array_map(fn (string $k) => ['serving' => (int) $plan['serving_by_kind'][$k], 'required' => (int) $plan['quorum_required_by_kind'][$k]],
+                ['type_a' => 'type_a', 'type_b' => 'type_b']);
+        array_push($lines, ...GuideChamber::byChamber($lanes, 'sp', fn (array $t) => [
+            self::line('sp_serving', ['n' => $t['serving']]),
+            self::line('sp_quorum_rule', ['q' => $t['required'], 'n' => $t['serving']]),
+        ]));
         if ($seat['speaker']) {
             $lines[] = self::line('sp_you_speaker');
         } elseif ($seat['member'] !== null) {
@@ -177,22 +179,31 @@ final class SpeakerSessionFlow
         if ($session === null || $session->status === LegislatureSession::STATUS_SCHEDULED) {
             return ['status' => 'read', 'words' => '', 'lines' => [self::line('sp_q_none'), self::line('sp_q_self')]];
         }
-        $serving = (int) ($session->serving_at_open ?? 0);
-        $need = (int) ($session->quorum_required ?? 0);
-        $present = SessionAttendance::query()->where('session_id', $session->id)->whereIn('status', SessionAttendance::COUNTED_PRESENT)->count();
-        $lines = [self::line('sp_q_session', ['n' => (int) $session->session_no]),
-            self::line('sp_q_present', ['p' => $present, 'n' => $serving]), self::line('sp_q_need', ['q' => $need, 'n' => $serving])];
+        // Lane Q2: the count as F-SPK-003 counts it (SessionService::quorumCount): in a two-chamber
+        // legislature each chamber against its own quorum.
+        $count = SessionService::quorumCount($session);
+        $byKind = $count['by_kind'];
+        $lanes = $byKind === null
+            ? ['all' => ['present' => $count['present'], 'required' => $count['quorum_required'], 'serving' => (int) ($session->serving_at_open ?? 0)]]
+            : array_map(fn (array $k) => $k + ['serving' => 0], $byKind);
+        foreach ($byKind ?? [] as $kind => $k) {
+            $lanes[$kind]['serving'] = (int) (((array) ($session->serving_by_kind ?? []))[$kind] ?? 0);
+        }
+        $lines = [self::line('sp_q_session', ['n' => (int) $session->session_no])];
+        array_push($lines, ...GuideChamber::byChamber($lanes, 'sp', fn (array $t) => array_merge([
+            self::line('sp_q_present', ['p' => $t['present'], 'n' => $t['serving']]), self::line('sp_q_need', ['q' => $t['required'], 'n' => $t['serving']]),
+        ], $session->quorum_met === false && $t['present'] < $t['required'] ? [self::line('sp_q_short', ['more' => $t['required'] - $t['present']])] : [])));
         if ($session->quorum_met === null) {
             $lines[] = self::line('sp_q_not_counted');
         } elseif ($session->quorum_met) {
             $lines[] = self::line('sp_q_met');
         } else {
-            $lines[] = self::line('sp_q_short', ['more' => max(0, $need - $present)]);
             $lines[] = self::line('sp_q_compel');
         }
         $lines[] = self::line('sp_q_self');
 
-        return ['status' => 'read', 'words' => '', 'lines' => $lines, 'meter' => ['have' => $present, 'need' => $need]];
+        return ['status' => 'read', 'words' => '', 'lines' => $lines]
+            + ($byKind === null ? ['meter' => ['have' => $count['present'], 'need' => $count['quorum_required']]] : []);
     }
 
     private function result(?Legislature $leg): array

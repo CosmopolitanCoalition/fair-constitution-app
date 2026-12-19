@@ -271,7 +271,8 @@ class FlowRunsTest extends TestCase
 
         $this->postJson('/api/flows/sign-test/acts/sign')->assertOk()
             ->assertJsonPath('act.status', 'refused')->assertJsonPath('act.form', 'F-IND-010')->assertJsonPath('act.name', 'Petition Signature')
-            ->assertJsonPath('act.reason', 'Filing F-IND-010 requires role R-03; actor holds [R-01].')
+            // Lane Q2: the person reads the form's name; the engine words go to the log (FlowRefusal::forAPerson).
+            ->assertJsonPath('act.reason', 'Filing the petition signature form requires role R-03; actor holds [R-01].')
             ->assertJsonPath('act.citation', 'CGA Roles & Forms Chart')->assertJsonPath('act.who', ['R-03']);
         $this->postJson('/api/flows/sign-test/acts/sign')->assertOk()->assertJsonPath('act.status', 'refused')
             ->assertJsonPath('act.training.lesson_href', '/learn/resident');

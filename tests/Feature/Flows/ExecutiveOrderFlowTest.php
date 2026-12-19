@@ -110,7 +110,10 @@ class ExecutiveOrderFlowTest extends TestCase
         ], 'published');
         $scope = $walk['reads']['scope'];
         $this->assertContains('eo_check_fail', $this->keys($scope), json_encode($scope));
-        $this->assertNotSame('', (string) $this->line($scope, 'eo_check_why')['args']['reason']);
+        $why = (array) $this->line($scope, 'eo_check_why')['args'];
+        $this->assertNotSame('', (string) $why['reason']);
+        // Lane Q2: the engine words reach the person in plain words: no form id, no "jurisdiction".
+        $this->assertRecordInPlainWords('executive-order scope', $why);
         $act = $walk['acts']['issue'];
         $this->assertSame('refused', $act['status'], $this->told($act));
         $this->assertNotSame('', trim((string) $act['reason']));

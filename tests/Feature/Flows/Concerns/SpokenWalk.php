@@ -7,6 +7,7 @@ use App\Services\Flows\FlowPath;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowRuns;
 use App\Services\Flows\Practice\Scenarios;
+use App\Services\Flows\Spoken\SpokenCarry;
 use App\Services\Flows\Spoken\SpokenFlows;
 use App\Services\Flows\Spoken\SpokenWords;
 use Illuminate\Support\Facades\Cache;
@@ -24,7 +25,8 @@ use Illuminate\Support\Facades\DB;
  *   screen    a step needs a screen: the runner says so and opens the flow on the person's paired
  *             screen (the step's spoken mark is "screen", or this run of a contract needs one)
  * Anything else (a loop, a raw key, an unfilled name, a step asked again and again, an act that
- * answers what the walk does not expect) fails the test.
+ * answers what the walk does not expect, a held ballot choice said in a turn not marked private)
+ * fails the test.
  */
 trait SpokenWalk
 {
@@ -63,9 +65,26 @@ trait SpokenWalk
         Cache::forget('jarvis:act:'.$person->getKey());
         $this->assertNotEmpty($def['spoken_names'] ?? [], $id.': a flow names itself for voice (spoken_names)');
         $carry = null;
-        $say = function (string $words) use ($person, &$carry, $tag): array {
+        $sealedLines = [];
+        $say = function (string $words) use ($person, &$carry, $tag, &$sealedLines): array {
             $out = app(SpokenFlows::class)->turn($person, $words, $carry);
             $carry = $out['carry'];
+            // Lane Q2, THE STANDING CHECK OF A SEALED VALUE: the lines that read a held ballot choice
+            // back (held_say) are said only in a turn marked private, which the loop writes down and
+            // shows nowhere (SpokenFlows, SEALED VALUES). Any other turn that says one fails.
+            $state = SpokenCarry::open((string) $person->getKey(), is_string($carry) ? $carry : null);
+            if (is_array($state) && ((array) ($state['held'] ?? [])) !== []) {
+                foreach ((array) ($state['held_say'] ?? []) as $line) {
+                    if (trim((string) $line) !== '') {
+                        $sealedLines[trim((string) $line)] = true;
+                    }
+                }
+            }
+            if (empty($out['private'])) {
+                foreach (array_keys($sealedLines) as $line) {
+                    $this->assertStringNotContainsString($line, (string) $out['speech'], $tag.': a sealed choice said in a turn that is not private: '.$out['speech']);
+                }
+            }
             $this->assertSame('flow', $out['mode'], $tag.': "'.$words.'" went to the assistant');
             $this->assertNotSame('', $out['speech'], $tag.': "'.$words.'" said nothing');
             $this->assertDoesNotMatchRegularExpression('/\{[a-z_]+\}/', $out['speech'], $tag.': an unfilled name: '.$out['speech']);

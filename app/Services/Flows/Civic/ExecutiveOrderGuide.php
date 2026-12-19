@@ -8,6 +8,7 @@ use App\Models\ExecutiveMember;
 use App\Models\ExecutiveOrder;
 use App\Services\Executive\ExecutiveOrderService;
 use App\Services\Flows\FlowHolder;
+use App\Services\Flows\FlowRefusal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -193,7 +194,7 @@ final class ExecutiveOrderGuide
             app(ExecutiveOrderService::class)->resolveAndAssert($draft);
         } catch (ConstitutionalViolation $e) {
             return ['status' => 'read', 'passes' => false, 'lines' => [self::line('eo_check_fail'),
-                self::line('eo_check_why', ['reason' => $e->getMessage(), 'citation' => (string) $e->citation])]];
+                self::line('eo_check_why', ['reason' => FlowRefusal::forAPerson($e->getMessage()), 'citation' => FlowRefusal::forAPerson($e->citationForAPerson())])]];
         }
 
         return ['status' => 'read', 'passes' => true, 'lines' => [self::line('eo_check_pass')]];
@@ -208,7 +209,7 @@ final class ExecutiveOrderGuide
             return ['status' => 'read', 'lines' => [self::line('eo_pub_none')]];
         }
         if ($order->status === ExecutiveOrder::STATUS_REJECTED_PRE_ISSUANCE) {
-            return ['status' => 'read', 'lines' => [self::line('eo_pub_rejected', ['reason' => (string) $order->rejection_reason])]];
+            return ['status' => 'read', 'lines' => [self::line('eo_pub_rejected', ['reason' => FlowRefusal::forAPerson((string) $order->rejection_reason)])]];
         }
         $lines = [self::line('eo_pub_issued', ['no' => (string) $order->order_no, 'title' => (string) $order->title])];
         $record = $order->record_id !== null ? DB::table('public_records')->where('id', $order->record_id)->value('title') : null;

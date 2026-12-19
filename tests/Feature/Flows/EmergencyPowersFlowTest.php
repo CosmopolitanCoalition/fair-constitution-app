@@ -2,11 +2,16 @@
 
 namespace Tests\Feature\Flows;
 
+use App\Models\ChamberVote;
+use App\Services\ChamberVoteService;
 use App\Services\Flows\Civic\EmergencyPowersGuide;
+use App\Services\Flows\Civic\SpeakerSessionFlow;
+use App\Services\Flows\FlowHolder;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowValidator;
 use App\Services\Flows\Practice\RehearsalScan;
 use App\Services\Flows\Practice\Scenarios;
+use App\Services\SessionService;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Flows\Concerns\MoreFlowSupport;
 use Tests\TestCase;
@@ -22,7 +27,10 @@ use Tests\TestCase;
  *   - practice: a sixty-day power cannot be renewed yet, and the engine says why;
  *   - real mode: a person with no seat in the chamber is told so, and the engine refuses the
  *     declaration with the reason;
- *   - a member who holds a real seat still practises, and the practice adds nothing.
+ *   - a member who holds a real seat still practises, and the practice adds nothing;
+ *   - lane Q2: in a two-chamber legislature the guides state each chamber's own numbers, read from
+ *     the owners the real vote and the real session use (ChamberVoteService::lanesFor,
+ *     SessionService::quorumPlan), never one number for the whole legislature.
  */
 class EmergencyPowersFlowTest extends TestCase
 {
@@ -149,5 +157,37 @@ class EmergencyPowersFlowTest extends TestCase
         $this->assertSame('accepted', $walk['acts']['vote']['status'], $this->told($walk['acts']['vote']));
         $this->assertSame($before, $this->everything());
         $this->assertSame([], $this->reported);
+    }
+
+    public function test_a_two_chamber_legislature_is_told_each_chambers_own_numbers_from_the_owners_of_the_count(): void
+    {
+        $people = array_map(fn (string $n) => $this->person($n), ['Ann', 'Bo', 'Cy', 'Di', 'Ed', 'Fay', 'Gus']);
+        [$legislature] = $this->realChamber($people);
+        DB::table('legislatures')->where('id', $legislature)->update(['type_a_seats' => 5, 'type_b_seats' => 2]);
+        DB::table('legislature_members')->where('legislature_id', $legislature)->whereIn('user_id', [$people[5]->id, $people[6]->id])
+            ->update(['seat_type' => 'b']);
+        $holder = FlowHolder::person($people[0]);
+        $args = fn (array $read, string $key) => array_values(array_map(fn ($l) => (array) $l['args'],
+            array_filter($read['lines'], fn ($l) => $l['key'] === $key)));
+
+        // The declaration vote: each chamber against its own serving members (5 and 2), as the vote opens.
+        $lanes = app(ChamberVoteService::class)->lanesFor(ChamberVote::BODY_LEGISLATURE, $legislature, 'emergency_invoke');
+        $this->assertSame(['type_a', 'type_b'], array_keys($lanes));
+        $this->assertSame([4, 2], [$lanes['type_a']['required_yes'], $lanes['type_b']['required_yes']], 'two thirds of 5; both of 2');
+        $chamber = app(EmergencyPowersGuide::class)->run('em.chamber', $holder, ['legislature_id' => $legislature]);
+        $this->assertSame([['need' => 4, 'n' => 5], ['need' => 2, 'n' => 2]], $args($chamber, 'em_need'));
+        foreach (['em_lane_a', 'em_lane_b', 'em_two'] as $key) {
+            $this->assertContains($key, $this->keys($chamber));
+        }
+
+        // The quorum of a session: a majority of each chamber, as SessionService opens it.
+        $plan = SessionService::quorumPlan(\App\Models\Legislature::query()->findOrFail($legislature));
+        $this->assertSame(['type_a' => 3, 'type_b' => 2], $plan['quorum_required_by_kind']);
+        $speaker = app(SpeakerSessionFlow::class)->run('speaker.chamber', $holder, ['legislature_id' => $legislature]);
+        $this->assertSame([['q' => 3, 'n' => 5], ['q' => 2, 'n' => 2]], $args($speaker, 'sp_quorum_rule'));
+        foreach (['sp_lane_a', 'sp_lane_b', 'sp_two'] as $key) {
+            $this->assertContains($key, $this->keys($speaker));
+        }
+        $this->assertKeysHaveWords(['em_lane_a', 'em_lane_b', 'em_two', 'gv_lane_a', 'gv_lane_b', 'gv_two']);
     }
 }
