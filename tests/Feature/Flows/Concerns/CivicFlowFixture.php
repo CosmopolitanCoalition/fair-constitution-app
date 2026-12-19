@@ -113,7 +113,10 @@ trait CivicFlowFixture
             $m->shouldReceive('warm')->andReturnNull();
         });
         $this->mock(ClockService::class, fn (MockInterface $m) => $m->shouldReceive('arm')->andReturn(new ClockTimer));
-        $this->mock(AchievementService::class, fn (MockInterface $m) => $m->shouldReceive('awardSelf')->andReturn(false));
+        $this->mock(AchievementService::class, function (MockInterface $m) {
+            $m->shouldReceive('awardSelf')->andReturn(false);
+            $m->shouldReceive('awardSubject')->andReturn(false); // a petition that meets its threshold awards its creator
+        });
         $this->mock(EnactmentService::class, fn (MockInterface $m) => $m->shouldReceive('enact')
             ->andReturnUsing(fn () => (new Law)->forceFill(['id' => (string) Str::uuid()])));
         $this->mock(AssistantAccess::class, fn (MockInterface $m) => $m->shouldReceive('households')->andReturn([]));
