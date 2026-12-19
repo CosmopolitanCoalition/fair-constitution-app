@@ -72,7 +72,7 @@ class PracticeLedgerTest extends TestCase
         };
     }
 
-    private function once(RehearsalLedger $l, int $level = 0): void
+    private function walkOnce(RehearsalLedger $l, int $level = 0): void
     {
         $c = DB::connection();
         $l->opened('pgsql', $c, $level);
@@ -84,8 +84,8 @@ class PracticeLedgerTest extends TestCase
     {
         $w = $this->fakeWitness();
         $l = new RehearsalLedger($w);
-        $this->once($l);
-        $this->once($l);
+        $this->walkOnce($l);
+        $this->walkOnce($l);
         $l->statement('select * from bills where id = ?', false);
         $l->statement('insert into bills (id) values (?)', true);
         $r = $l->report();
@@ -100,17 +100,17 @@ class PracticeLedgerTest extends TestCase
         $w = $this->fakeWitness();
         $w->closingXid = '999';
         $l = new RehearsalLedger($w);
-        $this->once($l);
+        $this->walkOnce($l);
         $this->assertStringContainsString('changed before its rollback', $l->report()['faults'][0]);
 
         $w = $this->fakeWitness();
         $w->status = 'committed';
         $l = new RehearsalLedger($w);
-        $this->once($l);
+        $this->walkOnce($l);
         $this->assertStringContainsString('ended committed, not aborted', $l->report()['faults'][0]);
 
         $l = new RehearsalLedger($this->fakeWitness());
-        $this->once($l, 1);
+        $this->walkOnce($l, 1);
         $this->assertStringContainsString('did not open', $l->report()['faults'][0]);
         $this->assertSame(0, $l->report()['witnessed']);
 
@@ -133,7 +133,7 @@ class PracticeLedgerTest extends TestCase
         $w = $this->fakeWitness();
         $w->failed = true;
         $l = new RehearsalLedger($w);
-        $this->once($l);
+        $this->walkOnce($l);
         $r = $l->report();
         $this->assertSame([], $r['faults']);
         $this->assertSame([1, 1, 1], [$r['witnessed'], $r['aborted'], $r['unread']]);
