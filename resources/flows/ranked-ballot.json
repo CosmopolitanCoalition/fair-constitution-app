@@ -4,6 +4,8 @@
     "title": "rb_title",
     "catalogue": "c_flow_civic_b",
     "spoken_names": ["vote", "voting", "ballot", "cast a ballot"],
+    "keywords": ["election", "rank", "candidates", "stv"],
+    "starter": true,
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],

@@ -3,6 +3,7 @@
     "version": 1,
     "title": "bc_title",
     "spoken_names": ["board chair vote", "board vote", "chair vote", "elect a chair"],
+    "keywords": ["chair", "board", "organization", "elect"],
     "catalogue": "c_flow_civic_b",
     "screens": "flows",
     "runs": "flow_runs",

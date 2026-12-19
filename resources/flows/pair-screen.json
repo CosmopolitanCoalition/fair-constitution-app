@@ -8,6 +8,7 @@
         "add a screen",
         "pair screen"
     ],
+    "keywords": ["tv", "display", "tablet", "monitor"],
     "catalogue": "c_flow_home",
     "screens": "flows",
     "runs": "flow_runs",

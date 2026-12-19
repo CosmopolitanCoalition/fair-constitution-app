@@ -8,6 +8,7 @@
         "a verdict",
         "judge verdict"
     ],
+    "keywords": ["judgement", "ruling", "decide", "sentence"],
     "catalogue": "c_flow_court2",
     "screens": "flows",
     "runs": "flow_runs",

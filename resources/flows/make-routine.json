@@ -7,6 +7,7 @@
         "a routine",
         "routine"
     ],
+    "keywords": ["automation", "morning", "every day"],
     "catalogue": "c_flow_home",
     "screens": "flows",
     "runs": "flow_runs",

@@ -7,6 +7,7 @@
         "run a committee meeting",
         "committee"
     ],
+    "keywords": ["agenda", "minutes", "call a meeting"],
     "catalogue": "c_flow_leg",
     "screens": "flows",
     "runs": "flow_runs",

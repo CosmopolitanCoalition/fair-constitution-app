@@ -4,6 +4,7 @@
     "title": "cp_title",
     "catalogue": "c_flow_more",
     "spoken_names": ["committee preferences", "rank committees", "choose my committees"],
+    "keywords": ["committee", "rank", "preference"],
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],

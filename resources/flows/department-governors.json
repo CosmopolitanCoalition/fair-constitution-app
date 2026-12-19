@@ -4,6 +4,7 @@
     "title": "gv_title",
     "catalogue": "c_flow_more",
     "spoken_names": ["board of governors", "nominate a governor", "department governors"],
+    "keywords": ["governor", "department"],
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],

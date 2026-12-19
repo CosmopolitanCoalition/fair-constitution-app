@@ -8,6 +8,7 @@
         "juror",
         "a jury summons"
     ],
+    "keywords": ["jury", "summons", "trial"],
     "catalogue": "c_flow_court2",
     "screens": "flows",
     "runs": "flow_runs",

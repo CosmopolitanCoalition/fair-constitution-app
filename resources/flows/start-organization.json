@@ -8,6 +8,7 @@
         "start a business",
         "register an organization"
     ],
+    "keywords": ["company", "business", "nonprofit", "party", "cooperative"],
     "catalogue": "c_flow_exo",
     "screens": "flows",
     "runs": "flow_runs",

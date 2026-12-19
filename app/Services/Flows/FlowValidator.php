@@ -20,6 +20,9 @@ use App\Services\Flows\Practice\Scenarios;
  * Lane F29-W1 rules: an own step of a flow on the flow page names its spoken form (`spoken`): a
  * spoken contract (Spoken/SpokenScreen) or "screen"; a flow may list `spoken_names`.
  *
+ * Lane GF13 rules: a flow may list `keywords` (at most 8 short lower-case words the finder reads) and
+ * may be a `starter` (true on a listed flow with practice).
+ *
  * Lane GF3-B rules: an own step may read (an allow-listed read service, like an info step); an act
  * may list `sealed` payload keys its own screen sends with the act request (FlowActs::sealedValues).
  */
@@ -200,6 +203,17 @@ class FlowValidator
         // Lane F29-W1: the names a person may say for the flow ("vote"), beside its title and its id.
         if (isset($def['spoken_names']) && (! $list($def['spoken_names']) || array_filter($def['spoken_names'], fn ($n) => ! preg_match('/^[a-z0-9]+( [a-z0-9]+){0,5}$/', $n)) !== [])) {
             $fault('spoken_names is a list of short names in lower case words.');
+        }
+        // Lane GF13: the words the finder also reads for the flow (Find\FlowFind), and whether it is one
+        // of the guides most people start with (the Learn by doing page leads with them).
+        if (isset($def['keywords']) && (! $list($def['keywords']) || count($def['keywords']) > 8
+            || array_filter($def['keywords'], fn ($n) => ! preg_match('/^[a-z0-9]+( [a-z0-9]+){0,3}$/', $n)) !== [])) {
+            $fault('keywords is a list of at most 8 short words in lower case.');
+        }
+        if (isset($def['starter']) && ! is_bool($def['starter'])) {
+            $fault('starter is true or false.');
+        } elseif (($def['starter'] ?? false) === true && (($def['listed'] ?? true) === false || ! $practises)) {
+            $fault('a starter guide is listed and may be practised.');
         }
         // Lane GF8: the offer rules (Offers\OfferRules has the format). The reason is a key of the flow's catalogue.
         if (isset($def['offer'])) {
