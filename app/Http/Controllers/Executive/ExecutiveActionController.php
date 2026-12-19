@@ -137,7 +137,7 @@ class ExecutiveActionController extends Controller
 
         return back()->with(
             'status',
-            __('Order issued — scope validated pre-issuance; judicially reviewable at any time (Art. IV §5).')
+            __('Order issued: scope validated pre-issuance; judicially reviewable at any time (Art. IV §5).')
         );
     }
 
@@ -154,7 +154,7 @@ class ExecutiveActionController extends Controller
 
         return back()->with(
             'status',
-            __('Policy proposed — the board adopts, amends, or declines; proposals never bypass the board.')
+            __('Policy proposed. The board adopts, amends, or declines; proposals never bypass the board.')
         );
     }
 
@@ -172,7 +172,7 @@ class ExecutiveActionController extends Controller
 
         return back()->with(
             'status',
-            __('Investigation opened — full and equal investigative power; findings publish to the public record.')
+            __('Investigation opened: full and equal investigative power; findings publish to the public record.')
         );
     }
 
@@ -257,7 +257,7 @@ class ExecutiveActionController extends Controller
         if ($executive->delegationLaw !== null) {
             $law = $executive->delegationLaw;
             $delegationAct = [
-                'label' => __(':act — delegation', ['act' => $law->act_number]),
+                'label' => __(':act: delegation', ['act' => $law->act_number]),
                 'href' => $this->lawHref($law),
             ];
         }
@@ -321,7 +321,7 @@ class ExecutiveActionController extends Controller
             $seq = $order->record_id !== null ? ($seqs[$order->record_id] ?? null) : null;
 
             return [
-                'id_display' => $order->order_no ?? __('EO — pending'),
+                'id_display' => $order->order_no ?? __('EO: pending'),
                 'title' => $order->title,
                 'department' => $order->department !== null ? ['name' => $order->department->name] : null,
                 'issued_at_display' => $order->issued_at?->format('Y-m-d H:i')
@@ -364,8 +364,8 @@ class ExecutiveActionController extends Controller
         return [
             'type' => 'law',
             'label' => $order->enabling_type === ExecutiveOrder::ENABLING_CHARTER
-                ? __(':act — charter function', ['act' => $law->act_number])
-                : __(':act — delegation', ['act' => $law->act_number]),
+                ? __(':act: charter function', ['act' => $law->act_number])
+                : __(':act: delegation', ['act' => $law->act_number]),
             'href' => $this->lawHref($law),
         ];
     }
@@ -384,7 +384,7 @@ class ExecutiveActionController extends Controller
             $options[] = [
                 'type' => ExecutiveOrder::ENABLING_LAW,
                 'id' => (string) $executive->delegationLaw->id,
-                'label' => __(':act — delegation act', ['act' => $executive->delegationLaw->act_number]),
+                'label' => __(':act: delegation act', ['act' => $executive->delegationLaw->act_number]),
             ];
         }
 
@@ -402,7 +402,7 @@ class ExecutiveActionController extends Controller
             $options[] = [
                 'type' => ExecutiveOrder::ENABLING_CHARTER,
                 'id' => (string) $charter->id,
-                'label' => __(':act — charter', ['act' => $charter->act_number]),
+                'label' => __(':act: charter', ['act' => $charter->act_number]),
             ];
         }
 
@@ -420,7 +420,7 @@ class ExecutiveActionController extends Controller
             $options[] = [
                 'type' => ExecutiveOrder::ENABLING_EMERGENCY_POWER,
                 'id' => (string) $power->id,
-                'label' => __(':label — emergency power', ['label' => $power->label]),
+                'label' => __(':label, emergency power', ['label' => $power->label]),
             ];
         }
 
@@ -464,7 +464,7 @@ class ExecutiveActionController extends Controller
                 }
 
                 return [
-                    'title' => __('Investigation — :scope', ['scope' => \Illuminate\Support\Str::limit($investigation->scope, 60)]),
+                    'title' => __('Investigation: :scope', ['scope' => \Illuminate\Support\Str::limit($investigation->scope, 60)]),
                     'department' => $investigation->department?->name,
                     'scope' => $investigation->scope,
                     'status' => $investigation->outcome,

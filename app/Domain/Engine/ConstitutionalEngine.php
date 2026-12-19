@@ -131,7 +131,7 @@ class ConstitutionalEngine
             if (InstanceSettings::current()->isMirror()) {
                 throw new ConstitutionalViolation(
                     'This instance is a read-only mirror; it is authoritative for nothing and accepts no constitutional filings.',
-                    'A Fair Constitution — a mirror replicates public records, it does not legislate'
+                    'A Fair Constitution: a mirror replicates public records, it does not legislate'
                 );
             }
 
@@ -246,7 +246,7 @@ class ConstitutionalEngine
 
         if ($class === null) {
             throw new RuntimeException(
-                "Form [{$canonical}] has no handler yet — Phase A implements ".count(FormRegistry::HANDLERS).' forms.'
+                "Form [{$canonical}] has no handler yet: Phase A implements ".count(FormRegistry::HANDLERS).' forms.'
             );
         }
 

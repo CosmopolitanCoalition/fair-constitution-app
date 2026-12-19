@@ -122,7 +122,7 @@ class Playlists
     public function create(string $userId, string $name): array|string
     {
         if (! $this->ready()) {
-            return 'Playlists are not set up on this node yet.';
+            return 'Playlists are not set up on this box yet.';
         }
         $name = $this->name($name);
         if ($name === '') {

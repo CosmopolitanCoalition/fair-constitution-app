@@ -105,18 +105,18 @@ class JudicialRemedyService
                 ->where('version_no', $newVersionNo)
                 ->value('text_hash');
 
-            $this->challenges->cancelTimers($recommendation, 'subject resolved — judicial remedy applied (Path 3)');
+            $this->challenges->cancelTimers($recommendation, 'subject resolved: judicial remedy applied (Path 3)');
 
             $record = $this->records->publish(
                 kind: 'act',
                 title: sprintf(
-                    'Judicial remedy applied — Act %s v%d: law brought into constitutional order (Art. IV §5)',
+                    'Judicial remedy applied: Act %s v%d: law brought into constitutional order (Art. IV §5)',
                     $law->act_number,
                     $newVersionNo
                 ),
                 body: 'The legislature neither modified the offending law nor overrode the finding within the '
                     .'windows; the judiciary applied its own remedy directly (Art. IV §5.5). Version history is '
-                    .'preserved — the superseded version remains in the record.',
+                    .'preserved: the superseded version remains in the record.',
                 attrs: [
                     'jurisdiction_id' => (string) $fresh->jurisdiction_id,
                     'via_form' => 'F-JDG-006',

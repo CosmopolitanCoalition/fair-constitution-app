@@ -135,7 +135,7 @@ class BrainRoster
             $add(self::PROGRAM, $own === null ? 'the main model' : 'the program on this box', $words, true, null);
         }
         if (rescue(fn () => app(NodeModelKey::class)->model(), null, false) !== null) {
-            $add(self::NODE, 'the model this node shares', ['node model', 'shared model', 'node'], false, null);
+            $add(self::NODE, 'the model this box shares', ['box model', 'node model', 'shared model', 'node'], false, null);
         }
         $add(self::RULES, 'the built-in rules', ['rules', 'built in rules', 'builtin rules', 'no model', 'offline'], true, null);
 
@@ -332,7 +332,7 @@ class BrainRoster
     public function save(string $userId, string $brainKey, array $d): ?string
     {
         if (! $this->ready()) {
-            return 'This node needs its database update first.';
+            return 'This box needs its database update first.';
         }
         $brains = $this->keyed($userId);
         if (! isset($brains[$brainKey])) {

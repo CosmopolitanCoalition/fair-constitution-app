@@ -107,7 +107,7 @@ class EmergencyPowerController extends Controller
 
         return back()->with(
             'status',
-            __('Invocation validated and sent to a supermajority vote — the power activates only on adoption; its automatic expiry starts with it (Art. II §7).')
+            __('Invocation validated and sent to a supermajority vote. The power activates only on adoption; its automatic expiry starts with it (Art. II §7).')
         );
     }
 
@@ -126,7 +126,7 @@ class EmergencyPowerController extends Controller
 
         return back()->with(
             'status',
-            __('Renewal filed — a fresh supermajority with its own ≤ 90-day ceiling; nothing rolls over silently (Art. II §7).')
+            __('Renewal filed: a fresh supermajority with its own ≤ 90-day ceiling; nothing rolls over silently (Art. II §7).')
         );
     }
 
@@ -159,7 +159,7 @@ class EmergencyPowerController extends Controller
                     'kind'    => $proposal->proposal_kind,
                     'label'   => $invocation
                         ? (string) ($payload['label'] ?? __('Emergency declaration'))
-                        : __('Renewal — extension of :days day(s)', ['days' => (int) ($payload['extension_days'] ?? 0)]),
+                        : __('Renewal: extension of :days day(s)', ['days' => (int) ($payload['extension_days'] ?? 0)]),
                     'summary' => $invocation
                         ? __('cause: :cause · duration :days day(s) · methods stated', [
                             'cause' => (string) ($payload['cause'] ?? ''),

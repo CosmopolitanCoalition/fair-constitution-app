@@ -41,12 +41,12 @@ final class VCard
         $card = $parsed['items'][0];
         foreach ($card['items'] as $item) {
             if ($item['type'] === 'comp') {
-                return ['ok' => false, 'error' => 'The card nests parts the node does not read.'];
+                return ['ok' => false, 'error' => 'The card nests parts the box does not read.'];
             }
         }
         $version = trim((string) (DavText::first($card, 'VERSION')['value'] ?? ''));
         if (! in_array($version, ['3.0', '4.0'], true)) {
-            return ['ok' => false, 'error' => 'The node reads vCard 3.0 and 4.0 cards.'];
+            return ['ok' => false, 'error' => 'The box reads vCard 3.0 and 4.0 cards.'];
         }
         $uid = trim((string) (DavText::first($card, 'UID')['value'] ?? ''));
         if ($uid === '' || strlen($uid) > 255) {

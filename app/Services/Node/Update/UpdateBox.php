@@ -60,7 +60,7 @@ class UpdateBox
     private function call(array $body): array
     {
         if (! $this->available()) {
-            return [503, ['error' => 'This node has no box service. The update runs through the box service on the same machine.']];
+            return [503, ['error' => 'This box has no box service. The update runs through the box service on the same machine.']];
         }
         try {
             $res = Http::timeout(max(3, (int) config('node_update.box_seconds', 30)))->acceptJson()
@@ -70,7 +70,7 @@ class UpdateBox
 
             return [$res->status(), is_array($json) ? $json : []];
         } catch (\Throwable) {
-            return [502, ['error' => 'The box service of this node did not answer.']];
+            return [502, ['error' => 'The box service of this box did not answer.']];
         }
     }
 

@@ -45,7 +45,7 @@ class ImportRunner
             return ['ok' => false, 'state' => 'refused', 'message' => $checked['error']] + $empty;
         }
         if (! $this->ledger->ready()) {
-            return ['ok' => false, 'state' => 'refused', 'message' => 'This node needs a database update before it can import. Run: php artisan migrate'] + $empty;
+            return ['ok' => false, 'state' => 'refused', 'message' => 'This box needs a database update before it can import. Run: php artisan migrate'] + $empty;
         }
         $root = $checked['path'];
         $userId = (string) $user->getKey();

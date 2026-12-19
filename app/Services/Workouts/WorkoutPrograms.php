@@ -160,7 +160,7 @@ class WorkoutPrograms
     public function save(string $userId, array $data, ?string $id = null): array
     {
         if (! $this->ready()) {
-            return ['id' => null, 'error' => 'Workouts are not set up on this node yet.'];
+            return ['id' => null, 'error' => 'Workouts are not set up on this box yet.'];
         }
         if ($id !== null) {
             $row = $this->row($id);
@@ -276,7 +276,7 @@ class WorkoutPrograms
     public function import(string $userId, string $text): array
     {
         if (! $this->ready()) {
-            return ['id' => null, 'error' => 'Workouts are not set up on this node yet.'];
+            return ['id' => null, 'error' => 'Workouts are not set up on this box yet.'];
         }
         if (strlen($text) > self::MAX_IMPORT_BYTES) {
             return ['id' => null, 'error' => 'That file is too large for a program.'];
@@ -293,7 +293,7 @@ class WorkoutPrograms
             return ['id' => null, 'error' => 'That file is not a program file.'];
         }
         if (! is_int($doc['version'] ?? null) || $doc['version'] < 1 || $doc['version'] > self::VERSION) {
-            return ['id' => null, 'error' => 'That program file was made by a newer version. This node cannot read it.'];
+            return ['id' => null, 'error' => 'That program file was made by a newer version. This box cannot read it.'];
         }
         // One transaction: a file refused part way leaves no new exercise entries behind.
         try {

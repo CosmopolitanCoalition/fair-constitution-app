@@ -1147,25 +1147,25 @@ class DataReviewService
         'population_gaps' => [
             'confirmed_zero'      => 'Confirmed zero (genuinely uninhabited)',
             'will_fix_manually'   => 'Will fix manually (re-run ETL or edit)',
-            'unknown'             => 'Unknown — leave for later',
+            'unknown'             => 'Unknown: leave for later',
         ],
         'aggregation_discrepancies' => [
             'trust_national'      => 'Trust the national value (children sum is wrong)',
             'trust_children'      => 'Trust the children sum (national value is wrong)',
-            'polygon_artifact'    => 'Polygon-precision artifact — accept as-is',
+            'polygon_artifact'    => 'Polygon-precision artifact: accept as-is',
             'investigate'         => 'Investigate further (not decided yet)',
         ],
         'orphans' => [
             'true_orphan'         => 'Genuinely top-level (no parent expected)',
             'pick_parent'         => 'Pick a parent (operator chose from candidates)',
             'delete'              => 'Delete this row',
-            'unknown'             => 'Unknown — leave for later',
+            'unknown'             => 'Unknown: leave for later',
         ],
         'sovereign_territories' => [
             'will_load_raster'    => 'Will load this territory\'s WorldPop raster',
             'treat_as_zero'       => 'Treat population as zero (intentional)',
             'flag_for_phase_j'    => 'Flag for the Phase J auto-loader',
-            'unknown'             => 'Unknown — leave for later',
+            'unknown'             => 'Unknown: leave for later',
         ],
     ];
 

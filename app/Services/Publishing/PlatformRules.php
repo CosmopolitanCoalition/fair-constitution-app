@@ -97,7 +97,7 @@ class PlatformRules
     {
         $rules ??= $this->for($draft->platform);
         if ($rules === null) {
-            return ['This node has no rules for that platform, so the post cannot be checked.'];
+            return ['This box has no rules for that platform, so the post cannot be checked.'];
         }
         $name = (string) ($rules['name'] ?? $draft->platform);
         $out = [];
@@ -199,7 +199,7 @@ class PlatformRules
             return 'That platform is not known.';
         }
         if (! Schema::hasTable(self::TABLE)) {
-            return 'This node needs a database update before that can be saved.';
+            return 'This box needs a database update before that can be saved.';
         }
         $clean = [];
         foreach (self::NUMBERS as $key) {

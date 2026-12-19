@@ -64,7 +64,7 @@ class BudgetAct implements FormHandler
             'draft' => $this->draft($legislature, $payload),
             'enact' => $this->enact($legislature, $member, $payload),
             default => throw new ConstitutionalViolation(
-                __('Unknown action [:action] — draft or enact.', ['action' => $action]),
+                __('Unknown action [:action]: draft or enact.', ['action' => $action]),
                 'CGA Forms Catalog (F-LEG-039)'
             ),
         };
@@ -171,7 +171,7 @@ class BudgetAct implements FormHandler
 
         if ($currency === null) {
             throw new ConstitutionalViolation(
-                __('This world has no currency yet — the root jurisdiction defines one (Art. V §5).'),
+                __('This world has no currency yet. The root jurisdiction defines one (Art. V §5).'),
                 'Art. V §5'
             );
         }

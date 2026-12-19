@@ -65,7 +65,7 @@ class ShareTradeService
             }
             if ((string) $org->structure !== Organization::STRUCTURE_STOCK) {
                 throw new \App\Domain\Engine\ConstitutionalViolation(
-                    'Only a stock organization has shares to trade — ownership elsewhere is by membership.',
+                    'Only a stock organization has shares to trade. Ownership elsewhere is by membership.',
                     'Art. III §5'
                 );
             }
@@ -87,7 +87,7 @@ class ShareTradeService
 
             if (bccomp(bcadd($alreadyOffered, $units, 6), $held, 6) > 0) {
                 throw new \App\Domain\Engine\ConstitutionalViolation(
-                    'You cannot offer more shares than you hold — your open offers already cover them.',
+                    'You cannot offer more shares than you hold. Your open offers already cover them.',
                     'Art. III §5'
                 );
             }
@@ -174,7 +174,7 @@ class ShareTradeService
             // has shares.
             if ((string) $org->structure !== Organization::STRUCTURE_STOCK) {
                 throw new \App\Domain\Engine\ConstitutionalViolation(
-                    'Only a stock organization has shares to trade — this organization no longer does.',
+                    'Only a stock organization has shares to trade. This organization no longer does.',
                     'Art. III §5'
                 );
             }

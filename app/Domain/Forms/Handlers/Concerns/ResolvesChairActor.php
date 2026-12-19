@@ -51,7 +51,7 @@ trait ResolvesChairActor
         if ($isAlternate) {
             if (! (bool) ($payload['chair_unavailable'] ?? false)) {
                 throw new ConstitutionalViolation(
-                    __('The alternate acts only when the chair is absent — attest chair_unavailable on the filing.'),
+                    __('The alternate acts only when the chair is absent. Attest chair_unavailable on the filing.'),
                     'CGA Roles & Forms Chart (R-13) · as implemented'
                 );
             }

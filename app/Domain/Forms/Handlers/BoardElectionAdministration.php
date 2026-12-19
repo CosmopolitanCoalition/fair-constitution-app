@@ -131,7 +131,7 @@ class BoardElectionAdministration implements FormHandler
 
         if ($board === null) {
             throw new ConstitutionalViolation(
-                __('This organization has no board — provision_board first.'),
+                __('This organization has no board: provision_board first.'),
                 'CGA Forms Catalog (F-ORG-003)'
             );
         }

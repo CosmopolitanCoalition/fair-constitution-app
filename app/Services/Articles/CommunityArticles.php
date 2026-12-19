@@ -150,7 +150,7 @@ class CommunityArticles
     public function publish(User $by, object $row, ?string $communityId, bool $confirmed): object
     {
         if (! self::ready()) {
-            throw new ArticleRefused('This node is not ready for articles to a community yet.');
+            throw new ArticleRefused('This box is not ready for articles to a community yet.');
         }
         self::assertChangeable($row);
         $ref = $this->checkAudience($row, $communityId);

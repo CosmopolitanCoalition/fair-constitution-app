@@ -52,7 +52,7 @@ class TranscriptJob extends RecordingKind
             return 'That language code is not known. Use a code such as en or pt-br, or leave it empty.';
         }
         if (SpeechToText::model() === null) {
-            return 'The speech-to-text program of this node has no model file yet. The node operator adds one first.';
+            return 'The speech-to-text program of this box has no model file yet. The box operator adds one first.';
         }
 
         return ['item_id' => (string) $item->id, 'lang' => $lang, 'prepare' => ! empty($input['prepare'])];
@@ -93,7 +93,7 @@ class TranscriptJob extends RecordingKind
     {
         $model = SpeechToText::model();
         if ($model === null) {
-            throw new MediaStepFailed('The speech-to-text program of this node has no model file. The node operator adds one, then starts the job again.');
+            throw new MediaStepFailed('The speech-to-text program of this box has no model file. The box operator adds one, then starts the job again.');
         }
         $piece = (int) ($ctx->resume['piece'] ?? $ctx->segment);
         $start = ($i - 1) * $piece;
@@ -114,7 +114,7 @@ class TranscriptJob extends RecordingKind
             'The speech-to-text program could not read a part of the recording.');
         $lines = is_file($json) ? Transcript::parseProgramOutput((string) file_get_contents($json), (float) $start) : null;
         if ($lines === null) {
-            throw new MediaStepFailed('The speech-to-text program wrote no lines that this node can read.');
+            throw new MediaStepFailed('The speech-to-text program wrote no lines that this box can read.');
         }
         if (! Transcript::write($ctx->workFile($name.'.lines.json'), (string) json_encode($lines, JSON_INVALID_UTF8_SUBSTITUTE))) {
             throw new MediaStepFailed('The lines of a part of the recording could not be saved.');

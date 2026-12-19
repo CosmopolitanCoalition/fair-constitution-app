@@ -79,7 +79,7 @@ class OrganizationProfileManagement implements FormHandler
 
         if ($bucket === null) {
             if ($actor !== null && (string) $org->agent_user_id !== (string) $actor->getKey()) {
-                throw new ConstitutionalViolation(__('Only this organization\'s agent may perform this act (R-23) — it is never delegable.'),
+                throw new ConstitutionalViolation(__('Only this organization\'s agent may perform this act (R-23). It is never delegable.'),
                     'CGA Forms Catalog (R-23)'
                 );
             }
@@ -120,7 +120,7 @@ class OrganizationProfileManagement implements FormHandler
     private function updateSettings(Organization $org, array $payload, ?User $actor): array
     {
         if ($actor === null) {
-            throw new ConstitutionalViolation(__('An organization\'s settings are changed by a person — system filing is not defined.'),
+            throw new ConstitutionalViolation(__('An organization\'s settings are changed by a person. System filing is not defined.'),
                 'CGA Forms Catalog (F-ORG-001)'
             );
         }

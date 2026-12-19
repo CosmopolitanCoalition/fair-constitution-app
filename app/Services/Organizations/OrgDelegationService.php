@@ -86,7 +86,7 @@ class OrgDelegationService
     {
         if (! StaffTask::isBucket($bucket)) {
             throw new ConstitutionalViolation(
-                "Task [{$bucket}] is not delegable — a delegate never receives agency, ownership, board, conversion, dissolution or IP-dedication powers.",
+                "Task [{$bucket}] is not delegable. A delegate never receives agency, ownership, board, conversion, dissolution or IP-dedication powers.",
                 'CGA Forms Catalog (F-ORG-011)'
             );
         }

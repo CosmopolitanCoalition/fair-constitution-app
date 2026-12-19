@@ -127,7 +127,7 @@ class AddressBook
     public function claim(User $by, string $ownerType, string $ownerId, string $name, ?string $sub, string $zone): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for addresses yet.';
+            return 'This box is not ready for addresses yet.';
         }
         $name = trim($name);
         $local = AddressText::label($name);

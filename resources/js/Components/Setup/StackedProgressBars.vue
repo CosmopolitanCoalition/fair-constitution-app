@@ -1,4 +1,5 @@
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>import { noneWord } from '@/lib/emptyValue.js';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -167,7 +168,7 @@ function fmtNum(n) {
 }
 
 function fmtDuration(seconds) {
-    if (!seconds || seconds < 0 || !Number.isFinite(seconds)) return '—'
+    if (!seconds || seconds < 0 || !Number.isFinite(seconds)) return noneWord()
     const s = Math.round(seconds)
     if (s < 60) return `${s}s`
     if (s < 3600) {
@@ -467,7 +468,7 @@ const hasAny = computed(() =>
                         </span>
                         <span v-else-if="b.status === 'done'" class="text-emerald-500">{{ t('c_setup_components.stacked_progress_bars.done', 'done') }}</span>
                         <span v-else-if="b.status === 'pending'">{{ t('c_setup_components.stacked_progress_bars.waiting', 'waiting…') }}</span>
-                        <span v-else>—</span>
+                        <span v-else>{{ noneWord() }}</span>
                     </div>
                 </div>
             </div>
@@ -525,7 +526,7 @@ const hasAny = computed(() =>
                                 <span class="text-gov-fg-muted">({{ pct(b) }}%)</span>
                             </template>
                             <template v-else>
-                                <span class="text-gov-fg-muted">—</span>
+                                <span class="text-gov-fg-muted">{{ noneWord() }}</span>
                             </template>
                         </div>
                     </div>
@@ -540,7 +541,7 @@ const hasAny = computed(() =>
                             {{ t('c_setup_components.stacked_progress_bars.eta', 'eta') }} {{ fmtDuration(etaSeconds(b)) }}
                         </span>
                         <span v-else-if="b.status === 'done'" class="text-emerald-500">{{ t('c_setup_components.stacked_progress_bars.done', 'done') }}</span>
-                        <span v-else>—</span>
+                        <span v-else>{{ noneWord() }}</span>
                     </div>
                 </div>
             </div>
@@ -584,7 +585,7 @@ const hasAny = computed(() =>
                                 <!-- topological fallback's "passes" bar reads as 1 / 1 once
                                      the SQL UPDATE returns; before then we show a generic
                                      working-spinner indicator. -->
-                                <span class="text-gov-fg-muted">{{ b.status === 'running' ? t('c_setup_components.stacked_progress_bars.running', 'running…') : '—' }}</span>
+                                <span class="text-gov-fg-muted">{{ b.status === 'running' ? t('c_setup_components.stacked_progress_bars.running', 'running…') : noneWord() }}</span>
                             </template>
                         </div>
                     </div>
@@ -612,7 +613,7 @@ const hasAny = computed(() =>
                         </span>
                         <span v-else-if="b.status === 'done'" class="text-emerald-500">{{ t('c_setup_components.stacked_progress_bars.done', 'done') }}</span>
                         <span v-else-if="b.status === 'pending'">{{ t('c_setup_components.stacked_progress_bars.waiting', 'waiting…') }}</span>
-                        <span v-else>—</span>
+                        <span v-else>{{ noneWord() }}</span>
                     </div>
                 </div>
             </div>

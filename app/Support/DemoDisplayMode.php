@@ -83,7 +83,7 @@ final class DemoDisplayMode
     {
         self::flush();
         if ($on && self::standingGovernment()) {
-            return ['ok' => false, 'on' => self::on(), 'error' => __('This node has a real government. The display demo cannot be turned on.')];
+            return ['ok' => false, 'on' => self::on(), 'error' => __('This box has a real government. The display demo cannot be turned on.')];
         }
 
         try {

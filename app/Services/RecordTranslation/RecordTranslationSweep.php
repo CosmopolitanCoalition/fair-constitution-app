@@ -68,7 +68,7 @@ class RecordTranslationSweep
     public function sweep(?callable $progress = null, ?int $maxBatches = null): array
     {
         if (! $this->records->ready()) {
-            return ['filled' => 0, 'failed' => 0, 'left' => 0, 'batches' => 0, 'note' => 'This node has no translation memory yet.'];
+            return ['filled' => 0, 'failed' => 0, 'left' => 0, 'batches' => 0, 'note' => 'This box has no translation memory yet.'];
         }
         $engine = $this->records->engine();
         $left = $this->records->cappedCount(RecordTranslations::STATE_PENDING);

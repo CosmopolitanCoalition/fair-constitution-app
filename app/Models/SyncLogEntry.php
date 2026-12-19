@@ -59,7 +59,7 @@ class SyncLogEntry extends Model
 
     protected static function booted(): void
     {
-        static::updating(fn () => throw new LogicException('sync_log is append-only — entries can never be updated.'));
-        static::deleting(fn () => throw new LogicException('sync_log is append-only — entries can never be deleted.'));
+        static::updating(fn () => throw new LogicException('sync_log is append-only: entries can never be updated.'));
+        static::deleting(fn () => throw new LogicException('sync_log is append-only: entries can never be deleted.'));
     }
 }

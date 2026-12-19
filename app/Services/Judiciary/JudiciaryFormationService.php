@@ -60,7 +60,7 @@ class JudiciaryFormationService
             // Constituent path: equal number per constituent (Art. IV §2).
             if ($judgesPerConstituent !== null && $judgesPerConstituent < 1) {
                 throw new ConstitutionalViolation(
-                    'Each constituent nominates at least one judge (Art. IV §2 — an equal number by each).',
+                    'Each constituent nominates at least one judge (Art. IV §2. An equal number by each).',
                     'Art. IV §2'
                 );
             }
@@ -226,7 +226,7 @@ class JudiciaryFormationService
 
         $this->records->publish(
             kind: 'act',
-            title: 'Appointed judiciary created (creating — bench awaiting consent)',
+            title: 'Appointed judiciary created (creating: bench awaiting consent)',
             body: sprintf(
                 'Judiciary %s created by supermajority act %s (Art. IV §1). %d %s seat(s) allocated; '
                 .'mode: %s (Art. IV §2). The court is appointed once every seat is consented.',
@@ -318,7 +318,7 @@ class JudiciaryFormationService
 
             $this->records->publish(
                 kind: 'act',
-                title: 'Judiciary conversion adopted — no constituents to consent',
+                title: 'Judiciary conversion adopted: no constituents to consent',
                 body: sprintf(
                     'Act %s: no direct constituent jurisdiction holds a legislature able to vote; '
                     .'the conversion completes on the chamber supermajority alone (Art. IV §3).',
@@ -357,7 +357,7 @@ class JudiciaryFormationService
 
         $this->records->publish(
             kind: 'act',
-            title: 'Judiciary conversion adopted — constituent consent requested',
+            title: 'Judiciary conversion adopted: constituent consent requested',
             body: sprintf(
                 'Act %s: dual-supermajority process %s opened across %d constituent legislature(s); '
                 .'required: %d (Art. IV §3 · Art. VII).%s',
@@ -419,7 +419,7 @@ class JudiciaryFormationService
             kind: 'act',
             title: 'Judiciary conversion failed at constituent consent',
             body: sprintf(
-                'Process %s closed %s (%d yes / %d no of %d; required %d) — the court keeps its '
+                'Process %s closed %s (%d yes / %d no of %d; required %d). The court keeps its '
                 .'appointed footing; the seated bench is untouched (Art. IV §3 · Art. VII).',
                 (string) $process->id,
                 $process->status,

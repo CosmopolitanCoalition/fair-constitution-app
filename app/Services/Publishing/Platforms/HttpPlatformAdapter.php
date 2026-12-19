@@ -335,10 +335,10 @@ abstract class HttpPlatformAdapter extends RuleCheckedAdapter
             $status === 403 => PostResult::failed($name.' refused the post. The account may lack the permission to post, or the app may need approval from '.$name.'.'.$said, false),
             $status === 404 => PostResult::failed($name.' did not find the page, channel or account this post goes to.'.$said, false),
             $status === 413 => PostResult::failed('The file is too large for '.$name.'.', false),
-            $status === 408 || $status === 429 => PostResult::failed($name.' asked the node to wait. The node tries again later.', true),
-            $status >= 500 => PostResult::failed($name.' did not answer correctly. The node tries again later.', true),
+            $status === 408 || $status === 429 => PostResult::failed($name.' asked the box to wait. The box tries again later.', true),
+            $status >= 500 => PostResult::failed($name.' did not answer correctly. The box tries again later.', true),
             $status >= 400 => PostResult::failed($name.' refused the post.'.$said, false),
-            default => PostResult::failed($name.' gave an answer the node did not understand.', false),
+            default => PostResult::failed($name.' gave an answer the box did not understand.', false),
         };
     }
 

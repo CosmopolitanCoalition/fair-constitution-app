@@ -107,7 +107,7 @@ class JoinApproval
     public function setMode(User $by, string $kind, ?string $targetId, string $mode): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for this setting yet.';
+            return 'This box is not ready for this setting yet.';
         }
         if (! in_array($mode, self::MODES, true)) {
             return 'Choose one of the listed settings.';
@@ -322,7 +322,7 @@ class JoinApproval
         }
         $scopes = $this->links->scopesFrom(is_array($join['scopes'] ?? null) ? $join['scopes'] : []);
         $scopes = $scopes !== [] ? $scopes : self::NODE_SCOPES;
-        $name = mb_substr(trim($nodeName) !== '' ? trim($nodeName) : 'A new node', 0, 160);
+        $name = mb_substr(trim($nodeName) !== '' ? trim($nodeName) : 'A new box', 0, 160);
         $message = mb_substr(trim((string) ($join['message'] ?? '')), 0, 500);
 
         // One waiting request per node. The same key again answers with the same request.
@@ -334,7 +334,7 @@ class JoinApproval
             }
             // A different key under the same name. The old request ends, so an approval always binds the key it shows.
             DB::table('join_requests')->where('id', $open->id)->where('status', 'pending')
-                ->update(['status' => 'withdrawn', 'decided_at' => now(), 'decision_note' => 'The node showed a different key.', 'updated_at' => now()]);
+                ->update(['status' => 'withdrawn', 'decided_at' => now(), 'decision_note' => 'The box showed a different key.', 'updated_at' => now()]);
             $this->links->writeEvent((string) $open->wire_id, 'withdrawn', null, $serverId, ['reason' => 'key_changed']);
         }
 
@@ -397,7 +397,7 @@ class JoinApproval
             return null;
         }
 
-        return 'This node is already known with another key. Only the operators of this node can accept a new key for it.';
+        return 'This box is already known with another key. Only the operators of this box can accept a new key for it.';
     }
 
     /** Makes the node a known node with the key it presented. The peer row keeps what it learned. */

@@ -169,7 +169,7 @@ class DepartmentController extends Controller
 
         return back()->with(
             'status',
-            __('Governor nominated — the dossier is published and the consent vote is open in the legislature (majority of all serving).')
+            __('Governor nominated. The dossier is published and the consent vote is open in the legislature (majority of all serving).')
         );
     }
 
@@ -184,7 +184,7 @@ class DepartmentController extends Controller
 
         return back()->with(
             'status',
-            __('Removal requested — grounds published; the legislature decides by ordinary majority of all serving (hiring and firing — never the supermajority machinery).')
+            __('Removal requested: grounds published; the legislature decides by ordinary majority of all serving (hiring and firing, never the supermajority machinery).')
         );
     }
 

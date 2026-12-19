@@ -85,7 +85,7 @@ class SiteBlocks
             $kind = is_array($b) && is_string($b['kind'] ?? null) ? $b['kind'] : '';
             $block = $this->get($kind);
             if ($block === null) {
-                throw new SiteRefused('Block '.($i + 1).' is of a kind this node does not have.');
+                throw new SiteRefused('Block '.($i + 1).' is of a kind this box does not have.');
             }
             try {
                 $data = $block->clean(is_array($b['data'] ?? null) ? $b['data'] : [], $ctx);

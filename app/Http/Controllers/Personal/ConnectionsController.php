@@ -267,13 +267,13 @@ class ConnectionsController extends Controller
     private function party(array $d, string $verb): array
     {
         if (! empty($d['organization_id'])) {
-            abort_unless(DB::table('organizations')->where('id', $d['organization_id'])->whereNull('deleted_at')->exists(), 422, 'That organization is not on this node.');
+            abort_unless(DB::table('organizations')->where('id', $d['organization_id'])->whereNull('deleted_at')->exists(), 422, 'That organization is not on this box.');
 
             return ['organization', (string) $d['organization_id']];
         }
         abort_if(empty($d['email']), 422, 'Name a person or an organization to '.$verb.'.');
         $userId = DB::table('users')->where('email', mb_strtolower(trim((string) $d['email'])))->whereNull('deleted_at')->value('id');
-        abort_unless($userId, 422, 'No account on this node has that email.');
+        abort_unless($userId, 422, 'No account on this box has that email.');
 
         return ['user', (string) $userId];
     }

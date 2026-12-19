@@ -201,10 +201,10 @@ class ParityList
     public function mark(User $by, string $featureId, string $state, ?string $lookedOn, ?string $note): ?string
     {
         if (! (bool) $by->is_operator) {
-            return 'Only the operator of this node sets a mark.';
+            return 'Only the operator of this box sets a mark.';
         }
         if (! $this->ready()) {
-            return 'This node needs a database update before a mark can be saved.';
+            return 'This box needs a database update before a mark can be saved.';
         }
         if ($this->feature($featureId) === null) {
             return 'That feature is not on the list.';

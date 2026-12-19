@@ -79,7 +79,7 @@ class SettingAmendmentDoorService
                 title: sprintf('Dual-door setting amended — %s (no constituents to consent)', $key),
                 body: sprintf(
                     'Act %s amended [%s]: no direct constituent jurisdiction holds a legislature able to vote; '
-                    .'the chamber supermajority alone suffices (Art. IV §3 — where constituents exist).',
+                    .'the chamber supermajority alone suffices (Art. IV §3: where constituents exist).',
                     $law->act_number,
                     $key
                 ),
@@ -214,7 +214,7 @@ class SettingAmendmentDoorService
             title: sprintf('Dual-door setting amendment failed — %s (constituent consent not reached)', $key),
             body: sprintf(
                 'Process %s closed %s; the constituent supermajority was not reached, so [%s] is unchanged '
-                .'(Art. IV §3 — the chamber supermajority alone is insufficient).',
+                .'(Art. IV §3: the chamber supermajority alone is insufficient).',
                 (string) $process->id,
                 $process->status,
                 $key

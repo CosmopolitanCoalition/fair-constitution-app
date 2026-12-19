@@ -67,7 +67,7 @@ class MarketplaceListingOrder implements FormHandler
     public function handle(?User $actor, array $payload): array
     {
         if ($actor === null) {
-            throw new ConstitutionalViolation(__('Buying and selling is done by a person — system filing is not defined.'),
+            throw new ConstitutionalViolation(__('Buying and selling is done by a person. System filing is not defined.'),
                 'CGA Forms Catalog (F-IND-022)'
             );
         }
@@ -77,7 +77,7 @@ class MarketplaceListingOrder implements FormHandler
         $accountId = $this->accounts->accountIdFor('users', (string) $actor->id, $currency->id);
 
         if ($accountId === null) {
-            throw new ConstitutionalViolation(__('You have no wallet in this currency yet — one opens with confirmed residency.'),
+            throw new ConstitutionalViolation(__('You have no wallet in this currency yet. One opens with confirmed residency.'),
                 'Art. I · as implemented'
             );
         }
@@ -87,7 +87,7 @@ class MarketplaceListingOrder implements FormHandler
                 'list'   => $this->list($accountId, $currency, $payload),
                 'order'  => $this->order($accountId, $payload),
                 'settle' => $this->settle($accountId, $payload),
-                default  => throw new ConstitutionalViolation(__('Unknown market action [:action] — list, order or settle.', ['action' => $action]),
+                default  => throw new ConstitutionalViolation(__('Unknown market action [:action]: list, order or settle.', ['action' => $action]),
                     'CGA Forms Catalog (F-IND-022)'
                 ),
             };
@@ -158,7 +158,7 @@ class MarketplaceListingOrder implements FormHandler
             ->where('id', $order->listing_id)->value('seller_account_id');
 
         if ((string) $sellerAccountId !== $accountId) {
-            throw new ConstitutionalViolation(__('Only the seller accepts an order — a buyer cannot settle their own purchase.'),
+            throw new ConstitutionalViolation(__('Only the seller accepts an order. A buyer cannot settle their own purchase.'),
                 'Art. I · as implemented'
             );
         }
@@ -188,7 +188,7 @@ class MarketplaceListingOrder implements FormHandler
         }
 
         if ($currency === null) {
-            throw new ConstitutionalViolation(__('This world has no currency yet — the root jurisdiction defines one (Art. V §5).'),
+            throw new ConstitutionalViolation(__('This world has no currency yet. The root jurisdiction defines one (Art. V §5).'),
                 'Art. V §5'
             );
         }

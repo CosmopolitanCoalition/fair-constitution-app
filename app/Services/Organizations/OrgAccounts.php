@@ -448,7 +448,7 @@ class OrgAccounts
         return [
             'account' => ['id' => (string) $row->id, 'name' => (string) $row->name, 'removed' => $row->removed_at !== null],
             'entries' => $lines->map(fn ($u) => [
-                'at' => $u->created_at, 'who' => $u->actor_id ? ($names[(string) $u->actor_id] ?? 'Person') : 'This node',
+                'at' => $u->created_at, 'who' => $u->actor_id ? ($names[(string) $u->actor_id] ?? 'Person') : 'This box',
                 'use' => (string) $u->use, 'use_label' => in_array($u->use, self::USES, true) ? self::useLabel((string) $u->use) : (string) $u->use,
                 'outcome' => (string) $u->outcome, 'detail' => $u->detail,
             ])->values()->all(),

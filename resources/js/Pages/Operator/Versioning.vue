@@ -16,6 +16,7 @@ const localeFmt = useLocaleFormat();
  * ladder is not presented here (design flag 1; the legacy page keeps it).
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -111,8 +112,8 @@ const legLabel = (leg) =>
     leg === 'seated' ? t('c_operator_pages.versioning.leg_seated', 'the seated government') : t('c_operator_pages.versioning.leg_board', 'the operator board (no government seated yet)');
 
 /* ------------------------------------------------------------ helpers */
-const shortId = (id) => (id ? String(id).slice(0, 8) : '—');
-const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
+const shortId = (id) => (id ? String(id).slice(0, 8) : noneWord());
+const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : noneWord());
 </script>
 
 <template>
@@ -148,9 +149,9 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
             <!-- Our three versions -->
             <Card as="section" :title="t('c_operator_pages.versioning.node_runs_title', 'This node runs')">
                 <div class="cluster" style="gap: var(--space-6)">
-                    <Stat :value="ours?.constitutional_version ?? '—'" :label="t('c_operator_pages.versioning.stat_const_version', 'constitutional version')" accent />
-                    <Stat :value="ours?.app_release ?? '—'" :label="t('c_operator_pages.versioning.stat_app_release', 'app release')" />
-                    <Stat :value="ours?.schema_version ?? '—'" :label="t('c_operator_pages.versioning.stat_schema_version', 'schema version')" />
+                    <Stat :value="ours?.constitutional_version ?? noneWord()" :label="t('c_operator_pages.versioning.stat_const_version', 'constitutional version')" accent />
+                    <Stat :value="ours?.app_release ?? noneWord()" :label="t('c_operator_pages.versioning.stat_app_release', 'app release')" />
+                    <Stat :value="ours?.schema_version ?? noneWord()" :label="t('c_operator_pages.versioning.stat_schema_version', 'schema version')" />
                 </div>
                 <div class="cluster" style="gap: var(--space-2); margin-block-start: var(--space-3)">
                     <StatusBadge v-if="ours?.pinned" tone="warning" icon="lock">
@@ -204,7 +205,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                         <span v-if="value">{{ value }}</span>
                         <span v-else class="gloss">{{ t('c_operator_pages.versioning.not_advertised', 'not yet advertised') }}</span>
                     </template>
-                    <template #cell-app_release="{ value }">{{ value ?? '—' }}</template>
+                    <template #cell-app_release="{ value }">{{ value ?? noneWord() }}</template>
                     <template #cell-version_match="{ row }">
                         <StatusBadge v-if="row.version_match === true" tone="success" icon="check">
                             {{ t('c_operator_pages.versioning.match', 'match') }}
@@ -248,9 +249,9 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                         </div>
 
                         <p v-if="fromTo(p)" class="cluster" style="gap: var(--space-2); margin-block-start: var(--space-2)">
-                            <code class="form-id">{{ fromTo(p).from ?? '—' }}</code>
+                            <code class="form-id">{{ fromTo(p).from ?? noneWord() }}</code>
                             <Icon name="arrow-right" size="sm" />
-                            <code class="form-id">{{ fromTo(p).to ?? '—' }}</code>
+                            <code class="form-id">{{ fromTo(p).to ?? noneWord() }}</code>
                         </p>
 
                         <p class="cc-small gloss" style="margin-block-start: var(--space-2)">

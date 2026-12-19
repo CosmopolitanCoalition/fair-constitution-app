@@ -89,7 +89,7 @@ class CatchUp
             $state = DB::table('own_sync_peers')->where('link_id', $link->id)->first();
             $user = User::query()->find($link->requester_user_id);
             // A link whose person is gone counts as a failed try, so it waits its turn and never fills the tick.
-            $result = $user === null ? 'The person of this link is not on this node.' : $this->sync->run($user, (string) $link->id);
+            $result = $user === null ? 'The person of this link is not on this box.' : $this->sync->run($user, (string) $link->id);
             $fails = is_array($result) ? 0 : (int) ($state->fail_count ?? 0) + 1;
             // The sync wrote its state row. The next try and the count of failures are kept beside it.
             $values = ['fail_count' => $fails, 'next_try_at' => $now->copy()->addSeconds(self::delayAfter($fails)), 'updated_at' => now()];

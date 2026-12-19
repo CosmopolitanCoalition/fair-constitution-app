@@ -79,7 +79,7 @@
                         </form>
                         <p class="lpo-byline">A mail asks you to confirm the address first. Every mail has a link that stops the mail. The writer never sees your address.</p>
                     @else
-                        <p>Mail is not available on this node.</p>
+                        <p>Mail is not available on this box.</p>
                     @endif
                 </section>
             @endif

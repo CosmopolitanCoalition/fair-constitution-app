@@ -95,7 +95,7 @@ class NodeMailKeys
     {
         $domain = strtolower(trim($domain));
         if (! $this->ready() || ! function_exists('openssl_pkey_new')) {
-            return 'This node cannot make a signing key.';
+            return 'This box cannot make a signing key.';
         }
         $holder = $this->holder($domain);
         if ($holder === null || ! $this->owners->manages($by, $holder['type'], $holder['id'])) {

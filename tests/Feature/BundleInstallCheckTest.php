@@ -239,9 +239,9 @@ class BundleInstallCheckTest extends TestCase
         $this->assertTrue(collect($program->json('check.lines'))->contains(fn ($l) => str_contains($l, 'routine of other people')));
 
         // Removing the data is a separate, named, confirmed act of the operator.
-        $this->actingAs($dana)->postJson("/node/bundles/checks/$id/remove-data", ['name' => 'Node care'])->assertForbidden();
+        $this->actingAs($dana)->postJson("/node/bundles/checks/$id/remove-data", ['name' => 'Box care'])->assertForbidden();
         $this->actingAs($operator)->postJson("/node/bundles/checks/$id/remove-data", ['name' => 'Something else'])->assertStatus(422);
-        $removed = $this->actingAs($operator)->postJson("/node/bundles/checks/$id/remove-data", ['name' => 'Node care'])->assertOk();
+        $removed = $this->actingAs($operator)->postJson("/node/bundles/checks/$id/remove-data", ['name' => 'Box care'])->assertOk();
         $this->assertSame(['storage/app/tunnel'], $removed->json('removed.places'));
         $this->assertSame('confirmed', DB::table('bundle_checks')->where('kind', 'remove_data')->value('decision'));
         // The removal itself changed nothing. The routine and the bundle choices stay.

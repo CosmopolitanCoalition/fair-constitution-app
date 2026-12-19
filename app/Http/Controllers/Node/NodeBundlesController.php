@@ -36,7 +36,7 @@ class NodeBundlesController extends Controller
         if ($data['scope'] === 'node') {
             // Only an operator who signed in fully chooses for the whole node.
             abort_unless(DisplaySession::operator($request), 403);
-            abort_if($data['action'] === 'remove', 422, 'For the whole node, choose to block the bundle or to leave it to each person.');
+            abort_if($data['action'] === 'remove', 422, 'For the whole box, choose to block the bundle or to leave it to each person.');
             $state = ['install' => 'installed', 'block' => 'blocked', 'open' => 'open'][$data['action']];
             $problem = $this->bundles->setNode($data['bundle'], $state, $userId);
             // Lane bundles (W-0526): adding a bundle for everyone asks the host to start its programs.

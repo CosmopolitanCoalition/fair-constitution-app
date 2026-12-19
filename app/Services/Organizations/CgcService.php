@@ -116,7 +116,7 @@ class CgcService
         $law = $this->enactments->enactDirect(
             $legislature,
             \App\Models\Law::KIND_CREATION_ACT,
-            'CGC Creation Act — ' . (string) $payload['name'],
+            'CGC Creation Act: ' . (string) $payload['name'],
             (string) $payload['charter'],
             $vote,
         );
@@ -192,7 +192,7 @@ class CgcService
 
         $record = $this->records->publish(
             kind: 'act',
-            title: "Common Good Corporation chartered — {$org->name}",
+            title: "Common Good Corporation chartered: {$org->name}",
             body: sprintf(
                 '%s chartered by act of legislature %s (law %s). Public ownership (jurisdiction stake 100%%), '
                 . '%d governor seat(s) awaiting nomination and consent, IP permanently public domain (Art. III §5).',

@@ -63,7 +63,7 @@ class LockedAreaController extends Controller
     public function setPin(Request $r)
     {
         $this->ownScreen($r);
-        abort_unless(LockedArea::ready(), 503, 'The locked area is not ready on this node.');
+        abort_unless(LockedArea::ready(), 503, 'The locked area is not ready on this box.');
         $d = $r->validate(['pin' => 'required|string|max:12', 'password' => 'required|string|max:200']);
         abort_unless(Hash::check($d['password'], (string) $r->user()->password), 422, 'Password is not correct.');
         $problem = LockedArea::pinProblem($d['pin']);

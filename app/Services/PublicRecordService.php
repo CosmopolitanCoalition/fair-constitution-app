@@ -76,7 +76,7 @@ class PublicRecordService
         if ($subjectType !== null
             && in_array(strtolower((string) $subjectType), self::FORBIDDEN_SUBJECT_TYPES, true)) {
             throw new InvalidArgumentException(
-                "public_records may never carry [{$subjectType}] content — ballot secrecy / location privacy (WF-SYS-03)."
+                "public_records may never carry [{$subjectType}] content. Ballot secrecy / location privacy (WF-SYS-03)."
             );
         }
 
@@ -174,7 +174,7 @@ class PublicRecordService
             $st = $r['attrs']['subject_type'] ?? null;
             if ($st !== null && in_array(strtolower((string) $st), self::FORBIDDEN_SUBJECT_TYPES, true)) {
                 throw new InvalidArgumentException(
-                    "public_records may never carry [{$st}] content — ballot secrecy / location privacy (WF-SYS-03)."
+                    "public_records may never carry [{$st}] content. Ballot secrecy / location privacy (WF-SYS-03)."
                 );
             }
         }

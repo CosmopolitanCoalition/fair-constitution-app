@@ -517,7 +517,7 @@ class PlatformPostsTest extends TestCase
         $again = $this->sender('reddit')->send($this->postDraft('reddit', 'Seeds again', [], ['subreddit' => 'gardening', 'title' => 'More seeds']), $c);
         $this->assertFalse($again->sent);
         $this->assertTrue($again->retry);
-        $this->assertSame('Reddit asks this account to wait before it posts again. The node tries again later.', $again->failure);
+        $this->assertSame('Reddit asks this account to wait before it posts again. The box tries again later.', $again->failure);
     }
 
     public function test_discord_posts_through_a_webhook_and_through_a_bot_without_showing_either_secret(): void
@@ -609,11 +609,11 @@ class PlatformPostsTest extends TestCase
         $this->assertNoSecret($bad, 'tok-old');
 
         $quota = $this->sender('youtube')->send($draft, $c);
-        $this->assertSame('YouTube says the daily limit of the app is used up. The node tries again later.', $quota->failure);
+        $this->assertSame('YouTube says the daily limit of the app is used up. The box tries again later.', $quota->failure);
         $this->assertTrue($quota->retry);
 
         $down = $this->sender('youtube')->send($draft, $c);
-        $this->assertSame('YouTube did not answer correctly. The node tries again later.', $down->failure);
+        $this->assertSame('YouTube did not answer correctly. The box tries again later.', $down->failure);
         $this->assertTrue($down->retry);
     }
 }

@@ -31,7 +31,7 @@ class OrgTransferService
     {
         if ($org->is_cgc) {
             throw new ConstitutionalViolation(
-                __('CGC ownership never transfers privately — reorganization/sale is a legislative act.'),
+                __('CGC ownership never transfers privately. Reorganization/sale is a legislative act.'),
                 'Art. III §5'
             );
         }
@@ -145,7 +145,7 @@ class OrgTransferService
 
         $this->records->publish(
             kind: 'act',
-            title: "Ownership transferred — {$org->name}",
+            title: "Ownership transferred: {$org->name}",
             body: sprintf(
                 'Ownership of %s transferred to %s %s by mutual consent (WF-ORG-06).',
                 $org->name,

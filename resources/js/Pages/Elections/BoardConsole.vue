@@ -18,6 +18,7 @@ const localeFmt = useLocaleFormat();
  * disabled unless can_act.
  */
 import { computed, reactive, ref, watch } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { useI18n } from 'vue-i18n';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -60,7 +61,7 @@ const constitutionError = computed(() => page.props.errors?.constitution ?? null
 const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
 
 function fmt(iso) {
-    return iso ? localeFmt.dateTime(new Date(iso)) : '—';
+    return iso ? localeFmt.dateTime(new Date(iso)) : noneWord();
 }
 
 function switchBoard(event) {

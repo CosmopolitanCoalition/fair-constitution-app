@@ -41,7 +41,7 @@ class ReachController extends Controller
             ->header('Cache-Control', 'public, max-age=300');
     }
 
-    /** The "My boxes" page. */
+    /** The "This boxes" page. */
     public function page(Request $request, ReachDocument $reach): Response
     {
         return Inertia::render('Personal/Boxes', [

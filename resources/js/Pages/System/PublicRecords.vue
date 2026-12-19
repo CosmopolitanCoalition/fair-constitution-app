@@ -12,6 +12,7 @@ const localeFmt = useLocaleFormat();
  * ("corrections append, never edit").
  */
 import { computed, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -180,7 +181,7 @@ function translationChip(tr) {
 }
 
 function dateOf(iso) {
-    return iso ? localeFmt.date(new Date(iso)) : '—';
+    return iso ? localeFmt.date(new Date(iso)) : noneWord();
 }
 </script>
 

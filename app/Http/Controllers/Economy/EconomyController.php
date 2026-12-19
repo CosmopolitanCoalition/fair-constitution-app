@@ -620,7 +620,7 @@ class EconomyController extends Controller
         $examples = [];
         foreach ([
             ['label' => __('A resident with no serving roles'), 'roles' => []],
-            ['label' => __('A node operator'),                  'roles' => ['node_operator']],
+            ['label' => __('A box operator'),                  'roles' => ['node_operator']],
             ['label' => __('A moderator who also holds office'), 'roles' => ['social_moderator', 'office_holder']],
             ['label' => __('All three duties at once'),          'roles' => ['node_operator', 'social_moderator', 'office_holder']],
         ] as $case) {

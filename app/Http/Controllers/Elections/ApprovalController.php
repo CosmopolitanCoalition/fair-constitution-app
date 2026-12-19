@@ -125,7 +125,7 @@ class ApprovalController extends Controller
 
         $this->approvals->cast($request->user(), $candidacy);
 
-        return back()->with('status', __('Approved — revocable until the finalist cutoff.'));
+        return back()->with('status', __('Approved, revocable until the finalist cutoff.'));
     }
 
     // =========================================================================
@@ -165,7 +165,7 @@ class ApprovalController extends Controller
     {
         if ($candidacy->race_id === null) {
             throw new ConstitutionalViolation(
-                'This candidacy is not yet bound to a race (awaiting board validation) — approvals open once it is in the pool.',
+                'This candidacy is not yet bound to a race (awaiting board validation). Approvals open once it is in the pool.',
                 'Art. II §2 · CGA open-ballot spec'
             );
         }
@@ -178,7 +178,7 @@ class ApprovalController extends Controller
 
         if (! $inFootprint) {
             throw new ConstitutionalViolation(
-                'Approving requires jurisdictional association in this race — you can browse, not approve, here.',
+                'Approving requires jurisdictional association in this race. You can browse, not approve, here.',
                 'Art. I'
             );
         }

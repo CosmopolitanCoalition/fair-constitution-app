@@ -426,7 +426,7 @@ class AssistantPermissionsTest extends TestCase
 
         $r = $this->ask($head->id, 'my_organizations');
         $this->assertSame('kit-off', $r['denied']);
-        $this->assertSame('That is switched off on this node.', $r['text']);
+        $this->assertSame('That is switched off on this box.', $r['text']);
         $this->assertNotContains('organization', app(AssistantAccess::class)->toolkits($head->id));
         // The person's own calendar still answers. The shared calendar of the household kit is left out.
         $own = $this->ask($b->id, 'agenda', ['days' => 7]);

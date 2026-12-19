@@ -152,19 +152,19 @@ class BundleChecks
 
         if ($action === 'confirm') {
             if (! $operator) {
-                return [403, 'Only the node operator confirms a held install.'];
+                return [403, 'Only the box operator confirms a held install.'];
             }
             if ($check->kind !== 'install' || ! $held) {
                 return [422, 'Only a held install needs a confirmation. Choose to go on instead.'];
             }
         } elseif (! $own && ! $operator) {
-            return [403, 'Only the person who ran the check, or the node operator, decides on it.'];
+            return [403, 'Only the person who ran the check, or the box operator, decides on it.'];
         } elseif ($action === 'proceed') {
             if ($held && $check->kind === 'install') {
-                return [422, 'This install is held by its check. The node operator confirms it on the card.'];
+                return [422, 'This install is held by its check. The box operator confirms it on the card.'];
             }
             if ($onBox && ! $operator) {
-                return [403, 'Only the node operator adds or removes a program on the box.'];
+                return [403, 'Only the box operator adds or removes a program on the box.'];
             }
         }
 
@@ -228,7 +228,7 @@ class BundleChecks
     public function removeData(object $removalCheck, string $typedName, string $userId, bool $operator): array
     {
         if (! $operator) {
-            return [403, 'Only the node operator removes data from the box.'];
+            return [403, 'Only the box operator removes data from the box.'];
         }
         if ($removalCheck->kind !== 'remove') {
             return [422, 'Run the removal check first.'];

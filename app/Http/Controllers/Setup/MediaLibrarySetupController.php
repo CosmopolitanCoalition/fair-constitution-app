@@ -269,7 +269,7 @@ class MediaLibrarySetupController extends Controller
             'saved'            => $kv,
             'restart_required' => true,
             'command'          => 'docker compose up -d',
-            'message'          => __('Saved. To apply it, re-run the start script from the app folder ("./get-started.sh --reconfigure" or ".\\get-started.ps1 -Reconfigure"), or run "docker compose up -d" directly — both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click "Re-check".'),
+            'message'          => __('Saved. To apply it, re-run the start script from the app folder ("./get-started.sh --reconfigure" or ".\\get-started.ps1 -Reconfigure"), or run "docker compose up -d" directly. Both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click "Re-check".'),
         ]);
     }
 

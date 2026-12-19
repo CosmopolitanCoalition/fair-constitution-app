@@ -239,7 +239,7 @@ class BoardGovernorService
             title: sprintf('Governor seated — %s, seat %d', $department->name, (int) $seat->seat_no),
             body: sprintf(
                 'Appointee %s consented by majority of all serving (F-LEG-020) and seated '
-                .'(civil appointment, %d years — Art. III §4 · Art. II §9; CLK-09 armed at %s).',
+                .'(civil appointment, %d years: Art. III §4 · Art. II §9; CLK-09 armed at %s).',
                 (string) $appointment->nominee_user_id,
                 $years,
                 $ends->toDateString()
@@ -321,7 +321,7 @@ class BoardGovernorService
             kind: 'certification',
             title: sprintf('Department civil officer seated — %s', $department->name),
             body: sprintf(
-                'Appointee %s seated (civil appointment, %d years — Art. II §9).',
+                'Appointee %s seated (civil appointment, %d years: Art. II §9).',
                 (string) $appointment->nominee_user_id,
                 $years
             ),
@@ -385,7 +385,7 @@ class BoardGovernorService
 
         if (trim($grounds) === '') {
             throw new ConstitutionalViolation(
-                __('A removal request states good-faith competence/ethics grounds — published at filing.'),
+                __('A removal request states good-faith competence/ethics grounds, published at filing.'),
                 'Art. III §4'
             );
         }
@@ -506,7 +506,7 @@ class BoardGovernorService
             kind: 'act',
             title: sprintf('Governor removed — %s, seat %d', $owner->name, (int) $seat->seat_no),
             body: sprintf(
-                'Removal carried by ordinary majority of all serving (hiring-and-firing — never the '
+                'Removal carried by ordinary majority of all serving (hiring-and-firing: never the '
                 .'impeachment machinery). Grounds on record %s. Renomination open.',
                 (string) $request->record_id
             ),
@@ -606,7 +606,7 @@ class BoardGovernorService
 
         if ($legislature === null) {
             throw new ConstitutionalViolation(
-                __('No legislature exists to consent — the BoG pipeline requires the chartering chamber.'),
+                __('No legislature exists to consent. The BoG pipeline requires the chartering chamber.'),
                 'Art. III §4'
             );
         }

@@ -121,7 +121,7 @@ class StipendService
         }
 
         if ($lines === []) {
-            throw new RuntimeException('No eligible recipients — a stipend run with nobody to pay is not a run.');
+            throw new RuntimeException('No eligible recipients: a stipend run with nobody to pay is not a run.');
         }
 
         // 2. Funding, and the short-pay ratio if the treasury cannot cover it.

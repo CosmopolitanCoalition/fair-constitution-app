@@ -524,7 +524,7 @@ class SatelliteNodeTest extends TestCase
             'kind' => 'person', 'target_id' => null, 'target_label' => self::EMAIL, 'requester_user_id' => $this->annB, 'requester_name' => 'Bo',
             'peer_server_id' => $this->aServer, 'peer_name' => 'Home box', 'scopes' => $scopes, 'status' => 'active', 'own_box' => true, 'created_at' => now(), 'updated_at' => now()]));
         $event = $this->onB(fn () => $this->addEvent($this->annB, 'Private'));
-        $this->assertSame('Your other node refused the sync. Check the link on both nodes.', $this->onB(fn () => $this->bSync->run(User::query()->findOrFail($this->annB), $linkB)));
+        $this->assertSame('Your other box refused the sync. Check the link on both boxes.', $this->onB(fn () => $this->bSync->run(User::query()->findOrFail($this->annB), $linkB)));
         $this->assertNull(DB::table('personal_events')->where('id', $event)->value('title'));
     }
 

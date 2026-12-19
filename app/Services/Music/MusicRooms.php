@@ -97,7 +97,7 @@ class MusicRooms
     public function save(string $userId, ?string $id, string $name, ?string $speakerId, ?string $householdId): array|string
     {
         if (! $this->ready()) {
-            return 'Rooms are not set up on this node yet.';
+            return 'Rooms are not set up on this box yet.';
         }
         $name = mb_substr(trim((string) preg_replace('/\s+/u', ' ', strip_tags($name))), 0, 60);
         if ($name === '') {
@@ -206,7 +206,7 @@ class MusicRooms
     public function play(string $viewerId, array $trackIds, string $where): array
     {
         if (! $this->ready() || ! $this->library->ready()) {
-            return $this->say('The music library is not set up on this node yet.');
+            return $this->say('The music library is not set up on this box yet.');
         }
         $place = $this->place($viewerId, $where);
         if ($place === null) {
@@ -265,7 +265,7 @@ class MusicRooms
     public function control(string $viewerId, string $where, string $action, ?int $level = null): array
     {
         if (! $this->ready()) {
-            return $this->say('The music library is not set up on this node yet.');
+            return $this->say('The music library is not set up on this box yet.');
         }
         if (! in_array($action, self::ACTIONS, true)) {
             return $this->say('That is not something the player does.');

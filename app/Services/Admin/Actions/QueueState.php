@@ -50,6 +50,6 @@ class QueueState extends AdminAction
         $failed = FailedJobs::table();
 
         return 'Queue connection: '.$connection.".\n".$waiting."\n"
-            .($failed === null ? 'The failed jobs list cannot be read on this node.' : 'Failed jobs: '.$failed->count().'.');
+            .($failed === null ? 'The failed jobs list cannot be read on this box.' : 'Failed jobs: '.$failed->count().'.');
     }
 }

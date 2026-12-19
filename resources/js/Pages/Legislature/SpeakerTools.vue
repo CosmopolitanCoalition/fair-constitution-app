@@ -9,6 +9,7 @@ const localeFmt = useLocaleFormat();
  * · the member priorities queue. Everyone reads this page; the Speaker alone acts.
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import LegislatureWorkspaceNav from '@/Components/Legislature/LegislatureWorkspaceNav.vue';
@@ -52,7 +53,7 @@ const constitutionError = computed(() => page.props.errors?.constitution ?? null
 const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
 
 function fmt(iso) {
-    return iso ? localeFmt.dateTime(new Date(iso)) : '—';
+    return iso ? localeFmt.dateTime(new Date(iso)) : noneWord();
 }
 
 /* The vote a tie was on, in words: "<kind> · <stage>" from the server. */

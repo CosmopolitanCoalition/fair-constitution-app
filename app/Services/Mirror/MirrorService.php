@@ -469,7 +469,7 @@ class MirrorService
         // btree on authoritative_server_id indexes NULLs), not a whole-table COUNT.
         $blocker = $this->unownedJurisdictionReason();
         if ($blocker !== null) {
-            throw new RuntimeException($blocker.' — refusing to finish seeding.');
+            throw new RuntimeException($blocker.': refusing to finish seeding.');
         }
 
         $membership->forceFill(['seeded_at' => now()])->save();
@@ -513,7 +513,7 @@ class MirrorService
         $blocker = $this->seedFinalizationBlocker($summary);
         if ($blocker !== null) {
             $this->progress->fail($membership, $blocker);
-            throw new RuntimeException($blocker.' — re-run the join to resume.');
+            throw new RuntimeException($blocker.': re-run the join to resume.');
         }
 
         DB::table('instance_settings')->update(['map_accepted_at' => now()]);
@@ -652,7 +652,7 @@ class MirrorService
         $membership = $this->activeMirrorMembership();
 
         if ($membership === null || $membership->peer === null) {
-            throw new RuntimeException('No active mirror membership to resume — re-join from the host.');
+            throw new RuntimeException('No active mirror membership to resume. Re-join from the host.');
         }
 
         return $this->syncMembership($membership);
@@ -686,7 +686,7 @@ class MirrorService
             throw new RuntimeException('A jurisdiction is required for a read-write petition.');
         }
         if (! $this->isMirror()) {
-            throw new RuntimeException('This instance is not a mirror — join a cluster before requesting read-write authority.');
+            throw new RuntimeException('This instance is not a mirror. Join a cluster before requesting read-write authority.');
         }
 
         $membership = ClusterMembership::query()
@@ -698,7 +698,7 @@ class MirrorService
         $hostUrl = $membership?->peer?->url;
 
         if ($hostUrl === null || $hostUrl === '') {
-            throw new RuntimeException('The cluster host URL is unknown — cannot reach the host.');
+            throw new RuntimeException('The cluster host URL is unknown. Cannot reach the host.');
         }
 
         $this->identity->ensureIdentity();

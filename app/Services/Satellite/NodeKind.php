@@ -105,7 +105,7 @@ class NodeKind
             throw new InvalidArgumentException('Choose full or satellite.');
         }
         if (! self::available()) {
-            throw new InvalidArgumentException('This node needs a database update first.');
+            throw new InvalidArgumentException('This box needs a database update first.');
         }
         $before = self::current();
         $row = DB::table('instance_settings')->whereNull('deleted_at')->first();

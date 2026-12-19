@@ -18,7 +18,7 @@ class NetworkCheckController extends Controller
     public function start(Request $r): JsonResponse
     {
         abort_unless((bool) $r->user()->is_operator, 403);
-        abort_unless($this->check->ready(), 422, 'This node cannot run the check yet. Run the database update first.');
+        abort_unless($this->check->ready(), 422, 'This box cannot run the check yet. Run the database update first.');
         $id = $this->check->start((string) $r->user()->id);
 
         return response()->json($this->check->find($id), 202);

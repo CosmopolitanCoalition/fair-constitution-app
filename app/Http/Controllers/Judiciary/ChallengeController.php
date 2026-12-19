@@ -117,7 +117,7 @@ class ChallengeController extends Controller
 
         return back()->with(
             'status',
-            'Constitutional challenge filed — any inhabitant may file; no standing gatekeeper beyond '
+            'Constitutional challenge filed: any inhabitant may file; no standing gatekeeper beyond '
             .'jurisdictional association. The court hears it and, on a finding, the Art. IV §5 windows open '
             .'(F-IND-016 · Art. IV §5).'
         );
@@ -157,7 +157,7 @@ class ChallengeController extends Controller
 
         return back()->with(
             'status',
-            __('Constitutional finding recorded — a contradiction opens the remedy step; no contradiction dismisses the challenge (Art. IV §5).')
+            __('Constitutional finding recorded. A contradiction opens the remedy step; no contradiction dismisses the challenge (Art. IV §5).')
         );
     }
 
@@ -183,7 +183,7 @@ class ChallengeController extends Controller
 
         return back()->with(
             'status',
-            __('Remedy recommended — the legislative window is open; the remedy timeframe and the override window run from now (Art. IV §5).')
+            __('Remedy recommended. The legislative window is open; the remedy timeframe and the override window run from now (Art. IV §5).')
         );
     }
 
@@ -205,7 +205,7 @@ class ChallengeController extends Controller
 
         return back()->with(
             'status',
-            __('Override vote opened — a supermajority of all serving members, recorded within the veto window, overrules the finding; the law then stands unchanged (Art. IV §5.4).')
+            __('Override vote opened: a supermajority of all serving members, recorded within the veto window, overrules the finding; the law then stands unchanged (Art. IV §5.4).')
         );
     }
 
@@ -227,7 +227,7 @@ class ChallengeController extends Controller
 
         return back()->with(
             'status',
-            __('Judicial remedy applied — the offending law is brought into constitutional order; the prior version is preserved in history (Art. IV §5.5).')
+            __('Judicial remedy applied. The offending law is brought into constitutional order; the prior version is preserved in history (Art. IV §5.5).')
         );
     }
 
@@ -405,7 +405,7 @@ class ChallengeController extends Controller
                 : 'Constitutional challenge',
             'law' => $law !== null ? [
                 'id' => (string) $law->id,
-                'name' => $law->title !== null ? "Act {$law->act_number} — {$law->title}" : "Act {$law->act_number}",
+                'name' => $law->title !== null ? "Act {$law->act_number}: {$law->title}" : "Act {$law->act_number}",
                 'href' => $this->lawHref($law),
             ] : null,
             'filed_by_label' => $this->filerLabel($challenge),
@@ -790,7 +790,7 @@ class ChallengeController extends Controller
             ->get(['id', 'act_number', 'title', 'jurisdiction_id'])
             ->map(fn (Law $law) => [
                 'id' => (string) $law->id,
-                'label' => $law->title !== null ? "Act {$law->act_number} — {$law->title}" : "Act {$law->act_number}",
+                'label' => $law->title !== null ? "Act {$law->act_number}: {$law->title}" : "Act {$law->act_number}",
                 'jurisdiction_id' => (string) $law->jurisdiction_id,
             ])
             ->values()

@@ -73,7 +73,7 @@ class FundsTransfer implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                __('A transfer is made by a person — system filing is not defined.'),
+                __('A transfer is made by a person. System filing is not defined.'),
                 'CGA Forms Catalog (F-IND-023)'
             );
         }
@@ -263,7 +263,7 @@ class FundsTransfer implements FormHandler
                     $accountId,
                 ),
                 default => throw new ConstitutionalViolation(
-                    __('Unknown action [:action] — transfer, joint_open, joint_propose or joint_approve.', ['action' => $action]),
+                    __('Unknown action [:action]: transfer, joint_open, joint_propose or joint_approve.', ['action' => $action]),
                     'CGA Forms Catalog (F-IND-023)'
                 ),
             };
@@ -319,7 +319,7 @@ class FundsTransfer implements FormHandler
 
         if ($currency === null) {
             throw new ConstitutionalViolation(
-                __('This world has no currency yet — the root jurisdiction defines one (Art. V §5).'),
+                __('This world has no currency yet. The root jurisdiction defines one (Art. V §5).'),
                 'Art. V §5'
             );
         }

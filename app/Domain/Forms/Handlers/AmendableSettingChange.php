@@ -67,7 +67,7 @@ class AmendableSettingChange implements FormHandler
 
         if ($legislature === null) {
             throw new ConstitutionalViolation(
-                'No active legislature governs this jurisdiction — settings amend only through its legislative process.',
+                'No active legislature governs this jurisdiction. Settings amend only through its legislative process.',
                 'Art. VII'
             );
         }
@@ -95,7 +95,7 @@ class AmendableSettingChange implements FormHandler
             'proposed_value'  => $value,
             'jurisdiction_id' => $jurisdictionId,
             'applied'         => false,
-            'note'            => 'Setting bill introduced — the value applies at enactment (floor vote under peg quorum), never at filing.',
+            'note'            => 'Setting bill introduced: the value applies at enactment (floor vote under peg quorum), never at filing.',
         ];
     }
 }

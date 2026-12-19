@@ -466,7 +466,7 @@ class Audience
     {
         $this->memo = [];
         if (! $this->ready()) {
-            return 'Sharing by item is not set up on this node yet.';
+            return 'Sharing by item is not set up on this box yet.';
         }
         $item = $this->item($kind, $id);
         if ($item === null || ($item['household'] === null && $item['owner'] !== $ownerId)
@@ -504,12 +504,12 @@ class Audience
                 $row['ring_id'] = $ringId;
                 $row['link_id'] = $nameable[$ringId]['link_id'];
             } elseif ($name === 'community' && ! $this->communityOn()) {
-                return 'This node does not host a community.';
+                return 'This box does not host a community.';
             } elseif ($name === 'relationship') {
                 // relationship-roles lane (W-0492): one word from the owner's list. Who it names is read at each look.
                 $word = \App\Services\Relationships\Ties::clean(is_array($ring) && isset($ring['word']) && is_string($ring['word']) ? $ring['word'] : null);
                 if (! $this->has('item_audiences', 'ring_word')) {
-                    return 'Sharing by relationship is not set up on this node yet.';
+                    return 'Sharing by relationship is not set up on this box yet.';
                 }
                 if ($word === null || ! app(\App\Services\Relationships\Ties::class)->known($ownerId, $word)) {
                     return 'Choose a relationship word from your list.';

@@ -273,7 +273,7 @@ class BallotBox
 
             if (! hash_equals($ballot->ballot_hash, BallotCrypto::commitmentHash($ballot->salt, $canonical))) {
                 throw new RuntimeException(
-                    "Ballot {$ballot->id} failed commitment re-verification — tampering or key mismatch; aborting count."
+                    "Ballot {$ballot->id} failed commitment re-verification. Tampering or key mismatch; aborting count."
                 );
             }
 
@@ -281,7 +281,7 @@ class BallotBox
 
             if ($decoded['question_id'] !== strtolower((string) $question->id)) {
                 throw new RuntimeException(
-                    "Ballot {$ballot->id} payload names a different question — mis-filed row; aborting count."
+                    "Ballot {$ballot->id} payload names a different question. Mis-filed row; aborting count."
                 );
             }
 
@@ -312,7 +312,7 @@ class BallotBox
     {
         if ($kind !== Ballot::KIND_RANKED) {
             throw new \InvalidArgumentException(
-                'write() commits ranked ballots only — referendum ballots go through commitReferendumForEngine (F-IND-008).'
+                'write() commits ranked ballots only. Referendum ballots go through commitReferendumForEngine (F-IND-008).'
             );
         }
 
@@ -398,7 +398,7 @@ class BallotBox
 
         if ($election->ballot_key_wrapped === null) {
             throw new RuntimeException(
-                "Race {$race->id} has ballots but election {$election->id} has no wrapped ballot key — key was lost or rows were written outside BallotBox."
+                "Race {$race->id} has ballots but election {$election->id} has no wrapped ballot key. Key was lost or rows were written outside BallotBox."
             );
         }
 
@@ -409,7 +409,7 @@ class BallotBox
 
             if (! hash_equals($ballot->ballot_hash, BallotCrypto::commitmentHash($ballot->salt, $canonical))) {
                 throw new RuntimeException(
-                    "Ballot {$ballot->id} failed commitment re-verification — tampering or key mismatch; aborting count."
+                    "Ballot {$ballot->id} failed commitment re-verification. Tampering or key mismatch; aborting count."
                 );
             }
 

@@ -248,7 +248,7 @@ class NodeMailInbox
         }
         $channel = DB::table('outside_channels')->where('user_id', $uid)->where('kind', 'email')->where('account', self::ACCOUNT)->first();
         if (! $channel) {
-            $made = $this->threads->saveChannel($uid, ['kind' => 'email', 'account' => self::ACCOUNT, 'label' => 'Mail on this node', 'enabled' => true]);
+            $made = $this->threads->saveChannel($uid, ['kind' => 'email', 'account' => self::ACCOUNT, 'label' => 'Mail on this box', 'enabled' => true]);
             if (! is_object($made)) {
                 return; // The person has the most channels already. The message stays in the inbox.
             }

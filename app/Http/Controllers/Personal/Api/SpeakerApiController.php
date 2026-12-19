@@ -69,7 +69,7 @@ class SpeakerApiController extends Controller
         $household = $this->household($r);
         $uid = $this->gate->pendingEnrol($household);
         abort_if($uid === null, 409, 'Nobody started a voice enrolment. Start it on your own settings page first.');
-        abort_unless($this->prints->ready(), 422, 'This node cannot keep voice prints yet.');
+        abort_unless($this->prints->ready(), 422, 'This box cannot keep voice prints yet.');
         $problem = $this->prints->problem($d['samples']);
         abort_if($problem !== null, 422, (string) $problem);
         $this->prints->enrol($uid, $d['samples'], (string) ($d['model'] ?? ''));

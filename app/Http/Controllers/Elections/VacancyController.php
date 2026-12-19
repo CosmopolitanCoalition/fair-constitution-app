@@ -147,23 +147,23 @@ class VacancyController extends Controller
             $vacancy = $this->vacancies->runCountback($vacancy);
 
             return back()->with('status', $vacancy->status === Vacancy::STATUS_FILLED
-                ? __('Countback complete — the replacement is certified and seated.')
-                : __('Countback exhausted — the special-election window is armed.'));
+                ? __('Countback complete. The replacement is certified and seated.')
+                : __('Countback exhausted. The special-election window is armed.'));
         }
 
         if ($vacancy->status === Vacancy::STATUS_COUNTBACK_RUNNING) {
             throw new ConstitutionalViolation(
-                'The countback is still running — certification follows automatically when the re-run completes.',
+                'The countback is still running. Certification follows automatically when the re-run completes.',
                 'Art. II §5'
             );
         }
 
         if ($vacancy->status === Vacancy::STATUS_FILLED) {
-            return back()->with('status', __('Already certified — the replacement holds the seat.'));
+            return back()->with('status', __('Already certified. The replacement holds the seat.'));
         }
 
         throw new ConstitutionalViolation(
-            'The countback exhausted — there is no winner to certify; schedule the special election instead.',
+            'The countback exhausted: there is no winner to certify; schedule the special election instead.',
             'Art. II §5'
         );
     }
@@ -238,7 +238,7 @@ class VacancyController extends Controller
 
         return back()->with(
             'status',
-            __('Special election scheduled — ranked window opens :date · scheduling order issued.', ['date' => $rankedOpens->toDateString()])
+            __('Special election scheduled: ranked window opens :date · scheduling order issued.', ['date' => $rankedOpens->toDateString()])
         );
     }
 

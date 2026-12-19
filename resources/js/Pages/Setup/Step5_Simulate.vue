@@ -1,4 +1,5 @@
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>import { noneWord } from '@/lib/emptyValue.js';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
@@ -115,7 +116,7 @@ const canLock        = computed(() => locked.value || guardPasses.value)
 const canForceFinish = computed(() => !locked.value && !!readiness.value.run_done && !verifyPending.value && verifyReview.value)
 
 function fmtSecs(s) {
-    if (s == null) return '—'
+    if (s == null) return noneWord()
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60
     return h > 0 ? `${h}h ${m}m` : m > 0 ? `${m}m ${sec}s` : `${sec}s`
 }
@@ -315,16 +316,16 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
         <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
             <div class="bg-gov-surface border border-gov-border rounded-lg p-4">
                 <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step5_simulate.tile_work_items', 'Work items') }}</div>
-                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ progressPending ? '—' : n(ledger.total) }}</div>
+                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ progressPending ? noneWord() : n(ledger.total) }}</div>
             </div>
             <div class="bg-gov-surface border border-gov-border rounded-lg p-4">
                 <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step5_simulate.tile_done', 'Done') }}</div>
-                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ progressPending ? '—' : n(ledger.done) }}</div>
+                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ progressPending ? noneWord() : n(ledger.done) }}</div>
                 <div class="text-gov-fg-muted text-xs mt-1">{{ t('c_setup.step5_simulate.in_review', { n: n(ledger.review) }) }}</div>
             </div>
             <div class="bg-gov-surface border border-gov-border rounded-lg p-4">
                 <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step5_simulate.tile_rate', 'Rate') }}</div>
-                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ run?.rate_per_h != null ? n(run.rate_per_h) : '—' }}</div>
+                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ run?.rate_per_h != null ? n(run.rate_per_h) : noneWord() }}</div>
                 <div class="text-gov-fg-muted text-xs mt-1">{{ run?.rate_per_h != null ? run.rate_label : t('c_setup.step5_simulate.measuring', 'measuring') }}</div>
             </div>
             <div class="bg-gov-surface border border-gov-border rounded-lg p-4">
@@ -334,7 +335,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
             </div>
             <div class="bg-gov-surface border border-gov-border rounded-lg p-4">
                 <div class="text-gov-fg-muted text-xs uppercase tracking-wide">{{ t('c_setup.step5_simulate.tile_lanes', 'Lanes') }}</div>
-                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ run ? `${run.lanes} / ${run.pool}` : '—' }}</div>
+                <div class="text-gov-fg text-2xl font-semibold mt-1 tabular-nums">{{ run ? `${run.lanes} / ${run.pool}` : noneWord() }}</div>
                 <div class="text-gov-fg-muted text-xs mt-1">{{ t('c_setup.step5_simulate.derived_from_host', 'derived from this host') }}</div>
             </div>
         </section>
@@ -502,7 +503,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
         <!-- Lane strip: grouped by activity and kind, warn-coloured -->
         <section v-if="lanes.length" class="bg-gov-surface border border-gov-border rounded-lg p-5 mb-6">
             <h2 class="text-gov-fg font-semibold mb-3">{{ t('c_setup.step5_simulate.lanes_heading', 'Lanes') }}
-                <span class="text-gov-fg-muted font-normal text-sm">{{ t('c_setup.step5_simulate.lanes_sub', { live: lanes.length, pool: run?.pool ?? '—' }) }}</span>
+                <span class="text-gov-fg-muted font-normal text-sm">{{ t('c_setup.step5_simulate.lanes_sub', { live: lanes.length, pool: run?.pool ?? noneWord() }) }}</span>
             </h2>
             <div class="space-y-3">
                 <div v-for="grp in laneSections" :key="grp.key">

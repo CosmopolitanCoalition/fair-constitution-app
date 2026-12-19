@@ -46,7 +46,7 @@ class OrganizationRegistration implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'An organization is registered by a person — the system registers none.',
+                'An organization is registered by a person. The system registers none.',
                 'Art. I'
             );
         }

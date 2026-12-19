@@ -201,7 +201,7 @@ class PersonProfileController extends Controller
             ]);
         }
 
-        return back()->with('status', 'Following — a private note to yourself; it appears on no record.');
+        return back()->with('status', 'Following: a private note to yourself; it appears on no record.');
     }
 
     /** DELETE /people/{user}/follow. */
@@ -275,7 +275,7 @@ class PersonProfileController extends Controller
         }
 
         if ($payload === []) {
-            return back()->with('status', 'No changes — nothing was filed.');
+            return back()->with('status', 'No changes. Nothing was filed.');
         }
 
         $this->engine->file('F-IND-002', $user, $payload);

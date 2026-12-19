@@ -39,7 +39,7 @@ class SiteHosts
     /** How long the answer to "which site is served at this host" is reused, in seconds. */
     private const REUSE_SECONDS = 60;
 
-    private const TAKEN = 'Another owner has already proved this host name on this node.';
+    private const TAKEN = 'Another owner has already proved this host name on this box.';
 
     public function __construct(private readonly DomainAssets $domains) {}
 
@@ -138,7 +138,7 @@ class SiteHosts
             throw new SiteRefused('Enter a host name you own, for example www.example.org.');
         }
         if (in_array($host, $this->ownHosts(), true)) {
-            throw new SiteRefused('That is an address of this node itself.');
+            throw new SiteRefused('That is an address of this box itself.');
         }
         if (DB::table('site_hosts')->where('site_id', $site->id)->where('host', $host)->exists()) {
             throw new SiteRefused('This site has that host name already.');
@@ -163,7 +163,7 @@ class SiteHosts
         $host = (string) $row->host;
         $target = $this->target();
         if ($target === null) {
-            return ['result' => 'no_address', 'message' => 'This node has no outside address yet. The node operator sets it first.'];
+            return ['result' => 'no_address', 'message' => 'This box has no outside address yet. The box operator sets it first.'];
         }
         $owned = $this->ownedDomain($site, $host);
         $proved = $owned !== null ? true : $this->proved($row);
@@ -179,7 +179,7 @@ class SiteHosts
             // A host that is no longer proved or no longer points here is free again.
             $message = $proved === false
                 ? 'The record that proves the host name was not found. A new record can take some time to appear. Try again later.'
-                : 'The host name does not point to this node yet. A new record can take some time to appear. Try again later.';
+                : 'The host name does not point to this box yet. A new record can take some time to appear. Try again later.';
             DB::table('site_hosts')->where('id', $row->id)->update($base + ['state' => 'pending', 'host_key' => null, 'note' => $message]);
             self::forget($host);
 

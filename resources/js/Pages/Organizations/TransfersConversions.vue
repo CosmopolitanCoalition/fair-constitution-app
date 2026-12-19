@@ -20,6 +20,7 @@
  * the emergency Banner with its citation.
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -36,7 +37,7 @@ defineOptions({ layout: AppShellV2 });
 const { t, te } = useI18n();
 /* A stored word in plain words: a catalogue word when one exists, else the word with spaces. Never a raw code. */
 const plain = (group, v) => {
-    if (v === null || v === undefined || v === '') return '—';
+    if (v === null || v === undefined || v === '') return noneWord();
     const key = 'c_orgspace_gov.' + group + '_' + v;
     if (typeof te === 'function' && te(key)) return t(key);
     const s = String(v).replaceAll('_', ' ');
@@ -145,7 +146,7 @@ function consentBadge(at) {
                 <li v-for="row in transfers" :key="row.id" class="frame-row">
                     <span class="frame-row-main">
                         <span class="frame-row-t">
-                            <Link v-if="row.from" :href="row.from.href">{{ row.from.name }}</Link><template v-else>—</template>
+                            <Link v-if="row.from" :href="row.from.href">{{ row.from.name }}</Link><template v-else>{{ noneWord() }}</template>
                             <Icon name="arrow-right" size="sm" />
                             {{ row.to.name }} <span class="og-soft">({{ plain('party', row.to.type) }})</span>
                         </span>
@@ -202,7 +203,7 @@ function consentBadge(at) {
                     </div>
                     <p v-if="acq.compensation?.fair_market_floor" class="og-chips">
                         <span class="frame-chip frame-chip--info"><Icon name="shield" size="sm" />{{ t('c_orgspace_gov.floor_protected') }}</span>
-                        <span class="og-muted">{{ t('c_orgspace_gov.compensation_line', { amount: acq.compensation.amount ?? '—', floor: acq.compensation.fair_market_floor }) }}</span>
+                        <span class="og-muted">{{ t('c_orgspace_gov.compensation_line', { amount: acq.compensation.amount ?? noneWord(), floor: acq.compensation.fair_market_floor }) }}</span>
                     </p>
                     <div v-if="acq.governor_offers?.length">
                         <p class="og-muted">{{ t('c_institutions.transfers_conversions.governor_offers_note', 'Founding governor seats offered to the prior board') }}</p>
@@ -227,7 +228,7 @@ function consentBadge(at) {
             <ul v-if="conversions.length" class="frame-list">
                 <li v-for="(row, i) in conversions" :key="row.id ?? i" class="frame-row">
                     <span class="frame-row-main">
-                        <span class="frame-row-t"><Link v-if="row.org" :href="row.org.href">{{ row.org.name }}</Link><template v-else>—</template></span>
+                        <span class="frame-row-t"><Link v-if="row.org" :href="row.org.href">{{ row.org.name }}</Link><template v-else>{{ noneWord() }}</template></span>
                         <span class="frame-row-s">{{ plain('direction', row.direction) }} · {{ plain('via', row.via) }}</span>
                     </span>
                     <span class="frame-row-end">
@@ -260,7 +261,7 @@ function consentBadge(at) {
             <ul v-if="restructurings.length" class="frame-list">
                 <li v-for="(row, i) in restructurings" :key="row.id ?? i" class="frame-row">
                     <span class="frame-row-main">
-                        <span class="frame-row-t"><Link v-if="row.org" :href="row.org.href">{{ row.org.name }}</Link><template v-else>—</template></span>
+                        <span class="frame-row-t"><Link v-if="row.org" :href="row.org.href">{{ row.org.name }}</Link><template v-else>{{ noneWord() }}</template></span>
                         <span class="frame-row-s">{{ plain('structure', row.from_structure) }} <Icon name="arrow-right" size="sm" /> {{ plain('structure', row.to_structure) }}<template v-if="row.at"> · {{ row.at }}</template></span>
                         <span v-if="row.rule_applied" class="frame-row-s">{{ t('c_orgspace_gov.rule_applied', { rule: plain('rule', row.rule_applied) }) }}</span>
                     </span>

@@ -205,7 +205,7 @@ class FormTools
         } catch (\Throwable $e) {
             report($e);
 
-            return ['text' => $entry['name'].' was not filed. The node could not finish the filing.', 'data' => ['filed' => false, 'refused' => 'error']];
+            return ['text' => $entry['name'].' was not filed. The box could not finish the filing.', 'data' => ['filed' => false, 'refused' => 'error']];
         }
         $seq = $result->entry->seq ?? null;
 

@@ -59,7 +59,7 @@ class OverlayController extends Controller
         // A request for a maintenance action is decided only by the node owner on their own signed-in session, never on a shared display.
         $admin = app(\App\Services\Admin\AdminCommands::class);
         $isAdmin = $admin->owns((string) $r->user()->id, $d['id']);
-        abort_if($isAdmin && ! $admin->mayUse($r), 403, 'Only the node owner decides this, from their own signed-in device.');
+        abort_if($isAdmin && ! $admin->mayUse($r), 403, 'Only the box owner decides this, from their own signed-in device.');
         abort_unless($approvals->decide((string) $r->user()->id, $d['id'], (bool) $d['approve'], 'screen'), 409);
         // An approved request that stands for an assistant tool or a maintenance action runs now, once.
         $ran = $isAdmin

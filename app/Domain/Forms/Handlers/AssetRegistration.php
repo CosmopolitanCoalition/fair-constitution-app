@@ -69,7 +69,7 @@ class AssetRegistration implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                __('An asset belongs to somebody — system filing is not defined.'),
+                __('An asset belongs to somebody. System filing is not defined.'),
                 'CGA Forms Catalog (F-IND-024)'
             );
         }
@@ -156,7 +156,7 @@ class AssetRegistration implements FormHandler
 
         if ($accountId === null) {
             throw new ConstitutionalViolation(
-                __('You have no account in this world yet — one opens with confirmed residency.'),
+                __('You have no account in this world yet. One opens with confirmed residency.'),
                 'Art. I · as implemented'
             );
         }
@@ -179,7 +179,7 @@ class AssetRegistration implements FormHandler
 
         if ($currency === null) {
             throw new ConstitutionalViolation(
-                __('This world has no currency yet — the root jurisdiction defines one (Art. V §5).'),
+                __('This world has no currency yet. The root jurisdiction defines one (Art. V §5).'),
                 'Art. V §5'
             );
         }

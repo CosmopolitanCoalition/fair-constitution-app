@@ -225,7 +225,7 @@ class StvRoundPresenter
 
         if (! is_array($transfer)) {
             return $round->action === TabulationRound::ACTION_ELECT
-                ? "{$from} elected — fills a remaining seat (no quota transfer)"
+                ? "{$from} elected: fills a remaining seat (no quota transfer)"
                 : "{$from} eliminated";
         }
 
@@ -237,12 +237,12 @@ class StvRoundPresenter
             $surplus = number_format(round($surplusMicro / self::MICRO));
             $value = number_format(((int) ($transfer['value_micro'] ?? 0)) / self::MICRO, 3);
 
-            return "{$from} elected — surplus {$surplus} transfers at value {$value} (Gregory)";
+            return "{$from} elected: surplus {$surplus} transfers at value {$value} (Gregory)";
         }
 
         $moved = number_format(round(($toMicro + $exhaustedMicro) / self::MICRO));
 
-        return "{$from} eliminated — {$moved} votes transfer at current value";
+        return "{$from} eliminated: {$moved} votes transfer at current value";
     }
 
     /** @param array<string, array{name: string, write_in: bool}> $names */

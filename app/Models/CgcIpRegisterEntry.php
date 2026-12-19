@@ -89,7 +89,7 @@ class CgcIpRegisterEntry extends Model
     protected function performUpdate(\Illuminate\Database\Eloquent\Builder $query)
     {
         throw new RuntimeException(
-            'cgc_ip_register entries are irreversible — no write path may modify a public-domain dedication (Art. III §5).'
+            'cgc_ip_register entries are irreversible: no write path may modify a public-domain dedication (Art. III §5).'
         );
     }
 
@@ -97,7 +97,7 @@ class CgcIpRegisterEntry extends Model
     public function delete()
     {
         throw new RuntimeException(
-            'cgc_ip_register entries are irreversible — no write path may delete a public-domain dedication (Art. III §5).'
+            'cgc_ip_register entries are irreversible: no write path may delete a public-domain dedication (Art. III §5).'
         );
     }
 
@@ -107,7 +107,7 @@ class CgcIpRegisterEntry extends Model
     public function forceDelete()
     {
         throw new RuntimeException(
-            'cgc_ip_register entries are irreversible — no write path may delete a public-domain dedication (Art. III §5).'
+            'cgc_ip_register entries are irreversible: no write path may delete a public-domain dedication (Art. III §5).'
         );
     }
 }

@@ -82,7 +82,7 @@ final class FlowMapper
         $this->leftOut = [];
         $unknown = array_diff(array_map('strval', array_keys($flow)), self::FLOW_FIELDS);
         if ($unknown !== []) {
-            return 'The flow has a field this node does not read: '.self::plainName((string) reset($unknown)).'.';
+            return 'The flow has a field this box does not read: '.self::plainName((string) reset($unknown)).'.';
         }
         foreach (self::SAVED_DATA as $k) {
             if (! empty($flow[$k])) {
@@ -96,7 +96,7 @@ final class FlowMapper
 
         if (isset($flow['nodes'])) {
             if (! is_array($flow['nodes']) || ! array_is_list($flow['nodes'])) {
-                return 'The nodes of the flow are not a list.';
+                return 'The steps of the flow are not a list.';
             }
             $trigger = $this->mapNodes($flow['nodes'], is_array($flow['connections'] ?? null) ? $flow['connections'] : []);
         } else {
@@ -107,7 +107,7 @@ final class FlowMapper
             $this->mapSteps($flow['steps'] ?? []);
         }
         if ($this->steps === []) {
-            $this->marked('This flow had no step that this node could bring in.');
+            $this->marked('This flow had no step that this box could bring in.');
         }
         if (count($this->steps) > Routines::MAX_STEPS) {
             $cut = count($this->steps) - Routines::MAX_STEPS + 1;
@@ -134,7 +134,7 @@ final class FlowMapper
     private function mapTrigger(array $t): array
     {
         if (array_diff(array_map('strval', array_keys($t)), self::TRIGGER_FIELDS) !== []) {
-            $this->leftOut[] = 'The start of the flow had a field this node does not read. It starts by button.';
+            $this->leftOut[] = 'The start of the flow had a field this box does not read. It starts by button.';
 
             return ['said' => 'Starts by button.'];
         }
@@ -168,7 +168,7 @@ final class FlowMapper
             case 'voice':
                 break;
             default:
-                $this->leftOut[] = 'The flow started in a way this node does not know. It starts by button.';
+                $this->leftOut[] = 'The flow started in a way this box does not know. It starts by button.';
         }
         $out['said'] ??= isset($out['phrase']) ? 'Starts by button or by the words "'.$out['phrase'].'".' : 'Starts by button.';
 
@@ -213,7 +213,7 @@ final class FlowMapper
             }
             $unknown = array_diff(array_map('strval', array_keys($s)), self::STEP_FIELDS);
             if ($unknown !== []) {
-                $this->marked('Step '.$n.' had a field this node does not read: '.self::plainName((string) reset($unknown)).'.', $id);
+                $this->marked('Step '.$n.' had a field this box does not read: '.self::plainName((string) reset($unknown)).'.', $id);
 
                 continue;
             }
@@ -276,7 +276,7 @@ final class FlowMapper
             case 'set':
                 $name = self::str($s['name'] ?? '');
                 if (! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $name)) {
-                    return 'a value with a name this node does not read.';
+                    return 'a value with a name this box does not read.';
                 }
                 if (is_string($s['from'] ?? null)) {
                     return FlowExpression::checkPath($s['from']) === null ? ['kind' => 'set', 'name' => $name, 'from' => trim($s['from'])] : 'a value read in a way that is not allowed.';
@@ -290,7 +290,7 @@ final class FlowMapper
             case 'condition':
                 $test = self::str($s['test'] ?? '');
                 if (FlowExpression::check($test) !== null) {
-                    return 'a test written in a form this node does not read.';
+                    return 'a test written in a form this box does not read.';
                 }
                 $then = $link($s['then'] ?? null);
                 $else = $link($s['else'] ?? null);
@@ -315,7 +315,7 @@ final class FlowMapper
             case 'device':
                 $action = strtolower(self::str($s['action'] ?? ''));
                 if (! in_array($action, ['on', 'off', 'level'], true)) {
-                    return 'a switch of a home device with an action this node does not know.';
+                    return 'a switch of a home device with an action this box does not know.';
                 }
                 $args = ['device' => self::str($s['device'] ?? ''), 'action' => $action] + (is_numeric($s['level'] ?? null) ? ['level' => (int) $s['level']] : []);
 
@@ -324,7 +324,7 @@ final class FlowMapper
                 $action = strtolower(self::str($s['action'] ?? ''));
                 $tool = ['play' => 'play', 'pause' => 'pause', 'stop' => 'pause', 'next' => 'next', 'volume' => 'volume'][$action] ?? null;
                 if ($tool === null) {
-                    return 'a media step with an action this node does not know.';
+                    return 'a media step with an action this box does not know.';
                 }
                 $args = array_filter(['what' => $tool === 'play' ? self::str($s['what'] ?? '') : '', 'where' => self::str($s['where'] ?? '')], fn ($v) => $v !== '')
                     + ($action === 'stop' ? ['stop' => true] : []) + ($tool === 'volume' && is_numeric($s['level'] ?? null) ? ['level' => (int) $s['level']] : []);
@@ -339,7 +339,7 @@ final class FlowMapper
             case 'scene':
                 return 'the start of a Home Assistant scene. A scene starts without asking you, so it is not brought in. Use the step "Switch a home device", which asks you first.';
             default:
-                return 'a step of a kind this node does not know'.($kind !== '' ? ' ('.self::plainName($kind).')' : '').'.';
+                return 'a step of a kind this box does not know'.($kind !== '' ? ' ('.self::plainName($kind).')' : '').'.';
         }
     }
 
@@ -354,12 +354,12 @@ final class FlowMapper
     {
         $tool = ToolCatalog::find($toolId);
         if ($tool === null || $tool['status'] === 'not_built') {
-            return 'a tool this node does not have'.($toolId !== '' ? ' ('.self::plainName($toolId).')' : '').'.';
+            return 'a tool this box does not have'.($toolId !== '' ? ' ('.self::plainName($toolId).')' : '').'.';
         }
         $kept = [];
         foreach ($args as $name => $value) {
             if (! is_string($name) || ! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $name)) {
-                $this->leftOut[] = 'A value of '.$where.' had a name this node does not read. It was left out.';
+                $this->leftOut[] = 'A value of '.$where.' had a name this box does not read. It was left out.';
 
                 continue;
             }
@@ -398,7 +398,7 @@ final class FlowMapper
         foreach ($byName as $node) {
             if (is_array($node['credentials'] ?? null)) {
                 foreach (array_keys($node['credentials']) as $type) {
-                    $this->leftOut[] = 'A stored sign-in ('.self::plainName((string) $type).') was left out. Connect that service on the Services page of this node.';
+                    $this->leftOut[] = 'A stored sign-in ('.self::plainName((string) $type).') was left out. Connect that service on the Services page of this box.';
                 }
             }
         }
@@ -494,11 +494,11 @@ final class FlowMapper
                     }
                 }
             }
-            $this->leftOut[] = 'The flow started on a schedule this node does not read. It starts by button. Set the time on the routines page.';
+            $this->leftOut[] = 'The flow started on a schedule this box does not read. It starts by button. Set the time on the routines page.';
 
             return ['said' => 'Starts by button.'];
         }
-        $this->leftOut[] = 'The flow started on an outside event ('.self::plainName($type).'). This node cannot listen for it. It starts by button.';
+        $this->leftOut[] = 'The flow started on an outside event ('.self::plainName($type).'). This box cannot listen for it. It starts by button.';
 
         return ['said' => 'Starts by button.'];
     }
@@ -567,7 +567,7 @@ final class FlowMapper
                     return;
                 }
             }
-            $this->marked('Step '.$n.' was a call to Home Assistant of a kind this node does not map. Use the step "Switch a home device".', $id);
+            $this->marked('Step '.$n.' was a call to Home Assistant of a kind this box does not map. Use the step "Switch a home device".', $id);
 
             return;
         }
@@ -622,7 +622,7 @@ final class FlowMapper
             in_array($type, ['emailSend', 'gmail', 'telegram', 'slack', 'discord', 'twilio', 'matrix'], true) => 'a message sent through an outside service. Use the tool "Send a message", which asks you first',
             $type === 'homeAssistant' => 'a call to Home Assistant',
             $type === 'wait' => 'a wait',
-            default => 'a step of a kind this node does not know',
+            default => 'a step of a kind this box does not know',
         };
 
         return $plain.($type !== '' ? ' ('.self::plainName($type).').' : '.');

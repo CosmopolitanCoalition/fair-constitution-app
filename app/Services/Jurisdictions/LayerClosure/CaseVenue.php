@@ -28,7 +28,7 @@ class CaseVenue
     public function move(?User $actor, string $caseId, string $toJurisdictionId, ?string $reason): array
     {
         if (! LayerClosures::ready()) {
-            throw new ConstitutionalViolation('No middle layer has closed on this node.', 'Art. V §8');
+            throw new ConstitutionalViolation('No middle layer has closed on this box.', 'Art. V §8');
         }
 
         $waiting = DB::table('layer_closure_cases')->where('case_id', $caseId)->lockForUpdate()->first();

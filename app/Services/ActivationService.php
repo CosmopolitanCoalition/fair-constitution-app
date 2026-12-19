@@ -455,7 +455,7 @@ class ActivationService
 
         if ($activation === null || ! $activation->hasReached(JurisdictionActivation::STATE_BOOTSTRAPPING)) {
             throw new RuntimeException(
-                "--replan requires an already-activated jurisdiction — run jurisdiction:activate {$jurisdiction->slug} first."
+                "--replan requires an already-activated jurisdiction. Run jurisdiction:activate {$jurisdiction->slug} first."
             );
         }
 
@@ -467,7 +467,7 @@ class ActivationService
 
         if (! $this->isMemberlessForming($legislature)) {
             throw new RuntimeException(
-                "Re-plan refused: legislature {$legislature->id} is not a memberless forming chamber — "
+                "Re-plan refused: legislature {$legislature->id} is not a memberless forming chamber: "
                 . 'seated chambers are never resized.'
             );
         }
@@ -781,7 +781,7 @@ class ActivationService
                 'type_a_seats'     => $typeA,
                 'ceiling'          => $ceiling,
                 'districts_needed' => (int) ceil($typeA / max($ceiling, 1)),
-                'note'             => 'over-ceiling leaf chamber — districts by line split (cycle-2 leaf law, 2026-07-19)',
+                'note'             => 'over-ceiling leaf chamber: districts by line split (cycle-2 leaf law, 2026-07-19)',
             ],
             ref: 'WF-ELE-02',
             jurisdictionId: $jurisdiction->id,

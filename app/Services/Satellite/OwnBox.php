@@ -73,19 +73,19 @@ class OwnBox
     public function ask(User $by, string $peerId): ?string
     {
         if (! self::ready()) {
-            return 'This node needs a database update first.';
+            return 'This box needs a database update first.';
         }
         if (! Str::isUuid($peerId)) {
-            return 'Choose your main node.';
+            return 'Choose your main box.';
         }
         $email = trim((string) $by->email);
         if ($email === '') {
-            return 'Your account here has no email address. Add the address you use on your main node.';
+            return 'Your account here has no email address. Add the address you use on your main box.';
         }
         if ($this->mainLink($by) !== null) {
-            return 'This box is already joined to your main node.';
+            return 'This box is already joined to your main box.';
         }
-        $message = 'This is my own box. It asks to join my main node as a '.NodeKind::current().' node of my household.';
+        $message = 'This is my own box. It asks to join my main box as a '.NodeKind::current().' box of my household.';
 
         return $this->links->send($by, 'person', $peerId, $email, self::SCOPES, $message, true);
     }

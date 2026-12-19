@@ -55,7 +55,7 @@ class ChatImporter implements FileImporter
     public function read(User $user, string $root, string $rel, string $text, ImportContext $ctx): ?string
     {
         if (! Schema::hasTable('assistant_conversations') || ! Schema::hasTable('assistant_messages')) {
-            return 'this node has no assistant conversations yet. Run: php artisan migrate';
+            return 'this box has no assistant conversations yet. Run: php artisan migrate';
         }
         // One schema read for the file, not one for each message.
         $hasChannel = Schema::hasColumn('assistant_messages', 'channel');

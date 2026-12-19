@@ -62,9 +62,9 @@ class OperatorInfraService
                 $this->matrixSection($channels),
             ],
             'tiers' => [
-                ['key' => self::TIER_INSTANT, 'label' => 'Instant', 'note' => 'Read at runtime — an edit could apply live (no restart).'],
-                ['key' => self::TIER_RESTART, 'label' => 'Restart', 'note' => 'env/yaml-baked — an edit needs a host-side rewrite + container recreate.'],
-                ['key' => self::TIER_LOCKED, 'label' => 'Locked', 'note' => 'Peer-pinned / identity — changing it breaks the mesh; not operator-editable.'],
+                ['key' => self::TIER_INSTANT, 'label' => 'Instant', 'note' => 'Read at runtime: an edit could apply live (no restart).'],
+                ['key' => self::TIER_RESTART, 'label' => 'Restart', 'note' => 'env/yaml-baked: an edit needs a host-side rewrite + container recreate.'],
+                ['key' => self::TIER_LOCKED, 'label' => 'Locked', 'note' => 'Peer-pinned / identity: changing it breaks the mesh; not operator-editable.'],
             ],
             'generated_at' => now()->toIso8601String(),
         ];
@@ -83,14 +83,14 @@ class OperatorInfraService
             'doc' => 'docs/operator/federation.md',
             'items' => [
                 $this->item('server_id', 'Server ID', $settings->server_id, self::TIER_LOCKED, "This box's stable mesh identity (Ed25519-rooted); never changes."),
-                $this->item('federation_self_url', 'Self URL', config('cga.federation_self_url'), self::TIER_LOCKED, 'Advertised to peers at handshake and pinned by them — a change requires a re-handshake.'),
+                $this->item('federation_self_url', 'Self URL', config('cga.federation_self_url'), self::TIER_LOCKED, 'Advertised to peers at handshake and pinned by them. A change requires a re-handshake.'),
                 $this->item('schema_version', 'Schema version', config('cga.schema_version'), self::TIER_LOCKED, 'Must match peers for FF&C sync; bumped only by a migration.'),
                 $this->item('federation_enabled', 'Federation enabled', $settings->federation_enabled ? 'yes' : 'no', self::TIER_INSTANT, 'Master gate: is this box reachable on the mesh.', 'bool'),
                 $this->item('heartbeat_minutes', 'Heartbeat interval (min)', config('cga.federation_heartbeat_minutes'), self::TIER_INSTANT, 'How often the self-draining heartbeat pulls peer tails.', 'int', $this->settings->isOverridden('heartbeat_minutes')),
                 $this->item('http_timeout', 'Federation HTTP timeout (s)', config('cga.federation_http_timeout_seconds'), self::TIER_INSTANT, '', 'int', $this->settings->isOverridden('http_timeout')),
                 $this->item('sync_page_size', 'Cold-sync page size', config('cga.federation_sync_page_size'), self::TIER_INSTANT, 'Records per page during a backfill drain.', 'int', $this->settings->isOverridden('sync_page_size')),
-                $this->item('geodata_origin', 'Geodata origin', config('cga.geodata_origin'), self::TIER_INSTANT, 'Where a joining node pulls the geodata seed from (blank = the cluster host).', 'text', $this->settings->isOverridden('geodata_origin')),
-                $this->item('seed_transport', 'Foundation seed transport', config('cga.federation_seed_transport'), self::TIER_INSTANT, "How a joining mirror loads the geodata foundation: 'paginated' (visible, resumable, per-table bars — default) or 'tarball' (legacy pg_restore fallback).", 'text', $this->settings->isOverridden('seed_transport')),
+                $this->item('geodata_origin', 'Geodata origin', config('cga.geodata_origin'), self::TIER_INSTANT, 'Where a joining box pulls the geodata seed from (blank = the cluster host).', 'text', $this->settings->isOverridden('geodata_origin')),
+                $this->item('seed_transport', 'Foundation seed transport', config('cga.federation_seed_transport'), self::TIER_INSTANT, "How a joining mirror loads the geodata foundation: 'paginated' (visible, resumable, per-table bars. Default) or 'tarball' (legacy pg_restore fallback).", 'text', $this->settings->isOverridden('seed_transport')),
             ],
         ];
     }
@@ -139,9 +139,9 @@ class OperatorInfraService
             'items' => [
                 $this->item('livekit_url', 'SFU URL (internal)', config('matrix.livekit.url'), self::TIER_RESTART, 'Docker-internal address the appservice mints tokens against.'),
                 $this->item('livekit_public_url', 'SFU URL (browser-reachable)', config('matrix.livekit.public_url'), self::TIER_RESTART, 'The wss:// URL a remote browser dials.'),
-                $this->item('livekit_node_ip', 'ICE node IP', env('LIVEKIT_NODE_IP'), self::TIER_RESTART, 'Host-reachable IP the SFU advertises for ICE, or set use_external_ip in the yaml to STUN-discover it.'),
+                $this->item('livekit_node_ip', 'ICE box IP', env('LIVEKIT_NODE_IP'), self::TIER_RESTART, 'Host-reachable IP the SFU advertises for ICE, or set use_external_ip in the yaml to STUN-discover it.'),
                 $this->secretItem('livekit_api_key', 'API key', config('matrix.livekit.api_key'), self::TIER_RESTART),
-                $this->secretItem('livekit_api_secret', 'API secret', config('matrix.livekit.api_secret'), self::TIER_RESTART, 'The appservice signs join tokens with this — never exposed to a client.'),
+                $this->secretItem('livekit_api_secret', 'API secret', config('matrix.livekit.api_secret'), self::TIER_RESTART, 'The appservice signs join tokens with this. Never exposed to a client.'),
             ],
             'channels' => $this->pickChannels($channels, ['voice.sfu']),
         ];
@@ -156,7 +156,7 @@ class OperatorInfraService
             'doc' => 'docs/operator/matrix.md',
             'items' => [
                 $this->item('matrix_impl', 'Homeserver impl', config('matrix.impl'), self::TIER_RESTART, 'synapse (dev/default) or dendrite.'),
-                $this->item('matrix_server_name', 'Server name', config('matrix.server_name'), self::TIER_LOCKED, 'The @user:<server_name> domain — pinned by peers at S2S; a change orphans every existing identity.'),
+                $this->item('matrix_server_name', 'Server name', config('matrix.server_name'), self::TIER_LOCKED, 'The @user:<server_name> domain: pinned by peers at S2S; a change orphans every existing identity.'),
                 $this->item('matrix_synapse_url', 'Synapse URL (internal)', config('matrix.synapse_url'), self::TIER_RESTART),
                 $this->item('matrix_homeserver_url', 'Mesh-facing homeserver URL', config('matrix.homeserver_url'), self::TIER_RESTART, 'Operator opt-in to HOST Plane B for the mesh; drives the matrix.homeserver channel (blank = not offered).'),
                 $this->item('matrix_mas_issuer', 'MAS issuer', config('matrix.mas.issuer'), self::TIER_RESTART),

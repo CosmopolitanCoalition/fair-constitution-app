@@ -129,7 +129,7 @@ class XAdapter extends HttpPlatformAdapter
             $state = (string) $r->json('data.processing_info.state');
         }
         if ($state !== '' && $state !== 'succeeded') {
-            return PostResult::failed('X did not finish the file in time. The node tries again later.', true);
+            return PostResult::failed('X did not finish the file in time. The box tries again later.', true);
         }
 
         return $id;

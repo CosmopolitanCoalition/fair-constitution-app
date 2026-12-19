@@ -48,7 +48,7 @@ class JudiciaryResolverController extends Controller
         if ($judiciaryId === null) {
             return redirect('/civic')->with(
                 'status',
-                __('No court in your association chain yet — judiciaries form when a legislature creates one.')
+                __('No court in your association chain yet. Judiciaries form when a legislature creates one.')
             );
         }
 
@@ -56,7 +56,7 @@ class JudiciaryResolverController extends Controller
         $redirect = redirect("/judiciaries/{$judiciaryId}{$segment}");
 
         if ($this->seatedJudiciaryIds($user)->count() > 1) {
-            $redirect->with('status', __('You sit on more than one court — showing one; switch from the court page.'));
+            $redirect->with('status', __('You sit on more than one court. Showing one; switch from the court page.'));
         }
 
         return $redirect;
@@ -78,7 +78,7 @@ class JudiciaryResolverController extends Controller
 
         return redirect('/judiciary/docket')->with(
             'status',
-            __('You have no active jury summons — jurors are drawn per case from the residency pool.')
+            __('You have no active jury summons. Jurors are drawn per case from the residency pool.')
         );
     }
 

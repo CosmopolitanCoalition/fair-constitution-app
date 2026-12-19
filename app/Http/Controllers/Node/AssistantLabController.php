@@ -27,7 +27,7 @@ class AssistantLabController extends Controller
     public function store(Request $request)
     {
         $this->ownerOnly($request);
-        abort_unless($this->lab->ready(), 422, 'This node cannot store lab notes yet. Run the database update first.');
+        abort_unless($this->lab->ready(), 422, 'This box cannot store lab notes yet. Run the database update first.');
         $d = $request->validate(['kind' => 'required|string|in:'.implode(',', AssistantLab::KINDS), 'body' => 'required|string|max:4000', 'turn_id' => 'nullable|uuid']);
         $id = $this->lab->add((string) $request->user()->id, $d['kind'], $d['body'], $d['turn_id'] ?? null);
         abort_if($id === null, 422, 'That assistant answer was not found in your conversations.');

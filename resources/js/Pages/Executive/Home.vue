@@ -20,6 +20,7 @@
  * renders the conversion process, it never originates a vote.
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -269,7 +270,7 @@ const execSteps = computed(() => props.machine.map((key) => ({ key, label: execW
         <!-- ===================================== term =================== -->
         <FrameCard :title="t('c_civic_frame.ex_term_title')">
             <dl class="civ-stats">
-                <div><dt>{{ t('c_civic_frame.ch_days_left') }}</dt><dd>{{ executive.term.days_remaining ?? '—' }}</dd></div>
+                <div><dt>{{ t('c_civic_frame.ch_days_left') }}</dt><dd>{{ executive.term.days_remaining ?? noneWord() }}</dd></div>
             </dl>
             <p class="civ-note frame-card-foot">
                 <template v-if="executive.term.ends_on">{{ t('c_civic_frame.ch_term_ends', { date: executive.term.ends_on }) }}</template>

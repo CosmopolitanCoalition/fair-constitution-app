@@ -80,7 +80,7 @@ class ScheduleFoundingElectionJob implements ShouldQueue
             // A seated chamber (replan's own guard), or a place that never
             // activated — both are legitimate no-ops, not failures.
             Log::info(sprintf(
-                'ScheduleFoundingElectionJob: %s not re-planned — %s',
+                'ScheduleFoundingElectionJob: %s not re-planned: %s',
                 $jurisdiction->slug, $e->getMessage(),
             ));
         }

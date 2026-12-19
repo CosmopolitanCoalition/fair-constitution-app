@@ -199,6 +199,6 @@ class MatrixCommonsController extends Controller
             return back()->withErrors(['room' => __('The live message could not be read. Try filing it again when the room is available.')]);
         }
 
-        return back()->with('status', __('Filed as testimony — sealed into the append-only record (Art. II §2).'));
+        return back()->with('status', __('Filed as testimony, sealed into the append-only record (Art. II §2).'));
     }
 }

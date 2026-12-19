@@ -173,7 +173,7 @@ class ConsentLedger
     public function grant(User $by, string $linkId, string $whatType, string $whatId, array $verbs, ?int $days): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for sharing yet.';
+            return 'This box is not ready for sharing yet.';
         }
         $verbs = $this->cleanVerbs($verbs);
         if ($verbs === []) {
@@ -200,7 +200,7 @@ class ConsentLedger
         }
         $own = $this->ownServer();
         if ($own === null) {
-            return 'This node has no signing key yet.';
+            return 'This box has no signing key yet.';
         }
 
         $grantor = match ($owner) {
@@ -309,7 +309,7 @@ class ConsentLedger
         try {
             $entry = $this->append((string) $g->id, $action, $actor, $terms, $this->nameOf($by), $remote);
         } catch (\Throwable) {
-            return 'The sharing has stopped on this node. The signed record of it could not be written.';
+            return 'The sharing has stopped on this box. The signed record of it could not be written.';
         }
         DB::table('consent_grants')->where('id', $g->id)->update(
             ['head_entry_id' => $entry['id']] + ($action === 'withdraw' ? ['grantor_seq' => $entry['seq']] : [])
@@ -409,7 +409,7 @@ class ConsentLedger
     {
         $checked = 0;
         if (! $this->ready()) {
-            return ['ok' => false, 'checked' => 0, 'broken_at' => null, 'reason' => 'This node holds no ledger.'];
+            return ['ok' => false, 'checked' => 0, 'broken_at' => null, 'reason' => 'This box holds no ledger.'];
         }
         $local = $this->ownServer() !== null && str_starts_with($chainKey, $this->ownServer().':');
         $prev = null;
@@ -708,7 +708,7 @@ class ConsentLedger
         }
         $key = $this->keyOf($signer);
         if ($key === null) {
-            return 'The node that signed this entry is not known here.';
+            return 'The box that signed this entry is not known here.';
         }
         if (! InstanceIdentityService::verify($key, (string) $row->body, (string) $row->signature)) {
             return 'The signature of the entry is not valid.';

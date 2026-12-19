@@ -110,10 +110,10 @@ class RegistrationModeTest extends TestCase
         $this->assertNull(RegistrationGate::refusal($this->request()));
 
         RegistrationGate::set('closed');
-        $this->assertSame('New accounts are created by the operator of this node.', RegistrationGate::refusal($this->request()));
+        $this->assertSame('New accounts are created by the operator of this box.', RegistrationGate::refusal($this->request()));
 
         RegistrationGate::set('invite');
-        $this->assertSame('This node takes new accounts by invite. Open your invite link first.', RegistrationGate::refusal($this->request()));
+        $this->assertSame('This box takes new accounts by invite. Open your invite link first.', RegistrationGate::refusal($this->request()));
 
         // The file says closed and the box chose open: the box choice wins.
         config(['cga.registration' => 'closed']);

@@ -73,7 +73,7 @@ class DavController extends Controller
             'PUT' => $this->put($r, $user, $node),
             'DELETE' => $this->delete($r, $user, $node),
             'PROPPATCH' => $this->proppatch($r, $node),
-            default => $this->plain(403, 'The node does not make or move calendars or address books here. Use the app for that.'),
+            default => $this->plain(403, 'The box does not make or move calendars or address books here. Use the app for that.'),
         };
     }
 
@@ -484,7 +484,7 @@ class DavController extends Controller
     private function get(array $node, bool $head)
     {
         if ($node['type'] !== 'object') {
-            return $this->plain(200, 'This is the calendar and contacts address of this node. Add it in a calendar or contacts app.');
+            return $this->plain(200, 'This is the calendar and contacts address of this box. Add it in a calendar or contacts app.');
         }
         [$row, $dav] = $this->store->find($node['coll'], $node['name']);
         if ($row === null) {
@@ -550,7 +550,7 @@ class DavController extends Controller
     private function delete(Request $r, User $user, array $node)
     {
         if ($node['type'] !== 'object') {
-            return $this->plain(403, 'The node does not remove whole calendars or address books here. Use the app for that.');
+            return $this->plain(403, 'The box does not remove whole calendars or address books here. Use the app for that.');
         }
         $coll = $node['coll'];
         if (! $coll['writable']) {

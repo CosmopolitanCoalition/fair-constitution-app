@@ -149,7 +149,7 @@ class Routines
                 return 'A routine repeats every '.self::REPEAT_MIN.' to '.self::REPEAT_MAX.' minutes.';
             }
             if (! $flow) {
-                return 'This node needs a database update before a routine can repeat.';
+                return 'This box needs a database update before a routine can repeat.';
             }
             $repeat = (int) $repeat;
         } else {
@@ -162,7 +162,7 @@ class Routines
             ->when($kind !== 'person', fn ($q) => $q->where('owner_kind', $kind)->where('owner_id', $ownerId))
             ->limit(self::MAX_PER_PERSON + 1)->get(['name', 'phrase']);
         if ($id === null && $others->count() >= self::MAX_PER_PERSON) {
-            return 'You have the most routines this node keeps for one owner.';
+            return 'You have the most routines this box keeps for one owner.';
         }
         if ($others->contains(fn ($o) => self::spokenName((string) $o->name) === self::spokenName($name))) {
             return 'You already have a routine with that name.';
@@ -517,7 +517,7 @@ class Routines
             // The run has a bounded number of steps, counted over all its stretches. A loop stops here.
             if ($out['taken'] >= RoutineFlow::maxSteps()) {
                 $out['status'] = 'limit';
-                $out['said'][] = 'The routine took more steps than this node allows. It stopped.';
+                $out['said'][] = 'The routine took more steps than this box allows. It stopped.';
                 $out['records'][] = $head + ['outcome' => 'limit', 'reason' => 'too-many-steps', 'said' => '', 'ms' => 0];
                 break;
             }
@@ -533,7 +533,7 @@ class Routines
             // A wait this node cannot keep is not started: the step is skipped and the run goes on.
             $waitKind = (string) ($res['wait']['kind'] ?? '');
             if ($res['outcome'] === 'waiting' && (! $ready || $res['wait'] === null || ($waitKind !== 'approval' && ! $flowReady))) {
-                $res = RoutineFlow::result(['outcome' => 'skipped', 'reason' => 'needs-update', 'said' => 'Step '.($base + $i + 1).' was skipped. This node needs a database update before a routine can wait.']);
+                $res = RoutineFlow::result(['outcome' => 'skipped', 'reason' => 'needs-update', 'said' => 'Step '.($base + $i + 1).' was skipped. This box needs a database update before a routine can wait.']);
                 $waitKind = '';
             }
             $ms = (int) round((microtime(true) - $before) * 1000);

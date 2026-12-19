@@ -29,14 +29,14 @@ class ReleaseSource
             'migrations' => [], 'irreversible' => [], 'assets' => false, 'error' => null];
         $repo = (string) config('node_update.repository');
         if (preg_match(self::REPOSITORY, $repo) !== 1) {
-            return ['error' => 'The code source of this node is not set.'] + $out;
+            return ['error' => 'The code source of this box is not set.'] + $out;
         }
         $seconds = max(3, (int) config('node_update.http_seconds', 20));
         try {
             $res = Http::timeout($seconds)->acceptJson()->withHeaders(['User-Agent' => 'statecraft-node-update'])
                 ->get(sprintf((string) config('node_update.releases_url'), $repo), ['per_page' => 20]);
         } catch (\Throwable) {
-            return ['error' => 'The code source did not answer. Check the internet connection of this node.'] + $out;
+            return ['error' => 'The code source did not answer. Check the internet connection of this box.'] + $out;
         }
         if (! $res->successful() || ! is_array($res->json())) {
             return ['error' => 'The code source gave no list of releases (answer '.$res->status().').'] + $out;
@@ -68,7 +68,7 @@ class ReleaseSource
         }
         $m = $file->successful() ? json_decode((string) $file->body(), true) : null;
         if (! is_array($m) || ($m['version'] ?? null) !== substr($tag, 1)) {
-            return ['error' => 'The release '.$tag.' has no release file, so this node cannot install it.'] + $out;
+            return ['error' => 'The release '.$tag.' has no release file, so this box cannot install it.'] + $out;
         }
         $out['version'] = substr($tag, 1);
         $out['migrations'] = self::names($m['migrations'] ?? []);

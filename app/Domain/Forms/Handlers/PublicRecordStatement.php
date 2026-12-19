@@ -62,7 +62,7 @@ class PublicRecordStatement implements FormHandler
 
         $record = $this->records->publish(
             kind: 'statement',
-            title: (string) ($payload['title'] ?? ('Statement — ' . now()->toDateString())),
+            title: (string) ($payload['title'] ?? ('Statement: ' . now()->toDateString())),
             body: $body,
             attrs: [
                 'actor_user_id'   => (string) $actor->getKey(),

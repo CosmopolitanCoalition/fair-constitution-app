@@ -197,7 +197,7 @@ class SessionService
 
         $this->records->publish(
             kind: 'other',
-            title: "Attendance compulsion order — session {$session->session_no}",
+            title: "Attendance compulsion order: session {$session->session_no}",
             body: "{$compelled} member(s) compelled to attend (Art. II §2, WF-LEG-20).",
             attrs: [
                 'jurisdiction_id' => (string) $session->legislature->jurisdiction_id,
@@ -268,7 +268,7 @@ class SessionService
         $this->records->publish(
             kind: 'participation',
             title: sprintf(
-                'Quorum count — session %d: %d of %d serving present — %s',
+                'Quorum count: session %d: %d of %d serving present: %s',
                 $session->session_no,
                 $present,
                 $session->serving_at_open,
@@ -340,7 +340,7 @@ class SessionService
 
             if ($item['locked'] ?? false) {
                 throw new ConstitutionalViolation(
-                    __('Filings may not insert locked agenda items — the locked head is engine-composed.'),
+                    __('Filings may not insert locked agenda items. The locked head is engine-composed.'),
                     'Art. II §2'
                 );
             }
@@ -531,7 +531,7 @@ class SessionService
 
         $record = $this->records->publish(
             kind: 'minutes',
-            title: $minutesTitle ?? "Session {$session->session_no} minutes — " . now()->toDateString(),
+            title: $minutesTitle ?? "Session {$session->session_no} minutes: " . now()->toDateString(),
             body: $minutesBody,
             attrs: [
                 'jurisdiction_id' => (string) $legislature->jurisdiction_id,
@@ -625,7 +625,7 @@ class SessionService
             ->get();
 
         foreach ($stale as $timer) {
-            $this->clocks->cancel($timer, 'chamber met — CLK-02 re-armed from the new meeting');
+            $this->clocks->cancel($timer, 'chamber met: CLK-02 re-armed from the new meeting');
         }
 
         $this->clocks->arm(
@@ -670,7 +670,7 @@ class SessionService
                     'kind'     => 'emergency_power',
                     'ref_type' => 'emergency_power',
                     'ref_id'   => (string) $power->id,
-                    'title'    => 'Emergency powers review — ' . $power->label,
+                    'title'    => 'Emergency powers review: ' . $power->label,
                     'locked'   => true,
                     'status'   => 'pending',
                 ];

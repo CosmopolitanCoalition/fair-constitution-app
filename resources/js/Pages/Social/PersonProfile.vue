@@ -20,6 +20,7 @@ const localeFmt = useLocaleFormat();
  * of frame cards, every state is a chip with a word, and no form id or role code is shown.
  */
 import { computed, nextTick, ref, watch } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -170,7 +171,7 @@ const isOwner = computed(() => !!props.candidacyPanel?.isOwner);
 const givenEndorsements = computed(() => props.endorsementsGiven?.rows ?? props.record.endorsementsGiven);
 
 const fmtDate = iso => {
-    if (!iso) return '—';
+    if (!iso) return noneWord();
     // A civil calendar date has no UTC offset and must not move to the preceding day.
     const date = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(...iso.split('-').map((n, i) => Number(n) - (i === 1 ? 1 : 0))) : new Date(iso);
     return localeFmt.date(date);
@@ -543,7 +544,7 @@ function submitWithdrawEndorsement() {
                         <dl class="civ-stats">
                             <div><dt>{{ t('c_gap_civic_social.person_profile.full_race_rank', 'full-race rank') }}</dt><dd>{{ t('c_gap_civic_social.person_profile.rank_of', { rank: standing.rank, of: standing.of }) }}</dd></div>
                             <div><dt>{{ t('c_gap_civic_social.person_profile.approvals_label', 'approvals: aggregate · updated daily') }}</dt><dd>{{ localeFmt.number(standing.approvals) }}</dd></div>
-                            <div><dt>{{ t('c_civic_frame.rb_pp_finalist_places') }}</dt><dd>{{ race?.finalist_count ?? '—' }}</dd></div>
+                            <div><dt>{{ t('c_civic_frame.rb_pp_finalist_places') }}</dt><dd>{{ race?.finalist_count ?? noneWord() }}</dd></div>
                         </dl>
                         <div class="frame-card-foot">
                             <ThresholdMeter

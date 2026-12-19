@@ -31,7 +31,7 @@ class EnforceNodeKits
         }
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'This is switched off on this node.', 'kit' => $kit], 403);
+            return response()->json(['message' => 'This is switched off on this box.', 'kit' => $kit], 403);
         }
 
         return Inertia::render('Node/KitOff', ['kit' => $kit])->toResponse($request)->setStatusCode(403);

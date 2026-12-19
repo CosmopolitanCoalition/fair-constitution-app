@@ -141,7 +141,7 @@ class AssistantFirstLoginTest extends TestCase
         $this->assertSame('tasks', $task['tool']);
         $free = $this->actingAs($new)->postJson('/node/assistant/chat', ['message' => 'Tell me something about tides'])->assertOk()->json();
         $this->assertSame('router', $free['mode']);
-        $this->assertStringContainsString('No model is connected to this node', $free['text']);
+        $this->assertStringContainsString('No model is connected to this box', $free['text']);
         Http::assertNothingSent();
         $this->assertNull(app(NodeModelKey::class)->model());
         $this->assertSame('none', app(NodeAssistant::class)->statusFor($new->id)['source']);

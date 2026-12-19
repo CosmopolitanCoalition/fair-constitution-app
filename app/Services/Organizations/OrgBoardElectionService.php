@@ -50,7 +50,7 @@ class OrgBoardElectionService
 
         if ($vacant < 1) {
             throw new ConstitutionalViolation(
-                __('No vacant owner-elected seats — nothing to elect.'),
+                __('No vacant owner-elected seats. Nothing to elect.'),
                 'CGA Forms Catalog (F-ORG-003)'
             );
         }
@@ -74,7 +74,7 @@ class OrgBoardElectionService
 
         if ($vacant < 1 || $seats < 1) {
             throw new ConstitutionalViolation(
-                __('No vacant worker-elected seats — nothing to elect.'),
+                __('No vacant worker-elected seats. Nothing to elect.'),
                 'CGA Forms Catalog (F-ORG-004)'
             );
         }

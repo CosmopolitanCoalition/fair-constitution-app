@@ -20,7 +20,7 @@ class ClearRouteCache extends AdminAction
 
     public function description(): string
     {
-        return 'Removes the stored copy of the list of pages. The node builds the list again on the next request.';
+        return 'Removes the stored copy of the list of pages. The box builds the list again on the next request.';
     }
 
     public function changes(): bool

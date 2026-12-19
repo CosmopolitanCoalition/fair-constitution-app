@@ -567,7 +567,7 @@ class CaseService
 
         if ($for === $against) {
             throw new ConstitutionalViolation(
-                'A panel verdict is carried by a majority — an odd panel never ties.',
+                'A panel verdict is carried by a majority. An odd panel never ties.',
                 'Art. IV §4'
             );
         }
@@ -600,7 +600,7 @@ class CaseService
 
         if ($panel === null) {
             throw new ConstitutionalViolation(
-                'A verdict is recorded by a judge on the panel that heard the case — no panel is seated.',
+                'A verdict is recorded by a judge on the panel that heard the case. No panel is seated.',
                 'Art. IV §4'
             );
         }

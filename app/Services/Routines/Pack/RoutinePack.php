@@ -122,15 +122,15 @@ class RoutinePack
             $kind = (string) ($s['kind'] ?? '');
             $handler = RoutineFlow::kind($kind);
             if ($handler === null) {
-                return 'Step '.$n.' is not a kind this node knows.';
+                return 'Step '.$n.' is not a kind this box knows.';
             }
             if (array_diff(array_map('strval', array_keys($s)), array_merge(RoutineFlow::SHARED, $handler->fields())) !== []) {
-                return 'Step '.$n.' has a field this node does not know.';
+                return 'Step '.$n.' has a field this box does not know.';
             }
             if ($kind === RoutineTools::KIND) {
                 $tool = ToolCatalog::find((string) ($s['tool'] ?? ''));
                 if ($tool === null || $tool['status'] === 'not_built') {
-                    return 'Step '.$n.' names a tool this node does not have.';
+                    return 'Step '.$n.' names a tool this box does not have.';
                 }
                 // Lane sec-injection (W-0657): the read of a file drops the mark, so the template's own step is checked here.
                 if (! empty($s['pre_approved']) || (is_array($file['steps'][$i] ?? null) && ! empty($file['steps'][$i]['pre_approved']))) {

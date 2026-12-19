@@ -64,7 +64,7 @@ class WarrantIssuance implements FormHandler
         $statedReason = trim((string) ($payload['stated_reason'] ?? ''));
 
         if ($statedReason === '') {
-            throw new ConstitutionalViolation(__('A warrant must establish the reason — no warrant issues without a stated reason (Art. II §8).'),
+            throw new ConstitutionalViolation(__('A warrant must establish the reason. No warrant issues without a stated reason (Art. II §8).'),
                 'Art. II §8'
             );
         }

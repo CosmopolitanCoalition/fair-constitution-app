@@ -68,7 +68,7 @@ class EconomyActionController extends Controller
             'memo'          => $validated['memo'] ?? null,
         ]);
 
-        return back()->with('status', __('Sent. It is on the ledger, and the ledger is append-only — a transfer cannot be unsent, only sent back.'));
+        return back()->with('status', __('Sent. It is on the ledger, and the ledger is append-only. A transfer cannot be unsent, only sent back.'));
     }
 
     /** F-IND-020 — open a person-to-person / N-party agreement. */
@@ -88,7 +88,7 @@ class EconomyActionController extends Controller
             'signers' => $validated['signers'],
         ]);
 
-        return back()->with('status', __('Agreement offered. It takes effect only when every party has signed — a one-sided contract never takes effect (Art. I).'));
+        return back()->with('status', __('Agreement offered. It takes effect only when every party has signed. A one-sided contract never takes effect (Art. I).'));
     }
 
     /** F-IND-020 — a named party signs. */
@@ -141,7 +141,7 @@ class EconomyActionController extends Controller
             'redline_id' => $redline,
         ]);
 
-        return back()->with('status', __('Redline resolved. An accepted change voids the signatures — the parties re-sign the changed text.'));
+        return back()->with('status', __('Redline resolved. An accepted change voids the signatures. The parties re-sign the changed text.'));
     }
 
     /** F-IND-024 — bring a thing into the world, or hand one on. */
@@ -161,7 +161,7 @@ class EconomyActionController extends Controller
             'price_per_unit'  => (string) $validated['price_per_unit'],
         ]);
 
-        return back()->with('status', __('Offered. Your shares are listed at a fixed price — a buyer takes the whole offer, money and units moving together or not at all.'));
+        return back()->with('status', __('Offered. Your shares are listed at a fixed price. A buyer takes the whole offer, money and units moving together or not at all.'));
     }
 
     /** F-IND-021 — buy an open share offer (the whole offer, one act). */
@@ -172,7 +172,7 @@ class EconomyActionController extends Controller
             'offer_id' => $offer,
         ]);
 
-        return back()->with('status', __('Bought. Units moved on the named ownership plane, money on the wallet ledger — in one act, both or neither. No overdraft.'));
+        return back()->with('status', __('Bought. Units moved on the named ownership plane, money on the wallet ledger. In one act, both or neither. No overdraft.'));
     }
 
     /** F-IND-021 — withdraw your own open offer. */
@@ -227,7 +227,7 @@ class EconomyActionController extends Controller
             'description' => $validated['description'] ?? null,
         ]);
 
-        return back()->with('status', __('Listed. Anyone in this world can see it and order it — the market is open (Art. III §5).'));
+        return back()->with('status', __('Listed. Anyone in this world can see it and order it. The market is open (Art. III §5).'));
     }
 
     /** F-IND-022 — order against a listing. */
@@ -238,7 +238,7 @@ class EconomyActionController extends Controller
             'listing_id' => $listing,
         ]);
 
-        return back()->with('status', __('Ordered. Nothing has moved yet — the seller accepts, and money and thing move together or not at all.'));
+        return back()->with('status', __('Ordered. Nothing has moved yet. The seller accepts, and money and thing move together or not at all.'));
     }
 
     /**
@@ -254,7 +254,7 @@ class EconomyActionController extends Controller
             'order_id' => $order,
         ]);
 
-        return back()->with('status', __('Settled. Money and thing moved in ONE transaction — both, or neither.'));
+        return back()->with('status', __('Settled. Money and thing moved in ONE transaction: both, or neither.'));
     }
 
     /**
@@ -274,7 +274,7 @@ class EconomyActionController extends Controller
             'note'       => $validated['note'] ?? null,
         ]);
 
-        return back()->with('status', __('Applied. The organization decides — if it accepts, the work agreement is recorded with both signatures, never one.'));
+        return back()->with('status', __('Applied. The organization decides. If it accepts, the work agreement is recorded with both signatures, never one.'));
     }
 
     /** F-IND-023 · joint_open — open a co-owned ledger, rule named up front. */
@@ -298,7 +298,7 @@ class EconomyActionController extends Controller
             'party_account_ids' => $validated['party_account_ids'],
         ]);
 
-        return back()->with('status', __('Opened. Fund it with a plain transfer to its account — and from here on, no movement leaves it without the agreed signatures.'));
+        return back()->with('status', __('Opened. Fund it with a plain transfer to its account, and from here on, no movement leaves it without the agreed signatures.'));
     }
 
     /** F-IND-023 · joint_propose — propose a movement out; proposing is your signature. */
@@ -320,7 +320,7 @@ class EconomyActionController extends Controller
             'memo'          => $validated['memo'] ?? null,
         ]);
 
-        return back()->with('status', __('Proposed. Your signature is on it; the movement waits until the ledger\'s rule is met — one signer never moves shared money alone.'));
+        return back()->with('status', __('Proposed. Your signature is on it; the movement waits until the ledger\'s rule is met. One signer never moves shared money alone.'));
     }
 
     /** F-IND-023 · joint_approve — the approval that meets the rule settles it. */
@@ -331,6 +331,6 @@ class EconomyActionController extends Controller
             'movement_id' => $movement,
         ]);
 
-        return back()->with('status', __('Approved. If yours was the signature that completed the rule, the movement has settled — money moved in the same act as the consent.'));
+        return back()->with('status', __('Approved. If yours was the signature that completed the rule, the movement has settled. Money moved in the same act as the consent.'));
     }
 }

@@ -164,7 +164,7 @@ class NodeUpdates
             return [409, ['error' => 'Press Check first. The update installs the newest version that the check found.']];
         }
         if ($check['version'] === ($this->current()['version'] ?? null)) {
-            return [409, ['error' => 'This node already runs the newest version.']];
+            return [409, ['error' => 'This box already runs the newest version.']];
         }
 
         return $this->start($userId, 'update', $check['tag'], false);

@@ -58,7 +58,7 @@ class SentencingOrder implements FormHandler
         $verdict = Verdict::query()->where('case_id', (string) $case->id)->whereNull('deleted_at')->first();
 
         if ($verdict === null || $verdict->outcome !== Verdict::OUTCOME_GUILTY) {
-            throw new ConstitutionalViolation(__('Sentencing requires a GUILTY verdict on the record — a sentence without a guilty verdict is rejected (Art. IV §4).'),
+            throw new ConstitutionalViolation(__('Sentencing requires a GUILTY verdict on the record. A sentence without a guilty verdict is rejected (Art. IV §4).'),
                 'Art. IV §4'
             );
         }

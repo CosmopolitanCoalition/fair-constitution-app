@@ -435,7 +435,7 @@ class FlowPracticeTest extends TestCase
             ->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.practice', true)
             ->assertJsonPath('act.words', 'Added the task: Practice the vote.')
             ->assertJsonPath('act.others.0.by', 'Sample helper')->assertJsonPath('act.others.0.status', 'accepted')
-            ->assertJsonPath('act.others.0.words', 'Added the task: Sample task of the helper.');
+            ->assertJsonPath('act.others.0.words', "Added the task: Sample task on the helper's own list.");
         $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'file'])->assertJsonPath('at', 'heard');
 
         // The next screen reads the practice world: the scenario's sample task and the person's act, replayed.
@@ -443,6 +443,8 @@ class FlowPracticeTest extends TestCase
         $this->assertStringStartsWith('You have 2 open tasks.', $words);
         $this->assertStringContainsString('Sample task A', $words);
         $this->assertStringContainsString('Practice the vote', $words);
+        // The helper's task went to the helper's own list, as the other's line says: the person's list never shows it.
+        $this->assertStringNotContainsString('helper', $words);
         $this->assertSame($before, $this->rows(), 'no task, no sample person, nothing stays');
         $this->assertSame(1, DB::table('users')->count());
         // The real list is empty: a real read sees nothing of the practice.

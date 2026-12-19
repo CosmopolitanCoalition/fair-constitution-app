@@ -138,7 +138,7 @@ class ExerciseLibrary
     public function save(string $userId, array $data, ?string $id = null): array
     {
         if (! $this->ready()) {
-            return ['id' => null, 'error' => 'Workouts are not set up on this node yet.'];
+            return ['id' => null, 'error' => 'Workouts are not set up on this box yet.'];
         }
         $clean = self::clean($data);
         if ($clean['name'] === '') {

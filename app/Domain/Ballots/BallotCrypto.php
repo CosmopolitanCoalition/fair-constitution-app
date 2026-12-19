@@ -66,14 +66,14 @@ final class BallotCrypto
             $decoded = base64_decode(substr($appKey, 7), true);
 
             if ($decoded === false) {
-                throw new RuntimeException('App key is not valid base64 — cannot derive ballot KEK.');
+                throw new RuntimeException('App key is not valid base64. Cannot derive ballot KEK.');
             }
 
             $appKey = $decoded;
         }
 
         if ($appKey === '') {
-            throw new RuntimeException('App key is empty — cannot derive ballot KEK.');
+            throw new RuntimeException('App key is empty: cannot derive ballot KEK.');
         }
 
         return sodium_crypto_generichash(self::WRAP_CONTEXT . $appKey, '', SODIUM_CRYPTO_SECRETBOX_KEYBYTES);
@@ -92,7 +92,7 @@ final class BallotCrypto
     /** Unwrap elections.ballot_key_wrapped → raw k_e. Throws on wrong KEK or tampering. */
     public static function unwrapDataKey(string $wrapped, string $kek): string
     {
-        return self::open($wrapped, $kek, 'ballot key unwrap failed — wrong app key or corrupted ballot_key_wrapped');
+        return self::open($wrapped, $kek, 'ballot key unwrap failed: wrong app key or corrupted ballot_key_wrapped');
     }
 
     // -------------------------------------------------------------------------
@@ -213,7 +213,7 @@ final class BallotCrypto
     /** Decrypt ballots.payload_encrypted back to the canonical ranking string. */
     public static function decryptToCanonical(string $payloadEncrypted, string $dataKey): string
     {
-        return self::open($payloadEncrypted, $dataKey, 'ballot payload decryption failed — wrong election key or corrupted payload');
+        return self::open($payloadEncrypted, $dataKey, 'ballot payload decryption failed: wrong election key or corrupted payload');
     }
 
     /**

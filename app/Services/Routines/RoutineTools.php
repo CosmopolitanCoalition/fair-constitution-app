@@ -199,7 +199,7 @@ class RoutineTools
         $id = trim((string) ($step['tool'] ?? ''));
         $tool = $id === '' ? null : ToolCatalog::find($id);
         if ($tool === null || $tool['status'] === 'not_built') {
-            return 'One step names a tool this node does not have.';
+            return 'One step names a tool this box does not have.';
         }
         if (! $this->access->decide($userId, $id)['allowed']) {
             return 'You cannot use the tool '.$tool['name'].' right now. Remove that step, or switch the tool on first.';
@@ -317,7 +317,7 @@ class RoutineTools
         $args = is_array($step['args'] ?? null) ? $step['args'] : [];
         $name = self::name($id);
         if (! $this->ready()) {
-            return self::result('skipped', 'needs-update', 'The step '.$name.' was skipped. This node needs a database update before a routine can use a tool.');
+            return self::result('skipped', 'needs-update', 'The step '.$name.' was skipped. This box needs a database update before a routine can use a tool.');
         }
         // The one permission check, at this moment: the kit, the switches, the owner's roles now and the owner's rights.
         $d = $this->access->call($userId, $id, 'routine', $householdId);

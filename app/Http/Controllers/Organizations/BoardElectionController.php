@@ -165,7 +165,7 @@ class BoardElectionController extends Controller
 
         if ($board === null) {
             return back()->withErrors([
-                'constitution' => __('This organization has no board yet — provision the board on the owner track first.'),
+                'constitution' => __('This organization has no board yet. Provision the board on the owner track first.'),
             ]);
         }
 

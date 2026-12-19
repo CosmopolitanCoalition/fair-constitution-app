@@ -18,7 +18,7 @@ final class LightInstall
     public const SENTENCE = 'Hosting a community is dormant on this box. This box has little memory, so only your own tools and your household run here.';
 
     /** Lane satellite-node (travel-box-shape): the sentence on a satellite node. */
-    public const SATELLITE_SENTENCE = 'Hosting a community is dormant on this box. It is a satellite node: it runs your own tools and gets the rest from your main node.';
+    public const SATELLITE_SENTENCE = 'Hosting a community is dormant on this box. It is a satellite box: it runs your own tools and gets the rest from your main box.';
 
     /** True on a box the light installer set up, and on a satellite node (lane satellite-node). */
     public static function active(): bool

@@ -128,7 +128,7 @@ class DisplayShellController extends Controller
         if ($d['audience'] === 'person') {
             $to = $me;
         } elseif ($d['audience'] === 'node') {
-            abort_unless(DisplaySession::operator($r), 403, 'Only the operator of this node sends an alert to everyone, from a full sign-in.');
+            abort_unless(DisplaySession::operator($r), 403, 'Only the operator of this box sends an alert to everyone, from a full sign-in.');
         } else {
             $to = (string) ($d['household_id'] ?? '');
             $member = $to === '' ? null : $this->households->membership($me, $to);

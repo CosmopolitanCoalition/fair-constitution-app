@@ -176,7 +176,7 @@
   "box_backup_s3": "A bucket (S3)",
   "box_backup_dest": "Where",
   "box_backup_dest_hint_folder": "The full path of a folder, for example /mnt/backup.",
-  "box_backup_dest_hint_rsync": "Write it as user@host:/folder.",
+  "box_backup_dest_hint_rsync": "Write it as user{'@'}host:/folder.",
   "box_backup_dest_hint_s3": "The name of the bucket.",
   "box_backup_endpoint": "Address of the storage service",
   "box_backup_access_key": "Access key",

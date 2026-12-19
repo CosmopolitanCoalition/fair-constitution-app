@@ -61,7 +61,7 @@ class JudicialRemedyApplication implements FormHandler
 
         if ($law === null) {
             throw new ConstitutionalViolation(
-                __('This challenge is not at the legislative-window-open stage — there is no remedy to apply (it has already been amended, overridden, or remedied).'),
+                __('This challenge is not at the legislative-window-open stage. There is no remedy to apply (it has already been amended, overridden, or remedied).'),
                 'Art. IV §5'
             );
         }

@@ -316,7 +316,7 @@ class MultiLawFindings
         $record = $this->records->publish(
             kind: 'act',
             title: sprintf(
-                'Remedy recommended — Act %s: %s within %d days; override window %d days',
+                'Remedy recommended: Act %s: %s within %d days; override window %d days',
                 $law?->act_number ?? '?',
                 $v['kind'],
                 $v['timeframe_days'],
@@ -438,18 +438,18 @@ class MultiLawFindings
             ->where('version_no', $newVersionNo)
             ->value('text_hash');
 
-        $this->challenges()->cancelTimers($recommendation, 'subject resolved — judicial remedy applied (Path 3)');
+        $this->challenges()->cancelTimers($recommendation, 'subject resolved: judicial remedy applied (Path 3)');
 
         $this->records->publish(
             kind: 'act',
             title: sprintf(
-                'Judicial remedy applied — Act %s v%d: law brought into constitutional order (Art. IV §5)',
+                'Judicial remedy applied: Act %s v%d: law brought into constitutional order (Art. IV §5)',
                 $law->act_number,
                 $newVersionNo
             ),
             body: 'The legislature neither modified this law nor overrode the finding on it within its '
                 .'windows; the judiciary applied its own remedy directly (Art. IV §5.5). Version history is '
-                .'preserved — the superseded version remains in the record.',
+                .'preserved: the superseded version remains in the record.',
             attrs: [
                 'jurisdiction_id' => (string) $challenge->jurisdiction_id,
                 'via_form' => 'F-JDG-006',
@@ -515,14 +515,14 @@ class MultiLawFindings
                 continue; // too late for this law: its remedy window has closed
             }
 
-            $this->challenges()->cancelTimers($recommendation, 'subject resolved — legislative amendment (Path 1)');
+            $this->challenges()->cancelTimers($recommendation, 'subject resolved: legislative amendment (Path 1)');
 
             $offending = Law::query()->find((string) $row->law_id);
 
             $this->records->publish(
                 kind: 'act',
                 title: sprintf(
-                    'Constitutional finding resolved by legislative amendment — Act %s (by Act %s v%d)',
+                    'Constitutional finding resolved by legislative amendment. Act %s (by Act %s v%d)',
                     $offending?->act_number ?? '?',
                     $law->act_number,
                     (int) $law->current_version_no
@@ -613,14 +613,14 @@ class MultiLawFindings
                     continue;
                 }
 
-                $this->challenges()->cancelTimers($recommendation, 'subject resolved — legislature override (Path 2)');
+                $this->challenges()->cancelTimers($recommendation, 'subject resolved: legislature override (Path 2)');
 
                 $offending = Law::query()->find((string) $row->law_id);
 
                 $this->records->publish(
                     kind: 'act',
                     title: sprintf(
-                        'Legislature overruled constitutional finding — Act %s, supermajority %d/%d',
+                        'Legislature overruled constitutional finding: Act %s, supermajority %d/%d',
                         $offending?->act_number ?? '?',
                         $yes,
                         $required

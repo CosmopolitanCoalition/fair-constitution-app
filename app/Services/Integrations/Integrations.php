@@ -22,7 +22,7 @@ class Integrations
                 'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.50:8123)', 'required' => true], ['key' => 'tv_entity', 'label' => 'TV entity (for example media_player.living_room_tv)', 'required' => false]]],
             ['id' => 'zabbix', 'name' => 'Zabbix monitoring', 'does' => 'Watches your machines. Say "open Zabbix" to see it.', 'secret' => 'Zabbix API token',
                 'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.70/zabbix)', 'required' => true]]],
-            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'does' => 'Your domain and the tunnel that makes this node reachable from outside.', 'secret' => 'Cloudflare API token',
+            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'does' => 'Your domain and the tunnel that makes this box reachable from outside.', 'secret' => 'Cloudflare API token',
                 'fields' => [['key' => 'zone', 'label' => 'Domain (for example example.org)', 'required' => true]]],
             ['id' => 'microsoft', 'name' => 'Microsoft account', 'does' => 'Your Microsoft 365 or Outlook account: calendar, contacts and the inbox, read only. You register an app at Microsoft, then sign in here.', 'secret' => 'Client secret of your app registration (leave empty for a public client)', 'secret_optional' => true,
                 'fields' => [['key' => 'client_id', 'label' => 'Application (client) ID', 'required' => true], ['key' => 'tenant', 'label' => 'Tenant (leave empty for any Microsoft account)', 'required' => false]],
@@ -35,7 +35,7 @@ class Integrations
                 'oauth' => ['authorize' => 'https://accounts.google.com/o/oauth2/v2/auth', 'token' => 'https://oauth2.googleapis.com/token',
                     'scopes' => 'openid email https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/gmail.readonly',
                     'api' => 'https://www.googleapis.com', 'ping' => '/oauth2/v3/userinfo', 'extra' => ['access_type' => 'offline', 'prompt' => 'consent']]],
-            ['id' => 'geocoder', 'name' => 'Address lookup', 'does' => 'Finds the point for a typed address when a person sets their home. Set by the node operator. Works with Nominatim and services that copy it.', 'secret' => 'Service key (leave empty when the service needs none)', 'secret_optional' => true,
+            ['id' => 'geocoder', 'name' => 'Address lookup', 'does' => 'Finds the point for a typed address when a person sets their home. Set by the box operator. Works with Nominatim and services that copy it.', 'secret' => 'Service key (leave empty when the service needs none)', 'secret_optional' => true,
                 'fields' => [['key' => 'base_url', 'label' => 'Address of the service (for example https://nominatim.openstreetmap.org)', 'required' => true]]],
             ['id' => 'n8n', 'name' => 'n8n workflows', 'does' => 'Shows your workflows and recent runs. Read only.', 'secret' => 'n8n API key',
                 'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.60:5678)', 'required' => true]]],
@@ -260,7 +260,7 @@ class Integrations
             $template = self::provider($provider);
             if (! empty($template['template'])) {
                 if (isset($template['reach'])) {
-                    return ['ok' => true, 'message' => $template['reach'] === 'browser' ? 'Saved. This service is reached from your own browser, not from the node.' : 'Saved. A stream target is used when a room is sent out. It has no test call.'];
+                    return ['ok' => true, 'message' => $template['reach'] === 'browser' ? 'Saved. This service is reached from your own browser, not from the box.' : 'Saved. A stream target is used when a room is sent out. It has no test call.'];
                 }
                 if (($template['protocol'] ?? '') === 'ssap') {
                     // The first test waits while the person accepts the prompt on the television.

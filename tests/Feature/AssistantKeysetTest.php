@@ -273,7 +273,7 @@ class AssistantKeysetTest extends TestCase
             $this->assertStringNotContainsString(substr(self::ISSUER_KEY, -4), (string) $body, 'Not even the hint of the key is sent.');
         }
         $this->actingAs($bo)->get('/assistant-keys')->assertInertia(fn (Assert $p) => $p->component('Personal/AssistantKeys')
-            ->has('received', 1)->where('received.0.state', 'ended')->where('received.0.issuer', 'the node operator')->missing('received.0.endpoint'));
+            ->has('received', 1)->where('received.0.state', 'ended')->where('received.0.issuer', 'the box operator')->missing('received.0.endpoint'));
 
         // The grant behind a share lets the node call a model. It does not let the receiver attach the key to a connection.
         $this->share($op, $bo, $key)->assertCreated();

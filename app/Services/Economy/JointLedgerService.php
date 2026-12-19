@@ -57,11 +57,11 @@ class JointLedgerService
         $parties = array_values(array_unique(array_filter($partyAccountIds)));
 
         if (count($parties) < 2) {
-            throw new InvalidArgumentException('A joint ledger is CO-owned — it needs at least two distinct party accounts.');
+            throw new InvalidArgumentException('A joint ledger is CO-owned. It needs at least two distinct party accounts.');
         }
 
         if (! in_array($approvalRule, ['all', 'majority'], true)) {
-            throw new InvalidArgumentException("Unknown approval rule [{$approvalRule}] — all or majority.");
+            throw new InvalidArgumentException("Unknown approval rule [{$approvalRule}]: all or majority.");
         }
 
         $known = DB::table('economic_accounts')
@@ -132,7 +132,7 @@ class JointLedgerService
         $escrowId = $this->escrowAccountId($ledgerId);
 
         if ($toAccountId === $escrowId) {
-            throw new InvalidArgumentException('A movement leaves the ledger — funding it is a plain transfer TO its account.');
+            throw new InvalidArgumentException('A movement leaves the ledger. Funding it is a plain transfer TO its account.');
         }
 
         // The recipient must be a real open account — a movement to nowhere
@@ -195,7 +195,7 @@ class JointLedgerService
             $approvals = json_decode((string) $movement->approvals, true) ?: [];
 
             if (in_array($approverAccountId, $approvals, true)) {
-                throw new RuntimeException('You have already approved this movement — one signature is on the record.');
+                throw new RuntimeException('You have already approved this movement. One signature is on the record.');
             }
 
             $approvals[] = $approverAccountId;
@@ -230,7 +230,7 @@ class JointLedgerService
         $id = $this->accounts->accountIdFor('joint_ledgers', $ledgerId, $currencyId);
 
         if ($id === null) {
-            throw new RuntimeException('This joint ledger has no escrow account — it was not opened through the service.');
+            throw new RuntimeException('This joint ledger has no escrow account. It was not opened through the service.');
         }
 
         return $id;
@@ -297,7 +297,7 @@ class JointLedgerService
             ->exists();
 
         if (! $isParty) {
-            throw new RuntimeException('Only a co-owner acts on a joint ledger — your account is not a party to this one.');
+            throw new RuntimeException('Only a co-owner acts on a joint ledger. Your account is not a party to this one.');
         }
     }
 

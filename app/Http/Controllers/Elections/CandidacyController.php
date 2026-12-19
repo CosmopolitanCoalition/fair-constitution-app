@@ -93,7 +93,7 @@ class CandidacyController extends Controller
         if (in_array($model->kind, [Election::KIND_ORG_BOARD_OWNER, Election::KIND_ORG_BOARD_WORKER], true)) {
             return redirect()->route('elections.entry.candidacy')->with(
                 'status',
-                __('Board seats are stood for from the organization\'s board-elections page — the worker or owner class decides eligibility there, not the open right to stand for public office (Art. III §6).')
+                __('Board seats are stood for from the organization\'s board-elections page. The worker or owner class decides eligibility there, not the open right to stand for public office (Art. III §6).')
             );
         }
 
@@ -156,7 +156,7 @@ class CandidacyController extends Controller
             'residency_attested' => true,
         ]);
 
-        return back()->with('status', __('Candidacy registered — awaiting board validation (residency is the only check).'));
+        return back()->with('status', __('Candidacy registered, awaiting board validation (residency is the only check).'));
     }
 
     // =========================================================================
@@ -203,7 +203,7 @@ class CandidacyController extends Controller
 
         $this->engine->file('F-CAN-001', $request->user(), $payload);
 
-        return back()->with('status', __('Campaign profile updated — the change is on the public record.'));
+        return back()->with('status', __('Campaign profile updated. The change is on the public record.'));
     }
 
     /** POST /candidates/{candidacy}/withdraw — F-CAN-003 (ballot lock at CLK-21). */
@@ -216,7 +216,7 @@ class CandidacyController extends Controller
             'jurisdiction_id' => (string) $model->election?->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Candidacy withdrawn — recorded permanently on the public record.'));
+        return back()->with('status', __('Candidacy withdrawn, recorded permanently on the public record.'));
     }
 
     /** POST /candidates/{candidacy}/endorsement-requests — F-CAN-002. */
@@ -236,7 +236,7 @@ class CandidacyController extends Controller
             'jurisdiction_id' => (string) $model->election?->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Endorsement requested — the organization\'s agent decides.'));
+        return back()->with('status', __('Endorsement requested: the organization\'s agent decides.'));
     }
 
     /** POST /candidates/{candidacy}/endorsement — F-IND-025 (a resident's own public endorsement; default private). */
@@ -256,7 +256,7 @@ class CandidacyController extends Controller
             'jurisdiction_id' => (string) $model->election?->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Endorsement recorded — private unless you chose to make it public.'));
+        return back()->with('status', __('Endorsement recorded, private unless you chose to make it public.'));
     }
 
     /** POST /candidates/{candidacy}/endorsement/withdraw — F-IND-026 (retract your own endorsement). */
@@ -269,7 +269,7 @@ class CandidacyController extends Controller
             'jurisdiction_id' => (string) $model->election?->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Endorsement withdrawn — you may endorse again while the candidacy stands.'));
+        return back()->with('status', __('Endorsement withdrawn. You may endorse again while the candidacy stands.'));
     }
 
     // =========================================================================

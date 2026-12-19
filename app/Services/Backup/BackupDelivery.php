@@ -118,7 +118,7 @@ class BackupDelivery
             $secretId = null;
         } elseif ($secret !== '') {
             if (! Schema::hasTable('user_secrets')) {
-                $fail('secret', 'This node has no credential vault yet, so the key cannot be stored.');
+                $fail('secret', 'This box has no credential vault yet, so the key cannot be stored.');
             }
             $secretId = PersonalSecrets::keep($userId, 'Backup target', 'backup_target', $secret);
         }

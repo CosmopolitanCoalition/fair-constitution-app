@@ -129,7 +129,7 @@ class NodeMailOut
         $user = User::query()->find($uid);
         $from = $user ? $this->domains->addressOf($uid) : null;
         if ($user === null || $from === null) {
-            return $this->fail($draft, 'You have no address on this node to send from.');
+            return $this->fail($draft, 'You have no address on this box to send from.');
         }
         // Tries are counted since the owner's last yes. After the last try the draft goes back to the
         // approval list, so it does not hold its place at the head of every later batch.
@@ -157,7 +157,7 @@ class NodeMailOut
             }
         }
         if ($outside !== [] && ! $this->ownServer()) {
-            return $this->fail($draft, 'The mail server of this node is off.');
+            return $this->fail($draft, 'The mail server of this box is off.');
         }
 
         // The mail is built once. The copies for this node and for the mail server are the same text.

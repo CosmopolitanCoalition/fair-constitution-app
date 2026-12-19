@@ -74,7 +74,7 @@ class JudiciaryOverrideService
             // §5.4 — the CLK-11 veto window must still be open at FILING time.
             if (now()->greaterThan($recommendation->veto_closes_at)) {
                 throw new ConstitutionalViolation(
-                    __('The judicial veto window has closed — a supermajority override must be adopted within the set window (Art. IV §5.4); the window has expired.'),
+                    __('The judicial veto window has closed. A supermajority override must be adopted within the set window (Art. IV §5.4); the window has expired.'),
                     'Art. IV §5'
                 );
             }

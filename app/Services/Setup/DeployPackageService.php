@@ -43,10 +43,10 @@ class DeployPackageService
         $kind = strtolower(trim($kind));
 
         if (! in_array($os, ['windows', 'unix'], true)) {
-            throw new RuntimeException("Unknown OS '{$os}' — expected 'windows' or 'unix'.");
+            throw new RuntimeException("Unknown OS '{$os}': expected 'windows' or 'unix'.");
         }
         if (! in_array($kind, ['solo', 'join'], true)) {
-            throw new RuntimeException("Unknown kind '{$kind}' — expected 'solo' or 'join'.");
+            throw new RuntimeException("Unknown kind '{$kind}': expected 'solo' or 'join'.");
         }
 
         $vars = $this->baseVars();

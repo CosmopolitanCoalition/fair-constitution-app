@@ -46,7 +46,7 @@ class TestimonyBridgeService
         // resident could file their own post. Now it must be asserted directly.
         if (! $this->posting->isAssociatedWith($filer, (string) $room->entity_id)) {
             throw new ConstitutionalViolation(
-                "Filing testimony seals your statement into this jurisdiction's deliberative record — a civic act reserved to those associated with the jurisdiction. Visitors may speak freely in the open commons (Art. I), but entering the record is governance participation.",
+                "Filing testimony seals your statement into this jurisdiction's deliberative record. A civic act reserved to those associated with the jurisdiction. Visitors may speak freely in the open commons (Art. I), but entering the record is governance participation.",
                 'Art. II §2'
             );
         }
@@ -59,7 +59,7 @@ class TestimonyBridgeService
         // OWN-POST only — you may file only YOUR own statement as testimony (Art. I).
         if ($sender === '' || $sender !== $this->posting->matrixUserId($filer)) {
             throw new ConstitutionalViolation(
-                "Testimony enters YOUR own statement into the record — a resident cannot file another resident's message as testimony.",
+                "Testimony enters YOUR own statement into the record. A resident cannot file another resident's message as testimony.",
                 'Art. I'
             );
         }

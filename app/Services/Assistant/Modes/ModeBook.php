@@ -132,7 +132,7 @@ class ModeBook
     public function save(string $userId, string $key, array $data, string $scope = 'person', ?string $householdId = null): ?string
     {
         if (! $this->ready()) {
-            return 'Modes cannot be saved on this node yet.';
+            return 'Modes cannot be saved on this box yet.';
         }
         $owner = $this->owner($userId, $scope, $householdId);
         if (is_string($owner)) {
@@ -167,7 +167,7 @@ class ModeBook
     public function remove(string $userId, string $key, string $scope = 'person', ?string $householdId = null): ?string
     {
         if (! $this->ready()) {
-            return 'Modes cannot be changed on this node yet.';
+            return 'Modes cannot be changed on this box yet.';
         }
         $owner = $this->owner($userId, $scope, $householdId);
         if (is_string($owner)) {

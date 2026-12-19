@@ -4,6 +4,7 @@
  * Read-only. Every link, partial reload (:only) and pager cursor is unchanged.
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -58,7 +59,7 @@ const ledgerColumns = [
 ];
 const ledgerRows = () => props.ledger.map(e => ({ id: e.seq, seq: e.seq, when: formatWhen(e.at),
     direction: e.direction === 'debit' ? t('c_economy.treasury.row_debit', 'Debit') : t('c_economy.treasury.row_credit', 'Credit'), amount: formatMoney(e.amount, props.currency),
-    kind: e.kind?.replaceAll('_', ' ') ?? '—', account: shortId(e.account_id), hash: shortId(e.hash) }));
+    kind: e.kind?.replaceAll('_', ' ') ?? noneWord(), account: shortId(e.account_id), hash: shortId(e.hash) }));
 const accountLabel = a => a.label || (a.owner_type === 'departments' ? t('c_economy.treasury.department_treasury', 'Department treasury') : t('c_economy.treasury.jurisdiction_treasury', 'Jurisdiction treasury'));
 const accountOwner = a => (a.owner_type === 'departments' ? t('c_economy.treasury.department', 'Department') : props.finance_scope.place?.name ?? t('c_economy.treasury.jurisdiction', 'Jurisdiction'));
 const issuanceColumns = [{ key: 'when', label: t('c_economy.treasury.col_when', 'When') }, { key: 'direction', label: t('c_economy.treasury.col_issued_withdrawn', 'Issued / withdrawn') }, { key: 'amount', label: t('c_economy.treasury.col_amount', 'Amount') }, { key: 'reason', label: t('c_economy.treasury.col_reason', 'Reason') }];

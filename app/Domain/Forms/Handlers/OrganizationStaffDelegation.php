@@ -58,7 +58,7 @@ class OrganizationStaffDelegation implements FormHandler
         // Grant/revoke are the agent's alone and are never delegable (a system
         // filing has no agent to record, so a person is required).
         if ($actor === null) {
-            throw new ConstitutionalViolation(__('Staff delegation is granted by a person — system filing is not defined.'),
+            throw new ConstitutionalViolation(__('Staff delegation is granted by a person. System filing is not defined.'),
                 'CGA Forms Catalog (F-ORG-011)'
             );
         }

@@ -109,7 +109,7 @@ class SpeakerService
     {
         if ($this->openBallotFor($legislature) !== null) {
             throw new ConstitutionalViolation(
-                __('A speaker balloting is already open for this chamber — close it before opening another.'),
+                __('A speaker balloting is already open for this chamber. Close it before opening another.'),
                 'Art. II §3'
             );
         }

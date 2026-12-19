@@ -356,7 +356,7 @@ class SeatedMemberTrainingService
                 $counts['filed']++;
             } catch (Throwable $e) {
                 $counts['failed']++;
-                $emit("  ! {$track} holder {$holder['user_id']} — filing failed: {$e->getMessage()}");
+                $emit("  ! {$track} holder {$holder['user_id']}: filing failed: {$e->getMessage()}");
             }
 
             if (++$processed % 50 === 0) {

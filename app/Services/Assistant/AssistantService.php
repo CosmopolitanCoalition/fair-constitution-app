@@ -175,9 +175,9 @@ class AssistantService
         if ($picture !== null && ! ($llm['vision'] ?? false)) {
             return $this->answered(['text' => match (true) {
                 $llm !== null => 'The model in use cannot see pictures. I can still read the text of this page. To let me see pictures, connect a model that takes pictures and mark it so under Connected services.',
-                $this->held === 'quota' => 'You have used today\'s requests on the model this node shares, so I cannot look at a picture now.',
+                $this->held === 'quota' => 'You have used today\'s requests on the model this box shares, so I cannot look at a picture now.',
                 $this->stopped !== null => $this->stopped,
-                default => 'No model is connected to this node, so I cannot look at a picture.',
+                default => 'No model is connected to this box, so I cannot look at a picture.',
             }, 'mode' => 'router', 'tool' => null, 'denied' => 'no-vision'], Brain\BrainRoster::RULES);
         }
         if ($viaProgram) {
@@ -437,11 +437,11 @@ class AssistantService
                 return $this->out($this->stopped, 'limit');
             }
             $text = match ($this->held) {
-                'quota' => 'You have used today\'s requests on the model this node shares. I can still run tools by phrase. '.$try.' To keep asking free questions today, add your own model key under Settings, Services.',
+                'quota' => 'You have used today\'s requests on the model this box shares. I can still run tools by phrase. '.$try.' To keep asking free questions today, add your own model key under Settings, Services.',
                 'off' => $this->guest !== null
-                    ? 'The operator of this node does not share a model with guests. I can still run tools by phrase. Try: "What is on today".'
-                    : 'The operator of this node does not share a model, and you have not added your own model key. I can still run tools by phrase. '.$try.' You can add your own model key under Settings, Services.',
-                default => 'No model is connected to this node, so I can only run tools by phrase. '.$try,
+                    ? 'The operator of this box does not share a model with guests. I can still run tools by phrase. Try: "What is on today".'
+                    : 'The operator of this box does not share a model, and you have not added your own model key. I can still run tools by phrase. '.$try.' You can add your own model key under Settings, Services.',
+                default => 'No model is connected to this box, so I can only run tools by phrase. '.$try,
             };
 
             return $this->stopped !== null ? $this->out($this->stopped.' '.$text, 'limit') : $this->out($text, 'router');
@@ -919,7 +919,7 @@ When the person tells you a lasting fact about themselves that will help later, 
             $r = app(Memories::class)->propose($userId, (string) ($args['text'] ?? ''), is_string($args['kind'] ?? null) ? $args['kind'] : null,
                 is_numeric($args['confidence'] ?? null) ? (int) $args['confidence'] : 70, $this->said, $this->screen['text'] ?? null, $this->display !== null);
         } catch (\Throwable) {
-            return ['text' => 'Memory is not available on this node yet.', 'mode' => $mode, 'tool' => self::PROPOSE_MEMORY, 'denied' => 'memory-unavailable'];
+            return ['text' => 'Memory is not available on this box yet.', 'mode' => $mode, 'tool' => self::PROPOSE_MEMORY, 'denied' => 'memory-unavailable'];
         }
 
         return ['text' => $r['text'], 'mode' => $mode, 'tool' => self::PROPOSE_MEMORY, 'denied' => $r['ok'] ? null : 'memory-refused'];

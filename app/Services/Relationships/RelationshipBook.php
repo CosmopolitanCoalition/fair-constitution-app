@@ -61,7 +61,7 @@ class RelationshipBook
             return 'Enter a working email address.';
         }
         if (! $this->links->ready()) {
-            return 'This node is not ready for ties between people yet.';
+            return 'This box is not ready for ties between people yet.';
         }
         $person = RealPeople::byEmail($email);
         if ($person === null) {
@@ -88,14 +88,14 @@ class RelationshipBook
     private function inviteByLink(User $by, string $email, ?string $word, ?string $name, int $days): ?string
     {
         if (! Schema::hasTable('relationship_invites') || ! Schema::hasTable('invites')) {
-            return 'Invite links are not set up on this node yet.';
+            return 'Invite links are not set up on this box yet.';
         }
         if (\App\Support\RegistrationGate::mode() === 'closed') {
-            return 'This node does not take new accounts. The operator of the node makes the account first.';
+            return 'This box does not take new accounts. The operator of the box makes the account first.';
         }
         $name = mb_substr(trim((string) $name), 0, 120);
         if ($name === '') {
-            return 'Nobody on this node has that email address. Enter the name of the person to make an invite link.';
+            return 'Nobody on this box has that email address. Enter the name of the person to make an invite link.';
         }
         $me = (string) $by->id;
         if (DB::table('relationship_invites')->where('inviter_user_id', $me)->where('email', $email)->where('status', 'pending')->where('expires_at', '>', now())->exists()) {
@@ -250,7 +250,7 @@ class RelationshipBook
     public function setHouseholdRule(User $by, string $householdId, string $act, ?string $word, bool $refuse): ?string
     {
         if (! Schema::hasTable('household_relationship_rules')) {
-            return 'Household rules are not set up on this node yet.';
+            return 'Household rules are not set up on this box yet.';
         }
         if (app(Households::class)->membership((string) $by->id, $householdId)?->role !== 'head') {
             return 'Only a head of the household sets these rules.';
@@ -280,7 +280,7 @@ class RelationshipBook
     public function setMemberWord(User $by, string $organizationId, string $userId, ?string $word): ?string
     {
         if (! $this->orgReady()) {
-            return 'Relationship words for organization members are not set up on this node yet.';
+            return 'Relationship words for organization members are not set up on this box yet.';
         }
         $me = (string) $by->id;
         $isAgent = Str::isUuid($organizationId) && DB::table('organizations')->where('id', $organizationId)->where('agent_user_id', $me)->exists();
@@ -381,7 +381,7 @@ class RelationshipBook
     private function writeName(string $requestId, string $userId, ?string $word): ?string
     {
         if (! Schema::hasTable('relationship_names')) {
-            return 'Relationship words are not set up on this node yet.';
+            return 'Relationship words are not set up on this box yet.';
         }
         $match = DB::table('relationship_names')->where('join_request_id', $requestId)->where('user_id', $userId);
         if ($word === null) {

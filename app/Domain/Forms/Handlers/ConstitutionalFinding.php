@@ -93,7 +93,7 @@ class ConstitutionalFinding implements FormHandler
         foreach (array_values(array_unique([$offendingLawId, ...$namedLawIds])) as $lawId) {
             if (! DB::table('laws')->where('id', $lawId)->whereNull('deleted_at')->exists()) {
                 throw new ConstitutionalViolation(
-                    __('A constitutional finding names a law in error (Art. IV §5.2) — it never re-opens a closed criminal judgement (Art. II §8).'),
+                    __('A constitutional finding names a law in error (Art. IV §5.2). It never re-opens a closed criminal judgement (Art. II §8).'),
                     'Art. II §8'
                 );
             }
@@ -160,7 +160,7 @@ class ConstitutionalFinding implements FormHandler
 
         if (! in_array($caseStatus, [CourtCase::STATUS_HEARD, CourtCase::STATUS_DELIBERATION, CourtCase::STATUS_DECIDED], true)) {
             throw new ConstitutionalViolation(
-                __('A constitutional finding issues after the case is heard (the court must hear the challenge before resolving the question of law) — Art. IV §5.'),
+                __('A constitutional finding issues after the case is heard (the court must hear the challenge before resolving the question of law), Art. IV §5.'),
                 'Art. IV §5'
             );
         }

@@ -115,7 +115,7 @@ class LinkedInAdapter extends HttpPlatformAdapter
                 $last = (int) ($part['lastByte'] ?? -1);
                 $to = (string) ($part['uploadUrl'] ?? '');
                 if (! str_starts_with($to, 'https://') || $last < $first) {
-                    return PostResult::failed('LinkedIn gave an upload address the node could not use.', false);
+                    return PostResult::failed('LinkedIn gave an upload address the box could not use.', false);
                 }
                 $up = $this->authed($credential, $token, fn (string $t) => $this->uploader()->withToken($t)
                     ->withBody(self::piece($path, $first, $last - $first + 1), 'application/octet-stream')->put($to));

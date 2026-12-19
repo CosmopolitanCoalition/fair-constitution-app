@@ -42,7 +42,7 @@ class PaymentButtons
     public function add(User $by, string $ownerType, string $ownerId, string $provider, string $name, ?string $amount, string $currency, string $interval, bool $listed): string|array
     {
         if (! $this->ready()) {
-            return 'Pay buttons are not set up on this node yet.';
+            return 'Pay buttons are not set up on this box yet.';
         }
         if (! $this->owners->manages($by, $ownerType, $ownerId, 'spending')) {
             return 'You do not manage that holder.';
@@ -178,7 +178,7 @@ class PaymentButtons
         $url = (string) ($out['url'] ?? '');
         $p = parse_url($url);
         if (! is_array($p) || ($p['scheme'] ?? '') !== 'https' || ! in_array(strtolower((string) ($p['host'] ?? '')), $adapter->checkoutHosts($shape), true)) {
-            return ['ok' => false, 'message' => 'The payment provider gave an address the node does not send payers to.'];
+            return ['ok' => false, 'message' => 'The payment provider gave an address the box does not send payers to.'];
         }
 
         return ['ok' => true, 'url' => $url];

@@ -17,6 +17,7 @@
  * seated board members. Recipient searches and ownership pages load alone.
  */
 import { computed, ref, watch } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { router, useForm, usePage, useRemember } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -32,7 +33,7 @@ defineOptions({ layout: AppShellV2 });
 const { t, te, locale } = useI18n();
 /* A stored state word in plain words: a catalogue word when one exists, else the word with spaces. Never a raw code. */
 const plain = (group, v) => {
-    if (v === null || v === undefined || v === '') return '—';
+    if (v === null || v === undefined || v === '') return noneWord();
     const key = 'c_orgspace_gov.' + group + '_' + v;
     if (typeof te === 'function' && te(key)) return t(key);
     const s = String(v).replaceAll('_', ' ');
@@ -160,7 +161,7 @@ function issueShares() {
             <FrameCard :title="t('c_economy.org_settings.dues_title', 'Dues')">
                 <dl v-if="dues.has_dues" class="og-stats">
                     <div><dt>{{ t('c_economy.org_settings.amount_label', 'Amount') }}</dt><dd class="og-stat-word">{{ formatMoney(dues.amount, currency) }}</dd></div>
-                    <div><dt>{{ t('c_economy.org_settings.every_label', 'Every') }}</dt><dd class="og-stat-word"><template v-if="dues.period_days">{{ t('c_economy.org_settings.days_suffix', { count: formatCount(dues.period_days) }) }}</template><template v-else>—</template></dd></div>
+                    <div><dt>{{ t('c_economy.org_settings.every_label', 'Every') }}</dt><dd class="og-stat-word"><template v-if="dues.period_days">{{ t('c_economy.org_settings.days_suffix', { count: formatCount(dues.period_days) }) }}</template><template v-else>{{ noneWord() }}</template></dd></div>
                 </dl>
                 <EmptyState v-else icon="info" :title="t('c_economy.org_settings.no_dues', 'This organization charges no dues.')" :body="can_update_dues ? t('c_orgspace_gov.dues_set_below') : ''" />
 
@@ -236,7 +237,7 @@ function issueShares() {
                             <span class="frame-row-t">{{ h.holder }}</span>
                             <span class="frame-row-s">{{ t('c_orgspace_gov.units_n', { n: formatQuantity(h.units) }) }}</span>
                         </span>
-                        <span class="frame-row-end"><span class="frame-chip frame-chip--muted"><Icon name="bar-chart" size="sm" />{{ h.pct !== null ? h.pct + '%' : '—' }}</span></span>
+                        <span class="frame-row-end"><span class="frame-chip frame-chip--muted"><Icon name="bar-chart" size="sm" />{{ h.pct !== null ? h.pct + '%' : noneWord() }}</span></span>
                     </li>
                 </ul>
                 <p v-else class="og-muted">{{ t('c_economy.org_settings.no_ownership_entries', 'No ownership entries on this page. Return to the first page to refresh.') }}</p>
@@ -310,8 +311,8 @@ function issueShares() {
                             <span class="frame-row-t">{{ tx.stream ? plain('stream', tx.stream) : t('c_economy.org_settings.th_levy', 'Levy') }} · {{ tx.period }}</span>
                             <span class="frame-row-s">
                                 <template v-if="tx.rate">{{ t('c_economy.org_settings.rate_on_base', { rate: tx.rate, base: tx.base }) }}<template v-if="tx.civic_exempt">{{ t('c_economy.org_settings.civic_exempt', ' · civic-exempt') }}</template> · </template>
-                                {{ t('c_economy.org_settings.th_declared', 'Declared') }} {{ tx.declared !== null ? formatMoney(tx.declared, currency) : '—' }}
-                                · {{ t('c_economy.org_settings.th_assessed', 'Assessed') }} {{ tx.assessed !== null ? formatMoney(tx.assessed, currency) : '—' }}
+                                {{ t('c_economy.org_settings.th_declared', 'Declared') }} {{ tx.declared !== null ? formatMoney(tx.declared, currency) : noneWord() }}
+                                · {{ t('c_economy.org_settings.th_assessed', 'Assessed') }} {{ tx.assessed !== null ? formatMoney(tx.assessed, currency) : noneWord() }}
                             </span>
                         </span>
                         <span class="frame-row-end"><span class="frame-chip frame-chip--muted"><Icon name="file-text" size="sm" />{{ plain('status', tx.status) }}</span></span>
@@ -331,7 +332,7 @@ function issueShares() {
                             <span class="frame-row-t">{{ plain('direction', c.direction) }}</span>
                             <span class="frame-row-s">
                                 {{ t('c_economy.org_settings.th_via', 'Via') }} {{ plain('via', c.via) }}
-                                · {{ t('c_economy.org_settings.th_fair_market_floor', 'Fair-market floor') }} {{ c.fair_market_floor !== null ? formatMoney(c.fair_market_floor, currency) : '—' }}
+                                · {{ t('c_economy.org_settings.th_fair_market_floor', 'Fair-market floor') }} {{ c.fair_market_floor !== null ? formatMoney(c.fair_market_floor, currency) : noneWord() }}
                                 <template v-if="c.fair_market_basis"> · {{ c.fair_market_basis }}</template>
                             </span>
                         </span>

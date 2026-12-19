@@ -166,7 +166,7 @@ class ScreenLayouts
     public function setLayout(string $userId, string $displayKey, string $layout, ?int $w = null, ?int $h = null): ?string
     {
         if (! $this->ready()) {
-            return 'This node needs a database update before it can keep screen layouts.';
+            return 'This box needs a database update before it can keep screen layouts.';
         }
         if (! isset(self::LAYOUTS[$layout])) {
             return 'I do not know that layout. Try one screen, split, top and bottom, three, four, six or eight screens.';
@@ -204,7 +204,7 @@ class ScreenLayouts
     public function place(string $userId, string $displayKey, int $n, array $tile): ?string
     {
         if (! $this->ready()) {
-            return 'This node needs a database update before it can keep screen layouts.';
+            return 'This box needs a database update before it can keep screen layouts.';
         }
         $now = $this->state($userId, $displayKey);
         $count = count($now['tiles']);
@@ -225,7 +225,7 @@ class ScreenLayouts
     public function close(string $userId, string $displayKey, int $n): ?string
     {
         if (! $this->ready()) {
-            return 'This node needs a database update before it can keep screen layouts.';
+            return 'This box needs a database update before it can keep screen layouts.';
         }
         $now = $this->state($userId, $displayKey);
         $count = count($now['tiles']);
@@ -246,7 +246,7 @@ class ScreenLayouts
     public function focus(string $userId, string $displayKey, int $n): ?string
     {
         if (! $this->ready()) {
-            return 'This node needs a database update before it can keep screen layouts.';
+            return 'This box needs a database update before it can keep screen layouts.';
         }
         $now = $this->state($userId, $displayKey);
         $count = count($now['tiles']);
@@ -337,10 +337,10 @@ class ScreenLayouts
             return 'That page cannot open inside a screen tile.';
         }
         if ($this->kits->blocks($href) !== null) {
-            return 'I cannot open '.$label.'. That part is switched off on this node.';
+            return 'I cannot open '.$label.'. That part is switched off on this box.';
         }
         if ($operatorPage && ! $operator) {
-            return 'The '.$label.' page is for the operator of this node.';
+            return 'The '.$label.' page is for the operator of this box.';
         }
 
         return ['kind' => 'page', 'label' => mb_substr($label, 0, 60), 'href' => $href];
@@ -391,7 +391,7 @@ class ScreenLayouts
                 }
             }
 
-            return 'That page is not open on this node.';
+            return 'That page is not open on this box.';
         }
         if (str_starts_with($key, 'connection:')) {
             foreach ($this->connections($userId) as $c) {

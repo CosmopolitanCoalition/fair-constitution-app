@@ -168,7 +168,7 @@ class OversightController extends Controller
 
         if ($office === null) {
             return back()->withErrors([
-                'constitution' => __('No administrative office exists — the chamber creates one by majority act before intake can docket (Art. II §2).'),
+                'constitution' => __('No administrative office exists. The chamber creates one by majority act before intake can docket (Art. II §2).'),
             ]);
         }
 
@@ -189,7 +189,7 @@ class OversightController extends Controller
 
         return back()->with(
             'status',
-            __('Complaint docketed as :code — intake is open to any resident; the docket is public.', ['code' => $investigation->code])
+            __('Complaint docketed as :code. Intake is open to any resident; the docket is public.', ['code' => $investigation->code])
         );
     }
 
@@ -249,7 +249,7 @@ class OversightController extends Controller
 
         return back()->with('status', $investigation->status === MisconductInvestigation::STATUS_REFERRED
             ? __('Findings published. :code is referred to a removal proceeding. The presider is designated next.', ['code' => $investigation->code])
-            : __('Findings published — :code closed with no finding; the record stands.', ['code' => $investigation->code]));
+            : __('Findings published: :code closed with no finding; the record stands.', ['code' => $investigation->code]));
     }
 
     /** F-LEG-013 — Administrative Office Creation Act (majority of all serving). */
@@ -268,7 +268,7 @@ class OversightController extends Controller
 
         return back()->with(
             'status',
-            __('Administrative office creation act filed — majority vote open; staff nominees follow the appointment-consent pipeline.')
+            __('Administrative office creation act filed. Majority vote open; staff nominees follow the appointment-consent pipeline.')
         );
     }
 
@@ -300,7 +300,7 @@ class OversightController extends Controller
                     'presider_member_id' => $validated['presider_member_id'],
                 ]);
 
-                return back()->with('status', __('Presider designated — the engine blocks the subject from presiding.'));
+                return back()->with('status', __('Presider designated. The engine blocks the subject from presiding.'));
 
             case 'open_vote':
                 $validated = $request->validate(['proceeding_id' => ['required', 'uuid']]);
@@ -313,7 +313,7 @@ class OversightController extends Controller
 
                 return back()->with(
                     'status',
-                    __('Removal vote opened — supermajority of ALL serving; vacancies stay in the denominator (Art. VII).')
+                    __('Removal vote opened: supermajority of ALL serving; vacancies stay in the denominator (Art. VII).')
                 );
 
             case 'cast':
@@ -330,7 +330,7 @@ class OversightController extends Controller
                     'explanation'     => $validated['explanation'] ?? null,
                 ]);
 
-                return back()->with('status', __('Removal vote cast recorded — published with your name · Art. II §2.'));
+                return back()->with('status', __('Removal vote cast recorded, published with your name · Art. II §2.'));
         }
 
         $validated = $request->validate([
@@ -348,7 +348,7 @@ class OversightController extends Controller
 
         return back()->with(
             'status',
-            __('Removal proceeding opened — the Speaker presides, never over their own case (Art. II §3).')
+            __('Removal proceeding opened. The Speaker presides, never over their own case (Art. II §3).')
         );
     }
 
@@ -376,7 +376,7 @@ class OversightController extends Controller
 
         return back()->with(
             'status',
-            __('Vacancy declared — countback queued (Art. II §5).')
+            __('Vacancy declared, countback queued (Art. II §5).')
             . ($vacancyId !== null ? __(' Track it at /vacancies/:id.', ['id' => $vacancyId]) : '')
         );
     }

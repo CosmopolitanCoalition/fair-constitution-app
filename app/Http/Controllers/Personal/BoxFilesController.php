@@ -176,7 +176,7 @@ class BoxFilesController extends Controller
     private function refusal(int $status, array $out): JsonResponse
     {
         $lawful = $status >= 400 && $status < 600 && ! in_array($status, [401, 419], true);
-        $message = $status === 401 ? 'The device service of this box refused the node\'s token.' : (string) ($out['error'] ?? 'The box could not do that.');
+        $message = $status === 401 ? 'The device service of this box refused the box\'s token.' : (string) ($out['error'] ?? 'The box could not do that.');
 
         return response()->json(['message' => $message], $lawful ? $status : 502);
     }

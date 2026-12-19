@@ -173,7 +173,7 @@ class AuditService
             $head = DB::selectOne('SELECT hash FROM audit_log ORDER BY seq DESC LIMIT 1');
 
             if ($head === null) {
-                throw new RuntimeException('audit_log genesis row missing — run migrations.');
+                throw new RuntimeException('audit_log genesis row missing: run migrations.');
             }
 
             $prevHash = $head->hash;
@@ -296,7 +296,7 @@ class AuditService
             );
 
             if ($row === null) {
-                throw new RuntimeException('audit_log genesis row missing — run migrations.');
+                throw new RuntimeException('audit_log genesis row missing: run migrations.');
             }
             return $row;
         };
@@ -341,7 +341,7 @@ class AuditService
                 ->value('hash');
 
             if ($anchor === null) {
-                throw new RuntimeException("No audit entry precedes seq {$fromSeq} — cannot anchor verification.");
+                throw new RuntimeException("No audit entry precedes seq {$fromSeq}: cannot anchor verification.");
             }
 
             $expectedPrev = $anchor;

@@ -38,7 +38,7 @@ class ResidentAgreementService
 
         if ($others === []) {
             throw new ConstitutionalViolation(
-                'An agreement needs at least one other party — a contract with yourself is not one.',
+                'An agreement needs at least one other party. A contract with yourself is not one.',
                 'Art. I'
             );
         }

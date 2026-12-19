@@ -72,7 +72,7 @@ class ArticleMail
     public function ask(?User $by, object $article, string $email): void
     {
         if (! $this->available()) {
-            throw new ArticleRefused('Mail is not available on this node.');
+            throw new ArticleRefused('Mail is not available on this box.');
         }
         if ((string) $article->scope !== 'public') {
             throw new ArticleRefused('Mail is offered for public articles only.');

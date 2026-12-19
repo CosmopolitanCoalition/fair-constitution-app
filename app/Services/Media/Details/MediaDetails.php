@@ -265,7 +265,7 @@ class MediaDetails
     public function start(string $userId): ?string
     {
         if (! $this->ready()) {
-            return 'Details are not set up on this node yet.';
+            return 'Details are not set up on this box yet.';
         }
         if ($this->folder->root($userId) === null) {
             return 'Your media folder is not connected. Connect it under Connected services.';
@@ -321,7 +321,7 @@ class MediaDetails
     public function stop(string $userId): ?string
     {
         if (! $this->ready()) {
-            return 'Details are not set up on this node yet.';
+            return 'Details are not set up on this box yet.';
         }
         $n = DB::table(self::RUNS)->where('user_id', $userId)->whereIn('state', self::ACTIVE)
             ->update(['state' => 'stopped', 'resume_at' => null, 'message' => 'Stopped. Start goes on from here.', 'updated_at' => now()]);

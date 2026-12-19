@@ -292,7 +292,7 @@ class PublicRecordsController extends Controller
         return back()->with(
             'status',
             $seq !== null
-                ? __('Statement entered verbatim into the immutable public record — record #:seq, sealed into the audit chain at commit.', ['seq' => $seq])
+                ? __('Statement entered verbatim into the immutable public record: record #:seq, sealed into the audit chain at commit.', ['seq' => $seq])
                 : __('Statement entered verbatim into the immutable public record.')
         );
     }
@@ -413,7 +413,7 @@ class PublicRecordsController extends Controller
             ->map(fn (Bill $bill) => [
                 'type'  => 'bill',
                 'id'    => (string) $bill->id,
-                'label' => __('Bill — :title', ['title' => $bill->title]),
+                'label' => __('Bill: :title', ['title' => $bill->title]),
             ]);
 
         $sessions = LegislatureSession::query()
@@ -436,7 +436,7 @@ class PublicRecordsController extends Controller
             ->map(fn (ChamberVote $vote) => [
                 'type'  => 'vote',
                 'id'    => (string) $vote->id,
-                'label' => __('Vote — :type (:status)', ['type' => $vote->vote_type, 'status' => $vote->status]),
+                'label' => __('Vote: :type (:status)', ['type' => $vote->vote_type, 'status' => $vote->status]),
             ]);
 
         return $bills->concat($sessions)->concat($votes)->values()->all();

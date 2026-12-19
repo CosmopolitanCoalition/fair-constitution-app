@@ -237,7 +237,7 @@ class JudiciaryActService
 
         if ($judiciary === null) {
             throw new ConstitutionalViolation(
-                "{$formId}: no judiciary row exists for this jurisdiction — the setup wizard "
+                "{$formId}: no judiciary row exists for this jurisdiction: the setup wizard "
                 .'scaffolds one per legislature.',
                 'Art. IV §1'
             );

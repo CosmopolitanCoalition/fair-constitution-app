@@ -146,7 +146,7 @@ class CertificationService implements CertificationPipeline
         $legislature = $election->legislature;
 
         if ($legislature === null) {
-            throw new ConstitutionalViolation(__('Certification cannot seat winners — the election has no legislature.'),
+            throw new ConstitutionalViolation(__('Certification cannot seat winners. The election has no legislature.'),
                 'Art. II §2'
             );
         }
@@ -338,7 +338,7 @@ class CertificationService implements CertificationPipeline
         }
 
         if ($legislature->term_ends_on === null) {
-            throw new ConstitutionalViolation(__('No lockstep expiry exists to inherit — the chamber has no term schedule.'),
+            throw new ConstitutionalViolation(__('No lockstep expiry exists to inherit. The chamber has no term schedule.'),
                 'Art. III §3'
             );
         }
@@ -593,7 +593,7 @@ class CertificationService implements CertificationPipeline
         }
 
         if ($legislature->term_ends_on === null) {
-            throw new ConstitutionalViolation(__('No lockstep expiry exists to inherit — the chamber has no term schedule.'),
+            throw new ConstitutionalViolation(__('No lockstep expiry exists to inherit. The chamber has no term schedule.'),
                 'Art. IV §3'
             );
         }
@@ -975,7 +975,7 @@ class CertificationService implements CertificationPipeline
             ->first();
 
         if ($tabulation === null) {
-            throw new ConstitutionalViolation(__('Race [:id] has no complete tabulation — certification requires every race counted.', ['id' => $race->id]),
+            throw new ConstitutionalViolation(__('Race [:id] has no complete tabulation. Certification requires every race counted.', ['id' => $race->id]),
                 'CGA Forms Catalog (F-ELB-004)'
             );
         }
@@ -1343,7 +1343,7 @@ class CertificationService implements CertificationPipeline
         $endsOn = $fromTerm ?? $vacatedSeat?->term_ends_on ?? $legislature->term_ends_on;
 
         if ($endsOn === null) {
-            throw new ConstitutionalViolation(__('No lockstep expiry exists to inherit — the chamber has no term schedule.'),
+            throw new ConstitutionalViolation(__('No lockstep expiry exists to inherit. The chamber has no term schedule.'),
                 'Art. II §5'
             );
         }

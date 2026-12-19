@@ -121,7 +121,7 @@ class PostSender
         if ($adapter === null) {
             $name = app(PlatformRules::class)->name($draft->platform);
 
-            return $this->fail($row, 'This node cannot send to '.$name.' yet. A sender for '.$name.' must be added first.', false);
+            return $this->fail($row, 'This box cannot send to '.$name.' yet. A sender for '.$name.' must be added first.', false);
         }
         $credential = $this->accounts->open($row, $approverId);
         if (is_string($credential)) {
@@ -220,7 +220,7 @@ class PostSender
             $wait = max(1, (int) config('outside_posts.retry_minutes', 5)) * $attempts;
             DB::table(OutsidePosts::TABLE)->where('id', $row->id)->where('state', 'sending')->update([
                 'state' => 'approved', 'lease_until' => null, 'next_attempt_at' => now()->addMinutes($wait),
-                'failure' => 'Try '.$attempts.' of '.$most.' did not work: '.$sentence.' The node tries again in '.$wait.' minutes.', 'updated_at' => now(),
+                'failure' => 'Try '.$attempts.' of '.$most.' did not work: '.$sentence.' The box tries again in '.$wait.' minutes.', 'updated_at' => now(),
             ]);
             $this->posts->event((string) $row->id, null, 'retry', $sentence);
 

@@ -53,9 +53,9 @@ class CulturalInstitutionService
 
             $record = $this->records->publish(
                 kind: 'act',
-                title: "Cultural Institution of State recognized — {$name}",
+                title: "Cultural Institution of State recognized: {$name}",
                 body: 'Recognized by chamber supermajority (Art. V §2). A Cultural Institution of State '
-                    .'holds no legislative, executive, or judicial powers — this recognition is an honour '
+                    .'holds no legislative, executive, or judicial powers. This recognition is an honour '
                     .'on the public record.',
                 attrs: [
                     'jurisdiction_id' => (string) $legislature->jurisdiction_id,

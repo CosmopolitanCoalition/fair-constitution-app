@@ -71,7 +71,7 @@ class ProfileCard
     public function saveSettings(User $by, array $in): ?string
     {
         if (! $this->ready()) {
-            return 'Profile cards are not set up on this node yet.';
+            return 'Profile cards are not set up on this box yet.';
         }
         $values = [];
         if (array_key_exists('findable', $in)) {
@@ -135,7 +135,7 @@ class ProfileCard
     public function addLink(User $by, array $in): array
     {
         if (! $this->ready()) {
-            return ['Profile cards are not set up on this node yet.', null];
+            return ['Profile cards are not set up on this box yet.', null];
         }
         $uid = (string) $by->id;
         $clean = $this->cleanLink($uid, $in, null);

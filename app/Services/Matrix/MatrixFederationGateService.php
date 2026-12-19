@@ -59,7 +59,7 @@ class MatrixFederationGateService
     {
         if (! in_array($carveOut, [MatrixServerAcl::CARVE_M1_JUDICIAL, MatrixServerAcl::CARVE_M4_ANTISPAM], true)) {
             throw new ConstitutionalViolation(
-                'A server ACL on a public room is only M-1 (logged judicial order) or M-4 (behavior-based abusive server) — never viewpoint.',
+                'A server ACL on a public room is only M-1 (logged judicial order) or M-4 (behavior-based abusive server): never viewpoint.',
                 'Art. I'
             );
         }

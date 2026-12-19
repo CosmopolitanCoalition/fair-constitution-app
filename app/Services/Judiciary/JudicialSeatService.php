@@ -74,7 +74,7 @@ class JudicialSeatService
         if ($seat->seat_class !== JudicialSeat::CLASS_CONSTITUENT_NOMINATED
             || (string) $seat->nominating_jurisdiction_id !== $nominatingJurisdictionId) {
             throw new ConstitutionalViolation(
-                __('A constituent nominates only onto ITS OWN allocated seats (Art. IV §2 — equal number by each).'),
+                __('A constituent nominates only onto ITS OWN allocated seats (Art. IV §2: equal number by each).'),
                 'Art. IV §2'
             );
         }
@@ -551,7 +551,7 @@ class JudicialSeatService
             title: sprintf('Judge seated — court %s, seat %d', (string) $judiciary->id, (int) $seat->seat_number),
             body: sprintf(
                 'Appointee %s consented by majority of all serving (F-LEG-021) and seated '
-                .'(judicial appointment, %d years — Art. IV §1 · Art. II §9; CLK-09 armed at %s).',
+                .'(judicial appointment, %d years: Art. IV §1 · Art. II §9; CLK-09 armed at %s).',
                 (string) $appointment->nominee_user_id,
                 $years,
                 $ends->toDateString()
@@ -773,7 +773,7 @@ class JudicialSeatService
 
         if ($legislature === null) {
             throw new ConstitutionalViolation(
-                __('No legislature exists to consent — the judicial consent pipeline requires the chartering chamber.'),
+                __('No legislature exists to consent. The judicial consent pipeline requires the chartering chamber.'),
                 'Art. IV §2'
             );
         }

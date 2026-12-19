@@ -185,7 +185,7 @@ class OrgBoardService
             // The block + the open WF-ORG-04 event are both on the record.
             $this->records->publish(
                 kind: 'act',
-                title: 'Board composition invalid — worker representation required (Art. III §6)',
+                title: 'Board composition invalid: worker representation required (Art. III §6)',
                 body: sprintf(
                     'Board %s requires %d worker-elected seat(s) (headcount %d); seated: %d. '
                     . 'The board cannot act until the worker seats are filled; the curing election is open.',
@@ -251,7 +251,7 @@ class OrgBoardService
     {
         if (! $board->composition_valid && ! in_array($voteType, self::CURE_VOTE_TYPES, true)) {
             throw new ConstitutionalViolation(
-                'This board\'s composition is invalid — required worker-elected seats are unfilled. '
+                'This board\'s composition is invalid. Required worker-elected seats are unfilled. '
                 . 'The board cannot act until the curing election seats them (the cure path stays open).',
                 'Art. III §6'
             );
@@ -345,7 +345,7 @@ class OrgBoardService
             kind: 'certification',
             title: 'Board joint chair elected',
             body: sprintf(
-                'Seat %d (%s) elected joint chair of board %s by RCV of the full board — majority of all seated members (Art. III §6).',
+                'Seat %d (%s) elected joint chair of board %s by RCV of the full board. Majority of all seated members (Art. III §6).',
                 (int) $seat->seat_no,
                 $seat->seat_class,
                 (string) $board->id

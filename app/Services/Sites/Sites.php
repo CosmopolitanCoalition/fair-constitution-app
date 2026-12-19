@@ -557,7 +557,7 @@ class Sites
     private function needReady(): void
     {
         if (! $this->ready()) {
-            throw new SiteRefused('This node is not ready for sites yet.');
+            throw new SiteRefused('This box is not ready for sites yet.');
         }
     }
 }

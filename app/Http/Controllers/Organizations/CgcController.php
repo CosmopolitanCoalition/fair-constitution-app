@@ -149,7 +149,7 @@ class CgcController extends Controller
 
         return back()->with(
             'status',
-            __('Dedicated to the public domain, irreversibly (Art. III §5). The entry is appended to the register and sealed to the public record — it can never be edited or revoked.')
+            __('Dedicated to the public domain, irreversibly (Art. III §5). The entry is appended to the register and sealed to the public record. It can never be edited or revoked.')
         );
     }
 
@@ -172,7 +172,7 @@ class CgcController extends Controller
 
         return back()->with(
             'status',
-            __('Removal requested — grounds published; the creating legislature decides by ordinary majority of all serving members (hiring and firing — never the supermajority machinery).')
+            __('Removal requested: grounds published; the creating legislature decides by ordinary majority of all serving members (hiring and firing, never the supermajority machinery).')
         );
     }
 

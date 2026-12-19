@@ -174,7 +174,7 @@ class SubdivisionBoundaryDrawing implements FormHandler
 
         if ($duplicated > 0) {
             throw new ConstitutionalViolation(
-                "{$duplicated} jurisdiction(s) appear in more than one district of the map — voter pools may not overlap.",
+                "{$duplicated} jurisdiction(s) appear in more than one district of the map. Voter pools may not overlap.",
                 'Art. II §8'
             );
         }

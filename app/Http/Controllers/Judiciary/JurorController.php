@@ -150,7 +150,7 @@ class JurorController extends Controller
                 true,
             ),
             422,
-            __('Screening is closed for this summons — voir dire has moved on.')
+            __('Screening is closed for this summons. Voir dire has moved on.')
         );
 
         // Normalize each question to a yes/no record; anything else is "no".
@@ -185,8 +185,8 @@ class JurorController extends Controller
         return back()->with(
             'status',
             $flagged
-                ? __('Screening answers recorded — flagged for voir dire review (Art. IV §4). A panel judge follows up; if a conflict is confirmed you are excused without penalty and the draw selects a replacement.')
-                : __('Screening answers recorded — no conflicts declared (Art. IV §4). You remain in the panel pool; empanelment is confirmed at voir dire.')
+                ? __('Screening answers recorded, flagged for voir dire review (Art. IV §4). A panel judge follows up; if a conflict is confirmed you are excused without penalty and the draw selects a replacement.')
+                : __('Screening answers recorded: no conflicts declared (Art. IV §4). You remain in the panel pool; empanelment is confirmed at voir dire.')
         );
     }
 
@@ -227,7 +227,7 @@ class JurorController extends Controller
                 'jurisdiction' => $jury->eligibleJurisdiction?->name ?? __('the jurisdiction'),
             ]),
             'report_at' => $this->localCitation($jury->report_on, $tz),
-            'location' => __(':court — :jurors jurors + :alternates alternates will be empaneled', [
+            'location' => __(':court: :jurors jurors + :alternates alternates will be empaneled', [
                 'court' => $courtName,
                 'jurors' => (int) $jury->seats,
                 'alternates' => (int) $jury->alternates,

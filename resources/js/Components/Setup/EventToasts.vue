@@ -1,4 +1,5 @@
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>import { noneWord } from '@/lib/emptyValue.js';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -180,7 +181,7 @@ const noEvents = computed(() => (props.events || []).length === 0)
                         'text-amber-300': e.level === 'warn',
                         'text-gray-400':  e.level !== 'error' && e.level !== 'warn',
                      }">
-                    <span class="text-gray-600 tabular-nums shrink-0">{{ fmtTime(e.ts) || '—' }}</span>
+                    <span class="text-gray-600 tabular-nums shrink-0">{{ fmtTime(e.ts) || noneWord() }}</span>
                     <span class="uppercase text-[10px] tracking-wider shrink-0 w-12">{{ e.level }}</span>
                     <span class="shrink-0">{{ eventLabel(e) }}</span>
                     <span class="text-gray-400 truncate">{{ e.msg }}</span>

@@ -53,7 +53,7 @@ class TikTokAdapter extends HttpPlatformAdapter
         $out = parent::check($draft);
         foreach ($draft->attachments as $file) {
             if (($file['kind'] ?? '') === 'image') {
-                $out[] = 'This node sends videos to TikTok. Photo posts need a web address that TikTok has checked, which is not built yet.';
+                $out[] = 'This box sends videos to TikTok. Photo posts need a web address that TikTok has checked, which is not built yet.';
                 break;
             }
         }
@@ -158,12 +158,12 @@ class TikTokAdapter extends HttpPlatformAdapter
     {
         return match ((string) $r->json('error.code')) {
             'access_token_invalid' => ['TikTok no longer accepts the sign-in of this account. Sign in again on the connections page.', false],
-            'scope_not_authorized' => ['TikTok says the account did not allow posting videos. Sign in again and allow every permission the node asks for.', false],
+            'scope_not_authorized' => ['TikTok says the account did not allow posting videos. Sign in again and allow every permission the box asks for.', false],
             'spam_risk_too_many_posts' => ['TikTok says this account has posted as many times as it may today.', false],
             'spam_risk_user_banned_from_posting' => ['TikTok does not let this account post now.', false],
             'unaudited_client_can_only_post_to_private_accounts' => ['TikTok has not reviewed the app yet, so it posts only to a private account. Set the account to private at TikTok, or ask TikTok to review the app.', false],
             'privacy_level_option_mismatch' => ['TikTok does not allow this choice of who can see it for this account.', false],
-            'rate_limit_exceeded' => ['TikTok asked the node to wait. The node tries again later.', true],
+            'rate_limit_exceeded' => ['TikTok asked the box to wait. The box tries again later.', true],
             default => null,
         };
     }

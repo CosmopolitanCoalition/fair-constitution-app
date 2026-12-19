@@ -67,7 +67,7 @@ class MapSettingsController extends Controller
             'attribution' => 'nullable|string|max:300',
         ]);
         if (! ($r->user()->is_operator ?? false)) {
-            return response()->json(['message' => __('Only the operator of this node changes the map background.')], 403);
+            return response()->json(['message' => __('Only the operator of this box changes the map background.')], 403);
         }
         $problem = $this->settings->saveBasemap((string) $r->user()->id, (string) $d['mode'], $d['url'] ?? null, $d['attribution'] ?? null);
 
@@ -81,7 +81,7 @@ class MapSettingsController extends Controller
             'k_floor' => 'nullable|integer',
         ]);
         if (! ($r->user()->is_operator ?? false)) {
-            return response()->json(['message' => __('Only the operator of this node changes these settings.')], 403);
+            return response()->json(['message' => __('Only the operator of this box changes these settings.')], 403);
         }
         $grid = ($d['grid_degrees'] ?? null) === null ? null : (float) $d['grid_degrees'];
         $floor = ($d['k_floor'] ?? null) === null ? null : (int) $d['k_floor'];

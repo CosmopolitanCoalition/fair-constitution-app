@@ -84,7 +84,7 @@ class VerifyPeerSignature
                 $this->refuse($request, $serverId, 'bad_signature', 401, 'Federation request nonce malformed.');
             }
             if ($audience !== '' && strtolower($audience) !== strtolower(app(InstanceIdentityService::class)->serverId())) {
-                $this->refuse($request, $serverId, 'wrong_audience', 401, 'Federation request addressed to another node.');
+                $this->refuse($request, $serverId, 'wrong_audience', 401, 'Federation request addressed to another box.');
             }
             $signingString = PeerSignatureV2::signingString($request->getMethod(), $request->getRequestUri(), $timestamp, $nonce, $audience, $request->getContent());
         } else {
@@ -157,7 +157,7 @@ class VerifyPeerSignature
         if ($perMinute > 0) {
             $key = 'fed-peer-rate:'.strtolower($serverId);
             if (RateLimiter::tooManyAttempts($key, $perMinute)) {
-                $this->refuse($request, $serverId, 'flood', 429, 'Too many federation requests from this node.', ['Retry-After' => (string) max(1, RateLimiter::availableIn($key))]);
+                $this->refuse($request, $serverId, 'flood', 429, 'Too many federation requests from this box.', ['Retry-After' => (string) max(1, RateLimiter::availableIn($key))]);
             }
             RateLimiter::hit($key, 60);
         }

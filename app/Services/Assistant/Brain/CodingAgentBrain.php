@@ -200,11 +200,11 @@ class CodingAgentBrain implements AssistantBrain
     private function refusedText(string $why): string
     {
         return match ($why) {
-            'not-owner' => 'Only the owner of this node can use the coding agent.',
-            'off' => 'The coding agent is switched off on this node.',
+            'not-owner' => 'Only the owner of this box can use the coding agent.',
+            'off' => 'The coding agent is switched off on this box.',
             'no-command' => 'The coding agent has no command set. The owner sets it on the coding agent page.',
             'folder-not-allowed' => 'The working folder of the coding agent is not on the allowed list.',
-            default => 'The coding agent is not set up on this node.',
+            default => 'The coding agent is not set up on this box.',
         };
     }
 

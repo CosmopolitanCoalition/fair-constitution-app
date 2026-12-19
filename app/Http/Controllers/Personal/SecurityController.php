@@ -108,7 +108,7 @@ class SecurityController extends Controller
         abort_unless((bool) $request->user()->is_operator, 403);
         $d = $request->validate(['email' => 'required|string|email|max:255', 'clear_second_factor' => 'nullable|boolean']);
         $userId = DB::table('users')->where('email', mb_strtolower(trim($d['email'])))->whereNull('deleted_at')->value('id');
-        abort_unless($userId, 422, 'No account on this node has that email.');
+        abort_unless($userId, 422, 'No account on this box has that email.');
         $token = Str::random(48);
         DB::table('account_reset_links')->where('user_id', $userId)->whereNull('used_at')->update(['used_at' => now(), 'updated_at' => now()]);
         DB::table('account_reset_links')->insert([

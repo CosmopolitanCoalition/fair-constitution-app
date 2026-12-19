@@ -233,7 +233,7 @@ final class ShareConfig
         $server = self::slug((string) ($node['server_name'] ?? 'statecraft')) ?: 'statecraft';
         $group = max(1, (int) ($node['group_id'] ?? 33));
         $lines = [
-            '# Made by the node (lane home-shares, W-0729). Changes here are replaced at the next generation.',
+            '# Made by the box (lane home-shares, W-0729). Changes here are replaced at the next generation.',
             '# The file server is published on '.$bind.' port 445 only (FOLDERS_BIND_ADDRESS in docker-compose.yml).',
             '# Bind address: '.$bind,
             '# Home network: '.($network !== '' ? $network : 'not set'),

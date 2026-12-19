@@ -50,7 +50,7 @@ class NodeCopyDrill
     public function drill(User $by, string $copyId, string $keyText, string $kind, string $table, ?string $person): array
     {
         if (! $this->ready()) {
-            return $this->refuse(null, $by, $kind, $table, null, __('Copies are not ready on this node yet.'));
+            return $this->refuse(null, $by, $kind, $table, null, __('Copies are not ready on this box yet.'));
         }
         $copy = $this->copies->copy($copyId);
         if ($copy === null || $copy->status !== 'confirmed') {
@@ -64,7 +64,7 @@ class NodeCopyDrill
         if ($kind === 'person') {
             $userId = $this->personId((string) $person);
             if ($userId === null) {
-                return $this->refuse($copy, $by, $kind, $table, null, __('No person with that address was found on this node.'));
+                return $this->refuse($copy, $by, $kind, $table, null, __('No person with that address was found on this box.'));
             }
             if ($table !== 'users' && ! (Schema::hasTable($table) && Schema::hasColumn($table, 'user_id'))) {
                 return $this->refuse($copy, $by, $kind, $table, $userId, __('This table has no rows by person. Choose the whole table.'));
@@ -72,7 +72,7 @@ class NodeCopyDrill
         }
         $backupKey = BackupSeal::keyFromText($keyText);
         if ($backupKey === null) {
-            return $this->refuse($copy, $by, $kind, $table, $userId, __('This is not a backup key. Enter the key you kept for this node.'));
+            return $this->refuse($copy, $by, $kind, $table, $userId, __('This is not a backup key. Enter the key you kept for this box.'));
         }
 
         $scratch = rtrim((string) config('node_care.copies.drill_root'), '/').'/'.Str::uuid();
@@ -141,7 +141,7 @@ class NodeCopyDrill
         }
         $backupKey = BackupSeal::keyFromText($keyText);
         if ($backupKey === null) {
-            return __('This is not a backup key. Enter the key you kept for this node.');
+            return __('This is not a backup key. Enter the key you kept for this box.');
         }
         $this->box->ensure($dir);
 
@@ -190,7 +190,7 @@ class NodeCopyDrill
             }
             $plain = NodeCopyPack::open($key, (string) $copy->wire_id, $index, $index === $chunks - 1, $sealed);
             if ($plain === null) {
-                throw new \RuntimeException(__('The copy does not open with this key. Enter the key you kept for this node.'));
+                throw new \RuntimeException(__('The copy does not open with this key. Enter the key you kept for this box.'));
             }
             // Only the last chunk read is kept, so memory stays at one chunk.
             $cache = [$index => $plain];

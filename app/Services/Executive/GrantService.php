@@ -35,7 +35,7 @@ class GrantService
     {
         if (! in_array($law->status, [Law::STATUS_IN_FORCE, Law::STATUS_AMENDED], true)) {
             throw new ConstitutionalViolation(
-                __('Appropriations attach to an act in force — legislatures appropriate by act.'),
+                __('Appropriations attach to an act in force. Legislatures appropriate by act.'),
                 'Art. II §9 · as implemented'
             );
         }
@@ -109,7 +109,7 @@ class GrantService
 
             if ((float) $application->amount > (float) $appropriation->remaining) {
                 throw new ConstitutionalViolation(
-                    __('Award :amount exceeds the appropriation\'s remaining :remaining — awards never exceed the act.', ['amount' => sprintf('%.2f', (float) $application->amount), 'remaining' => sprintf('%.2f', (float) $appropriation->remaining)]),
+                    __('Award :amount exceeds the appropriation\'s remaining :remaining. Awards never exceed the act.', ['amount' => sprintf('%.2f', (float) $application->amount), 'remaining' => sprintf('%.2f', (float) $appropriation->remaining)]),
                     'Art. II §9 · as implemented'
                 );
             }

@@ -32,6 +32,7 @@
  * Exit ends it — operator-settled semantics, verified in the mockups.
  */
 import { computed, onBeforeUnmount, onMounted, provide, ref, useId, watch } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppFooter from '@/Components/Shell/AppFooter.vue';
@@ -252,7 +253,7 @@ const currentNavId = computed(() => {
 /* ----------------------------------------------------------------- footer */
 const footerInstance = computed(() => ({
     host: instance.value.host ?? (typeof window !== 'undefined' ? window.location.host : ''),
-    authoritativeFor: instance.value.authoritativeFor ?? instance.value.name ?? '—',
+    authoritativeFor: instance.value.authoritativeFor ?? instance.value.name ?? noneWord(),
 }));
 const auditSeq = computed(() => {
     const n = instance.value.auditSeq;

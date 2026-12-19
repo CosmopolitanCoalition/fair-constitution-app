@@ -105,7 +105,7 @@ class CandidateValidation implements FormHandler
             if ($match === null) {
                 throw new ConstitutionalViolation(
                     'Cannot validate: the candidate holds no active residency association inside any race '
-                    . 'footprint of this election. File the rejection decision instead — residency is the '
+                    . 'footprint of this election. File the rejection decision instead: residency is the '
                     . 'only ground (Art. I).',
                     'Art. I'
                 );
@@ -141,7 +141,7 @@ class CandidateValidation implements FormHandler
             throw new ConstitutionalViolation(
                 'Cannot reject: the candidate holds an active residency association inside race '
                 . "[{$match->race_id}]. Residency is the ONLY permissible rejection ground and it is "
-                . 'satisfied — candidacy is an absolute right.',
+                . 'satisfied: candidacy is an absolute right.',
                 'Art. I'
             );
         }

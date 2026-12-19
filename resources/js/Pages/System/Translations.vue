@@ -18,6 +18,7 @@ const localeFmt = useLocaleFormat();
  * run is in flight.
  */
 import { computed, ref, onMounted, onUnmounted } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { router, Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
@@ -57,7 +58,7 @@ const props = defineProps({
    in Spanish"; six cells cannot make that claim. */
 const byState = computed(() => Object.fromEntries(props.states.map((s) => [s.id, s])));
 const langOf = (code) => props.registry[code] ?? { name: code, endonym: code, dir: 'ltr' };
-const cellLabel = (c) => (c.state === 'none' ? '—' : `${c.pct}%`);
+const cellLabel = (c) => (c.state === 'none' ? noneWord() : `${c.pct}%`);
 
 /* ── Verifier standing ─────────────────────────────────────────────────────
    The languages this viewer may verify (the reader-of-language gate), each with
@@ -83,7 +84,7 @@ const halted = computed(() => deck.value?.halt_requested === true);
 
 const etaText = computed(() => {
     const s = deck.value?.eta_seconds;
-    if (s === null || s === undefined) return '—';
+    if (s === null || s === undefined) return noneWord();
     if (s < 90) return `${s}s`;
     if (s < 5400) return `${Math.round(s / 60)} min`;
     return `${(s / 3600).toFixed(1)} h`;
@@ -230,7 +231,7 @@ function pkgRunLocale(r) {
     if (r.kind === 'export' && r.locale === pkgSourceCode.value) return t('c_system.translations.pkg_source_master', 'English master');
     const row = pkgLanguages.value.find((l) => l.code === r.locale);
     if (!row && r.language) return `${r.language} (${r.locale})`;
-    return row ? `${row.name} (${row.code})` : (r.locale || '—');
+    return row ? `${row.name} (${row.code})` : (r.locale || noneWord());
 }
 
 async function pollPackages() {
@@ -388,7 +389,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                                : row.state === 'done' ? 'neutral' : 'info'"
                     >{{ row.stale ? t('c_system.translations.state_silent', 'silent') : row.state }}</StatusBadge>
                 </template>
-                <template #cell-namespace="{ row }">{{ row.namespace || '—' }}</template>
+                <template #cell-namespace="{ row }">{{ row.namespace || noneWord() }}</template>
                 <template #cell-bar="{ row }">
                     <div class="cov-bar" :title="`${workerPct(row)}%`">
                         <div class="cov-bar-fill" :style="{ width: `${Math.max(workerPct(row), 0.6)}%` }" />
@@ -877,7 +878,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                             <button v-if="pkgRecoverable(r) || r.status === 'ready' || r.status === 'imported' || r.status === 'dry_run_ready'" class="btn btn--sm" :disabled="pkgBusy" @click="discardRun(r.run)">
                                 {{ t('c_system.translations.pkg_discard', 'Discard') }}
                             </button>
-                            <span v-if="!pkgRecoverable(r) && !['ready', 'imported', 'dry_run_ready'].includes(r.status)" class="gloss">—</span>
+                            <span v-if="!pkgRecoverable(r) && !['ready', 'imported', 'dry_run_ready'].includes(r.status)" class="gloss">{{ noneWord() }}</span>
                         </td>
                     </tr>
                 </tbody>

@@ -76,7 +76,7 @@ class WorkoutLive
     public function begin(string $userId, ?string $programId, ?string $dayId, string $name = ''): array
     {
         if (! $this->ready()) {
-            return ['state' => null, 'error' => 'Workouts are not set up on this node yet.', 'running' => false];
+            return ['state' => null, 'error' => 'Workouts are not set up on this box yet.', 'running' => false];
         }
         $out = $this->sessions->start($userId, $programId, $dayId, $name);
         if ($out['error'] !== null) {

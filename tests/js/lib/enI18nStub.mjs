@@ -47,7 +47,14 @@ export function stubFor(name) {
     if (name.endsWith('/lib/tradeStates.js')) return { ...tradeStates };
     for (const [file, mod] of Object.entries(PURE)) if (name.replace(/\.js$/, '').endsWith('/' + file)) return { ...mod };
     if (name === 'vue-i18n') return { useI18n: useI18nStub };
+    if (name.replace(/\.js$/, '').endsWith('/lib/emptyValue')) return emptyValueStub();
     if (name.endsWith('/lib/csrf') || name === '@/lib/csrf') return { csrfFetch: async () => ({ ok: true, json: async () => ({}) }) };
     if (name.endsWith('useLocaleFormat')) return { useLocaleFormat: () => ({ date: (d) => String(d), dateTime: (d) => String(d), number: (v) => String(v), time: (d) => String(d) }) };
     return null;
+}
+
+/** lib/emptyValue.js with the English catalogue word (the real module reads the app's i18n instance). */
+export function emptyValueStub() {
+    const noneWord = () => englishCatalogue()['c_plainwords.none'] ?? 'None';
+    return { NONE_KEY: 'c_plainwords.none', NONE_ENGLISH: 'None', noneWord, orNone: (v) => (v === null || v === undefined || v === '' ? noneWord() : v) };
 }

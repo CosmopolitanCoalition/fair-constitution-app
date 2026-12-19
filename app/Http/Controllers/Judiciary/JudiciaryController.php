@@ -165,7 +165,7 @@ class JudiciaryController extends Controller
                 ['severity' => __('Minor'), 'panel' => __('3 judges'), 'rule' => __('never below 3, always odd')],
                 ['severity' => __('Moderate'), 'panel' => __('3 judges'), 'rule' => __('severity-scaled')],
                 ['severity' => __('Serious'), 'panel' => __('3–5 judges (+ jury where the accused is entitled)'), 'rule' => __('severity-scaled · Art. IV §4')],
-                ['severity' => __('Major constitutional question'), 'panel' => __('Full court — all judges'), 'rule' => __('hardened · Art. IV §4')],
+                ['severity' => __('Major constitutional question'), 'panel' => __('Full court: all judges'), 'rule' => __('hardened · Art. IV §4')],
             ],
         ];
     }

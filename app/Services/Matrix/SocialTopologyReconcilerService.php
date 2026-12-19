@@ -40,7 +40,7 @@ class SocialTopologyReconcilerService
 
         $square = $this->rooms->createPublicCommonsRoom(
             'jurisdiction', $jurisdictionId, MatrixRoom::SPACE_PUBLIC_SQUARE, MatrixRoom::ROOM_COMMONS,
-            $name.' — Public Square', 'square-'.$short
+            $name.': Public Square', 'square-'.$short
         );
         $this->bindChild($space, $square);
 
@@ -48,7 +48,7 @@ class SocialTopologyReconcilerService
         if ($isSeated && $isActivated) {
             $halls = $this->rooms->createPublicCommonsRoom(
                 'jurisdiction', $jurisdictionId, MatrixRoom::SPACE_HALLS, MatrixRoom::ROOM_COMMONS,
-                $name.' — Halls of Governance', 'halls-'.$short
+                $name.': Halls of Governance', 'halls-'.$short
             );
             $this->bindChild($space, $halls);
         }

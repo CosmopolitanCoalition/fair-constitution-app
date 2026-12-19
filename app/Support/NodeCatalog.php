@@ -59,9 +59,9 @@ class NodeCatalog
             ['id' => 'organization_records', 'name' => 'Organization records', 'owner' => 'organization', 'status' => 'partial', 'table' => null, 'audience' => 'organization', 'replication' => 'community_copy', 'assistant' => ['read'], 'after' => 'drop', 'note' => 'Members, boards, ledgers, minutes. Officers set the policy.'],
             ['id' => 'community_record', 'name' => 'Community record', 'owner' => 'community', 'status' => 'built', 'table' => null, 'audience' => 'public', 'replication' => 'community_copy', 'assistant' => ['read', 'quote'], 'after' => 'sealed', 'note' => 'Public square, halls, laws. Closed-session material follows the representatives\' policy.'],
             // Lane posts-reach (W-0541): the posts a person, a household or an organization can let a linked node read.
-            ['id' => 'posts', 'name' => 'Posts', 'owner' => 'individual', 'status' => 'built', 'table' => null, 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Your posts for everyone, and for the circles that name a person on the linked node.'],
-            ['id' => 'household_posts', 'name' => 'Household posts', 'owner' => 'household', 'status' => 'built', 'table' => null, 'audience' => 'household', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Posts written for the household, for a member on another node.'],
-            ['id' => 'organization_posts', 'name' => 'Organization posts', 'owner' => 'organization', 'status' => 'built', 'table' => null, 'audience' => 'organization', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Posts written for the organization, for a member on another node.'],
+            ['id' => 'posts', 'name' => 'Posts', 'owner' => 'individual', 'status' => 'built', 'table' => null, 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Your posts for everyone, and for the circles that name a person on the linked box.'],
+            ['id' => 'household_posts', 'name' => 'Household posts', 'owner' => 'household', 'status' => 'built', 'table' => null, 'audience' => 'household', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Posts written for the household, for a member on another box.'],
+            ['id' => 'organization_posts', 'name' => 'Organization posts', 'owner' => 'organization', 'status' => 'built', 'table' => null, 'audience' => 'organization', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Posts written for the organization, for a member on another box.'],
         ];
     }
 
@@ -70,7 +70,7 @@ class NodeCatalog
         return [
             ['id' => 'home_box', 'label' => 'This box only', 'note' => 'No copies leave the box.'],
             ['id' => 'volunteer_copies', 'label' => 'Encrypted copies on volunteer boxes', 'note' => 'Holders see ciphertext only. Proofs show a copy is intact.'],
-            ['id' => 'community_copy', 'label' => 'Community copy', 'note' => 'A community node keeps a copy for the audience that may read it.'],
+            ['id' => 'community_copy', 'label' => 'Community copy', 'note' => 'A community box keeps a copy for the audience that may read it.'],
         ];
     }
 
@@ -177,7 +177,7 @@ class NodeCatalog
         return [
             ['id' => 'app_chat', 'name' => 'App chat and drawer', 'level' => 'S1', 'status' => 'partial', 'note' => 'Drawer on every page. Browser speech to text and voice capture.'],
             ['id' => 'tv', 'name' => 'TV screen', 'level' => 'S1', 'status' => 'planned', 'note' => 'Standalone assistant app. Pages and answers routed to a screen on request.'],
-            ['id' => 'satellite', 'name' => 'Voice satellites', 'level' => 'S1', 'status' => 'planned', 'note' => 'Wake word, speech to text, speech back. Named Jarvis.'],
+            ['id' => 'satellite', 'name' => 'Voice satellites', 'level' => 'S1', 'status' => 'planned', 'note' => 'Wake word, speech to text, speech back.'],
             ['id' => 'alexa', 'name' => 'Alexa', 'level' => 'S2', 'status' => 'planned', 'note' => 'Phrases reach the same tools through n8n.'],
             ['id' => 'phone', 'name' => 'Phone line', 'level' => 'S3', 'status' => 'planned', 'note' => 'Callers get the tools their CRM class allows.'],
             ['id' => 'telegram', 'name' => 'Messaging bots', 'level' => 'S2', 'status' => 'planned', 'note' => 'Telegram and WhatsApp through n8n.'],

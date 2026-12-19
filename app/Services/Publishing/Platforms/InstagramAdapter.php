@@ -162,7 +162,7 @@ class InstagramAdapter extends HttpPlatformAdapter
             $this->pause();
         }
 
-        return PostResult::failed('Instagram did not finish the files in time. The node tries again later.', true);
+        return PostResult::failed('Instagram did not finish the files in time. The box tries again later.', true);
     }
 
     protected function known(Response $r): ?array

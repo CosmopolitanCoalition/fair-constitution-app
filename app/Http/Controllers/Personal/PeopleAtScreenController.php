@@ -110,7 +110,7 @@ class PeopleAtScreenController extends Controller
     public function start(Request $r)
     {
         abort_if(DisplaySession::mode($r) !== null || DisplaySession::openedByPin($r), 403, 'Enrol your voice from your own device, or after you unlock the display with your passkey.');
-        abort_unless($this->prints->ready(), 422, 'This node cannot keep voice prints yet. Ask the operator to update it.');
+        abort_unless($this->prints->ready(), 422, 'This box cannot keep voice prints yet. Ask the operator to update it.');
         $uid = $this->me($r);
         $this->gate->startEnrol($uid, $this->households->ids($uid));
 

@@ -1,4 +1,5 @@
 <script setup>
+import { noneWord } from '@/lib/emptyValue.js';
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocaleFormat } from '@/composables/useLocaleFormat'
@@ -21,7 +22,7 @@ const sampledAt = computed(() => props.timings.find(row => row.sampled_at)?.samp
                 <div class="text-xs text-gray-400">{{ t(`c_setup.worker_activity.${card.key}`) }}</div>
                 <div class="text-lg text-white tabular-nums">
                     <span v-if="card.avg_ms != null" data-no-i18n>{{ format.number(card.avg_ms, { maximumFractionDigits: 1 }) }} ms</span>
-                    <span v-else>—</span>
+                    <span v-else>{{ noneWord() }}</span>
                 </div>
                 <div class="text-xs text-gray-400">
                     <template v-if="card.window_seconds != null">{{ t('c_setup.worker_activity.samples', { count: format.number(card.count), seconds: format.number(card.window_seconds) }) }}</template>

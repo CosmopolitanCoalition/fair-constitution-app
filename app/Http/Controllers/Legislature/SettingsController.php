@@ -100,7 +100,7 @@ class SettingsController extends Controller
         'election_interval_months'          => __('5-year default'),
         'voting_method'                     => __('PR-STV with Droop quota'),
         'legislature_min_seats'             => __('floor 5'),
-        'legislature_max_seats'             => __('ceiling 9 — mandatory subdivision above'),
+        'legislature_max_seats'             => __('ceiling 9, mandatory subdivision above'),
         'special_election_min_days'         => __('the special-election window'),
         'special_election_max_days'         => __('the special-election window'),
         'supermajority_numerator'           => __('with denominator: the supermajority fraction'),
@@ -161,7 +161,7 @@ class SettingsController extends Controller
             'hardenedFloor' => [
                 'supermajority_floor'     => __('majority + 1'),
                 'proportionality_ratchet' => true,
-                'note'                    => __('No UI, admin panel, or legislative act can carry an out-of-range value — the engine rejects pre-vote with citation, and the rejection itself is chained.'),
+                'note'                    => __('No UI, admin panel, or legislative act can carry an out-of-range value. The engine rejects pre-vote with citation, and the rejection itself is chained.'),
             ],
             'changes'       => fn () => $historyPage()['records'],
             'change_pages'  => fn () => $historyPage()['pagination'],
@@ -226,7 +226,7 @@ class SettingsController extends Controller
 
         return back()->with(
             'status',
-            __('Amendment bill introduced for :key — it takes effect only when the chamber enacts it at a peg-quorum floor vote. Track it on the amendments ledger.', ['key' => $validated['setting_key']]),
+            __('Amendment bill introduced for :key. It takes effect only when the chamber enacts it at a peg-quorum floor vote. Track it on the amendments ledger.', ['key' => $validated['setting_key']]),
         );
     }
 

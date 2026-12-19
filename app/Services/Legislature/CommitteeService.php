@@ -650,7 +650,7 @@ class CommitteeService
             body: sprintf(
                 'Chair member %s; alternate %s (whole-house ranked-choice ballot, F-LEG-011).',
                 $chairId,
-                $alternateId ?? '— none derivable'
+                $alternateId ?? 'none derivable'
             ),
             attrs: [
                 'jurisdiction_id' => (string) $legislature->jurisdiction_id,

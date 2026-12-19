@@ -76,7 +76,7 @@ class BallotController extends Controller
             // open ballot, with the rights chain spelled out (§B.5).
             return redirect("/elections/{$election->id}/open-ballot")->with(
                 'status',
-                __('The ranked ballot requires a jurisdictional association inside this race — voting and candidacy unlock together at residency verification (Art. I). You can browse the open ballot.')
+                __('The ranked ballot requires a jurisdictional association inside this race. Voting and candidacy unlock together at residency verification (Art. I). You can browse the open ballot.')
             );
         }
 
@@ -188,7 +188,7 @@ class BallotController extends Controller
         $receipt = $this->receipts->take();
 
         $redirect = redirect("/elections/{$election->id}/ranked-ballot")
-            ->with('status', __('Ballot committed — your participation is recorded; your choices are sealed.'));
+            ->with('status', __('Ballot committed. Your participation is recorded; your choices are sealed.'));
 
         // Lane ballot-review (W-0689): the hash is flashed closed, the salt not at all.
         if ($receipt !== null) {
@@ -226,7 +226,7 @@ class BallotController extends Controller
         $receipt = $this->receipts->take();
 
         $redirect = redirect("/elections/{$election->id}/ranked-ballot")
-            ->with('status', __('Referendum ballot committed — your participation is recorded; your choice is sealed.'));
+            ->with('status', __('Referendum ballot committed. Your participation is recorded; your choice is sealed.'));
 
         // Lane ballot-review (W-0689): the hash is flashed closed, the salt not at all.
         if ($receipt !== null) {
@@ -251,7 +251,7 @@ class BallotController extends Controller
             return response()->json([
                 'found'   => false,
                 'invalid' => true,
-                'message' => __('Not a receipt hash — receipts are 64 hexadecimal characters.'),
+                'message' => __('Not a receipt hash. Receipts are 64 hexadecimal characters.'),
             ]);
         }
 
@@ -261,7 +261,7 @@ class BallotController extends Controller
             return response()->json([
                 'found'   => false,
                 'invalid' => false,
-                'message' => __('Not found — check for typos; hashes are 64 characters.'),
+                'message' => __('Not found. Check for typos; hashes are 64 characters.'),
             ]);
         }
 
@@ -430,13 +430,13 @@ class BallotController extends Controller
         $jurisdiction = $race->jurisdiction?->name ?? __('Race');
 
         if ($race->isAtLarge()) {
-            return __(':jurisdiction at-large — :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
+            return __(':jurisdiction at-large, :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
         }
 
         $number = $race->district?->district_number;
 
         return $number !== null
-            ? __(':jurisdiction — district :number · :seats seats', ['jurisdiction' => $jurisdiction, 'number' => $number, 'seats' => $race->seats])
-            : __(':jurisdiction — :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
+            ? __(':jurisdiction, district :number · :seats seats', ['jurisdiction' => $jurisdiction, 'number' => $number, 'seats' => $race->seats])
+            : __(':jurisdiction, :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
     }
 }

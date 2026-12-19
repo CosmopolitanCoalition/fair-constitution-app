@@ -110,7 +110,7 @@ class ConstitutionalChallengeService
         // nothing left to remedy (the law no longer binds).
         if (! in_array($law->status, [Law::STATUS_IN_FORCE, Law::STATUS_AMENDED], true)) {
             throw new ConstitutionalViolation(
-                __('Act :act_number is :status — only an in-force or amended law can be challenged (there is nothing to remedy in a repealed or struck law).', ['act_number' => $law->act_number, 'status' => $law->status]),
+                __('Act :act_number is :status. Only an in-force or amended law can be challenged (there is nothing to remedy in a repealed or struck law).', ['act_number' => $law->act_number, 'status' => $law->status]),
                 'Art. IV §5'
             );
         }
@@ -305,7 +305,7 @@ class ConstitutionalChallengeService
         $record = $this->records->publish(
             kind: 'opinion',
             title: sprintf(
-                'Constitutional finding — Act %s: %s',
+                'Constitutional finding: Act %s: %s',
                 $offendingLaw->act_number,
                 $findsContradiction ? 'contradiction found' : 'no contradiction (dismissed)'
             ),
@@ -482,7 +482,7 @@ class ConstitutionalChallengeService
         $record = $this->records->publish(
             kind: 'act',
             title: sprintf(
-                'Remedy recommended — Act %s: %s within %d days; override window %d days',
+                'Remedy recommended: Act %s: %s within %d days; override window %d days',
                 $offendingLaw->act_number,
                 $kind,
                 $timeframeDays,
@@ -580,7 +580,7 @@ class ConstitutionalChallengeService
             return; // too late — the auto-remedy window has closed
         }
 
-        $this->cancelTimers($recommendation, 'subject resolved — legislative amendment (Path 1)');
+        $this->cancelTimers($recommendation, 'subject resolved: legislative amendment (Path 1)');
 
         $newVersion = $law->current_version_no;
 
@@ -641,7 +641,7 @@ class ConstitutionalChallengeService
         $recommendation = RemedyRecommendation::query()->find((string) $fresh->remedy_id);
 
         if ($recommendation !== null) {
-            $this->cancelTimers($recommendation, 'subject resolved — legislature override (Path 2)');
+            $this->cancelTimers($recommendation, 'subject resolved: legislature override (Path 2)');
         }
 
         $offendingLaw = ConstitutionalFinding::query()->find((string) $fresh->finding_id)?->offendingLaw()->first();
@@ -649,7 +649,7 @@ class ConstitutionalChallengeService
         $record = $this->records->publish(
             kind: 'act',
             title: sprintf(
-                'Legislature overruled constitutional finding — Act %s, supermajority %d/%d',
+                'Legislature overruled constitutional finding: Act %s, supermajority %d/%d',
                 $offendingLaw?->act_number ?? '?',
                 $yes,
                 $required
@@ -841,7 +841,7 @@ class ConstitutionalChallengeService
         }
 
         throw new ConstitutionalViolation(
-            __('No judiciary exists in the law\'s footprint yet — a challenge waits for a court to form, but a court row must exist to park against (the jurisdiction has no judiciaries row).'),
+            __('No judiciary exists in the law\'s footprint yet. A challenge waits for a court to form, but a court row must exist to park against (the jurisdiction has no judiciaries row).'),
             'Art. IV §5'
         );
     }

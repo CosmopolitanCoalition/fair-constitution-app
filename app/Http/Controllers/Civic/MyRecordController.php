@@ -228,12 +228,12 @@ class MyRecordController extends Controller
         }
 
         if ($payload === []) {
-            return back()->with('status', __('No changes — nothing was filed.'));
+            return back()->with('status', __('No changes. Nothing was filed.'));
         }
 
         $this->engine->file('F-IND-002', $user, $payload);
 
-        return back()->with('status', __('Profile updated — the change is on your record.'));
+        return back()->with('status', __('Profile updated. The change is on your record.'));
     }
 
     /**

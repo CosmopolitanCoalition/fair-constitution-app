@@ -14,6 +14,7 @@ const localeFmt = useLocaleFormat();
  * and hardened.
  */
 import { Link } from '@inertiajs/vue3';
+import { noneWord } from '@/lib/emptyValue.js';
 import { useI18n } from 'vue-i18n';
 import Banner from '@/Components/Ui/Banner.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
@@ -29,7 +30,7 @@ defineProps({
 });
 
 function expiresDate(iso) {
-    return iso ? localeFmt.date(new Date(iso)) : '—';
+    return iso ? localeFmt.date(new Date(iso)) : noneWord();
 }
 </script>
 

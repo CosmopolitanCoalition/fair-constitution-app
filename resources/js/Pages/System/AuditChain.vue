@@ -11,6 +11,7 @@ const localeFmt = useLocaleFormat();
  * is appended.
  */
 import { computed, ref, watch } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -71,7 +72,7 @@ const UTC_FORMAT_OPTIONS = {
 };
 
 function formatUtc(iso) {
-    if (!iso) return '—';
+    if (!iso) return noneWord();
     try {
         return `${localeFmt.dateTime(new Date(iso), UTC_FORMAT_OPTIONS)} UTC`;
     } catch {

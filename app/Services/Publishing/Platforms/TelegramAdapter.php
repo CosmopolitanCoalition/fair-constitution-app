@@ -133,7 +133,7 @@ class TelegramAdapter extends HttpPlatformAdapter
             return ['The bot may not post in this channel. Make the bot an admin of the channel.', false];
         }
         if ($code === 429) {
-            return ['Telegram asked the node to wait. The node tries again later.', true];
+            return ['Telegram asked the box to wait. The box tries again later.', true];
         }
         if (str_contains($said, 'too big') || $code === 413) {
             return ['The file is too large for a Telegram bot.', false];

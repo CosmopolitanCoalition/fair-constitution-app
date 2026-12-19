@@ -24,6 +24,7 @@ const localeFmt = useLocaleFormat();
  * POST /civic/residency/confirm (F-IND-006), the dev simulator + grant.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf.js';
@@ -804,8 +805,8 @@ onBeforeUnmount(() => {
                 <CivicSteps :steps="claimSteps" :current="claimCurrent" :finished="claim?.status === 'active'" :stopped="['superseded', 'lapsed'].includes(claim?.status)" :label="t('c_civic_frame.res_steps_label')" />
                 <p v-if="hasClaim" class="civ-note res-gap-s">
                     {{ t('c_civic.residency.declared_label', 'Declared:') }}
-                    <AdmChip :level="claim.jurisdiction?.adm_level ?? 0" :label="claim.jurisdiction?.name ?? '—'" />
-                    · {{ claim.declared_at ? localeFmt.date(new Date(claim.declared_at)) : '—' }}
+                    <AdmChip :level="claim.jurisdiction?.adm_level ?? 0" :label="claim.jurisdiction?.name ?? noneWord()" />
+                    · {{ claim.declared_at ? localeFmt.date(new Date(claim.declared_at)) : noneWord() }}
                 </p>
                 <p class="res-gap">
                     <AmendableSetting
@@ -829,7 +830,7 @@ onBeforeUnmount(() => {
                         {{ granting ? t('c_civic.residency.granting', 'Granting…') : t('c_civic.residency.grant_instantly', 'Grant residency instantly') }}
                     </Btn>
                     <span class="citation">
-                        {{ t('c_civic_frame.res_grant_targets', { name: devGrantTarget?.name ?? '—' }) }}
+                        {{ t('c_civic_frame.res_grant_targets', { name: devGrantTarget?.name ?? noneWord() }) }}
                     </span>
                 </div>
                 <p v-if="grantResult" class="civ-note res-gap-s" role="status">{{ grantResult }}</p>

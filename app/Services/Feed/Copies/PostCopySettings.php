@@ -145,10 +145,10 @@ class PostCopySettings
     public function save(User $by, array $values): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for these settings yet.';
+            return 'This box is not ready for these settings yet.';
         }
         if (! ($by->is_operator ?? false)) {
-            return __('Only the owner of this node can change these settings.');
+            return __('Only the owner of this box can change these settings.');
         }
         $clean = [];
         foreach (self::KEYS as $key) {

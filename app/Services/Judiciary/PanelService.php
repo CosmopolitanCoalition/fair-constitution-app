@@ -148,7 +148,7 @@ class PanelService
             if (count($seatedThisPanel) < $size) {
                 throw new ConstitutionalViolation(
                     sprintf(
-                        'After recusals only %d cleared judges remain — a panel of %d cannot be seated (Art. IV §4).',
+                        'After recusals only %d cleared judges remain. A panel of %d cannot be seated (Art. IV §4).',
                         count($seatedThisPanel),
                         $size
                     ),

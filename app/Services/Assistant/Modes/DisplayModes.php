@@ -132,7 +132,7 @@ class DisplayModes
             return self::unknown($modeKey, $this->book->forPerson($userId));
         }
         if (! $this->ready()) {
-            return 'Modes cannot be kept on this node yet.';
+            return 'Modes cannot be kept on this box yet.';
         }
         $this->write($displayKey, $userId, $mode, $by);
         ModeBook::applyLayout($userId, self::shellKey($displayKey), $mode);
@@ -188,7 +188,7 @@ class DisplayModes
             return 'Dictation cannot be the default mode.';
         }
         if (! $this->ready()) {
-            return 'Modes cannot be kept on this node yet.';
+            return 'Modes cannot be kept on this box yet.';
         }
         if ($this->row($displayKey) === null) {
             $this->write($displayKey, $userId, $mode, 'person');

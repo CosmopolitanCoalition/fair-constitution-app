@@ -43,7 +43,7 @@ class LastBackupCheck extends AdminAction
         try {
             $summary = app(BackupStatus::class)->summary(true);
         } catch (\Throwable) {
-            return 'The backup records could not be read on this node.';
+            return 'The backup records could not be read on this box.';
         }
         $lines = [];
         foreach ($summary['kinds'] as $k) {
@@ -53,6 +53,6 @@ class LastBackupCheck extends AdminAction
                 .(($k['last_check']['detail'] ?? null) ? "\n  ".mb_substr((string) $k['last_check']['detail'], 0, 300) : '');
         }
 
-        return $lines === [] ? 'This node has no backup kinds.' : implode("\n", $lines);
+        return $lines === [] ? 'This box has no backup kinds.' : implode("\n", $lines);
     }
 }

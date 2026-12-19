@@ -31,6 +31,7 @@ const localeFmt = useLocaleFormat();
  * (icon + word, never colour alone), the curve and the start threshold.
  */
 import { computed } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -62,7 +63,7 @@ const rawPct = computed(() =>
     props.gauge?.ratio_micro ? (props.gauge.ratio_micro / MICRO) * 100 : null,
 );
 
-const fmt = (n) => (n === null || n === undefined ? '—' : localeFmt.number(Number(n)));
+const fmt = (n) => (n === null || n === undefined ? noneWord() : localeFmt.number(Number(n)));
 
 /** Points only where a ratio was actually published — a gap is honest, a zero is not. */
 const points = computed(() => props.series.filter((s) => s.ratio_micro !== null));
@@ -119,7 +120,7 @@ function selectJurisdiction(event) {
             <!-- Measured / capped. -->
             <template v-else>
                 <dl class="civ-stats">
-                    <div><dt>{{ t('c_civic.reach.meter_label', 'Verified residents as a share of the population estimate') }}</dt><dd>{{ rawPct !== null ? localeFmt.number(Number(rawPct.toFixed(1))) : '—' }}%</dd></div>
+                    <div><dt>{{ t('c_civic.reach.meter_label', 'Verified residents as a share of the population estimate') }}</dt><dd>{{ rawPct !== null ? localeFmt.number(Number(rawPct.toFixed(1))) : noneWord() }}%</dd></div>
                 </dl>
                 <p class="civ-actions">
                     <CivicChip v-if="gauge.state === 'capped'" tone="warn" icon="alert-triangle">{{ t('c_civic.reach.estimate_lags', 'Estimate lags') }}</CivicChip>
@@ -140,7 +141,7 @@ function selectJurisdiction(event) {
                     <template v-if="gauge.population_year">{{ t('c_civic.reach.estimate_year', { year: gauge.population_year }) }}</template>
                     <template v-if="gauge.population_provenance">· {{ gauge.population_provenance }}</template>
                 </p>
-                <p v-if="gauge.state === 'capped'" class="civ-note">{{ t('c_civic.reach.capped_note', { figure: rawPct !== null ? rawPct.toFixed(1) : '—' }) }}</p>
+                <p v-if="gauge.state === 'capped'" class="civ-note">{{ t('c_civic.reach.capped_note', { figure: rawPct !== null ? rawPct.toFixed(1) : noneWord() }) }}</p>
             </template>
         </FrameCard>
         <FrameCard v-else :title="t('c_civic.reach.page_title', 'Resident reach')">

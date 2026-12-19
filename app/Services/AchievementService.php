@@ -124,7 +124,7 @@ class AchievementService
         if ($award['earner'] !== $expectedEarner) {
             throw new InvalidArgumentException(
                 "Achievement [{$awardKey}] is earned by '{$award['earner']}', but was awarded as "
-                ."'{$expectedEarner}'. The actor on a form is not always the earner — check the "
+                ."'{$expectedEarner}'. The actor on a form is not always the earner: check the "
                 .'catalogue before changing this call.'
             );
         }

@@ -65,7 +65,7 @@ class FailedJobs extends AdminAction
     {
         $query = self::table();
         if ($query === null) {
-            return 'The failed jobs list cannot be read on this node.';
+            return 'The failed jobs list cannot be read on this box.';
         }
         $rows = $query->orderByDesc('id')->limit(self::LIMIT)->get(['uuid', 'queue', 'payload', 'exception', 'failed_at']);
         if ($rows->isEmpty()) {

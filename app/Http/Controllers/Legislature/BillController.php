@@ -204,7 +204,7 @@ class BillController extends Controller
             'targets_finding_law_id' => $request->input('targets_finding_law_id') ?: null,
         ]);
 
-        return back()->with('status', __('Bill introduced — version 1 recorded; scale & scope are fixed at introduction (Art. V §4).'));
+        return back()->with('status', __('Bill introduced. Version 1 recorded; scale & scope are fixed at introduction (Art. V §4).'));
     }
 
     /**
@@ -238,7 +238,7 @@ class BillController extends Controller
 
         return back()->with(
             'status',
-            __('Cultural-institution recognition proposed (:name) — it opens a supermajority chamber vote; the institution is recognised only if the chamber adopts it.', ['name' => $data['name']]),
+            __('Cultural-institution recognition proposed (:name). It opens a supermajority chamber vote; the institution is recognised only if the chamber adopts it.', ['name' => $data['name']]),
         );
     }
 
@@ -409,7 +409,7 @@ class BillController extends Controller
                 'jurisdiction_id' => (string) $bill->jurisdiction_id,
             ]);
 
-            return back()->with('status', __('Referred to the floor — the floor vote is open.'));
+            return back()->with('status', __('Referred to the floor. The floor vote is open.'));
         }
 
         $session = LegislatureSession::query()
@@ -436,7 +436,7 @@ class BillController extends Controller
             'committee_id'    => $request->input('committee_id'),
         ]);
 
-        return back()->with('status', __('Motion submitted — adoption applies the referral in the same transaction as the closing vote.'));
+        return back()->with('status', __('Motion submitted. Adoption applies the referral in the same transaction as the closing vote.'));
     }
 
     // =========================================================================

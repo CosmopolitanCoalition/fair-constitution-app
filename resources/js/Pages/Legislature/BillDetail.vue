@@ -16,6 +16,7 @@ const localeFmt = useLocaleFormat();
  * computes a threshold.
  */
 import { computed, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -96,7 +97,7 @@ const CHANGE = {
 const changeWord = (k) => (Object.prototype.hasOwnProperty.call(CHANGE, k) ? CHANGE[k]() : k);
 
 function fmt(iso) {
-    return iso ? localeFmt.dateTime(new Date(iso)) : '—';
+    return iso ? localeFmt.dateTime(new Date(iso)) : noneWord();
 }
 
 /* ----------------------------------------------------------- casting --- */

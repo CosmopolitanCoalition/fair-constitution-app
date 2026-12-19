@@ -132,7 +132,7 @@ class ResidencyController extends Controller
         if ($found === null) {
             return response()->json([
                 'found'   => false,
-                'message' => __('No jurisdiction contains this point — it appears to be in open water or outside every loaded boundary.'),
+                'message' => __('No jurisdiction contains this point. It appears to be in open water or outside every loaded boundary.'),
             ], 404);
         }
 
@@ -212,10 +212,10 @@ class ResidencyController extends Controller
         // One path with the setup step S8.4: F-IND-003, then with the instant rule F-IND-006
         // at once (ResidencyService::declareHome). The user declares once and is a resident.
         if ($this->residency->declareHome($request->user(), (string) $validated['jurisdiction_id'])) {
-            return back()->with('status', __('Residency confirmed — you now belong to every place that contains your home.'));
+            return back()->with('status', __('Residency confirmed. You now belong to every place that contains your home.'));
         }
 
-        return back()->with('status', __('Residency declared — check in from home to confirm it.'));
+        return back()->with('status', __('Residency declared. Check in from home to confirm it.'));
     }
 
     /**
@@ -235,7 +235,7 @@ class ResidencyController extends Controller
 
         $this->residency->verify($claim);
 
-        return back()->with('status', __('Residency verified — your jurisdictional associations are active.'));
+        return back()->with('status', __('Residency verified. Your jurisdictional associations are active.'));
     }
 
     /** Correct the boundary: a new F-IND-003 superseding the open claim. */

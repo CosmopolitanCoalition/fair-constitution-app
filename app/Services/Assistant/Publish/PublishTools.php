@@ -85,15 +85,15 @@ class PublishTools
     /** The most notes read when a note is named. */
     private const NOTES = 200;
 
-    public const NOT_READY = 'Decks and outside posts are not set up on this node yet.';
+    public const NOT_READY = 'Decks and outside posts are not set up on this box yet.';
 
-    public const POSTS_NOT_READY = 'Outside posts are not set up on this node yet.';
+    public const POSTS_NOT_READY = 'Outside posts are not set up on this box yet.';
 
     public const NOT_OWNER = 'Only the owner of the project does that. For a project of an organization that is an officer.';
 
     public const NO_THIS = 'Open the project first, or say its name.';
 
-    public const DECK_STAYS = 'The deck is a draft in the project. Nothing leaves this node.';
+    public const DECK_STAYS = 'The deck is a draft in the project. Nothing leaves this box.';
 
     public const DRAFTS_ONLY = 'Only drafts are made. No tool approves or sends a post. You approve each post on the Outside posts page ('.self::PAGE.').';
 
@@ -396,7 +396,7 @@ class PublishTools
         $by = ($built['made_by'] ?? 'template') === 'model' ? 'Your model wrote the first draft.' : 'It is the template deck with your words. Fill in the other slides.';
 
         return ['text' => 'The deck "'.$name.'" is in '.($made ? 'the new project ' : '').$project->name.', with '.$slides.' slides. '.$by
-            .' Open it on the project page to change it. Nothing left this node.',
+            .' Open it on the project page to change it. Nothing left this box.',
             'data' => ['deck_id' => $deckId, 'project_id' => (string) $project->id]];
     }
 

@@ -22,7 +22,7 @@ class BundleProgramsController extends Controller
     {
         // A guest on a shared display changes nothing.
         DisplaySession::refuseGuestWrite($request);
-        abort_unless(DisplaySession::operator($request) && ! DisplaySession::isKiosk($request), 403, 'Only the node operator starts or stops a program, from their own signed-in device.');
+        abort_unless(DisplaySession::operator($request) && ! DisplaySession::isKiosk($request), 403, 'Only the box operator starts or stops a program, from their own signed-in device.');
         $data = $request->validate([
             'program' => ['required', 'string', 'max:40'],
             'action' => ['required', 'string', 'in:start,stop,check'],

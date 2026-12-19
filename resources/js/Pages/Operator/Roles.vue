@@ -24,6 +24,7 @@ const localeFmt = useLocaleFormat();
  * else sees the operator sign-in prompt.
  */
 import { computed, ref } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -107,8 +108,8 @@ const chipKind = (cap) =>
 const qualifyDetail = (channel) =>
     (channel.gates ?? []).find((g) => g.key === `${channel.capability}.qualify`)?.detail ?? null;
 
-const shortId = (id) => (id ? `${String(id).slice(0, 8)}…` : '—');
-const fmtWhen = (iso) => (iso ? localeFmt.dateTime(new Date(iso)) : '—');
+const shortId = (id) => (id ? `${String(id).slice(0, 8)}…` : noneWord());
+const fmtWhen = (iso) => (iso ? localeFmt.dateTime(new Date(iso)) : noneWord());
 
 /* --------------------------------------- the lifecycle form (useForm) ---- */
 const act = useForm({
@@ -573,9 +574,9 @@ const METERS = [
 
                     <template #cell-meters="{ row }">
                         <div class="cluster" style="gap: var(--space-1)">
-                            <StatusBadge :tone="row.meter_a ? 'success' : 'neutral'">A {{ row.meter_a ? '✓' : '—' }}</StatusBadge>
-                            <StatusBadge :tone="row.meter_b ? 'success' : 'neutral'">B {{ row.meter_b ? '✓' : '—' }}</StatusBadge>
-                            <StatusBadge :tone="row.meter_c ? 'success' : 'neutral'">C {{ row.meter_c ? '✓' : '—' }}</StatusBadge>
+                            <StatusBadge :tone="row.meter_a ? 'success' : 'neutral'">A {{ row.meter_a ? '✓' : noneWord() }}</StatusBadge>
+                            <StatusBadge :tone="row.meter_b ? 'success' : 'neutral'">B {{ row.meter_b ? '✓' : noneWord() }}</StatusBadge>
+                            <StatusBadge :tone="row.meter_c ? 'success' : 'neutral'">C {{ row.meter_c ? '✓' : noneWord() }}</StatusBadge>
                         </div>
                     </template>
 

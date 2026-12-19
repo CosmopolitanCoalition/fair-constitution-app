@@ -85,7 +85,7 @@ class PlayCopies
         if (! $this->ready()) {
             // Before the database update the old rule holds: a file the browser may play is tried directly.
             return PlayCheck::needsCopyByName($file)
-                ? ['mode' => 'failed', 'message' => 'This node needs a database update before this file can be played.']
+                ? ['mode' => 'failed', 'message' => 'This box needs a database update before this file can be played.']
                 : $direct;
         }
 

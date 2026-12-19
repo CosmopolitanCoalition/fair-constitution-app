@@ -53,7 +53,7 @@ class TranslationReviewService
      */
     public const MODALITIES = [
         ['id' => 'ui', 'label' => 'Interface', 'icon' => 'sliders',
-            'basis' => 'Keyed chrome strings — menus, buttons, labels.',
+            'basis' => 'Keyed chrome strings: menus, buttons, labels.',
             'source' => 'i18n string dictionary', 'measurable' => true],
         ['id' => 'pages', 'label' => 'Page copy', 'icon' => 'file-text',
             'basis' => 'The body text on every screen.',
@@ -77,7 +77,7 @@ class TranslationReviewService
         ['id' => 'help', 'label' => 'Help & guides', 'icon' => 'book-open',
             'basis' => 'SOPs, guides, and ticket templates.',
             'source' => 'sop + support copy', 'measurable' => false,
-            'why' => 'No separate help corpus exists yet — help copy still lives inside page namespaces.'],
+            'why' => 'No separate help corpus exists yet. Help copy still lives inside page namespaces.'],
     ];
 
     /** The lifecycle, in order, for the legend (`tr.states`). */
@@ -85,7 +85,7 @@ class TranslationReviewService
         ['id' => 'none', 'label' => 'Not started', 'tone' => 'neutral',
             'desc' => 'No translation exists yet.'],
         ['id' => 'ai_draft', 'label' => 'AI draft', 'tone' => 'info',
-            'desc' => 'Machine first round — awaiting human eyes.'],
+            'desc' => 'Machine first round: awaiting human eyes.'],
         ['id' => 'in_review', 'label' => 'In review', 'tone' => 'warning',
             'desc' => 'Readers are reviewing and correcting it.'],
         ['id' => 'verified', 'label' => 'Community-verified', 'tone' => 'success',

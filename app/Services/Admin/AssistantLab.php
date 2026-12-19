@@ -97,7 +97,7 @@ class AssistantLab
     /** The notes as one plain text file. Dropped notes are left out. */
     public function export(string $userId): string
     {
-        $out = ['Assistant lab notes', 'Written by the node owner for a developer. Exported '.now()->utc()->format('Y-m-d H:i').' UTC.', ''];
+        $out = ['Assistant lab notes', 'Written by the box owner for a developer. Exported '.now()->utc()->format('Y-m-d H:i').' UTC.', ''];
         $n = 0;
         foreach ($this->notes($userId) as $note) {
             if ($note['status'] === 'dropped') {

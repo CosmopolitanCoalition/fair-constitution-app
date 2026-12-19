@@ -51,7 +51,7 @@ class EnablingInstruments
 
         if ($law === null || ! in_array($law->status, [Law::STATUS_IN_FORCE, Law::STATUS_AMENDED], true)) {
             throw new ConstitutionalViolation(
-                'The cited enabling law does not exist or is not in force — an order/rule without a '
+                'The cited enabling law does not exist or is not in force. An order/rule without a '
                 . 'live enabling instrument cannot issue.',
                 'Art. III §2'
             );
@@ -61,7 +61,7 @@ class EnablingInstruments
             throw new ConstitutionalViolation(
                 sprintf(
                     'Enabling law %s binds jurisdiction %s, which does not cover the executive\'s '
-                    . 'jurisdiction — the instrument cannot enable action outside its own scale.',
+                    . 'jurisdiction: the instrument cannot enable action outside its own scale.',
                     $law->act_number,
                     (string) $law->jurisdiction_id
                 ),
@@ -99,7 +99,7 @@ class EnablingInstruments
 
         if ($chartered === null) {
             throw new ConstitutionalViolation(
-                'A charter enables only the executive that oversees the chartered department — the '
+                'A charter enables only the executive that oversees the chartered department: the '
                 . 'cited charter belongs to no department under this executive.',
                 'Art. III §2'
             );
@@ -132,7 +132,7 @@ class EnablingInstruments
 
         if (! $live) {
             throw new ConstitutionalViolation(
-                'The cited emergency power is not active — emergency-widened scope dies with the '
+                'The cited emergency power is not active. Emergency-widened scope dies with the '
                 . 'power (declared duration, never silent rollover).',
                 'Art. II §7'
             );
@@ -143,7 +143,7 @@ class EnablingInstruments
         // of) the declared area.
         if (! self::jurisdictionCovers((string) $power->area_jurisdiction_id, (string) $executive->jurisdiction_id)) {
             throw new ConstitutionalViolation(
-                'The emergency power\'s declared area does not cover the executive\'s jurisdiction — '
+                'The emergency power\'s declared area does not cover the executive\'s jurisdiction: '
                 . 'emergency powers widen scope only within their declared area and duration.',
                 'Art. II §7'
             );

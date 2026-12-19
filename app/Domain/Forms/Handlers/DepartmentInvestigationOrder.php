@@ -122,7 +122,7 @@ class DepartmentInvestigationOrder implements FormHandler
 
         if ($findings === '') {
             throw new ConstitutionalViolation(
-                __('Findings publication is the operative constitutional duty — findings text is required.'),
+                __('Findings publication is the operative constitutional duty. Findings text is required.'),
                 'Art. III §4'
             );
         }

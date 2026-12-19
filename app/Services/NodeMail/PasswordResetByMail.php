@@ -78,7 +78,7 @@ class PasswordResetByMail
                 'clears_second_factor' => false, 'expires_at' => now()->addMinutes($minutes), 'created_at' => now(), 'updated_at' => now(),
             ]);
         });
-        $text = "Someone asked to set a new password for your account on this node.\n\n"
+        $text = "Someone asked to set a new password for your account on this box.\n\n"
             ."Open this link to set a new password. It works once, for {$minutes} minutes:\n"
             .url('/reset/'.$token)."\n\n"
             ."Setting a new password signs you out everywhere.\n"

@@ -315,7 +315,7 @@ class LongPostsTest extends TestCase
         $this->assertFalse($a['mail_queued']);
 
         $this->signOut();
-        $this->get('/articles/beans-in-winter')->assertOk()->assertSee('Mail is not available on this node.')->assertDontSee('Ask for mail');
+        $this->get('/articles/beans-in-winter')->assertOk()->assertSee('Mail is not available on this box.')->assertDontSee('Ask for mail');
         $this->post('/articles/beans-in-winter/mail', ['email' => 'reader@example.test'])->assertRedirect('/articles/beans-in-winter');
         $this->assertSame(0, DB::table('article_mail_readers')->count());
         $this->assertNull(DB::table('feed_posts')->where('id', $a['id'])->value('mail_queued_at'));

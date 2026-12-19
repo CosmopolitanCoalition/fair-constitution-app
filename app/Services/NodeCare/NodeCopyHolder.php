@@ -278,7 +278,7 @@ class NodeCopyHolder
     public function saveSettings(?int $spaceMb, ?int $keep): ?string
     {
         if (! Schema::hasTable('node_care_settings')) {
-            return __('Copies are not ready on this node yet.');
+            return __('Copies are not ready on this box yet.');
         }
         $values = [
             'copy_space_bytes' => $spaceMb !== null && $spaceMb > 0 ? min($spaceMb, 1024 * 1024 * 1024) * 1048576 : null,

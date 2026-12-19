@@ -62,12 +62,12 @@ class VoicePrints
         $dims = null;
         foreach ($samples as $s) {
             if (! is_array($s) || count($s) < self::MIN_DIMS || count($s) > self::MAX_DIMS || ($dims !== null && count($s) !== $dims)) {
-                return 'The room box sent a voice sample this node cannot read.';
+                return 'The room box sent a voice sample this box cannot read.';
             }
             $dims = count($s);
             foreach ($s as $v) {
                 if (! is_int($v) && ! is_float($v)) {
-                    return 'The room box sent a voice sample this node cannot read.';
+                    return 'The room box sent a voice sample this box cannot read.';
                 }
             }
             if (self::norm(array_map('floatval', array_values($s))) <= 0.0) {

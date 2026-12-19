@@ -80,19 +80,19 @@ class ContactExchange
     public function ask(User $by, string $linkId, array $kinds): ?string
     {
         if (! $this->ready()) {
-            return 'Contact exchange is not set up on this node yet.';
+            return 'Contact exchange is not set up on this box yet.';
         }
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         $me = (string) $by->id;
         if ($link === null || $this->personOf($link) !== $me) {
-            return 'Choose one of your links to a person on another node.';
+            return 'Choose one of your links to a person on another box.';
         }
         $kinds = $this->cleanKinds($kinds);
         if ($kinds === []) {
             return 'Choose at least one kind of contact detail to share.';
         }
         if (! $this->peerReachable((string) $link->peer_server_id)) {
-            return 'This node cannot reach that node. Links to other nodes may be switched off.';
+            return 'This box cannot reach that box. Links to other boxes may be switched off.';
         }
         if (DB::table(self::TABLE)->where('link_id', $link->id)->whereIn('status', self::OPEN)->exists()) {
             return 'An exchange with this person is already open.';

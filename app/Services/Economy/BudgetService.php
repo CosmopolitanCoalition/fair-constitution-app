@@ -103,7 +103,7 @@ class BudgetService
 
             if ($budget->status !== 'draft') {
                 throw new ConstitutionalViolation(
-                    'A budget is enacted once — re-enacting it would appropriate the same money twice.',
+                    'A budget is enacted once. Re-enacting it would appropriate the same money twice.',
                     'Art. II §9 · as implemented'
                 );
             }

@@ -58,7 +58,7 @@ class DeliberationOrder implements FormHandler
             'filing_kind' => CaseFiling::KIND_ORDER,
             'filed_by_user_id' => (string) $actor->getKey(),
             'filed_by_role' => 'R-19',
-            'title' => 'Deliberation order — the case is submitted',
+            'title' => 'Deliberation order: the case is submitted',
             'enforce_attach_window' => false,
         ]);
 

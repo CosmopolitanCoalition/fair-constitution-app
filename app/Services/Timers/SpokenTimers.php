@@ -330,6 +330,6 @@ class SpokenTimers
     private function refused(string $uid): ?string
     {
         // The one permission check decides and records a refusal.
-        return $this->access->call($uid, self::TOOL, 'voice')['allowed'] ? null : 'The assistant may not use your timers. You can change that under My node.';
+        return $this->access->call($uid, self::TOOL, 'voice')['allowed'] ? null : 'The assistant may not use your timers. You can change that under This box.';
     }
 }

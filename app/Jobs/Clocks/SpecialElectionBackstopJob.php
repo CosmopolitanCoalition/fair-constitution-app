@@ -82,7 +82,7 @@ class SpecialElectionBackstopJob implements ShouldQueue
             ref: 'CLK-04',
             jurisdictionId: $vacancy->jurisdiction_id,
             rejected: true,
-            blockedReason: 'Special election window closed without a live election (Art. II §5) — force-scheduling.',
+            blockedReason: 'Special election window closed without a live election (Art. II §5): force-scheduling.',
         );
 
         if ($vacancy->special_election_id !== null) {

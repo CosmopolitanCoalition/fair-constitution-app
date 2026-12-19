@@ -110,7 +110,7 @@ class TrainingGateService
         }
 
         throw new TrainingRequired(
-            'This act exercises a role\'s authority, and the role\'s training has not been completed yet — '
+            'This act exercises a role\'s authority, and the role\'s training has not been completed yet: '
             .'the training is free, in-app, and minutes long; pass its comprehension check and retry.',
             track: $track,
             surfaceId: config('cga.education.surface_by_track')[$track] ?? null,

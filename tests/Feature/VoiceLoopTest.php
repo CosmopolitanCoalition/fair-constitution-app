@@ -197,7 +197,7 @@ class VoiceLoopTest extends TestCase
         return [
             'model down' => [['text' => 'The assistant model did not answer. Try again in a moment.', 'mode' => 'error', 'tool' => null, 'denied' => null], 'model_down'],
             'tool switched off' => [['text' => 'You switched that tool off.', 'mode' => 'router', 'tool' => 'tasks', 'denied' => 'switched-off'], 'tool_refused'],
-            'tool forbidden by the node' => [['text' => 'This node does not allow that tool.', 'mode' => 'router', 'tool' => 'tasks', 'denied' => 'node-forbids'], 'tool_refused'],
+            'tool forbidden by the node' => [['text' => 'This box does not allow that tool.', 'mode' => 'router', 'tool' => 'tasks', 'denied' => 'node-forbids'], 'tool_refused'],
             'no right on the store' => [['text' => 'You have not given the assistant that right on this store.', 'mode' => 'router', 'tool' => 'tasks', 'denied' => 'missing-right:write'], 'no_permission'],
             'role not held' => [['text' => 'You do not hold the role that this needs right now.', 'mode' => 'router', 'tool' => 'tasks', 'denied' => 'role-not-held'], 'no_permission'],
         ];

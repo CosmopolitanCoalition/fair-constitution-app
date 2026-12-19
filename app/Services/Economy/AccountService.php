@@ -317,7 +317,7 @@ class AccountService
     private function assertSufficient(string $accountId, string $amount): void
     {
         if (bccomp($this->balance($accountId), $amount, 6) === -1) {
-            throw new InvalidArgumentException('Insufficient balance — the individual economy has no overdraft.');
+            throw new InvalidArgumentException('Insufficient balance: the individual economy has no overdraft.');
         }
     }
 

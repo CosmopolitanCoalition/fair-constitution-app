@@ -40,7 +40,7 @@ return [
         'workflows' => ['WF-CIV-02', 'WF-CIV-04', 'WF-CIV-06', 'WF-CIV-08'],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Voting and candidacy unlocked — no other requirements · Art. I; Art. V §1',
+        'citation'  => 'Voting and candidacy unlocked, no other requirements · Art. I; Art. V §1',
     ],
 
     'civic/residency' => [
@@ -81,7 +81,7 @@ return [
             ['id' => 'F-IND-004', 'availableTo' => ['R-01'], 'citation' => 'Art. I; Art. II §2 (never a rights requirement)'],
         ],
         'clocks'    => [],
-        'citation'  => 'Identity verification strengthens election integrity — never a voting requirement · Art. I; Art. II §2',
+        'citation'  => 'Identity verification strengthens election integrity, never a voting requirement · Art. I; Art. II §2',
     ],
 
     'auth/register' => [
@@ -95,7 +95,7 @@ return [
             ['id' => 'F-IND-002', 'availableTo' => ['R-01'], 'citation' => 'Art. I'],
         ],
         'clocks'    => [],
-        'citation'  => 'Registration is open to any person — rights are inherent · Art. I',
+        'citation'  => 'Registration is open to any person. Rights are inherent · Art. I',
     ],
 
     // Front-door sign-in surfaces (LE-5). Standalone pages with no shell; they
@@ -172,7 +172,7 @@ return [
             ['id' => 'F-ELB-002', 'availableTo' => ['R-08'], 'citation' => 'Art. I · residency is the only check'],
         ],
         'clocks'    => ['CLK-18'],
-        'citation'  => 'Right to stand — residency is the only requirement · Art. I · CLK-18',
+        'citation'  => 'Right to stand: residency is the only requirement · Art. I · CLK-18',
     ],
 
     /* 'elections/candidate-profile' removed 2026-07-29 (operator ruling A4):
@@ -238,7 +238,7 @@ return [
             ['id' => 'F-ELB-006', 'availableTo' => ['R-08'], 'citation' => 'Art. II §2 · requires certification first'],
         ],
         'clocks'    => ['CLK-01', 'CLK-04', 'CLK-18', 'CLK-21'],
-        'citation'  => 'Independent election board — politically neutral · Art. II §2',
+        'citation'  => 'Independent election board, politically neutral · Art. II §2',
     ],
 
     'elections/vacancy-countback' => [
@@ -267,7 +267,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Dev harness — fixture-first component verification (FE-B1) · not product UI',
+        'citation'  => 'Dev harness: fixture-first component verification (FE-B1) · not product UI',
     ],
 
     'system/audit-chain' => [
@@ -304,11 +304,11 @@ return [
         'forms'     => [
             // The WF-LEG-01 first-sessions checklist, in constituting order.
             ['id' => 'F-LEG-001', 'citation' => 'Art. II §1 (oath / seating acceptance)'],
-            ['id' => 'F-LEG-008', 'citation' => 'Art. II §3 (Speaker election — supermajority RCV)'],
+            ['id' => 'F-LEG-008', 'citation' => 'Art. II §3 (Speaker election: supermajority RCV)'],
             ['id' => 'F-LEG-032', 'citation' => 'Art. II §2 (rules of order)'],
-            ['id' => 'F-LEG-033', 'citation' => 'Art. II §2 (ethics code — binds all elected officials and civil officers)'],
+            ['id' => 'F-LEG-033', 'citation' => 'Art. II §2 (ethics code: binds all elected officials and civil officers)'],
             ['id' => 'F-LEG-013', 'citation' => 'Art. II §2 (independent administrative office)'],
-            ['id' => 'F-LEG-012', 'citation' => 'Art. II §2 (proper election board — bootstrap board retired)'],
+            ['id' => 'F-LEG-012', 'citation' => 'Art. II §2 (proper election board: bootstrap board retired)'],
             ['id' => 'F-LEG-009', 'citation' => 'Art. II §4 (committees by supermajority)'],
         ],
         'clocks'    => ['CLK-01', 'CLK-10'],
@@ -327,13 +327,13 @@ return [
             ['id' => 'F-SPK-003', 'citation' => 'Art. II §2 (Peg Quorum)'],
             ['id' => 'F-SPK-008', 'citation' => 'Art. II §2 (compel attendance) · WF-LEG-20'],
             ['id' => 'F-SPK-009', 'citation' => 'Art. II §2 (Publish Public Records) · adjourning re-arms CLK-02'],
-            ['id' => 'F-LEG-002', 'citation' => 'Art. II §2 (Peg Quorum) — feeds the quorum call, never a vote denominator'],
+            ['id' => 'F-LEG-002', 'citation' => 'Art. II §2 (Peg Quorum): feeds the quorum call, never a vote denominator'],
             ['id' => 'F-LEG-004', 'citation' => 'Art. II §2 (Peg Quorum)'],
             ['id' => 'F-LEG-006', 'citation' => 'Art. II §2 (Publish Public Records) · WF-SYS-03'],
             ['id' => 'F-LEG-007', 'citation' => 'Art. II §2 (Rules of Order)'],
         ],
         'clocks'    => ['CLK-02', 'CLK-03'],
-        'citation'  => 'Peg quorum of all serving — never of those present · constitutional order of business · Art. II §2',
+        'citation'  => 'Peg quorum of all serving, never of those present · constitutional order of business · Art. II §2',
     ],
 
     'legislature/bills' => [
@@ -343,7 +343,7 @@ return [
         'roles'     => ['R-09', 'R-10', 'R-11', 'R-12', 'R-13'],
         'workflows' => ['WF-LEG-06', 'WF-LEG-07', 'WF-LEG-14'],
         'forms'     => [
-            ['id' => 'F-LEG-003', 'citation' => 'Art. II §2 (Enact Laws via Art. V §4) — scale & scope fixed at introduction'],
+            ['id' => 'F-LEG-003', 'citation' => 'Art. II §2 (Enact Laws via Art. V §4): scale & scope fixed at introduction'],
             ['id' => 'F-LEG-028', 'citation' => 'Art. V §2 (single-chamber cultural institution recognition)'],
         ],
         'clocks'    => [],
@@ -371,10 +371,10 @@ return [
         'roles'     => ['R-09', 'R-10', 'R-11', 'R-13'],
         'workflows' => ['WF-LEG-03', 'WF-LEG-04', 'WF-LEG-13'],
         'forms'     => [
-            ['id' => 'F-LEG-009', 'citation' => 'Art. II §4 (committee creation — supermajority act)'],
+            ['id' => 'F-LEG-009', 'citation' => 'Art. II §4 (committee creation: supermajority act)'],
             ['id' => 'F-LEG-010', 'citation' => 'Art. II §4 · faction-independent (every member ranks every committee)'],
             ['id' => 'F-SPK-005', 'citation' => 'Art. II §3 (Committee Assignments) · normalized-quota tie-break (ledger #q2)'],
-            ['id' => 'F-LEG-011', 'citation' => 'Art. II §4 (chair/alternate — whole-legislature RCV)'],
+            ['id' => 'F-LEG-011', 'citation' => 'Art. II §4 (chair/alternate: whole-legislature RCV)'],
         ],
         'clocks'    => [],
         'citation'  => 'Faction-independent assignment · normalized-quota tie-break · Art. II §4 · as implemented',
@@ -394,7 +394,7 @@ return [
             ['id' => 'F-LEG-005', 'citation' => 'Art. II §4 (majority of all committee members)'],
         ],
         'clocks'    => [],
-        'citation'  => 'Committee hearing — testimony, vote, referral, report · Art. II §4',
+        'citation'  => 'Committee hearing: testimony, vote, referral, report · Art. II §4',
     ],
 
     'legislature/speaker-tools' => [
@@ -432,7 +432,7 @@ return [
         'roles'     => ['R-29', 'R-09', 'R-10'],
         'workflows' => ['WF-LEG-16', 'WF-LEG-17', 'WF-LEG-12'],
         'forms'     => [
-            ['id' => 'F-LEG-022', 'citation' => 'Art. III §3; Art. IV §4; Art. II §3 — removal parity, supermajority of all serving'],
+            ['id' => 'F-LEG-022', 'citation' => 'Art. III §3; Art. IV §4; Art. II §3: removal parity, supermajority of all serving'],
             // Alias 'F-LEG-030' (renumbering drift) resolves via FormRegistry.
             ['id' => 'F-LEG-036', 'citation' => 'Art. II §5 · creates the vacancy record → triggers countback'],
         ],
@@ -447,7 +447,7 @@ return [
         'roles'     => ['R-09', 'R-10'],
         'workflows' => ['WF-LEG-10', 'WF-LEG-19', 'WF-ELE-07'],
         'forms'     => [
-            ['id' => 'F-LEG-023', 'citation' => 'Art. II §6 — threshold derived from the act type, never editable'],
+            ['id' => 'F-LEG-023', 'citation' => 'Art. II §6: threshold derived from the act type, never editable'],
             ['id' => 'F-LEG-034', 'citation' => 'Art. II §6 · CLK-19 (population-supermajority acts shielded)'],
         ],
         'clocks'    => ['CLK-19'],
@@ -461,9 +461,9 @@ return [
         'roles'     => ['R-09', 'R-10'],
         'workflows' => ['WF-LEG-11', 'WF-JUD-06', 'WF-LEG-05'],
         'forms'     => [
-            ['id' => 'F-LEG-024', 'citation' => 'Art. II §7 — disaster or invasion only · ≤ 90 days, validated pre-vote'],
-            ['id' => 'F-LEG-025', 'citation' => 'Art. II §7 — fresh supermajority, fresh ≤ 90-day maximum'],
-            ['id' => 'F-JDG-007', 'citation' => 'Art. II §7 (Judicial Review) — available at any time, by any inhabitant'],
+            ['id' => 'F-LEG-024', 'citation' => 'Art. II §7: disaster or invasion only · ≤ 90 days, validated pre-vote'],
+            ['id' => 'F-LEG-025', 'citation' => 'Art. II §7: fresh supermajority, fresh ≤ 90-day maximum'],
+            ['id' => 'F-JDG-007', 'citation' => 'Art. II §7 (Judicial Review): available at any time, by any inhabitant'],
         ],
         'clocks'    => ['CLK-03'],
         'citation'  => 'Disaster or invasion only · ≤ 90 days · cannot disrupt civic processes · Art. II §7 · CLK-03',
@@ -476,7 +476,7 @@ return [
         'roles'     => ['R-09', 'R-10'],
         'workflows' => ['WF-LEG-14', 'WF-LEG-15'],
         'forms'     => [
-            ['id' => 'F-LEG-031', 'citation' => 'Art. VII; "unless otherwise amended" clauses — out-of-range rejected pre-vote'],
+            ['id' => 'F-LEG-031', 'citation' => 'Art. VII; "unless otherwise amended" clauses: out-of-range rejected pre-vote'],
             ['id' => 'F-LEG-032', 'citation' => 'Art. II §2 (rules of order)'],
             ['id' => 'F-LEG-033', 'citation' => 'Art. II §2 (ethics code)'],
         ],
@@ -492,7 +492,7 @@ return [
         'workflows' => ['WF-CIV-06', 'WF-JUD-09'],
         'forms'     => [
             ['id' => 'F-IND-009', 'citation' => 'Art. II §6 (Creation of Laws by Petition)'],
-            ['id' => 'F-IND-010', 'citation' => 'Art. II §6 — revocable until the audited count freezes'],
+            ['id' => 'F-IND-010', 'citation' => 'Art. II §6: revocable until the audited count freezes'],
         ],
         'clocks'    => ['CLK-17'],
         'citation'  => 'Creation of Laws by Petition · threshold % of population · CLK-17 · Art. II §6',
@@ -505,7 +505,7 @@ return [
         'roles'     => ['R-03', 'R-05', 'R-08', 'R-19'],
         'workflows' => ['WF-CIV-06', 'WF-JUD-09'],
         'forms'     => [
-            ['id' => 'F-IND-010', 'citation' => 'Art. II §6 — revocable until the audited count freezes'],
+            ['id' => 'F-IND-010', 'citation' => 'Art. II §6: revocable until the audited count freezes'],
             ['id' => 'F-ELB-005', 'citation' => 'Art. II §6 (independent audit) · CLK-17'],
             ['id' => 'F-JDG-008', 'citation' => 'Art. II §6 (petitions invalidated if unconstitutional) · Planned · Phase E'],
         ],
@@ -520,7 +520,7 @@ return [
         'nav'       => 'public-square',
         'roles'     => ['R-03'],
         'forms'     => [
-            ['id' => 'F-SOC-001', 'citation' => 'Art. I — the public square cannot be censored'],
+            ['id' => 'F-SOC-001', 'citation' => 'Art. I: the public square cannot be censored'],
         ],
         'citation'  => 'Open resident discourse · residency-only · uncensorable · Art. I',
     ],
@@ -532,7 +532,7 @@ return [
         'roles'     => ['R-03'],
         'forms'     => [
             ['id' => 'F-SOC-001', 'citation' => 'Art. I'],
-            ['id' => 'F-SOC-002', 'citation' => 'Art. II §2 — filing testimony seals it into the append-only record'],
+            ['id' => 'F-SOC-002', 'citation' => 'Art. II §2: filing testimony seals it into the append-only record'],
         ],
         'citation'  => 'Deliberation tied to bills/referendums/petitions/committees · append-only · Art. II §2',
     ],
@@ -554,7 +554,7 @@ return [
         'nav'       => 'commons-halls',
         'roles'     => ['R-03'],
         'forms'     => [
-            ['id' => 'F-SOC-002', 'citation' => 'Art. II §2 — file a live message as testimony to seal it'],
+            ['id' => 'F-SOC-002', 'citation' => 'Art. II §2: file a live message as testimony to seal it'],
         ],
         'citation'  => 'The live halls over the Matrix mesh (Plane B) · seated deliberation · Art. II §2',
     ],
@@ -581,7 +581,7 @@ return [
         'roles'     => ['R-03', 'R-09'],
         'workflows' => ['WF-SYS-03'],
         'forms'     => [
-            ['id' => 'F-LEG-006', 'citation' => 'Art. II §2 (Publish Public Records) — corrections append, never edit'],
+            ['id' => 'F-LEG-006', 'citation' => 'Art. II §2 (Publish Public Records): corrections append, never edit'],
         ],
         'clocks'    => [],
         'citation'  => 'Public, readily available, immutable record · Art. II §2 · WF-SYS-03',
@@ -611,7 +611,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Dev harness — fixture-first component verification (FE-C1) · not product UI',
+        'citation'  => 'Dev harness: fixture-first component verification (FE-C1) · not product UI',
     ],
 
     /*
@@ -638,8 +638,8 @@ return [
         'roles'     => ['R-14', 'R-15', 'R-16', 'R-17'],
         'workflows' => ['WF-EXE-01', 'WF-EXE-02', 'WF-EXE-03'],
         'forms'     => [
-            ['id' => 'F-LEG-014', 'availableTo' => ['R-09'], 'citation' => 'Art. III §2 — delegation by act; members remain seated legislators'],
-            ['id' => 'F-LEG-015', 'availableTo' => ['R-09'], 'citation' => 'Art. III §3 · Art. VII — dual supermajority (own chamber + constituent jurisdictions)'],
+            ['id' => 'F-LEG-014', 'availableTo' => ['R-09'], 'citation' => 'Art. III §2: delegation by act; members remain seated legislators'],
+            ['id' => 'F-LEG-015', 'availableTo' => ['R-09'], 'citation' => 'Art. III §3 · Art. VII: dual supermajority (own chamber + constituent jurisdictions)'],
         ],
         'clocks'    => ['CLK-10'],
         'citation'  => 'Delegated by default · conversion by dual supermajority · Art. III §2–3 · CLK-10',
@@ -652,13 +652,13 @@ return [
         'roles'     => ['R-14', 'R-15', 'R-16', 'R-30'],
         'workflows' => ['WF-EXE-04', 'WF-EXE-05', 'WF-EXE-06'],
         'forms'     => [
-            ['id' => 'F-LEG-016', 'availableTo' => ['R-09'], 'citation' => 'Art. II §9 — department creation is an ordinary-majority act'],
-            ['id' => 'F-EXE-001', 'citation' => 'Art. III §4 — nomination dossier; governors are politically neutral'],
-            ['id' => 'F-LEG-020', 'availableTo' => ['R-09'], 'citation' => 'Art. III §4 — consent = peg-quorum majority of all serving'],
-            ['id' => 'F-EXE-003', 'citation' => 'Art. III §4 — removal by ordinary majority of all serving (hiring and firing)'],
+            ['id' => 'F-LEG-016', 'availableTo' => ['R-09'], 'citation' => 'Art. II §9: department creation is an ordinary-majority act'],
+            ['id' => 'F-EXE-001', 'citation' => 'Art. III §4: nomination dossier; governors are politically neutral'],
+            ['id' => 'F-LEG-020', 'availableTo' => ['R-09'], 'citation' => 'Art. III §4: consent = peg-quorum majority of all serving'],
+            ['id' => 'F-EXE-003', 'citation' => 'Art. III §4: removal by ordinary majority of all serving (hiring and firing)'],
         ],
         'clocks'    => ['CLK-09', 'CLK-13', 'CLK-14'],
-        'citation'  => 'Departments · Art. II §9 — boards & oversight · Art. III §4 — co-determination · Art. III §6',
+        'citation'  => 'Departments · Art. II §9 · boards & oversight · Art. III §4 · co-determination · Art. III §6',
     ],
 
     'executive/department-detail' => [
@@ -668,11 +668,11 @@ return [
         'roles'     => ['R-14', 'R-15', 'R-16', 'R-18', 'R-30'],
         'workflows' => ['WF-EXE-04', 'WF-EXE-05', 'WF-EXE-06'],
         'forms'     => [
-            ['id' => 'F-EXE-001', 'citation' => 'Art. III §4 — triggers the F-LEG-020 consent vote (peg-quorum majority of all serving)'],
-            ['id' => 'F-EXE-003', 'citation' => 'Art. III §4 — good-faith competence/ethics finding; grounds published'],
+            ['id' => 'F-EXE-001', 'citation' => 'Art. III §4: triggers the F-LEG-020 consent vote (peg-quorum majority of all serving)'],
+            ['id' => 'F-EXE-003', 'citation' => 'Art. III §4: good-faith competence/ethics finding; grounds published'],
         ],
         'clocks'    => ['CLK-09', 'CLK-13', 'CLK-14'],
-        'citation'  => 'Department charter & board · Art. II §9 · Art. III §4 — worker seats · Art. III §6',
+        'citation'  => 'Department charter & board · Art. II §9 · Art. III §4 · worker seats · Art. III §6',
     ],
 
     'executive/department-reporting' => [
@@ -683,8 +683,8 @@ return [
         'workflows' => ['WF-EXE-09'],
         'forms'     => [
             // Catalog aliases F-GOV-001/002 (renumbering drift) resolve via FormRegistry.
-            ['id' => 'F-BOG-001', 'citation' => 'Art. III §4 — rules implement, they cannot exceed, the charter and enabling acts'],
-            ['id' => 'F-BOG-002', 'citation' => 'Art. III §4 — reports to executive + legislature, published to public record'],
+            ['id' => 'F-BOG-001', 'citation' => 'Art. III §4: rules implement, they cannot exceed, the charter and enabling acts'],
+            ['id' => 'F-BOG-002', 'citation' => 'Art. III §4: reports to executive + legislature, published to public record'],
         ],
         'clocks'    => ['CLK-09', 'CLK-03'],
         'citation'  => 'Implementation rules & reports to executive + legislature · Art. III §4 · CLK-09',
@@ -697,12 +697,12 @@ return [
         'roles'     => ['R-14', 'R-15', 'R-16'],
         'workflows' => ['WF-EXE-07', 'WF-EXE-08'],
         'forms'     => [
-            ['id' => 'F-EXE-005', 'citation' => 'Art. III §1–3 — scope validated pre-issuance; rejections go on the public record'],
-            ['id' => 'F-EXE-002', 'citation' => 'Art. III §4 (Powers and Oversight) — the board adopts, amends, or declines'],
-            ['id' => 'F-EXE-004', 'citation' => 'Art. III §4 — full and equal investigative power over overseen departments'],
+            ['id' => 'F-EXE-005', 'citation' => 'Art. III §1 to 3: scope validated pre-issuance; rejections go on the public record'],
+            ['id' => 'F-EXE-002', 'citation' => 'Art. III §4 (Powers and Oversight): the board adopts, amends, or declines'],
+            ['id' => 'F-EXE-004', 'citation' => 'Art. III §4: full and equal investigative power over overseen departments'],
         ],
         'clocks'    => ['CLK-03'],
-        'citation'  => 'Orders within delegated scope · Art. III §2–3 — judicially reviewable · Art. IV §5',
+        'citation'  => 'Orders within delegated scope · Art. III §2 to 3 · judicially reviewable · Art. IV §5',
     ],
 
     'organizations/org-registry' => [
@@ -712,7 +712,7 @@ return [
         'roles'     => ['R-03', 'R-23'],
         'workflows' => ['WF-ORG-01'],
         'forms'     => [
-            ['id' => 'F-IND-012', 'availableTo' => ['R-03'], 'citation' => 'Art. I (Economic Freedom) — any associated resident may register'],
+            ['id' => 'F-IND-012', 'availableTo' => ['R-03'], 'citation' => 'Art. I (Economic Freedom): any associated resident may register'],
             ['id' => 'F-ORG-001', 'citation' => 'Art. I (Economic Freedom)'],
         ],
         'clocks'    => ['CLK-13'],
@@ -726,19 +726,19 @@ return [
         'roles'     => ['R-23', 'R-24', 'R-06', 'R-07', 'R-31'],
         'workflows' => ['WF-ORG-02', 'WF-ORG-03'],
         'forms'     => [
-            ['id' => 'F-ORG-001', 'citation' => 'Art. I (Economic Freedom) — self-managed profile'],
-            ['id' => 'F-CAN-002', 'availableTo' => ['R-06'], 'citation' => 'Art. I (Freedom of Assembly) — the candidate requests'],
-            ['id' => 'F-ORG-002', 'citation' => 'Art. I (Freedom of Assembly) — granting confers R-07'],
-            ['id' => 'F-IND-013', 'availableTo' => ['R-01'], 'citation' => 'Art. I (Freedom of Assembly) — creates the membership record (R-24)'],
-            ['id' => 'F-IND-014', 'availableTo' => ['R-01'], 'citation' => 'Art. III §6 (Work Councils) — THE co-determination headcount feed · CLK-13 / CLK-14'],
-            ['id' => 'F-ORG-011', 'availableTo' => ['R-23'], 'citation' => 'Art. I (Economic Freedom) — the agent delegates a scoped task; it confers no office (R-31)'],
+            ['id' => 'F-ORG-001', 'citation' => 'Art. I (Economic Freedom): self-managed profile'],
+            ['id' => 'F-CAN-002', 'availableTo' => ['R-06'], 'citation' => 'Art. I (Freedom of Assembly): the candidate requests'],
+            ['id' => 'F-ORG-002', 'citation' => 'Art. I (Freedom of Assembly): granting confers R-07'],
+            ['id' => 'F-IND-013', 'availableTo' => ['R-01'], 'citation' => 'Art. I (Freedom of Assembly): creates the membership record (R-24)'],
+            ['id' => 'F-IND-014', 'availableTo' => ['R-01'], 'citation' => 'Art. III §6 (Work Councils): THE co-determination headcount feed · CLK-13 / CLK-14'],
+            ['id' => 'F-ORG-011', 'availableTo' => ['R-23'], 'citation' => 'Art. I (Economic Freedom): the agent delegates a scoped task; it confers no office (R-31)'],
             // Lane place-links: the proceedings of an organization (and of a household), filed on its proceedings page. Roles as in FormRegistry.
             ['id' => 'F-ORG-012', 'availableTo' => ['R-01'], 'citation' => 'Art. I (Freedom of Assembly) · a member moves an internal motion'],
             ['id' => 'F-ORG-013', 'availableTo' => ['R-01'], 'citation' => 'Art. I (Freedom of Assembly) · a member calls or records an internal meeting'],
             ['id' => 'F-ORG-014', 'availableTo' => ['R-01'], 'citation' => 'Art. I (Freedom of Assembly) · a member raises an internal dispute'],
         ],
         'clocks'    => ['CLK-13', 'CLK-14'],
-        'citation'  => 'Endorsements are polymorphic — granting confers R-07 · Art. I · Art. II §2',
+        'citation'  => 'Endorsements are polymorphic. Granting confers R-07 · Art. I · Art. II §2',
     ],
 
     'organizations/cgc-detail' => [
@@ -748,8 +748,8 @@ return [
         'roles'     => ['R-09', 'R-18', 'R-25', 'R-27'],
         'workflows' => ['WF-ORG-08', 'WF-ORG-09', 'WF-ORG-04'],
         'forms'     => [
-            ['id' => 'F-LEG-019', 'availableTo' => ['R-09'], 'citation' => 'Art. III §5 — the legislature creates; oversight assigned at creation'],
-            ['id' => 'F-EXE-003', 'availableTo' => ['R-14', 'R-15', 'R-16'], 'citation' => 'Art. III §5 — removal by ordinary majority of all serving through the creating legislature'],
+            ['id' => 'F-LEG-019', 'availableTo' => ['R-09'], 'citation' => 'Art. III §5: the legislature creates; oversight assigned at creation'],
+            ['id' => 'F-EXE-003', 'availableTo' => ['R-14', 'R-15', 'R-16'], 'citation' => 'Art. III §5: removal by ordinary majority of all serving through the creating legislature'],
         ],
         'clocks'    => ['CLK-13', 'CLK-14'],
         'citation'  => 'Regulated identically to private peers · IP perpetually public domain · Art. III §5',
@@ -762,9 +762,9 @@ return [
         'roles'     => ['R-23', 'R-24', 'R-25', 'R-26', 'R-27', 'R-28'],
         'workflows' => ['WF-ORG-05', 'WF-ORG-04'],
         'forms'     => [
-            ['id' => 'F-ORG-003', 'citation' => 'Art. III §4, §6 — owner track; the same PR-STV engine as public elections'],
-            ['id' => 'F-ORG-004', 'citation' => 'Art. III §6 — worker track; also fired system-side by CLK-13'],
-            ['id' => 'F-ORG-010', 'citation' => 'Art. III §6 — seated members jointly elect the board chair'],
+            ['id' => 'F-ORG-003', 'citation' => 'Art. III §4, §6: owner track; the same PR-STV engine as public elections'],
+            ['id' => 'F-ORG-004', 'citation' => 'Art. III §6: worker track; also fired system-side by CLK-13'],
+            ['id' => 'F-ORG-010', 'citation' => 'Art. III §6: seated members jointly elect the board chair'],
         ],
         'clocks'    => ['CLK-13', 'CLK-14'],
         'citation'  => 'Owner STV + worker STV + joint chair RCV · Art. III §4, §6',
@@ -777,7 +777,7 @@ return [
         'roles'     => ['R-25', 'R-27', 'R-23'],
         'workflows' => ['WF-ORG-04', 'WF-ORG-05'],
         'forms'     => [
-            ['id' => 'F-ORG-004', 'citation' => 'Art. III §6 — composition change re-triggers the joint chair election'],
+            ['id' => 'F-ORG-004', 'citation' => 'Art. III §6: composition change re-triggers the joint chair election'],
         ],
         'clocks'    => ['CLK-13', 'CLK-14'],
         // Threshold values are AMENDABLE (CLK-13/14) — the registry line
@@ -792,11 +792,11 @@ return [
         'roles'     => ['R-23', 'R-24', 'R-09'],
         'workflows' => ['WF-ORG-06', 'WF-ORG-07', 'WF-ORG-09', 'WF-ORG-10'],
         'forms'     => [
-            ['id' => 'F-ORG-005', 'citation' => 'Art. I (Freedom to Contract) — mutual consent mandatory, no hostile path'],
-            ['id' => 'F-LEG-026', 'availableTo' => ['R-09'], 'citation' => 'Art. III §5 — the only path overriding owner consent; ordinary majority of all serving'],
+            ['id' => 'F-ORG-005', 'citation' => 'Art. I (Freedom to Contract): mutual consent mandatory, no hostile path'],
+            ['id' => 'F-LEG-026', 'availableTo' => ['R-09'], 'citation' => 'Art. III §5: the only path overriding owner consent; ordinary majority of all serving'],
             ['id' => 'F-ORG-006', 'citation' => 'Art. III §5 (conversion provisions)'],
-            ['id' => 'F-LEG-027', 'availableTo' => ['R-09'], 'citation' => 'Art. III §5 — public→private runs through the legislature; public-domain IP stays public'],
-            ['id' => 'F-ORG-007', 'citation' => 'Art. I (Economic Freedom) — voluntary; judicial dissolution (WF-ORG-10) is Phase E'],
+            ['id' => 'F-LEG-027', 'availableTo' => ['R-09'], 'citation' => 'Art. III §5: public→private runs through the legislature; public-domain IP stays public'],
+            ['id' => 'F-ORG-007', 'citation' => 'Art. I (Economic Freedom): voluntary; judicial dissolution (WF-ORG-10) is Phase E'],
         ],
         'clocks'    => [],
         'citation'  => 'Mutual consent mandatory; monopoly path compensates ≥ fair market (hardened) · Art. III §5',
@@ -813,7 +813,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Dev harness — fixture-first component verification (FE-D1) · not product UI',
+        'citation'  => 'Dev harness: fixture-first component verification (FE-D1) · not product UI',
     ],
 
     /*
@@ -841,13 +841,13 @@ return [
         'roles'     => ['R-19', 'R-20'],
         'workflows' => ['WF-JUD-01', 'WF-JUD-02', 'WF-JUD-07'],
         'forms'     => [
-            ['id' => 'F-LEG-017', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §2 — judiciary creation by supermajority act of the legislature'],
-            ['id' => 'F-LEG-021', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §2 — judicial nomination confirmed by a majority of all serving members'],
+            ['id' => 'F-LEG-017', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §2: judiciary creation by supermajority act of the legislature'],
+            ['id' => 'F-LEG-021', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §2: judicial nomination confirmed by a majority of all serving members'],
             ['id' => 'F-LEG-037', 'availableTo' => ['R-09', 'R-10', 'R-11'], 'citation' => 'Constituent legislative majority or designated committee supermajority authorizes nomination before separate confirmation'],
             ['id' => 'F-LEG-038', 'availableTo' => ['R-09', 'R-10'], 'citation' => 'The creating legislature designates its judicial committee through a recorded supermajority act'],
-            ['id' => 'F-LEG-018', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §3 — conversion to elected, dual supermajority (legislature + constituent jurisdictions)'],
+            ['id' => 'F-LEG-018', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §3: conversion to elected, dual supermajority (legislature + constituent jurisdictions)'],
             // Lane court-paths: dissolution by the legislature that created the court, same vote as creation.
-            ['id' => 'F-LEG-044', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §1 — the creating legislature dissolves its court by the same vote that created it'],
+            ['id' => 'F-LEG-044', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §1: the creating legislature dissolves its court by the same vote that created it'],
         ],
         'clocks'    => ['CLK-09', 'CLK-10', 'CLK-15', 'CLK-16'],
         'citation'  => 'Appointed judiciary · panels ≥3 odd, full court for major questions · Art. IV §2; Art. IV §4 · CLK-16',
@@ -860,10 +860,10 @@ return [
         'roles'     => ['R-19', 'R-20', 'R-21', 'R-03'],
         'workflows' => ['WF-JUD-03'],
         'forms'     => [
-            ['id' => 'F-IND-017', 'availableTo' => ['R-03'], 'citation' => 'Art. IV §4 — civil/criminal case filing; the court classifies justiciability + severity at acceptance'],
-            ['id' => 'F-IND-016', 'availableTo' => ['R-03'], 'citation' => 'Art. IV §5 — constitutional challenge; any inhabitant, no standing gatekeeper'],
-            ['id' => 'F-ADV-001', 'availableTo' => ['R-21'], 'citation' => 'Art. I — case filing on behalf of a client'],
-            ['id' => 'F-JDG-001', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4 — case acceptance + panel assignment with conflict screening; hardened'],
+            ['id' => 'F-IND-017', 'availableTo' => ['R-03'], 'citation' => 'Art. IV §4: civil/criminal case filing; the court classifies justiciability + severity at acceptance'],
+            ['id' => 'F-IND-016', 'availableTo' => ['R-03'], 'citation' => 'Art. IV §5: constitutional challenge; any inhabitant, no standing gatekeeper'],
+            ['id' => 'F-ADV-001', 'availableTo' => ['R-21'], 'citation' => 'Art. I: case filing on behalf of a client'],
+            ['id' => 'F-JDG-001', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: case acceptance + panel assignment with conflict screening; hardened'],
         ],
         'clocks'    => ['CLK-16'],
         'citation'  => 'Panel ≥3 and odd, scaled to severity · full court for major constitutional questions · Art. IV §4 · CLK-16',
@@ -876,26 +876,26 @@ return [
         'roles'     => ['R-19', 'R-20', 'R-21', 'R-22'],
         'workflows' => ['WF-JUD-03', 'WF-JUD-04'],
         'forms'     => [
-            ['id' => 'F-IND-017', 'availableTo' => ['R-03'], 'citation' => 'Art. IV §4 — civil/criminal case filing'],
-            ['id' => 'F-JDG-001', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4 — case acceptance + conflict-screened panel; hardened'],
-            ['id' => 'F-JDG-002', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4 — jury selection order; random draw, seed published to the audit chain'],
-            ['id' => 'F-ADV-002', 'availableTo' => ['R-21'], 'citation' => 'Art. IV §4 — motion filing'],
-            ['id' => 'F-ADV-003', 'availableTo' => ['R-21'], 'citation' => 'Art. IV §4 — evidence submission'],
-            ['id' => 'F-JDG-003', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4–§5 — opinion / ruling, commentary on the law as written or edited; on an appeal case it carries the appellate outcome (IO-2)'],
-            ['id' => 'F-IND-027', 'availableTo' => ['R-03', 'R-21'], 'citation' => 'Art. II §8 — appeal a decided/sentenced judgement; a party files, the parent court (or the same court en banc) hears it; criminal appeals affirm or vacate only'],
-            ['id' => 'F-JDG-011', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4 — hearing order; opens arguments (paneled/jury_empaneled → heard)'],
-            ['id' => 'F-JDG-012', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4 — deliberation order; submits the case (heard → deliberation)'],
-            ['id' => 'F-JDG-013', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4 — dismissal order; not justiciable or withdrawn, with a stated reason'],
-            ['id' => 'F-JDG-014', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4 — motion / evidence ruling; an appended follow-up with a written reason'],
-            ['id' => 'F-JDG-009', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. II §8 — sentencing order; criminal outcome carries the double-jeopardy flag'],
-            ['id' => 'F-JDG-010', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. I — warrant; stated reason and duration required'],
+            ['id' => 'F-IND-017', 'availableTo' => ['R-03'], 'citation' => 'Art. IV §4: civil/criminal case filing'],
+            ['id' => 'F-JDG-001', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: case acceptance + conflict-screened panel; hardened'],
+            ['id' => 'F-JDG-002', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: jury selection order; random draw, seed published to the audit chain'],
+            ['id' => 'F-ADV-002', 'availableTo' => ['R-21'], 'citation' => 'Art. IV §4: motion filing'],
+            ['id' => 'F-ADV-003', 'availableTo' => ['R-21'], 'citation' => 'Art. IV §4: evidence submission'],
+            ['id' => 'F-JDG-003', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4 to §5: opinion / ruling, commentary on the law as written or edited; on an appeal case it carries the appellate outcome (IO-2)'],
+            ['id' => 'F-IND-027', 'availableTo' => ['R-03', 'R-21'], 'citation' => 'Art. II §8: appeal a decided/sentenced judgement; a party files, the parent court (or the same court en banc) hears it; criminal appeals affirm or vacate only'],
+            ['id' => 'F-JDG-011', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: hearing order; opens arguments (paneled/jury_empaneled → heard)'],
+            ['id' => 'F-JDG-012', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: deliberation order; submits the case (heard → deliberation)'],
+            ['id' => 'F-JDG-013', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: dismissal order; not justiciable or withdrawn, with a stated reason'],
+            ['id' => 'F-JDG-014', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: motion / evidence ruling; an appended follow-up with a written reason'],
+            ['id' => 'F-JDG-009', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. II §8: sentencing order; criminal outcome carries the double-jeopardy flag'],
+            ['id' => 'F-JDG-010', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. I: warrant; stated reason and duration required'],
         ],
         'clocks'    => ['CLK-16'],
         // The verdict (deliberation → decided) is a judge-only CaseService transition, not a form —
         // it is recorded by a judge seated on the case's panel, and a criminal verdict locks double jeopardy.
         // IO-2: a party may appeal a decided/sentenced judgement (F-IND-027) — the appeal is a new linked
         // case; a criminal appeal may only affirm or vacate, and double jeopardy is never lifted (Art. II §8).
-        'citation'  => 'Case lifecycle · panel ≥3 odd · Art. IV §4 · CLK-16 — double jeopardy barred · Art. II §8',
+        'citation'  => 'Case lifecycle · panel ≥3 odd · Art. IV §4 · CLK-16: double jeopardy barred · Art. II §8',
     ],
 
     'judiciary/constitutional-challenge' => [
@@ -905,11 +905,11 @@ return [
         'roles'     => ['R-03', 'R-09', 'R-19', 'R-20'],
         'workflows' => ['WF-JUD-05'],
         'forms'     => [
-            ['id' => 'F-IND-016', 'availableTo' => ['R-03'], 'citation' => 'Art. IV §5 — constitutional challenge filing; any inhabitant, no standing gatekeeper'],
-            ['id' => 'F-JDG-004', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §5 — constitutional finding (a contradiction in law)'],
-            ['id' => 'F-JDG-005', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §5 — remedy recommendation; sets the CLK-11/CLK-12 per-case windows'],
-            ['id' => 'F-JDG-006', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §5 — judiciary applies the remedy directly when the window closes; judicial_remedy law version'],
-            ['id' => 'F-LEG-035', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §5; Art. VII — supermajority override of all serving, cast within the veto window'],
+            ['id' => 'F-IND-016', 'availableTo' => ['R-03'], 'citation' => 'Art. IV §5: constitutional challenge filing; any inhabitant, no standing gatekeeper'],
+            ['id' => 'F-JDG-004', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §5: constitutional finding (a contradiction in law)'],
+            ['id' => 'F-JDG-005', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §5: remedy recommendation; sets the CLK-11/CLK-12 per-case windows'],
+            ['id' => 'F-JDG-006', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §5: judiciary applies the remedy directly when the window closes; judicial_remedy law version'],
+            ['id' => 'F-LEG-035', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §5; Art. VII: supermajority override of all serving, cast within the veto window'],
         ],
         'clocks'    => ['CLK-11', 'CLK-12', 'CLK-16'],
         'citation'  => 'Amend, override by supermajority in the veto window, or the judiciary edits the law · Art. IV §5 · CLK-11 · CLK-12',
@@ -922,14 +922,14 @@ return [
         'roles'     => ['R-21', 'R-03'],
         'workflows' => ['WF-CIV-07', 'WF-JUD-03'],
         'forms'     => [
-            ['id' => 'F-IND-015', 'availableTo' => ['R-03'], 'citation' => 'Art. IV §4; Art. I — advocate registration; confers R-21, keeps the bar zealous and competent'],
-            ['id' => 'F-ADV-001', 'availableTo' => ['R-21'], 'citation' => 'Art. I — new case on behalf of a client; queued for acceptance + panel assignment'],
-            ['id' => 'F-ADV-002', 'availableTo' => ['R-21'], 'citation' => 'Art. IV §4 — motion filing; stage-gated by the engine'],
-            ['id' => 'F-ADV-003', 'availableTo' => ['R-21'], 'citation' => 'Art. IV §4 — evidence submission; on the open docket'],
-            ['id' => 'F-ADV-004', 'availableTo' => ['R-21'], 'citation' => 'Art. IV §4 — brief / argument; accepted until deliberation'],
+            ['id' => 'F-IND-015', 'availableTo' => ['R-03'], 'citation' => 'Art. IV §4; Art. I: advocate registration; confers R-21, keeps the bar zealous and competent'],
+            ['id' => 'F-ADV-001', 'availableTo' => ['R-21'], 'citation' => 'Art. I: new case on behalf of a client; queued for acceptance + panel assignment'],
+            ['id' => 'F-ADV-002', 'availableTo' => ['R-21'], 'citation' => 'Art. IV §4: motion filing; stage-gated by the engine'],
+            ['id' => 'F-ADV-003', 'availableTo' => ['R-21'], 'citation' => 'Art. IV §4: evidence submission; on the open docket'],
+            ['id' => 'F-ADV-004', 'availableTo' => ['R-21'], 'citation' => 'Art. IV §4: brief / argument; accepted until deliberation'],
         ],
         'clocks'    => [],
-        'citation'  => 'Zealous & competent advocates · Art. IV §4 — right to legal representation · Art. I',
+        'citation'  => 'Zealous & competent advocates · Art. IV §4 · right to legal representation · Art. I',
     ],
 
     'judiciary/juror-view' => [
@@ -939,10 +939,10 @@ return [
         'roles'     => ['R-22'],
         'workflows' => ['WF-JUD-04'],
         'forms'     => [
-            ['id' => 'F-JDG-002', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4 — the Jury Selection Order that created this summons'],
+            ['id' => 'F-JDG-002', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: the Jury Selection Order that created this summons'],
         ],
         'clocks'    => [],
-        'citation'  => 'Jury of peers · Art. IV §4 — no interference, no fees · Art. II §8',
+        'citation'  => 'Jury of peers · Art. IV §4: no interference, no fees · Art. II §8',
     ],
 
     // FE-E1 dev harness — every Phase E judiciary component in every state,
@@ -956,7 +956,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Dev harness — fixture-first component verification (FE-E1) · not product UI',
+        'citation'  => 'Dev harness: fixture-first component verification (FE-E1) · not product UI',
     ],
 
     /*
@@ -1003,7 +1003,7 @@ return [
             'CLK-08', 'CLK-09', 'CLK-10', 'CLK-11', 'CLK-12', 'CLK-13', 'CLK-14',
             'CLK-15', 'CLK-16', 'CLK-17', 'CLK-18', 'CLK-19', 'CLK-20', 'CLK-21',
         ],
-        'citation'  => 'Clocks hold no state — they move other things · the registry is the scheduler spec',
+        'citation'  => 'Clocks hold no state. They move other things · the registry is the scheduler spec',
     ],
 
     'system/amendments' => [
@@ -1040,7 +1040,7 @@ return [
         'workflows' => ['WF-SYS-05'],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'The seed list for the post-game redraft — every "as implemented" marker resolves here',
+        'citation'  => 'The seed list for the post-game redraft: every "as implemented" marker resolves here',
     ],
 
     // The coverage instruments (mockups/v3/shared/coverage.html +
@@ -1056,7 +1056,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Built from the manifest and the routes — anything not green is Planned across the site',
+        'citation'  => 'Built from the manifest and the routes. Anything not green is Planned across the site',
     ],
 
     'shared/coverage-ops' => [
@@ -1067,7 +1067,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Every registry row, tour stop, and surface must resolve before handoff — that green is what "done" means',
+        'citation'  => 'Every registry row, tour stop, and surface must resolve before handoff. That green is what "done" means',
     ],
 
     // Support lifecycle (ruling §10 item 7). Module `support` matches the
@@ -1081,7 +1081,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Reports route, they never remove — the routed six · Art. I',
+        'citation'  => 'Reports route, they never remove: the routed six · Art. I',
     ],
 
     'support/ticket' => [
@@ -1092,7 +1092,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Reports route, they never remove — the routed six · Art. I',
+        'citation'  => 'Reports route, they never remove: the routed six · Art. I',
     ],
 
     /*
@@ -1155,7 +1155,7 @@ return [
         'workflows' => ['WF-JUR-01'],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Every place is given the same institutions before anyone arrives — a chamber, '
+        'citation'  => 'Every place is given the same institutions before anyone arrives: a chamber, '
             .'an executive, a court, an election board, and somewhere to talk · Art. II §2; Art. III; Art. IV §1',
     ],
 
@@ -1171,9 +1171,9 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => ['CLK-06'],
-        'citation'  => 'Reach = verified residents ÷ population estimate. A gauge, never a lever — '
+        'citation'  => 'Reach = verified residents ÷ population estimate. A gauge, never a lever: '
             .'it changes no vote, no seat, no right. NOT the Art. VI §3 legitimacy verdict '
-            .'(that is the allegiance/restoration test — see RestorationService) · Preamble; Art. I; Art. II §1',
+            .'(that is the allegiance/restoration test. See RestorationService) · Preamble; Art. I; Art. II §1',
     ],
 
     // ── The Atlas — the whole world on one read-only screen (lane 4, W4①) ──
@@ -1190,7 +1190,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'A live heartbeat of the whole game. A gauge, never a lever — nothing here '
+        'citation'  => 'A live heartbeat of the whole game. A gauge, never a lever: nothing here '
             .'changes a vote, a seat or a right, and no figure on it is ever consulted on a rights '
             .'path. A withheld number is a gap, never a zero (k-anonymity floor 5) · Preamble; Art. I',
     ],
@@ -1205,14 +1205,14 @@ return [
         'roles'     => ['R-01', 'R-03', 'R-06', 'R-07'],
         'workflows' => ['WF-CIV-05', 'WF-CIV-08'],
         'forms'     => [
-            ['id' => 'F-CAN-001', 'availableTo' => ['R-06'], 'citation' => 'Art. II §2 (campaign statement — self-managed, every edit on the record)'],
-            ['id' => 'F-CAN-002', 'availableTo' => ['R-06'], 'citation' => 'Art. II §2 (endorsement request — the org\'s agent decides via F-ORG-002)'],
+            ['id' => 'F-CAN-001', 'availableTo' => ['R-06'], 'citation' => 'Art. II §2 (campaign statement: self-managed, every edit on the record)'],
+            ['id' => 'F-CAN-002', 'availableTo' => ['R-06'], 'citation' => 'Art. II §2 (endorsement request. The org\'s agent decides via F-ORG-002)'],
             ['id' => 'F-CAN-003', 'availableTo' => ['R-06'], 'citation' => 'Art. II §2 · CLK-21 (withdrawal until the ballot lock)'],
-            ['id' => 'F-IND-025', 'availableTo' => ['R-04'], 'citation' => 'Art. I (a resident\'s own public endorsement of a candidacy — the endorser\'s choice, distinct from the secret approval vote and the organization handshake)'],
+            ['id' => 'F-IND-025', 'availableTo' => ['R-04'], 'citation' => 'Art. I (a resident\'s own public endorsement of a candidacy. The endorser\'s choice, distinct from the secret approval vote and the organization handshake)'],
             ['id' => 'F-IND-026', 'availableTo' => ['R-04'], 'citation' => 'Art. I (withdraw your own endorsement while the candidacy stands and voting has not opened)'],
         ],
         'clocks'    => ['CLK-21'],
-        'citation'  => 'One person, one profile — candidacy and office are tabs, never separate identities; '
+        'citation'  => 'One person, one profile: candidacy and office are tabs, never separate identities; '
             .'a pseudonym is a first-class civic life · Art. I; Art. II §2',
     ],
 
@@ -1224,7 +1224,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'A list, never a score — achievements decorate, they never empower. '
+        'citation'  => 'A list, never a score. Achievements decorate, they never empower. '
             .'No vote, seat, role or eligibility ever consults this page · Art. I; CI-1; PI-6',
     ],
 
@@ -1237,7 +1237,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Every training is open to every user — recommended by role, hidden from '
+        'citation'  => 'Every training is open to every user. Recommended by role, hidden from '
             .'no one. Acquiring is free, acting asks · GOVERNING EFFECTIVELY (ruling A5); K2 §5.0.2',
     ],
     'learn/lesson' => [
@@ -1247,11 +1247,11 @@ return [
         'roles'     => [],
         'workflows' => [],
         'forms'     => [
-            ['id' => 'F-EDU-001', 'citation' => 'Filed FOR you when you pass the check — grading is server-side and the filing records the pass, never answers'],
+            ['id' => 'F-EDU-001', 'citation' => 'Filed FOR you when you pass the check. Grading is server-side and the filing records the pass, never answers'],
         ],
         'clocks'    => [],
         'citation'  => 'Grading is server-side; a pass files the completion on the record and the '
-            .'answer key never reaches a browser. Retakes unlimited — the check teaches, it never '
+            .'answer key never reaches a browser. Retakes unlimited. The check teaches, it never '
             .'filters · K2_ENGINE_PLAN §2/§3.5',
     ],
     'learn/guides' => [
@@ -1262,7 +1262,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Walkthroughs of the things people actually do — the live half is the '
+        'citation'  => 'Walkthroughs of the things people actually do. The live half is the '
             .'journeys engine · K2',
     ],
     'education/material-manager' => [
@@ -1299,7 +1299,7 @@ return [
         'roles'     => ['R-08'],
         'workflows' => ['WF-JUR-01'],
         'forms'     => [
-            ['id' => 'F-ELB-008', 'citation' => 'Art. II §2 (manual district draw — childless leaf giants)'],
+            ['id' => 'F-ELB-008', 'citation' => 'Art. II §2 (manual district draw: childless leaf giants)'],
         ],
         'clocks'    => [],
         'citation'  => 'Districts partition the jurisdiction; every district seats 5–9 · nearest rounding · Art. II §2',
@@ -1330,7 +1330,7 @@ return [
         'workflows' => ['WF-JUR-01'],
         'forms'     => [],
         'clocks'    => ['CLK-06'],
-        'citation'  => 'Every place governs itself — sitting inside a bigger one changes scope, never rank · Art. V §1',
+        'citation'  => 'Every place governs itself. Sitting inside a bigger one changes scope, never rank · Art. V §1',
     ],
 
     /*
@@ -1424,7 +1424,7 @@ return [
         'workflows' => ['WF-JUR-06'],
         'forms'     => [],
         'clocks'    => ['CLK-20'],
-        'citation'  => 'One process to peerage — a node that can get a cert and take clients is a full, equal peer · authority attaches to a place, never a node',
+        'citation'  => 'One process to peerage: a node that can get a cert and take clients is a full, equal peer · authority attaches to a place, never a node',
     ],
 
     'operator/console' => [
@@ -1435,7 +1435,7 @@ return [
         'workflows' => ['WF-JUR-06'],
         'forms'     => [],
         'clocks'    => ['CLK-20'],
-        'citation'  => 'The consent meters govern capability grants and upgrades — never a caste of node · Art. II §2; Art. VII',
+        'citation'  => 'The consent meters govern capability grants and upgrades, never a caste of node · Art. II §2; Art. VII',
     ],
 
     'operator/roles' => [
@@ -1468,7 +1468,7 @@ return [
         'workflows' => ['WF-JUR-06'],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'The node signs as itself (Ed25519); operators are recognized by device-key possession — the password never federates',
+        'citation'  => 'The node signs as itself (Ed25519); operators are recognized by device-key possession, the password never federates',
     ],
 
     'operator/versioning' => [
@@ -1490,7 +1490,7 @@ return [
         'workflows' => ['WF-JUR-06'],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'A separate box, a sealed token — the write token never leaves the broker · authority ≠ leadership',
+        'citation'  => 'A separate box, a sealed token: the write token never leaves the broker · authority ≠ leadership',
     ],
 
     'operator/moderation' => [
@@ -1503,7 +1503,7 @@ return [
             ['id' => 'F-SOC-004', 'availableTo' => [], 'citation' => 'Key-possession · closed list · append-only sealed trail'],
         ],
         'clocks'    => [],
-        'citation'  => 'The operator plane — capability, not role · off the constitutional plane',
+        'citation'  => 'The operator plane: capability, not role · off the constitutional plane',
     ],
 
     /*
@@ -1535,7 +1535,7 @@ return [
             ['id' => 'F-IND-024', 'availableTo' => ['R-01'], 'citation' => 'Art. I (economic freedom)'],
         ],
         'clocks'    => [],
-        'citation'  => 'Your account, your acts — counterparties are accounts, never people · Art. I',
+        'citation'  => 'Your account, your acts: counterparties are accounts, never people · Art. I',
     ],
 
     'economy/marketplace' => [
@@ -1549,7 +1549,7 @@ return [
             ['id' => 'F-IND-019', 'availableTo' => ['R-01'], 'citation' => 'Art. I (freedom to contract)'],
         ],
         'clocks'    => [],
-        'citation'  => 'The Open Market — CGCs trade on identical terms to private enterprise · Art. III §5',
+        'citation'  => 'The Open Market: CGCs trade on identical terms to private enterprise · Art. III §5',
     ],
 
     'economy/listing-detail' => [
@@ -1573,7 +1573,7 @@ return [
         'workflows' => [],
         'forms'     => [
             ['id' => 'F-IND-019', 'availableTo' => ['R-01'], 'citation' => 'Art. I (freedom to contract)'],
-            ['id' => 'F-IND-014', 'availableTo' => ['R-01'], 'citation' => 'Art. III §6 (filed on acceptance — the hire chain)'],
+            ['id' => 'F-IND-014', 'availableTo' => ['R-01'], 'citation' => 'Art. III §6 (filed on acceptance: the hire chain)'],
         ],
         'clocks'    => ['CLK-13', 'CLK-14'],
         'citation'  => 'A hire is two consents; headcount earns the board seat · Art. III §6 · CLK-13/CLK-14',
@@ -1607,7 +1607,7 @@ return [
             ['id' => 'F-TRE-008', 'availableTo' => ['R-14', 'R-15', 'R-16'], 'citation' => 'Art. III · the executive opens a grant programme inside a budget line and decides each application'],
         ],
         'clocks'    => [],
-        'citation'  => 'Public money in public view — every movement on the record · Art. V §4',
+        'citation'  => 'Public money in public view: every movement on the record · Art. V §4',
     ],
 
     'economy/joint-ledgers' => [
@@ -1617,10 +1617,10 @@ return [
         'roles'     => ['R-01'],
         'workflows' => [],
         'forms'     => [
-            ['id' => 'F-IND-023', 'availableTo' => ['R-01'], 'citation' => 'Art. V §2; Art. I (joint movement — consent before money)'],
+            ['id' => 'F-IND-023', 'availableTo' => ['R-01'], 'citation' => 'Art. V §2; Art. I (joint movement: consent before money)'],
         ],
         'clocks'    => [],
-        'citation'  => 'Shared money moves only by agreement — one signer never moves it alone · Art. V §2; Art. I',
+        'citation'  => 'Shared money moves only by agreement: one signer never moves it alone · Art. V §2; Art. I',
     ],
 
     'economy/agreements' => [
@@ -1634,7 +1634,7 @@ return [
             ['id' => 'F-IND-022', 'availableTo' => ['R-01'], 'citation' => 'Art. III §5 (a settlement records a commercial one)'],
         ],
         'clocks'    => [],
-        'citation'  => 'Freedom to contract, on a floor no clause can lower — both parties sign · Art. I',
+        'citation'  => 'Freedom to contract, on a floor no clause can lower: both parties sign · Art. I',
     ],
 
     'economy/agreement-detail' => [
@@ -1666,7 +1666,7 @@ return [
         'roles'     => ['R-23'],
         'workflows' => [],
         'forms'     => [
-            ['id' => 'F-ORG-001', 'availableTo' => ['R-23'], 'citation' => 'The org sets its own dues policy — not a constitutional value'],
+            ['id' => 'F-ORG-001', 'availableTo' => ['R-23'], 'citation' => 'The org sets its own dues policy, not a constitutional value'],
             ['id' => 'F-IND-023', 'availableTo' => ['R-01'], 'citation' => 'A due is paid as an ordinary transfer, kind=dues'],
         ],
         'clocks'    => [],
@@ -1683,7 +1683,7 @@ return [
             ['id' => 'F-IND-022', 'availableTo' => ['R-01'], 'citation' => 'A trade settles at a fixed price on the shipped rail · Art. III §5'],
         ],
         'clocks'    => [],
-        'citation'  => 'Instruments and holdings, on the open market\'s terms — no privileged floor · Art. III §5',
+        'citation'  => 'Instruments and holdings, on the open market\'s terms. No privileged floor · Art. III §5',
     ],
 
     'economy/work' => [

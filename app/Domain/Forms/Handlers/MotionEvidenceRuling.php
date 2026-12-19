@@ -70,7 +70,7 @@ class MotionEvidenceRuling implements FormHandler
 
         if ($reason === '') {
             throw new ConstitutionalViolation(
-                'A ruling states its written reason — the docket records why the court ruled.',
+                'A ruling states its written reason. The docket records why the court ruled.',
                 'Art. IV §4'
             );
         }

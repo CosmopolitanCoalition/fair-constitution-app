@@ -151,7 +151,7 @@ class ElectionBoardTransitionService
             // 4. The public record of the hand-over.
             $this->records->publish(
                 kind: 'certification',
-                title: 'Bootstrap election board retired — proper board authoritative',
+                title: 'Bootstrap election board retired: proper board authoritative',
                 body: sprintf(
                     'The bootstrap (system-as-board) posture has ended%s. Custody of %d in-flight '
                     . 'election(s) transferred; the proper board is authoritative for all future '

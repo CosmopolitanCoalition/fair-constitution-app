@@ -89,7 +89,7 @@ class UndoActions
     public function undo(string $userId, string $displayKey): string
     {
         if (! $this->ready()) {
-            return 'This node needs a database update before it can undo actions.';
+            return 'This box needs a database update before it can undo actions.';
         }
         $mine = DB::table('display_undo_actions')->where('user_id', $userId)->where('display_key', $displayKey)
             ->whereNull('undone_at')->orderByDesc('done_at')->limit(1)->first();

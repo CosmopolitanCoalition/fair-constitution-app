@@ -63,7 +63,7 @@ class JudiciaryOverrideVote implements FormHandler
 
         if ($legislature === null) {
             throw new ConstitutionalViolation(
-                __('The offending law has no legislature to override the finding — Art. IV §5.4.'),
+                __('The offending law has no legislature to override the finding, Art. IV §5.4.'),
                 'Art. IV §5'
             );
         }

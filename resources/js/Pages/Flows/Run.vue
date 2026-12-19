@@ -234,14 +234,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="fs" :class="{ 'fs-leaving': leaving }">
+    <div class="fs fs-flow" :class="{ 'fs-leaving': leaving, 'fs-flow--practice': practice }">
         <div class="fs-aura" aria-hidden="true" />
 
         <header class="fs-top">
             <div class="fs-brand">
                 <StatecraftLogo />
                 <span>{{ t(definition.title) }}</span>
-                <span v-if="practice" class="fs-note" role="status">{{ t('practice_banner') }}</span>
             </div>
             <div class="fs-prog">
                 <div class="fs-prog-bar" role="progressbar" :aria-label="t('progress')" aria-valuemin="0" aria-valuemax="100"
@@ -285,8 +284,9 @@ onBeforeUnmount(() => {
 
         <div class="fs-stage-wrap">
             <main ref="stageEl" class="fs-stage">
-                <p v-if="practice" class="fs-note" role="note">{{ t('practice_banner') }}</p>
-                <p v-if="practice && completionShown && state.completion" class="fs-h2" role="status">
+                <!-- Polish lane three: one practice banner, at the top of the step area, in the width of the step. -->
+                <p v-if="practice" class="fs-screen fs-practice" role="status">{{ t('practice_banner') }}</p>
+                <p v-if="practice && completionShown && state.completion" class="fs-screen fs-h2" role="status">
                     {{ state.completion.passed ? t('practice_completed_pass') : t('practice_completed') }}
                     <template v-if="state.completion.of">{{ ' ' + t('check_score', { right: state.completion.right, of: state.completion.of }) }}</template>
                 </p>
@@ -311,3 +311,31 @@ onBeforeUnmount(() => {
         </footer>
     </div>
 </template>
+
+<style scoped>
+/* Polish lane three. The practice banner: one, at the top of the step area, readable across a room.
+   Its colour (--fs-practice) is used for nothing else on this page. */
+.fs-flow { --fs-practice: var(--cc-blue-500); }
+.fs-practice {
+    display: flex; align-items: center; gap: .6rem; margin-block: 0 1.25rem; padding: .6rem 1rem;
+    border: 3px solid var(--fs-practice); border-radius: .75rem;
+    background: color-mix(in oklch, var(--fs-practice) 16%, var(--gov-bg)); color: var(--gov-fg);
+    font-size: 1.25rem; font-weight: 700; line-height: 1.3;
+}
+:root[data-screen='tv'] .fs-practice { font-size: 1.75rem; padding: .8rem 1.25rem; }
+/* The step area: the banner and the step stand together, centred in the height. */
+.fs-flow .fs-stage > .fs-screen { flex: none; }
+
+/* The title takes focus for a screen reader; no ring is drawn on that move. */
+.fs-flow :deep(.fs-h:focus), .fs-flow :deep(.fs-h:focus-visible) { outline: none; }
+
+/* A wide monitor: the step, the header and the assistant column grow with the screen. */
+@media (min-width: 90rem) {
+    :root[data-screen='monitor'] .fs-flow .fs-screen, :root:not([data-screen]) .fs-flow .fs-screen { max-width: 52rem; zoom: 1.15; }
+    :root[data-screen='monitor'] .fs-flow :is(.fs-top, .fs-asst, .fs-nav), :root:not([data-screen]) .fs-flow :is(.fs-top, .fs-asst, .fs-nav) { zoom: 1.15; }
+}
+@media (min-width: 110rem) {
+    :root[data-screen='monitor'] .fs-flow .fs-screen, :root:not([data-screen]) .fs-flow .fs-screen { max-width: 56rem; zoom: 1.3; }
+    :root[data-screen='monitor'] .fs-flow :is(.fs-top, .fs-asst, .fs-nav), :root:not([data-screen]) .fs-flow :is(.fs-top, .fs-asst, .fs-nav) { zoom: 1.3; }
+}
+</style>

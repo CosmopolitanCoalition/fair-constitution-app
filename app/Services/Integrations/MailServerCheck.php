@@ -86,7 +86,7 @@ final class MailServerCheck
             $line->send('EHLO '.self::helloName());
             [$code, $lines] = $this->reply($line);
             if ($code !== 250) {
-                return self::out(false, 'other', 'The mail server did not accept the greeting of this node.');
+                return self::out(false, 'other', 'The mail server did not accept the greeting of this box.');
             }
             if (! $tls) {
                 $offers = (bool) preg_grep('/^250[ -]STARTTLS\b/i', $lines);
@@ -99,7 +99,7 @@ final class MailServerCheck
                 }
                 $line->send('EHLO '.self::helloName());
                 if ($this->reply($line)[0] !== 250) {
-                    return self::out(false, 'other', 'The mail server did not accept the greeting of this node.');
+                    return self::out(false, 'other', 'The mail server did not accept the greeting of this box.');
                 }
             }
             $line->send('AUTH PLAIN '.base64_encode("\0".$user."\0".$password));

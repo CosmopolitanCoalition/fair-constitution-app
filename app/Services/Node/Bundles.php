@@ -56,7 +56,7 @@ class Bundles
                 ['id' => 'account', 'name' => 'A mail and calendar account', 'providers' => ['microsoft', 'google'], 'required' => true,
                     'why' => 'Without an account, the calendar and inbox hold only what you type here.'],
             ],
-            'keeps' => 'Your events, contacts and copied mail stay on this node. So does the account connection.',
+            'keeps' => 'Your events, contacts and copied mail stay on this box. So does the account connection.',
         ],
         'tasks_notes' => [
             'name' => 'Tasks and notes',
@@ -68,7 +68,7 @@ class Bundles
                 ['href' => '/workspace/notes', 'name' => 'Notes'],
             ],
             'connections' => [],
-            'keeps' => 'Your tasks and notes stay on this node.',
+            'keeps' => 'Your tasks and notes stay on this box.',
         ],
         'home_media' => [
             'name' => 'Home media',
@@ -130,18 +130,18 @@ class Bundles
                 ['id' => 'texts', 'name' => 'A text message line', 'providers' => ['texts'], 'required' => true,
                     'why' => 'Texts are read and sent through your own line.'],
                 ['id' => 'phone', 'name' => 'A softphone service', 'providers' => ['phone'], 'required' => false,
-                    'why' => 'Calls from this node need a softphone service that you run.'],
+                    'why' => 'Calls from this box need a softphone service that you run.'],
             ],
             'keeps' => 'Your line settings stay. Messages stay with your provider.',
         ],
         'node_care' => [
-            'name' => 'Node care',
-            'note' => 'The health of this node, and the outside services that watch and reach it.',
+            'name' => 'Box care',
+            'note' => 'The health of this box, and the outside services that watch and reach it.',
             'kit' => 'individual',
             // Lane network-voice (W-0738): the network tools of the assistant come with node care.
             'toolkits' => ['node', 'network'],
             'pages' => [
-                ['href' => '/node/health', 'name' => 'Node health'],
+                ['href' => '/node/health', 'name' => 'Box health'],
                 // Lane monitoring (W-0724, W-0739): Zabbix problems and UniFi devices of the owner's own services.
                 ['href' => '/machines', 'name' => 'Machines and network'],
             ],
@@ -149,7 +149,7 @@ class Bundles
                 ['id' => 'monitoring', 'name' => 'Monitoring', 'providers' => ['zabbix', 'unifi'], 'required' => false,
                     'why' => 'Monitoring watches your other machines.'],
                 ['id' => 'reach', 'name' => 'A domain and tunnel', 'providers' => ['cloudflare'], 'required' => false,
-                    'why' => 'A tunnel makes this node reachable from outside your home.'],
+                    'why' => 'A tunnel makes this box reachable from outside your home.'],
             ],
             'keeps' => 'The health history and the service connections stay.',
         ],
@@ -167,11 +167,11 @@ class Bundles
         // Lane node-mail (W-0501): the node's own mail server on its domain. Its program is "mail_server" in BundlePrograms.
         'node_mail' => [
             'name' => 'Mail server',
-            'note' => 'Mail on the domain of this node: people here get mail at their own address, and send it after they approve it.',
+            'note' => 'Mail on the domain of this box: people here get mail at their own address, and send it after they approve it.',
             'kit' => 'individual',
             'toolkits' => [],
             'pages' => [
-                ['href' => '/settings/mail', 'name' => 'Mail on this node'],
+                ['href' => '/settings/mail', 'name' => 'Mail on this box'],
                 ['href' => '/workspace/inbox', 'name' => 'Inbox'],
             ],
             'connections' => [],
@@ -187,7 +187,7 @@ class Bundles
                 ['href' => '/settings/folders', 'name' => 'Home folders'],
             ],
             'connections' => [],
-            'keeps' => 'Your files stay on this node. Share passwords stay until you revoke them.',
+            'keeps' => 'Your files stay on this box. Share passwords stay until you revoke them.',
         ],
     ];
 
@@ -260,13 +260,13 @@ class Bundles
             return 'That bundle does not exist.';
         }
         if (! $this->tableExists()) {
-            return 'This node needs a database update before that can be saved.';
+            return 'This box needs a database update before that can be saved.';
         }
         if (! $this->kits->on((string) $bundle['kit'])) {
             return self::kitSentence((string) $bundle['kit']);
         }
         if (($this->states(self::NODE)[$bundleId] ?? null) === 'blocked') {
-            return __('This node does not allow this bundle.');
+            return __('This box does not allow this bundle.');
         }
 
         // Only a switch the person set to off is changed. A tool the node forbids stays off, and the check says so.
@@ -298,7 +298,7 @@ class Bundles
             return 'That bundle does not exist.';
         }
         if (! $this->tableExists()) {
-            return 'This node needs a database update before that can be saved.';
+            return 'This box needs a database update before that can be saved.';
         }
         foreach ($bundle['toolkits'] as $toolkit) {
             $this->tools->setPerson($userId, 'toolkit', (string) $toolkit, false);
@@ -323,7 +323,7 @@ class Bundles
             return 'That choice does not exist.';
         }
         if (! $this->tableExists()) {
-            return 'This node needs a database update before that can be saved.';
+            return 'This box needs a database update before that can be saved.';
         }
         $before = $this->states(self::NODE)[$bundleId] ?? null;
         // A block switches the toolkits off for the node. An install lifts the node's limit on them.
@@ -484,9 +484,9 @@ class Bundles
             $notes = [];
 
             if ($answer['by'] === 'kit') {
-                $missing[] = self::item('kit', self::kitSentence((string) $bundle['kit']), [['name' => 'This node', 'href' => '/node']]);
+                $missing[] = self::item('kit', self::kitSentence((string) $bundle['kit']), [['name' => 'This box', 'href' => '/node']]);
             } elseif ($answer['by'] === 'node') {
-                $missing[] = self::item('node', 'This node does not allow this bundle. The node operator can change that.');
+                $missing[] = self::item('node', 'This box does not allow this bundle. The box operator can change that.');
             } elseif (! $answer['installed']) {
                 $missing[] = self::item('not-added', $answer['by'] === 'person' ? 'You removed this bundle. Add it again to use it.' : 'You have not added this bundle yet.');
             } else {
@@ -505,7 +505,7 @@ class Bundles
                     // The kit sentence above already says it once for the whole bundle.
                     continue;
                 } elseif ($tool['by'] === 'node') {
-                    $missing[] = self::item('tool', 'This node does not allow the tool '.$tool['name'].'.');
+                    $missing[] = self::item('tool', 'This box does not allow the tool '.$tool['name'].'.');
                 } else {
                     $missing[] = self::item('tool', 'You switched the tool '.$tool['name'].' off.', [['name' => 'Assistant tools', 'href' => '/settings/tools']]);
                 }
@@ -713,7 +713,7 @@ class Bundles
     /** The sentence for a bundle whose node kit is off. */
     private static function kitSentence(string $kit): string
     {
-        return 'The '.ucfirst($kit).' part of this node is switched off. The node operator switches it on under This node.';
+        return 'The '.ucfirst($kit).' part of this box is switched off. The box operator switches it on under This box.';
     }
 
     /**

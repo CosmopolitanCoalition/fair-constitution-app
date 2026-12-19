@@ -116,7 +116,7 @@ class LiveRoomController extends Controller
             'surface'   => \App\Support\SurfaceMeta::for('legislature/committee-detail'),
             'variant'   => 'committee',
             'entity'    => ['type' => 'committee_meeting', 'id' => (string) $meeting->id],
-            'title'     => __(':committee — hearing', ['committee' => $committee->name]),
+            'title'     => __(':committee: hearing', ['committee' => $committee->name]),
             'jurisdiction' => $jurisdiction?->name ?? '',
             'jurisdictionContext' => $jurisdiction ? \App\Support\JurisdictionContext::forRoom($jurisdiction) : null,
             'status'    => $this->statusOf($meeting->status),
@@ -246,7 +246,7 @@ class LiveRoomController extends Controller
             $this->floor->raiseHand($key, $identity->matrix_user_id, 'To speak');
         }
 
-        return back()->with('status', $action === 'lower' ? __('Your hand is lowered.') : __('Your hand is raised — the chair recognizes speakers in turn.'));
+        return back()->with('status', $action === 'lower' ? __('Your hand is lowered.') : __('Your hand is raised. The chair recognizes speakers in turn.'));
     }
 
     /** The chair recognizes the next hand (or a named handle) → the floor. */
@@ -278,7 +278,7 @@ class LiveRoomController extends Controller
         // yields the floor so the next speaker can be recognized.
         $this->floor->yieldFloor($this->floor->key('committee_meeting', (string) $meeting->id));
 
-        return back()->with('status', __('The floor is open — recognize the next speaker.'));
+        return back()->with('status', __('The floor is open. Recognize the next speaker.'));
     }
 
     /** Only the committee chair (or its alternate) runs the floor. */

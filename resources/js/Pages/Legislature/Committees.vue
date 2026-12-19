@@ -10,6 +10,7 @@ const localeFmt = useLocaleFormat();
  * the page never computes a threshold.
  */
 import { computed, ref, watch } from 'vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -53,7 +54,7 @@ const constitutionError = computed(() => page.props.errors?.constitution ?? null
 const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
 
 function fmt(iso) {
-    return iso ? localeFmt.dateTime(new Date(iso)) : '—';
+    return iso ? localeFmt.dateTime(new Date(iso)) : noneWord();
 }
 
 const CM_CHIP = { created: ['info', 'clock'], seated: ['ok', 'check'], dissolved: ['muted', 'minus'] };

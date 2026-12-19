@@ -146,7 +146,7 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
         for (let i = 0; i < 20; i++) {
             const s = await fetch(`/broadcasts/${info.id}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) => r.json());
             if (s.broadcast?.relay_ready) break;
-            if (i === 19) throw new Error('The stream server on this node did not answer.');
+            if (i === 19) throw new Error('The stream server on this box did not answer.');
             await new Promise((ok) => setTimeout(ok, 1000));
         }
 
@@ -280,7 +280,7 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
                         await new Promise((ok) => setTimeout(ok, 500));
                     }
                 }
-                if (++failures >= 5) { broadcast.error = 'The node stopped taking the broadcast.'; stopBroadcast(); }
+                if (++failures >= 5) { broadcast.error = 'The box stopped taking the broadcast.'; stopBroadcast(); }
             });
         };
         rec.start(1000);

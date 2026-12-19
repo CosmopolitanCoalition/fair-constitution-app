@@ -296,7 +296,7 @@ class WorkflowEditorTest extends TestCase
 
         config(['routines.max_steps_per_run' => 10]);
         $said = (string) $this->actingAs($a)->postJson("/workspace/routines/flow/$id/run")->assertOk()->json('said');
-        $this->assertStringContainsString('more steps than this node allows', $said);
+        $this->assertStringContainsString('more steps than this box allows', $said);
         $run = $this->newestRun($id);
         $this->assertSame('limit', $run->status);
         $this->assertSame(10, DB::table('routine_step_runs')->where('routine_run_id', $run->id)->whereIn('outcome', ['ran'])->count());

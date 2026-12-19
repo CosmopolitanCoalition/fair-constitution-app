@@ -50,9 +50,9 @@ class LocalAutonomyService
     {
         if ($promoting->status !== Legislature::STATUS_ACTIVE) {
             throw new ConstitutionalViolation(
-                'Earned autonomy can be sought only by a jurisdiction with a SEATED government (an active legislature) — '
+                'Earned autonomy can be sought only by a jurisdiction with a SEATED government (an active legislature): '
                 .'authority is earned by population, never claimed by a forming or vacant body.',
-                'A Fair Constitution — earned autonomy (CLK-06 activation)'
+                'A Fair Constitution: earned autonomy (CLK-06 activation)'
             );
         }
 
@@ -61,7 +61,7 @@ class LocalAutonomyService
 
         if ($parentId === null) {
             throw new ConstitutionalViolation(
-                'The root jurisdiction has no parent to be granted autonomy from — its authority is already its own.',
+                'The root jurisdiction has no parent to be granted autonomy from. Its authority is already its own.',
                 'Art. V'
             );
         }
@@ -146,11 +146,11 @@ class LocalAutonomyService
 
             throw new ConstitutionalViolation(
                 'Earned autonomy requires BOTH a supermajority of the PROMOTING jurisdiction AND the consent of the '
-                .'current authoritative (PARENT) government — '
+                .'current authoritative (PARENT) government: '
                 .(! $process->promoting_supermajority_met
                     ? 'the promoting jurisdiction did not reach supermajority.'
                     : 'the parent government did not grant it.'),
-                'A Fair Constitution — earned autonomy is governed, never unilateral'
+                'A Fair Constitution: earned autonomy is governed, never unilateral'
             );
         }
 
@@ -213,8 +213,8 @@ class LocalAutonomyService
                         'process_id'        => (string) $process->id,
                         'gaining_server_id' => (string) $process->gaining_server_id,
                         'reason'            => $gainingPeer === null
-                            ? 'the gaining cluster is not yet a pinned co-member — election keys cannot be sealed to it'
-                            : 'the gaining peer has no pinned public key — election keys cannot be sealed to it',
+                            ? 'the gaining cluster is not yet a pinned co-member. Election keys cannot be sealed to it'
+                            : 'the gaining peer has no pinned public key. Election keys cannot be sealed to it',
                     ], 'F-LEG-036', null, (string) $process->promoting_jurisdiction_id);
                 }
             }

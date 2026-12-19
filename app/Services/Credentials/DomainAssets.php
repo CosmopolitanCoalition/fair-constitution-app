@@ -48,7 +48,7 @@ class DomainAssets
     public const SOON_DAYS = 30;
 
     /** The note on a listed domain that another holder proved first. */
-    private const TAKEN_NOTE = 'Another owner has already proved this domain on this node.';
+    private const TAKEN_NOTE = 'Another owner has already proved this domain on this box.';
 
     /** The most boxes one domain is granted to. */
     private const MAX_BOXES = 20;
@@ -131,7 +131,7 @@ class DomainAssets
     public function add(User $by, string $ownerType, string $ownerId, string $name, ?string $renewsAt = null): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for domains yet.';
+            return 'This box is not ready for domains yet.';
         }
         if (! $this->owners->manages($by, $ownerType, $ownerId)) {
             return 'You cannot add a domain for that owner.';
@@ -147,7 +147,7 @@ class DomainAssets
         // A domain that a holder has proved is taken. A name nobody has proved yet stays open, so a
         // person who only lists a name does not keep its real owner out.
         if (DB::table('credential_assets')->where('domain_key', $domain)->exists()) {
-            return 'That domain is already listed on this node.';
+            return 'That domain is already listed on this box.';
         }
         $listed = DB::table('credential_assets as a')->join('user_secrets as s', 's.id', '=', 'a.credential_id')
             ->where('a.asset_type', 'domain')->where('a.domain', $domain)->where('s.owner_type', $ownerType)->where('s.owner_id', $ownerId)->exists();
@@ -178,7 +178,7 @@ class DomainAssets
                 ]);
             });
         } catch (QueryException) {
-            return 'That domain is already listed on this node.';
+            return 'That domain is already listed on this box.';
         }
         $this->access->log((object) ['id' => $id], $uid, 'add', 'ok', null, 'domain');
 
@@ -248,7 +248,7 @@ class DomainAssets
         }
         $serverId = strtolower(trim($serverId));
         if (! in_array($serverId, array_column($this->boxes(), 'server_id'), true)) {
-            return 'That box is not a trusted box of this node.';
+            return 'That box is not a trusted box of this box.';
         }
         $where = ['credential_id' => $row->credential_id, 'grantee_type' => self::BOX_GRANTEE, 'grantee_id' => $serverId];
         $active = DB::table('credential_grants')->where('credential_id', $row->credential_id)->where('grantee_type', self::BOX_GRANTEE)->whereNull('revoked_at');
@@ -359,7 +359,7 @@ class DomainAssets
             return 'This domain is not yours.';
         }
         if (! function_exists('openssl_x509_read')) {
-            return 'This node cannot read certificates.';
+            return 'This box cannot read certificates.';
         }
         $certificate = trim(str_replace(["\r\n", "\r"], "\n", $certificate))."\n";
         $privateKey = trim(str_replace(["\r\n", "\r"], "\n", $privateKey))."\n";

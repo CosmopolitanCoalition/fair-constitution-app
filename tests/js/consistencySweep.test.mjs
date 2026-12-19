@@ -34,6 +34,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { emptyValueStub } from './lib/enI18nStub.mjs';
 
 const read = (file) => readFileSync(new URL('../../resources/js/' + file, import.meta.url), 'utf8');
 const snapshot = (value) => JSON.parse(JSON.stringify(value));
@@ -94,6 +95,7 @@ async function mount(t, pageFile, props, realExtra = []) {
             const values = name === 'vue' ? Vue
                 : name === '@inertiajs/vue3' ? { Link, Head, useForm, usePage: () => page,
                     router: { get: (...a) => visits.push(a), post: (url, data, options) => posts.push(rec(url, snapshot(data), options)) } }
+                : name.replace(/\.js$/, '').endsWith('/lib/emptyValue') ? emptyValueStub()
                 : name === 'vue-i18n' ? { useI18n: () => ({ t: (key, arg, fallback) => (typeof arg === 'string' ? arg : fallback ?? key), te: () => false, n: (v) => String(v) }) }
                 : file === 'lib/csrf' ? { csrfFetch: async () => ({ ok: true, json: async () => ({}) }) }
                 : file === 'composables/useLocaleFormat' ? { useLocaleFormat: () => ({ date: (d) => String(d), number: (v) => String(v) }) }
