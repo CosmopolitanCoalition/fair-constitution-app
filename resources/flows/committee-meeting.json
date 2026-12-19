@@ -1,0 +1,417 @@
+{
+    "id": "committee-meeting",
+    "version": 1,
+    "title": "cm_title",
+    "catalogue": "c_flow_leg",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-12",
+        "R-13"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-committee",
+    "learn": "cm_learn",
+    "minutes": 8,
+    "group": "legislator",
+    "launch": [
+        {
+            "surface": "legislature.committee.chair",
+            "label": "cm_launch",
+            "subject": "committee"
+        },
+        {
+            "surface": "learn.legislature",
+            "label": "cm_launch",
+            "mode": "practice"
+        }
+    ],
+    "done": "/legislature",
+    "steps": [
+        {
+            "id": "room",
+            "kind": "info",
+            "chapter": "call",
+            "title": "cm_room_h",
+            "say": "cm_room_say",
+            "lede": "cm_room_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "committee.room"
+            },
+            "cite": [
+                "founding:II.4"
+            ]
+        },
+        {
+            "id": "agenda",
+            "kind": "input",
+            "chapter": "call",
+            "title": "cm_agenda_h",
+            "say": "cm_agenda_say",
+            "lede": "cm_agenda_lede",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "fields": [
+                {
+                    "name": "item",
+                    "type": "text",
+                    "label": "cm_agenda_item",
+                    "required": true,
+                    "max": 300
+                }
+            ],
+            "valid": {
+                "set": "answers.agenda.item"
+            }
+        },
+        {
+            "id": "call",
+            "kind": "act",
+            "chapter": "call",
+            "title": "cm_call_h",
+            "say": "cm_call_say",
+            "lede": "cm_call_lede",
+            "act": {
+                "service": "committee.call",
+                "label": "cm_call_button",
+                "payload": {
+                    "committee_id": "facts.subject.id",
+                    "agenda": "answers.agenda.item"
+                }
+            },
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "cite": [
+                "founding:II.4"
+            ]
+        },
+        {
+            "id": "open",
+            "kind": "act",
+            "chapter": "call",
+            "title": "cm_open_h",
+            "say": "cm_open_say",
+            "lede": "cm_open_lede",
+            "act": {
+                "service": "committee.open",
+                "label": "cm_open_button",
+                "payload": {
+                    "committee_id": "facts.subject.id"
+                }
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "bill",
+            "kind": "info",
+            "chapter": "vote",
+            "title": "cm_bill_h",
+            "say": "cm_bill_say",
+            "lede": "cm_bill_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "committee.bill"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "value",
+            "kind": "choice",
+            "chapter": "vote",
+            "title": "cm_value_h",
+            "say": "cm_value_say",
+            "lede": "cm_value_lede",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "cm_value_opt_yes",
+                    "desc": "cm_value_opt_yes_d"
+                },
+                {
+                    "value": "no",
+                    "label": "cm_value_opt_no",
+                    "desc": "cm_value_opt_no_d"
+                },
+                {
+                    "value": "abstain",
+                    "label": "cm_value_opt_abstain",
+                    "desc": "cm_value_opt_abstain_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.value.value"
+            }
+        },
+        {
+            "id": "vote",
+            "kind": "act",
+            "chapter": "vote",
+            "title": "cm_vote_h",
+            "say": "cm_vote_say",
+            "lede": "cm_vote_lede",
+            "act": {
+                "service": "committee.vote",
+                "label": "cm_vote_button",
+                "payload": {
+                    "committee_id": "facts.subject.id",
+                    "value": "answers.value.value"
+                }
+            },
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "cite": [
+                "founding:II.4"
+            ]
+        },
+        {
+            "id": "tally",
+            "kind": "info",
+            "chapter": "vote",
+            "title": "cm_tally_h",
+            "say": "cm_tally_say",
+            "lede": "cm_tally_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "committee.bill"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "report",
+            "kind": "input",
+            "chapter": "report",
+            "title": "cm_report_h",
+            "say": "cm_report_say",
+            "lede": "cm_report_lede",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "fields": [
+                {
+                    "name": "title",
+                    "type": "text",
+                    "label": "cm_report_title",
+                    "required": true,
+                    "max": 200
+                },
+                {
+                    "name": "body",
+                    "type": "textarea",
+                    "label": "cm_report_body",
+                    "required": true,
+                    "max": 4000
+                }
+            ],
+            "valid": {
+                "all": [
+                    {
+                        "set": "answers.report.title"
+                    },
+                    {
+                        "set": "answers.report.body"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "file",
+            "kind": "act",
+            "chapter": "report",
+            "title": "cm_file_h",
+            "say": "cm_file_say",
+            "lede": "cm_file_lede",
+            "act": {
+                "service": "committee.report",
+                "label": "cm_file_button",
+                "payload": {
+                    "committee_id": "facts.subject.id",
+                    "title": "answers.report.title",
+                    "body": "answers.report.body"
+                }
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "refer",
+            "kind": "act",
+            "chapter": "report",
+            "title": "cm_refer_h",
+            "say": "cm_refer_say",
+            "lede": "cm_refer_lede",
+            "act": {
+                "service": "committee.refer",
+                "label": "cm_refer_button",
+                "payload": {
+                    "committee_id": "facts.subject.id"
+                }
+            },
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "cite": [
+                "founding:II.4"
+            ]
+        },
+        {
+            "id": "minutes",
+            "kind": "input",
+            "chapter": "close",
+            "title": "cm_minutes_h",
+            "say": "cm_minutes_say",
+            "lede": "cm_minutes_lede",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "fields": [
+                {
+                    "name": "minutes",
+                    "type": "textarea",
+                    "label": "cm_minutes_minutes",
+                    "required": true,
+                    "max": 4000
+                }
+            ],
+            "valid": {
+                "set": "answers.minutes.minutes"
+            }
+        },
+        {
+            "id": "adjourn",
+            "kind": "act",
+            "chapter": "close",
+            "title": "cm_adjourn_h",
+            "say": "cm_adjourn_say",
+            "lede": "cm_adjourn_lede",
+            "act": {
+                "service": "committee.adjourn",
+                "label": "cm_adjourn_button",
+                "payload": {
+                    "committee_id": "facts.subject.id",
+                    "minutes": "answers.minutes.minutes"
+                }
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "closed",
+            "kind": "info",
+            "chapter": "close",
+            "title": "cm_closed_h",
+            "say": "cm_closed_say",
+            "lede": "cm_closed_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "committee.closed"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "cm_check_h",
+            "say": "cm_check_say",
+            "lede": "cm_check_lede",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "who",
+                    "q": "cm_check_who_q",
+                    "answer": "chair",
+                    "options": [
+                        {
+                            "value": "chair",
+                            "label": "cm_check_who_a"
+                        },
+                        {
+                            "value": "anyone",
+                            "label": "cm_check_who_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "meeting",
+                    "q": "cm_check_meeting_q",
+                    "answer": "any-time",
+                    "options": [
+                        {
+                            "value": "in-meeting",
+                            "label": "cm_check_meeting_b"
+                        },
+                        {
+                            "value": "any-time",
+                            "label": "cm_check_meeting_a"
+                        }
+                    ]
+                },
+                {
+                    "id": "floor",
+                    "q": "cm_check_floor_q",
+                    "answer": "after-pass",
+                    "options": [
+                        {
+                            "value": "after-pass",
+                            "label": "cm_check_floor_a"
+                        },
+                        {
+                            "value": "any-time",
+                            "label": "cm_check_floor_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "report",
+                    "q": "cm_check_report_q",
+                    "answer": "public",
+                    "options": [
+                        {
+                            "value": "secret",
+                            "label": "cm_check_report_b"
+                        },
+                        {
+                            "value": "public",
+                            "label": "cm_check_report_a"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

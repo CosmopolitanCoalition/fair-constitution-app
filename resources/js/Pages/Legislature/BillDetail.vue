@@ -160,7 +160,7 @@ function chairReferToFloor() {
 
         <!-- ============================================ law text ======== -->
         <FrameCard id="bill-text" class="bill-record-section" :title="t('c_bill.law_text', { version: bill.current_version_no })">
-            <div v-if="lawText" class="civ-scroll"><pre class="mono bill-law-text" data-no-i18n>{{ lawText }}</pre></div>
+            <div v-if="lawText" class="civ-scroll" tabindex="0" role="region" :aria-label="t('c_bill.law_text', { version: bill.current_version_no })"><pre class="mono bill-law-text" data-no-i18n>{{ lawText }}</pre></div>
             <p v-else class="civ-note">{{ text('no_text') }}</p>
         </FrameCard>
 

@@ -1,0 +1,406 @@
+{
+    "id": "speaker-session",
+    "version": 1,
+    "title": "sp_title",
+    "catalogue": "c_flow_leg",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-10"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-session",
+    "learn": "sp_learn",
+    "minutes": 8,
+    "group": "legislator",
+    "launch": [
+        {
+            "surface": "legislature.session.speaker",
+            "label": "sp_launch",
+            "subject": "legislature"
+        },
+        {
+            "surface": "learn.legislature",
+            "label": "sp_launch",
+            "mode": "practice"
+        }
+    ],
+    "done": "/legislature",
+    "steps": [
+        {
+            "id": "chamber",
+            "kind": "info",
+            "chapter": "chamber",
+            "title": "sp_chamber_h",
+            "say": "sp_chamber_say",
+            "lede": "sp_chamber_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "speaker.chamber"
+            },
+            "cite": [
+                "founding:II.3",
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "open",
+            "kind": "act",
+            "chapter": "open",
+            "title": "sp_open_h",
+            "say": "sp_open_say",
+            "lede": "sp_open_lede",
+            "act": {
+                "service": "speaker.open",
+                "label": "sp_open_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id"
+                }
+            },
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "cite": [
+                "founding:II.3"
+            ]
+        },
+        {
+            "id": "present",
+            "kind": "act",
+            "chapter": "open",
+            "title": "sp_present_h",
+            "say": "sp_present_say",
+            "lede": "sp_present_lede",
+            "act": {
+                "service": "session.present",
+                "label": "sp_present_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id"
+                }
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "count",
+            "kind": "act",
+            "chapter": "quorum",
+            "title": "sp_count_h",
+            "say": "sp_count_say",
+            "lede": "sp_count_lede",
+            "act": {
+                "service": "speaker.count",
+                "label": "sp_count_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id"
+                }
+            },
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "cite": [
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "quorum",
+            "kind": "info",
+            "chapter": "quorum",
+            "title": "sp_quorum_h",
+            "say": "sp_quorum_say",
+            "lede": "sp_quorum_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "speaker.quorum"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "cite": [
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "question",
+            "kind": "input",
+            "chapter": "question",
+            "title": "sp_question_h",
+            "say": "sp_question_say",
+            "lede": "sp_question_lede",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "fields": [
+                {
+                    "name": "text",
+                    "type": "textarea",
+                    "label": "sp_question_text",
+                    "required": true,
+                    "max": 500
+                }
+            ],
+            "valid": {
+                "set": "answers.question.text"
+            }
+        },
+        {
+            "id": "put",
+            "kind": "act",
+            "chapter": "question",
+            "title": "sp_put_h",
+            "say": "sp_put_say",
+            "lede": "sp_put_lede",
+            "act": {
+                "service": "speaker.question",
+                "label": "sp_put_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id",
+                    "text": "answers.question.text"
+                }
+            },
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "cite": [
+                "law:rules_of_order"
+            ]
+        },
+        {
+            "id": "result",
+            "kind": "info",
+            "chapter": "question",
+            "title": "sp_result_h",
+            "say": "sp_result_say",
+            "lede": "sp_result_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "speaker.result"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "tie",
+            "kind": "choice",
+            "chapter": "question",
+            "title": "sp_tie_h",
+            "say": "sp_tie_say",
+            "lede": "sp_tie_lede",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "sp_tie_opt_yes",
+                    "desc": "sp_tie_opt_yes_d"
+                },
+                {
+                    "value": "no",
+                    "label": "sp_tie_opt_no",
+                    "desc": "sp_tie_opt_no_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.tie.value"
+            }
+        },
+        {
+            "id": "break",
+            "kind": "act",
+            "chapter": "question",
+            "title": "sp_break_h",
+            "say": "sp_break_say",
+            "lede": "sp_break_lede",
+            "act": {
+                "service": "speaker.tiebreak",
+                "label": "sp_break_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id",
+                    "value": "answers.tie.value"
+                }
+            },
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "cite": [
+                "founding:II.3"
+            ]
+        },
+        {
+            "id": "decided",
+            "kind": "info",
+            "chapter": "question",
+            "title": "sp_decided_h",
+            "say": "sp_decided_say",
+            "lede": "sp_decided_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "speaker.result"
+            },
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            }
+        },
+        {
+            "id": "minutes",
+            "kind": "input",
+            "chapter": "close",
+            "title": "sp_minutes_h",
+            "say": "sp_minutes_say",
+            "lede": "sp_minutes_lede",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "fields": [
+                {
+                    "name": "minutes",
+                    "type": "textarea",
+                    "label": "sp_minutes_minutes",
+                    "required": true,
+                    "max": 4000
+                }
+            ],
+            "valid": {
+                "set": "answers.minutes.minutes"
+            }
+        },
+        {
+            "id": "close",
+            "kind": "act",
+            "chapter": "close",
+            "title": "sp_close_h",
+            "say": "sp_close_say",
+            "lede": "sp_close_lede",
+            "act": {
+                "service": "speaker.adjourn",
+                "label": "sp_close_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id",
+                    "minutes": "answers.minutes.minutes"
+                }
+            },
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "cite": [
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "closed",
+            "kind": "info",
+            "chapter": "close",
+            "title": "sp_closed_h",
+            "say": "sp_closed_say",
+            "lede": "sp_closed_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "speaker.closed"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "sp_check_h",
+            "say": "sp_check_say",
+            "lede": "sp_check_lede",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "present",
+                    "q": "sp_check_present_q",
+                    "answer": "self",
+                    "options": [
+                        {
+                            "value": "self",
+                            "label": "sp_check_present_a"
+                        },
+                        {
+                            "value": "speaker",
+                            "label": "sp_check_present_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "speaker-vote",
+                    "q": "sp_check_speaker_vote_q",
+                    "answer": "tie-only",
+                    "options": [
+                        {
+                            "value": "every",
+                            "label": "sp_check_speaker_vote_b"
+                        },
+                        {
+                            "value": "tie-only",
+                            "label": "sp_check_speaker_vote_a"
+                        }
+                    ]
+                },
+                {
+                    "id": "clock",
+                    "q": "sp_check_clock_q",
+                    "answer": "met-only",
+                    "options": [
+                        {
+                            "value": "met-only",
+                            "label": "sp_check_clock_a"
+                        },
+                        {
+                            "value": "always",
+                            "label": "sp_check_clock_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "quorum",
+                    "q": "sp_check_quorum_q",
+                    "answer": "all-serving",
+                    "options": [
+                        {
+                            "value": "present-only",
+                            "label": "sp_check_quorum_b"
+                        },
+                        {
+                            "value": "all-serving",
+                            "label": "sp_check_quorum_a"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

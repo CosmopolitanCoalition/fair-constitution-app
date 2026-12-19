@@ -74,7 +74,7 @@ function detach(n) {
 }
 const renderer = Vue.createRenderer({
     // v-model listens on the element itself.
-    createElement: (tag) => make('el', { tag, value: '', addEventListener() {}, removeEventListener() {} }),
+    createElement: (tag) => make('el', { tag, value: '', addEventListener() {}, removeEventListener() {}, focus() {}, scrollIntoView() {} }),
     createText: (text) => make('text', { text }),
     createComment: (text) => make('comment', { text }),
     setText: (n, text) => { n.text = text; },

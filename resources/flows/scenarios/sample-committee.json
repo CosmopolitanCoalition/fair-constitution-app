@@ -1,0 +1,82 @@
+{
+    "id": "sample-committee",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        }
+    ],
+    "world": [
+        {
+            "make": "leg-committee",
+            "as": "committee",
+            "for": "holder",
+            "with": {
+                "name": "Sample committee on parks",
+                "bill": "Sample bill on park benches",
+                "members": [
+                    "member-a",
+                    "member-b"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.committee.id"
+    },
+    "moves": [
+        {
+            "after": "vote",
+            "by": "member-a",
+            "label": "cm_other_yes",
+            "act": {
+                "service": "committee.vote",
+                "payload": {
+                    "committee_id": "world.committee.id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "vote",
+            "by": "member-b",
+            "label": "cm_other_yes",
+            "act": {
+                "service": "committee.vote",
+                "payload": {
+                    "committee_id": "world.committee.id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "report-and-refer",
+            "answers": {
+                "agenda": {
+                    "item": "Sample item: the bill on park benches"
+                },
+                "value": {
+                    "value": "yes"
+                },
+                "report": {
+                    "title": "Sample report",
+                    "body": "Sample report of a practice meeting."
+                },
+                "minutes": {
+                    "minutes": "Sample minutes of a practice meeting."
+                }
+            }
+        }
+    ]
+}

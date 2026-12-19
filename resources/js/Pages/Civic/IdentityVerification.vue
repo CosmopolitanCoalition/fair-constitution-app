@@ -140,5 +140,6 @@ function submitRequest() {
 
 <style scoped>
 .ra-gap { margin-block-start: var(--space-3); }
-.ra-line { min-inline-size: 28rem; }
+/* The step line keeps its width on a wide screen only. A narrow screen reads the steps top to bottom. */
+@media (min-width: 40.01rem) { .ra-line { min-inline-size: 28rem; } }
 </style>

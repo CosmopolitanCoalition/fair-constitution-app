@@ -1,0 +1,178 @@
+{
+    "id": "sign-petition",
+    "version": 1,
+    "title": "pt_title",
+    "catalogue": "c_flow_leg",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-03"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-petition",
+    "learn": "pt_learn",
+    "minutes": 4,
+    "group": "voter",
+    "launch": [
+        {
+            "surface": "civic.petition.sign",
+            "label": "pt_launch",
+            "subject": "petition"
+        }
+    ],
+    "done": "/civic/petitions",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "petition",
+            "title": "pt_what_h",
+            "say": "pt_what_say",
+            "lede": "pt_what_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "petition.read"
+            },
+            "cite": [
+                "founding:II.6",
+                "founding:I"
+            ]
+        },
+        {
+            "id": "public",
+            "kind": "info",
+            "chapter": "petition",
+            "title": "pt_public_h",
+            "say": "pt_public_say",
+            "lede": "pt_public_lede",
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "sign",
+            "kind": "act",
+            "chapter": "sign",
+            "title": "pt_sign_h",
+            "say": "pt_sign_say",
+            "lede": "pt_sign_lede",
+            "act": {
+                "form": "F-IND-010",
+                "label": "pt_sign_button",
+                "payload": {
+                    "petition_id": "facts.subject.id"
+                }
+            },
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "cite": [
+                "founding:I"
+            ]
+        },
+        {
+            "id": "count",
+            "kind": "info",
+            "chapter": "sign",
+            "title": "pt_count_h",
+            "say": "pt_count_say",
+            "lede": "pt_count_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "petition.count"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "pt_check_h",
+            "say": "pt_check_say",
+            "lede": "pt_check_lede",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "who",
+                    "q": "pt_check_who_q",
+                    "answer": "resident",
+                    "options": [
+                        {
+                            "value": "resident",
+                            "label": "pt_check_who_a"
+                        },
+                        {
+                            "value": "party",
+                            "label": "pt_check_who_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "secret",
+                    "q": "pt_check_secret_q",
+                    "answer": "open",
+                    "options": [
+                        {
+                            "value": "secret",
+                            "label": "pt_check_secret_b"
+                        },
+                        {
+                            "value": "open",
+                            "label": "pt_check_secret_a"
+                        }
+                    ]
+                },
+                {
+                    "id": "threshold",
+                    "q": "pt_check_threshold_q",
+                    "answer": "share",
+                    "options": [
+                        {
+                            "value": "share",
+                            "label": "pt_check_threshold_a"
+                        },
+                        {
+                            "value": "fixed",
+                            "label": "pt_check_threshold_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "back",
+                    "q": "pt_check_back_q",
+                    "answer": "while-gathering",
+                    "options": [
+                        {
+                            "value": "never",
+                            "label": "pt_check_back_b"
+                        },
+                        {
+                            "value": "while-gathering",
+                            "label": "pt_check_back_a"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -60,6 +60,10 @@ final class Scenarios
         'town' => ['with' => ['town', 'region'], 'names' => ['town', 'region']],
         'open-election' => ['with' => ['place'], 'names' => ['place']],
         'advocate-case' => ['with' => ['title', 'court', 'judges', 'client'], 'names' => ['title', 'court']],
+        // Lane GF5-A (Worlds/LegislatureWorlds): a chamber with its Speaker, a committee with its chair, a petition.
+        'leg-session' => ['with' => ['members'], 'names' => []],
+        'leg-committee' => ['with' => ['name', 'bill', 'members'], 'names' => ['name', 'bill']],
+        'leg-petition' => ['with' => ['title', 'members', 'population'], 'names' => ['title']],
     ];
 
     /** The `with` keys that name cast members: one name, or a list of names. */
@@ -293,6 +297,7 @@ final class Scenarios
                     (string) $thing['make'], (array) ($thing['with'] ?? []), $holder, $cast, (string) $s['id'], (string) ($thing['as'] ?? $i)),
                 'town', 'open-election', 'advocate-case' => app(Worlds\CitizenWorlds::class)->build(
                     (string) $thing['make'], (array) ($thing['with'] ?? []), $holder, $cast, (string) $s['id'], (string) ($thing['as'] ?? $i)),
+                'leg-session', 'leg-committee', 'leg-petition' => app(Worlds\LegislatureWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
             };
             if (isset($thing['as'])) {
                 $world[$thing['as']] = $made;
