@@ -92,7 +92,13 @@ class LeafLadderScopeServiceTest extends TestCase
     {
         Log::spy();
         DB::shouldReceive('table')->with('legislatures')->andReturn($this->legislatureLookup('jur-1'));
-        DB::shouldReceive('selectOne')->andReturn((object) ['parts' => 3]);   // a multi-part scope: the box leads
+        // Operator ruling 2026-09-03 (LeafGiantResolver::orderTemplates):
+        // "SHORTEST LEADS, THE BOX IS THE GENERAL FALLBACK". The part count
+        // no longer changes the order, so the requested shortest template
+        // plans first on this 3-part scope. This pin was written on
+        // 2026-09-02 under the box-first-for-multi-part rule that the ruling
+        // replaced; its subject is the lifetime of the scope service.
+        DB::shouldReceive('selectOne')->andReturn((object) ['parts' => 3]);
         DB::shouldReceive('statement')->andReturnTrue();                       // the parts cleanup DDL
         DB::shouldReceive('delete')->once()->andReturn(0);                     // the parts cleanup
 
@@ -101,20 +107,20 @@ class LeafLadderScopeServiceTest extends TestCase
         $autoseed->shouldReceive('openBladePool')->once()->with('s1');
         $autoseed->shouldReceive('closeBladePool')->once();
         $autoseed->shouldReceive('bladeBudgetRemaining')->andReturn(240);
-        $autoseed->shouldReceive('plan')->once()->with('s1', self::CTX, 2023, SubdivisionAutoseedService::TEMPLATE_BOX)
+        $autoseed->shouldReceive('plan')->once()->with('s1', self::CTX, 2023, SubdivisionAutoseedService::TEMPLATE_SHORTEST)
             ->andReturnUsing(function () use (&$inside) {
                 $inside = app(DistrictingService::class);
                 $this->assertSame($inside, app(DistrictingService::class), 'every resolution inside the scope is the same instance');
                 $this->assertTrue($this->app->isShared(DistrictingService::class));
 
-                return ['plan_hash' => 'h', 'template' => 'box', 'districts' => [], 'total_pop' => 0];
+                return ['plan_hash' => 'h', 'template' => 'shortest', 'districts' => [], 'total_pop' => 0];
             });
 
         $resolver = new LeafGiantResolver($autoseed, Mockery::mock(ConstitutionalEngine::class));
         $result = $resolver->commit('leg-1', 's1', 'map-1', null, self::CTX, 2023, SubdivisionAutoseedService::TEMPLATE_SHORTEST, false, null);
 
         $this->assertSame(0, $result['districts_created']);
-        $this->assertSame(SubdivisionAutoseedService::TEMPLATE_BOX, $result['template']);
+        $this->assertSame(SubdivisionAutoseedService::TEMPLATE_SHORTEST, $result['template']);
         $this->assertInstanceOf(DistrictingService::class, $inside);
         $this->assertFalse($this->app->isShared(DistrictingService::class), 'commit() forgets the scope service when the scope finishes');
         $this->assertNotSame($inside, app(DistrictingService::class));

@@ -110,8 +110,9 @@ class CourtDissolutionService
         $now = now();
         $today = $now->toDateString();
 
-        // Every seated judge's term closes today. The seat keeps its history; its term row (when
-        // one exists) records the early end.
+        // Every seated judge's term closes today. The seat keeps its history and carries the date
+        // of the early end; its term row (when one exists) changes status only. CLK-10: a term's
+        // expiry is written once, at creation (the VacancyService and AccountClose posture).
         $closed = [];
         $seats = JudicialSeat::query()
             ->where('judiciary_id', (string) $judiciary->id)
@@ -122,7 +123,7 @@ class CourtDissolutionService
             if ($seat->term_id !== null) {
                 Term::query()->whereKey((string) $seat->term_id)
                     ->where('status', Term::STATUS_ACTIVE)
-                    ->update(['status' => Term::STATUS_VACATED, 'ends_on' => $today, 'updated_at' => $now]);
+                    ->update(['status' => Term::STATUS_VACATED, 'updated_at' => $now]);
             }
 
             $seat->forceFill(['status' => JudicialSeat::STATUS_TERM_ENDED, 'term_ends_on' => $today])->save();

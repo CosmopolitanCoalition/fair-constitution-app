@@ -227,6 +227,8 @@ class CgcIpPublicDomainTest extends TestCase
             app_path('Services/Organizations/CgcIpRegisterService.php'),
         ]);
 
+        $sealedCallers = [];
+
         $iterator = new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS)
         );
@@ -259,12 +261,49 @@ class CgcIpPublicDomainTest extends TestCase
                 $code,
                 "{$path} references cgc_ip_register — only the model and the dedicate service may."
             );
+            // The repair collector of the simulation (eacd0a885, 2026-09-20)
+            // holds a dedication that dedicate() built until the batched audit
+            // writer has given it its audit sequence, then appends it. It may
+            // make exactly ONE call on the model, the insert-only
+            // appendSealed(), which refuses a row that is not a sealed
+            // public-domain dedication (pinned below). It may not name the
+            // table and may not make any other call on the model.
+            $modelCalls = str_replace('CgcIpRegisterEntry::class', '', $code);
+            if ($path === str_replace('\\', '/', app_path('Services/Demo/RepairChairAudit.php'))) {
+                $this->assertSame(1, substr_count($modelCalls, 'CgcIpRegisterEntry::appendSealed('), 'the repair collector appends sealed dedications in one place');
+                $modelCalls = str_replace('CgcIpRegisterEntry::appendSealed(', '', $modelCalls);
+                $sealedCallers[] = $path;
+            }
+
             $this->assertStringNotContainsString(
                 'CgcIpRegisterEntry::',
-                str_replace('CgcIpRegisterEntry::class', '', $code),
+                $modelCalls,
                 "{$path} writes through the register model — only CgcIpRegisterService may."
             );
         }
+
+        $this->assertCount(1, $sealedCallers, 'the sealed append has one caller outside the model');
+    }
+
+    /** The sealed append is insert-only and takes public-domain rows only. Art. III §5. */
+    public function test_the_sealed_append_refuses_anything_but_a_sealed_public_domain_row(): void
+    {
+        foreach ([
+            ['status' => 'private', 'audit_seq' => 7],
+            ['audit_seq' => 7],
+            ['status' => CgcIpRegisterEntry::STATUS_PUBLIC_DOMAIN],
+            ['status' => CgcIpRegisterEntry::STATUS_PUBLIC_DOMAIN, 'audit_seq' => 0],
+        ] as $row) {
+            try {
+                CgcIpRegisterEntry::appendSealed([$row]);
+                $this->fail('A row that is not a sealed public-domain dedication was accepted.');
+            } catch (\RuntimeException $e) {
+                $this->assertStringContainsString('Art. III §5', $e->getMessage());
+            }
+        }
+
+        $source = (string) file_get_contents(app_path('Models/CgcIpRegisterEntry.php'));
+        $this->assertSame(1, substr_count($source, '->insert('), 'the model holds one insert and no other write');
     }
 
     /**

@@ -384,7 +384,7 @@ class CourtPathsTest extends TestCase
         }
         $term = DB::table('terms')->where('id', $this->termId)->first();
         $this->assertSame('vacated', $term->status);
-        $this->assertSame($today, substr((string) $term->ends_on, 0, 10));
+        $this->assertSame('2036-01-01', substr((string) $term->ends_on, 0, 10), 'CLK-10: the expiry written at creation is unchanged; the seat carries the date of the early end.');
         $this->assertContains('judiciary.dissolved', $this->events);
         $this->assertSame(CourtCase::STATUS_FILED, CourtCase::query()->find($openCase->id)->status, 'Open cases are listed, not moved or closed.');
 

@@ -6,6 +6,7 @@ use App\Domain\Engine\ConstitutionalEngine;
 use App\Services\Districting\LeafGiantResolver;
 use App\Services\Districting\PlanRefused;
 use App\Services\Districting\SubdivisionAutoseedService;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -16,6 +17,13 @@ use Tests\TestCase;
  * registry order before surrendering the scope to the review list — and it
  * NEVER ladders on a previewed commit, where silently swapping the template
  * a human saw would betray the plan-hash contract.
+ *
+ * THE ORDER (operator ruling 2026-09-03, LeafGiantResolver::orderTemplates):
+ * "SHORTEST LEADS, THE BOX IS THE GENERAL FALLBACK". The order for every
+ * scope is shortest, box, community_cells, vertical_strips,
+ * horizontal_strips, components. The expectations below were written for the
+ * order of 2026-07-18 (shortest, vertical_strips, horizontal_strips,
+ * community_cells, components) and are corrected to the ruling (2026-12-18).
  */
 class LineSplitLadderTest extends TestCase
 {
@@ -23,6 +31,15 @@ class LineSplitLadderTest extends TestCase
     {
         $autoseed = $this->createMock(SubdivisionAutoseedService::class);
         $autoseed->method('plan')->willReturnCallback($planFn);
+        // The cutting rungs share one blade pool; a spent pool skips to the
+        // box. An unset mock answers 0, which is a spent pool.
+        $autoseed->method('bladeBudgetRemaining')->willReturn(240);
+
+        // The ladder reads the scope's stored part count with a PostGIS
+        // function (ST_NumGeometries) that the sqlite fixture does not have.
+        // The count no longer changes the order (orderTemplates), so the
+        // read is answered here and the order rule itself is what runs.
+        DB::shouldReceive('selectOne')->andReturn((object) ['parts' => 1]);
 
         return new LeafGiantResolver($autoseed, $this->createMock(ConstitutionalEngine::class));
     }
@@ -32,7 +49,7 @@ class LineSplitLadderTest extends TestCase
         $attempts = [];
         $resolver = $this->resolverWith(function ($scope, $ctx, $year, $template) use (&$attempts) {
             $attempts[] = $template;
-            if ($template === 'shortest' || $template === 'vertical_strips') {
+            if ($template === 'shortest' || $template === 'box') {
                 throw new PlanRefused('No contiguous in-band straight cut found — cut it by hand.');
             }
 
@@ -41,9 +58,9 @@ class LineSplitLadderTest extends TestCase
 
         $out = $resolver->planWithFallback('scope', [], 2023, 'shortest', true);
 
-        $this->assertSame(['shortest', 'vertical_strips', 'horizontal_strips'], $attempts,
+        $this->assertSame(['shortest', 'box', 'community_cells'], $attempts,
             'the ladder walks the registry order from the requested template');
-        $this->assertSame('horizontal_strips', $out['template']);
+        $this->assertSame('community_cells', $out['template']);
         $this->assertTrue($out['fallback'], 'a laddered plan is marked as a fallback');
     }
 
@@ -76,8 +93,8 @@ class LineSplitLadderTest extends TestCase
             $resolver->planWithFallback('scope', [], 2023, 'shortest', true);
             $this->fail('an exhausted ladder must throw for the review list');
         } catch (PlanRefused $e) {
-            $this->assertSame('refused: community_cells', $e->getMessage(),
-                'the LAST refusal (registry tail) is the surviving review reason');
+            $this->assertSame('refused: horizontal_strips', $e->getMessage(),
+                'the LAST cutting refusal is the surviving review reason; the components rung never masks it');
         }
     }
 
@@ -96,7 +113,7 @@ class LineSplitLadderTest extends TestCase
         $out = $resolver->planWithFallback('scope', [], 2023, 'shortest', true);
 
         $this->assertSame(
-            ['shortest', 'vertical_strips', 'horizontal_strips', 'community_cells', 'components'],
+            ['shortest', 'box', 'community_cells', 'vertical_strips', 'horizontal_strips', 'components'],
             $attempts,
             'components rides LAST — the ladder reaches it only after every cutting template refused'
         );

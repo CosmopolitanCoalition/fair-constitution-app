@@ -222,6 +222,20 @@ class TermLockstepTest extends TestCase
             // props ('ends_on' => …->toDateString()). GET controller only; the
             // no-update pin above still covers every mutation path.
             $this->normalize($this->appPath().'/Http/Controllers/Judiciary/JudiciaryController.php'),
+            // OTHER TABLES, not Term rows (2026-12-18). The quoted-key scan
+            // cannot tell which table a key belongs to. Each file below was
+            // read: none names the Term model or the terms table.
+            //  - Labels / LabelsController: labels.ends_on, the end date of a
+            //    personal project label (a validation rule and the label row).
+            //  - MilitaryAllocations / PowersController: military_allocations
+            //    .ends_on, the end date of a budget allocation, which the
+            //    service refuses when it is later than the legislative term
+            //    end; the controller validates the field and displays it.
+            // The no-update scan above still inspects all four files.
+            $this->normalize($this->appPath().'/Services/Labels/Labels.php'),
+            $this->normalize($this->appPath().'/Http/Controllers/Personal/LabelsController.php'),
+            $this->normalize($this->appPath().'/Services/Powers/MilitaryAllocations.php'),
+            $this->normalize($this->appPath().'/Http/Controllers/Jurisdictions/PowersController.php'),
         ];
 
         $found = [];

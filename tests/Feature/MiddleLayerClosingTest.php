@@ -413,7 +413,9 @@ class MiddleLayerClosingTest extends TestCase
         $on = (string) DB::table('layer_closures')->where('id', $closure)->value('closed_on');
         $this->assertSame(5, DB::table('judicial_seats')->where('judiciary_id', $this->ids['court'])->where('status', 'term_ended')->where('term_ends_on', $on)->count());
         $this->assertSame(5, DB::table('appointments')->where('status', 'ended')->count());
-        $this->assertSame(5, DB::table('terms')->where('status', 'completed')->where('ends_on', $on)->count());
+        // CLK-10: the expiry written at creation is unchanged; the status and the seat's date record the early end.
+        $this->assertSame(5, DB::table('terms')->where('status', 'completed')->count());
+        $this->assertSame(0, DB::table('terms')->where('ends_on', $on)->count());
 
         // Each former child holds a copy of each record, with its history and its source.
         foreach (['north', 'south'] as $child) {

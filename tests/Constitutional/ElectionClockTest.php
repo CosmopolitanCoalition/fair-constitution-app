@@ -137,6 +137,16 @@ class ElectionClockTest extends TestCase
             // map from a mutation; the file contains no update/fill/upsert
             // and the no-skip scan above stays silent on it. (D2, 2026-07-28)
             $this->normalize($this->appPath() . '/Http/Controllers/Dev/PlaytestStateController.php'),
+            // READ, not a write (same posture, 2026-12-18): both files copy an
+            // armed timer's fires_at into the CONTEXT map of a reminder notice
+            // ('fires_at' => $timer->fires_at->toIso8601String()). The value
+            // comes off a SELECT of clock_timers and goes into a notification
+            // row; AppNotificationService compares it with the timer again
+            // before delivery. Neither file holds an update, fill, upsert or
+            // assignment of the column: the no-skip scan above inspects both
+            // with no exception and stays silent.
+            $this->normalize($this->appPath() . '/Services/Notifier/NoticeBridge.php'),
+            $this->normalize($this->appPath() . '/Services/Notifications/AppNotificationService.php'),
         ];
 
         $found = [];

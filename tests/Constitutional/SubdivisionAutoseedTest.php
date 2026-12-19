@@ -902,6 +902,10 @@ class SubdivisionAutoseedTest extends TestCase
 
     public function test_dev_board_seat_routes_ride_the_wi4_double_lock(): void
     {
+        if (! app()->environment('local')) {
+            $this->markTestSkipped('The /dev routes are registered only when APP_ENV is local (routes/web.php, the impersonation block). This runner is APP_ENV='.app()->environment().', so the routes are absent. The pin runs on a local box.');
+        }
+
         // Boot-registered only when APP_ENV=local (this container exports a
         // real local env, so the routes exist here — the DevImpersonationTest
         // posture); non-registration elsewhere is the routes/web.php

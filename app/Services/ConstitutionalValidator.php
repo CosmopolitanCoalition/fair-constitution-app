@@ -4,6 +4,34 @@ namespace App\Services;
 
 use App\Domain\Engine\ConstitutionalViolation;
 
+/*
+ * THE RULE NEVER WAITS ON THE TRANSLATOR (2026-12-18). The refusals below pass
+ * their text through __(). With no translator bound (a plain unit test, an
+ * early boot, a bare worker) the global helper throws a container error
+ * before the ConstitutionalViolation is built, so the refusal is lost. This
+ * namespace-level __() is the one the calls in this file resolve to. With a
+ * translator bound it hands the call to Laravel's helper unchanged. With none
+ * it returns the source text with its :placeholders filled. The decision, the
+ * exception class and the citation are the same in both cases.
+ */
+if (! function_exists(__NAMESPACE__.'\\__')) {
+    function __($key = null, $replace = [], $locale = null)
+    {
+        if (\Illuminate\Container\Container::getInstance()->bound('translator')) {
+            return \__($key, $replace, $locale);
+        }
+        if (! is_string($key)) {
+            return $key;
+        }
+        $pairs = [];
+        foreach ((array) $replace as $name => $value) {
+            $pairs[':'.$name] = (string) $value;
+        }
+
+        return strtr($key, $pairs);
+    }
+}
+
 /**
  * ╔═══════════════════════════════════════════════════════════════════════╗
  * ║ PROTECTED FILE — CONSTITUTIONAL REVIEW REQUIRED BEFORE MODIFICATION   ║

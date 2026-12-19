@@ -61,6 +61,23 @@ class SettingsBoundsTest extends TestCase
             'judiciary_is_elected',
             'worker_rep_min_employees',
             'worker_rep_parity_employees',
+            // Wave 6 item 7 (commit 563c48996, 2026-09-06, built under the
+            // operator rulings of 2026-09-05; commit text: "settings keys
+            // registered (type_b_seats_per_child, critical_population_threshold,
+            // activation_tier_*)"). The Type B key is the setting the operator's
+            // Bicameral Support ruling of 2026-07-26 names in CLAUDE.md
+            // ("setting `type_b_seats_per_child`, default 5"; the ladder steps
+            // 5 to 2, so the floor is 2). The other six are the activation
+            // keys the same wave made reachable by F-LEG-031. The pin was not
+            // extended in that commit; it is extended here (2026-12-18), with
+            // the bounds asserted in the test below.
+            'type_b_seats_per_child',
+            'critical_population_threshold',
+            'activation_tier_enabled',
+            'activation_tier_k',
+            'activation_tier_exponent',
+            'activation_tier_floor',
+            'activation_tier_cap',
             'residency_confirmation_days',
             'initiative_petition_threshold_pct',
             // Phase B (WI-B4) — open-ballot phase settings (migration B-12):
@@ -131,6 +148,31 @@ class SettingsBoundsTest extends TestCase
         $this->change('approval_min_days', 30);
 
         $this->expectNotToPerformAssertions();
+    }
+
+    public function test_wave_6_structural_settings_are_bounded(): void
+    {
+        // The Type B ladder steps 5 to 2 and never below 2; 9 is the hardened ceiling.
+        $this->change('type_b_seats_per_child', 2);
+        $this->change('type_b_seats_per_child', 9);
+
+        foreach ([
+            ['type_b_seats_per_child', 1],
+            ['type_b_seats_per_child', 10],
+            ['critical_population_threshold', 0],
+            ['activation_tier_enabled', 2],
+            ['activation_tier_k', 0],
+            ['activation_tier_exponent', 11],
+            ['activation_tier_floor', 0],
+            ['activation_tier_cap', 0],
+        ] as [$key, $value]) {
+            try {
+                $this->change($key, $value);
+                $this->fail("{$key}={$value} was accepted");
+            } catch (ConstitutionalViolation $e) {
+                $this->addToAssertionCount(1);
+            }
+        }
     }
 
     public function test_phase_b_election_settings_are_bounded(): void

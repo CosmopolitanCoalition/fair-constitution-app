@@ -36,6 +36,10 @@ class JurisdictionActivateParityTest extends TestCase
 
     public function test_the_web_activate_door_is_dev_gated(): void
     {
+        if (! app()->environment('local')) {
+            $this->markTestSkipped('The /dev routes are registered only when APP_ENV is local (routes/web.php, the impersonation block). This runner is APP_ENV='.app()->environment().', so the routes are absent. The pin runs on a local box.');
+        }
+
         // W-0436: match the exact dev URI. A substring match on
         // 'jurisdictions/{jurisdiction}/activate' picked the first route in
         // table order, api/jurisdictions/{jurisdiction}/activate-legislature,

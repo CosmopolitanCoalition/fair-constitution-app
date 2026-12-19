@@ -48,6 +48,26 @@ class AtlasGaugeNeverLeverTest extends TestCase
     /** Strip comments: prose may NAME a forbidden shape; code may not use it. */
     private function code(string $src): string
     {
+        // PHP sources go through the tokenizer (2026-12-18). The regex below
+        // read the slash-star inside a string, glob(__DIR__.'/setup_v2/*.php')
+        // in routes/web.php, as the start of a comment and removed 650 lines
+        // of real routes, the Atlas route among them. The tokenizer removes
+        // comments only.
+        if (str_starts_with(ltrim($src), '<?php')) {
+            $out = '';
+            foreach (token_get_all($src) as $token) {
+                if (is_array($token)) {
+                    $out .= in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)
+                        ? (str_ends_with($token[1], "\n") ? "\n" : '')
+                        : $token[1];
+                } else {
+                    $out .= $token;
+                }
+            }
+
+            return $out;
+        }
+
         $src = preg_replace('!/\*.*?\*/!s', '', $src);
 
         return preg_replace('!//.*$!m', '', $src);
@@ -114,8 +134,12 @@ class AtlasGaugeNeverLeverTest extends TestCase
         $src = $this->appFile('resources/js/Pages/System/Atlas.vue');
 
         // The formatter that IS the rail.
+        // The number half changed from Number(n).toLocaleString() to the
+        // locale formatter of the page (b7e14cfb7, 2026-09-15, lane gap-format-locale:
+        // figures follow the language the reader chose). The rail is the null
+        // half, and it is unchanged: null is an em-dash before any formatting.
         $this->assertStringContainsString(
-            "return n == null ? '—' : Number(n).toLocaleString();",
+            "return n == null ? '—' : localeFmt.number(Number(n));",
             $src,
             'dash() is the suppression rail: a null figure renders as an em-dash, never as 0'
         );

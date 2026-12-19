@@ -61,6 +61,30 @@ class CgcIpRegisterEntry extends Model
         'published_at' => 'datetime',
     ];
 
+    /**
+     * Append dedications that CgcIpRegisterService::dedicate() built and a
+     * batched audit writer sealed with their audit sequence (the repair
+     * collector of the simulation). The register is written here, by its own
+     * model, so no other class names the table. Insert only: every row must
+     * carry the public-domain status and its audit sequence, or nothing is
+     * written. Art. III §5.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     */
+    public static function appendSealed(array $rows): void
+    {
+        foreach ($rows as $row) {
+            if (($row['status'] ?? null) !== self::STATUS_PUBLIC_DOMAIN || empty($row['audit_seq'])) {
+                throw new RuntimeException(
+                    'A register entry is a sealed public-domain dedication. This row is not (Art. III §5).'
+                );
+            }
+        }
+        if ($rows !== []) {
+            static::query()->toBase()->insert($rows);
+        }
+    }
+
     /** Dedications are irreversible — no update path exists. Art. III §5. */
     protected function performUpdate(\Illuminate\Database\Eloquent\Builder $query)
     {
