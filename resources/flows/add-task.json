@@ -11,7 +11,7 @@
     "facts": ["mode", "signed_in"],
     "extra_answers": [],
     "modes": ["real", "practice"],
-    "practice": null,
+    "practice": "sample-task-list",
     "launch": [],
     "done": "/workspace/tasks",
     "steps": [
@@ -38,6 +38,20 @@
             "when": { "eq": ["answers.file.status", "accepted"] },
             "read": { "service": "tasks.read" }, "handsFree": true },
         { "id": "not-saved", "kind": "info", "chapter": "hear", "title": "add_task_not_saved_h", "lede": "add_task_not_saved_lede", "say": "add_task_not_saved_say",
-            "when": { "ne": ["answers.file.status", "accepted"] } }
+            "when": { "ne": ["answers.file.status", "accepted"] } },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "add_task_check_h", "lede": "add_task_check_lede", "say": "add_task_check_say",
+            "when": { "eq": ["facts.mode", "practice"] },
+            "questions": [
+                { "id": "where", "q": "add_task_check_where_q", "answer": "own",
+                    "options": [
+                        { "value": "own", "label": "add_task_check_where_own" },
+                        { "value": "everyone", "label": "add_task_check_where_everyone" }
+                    ] },
+                { "id": "practice", "q": "add_task_check_practice_q", "answer": "nothing",
+                    "options": [
+                        { "value": "nothing", "label": "add_task_check_practice_nothing" },
+                        { "value": "task", "label": "add_task_check_practice_task" }
+                    ] }
+            ] }
     ]
 }

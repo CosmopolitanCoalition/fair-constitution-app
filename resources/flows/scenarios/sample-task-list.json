@@ -1,0 +1,32 @@
+{
+    "id": "sample-task-list",
+    "version": 1,
+    "cast": [
+        {
+            "as": "helper",
+            "name": "Sample helper"
+        }
+    ],
+    "world": [
+        {
+            "make": "task",
+            "as": "first",
+            "for": "holder",
+            "with": {
+                "title": "Sample task A"
+            }
+        }
+    ],
+    "moves": [
+        {
+            "after": "file",
+            "by": "helper",
+            "act": {
+                "service": "tasks.add",
+                "fixed": {
+                    "title": "Sample task of the helper"
+                }
+            }
+        }
+    ]
+}

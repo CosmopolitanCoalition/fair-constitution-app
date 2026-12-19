@@ -1,0 +1,640 @@
+<?php
+
+namespace Tests\Feature\Flows;
+
+use App\Domain\Engine\ConstitutionalEngine;
+use App\Domain\Engine\ConstitutionalViolation;
+use App\Domain\Engine\Contracts\ResolvesRoles;
+use App\Domain\Forms\Contracts\FormHandler;
+use App\Domain\Forms\Handlers\PetitionSignature;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\AuditEntry;
+use App\Models\User;
+use App\Services\Assistant\AssistantAccess;
+use App\Services\Assistant\Locked\LockedAnswers;
+use App\Services\AuditService;
+use App\Services\ConstitutionalValidator;
+use App\Services\Education\TrainingGateService;
+use App\Services\Flows\FlowActs;
+use App\Services\Flows\FlowRegistry;
+use App\Services\Flows\FlowRuns;
+use App\Services\Flows\FlowValidator;
+use App\Services\Flows\Practice\PracticeCompletions;
+use App\Services\Flows\Practice\Rehearsal;
+use App\Services\Flows\Practice\RehearsalScan;
+use App\Services\Flows\Practice\Scenarios;
+use Illuminate\Broadcasting\Channel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Mail\Mailable;
+use Illuminate\Notifications\Notification as BaseNotification;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+use Mockery\MockInterface;
+use Tests\TestCase;
+
+/**
+ * Lane GF2 - practice mode of the guided flows.
+ *
+ *   - rehearsal: a practice act goes through the REAL ConstitutionalEngine::file (the gates, the
+ *     handler, the audit append) and shows the real answer, accepted or refused, and leaves nothing:
+ *     every table holds the same rows, the audit chain head is unchanged, no job is queued or run,
+ *     no broadcast, mail, notification, HTTP call or process leaves, the cache is as it was, an
+ *     after-commit callback never runs. The same act in a real run does write all of it, so the
+ *     zero is a real zero;
+ *   - a form whose code has an effect a rehearsal cannot hold is refused by the linter for a
+ *     practice flow, marked on the page, and answered "practice is not available" without filing;
+ *   - the scenario of the proof flow: a sample world and a simulated other, built and gone on each
+ *     practice request, the person's practice act replayed for the read of the next screen;
+ *   - check questions are graded on the server (the page never gets the answers); a finished
+ *     practice run records the completion; a completion grants nothing (the seam to training);
+ *   - the scan of the application: its depth is pinned and no form with a handler is refused today.
+ *
+ * Runs on the sqlite fixture connection. The engine runs for real; its outside parts (the validator,
+ * the roles, the training gate) are stubbed, and the audit append writes a sqlite twin of audit_log.
+ */
+class FlowPracticeTest extends TestCase
+{
+    private string $dir;
+
+    private string $fixtureApp;
+
+    /** What the test handler did, in the order it did it. */
+    public static array $did = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        foreach (['flow_runs', 'flow_completions', 'personal_tasks', 'users', 'audit_log', 'instance_settings', 'practice_widgets', 'practice_clocks'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('display_name')->nullable();
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->string('timezone')->default('UTC');
+            $t->string('locale')->default('en');
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('personal_tasks', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id')->nullable();
+            $t->uuid('project_id')->nullable();
+            $t->string('title');
+            $t->string('status')->default('open');
+            $t->integer('priority')->default(3);
+            $t->timestampTz('due_at')->nullable();
+            $t->timestampTz('completed_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('audit_log', function ($t) {
+            $t->increments('seq');
+            $t->uuid('id');
+            $t->string('module');
+            $t->string('event');
+            $t->string('ref')->nullable();
+            $t->uuid('actor_user_id')->nullable();
+            $t->text('payload');
+            $t->string('prev_hash', 64);
+            $t->string('hash', 64);
+            $t->boolean('rejected')->default(false);
+            $t->text('blocked_reason')->nullable();
+            $t->timestampTz('created_at')->nullable();
+        });
+        Schema::create('instance_settings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('instance_name');
+            $t->string('map_mode')->nullable();
+            $t->string('time_mode')->nullable();
+            $t->integer('setup_step_completed')->default(0);
+            $t->uuid('mirror_of_server_id')->nullable();
+            $t->timestampTz('setup_completed_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('practice_widgets', function ($t) {
+            $t->id();
+            $t->string('kind');
+        });
+        Schema::create('practice_clocks', function ($t) {
+            $t->id();
+            $t->string('clock');
+            $t->timestampTz('fires_at');
+        });
+        (require base_path('database/migrations/2027_01_13_100000_create_flow_runs_table.php'))->up();
+        (require base_path('database/migrations/2027_01_13_110000_create_flow_completions_table.php'))->up();
+        FlowRuns::forget();
+        DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Test box', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('audit_log')->insert(['id' => (string) Str::uuid(), 'module' => 'system', 'event' => 'genesis', 'payload' => '{}',
+            'prev_hash' => str_repeat('0', 64), 'hash' => hash('sha256', 'genesis'), 'created_at' => now()]);
+
+        // The flow files: the shipped ones and their scenarios, and one practice flow that files a form.
+        $this->dir = storage_path('framework/testing/flows-'.Str::random(8));
+        File::ensureDirectoryExists($this->dir.'/scenarios');
+        File::copy(resource_path('flows/add-task.json'), $this->dir.'/add-task.json');
+        File::copyDirectory(resource_path('flows/scenarios'), $this->dir.'/scenarios');
+        File::put($this->dir.'/sign-practice.json', json_encode([
+            'id' => 'sign-practice', 'version' => 1, 'title' => 'add_task_title', 'catalogue' => 'c_flow', 'screens' => 'flows',
+            'holders' => ['person'], 'audience' => ['R-03'], 'space' => 'community', 'facts' => ['mode'], 'modes' => ['real', 'practice'],
+            'steps' => [
+                ['id' => 'which', 'kind' => 'input', 'title' => 'add_task_what_h', 'say' => 'add_task_what_say',
+                    'fields' => [['name' => 'petition_id', 'type' => 'text', 'label' => 'add_task_what_field', 'required' => true]]],
+                ['id' => 'sign', 'kind' => 'act', 'title' => 'add_task_file_h', 'say' => 'add_task_file_say',
+                    'act' => ['form' => 'F-IND-010', 'payload' => ['petition_id' => 'answers.which.petition_id']]],
+                ['id' => 'after', 'kind' => 'info', 'title' => 'add_task_heard_h', 'say' => 'add_task_heard_say'],
+            ],
+        ]));
+        $this->app->instance(FlowRegistry::class, new FlowRegistry($this->dir));
+        $this->app->instance(Scenarios::class, new Scenarios($this->dir.'/scenarios'));
+
+        // The scan reads a fixture app: the F-IND-010 handler file holds only what each test writes.
+        $this->fixtureApp = storage_path('framework/testing/app-'.Str::random(8));
+        $this->handlerSource('return [];');
+        $this->app->instance(RehearsalScan::class, new RehearsalScan($this->fixtureApp));
+
+        $this->mock(AssistantAccess::class, fn (MockInterface $m) => $m->shouldReceive('households')->andReturn([]));
+        $this->mock(LockedAnswers::class, fn (MockInterface $m) => $m->shouldReceive('filter')->andReturnNull());
+
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
+        $this->withoutVite();
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        self::$did = [];
+    }
+
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->dir);
+        File::deleteDirectory($this->fixtureApp);
+        Schema::dropIfExists('flow_runs');
+        Schema::dropIfExists('flow_completions');
+        FlowRuns::forget();
+        parent::tearDown();
+    }
+
+    private function handlerSource(string $body): void
+    {
+        File::ensureDirectoryExists($this->fixtureApp.'/Domain/Forms/Handlers');
+        File::put($this->fixtureApp.'/Domain/Forms/Handlers/PetitionSignature.php',
+            "<?php\nnamespace App\\Domain\\Forms\\Handlers;\nclass PetitionSignature\n{\n    public function handle()\n    {\n        {$body}\n    }\n}\n");
+    }
+
+    private function person(string $email): User
+    {
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => ucfirst(strtok($email, '@')), 'email' => $email, 'password' => Hash::make('pw'), 'created_at' => now(), 'updated_at' => now()]);
+
+        return User::query()->findOrFail($id);
+    }
+
+    /** @return array<string, int> the row count of every table */
+    private function rows(): array
+    {
+        $out = [];
+        foreach (DB::select("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name") as $t) {
+            $out[$t->name] = DB::table($t->name)->count();
+        }
+
+        return $out;
+    }
+
+    private function chainHead(): array
+    {
+        $h = DB::table('audit_log')->orderByDesc('seq')->first();
+
+        return [(int) $h->seq, (string) $h->hash];
+    }
+
+    /** The real engine, with its outside parts stubbed and a sqlite twin of the audit append. */
+    private function realEngine(?\Throwable $validatorThrows = null): void
+    {
+        $this->app->instance(AuditService::class, new class extends AuditService
+        {
+            public function append(string $module, string $event, array $payload, ?string $ref = null, ?string $actorId = null,
+                ?string $jurisdictionId = null, bool $rejected = false, ?string $blockedReason = null): AuditEntry
+            {
+                $prev = (string) DB::table('audit_log')->orderByDesc('seq')->value('hash');
+                $canonical = AuditService::canonicalJson($payload);
+                $id = (string) Str::uuid();
+                DB::table('audit_log')->insert(['id' => $id, 'module' => $module, 'event' => $event, 'ref' => $ref, 'actor_user_id' => $actorId,
+                    'payload' => $canonical, 'prev_hash' => $prev, 'hash' => AuditService::chainHash($prev, $canonical),
+                    'rejected' => $rejected, 'blocked_reason' => $blockedReason, 'created_at' => now()]);
+
+                return (new AuditEntry)->forceFill(['id' => $id, 'module' => $module, 'event' => $event, 'rejected' => $rejected]);
+            }
+        });
+        $this->mock(ConstitutionalValidator::class, function (MockInterface $m) use ($validatorThrows) {
+            $exp = $m->shouldReceive('check');
+            $validatorThrows ? $exp->andThrow($validatorThrows) : $exp->andReturnNull();
+        });
+        $this->mock(TrainingGateService::class, fn (MockInterface $m) => $m->shouldReceive('assertMayAct')->andReturnNull());
+        $this->app->instance(ResolvesRoles::class, new class implements ResolvesRoles
+        {
+            public function rolesFor(?User $user): array
+            {
+                return ['R-01', 'R-03'];
+            }
+        });
+        // The F-IND-010 handler: every kind of effect a filing can have.
+        $this->app->instance(PetitionSignature::class, new class implements FormHandler
+        {
+            public function module(): string
+            {
+                return 'practice';
+            }
+
+            public function event(): string
+            {
+                return 'practice.signed';
+            }
+
+            public function requiredRoles(): array
+            {
+                return [];
+            }
+
+            public function systemOnly(): bool
+            {
+                return false;
+            }
+
+            public function handle(?User $actor, array $payload): array
+            {
+                DB::table('practice_widgets')->insert(['kind' => 'signature']);
+                DB::table('practice_clocks')->insert(['clock' => 'CLK-PRACTICE', 'fires_at' => now()->addDay()]);
+                DB::afterCommit(fn () => DB::table('practice_widgets')->insert(['kind' => 'after-commit']));
+                dispatch(new PracticeWriterJob('queued'));
+                Bus::dispatchSync(new PracticeWriterJob('sync'));
+                Queue::push(new PracticeWriterJob('pushed'));
+                event(new PracticeBroadcast);
+                Mail::to('someone@example.test')->send(new PracticeMail);
+                Notification::send($actor, new PracticeNotice);
+                Http::get('https://practice.example.test/hook');
+                Process::run('echo practice');
+                Cache::put('gf2-written', 'yes', 60);
+                Cache::increment('gf2-count');
+                Cache::forget('gf2-keep');
+                FlowPracticeTest::$did[] = 'handled';
+
+                return ['petition_id' => $payload['petition_id'] ?? null];
+            }
+        });
+    }
+
+    private function walkToSign(string $q): void
+    {
+        $this->putJson('/api/flows/sign-practice/answer'.$q, ['step' => 'which', 'answer' => ['petition_id' => 'p-1']])->assertOk();
+        $this->postJson('/api/flows/sign-practice/next'.$q, ['from' => 'which'])->assertOk()->assertJsonPath('at', 'sign');
+    }
+
+    public function test_a_practice_act_runs_the_real_engine_and_leaves_nothing_then_a_real_act_writes_everything(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->realEngine();
+        $this->actingAs($ann);
+        // The outside world: the fakes a leak would reach.
+        $outsideQueue = Queue::fake();
+        $outsideBus = Bus::fake();
+        $outsideNotes = Notification::fake();
+        Http::fake();
+        Process::fake();
+        config(['mail.default' => 'array']);
+        Cache::put('gf2-count', 5, 600);
+        Cache::put('gf2-keep', 'kept', 600);
+
+        $this->walkToSign('?mode=practice');
+        $before = $this->rows();
+        $head = $this->chainHead();
+
+        $this->postJson('/api/flows/sign-practice/acts/sign?mode=practice')->assertOk()
+            ->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.practice', true)->assertJsonPath('act.form', 'F-IND-010')
+            ->assertJsonPath('act.name', 'Petition Signature')->assertJsonMissingPath('act.audit')
+            ->assertJsonPath('act.held.jobs', 3)->assertJsonPath('act.held.broadcasts', 1)->assertJsonPath('act.held.mail', 1)
+            ->assertJsonPath('act.held.notifications', 1)->assertJsonPath('act.held.http', 1)->assertJsonPath('act.held.processes', 1);
+        $this->assertSame(['handled'], self::$did, 'the real handler ran');
+
+        // Nothing stays: every table, the chain head, and every outside channel.
+        $after = $this->rows();
+        $this->assertSame($before, $after, 'every table holds the same rows (flow_runs keeps the practice record in its own row)');
+        $this->assertSame($head, $this->chainHead(), 'the audit chain head is unchanged');
+        Queue::assertNothingPushed();
+        Bus::assertNothingDispatched();
+        Notification::assertNothingSent();
+        Http::assertNothingSent();
+        Process::assertNothingRan();
+        $this->assertCount(0, app('mailer')->getSymfonyTransport()->messages(), 'no mail left');
+        $this->assertNull(Cache::get('gf2-written'));
+        $this->assertSame(5, (int) Cache::get('gf2-count'));
+        $this->assertSame('kept', Cache::get('gf2-keep'));
+        $this->assertFalse(Rehearsal::open());
+        $this->assertSame($outsideQueue, Queue::getFacadeRoot(), 'the queue is given back');
+        $this->assertSame($outsideBus, Bus::getFacadeRoot(), 'the job dispatcher is given back');
+        $this->assertSame($outsideNotes, Notification::getFacadeRoot(), 'the notifier is given back');
+
+        // The practice answer stays in the practice run only; the real run has none.
+        $this->getJson('/api/flows/sign-practice?mode=practice')->assertJsonPath('acts.sign.status', 'accepted');
+        $this->getJson('/api/flows/sign-practice')->assertJsonPath('acts', [])->assertJsonPath('answers', []);
+
+        // The same act in a real run writes all of it: the zero above is a real zero.
+        $this->walkToSign('');
+        $this->postJson('/api/flows/sign-practice/acts/sign')->assertOk()->assertJsonPath('act.status', 'accepted')
+            ->assertJsonMissingPath('act.practice');
+        $real = $this->rows();
+        $this->assertSame($before['practice_widgets'] + 2, $real['practice_widgets'], 'the row and the after-commit row');
+        $this->assertSame($before['practice_clocks'] + 1, $real['practice_clocks']);
+        $this->assertSame($before['audit_log'] + 1, $real['audit_log']);
+        $this->assertNotSame($head, $this->chainHead());
+        $this->assertSame('yes', Cache::get('gf2-written'));
+        Bus::assertDispatched(PracticeWriterJob::class);
+        Notification::assertSentTimes(PracticeNotice::class, 1);
+        Http::assertSentCount(1);
+    }
+
+    public function test_a_refused_practice_act_shows_the_reason_and_leaves_no_rejection_entry(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->realEngine(new ConstitutionalViolation('A petition needs its place.', 'Art. II §6'));
+        $this->actingAs($ann);
+        Queue::fake();
+        $this->walkToSign('?mode=practice');
+        $before = $this->rows();
+        $head = $this->chainHead();
+
+        $this->postJson('/api/flows/sign-practice/acts/sign?mode=practice')->assertOk()
+            ->assertJsonPath('act.status', 'refused')->assertJsonPath('act.practice', true)
+            ->assertJsonPath('act.reason', 'A petition needs its place.')->assertJsonPath('act.citation', 'Art. II §6')
+            ->assertJsonPath('act.who', ['R-03']);
+        $this->assertSame($before, $this->rows());
+        $this->assertSame($head, $this->chainHead(), 'the rejection entry the engine wrote was rolled back');
+        $this->assertSame([], self::$did, 'a refused filing never reached the handler');
+
+        // A real refusal does keep its rejection entry: the engine's own rule.
+        $this->walkToSign('');
+        $this->postJson('/api/flows/sign-practice/acts/sign')->assertOk()->assertJsonPath('act.status', 'refused');
+        $this->assertSame($before['audit_log'] + 1, DB::table('audit_log')->count());
+        $this->assertTrue((bool) DB::table('audit_log')->orderByDesc('seq')->value('rejected'));
+    }
+
+    public function test_a_form_a_rehearsal_cannot_hold_is_refused_by_the_linter_marked_on_the_page_and_never_filed(): void
+    {
+        $this->handlerSource("file_put_contents('/tmp/x', 'y');\n        return [];");
+        $this->app->instance(RehearsalScan::class, new RehearsalScan($this->fixtureApp));
+        $def = app(FlowRegistry::class)->get('sign-practice');
+
+        $faults = implode("\n", app(FlowValidator::class)->validate($def));
+        $this->assertMatchesRegularExpression('/form F-IND-010 cannot be rehearsed \(files at .*PetitionSignature\.php:7\); drop practice from modes/', $faults);
+        $real = $def;
+        $real['modes'] = ['real'];
+        $this->assertDoesNotMatchRegularExpression('/cannot be rehearsed/', implode("\n", app(FlowValidator::class)->validate($real)), 'a real-only flow may use it');
+
+        $ann = $this->person('ann@example.test');
+        $this->mock(ConstitutionalEngine::class, fn (MockInterface $m) => $m->shouldNotReceive('file'));
+        $this->actingAs($ann);
+        $this->get('/flows/sign-practice?mode=practice')->assertOk()->assertInertia(fn (Assert $p) => $p
+            ->component('Flows/Run', false)->where('definition.steps.1.practice_unavailable', true)->where('practice_built', true));
+        $this->walkToSign('?mode=practice');
+        $this->postJson('/api/flows/sign-practice/acts/sign?mode=practice')->assertOk()
+            ->assertJsonPath('act.status', 'practice_unavailable')
+            ->assertJsonPath('act.reason', 'Practice is not available for this step. Nothing was filed.');
+        $this->postJson('/api/flows/sign-practice/next?mode=practice', ['from' => 'sign'])->assertOk()->assertJsonPath('at', 'after');
+    }
+
+    public function test_the_scenario_world_and_the_simulated_other_carry_across_screens_and_never_stay(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->actingAs($ann);
+        $q = '?mode=practice';
+        $this->putJson('/api/flows/add-task/answer'.$q, ['step' => 'title', 'answer' => ['title' => 'Practice the vote']]);
+        $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'title']);
+        $this->putJson('/api/flows/add-task/answer'.$q, ['step' => 'day', 'answer' => ['value' => 'no']]);
+        $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'day'])->assertJsonPath('at', 'file');
+        $before = $this->rows();
+
+        $this->postJson('/api/flows/add-task/acts/file'.$q)->assertOk()
+            ->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.practice', true)
+            ->assertJsonPath('act.words', 'Added the task: Practice the vote.')
+            ->assertJsonPath('act.others.0.by', 'Sample helper')->assertJsonPath('act.others.0.status', 'accepted')
+            ->assertJsonPath('act.others.0.words', 'Added the task: Sample task of the helper.');
+        $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'file'])->assertJsonPath('at', 'heard');
+
+        // The next screen reads the practice world: the scenario's sample task and the person's act, replayed.
+        $words = $this->getJson('/api/flows/add-task/steps/heard'.$q)->assertOk()->assertJsonPath('practice', true)->json('words');
+        $this->assertStringStartsWith('You have 2 open tasks.', $words);
+        $this->assertStringContainsString('Sample task A', $words);
+        $this->assertStringContainsString('Practice the vote', $words);
+        $this->assertSame($before, $this->rows(), 'no task, no sample person, nothing stays');
+        $this->assertSame(1, DB::table('users')->count());
+        // The real list is empty: a real read sees nothing of the practice.
+        $this->getJson('/api/flows/add-task/steps/heard')->assertStatus(409);
+    }
+
+    public function test_check_questions_are_graded_on_the_server_and_a_finished_practice_records_a_completion_that_grants_nothing(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->mock(ConstitutionalEngine::class, fn (MockInterface $m) => $m->shouldNotReceive('file'));
+        $this->actingAs($ann);
+        $q = '?mode=practice';
+
+        // The page never gets the right answers.
+        $this->get('/flows/add-task'.$q)->assertOk()->assertInertia(fn (Assert $p) => $p
+            ->where('definition.steps.6.kind', 'check')->missing('definition.steps.6.questions.0.answer')
+            ->missing('definition.steps.6.questions.1.answer')->where('completion', null));
+
+        $this->putJson('/api/flows/add-task/answer'.$q, ['step' => 'title', 'answer' => ['title' => 'Practice']]);
+        $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'title']);
+        $this->putJson('/api/flows/add-task/answer'.$q, ['step' => 'day', 'answer' => ['value' => 'no']]);
+        $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'day']);
+        $this->postJson('/api/flows/add-task/acts/file'.$q)->assertJsonPath('act.status', 'accepted');
+        $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'file'])->assertJsonPath('at', 'heard');
+        $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'heard'])->assertJsonPath('at', 'check')->assertJsonPath('finished', false);
+
+        $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'check'])->assertStatus(422);
+        $this->putJson('/api/flows/add-task/answer'.$q, ['step' => 'check', 'answer' => ['values' => ['where' => 'own']]])->assertStatus(422);
+        $this->putJson('/api/flows/add-task/answer'.$q, ['step' => 'check', 'answer' => ['values' => ['where' => 'own', 'practice' => 'maybe']]])->assertStatus(422);
+        $this->putJson('/api/flows/add-task/answer'.$q, ['step' => 'check', 'answer' => ['values' => ['where' => 'everyone', 'practice' => 'nothing']]])->assertOk()
+            ->assertJsonPath('answers.check.right', 1)->assertJsonPath('answers.check.of', 2)->assertJsonPath('answers.check.passed', false);
+        $this->putJson('/api/flows/add-task/answer'.$q, ['step' => 'check', 'answer' => ['values' => ['where' => 'own', 'practice' => 'nothing']]])->assertOk()
+            ->assertJsonPath('answers.check.right', 2)->assertJsonPath('answers.check.passed', true);
+        $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'check'])->assertJsonPath('finished', true);
+        $this->postJson('/api/flows/add-task/finish'.$q)->assertOk()->assertJsonPath('completion.passed', true)
+            ->assertJsonPath('completion.right', 2)->assertJsonPath('completion.of', 2)->assertJsonPath('completion.version', 1)
+            ->assertJsonPath('completion.flow', 'add-task');
+
+        $row = DB::table('flow_completions')->where('user_id', $ann->id)->sole();
+        $this->assertTrue((bool) $row->passed);
+        $this->assertNotNull($row->passed_at);
+
+        // THE SEAM: a passed practice grants nothing today. No training completion is filed, no audit
+        // entry is written, no role changes (the engine mock above refuses any filing).
+        $completion = app(PracticeCompletions::class)->of($ann->id, 'add-task');
+        $this->assertSame([], app(PracticeCompletions::class)->grants($completion));
+        $this->assertSame(1, DB::table('audit_log')->count(), 'only the genesis row');
+
+        // A real run of the same flow has no check and records no completion.
+        $this->actingAs($ann)->getJson('/api/flows/add-task')->assertJsonPath('path', ['title', 'day', 'file', 'not-saved']);
+        $this->assertSame(1, DB::table('flow_completions')->count());
+    }
+
+    public function test_the_shipped_scenario_and_flows_are_sound_and_scenario_names_are_samples(): void
+    {
+        $this->app->instance(RehearsalScan::class, new RehearsalScan);
+        $def = app(FlowRegistry::class)->get('add-task');
+        $this->assertSame([], app(FlowValidator::class)->validate($def, 'add-task.json'));
+        $scenarios = app(Scenarios::class);
+        $s = $scenarios->get('sample-task-list');
+        $this->assertIsArray($s);
+        $bad = function (callable $mutate) use ($s, $def, $scenarios) {
+            $x = $s;
+            $mutate($x);
+
+            return implode("\n", $scenarios->validate($x, $def, app(RehearsalScan::class)));
+        };
+        $this->assertSame('', $bad(fn () => null));
+        $this->assertMatchesRegularExpression('/plainly sample name/', $bad(function (&$x) { $x['cast'][0]['name'] = 'Maria Lopez'; }));
+        $this->assertMatchesRegularExpression('/plainly sample name/', $bad(function (&$x) { $x['world'][0]['with']['title'] = 'Buy milk at Main Street'; }));
+        $this->assertMatchesRegularExpression('/make must be one of task/', $bad(function (&$x) { $x['world'][0]['make'] = 'bank_account'; }));
+        $this->assertMatchesRegularExpression('/after names no act step/', $bad(function (&$x) { $x['moves'][0]['after'] = 'heard'; }));
+        $this->assertMatchesRegularExpression('/by names no cast member/', $bad(function (&$x) { $x['moves'][0]['by'] = 'clerk'; }));
+        $this->assertMatchesRegularExpression('/not a writing service/', $bad(function (&$x) { $x['moves'][0]['act'] = ['service' => 'tasks.read']; }));
+
+        $flow = $def;
+        $flow['practice'] = 'no-such-scenario';
+        $this->assertMatchesRegularExpression('/scenario no-such-scenario is not in/', implode("\n", app(FlowValidator::class)->validate($flow)));
+        $flow = $def;
+        $flow['modes'] = ['real'];
+        $this->assertMatchesRegularExpression('/modes does not list practice/', implode("\n", app(FlowValidator::class)->validate($flow)));
+        $flow = $def;
+        $flow['steps'][6]['questions'][0]['answer'] = 'maybe';
+        $flow['steps'][3]['cite'] = ['founding:IX', 'law:no_such_kind', 'Art. II'];
+        $faults = implode("\n", app(FlowValidator::class)->validate($flow));
+        $this->assertMatchesRegularExpression('/answer must be one of its option values/', $faults);
+        $this->assertMatchesRegularExpression('/founding:IX names no article/', $faults);
+        $this->assertMatchesRegularExpression('/law:no_such_kind names no kind of law/', $faults);
+        $this->assertMatchesRegularExpression('/cite Art\. II is not law:<id>/', $faults);
+    }
+
+    public function test_the_scan_of_the_application_finds_each_kind_and_refuses_no_form_today(): void
+    {
+        $this->assertSame(6, RehearsalScan::DEPTH, 'a change of depth is deliberate: read the class comment');
+        foreach ([
+            'files' => "Storage::disk('local')->put('a', 'b');",
+            'network' => "curl_init('https://example.test');",
+            'process' => "shell_exec('ls');",
+            'other store' => "Redis::set('a', 'b');",
+            'direct broadcast' => "Broadcast::connection('pusher');",
+        ] as $kind => $line) {
+            $this->handlerSource($line."\n        return [];");
+            $hits = (new RehearsalScan($this->fixtureApp))->form('F-IND-010');
+            $this->assertCount(1, $hits, $kind);
+            $this->assertStringStartsWith($kind.' at ', $hits[0]);
+        }
+        // A comment, a string and a method of that name are not calls.
+        $this->handlerSource("// file_put_contents('x');\n        \$a = 'shell_exec(1)';\n        return \$this->rename('x');");
+        $this->assertSame([], (new RehearsalScan($this->fixtureApp))->form('F-IND-010'));
+
+        $scan = new RehearsalScan;
+        $refused = [];
+        foreach (array_keys(\App\Domain\Forms\FormRegistry::HANDLERS) as $form) {
+            if ($scan->form($form) !== []) {
+                $refused[$form] = $scan->form($form);
+            }
+        }
+        $this->assertSame([], $refused, 'forms a rehearsal cannot hold today');
+        $this->assertSame([], app(FlowActs::class)->practiceBlock(['service' => 'tasks.add']));
+    }
+
+    public function test_a_rehearsal_inside_a_rehearsal_is_refused_and_the_open_flag_clears_after_a_fault(): void
+    {
+        $r = new Rehearsal;
+        try {
+            $r->run(function () use ($r) {
+                $this->assertTrue(Rehearsal::open());
+                $r->run(fn () => null);
+            });
+            $this->fail('a nested rehearsal must be refused');
+        } catch (\LogicException $e) {
+            $this->assertStringContainsString('already open', $e->getMessage());
+        }
+        $this->assertFalse(Rehearsal::open());
+        $this->assertSame(0, DB::transactionLevel());
+    }
+
+    public function test_a_connection_the_act_opens_during_the_rehearsal_is_rolled_back_too(): void
+    {
+        $file = storage_path('framework/testing/practice-side-'.Str::random(8).'.sqlite');
+        touch($file);
+        config(['database.connections.practice_side' => ['driver' => 'sqlite', 'database' => $file, 'prefix' => '', 'foreign_key_constraints' => false]]);
+        try {
+            Schema::connection('practice_side')->create('beats', fn ($t) => $t->id());
+            DB::purge('practice_side');
+            $this->assertArrayNotHasKey('practice_side', DB::getConnections(), 'closed before the rehearsal');
+
+            (new Rehearsal)->run(function () {
+                // A separate session that commits at once, like the districting beat connection.
+                DB::connection('practice_side')->table('beats')->insert(['id' => 1]);
+                DB::connection('practice_side')->transaction(fn () => DB::connection('practice_side')->table('beats')->insert(['id' => 2]));
+                $this->assertSame(2, DB::connection('practice_side')->table('beats')->count());
+            });
+            $this->assertSame(0, DB::connection('practice_side')->table('beats')->count(), 'nothing stays on the other connection');
+            $this->assertSame(0, DB::connection('practice_side')->transactionLevel());
+        } finally {
+            DB::purge('practice_side');
+            @unlink($file);
+        }
+    }
+}
+
+class PracticeWriterJob implements ShouldQueue
+{
+    public function __construct(public string $how) {}
+
+    public function handle(): void
+    {
+        DB::table('practice_widgets')->insert(['kind' => 'job-'.$this->how]);
+    }
+}
+
+class PracticeBroadcast implements ShouldBroadcast
+{
+    public function broadcastOn(): array
+    {
+        return [new Channel('practice')];
+    }
+}
+
+class PracticeMail extends Mailable
+{
+    public function build(): static
+    {
+        return $this->subject('Practice')->html('<p>Practice</p>');
+    }
+}
+
+class PracticeNotice extends BaseNotification
+{
+    public function via(object $notifiable): array
+    {
+        return ['mail'];
+    }
+}

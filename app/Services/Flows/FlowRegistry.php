@@ -56,11 +56,26 @@ class FlowRegistry
     }
 
     /**
-     * The definition as the page reads it: the whole file. It holds keys and conditions, never a
-     * secret, so it goes out as it is.
+     * The definition as the page reads it: the file, less the right answers of the check questions
+     * (graded on the server, FlowRuns::grade). An act step that a rehearsal cannot hold is marked
+     * practice_unavailable, so the page says so before the person presses anything.
      */
     public function forPage(array $def): array
     {
+        $practice = in_array('practice', (array) ($def['modes'] ?? []), true);
+        foreach ($def['steps'] as $i => $s) {
+            if (($s['kind'] ?? null) === 'check') {
+                foreach ((array) ($s['questions'] ?? []) as $j => $q) {
+                    unset($def['steps'][$i]['questions'][$j]['answer']);
+                }
+                unset($def['steps'][$i]['pass']);
+            }
+            if ($practice && ($s['kind'] ?? null) === 'act' && is_array($s['act'] ?? null)
+                && app(FlowActs::class)->practiceBlock($s['act'], $def) !== []) {
+                $def['steps'][$i]['practice_unavailable'] = true;
+            }
+        }
+
         return $def;
     }
 }

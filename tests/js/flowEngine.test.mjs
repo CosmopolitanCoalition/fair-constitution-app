@@ -11,6 +11,13 @@
 //   - the page's step navigation (navigator.js) against a fake API: Next waits for an answer, the
 //     input draft is saved before Next, Back follows the branch, the act is asked once;
 //   - the page and its screens compile and every c_flow key they use exists.
+//
+// Lane GF2 - practice, check questions, citations, and the add-task "Your list" fault:
+//   - the linter rules for check steps and citation ids;
+//   - the practice path of the proof flow ends on its check step; a check step goes on only when
+//     every question has an answer;
+//   - "Your list" shows its words: the screen starts its read the moment the step shows (while the
+//     move is still busy) and the words land; a failed read ends the wait; sound never gates it.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
@@ -205,5 +212,90 @@ test('the flow page and its screens compile, and every c_flow key they use exist
         assert.ok(compileScript(descriptor, { id: rel, inlineTemplate: true }).content.length > 0, rel + ' compiles');
         for (const m of src.matchAll(/\bt\('([a-z0-9_]+)'\s*[,)]/g)) assert.ok(cat[m[1]] !== undefined, rel + ' uses c_flow.' + m[1]);
     }
-    for (const k of ['act_accepted', 'act_refused', 'act_who', 'act_citation', 'practice_unbuilt']) assert.ok(cat[k], k);
+    for (const k of ['act_accepted', 'act_refused', 'act_who', 'act_citation', 'practice_unavailable', 'practice_banner', 'cite_advisory']) assert.ok(cat[k], k);
+    assert.equal(cat.practice_banner, 'Practice: nothing is saved.');
+});
+
+test('GF2 linter: check steps and citation ids', () => {
+    const base = json('resources/flows/add-task.json');
+    const env = envFor(base, 'add-task.json');
+    const at = base.steps.findIndex((s) => s.kind === 'check');
+    assert.ok(at > 0, 'the proof flow ends on a check step');
+    const broken = (mutate) => {
+        const d = structuredClone(base);
+        mutate(d);
+        return validate(d, env).join('\n');
+    };
+    assert.match(broken((d) => { d.steps[at].questions = []; }), /1 to 10 questions/);
+    assert.match(broken((d) => { d.steps[at].questions[0].answer = 'maybe'; }), /answer must be one of its option values/);
+    assert.match(broken((d) => { d.steps[at].questions[1].id = d.steps[at].questions[0].id; }), /the id is used twice/);
+    assert.match(broken((d) => { d.steps[at].questions[0].options.pop(); }), /two or more options/);
+    assert.match(broken((d) => { d.steps[at].pass = 2; }), /pass is the share/);
+    assert.match(broken((d) => { d.steps[at].handsFree = true; }), /never hands-free/);
+    assert.match(broken((d) => { d.steps[at].questions[0].q = 'no_such_key'; }), /c_flow\.no_such_key is not in the English catalogue/);
+    assert.match(broken((d) => { d.steps[3].cite = ['Art. II']; }), /is not law:<id>, law:<kind> or founding:<article>/);
+    assert.equal(broken((d) => { d.steps[3].cite = ['law:rules_of_order', 'founding:II.2', 'law:0b8f4d2e-1c2a-4f6e-9a3b-5d7c8e9f0a1b']; }), '');
+    // The page gets the definition without the right answers: still sound.
+    assert.equal(broken((d) => { d.steps[at].questions.forEach((q) => delete q.answer); }), '');
+});
+
+test('GF2: the practice path ends on the check, and a check goes on only when every question has an answer', async () => {
+    const def = json('resources/flows/add-task.json');
+    const f = { mode: 'practice', variant: null, signed_in: true };
+    const yes = { title: { title: 'Milk' }, day: { value: 'no' }, file: { status: 'accepted' } };
+    assert.deepEqual(engine.pathFor(def.steps, yes, f), ['title', 'day', 'file', 'heard', 'check']);
+    assert.deepEqual(engine.pathFor(def.steps, yes, { ...f, mode: 'real' }), ['title', 'day', 'file', 'heard'], 'a real run has no check');
+
+    const fake = fakeApi(def);
+    fake.run.mode = 'practice';
+    fake.run.at = 'check';
+    fake.run.answers = { ...yes };
+    const nav = createNavigator({ definition: def, run: structuredClone(fake.run), api: fake.api });
+    assert.equal(nav.canNext(), false, 'no answers yet');
+    await nav.answer({ values: { where: 'own' } });
+    assert.equal(nav.canNext(), false, 'one question of two');
+    await nav.answer({ values: { where: 'own', practice: 'nothing' } });
+    assert.equal(nav.canNext(), true);
+});
+
+test('GF2: "Your list" shows its words while the move is still busy, without sound, and a failed read ends the wait', async () => {
+    const def = json('resources/flows/add-task.json');
+    const fake = fakeApi(def);
+    fake.run.at = 'file';
+    fake.run.answers = { title: { title: 'Milk' }, day: { value: 'no' }, file: { status: 'accepted' } };
+    fake.run.acts = { file: { status: 'accepted', pass: 1 } };
+    let mounted = null;
+    // The page mounts the new screen as soon as `at` changes, before the move's call returns: the
+    // screen's read starts inside the busy window. This state object does what the page does.
+    const state = {};
+    let at;
+    Object.defineProperty(state, 'at', {
+        get: () => at,
+        set: (v) => {
+            const was = at;
+            at = v;
+            if (was !== undefined && v !== was && v === 'heard') mounted = nav.read();
+        },
+        enumerable: true,
+    });
+    const nav = createNavigator({ definition: def, run: structuredClone(fake.run), api: fake.api, state });
+    assert.equal(await nav.next(), 'moved');
+    assert.equal(state.at, 'heard');
+    assert.ok(mounted, 'the screen started its read');
+    await mounted;
+    assert.equal(state.words, 'You have 1 open task. Milk.', 'the words landed and were not wiped by the move');
+
+    // A read that fails ends the wait: the screen shows the failure, not "Getting the words".
+    const nav2 = createNavigator({ definition: def, run: { ...structuredClone(fake.run), at: 'heard' }, api: { ...fake.api, read: async () => { throw new Error('down'); } } });
+    assert.equal(await nav2.read(), null);
+    assert.equal(nav2.state.words, '');
+    assert.equal(nav2.state.readFailed, true);
+
+    // The screen shows the words from the state, never from sound; a sound fault cannot stop it.
+    const info = read('resources/js/Pages/Flows/screens/Info.vue');
+    assert.match(info, /v-else-if="flow\.words"[^>]*>\{\{ flow\.words \}\}/);
+    assert.match(info, /try \{ props\.flow\.say\(r\.words\) \} catch/);
+    assert.doesNotMatch(info, /await props\.flow\.say/);
+    const run = read('resources/js/Pages/Flows/Run.vue');
+    assert.match(run, /function say\(text\) \{[\s\S]*?caption\.value = text[\s\S]*?try \{/, 'the caption shows before any sound is tried');
 });

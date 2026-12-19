@@ -1,24 +1,35 @@
 <script setup>
-/* Lane GF1: the citation panel slot of a flow step. A step names its citations in `cite` (text
- * ids). GF3 resolves the ids to the constitution text and the code; until then the panel renders
- * nothing, so no raw id ever shows to a person. */
-defineProps({
+/* Lane GF1: the citation panel of a flow step. A step names its citations in `cite`.
+ * Lane GF2: the server resolves them (App\Services\Flows\FlowCitations) and the page passes
+ * `resolve(id)` => a list of entries, or null. An id with nothing to show renders nothing, so no raw
+ * id ever shows to a person.
+ *   law       a law in force on this box: title, act number, version
+ *   founding  the article number and name of the founding text, only when the box setting is on,
+ *             always with the line that the app's rules are the ones in force. Never its text. */
+import { computed } from 'vue'
+
+const props = defineProps({
     cite: { type: Array, default: () => [] },
     t: { type: Function, required: true },
-    // GF3: (id) => { title, text, href } | null. Absent: the panel stays empty.
     resolve: { type: Function, default: null },
 })
+
+const entries = computed(() => (props.resolve ? props.cite.flatMap((id) => (props.resolve(id) || []).map((e, i) => ({ key: id + ':' + i, ...e }))) : []))
+const advisory = computed(() => entries.value.some((e) => e.kind === 'founding'))
+
+function line(e) {
+    if (e.kind === 'law') return props.t('cite_law', { title: e.title, number: e.act_number, version: e.version })
+    if (e.section) return props.t('cite_section', { article: e.article, section: e.section, name: e.name })
+    return props.t('cite_article', { article: e.article, name: e.name })
+}
 </script>
 
 <template>
-    <aside v-if="resolve && cite.length" class="fs-note" :aria-label="t('cite_panel')">
+    <aside v-if="entries.length" class="fs-note" :aria-label="t('cite_panel')">
+        <p class="fs-cap-who">{{ t('cite_panel') }}</p>
         <ul>
-            <li v-for="id in cite" :key="id">
-                <template v-if="resolve(id)">
-                    <a v-if="resolve(id).href" :href="resolve(id).href">{{ resolve(id).title }}</a>
-                    <span v-else>{{ resolve(id).title }}</span>
-                </template>
-            </li>
+            <li v-for="e in entries" :key="e.key">{{ line(e) }}</li>
         </ul>
+        <p v-if="advisory">{{ t('cite_advisory') }}</p>
     </aside>
 </template>

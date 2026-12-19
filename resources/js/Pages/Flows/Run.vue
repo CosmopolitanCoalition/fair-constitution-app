@@ -13,7 +13,11 @@
  *
  * A screen gets one prop, `flow`: step, mine, answers, mode, t(key, args), chapterText, busy,
  * answer(values), setDraft(values), next(), back(), act(), actRecord, lastAct, read(), words,
- * say(text), blip().
+ * readFailed, cite(id), say(text), blip().
+ *
+ * Lane GF2: a practice run (?mode=practice) shows the practice banner on every screen; its acts
+ * and reads are rehearsed on the server and nothing is saved. A finished practice run shows its
+ * completion. The citations of the steps come resolved from the server (`citations`).
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -32,13 +36,15 @@ const props = defineProps({
     run: { type: Object, required: true },
     signed_in: { type: Boolean, default: false },
     practice_built: { type: Boolean, default: false },
+    citations: { type: Object, default: () => ({}) },
+    completion: { type: Object, default: null },
 })
 
 const { t: tt } = useI18n()
 const cat = props.definition.catalogue
 const t = (key, args) => (key ? tt(cat + '.' + key, args || {}) : '')
 
-const BUILT_IN = { choice: 'Choice', input: 'Input', info: 'Info', act: 'Act' }
+const BUILT_IN = { choice: 'Choice', input: 'Input', info: 'Info', act: 'Act', check: 'Check' }
 const SCREENS = import.meta.glob('./screens/*.vue', { eager: true })
 const componentFor = (s) => {
     const name = s ? (s.kind === 'own' ? s.screen : s.screen || BUILT_IN[s.kind]) : null
@@ -71,6 +77,8 @@ const hasBack = computed(() => nav.hasBack())
 const canNext = computed(() => nav.canNext())
 const isLast = computed(() => nav.isLast())
 const practice = computed(() => state.run.mode === 'practice')
+const completionShown = ref(false)
+const cite = (id) => props.citations?.[id] || null
 const errorText = computed(() => (state.error === 'need_pick' ? t('need_pick') : state.error))
 
 function readSound() {
@@ -84,12 +92,15 @@ function setSound(on) {
 
 sound.watchSpeech((s) => { orbState.value = s })
 
+/* The caption shows first; sound follows when it may. Nothing on the page waits on sound. */
 function say(text) {
     if (!text) return
     caption.value = text
     capKey.value++
-    if (soundOn.value && heard.value) sound.speak(text, { lang: i18n.global.locale.value || 'en', url: api.speakUrl })
-    else sound.hush()
+    try {
+        if (soundOn.value && heard.value) Promise.resolve(sound.speak(text, { lang: i18n.global.locale.value || 'en', url: api.speakUrl })).catch(() => {})
+        else sound.hush()
+    } catch { /* no sound on this device: the caption stands */ }
 }
 function blip() {
     if (soundOn.value && heard.value) sound.blip()
@@ -125,6 +136,11 @@ async function skip() {
 async function finish() {
     const r = await nav.finish()
     if (!r) return
+    if (practice.value && state.completion) {
+        // A practice run stays on screen to show its completion; the person leaves with Finish again.
+        say(state.completion.passed ? t('practice_completed_pass') : t('practice_completed'))
+        if (!completionShown.value) { completionShown.value = true; return }
+    }
     sound.silence()
     leaving.value = true
     const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -144,6 +160,8 @@ const flow = computed(() => {
         get busy() { return state.busy },
         get words() { return state.words },
         get lastAct() { return state.lastAct },
+        get readFailed() { return state.readFailed },
+        cite,
         get actRecord() { return nav.actOf(s?.id) },
         mode: state.run.mode,
         chapterText: chapterText.value,
@@ -221,6 +239,7 @@ onBeforeUnmount(() => {
             <div class="fs-brand">
                 <StatecraftLogo />
                 <span>{{ t(definition.title) }}</span>
+                <span v-if="practice" class="fs-note" role="status">{{ t('practice_banner') }}</span>
             </div>
             <div class="fs-prog">
                 <div class="fs-prog-bar" role="progressbar" :aria-label="t('progress')" aria-valuemin="0" aria-valuemax="100"
@@ -265,6 +284,10 @@ onBeforeUnmount(() => {
         <div class="fs-stage-wrap">
             <main ref="stageEl" class="fs-stage">
                 <p v-if="practice" class="fs-note" role="note">{{ t('practice_banner') }}</p>
+                <p v-if="practice && completionShown && state.completion" class="fs-h2" role="status">
+                    {{ state.completion.passed ? t('practice_completed_pass') : t('practice_completed') }}
+                    <template v-if="state.completion.of">{{ ' ' + t('check_score', { right: state.completion.right, of: state.completion.of }) }}</template>
+                </p>
                 <section v-if="view" :key="state.at" class="fs-screen" :class="dir === 'back' ? 'in-back' : 'in-next'" aria-labelledby="fs-h">
                     <component :is="view" :flow="flow" />
                     <p v-if="errorText" class="fs-error" role="alert">{{ errorText }}</p>

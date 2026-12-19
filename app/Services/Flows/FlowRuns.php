@@ -2,6 +2,7 @@
 
 namespace App\Services\Flows;
 
+use App\Services\Flows\Practice\PracticeCompletions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -134,7 +135,7 @@ class FlowRuns
         if ($kind === 'act' && ! isset(self::currentActs($row)[$from])) {
             throw new FlowRefusal('This step files its act first.', 422);
         }
-        if (in_array($kind, ['choice', 'input'], true) && empty($step['optional']) && ! array_key_exists($from, $answers)) {
+        if (in_array($kind, ['choice', 'input', 'check'], true) && empty($step['optional']) && ! array_key_exists($from, $answers)) {
             throw new FlowRefusal('Choose or fill in first.', 422);
         }
         if (! FlowPath::canGoOn($def, $from, $answers, $facts)) {
@@ -143,6 +144,9 @@ class FlowRuns
         $next = FlowPath::next($def, $from, $answers, $facts);
         if ($next === null) {
             $this->write($row->id, ['at' => $from, 'finished_at' => now()]);
+            if ($row->finished_at === null) {
+                app(PracticeCompletions::class)->record($def, $this->fresh($row), $holder);
+            }
         } else {
             $this->write($row->id, ['at' => $next]);
         }
@@ -185,10 +189,14 @@ class FlowRuns
         return $this->fresh($row);
     }
 
-    public function finish(object $row): object
+    /** Ends the run. A practice run of a person records its completion (PracticeCompletions). */
+    public function finish(object $row, ?array $def = null, ?FlowHolder $holder = null): object
     {
         if ($row->finished_at === null) {
             $this->write($row->id, ['finished_at' => now()]);
+            if ($def !== null && $holder !== null) {
+                app(PracticeCompletions::class)->record($def, $this->fresh($row), $holder);
+            }
         }
 
         return $this->fresh($row);
@@ -231,8 +239,37 @@ class FlowRuns
             'choice' => $this->cleanChoice($step, $answer),
             'input' => $this->cleanInput($step, $answer),
             'own' => $answer,
+            'check' => self::grade($step, $answer),
             default => throw new FlowRefusal('This step keeps no answer.', 422),
         };
+    }
+
+    /**
+     * The answer of a check step, graded on the server: { values: {question: option}, right, of,
+     * passed }. The right options never go to the page (FlowRegistry::forPage drops them).
+     */
+    public static function grade(array $step, array $answer): array
+    {
+        $values = $answer['values'] ?? null;
+        if (! is_array($values) || ($values !== [] && array_is_list($values))) {
+            throw new FlowRefusal('Answer every question.', 422);
+        }
+        $right = 0;
+        $kept = [];
+        $questions = (array) ($step['questions'] ?? []);
+        foreach ($questions as $q) {
+            $v = $values[$q['id']] ?? null;
+            $options = array_map(fn ($o) => $o['value'], (array) ($q['options'] ?? []));
+            if (! is_string($v) || ! in_array($v, $options, true)) {
+                throw new FlowRefusal('Answer every question.', 422);
+            }
+            $kept[$q['id']] = $v;
+            $right += $v === ($q['answer'] ?? null) ? 1 : 0;
+        }
+        $of = count($questions);
+        $mark = (float) ($step['pass'] ?? 1);
+
+        return ['values' => $kept, 'right' => $right, 'of' => $of, 'passed' => $of > 0 && $right >= (int) ceil($mark * $of - 1e-9)];
     }
 
     private function cleanChoice(array $step, array $answer): array

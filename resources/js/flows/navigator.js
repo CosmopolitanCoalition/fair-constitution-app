@@ -15,14 +15,25 @@ import * as engine from './engine.js';
 
 export function createNavigator({ definition, run, api, state = {} }) {
     const steps = definition.steps;
-    Object.assign(state, { run, at: run.at, error: '', busy: false, draft: null, lastAct: null, words: null, finished: Boolean(run.finished), nextUrl: null });
+    Object.assign(state, { run, at: run.at, error: '', busy: false, draft: null, lastAct: null, words: null, readFailed: false, finished: Boolean(run.finished), nextUrl: null, completion: null });
 
     const facts = () => ({ mode: state.run.mode, variant: null, signed_in: true });
     const answers = () => state.run.answers || {};
     const step = () => steps.find((s) => s.id === state.at) || null;
 
+    /*
+     * Takes the server's answer. A new step clears what the last step showed (its act answer and
+     * its words) BEFORE `at` changes: the page mounts the new screen as soon as `at` changes, and
+     * that screen may start its own read at once (the add-task fault, GF2: the read was refused as
+     * busy and the words then wiped, so "Your list" stayed on "Getting the words").
+     */
     function take(r) {
-        const { act, again, next, ...rest } = r || {};
+        const { act, again, next, completion, ...rest } = r || {};
+        if (rest.at !== state.at) {
+            state.lastAct = null;
+            state.words = null;
+            state.readFailed = false;
+        }
         state.run = rest;
         state.at = rest.at;
         state.finished = Boolean(rest.finished);
@@ -63,7 +74,8 @@ export function createNavigator({ definition, run, api, state = {} }) {
         canNext() {
             const s = step();
             if (!s) return false;
-            if (s.kind === 'act') return Boolean(nav.actOf(s.id));
+            // A practice step that a rehearsal cannot hold goes on: Next records that it was not practised.
+            if (s.kind === 'act') return Boolean(nav.actOf(s.id)) || (state.run.mode === 'practice' && Boolean(s.practice_unavailable));
             // An input step reads its draft as its answer: Next saves the draft first.
             const merged = s.kind === 'input' && state.draft !== null ? { ...answers(), [s.id]: state.draft } : answers();
             if (s.kind === 'input') {
@@ -72,6 +84,10 @@ export function createNavigator({ definition, run, api, state = {} }) {
                 if (!filled || (merged[s.id] === undefined && !s.optional)) return false;
             }
             if (s.kind === 'choice' && !s.optional && merged[s.id] === undefined) return false;
+            if (s.kind === 'check') {
+                const values = merged[s.id]?.values || {};
+                if (!s.optional && !(s.questions || []).every((q) => typeof values[q.id] === 'string')) return false;
+            }
             return engine.canGoOn(steps, s.id, merged, facts());
         },
         /** Keeps the draft of an input step; Next saves it. */
@@ -94,10 +110,12 @@ export function createNavigator({ definition, run, api, state = {} }) {
                 if (!saved) return null;
                 state.draft = null;
             }
+            if (s.kind === 'act' && !nav.actOf(s.id)) {
+                const recorded = await nav.act();
+                if (!recorded) return null;
+            }
             const r = await call(async () => take(await api.next(s.id)));
             if (!r) return null;
-            state.lastAct = null;
-            state.words = null;
             return state.finished ? 'finished' : 'moved';
         },
         /** Skips an optional step: Next with no answer. */
@@ -112,8 +130,6 @@ export function createNavigator({ definition, run, api, state = {} }) {
             if (!nav.hasBack()) return null;
             state.draft = null;
             const r = await call(async () => take(await api.back(state.at)));
-            state.lastAct = null;
-            state.words = null;
             return r ? 'moved' : null;
         },
         async restart() {
@@ -122,7 +138,10 @@ export function createNavigator({ definition, run, api, state = {} }) {
         },
         async finish() {
             const r = await call(async () => take(await api.finish()));
-            if (r) state.nextUrl = r.next || '/';
+            if (r) {
+                state.nextUrl = r.next || '/';
+                state.completion = r.completion || null;
+            }
             return r;
         },
         /** Performs the act of the step on screen. The server files it once. */
@@ -132,11 +151,27 @@ export function createNavigator({ definition, run, api, state = {} }) {
             if (r) state.lastAct = { ...r.act, again: Boolean(r.again) };
             return r;
         },
+        /**
+         * Reads the words of the info step on screen. A read never waits on the busy lock of the
+         * moves (the screen starts it the moment it shows) and never on sound. A failed read ends
+         * the wait: the screen says the words did not come instead of waiting for ever.
+         */
         async read() {
             const id = state.at;
-            const r = await call(async () => api.read(id));
-            if (r && state.at === id) state.words = r.words ?? null;
-            return r;
+            try {
+                const r = await api.read(id);
+                if (state.at === id) {
+                    state.words = typeof r?.words === 'string' ? r.words : '';
+                    state.readFailed = false;
+                }
+                return r;
+            } catch (e) {
+                if (state.at === id) {
+                    state.words = '';
+                    state.readFailed = true;
+                }
+                return null;
+            }
         },
     };
     return nav;
