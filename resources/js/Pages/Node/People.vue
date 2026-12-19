@@ -4,6 +4,11 @@
  * account in words, how the person signs in and when they were last seen. The node operator makes a
  * password link for a person who cannot sign in. The server shows this page to the node operator only
  * (PeopleController), because it lists every email address on the box.
+ *
+ * Lane P1: the owner adds a person here. Name and email go to POST /node/people/invite, which calls
+ * RelationshipBook::invite, the same call as the add-person guide. A person with no account gets a link
+ * that works once; the owner copies it and sends it. The open links show with Copy and Cancel. The box
+ * sends no mail, so a link is sent again by copying it again.
  */
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
@@ -22,7 +27,8 @@ import { initialsOf } from '@/lib/spaces.js';
 import { whenText } from '@/lib/boxPages.js';
 import GuestCallsOwnerPanel from '@/Components/Civic/Room/GuestCallsOwnerPanel.vue'; // lane guest (G8, G11): the guest seats of the box
 
-const props = defineProps({ people: { type: Array, default: () => [] }, total: Number, q: String, page: Number, more: Boolean, registration: String });
+const props = defineProps({ people: { type: Array, default: () => [] }, total: Number, q: String, page: Number, more: Boolean, registration: String,
+    invites: { type: Array, default: () => [] } });
 const { t, locale } = useI18n();
 const search = ref(props.q || '');
 const busy = ref(false), error = ref(''), link = ref(null);
@@ -33,6 +39,25 @@ const STATUS = { registered: ['', 'pp_status_registered'], identity_verified: ['
 const statusOf = s => STATUS[s] || ['', 'pp_status_other'];
 const REG = ['open', 'invite', 'closed'];
 const regKey = m => 'c_boxpages.pp_reg_' + (REG.includes(m) ? m : 'open');
+
+/* Lane P1: add a person (one write path: RelationshipBook::invite, shared with the add-person guide). */
+const invites = ref(props.invites || []);
+const add = ref({ name: '', email: '' });
+const adding = ref(false), addError = ref(''), addNotice = ref('');
+async function sendInvite(method, path, body, done) {
+    adding.value = true; addError.value = ''; addNotice.value = '';
+    try {
+        const r = await csrfFetch(path, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.message || t('c_personal.failed'));
+        invites.value = Array.isArray(data.invites) ? data.invites : [];
+        addNotice.value = done;
+        return true;
+    } catch (e) { addError.value = e.message; return false; } finally { adding.value = false; }
+}
+const invite = () => sendInvite('POST', '/node/people/invite', { name: add.value.name.trim(), email: add.value.email.trim() }, t('c_boxpages.pp_add_made'))
+    .then((ok) => { if (ok) add.value = { name: '', email: '' }; });
+const cancelInvite = (l) => sendInvite('DELETE', `/node/people/invites/${l.id}`, null, t('c_boxpages.pp_invite_cancelled'));
 
 async function resetLink(person, clear) {
     busy.value = true; error.value = ''; link.value = null;
@@ -51,6 +76,40 @@ async function resetLink(person, clear) {
     <NodeFrame page="node-people" :title="t('c_personal.set_nav_people')">
         <template #intro>{{ t('c_personal.people_intro') }}</template>
         <FlowLaunchCards v-if="!q && total <= 1" surface="node.people" />
+
+        <FrameCard :title="t('c_boxpages.pp_add_title')" mark="user-plus" space="box">
+            <p class="frame-row-s">{{ t('c_boxpages.pp_add_intro') }}</p>
+            <p class="frame-row-s">{{ t('c_boxpages.pp_add_sees') }}</p>
+            <form class="wz-form bx-add" @submit.prevent="invite">
+                <Field :label="t('c_boxpages.pp_add_name')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="add.name" type="text" maxlength="120" autocomplete="off"></template>
+                </Field>
+                <Field :label="t('c_boxpages.pp_add_email')" :hint="t('c_boxpages.pp_add_email_hint')">
+                    <template #control="{ id, describedBy }"><input :id="id" class="field-input" v-model="add.email" :aria-describedby="describedBy" type="email" inputmode="email" maxlength="255" autocomplete="off" spellcheck="false"></template>
+                </Field>
+                <div class="wz-actions"><Btn type="submit" variant="primary" :disabled="adding"><Icon name="user-plus" size="sm" />{{ t('c_personal.people_invite_make') }}</Btn></div>
+            </form>
+            <div v-if="addNotice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ addNotice }}</p></div>
+            <div v-if="addError" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ addError }}</p></div>
+
+            <template v-if="invites.length">
+                <h3 class="frame-row-t">{{ t('c_boxpages.pp_invites_title') }}</h3>
+                <p class="frame-row-s">{{ t('c_boxpages.pp_invite_again') }}</p>
+                <ul class="frame-list bx-invites">
+                    <li v-for="l in invites" :key="l.id" class="frame-row bx-person">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ l.name }}</span>
+                            <span class="frame-row-s">{{ l.email }}</span>
+                            <span class="frame-row-s">{{ t('c_boxpages.pp_invite_until', { when: whenText(l.expires_at, '', locale) }) }}</span>
+                            <CopyValue :label="t('c_boxpages.pp_invite_link')" :value="l.url" />
+                        </span>
+                        <span class="frame-row-end">
+                            <Btn size="sm" variant="secondary" :disabled="adding" @click="cancelInvite(l)">{{ t('c_boxpages.pp_invite_cancel') }}</Btn>
+                        </span>
+                    </li>
+                </ul>
+            </template>
+        </FrameCard>
 
         <FrameCard :title="t('c_personal.people_title', { n: total })" mark="users" space="box">
             <p class="frame-row-s">{{ t('c_personal.people_registration') }}: <strong>{{ t(regKey(registration)) }}</strong></p>

@@ -50,7 +50,7 @@
   "ap_invite_say": "Shall I make the invite now?",
   "ap_invite_button": "Make the invite",
   "ap_handover_h": "Send the link yourself",
-  "ap_handover_say": "The invite is made. Open the Relationships page, copy the link, and send it to them.",
+  "ap_handover_say": "The invite is made. Open the page, copy the link, and send it to them.",
   "ap_not_made_h": "The invite is not made",
   "ap_not_made_lede": "The reason shows above. Fix it and try again, or ask the owner of the box.",
   "ap_not_made_say": "The invite was not made. The reason is on the screen.",

@@ -18,15 +18,20 @@ use Illuminate\Support\Facades\Schema;
  *   people.invite  invites a person by name and email through RelationshipBook::invite, the call of
  *                  the Relationships page (RelationshipsController::invite). A person with no account
  *                  gets a one-time invite link; a person who has one gets a request to link.
- *   people.page    (read) the hand-over: the invite link waits on the Relationships page. This read
- *                  says whether a link for that email is open and until when. It never gives the link:
- *                  the link is the key to the new account, so it shows on that page only.
+ *   people.page    (read) the hand-over: the invite link waits on the People page for the owner of
+ *                  the box (lane P1, the page that adds a person), and on the Relationships page for
+ *                  any other person. This read says whether a link for that email is open and until
+ *                  when. It never gives the link: the link is the key to the new account, so it shows
+ *                  on those pages only.
  *
  * The box sends no mail. The person who invites passes the link on.
  */
 final class PeopleGuide
 {
     public const PAGE = '/settings/relationships';
+
+    /** Lane P1: the owner adds people on the People page, with the same call. */
+    public const OWNER_PAGE = '/node/people';
 
     public function run(string $id, FlowHolder $holder, array $payload): array
     {
@@ -65,25 +70,27 @@ final class PeopleGuide
 
         return ['status' => 'accepted', 'known' => $known, 'words' => $known
             ? 'That person already has an account on this box. They got a request to link with you.'
-            : 'The invite link is ready on the Relationships page.'];
+            : 'The invite link is ready on '.(BoxOwner::is($holder) ? 'the People page' : 'the Relationships page').'.'];
     }
 
     private function page(FlowHolder $holder, array $p): array
     {
         $email = mb_strtolower(trim((string) ($p['answers']['who']['email'] ?? '')));
-        $out = ['status' => 'read', 'page' => self::PAGE];
+        $owner = BoxOwner::is($holder);
+        $out = ['status' => 'read', 'page' => $owner ? self::OWNER_PAGE : self::PAGE];
+        $pageName = $owner ? 'the People page' : 'the Relationships page';
         $link = $email !== '' && Schema::hasTable('relationship_invites')
             ? DB::table('relationship_invites')->where('inviter_user_id', (string) $holder->userId())->where('email', $email)
                 ->where('status', 'pending')->where('expires_at', '>', now())->orderByDesc('created_at')->first(['name', 'expires_at'])
             : null;
         if ($link !== null) {
             return $out + ['done' => true, 'words' => 'The invite link for '.$link->name.' is ready. It works until '.substr((string) $link->expires_at, 0, 10)
-                .'. Open the Relationships page, copy the link, and send it to them yourself.'];
+                .'. Open '.$pageName.', copy the link, and send it to them yourself.'];
         }
         if ($email !== '' && RealPeople::byEmail($email) !== null) {
             return $out + ['done' => true, 'words' => 'That person already has an account. Your request to link waits on their Relationships page.'];
         }
 
-        return $out + ['done' => false, 'words' => 'No invite link is open for that email. You can make one on the Relationships page.'];
+        return $out + ['done' => false, 'words' => 'No invite link is open for that email. You can make one on '.$pageName.'.'];
     }
 }

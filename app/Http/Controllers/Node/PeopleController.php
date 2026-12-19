@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
+use App\Services\Relationships\RelationshipBook;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -15,10 +17,19 @@ use Inertia\Inertia;
  * Simulation people (email under the reserved `.invalid` domain) are left out: a demo box holds
  * millions of them. The predicate below is the one the partial index `users_real_accounts_idx` is
  * built on, so the list and its count never scan the whole table.
+ *
+ * Lane P1: the owner adds a person here. The page calls RelationshipBook::invite, the same call as the
+ * add-person guide (Flows\Box\PeopleGuide) and the Relationships page. A person with no account gets
+ * a one-time link that the owner copies and sends. The owner's open links show here with Cancel
+ * (RelationshipBook::cancelLink). The box sends no mail, so the link is never sent again by the box.
  */
 class PeopleController extends Controller
 {
     private const PAGE = 50;
+
+    public const NOT_OWNER = 'Only the owner of this box adds a person here. You can invite a person on your Relationships page.';
+
+    public function __construct(private readonly RelationshipBook $book) {}
 
     public function show(Request $request)
     {
@@ -52,6 +63,42 @@ class PeopleController extends Controller
             'total' => (clone $base)->count(),
             'q' => $q, 'page' => $page, 'more' => $more,
             'registration' => \App\Support\RegistrationGate::mode(),
+            'invites' => $this->invites($request),
         ]);
+    }
+
+    /** The owner invites a person by name and email. The same call as the add-person guide. */
+    public function invite(Request $request): JsonResponse
+    {
+        if (! (bool) $request->user()->is_operator) {
+            return response()->json(['message' => self::NOT_OWNER], 403);
+        }
+        $d = $request->validate(['name' => 'nullable|string|max:120', 'email' => 'nullable|string|max:255']);
+        $problem = $this->book->invite($request->user(), (string) ($d['email'] ?? ''), null, $d['name'] ?? null);
+        if ($problem !== null) {
+            return response()->json(['message' => $problem], 422);
+        }
+
+        return response()->json(['invites' => $this->invites($request)]);
+    }
+
+    /** The owner cancels an invite link nobody has used. */
+    public function cancel(Request $request, string $id): JsonResponse
+    {
+        if (! (bool) $request->user()->is_operator) {
+            return response()->json(['message' => self::NOT_OWNER], 403);
+        }
+        $problem = $this->book->cancelLink($request->user(), $id);
+        if ($problem !== null) {
+            return response()->json(['message' => $problem], 422);
+        }
+
+        return response()->json(['invites' => $this->invites($request)]);
+    }
+
+    /** The open invite links of the signed-in person: name, email, until when, and the link to copy. */
+    private function invites(Request $request): array
+    {
+        return array_values((array) ($this->book->view($request->user())['links'] ?? []));
     }
 }
