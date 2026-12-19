@@ -61,7 +61,7 @@ class MeshRoleGrantService
         }
         if (! InstanceCapability::isGoverned($capability)) {
             throw new ConstitutionalViolation(
-                __('[:capability] is self-asserted — enable it directly (CapabilityService::registerSelf), it needs no grant.', ['capability' => $capability]),
+                __('[:capability] is self-asserted: enable it directly (CapabilityService::registerSelf), it needs no grant.', ['capability' => $capability]),
                 'Mesh Roles & Channels of Trust · §3.2',
             );
         }
@@ -183,13 +183,13 @@ class MeshRoleGrantService
         if ($leg === 'seated') {
             if (! $this->agreement->meterBPassed($proposal)) {
                 throw new ConstitutionalViolation(
-                    __('Granting [:capability] in a jurisdiction with a seated government requires that government\'s supermajority consent (Meter B) — it has not been reached.', ['capability' => $capability]),
+                    __('Granting [:capability] in a jurisdiction with a seated government requires that government\'s supermajority consent (Meter B). It has not been reached.', ['capability' => $capability]),
                     'Mesh Roles & Channels of Trust · §5',
                 );
             }
         } elseif (! $this->agreement->meterAPassed($proposal)) {
             throw new ConstitutionalViolation(
-                __('Granting [:capability] in bootstrap mode requires the operator board\'s attestation (Meter A) — the scaling-consent threshold has not been reached.', ['capability' => $capability]),
+                __('Granting [:capability] in bootstrap mode requires the operator board\'s attestation (Meter A). The scaling-consent threshold has not been reached.', ['capability' => $capability]),
                 'Mesh Roles & Channels of Trust · §5',
             );
         }
@@ -197,7 +197,7 @@ class MeshRoleGrantService
         // Meter C — co-affected peer unanimity, only when the channel acts under a peer's subtree.
         if ($this->prober->affectsPeerSubtree($capability) && ! $this->agreement->meterCPassed($proposal)) {
             throw new ConstitutionalViolation(
-                __('[:capability] acts under a peer\'s subtree — every co-affected peer must consent (Meter C, unanimity) before it is granted.', ['capability' => $capability]),
+                __('[:capability] acts under a peer\'s subtree. Every co-affected peer must consent (Meter C, unanimity) before it is granted.', ['capability' => $capability]),
                 'Mesh Roles & Channels of Trust · §5',
             );
         }
@@ -206,7 +206,7 @@ class MeshRoleGrantService
         $authProbe = $this->prober->probe('authority.grant', $scope);
         if (! $authProbe['ok']) {
             throw new ConstitutionalViolation(
-                __('This box cannot mint the grant — :detail. An authority.grant holder for the scope mints + signs it (the grant is delivered to the grantee for cross-instance requests).', ['detail' => $authProbe['detail']]),
+                __('This box cannot mint the grant: :detail. An authority.grant holder for the scope mints + signs it (the grant is delivered to the grantee for cross-instance requests).', ['detail' => $authProbe['detail']]),
                 'Mesh Roles & Channels of Trust · §4.3',
             );
         }
@@ -215,7 +215,7 @@ class MeshRoleGrantService
         $granteePubKey = $this->resolvePubKey($granteeServerId);
         if ($granteePubKey === null) {
             throw new ConstitutionalViolation(
-                __('Cannot resolve the grantee\'s public key (server :granteeServerId) — discover/handshake it first.', ['granteeServerId' => $granteeServerId]),
+                __('Cannot resolve the grantee\'s public key (server :granteeServerId): discover/handshake it first.', ['granteeServerId' => $granteeServerId]),
                 'Mesh Roles & Channels of Trust',
             );
         }

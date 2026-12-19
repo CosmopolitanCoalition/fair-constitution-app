@@ -541,7 +541,7 @@ class ContentTools
             $text .= "\nAnd ".$more.' more on the Content page.';
         }
         if ($waiting && $this->worker->ready() && ! $this->worker->on()) {
-            $text .= "\nThe media worker is switched off on this node, so no work moves until the node operator switches it on.";
+            $text .= "\nThe media worker is switched off on this box, so no work moves until the box operator switches it on.";
         }
 
         return ['text' => $text, 'data' => ['projects' => $data]];

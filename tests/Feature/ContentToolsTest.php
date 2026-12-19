@@ -428,7 +428,7 @@ class ContentToolsTest extends TestCase
         // When the worker is switched off, the answer says the work does not move.
         app(MediaWorkerSwitch::class)->set(false, null);
         $off = $this->says($ann, 'Where is my video');
-        $this->assertStringContainsString('The media worker is switched off on this node', (string) $off['text']);
+        $this->assertStringContainsString('The media worker is switched off on this box', (string) $off['text']);
         $this->assertSame($pid, (string) DB::table('media_jobs')->value('project_id'));
     }
 
@@ -488,7 +488,7 @@ class ContentToolsTest extends TestCase
         $this->fake->missing('ffmpeg');
         $this->assertSame('This box does not have the program ffmpeg. The box operator adds it first.', $this->says($ann, 'Make a vertical clip of the first minute')['text']);
         $this->fake->missing(SpeechToText::program());
-        $this->assertStringContainsString('This node does not have the program', (string) $this->says($ann, 'Prepare the recording')['text']);
+        $this->assertStringContainsString('This box does not have the program', (string) $this->says($ann, 'Prepare the recording')['text']);
 
         $this->assertSame(0, $this->cards($ann));
         $this->assertSame(0, DB::table('media_jobs')->count());

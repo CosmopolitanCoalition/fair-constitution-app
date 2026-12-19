@@ -50,7 +50,7 @@ class MeshRolesController extends Controller
         // report it qualified rather than probing against a jurisdiction that
         // may not exist yet.
         if (\App\Support\FoundingContext::isFounding()) {
-            return back()->with('status', __('[QUALIFIED] :capability — founding node self-asserts every role.', ['capability' => $validated['capability']]));
+            return back()->with('status', __('[QUALIFIED] :capability: founding box self-asserts every role.', ['capability' => $validated['capability']]));
         }
 
         $result = $prober->probe($validated['capability'], $this->scope($validated));
@@ -58,12 +58,12 @@ class MeshRolesController extends Controller
         if ($result['ok']) {
             return back()
                 ->with('roles_probe', $result)
-                ->with('status', __('[QUALIFIED] :capability — :detail', ['capability' => $validated['capability'], 'detail' => $result['detail']]));
+                ->with('status', __('[QUALIFIED] :capability: :detail', ['capability' => $validated['capability'], 'detail' => $result['detail']]));
         }
 
         return back()
             ->with('roles_probe', $result)
-            ->withErrors(['roles' => __('[NOT QUALIFIED] :capability — :detail', ['capability' => $validated['capability'], 'detail' => $result['detail']])]);
+            ->withErrors(['roles' => __('[NOT QUALIFIED] :capability: :detail', ['capability' => $validated['capability'], 'detail' => $result['detail']])]);
     }
 
     /**
@@ -96,13 +96,13 @@ class MeshRolesController extends Controller
                     $caps->registerSelf($capability);
                 }
 
-                return back()->with('status', __('[ESTABLISHED] :capability (self-asserted — founding node).', ['capability' => $capability]));
+                return back()->with('status', __('[ESTABLISHED] :capability (self-asserted, founding box).', ['capability' => $capability]));
             }
 
             if (! InstanceCapability::isGoverned($capability)) {
                 $caps->registerSelf($capability);
 
-                return back()->with('status', __('[ESTABLISHED] :capability (self-asserted — no consent needed).', ['capability' => $capability]));
+                return back()->with('status', __('[ESTABLISHED] :capability (self-asserted, no consent needed).', ['capability' => $capability]));
             }
 
             // Governed, post-founding: a grant attaches to a PLACE. If none
@@ -114,7 +114,7 @@ class MeshRolesController extends Controller
 
             $proposal = $grants->request($capability, $scope);
 
-            return back()->with('status', __('[REQUESTED] :capability — proposal :id…. The dual-meter consent decides; approve it from the pending list.', ['capability' => $capability, 'id' => substr((string) $proposal->id, 0, 8)]));
+            return back()->with('status', __('[REQUESTED] :capability: proposal :id…. The dual-meter consent decides; approve it from the pending list.', ['capability' => $capability, 'id' => substr((string) $proposal->id, 0, 8)]));
         } catch (Throwable $e) {
             return back()->withErrors(['roles' => $e->getMessage()]);
         }
@@ -149,7 +149,7 @@ class MeshRolesController extends Controller
 
             $ratified = $grants->ratify($proposal);
 
-            return back()->with('status', __('[GRANTED] :capability — channel enabled, grant minted (:status).', ['capability' => $ratified->capability, 'status' => $ratified->status]));
+            return back()->with('status', __('[GRANTED] :capability: channel enabled, grant minted (:status).', ['capability' => $ratified->capability, 'status' => $ratified->status]));
         } catch (Throwable $e) {
             return back()->withErrors(['roles' => $e->getMessage()]);
         }

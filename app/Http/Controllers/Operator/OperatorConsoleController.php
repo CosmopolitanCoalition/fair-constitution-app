@@ -96,7 +96,7 @@ class OperatorConsoleController extends Controller
             return back()->withErrors(['operator_apply' => $e->getMessage()]);
         }
 
-        return back()->with('status', __('Apply requested — the host supervisor will rewrite .env and recreate the service. Watch the status below.'));
+        return back()->with('status', __('Apply requested. The host supervisor will rewrite .env and recreate the service. Watch the status below.'));
     }
 
     /** Phase 3 — the apply lifecycle poll (operator-gated): pending → applying → applied|failed. */

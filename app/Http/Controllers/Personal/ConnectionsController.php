@@ -267,7 +267,7 @@ class ConnectionsController extends Controller
     private function party(array $d, string $verb): array
     {
         if (! empty($d['organization_id'])) {
-            abort_unless(DB::table('organizations')->where('id', $d['organization_id'])->whereNull('deleted_at')->exists(), 422, 'That organization is not on this node.');
+            abort_unless(DB::table('organizations')->where('id', $d['organization_id'])->whereNull('deleted_at')->exists(), 422, 'That organization is not on this box.');
 
             return ['organization', (string) $d['organization_id']];
         }

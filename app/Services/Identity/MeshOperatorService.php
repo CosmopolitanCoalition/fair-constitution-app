@@ -244,7 +244,7 @@ class MeshOperatorService
         int $window = 300,
     ): MeshOperatorLocalLink {
         if (abs(time() - $timestamp) > $window) {
-            throw new RuntimeException('Link refused — the possession proof is outside the freshness window.');
+            throw new RuntimeException('Link refused: the possession proof is outside the freshness window.');
         }
 
         $expected = $this->linkProofString($meshOperatorId, $newDevicePublicKey, $timestamp);
@@ -257,7 +257,7 @@ class MeshOperatorService
             ->contains(fn ($pub) => InstanceIdentityService::verify((string) $pub, $expected, $proofSignatureB64));
 
         if (! $proven) {
-            throw new RuntimeException('Link refused — possession proof did not verify against any active bound device key.');
+            throw new RuntimeException('Link refused: possession proof did not verify against any active bound device key.');
         }
 
         return DB::transaction(function () use ($account, $meshOperatorId, $newDevicePublicKey, $from) {

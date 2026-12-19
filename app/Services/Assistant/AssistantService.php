@@ -175,7 +175,7 @@ class AssistantService
         if ($picture !== null && ! ($llm['vision'] ?? false)) {
             return $this->answered(['text' => match (true) {
                 $llm !== null => 'The model in use cannot see pictures. I can still read the text of this page. To let me see pictures, connect a model that takes pictures and mark it so under Connected services.',
-                $this->held === 'quota' => 'You have used today\'s requests on the model this node shares, so I cannot look at a picture now.',
+                $this->held === 'quota' => 'You have used today\'s requests on the model this box shares, so I cannot look at a picture now.',
                 $this->stopped !== null => $this->stopped,
                 default => 'No model is connected to this box, so I cannot look at a picture.',
             }, 'mode' => 'router', 'tool' => null, 'denied' => 'no-vision'], Brain\BrainRoster::RULES);
@@ -437,7 +437,7 @@ class AssistantService
                 return $this->out($this->stopped, 'limit');
             }
             $text = match ($this->held) {
-                'quota' => 'You have used today\'s requests on the model this node shares. I can still run tools by phrase. '.$try.' To keep asking free questions today, add your own model key under Settings, Services.',
+                'quota' => 'You have used today\'s requests on the model this box shares. I can still run tools by phrase. '.$try.' To keep asking free questions today, add your own model key under Settings, Services.',
                 'off' => $this->guest !== null
                     ? 'The operator of this box does not share a model with guests. I can still run tools by phrase. Try: "What is on today".'
                     : 'The operator of this box does not share a model, and you have not added your own model key. I can still run tools by phrase. '.$try.' You can add your own model key under Settings, Services.',

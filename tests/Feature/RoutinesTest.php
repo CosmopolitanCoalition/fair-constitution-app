@@ -284,7 +284,7 @@ class RoutinesTest extends TestCase
 
         // A person who switched the tasks tool off gets a plain refusal, and nothing is written.
         app(NodeChoices::class)->put((string) $a->id, 'tools', ['off' => ['tasks' => true]]);
-        $this->assertSame('The assistant may not use your tasks. You can change that under My box.', $this->say($a, 'add a task buy stamps'));
+        $this->assertSame('The assistant may not use your tasks. You can change that under This box.', $this->say($a, 'add a task buy stamps'));
         $this->assertSame(0, DB::table('personal_tasks')->where('title', 'Buy stamps')->count());
     }
 

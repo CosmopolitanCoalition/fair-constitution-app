@@ -146,7 +146,7 @@ class DisplayBoxController extends Controller
         if ($status < 200 || $status >= 300) {
             // The box refusing the node's token (401) is a setup fault of the box, not a signed-out person: it is 502 here.
             $lawful = $status >= 400 && $status < 600 && ! in_array($status, [401, 419], true);
-            $message = $status === 401 ? 'The device service of this box refused the node\'s token.' : (string) ($out['error'] ?? 'The box could not do that.');
+            $message = $status === 401 ? 'The device service of this box refused the box\'s token.' : (string) ($out['error'] ?? 'The box could not do that.');
 
             return response()->json(['message' => $message], $lawful ? $status : 502);
         }

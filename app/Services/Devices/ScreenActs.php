@@ -87,15 +87,15 @@ class ScreenActs
         }
         // The kit state is read the way the menu and the route check read it: by the address of the page.
         if ($this->kits->blocks($page['href']) !== null) {
-            return self::refuse('I cannot open '.$page['name'].'. That part is switched off on this node.', 'page-off');
+            return self::refuse('I cannot open '.$page['name'].'. That part is switched off on this box.', 'page-off');
         }
         $request ??= request();
         // A page for the node operator opens for the node operator. A role is not asked for any other page.
         if ($page['operator'] && ! $this->isOperator($userId, $request)) {
-            return self::refuse('The '.$page['name'].' page is for the operator of this node.', 'operator-only');
+            return self::refuse('The '.$page['name'].' page is for the operator of this box.', 'operator-only');
         }
         if (! $this->has('screen_acts')) {
-            return self::refuse('This node needs a database update before a page can be sent to a screen.', 'not-ready');
+            return self::refuse('This box needs a database update before a page can be sent to a screen.', 'not-ready');
         }
         $device = is_scalar($args['device'] ?? null) ? self::deviceWord((string) $args['device']) : '';
 
@@ -333,13 +333,13 @@ class ScreenActs
             return self::refuse('I do not know a page called "'.Str::limit(trim($pageSaid), 60, '').'". Try '.ScreenPages::examples().'.', 'unknown-page');
         }
         if ($this->kits->blocks($page['href']) !== null) {
-            return self::refuse('I cannot open '.$page['name'].'. That part is switched off on this node.', 'page-off');
+            return self::refuse('I cannot open '.$page['name'].'. That part is switched off on this box.', 'page-off');
         }
         if ($page['operator'] && ! $this->isOperator($userId, $request ?? request())) {
-            return self::refuse('The '.$page['name'].' page is for the operator of this node.', 'operator-only');
+            return self::refuse('The '.$page['name'].' page is for the operator of this box.', 'operator-only');
         }
         if (! $this->has('screen_acts')) {
-            return self::refuse('This node needs a database update before a page can be sent to a screen.', 'not-ready');
+            return self::refuse('This box needs a database update before a page can be sent to a screen.', 'not-ready');
         }
         foreach ($this->screens($userId) as $screen) {
             if ($screen['id'] === $deviceId) {

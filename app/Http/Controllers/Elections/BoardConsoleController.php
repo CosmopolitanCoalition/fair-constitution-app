@@ -261,7 +261,7 @@ class BoardConsoleController extends Controller
             'ranked_closes_at'   => $validated['ranked_closes_at'],
         ]);
 
-        return back()->with('status', __('Scheduling order issued — X pre-published per race.'));
+        return back()->with('status', __('Scheduling order issued: X pre-published per race.'));
     }
 
     /** F-ELB-002 — validate/reject one queue row (residency is the only check). */
@@ -281,8 +281,8 @@ class BoardConsoleController extends Controller
         ]);
 
         return back()->with('status', $validated['decision'] === 'validate'
-            ? __('Validated — the candidate is in the approval pool.')
-            : __('Rejected — no residency association found; the appeal path is open (Art. I).'));
+            ? __('Validated: the candidate is in the approval pool.')
+            : __('Rejected: no residency association found; the appeal path is open (Art. I).'));
     }
 
     /**
@@ -306,13 +306,13 @@ class BoardConsoleController extends Controller
 
         $audit = $result->recorded['audit_result'] ?? [];
 
-        return back()->with('status', __('Signature audit complete — :valid of :checked valid (:pct%): :verdict', [
+        return back()->with('status', __('Signature audit complete: :valid of :checked valid (:pct%): :verdict', [
             'valid' => (int) ($audit['valid'] ?? 0),
             'checked' => (int) ($audit['checked'] ?? 0),
             'pct' => (string) ($audit['pct'] ?? '0.0'),
             'verdict' => ($audit['passed'] ?? false)
-                ? __('still above threshold — the petition holds at constitutional review.')
-                : __('below threshold — the petition is invalidated (kill-path, Art. II §6).'),
+                ? __('still above threshold: the petition holds at constitutional review.')
+                : __('below threshold: the petition is invalidated (kill-path, Art. II §6).'),
         ]));
     }
 
@@ -326,7 +326,7 @@ class BoardConsoleController extends Controller
             'jurisdiction_id' => (string) $election->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Certified — winners granted roles; the next cycle\'s approval phase is open.'));
+        return back()->with('status', __('Certified: winners granted roles; the next cycle\'s approval phase is open.'));
     }
 
     /** F-ELB-006 — order an audit re-run (cause required; engine rejects empty). */
@@ -344,7 +344,7 @@ class BoardConsoleController extends Controller
             'jurisdiction_id' => (string) $election->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Audit re-run ordered — tabulation re-runs from the stored ballots (no hand count).'));
+        return back()->with('status', __('Audit re-run ordered. Tabulation re-runs from the stored ballots (no hand count).'));
     }
 
     // -------------------------------------------------------------------------
@@ -483,8 +483,8 @@ class BoardConsoleController extends Controller
         $name = $election->jurisdiction?->name ?? __('Unknown jurisdiction');
 
         return $seats === 1
-            ? __(':name :kind — :seats seat (:status)', ['name' => $name, 'kind' => $election->kind, 'seats' => $seats, 'status' => $election->status])
-            : __(':name :kind — :seats seats (:status)', ['name' => $name, 'kind' => $election->kind, 'seats' => $seats, 'status' => $election->status]);
+            ? __(':name :kind, :seats seat (:status)', ['name' => $name, 'kind' => $election->kind, 'seats' => $seats, 'status' => $election->status])
+            : __(':name :kind, :seats seats (:status)', ['name' => $name, 'kind' => $election->kind, 'seats' => $seats, 'status' => $election->status]);
     }
 
     private function vacancyLabel(Vacancy $vacancy): string
@@ -499,7 +499,7 @@ class BoardConsoleController extends Controller
         $name = $vacancy->jurisdiction?->name ?? __('Unknown jurisdiction');
 
         return $who !== null
-            ? __(':name legislature · :seat — :who', ['name' => $name, 'seat' => $seat, 'who' => $who])
+            ? __(':name legislature · :seat, :who', ['name' => $name, 'seat' => $seat, 'who' => $who])
             : __(':name legislature · :seat', ['name' => $name, 'seat' => $seat]);
     }
 
@@ -508,13 +508,13 @@ class BoardConsoleController extends Controller
         $jurisdiction = $race->jurisdiction?->name ?? __('Race');
 
         if ($race->isAtLarge()) {
-            return __(':jurisdiction at-large — :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
+            return __(':jurisdiction at-large, :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
         }
 
         $number = $race->district?->district_number;
 
         return $number !== null
-            ? __(':jurisdiction — district :number · :seats seats', ['jurisdiction' => $jurisdiction, 'number' => $number, 'seats' => $race->seats])
-            : __(':jurisdiction — :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
+            ? __(':jurisdiction, district :number · :seats seats', ['jurisdiction' => $jurisdiction, 'number' => $number, 'seats' => $race->seats])
+            : __(':jurisdiction, :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
     }
 }

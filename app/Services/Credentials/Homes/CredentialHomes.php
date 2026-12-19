@@ -274,7 +274,7 @@ class CredentialHomes
 
                 return true;
             }
-            DB::table(self::TABLE)->where('id', $home->id)->update(['removal' => 'unconfirmed', 'last_problem' => 'The other node did not confirm that it deleted the copy.', 'updated_at' => now()]);
+            DB::table(self::TABLE)->where('id', $home->id)->update(['removal' => 'unconfirmed', 'last_problem' => 'The other box did not confirm that it deleted the copy.', 'updated_at' => now()]);
 
             return false;
         }
@@ -290,7 +290,7 @@ class CredentialHomes
         try {
             $sealedKey = HomeWire::sealOwnerKey((string) $peer->public_key, CredentialVault::plainOwnerKey('user', (string) $home->owner_user_id), (string) $home->owner_user_id, (string) $home->wire_id);
         } catch (\Throwable) {
-            DB::table(self::TABLE)->where('id', $home->id)->update(['last_problem' => 'The key of the other node is not usable.', 'updated_at' => now()]);
+            DB::table(self::TABLE)->where('id', $home->id)->update(['last_problem' => 'The key of the other box is not usable.', 'updated_at' => now()]);
 
             return false;
         }
@@ -299,7 +299,7 @@ class CredentialHomes
             'sealed_key' => $sealedKey, 'complete' => true, 'entries' => $entries, 'connections' => $connections,
         ]);
         if ($answer === null) {
-            DB::table(self::TABLE)->where('id', $home->id)->update(['last_problem' => 'The other node did not answer. It will be tried again.', 'updated_at' => now()]);
+            DB::table(self::TABLE)->where('id', $home->id)->update(['last_problem' => 'The other box did not answer. It will be tried again.', 'updated_at' => now()]);
 
             return false;
         }
@@ -331,7 +331,7 @@ class CredentialHomes
 
             return false;
         }
-        DB::table(self::TABLE)->where('id', $home->id)->update(['last_problem' => 'The other node did not take the credentials. It will be tried again.', 'updated_at' => now()]);
+        DB::table(self::TABLE)->where('id', $home->id)->update(['last_problem' => 'The other box did not take the credentials. It will be tried again.', 'updated_at' => now()]);
 
         return false;
     }
