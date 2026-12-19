@@ -428,6 +428,7 @@
             "title": "court_jeopardy_h",
             "say": "court_jeopardy_say",
             "lede": "court_jeopardy_lede",
+            "when": {"eq": ["answers.open.status", "accepted"]},
             "cite": [
                 "founding:II.8"
             ]
@@ -439,6 +440,7 @@
             "title": "court_split_h",
             "say": "court_split_say",
             "lede": "court_split_lede",
+            "when": {"eq": ["answers.open.status", "accepted"]},
             "cite": [
                 "founding:IV.4"
             ]
