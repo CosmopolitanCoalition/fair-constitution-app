@@ -13,6 +13,8 @@ import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SpacePages from '@/Components/Frame/SpacePages.vue';
+// Lane GF4: the ballot guide while a race is open to the person, and the way to every guide.
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { referenceLabel } from '@/lib/referenceLabels.js';
 import { PAGES } from '@/registry/surfaces.js';
 import { SET_HOME_HREF } from '@/lib/spaces.js';
@@ -85,6 +87,11 @@ const fmt = (iso) => (iso ? lf.date(iso, { day: 'numeric', month: 'short', year:
                 </li>
             </ul>
             <EmptyState v-else icon="vote" :title="t('c_frame.civ_no_elections')" :body="t('c_frame.civ_no_elections_body')" />
+            <FlowLaunchCards surface="community.home" />
+        </FrameCard>
+
+        <FrameCard :title="t('c_flow_launch.title')" mark="graduation-cap" space="community" more="/learn/flows" :more-label="t('c_flow_launch.home_open')">
+            <p>{{ t('c_flow_launch.home_body') }}</p>
         </FrameCard>
 
         <SpacePages space="community" />

@@ -11,6 +11,8 @@ import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+// Lane GF4: the guided flow of this act, below the empty list (resources/flows/add-task.json launch).
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { useOrgOwners } from '@/lib/orgAssetOwners.js'; // lane org-assets (W-0603): names the organization that owns a row
@@ -108,6 +110,7 @@ useSpoken('list', cmd => {
             <EmptyState v-if="!tasks.length" icon="list-checks" :title="t('c_personal.tasks_none')" :body="filter.status === 'open' ? t('c_me.tasks_none_open') : t('c_me.tasks_none_done')">
                 <a v-if="filter.status === 'open'" href="#add-task" class="btn btn--ghost btn--sm">{{ t('c_personal.tasks_add') }}</a>
             </EmptyState>
+            <FlowLaunchCards v-if="!tasks.length && filter.status === 'open'" surface="me.tasks.empty" />
             <ul v-else class="frame-list">
                 <li v-for="task in tasks" :key="task.id" class="frame-row ws-task" :class="{ 'is-done': task.status === 'done' }" :data-assistant-item="assistantItem('task', task.id)">
                     <div class="me-row-check">

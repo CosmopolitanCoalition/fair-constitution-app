@@ -33,6 +33,8 @@ import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Field from '@/Components/Ui/Field.vue';
 import PanelTable from '@/Components/Judiciary/PanelTable.vue';
+// Lane GF4: the guided hearing, for a judge of this court (resources/flows/court-hearing.json launch).
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { useDemoMode } from '@/composables/useDemoMode';
 import '../../../css/cga/community-courts.css';
 
@@ -725,6 +727,8 @@ function submitRuling() {
                     <p v-if="!canDismiss" class="cj-reason" role="status">{{ t('c_institutions.case_detail.dismiss_gloss', 'Available before the panel is seated (filed or accepted).') }}</p>
                 </FormCard>
             </div>
+            <!-- Lane GF4: hold this hearing with a guide, or practise one on a sample case. -->
+            <FlowLaunchCards surface="judiciary.case.court" :subject="'case:' + kase.id" />
         </FrameCard>
 
         <!-- ====================== court actions at this state =========== -->

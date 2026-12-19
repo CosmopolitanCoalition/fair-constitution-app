@@ -149,5 +149,6 @@
   "workspace-voice": "Voice",
   "workspace-receptionist": "Receptionist",
   "workspace-security": "Sign-in security",
-  "node-people": "Accounts on this box"
+  "node-people": "Accounts on this box",
+  "learn-flows": "Learn by doing"
 }

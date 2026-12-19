@@ -133,6 +133,10 @@ class FlowValidator
         if (isset($def['practice']) && ! is_string($def['practice'])) {
             $fault('practice is a scenario id or null.');
         } elseif (is_string($def['practice'] ?? null)) {
+            // Lane GF4: a scripted move may name what the sample person did (a key of the flow's catalogue).
+            foreach ((array) (app(Scenarios::class)->get($def['practice'])['moves'] ?? []) as $i => $mv) {
+                $key(is_array($mv) ? ($mv['label'] ?? null) : null, 'scenario '.$def['practice'].' move '.($i + 1).' label');
+            }
             if (! $practises) {
                 $fault('practice names a scenario but modes does not list practice.');
             }
@@ -147,6 +151,24 @@ class FlowValidator
         }
         if (isset($def['launch']) && ! (is_array($def['launch']) && array_is_list($def['launch']))) {
             $fault('launch is a list.');
+        } else {
+            $this->launch((array) ($def['launch'] ?? []), $fault, $key, (array) ($def['modes'] ?? []));
+        }
+        // Lane GF4: a flow on the generic flow page has its card: what the person learns, the
+        // minutes it takes and its group on the Learn by doing page.
+        if (($def['runs'] ?? 'flow_runs') === 'flow_runs') {
+            if (empty($def['learn'])) {
+                $fault('learn is required: the key of one line on what the person learns.');
+            }
+            $key($def['learn'] ?? null, 'learn');
+            if (! is_int($def['minutes'] ?? null) || $def['minutes'] < 1 || $def['minutes'] > 120) {
+                $fault('minutes is a whole number from 1 to 120.');
+            }
+            if (! is_string($def['group'] ?? null) || ! preg_match(FlowRegistry::ID, $def['group'])) {
+                $fault('group is required: a kebab-case group name (voter, legislator, judge, board, everyone).');
+            } elseif (($groups = $this->catalogue('c_flow_launch')) !== null && ! array_key_exists('group_'.str_replace('-', '_', $def['group']), $groups)) {
+                $fault('group '.$def['group'].' has no key c_flow_launch.group_'.str_replace('-', '_', $def['group']).'.');
+            }
         }
         if (isset($def['done']) && (! is_string($def['done']) || ! str_starts_with($def['done'], '/') || str_starts_with($def['done'], '//'))) {
             $fault('done is a path on this box.');
@@ -269,7 +291,7 @@ class FlowValidator
                 'choice' => $this->choice($s, $w, $fault, $key),
                 'input' => $this->input($s, $w, $fault, $key),
                 'info', 'own' => $this->info($s, $w, $fault),
-                'act' => $this->act($s, $w, fn (string $m) => $fault(self::later($m, $byId)), $knownWhen, $practises),
+                'act' => $this->act($s, $w, fn (string $m) => $fault(self::later($m, $byId)), $knownWhen, $practises, $key),
                 'check' => $this->check($s, $w, $fault, $key),
                 default => null,
             };
@@ -401,13 +423,19 @@ class FlowValidator
         }
     }
 
-    private function act(array $s, string $w, \Closure $fault, array $known, bool $practises = false): void
+    private function act(array $s, string $w, \Closure $fault, array $known, bool $practises = false, ?\Closure $key = null): void
     {
         $a = $s['act'] ?? null;
         if (! is_array($a)) {
             $fault($w.': an act step names its act.');
 
             return;
+        }
+        // Lane GF4: the act button says the act in plain words ("Cast my vote"), never a generic word.
+        if (empty($a['label'])) {
+            $fault($w.': an act names its button words (act.label, a key).');
+        } elseif ($key !== null) {
+            $key($a['label'], $w.' act label');
         }
         $form = $a['form'] ?? null;
         $service = $a['service'] ?? null;
@@ -476,6 +504,44 @@ class FlowValidator
             }
             if (! empty($s['handsFree'])) {
                 $fault($w.': a sealed act ends on a screen; it is never hands-free.');
+            }
+        }
+    }
+
+    /**
+     * Lane GF4: the launch entries. { surface, label, subject?, mode?, show? }: the place on a page
+     * (FlowLaunch::forSurface), the key of its label, the subject kind the page passes, practice
+     * only, and show only while the person may act.
+     */
+    private function launch(array $entries, \Closure $fault, \Closure $key, array $modes): void
+    {
+        $seen = [];
+        foreach ($entries as $i => $l) {
+            $w = 'launch '.($i + 1);
+            if (! is_array($l) || array_is_list($l)) {
+                $fault($w.': a launch entry is an object.');
+
+                continue;
+            }
+            $surface = $l['surface'] ?? null;
+            if (! is_string($surface) || ! preg_match('/^[a-z][a-z0-9-]*(\.[a-z0-9-]+)*$/', $surface)) {
+                $fault($w.': surface is a dotted name (me.tasks.empty).');
+            } elseif (in_array($surface, $seen, true)) {
+                $fault($w.': surface '.$surface.' is used twice.');
+            }
+            $seen[] = $surface;
+            if (empty($l['label'])) {
+                $fault($w.': a launch entry needs its label key.');
+            }
+            $key($l['label'] ?? null, $w.' label');
+            if (isset($l['subject']) && (! is_string($l['subject']) || ! preg_match(FlowLaunch::SUBJECT_KIND, $l['subject']))) {
+                $fault($w.': subject is the kind of the subject (vote, case).');
+            }
+            if (isset($l['mode']) && ! (in_array($l['mode'], self::MODES, true) && in_array($l['mode'], $modes, true))) {
+                $fault($w.': mode is a mode of the flow.');
+            }
+            if (isset($l['show']) && ! in_array($l['show'], ['always', 'may-act'], true)) {
+                $fault($w.': show is always or may-act.');
             }
         }
     }

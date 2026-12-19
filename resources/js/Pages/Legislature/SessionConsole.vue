@@ -34,6 +34,8 @@ import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import RankList from '@/Components/Electoral/RankList.vue';
 import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue'; // lane civic-endorse (W-0700)
+// Lane GF4: the guided flow of a floor vote, beside the open vote (resources/flows/chamber-vote.json launch).
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -516,6 +518,8 @@ function adjourn() {
                                     {{ t('c_civic_frame.ses_break_tie') }}
                                 </Btn>
                             </div>
+                            <!-- Lane GF4: vote on this motion with a guide, or practise a floor vote on a sample. -->
+                            <FlowLaunchCards v-if="motion.vote.outcome === 'pending'" surface="legislature.session.open-vote" :subject="'vote:' + motion.vote.vote_id" :level="4" />
                             <details v-if="motion.casts?.length" class="about-surface ses-gap">
                                 <summary>{{ t('c_legislature_workspace.session_console.published_casts', { n: motion.casts.length }, 'Published casts ({n})') }}</summary>
                                 <div class="civ-scroll"><VoteCastList :casts="motion.casts" :group-by-kind="bicameral" /></div>

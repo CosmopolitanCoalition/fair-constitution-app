@@ -24,14 +24,12 @@
         "practice"
     ],
     "practice": "sample-court-case",
+    "learn": "court_learn",
+    "minutes": 8,
+    "group": "judge",
     "launch": [
         {
-            "surface": "judiciary.case.paneled",
-            "label": "court_launch",
-            "subject": "case"
-        },
-        {
-            "surface": "judiciary.docket.mine",
+            "surface": "judiciary.case.court",
             "label": "court_launch",
             "subject": "case"
         },
@@ -92,6 +90,7 @@
             },
             "act": {
                 "form": "F-JDG-011",
+                "label": "court_open_button",
                 "payload": {
                     "case_id": "facts.subject.id"
                 }
@@ -272,6 +271,7 @@
             },
             "act": {
                 "form": "F-JDG-014",
+                "label": "court_rule_button",
                 "payload": {
                     "case_id": "facts.subject.id",
                     "ruling": "answers.ruling.value",
@@ -297,6 +297,7 @@
             },
             "act": {
                 "form": "F-JDG-012",
+                "label": "court_deliberate_button",
                 "payload": {
                     "case_id": "facts.subject.id"
                 }
@@ -409,6 +410,7 @@
             },
             "act": {
                 "service": "court.verdict",
+                "label": "court_decide_button",
                 "payload": {
                     "case_id": "facts.subject.id",
                     "outcome": "answers.outcome.value",

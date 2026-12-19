@@ -27,8 +27,18 @@
  *               The linter refuses practice for a flow whose form has an effect a rehearsal cannot
  *               hold (Practice\RehearsalScan).
  *   practice    the practice scenario id: resources/flows/scenarios/<id>.json (Practice\Scenarios:
- *               cast, world, scripted moves of the others; sample names only), or null
- *   launch      the places that open it (GF4): [{ surface, label }], or []
+ *               cast, world, scripted moves of the others; sample names only), or null. A move may
+ *               carry `label`: a key of the flow's catalogue that says what the sample person did
+ *               ("{by} voted yes."); the act screen shows it (lane GF4).
+ *   launch      the places that open it (lane GF4, App\Services\Flows\FlowLaunch): a list of
+ *               { surface, label, subject?, mode?, show? }. surface: the dotted name of a place on a
+ *               page (me.tasks.empty); label: a key; subject: the kind of the page's subject the
+ *               card passes (vote, case); mode: "practice" shows the practice button only;
+ *               show: "may-act" shows the card only while the person may do the act now.
+ *   learn       (lane GF4) a key: one line on what the person learns. Required on a flow_runs flow.
+ *   minutes     (lane GF4) the minutes it takes, 1 to 120. Required on a flow_runs flow.
+ *   group       (lane GF4) its group on the Learn by doing page: voter | legislator | judge |
+ *               board | everyone (a key group_<group> of c_flow_launch). Required on a flow_runs flow.
  *   done        optional: the page the finished flow opens (a path on this box; default /)
  *   steps       in flow order
  *
@@ -53,7 +63,8 @@
  *   choice:     options [{ value, label, desc? }], many: true for more than one
  *   input:      fields [{ name, type: text|textarea|number|date, label, required?, max? }]
  *   info:       read: { service } a read-only service whose words the step shows and says
- *   act:        act: { form: "F-XXX-000" } or { service: "<allow-listed id>" },
+ *   act:        act: { form: "F-XXX-000" } or { service: "<allow-listed id>" }, label: the key of the
+ *               act button's words ("Cast my vote"; required, lane GF4),
  *               payload: { key: ref | [ref, ref, ...] } (refs into answers/facts; a list takes the
  *               first ref that holds a value), fixed: { key: value },
  *               sealed: [key, ...] (lane GF3-B) payload keys the step's own `screen` sends with the
@@ -120,6 +131,13 @@ export function validate(def, env = {}) {
     if (!list(def.modes) || !def.modes.includes('real') || def.modes.some((m) => !MODES.includes(m))) fault('modes must list real (and practice for a flow that may be practised).');
     if (def.practice !== null && def.practice !== undefined && typeof def.practice !== 'string') fault('practice is a scenario id or null.');
     if (!Array.isArray(def.launch ?? [])) fault('launch is a list.');
+    else launchFaults(def, fault, key);
+    if ((def.runs ?? 'flow_runs') === 'flow_runs') {
+        if (!def.learn) fault('learn is required: the key of one line on what the person learns.');
+        key(def.learn, 'learn');
+        if (!Number.isInteger(def.minutes) || def.minutes < 1 || def.minutes > 120) fault('minutes is a whole number from 1 to 120.');
+        if (typeof def.group !== 'string' || !ID.test(def.group)) fault('group is required: a kebab-case group name (voter, legislator, judge, board, everyone).');
+    }
     if (def.done !== undefined && (typeof def.done !== 'string' || !def.done.startsWith('/') || def.done.startsWith('//'))) fault('done is a path on this box.');
     if (!Array.isArray(def.steps) || def.steps.length === 0) { fault('steps must be a non-empty list.'); return out; }
 
@@ -224,6 +242,8 @@ export function validate(def, env = {}) {
                 const hasForm = typeof a.form === 'string';
                 const hasService = typeof a.service === 'string';
                 if (hasForm === hasService) fault(w + ': an act names one form or one service.');
+                if (!a.label) fault(w + ': an act names its button words (act.label, a key).');
+                else key(a.label, w + ' act label');
                 if (hasForm && !FORM.test(a.form)) fault(w + ': form ' + a.form + ' is not a form id.');
                 if (hasForm && env.forms && !env.forms.has(a.form)) fault(w + ': form ' + a.form + ' has no handler in the engine.');
                 if (hasService && env.services && !env.services[a.service]) fault(w + ': service ' + a.service + ' is not on the allow-list.');
@@ -278,6 +298,24 @@ export function validate(def, env = {}) {
         before.add(s.id);
     }
     return out;
+}
+
+/** Lane GF4: the launch entries { surface, label, subject?, mode?, show? }. */
+export const SURFACE = /^[a-z][a-z0-9-]*(\.[a-z0-9-]+)*$/;
+function launchFaults(def, fault, key) {
+    const seen = new Set();
+    def.launch.forEach((l, i) => {
+        const w = 'launch ' + (i + 1);
+        if (!l || typeof l !== 'object' || Array.isArray(l)) { fault(w + ': a launch entry is an object.'); return; }
+        if (typeof l.surface !== 'string' || !SURFACE.test(l.surface)) fault(w + ': surface is a dotted name (me.tasks.empty).');
+        else if (seen.has(l.surface)) fault(w + ': surface ' + l.surface + ' is used twice.');
+        seen.add(l.surface);
+        if (!l.label) fault(w + ': a launch entry needs its label key.');
+        key(l.label, w + ' label');
+        if (l.subject !== undefined && (typeof l.subject !== 'string' || !/^[a-z][a-z0-9_-]{0,39}$/.test(l.subject))) fault(w + ': subject is the kind of the subject (vote, case).');
+        if (l.mode !== undefined && !(MODES.includes(l.mode) && (def.modes || []).includes(l.mode))) fault(w + ': mode is a mode of the flow.');
+        if (l.show !== undefined && !['always', 'may-act'].includes(l.show)) fault(w + ': show is always or may-act.');
+    });
 }
 
 /** The literal values a condition compares a ref with (eq, ne, in). */

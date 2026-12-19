@@ -55,6 +55,10 @@ const setupGuide = computed(() => setupGuideForUrl(inertiaPage.url));
         <template v-if="ownerGuideOpen || setupGuide" #actions>
             <Link href="/learn" class="btn btn--ghost"><Icon name="graduation-cap" size="sm" />{{ t('c_civic_frame.rb_learn_all') }}</Link>
         </template>
+        <template v-else #actions>
+            <!-- Lane GF4: the guided flows, learnt by doing. -->
+            <Link href="/learn/flows" class="btn btn--secondary"><Icon name="play" size="sm" />{{ t('c_flow_launch.link') }}</Link>
+        </template>
 
         <!-- Lane owner-guide (W-0616): the guide for a new node owner replaces the track list. -->
         <FrameCard v-if="ownerGuideOpen" :title="t('c_personal.ogd_open')">

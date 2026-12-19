@@ -234,5 +234,15 @@
     "court_check_after_b": "Yes, at any time.",
     "court_check_votes_q": "A panel of three judges decides. Which count can be recorded?",
     "court_check_votes_a": "Two for and one against",
-    "court_check_votes_b": "Two for and two against"
+    "court_check_votes_b": "Two for and two against",
+    "leg_learn": "How a vote on the floor works. You see the quorum, the threshold and the count.",
+    "leg_cast_button": "Cast my vote",
+    "leg_other_yes": "{by} voted yes.",
+    "leg_other_no": "{by} voted no.",
+    "court_learn": "How a hearing runs, from the opening to the decision.",
+    "court_open_button": "Open the hearing",
+    "court_rule_button": "File the ruling",
+    "court_deliberate_button": "Move to deliberation",
+    "court_decide_button": "Record the decision",
+    "court_other_motion": "{by} filed a motion."
 }

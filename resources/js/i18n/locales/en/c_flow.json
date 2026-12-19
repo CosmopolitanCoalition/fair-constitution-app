@@ -93,5 +93,9 @@
   "add_task_check_where_everyone": "On everyone's list",
   "add_task_check_practice_q": "What does a practice run save?",
   "add_task_check_practice_nothing": "Nothing",
-  "add_task_check_practice_task": "The task"
+  "add_task_check_practice_task": "The task",
+  "add_task_learn": "Add a task to your list and hear it read back.",
+  "add_task_launch": "Add a task with a guide",
+  "add_task_file_button": "Save the task",
+  "add_task_other_added": "{by} added a task to their own list."
 }

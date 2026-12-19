@@ -38,6 +38,7 @@
         {
             "after": "open",
             "by": "advocate",
+            "label": "court_other_motion",
             "act": {
                 "form": "F-ADV-002",
                 "payload": {

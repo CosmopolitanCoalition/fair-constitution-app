@@ -31,6 +31,8 @@ import StateStrip from '@/Components/Ui/StateStrip.vue';
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
 import ReferenceText from '@/Components/Ui/ReferenceText.vue';
 import CgcGovernors from '@/Components/Organizations/CgcGovernors.vue';
+// Lane GF4: the guided chair vote, after the chair ballot (resources/flows/board-chair-vote.json launch).
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { useI18n } from 'vue-i18n';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
@@ -432,6 +434,8 @@ const nominationStrips = computed(() => {
                     </div>
                     <p v-for="(error, key) in chairOpen.errors" :key="key" class="og-err" role="alert"><ReferenceText>{{ error }}</ReferenceText></p>
                 </form>
+                <!-- Lane GF4: vote for the chair with a guide, or practise it on a sample board. -->
+                <FlowLaunchCards surface="organizations.board" />
             </FrameCard>
 
             <!-- ===================================== seated board ======= -->

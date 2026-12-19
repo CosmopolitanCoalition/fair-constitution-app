@@ -21,6 +21,8 @@ import CivicSteps from '@/Components/Community/CivicSteps.vue';
 import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+// Lane GF4: the guided flows of this track, practice only (launch entries learn.<track>).
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import MultiTrackVideoPlayer from '@/Components/Media/MultiTrackVideoPlayer.vue';
 import { lessonContentFor } from '@/composables/lessonContent.js';
 
@@ -202,6 +204,8 @@ const trackFinished = computed(() => props.modules.length > 0 && doneCount.value
                 </template>
             </div>
         </FrameCard>
+
+        <FlowLaunchCards :surface="'learn.' + String(track.key).replace(/_/g, '-')" :level="2" />
 
         <FrameCard v-if="next" :title="t('c_learn.ui.up_next', 'Up next')">
             <ul class="frame-list">

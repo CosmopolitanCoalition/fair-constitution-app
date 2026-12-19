@@ -93,7 +93,12 @@ test('the linter refuses a broken definition and says why', () => {
     assert.match(broken((d) => { d.steps[3].act.payload.title = 'answers.heard.words'; }), /reads the answer of a step that is not before it/);
     assert.match(broken((d) => { d.modes = ['practice']; }), /modes must list real/);
     assert.match(broken((d) => { d.steps[1].options = [d.steps[1].options[0]]; }), /two or more options/);
-    assert.equal(broken((d) => { d.steps[3].act = { form: 'F-IND-010' }; }), '', 'a form with a handler is accepted');
+    assert.equal(broken((d) => { d.steps[3].act = { form: 'F-IND-010', label: 'add_task_file_button' }; }), '', 'a form with a handler is accepted');
+    // Lane GF4: an act names its button words; a launch entry names a place and a label.
+    assert.match(broken((d) => { delete d.steps[3].act.label; }), /act names its button words/);
+    assert.match(broken((d) => { d.launch = [{ surface: 'Me Tasks', label: 'add_task_launch' }]; }), /surface is a dotted name/);
+    assert.match(broken((d) => { d.launch[0].show = 'sometimes'; }), /show is always or may-act/);
+    assert.match(broken((d) => { delete d.learn; }), /learn is required/);
 });
 
 test('the proof flow: the branch, Back across it, resume', () => {
