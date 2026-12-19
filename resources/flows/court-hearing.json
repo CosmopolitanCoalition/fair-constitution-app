@@ -45,6 +45,10 @@
             "mode": "practice"
         }
     ],
+    "offer": [
+        { "role": "R-19", "reason": "court_offer_role" },
+        { "role": "R-20", "reason": "court_offer_role" }
+    ],
     "done": "/judiciary/docket",
     "steps": [
         {

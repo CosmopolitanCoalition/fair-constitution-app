@@ -150,5 +150,7 @@
   "add_task_learn": "Add a task to your list and hear it read back.",
   "add_task_launch": "Add a task with a guide",
   "add_task_file_button": "Save the task",
-  "add_task_other_added": "{by} added a task to their own list."
+  "add_task_other_added": "{by} added a task to their own list.",
+  "add_task_offer_empty": "Your task list is empty. This guide adds your first task.",
+  "spoken_option_offer": "{n}: {label}. {reason}"
 }

@@ -43,6 +43,10 @@
             "mode": "practice"
         }
     ],
+    "offer": [
+        { "work": "open-vote", "reason": "leg_offer_work" },
+        { "role": "R-09", "reason": "leg_offer_role" }
+    ],
     "done": "/legislature",
     "steps": [
         {

@@ -21,6 +21,7 @@ import { LEARN_OPEN_EVENT } from '@/lib/learnDrawer.js';
 const { t } = useI18n();
 import MenuNav from '@/Components/ShellV2/MenuNav.vue';
 import LearnFlyout from '@/Components/ShellV2/LearnFlyout.vue';
+import FlowOfferBadge from '@/Components/Flows/FlowOfferBadge.vue';
 import DemoFlyout from '@/Components/ShellV2/DemoFlyout.vue';
 
 defineProps({
@@ -106,6 +107,8 @@ onBeforeUnmount(() => {
             <details class="cmdbar-fly" id="cmd-learn">
                 <summary class="cmdbar-btn">
                     <Icon name="graduation-cap" size="sm" /><span class="cmdbar-lbl">{{ t('c_shell_components.cmd_bar.learn', 'Learn') }}</span>
+                    <!-- Lane GF8: the guides offered to the person and not shown yet. -->
+                    <FlowOfferBadge :enabled="roles.includes('R-01')" />
                     <Icon name="chevron-down" size="sm" class="cmdbar-caret" />
                 </summary>
                 <div class="cmdbar-panel cmdbar-panel--learn">

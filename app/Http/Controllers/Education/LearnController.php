@@ -6,6 +6,7 @@ use App\Domain\Engine\ConstitutionalEngine;
 use App\Domain\Engine\Contracts\ResolvesRoles;
 use App\Http\Controllers\Controller;
 use App\Services\Education\GradingService;
+use App\Services\Flows\Offers\LessonPractice;
 use App\Support\MediaMeta;
 use App\Support\SurfaceMeta;
 use Illuminate\Http\RedirectResponse;
@@ -218,6 +219,16 @@ class LearnController extends Controller
 
         $result = app(GradingService::class)->grade($track, $module, $validated['answers']);
 
+        // Lane GF8: a lesson that names a guided flow as its practice part passes only when the
+        // person's practice of that flow has every check question right. It adds a condition; the
+        // training gate itself reads F-EDU-001 as before.
+        $practice = app(LessonPractice::class);
+        $practiceFlow = $practice->flowOf($track, $module);
+        $practiceNeeded = $result['passed'] && $practiceFlow !== null && ! $practice->met($request->user(), $practiceFlow);
+        if ($practiceNeeded) {
+            $result['passed'] = false;
+        }
+
         if ($result['passed']) {
             // The constitutional act: the completion files through the
             // engine — chain record, progress latch, achievement, the
@@ -236,6 +247,8 @@ class LearnController extends Controller
             'passed' => $result['passed'],
             'score_pct' => $result['score_pct'],
             'explain' => $result['explain'],
+            'practice_flow' => $practiceFlow,
+            'practice_needed' => $practiceNeeded,
         ]);
     }
 

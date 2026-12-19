@@ -1699,6 +1699,10 @@ Route::prefix('api/first-start')->group(function () {
 // Lane GF1: one page and one API for every guided flow (resources/flows/<id>.json; FlowController has the contract).
 // Lane GF4: the launch cards of the guided flows (FlowLaunchController has the contract).
 Route::get('/api/flows', [\App\Http\Controllers\Flows\FlowLaunchController::class, 'index'])->middleware('throttle:120,1,flow-launch')->name('api.flows.index');
+// Lane GF8: the guides offered to a person now, before the flow routes (FlowOffers has the contract).
+Route::get('/api/flows/offers', [\App\Http\Controllers\Flows\FlowLaunchController::class, 'offers'])->middleware('throttle:120,1,flow-offers')->name('api.flows.offers');
+Route::post('/api/flows/offers/seen', [\App\Http\Controllers\Flows\FlowLaunchController::class, 'seen'])->middleware(['auth', 'throttle:60,1,flow-offers-seen'])->name('api.flows.offers.seen');
+Route::post('/api/flows/offers/{flow}/dismiss', [\App\Http\Controllers\Flows\FlowLaunchController::class, 'dismiss'])->where('flow', '[a-z][a-z0-9-]{0,39}')->middleware(['auth', 'throttle:60,1,flow-offers-dismiss'])->name('api.flows.offers.dismiss');
 Route::get('/flows/{flow}', [\App\Http\Controllers\Flows\FlowController::class, 'page'])->where('flow', '[a-z][a-z0-9-]{0,39}')->name('flows.show');
 Route::get('/api/flow-runs/{run}', [\App\Http\Controllers\Flows\FlowController::class, 'run'])->middleware('throttle:120,1,flow-run')->name('api.flow-runs.show');
 Route::prefix('api/flows/{flow}')->where(['flow' => '[a-z][a-z0-9-]{0,39}'])->group(function () {

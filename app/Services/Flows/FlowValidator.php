@@ -177,6 +177,25 @@ class FlowValidator
         if (isset($def['spoken_names']) && (! $list($def['spoken_names']) || array_filter($def['spoken_names'], fn ($n) => ! preg_match('/^[a-z0-9]+( [a-z0-9]+){0,5}$/', $n)) !== [])) {
             $fault('spoken_names is a list of short names in lower case words.');
         }
+        // Lane GF8: the offer rules (Offers\OfferRules has the format). The reason is a key of the flow's catalogue.
+        if (isset($def['offer'])) {
+            if (! is_array($def['offer']) || ! array_is_list($def['offer'])) {
+                $fault('offer is a list of rules.');
+            } else {
+                foreach ($def['offer'] as $i => $rule) {
+                    foreach (Offers\OfferRules::faults($rule) as $m) {
+                        $fault('offer '.($i + 1).': '.$m);
+                    }
+                    $key(is_array($rule) ? ($rule['reason'] ?? null) : null, 'offer '.($i + 1).' reason');
+                }
+            }
+            if (($def['runs'] ?? 'flow_runs') !== 'flow_runs') {
+                $fault('offer is for a flow of the flow page.');
+            }
+        }
+        if (($def['id'] ?? null) === 'offers') {
+            $fault('id offers is the address of the offer list.');
+        }
         if (isset($def['done']) && (! is_string($def['done']) || ! str_starts_with($def['done'], '/') || str_starts_with($def['done'], '//'))) {
             $fault('done is a path on this box.');
         }

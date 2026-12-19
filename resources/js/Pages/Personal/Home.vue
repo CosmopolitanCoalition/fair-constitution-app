@@ -24,6 +24,8 @@ import Icon from '@/Components/Ui/Icon.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { spaceOfUrl } from '@/lib/spaces.js';
+// Lane GF8: the guides offered to the person now (Learn by doing, at most three).
+import FlowOffers from '@/Components/Flows/FlowOffers.vue';
 
 const props = defineProps({
     /** The person's own values: events, tasks_open, mail_unread, questions. */
@@ -141,6 +143,9 @@ onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
                     <div class="frame-card-foot"><Link :href="todayHref" class="btn btn--secondary btn--sm">{{ t('c_personal.ohm_community_more') }}</Link></div>
                 </section>
             </div>
+
+            <!-- Lane GF8: Learn by doing. The guides the box offers for what the person does now. Nothing offered: nothing drawn. -->
+            <FlowOffers />
 
             <!-- The home is for today: what is on now comes first. Setup is one compact row below it
                  (W-0774 count). It hides when every step is closed, when the person hides it, and

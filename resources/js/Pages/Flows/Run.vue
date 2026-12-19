@@ -334,6 +334,18 @@ onBeforeUnmount(() => {
 
 /* The title ring: first-start.css (.fs-h, #fs-h) removes it on every screen class. */
 
+/* Lane GF8: the assistant column holds a long line. The line wraps inside the column width (a long
+   word breaks too), no part of the column shrinks under its text, and the column scrolls when the
+   text is taller than the column. So "Say it again" always sits below the text, never over it. */
+.fs-flow .fs-asst { justify-content: safe center; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.fs-flow .fs-asst > * { flex-shrink: 0; }
+.fs-flow .fs-cap { max-width: min(100%, 22ch); overflow-wrap: anywhere; }
+:root[data-screen='tv'] .fs-flow .fs-cap { max-width: min(100%, 18ch); }
+@media (max-aspect-ratio: 1/1) and (max-width: 63.99rem), (max-width: 29.99rem) {
+    /* Here the column is a row above the step: the line takes the room beside the orb. */
+    .fs-flow .fs-cap { max-width: 100%; flex: 1 1 auto; min-width: 0; }
+}
+
 /* A wide monitor: the step, the header and the assistant column grow with the screen. */
 @media (min-width: 90rem) {
     :root[data-screen='monitor'] .fs-flow .fs-screen, :root:not([data-screen]) .fs-flow .fs-screen { max-width: 52rem; zoom: 1.15; }
