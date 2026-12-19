@@ -134,7 +134,7 @@ class OrderStrikeTest extends TestCase
 
     private function tables(): void
     {
-        foreach (['public_records', 'executive_orders', 'executives', 'chamber_vote_proposals', 'legislature_members', 'legislatures', 'residency_confirmations',
+        foreach (['education_modules', 'education_tracks', 'public_records', 'executive_orders', 'executives', 'chamber_vote_proposals', 'legislature_members', 'legislatures', 'residency_confirmations',
             'jurisdictions', 'instance_settings', 'audit_log', 'users'] as $table) {
             Schema::dropIfExists($table);
         }
@@ -246,6 +246,19 @@ class OrderStrikeTest extends TestCase
             $t->string('struck_by')->nullable();
             $t->uuid('struck_vote_id')->nullable();
             $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        // The training gate reads these. No training is published here, so the gate is not armed.
+        Schema::create('education_tracks', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('key');
+            $t->string('status')->default('draft');
+            $t->softDeletesTz();
+        });
+        Schema::create('education_modules', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('track_id');
+            $t->string('status')->default('draft');
             $t->softDeletesTz();
         });
         Schema::create('public_records', function ($t) {
