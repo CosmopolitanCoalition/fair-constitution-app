@@ -46,6 +46,13 @@ trait MoreFlowSupport
             $t->uuid('jurisdiction_id');
         });
         ExoFlowSupport::pgLocks();
+        // The committee assignment awards the state of a seat (AchievementService::awardState) beside
+        // the two awards the civic fixture stands in for.
+        $this->mock(\App\Services\AchievementService::class, function ($m) {
+            $m->shouldReceive('awardSelf')->andReturn(false);
+            $m->shouldReceive('awardSubject')->andReturn(false);
+            $m->shouldReceive('awardState')->andReturn(false);
+        });
         $this->app->instance(FlowRegistry::class, new FlowRegistry(resource_path('flows')));
         $this->app->instance(Scenarios::class, new Scenarios(resource_path('flows/scenarios')));
         Cache::flush();
