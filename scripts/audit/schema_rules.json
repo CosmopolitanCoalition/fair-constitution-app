@@ -1773,11 +1773,12 @@
     "chamber_vote_proposals_status_check": {
      "column": "status",
      "nullable": false,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_15_120000_allow_not_applied_proposal_status.php",
      "values": [
       "open",
       "adopted",
-      "rejected"
+      "rejected",
+      "not_applied"
      ]
     }
    },

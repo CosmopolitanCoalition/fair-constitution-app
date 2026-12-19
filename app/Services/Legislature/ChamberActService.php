@@ -19,6 +19,7 @@ use App\Services\PublicRecordService;
 use App\Services\RoleService;
 use App\Services\SettingsResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -375,7 +376,123 @@ class ChamberActService
             return;
         }
 
-        $this->applyProposalAdoption($vote, $proposal);
+        // Operator ruling 2026-12-19 (rubric two-proposals-one-office): two proposals for the
+        // same single office may both stand. The second one to pass is not an error of the
+        // box: the act closes as NOT APPLIED with the reason on it, and the proposer changes
+        // the name or the kind and proposes again.
+        $taken = $this->singleOfficeTaken($proposal);
+        if ($taken !== null) {
+            $this->closeNotApplied($proposal, $vote, $taken);
+
+            return;
+        }
+
+        try {
+            // A savepoint: two closings at the same moment can both pass the check above.
+            // The database rule then refuses the second one, and only its own writes roll back.
+            DB::transaction(fn () => $this->applyProposalAdoption($vote, $proposal));
+        } catch (UniqueConstraintViolationException $e) {
+            $rule = collect(self::SINGLE_OFFICE_RULES)->first(fn (string $name) => str_contains($e->getMessage(), $name));
+            if ($rule === null) {
+                throw $e;
+            }
+            $this->closeNotApplied($proposal->refresh(), $vote, $this->singleOfficeTaken($proposal) ?? [
+                'reason' => __('The office exists already. Only one can exist. Change the name or the kind and propose it again.'),
+                'rule' => $rule, 'existing_type' => null, 'existing_id' => null,
+            ]);
+        }
+    }
+
+    /** The database rules that allow one such office (the audit of 2026-12-19 named both). */
+    public const SINGLE_OFFICE_RULES = ['admin_offices_one_live', 'departments_one_named_kind'];
+
+    /**
+     * The office this proposal would create exists already: the reason in plain words, the
+     * database rule it would break and the office that holds the place. Null: nothing is in the way.
+     *
+     * @return array{reason: string, rule: string, existing_type: ?string, existing_id: ?string}|null
+     */
+    public function singleOfficeTaken(ChamberVoteProposal $proposal): ?array
+    {
+        $payload = (array) $proposal->payload;
+
+        if ($proposal->proposal_kind === ChamberVoteProposal::KIND_ADMIN_OFFICE_CREATION) {
+            $office = AdminOffice::query()
+                ->where('legislature_id', $proposal->legislature_id)
+                ->where('status', '<>', 'dissolved')
+                ->first();
+
+            return $office === null ? null : [
+                'reason' => __('This legislature has an administrative office already. Only one can exist. This act passed its vote and was not applied.'),
+                'rule' => 'admin_offices_one_live', 'existing_type' => 'admin_offices', 'existing_id' => (string) $office->id,
+            ];
+        }
+
+        if ($proposal->proposal_kind === ChamberVoteProposal::KIND_DEPARTMENT_CREATION) {
+            $kind = (string) ($payload['kind'] ?? '');
+            if ($kind === '' || $kind === \App\Models\Department::KIND_OTHER) {
+                return null;
+            }
+            $jurisdictionId = Legislature::query()->whereKey($proposal->legislature_id)->value('jurisdiction_id');
+            $department = \App\Models\Department::query()
+                ->where('jurisdiction_id', $jurisdictionId)
+                ->where('kind', $kind)
+                ->first();
+
+            return $department === null ? null : [
+                'reason' => __('A department of this kind exists already: :name. Only one of this kind can exist. This act passed its vote and was not applied. Change the kind or the name and propose it again.', ['name' => (string) $department->name]),
+                'rule' => 'departments_one_named_kind', 'existing_type' => 'departments', 'existing_id' => (string) $department->id,
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * Close an act that passed its vote and cannot be applied: the status, the day, and the
+     * reason on the act itself and on the public record. The vote keeps its result.
+     *
+     * @param  array{reason: string, rule: string, existing_type: ?string, existing_id: ?string}  $taken
+     */
+    private function closeNotApplied(ChamberVoteProposal $proposal, ChamberVote $vote, array $taken): void
+    {
+        $proposal->forceFill([
+            'status' => ChamberVoteProposal::STATUS_NOT_APPLIED,
+            'decided_at' => now(),
+            'payload' => array_merge((array) $proposal->payload, ['not_applied' => [
+                'reason' => $taken['reason'],
+                'rule' => $taken['rule'],
+                'existing_type' => $taken['existing_type'],
+                'existing_id' => $taken['existing_id'],
+                'vote_id' => (string) $vote->id,
+            ]]),
+        ])->save();
+
+        $legislature = $proposal->legislature()->firstOrFail();
+        $this->records->publish(
+            kind: 'act',
+            title: __('An act passed its vote and was not applied'),
+            body: $taken['reason'],
+            attrs: [
+                'jurisdiction_id' => (string) $legislature->jurisdiction_id,
+                'legislature_id' => (string) $legislature->id,
+                'subject_type' => 'chamber_vote_proposals',
+                'subject_id' => (string) $proposal->id,
+            ],
+        );
+
+        // The proposer is told, with the reason. A notice that cannot be sent never stops the closing.
+        try {
+            $proposer = $proposal->proposed_by_member_id !== null
+                ? LegislatureMember::query()->whereKey($proposal->proposed_by_member_id)->value('user_id')
+                : null;
+            if ($proposer !== null) {
+                app(\App\Services\Notifier\Notifier::class)->toPerson((string) $proposer, 'filings', 2,
+                    __('Your act passed its vote and was not applied'), $taken['reason'], 'act-not-applied:'.$proposal->id);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     /** votable_type 'appointment_consent'. */
