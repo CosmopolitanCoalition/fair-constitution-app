@@ -470,7 +470,7 @@ class FlowBoxTest extends TestCase
             'add-person' => ['stops at handover', 'finishes'],
             'back-up-box' => ['finishes', 'stops at target'],
             'connect-account' => ['stops at handover', 'stops at handover'],
-            'join-mesh' => ['finishes', 'finishes'],
+            'join-mesh' => ['finishes', 'finishes', 'finishes'],
             'voice-setup' => ['finishes', 'finishes'],
         ], $ends);
     }

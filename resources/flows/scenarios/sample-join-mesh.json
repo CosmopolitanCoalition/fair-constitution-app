@@ -40,6 +40,26 @@
                     "value": "different"
                 }
             }
+        },
+        {
+            "name": "ask-in-practice",
+            "answers": {
+                "side": {
+                    "value": "ask"
+                },
+                "address": {
+                    "address": "https://sample-box.example.org"
+                },
+                "digits": {
+                    "id": "read.digits.id"
+                },
+                "match": {
+                    "value": "same"
+                }
+            },
+            "expect": {
+                "ask": "refused"
+            }
         }
     ]
 }

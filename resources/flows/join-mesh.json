@@ -136,19 +136,9 @@
                 "set": "answers.address.address"
             },
             "when": {
-                "all": [
-                    {
-                        "eq": [
-                            "answers.side.value",
-                            "ask"
-                        ]
-                    },
-                    {
-                        "eq": [
-                            "facts.mode",
-                            "real"
-                        ]
-                    }
+                "eq": [
+                    "answers.side.value",
+                    "ask"
                 ]
             }
         },
@@ -167,6 +157,20 @@
                 }
             },
             "when": {
+                "eq": [
+                    "answers.side.value",
+                    "ask"
+                ]
+            }
+        },
+        {
+            "id": "not-asked",
+            "kind": "info",
+            "chapter": "ask",
+            "title": "jm_not_asked_h",
+            "lede": "jm_not_asked_lede",
+            "say": "jm_not_asked_say",
+            "when": {
                 "all": [
                     {
                         "eq": [
@@ -175,9 +179,9 @@
                         ]
                     },
                     {
-                        "eq": [
-                            "facts.mode",
-                            "real"
+                        "ne": [
+                            "answers.ask.status",
+                            "accepted"
                         ]
                     }
                 ]

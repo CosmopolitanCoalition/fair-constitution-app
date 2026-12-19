@@ -111,7 +111,7 @@ const ALL = {
     'connect-account': { which: { value: 'microsoft' }, test: { status: 'accepted' } },
     'voice-setup': { how: { value: 'voice' }, length: { value: 'short' } },
 };
-const NOT = new Set(['not-made', 'not-yet']);
+const NOT = new Set(['not-made', 'not-yet', 'not-asked']);
 
 async function show(id, at, mode, answers = ALL[id]) {
     const def = json('resources/flows/' + id + '.json');
