@@ -48,7 +48,7 @@ async function file() {
         <div v-else-if="!isCast || names.length" class="fs-field">
             <button type="button" class="fs-btn fs-btn--primary" :class="{ 'fs-btn--busy': flow.busy }" :aria-disabled="flow.busy ? 'true' : 'false'"
                 :aria-busy="flow.busy ? 'true' : 'false'" @click="file">
-                {{ flow.busy ? flow.busyText : rec?.status === 'refused' ? w('act_try_again') : isCast ? w('bc_cast_button') : w('bc_open_button') }}
+                {{ flow.busy ? flow.busyText : rec?.status === 'refused' ? w('act_try_again') : w(flow.step.act?.label || (isCast ? 'bc_cast_button' : 'bc_open_button')) }}
             </button>
         </div>
     </template>

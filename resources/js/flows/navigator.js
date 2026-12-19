@@ -91,6 +91,10 @@ export function createNavigator({ definition, run, api, state = {} }) {
     const nav = {
         state,
         step,
+        /** Lane GF4: a step of the definition by id, or null (the act screen names a choice by its label). */
+        stepById(id) {
+            return steps.find((s) => s.id === id) || null;
+        },
         /** The act record of the step on screen in this pass, or null. */
         actOf(id = state.at) {
             return state.run.acts?.[id] || null;

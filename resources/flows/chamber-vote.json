@@ -23,14 +23,12 @@
         "practice"
     ],
     "practice": "sample-chamber",
+    "learn": "leg_learn",
+    "minutes": 5,
+    "group": "legislator",
     "launch": [
         {
             "surface": "legislature.session.open-vote",
-            "label": "leg_launch",
-            "subject": "vote"
-        },
-        {
-            "surface": "legislature.bill.floor-vote",
             "label": "leg_launch",
             "subject": "vote"
         },
@@ -198,6 +196,7 @@
             },
             "act": {
                 "form": "F-LEG-004",
+                "label": "leg_cast_button",
                 "payload": {
                     "vote_id": "facts.subject.id",
                     "value": "answers.value.value",
@@ -223,6 +222,7 @@
             },
             "act": {
                 "form": "F-LEG-004",
+                "label": "leg_cast_button",
                 "payload": {
                     "vote_id": "facts.subject.short_id",
                     "value": "answers.value.value",

@@ -50,6 +50,7 @@
         {
             "after": "cast",
             "by": "member-a",
+            "label": "leg_other_yes",
             "act": {
                 "form": "F-LEG-004",
                 "payload": {
@@ -63,6 +64,7 @@
         {
             "after": "cast",
             "by": "member-b",
+            "label": "leg_other_yes",
             "act": {
                 "form": "F-LEG-004",
                 "payload": {
@@ -76,6 +78,7 @@
         {
             "after": "cast",
             "by": "member-c",
+            "label": "leg_other_no",
             "act": {
                 "form": "F-LEG-004",
                 "payload": {
@@ -89,6 +92,7 @@
         {
             "after": "cast-short",
             "by": "member-a",
+            "label": "leg_other_yes",
             "act": {
                 "form": "F-LEG-004",
                 "payload": {
@@ -102,6 +106,7 @@
         {
             "after": "cast-short",
             "by": "member-b",
+            "label": "leg_other_yes",
             "act": {
                 "form": "F-LEG-004",
                 "payload": {
@@ -115,6 +120,7 @@
         {
             "after": "cast-short",
             "by": "member-c",
+            "label": "leg_other_yes",
             "act": {
                 "form": "F-LEG-004",
                 "payload": {

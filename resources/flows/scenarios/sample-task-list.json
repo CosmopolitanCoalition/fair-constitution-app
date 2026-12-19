@@ -21,6 +21,7 @@
         {
             "after": "file",
             "by": "helper",
+            "label": "add_task_other_added",
             "act": {
                 "service": "tasks.add",
                 "fixed": {

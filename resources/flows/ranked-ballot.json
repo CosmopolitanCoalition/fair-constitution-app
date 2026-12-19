@@ -12,9 +12,12 @@
     "extra_answers": [],
     "modes": ["real", "practice"],
     "practice": "sample-election",
+    "learn": "rb_learn",
+    "minutes": 5,
+    "group": "voter",
     "launch": [
-        { "surface": "elections/ranked-ballot", "label": "rb_launch" },
-        { "surface": "elections/open-ballot", "label": "rb_launch" }
+        { "surface": "elections.ranked-ballot", "label": "rb_launch" },
+        { "surface": "community.home", "label": "rb_launch", "show": "may-act" }
     ],
     "done": "/",
     "steps": [
@@ -36,7 +39,7 @@
             "read": { "service": "ballot.race" }, "valid": { "eq": ["answers.rank.ready", true] } },
         { "id": "cast", "kind": "act", "screen": "BallotCast", "chapter": "cast", "title": "rb_cast_h", "lede": "rb_cast_lede", "say": "rb_cast_say",
             "when": { "eq": ["answers.race.why", "open"] },
-            "act": { "form": "F-IND-007", "payload": { "race_id": ["answers.which.race_id", "answers.race.race_id"],
+            "act": { "form": "F-IND-007", "label": "rb_cast_button", "payload": { "race_id": ["answers.which.race_id", "answers.race.race_id"],
                 "jurisdiction_id": ["answers.which.jurisdiction_id", "answers.race.jurisdiction_id"] },
                 "sealed": ["rankings"] },
             "cite": ["founding:II.2"] },

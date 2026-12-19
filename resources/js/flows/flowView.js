@@ -30,6 +30,8 @@ export function flowView({ step: s, nav, state, t, cite, chapterText = '', next,
         get readFailed() { return state.readFailed },
         cite,
         get actRecord() { return nav.actOf(s?.id) },
+        // Lane GF4: a step of the flow by id (the act screen shows a choice by its option's label).
+        stepOf: (id) => (typeof nav.stepById === 'function' ? nav.stepById(id) : null),
         // Lane GF3-B: the act records of the run, by step id (a result screen reads an earlier act).
         get acts() { return state.run.acts || {} },
         mode: state.run?.mode,

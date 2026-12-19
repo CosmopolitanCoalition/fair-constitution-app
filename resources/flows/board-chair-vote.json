@@ -12,9 +12,11 @@
     "extra_answers": [],
     "modes": ["real", "practice"],
     "practice": "sample-board",
+    "learn": "bc_learn",
+    "minutes": 5,
+    "group": "board",
     "launch": [
-        { "surface": "organizations/board", "label": "bc_launch" },
-        { "surface": "organizations/co-determination", "label": "bc_launch" }
+        { "surface": "organizations.board", "label": "bc_launch" }
     ],
     "done": "/",
     "steps": [
@@ -28,14 +30,14 @@
             "when": { "ne": ["answers.board.why", "open"] } },
         { "id": "open-ballot", "kind": "act", "screen": "BoardAct", "chapter": "cast", "title": "bc_open_h", "lede": "bc_open_lede", "say": "bc_open_say",
             "when": { "all": [{ "eq": ["answers.board.why", "open"] }, { "eq": ["answers.board.vote_open", false] }] },
-            "act": { "service": "board.open", "payload": { "organization_id": "answers.board.organization_id" } },
+            "act": { "service": "board.open", "label": "bc_open_button", "payload": { "organization_id": "answers.board.organization_id" } },
             "handsFree": false },
         { "id": "rank", "kind": "own", "screen": "BoardRank", "chapter": "rank", "say": "bc_rank_say",
             "when": { "eq": ["answers.board.why", "open"] },
             "read": { "service": "board.seats" }, "valid": { "set": "answers.rank.rankings" } },
         { "id": "cast", "kind": "act", "screen": "BoardAct", "chapter": "cast", "title": "bc_cast_h", "lede": "bc_cast_lede", "say": "bc_cast_say",
             "when": { "eq": ["answers.board.why", "open"] },
-            "act": { "service": "board.cast", "payload": { "organization_id": "answers.board.organization_id", "rankings": "answers.rank.rankings" } },
+            "act": { "service": "board.cast", "label": "bc_cast_button", "payload": { "organization_id": "answers.board.organization_id", "rankings": "answers.rank.rankings" } },
             "cite": ["founding:III.6"], "handsFree": false },
         { "id": "result", "kind": "own", "screen": "BoardResult", "chapter": "result", "say": "bc_result_say",
             "when": { "eq": ["answers.board.why", "open"] },

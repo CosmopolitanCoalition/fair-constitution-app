@@ -57,7 +57,13 @@ class FlowLinterTest extends TestCase
             return implode("\n", $v->validate($d));
         };
         $this->assertMatchesRegularExpression('/F-LEG-020 has no handler/', $broken(function (&$d) { $d['steps'][3]['act'] = ['form' => 'F-LEG-020']; }));
-        $this->assertSame('', $broken(function (&$d) { $d['steps'][3]['act'] = ['form' => 'F-IND-010']; }), 'a form with a handler is accepted');
+        $this->assertSame('', $broken(function (&$d) { $d['steps'][3]['act'] = ['form' => 'F-IND-010', 'label' => 'add_task_file_button']; }), 'a form with a handler is accepted');
+        // Lane GF4: an act names its button words; a launch entry names a place and a label.
+        $this->assertMatchesRegularExpression('/act names its button words/', $broken(function (&$d) { unset($d['steps'][3]['act']['label']); }));
+        $this->assertMatchesRegularExpression('/surface is a dotted name/', $broken(function (&$d) { $d['launch'] = [['surface' => 'Me Tasks', 'label' => 'add_task_launch']]; }));
+        $this->assertMatchesRegularExpression('/show is always or may-act/', $broken(function (&$d) { $d['launch'][0]['show'] = 'sometimes'; }));
+        $this->assertMatchesRegularExpression('/learn is required/', $broken(function (&$d) { unset($d['learn']); }));
+        $this->assertMatchesRegularExpression('/group nobody has no key/', $broken(function (&$d) { $d['group'] = 'nobody'; }));
         $this->assertMatchesRegularExpression('/not on the allow-list/', $broken(function (&$d) { $d['steps'][3]['act'] = ['service' => 'shell.exec']; }));
         $this->assertMatchesRegularExpression('/never hands-free/', $broken(function (&$d) { $d['steps'][3]['act'] = ['form' => 'F-IND-010']; $d['steps'][3]['handsFree'] = true; }));
         $this->assertMatchesRegularExpression('/the id is used twice/', $broken(function (&$d) { $d['steps'][1]['id'] = 'title'; }));

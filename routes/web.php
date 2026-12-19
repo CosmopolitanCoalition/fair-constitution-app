@@ -1697,6 +1697,8 @@ Route::prefix('api/first-start')->group(function () {
 });
 
 // Lane GF1: one page and one API for every guided flow (resources/flows/<id>.json; FlowController has the contract).
+// Lane GF4: the launch cards of the guided flows (FlowLaunchController has the contract).
+Route::get('/api/flows', [\App\Http\Controllers\Flows\FlowLaunchController::class, 'index'])->middleware('throttle:120,1,flow-launch')->name('api.flows.index');
 Route::get('/flows/{flow}', [\App\Http\Controllers\Flows\FlowController::class, 'page'])->where('flow', '[a-z][a-z0-9-]{0,39}')->name('flows.show');
 Route::get('/api/flow-runs/{run}', [\App\Http\Controllers\Flows\FlowController::class, 'run'])->middleware('throttle:120,1,flow-run')->name('api.flow-runs.show');
 Route::prefix('api/flows/{flow}')->where(['flow' => '[a-z][a-z0-9-]{0,39}'])->group(function () {
@@ -2118,6 +2120,8 @@ Route::middleware('auth')->group(function () {
 // — retakes stay unlimited; the limit protects the item bank from brute force).
 Route::get('/learn', [\App\Http\Controllers\Education\LearnController::class, 'home'])->name('learn.home');
 Route::get('/learn/guides', [\App\Http\Controllers\Education\LearnController::class, 'guides'])->name('learn.guides');
+// Lane GF4: Learn by doing, every guided flow by role. Before the /learn/{track} catch-all.
+Route::get('/learn/flows', [\App\Http\Controllers\Flows\FlowLaunchController::class, 'learn'])->name('learn.flows');
 // The material manager (F-EDU-002). Reading is open (the read-everywhere rule);
 // filing is R-23's, enforced by the engine on store. These sit BEFORE the
 // /learn/{track}/{module?} catch-all so "manage" is never read as a track.

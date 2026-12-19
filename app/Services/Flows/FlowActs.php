@@ -199,6 +199,20 @@ class FlowActs
     }
 
     /**
+     * Lane GF4: one read service of the allow-list, outside a run. The launch cards ask a flow's own
+     * first read whether the person may do the act now (FlowLaunch). It reads the real world only:
+     * no run, no practice world. A writing service is refused.
+     */
+    public function probe(string $svc, FlowHolder $holder, array $payload): array
+    {
+        if (! isset(self::SERVICES[$svc]) || self::SERVICES[$svc]['writes']) {
+            throw new FlowRefusal('This service does not read.', 422);
+        }
+
+        return $this->service($svc, $holder, $payload);
+    }
+
+    /**
      * The subject of a run, for an act payload (facts.subject.<key>) and for a read service.
      * A real run: the kind and id of its subject_ref ("vote:<uuid>"). A practice run: the keys the
      * scenario's `subject` map names, read from the practice world (so it exists only in a rehearsal).
@@ -379,7 +393,8 @@ class FlowActs
                 ? $this->file((string) $mv['act']['form'], $by, $payload)
                 : $this->service((string) $mv['act']['service'], $by, $payload);
             unset($r['audit']);
-            $out[] = ['by' => $cast['name']] + $r;
+            // Lane GF4: the move's own label key says what the sample person did ("{by} voted yes").
+            $out[] = ['by' => $cast['name']] + (is_string($mv['label'] ?? null) ? ['label' => $mv['label']] : []) + $r;
         }
 
         return $out;

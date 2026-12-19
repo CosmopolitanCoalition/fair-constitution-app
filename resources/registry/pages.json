@@ -194,6 +194,7 @@
     {"id":"tour-index","href":"/tour","label":"Tour stops","area":"help","kit":"individual","operator":false,"sandbox":false,"spoken":["tour stops","tour index"]},
     {"id":"videos","href":"/videos","label":"Video library","area":"help","kit":"individual","operator":false,"sandbox":false,"spoken":["help videos","video library"]},
     {"id":"learn","href":"/learn","label":"Learn & help","area":"help","kit":"individual","operator":false,"sandbox":false,"spoken":["help","lessons","learn help","learn and help"]},
+    {"id":"learn-flows","href":"/learn/flows","label":"Learn by doing","area":"help","kit":"individual","operator":false,"sandbox":false,"spoken":["learn by doing","learn flows"]},
     {"id":"material-manager","href":"/learn/manage","label":"Manage training material","area":"help","kit":"individual","operator":false,"sandbox":false,"spoken":["manage training material","material manager"]},
     {"id":"video-manager","href":"/videos/manage","label":"Manage videos","area":"help","kit":"individual","operator":false,"sandbox":false,"spoken":["manage videos","video manager"]},
     {"id":"support-report","href":"/support/report","label":"Report an issue","area":"help","kit":"individual","operator":false,"sandbox":false,"spoken":["report a problem","report a bug","feedback","report an issue","support report"]},

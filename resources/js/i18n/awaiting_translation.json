@@ -22,6 +22,7 @@
     "c_flow.json",
     "c_flow_civic_a.json",
     "c_flow_civic_b.json",
+    "c_flow_launch.json",
     "c_frame.json",
     "c_guestcall.json",
     "c_hhpages.json",
@@ -168,6 +169,7 @@
     ],
     "c_navigation.json": [
       "assistant",
+      "learn-flows",
       "my-node",
       "node-assistant",
       "node-assistant-surfaces",

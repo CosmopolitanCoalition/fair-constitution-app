@@ -28,6 +28,8 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import { civicWords } from '@/Components/Community/civicWords.js';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+// Lane GF4: the guided flow of this ballot, after the ballot (resources/flows/ranked-ballot.json launch).
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import Field from '@/Components/Ui/Field.vue';
 import BallotReceipt from '@/Components/Electoral/BallotReceipt.vue';
 import RankList from '@/Components/Electoral/RankList.vue';
@@ -356,6 +358,9 @@ const aggScale = computed(() =>
                 </div>
             </FrameCard>
         </div>
+
+        <!-- Lane GF4: cast this ballot with a guide, or practise it on a sample first. -->
+        <FlowLaunchCards surface="elections.ranked-ballot" />
 
         <!-- ======================================= referendum question === -->
         <FrameCard v-if="referendum" :title="t('c_elections.ranked.ref_title', 'Referendum question on this ballot')">

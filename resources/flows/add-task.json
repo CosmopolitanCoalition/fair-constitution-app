@@ -12,7 +12,12 @@
     "extra_answers": [],
     "modes": ["real", "practice"],
     "practice": "sample-task-list",
-    "launch": [],
+    "learn": "add_task_learn",
+    "minutes": 2,
+    "group": "everyone",
+    "launch": [
+        { "surface": "me.tasks.empty", "label": "add_task_launch" }
+    ],
     "done": "/workspace/tasks",
     "steps": [
         { "id": "title", "kind": "input", "chapter": "task", "title": "add_task_what_h", "lede": "add_task_what_lede", "say": "add_task_what_say",
@@ -32,7 +37,7 @@
             ],
             "valid": { "set": "answers.which-day.value" }, "handsFree": true },
         { "id": "file", "kind": "act", "chapter": "save", "title": "add_task_file_h", "lede": "add_task_file_lede", "say": "add_task_file_say",
-            "act": { "service": "tasks.add", "payload": { "title": "answers.title.title", "day": "answers.which-day.value" } },
+            "act": { "service": "tasks.add", "label": "add_task_file_button", "payload": { "title": "answers.title.title", "day": "answers.which-day.value" } },
             "cite": [] },
         { "id": "heard", "kind": "info", "chapter": "hear", "title": "add_task_heard_h", "say": "add_task_heard_say",
             "when": { "eq": ["answers.file.status", "accepted"] },

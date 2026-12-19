@@ -4,7 +4,10 @@
  * the reason, the rule and who may do it.
  * Lane GF2: in a practice run the same button rehearses the act through the same gates and the same
  * answer shows, marked practice; nothing is saved. What the simulated others did shows below it.
- * A step whose form a rehearsal cannot hold says practice is not available. */
+ * A step whose form a rehearsal cannot hold says practice is not available.
+ * Lane GF4: the button says the act in the flow file's words (act.label: "Cast my vote"); the
+ * review shows a chosen option by its label, never its raw value; what each sample person did
+ * reads from the scripted move's own label ("Sample member A voted yes."). */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FsHead from '@/Components/FirstStart/FsHead.vue'
@@ -19,12 +22,35 @@ const rec = computed(() => props.flow.lastAct || props.flow.actRecord)
 const done = computed(() => rec.value?.status === 'accepted')
 const ended = computed(() => done.value || ['practice_unavailable', 'error'].includes(rec.value?.status))
 const name = computed(() => rec.value?.name || null)
+/* One payload ref as the person reads it: an answer of a choice step shows its option's label. */
+function shown(ref) {
+    if (typeof ref !== 'string' || !ref.startsWith('answers.')) return undefined
+    const parts = ref.split('.')
+    const v = parts.slice(1).reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), props.flow.answers)
+    const from = props.flow.stepOf?.(parts[1])
+    if (parts[2] === 'value' && from?.kind === 'choice' && typeof v === 'string') {
+        const opt = (from.options || []).find((o) => o.value === v)
+        if (opt?.label) return props.flow.t(opt.label)
+    }
+    return typeof v === 'object' ? undefined : v
+}
 const review = computed(() => Object.values(s().act?.payload || {})
-    .map((ref) => ref.split('.').slice(1).reduce((v, k) => (v && typeof v === 'object' ? v[k] : undefined), props.flow.answers))
+    .map((ref) => (Array.isArray(ref) ? ref.map(shown).find((v) => v !== undefined && v !== null && v !== '') : shown(ref)))
     .filter((v) => v !== undefined && v !== null && v !== ''))
 const roles = computed(() => (rec.value?.who || []).map((r) => tt('c_references.role.' + r)).join(', '))
 const heldCount = computed(() => Object.values(rec.value?.held || {}).reduce((a, b) => a + (Number(b) || 0), 0))
 const others = computed(() => rec.value?.others || [])
+/* What one sample person did, in words: the move's own label when it went through. */
+function otherLine(o) {
+    if (o.status === 'accepted' && o.label) return props.flow.t(o.label, { by: o.by })
+    return props.flow.t('practice_other', { by: o.by, what: o.words || (o.status === 'accepted' ? props.flow.t('practice_other_done') : props.flow.t('practice_other_refused')) })
+}
+/* The act button: the act in the flow file's own words. */
+const buttonText = computed(() => {
+    if (rec.value?.status === 'refused') return props.flow.t('act_try_again')
+    if (s().act?.label) return props.flow.t(s().act.label)
+    return s().act?.form && name.value ? props.flow.t('act_file_form', { name: name.value }) : props.flow.t('act_file')
+})
 
 function heading(r) {
     const form = Boolean(r.form)
@@ -59,7 +85,7 @@ async function file() {
     <div v-if="!ended && !unavailable" class="fs-field">
         <button type="button" class="fs-btn fs-btn--primary" :class="{ 'fs-btn--busy': flow.busy }" :aria-disabled="flow.busy ? 'true' : 'false'"
                 :aria-busy="flow.busy ? 'true' : 'false'" @click="file">
-            {{ flow.busy ? flow.busyText : rec?.status === 'refused' ? flow.t('act_try_again') : s().act?.form && name ? flow.t('act_file_form', { name }) : flow.t('act_file') }}
+            {{ flow.busy ? flow.busyText : buttonText }}
         </button>
     </div>
 
@@ -85,7 +111,7 @@ async function file() {
             <p class="fs-cap-who">{{ flow.t('practice_others') }}</p>
             <ul>
                 <li v-for="(o, i) in others" :key="i">
-                    {{ flow.t('practice_other', { by: o.by, what: o.words || (o.status === 'accepted' ? flow.t('practice_other_done') : flow.t('practice_other_refused')) }) }}
+                    {{ otherLine(o) }}
                 </li>
             </ul>
         </section>

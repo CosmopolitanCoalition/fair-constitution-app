@@ -138,6 +138,8 @@ const videoIsDefault = computed(() =>
     <div class="ld-body">
         <nav class="cluster" :aria-label="text('resources', 'Learning resources')" style="gap: var(--space-1)">
             <Link class="form-chip" href="/learn"><Icon name="graduation-cap" size="sm" /> {{ text('full_lessons', 'Full lessons') }}</Link>
+            <!-- Lane GF4: the guided flows, learnt by doing. -->
+            <Link class="form-chip" href="/learn/flows"><Icon name="play" size="sm" /> {{ t('c_flow_launch.link') }}</Link>
             <Link class="form-chip" :href="videoHref"><Icon name="play" size="sm" /> {{ text('video_library', 'Video library') }}</Link>
         </nav>
         <!-- LE-3: honest note when the deep-linked film is the demo fallback. -->
