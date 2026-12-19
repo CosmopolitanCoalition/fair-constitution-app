@@ -307,4 +307,36 @@ class VoiceSatelliteTest extends TestCase
         $this->actingAs($ann)->deleteJson('/settings/interfaces/devices/'.$board['id'])->assertOk()->assertJsonCount(0, 'devices');
         $this->assertNotNull(DB::table('api_keys')->where('id', $board['key_id'])->value('revoked_at'));
     }
+
+    /**
+     * Lane F29-W4: a guided flow by voice from a satellite opens a step that needs a screen on the
+     * screen in the satellite's own room (SpokenRoom), found by the room stored on the devices. A
+     * room with no screen has none, and a screen that is not online or shows nobody is not used.
+     */
+    public function test_the_screen_of_a_flow_from_a_satellite_is_the_screen_in_its_own_room(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $board = $this->pairBoard($ann, 'Test room');
+        $d = $this->postJson('/api/v1/devices/pair', ['name' => 'Wall screen', 'kind' => 'tv'])->assertStatus(201)->json();
+        $this->actingAs($ann)->postJson('/settings/interfaces/pair', ['code' => $d['code'], 'allowed' => 'display', 'room' => 'test room'])->assertStatus(201);
+        $this->postJson('/api/v1/devices/pair/poll', ['poll_token' => $d['poll_token']])->assertOk()->assertJsonPath('status', 'paired');
+        $screen = (string) DB::table('device_pairings')->where('name', 'Wall screen')->value('id');
+        $elsewhere = $this->pairBoard($ann, 'Another room');
+
+        $rooms = app(\App\Services\Flows\Spoken\SpokenRoom::class);
+        $this->assertSame(['room' => true, 'screen' => $screen], $rooms->of((string) $ann->id, $board['key_id']));
+        $this->assertSame(['room' => true, 'screen' => null], $rooms->of((string) $ann->id, $elsewhere['key_id']), 'a room with no screen has none');
+        $this->assertSame(['room' => false, 'screen' => null], $rooms->of((string) $ann->id, ''), 'a box in no room');
+        $eve = $this->person('eve@example.test');
+        $this->assertSame(['room' => false, 'screen' => null], $rooms->of((string) $eve->id, $board['key_id']), 'the key of another person');
+
+        $href = '/flows/add-task?mode=practice';
+        $this->assertFalse($rooms->open((string) $ann->id, $screen, $href), 'a screen that is not online opens nothing');
+        Cache::put('sts:seen:'.$screen, ['at' => now()->getTimestamp(), 'who' => hash('sha256', 'screen-act-person:'.$eve->id)], 120);
+        $this->assertFalse($rooms->open((string) $ann->id, $screen, $href), 'a screen that shows another person opens nothing');
+        Cache::put('sts:seen:'.$screen, ['at' => now()->getTimestamp(), 'who' => hash('sha256', 'screen-act-person:'.$ann->id)], 120);
+        $this->assertTrue($rooms->open((string) $ann->id, $screen, $href));
+        $this->assertSame([[$screen, $href]], DB::table('screen_acts')->get(['device_id', 'href'])->map(fn ($r) => [(string) $r->device_id, (string) $r->href])->all());
+    }
 }
+

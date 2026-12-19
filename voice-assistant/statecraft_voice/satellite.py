@@ -19,7 +19,10 @@ it comes back.
 The node calls (prefix /api/v1/assistant/satellite, each with the paired voice key):
   GET  hello   the bounds, the room of the device and the failure sentences to keep
   POST audio   one piece: raw 16-bit mono samples, headers X-Utterance, X-Seq and X-Rate
-  POST turn    {"utterance", "session", "wakeless", "history", "tz"}: the answer, as for a full box, plus "heard"
+  POST turn    {"utterance", "session", "wakeless", "history", "tz", "carry"}: the answer, as for a full box, plus "heard".
+               Lane F29-W4: "carry" is the closed token of a guided flow (flows.py). The node writes the
+               words down and runs the flow turn for this satellite's room; the answer is then a flow
+               answer ("mode": "flow"), and the box keeps its new token as a full box does.
   POST speak   {"text"}: a WAV file
 A room set in the settings ("room") is sent as X-Room. The node refuses a room that is not the room
 the device was paired for.
@@ -35,7 +38,7 @@ import urllib.error
 import urllib.request
 import uuid
 
-from . import failures, modes, speechout
+from . import failures, flows, modes, speechout
 from .config import CONF_DIR, api_key, settings
 
 RATE = 16000
@@ -266,7 +269,7 @@ def _failed(code):
             "confirm": None, "voice": None, "heard": "", "open": None}
 
 
-def ask(pcm, session="", wakeless=False, history=None, tz=""):
+def ask(pcm, session="", wakeless=False, history=None, tz="", carry=None):
     """Sends one recorded request to the node and returns its answer in the form the loop reads
     (loop.route): speech, follow, window, fault, ignored, confirm, voice, plus heard and open.
     The audio is sent from memory and kept nowhere."""
@@ -280,6 +283,8 @@ def ask(pcm, session="", wakeless=False, history=None, tz=""):
             body["wakeless"] = True
         if tz:
             body["tz"] = tz
+        if carry:
+            body["carry"] = carry
         j = _json("/turn", body)
     except urllib.error.HTTPError as e:
         log("satellite: the node answered HTTP", e.code)
@@ -297,6 +302,13 @@ def ask(pcm, session="", wakeless=False, history=None, tz=""):
     modes.take(j)
     speechout.take(j)   # lane voice-quality: the speed, volume and voice the person or the room chose
     heard = str(j.get("heard") or "")
+    if j.get("mode") == "flow":
+        # Lane F29-W4: a turn of a guided flow. The token is kept in memory, as on a full box.
+        ans = flows.take(j)
+        # The answer is said as on a full box: its words, with no confirm sound of the assistant.
+        return dict(ans, heard=heard, open=None, voice=_voice_of(j), answered_by=None)
+    if carry:
+        flows.clear()   # the node passed the words to the assistant: no flow is open now
     if j.get("mode") == "ignored":
         return dict(_failed("server_error"), speech="", fault=None, ignored=True, heard=heard)
     code = j.get("fault") if j.get("fault") in failures.SENTENCES else None

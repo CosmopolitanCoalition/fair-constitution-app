@@ -38,6 +38,24 @@ class SpokenWords
         return '';
     }
 
+    /**
+     * Lane F29-W4: the text of a key in ONE locale, with no English in its place. Null when that
+     * locale does not hold it. The spoken word lists read it (SpokenLexicon) to know which lists a
+     * language holds itself.
+     */
+    public function raw(string $locale, string $key, string $catalogue = self::SHARED): ?string
+    {
+        $text = $this->file($this->locale($locale), $catalogue)[$key] ?? null;
+
+        return is_string($text) && trim($text) !== '' ? $text : null;
+    }
+
+    /** The folder of the catalogues. */
+    public function dir(): string
+    {
+        return $this->dir ?? resource_path('js/i18n/locales');
+    }
+
     /** One line of a read service ({ key, args, keys }), as the facts screen of the page reads it. */
     public function line(array $def, array $line, ?string $locale = null): string
     {
@@ -101,7 +119,7 @@ class SpokenWords
         }
         $id = $locale.'/'.$catalogue;
         if (! isset($this->files[$id])) {
-            $path = ($this->dir ?? resource_path('js/i18n/locales')).'/'.$id.'.json';
+            $path = $this->dir().'/'.$id.'.json';
             $data = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
             $this->files[$id] = is_array($data) ? $data : [];
         }

@@ -1,0 +1,91 @@
+{
+  "language": "en",
+  "own": [
+    "next",
+    "back",
+    "repeat",
+    "stop",
+    "skip",
+    "help",
+    "screen",
+    "restart",
+    "yes",
+    "no",
+    "act_yes",
+    "noise",
+    "list",
+    "resume",
+    "start_practice",
+    "start_real",
+    "loose",
+    "numbers",
+    "ordinals",
+    "number_sounds",
+    "lead",
+    "tail"
+  ],
+  "control": {
+    "next": "^(?:next|next step|next one|go on|continue|carry on|move on|keep going|and then)$",
+    "back": "^(?:back|go back|previous|previous step|step back|one step back|the step before)$",
+    "repeat": "^(?:repeat|repeat that|repeat it|say it again|say that again|again|read it again|read that again|what was that|pardon|come again|one more time)$",
+    "stop": "^(?:stop|stop it|stop that|stop the guide|stop the practice|stop practice|quit|exit|leave|leave the guide|cancel|cancel that|end the guide|close the guide|i am done|im done|that is all|thats all|enough|never mind|nevermind)$",
+    "skip": "^(?:skip|skip it|skip this|skip that|skip for now|skip this step|leave it out|leave it empty|nothing|pass)$",
+    "help": "^(?:help|help me|what can i say|what do i say|what are my options|what are the options)$",
+    "screen": "^(?:show me|show it|show it to me|on the screen|on a screen|(?:open it|show it|put it) on (?:the|my|a) (?:screen|tv|phone|tablet)|use the screen)$",
+    "restart": "^(?:start again|start over|from the start|from the beginning|restart|begin again)$"
+  },
+  "yes": "^(?:yes|yes i do|yes it is|yeah|yep|yup|sure|ok|okay|do it|yes do it|go ahead|confirm|i confirm|correct|that is correct|thats correct|right|that is right|thats right|keep it|cast it|save it)$",
+  "no": "^(?:no|no thank you|nope|nah|dont|do not|dont do it|do not do it|not now|wrong|that is wrong|thats wrong|not right|that is not right|change it)$",
+  "act_yes": "^(?:yes|yes i do|yeah|yep|yup|do it|yes do it|go ahead|confirm|i confirm|cast it|save it)$",
+  "noise": "^(?:um|uh|hmm|hm|mm|you|thank you|thanks|bye)$",
+  "number": "^(?:10th|1st|2nd|3rd|4th|5th|6th|7th|8th|9th|ate|eight|eighteen|eighth|eleven|fifteen|fifth|first|five|for|fore|four|fourteen|fourth|nine|nineteen|ninth|one|second|seven|seventeen|seventh|six|sixteen|sixth|ten|tenth|third|thirteen|three|to|too|tu|twelve|twenty|two|won|\\d{1,3})$",
+  "lead": "^(?:please|ok|okay|um|uh|well|so) (?=\\S)",
+  "tail": " (?:please|thanks|thank you)$",
+  "list": "^(?:what can i (?:practice|practise|learn|try|rehearse)(?: (?:here|now))?|what (?:guides|lessons|practices) (?:are there|do you have|can i do|can i start|can i try)|(?:list|name|tell me|read me)(?: (?:the|my|all the))? (?:guides|lessons|practices)|which (?:guides|lessons|practices) (?:are there|do you have)|what can you teach me)$",
+  "resume": "^(?:(?:continue|resume|go on with|carry on with|back to|pick up|open)(?: (?:the|my))? (?:guide|practice|practise|lesson)(?: (?:again))?|(?:continue|resume) where i (?:was|left off|stopped))$",
+  "start": [
+    [
+      "^(?:(?:lets|let us|i want to|i would like to|can i|help me) )?(?:practice|practise|rehearse)(?: (?:how to|to|how i))? (.+?)$",
+      "practice"
+    ],
+    [
+      "^(?:teach me|show me how|learn|i want to learn|let me learn)(?: (?:how))?(?: (?:to))? (.+?)$",
+      "practice"
+    ],
+    [
+      "^(?:start|open|begin|run|do)(?: (?:the|a|an|my))? (.+?) (?:practice|practise|lesson)$",
+      "practice"
+    ],
+    [
+      "^(?:start|open|begin|run)(?: (?:the|a|an|my))? (?:practice|practise|lesson) (?:for|of|on|to) (.+?)$",
+      "practice"
+    ],
+    [
+      "^(?:start|open|begin|run)(?: (?:the|a|an|my))? (.+?) (?:guide|flow)$",
+      "real"
+    ],
+    [
+      "^(?:start|open|begin|run)(?: (?:the|a|an|my))? guide (?:for|to|on|of) (.+?)$",
+      "real"
+    ],
+    [
+      "^(?:guide|walk|take) me through (.+?)$",
+      "real"
+    ]
+  ],
+  "loose": [
+    [
+      "^(?:how do i|how can i|how would i|how to) (.+?)$",
+      "practice"
+    ],
+    [
+      "^(?:help me|can you help me|please help me)(?: (?:to))? (.+?)$",
+      "practice"
+    ]
+  ],
+  "say": {
+    "reprompt": "I am still here. Say your answer, or say repeat.",
+    "parked": "I paused the guide. Your place is kept. Say continue the guide when you are ready.",
+    "act_yes_or_no": "Say yes to do it, or no to stop."
+  }
+}

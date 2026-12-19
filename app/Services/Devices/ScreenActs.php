@@ -351,6 +351,29 @@ class ScreenActs
     }
 
     /**
+     * Lane F29-W4: a guided flow by voice opens its run on the screen in the room of the box the
+     * person speaks to. The address is a flow page of the person, so it is private: the screen must
+     * be one the person can name, online, and the person must be signed in on it. Returns true when
+     * the act was filed.
+     */
+    public function openAddress(string $userId, string $deviceId, string $href): bool
+    {
+        if (! ScreenPages::allowsAddress($href) || ! $this->has('screen_acts')) {
+            return false;
+        }
+        if (! in_array($deviceId, array_column($this->screens($userId), 'id'), true)) {
+            return false;
+        }
+        $seen = Cache::get('sts:seen:'.$deviceId);
+        if (! self::fresh($seen) || (string) ($seen['who'] ?? '') !== self::who($userId)) {
+            return false;
+        }
+        $this->file($userId, $deviceId, null, ['id' => 'flows', 'href' => $href, 'name' => 'flows', 'private' => true]);
+
+        return true;
+    }
+
+    /**
      * Files the act for one chosen screen after the checks: the level of the screen, that it is
      * online, and who is signed in on it.
      *

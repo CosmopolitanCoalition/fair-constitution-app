@@ -76,8 +76,33 @@ class SpokenFlows
         private readonly SpokenWords $words,
     ) {}
 
-    /** One spoken turn of a person: the words said and the token of the turn before. */
-    public function turn(User $user, string $message, ?string $carry = null): array
+    /**
+     * The voice key of the box the person speaks to, for this turn ('' for none). A screen in the
+     * room of that box is the one a step that needs a screen opens on (SpokenRoom).
+     */
+    private string $keyId = '';
+
+    /**
+     * One spoken turn of a person: the words said and the token of the turn before.
+     *
+     * Lane F29-W4: the turn is read in the person's language (SpokenLexicon::localeOf): the
+     * control words, the words that open a flow, the option labels and every sentence said.
+     * $keyId names the box the person speaks to (a room box or a satellite in another room).
+     */
+    public function turn(User $user, string $message, ?string $carry = null, string $keyId = ''): array
+    {
+        $before = (string) app()->getLocale();
+        $this->keyId = $keyId;
+        app()->setLocale(SpokenLexicon::localeOf($user));
+        try {
+            return $this->turnIn($user, $message, $carry);
+        } finally {
+            app()->setLocale($before);
+            $this->keyId = '';
+        }
+    }
+
+    private function turnIn(User $user, string $message, ?string $carry): array
     {
         if (! FlowRuns::available()) {
             return $this->pass();
@@ -308,7 +333,8 @@ class SpokenFlows
     private function answer(User $user, FlowHolder $holder, array $def, object $row, array $state, array $step, string $said, ?string $control): array
     {
         return match ($step['kind'] ?? 'own') {
-            'info' => $control === 'next'
+            // Lane F29-W4: "okay" or "yes" on a step that only tells goes on, as "next" does. It does nothing else.
+            'info' => $control === 'next' || SpokenAnswers::yesNo($said) === true
                 ? $this->advance($user, $holder, $def, $row, $state, [])
                 : $this->out($user, $state, $row, [$this->words->t($def, 'spoken_help_next')], ['wants' => 'next', 'step' => $step['id']]),
             'choice' => $this->hearChoice($user, $holder, $def, $row, $state, $step, $said, $control),
@@ -630,11 +656,23 @@ class SpokenFlows
         return $say;
     }
 
-    /** Opens the run on the person's paired screen, and says where the step goes on. */
+    /**
+     * Opens the run on the person's paired screen, and says where the step goes on.
+     *
+     * Lane F29-W4: when the box the person speaks to stands in a room (a satellite in the kitchen),
+     * the screen of THAT room opens the run, and no screen elsewhere. A room with no screen, or with
+     * a screen that is off or shows another person, gets "this step needs a screen".
+     */
     private function handOver(User $user, array $def, object $row): string
     {
         $uid = (string) $user->getKey();
         $path = '/flows/'.$def['id'].'?mode='.$row->mode.((string) $row->subject_ref !== '' ? '&subject='.rawurlencode((string) $row->subject_ref) : '');
+        $room = rescue(fn () => app(SpokenRoom::class)->of($uid, $this->keyId), ['room' => false, 'screen' => null], true);
+        if ($room['room']) {
+            $live = $room['screen'] !== null && (bool) rescue(fn () => app(SpokenRoom::class)->open($uid, (string) $room['screen'], $path), false, true);
+
+            return $this->words->t($def, $live ? 'spoken_opened' : 'spoken_needs_screen');
+        }
         $live = false;
         try {
             // The paired screen follows this within a few seconds (the same channel as "open my calendar").
@@ -818,9 +856,10 @@ class SpokenFlows
             if ($sealedKeys !== [] && array_diff($sealedKeys, array_keys((array) ($state['held'] ?? []))) !== []) {
                 return $this->out($user, $state, $row, [$t('spoken_rank_lost')], $flags + ['wants' => 'back']);
             }
-            if ($yes !== true) {
-                // "Next" is never a yes to an act.
-                return $this->out($user, $state, $row, [$t('spoken_confirm_act', ['label' => $label])], $flags + ['wants' => 'yes']);
+            if (! SpokenAnswers::actYes($said)) {
+                // Lane F29-W4: only a clear yes of the closed list does an act. "Next", "okay" or a stray
+                // sound written down as a word is never a yes to an act.
+                return $this->out($user, $state, $row, [$t('spoken_act_yes_or_no')], $flags + ['wants' => 'yes']);
             }
         } elseif ($control !== 'next' && $yes !== true) {
             return $this->out($user, $state, $row, [$t('spoken_help_next')], $flags + ['wants' => 'next']);
@@ -898,7 +937,9 @@ class SpokenFlows
             'mode' => 'flow', 'speech' => $speech, 'text' => $speech,
             // The microphone stays open for the answer while a flow is spoken.
             'follow' => $active, 'active' => $active,
-            'carry' => $active ? SpokenCarry::seal((string) $user->getKey(), $state) : null,
+            // Lane F29-W4: the token says whether the next words are secret, so a node that writes the
+            // words down for a satellite knows it from the token itself, not from the box.
+            'carry' => $active ? SpokenCarry::seal((string) $user->getKey(), ['seal' => $active && ! empty($flags['sealed'])] + $state) : null,
             'wants' => $active ? (string) ($flags['wants'] ?? 'next') : null,
             'sealed' => $active && ! empty($flags['sealed']),
             'private' => ! empty($flags['private']),

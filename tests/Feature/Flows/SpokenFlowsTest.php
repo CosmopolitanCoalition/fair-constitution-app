@@ -14,6 +14,9 @@ use App\Services\Flows\Spoken\SpokenAnswers;
 use App\Services\Flows\Spoken\SpokenCarry;
 use App\Services\Flows\Spoken\SpokenFlows;
 use App\Services\Flows\Spoken\SpokenIntents;
+use App\Services\Flows\Spoken\SpokenLexicon;
+use App\Services\Flows\Spoken\SpokenRoom;
+use App\Services\Flows\Spoken\SpokenSatellite;
 use App\Services\Flows\Spoken\SpokenScreens;
 use App\Services\Flows\Spoken\SpokenWords;
 use Illuminate\Http\Request;
@@ -50,6 +53,16 @@ use Tests\TestCase;
  *   - EVERY practice flow walked by voice with the answers of its proof walks (Concerns\SpokenWalk):
  *     each one finishes by voice, or stops at a step that needs a screen and opens it there. The
  *     home flows are walked the same way in FlowHomeTest, on their own tables.
+ *
+ * Lane F29-W4:
+ *   - the spoken words come from ONE source (SpokenLexicon, keys spoken_words_* of c_flow), and the
+ *     room voice loop's fixture is what the node serves for English;
+ *   - a language with its own words is honoured (a tiny made-up language "xx"), with its own option
+ *     labels; a language with no list reads English control words and digits;
+ *   - an act needs a clear yes of the closed list; "okay" or a sound is asked again;
+ *   - a satellite runs a flow by voice: the node writes the words down, runs the flow turn, and the
+ *     ranking of a ballot is kept nowhere on that path either; a step that needs a screen opens the
+ *     screen in the satellite's room, never a screen elsewhere.
  *
  * Runs on the sqlite fixture connection, on the fixture of the practice proof (every practice flow
  * of the box with its sample world). The F-ORG-010 handler is a stub, as there.
@@ -144,6 +157,7 @@ class SpokenFlowsTest extends TestCase
 
     protected function tearDown(): void
     {
+        SpokenLexicon::forget();
         Schema::dropIfExists('personal_tasks');
         Schema::dropIfExists('assistant_approvals');
         Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
@@ -855,5 +869,238 @@ class SpokenFlowsTest extends TestCase
         $again = $this->on('Sample town', 'place');
         $this->assertTrue($again['needs_screen']);
         $this->assertArrayNotHasKey('place', $this->answersOf('become-resident', 'real'));
+    }
+
+    // ------------------------------------------------------------------ lane F29-W4: one source of spoken words, other languages
+
+    public function test_the_spoken_words_come_from_one_source_and_the_loop_reads_them(): void
+    {
+        $served = SpokenLexicon::for('en')->served();
+        $fixture = json_decode((string) file_get_contents(base_path('voice-assistant/tests/fixtures/spoken_words_en.json')), true);
+        $this->assertEquals($fixture, $served, 'the fixture of the voice loop tests is what the node serves for English');
+        $this->assertSame(['next', 'back', 'repeat', 'stop', 'skip', 'help', 'screen', 'restart'], array_keys($served['control']));
+        $this->withoutMiddleware(AuthenticateApiKey::class);
+        $this->actingAs($this->ann);
+        $this->assertEquals($served, $this->getJson('/api/v1/assistant/flows')->assertOk()->json('words'), 'served with the list of guides');
+        // Every pattern holds words, spaces and groups only: it reads the same in PHP and in Python.
+        $all = array_merge(array_values($served['control']), [$served['yes'], $served['no'], $served['act_yes'], $served['list'], $served['resume']],
+            array_column($served['start'], 0), array_column($served['loose'], 0));
+        foreach ($all as $pattern) {
+            $this->assertMatchesRegularExpression('/^\^[\p{L}\p{M}\p{N} ()?:|.+!$]*\$$/u', $pattern);
+        }
+    }
+
+    public function test_a_language_with_its_own_words_is_honoured_and_one_without_reads_english(): void
+    {
+        $dir = storage_path('framework/testing/spoken-words-'.uniqid());
+        File::copyDirectory(resource_path('js/i18n/locales/en'), $dir.'/en');
+        File::ensureDirectoryExists($dir.'/xx');
+        // A tiny made-up language, for this test only. It holds some lists and not others.
+        file_put_contents($dir.'/xx/c_flow.json', json_encode([
+            'spoken_words_next' => 'weiter; geh weiter',
+            'spoken_words_yes' => 'jo; jawohl',
+            'spoken_words_act_yes' => 'jo',
+            'spoken_words_no' => 'nee',
+            'spoken_words_numbers' => 'eins; zwei; drei',
+            'spoken_words_start_practice' => '(uebe|ueb) [mal] {name}',
+            'add_task_day_no' => 'Kein Tag',
+            'add_task_day_yes' => 'Jo, ein Tag',
+            'spoken_act_yes_or_no' => 'Sag jo oder nee.',
+        ]));
+        $this->app->instance(SpokenWords::class, new SpokenWords($dir));
+        $this->app->forgetInstance(SpokenFlows::class);
+        SpokenLexicon::forget();
+        try {
+            $xx = SpokenLexicon::for('xx');
+            $this->assertTrue($xx->owns('next'));
+            $this->assertFalse($xx->owns('stop'), 'a list the language does not hold reads English');
+            $this->assertSame('stop', $xx->control('stop'));
+            $this->assertNull($xx->control('next'), 'the language holds its own word for next');
+            $this->assertSame(2, $xx->number('zwei'));
+
+            $this->ann->forceFill(['locale' => 'xx']);
+            $this->on('Uebe mal add a task', 'title', 'text');
+            $day = $this->on('Milch kaufen', 'day', 'option');
+            $this->assertStringContainsString('1: Kein Tag. 2: Jo, ein Tag.', $day['speech'], 'the option labels of the language');
+            $this->on('kein Tag', 'file', 'yes');
+            $this->assertStringContainsString('Sag jo oder nee.', $this->on('yes', 'file', 'yes')['speech'], 'the English yes is not this language\'s');
+            $this->assertFalse($this->acted('add-task'));
+            $this->on('jo', 'heard', 'next');
+            $this->assertTrue($this->acted('add-task'));
+            $this->assertStringContainsString($this->t('c_flow', 'spoken_help_next'), $this->on('next', 'heard')['speech']);
+            $this->on('weiter', 'check', 'option');
+            $this->on('eins', 'check', 'option');
+            $this->on('stop', null);
+
+            // A language with no list at all: English control words and digits.
+            DB::table('flow_runs')->delete();
+            $this->carry = null;
+            $this->ann->forceFill(['locale' => 'yy']);
+            $this->on('practice add a task', 'title', 'text');
+            $this->on('Buy milk', 'day', 'option');
+            $this->on('2', 'which-day', 'option');
+            $this->on('back', 'day');
+            $this->on('stop', null);
+        } finally {
+            $this->ann->forceFill(['locale' => null]);
+            File::deleteDirectory($dir);
+        }
+    }
+
+    // ------------------------------------------------------------------ lane F29-W4: short answers and the yes to an act
+
+    public function test_an_act_needs_a_clear_yes_and_a_step_that_tells_goes_on_with_okay(): void
+    {
+        $this->on('practice add a task', 'title', 'text');
+        $this->on('Buy milk', 'day', 'option');
+        $this->on('yeah', 'which-day', 'option');
+        $this->on('one', 'file', 'yes');
+        foreach (['okay', 'sure', 'right', 'you', 'next', 'hmm'] as $said) {
+            $again = $this->on($said, 'file', 'yes');
+            $this->assertStringContainsString($this->t('c_flow', 'spoken_act_yes_or_no'), $again['speech'], $said);
+            $this->assertFalse($this->acted('add-task'), $said.' is not a yes to an act');
+        }
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_not_done'), $this->on('nope', 'file', 'yes')['speech']);
+        $this->assertTrue(SpokenAnswers::actYes('Yeah.'));
+        $this->assertFalse(SpokenAnswers::actYes('Okay.'));
+        $this->on('Yeah.', 'heard', 'next');
+        $this->assertTrue($this->acted('add-task'));
+        // A step that only tells goes on with okay, as with next.
+        $this->on('okay', 'check', 'option');
+    }
+
+    // ------------------------------------------------------------------ lane F29-W4: a satellite in another room
+
+    /** A satellite as the node sees it: its sound comes in, a fake recognizer writes the words down. */
+    private function fakeSatellite(\ArrayObject $queue): void
+    {
+        $this->app->instance(\App\Services\Assistant\Voice\SatelliteVoice::class, new class($queue) extends \App\Services\Assistant\Voice\SatelliteVoice
+        {
+            public function __construct(private \ArrayObject $queue) {}
+
+            public function device(string $userId, string $apiKeyId, ?string $claimedRoom): array
+            {
+                return [(object) ['id' => 'a-satellite-of-this-test', 'status' => 'paired', 'user_id' => $userId], null];
+            }
+
+            public function seen(object $row): void {}
+
+            /** The fake audio frames of the next request. */
+            public function take(string $apiKeyId, string $utterance): ?array
+            {
+                return ['pcm' => (string) $this->queue['frames'], 'rate' => 16000];
+            }
+
+            /** The fake recognizer: the words of those frames. */
+            public function transcribe(string $pcm, int $rate): string
+            {
+                return (string) ($this->queue['words'][$pcm] ?? '');
+            }
+        });
+    }
+
+    /** One request from the satellite: its sound, and the token it holds. */
+    private function fromSatellite(\ArrayObject $queue, string $words): array
+    {
+        $frames = str_repeat(chr(count($queue['words']) % 250 + 1)."\0", 800);
+        $queue['words'] = [$frames => $words] + $queue['words'];
+        $queue['frames'] = $frames;
+        $out = $this->postJson('/api/v1/assistant/satellite/turn', array_filter(['utterance' => str_repeat('ab', 16), 'carry' => $this->carry]))->assertOk()->json();
+        $this->assertSame('flow', $out['mode'] ?? null, $words);
+        $this->carry = $out['carry'];
+
+        return $out;
+    }
+
+    public function test_a_satellite_runs_a_flow_by_voice_and_keeps_no_part_of_a_ranking(): void
+    {
+        $this->withoutMiddleware(AuthenticateApiKey::class);
+        $this->actingAs($this->ann);
+        $queue = new \ArrayObject(['words' => [], 'frames' => '']);
+        $this->fakeSatellite($queue);
+        $before = $this->everything();
+        $head = $this->chainHead();
+
+        $first = $this->fromSatellite($queue, 'Teach me to vote.');
+        $this->assertSame(['what', 'Teach me to vote.', true], [$first['step'], $first['heard'], $first['follow']]);
+        foreach (['next', 'next', 'next'] as $w) {
+            $this->fromSatellite($queue, $w);
+        }
+        $rank = $this->fromSatellite($queue, 'next');
+        $this->assertSame(['rank', true], [$rank['step'], $rank['sealed']]);
+
+        $back = $this->fromSatellite($queue, 'Sample candidate B, then sample candidate D, then sample candidate A.');
+        $this->assertSame('', $back['heard'], 'the words of a sealed step do not come back');
+        $this->assertTrue($back['private']);
+        $this->assertStringContainsString('1: Sample candidate B. 2: Sample candidate D. 3: Sample candidate A.', $back['speech'], 'said aloud in the room');
+        $cast = $this->fromSatellite($queue, 'yes');
+        $this->assertSame('cast', $cast['step']);
+        $this->assertSame('', $cast['heard'], 'the step was still sealed');
+        $this->assertFalse($cast['sealed']);
+
+        $this->actingAs($this->ann);
+        $ids = array_column($this->getJson('/api/flows/ranked-ballot/steps/rank?mode=practice')->assertOk()->json('candidates'), 'id', 'name');
+        $mine = [$ids['Sample candidate B'], $ids['Sample candidate D'], $ids['Sample candidate A']];
+        $this->assertNoPartOfTheOrder($ids, $mine, $before, $head);
+        $count = $this->fromSatellite($queue, 'Yes.');
+        $this->assertSame('count', $count['step']);
+        $this->assertSame('Yes.', $count['heard'], 'the words of a step that is not sealed come back as before');
+        $this->assertStringContainsString('"status":"accepted"', (string) $this->flowRun('ranked-ballot')->acts);
+        $this->assertNoPartOfTheOrder($ids, $mine, $this->everything(), $this->chainHead());
+        $this->assertSame(0, DB::table('ballots')->count());
+
+        $store = Cache::getStore();
+        $cache = $store instanceof \Illuminate\Cache\ArrayStore ? serialize((fn () => $this->storage)->call($store)) : '';
+        $this->assertStringNotContainsStringIgnoringCase('then sample candidate', $cache, 'no presence or state holds the words said');
+        foreach ($this->logged as $line) {
+            $this->assertStringNotContainsStringIgnoringCase('sample candidate', $line, 'no log line holds a name of the ballot');
+        }
+        $this->assertSame([], $this->reported);
+    }
+
+    public function test_a_satellite_opens_the_screen_in_its_own_room_and_no_screen_elsewhere(): void
+    {
+        $opened = new \ArrayObject;
+        $rooms = new \ArrayObject(['kitchen-board' => ['room' => true, 'screen' => 'screen-in-the-same-room'], 'hall-board' => ['room' => true, 'screen' => null]]);
+        $this->app->instance(SpokenRoom::class, new class($rooms, $opened) extends SpokenRoom
+        {
+            public function __construct(private \ArrayObject $rooms, private \ArrayObject $opened) {}
+
+            public function of(string $userId, string $keyId): array
+            {
+                return $this->rooms[$keyId] ?? ['room' => false, 'screen' => null];
+            }
+
+            public function open(string $userId, string $screenId, string $href): bool
+            {
+                $this->opened[] = [$screenId, $href];
+
+                return true;
+            }
+        });
+        $sat = app(SpokenSatellite::class);
+        $say = function (string $key, string $words) use ($sat) {
+            $out = $sat->turn($this->ann, $key, $words, $this->carry);
+            $this->carry = $out['carry'] ?? null;
+
+            return $out;
+        };
+        $this->assertNull($sat->turn($this->ann, 'kitchen-board', 'what time is it', null), 'words not for a flow go to the assistant');
+        $this->assertSame('title', $say('kitchen-board', 'practice add a task')['step']);
+        $shown = $say('kitchen-board', 'show me');
+        $this->assertTrue($shown['needs_screen']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_opened'), $shown['speech']);
+        $this->assertSame([['screen-in-the-same-room', '/flows/add-task?mode=practice']], $opened->getArrayCopy());
+        $this->assertNull(Cache::get('jarvis:act:'.$this->ann->id), 'no screen elsewhere was sent the flow');
+
+        // The same run from a board in a room with no screen: no screen anywhere, and it says so.
+        $hall = $say('hall-board', 'show me');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_needs_screen'), $hall['speech']);
+        $this->assertCount(1, $opened);
+        $this->assertNull(Cache::get('jarvis:act:'.$this->ann->id));
+
+        // A box in no room (the main box's own loop) sends it to the person's display, as before.
+        $say('', 'show me');
+        $this->assertSame('/flows/add-task?mode=practice', Cache::get('jarvis:act:'.$this->ann->id)['arg'] ?? null);
     }
 }

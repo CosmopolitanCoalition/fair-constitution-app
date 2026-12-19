@@ -9,36 +9,17 @@ use App\Services\Flows\FlowClock;
  *
  * The rule of every method: tolerant, and never a guess. An answer that fits one thing gives that
  * thing. An answer that fits nothing, or more than one thing, says so, and the runner asks again
- * in plain words. The words are English: speech to text on a box writes English words for the
- * numbers and the control words. Option labels and names are matched in any language.
+ * in plain words. The control words, yes, no and the number words are the lists of the person's
+ * language (SpokenLexicon). Option labels and names are matched in any language. The words of a
+ * time of day, a day, and the small words around an option or a ranking are English only.
  */
 final class SpokenAnswers
 {
-    /** The control words of a spoken run. */
-    private const CONTROL = [
-        'next' => '/^(next|next step|next one|go on|continue|carry on|move on|keep going|and then)$/',
-        'back' => '/^(back|go back|previous|previous step|step back|one step back|the step before)$/',
-        'repeat' => '/^(repeat|repeat that|repeat it|say it again|say that again|again|read it again|read that again|what was that|pardon|come again|one more time)$/',
-        'stop' => '/^(stop|stop it|stop that|stop the guide|stop the practice|stop practice|quit|exit|leave|leave the guide|cancel|cancel that|end the guide|close the guide|i am done|im done|that is all|thats all|enough|never ?mind)$/',
-        'skip' => '/^(skip|skip it|skip this|skip that|skip for now|skip this step|leave it out|leave it empty|nothing|pass)$/',
-        'help' => '/^(help|help me|what can i say|what do i say|what are my options|what are the options)$/',
-        'screen' => '/^(show me|show it|show it to me|on the screen|on a screen|open it on (the|my|a) (screen|tv|phone|tablet)|show it on (the|my|a) (screen|tv|phone|tablet)|put it on (the|my|a) (screen|tv|phone|tablet)|use the screen)$/',
-        'restart' => '/^(start again|start over|from the start|from the beginning|restart|begin again)$/',
-    ];
-
-    private const YES = '/^(yes|yes please|yes i do|yes it is|yeah|yep|yup|sure|ok|okay|do it|yes do it|go ahead|confirm|i confirm|correct|that is correct|thats correct|right|that is right|thats right|keep it|cast it|save it)$/';
-
-    private const NO = '/^(no|no thanks|no thank you|nope|nah|dont|do not|dont do it|do not do it|not now|wrong|that is wrong|thats wrong|not right|that is not right|change it)$/';
-
-    private const NUMBERS = ['one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8, 'nine' => 9, 'ten' => 10,
-        'eleven' => 11, 'twelve' => 12, 'thirteen' => 13, 'fourteen' => 14, 'fifteen' => 15, 'sixteen' => 16, 'seventeen' => 17, 'eighteen' => 18,
-        'nineteen' => 19, 'twenty' => 20];
-
-    private const ORDINALS = ['first' => 1, 'second' => 2, 'third' => 3, 'fourth' => 4, 'fifth' => 5, 'sixth' => 6, 'seventh' => 7, 'eighth' => 8,
-        'ninth' => 9, 'tenth' => 10, '1st' => 1, '2nd' => 2, '3rd' => 3, '4th' => 4, '5th' => 5, '6th' => 6, '7th' => 7, '8th' => 8, '9th' => 9, '10th' => 10];
-
-    /** What speech to text writes for a number said alone. Read as a number only when it is the whole answer. */
-    private const SOUNDS_LIKE = ['won' => 1, 'to' => 2, 'too' => 2, 'tu' => 2, 'for' => 4, 'fore' => 4, 'ate' => 8];
+    /*
+     * Lane F29-W4: the control words, yes, no and the number words are not written here. They are
+     * the lists of the person's language in the catalogue (SpokenLexicon, keys spoken_words_* of
+     * c_flow). A language with no list of its own reads the English list, and digits always count.
+     */
 
     /** What speech to text writes for a letter said alone, for names that differ by a letter ("Sample candidate B"). */
     private const LETTERS = ['ay' => 'a', 'eh' => 'a', 'bee' => 'b', 'be' => 'b', 'see' => 'c', 'sea' => 'c', 'cee' => 'c', 'dee' => 'd', 'ee' => 'e',
@@ -56,36 +37,34 @@ final class SpokenAnswers
     /** The said words in lower case with no marks: letters of any language, digits and single spaces. */
     public static function norm(string $said): string
     {
-        $t = mb_strtolower(str_replace(['’', "'"], '', $said));
-        $t = (string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', $t);
-        $t = trim((string) preg_replace('/\s+/', ' ', $t));
-        $t = (string) preg_replace('/^(please|ok|okay|um|uh|well|so) (?=\S)/', '', $t);
-
-        return trim((string) preg_replace('/ (please|thanks|thank you)$/', '', $t));
+        return SpokenLexicon::current()->trim(SpokenLexicon::plain($said));
     }
 
     /** The control word of the answer (next, back, repeat, stop, skip, help, screen, restart), or null. */
     public static function control(string $said): ?string
     {
-        $t = self::norm($said);
-        foreach (self::CONTROL as $name => $pattern) {
-            if (preg_match($pattern, $t)) {
-                return $name;
-            }
-        }
-
-        return null;
+        return SpokenLexicon::current()->control(self::norm($said));
     }
 
     /** True for a plain yes, false for a plain no, null for anything else. */
     public static function yesNo(string $said): ?bool
     {
         $t = self::norm($said);
-        if (preg_match(self::YES, $t)) {
+        $lex = SpokenLexicon::current();
+        if ($lex->is('yes', $t)) {
             return true;
         }
 
-        return preg_match(self::NO, $t) ? false : null;
+        return $lex->is('no', $t) ? false : null;
+    }
+
+    /**
+     * Lane F29-W4: the yes that does an act. Only a word of the closed list act_yes counts ("yes",
+     * "do it", "confirm"). "Okay", "next" or a stray sound written down as a word is never a yes to an act.
+     */
+    public static function actYes(string $said): bool
+    {
+        return SpokenLexicon::current()->is('act_yes', self::norm($said));
     }
 
     /** A whole number said as the whole answer ("two", "2", "the second", "number 2", "to"), or null. */
@@ -101,7 +80,7 @@ final class SpokenAnswers
             return (int) $t;
         }
 
-        return self::NUMBERS[$t] ?? self::ORDINALS[$t] ?? self::SOUNDS_LIKE[$t] ?? null;
+        return SpokenLexicon::current()->number($t);
     }
 
     /**
@@ -132,16 +111,26 @@ final class SpokenAnswers
         }
         $norms = array_map(fn ($l) => self::norm((string) $l), $labels);
         $vals = array_map(fn ($v) => self::norm(str_replace(['-', '_'], ' ', (string) $v)), $values);
-        $t = strtr(' '.$t.' ', [' yeah ' => ' yes ', ' yep ' => ' yes ', ' yup ' => ' yes ', ' nope ' => ' no ', ' nah ' => ' no ']);
-        $t = trim($t);
-        // The whole label, or the value.
-        $hit = array_keys(array_filter($norms, fn ($l) => $l === $t));
-        if (count($hit) !== 1) {
-            $hit = array_keys(array_filter($vals, fn ($v) => $v !== '' && $v === $t));
+        // The whole label, or the value. Then "yeah" and "nope" read as the first word of the yes list or
+        // the no list of the language, where an option is yes or no. A label that is the word itself wins.
+        $lex = SpokenLexicon::current();
+        $forms = [$t];
+        foreach (['yes', 'no'] as $kind) {
+            if ($lex->is($kind, $t) && $lex->canonical($kind) !== '' && $lex->canonical($kind) !== $t) {
+                $forms[] = $lex->canonical($kind);
+                break;
+            }
         }
-        if (count($hit) === 1) {
-            return ['one', array_values($hit)];
+        foreach ($forms as $form) {
+            $hit = array_keys(array_filter($norms, fn ($l) => $l === $form));
+            if (count($hit) !== 1) {
+                $hit = array_keys(array_filter($vals, fn ($v) => $v !== '' && $v === $form));
+            }
+            if (count($hit) === 1) {
+                return ['one', array_values($hit)];
+            }
         }
+        $t = end($forms);
         // The first words of the label. (A label with more words after it is not taken: "yes, but not today" is not a yes.)
         $hit = array_keys(array_filter($norms, fn ($l) => $l !== '' && str_starts_with($l.' ', $t.' ')));
         if (count($hit) === 1) {
@@ -288,7 +277,7 @@ final class SpokenAnswers
                 // A letter said alone is written as a word ("bee" for B).
                 $who = $owners(self::LETTERS[$w]);
             }
-            if ($who === [] && ! in_array($w, $common, true) && ! in_array($w, self::ORDER_WORDS, true) && ! isset(self::NUMBERS[$w]) && ! ctype_digit($w)) {
+            if ($who === [] && ! in_array($w, $common, true) && ! in_array($w, self::ORDER_WORDS, true) && SpokenLexicon::current()->number($w) === null && ! ctype_digit($w)) {
                 $who = $near($w);
             }
             if (count($who) > 1 && $i + 1 < $n) {
@@ -315,7 +304,7 @@ final class SpokenAnswers
             if (in_array($w, $common, true)) {
                 continue;
             }
-            $num = ctype_digit($w) ? (int) $w : (self::NUMBERS[$w] ?? null);
+            $num = ctype_digit($w) ? (int) $w : SpokenLexicon::current()->number($w);
             if ($num !== null) {
                 if ($num >= 1 && $num <= $count) {
                     $take($num - 1);
@@ -342,7 +331,7 @@ final class SpokenAnswers
             return $t + 0;
         }
 
-        return self::NUMBERS[self::norm($said)] ?? null;
+        return SpokenLexicon::current()->number(self::norm($said));
     }
 
     /** A day said for a date field ("today", "tomorrow", "2027-01-31"), as YYYY-MM-DD in the person's time zone, or null. */
