@@ -239,7 +239,7 @@ class CandidacyController extends Controller
         return back()->with('status', __('Endorsement requested: the organization\'s agent decides.'));
     }
 
-    /** POST /candidates/{candidacy}/endorsement — F-IND-025 (a resident's own public endorsement; default private). */
+    /** POST /candidates/{candidacy}/endorsement — F-IND-025 (a person's own endorsement; default private). */
     public function endorse(Request $request, string $candidacy): RedirectResponse
     {
         $model = Candidacy::query()->findOrFail($candidacy);
@@ -259,6 +259,21 @@ class CandidacyController extends Controller
         return back()->with('status', __('Endorsement recorded, private unless you chose to make it public.'));
     }
 
+    /** POST /candidates/{candidacy}/organization-endorsement — F-ORG-002 'endorse' (an organization endorses unasked; ruling 2026-12-19). */
+    public function endorseForOrganization(Request $request, string $candidacy): RedirectResponse
+    {
+        $model = Candidacy::query()->findOrFail($candidacy);
+        $validated = $request->validate(['organization_id' => ['required', 'uuid']]);
+
+        $this->engine->file('F-ORG-002', $request->user(), [
+            'action' => 'endorse',
+            'organization_id' => (string) $validated['organization_id'],
+            'candidacy_id' => (string) $model->id,
+        ]);
+
+        return back()->with('status', __('The organization endorses this candidate. The endorsement is public.'));
+    }
+
     /** POST /candidates/{candidacy}/endorsement/withdraw — F-IND-026 (retract your own endorsement). */
     public function withdrawEndorsement(Request $request, string $candidacy): RedirectResponse
     {
@@ -269,7 +284,7 @@ class CandidacyController extends Controller
             'jurisdiction_id' => (string) $model->election?->jurisdiction_id,
         ]);
 
-        return back()->with('status', __('Endorsement withdrawn. You may endorse again while the candidacy stands.'));
+        return back()->with('status', __('Endorsement withdrawn. You may endorse again at any time.'));
     }
 
     // =========================================================================

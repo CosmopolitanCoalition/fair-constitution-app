@@ -260,16 +260,22 @@ class CivicEndorsementTest extends TestCase
             ->assertJsonPath('rows.0.subject_type', 'bill')->assertJsonPath('rows.0.title', 'Clean River Act');
     }
 
-    public function test_a_non_resident_is_refused_as_for_a_candidate(): void
+    /** Operator ruling 2026-12-19 (rubric org-endorses-unchecked): any person endorses any policy at any time. */
+    public function test_a_person_with_no_home_in_the_place_endorses_and_a_closed_item_takes_an_endorsement(): void
     {
         $bo = $this->person('Bo', $this->otherPlace);
         $bill = $this->bill();
 
-        $this->actingAs($bo)->postJson("/civic-endorsements/bill/$bill")->assertStatus(422);
-        $this->assertSame(0, DB::table('civic_endorsements')->count());
-        $this->assertTrue(DB::table('audit_log')->where('ref', 'F-IND-025')->where('rejected', true)->exists(), 'The refusal is recorded.');
-        $this->actingAs($bo)->getJson("/civic-endorsements/bill/$bill")->assertOk()
-            ->assertJsonPath('viewer.person.resident', false)->assertJsonPath('viewer.person.can_endorse', false);
+        $this->actingAs($bo)->getJson("/civic-endorsements/bill/$bill")->assertOk()->assertJsonPath('viewer.person.can_endorse', true);
+        $this->actingAs($bo)->postJson("/civic-endorsements/bill/$bill")->assertOk();
+        $this->assertSame(1, DB::table('civic_endorsements')->where('is_active', true)->count());
+
+        // The bill closes. The endorsement can still be withdrawn and made again.
+        DB::table('bills')->where('id', $bill)->update(['status' => 'failed']);
+        $this->actingAs($bo)->postJson("/civic-endorsements/bill/$bill/withdraw")->assertOk();
+        $this->assertNotNull(DB::table('civic_endorsements')->value('withdrawn_at'));
+        $this->actingAs($bo)->postJson("/civic-endorsements/bill/$bill")->assertOk();
+        $this->assertSame(1, DB::table('civic_endorsements')->where('is_active', true)->count());
     }
 
     /** A staff grant of one task bucket for one organization (F-ORG-011), written as the delegation service writes it. */

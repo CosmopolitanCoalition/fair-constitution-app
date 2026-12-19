@@ -9770,8 +9770,6 @@
   "cen_withdraw": "Withdraw",
   "cen_endorse_for": "Endorse for {name}",
   "cen_withdraw_for": "Withdraw for {name}",
-  "cen_not_resident": "Only residents of this place can endorse as a person.",
-  "cen_closed": "This item no longer takes new endorsements.",
   "cen_sign_in": "Sign in to endorse.",
   "cen_unnamed": "Unnamed",
   "cen_kind_org": "Organization",

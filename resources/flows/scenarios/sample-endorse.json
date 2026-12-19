@@ -15,8 +15,7 @@
                 "seen": { "value": "public" }, "keep": { "value": "withdraw" } } },
         { "name": "unchecked",
             "answers": { "as": { "value": "me" }, "candidacy": { "id": "read.candidacy.items.1.id", "name": "read.candidacy.items.1.name", "checked": false },
-                "seen": { "value": "private" } },
-            "expect": { "endorse": "refused" } },
+                "seen": { "value": "private" }, "keep": { "value": "keep" } } },
         { "name": "organization",
             "answers": { "as": { "value": "org" }, "request": { "id": "read.request.items.0.id", "name": "read.request.items.0.name",
                 "candidacy_id": "read.request.items.0.keep.candidacy_id" }, "org-keep": { "value": "withdraw" } } }

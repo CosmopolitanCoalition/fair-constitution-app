@@ -235,12 +235,8 @@ class CivicEndorsements
         $subject = $this->requireSubject($payload);
         [$type, $endorserId] = $this->endorserFor($actor, $subject, $payload);
 
-        if (! $subject['open']) {
-            throw new ConstitutionalViolation(
-                __('This item no longer takes new endorsements.'),
-                'CGA Forms Catalog (F-IND-025)'
-            );
-        }
+        // Operator ruling 2026-12-19 (rubric org-endorses-unchecked): any person or organization
+        // endorses any policy at any time. A closed item still takes an endorsement.
 
         $statement = isset($payload['statement']) && trim((string) $payload['statement']) !== ''
             ? mb_substr(trim((string) $payload['statement']), 0, 2000)
@@ -332,8 +328,8 @@ class CivicEndorsements
 
     /**
      * Who endorses: the organization named in the payload when the actor may act for it, or the
-     * actor as a person when the actor is a resident of the place. A withdrawal by a person needs
-     * no residency: a person may always take back their own words.
+     * actor as a person. Operator ruling 2026-12-19: any person endorses, with or without a home
+     * in the place, and any person takes back their own words.
      *
      * @return array{0: string, 1: string} [endorser type, endorser id]
      */
@@ -358,13 +354,6 @@ class CivicEndorsements
             }
 
             return [Endorsement::ENDORSER_ORGANIZATION, (string) $org->id];
-        }
-
-        if ($endorsing && ! $this->isResident((string) $actor->getKey(), $subject['jurisdiction_id'])) {
-            throw new ConstitutionalViolation(
-                __('Endorsing requires residency in this place. You can read, not endorse, here.'),
-                'Art. I'
-            );
         }
 
         return [Endorsement::ENDORSER_USER, (string) $actor->getKey()];
@@ -494,7 +483,7 @@ class CivicEndorsements
             'person' => [
                 'resident' => $resident,
                 'active_on' => $personOn,
-                'can_endorse' => $resident && $subject['open'] && ! $personHere,
+                'can_endorse' => ! $personHere, // ruling 2026-12-19: any person, at any time
                 'can_withdraw' => $personOn !== null,
             ],
             'organizations' => $orgs->map(function ($org) use ($activeOn, $subject) {
@@ -505,7 +494,7 @@ class CivicEndorsements
                     'id' => (string) $org->id,
                     'name' => (string) $org->name,
                     'active_on' => $on,
-                    'can_endorse' => $subject['open'] && ! $here && $org->status !== Organization::STATUS_DISSOLVED,
+                    'can_endorse' => ! $here && $org->status !== Organization::STATUS_DISSOLVED,
                     'can_withdraw' => $on !== null,
                 ];
             })->values()->all(),

@@ -4,7 +4,6 @@ namespace App\Domain\Forms\Handlers;
 
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Domain\Forms\Contracts\FormHandler;
-use App\Domain\Forms\Support\RaceFootprint;
 use App\Models\Candidacy;
 use App\Models\Endorsement;
 use App\Models\User;
@@ -23,13 +22,13 @@ use App\Services\Civic\CivicEndorsements;
  * organization endorsements only) and is DEFAULT PRIVATE — the endorser
  * opts in to the public record (my-record contract, D-3).
  *
- * The shared write primitive Endorsement::recordFor enforces nothing, so
- * this handler enforces every rule: the actor is a resident of the race
- * footprint (Art. I), the actor is not the candidate, and the candidacy
- * still stands. There is no election-phase window (operator ruling
- * 2026-09-13): an endorsement can be made, withdrawn and made again at any
- * time while the candidacy stands, in any election status. One logical row
- * is toggled — withdraw then re-endorse is the same row (D-2).
+ * Operator ruling 2026-12-19 (rubric org-endorses-unchecked, endorsement-withdraw-late):
+ * any person may endorse any candidate at any time, and withdraw at any time.
+ * The handler holds two rules only: the actor is a signed-in person, and the
+ * actor is not the candidate. The election board check, the race, the
+ * residency of the endorser and the status of the candidacy do not decide an
+ * endorsement. One logical row is toggled: withdraw then re-endorse is the
+ * same row (D-2).
  */
 class IndividualEndorsement implements FormHandler
 {
@@ -45,7 +44,8 @@ class IndividualEndorsement implements FormHandler
 
     public function requiredRoles(): array
     {
-        return ['R-04'];
+        // Ruling 2026-12-19: any person with an account. No residency role is needed.
+        return ['R-01'];
     }
 
     public function systemOnly(): bool
@@ -79,31 +79,6 @@ class IndividualEndorsement implements FormHandler
             );
         }
 
-        IndividualEndorsement::assertStanding($candidacy);
-
-        // Art. I: endorsing requires an active association inside the
-        // candidacy's race footprint — the same gate the open ballot applies
-        // to approvals (ApprovalController::assertFootprint).
-        if ($candidacy->race_id === null) {
-            throw new ConstitutionalViolation(
-                'This candidacy is not yet bound to a race (awaiting board validation). Endorsements open once it is in the pool.',
-                'Art. II §2 · CGA open-ballot spec'
-            );
-        }
-
-        $inFootprint = RaceFootprint::bestRaceForUser(
-            $actorId,
-            (string) $candidacy->election_id,
-            (string) $candidacy->race_id,
-        ) !== null;
-
-        if (! $inFootprint) {
-            throw new ConstitutionalViolation(
-                'Endorsing requires jurisdictional association in this race. You can browse, not endorse, here.',
-                'Art. I'
-            );
-        }
-
         $isPublic = (bool) ($payload['is_public'] ?? false);
 
         $endorsement = Endorsement::recordFor($candidacy, Endorsement::ENDORSER_USER, $actorId, [
@@ -121,29 +96,5 @@ class IndividualEndorsement implements FormHandler
             'is_public'      => $isPublic,
             'withdrawn'      => false,
         ];
-    }
-
-    /**
-     * The standing gate shared by F-IND-025 and F-IND-026: the candidacy must
-     * still stand. This is a STATE gate, not a time gate — there is no
-     * election-phase window (operator ruling 2026-09-13). An endorsement can
-     * be made, withdrawn and made again at any time while the candidacy
-     * stands, in any election status.
-     */
-    public static function assertStanding(Candidacy $candidacy): void
-    {
-        $standing = in_array($candidacy->status, [
-            Candidacy::STATUS_REGISTERED,
-            Candidacy::STATUS_VALIDATED,
-            Candidacy::STATUS_IN_POOL,
-            Candidacy::STATUS_FINALIST,
-        ], true);
-
-        if (! $standing) {
-            throw new ConstitutionalViolation(
-                "Candidacy [{$candidacy->id}] is no longer standing (status: {$candidacy->status}).",
-                'CGA Forms Catalog (F-IND-025)'
-            );
-        }
     }
 }

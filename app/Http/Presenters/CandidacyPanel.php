@@ -2,7 +2,6 @@
 
 namespace App\Http\Presenters;
 
-use App\Domain\Forms\Support\RaceFootprint;
 use App\Http\Controllers\Elections\CandidacyController;
 use App\Http\Controllers\Elections\ElectionController;
 use App\Models\Candidacy;
@@ -59,24 +58,11 @@ class CandidacyPanel
         // they may endorse or withdraw now. The individual endorsement is the
         // endorser's public choice; it is neither the secret approval vote nor
         // the organization handshake. There is no election-phase window
-        // (operator ruling 2026-09-13): eligibility mirrors the handler's
-        // standing + footprint gates only, in any election status. Never
-        // computed for a signed-out viewer.
+        // (operator ruling 2026-12-19): any signed-in person but the candidate
+        // may endorse and withdraw at any time. Never computed for a
+        // signed-out viewer.
         $viewerEndorsement = $this->viewerEndorsementFor($model, $viewer);
-        $endorseEligible = $viewer !== null
-            && ! $isOwner
-            && $race !== null
-            && in_array($model->status, [
-                Candidacy::STATUS_REGISTERED,
-                Candidacy::STATUS_VALIDATED,
-                Candidacy::STATUS_IN_POOL,
-                Candidacy::STATUS_FINALIST,
-            ], true)
-            && RaceFootprint::bestRaceForUser(
-                (string) $viewer->getKey(),
-                (string) $election->id,
-                (string) $race->id,
-            ) !== null;
+        $endorseEligible = $viewer !== null && ! $isOwner;
         $endorsesNow = $viewerEndorsement !== null && ! $viewerEndorsement['withdrawn'];
 
         return [
@@ -121,6 +107,7 @@ class CandidacyPanel
                 'withdraw_endorsement' => $endorseEligible && $endorsesNow,
             ],
             'viewerEndorsement' => $viewerEndorsement,
+            'agentOrganizations' => $this->agentOrganizationsFor($model, $viewer, $isOwner),
             'organizations' => $isOwner
                 ? Organization::query()
                     ->where('is_active', true)
@@ -131,6 +118,33 @@ class CandidacyPanel
                     ->all()
                 : [],
         ];
+    }
+
+    /**
+     * Ruling 2026-12-19: an organization endorses any candidate at any time.
+     * The organizations whose agent is the viewer, each with whether it
+     * endorses this candidacy now. Bounded: at most 20 organizations.
+     *
+     * @return list<array{id: string, name: string, endorses: bool}>
+     */
+    private function agentOrganizationsFor(Candidacy $model, ?User $viewer, bool $isOwner): array
+    {
+        if ($viewer === null || $isOwner) {
+            return [];
+        }
+        $orgs = Organization::query()->where('agent_user_id', (string) $viewer->getKey())->where('is_active', true)
+            ->orderBy('id')->limit(20)->get(['id', 'name']);
+        if ($orgs->isEmpty()) {
+            return [];
+        }
+        $live = \App\Models\Endorsement::query()->logicalType(\App\Models\Endorsement::ENDORSER_ORGANIZATION)
+            ->where('endorsements.election_id', $model->election_id)->where('endorsements.candidate_id', $model->id)
+            ->whereIn('endorsements.endorser_id', $orgs->pluck('id')->map(fn ($id) => (string) $id)->all())
+            ->where('endorsements.is_active', true)->whereNull('endorsements.withdrawn_at')
+            ->pluck('endorsements.endorser_id')->map(fn ($id) => (string) $id)->all();
+
+        return $orgs->map(fn (Organization $o) => ['id' => (string) $o->id, 'name' => (string) $o->name,
+            'endorses' => in_array((string) $o->id, $live, true)])->values()->all();
     }
 
     /**

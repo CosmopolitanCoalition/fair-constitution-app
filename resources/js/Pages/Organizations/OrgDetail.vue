@@ -596,7 +596,7 @@ function contractStatusBadge(contract) {
                         </span>
                         <span class="frame-row-end">
                             <span v-if="grant.active === false" class="frame-chip frame-chip--muted"><Icon name="x" size="sm" />{{ t('c_orgspace.withdrawn') }}</span>
-                            <!-- Withdraw / re-endorse at any time while the candidacy stands. -->
+                            <!-- Withdraw / re-endorse at any time (operator ruling 2026-12-19). -->
                             <template v-if="can.manage && grant.id">
                                 <Btn v-if="grant.active !== false" variant="secondary" size="sm" :disabled="endorseBusyId === grant.id" @click="withdrawEndorsement(grant.id)">{{ endorseBusyId === grant.id ? t('c_institutions.org_detail.withdrawing', 'Withdrawing…') : t('c_institutions.org_detail.withdraw', 'Withdraw') }}</Btn>
                                 <Btn v-else variant="primary" size="sm" :disabled="endorseBusyId === grant.id" @click="reEndorse(grant.id)">{{ endorseBusyId === grant.id ? t('c_institutions.org_detail.reendorsing', 'Re-endorsing…') : t('c_institutions.org_detail.reendorse', 'Re-endorse') }}</Btn>
