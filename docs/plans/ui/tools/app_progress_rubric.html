@@ -59,6 +59,7 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
 .qexport-wrap{position:relative;margin:0 0 1rem}.qexport-wrap.hidden{display:none}.qcopy{position:absolute;top:.45rem;right:.45rem;z-index:2;cursor:pointer;font:600 .72rem/1 var(--mono);padding:.35rem .6rem;border-radius:6px;background:var(--surface2,#1b1f27);color:var(--accent);border:1px solid var(--accent);opacity:.85}.qcopy:hover{opacity:1}.qcopy.ok{color:var(--good);border-color:var(--good)}.qexport{background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:.7rem .9rem;font-family:var(--mono);font-size:.76rem;white-space:pre-wrap;color:var(--ink);margin:0;padding-top:1.9rem;user-select:all}
 .qcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;margin:0 0 .7rem}
 .qcard.resolved{opacity:.65}
+.qnum{font-weight:700;min-width:2.2em;font-variant-numeric:tabular-nums}
 .qhead{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
 .qtext{font-weight:600;font-size:.95rem;flex:1;min-width:12rem}
 .qdetail{font-size:.82rem;color:var(--muted);margin:.4rem 0 .7rem}
@@ -315,10 +316,10 @@ function planView(){
 function questionsView(){
   const vis=D.questions.filter(r=>(r.status==='open'||(qShowResolved&&r.status==='resolved'))&&(!q||(r.q+' '+r.detail).toLowerCase().includes(q)));
   let html='<div class="qbar"><button class="chip" id="qexport">⭳ Export answers</button><span class="qhint">Pick an option and add notes on each open question — your answers save in the page. When done, click Export (copies to clipboard) or screenshot; either lets the desk read them and update the fleet orders.</span></div><div id="qexport-wrap" class="qexport-wrap hidden"><button class="qcopy" id="qexport-copy" title="Copy answers to clipboard">⧉ Copy</button><pre id="qexport-out" class="qexport"></pre></div>';
-  vis.forEach(r=>{
-    if(r.status==='resolved'){html+=`<div class="qcard resolved"><div class="qhead"><span class="lwbadge">${/^\d+$/.test(String(r.lane))?'L':''}${esc(r.lane)}</span><span class="qtext">${hi(r.q)}</span><span class="pill p-resolved">resolved</span></div><div class="qdetail">${hi(r.detail)}</div></div>`;}
+  vis.forEach((r,qi)=>{const qn=`<span class="qnum">${qi+1}.</span>`;
+    if(r.status==='resolved'){html+=`<div class="qcard resolved"><div class="qhead">${qn}<span class="lwbadge">${/^\d+$/.test(String(r.lane))?'L':''}${esc(r.lane)}</span><span class="qtext">${hi(r.q)}</span><span class="pill p-resolved">resolved</span></div><div class="qdetail">${hi(r.detail)}</div></div>`;}
     else{const a=ANS[r.id]||{};const sel=a.sel||'';const nt=a.notes||'';
-      html+=`<div class="qcard open"><div class="qhead"><span class="lwbadge">${/^\d+$/.test(String(r.lane))?'L':''}${esc(r.lane)}</span><span class="qtext">${hi(r.q)}</span><span class="pill p-open">open</span></div><div class="qdetail">${hi(r.detail)}</div><div class="qopts">`+r.options.map(o=>`<label class="qopt${sel===o.k?' on':''}"><input type="radio" name="q_${r.id}" value="${o.k}"${sel===o.k?' checked':''}><span class="qk">${o.k}</span><span>${esc(o.t)}</span></label>`).join('')+`</div><textarea class="qnotes" data-id="${r.id}" placeholder="Notes / your own answer…">${esc(nt)}</textarea></div>`;}
+      html+=`<div class="qcard open"><div class="qhead">${qn}<span class="lwbadge">${/^\d+$/.test(String(r.lane))?'L':''}${esc(r.lane)}</span><span class="qtext">${hi(r.q)}</span><span class="pill p-open">open</span></div><div class="qdetail">${hi(r.detail)}</div><div class="qopts">`+r.options.map(o=>`<label class="qopt${sel===o.k?' on':''}"><input type="radio" name="q_${r.id}" value="${o.k}"${sel===o.k?' checked':''}><span class="qk">${o.k}</span><span>${esc(o.t)}</span></label>`).join('')+`</div><textarea class="qnotes" data-id="${r.id}" placeholder="Notes / your own answer…">${esc(nt)}</textarea></div>`;}
   });
   return html;
 }
