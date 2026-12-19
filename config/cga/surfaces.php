@@ -702,6 +702,7 @@ return [
         'workflows' => ['WF-EXE-07', 'WF-EXE-08'],
         'forms'     => [
             ['id' => 'F-EXE-005', 'citation' => 'Art. III §1 to 3: scope validated pre-issuance; rejections go on the public record'],
+            ['id' => 'F-LEG-051', 'availableTo' => ['R-09'], 'citation' => 'Operator ruling 2026-12-19: the legislature of the place strikes an order, ordinary majority of all serving members in each chamber'],
             ['id' => 'F-EXE-002', 'citation' => 'Art. III §4 (Powers and Oversight): the board adopts, amends, or declines'],
             ['id' => 'F-EXE-004', 'citation' => 'Art. III §4: full and equal investigative power over overseen departments'],
         ],

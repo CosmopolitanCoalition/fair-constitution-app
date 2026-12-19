@@ -10,7 +10,6 @@ use App\Models\EmergencyPower;
 use App\Models\EmergencyPowerRenewal;
 use App\Models\Legislature;
 use App\Models\LegislatureMember;
-use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -34,9 +33,10 @@ use Illuminate\Support\Facades\DB;
  * decision, ClockRederivationService pins the exclusion).
  *
  * Renewals (F-LEG-025): fresh supermajority, each extension ≤ the fresh
- * ceiling, extending from CURRENT expiry, filed only inside the renewal
- * window (the final config('cga.emergency_renewal_window_days', 14) days
- * — 'as implemented', matching the mockup's "window opens day 76" of 90).
+ * ceiling, extending from CURRENT expiry, filed at any time while the
+ * power is in force (operator ruling 2026-12-19, rubric
+ * `emergency-renewal-window`: "they can be renewed at any time"; no
+ * renewal window exists).
  * "Nothing rolls over silently" — there is NO auto-renewal path anywhere.
  *
  * Civic-process protection is ENGINE-level, not here: see
@@ -86,12 +86,6 @@ class EmergencyPowerService
                 'Art. II §7'
             );
         }
-    }
-
-    /** When the renewal window opens (the final N days before expiry). */
-    public static function renewalWindowOpensAt(CarbonInterface $expiresAt, int $windowDays): CarbonInterface
-    {
-        return $expiresAt->copy()->subDays(max(1, $windowDays));
     }
 
     // =========================================================================
@@ -253,15 +247,9 @@ class EmergencyPowerService
             'renewal extension'
         );
 
-        $windowDays = (int) config('cga.emergency_renewal_window_days', 14);
-        $opensAt = self::renewalWindowOpensAt($power->expires_at, $windowDays);
-
-        if (now()->lt($opensAt)) {
-            throw new ConstitutionalViolation(
-                __('The renewal window opens :opensAt (the final :windowDays days before expiry). A renewal vote this early would pre-commit a future chamber.', ['opensAt' => $opensAt->toDateString(), 'windowDays' => $windowDays]),
-                'Art. II §7 · as implemented'
-            );
-        }
+        // A renewal may be filed at any time while the power is in force
+        // (ruling 2026-12-19, `emergency-renewal-window`). The live-status
+        // check above, the fresh ceiling and the fresh supermajority bind.
 
         $legislature = $power->legislature()->firstOrFail();
 

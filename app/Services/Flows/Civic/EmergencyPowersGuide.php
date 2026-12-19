@@ -24,14 +24,14 @@ use App\Services\SettingsResolver;
  *   em.vote     files F-LEG-004 on the chamber's newest open declaration vote (kind invoke) or
  *               renewal vote (kind renew). The vote is found here at the moment of the act.
  *   em.power    (read) the newest declaration of the chamber: the vote, or the power in force,
- *               its end and the day its renewal window opens; the newest renewal and its vote.
+ *               its end and the rule that a renewal may be voted at any time; the newest renewal and its vote.
  *   em.renew    files F-LEG-025 on the newest power in force, with the extra days.
  */
 final class EmergencyPowersGuide
 {
     public const KEYS = [
         'em_none', 'gate_practice', 'em_place', 'em_serving', 'em_need', 'em_ceiling', 'em_live', 'em_no_live', 'em_you_member',
-        'em_you_no_seat', 'em_vote_open', 'em_vote_failed', 'em_power', 'em_power_ends', 'em_power_window', 'em_power_window_open',
+        'em_you_no_seat', 'em_vote_open', 'em_vote_failed', 'em_power', 'em_power_ends', 'em_power_renew_any',
         'em_power_ended', 'em_renew_open', 'em_renew_failed', 'em_renewed', 'em_cause_natural_disaster', 'em_cause_actual_invasion',
         'em_no_vote', 'em_lane_a', 'em_lane_b', 'em_two',
     ];
@@ -154,10 +154,8 @@ final class EmergencyPowersGuide
             return ['status' => 'read', 'active' => false, 'lines' => $lines];
         }
         $lines[] = self::line('em_power_ends', ['date' => $power->expires_at->toDateString()]);
-        $window = (int) config('cga.emergency_renewal_window_days', 14);
-        $opens = $power->expires_at->copy()->subDays(max(1, $window));
-        $lines[] = $opens->isPast() ? self::line('em_power_window_open', ['days' => $window])
-            : self::line('em_power_window', ['date' => $opens->toDateString(), 'days' => $window]);
+        // Ruling 2026-12-19 (`emergency-renewal-window`): no renewal window exists.
+        $lines[] = self::line('em_power_renew_any');
         $renewal = ChamberVoteProposal::query()->where('legislature_id', $leg->id)
             ->where('proposal_kind', ChamberVoteProposal::KIND_EMERGENCY_RENEWAL)->orderByDesc('created_at')->orderByDesc('id')->limit(20)->get()
             ->first(fn (ChamberVoteProposal $p) => (string) (((array) $p->payload)['emergency_power_id'] ?? '') === (string) $power->id);

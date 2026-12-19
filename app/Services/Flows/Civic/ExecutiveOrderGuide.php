@@ -36,7 +36,7 @@ final class ExecutiveOrderGuide
         'eo_none', 'gate_practice', 'eo_place', 'eo_state_delegated', 'eo_state_elected', 'eo_state_other', 'eo_principals',
         'eo_you_principal', 'eo_you_advisor', 'eo_you_no_seat', 'eo_laws', 'eo_bases_none', 'eo_bases_some', 'eo_base_law',
         'eo_base_emergency', 'eo_base_charter', 'eo_check_pass', 'eo_check_fail', 'eo_check_why', 'eo_pub_none', 'eo_pub_issued', 'eo_pub_record',
-        'eo_pub_rejected', 'eo_pub_review',
+        'eo_pub_rejected', 'eo_pub_review', 'eo_pub_strike',
     ];
 
     /** The order domains of the flow's choice (kebab-case) and the domain the engine reads. */
@@ -217,6 +217,8 @@ final class ExecutiveOrderGuide
             $lines[] = self::line('eo_pub_record', ['record' => (string) $record]);
         }
         $lines[] = self::line('eo_pub_review');
+        // Ruling 2026-12-19 (`legislature-answers-order`): the legislature of the place may strike an order (F-LEG-051).
+        $lines[] = self::line('eo_pub_strike');
 
         return ['status' => 'read', 'order_no' => (string) $order->order_no, 'lines' => $lines];
     }

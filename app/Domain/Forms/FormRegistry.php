@@ -226,6 +226,8 @@ class FormRegistry
         // node, and the operator board's decision when no legislature is seated (checked in the handler).
         'F-LEG-049' => ['name' => 'Authority Handover Act',                     'roles' => ['R-09']],
         'F-LEG-050' => ['name' => 'Authority Handover Board Decision',          'roles' => []],
+        // Operator ruling 2026-12-19 (`legislature-answers-order`): the legislature strikes an executive order.
+        'F-LEG-051' => ['name' => 'Executive Order Strike',                     'roles' => ['R-09']],
 
         // ── F-SPK — Speaker Forms (9) ───────────────────────────────────────
         'F-SPK-001' => ['name' => 'Session Call / Opening',                     'roles' => ['R-10']],
@@ -520,6 +522,8 @@ class FormRegistry
         // Lane authority-handover (W-0690): the handover vote and the operator board decision.
         'F-LEG-049' => Handlers\AuthorityHandoverAct::class,
         'F-LEG-050' => Handlers\AuthorityHandoverBoardDecision::class,
+        // Operator ruling 2026-12-19 (`legislature-answers-order`).
+        'F-LEG-051' => Handlers\ExecutiveOrderStrike::class,
         'F-LEG-018' => Handlers\JudiciaryConversionAct::class,
         // Lane court-paths (W-0687): dissolution rides the reserved judiciary_dissolution kind.
         'F-LEG-044' => Handlers\JudiciaryDissolutionAct::class,

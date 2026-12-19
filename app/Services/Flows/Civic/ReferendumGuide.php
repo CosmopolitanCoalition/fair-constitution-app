@@ -5,10 +5,8 @@ namespace App\Services\Flows\Civic;
 use App\Models\BallotEnvelope;
 use App\Models\Election;
 use App\Models\ReferendumQuestion;
-use App\Services\ConstitutionalValidator;
+use App\Domain\Forms\Support\RaceFootprint;
 use App\Services\Flows\FlowHolder;
-use App\Services\SettingsResolver;
-use App\Support\CivicPopulation;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -22,8 +20,12 @@ use Illuminate\Support\Facades\DB;
  *                pass, whether the person may vote. Answers may_act and why not.
  *   rf.ballot    (read) the two answers of the ballot and the question id the screen keeps.
  *   rf.result    (read) whether the person's ballot is in the box, how many ballots are in, and
- *                the yes votes the question needs: a share of ALL residents, read by the same
- *                two functions the count uses (ConstitutionalValidator::quorum / supermajority).
+ *                how the count works: yes against the votes cast (yes plus no). A resident who
+ *                does not vote is not counted (ruling 2026-12-19, `referendum-non-voter`).
+ *
+ * "Resident" here is the election owner's rule (RaceFootprint::userAssociatedWith): an active
+ * association with the question's place, which a resident of any place inside it holds
+ * (ruling 2026-12-19, `referendum-residency-level`).
  */
 final class ReferendumGuide
 {
@@ -59,8 +61,7 @@ final class ReferendumGuide
         $uid = (string) $holder->userId();
         $id = DB::table('referendum_questions as q')->join('elections as e', 'e.id', '=', 'q.election_id')
             ->where('q.status', ReferendumQuestion::STATUS_SCHEDULED)->where('e.status', Election::STATUS_RANKED_OPEN)
-            ->whereIn('q.jurisdiction_id', fn ($s) => $s->select('jurisdiction_id')->from('residency_confirmations')
-                ->where('user_id', $uid)->where('is_active', true))
+            ->whereIn('q.jurisdiction_id', RaceFootprint::associationsOf($uid))
             ->whereNotExists(fn ($s) => $s->select(DB::raw(1))->from('ballot_envelopes as b')->whereColumn('b.referendum_question_id', 'q.id')
                 ->where('b.user_id', $uid)->where('b.kind', BallotEnvelope::KIND_REFERENDUM))
             ->orderBy('q.created_at')->orderBy('q.id')->value('q.id');
@@ -74,8 +75,7 @@ final class ReferendumGuide
         $election = $q->election_id !== null ? DB::table('elections')->where('id', $q->election_id)->first(['status', 'ranked_closes_at']) : null;
         $open = $q->status === ReferendumQuestion::STATUS_SCHEDULED && ($election->status ?? null) === Election::STATUS_RANKED_OPEN;
         $uid = $holder->isPerson() ? (string) $holder->userId() : null;
-        $resident = $uid !== null && DB::table('residency_confirmations')->where('user_id', $uid)
-            ->where('jurisdiction_id', $q->jurisdiction_id)->where('is_active', true)->exists();
+        $resident = $uid !== null && RaceFootprint::userAssociatedWith($uid, (string) $q->jurisdiction_id);
         $voted = $uid !== null && BallotEnvelope::query()->where('user_id', $uid)->where('kind', BallotEnvelope::KIND_REFERENDUM)
             ->where('referendum_question_id', $q->id)->exists();
 
@@ -133,20 +133,14 @@ final class ReferendumGuide
             return ['status' => 'read', 'lines' => [self::line('rf_none')]];
         }
         $st = $this->state($q, $holder);
-        $place = (string) $q->jurisdiction_id;
-        $people = CivicPopulation::forDisplay($place);
-        $settings = app(SettingsResolver::class);
-        $need = $q->threshold === ReferendumQuestion::THRESHOLD_SUPERMAJORITY
-            ? ConstitutionalValidator::supermajority($people, $settings->resolveInt($place, 'supermajority_numerator', 2),
-                $settings->resolveInt($place, 'supermajority_denominator', 3))
-            : ConstitutionalValidator::quorum($people);
         $ballots = BallotEnvelope::query()->where('kind', BallotEnvelope::KIND_REFERENDUM)->where('referendum_question_id', $q->id)->count();
 
-        return ['status' => 'read', 'voted' => $st['voted'], 'need' => $need, 'people' => $people, 'lines' => [
+        return ['status' => 'read', 'voted' => $st['voted'], 'lines' => [
             self::line($st['voted'] ? 'rf_in_box' : 'rf_not_in_box'),
             self::line('rf_count_secret'),
             self::line('rf_count_ballots', ['n' => $ballots]),
-            self::line('rf_count_need', ['need' => $need, 'people' => $people]),
+            self::line('rf_count_need'),
+            self::line($q->threshold === ReferendumQuestion::THRESHOLD_SUPERMAJORITY ? 'rf_need_super' : 'rf_need_majority'),
             self::line('rf_count_absent'),
             self::line('rf_count_pass'),
             self::line('rf_count_shield'),

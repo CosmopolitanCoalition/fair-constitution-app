@@ -44,7 +44,7 @@ class AssistantPermissionsTest extends TestCase
         // Lane routines-tools (W-0601).
         'rtn_new_laws',
         // Lane ballot-path (W-0602).
-        'blt_cast_ballot', 'blt_ballot_approve',
+        'blt_cast_ballot', 'blt_ballot_approve', 'blt_referendum_vote',
         // Lane timers (W-0623).
         'tmr_timers',
         // Lane music-library (W-0621).

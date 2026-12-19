@@ -13,6 +13,7 @@ use App\Models\BallotEnvelope;
 use App\Models\Candidacy;
 use App\Models\Election;
 use App\Models\ElectionRace;
+use App\Models\ReferendumQuestion;
 use App\Models\User;
 use App\Services\ApprovalService;
 use App\Support\CommunityMode;
@@ -27,9 +28,14 @@ use Illuminate\Support\Str;
  * The assistant may carry the person's choices to the ballot. It is as if the person talks to
  * themselves: nothing about the choices is kept outside the person's own space.
  *
- * Two tools:
+ * Three tools:
  *   blt_cast_ballot      the ranked ballot of a race that is open to the person (form F-IND-007)
  *   blt_ballot_approve   approvals on the open ballot, the first phase of an election
+ *   blt_referendum_vote  the yes or no ballot of a referendum question that is open to the person
+ *                        (form F-IND-008). Operator ruling 2026-12-19, rubric `voice-ballot-kinds`:
+ *                        the assistant carries a referendum ballot as it carries an election
+ *                        ballot, once the person confirms, and it reads only what the person
+ *                        may read. The card, the seal and the cast path are the same.
  *
  * What a tool call does. It finds the race that is open to the person, reads the names the person
  * said, and makes a ballot card. The card is one approval request (Approvals). The choices are
@@ -40,7 +46,8 @@ use Illuminate\Support\Str;
  * every choice in order. The person can change the order on the card. When the person approves,
  * the seal is destroyed first, and then the ballot is cast once, as the person:
  *   - a ranked ballot through ConstitutionalEngine::file('F-IND-007'), the call the ballot page makes;
- *   - an approval through the gate and the service the open ballot page uses.
+ *   - an approval through the gate and the service the open ballot page uses;
+ *   - a referendum ballot through ConstitutionalEngine::file('F-IND-008'), the call the ballot page makes.
  * Every gate of that path decides: the role, the window, the footprint, one ballot a race.
  * This class writes no ballot table and no form table.
  *
@@ -54,6 +61,14 @@ class BallotTools
     public const CAST = 'blt_cast_ballot';
 
     public const APPROVE = 'blt_ballot_approve';
+
+    public const REFERENDUM = 'blt_referendum_vote';
+
+    /** What is said after a referendum ballot is cast. It names no choice. */
+    public const REFERENDUM_DONE = 'Your referendum ballot was cast.';
+
+    /** The most open questions read for one person. */
+    private const QUESTION_CAP = 6;
 
     /** What is said after a ranked ballot is cast. It names no candidate. */
     public const CAST_DONE = 'Your ballot was cast.';
@@ -100,6 +115,9 @@ class BallotTools
         if (array_key_exists('card', $args)) {
             // A yes given on a card that shows no choices reaches here. Its seal is already destroyed.
             return self::say(self::ELSEWHERE);
+        }
+        if ($toolId === self::REFERENDUM) {
+            return $this->runReferendum($userId, $args);
         }
         $cast = $toolId === self::CAST;
         $text = is_string($args['text'] ?? null) ? $args['text'] : '';
@@ -149,6 +167,24 @@ class BallotTools
             ->where('expires_at', '>', now())->whereNotNull('sealed')->orderBy('created_at')->limit(4)->get(['id', 'tool', 'sealed', 'expires_at']);
         foreach ($rows as $row) {
             $choices = BallotSeal::open((string) $row->id, $userId, $row->sealed);
+            if ($row->tool === self::REFERENDUM) {
+                $question = $choices === null ? null : ReferendumQuestion::query()->find($choices['question_id'] ?? null);
+                $choice = (string) ($choices['choice'] ?? '');
+                if ($question !== null && in_array($choice, ['yes', 'no'], true)) {
+                    $out[] = [
+                        'id' => (string) $row->id,
+                        'kind' => 'referendum',
+                        'race' => ['label' => (string) $question->question, 'seats' => 0],
+                        'place' => (string) (DB::table('jurisdictions')->where('id', $question->jurisdiction_id)->value('name') ?? ''),
+                        'expires_at' => Carbon::parse((string) $row->expires_at)->toIso8601String(),
+                        'choice' => $choice,
+                        'choices' => [],
+                        'others' => [],
+                    ];
+                }
+
+                continue;
+            }
             $race = $choices === null ? null : ElectionRace::query()->find($choices['race_id'] ?? null);
             if ($choices === null || $race === null) {
                 continue;
@@ -182,10 +218,12 @@ class BallotTools
      * is cast once through the path the page uses. $picked is the order the person set on the card,
      * when they changed it.
      *
+     * $choice is the yes or no the person set on a referendum card, when they changed it.
+     *
      * @param  list<string>|null  $picked
      * @return array{ok: bool, waiting: bool, text: string, receipt: ?array{hash: string, salt: string}}
      */
-    public function approve(User $user, string $cardId, ?array $picked = null): array
+    public function approve(User $user, string $cardId, ?array $picked = null, ?string $choice = null): array
     {
         $userId = (string) $user->getKey();
         $none = ['ok' => false, 'waiting' => false, 'text' => 'That ballot card is no longer waiting. Say your choices again.', 'receipt' => null];
@@ -218,7 +256,9 @@ class BallotTools
         } else {
             $ids = array_values(array_map('strval', $picked ?? (array) ($choices['choices'] ?? [])));
             try {
-                if ($card->tool === self::CAST) {
+                if ($card->tool === self::REFERENDUM) {
+                    [$ok, $text, $receipt] = $this->castReferendum($user, (string) ($choices['question_id'] ?? ''), $choice ?? (string) ($choices['choice'] ?? ''));
+                } elseif ($card->tool === self::CAST) {
                     [$ok, $text, $receipt] = $this->castRanked($user, (string) ($choices['race_id'] ?? ''), $ids);
                 } else {
                     [$ok, $text] = $this->castApprovals($user, (string) ($choices['election_id'] ?? ''), $ids);
@@ -506,6 +546,121 @@ class BallotTools
         $receipt = $this->receipts->take();
 
         return [true, self::CAST_DONE, $receipt === null ? null : ['hash' => $receipt->ballotHash, 'salt' => $receipt->salt]];
+    }
+
+    /**
+     * The referendum tool call. It makes a ballot card and casts nothing.
+     *
+     * @param  array<string, mixed>  $args  text: the person's own words. choice: yes or no. question: words of the question or the name of its place.
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function runReferendum(string $userId, array $args): array
+    {
+        $text = is_string($args['text'] ?? null) ? $args['text'] : '';
+        $questions = $this->openQuestions($userId);
+        if ($questions === []) {
+            return self::say('No referendum question is open for your vote right now.');
+        }
+        $question = self::pickQuestion($questions, is_string($args['question'] ?? null) ? $args['question'] : '', $text);
+        if ($question === null) {
+            return self::say("More than one question is open to you. Say the place of the one you mean:\n".implode("\n", array_map(fn ($q) => '- '.$q['place'].': '.$q['text'], $questions)));
+        }
+        $choice = self::yesOrNo(is_string($args['choice'] ?? null) ? $args['choice'] : '', $text);
+        if ($choice === null) {
+            return self::say('The question is: '.$question['text'].' Tell me yes or no. For example: vote yes on the referendum.');
+        }
+        DB::table('assistant_approvals')->where('user_id', $userId)->where('tool', self::REFERENDUM)->where('status', 'pending')
+            ->update(['status' => 'rejected', 'decided_via' => 'replaced', 'decided_at' => now(), 'sealed' => null, 'updated_at' => now()]);
+        // High risk: the room voice does not approve it. The words of the request name the place and no choice.
+        $card = $this->approvals->create($userId, [
+            'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES,
+            'title' => mb_substr('Cast your referendum ballot: '.$question['place'], 0, 200),
+            'detail' => 'Your choice is not shown here. Open the assistant on your own signed-in screen. The ballot card there shows the question and your choice. Approve it there. A yes given here casts nothing.',
+        ]);
+        $id = (string) $card->id;
+        DB::table('assistant_approvals')->where('id', $id)->update([
+            'tool' => self::REFERENDUM, 'tool_args' => json_encode(['card' => $id]),
+            'sealed' => BallotSeal::seal($id, $userId, ['question_id' => $question['id'], 'choice' => $choice]),
+        ]);
+
+        return self::say('Your referendum card is ready. It shows the question and your choice. Check it and approve it there. Nothing is cast until you approve.');
+    }
+
+    /**
+     * The referendum questions open to the person: on a ballot whose vote is open, in a place the
+     * person is associated with (the election owner's rows: the home and every place around it),
+     * with no ballot of the person yet. The read starts from the person's own places.
+     *
+     * @return list<array{id: string, text: string, place: string}>
+     */
+    private function openQuestions(string $userId): array
+    {
+        $voted = BallotEnvelope::query()->where('user_id', $userId)->where('kind', BallotEnvelope::KIND_REFERENDUM)
+            ->whereNotNull('referendum_question_id')->pluck('referendum_question_id')->map(fn ($id) => (string) $id)->all();
+        $rows = DB::table('referendum_questions as q')->join('elections as e', 'e.id', '=', 'q.election_id')
+            ->leftJoin('jurisdictions as j', 'j.id', '=', 'q.jurisdiction_id')
+            ->where('q.status', ReferendumQuestion::STATUS_SCHEDULED)->where('e.status', Election::STATUS_RANKED_OPEN)
+            ->whereNull('q.deleted_at')
+            ->whereIn('q.jurisdiction_id', RaceFootprint::associationsOf($userId))
+            ->when($voted !== [], fn ($q) => $q->whereNotIn('q.id', $voted))
+            ->orderBy('q.created_at')->orderBy('q.id')->limit(self::QUESTION_CAP)->get(['q.id', 'q.question', 'j.name']);
+
+        return $rows->map(fn ($row) => ['id' => (string) $row->id, 'text' => (string) $row->question, 'place' => (string) ($row->name ?? '')])->all();
+    }
+
+    /**
+     * The question the person means. One open question needs no name. With more, the name of
+     * its place must be in the words.
+     *
+     * @param  list<array{id: string, text: string, place: string}>  $questions
+     * @return array{id: string, text: string, place: string}|null
+     */
+    private static function pickQuestion(array $questions, string $named, string $text): ?array
+    {
+        if (count($questions) === 1) {
+            return $questions[0];
+        }
+        $hay = ' '.self::plain($named.' '.$text).' ';
+        $hits = array_values(array_filter($questions, fn ($q) => self::plain($q['place']) !== '' && str_contains($hay, ' '.self::plain($q['place']).' ')));
+
+        return count($hits) === 1 ? $hits[0] : null;
+    }
+
+    /** Yes or no, from the value a model gave or from the person's words. Null when the words hold neither or both. */
+    public static function yesOrNo(string $given, string $text): ?string
+    {
+        $given = self::plain($given);
+        if (in_array($given, ['yes', 'no'], true)) {
+            return $given;
+        }
+        $words = explode(' ', self::plain($text));
+        $yes = in_array('yes', $words, true);
+        $no = in_array('no', $words, true);
+
+        return $yes === $no ? null : ($yes ? 'yes' : 'no');
+    }
+
+    /**
+     * Casts the referendum ballot as the person, through the call the ballot page makes.
+     *
+     * @return array{0: bool, 1: string, 2: ?array{hash: string, salt: string}}
+     */
+    private function castReferendum(User $user, string $questionId, string $choice): array
+    {
+        $question = ReferendumQuestion::query()->find($questionId);
+        if ($question === null) {
+            return [false, 'Nothing was cast. That question is not on this box any more.', null];
+        }
+        $this->receipts->take();
+        $this->engine->file('F-IND-008', $user, [
+            'question_id' => (string) $question->id,
+            'choice' => $choice,
+            'jurisdiction_id' => (string) $question->jurisdiction_id,
+        ]);
+        // The receipt goes to the person's screen once, as the ballot page shows it. It is stored nowhere.
+        $receipt = $this->receipts->take();
+
+        return [true, self::REFERENDUM_DONE, $receipt === null ? null : ['hash' => $receipt->ballotHash, 'salt' => $receipt->salt]];
     }
 
     /**

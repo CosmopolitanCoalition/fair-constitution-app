@@ -1,9 +1,9 @@
 {
     "about": "Every constitutional form and the assistant tool that can file it. Written by: php artisan assistant:tool-coverage --write --note=\"why the list changed\". The pin test compares with_no_tool with the code.",
-    "total_forms": 152,
+    "total_forms": 153,
     "notes": {
-        "without_general_form_tool": "W-0602, first pin. The ballot card files F-IND-007. No other form has a tool on a node without the general form tool.",
-        "with_general_form_tool": "Ruling speaker-puts-question (2026-12-19) added F-SPK-011 and F-SPK-012; they have no field list yet."
+        "without_general_form_tool": "W-0602, first pin. The ballot card files F-IND-007. No other form has a tool on a node without the general form tool. 2026-12-19: the referendum ballot card files F-IND-008 (ruling voice-ballot-kinds).",
+        "with_general_form_tool": "Fleets 14 to 17 added sixteen forms and two handover forms; the list is regenerated from the code. 2026-12-19: the referendum ballot card files F-IND-008 (ruling voice-ballot-kinds). F-LEG-051 (the legislature strikes an executive order) has no tool yet. Ruling speaker-puts-question (2026-12-19) added F-SPK-011 and F-SPK-012; they have no field list yet."
     },
     "with_no_tool": {
         "without_general_form_tool": [
@@ -15,7 +15,6 @@
             "F-IND-004",
             "F-IND-005",
             "F-IND-006",
-            "F-IND-008",
             "F-IND-009",
             "F-IND-010",
             "F-IND-011",
@@ -148,7 +147,6 @@
             "F-IND-002",
             "F-IND-005",
             "F-IND-006",
-            "F-IND-008",
             "F-IND-016",
             "F-IND-017",
             "F-IND-021",
@@ -220,6 +218,7 @@
             "F-LEG-047",
             "F-LEG-049",
             "F-LEG-050",
+            "F-LEG-051",
             "F-SPK-001",
             "F-SPK-002",
             "F-SPK-003",
@@ -335,8 +334,8 @@
         {
             "id": "F-IND-008",
             "name": "Referendum Vote",
-            "via": "none",
-            "tool": null
+            "via": "own",
+            "tool": "blt_referendum_vote"
         },
         {
             "id": "F-IND-009",
@@ -857,6 +856,12 @@
         {
             "id": "F-LEG-050",
             "name": "Authority Handover Board Decision",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-051",
+            "name": "Executive Order Strike",
             "via": "none",
             "tool": null
         },

@@ -8,6 +8,9 @@
  * memory and nowhere else: not in the stored thread and not in the browser's storage.
  * After the person approves, the card says only that the ballot was cast. A ranked ballot also
  * shows its receipt once, the same receipt the ballot page shows.
+ *
+ * A referendum card (ruling 2026-12-19, `voice-ballot-kinds`) shows the question and the yes or
+ * no the person said. The person can change the choice on the card before they approve.
  */
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -63,7 +66,8 @@ async function decide(card, approve) {
     busy.value = true; failed.value = '';
     try {
         // The order goes with the yes only when the person changed it on the card.
-        const data = await post(`/${card.id}/${approve ? 'approve' : 'refuse'}`, approve && card.changed ? { rankings: card.choices.map(c => c.id) } : {});
+        const changed = card.kind === 'referendum' ? { choice: card.choice } : { rankings: card.choices.map(c => c.id) };
+        const data = await post(`/${card.id}/${approve ? 'approve' : 'refuse'}`, approve && card.changed ? changed : {});
         done.value = approve ? { ok: data.ok, text: data.text, receipt: data.receipt || null } : { ok: true, text: t('c_personal.blt_refused'), receipt: null };
         hold(data.cards);
     } catch (e) {
@@ -77,7 +81,24 @@ watch(() => props.turn, load);
 
 <template>
     <div class="ballot-cards">
-        <section v-for="card in cards" :key="card.id" class="ballot-card" :aria-label="t('c_personal.blt_card')">
+        <section v-for="card in cards.filter(c => c.kind === 'referendum')" :key="card.id" class="ballot-card" :aria-label="t('c_personal.blt_card_referendum')">
+            <p class="ballot-card-head">{{ t('c_personal.blt_card_referendum') }}</p>
+            <p v-if="card.place" class="muted">{{ card.place }}</p>
+            <strong>{{ card.race.label }}</strong>
+            <fieldset class="ballot-card-choice">
+                <legend>{{ t('c_personal.blt_referendum_intro') }}</legend>
+                <label v-for="one in ['yes', 'no']" :key="one">
+                    <input v-model="card.choice" type="radio" :name="'blt-ref-' + card.id" :value="one" :disabled="busy" @change="card.changed = true">
+                    {{ one === 'yes' ? t('c_personal.blt_referendum_yes') : t('c_personal.blt_referendum_no') }}
+                </label>
+            </fieldset>
+            <p class="muted">{{ t('c_personal.blt_kept') }}</p>
+            <div class="ballot-card-row">
+                <Btn variant="primary" size="sm" :disabled="busy" @click="decide(card, true)">{{ t('c_personal.blt_approve') }}</Btn>
+                <Btn variant="secondary" size="sm" :disabled="busy" @click="decide(card, false)">{{ t('c_personal.blt_refuse') }}</Btn>
+            </div>
+        </section>
+        <section v-for="card in cards.filter(c => c.kind !== 'referendum')" :key="card.id" class="ballot-card" :aria-label="t('c_personal.blt_card')">
             <p class="ballot-card-head">{{ card.kind === 'ranked' ? t('c_personal.blt_card') : t('c_personal.blt_card_approval') }}</p>
             <strong>{{ card.race.label }}</strong>
             <p class="muted">{{ card.kind === 'ranked' ? t('c_personal.blt_order_intro', { seats: card.race.seats }) : t('c_personal.blt_approval_intro') }}</p>
@@ -126,5 +147,7 @@ watch(() => props.turn, load);
 .ballot-card-name { overflow-wrap: anywhere; }
 .ballot-card-acts { display: inline-flex; flex-wrap: wrap; gap: .2rem; margin-inline-start: .4rem; }
 .ballot-card-add, .ballot-card-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.ballot-card-choice { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .8rem; }
+.ballot-card-choice legend { padding: 0; font-size: var(--text-sm); }
 .ballot-card-receipt code { overflow-wrap: anywhere; font-size: var(--text-sm); }
 </style>

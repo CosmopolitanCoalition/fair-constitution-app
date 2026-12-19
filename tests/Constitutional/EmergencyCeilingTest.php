@@ -22,7 +22,7 @@ use Tests\TestCase;
  * Pins (PHASE_C_DESIGN_votes_laws §F + the EmergencyCeilingTest spec):
  *  1. PURE guards: the cause enum is CLOSED (disaster/invasion only); the
  *     duration ceiling is min(90, resolved max) for declarations AND each
- *     renewal alike; the renewal window arithmetic.
+ *     renewal alike; a renewal has no window (ruling 2026-12-19).
  *  2. Civic-process shield (engine-level, three mechanisms): the
  *     EMERGENCY_PROTECTED_FORMS list is pinned verbatim; protected forms
  *     reject emergency-citing payload keys pre-commit; NO form outside the
@@ -104,16 +104,32 @@ class EmergencyCeilingTest extends TestCase
         EmergencyPowerService::assertDuration(91, 120);
     }
 
-    public function test_renewal_window_arithmetic(): void
+    public function test_a_renewal_has_no_window(): void
     {
-        $expires = \Carbon\CarbonImmutable::parse('2031-06-30T00:00:00Z');
+        // Operator ruling 2026-12-19 (rubric `emergency-renewal-window`):
+        // "they can be renewed at any time. I wouldn't say there's anything
+        // restricting the renewal". This pin replaced
+        // test_renewal_window_arithmetic (expiry − 14 days). The ceiling on
+        // each extension and the fresh supermajority are pinned above and
+        // are unchanged.
+        $this->assertFalse(method_exists(EmergencyPowerService::class, 'renewalWindowOpensAt'));
 
-        // Mockup grammar: maxDays 90 → "renewal window opens day 76" =
-        // expiry − 14 days.
-        $this->assertSame(
-            '2031-06-16T00:00:00+00:00',
-            EmergencyPowerService::renewalWindowOpensAt($expires, 14)->toIso8601String()
-        );
+        foreach ([
+            'Services/EmergencyPowerService.php',
+            'Domain/Forms/Handlers/EmergencyPowersRenewal.php',
+            'Http/Controllers/Legislature/EmergencyPowerController.php',
+            'Services/Flows/Civic/EmergencyPowersGuide.php',
+        ] as $file) {
+            $this->assertStringNotContainsString(
+                'emergency_renewal_window_days',
+                (string) file_get_contents(app_path($file)),
+                "{$file} reads no renewal window."
+            );
+        }
+
+        // The renewal still checks the fresh ceiling before the vote and at adoption.
+        $service = (string) file_get_contents(app_path('Services/EmergencyPowerService.php'));
+        $this->assertSame(2, substr_count($service, "'renewal extension'"));
     }
 
     // ======================================================================

@@ -34,9 +34,11 @@ class BallotCardController extends Controller
         $d = $r->validate([
             'rankings' => ['nullable', 'array', 'min:1', 'max:300'],
             'rankings.*' => ['required', 'uuid', 'distinct'],
+            // The yes or no the person set on a referendum card. With none, the choice the card holds is cast.
+            'choice' => ['nullable', 'in:yes,no'],
         ]);
         $picked = isset($d['rankings']) ? array_values(array_map(fn ($one) => strtolower((string) $one), $d['rankings'])) : null;
-        $out = $tools->approve($r->user(), $id, $picked);
+        $out = $tools->approve($r->user(), $id, $picked, $d['choice'] ?? null);
 
         return $this->answer(['ok' => $out['ok'], 'text' => $out['text'], 'receipt' => $out['receipt'], 'cards' => $tools->cards((string) $r->user()->id)], $out['waiting'] ? 200 : 409);
     }

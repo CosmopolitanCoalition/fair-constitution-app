@@ -93,6 +93,8 @@ return [
         'F-LEG-039' => 'legislature', 'F-LEG-040' => 'legislature',
         'F-LEG-045' => 'legislature', 'F-LEG-046' => 'legislature',
         'F-LEG-047' => 'legislature', 'F-LEG-049' => 'legislature',
+        // Ruling 2026-12-19 (`legislature-answers-order`): F-LEG-051 strike of an executive order. It opens a vote.
+        'F-LEG-051' => 'legislature',
         'F-TRE-005' => 'legislature',
         'F-SPK-001' => 'legislature', 'F-SPK-002' => 'legislature',
         'F-SPK-003' => 'legislature', 'F-SPK-004' => 'legislature',

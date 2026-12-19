@@ -187,10 +187,13 @@ class AuditChainSmokeTest extends TestCase
         //   org-proceedings (W-0699): F-ORG-012/013/014 internal motion, meeting and dispute.
         // lane authority-handover: +2 (W-0690): F-LEG-049 Authority Handover Act, F-LEG-050 Authority
         //   Handover Board Decision. The count rises to 150 deliberately.
+        // + F-LEG-051 Executive Order Strike (operator ruling 2026-12-19, rubric
+        //   `legislature-answers-order`: a legislature may strike an executive order).
+        //   The count rises to 151 deliberately.
         // Operator ruling speaker-puts-question (2026-12-19): +2, F-SPK-011 Question Put to the Vote and
-        //   F-SPK-012 Vote Closing. The count rises to 152 deliberately.
-        $this->assertCount(152, FormRegistry::FORMS);
-        $this->assertCount(152, FormRegistry::ids());
+        //   F-SPK-012 Vote Closing. The count rises to 153 deliberately.
+        $this->assertCount(153, FormRegistry::FORMS);
+        $this->assertCount(153, FormRegistry::ids());
     }
 
     public function test_pure_aliases_resolve_to_canonical_ids(): void

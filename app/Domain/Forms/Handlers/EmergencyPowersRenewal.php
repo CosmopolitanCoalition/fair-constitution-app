@@ -15,8 +15,8 @@ use App\Services\EmergencyPowerService;
  *
  * The power must be LIVE (active | renewed | under_review | narrowed);
  * the extension carries its own fresh ≤ min(90, resolved max) ceiling;
- * filings land only inside the renewal window (the final
- * cga.emergency_renewal_window_days before expiry — 'as implemented').
+ * a filing lands at any time while the power is in force (operator
+ * ruling 2026-12-19, `emergency-renewal-window`; no renewal window).
  * Opens a FRESH emergency_renew supermajority; the extension applies only
  * on adoption — "nothing rolls over silently", there is no auto-renewal
  * path anywhere (Art. II §7 · CLK-03).

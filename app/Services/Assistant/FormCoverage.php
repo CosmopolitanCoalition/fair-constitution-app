@@ -25,7 +25,7 @@ class FormCoverage
     public const PIN = 'tests/fixtures/assistant_form_coverage.json';
 
     /** Forms that a tool of their own files: form id => tool id. */
-    public const OWN = ['F-IND-007' => BallotTools::CAST];
+    public const OWN = ['F-IND-007' => BallotTools::CAST, 'F-IND-008' => BallotTools::REFERENDUM];
 
     /** The id of the general form tool. */
     public const GENERAL = 'frm_file_form';
