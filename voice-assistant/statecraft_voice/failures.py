@@ -9,12 +9,12 @@ SENTENCES = {
     "no_mic": "No microphone is working, so check that it is plugged in and switched on.",
     "stt_down": "Speech to text is not running, so restart the voice service on this box.",
     "tts_down": "Speech output is not running, so restart the voice service on this box.",
-    "node_down": "I cannot reach the node, so check that it is switched on and on the network.",
+    "node_down": "I cannot reach the box, so check that it is switched on and on the network.",
     "model_down": "The assistant model did not answer, so try again in a minute or check Connected services.",
-    "tool_refused": "I may not use that tool for you, so check the tool switches under My node, Assistant.",
+    "tool_refused": "I may not use that tool for you, so check the tool switches under My box, Assistant.",
     "no_permission": "You have not given me the right for that, so change it under Datastores and permissions.",
     "key_refused": "This speaker is not allowed to answer, so pair it again under Settings, Apps and devices.",
-    "server_error": "The node had a problem with that request, so try again in a minute.",
+    "server_error": "The box had a problem with that request, so try again in a minute.",
 }
 
 

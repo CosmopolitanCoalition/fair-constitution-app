@@ -131,7 +131,11 @@ class FoldersBooksTest extends TestCase
         $this->make($a, 'contact_book', 'Work notes');
         $this->actingAs($a)->postJson('/workspace/groupings/note_folder', ['name' => '   '])->assertStatus(422);
         $this->actingAs($a)->postJson('/workspace/groupings/note_folder', ['name' => str_repeat('x', 81)])->assertStatus(422);
-        $this->actingAs($a)->postJson('/workspace/groupings/other_kind', ['name' => 'X'])->assertNotFound();
+        // An unknown kind matches no write route. Since the GET fallback page (commit 684bee9c7) answers every
+        // address, a write to an unknown address is refused with 405 instead of 404. Either way nothing is made.
+        $before = DB::table('personal_groupings')->count();
+        $this->assertContains($this->actingAs($a)->postJson('/workspace/groupings/other_kind', ['name' => 'X'])->status(), [404, 405]);
+        $this->assertSame($before, DB::table('personal_groupings')->count());
 
         $this->actingAs($a)->patchJson("/workspace/groupings/note_folder/$work", ['name' => 'Office'])->assertOk()->assertJsonPath('data.name', 'Office');
         // A folder id is not a contact book id.
