@@ -463,7 +463,7 @@ class OversightService
         // for countback off the original tabulation (the legislator path).
         if ($resolved === RemovalProceeding::OUTCOME_REMOVED
             && $proceeding->subject_type === 'judicial_seats') {
-            $this->removeJudge((string) $proceeding->subject_id);
+            $this->removeJudge((string) $proceeding->subject_id, (string) $legislature->id);
         }
     }
 
@@ -476,7 +476,7 @@ class OversightService
      * special judicial election in the CLK-04 window if the pool is
      * exhausted).
      */
-    private function removeJudge(string $seatId): void
+    private function removeJudge(string $seatId, string $removingLegislatureId): void
     {
         $seat = \App\Models\JudicialSeat::query()->whereKey($seatId)->lockForUpdate()->first();
 
@@ -520,9 +520,12 @@ class OversightService
             \App\Models\Vacancy::create([
                 'seat_type'         => 'judicial_seats',
                 'seat_id'           => (string) $seat->id,
-                'legislature_id'    => $judiciary->source_legislature_id !== null
-                    ? (string) $judiciary->source_legislature_id
-                    : null,
+                // vacancies.legislature_id is NOT NULL. A court with no recorded source chamber
+                // (a court seeded before the column) takes the chamber of its place, as
+                // JudicialSeatService::charteringChamber does, and then the chamber that removed the judge.
+                'legislature_id'    => (string) ($judiciary->source_legislature_id
+                    ?? \App\Models\Legislature::ofPlace((string) $judiciary->jurisdiction_id)?->id
+                    ?? $removingLegislatureId),
                 'jurisdiction_id'   => (string) $judiciary->jurisdiction_id,
                 'declared_via_form' => 'F-LEG-022',
                 'status'            => \App\Models\Vacancy::STATUS_DETECTED,

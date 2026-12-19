@@ -802,10 +802,17 @@ class ActivationService
      */
     private function scheduleBootstrapElection(Jurisdiction $jurisdiction, JurisdictionActivation $activation, object $legislature): void
     {
+        // The open cycle is every status but the three closed ones: the same rows the unique index
+        // elections_bootstrap_general_uq holds one of per place. A re-plan while the founding election
+        // is past approval (the chamber is memberless until certification) adopts it; a second filing
+        // was refused by the index on PostgreSQL.
         $existing = Election::query()
-            ->where('legislature_id', (string) $legislature->id)
             ->where('kind', Election::KIND_GENERAL)
-            ->whereIn('status', [Election::STATUS_SCHEDULED, Election::STATUS_APPROVAL_OPEN])
+            ->whereNotIn('status', [Election::STATUS_CERTIFIED, Election::STATUS_FINAL, Election::STATUS_CANCELLED])
+            ->where(function ($q) use ($jurisdiction, $legislature) {
+                $q->where('legislature_id', (string) $legislature->id)
+                    ->orWhere(fn ($b) => $b->where('jurisdiction_id', $jurisdiction->id)->where('trigger', 'bootstrap'));
+            })
             ->orderByDesc('created_at')
             ->first();
 

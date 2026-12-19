@@ -150,14 +150,27 @@ class Schema:
 
     def table(self, name: str, create: bool = False):
         if name not in self.tables and create:
-            self.tables[name] = {'columns': {}, 'checks': {}, 'uniques': {}, 'source': {}}
+            self.tables[name] = {'columns': {}, 'checks': {}, 'uniques': {}, 'source': {}, 'fks': {}}
         return self.tables.get(name)
 
     # -- columns --
-    def add_column(self, t, name, notnull, default, typ=''):
+    def add_column(self, t, name, notnull, default, typ='', length=None):
         tb = self.table(t)
         if tb is not None:
-            tb['columns'][name] = {'notnull': bool(notnull), 'default': default, 'type': typ}
+            if length is None:
+                length = type_length(typ)
+            tb['columns'][name] = {'notnull': bool(notnull), 'default': default, 'type': typ, 'len': length}
+
+    def add_fk(self, t, name, col, ref_table, ref_col, src):
+        tb = self.table(t)
+        if tb is not None and col in tb['columns']:
+            tb['fks'][col] = {'name': name, 'table': ref_table, 'column': ref_col, 'source': src}
+
+    def drop_fk(self, t, name=None, col=None):
+        tb = self.table(t)
+        if tb is not None:
+            for c in [c for c, k in tb['fks'].items() if k['name'] == name or c == col]:
+                del tb['fks'][c]
 
     def drop_table(self, t):
         if t in self.tables:
@@ -188,10 +201,17 @@ class Schema:
     def drop_constraint(self, t, name):
         tb = self.table(t)
         if tb is not None:
+            self.drop_fk(t, name=name)
             tb['checks'].pop(name, None)
             if name in tb['uniques']:
                 tb['uniques'].pop(name)
                 self.index_table.pop(name, None)
+
+
+def type_length(typ: str):
+    """The most characters a column of this SQL type holds, or None when the type has no such limit."""
+    m = re.match(r'(?:character varying|varchar|character|char|bpchar)\s*\((\d+)\)', typ or '', flags=re.I)
+    return int(m.group(1)) if m else None
 
 
 def parse_column_line(line: str):
@@ -255,7 +275,7 @@ def read_sql(schema: Schema, sql: str, src: str):
             schema.unparsed.append((src, re.sub(r'\s+', ' ', s[m.start():m.start() + 140])))
             continue
         for a in re.finditer(r'(ADD CONSTRAINT "?([a-z_0-9\x00]+)"?\s+(CHECK|UNIQUE|PRIMARY KEY)\s*\(|DROP CONSTRAINT (?:IF EXISTS )?"?([a-z_0-9\x00]+)"?'
-                             r'|ALTER COLUMN "?([a-z_0-9]+)"?\s+(SET NOT NULL|DROP NOT NULL|SET DEFAULT\s+[^,;]+|DROP DEFAULT)'
+                             r'|ALTER COLUMN "?([a-z_0-9]+)"?\s+(SET NOT NULL|DROP NOT NULL|SET DEFAULT\s+[^,;]+|DROP DEFAULT|ADD GENERATED|TYPE\s+[a-z ]+(?:\(\d+\))?)'
                              r'|ADD COLUMN (?:IF NOT EXISTS )?("?[a-z_0-9]+"?\s+[^;]*?)(?=,\s*(?:ADD|DROP|ALTER)\b|$)'
                              r'|DROP COLUMN (?:IF EXISTS )?"?([a-z_0-9]+)"?'
                              r'|RENAME COLUMN "?([a-z_0-9]+)"? TO "?([a-z_0-9]+)"?|RENAME TO "?([a-z_0-9]+)"?)', rest, flags=re.I | re.S):
@@ -282,6 +302,11 @@ def read_sql(schema: Schema, sql: str, src: str):
                         col['notnull'] = False
                     elif act == 'DROP DEFAULT':
                         col['default'] = None
+                    elif act == 'ADD GENERATED':
+                        col['default'] = 'identity'  # the database gives the number
+                    elif act.startswith('TYPE'):
+                        col['type'] = g[5][4:].strip()
+                        col['len'] = type_length(col['type'])
                     else:
                         col['default'] = g[5][len('SET DEFAULT'):].strip()
             elif g[6]:
@@ -291,6 +316,7 @@ def read_sql(schema: Schema, sql: str, src: str):
             elif g[7]:
                 if schema.table(t) is not None:
                     schema.table(t)['columns'].pop(g[7], None)
+                    schema.drop_fk(t, col=g[7])
             elif g[8]:
                 tb = schema.table(t)
                 if tb is not None and g[8] in tb['columns']:
@@ -301,6 +327,9 @@ def read_sql(schema: Schema, sql: str, src: str):
                     for ix, owner in list(schema.index_table.items()):
                         if owner == t:
                             schema.index_table[ix] = g[10]
+    for m in re.finditer(r'ALTER TABLE (?:IF EXISTS )?(?:ONLY )?(?:public\.)?"?([a-z_0-9]+)"?\s+ADD CONSTRAINT "?([a-z_0-9]+)"?\s+FOREIGN KEY\s*\(\s*"?([a-z_0-9]+)"?\s*\)'
+                         r'\s*REFERENCES\s+(?:public\.)?"?([a-z_0-9]+)"?\s*\(\s*"?([a-z_0-9]+)"?\s*\)', s, flags=re.I):
+        schema.add_fk(m.group(1), m.group(2), m.group(3), m.group(4), m.group(5), src)
     for m in re.finditer(r'CREATE UNIQUE INDEX (?:CONCURRENTLY )?(?:IF NOT EXISTS )?"?([a-z_0-9\x00]+)"?\s+ON\s+(?:ONLY )?(?:public\.)?"?([a-z_0-9\x00]+)"?\s*(?:USING \w+\s*)?\(', s, flags=re.I):
         o = m.end() - 1
         c = sql_balanced(s, o)
@@ -407,6 +436,11 @@ def php_string(expr: str, consts: dict[str, str]) -> str:
                 out.append(consts[m.group(1)])
                 i += m.end()
                 continue
+            m = re.match(r'\$(\w+)(?![\w\[(]|->)', expr[i:])
+            if m and ('$' + m.group(1)) in consts:
+                out.append(consts['$' + m.group(1)])
+                i += m.end()
+                continue
             # anything else (a variable, a call): unknown up to the next top-level dot
             depth = 0
             j = i
@@ -427,7 +461,10 @@ def php_string(expr: str, consts: dict[str, str]) -> str:
 
 
 def interpolate(s: str, consts: dict[str, str]) -> str:
-    return re.sub(r'\{\$[^}]*\}|\$\w+(?:->\w+)?', UNKNOWN, s)
+    def one(m):
+        name = m.group(1) or m.group(2)
+        return consts.get('$' + name, UNKNOWN) if name else UNKNOWN
+    return re.sub(r'\{\$(\w+)\}|\$(\w+)(?![\w\[]|->)|\{\$[^}]*\}|\$\w+(?:->\w+)?', one, s)
 
 
 COLUMN_METHODS = {
@@ -458,6 +495,10 @@ def read_blueprint(schema: Schema, table: str, body: str, src: str, creating: bo
             default = chain[d.end():dc].strip() if dc > 0 else 'set'
         if '->useCurrent(' in chain:
             default = 'CURRENT_TIMESTAMP'
+        length = None
+        if method in ('string', 'char') and first:
+            ln = re.match(r"\s*'[a-z_0-9]+'\s*,\s*(\d+)", args)
+            length = int(ln.group(1)) if ln else (255 if re.fullmatch(r"\s*'[a-z_0-9]+'\s*", args) else None)
         if method in COLUMN_METHODS and first:
             if '->change(' in chain:
                 col = (schema.table(table) or {'columns': {}})['columns'].get(first.group(1))
@@ -465,10 +506,19 @@ def read_blueprint(schema: Schema, table: str, body: str, src: str, creating: bo
                     col['notnull'] = not nullable
                     if default is not None:
                         col['default'] = default
+                    if method in ('string', 'char'):
+                        col['len'] = length
                 continue
             tb = schema.table(table)
             if tb is not None and (creating or first.group(1) not in tb['columns']):
-                schema.add_column(table, first.group(1), not nullable, default, method)
+                schema.add_column(table, first.group(1), not nullable, default, method, length)
+                fk = re.search(r"->constrained\(\s*(?:'([a-z_0-9]+)')?", chain)
+                on = re.search(r"->references\(\s*'([a-z_0-9]+)'\s*\)\s*->on\(\s*'([a-z_0-9]+)'", chain)
+                if fk:
+                    ref = fk.group(1) or plural_table(first.group(1))
+                    schema.add_fk(table, '%s_%s_foreign' % (table, first.group(1)), first.group(1), ref, 'id', src)
+                elif on:
+                    schema.add_fk(table, '%s_%s_foreign' % (table, first.group(1)), first.group(1), on.group(2), on.group(1), src)
             if '->primary(' in chain:
                 schema.add_unique(table, table + '_pkey', first.group(1), None, src)
             if '->unique(' in chain:
@@ -490,6 +540,13 @@ def read_blueprint(schema: Schema, table: str, body: str, src: str, creating: bo
             named = re.search(r"\]\s*,\s*'([a-z_0-9]+)'", args) or (re.match(r"\s*'[a-z_0-9]+'\s*,\s*'([a-z_0-9]+)'", args))
             name = named.group(1) if named else '%s_%s_%s' % (table, cols.replace(', ', '_'), 'unique' if method == 'unique' else 'primary')
             schema.add_unique(table, name, cols, None, src)
+        elif method == 'foreign' and first:
+            on = re.search(r"->references\(\s*'([a-z_0-9]+)'\s*\)\s*->on\(\s*'([a-z_0-9]+)'", chain)
+            if on:
+                schema.add_fk(table, '%s_%s_foreign' % (table, first.group(1)), first.group(1), on.group(2), on.group(1), src)
+        elif method == 'dropForeign':
+            for col in re.findall(r"'([a-z_0-9]+)'", args):
+                schema.drop_fk(table, name=col, col=col)
         elif method in ('dropUnique', 'dropPrimary', 'dropIndex'):
             if first:
                 schema.drop_unique(first.group(1))
@@ -501,6 +558,7 @@ def read_blueprint(schema: Schema, table: str, body: str, src: str, creating: bo
             for col in re.findall(r"'([a-z_0-9]+)'", args):
                 if tb is not None:
                     tb['columns'].pop(col, None)
+                    schema.drop_fk(table, col=col)
         elif method == 'renameColumn':
             names = re.findall(r"'([a-z_0-9]+)'", args)
             tb = schema.table(table)
@@ -517,6 +575,16 @@ def read_blueprint(schema: Schema, table: str, body: str, src: str, creating: bo
                 tb['columns'].pop('updated_at', None)
 
 
+def plural_table(column: str) -> str:
+    """The table `constrained()` names for a column: user_id -> users, category_id -> categories."""
+    word = column[:-3] if column.endswith('_id') else column
+    if re.search(r'[^aeiou]y$', word):
+        return word[:-1] + 'ies'
+    if re.search(r'(s|x|z|ch|sh)$', word):
+        return word + 'es'
+    return word + 's'
+
+
 def without_down(src: str) -> str:
     m = re.search(r'public function down\s*\([^)]*\)\s*(?::\s*\w+\s*)?\{', src)
     if not m:
@@ -531,12 +599,43 @@ def read_migration(schema: Schema, path: Path):
     consts = {}
     for m in re.finditer(r"const\s+([A-Z_0-9]+)\s*=\s*('(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")\s*;", src):
         consts[m.group(1)] = php_string(m.group(2), {})
+    # A loop over a fixed list of names: foreach (self::TABLES as $table) { Schema::table($table, ...); DB::statement('... "'.$table.'" ...'); }
+    lists = {}
+    for m in re.finditer(r"const\s+([A-Z_0-9]+)\s*=\s*\[((?:\s*'[a-z_0-9]+'\s*,?)+)\]\s*;", src):
+        lists[m.group(1)] = re.findall(r"'([a-z_0-9]+)'", m.group(2))
+    loops = []
+    for m in re.finditer(r"foreach\s*\(\s*(?:(?:self|static)::([A-Z_0-9]+)|\[((?:\s*'[a-z_0-9]+'\s*,?)+)\])\s+as\s+\$(\w+)\s*\)\s*\{", src):
+        values = lists.get(m.group(1)) if m.group(1) else re.findall(r"'([a-z_0-9]+)'", m.group(2))
+        end = balanced(src, m.end() - 1, '{', '}')
+        if values and end > 0:
+            loops.append((m.end(), end, '$' + m.group(3), values))
+
+    def turns(pos):
+        """The values of the loop variables at a place of the file: one dict per turn of the loops around it."""
+        out = [dict(consts)]
+        for (a, b, var, values) in loops:
+            if a <= pos < b:
+                out = [dict(d, **{var: v}) for d in out for v in values]
+        return out
+
     ops = []
-    for m in re.finditer(r"Schema::(create|table)\(\s*'([a-z_0-9]+)'\s*,", src):
+    for m in re.finditer(r"Schema::(create|table)\(\s*(?:'([a-z_0-9]+)'|(\$\w+))\s*,", src):
         b = src.find('{', m.end())
-        e = balanced(src, b, '{', '}') if b > 0 else -1
-        if e > 0:
-            ops.append((m.start(), m.group(1), m.group(2), src[b + 1:e]))
+        arrow = re.match(r'\s*fn\s*\([^)]*\)\s*=>', src[m.end():])
+        if arrow:
+            c = balanced(src, src.find('(', m.start()))
+            body = src[m.end() + arrow.end():c] + ';' if c > 0 else None
+        else:
+            e = balanced(src, b, '{', '}') if b > 0 else -1
+            body = src[b + 1:e] if e > 0 else None
+        if body is None:
+            continue
+        if m.group(2):
+            ops.append((m.start(), m.group(1), m.group(2), body))
+        else:
+            for k, values in enumerate(turns(m.start())):
+                if m.group(3) in values:
+                    ops.append((m.start() + k * 1e-6, m.group(1), values[m.group(3)], body))
     for m in re.finditer(r"Schema::(drop|dropIfExists)\(\s*'([a-z_0-9]+)'", src):
         ops.append((m.start(), 'drop', m.group(2), ''))
     for m in re.finditer(r"Schema::rename\(\s*'([a-z_0-9]+)'\s*,\s*'([a-z_0-9]+)'", src):
@@ -547,7 +646,8 @@ def read_migration(schema: Schema, path: Path):
         if c > 0:
             arg = src[o + 1:c]
             parts = split_php_args(arg)
-            ops.append((m.start(), 'sql', '', php_string(parts[0] if parts else arg, consts)))
+            for k, values in enumerate(turns(m.start())):
+                ops.append((m.start() + k * 1e-6, 'sql', '', php_string(parts[0] if parts else arg, values)))
     for pos, kind, a, b in sorted(ops, key=lambda x: x[0]):
         if kind == 'create':
             schema.drop_table(a)
@@ -600,11 +700,14 @@ def split_php_args(arg: str) -> list[str]:
     return out
 
 
-def load() -> Schema:
+def load(without: tuple[str, ...] = ()) -> Schema:
+    """The rules of a box. `without`: parts of migration file names to leave out (the self-check of the auditor)."""
     schema = Schema()
     read_sql(schema, BASELINE.read_text(encoding='utf-8'), 'pgsql-schema.sql')
     # A sequence default of the baseline (ALTER COLUMN ... SET DEFAULT nextval) is read by read_sql.
     for path in sorted(MIGRATIONS.glob('*.php')):
+        if any(part in path.name for part in without):
+            continue
         read_migration(schema, path)
     return schema
 

@@ -29,6 +29,11 @@ use App\Services\RoleService;
  */
 class OrganizationProfileManagement implements FormHandler
 {
+    /** org_document_packages.key is varchar(64) and .name is varchar(255). */
+    private const MAX_PACKAGE_KEY_CHARS = 64;
+
+    private const MAX_PACKAGE_NAME_CHARS = 255;
+
     public function __construct(
         private readonly OrgMembershipService $memberships,
         private readonly RoleService $roles,
@@ -250,6 +255,17 @@ class OrganizationProfileManagement implements FormHandler
             );
         }
 
+        // org_document_packages.key holds 64 characters and .name holds 255. A longer text is
+        // refused here, not by the database.
+        $name = (string) ($payload['name'] ?? $key);
+
+        if (mb_strlen($key) > self::MAX_PACKAGE_KEY_CHARS || mb_strlen($name) > self::MAX_PACKAGE_NAME_CHARS) {
+            throw new ConstitutionalViolation(
+                __('A document package key is at most :key characters and its name at most :name.', ['key' => self::MAX_PACKAGE_KEY_CHARS, 'name' => self::MAX_PACKAGE_NAME_CHARS]),
+                'CGA Forms Catalog (F-ORG-001)'
+            );
+        }
+
         // The FormRegistry-collision rule runs in the validator pre-commit
         // (constitutional floor); this is the engine backstop.
         if (\App\Domain\Forms\FormRegistry::exists($key)) {
@@ -267,7 +283,7 @@ class OrganizationProfileManagement implements FormHandler
             $package = OrgDocumentPackage::create([
                 'organization_id' => (string) $org->id,
                 'key'             => $key,
-                'name'            => (string) ($payload['name'] ?? $key),
+                'name'            => $name,
                 'kind'            => in_array($payload['kind'] ?? null, OrgDocumentPackage::KINDS, true)
                     ? (string) $payload['kind']
                     : 'other',

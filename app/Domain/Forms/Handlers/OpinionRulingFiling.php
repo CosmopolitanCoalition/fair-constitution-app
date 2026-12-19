@@ -26,6 +26,9 @@ use Illuminate\Support\Facades\DB;
  */
 class OpinionRulingFiling implements FormHandler
 {
+    /** opinions.title is varchar(255). */
+    private const MAX_TITLE_CHARS = 255;
+
     public function __construct(
         private readonly CaseService $cases,
         private readonly CaseFilingService $filings,
@@ -69,6 +72,11 @@ class OpinionRulingFiling implements FormHandler
 
         if ($title === '' || $body === '') {
             throw new ConstitutionalViolation(__('F-JDG-003 names a title and the opinion body.'), 'CGA Forms Catalog');
+        }
+
+        // opinions.title holds 255 characters. A longer title is refused here, not by the database.
+        if (mb_strlen($title) > self::MAX_TITLE_CHARS) {
+            throw new ConstitutionalViolation(__('The title of an opinion is at most :max characters.', ['max' => self::MAX_TITLE_CHARS]), 'CGA Forms Catalog');
         }
 
         // IO-2 — the appellate outcome (operator ruling 2026-09-13,
