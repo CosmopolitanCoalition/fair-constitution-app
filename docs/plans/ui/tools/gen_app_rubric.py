@@ -1285,6 +1285,39 @@ ACCOUNT_SHEET = json.loads(r'''[
   ],
   "enter": "http://192.168.1.210:8080/connections/services/model/setup",
   "note": "Card: Assistant model."
+ },
+ {
+  "n": "8. Speech to text account (optional; work row W-0990)",
+  "why": "Turns the audio of a public meeting into text when you turn its transcript on and pick this account. With no account the box uses its built-in speech to text. The audio of a private room is never sent to it.",
+  "items": [
+   "Endpoint, for example https://api.openai.com/v1",
+   "Model name, for example whisper-1",
+   "Speech service API key"
+  ],
+  "get": [
+   [
+    "OpenAI reference: the speech to text request this account must answer",
+    "https://platform.openai.com/docs/api-reference/audio/createTranscription"
+   ]
+  ],
+  "enter": "http://192.168.1.210:8080/connections/services/speech_to_text/setup",
+  "note": "Card: Speech to text account. Any service that answers in the same form can be entered."
+ },
+ {
+  "n": "9. Translation account, DeepL (optional; work row W-0991)",
+  "why": "Translates the captions and the transcript of a public meeting into the language a person picks. The text of a private room is translated only on the box.",
+  "items": [
+   "Address: https://api-free.deepl.com or https://api.deepl.com",
+   "DeepL API key"
+  ],
+  "get": [
+   [
+    "DeepL developer documents",
+    "https://developers.deepl.com/docs"
+   ]
+  ],
+  "enter": "http://192.168.1.210:8080/connections/services/translation/setup",
+  "note": "Card: Translation account (DeepL)."
  }
 ]''')
 

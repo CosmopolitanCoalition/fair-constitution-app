@@ -1715,6 +1715,289 @@
      "why": "From the Defiant update of 2026-12-19: a migration must be judged against the table sizes of Defiant before it ships."
     }
    ]
+  },
+  {
+   "date": "2026-12-19",
+   "basis": "List pass L3 of 2026-12-19 after wave N, fleet F29: the proofs that the meeting transcript build did not give, the sentences of a civic act for the room voice loop, and the rows that already hold the voice commands of the ballot pages and the real-handler tests.",
+   "fleet_update": {
+    "id": "F29",
+    "add_lanes": [
+     "W11 live rooms and evidence. Part that waits for the operator."
+    ],
+    "needs": "The operator's remote and a TV-class screen for the remote walk, the car box for the driving proof, and for the meeting transcript walk a real meeting with microphones and two outside accounts (speech to text, DeepL). The rest is desk work."
+   },
+   "rows": [
+    {
+     "id": "W-0989",
+     "fleet": "F29",
+     "lane": 15,
+     "kind": "verify",
+     "status": "open",
+     "blocker": "device",
+     "title": "Walk a real meeting with a transcript and captions on real boxes",
+     "detail": "Row W-0967 built the transcript of a meeting, a sitting or a hearing (app/Services/Transcripts/MeetingTranscripts.php). Its tests use a double for the speech service of the box and a recorded sample. No real room, no real microphone and no real speech of two people was used. Each device sends its own microphone audio in pieces while its microphone is on in the call (resources/js/lib/meetingTranscript.js). Size: M.",
+     "done_when": "Two people on two devices hold a real meeting in a room of a public body and in a private room, on a real box. The transcript is turned on with the built-in means. Each person sees live captions, and one person sees them in a second language. The transcript page shows each line under the name of the person who spoke. A correction is made and marked. The summary is asked for and given. The result of each step is recorded in this row with the box, the devices and the delay seen between speech and caption. A defect found has a commit.",
+     "depends_on": [
+      "W-0992"
+     ],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-3-2026-12-19",
+       "title": "A walk of a real meeting with transcript and captions on real boxes",
+       "wave": "F29"
+      }
+     ],
+     "evidence": [
+      "app/Services/Transcripts/MeetingTranscripts.php",
+      "resources/js/Components/Civic/Room/TranscriptPanel.vue",
+      "resources/js/lib/meetingTranscript.js",
+      "tests/Feature/MeetingTranscriptTest.php"
+     ],
+     "why": "From the merge of build/yn-transcribe on 2026-12-19: the build is not proven with a real room and a real microphone.",
+     "need": {
+      "group": "device",
+      "thing": "You and one more person, two devices with a microphone (for example the phone and a box with its microphone), on a real box",
+      "step": "Hold a short meeting in a room with the transcript on, or tell the desk when two devices and a second person are free.",
+      "desk_can": "Prepare the rooms, the list of steps and a spoken sample, and measure the speech service of each box first (row W-0992)."
+     }
+    },
+    {
+     "id": "W-0990",
+     "fleet": "F29",
+     "lane": 15,
+     "kind": "verify",
+     "status": "open",
+     "blocker": "provider_account",
+     "title": "A real outside speech-to-text account turns the audio of a public meeting into text",
+     "detail": "The Connections page has the card Speech to text account (app/Services/Integrations/Integrations.php:51). It asks for the endpoint, the model name and the API key of a service that answers in the form of the OpenAI speech API (app/Services/Transcripts/Providers/OpenAiSpeech.php). The test answers for the provider with a made reply; no real provider was called. The audio of a private room is never sent to an outside service. Size: S.",
+     "done_when": "The owner enters a real account on the card. The check on the card answers that the endpoint answered. A public meeting with the transcript set to the account gives text from the provider on the transcript page. A private room refuses the account and uses the built-in means. The result is recorded in this row with the provider and the time for one piece.",
+     "depends_on": [
+      "W-0989"
+     ],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-3-2026-12-19",
+       "title": "An account for outside speech to text of the OpenAI speech API shape",
+       "wave": "F29"
+      }
+     ],
+     "evidence": [
+      "app/Services/Integrations/Integrations.php:51-52",
+      "app/Services/Transcripts/Providers/OpenAiSpeech.php",
+      "app/Services/Transcripts/TranscriptAccounts.php",
+      "tests/Feature/MeetingTranscriptTest.php::test_an_outside_speech_account_is_used_only_when_its_owner_entered_one"
+     ],
+     "why": "From the merge of build/yn-transcribe on 2026-12-19: the outside speech account is not proven with a real provider.",
+     "need": {
+      "group": "account",
+      "thing": "Speech to text account (a service that answers in the form of the OpenAI speech API): Endpoint (for example https://api.openai.com/v1), Model name (for example whisper-1), Speech service API key",
+      "step": "Enter the three items on the card Speech to text account of the Connections page of the box, then tell the desk.",
+      "desk_can": "Run the check of the card, hold a short public meeting with the account and record the result."
+     }
+    },
+    {
+     "id": "W-0991",
+     "fleet": "F29",
+     "lane": 15,
+     "kind": "verify",
+     "status": "open",
+     "blocker": "provider_account",
+     "title": "A real DeepL account translates the captions and the transcript of a public meeting",
+     "detail": "The Connections page has the card Translation account (DeepL) (app/Services/Integrations/Integrations.php:53). It asks for the address (https://api-free.deepl.com or https://api.deepl.com) and the DeepL API key (app/Services/Transcripts/Providers/DeepLTranslation.php). The test answers for DeepL with a made reply; no real account was called. The text of a private room is translated only on the box. Size: S.",
+     "done_when": "The owner enters a real DeepL account on the card. The check on the card answers Connected. In a public meeting a person picks a second caption language and sees the captions and the transcript in that language, translated by DeepL. A private room does not use the account. The result is recorded in this row.",
+     "depends_on": [
+      "W-0989"
+     ],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-3-2026-12-19",
+       "title": "An account for DeepL translation",
+       "wave": "F29"
+      }
+     ],
+     "evidence": [
+      "app/Services/Integrations/Integrations.php:53-54",
+      "app/Services/Transcripts/Providers/DeepLTranslation.php",
+      "app/Services/Transcripts/TranscriptTranslation.php",
+      "tests/Feature/MeetingTranscriptTest.php::test_captions_are_translated_by_the_built_in_means_then_a_provider_else_they_stay_in_the_spoken_language"
+     ],
+     "why": "From the merge of build/yn-transcribe on 2026-12-19: the translation account is not proven with a real provider.",
+     "need": {
+      "group": "account",
+      "thing": "Translation account (DeepL): Address (https://api-free.deepl.com or https://api.deepl.com), DeepL API key",
+      "step": "Enter the two items on the card Translation account (DeepL) of the Connections page of the box, then tell the desk.",
+      "desk_can": "Run the check of the card, hold a short public meeting with a second caption language and record the result."
+     }
+    },
+    {
+     "id": "W-0992",
+     "fleet": "F29",
+     "lane": 11,
+     "kind": "verify",
+     "status": "open",
+     "blocker": "none",
+     "title": "Measure the time of the box's own speech service for one piece on Voyager, Vinculum and Discovery",
+     "detail": "The built-in means sends each piece of audio to the speech service of the box as one queue job. The size of a piece and the number of jobs are derived from the cores and the memory of the box (app/Services/Transcripts/TranscriptSizing.php). A small box says that it is slow or behind. The test sets the cores and the memory by hand (tests/Feature/MeetingTranscriptTest.php::test_the_work_is_sized_from_the_box_and_a_small_box_says_that_it_is_slow_or_behind). No time was measured on a real box. Size: S.",
+     "done_when": "One recorded spoken sample is run through the built-in speech service on Voyager, on Vinculum and on Discovery. This row records for each box the length of a piece, the seconds the service needs for one piece, and whether captions keep up with speech. Where a box cannot keep up, the page of that box says so in plain words, and the sizing is corrected from the measured values with no fixed number in code.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-3-2026-12-19",
+       "title": "The box's own speech service time per piece on Voyager, Vinculum and Discovery",
+       "wave": "F29"
+      }
+     ],
+     "evidence": [
+      "app/Services/Transcripts/TranscriptSizing.php",
+      "app/Jobs/Transcripts/TranscribeMeetingChunk.php",
+      "config/transcripts.php"
+     ],
+     "why": "From the merge of build/yn-transcribe on 2026-12-19: the speech service time of a real box is not measured.",
+     "need": {
+      "desk_can": "Run the recorded sample on each box over the network and record the seconds for one piece. The three boxes must be on."
+     }
+    },
+    {
+     "id": "W-0993",
+     "fleet": "F29",
+     "lane": 3,
+     "kind": "build",
+     "status": "open",
+     "blocker": "none",
+     "title": "The sentence lists served to the room voice loop gain the sentences of a civic act",
+     "detail": "A free sentence such as \"I want to vote\", \"vote on the referendum\" or \"endorse a candidate\" opens the real guide of that act. The sentences are the lists spoken_words_act_* of the language of the person. They are read by the node only (app/Services/Flows/Spoken/SpokenLexicon.php:46-52). The lists the node serves to the room voice loop (SpokenLexicon::served, GET /api/v1/assistant/flows) do not hold them, and a test pins that (tests/Feature/Flows/RankedBallotFlowTest.php:624). The fixture of the voice loop tests is pinned to what the node serves (voice-assistant/tests/fixtures/spoken_words_en.json; tests/Feature/Flows/SpokenFlowsTest.php::test_the_spoken_words_come_from_one_source_and_the_loop_reads_them). So the room loop does not route these sentences by its own lists. Size: S.",
+     "done_when": "The served lists hold the sentences of each civic act with the guide each one opens. The room voice loop routes \"I want to vote\" to the ballot guide from its own lists. The fixture voice-assistant/tests/fixtures/spoken_words_en.json and the two tests that pin the served lists are changed together. A test of the voice loop speaks each of the three sentences and the right guide starts in real mode.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-3-2026-12-19",
+       "title": "The served sentence lists of the room voice loop gain the \"I want to vote\" sentences",
+       "wave": "F29"
+      }
+     ],
+     "evidence": [
+      "app/Services/Flows/Spoken/SpokenLexicon.php",
+      "app/Http/Controllers/Flows/SpokenFlowApiController.php:45",
+      "voice-assistant/tests/fixtures/spoken_words_en.json",
+      "tests/Feature/Flows/SpokenFlowsTest.php",
+      "tests/Feature/Flows/RankedBallotFlowTest.php"
+     ],
+     "why": "From the merge of build/yn-assistant on 2026-12-19: the sentences of a civic act are read by the node only."
+    }
+   ],
+   "reuse": [
+    {
+     "id": "W-0962",
+     "why": "List pass L3: the voice commands of the hand ballot page and the endorsement page are this row after its rewrite of today. No second row is added. Row W-0973 keeps the registry of every page.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-3-2026-12-19",
+       "title": "The hand ballot page and the endorsement page take voice commands",
+       "wave": "F31"
+      }
+     ]
+    },
+    {
+     "id": "W-0904",
+     "why": "List pass L3: the floor vote filed by the assistant against the real handler is this row after its rewrite of today. No second row is added.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-3-2026-12-19",
+       "title": "The assistant files a floor vote against the real handler",
+       "wave": "F29"
+      }
+     ]
+    },
+    {
+     "id": "W-0909",
+     "why": "List pass L3: the board motion confirmed by voice against the real handler is this row after its rewrite of today. No second row is added.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-3-2026-12-19",
+       "title": "The assistant confirms a board motion by voice against the real handler",
+       "wave": "F29"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "basis": "List pass L3 of 2026-12-19 after wave N, fleet F1: one page of Voyager that answers with an error, and a test run that is not steady on the PC.",
+   "fleet_update": {
+    "id": "F1",
+    "add_lanes": [
+     "Defects seen on 2026-12-19: a box page that answers with an error, and a test run that is not steady."
+    ]
+   },
+   "rows": [
+    {
+     "id": "W-0994",
+     "fleet": "F1",
+     "lane": 11,
+     "kind": "fix",
+     "status": "open",
+     "blocker": "none",
+     "title": "Voyager: /workspace/device answers 502 after 6 to 8 seconds from a PC browser",
+     "detail": "Seen in the page log of Voyager on 2026-12-19: GET /workspace/device from a PC browser answers 502 after 6 to 8 seconds. Code: the route is routes/web.php:1000. The controller answers 502 with the words 'The room device service did not answer' when the device service of the room gives no state (app/Http/Controllers/Personal/DeviceController.php:22-29). The call to that service waits at most 8 seconds (app/Services/Assistant/RoomDevices.php:40). The controller allows only the local display (a kiosk session) and answers 403 to others (DeviceController.php:19), so a 502 to a PC browser is not explained by the code alone. The page part that calls the address is resources/js/Components/Jarvis/DeviceControls.vue:15. The cause is not found. Size: S.",
+     "done_when": "The cause is found on Voyager and recorded in this row: which session made the request, why the check for the local display let it pass or what else answered 502, and why the device service gave no answer. After the fix a PC browser gets no 502 from this address: the control is not shown to it or the address answers at once. The local display of Voyager gets the device state in less than one second. A test covers the answer to a session that is not the local display.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-3-2026-12-19",
+       "title": "/workspace/device answers 502 after 6 to 8 seconds from a PC browser on Voyager",
+       "wave": "F1"
+      }
+     ],
+     "evidence": [
+      "routes/web.php:1000",
+      "app/Http/Controllers/Personal/DeviceController.php",
+      "app/Services/Assistant/RoomDevices.php",
+      "resources/js/Components/Jarvis/DeviceControls.vue"
+     ],
+     "why": "From Voyager's page log of 2026-12-19: one address answers 502 after 6 to 8 seconds.",
+     "need": {
+      "desk_can": "Read the logs of Voyager over the network, repeat the request from the PC and from the display of the box, fix the cause and test it."
+     }
+    },
+    {
+     "id": "W-0995",
+     "fleet": "F1",
+     "lane": 11,
+     "kind": "fix",
+     "status": "open",
+     "blocker": "none",
+     "title": "The JS test run gives the same result each time on the PC, also under load",
+     "detail": "On 2026-12-19 three runs of the JS tests on the same code on the PC gave 98 failures, then 2, then 0. One test file was killed for memory. Other work ran on the PC at the same time. The run is one command over 235 files (package.json: node --experimental-vm-modules --test \"tests/js/*.mjs\"), with no limit on the files that run at one time and no memory setting. Size: M.",
+     "done_when": "The cause of the different results is found and recorded in this row: which files fail under load and why (time limits, memory, shared files or ports). The number of test files that run at one time is derived from the cores and the free memory of the machine, with no fixed number. A file that needs much memory is named and runs alone. Three runs in a row on the PC while a second heavy job runs give the same result. A failure names its file and its reason.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-3-2026-12-19",
+       "title": "The JS test run gives different results under load on the PC",
+       "wave": "F1"
+      }
+     ],
+     "evidence": [
+      "package.json:8",
+      "tests/js"
+     ],
+     "why": "From the test runs of wave N on 2026-12-19: 98, then 2, then 0 failures on the same code; one file killed for memory.",
+     "need": {
+      "desk_can": "Repeat the run under load on the PC, find the files that fail, set the number of files at one time from the machine and test three runs."
+     }
+    }
+   ]
   }
  ]
 }
