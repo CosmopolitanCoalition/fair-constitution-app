@@ -47,7 +47,11 @@ class MakeAgreementFlowTest extends TestCase
             'draft' => ['title' => 'Garden share', 'terms' => 'We share the garden tools.'],
             'find' => ['name' => 'Sample'],
             'party' => fn (array $reads) => ['id' => $reads['party']['items'][0]['id'], 'name' => $reads['party']['items'][0]['name']],
-            'change' => fn (array $reads) => ['id' => $reads['change']['items'][0]['id'], 'name' => $reads['change']['items'][0]['name']],
+            'change' => function (array $reads) {
+                $this->assertNotEmpty($reads['change']['items'] ?? [], json_encode(['change' => $reads['change'] ?? null, 'runs' => DB::table('flow_runs')->value('acts'), 'reported' => $this->reported]));
+
+                return ['id' => $reads['change']['items'][0]['id'], 'name' => $reads['change']['items'][0]['name']];
+            },
             'decide' => ['value' => $decide],
         ];
     }
@@ -99,7 +103,7 @@ class MakeAgreementFlowTest extends TestCase
             'draft' => ['title' => 'Garden share', 'terms' => 'We share the garden tools.'],
             'find' => ['name' => 'Ann'],
             'party' => ['id' => $ann->id, 'name' => 'Ann'],
-        ], 'change');
+        ], 'kept');
         $this->assertSame([], $walk['reads']['party']['items'], 'the list never offers the person themself');
         $act = $walk['acts']['offer'];
         $this->assertSame('refused', $act['status'], $this->told($act));
