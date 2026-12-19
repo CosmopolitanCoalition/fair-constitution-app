@@ -632,7 +632,7 @@ class CommitteeController extends Controller
 
         $out = [];
         foreach (array_chunk(array_keys($byUser), self::NAME_CHUNK) as $chunk) {
-            foreach (DB::table('users')->whereIn('id', $chunk)->whereNull('deleted_at')->get(['id', 'name', 'display_name']) as $user) {
+            foreach (\App\Models\User::query()->whereIn('id', $chunk)->toBase()->get(['id', 'name', 'display_name']) as $user) {
                 $name = $user->display_name ?:($user->name ?? __('Unknown member'));
                 foreach ($byUser[(string) $user->id] as $memberId) {
                     $out[$memberId] = $name;

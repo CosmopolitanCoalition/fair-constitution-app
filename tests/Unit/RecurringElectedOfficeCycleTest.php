@@ -104,7 +104,8 @@ final class RecurringElectedOfficeCycleTest extends TestCase
         InstanceSettings::create(['id' => $this->id(99), 'instance_name' => 'Private election cycle', 'instance_class' => 'production']);
         DB::table('jurisdictions')->insert(['id' => $this->id(1), 'name' => 'Fixture place', 'adm_level' => 0]);
         DB::table('constitutional_settings')->insert(['id' => $this->id(2), 'jurisdiction_id' => $this->id(1), 'legislature_min_seats' => 5, 'legislature_max_seats' => 9]);
-        foreach (['CLK-01', 'CLK-09', 'CLK-10', 'CLK-18'] as $id) {
+        // Certification arms CLK-02, the 90-day meeting clock, when it seats a chamber (W-0187, commit bc5b0dc62).
+        foreach (['CLK-01', 'CLK-02', 'CLK-09', 'CLK-10', 'CLK-18'] as $id) {
             Clock::create(['id' => $id, 'name' => $id, 'type' => 'countdown']);
         }
         Legislature::create(['id' => $this->id(3), 'jurisdiction_id' => $this->id(1), 'status' => 'active', 'total_seats' => 5,

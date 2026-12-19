@@ -418,7 +418,10 @@ class SecurityAtRestTest extends TestCase
                 }
                 $class = 'App\\'.$folder.'\\'.str_replace(['/', '.php'], ['\\', ''], substr(str_replace('\\', '/', $file->getPathname()), strlen(str_replace('\\', '/', $base)) + 1));
                 try {
-                    $ctor = class_exists($class) ? (new \ReflectionClass($class))->getConstructor() : null;
+                    // A job that implements ShouldBeEncrypted is written to the queue encrypted, not in clear
+                    // (RestoreBackupJob, commit 5585de1b1: its payload may carry the backup key).
+                    $ctor = class_exists($class) && ! is_subclass_of($class, \Illuminate\Contracts\Queue\ShouldBeEncrypted::class)
+                        ? (new \ReflectionClass($class))->getConstructor() : null;
                 } catch (\Throwable) {
                     $ctor = null;
                 }

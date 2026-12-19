@@ -87,11 +87,22 @@ class ServerSentenceCatalogueTest extends TestCase
         $this->assertSame([], $missing, 'Add each sentence to lang/en.json, with the English text as its own value.');
     }
 
+    /**
+     * Each sentence has English text in the catalogue. The English value may reword the key: the
+     * catalogue says box where a person reads it and uses plain punctuation (commits 847c53c2a and
+     * 1dd7ace16 changed those values on purpose), so the key stays the stable id of the sentence.
+     */
     public function test_the_english_catalogue_holds_each_sentence_as_its_own_value(): void
     {
         $catalogue = json_decode((string) file_get_contents(base_path('lang/en.json')), true, flags: JSON_THROW_ON_ERROR);
         foreach (array_keys($this->sentences()) as $sentence) {
-            $this->assertSame($sentence, $catalogue[$sentence] ?? null, $sentence);
+            $value = $catalogue[$sentence] ?? null;
+            $this->assertIsString($value, $sentence);
+            $this->assertNotSame('', trim($value), $sentence);
+            // The placeholders of the sentence survive the rewording.
+            preg_match_all('/:[a-z_]+/', $sentence, $want);
+            preg_match_all('/:[a-z_]+/', $value, $have);
+            $this->assertEqualsCanonicalizing(array_unique($want[0]), array_unique($have[0]), $sentence);
         }
     }
 }

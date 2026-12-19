@@ -121,6 +121,29 @@ The sweep test fails for any route that changes data (POST, PUT, PATCH, DELETE) 
 | /api/setup/step/{step} | first run | the one save address of the setup flow; before any account exists only the first visitor answers, after that the step list filter and the step handler decide who answers each step |
 | /api/setup/wizard/step1/detect | first run | reads counts only; writes nothing |
 | /api/setup/people/email-known | public form | the sign-up form asks if an email has an account; answers nothing while this visitor may not sign up; throttled; writes nothing |
+| /api/first-start/answer | first run | the first start of a box (FirstStart::context): before any account only a visitor of the box, after that signed-in people only; the handler refuses everyone else |
+| /api/first-start/position | first run | the first start of a box (FirstStart::context): before any account only a visitor of the box, after that signed-in people only; the handler refuses everyone else |
+| /api/first-start/finish | first run | the first start of a box (FirstStart::context): before any account only a visitor of the box, after that signed-in people only; the handler refuses everyone else |
+| /api/first-start/speak | first run | the first start of a box (FirstStart::context): before any account only a visitor of the box, after that signed-in people only; the handler refuses everyone else |
+| /api/first-start/steps/{step} | first run | the first start of a box (FirstStart::context): before any account only a visitor of the box, after that signed-in people only; the handler refuses everyone else |
+| /api/flows/{flow}/answer | first run | a guided flow (FlowController): the holder comes from the session; a guest only for a flow held by the box while the box has no account; the handler refuses everyone else |
+| /api/flows/{flow}/position | first run | a guided flow (FlowController): the holder comes from the session; a guest only for a flow held by the box while the box has no account; the handler refuses everyone else |
+| /api/flows/{flow}/next | first run | a guided flow (FlowController): the holder comes from the session; a guest only for a flow held by the box while the box has no account; the handler refuses everyone else |
+| /api/flows/{flow}/back | first run | a guided flow (FlowController): the holder comes from the session; a guest only for a flow held by the box while the box has no account; the handler refuses everyone else |
+| /api/flows/{flow}/restart | first run | a guided flow (FlowController): the holder comes from the session; a guest only for a flow held by the box while the box has no account; the handler refuses everyone else |
+| /api/flows/{flow}/finish | first run | a guided flow (FlowController): the holder comes from the session; a guest only for a flow held by the box while the box has no account; the handler refuses everyone else |
+| /api/flows/{flow}/acts/{step} | first run | a guided flow (FlowController): the holder comes from the session; a guest only for a flow held by the box while the box has no account; the handler refuses everyone else |
+| /api/flows/{flow}/speak | first run | a guided flow (FlowController): the holder comes from the session; a guest only for a flow held by the box while the box has no account; the handler refuses everyone else |
+| /first-start/start-point/find | first run | the start point of the first start (StartPointAccess): only the first visitor of a box with no account, from the home network, or the signed-in owner |
+| /first-start/start-point/join | first run | the start point of the first start (StartPointAccess): only the first visitor of a box with no account, from the home network, or the signed-in owner |
+| /first-start/start-point/join/{id}/confirm | first run | the start point of the first start (StartPointAccess): only the first visitor of a box with no account, from the home network, or the signed-in owner |
+| /first-start/start-point/join/{id}/cancel | first run | the start point of the first start (StartPointAccess): only the first visitor of a box with no account, from the home network, or the signed-in owner |
+| /first-start/start-point/backups/upload | first run | the start point of the first start (StartPointAccess): only the first visitor of a box with no account, from the home network, or the signed-in owner |
+| /first-start/start-point/restore | first run | the start point of the first start (StartPointAccess): only the first visitor of a box with no account, from the home network, or the signed-in owner |
+| /first-start/who/state | first run | the first start step who and where (WhoWhereController): the first visitor of a box with no account, or a signed-in person |
+| /first-start/who | first run | the first start step who and where (WhoWhereController): the first visitor of a box with no account, or a signed-in person; who only while the box has no owner |
+| /first-start/where/search | first run | the first start step who and where (WhoWhereController): the first visitor of a box with no account, or a signed-in person |
+| /first-start/where/locate | first run | the first start step who and where (WhoWhereController): the first visitor of a box with no account, or a signed-in person |
 | /i/{token}/guest | guest call | a guest with no account joins one call; the guest call link is the guard |
 | /guest-call/walk-in/{kind}/{id} | guest call | a guest with no account joins a public meeting; refused unless the owner turned walk-in guests on |
 | /guest-call/token | guest call | the call pass of the guest seat in this session; no seat, no pass |
