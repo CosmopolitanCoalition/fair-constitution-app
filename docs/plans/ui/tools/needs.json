@@ -2183,12 +2183,6 @@
   "step": "Nothing.",
   "desk_can": "Build it with its test, in demo mode first."
  },
- "W-0899": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build to the answer of 2026-12-19 (rubric flow-witness and witness-testimony-record)."
- },
  "W-0901": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2399,12 +2393,6 @@
   "step": "Nothing.",
   "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
- "W-0937": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
  "W-0938": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2429,36 +2417,6 @@
   "step": "Nothing.",
   "desk_can": "Build it and test it."
  },
- "W-0942": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0943": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0944": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0945": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0946": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
  "W-0947": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2471,79 +2429,7 @@
   "step": "Nothing.",
   "desk_can": "Build it and test it."
  },
- "W-0949": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0950": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0951": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0952": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0953": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0954": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
  "W-0955": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0956": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0957": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0958": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0959": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0960": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0961": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
@@ -2561,19 +2447,7 @@
   "step": "Nothing.",
   "desk_can": "Build it and test it."
  },
- "W-0964": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
  "W-0965": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0966": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",

@@ -1794,6 +1794,445 @@
      "evidence": []
     }
    }
+  },
+  {
+   "date": "2026-12-19",
+   "basis": "Second review of 2026-12-19 (list pass L2). Fleet F31 and the rows of F29 and F30 that the merges of the day touch, read against main be4093ff8 and against build/yc-courts a2c275a8e for the court rows. No test was run; tests are named from the code.",
+   "rows": {
+    "W-0937": {
+     "verdict": "done",
+     "note": "A cast marks the voter present, and presence is the casts plus the members marked present who did not cast. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/ChamberVoteService.php:1408-1435: presenceFor counts the casts of the lane plus the members marked present or compelled who did not cast",
+      "app/Services/ChamberVoteService.php:337, 1438-1446: a cast marks the voter present",
+      "tests/Feature/ChamberVoteRulingsTest.php::test_a_vote_where_every_member_votes_yes_never_fails_on_quorum",
+      "tests/Feature/ChamberVoteRulingsTest.php::test_a_voter_and_a_member_marked_present_are_each_counted_once",
+      "tests/Feature/ChamberVoteRulingsTest.php::test_the_bulk_cast_marks_every_voter_present"
+     ]
+    },
+    "W-0938": {
+     "verdict": "partly",
+     "note": "Built: every vote of the whole legislature gets a closing time. The default is 24 hours, the setting floor_vote_hours has the range 1 to 168 hours, the legislature changes it by a settings act, and the clock closes a due vote with silent members counted as not voting. A late cast is refused. Not built: the order of the sources. The code takes the time the Speaker asks for first, inside 1 to 168 hours, and the hours the legislature adopted do not bind it. Committee votes and board votes get no closing time (rubric question vote-closing-committee-board). The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/ChamberVoteService.php:71-76: setting floor_vote_hours, default 24, clock CLK-23",
+      "app/Services/ConstitutionalValidator.php:251: range 1 to 168 hours",
+      "app/Services/ChamberVoteService.php:773-795: every floor vote gets a closing time",
+      "app/Jobs/Clocks/CloseDueChamberVotesJob.php:60-117: the sweep closes due votes",
+      "tests/Feature/ChamberVoteRulingsTest.php::test_a_floor_vote_opens_with_the_default_closing_time",
+      "tests/Feature/ChamberVoteRulingsTest.php::test_a_closing_time_asked_for_is_held_inside_the_range_of_the_setting",
+      "tests/Feature/ChamberVoteRulingsTest.php::test_the_clock_closes_a_due_vote_by_the_rule_of_all_serving_members"
+     ],
+     "old_title": "A floor vote closes at a set time: a default, the Speaker's choice, or the chamber's rules",
+     "old_done_when": "Every floor vote gets a closing time when it opens. The time comes from the chamber's adopted rules if they set one, else from the Speaker's choice, else from a default. At that time the scheduler closes the vote and computes the outcome with the members who did not vote counted as not voting. A test shows a vote with one silent member closes at the time.",
+     "new_title": "The hours a legislature adopted bind the Speaker's closing time",
+     "new_done_when": "When the legislature has adopted floor-vote hours, a closing time the Speaker asks for that is later than those hours is refused with a plain reason. A test adopts 12 hours, asks for 48 and is refused, then asks for 6 and is accepted."
+    },
+    "W-0939": {
+     "verdict": "partly",
+     "note": "Built: the Speaker puts a waiting question to the vote with an optional closing time (F-SPK-011) and closes a vote that is due (F-SPK-012). The act casts no vote and changes no threshold. A member who is not the Speaker is refused. Not built: an act on an open vote that closes it before its time or moves its time. The code decided that the Speaker has no power to end a vote early (VoteClosing.php:18). The ruling says the Speaker can move a vote forward. Rubric question speaker-early-close asks which holds. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Domain/Forms/FormRegistry.php:251-252: F-SPK-011 Question Put to the Vote, F-SPK-012 Vote Closing",
+      "app/Domain/Forms/Handlers/VoteClosing.php:59-74: Speaker only; a vote that is not due is refused",
+      "app/Domain/Forms/Handlers/QuestionPutToVote.php:59-67 and app/Services/SessionService.php:542-572: the Speaker puts a waiting question",
+      "tests/Feature/ChamberVoteRulingsTest.php::test_a_question_waits_and_the_speaker_puts_it_to_the_vote_with_a_closing_time",
+      "tests/Feature/ChamberVoteRulingsTest.php::test_the_speaker_closes_a_vote_only_when_it_is_due"
+     ],
+     "old_title": "The Speaker has a referee act that moves a stalled vote forward and closes it",
+     "old_done_when": "The Speaker files one act on an open floor vote that closes it now or sets its closing time. The outcome is computed by the same close rules. The act never casts a vote and never changes a threshold. A member who is not the Speaker is refused. A test shows a vote with one silent member closes after the Speaker's act.",
+     "new_title": "The Speaker moves the closing time of an open floor vote, if the operator rules so",
+     "new_done_when": "Rubric question speaker-early-close is answered. If the answer allows it, F-SPK-012 takes a new closing time inside the range for an open vote, the outcome is computed by the same close rules, and a test shows a vote with one silent member closes after the act. If the answer is no, this row closes with the answer recorded."
+    },
+    "W-0940": {
+     "verdict": "partly",
+     "note": "Built: a committee vote is refused with no open meeting, the chair opens a meeting for the vote from the page, and the page tells the member. Not built: the vote in the minutes. Minutes are text the chair types. The vote record holds no meeting. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/ChamberVoteService.php:254, 391, 872-893: cast and bulk cast refuse a committee vote with no open meeting",
+      "app/Services/Legislature/CommitteeService.php:88-114: a meeting opens for the vote",
+      "resources/js/Pages/Legislature/CommitteeDetail.vue: the text for a vote that needs a meeting and the control that opens one",
+      "tests/Feature/ChamberVoteRulingsTest.php::test_a_committee_vote_is_cast_only_while_a_meeting_of_the_committee_is_open",
+      "tests/Feature/ChamberVoteRulingsTest.php::test_a_meeting_that_was_called_opens_for_the_vote_and_a_closed_meeting_does_not_count"
+     ],
+     "old_title": "A committee vote needs an open meeting of that committee",
+     "old_done_when": "A test casts F-LEG-005 when the committee has no open meeting. It is refused with a plain reason. The chair opens a meeting and the same cast is accepted. The vote is recorded in the minutes of that meeting. The page tells a member to ask the chair to open a meeting.",
+     "new_title": "A committee vote appears in the minutes of the meeting it was cast in",
+     "new_done_when": "The minutes record of a committee meeting lists each vote cast during the meeting with its result, with no typing by the chair. A test opens a meeting, casts a vote, files the minutes and finds the vote in them."
+    },
+    "W-0941": {
+     "verdict": "partly",
+     "note": "Built: the required number is computed from yes plus no for both classes, and the result text and the referendum guide say a non-voter is not counted. Not built: two English lines on the petition page still say a person who does not vote counts as a no. No test certifies a question; the test of the rule is a pure function with 3 yes and 1 no. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/ReferendumService.php:87-96: the required number over the votes cast",
+      "app/Services/ReferendumService.php:404-426, 481-493: certification and result text",
+      "resources/js/i18n/locales/en/c_flow_more.json:110 and c_civic_leg.json:254: corrected guide and page text",
+      "tests/Constitutional/ReferendumShieldTest.php::test_referendum_thresholds_use_the_protected_functions_over_the_votes_cast",
+      "tests/Feature/Flows/VoteReferendumFlowTest.php::test_the_check_question_on_a_non_vote_has_the_answer_left_out_of_the_count",
+      "resources/js/i18n/locales/en/c_civic_leg.json:471 (pd_ballot_note) and c_civic_frame.json:428 (ra_pd_ballot_body): the two lines that are still wrong"
+     ],
+     "old_title": "A referendum counts only the votes cast; a non-vote is neither yes nor no",
+     "old_done_when": "The required number is computed from yes plus no, not from the population. A test: 100 residents, 30 yes, 10 no, a majority question passes. The result text and the referendum guide no longer say that an absent voter counts as a no. The supermajority class uses the same base. A minimum turnout was not asked for.",
+     "new_title": "The petition page no longer says a non-vote counts as a no; one test certifies a question",
+     "new_done_when": "The keys pd_ballot_note and ra_pd_ballot_body state the votes-cast rule. A test certifies a majority question with 100 residents, 30 yes and 10 no, and it passes."
+    },
+    "W-0942": {
+     "verdict": "done",
+     "note": "The referendum vote reads the same footprint owner as an election race. The test inserts the association row of the county itself; it does not run the residency sweep. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Domain/Forms/Handlers/ReferendumVote.php:97-112: reads RaceFootprint::userAssociatedWith",
+      "app/Domain/Forms/Support/RaceFootprint.php: the one owner",
+      "tests/Feature/Flows/VoteReferendumFlowTest.php::test_a_resident_of_a_place_inside_the_referendums_place_votes_and_an_outsider_does_not"
+     ]
+    },
+    "W-0943": {
+     "verdict": "done",
+     "note": "The window is gone from the service, the controller, the page and the guide. A search for emergency_renewal_window finds only the absence check in the test. The 90 day ceiling on each renewal holds. Repeated renewals have no total limit (rubric question emergency-renewal-total). The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/EmergencyPowerService.php:234-252: live status and the ceiling only",
+      "tests/Constitutional/EmergencyCeilingTest.php::test_a_renewal_has_no_window",
+      "tests/Constitutional/EmergencyCeilingTest.php::test_duration_ceiling_binds_declarations_and_renewals",
+      "tests/Feature/Flows/EmergencyPowersFlowTest.php::test_practice_a_sixty_day_power_is_renewed_on_its_first_day"
+     ]
+    },
+    "W-0944": {
+     "verdict": "done",
+     "note": "Strike is built (F-LEG-051). The threshold the row asked to record: an ordinary majority of all serving members, in each chamber, and both chambers must agree. An order in status issued or under review may be struck. Override is not built; rubric question order-override-meaning asks what it is. A strike does not close an open court review of the order; rubric question order-strike-during-review. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/Executive/OrderStrikeActs.php:26-30, 47, 52: threshold and the statuses that may be struck",
+      "app/Services/Executive/OrderStrikeActs.php:71-110, 118-185: propose and adopt; status struck, public record, audit entry",
+      "app/Domain/Forms/Handlers/ExecutiveOrderStrike.php: F-LEG-051",
+      "tests/Feature/OrderStrikeTest.php::test_the_vote_is_the_ordinary_majority_of_all_serving_members_in_each_chamber",
+      "tests/Feature/OrderStrikeTest.php::test_an_adopted_vote_ends_the_order_and_the_record_shows_who_struck_it",
+      "tests/Feature/OrderStrikeTest.php::test_only_a_member_of_the_legislature_of_the_orders_place_moves_it",
+      "tests/Feature/OrderStrikeTest.php::test_an_order_that_ended_while_the_vote_was_open_is_left_as_it_is"
+     ]
+    },
+    "W-0945": {
+     "verdict": "done",
+     "note": "Readings are recorded with a date (F-LEG-052). The Speaker passes over a reading, a member objects, and a passed motion waives one. The setting bill_readings has the default 3 and the range 1 to 3. The floor move is refused only while a member objection stands; otherwise the readings still due are written as passed over in the same step. With no Speaker the sponsor gives the reading. Rubric question bill-readings-block asks whether that is the rule. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/Legislature/BillReadings.php:146-152, 155-169, 172-182, 185-198, 201-216, 227-251: first reading, read, pass over, object, waive by motion, settle for the floor",
+      "app/Services/BillService.php:171, 262-265: hooks at introduction and at the move to the floor",
+      "app/Domain/Forms/Handlers/BillReading.php: F-LEG-052",
+      "resources/flows/propose-bill.json:170-175, 235-245: the guide step and its check question",
+      "tests/Feature/BillReadingsTest.php::test_the_speaker_gives_a_reading_and_with_no_speaker_the_sponsor_does",
+      "tests/Feature/BillReadingsTest.php::test_the_speaker_moves_past_a_reading_only_while_no_member_objects",
+      "tests/Feature/BillReadingsTest.php::test_an_adopted_motion_to_waive_waives_the_next_reading_and_a_failed_one_does_not",
+      "tests/Feature/BillReadingsTest.php::test_the_floor_settles_the_readings_still_due"
+     ]
+    },
+    "W-0946": {
+     "verdict": "done",
+     "note": "Certification ends the first seat, opens its vacancy with the reason won_another_seat, and the audit payload names both seats. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/CertificationService.php: endFirstSeatsOfWinners",
+      "app/Models/LegislatureMember.php: REASON_WON_ANOTHER_SEAT",
+      "tests/Feature/MemberWinsSecondSeatTest.php::test_the_winner_of_a_second_seat_loses_the_first_seat_at_certification",
+      "tests/Feature/MemberWinsSecondSeatTest.php::test_a_winner_with_no_seat_ends_no_seat"
+     ]
+    },
+    "W-0947": {
+     "verdict": "partly",
+     "note": "Built: the second act passes its vote and closes as not applied, with the reason in the record, a public record and a notice to the proposer. No raw database error reaches the page. Not built: no page file names the not-applied status; the department test seeds one department and passes one proposal, not two; no test files again with a new name. The unique rule is one department for each named kind. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/Legislature/ChamberActService.php:391-394, 460-484: the unique-rule error is caught; status not_applied with the reason",
+      "app/Models/ChamberVoteProposal.php:126-128: STATUS_NOT_APPLIED",
+      "tests/Feature/TwoProposalsOneOfficeTest.php::test_the_second_administrative_office_act_passes_and_closes_as_not_applied",
+      "tests/Feature/TwoProposalsOneOfficeTest.php::test_the_second_department_of_one_kind_closes_as_not_applied_and_says_to_change_the_kind_or_name"
+     ],
+     "old_title": "A second proposal for the same single office fails at apply with a clear message",
+     "old_done_when": "A test passes two proposals for a department of one name. The first creates it. The second ends as not applied with a message that names the identifier in use and says to change the name. The same holds for the administrative office. No raw database error reaches the page. The proposer can file again with a new name.",
+     "new_title": "The page shows an act that was not applied with its reason; a test files again with a new name",
+     "new_done_when": "The proposal page shows the status not applied and the reason in plain words. A test passes two proposals for a department of one kind through their votes, the second ends as not applied, the proposer files a third with another kind or name, and it creates the department."
+    },
+    "W-0948": {
+     "verdict": "open",
+     "note": "The petition page gets the live count only. No signer name is sent and the page has no list (app/Http/Controllers/Civic/PetitionController.php:175, 239-249; resources/js/Pages/Civic/PetitionDetail.vue). The guide says the signature is public and also says the page shows the count (resources/js/i18n/locales/en/c_flow_leg.json:262-268); that line changes with the build.",
+     "evidence": []
+    },
+    "W-0949": {
+     "verdict": "done",
+     "note": "The list names the election lifecycle service, the missing file is gone, the new mark is recorded with its date and reason, and earlier marks still certify. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/ConstitutionalVersionService.php:28-39, 58-66, 78, 81, 97: the list, the new mark constant, the present mark, the earlier marks",
+      "tests/Constitutional/ElectionVersionCompatibilityTest.php::test_only_the_reviewed_transitions_are_compatible",
+      "tests/Constitutional/ElectionVersionCompatibilityTest.php::test_the_entire_prior_surface_is_identical_except_the_reviewed_lines"
+     ]
+    },
+    "W-0950": {
+     "verdict": "done",
+     "note": "The readers list names the practice files with a reason each. The enforcers stay the gate and the engine. The other files name the gate in comments only, and the test strips comments. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "tests/Constitutional/EducationNoGateTest.php:155-166: readers include SampleOffices.php and AdvocateGuide.php with a reason",
+      "tests/Constitutional/EducationNoGateTest.php:170-173: enforcers are the gate and the engine only",
+      "app/Domain/Engine/ConstitutionalEngine.php:167 and app/Services/Education/TrainingGateService.php:100: the only two calls of the gate"
+     ]
+    },
+    "W-0951": {
+     "verdict": "done",
+     "note": "On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. Each seated panel judge files one vote (F-JDG-015). A second vote and a judge off the panel are refused. The app computes the counts and the outcome; the form has no count field. A panel is always odd and at least three (app/Services/Judiciary/PanelSizing.php), and the vote needs a full panel. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/Judiciary/JudgmentVotes.php:40-122, 130-204: one vote per panel judge; the count and the outcome",
+      "app/Domain/Forms/Handlers/JudgmentVote.php:45-70: F-JDG-015",
+      "tests/Unit/CaseLifecycleControlsTest.php::test_panel_judges_drive_hearing_deliberation_and_each_records_a_vote",
+      "tests/Unit/CaseLifecycleControlsTest.php::test_second_hearing_order_and_a_vote_after_the_judgment_are_refused_by_the_state_machine",
+      "tests/Unit/CaseLifecycleControlsTest.php::test_a_seated_judge_not_on_the_panel_cannot_vote_on_the_judgment",
+      "tests/Feature/Flows/CourtHearingFlowTest.php::test_each_judge_of_the_panel_votes_once_and_the_app_counts_the_judgment"
+     ]
+    },
+    "W-0952": {
+     "verdict": "done",
+     "note": "On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. The three forms need a seat on the panel of the case. A ruling that names no existing motion or evidence filing of the case is refused. A ruling that names no filing takes the oldest filing with no ruling. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Domain/Forms/Support/JudicialActor.php:92-114: the panel seat check with its citation",
+      "app/Domain/Forms/Handlers/HearingOrder.php:52, DeliberationOrder.php:53, MotionEvidenceRuling.php:62, 154-185",
+      "tests/Unit/CaseLifecycleControlsTest.php::test_a_judge_of_the_court_who_is_not_on_the_panel_files_no_order_and_no_ruling",
+      "tests/Unit/CaseLifecycleControlsTest.php::test_ruling_appends_a_follow_up_filing_with_ruling_and_reason"
+     ]
+    },
+    "W-0953": {
+     "verdict": "done",
+     "note": "On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. An advocate who is not joined is refused on the three forms. The advocate asks to join (F-ADV-005) and a party or a panel judge accepts; a party invites an advocate (F-IND-028). Opening a new case is unchanged. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Domain/Forms/Handlers/Concerns/DocketsAdvocateFilings.php:25-26: the joined check on F-ADV-002, 003 and 004",
+      "app/Services/Judiciary/AdvocateJoinders.php; app/Domain/Forms/Handlers/CaseJoinderRequest.php; app/Domain/Forms/Handlers/AdvocateJoinder.php",
+      "app/Http/Controllers/Judiciary/CaseController.php:410-434 and resources/js/Pages/Judiciary/CaseDetail.vue:742-743: the page controls",
+      "tests/Feature/AdvocateJoinderTest.php::test_an_advocate_who_is_not_joined_is_refused_then_asks_a_party_accepts_and_the_filings_are_taken",
+      "tests/Feature/AdvocateJoinderTest.php::test_a_judge_of_the_case_accepts_a_request_and_a_judge_off_the_panel_cannot",
+      "tests/Feature/AdvocateJoinderTest.php::test_a_party_invites_an_advocate_who_declines_or_accepts",
+      "tests/Feature/AdvocateJoinderTest.php::test_the_advocate_a_case_names_is_joined_with_no_request"
+     ]
+    },
+    "W-0954": {
+     "verdict": "done",
+     "note": "On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. A panel judge clears, excuses and seats (F-JDG-016). Each seated juror records a vote and the verdict is computed; a judge cannot type it on a jury case. The jurors are discharged when the case closes. The room list reads seated jurors; its test uses fixture rows, and the walk test asserts the same columns. The verdict needs every juror to agree, and a jury that does not agree has no end; the operator ruled on that on 2026-12-19 (rubric jury-not-agree) and row W-0981 holds the build. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Domain/Forms/Handlers/JurySeatingOrder.php:55-110: F-JDG-016",
+      "app/Services/Judiciary/JuryService.php:214, 241, 272: clear, seat, seat number",
+      "app/Services/Judiciary/JuryVotes.php:40-118: the vote of a juror and the verdict",
+      "app/Services/Judiciary/CaseService.php:187, 445, 455-485: discharge",
+      "app/Services/Rooms/RoomParticipantRoster.php:69-72 with tests/Unit/RoomParticipantRosterTest.php::test_court_resolves_current_judges_parties_counsel_and_jurors_only_for_selected_case",
+      "tests/Feature/Flows/JuryServiceFlowTest.php::test_a_jury_goes_from_summons_to_discharge_and_the_guide_runs_to_its_end_in_a_real_run",
+      "tests/Feature/Flows/JuryServiceFlowTest.php::test_practice_walks_a_summons_to_the_jury_verdict_and_nothing_stays"
+     ]
+    },
+    "W-0955": {
+     "verdict": "partly",
+     "note": "On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. Built: the three English keys state the three points, and the appeal form is unchanged apart from the closed status. Not built: the other languages. The catalogue c_civic_courts exists in English only. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "resources/js/i18n/locales/en/c_civic_courts.json:109 (cd_about), :117 (cd_dj_body), :272 (dk_path_note)"
+     ],
+     "old_title": "Correct the case page text: an acquittal can be appealed, within double jeopardy",
+     "old_done_when": "The keys cd_about, dk_path_note and cd_dj_body say that a party may appeal, that no person is tried twice for the same act, and that an appeal cannot bring a new trial. The other languages are updated. The appeal form is unchanged.",
+     "new_title": "Case page appeal text in the other languages",
+     "new_done_when": "The keys cd_about, dk_path_note and cd_dj_body of c_civic_courts exist in each other language with the corrected text. This is done in the translation pass (row W-0983), which is deferred by the operator."
+    },
+    "W-0956": {
+     "verdict": "done",
+     "note": "On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. A closed case can be appealed and the page shows the control. Flag: the step line of a closed case shows no appeal step (resources/js/Pages/Judiciary/CaseDetail.vue:159); the control shows. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/Judiciary/CaseService.php:44, 51: the closed to appealed edge and the statuses that may be appealed",
+      "app/Domain/Forms/Handlers/AppealFiling.php:80",
+      "app/Http/Controllers/Judiciary/CaseController.php:164 and resources/js/Pages/Judiciary/CaseDetail.vue:270-271",
+      "tests/Unit/AppealWorkflowTest.php::test_a_party_appeals_a_closed_case_and_the_appeal_case_opens",
+      "tests/js/appealWorkflow.test.mjs: a closed case shows the appeal control to a party"
+     ]
+    },
+    "W-0899": {
+     "verdict": "done",
+     "note": "On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. Court: a panel judge files testimony on the docket of the case (F-JDG-017). Legislature: a committee meeting writes a public record of kind testimony (not changed by the branch). A judge types the court testimony; the live room does not write it. Transcription is row W-0967. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Domain/Forms/Handlers/TestimonyRecord.php: F-JDG-017",
+      "routes/web.php:3117; resources/js/Pages/Judiciary/CaseDetail.vue:602-613, 778-787",
+      "app/Http/Controllers/Legislature/CommitteeController.php:528-558: testimony on the record of a committee meeting",
+      "tests/Feature/Flows/CourtHearingFlowTest.php::test_testimony_given_in_a_hearing_is_filed_on_the_case_and_shows_in_its_docket"
+     ]
+    },
+    "W-0957": {
+     "verdict": "done",
+     "note": "The election board check, the residency gate and the open-subject gate are gone for endorsements. One refusal is left: a person endorsing the person's own candidacy. The operator ruled on 2026-12-19 that a person can endorse themselves (rubric self-endorsement); row W-0978 removes the refusal. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Domain/Forms/Handlers/IndividualEndorsement.php:46-50, 75-81",
+      "app/Services/Civic/CivicEndorsements.php:233-240",
+      "tests/Unit/IndividualEndorsementTest.php::test_a_candidacy_the_election_board_has_not_checked_is_endorsed",
+      "tests/Unit/IndividualEndorsementTest.php::test_a_person_with_no_residency_endorses",
+      "tests/Unit/OrganizationEndorsementWithdrawalTest.php::test_an_organization_endorses_unasked_a_candidacy_the_election_board_has_not_checked",
+      "tests/Feature/CivicEndorsementTest.php::test_a_person_with_no_home_in_the_place_endorses_and_a_closed_item_takes_an_endorsement"
+     ]
+    },
+    "W-0958": {
+     "verdict": "done",
+     "note": "A person and an organization withdraw after the race is over. The row keeps the date. A withdrawn endorsement leaves the public list; the record and the audit entry keep it. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "tests/Unit/IndividualEndorsementTest.php::test_an_endorsement_is_made_and_withdrawn_after_the_race_is_over",
+      "tests/Unit/OrganizationEndorsementWithdrawalTest.php::test_withdraw_and_re_endorse_succeed_after_the_candidate_is_elected",
+      "app/Services/Civic/CivicEndorsements.php:285-303 with tests/Feature/CivicEndorsementTest.php::test_withdraw_removes_it_from_the_list_and_keeps_the_record"
+     ]
+    },
+    "W-0959": {
+     "verdict": "done",
+     "note": "One at-large race for each side, with the dates of a legislature election. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/Organizations/OrgBoardElectionService.php:113-118, 134-148",
+      "tests/Feature/BoardRaceRulingTest.php::test_twelve_worker_seats_open_one_race_of_twelve_and_two_sides_give_two_races_with_the_legislature_period",
+      "tests/Feature/BoardRaceRulingTest.php::test_a_twelve_seat_board_race_is_counted_as_one_ranked_proportional_race_by_workers_with_no_home"
+     ]
+    },
+    "W-0960": {
+     "verdict": "done",
+     "note": "A worker with no recorded home stands and votes in the board race and is refused in a public race. A shareholder with a stake and no membership, worker role or residency is still stopped (rubric question shareholder-board-race). The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Domain/Forms/Handlers/CandidacyRegistration.php:52-59 and BallotSubmission.php:62-68",
+      "tests/Feature/BoardRaceRulingTest.php::test_a_worker_with_no_recorded_home_stands_and_votes_in_the_board_race_and_is_refused_in_a_public_race"
+     ]
+    },
+    "W-0961": {
+     "verdict": "done",
+     "note": "The box reads the act back and a clear spoken yes files it, marked as confirmed by voice. A spoken no files nothing. The card path is unchanged. The proof is tests that give the spoken words as text. The run on a real speaker is row W-0854. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/Assistant/Voice/SpokenConfirmation.php:43, 61-66, 79-90",
+      "app/Services/Flows/Spoken/SpokenFlows.php:979; app/Services/Assistant/Approvals.php:104-133; app/Domain/Engine/ConfirmedBy.php",
+      "tests/Feature/Flows/ChamberVoteFlowTest.php::test_a_real_floor_vote_is_read_back_and_filed_by_a_clear_spoken_yes_with_no_screen",
+      "tests/Feature/Flows/SignPetitionFlowTest.php::test_a_real_signature_is_read_back_and_filed_by_a_clear_spoken_yes_and_a_no_files_nothing",
+      "tests/Feature/AssistantFormToolsTest.php::test_a_filing_is_read_back_and_a_clear_spoken_yes_files_it_marked_as_confirmed_by_voice",
+      "tests/Feature/AssistantFormToolsTest.php::test_a_spoken_no_after_the_read_back_rejects_and_a_filing_approved_on_a_screen_carries_no_voice_mark"
+     ]
+    },
+    "W-0962": {
+     "verdict": "partly",
+     "note": "Built: in the guided flow a ballot is ranked by voice, read back, cast once by a spoken yes, and the order is kept nowhere. Not built: outside the guided flow. The ballot card the assistant makes in free conversation takes no spoken yes (app/Services/Assistant/Voice/SpokenConfirmation.php:63; app/Services/Assistant/BallotTools.php:512-516, 574-578). The operator said on 2026-12-19 (rubric assistant-opens-ballot) that the assistant opens the person's own ballot page and the page takes the voice. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "tests/Feature/Flows/RankedBallotFlowTest.php::test_a_real_ballot_is_ranked_read_back_in_private_and_cast_by_voice_with_no_screen",
+      "app/Services/Assistant/Voice/SpokenConfirmation.php:63: sealed and ballot cards are left out of the spoken yes",
+      "app/Services/Assistant/BallotTools.php:512-516, 574-578"
+     ],
+     "old_title": "A person with no screen can finish every real civic act by voice, the ballot included",
+     "old_done_when": "A person with no paired screen ranks a ballot by voice. The box reads the order back to that person only and takes a spoken yes. The ballot is cast once and the order is kept nowhere. A test runs a real ballot flow with no screen to the end.",
+     "new_title": "Asked to vote, endorse or approve, the assistant opens the person's own ballot or endorsement page, and the page takes voice commands and the spoken yes",
+     "new_done_when": "A person tells the assistant to vote in a race, vote on a referendum, endorse a candidate or approve a measure. The assistant opens that person's own ballot or endorsement page, the same page used by hand. With no screen the same page logic runs by voice. The person ranks or chooses by voice, hears the private read-back and says yes, and the act is filed once. The order of a ballot is kept nowhere. Tests cover an election ballot, a referendum ballot and an endorsement, each started from a free sentence to the assistant."
+    },
+    "W-0963": {
+     "verdict": "partly",
+     "note": "Built: a new office holder gets the notice, and the tools pages of the office start the training for an untrained holder once in each sign-in. Not built: the notice carries no address, so a tap does not open the training. The governors' tools page has no start of the training. The second visit in one sign-in opens the page (rubric question office-training-second-visit). The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Http/Middleware/StartOfficeTraining.php:27-51; routes/web.php:2473, 2579, 2928, 3059, 3071",
+      "app/Services/Flows/Offers/FlowOffers.php:181-193: the notice",
+      "tests/Feature/Flows/FlowOffersTest.php::test_a_new_office_holder_gets_the_training_notice_and_the_office_page_starts_the_training"
+     ],
+     "old_title": "A new office sends a training notice, and the office tools start the training at once",
+     "old_done_when": "A person is seated in an office with a live training track. A notice in the notifications area says to complete the training and links to it. The untrained person opens the tools page of the office. The training starts there before any act is tried. A trained person sees the tools as before.",
+     "new_title": "The training notice opens the training; the governors' page starts it too",
+     "new_done_when": "The notice of a new office carries the address of the training and a tap opens it; a test pins the address. The governors' tools page starts the training for an untrained governor, or the row records why not."
+    },
+    "W-0964": {
+     "verdict": "done",
+     "note": "The guide is offered on a chamber, committee or court room page until the person finished it once. It has no form. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "resources/flows/first-live-room.json",
+      "app/Services/Flows/FlowLaunch.php:91; resources/js/Pages/Legislature/LiveCivicRoom.vue:112-113; resources/js/Pages/Rooms/Institution.vue:84",
+      "tests/Feature/Flows/WitnessTestimonyFlowTest.php::test_the_first_live_room_guide_is_offered_until_the_person_finished_it_once"
+     ]
+    },
+    "W-0965": {
+     "verdict": "partly",
+     "note": "Built: a step may hold a source note, shown as a small Why and said on the word why, only with the setting on. Six flows were reviewed. The setting is off by default (config/flows.php:17), and the operator said on 2026-12-19 that off is fine (rubric why-notes-default). Not built: the note shows the name of the article and one line written by the build, not the words of the section. 143 founding citations in 32 flow files are not reviewed. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "config/flows.php:17: the setting, off by default",
+      "app/Services/Flows/FlowCitations.php:87-106; resources/js/Pages/Flows/Run.vue:169-172",
+      "tests/Feature/Flows/FlowCitationsTest.php::test_a_source_note_is_given_only_with_the_setting_on_and_only_where_the_text_supports_the_step"
+     ],
+     "old_title": "Show the founding text beside a step where it supports that step",
+     "old_done_when": "With the setting on, a step that cites a section shows the words of that section and the line that the app's rules are the ones in force. The citations in the flow files are reviewed: a citation stays only where the text supports the step, and is removed where the code and the rulings moved past the text (open ballots, polymorphic voting, district drawing). The row records whether the setting is on by default.",
+     "new_title": "Founding text: the words of the section, and the review of the other citations",
+     "new_done_when": "With the setting on, a step with a source shows the words of the section from a committed text file and the line that the app's rules are the ones in force. Each of the 143 founding citations in the 32 flow files is kept or removed with a recorded reason. The setting stays off by default."
+    },
+    "W-0966": {
+     "verdict": "done",
+     "note": "The page says what the owner loses. The places the box held go back before the link ends, and the box refuses writes for them. An election in its voting days delays the end, and the hand-back needs the other box reachable (rubric questions mesh-leave-during-election and mesh-handback-unreachable). The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/Federation/Handover/AuthorityHandovers.php:399-421, 430-452; app/Services/Links/JoinLinks.php:321-345; resources/js/Components/Node/JoinLinks.vue:115-118",
+      "tests/Feature/AuthorityHandoverTest.php::test_the_owner_ends_a_link_and_the_place_the_box_held_goes_back_before_the_link_ends",
+      "tests/Feature/AuthorityHandoverTest.php::test_the_node_that_gave_a_place_takes_it_back_once_and_only_a_place_it_gave",
+      "tests/Feature/AuthorityHandoverTest.php::test_when_the_other_node_ended_the_link_this_node_hands_its_place_back",
+      "tests/Feature/Flows/FlowBoxTest.php::test_leave_mesh_practice_ends_a_sample_link_and_keeps_nothing_then_the_owner_ends_a_real_link_and_another_person_is_refused"
+     ]
+    },
+    "W-0967": {
+     "verdict": "open",
+     "note": "No transcription or translation code exists for meetings, sittings or hearings. The row is unchanged. The desk list of 2026-12-19 (evening) names this work again; no second row is added.",
+     "evidence": []
+    },
+    "W-0911": {
+     "verdict": "partly",
+     "note": "Built: a referendum ballot goes through the ballot card, the seal and the path of the page, cast once, with no choice in the stored turns or the audit record. Not built: the board chair ballot (F-ORG-010) is still refused and no reason is recorded. The refusal lines for F-IND-007 and F-IND-008 refuse the general form tool only; their text does not say so. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/Assistant/BallotTools.php:574-578, 660",
+      "tests/Feature/AssistantBallotPathTest.php::test_a_referendum_ballot_goes_through_the_card_the_seal_and_the_path_of_the_page",
+      "app/Services/Assistant/Forms/FormFields.php:61-63: the refusal lines"
+     ],
+     "old_title": "The assistant carries a referendum ballot the same way it carries an election ballot",
+     "old_done_when": "A person tells the assistant a referendum choice. The assistant makes a sealed ballot card. After the person confirms, F-IND-008 is filed once as the person. The choice is in no conversation, memory, log or audit entry. A test shows the refusal row for F-IND-008 is gone and the choice is kept nowhere outside the seal. The board chair ballot F-ORG-010 follows the same rule, or the row records why not.",
+     "new_title": "The board chair ballot through the ballot card, or a recorded reason",
+     "new_done_when": "F-ORG-010 goes through the ballot card as an election ballot does, or the row records why not. The refusal lines for F-IND-007 and F-IND-008 say that they refuse the general form tool only."
+    },
+    "W-0860": {
+     "verdict": "partly",
+     "note": "Built: a practice with every check answer right files the training of its track, a wrong answer is asked again, and the refusal of the gate carries the link that starts the training. Not built: one test with the real engine. The filing test puts a stand-in in place of the engine, so the real training form and the opened gate are not shown in one run. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/Flows/Practice/PracticeTraining.php:39-71; app/Services/Education/TrainingStart.php:27-71",
+      "tests/Feature/Flows/FlowOffersTest.php::test_a_practice_with_every_answer_right_files_the_training_of_its_track_and_a_track_needs_each_named_flow",
+      "tests/Feature/Flows/FlowOffersTest.php::test_a_graded_check_names_the_questions_to_ask_again_and_never_the_right_option",
+      "tests/Feature/Flows/FlowOffersTest.php::test_the_refusal_of_the_gate_carries_the_link_that_starts_the_training_flow"
+     ],
+     "old_title": "The role tutorial with its check questions is the training and unlocks the acts of the role",
+     "old_done_when": "A person finishes the guided tutorial of a role in practice. A wrong check answer keeps the person on that question until the answer is right. On the last right answer the box files F-EDU-001 for the role's track. A test shows the gated act is refused before and accepted after, with no separate lesson quiz.",
+     "new_title": "One test: practice with its checks opens the gate, with the real engine",
+     "new_done_when": "A test with the real engine refuses a gated act, walks the practice flow with a wrong then a right check answer, finds an accepted training record, and the same act is then accepted. No lesson quiz is used."
+    },
+    "W-0859": {
+     "verdict": "partly",
+     "note": "The review of 2026-12-19 removed the founding citations from the ranking steps of the ballot flow (tests/Feature/Flows/FlowCitationsTest.php:140-150), so the clause on Art. II section 2 no longer holds. Not built: the value in force of a setting in the panel. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "app/Services/Flows/FlowCitations.php:12-18: the panel knows law and founding citations only",
+      "tests/Feature/Flows/FlowCitationsTest.php:140-150"
+     ],
+     "old_title": "Citations: the value in force of a setting, and Art. II section 2 on the ranking step",
+     "old_done_when": "the ranking step of ranked-ballot cites Art. II section 2, and the panel shows the election_interval_months value in force for the place with its default; a test pins both.",
+     "new_title": "The citation panel shows the value in force of a setting",
+     "new_done_when": "A step that depends on a setting shows the value in force for the place with its default (for example the months between elections); a test pins it."
+    },
+    "W-0863": {
+     "verdict": "partly",
+     "note": "On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. The premise changed. The hearing flow starts at the hearing order and its decision step files the vote of each judge. A jury verdict needs every juror to agree; a jury that does not agree gets no verdict and no refusal. The tests are named from the code. This review ran no test.",
+     "evidence": [
+      "resources/flows/court-hearing.json:103, 385",
+      "app/Services/Judiciary/JuryVotes.php:93"
+     ],
+     "old_title": "Hearing flow: accept the case, and the jury rule in practice",
+     "old_done_when": "The court-hearing flow begins with the acceptance of the case and its panel (F-JDG-001); a practice branch records a jury verdict that is not unanimous, is refused, and shows the rule.",
+     "new_title": "Hearing flow: start with the acceptance of the case; practice a jury that does not agree",
+     "new_done_when": "The court-hearing flow has a first step that accepts the case and forms its panel (F-JDG-001). A practice run of jury-service has one juror vote differently, shows that no verdict is recorded, and shows what the judge may do then (row W-0981)."
+    },
+    "W-0885": {
+     "verdict": "open",
+     "note": "On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. Still open. The advocate guide now needs a joined advocate. Add to the build: the guide tells an advocate who is not joined to ask to join (F-ADV-005). No flow files F-ADV-005 or F-IND-028.",
+     "evidence": []
+    },
+    "W-0905": {
+     "verdict": "note",
+     "note": "Checked against main be4093ff8. Still open. One sentence of the earlier evidence is out of date: an act no longer needs a yes on a screen; a clear spoken yes files it (app/Services/Flows/Spoken/SpokenFlows.php:979)."
+    },
+    "W-0901": {
+     "verdict": "note",
+     "note": "Checked against main be4093ff8. Still open. The numbers moved: the registry comment says 133 (app/Domain/Forms/FormRegistry.php:8, 55); the pin is 154 on main (tests/Feature/AuditChainSmokeTest.php:197) and 159 on build/yc-courts."
+    },
+    "W-0931": {
+     "verdict": "note",
+     "note": "Checked against main be4093ff8 after build/ye-remote. Still open. The remote reach sweep records the editor rows of the two district pages as desktop only (tests/js/remoteReachSweep.test.mjs:39-42, 56; resources/js/lib/mapTools.js:16)."
+    },
+    "W-0921": {
+     "verdict": "note",
+     "note": "Operator 2026-12-19 (typed): with a voice print a vote on a shared display may be confirmed by voice alone; without one the elevated act needs the screen. Rows W-0976 and W-0977 hold the research. This row is unchanged."
+    }
+   }
   }
  ]
 }
