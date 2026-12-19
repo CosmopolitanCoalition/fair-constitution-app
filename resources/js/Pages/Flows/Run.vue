@@ -40,9 +40,13 @@ const props = defineProps({
     completion: { type: Object, default: null },
 })
 
-const { t: tt } = useI18n()
+const { t: tt, te } = useI18n()
 const cat = props.definition.catalogue
-const t = (key, args) => (key ? tt(cat + '.' + key, args || {}) : '')
+/* A flow with its own catalogue keeps its own words there. The words of the flow page itself
+ * (buttons, the practice banner, the act answers) stay in c_flow: a key the flow's catalogue does
+ * not hold reads from c_flow. */
+const own = (key) => cat === 'c_flow' || te(cat + '.' + key) || te(cat + '.' + key, 'en')
+const t = (key, args) => (key ? tt((own(key) ? cat : 'c_flow') + '.' + key, args || {}) : '')
 
 const BUILT_IN = { choice: 'Choice', input: 'Input', info: 'Info', act: 'Act', check: 'Check' }
 const SCREENS = import.meta.glob('./screens/*.vue', { eager: true })

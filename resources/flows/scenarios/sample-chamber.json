@@ -1,0 +1,129 @@
+{
+    "id": "sample-chamber",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        },
+        {
+            "as": "member-c",
+            "name": "Sample member C"
+        },
+        {
+            "as": "speaker",
+            "name": "Sample Speaker"
+        }
+    ],
+    "world": [
+        {
+            "make": "chamber",
+            "as": "chamber",
+            "for": "holder",
+            "with": {
+                "bill": "Sample bill on the town garden",
+                "short_bill": "Sample bill on the town clock",
+                "members": [
+                    "member-a",
+                    "member-b",
+                    "member-c",
+                    "speaker"
+                ],
+                "speaker": "speaker",
+                "absent": [
+                    "member-b",
+                    "member-c",
+                    "speaker"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.chamber.vote_id",
+        "short_id": "world.chamber.short_vote_id"
+    },
+    "moves": [
+        {
+            "after": "cast",
+            "by": "member-a",
+            "act": {
+                "form": "F-LEG-004",
+                "payload": {
+                    "vote_id": "world.chamber.vote_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "member-b",
+            "act": {
+                "form": "F-LEG-004",
+                "payload": {
+                    "vote_id": "world.chamber.vote_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "member-c",
+            "act": {
+                "form": "F-LEG-004",
+                "payload": {
+                    "vote_id": "world.chamber.vote_id"
+                },
+                "fixed": {
+                    "value": "no"
+                }
+            }
+        },
+        {
+            "after": "cast-short",
+            "by": "member-a",
+            "act": {
+                "form": "F-LEG-004",
+                "payload": {
+                    "vote_id": "world.chamber.short_vote_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "cast-short",
+            "by": "member-b",
+            "act": {
+                "form": "F-LEG-004",
+                "payload": {
+                    "vote_id": "world.chamber.short_vote_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "cast-short",
+            "by": "member-c",
+            "act": {
+                "form": "F-LEG-004",
+                "payload": {
+                    "vote_id": "world.chamber.short_vote_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        }
+    ]
+}

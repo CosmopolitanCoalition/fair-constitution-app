@@ -510,4 +510,58 @@ class RankedBallotFlowTest extends TestCase
         $this->assertSame(0, DB::table('ballot_envelopes')->count());
         $this->assertSame(0, DB::table('ballots')->count());
     }
+
+    public function test_several_open_races_add_a_which_race_step_and_the_cast_goes_to_the_chosen_race(): void
+    {
+        $a = $this->election();
+        $b = $this->election();
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $a['place']);
+        $this->livesIn($ann, $b['place']);
+        $this->actingAs($ann);
+
+        $this->next('', 'what', 'lower');
+        $this->next('', 'lower', 'secret');
+        $this->next('', 'secret', 'race');
+        // Before the choice the race step names no race: it says how many are open.
+        $this->getJson(self::FLOW.'/steps/race')->assertOk()->assertJsonPath('open', true)->assertJsonPath('many', true)
+            ->assertJsonPath('count', 2)->assertJsonMissingPath('race_id')->assertJsonMissingPath('candidates');
+        $this->putJson(self::FLOW.'/answer', ['step' => 'race', 'answer' => ['why' => 'open', 'many' => true]])->assertOk();
+        $this->next('', 'race', 'which');
+
+        $list = $this->getJson(self::FLOW.'/steps/which')->assertOk()->json('races');
+        $this->assertEqualsCanonicalizing([$a['race'], $b['race']], array_column($list, 'race_id'));
+        // The which step goes on only with a choice.
+        $this->postJson(self::FLOW.'/next', ['from' => 'which'])->assertStatus(422);
+        $this->putJson(self::FLOW.'/answer', ['step' => 'which', 'answer' => ['race_id' => $b['race'], 'election_id' => $b['election'],
+            'jurisdiction_id' => $b['place']]])->assertOk();
+        $this->next('', 'which', 'rank');
+
+        // The rank screen reads the chosen race and its candidates.
+        $rank = $this->getJson(self::FLOW.'/steps/rank')->assertOk()->assertJsonPath('race_id', $b['race'])->json();
+        $this->assertSame($b['ids'], array_column($rank['candidates'], 'id'));
+        $this->putJson(self::FLOW.'/answer', ['step' => 'rank', 'answer' => ['ready' => true]])->assertOk();
+        $this->next('', 'rank', 'cast');
+        $this->postJson(self::FLOW.'/acts/cast', ['sealed' => ['rankings' => [$b['ids'][1]]]])->assertOk()
+            ->assertJsonPath('act.status', 'accepted');
+        $this->assertSame(1, DB::table('ballot_envelopes')->where('race_id', $b['race'])->where('user_id', $ann->id)->count());
+        $this->assertSame(0, DB::table('ballot_envelopes')->where('race_id', $a['race'])->count());
+
+        // One race is left: the race step names it, and the which step is off the path.
+        $this->getJson(self::FLOW.'/steps/race')->assertOk()->assertJsonPath('open', true)->assertJsonPath('many', false)
+            ->assertJsonPath('race_id', $a['race']);
+    }
+
+    public function test_one_open_race_skips_the_which_race_step(): void
+    {
+        $e = $this->election();
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $e['place']);
+        $this->actingAs($ann);
+
+        $race = $this->toRank('');
+        $this->assertFalse($race['many']);
+        $this->assertSame($e['race'], $race['race_id']);
+        $this->getJson(self::FLOW.'/steps/which')->assertStatus(409);
+    }
 }

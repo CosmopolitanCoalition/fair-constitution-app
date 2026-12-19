@@ -1,0 +1,300 @@
+<?php
+
+namespace Tests\Feature\Flows;
+
+use App\Models\Bill;
+use App\Models\LegislatureMember;
+use App\Models\LegislatureSession;
+use App\Models\User;
+use App\Services\BillService;
+use App\Services\Flows\Civic\ChamberVoteGuide;
+use App\Services\Flows\Civic\CourtHearingGuide;
+use App\Services\Flows\FlowRegistry;
+use App\Services\Flows\FlowValidator;
+use App\Services\Flows\Practice\RehearsalScan;
+use App\Services\Flows\Practice\Scenarios;
+use App\Services\RoleService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Tests\Feature\Flows\Concerns\CivicFlowFixture;
+use Tests\TestCase;
+
+/**
+ * Lane GF3-A: the guided flow `chamber-vote` (a legislator votes on the floor).
+ *
+ *   - the flow file and its scenario are sound, and every line key of the two guides is in the
+ *     English catalogue of the lane;
+ *   - practice, end to end: the sample chamber, the real numbers (5 serving, quorum 3, 3 yes needed
+ *     of all serving), the person's vote through the real F-LEG-004 with its role gate and its
+ *     training gate, the sample members voting by script, the vote closing adopted, the check
+ *     questions, the completion. Then nothing stays: every table holds the same rows, the audit
+ *     chain head is unchanged, the person holds no seat;
+ *   - the second practice branch: too few members present, every vote yes, the vote fails on quorum;
+ *   - real mode: a person with no seat is told so before the act, is refused by the engine with the
+ *     reason and the roles that may vote, and no vote is recorded. A member whose training is
+ *     published and not done is refused with the training. A trained member's vote is recorded.
+ *
+ * Runs on the sqlite fixture connection (Concerns/CivicFlowFixture).
+ */
+class ChamberVoteFlowTest extends TestCase
+{
+    use CivicFlowFixture;
+
+    private const P = '?mode=practice';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->bootCivic(['legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions',
+            'chamber_votes', 'chamber_vote_tallies', 'vote_casts']);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->dropCivic();
+        parent::tearDown();
+    }
+
+    public function test_the_two_flows_and_their_scenarios_are_sound_and_every_line_key_has_its_words(): void
+    {
+        $catalogue = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_flow_civic_a.json')), true);
+        foreach (['chamber-vote', 'court-hearing'] as $id) {
+            $def = app(FlowRegistry::class)->get($id);
+            $this->assertNotNull($def, $id);
+            $this->assertSame([], app(FlowValidator::class)->validate($def), $id);
+            $scenario = app(Scenarios::class)->get((string) $def['practice']);
+            $this->assertNotNull($scenario, $id);
+            $this->assertSame([], app(Scenarios::class)->validate($scenario, $def, app(RehearsalScan::class)), $id);
+            $this->assertNotContains('person', $def['audience'], 'the flow is for office holders');
+            $this->assertNotEmpty($def['launch']);
+        }
+        foreach (array_merge(ChamberVoteGuide::KEYS, CourtHearingGuide::KEYS) as $key) {
+            $this->assertIsString($catalogue[$key] ?? null, 'c_flow_civic_a.'.$key);
+        }
+        foreach ($catalogue as $key => $text) {
+            $this->assertStringNotContainsString('—', $text, $key);
+            $this->assertDoesNotMatchRegularExpression('/\bnodes?\b/i', $text, $key);
+        }
+    }
+
+    public function test_practice_walks_a_vote_that_passes_and_nothing_stays(): void
+    {
+        $ann = $this->person('Ann');
+        $this->publishTraining('F-LEG-004'); // the training gate is armed: a sample office holder is a trained one
+        $this->actingAs($ann);
+        $before = $this->everything();
+        $head = $this->chainHead();
+
+        // What is on the floor: the sample bill, and the person holds a sample seat.
+        $floor = $this->getJson('/api/flows/chamber-vote/steps/floor'.self::P)->assertOk()->assertJsonPath('practice', true)->json();
+        $this->assertTrue($floor['may_act']);
+        $this->assertSame('Sample bill on the town garden', $this->line($floor, 'leg_floor_bill')['args']['title']);
+        $this->assertContains('leg_floor_seat_yes', $this->keys($floor));
+        $this->assertSame(1, $this->line($floor, 'leg_floor_session')['args']['n']);
+
+        // Quorum with the real numbers of the vote's own lane row.
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'floor'])->assertOk()->assertJsonPath('at', 'quorum');
+        $quorum = $this->getJson('/api/flows/chamber-vote/steps/quorum'.self::P)->assertOk()->json();
+        $this->assertSame(['q' => 3, 'n' => 5], $this->line($quorum, 'leg_q_need')['args']);
+        $this->assertSame(5, $this->line($quorum, 'leg_q_present_session')['args']['p']);
+        $this->assertContains('leg_q_met', $this->keys($quorum));
+
+        // The threshold: of all serving members.
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'quorum'])->assertOk()->assertJsonPath('at', 'threshold');
+        $threshold = $this->getJson('/api/flows/chamber-vote/steps/threshold'.self::P)->assertOk()->json();
+        $this->assertSame(['r' => 3, 'n' => 5], $this->line($threshold, 'leg_t_majority')['args']);
+        $this->assertContains('leg_t_speaker', $this->keys($threshold));
+        $this->assertContains('leg_t_one', $this->keys($threshold));
+
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'threshold'])->assertOk()->assertJsonPath('at', 'branch');
+        $this->putJson('/api/flows/chamber-vote/answer'.self::P, ['step' => 'branch', 'answer' => ['value' => 'pass']])->assertOk();
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'branch'])->assertOk()->assertJsonPath('at', 'value');
+        $this->putJson('/api/flows/chamber-vote/answer'.self::P, ['step' => 'value', 'answer' => ['value' => 'yes']])->assertOk();
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'value'])->assertOk()->assertJsonPath('at', 'why');
+        $this->putJson('/api/flows/chamber-vote/answer'.self::P, ['step' => 'why', 'answer' => ['explanation' => 'The garden is good for the town.']])->assertOk();
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'why'])->assertOk()->assertJsonPath('at', 'cast');
+
+        // The vote: the real form, the real gates. The sample members then vote by script.
+        $act = $this->postJson('/api/flows/chamber-vote/acts/cast'.self::P)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertTrue($act['practice']);
+        $this->assertSame('F-LEG-004', $act['form']);
+        $this->assertSame(['accepted', 'accepted', 'accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
+        $this->assertSame(['Sample member A', 'Sample member B', 'Sample member C'], array_column($act['others'], 'by'));
+
+        // The tally: 3 yes of 5 serving, the vote closed, the question passed.
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'cast'])->assertOk()->assertJsonPath('at', 'result');
+        $result = $this->getJson('/api/flows/chamber-vote/steps/result'.self::P)->assertOk()->json();
+        $this->assertSame('adopted', $result['outcome']);
+        $this->assertSame(['yes' => 3, 'no' => 1, 'abstain' => 0], $this->line($result, 'leg_r_tally')['args']);
+        $this->assertContains('leg_r_adopted', $this->keys($result));
+        $this->assertNotContains('leg_r_two', $this->keys($result));
+
+        // The check questions, graded on the server, and the completion.
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'result'])->assertOk()->assertJsonPath('at', 'check');
+        $this->putJson('/api/flows/chamber-vote/answer'.self::P, ['step' => 'check', 'answer' => ['values' => [
+            'quorum' => 'three-of-five', 'absent' => 'same-as-no', 'short' => 'fails', 'two' => 'both-chambers']]])->assertOk()
+            ->assertJsonPath('answers.check.right', 4)->assertJsonPath('answers.check.passed', true);
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'check'])->assertOk()->assertJsonPath('finished', true);
+        $this->postJson('/api/flows/chamber-vote/finish'.self::P)->assertOk()->assertJsonPath('completion.passed', true)
+            ->assertJsonPath('completion.flow', 'chamber-vote')->assertJsonPath('next', '/legislature');
+
+        // Nothing stays: no sample person, place, chamber, bill, vote, record or chain entry.
+        $this->assertSame($before, $this->everything());
+        $this->assertSame([], $this->reported);
+        $this->assertSame($head, $this->chainHead());
+        $this->assertSame(1, DB::table('users')->count());
+        $this->assertSame(0, DB::table('chamber_votes')->count());
+        $this->assertNotContains('R-09', app(RoleService::class)->rolesFor($ann));
+        $this->assertSame(1, DB::table('flow_completions')->where('user_id', $ann->id)->count());
+        // The page never gets the answers of the check.
+        $this->assertStringNotContainsString('"answer"', json_encode(app(FlowRegistry::class)->forPage(app(FlowRegistry::class)->get('chamber-vote'))));
+    }
+
+    public function test_practice_shows_a_vote_that_fails_on_quorum(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $before = $this->everything();
+
+        foreach (['floor', 'quorum', 'threshold'] as $from) {
+            $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => $from])->assertOk();
+        }
+        $this->putJson('/api/flows/chamber-vote/answer'.self::P, ['step' => 'branch', 'answer' => ['value' => 'quorum']])->assertOk();
+        // The screens before the choice read the first vote; after it, a Back reads the second one.
+        $quorum = $this->getJson('/api/flows/chamber-vote/steps/quorum'.self::P)->assertOk()->json();
+        $this->assertSame(2, $this->line($quorum, 'leg_q_present_session')['args']['p']);
+        $this->assertSame(['more' => 1], $this->line($quorum, 'leg_q_short')['args']);
+
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'branch'])->assertOk()->assertJsonPath('at', 'value');
+        $this->putJson('/api/flows/chamber-vote/answer'.self::P, ['step' => 'value', 'answer' => ['value' => 'yes']])->assertOk();
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'value'])->assertOk()->assertJsonPath('at', 'why');
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'why'])->assertOk()->assertJsonPath('at', 'cast-short');
+
+        $act = $this->postJson('/api/flows/chamber-vote/acts/cast-short'.self::P)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame(['accepted', 'accepted', 'accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
+
+        // Four yes votes of five serving, and the vote fails: two members were present, quorum is three.
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'cast-short'])->assertOk()->assertJsonPath('at', 'result');
+        $result = $this->getJson('/api/flows/chamber-vote/steps/result'.self::P)->assertOk()->json();
+        $this->assertSame('failed', $result['outcome']);
+        $this->assertSame(['yes' => 4, 'no' => 0, 'abstain' => 0], $this->line($result, 'leg_r_tally')['args']);
+        $this->assertSame(['p' => 2, 'n' => 5], $this->line($result, 'leg_r_no_quorum')['args']);
+        $this->assertContains('leg_r_bill_failed', $this->keys($result));
+
+        $this->assertSame($before, $this->everything());
+        $this->assertSame([], $this->reported);
+    }
+
+    public function test_real_mode_tells_a_person_with_no_seat_and_the_engine_refuses_with_the_reason(): void
+    {
+        [$vote, $members] = $this->realChamber();
+        $zed = $this->person('Zed');
+        $q = '?subject=vote:'.$vote;
+        $this->actingAs($zed);
+
+        // Before the act: no seat, and the practice is offered.
+        $floor = $this->getJson('/api/flows/chamber-vote/steps/floor'.$q)->assertOk()->json();
+        $this->assertFalse($floor['may_act']);
+        $this->assertTrue($floor['offer_practice']);
+        $this->assertSame(['R-09'], $floor['who']);
+        $this->assertContains('leg_floor_seat_no', $this->keys($floor));
+        $this->assertContains('gate_practice', $this->keys($floor));
+
+        foreach (['floor', 'quorum', 'threshold'] as $from) {
+            $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => $from])->assertOk();
+        }
+        // A real run has no practice branch.
+        $this->getJson('/api/flows/chamber-vote/steps/quorum'.$q)->assertOk();
+        $this->putJson('/api/flows/chamber-vote/answer'.$q, ['step' => 'value', 'answer' => ['value' => 'yes']])->assertOk();
+        $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => 'value'])->assertOk()->assertJsonPath('at', 'why');
+        $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => 'why'])->assertOk()->assertJsonPath('at', 'cast');
+
+        // The act: the engine's role gate refuses, with the reason and the roles that may vote.
+        $act = $this->postJson('/api/flows/chamber-vote/acts/cast'.$q)->assertOk()->json('act');
+        $this->assertSame('refused', $act['status']);
+        $this->assertNotSame('', trim((string) $act['reason']));
+        $this->assertContains('R-09', $act['who']);
+        $this->assertArrayNotHasKey('practice', $act);
+        $this->assertSame(0, DB::table('vote_casts')->count());
+        $this->assertSame(1, DB::table('audit_log')->where('ref', 'F-LEG-004')->where('rejected', true)->count());
+        $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => 'cast'])->assertOk()->assertJsonPath('at', 'refused');
+
+        // A member whose training is published and not done: refused, with the training to open.
+        $this->publishTraining('F-LEG-004');
+        $this->actingAs($members['bo']);
+        foreach (['floor', 'quorum', 'threshold'] as $from) {
+            $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => $from])->assertOk();
+        }
+        $this->assertTrue($this->getJson('/api/flows/chamber-vote/steps/floor'.$q)->assertOk()->json('may_act'));
+        $this->putJson('/api/flows/chamber-vote/answer'.$q, ['step' => 'value', 'answer' => ['value' => 'no']])->assertOk();
+        $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => 'value'])->assertOk();
+        $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => 'why'])->assertOk()->assertJsonPath('at', 'cast');
+        $act = $this->postJson('/api/flows/chamber-vote/acts/cast'.$q)->assertOk()->json('act');
+        $this->assertSame('refused', $act['status']);
+        $this->assertNotEmpty($act['training'] ?? null);
+        $this->assertSame(0, DB::table('vote_casts')->count());
+
+        // The same member with the training done: the vote is recorded, for real.
+        DB::table('audit_log')->insert(['id' => (string) Str::uuid(), 'module' => 'education', 'event' => 'education.training_completed', 'ref' => 'F-EDU-001',
+            'actor_user_id' => $members['bo']->id, 'payload' => json_encode(['track_key' => 'legislature']),
+            'prev_hash' => str_repeat('0', 64), 'hash' => str_repeat('1', 64)]);
+        $act = $this->postJson('/api/flows/chamber-vote/acts/cast'.$q)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame('no', DB::table('vote_casts')->where('vote_id', $vote)->value('value'));
+        $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => 'cast'])->assertOk()->assertJsonPath('at', 'result');
+        $result = $this->getJson('/api/flows/chamber-vote/steps/result'.$q)->assertOk()->json();
+        $this->assertSame(['left' => 4], $this->line($result, 'leg_r_open')['args']);
+        // A real run ends with no check and no completion.
+        $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => 'result'])->assertOk()->assertJsonPath('finished', true);
+        $this->assertSame(0, DB::table('flow_completions')->count());
+    }
+
+    public function test_a_real_run_with_no_vote_named_has_one_screen_that_offers_practice(): void
+    {
+        $this->actingAs($this->person('Ann'));
+        $floor = $this->getJson('/api/flows/chamber-vote/steps/floor')->assertOk()->json();
+        $this->assertFalse($floor['found']);
+        $this->assertSame(['leg_floor_none', 'gate_practice'], $this->keys($floor));
+        $this->assertTrue($floor['offer_practice']);
+        $this->postJson('/api/flows/chamber-vote/next', ['from' => 'floor'])->assertOk()->assertJsonPath('finished', true);
+    }
+
+    /**
+     * A real chamber of five with one bill on the floor of an open session, every member present.
+     *
+     * @return array{string, array<string, User>}
+     */
+    private function realChamber(): array
+    {
+        $now = now();
+        $place = (string) Str::uuid();
+        $legislature = (string) Str::uuid();
+        DB::table('jurisdictions')->insert(['id' => $place, 'name' => 'Riverton', 'slug' => 'riverton']);
+        DB::table('legislatures')->insert(['id' => $legislature, 'jurisdiction_id' => $place, 'status' => 'active']);
+        $members = [];
+        $ids = [];
+        foreach (['ann', 'bo', 'cy', 'di', 'eve'] as $i => $name) {
+            $members[$name] = $this->person(ucfirst($name));
+            $ids[$name] = (string) Str::uuid();
+            DB::table('legislature_members')->insert(['id' => $ids[$name], 'legislature_id' => $legislature, 'user_id' => $members[$name]->id,
+                'seat_type' => 'a', 'status' => 'seated', 'seat_no' => $i + 1]);
+        }
+        $session = (string) Str::uuid();
+        DB::table('legislature_sessions')->insert(['id' => $session, 'legislature_id' => $legislature, 'session_no' => 1, 'status' => 'open',
+            'opened_at' => $now, 'serving_at_open' => 5, 'quorum_required' => 3, 'agenda' => '[]']);
+        foreach ($ids as $memberId) {
+            DB::table('session_attendance')->insert(['id' => (string) Str::uuid(), 'session_id' => $session, 'member_id' => $memberId, 'status' => 'present']);
+        }
+        $bill = (string) Str::uuid();
+        DB::table('bills')->insert(['id' => $bill, 'legislature_id' => $legislature, 'jurisdiction_id' => $place, 'sponsor_member_id' => $ids['ann'],
+            'title' => 'Clean Water Act', 'act_type' => 'ordinary', 'scale' => json_encode([$place]), 'status' => 'introduced']);
+        DB::table('bill_versions')->insert(['id' => (string) Str::uuid(), 'bill_id' => $bill, 'version_no' => 1, 'law_text' => 'Water is kept clean.',
+            'change_kind' => 'introduction']);
+        $vote = app(BillService::class)->moveToFloor(Bill::query()->findOrFail($bill), LegislatureSession::query()->findOrFail($session),
+            LegislatureMember::query()->findOrFail($ids['ann']));
+
+        return [(string) $vote->id, $members];
+    }
+}

@@ -445,8 +445,16 @@ class FlowValidator
                 $fault($w.': payload is a map of refs.');
             } else {
                 foreach ($a['payload'] as $k => $r) {
-                    foreach (Condition::check(['set' => $r], $known, $w.' payload '.$k) as $m) {
-                        $fault($m);
+                    // One ref, or a list of two or more refs where the first that holds a value counts.
+                    if (is_array($r) && (! array_is_list($r) || count($r) < 2)) {
+                        $fault($w.' payload '.$k.': a list of refs holds two or more refs.');
+
+                        continue;
+                    }
+                    foreach (is_array($r) ? $r : [$r] as $one) {
+                        foreach (Condition::check(['set' => $one], $known, $w.' payload '.$k) as $m) {
+                            $fault($m);
+                        }
                     }
                 }
             }

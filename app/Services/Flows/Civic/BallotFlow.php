@@ -21,7 +21,9 @@ use Illuminate\Support\Facades\DB;
  *                 ballot page matches it (RaceFootprint: deepest residency first, a district race
  *                 before an at-large one). Answers the race, its seats and its finalists, or why
  *                 there is nothing to cast: none open, or already voted (one person, one vote).
- *                 In practice it sees only the scenario's sample election.
+ *                 In practice it sees only the scenario's sample election. With several races
+ *                 open it answers the race chosen on the which-race step, or `many` before that.
+ *   ballot.races  (read) every race open to the person now, for the which-race step.
  *   ballot.tally  (practice only) the count of the sample race, as the count at the end of an
  *                 election runs it: the ballots read by the tabulation recorder and counted
  *                 by VoteCountingService::countStv (Droop quota, Gregory transfers). It refuses
@@ -36,17 +38,62 @@ final class BallotFlow
     public function run(string $id, FlowHolder $holder, array $payload): array
     {
         return match ($id) {
-            'ballot.race' => $this->race($holder),
+            'ballot.race' => $this->race($holder, $payload),
+            'ballot.races' => $this->races($holder),
             'ballot.tally' => $this->tally($payload),
         };
     }
 
-    private function race(FlowHolder $holder): array
+    /**
+     * The race of the run. One open race: that race. Several: the race the person chose on the
+     * which-race step (answers.which.race_id), when it is one of them; before the choice the answer
+     * says `many` and names no race. A race the person already voted in is not open to them.
+     */
+    private function race(FlowHolder $holder, array $payload): array
     {
         $practice = Rehearsal::open();
-        $only = $practice ? CivicWorlds::practiceElections() : null;
+        $tag = $practice ? ['practice' => true] : [];
+        $all = $this->footprint($holder);
+        if ($all === null) {
+            return ['status' => 'read', 'open' => false, 'why' => 'none'] + $tag;
+        }
+        $open = array_values(array_filter($all, fn ($r) => ! $r->voted));
+        if ($open === []) {
+            return $all === [] ? ['status' => 'read', 'open' => false, 'why' => 'none'] + $tag
+                : $this->describe($all[0], $practice) + ['open' => false, 'why' => 'voted'];
+        }
+        $chosen = $payload['answers']['which']['race_id'] ?? null;
+        $race = count($open) === 1 ? $open[0] : (array_values(array_filter($open, fn ($r) => (string) $r->id === $chosen))[0] ?? null);
+        if ($race === null) {
+            return ['status' => 'read', 'open' => true, 'many' => true, 'count' => count($open)] + $tag;
+        }
+
+        return $this->describe($race, $practice) + ['open' => true, 'many' => count($open) > 1,
+            'candidates' => $this->finalists((string) $race->id, $practice)];
+    }
+
+    /** The races open to the person now, for the which-race step: place, seats and close, no candidates. */
+    private function races(FlowHolder $holder): array
+    {
+        $practice = Rehearsal::open();
+        $open = array_values(array_filter($this->footprint($holder) ?? [], fn ($r) => ! $r->voted));
+
+        return ['status' => 'read', 'races' => array_map(fn ($r) => $this->describe($r, $practice), $open)] + ($practice ? ['practice' => true] : []);
+    }
+
+    /**
+     * Every race the person may vote in now: an election in its ranked window whose race footprint
+     * holds an active residency of the person, as the ballot page matches it (RaceFootprint: deepest
+     * residency first, a district race before an at-large one), each once. Null in a practice world
+     * that holds no sample election.
+     *
+     * @return list<object>|null
+     */
+    private function footprint(FlowHolder $holder): ?array
+    {
+        $only = Rehearsal::open() ? CivicWorlds::practiceElections() : null;
         if ($only === []) {
-            return ['status' => 'read', 'open' => false, 'why' => 'none', 'practice' => true];
+            return null;
         }
         $uid = (string) $holder->userId();
         $q = DB::table('election_races as er')
@@ -62,22 +109,26 @@ final class BallotFlow
         if ($only !== null) {
             $q->whereIn('e.id', $only);
         }
-        $race = $q->orderByRaw('rc.depth ASC NULLS LAST')->orderByRaw('(er.district_id IS NULL) ASC')->orderBy('er.id')
-            ->first(['er.id', 'er.election_id', 'er.jurisdiction_id', 'er.seats', 'e.ranked_closes_at']);
-        if ($race === null) {
-            return ['status' => 'read', 'open' => false, 'why' => 'none'] + ($practice ? ['practice' => true] : []);
-        }
-        $place = (string) (DB::table('jurisdictions')->where('id', $race->jurisdiction_id)->value('name') ?? '');
-        $base = ['status' => 'read', 'race_id' => (string) $race->id, 'election_id' => (string) $race->election_id,
-            'jurisdiction_id' => (string) $race->jurisdiction_id, 'place' => $place, 'seats' => (int) $race->seats,
-            'closes_at' => $race->ranked_closes_at !== null ? (string) $race->ranked_closes_at : null] + ($practice ? ['practice' => true] : []);
-        $voted = BallotEnvelope::query()->where('race_id', (string) $race->id)->where('user_id', $uid)
-            ->where('kind', BallotEnvelope::KIND_RANKED)->exists();
-        if ($voted) {
-            return $base + ['open' => false, 'why' => 'voted'];
+        $rows = $q->orderByRaw('rc.depth ASC NULLS LAST')->orderByRaw('(er.district_id IS NULL) ASC')->orderBy('er.id')
+            ->get(['er.id', 'er.election_id', 'er.jurisdiction_id', 'er.seats', 'e.ranked_closes_at'])
+            ->unique('id')->values()->all();
+        $voted = $rows === [] ? [] : BallotEnvelope::query()->whereIn('race_id', array_map(fn ($r) => (string) $r->id, $rows))
+            ->where('user_id', $uid)->where('kind', BallotEnvelope::KIND_RANKED)->pluck('race_id')->map(fn ($v) => (string) $v)->all();
+        foreach ($rows as $r) {
+            $r->voted = in_array((string) $r->id, $voted, true);
         }
 
-        return $base + ['open' => true, 'candidates' => $this->finalists((string) $race->id, $practice)];
+        return $rows;
+    }
+
+    /** The plain facts of a race: its ids, place, seats and close. */
+    private function describe(object $race, bool $practice): array
+    {
+        $place = (string) (DB::table('jurisdictions')->where('id', $race->jurisdiction_id)->value('name') ?? '');
+
+        return ['status' => 'read', 'race_id' => (string) $race->id, 'election_id' => (string) $race->election_id,
+            'jurisdiction_id' => (string) $race->jurisdiction_id, 'place' => $place, 'seats' => (int) $race->seats,
+            'closes_at' => $race->ranked_closes_at !== null ? (string) $race->ranked_closes_at : null] + ($practice ? ['practice' => true] : []);
     }
 
     /**

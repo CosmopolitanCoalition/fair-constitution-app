@@ -54,7 +54,8 @@
  *   input:      fields [{ name, type: text|textarea|number|date, label, required?, max? }]
  *   info:       read: { service } a read-only service whose words the step shows and says
  *   act:        act: { form: "F-XXX-000" } or { service: "<allow-listed id>" },
- *               payload: { key: ref } (refs into answers/facts), fixed: { key: value },
+ *               payload: { key: ref | [ref, ref, ...] } (refs into answers/facts; a list takes the
+ *               first ref that holds a value), fixed: { key: value },
  *               sealed: [key, ...] (lane GF3-B) payload keys the step's own `screen` sends with the
  *               act request (flow.act({ key: value })); the run never keeps them (a ballot's rankings)
  *   own:        may also read: { service } like an info step (lane GF3-B)
@@ -230,7 +231,9 @@ export function validate(def, env = {}) {
                 if (a.payload !== undefined) {
                     if (!a.payload || typeof a.payload !== 'object' || Array.isArray(a.payload)) fault(w + ': payload is a map of refs.');
                     else for (const [k, r] of Object.entries(a.payload)) {
-                        check({ set: r }, knownWhen, w + ' payload ' + k).forEach((m) => fault(later(m)));
+                        // One ref, or a list of two or more refs where the first that holds a value counts.
+                        if (r && typeof r === 'object' && (!Array.isArray(r) || r.length < 2)) { fault(w + ' payload ' + k + ': a list of refs holds two or more refs.'); continue }
+                        for (const one of Array.isArray(r) ? r : [r]) check({ set: one }, knownWhen, w + ' payload ' + k).forEach((m) => fault(later(m)));
                     }
                 }
                 if (a.fixed !== undefined && (!a.fixed || typeof a.fixed !== 'object' || Array.isArray(a.fixed))) fault(w + ': fixed is a map of values.');
