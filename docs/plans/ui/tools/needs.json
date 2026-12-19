@@ -702,10 +702,10 @@
   "desk_can": "Start the tunnel on Voyager, run the reach check and open the pages from a phone-width window over mobile data."
  },
  "W-0803": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Vinculum was flashed and installed on 2026-12-16 and linked on 2026-12-17. Open the mesh page on Voyager and confirm Vinculum shows as a node of the same household."
+  "group": "other",
+  "thing": "Your reinstall of Vinculum from the installer card",
+  "step": "Start Vinculum from the card after Voyager is live.",
+  "desk_can": "Write the card image; follow the first start and the join and fix each defect."
  },
  "W-0805": {
   "group": "device",
@@ -714,10 +714,10 @@
   "desk_can": "The shell runs on Vinculum. Capture the screen and read the input log while he touches it."
  },
  "W-0806": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Discovery shows the shell (capture 2026-12-17). Send software-fed speech from Discovery to Voyager and log its memory for one day."
+  "group": "other",
+  "thing": "Your reinstall of Discovery from the installer card",
+  "step": "Start Discovery from the card after Voyager is live.",
+  "desk_can": "Write the card image; follow the first start and measure the memory for one day."
  },
  "W-0808": {
   "group": "other",
@@ -1729,9 +1729,9 @@
  },
  "W-0796": {
   "group": "other",
-  "thing": "Your command to clear Voyager for a real first run",
-  "step": "Say when Voyager may be cleared. You said 2026-12-18: neither box is cleared yet.",
-  "desk_can": "Walk every step on Voyager in Edge to the Finish card after the clear, with a commit for each defect."
+  "thing": "Your reinstall of Voyager from the USB installer",
+  "step": "Start Voyager from the USB stick when the desk says the installer is proven.",
+  "desk_can": "Prove the installer in a virtual machine first; follow the first start on Voyager and fix each defect."
  },
  "W-0799": {
   "group": "none",
@@ -2476,5 +2476,113 @@
   "thing": "Your word to run a pass over the map data",
   "step": "Say when.",
   "desk_can": "Nothing until then."
+ },
+ "W-0971": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0972": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0973": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0974": {
+  "group": "device",
+  "thing": "Your TV remote and the TV-class screen",
+  "step": "Walk the four fixes with the remote on the TV, or tell the desk when the TV and remote are free.",
+  "desk_can": "Prepare the list of pages and keys, and repeat the made-key tests before the walk."
+ },
+ "W-0975": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0976": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0977": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0978": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0979": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0980": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0981": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0982": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0983": {
+  "group": "other",
+  "thing": "Your word to start the translation pass",
+  "step": "Say go when your household and your organizations are live on the mesh and the rows before the multi-household launch are done.",
+  "desk_can": "Keep the hardcoded-string check green on every wave (row W-0984)."
+ },
+ "W-0984": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0985": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0986": {
+  "group": "account",
+  "thing": "Your stream keys and the Matrix account for meeting calls",
+  "step": "Enter the stream keys and the Matrix account on Voyager after the reinstall. The other accounts follow.",
+  "desk_can": "Prepare each page, run the checks after each entry and record the result."
+ },
+ "W-0987": {
+  "group": "other",
+  "thing": "Your setup of your organization on the live box",
+  "step": "Found your organization on Voyager after the accounts are in.",
+  "desk_can": "Watch the run, fix each defect and record the result."
+ },
+ "W-0988": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  }
 }

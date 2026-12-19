@@ -2295,6 +2295,52 @@
   }
  ],
  "desk_order": {
-  "rule": "What the desk does next: first the fleets whose open rows need nothing from the operator, then the other fleets. Inside each group the fleets follow the stage order. Inside a fleet the rows that need nothing come first, then the rows that wait for the operator, then the deferred rows."
+  "rule": "What the desk does next: first the fleets whose open rows need nothing from the operator, then the other fleets. Inside each group the fleets follow the stage order. Inside a fleet the rows that need nothing come first, then the rows that wait for the operator, then the deferred rows.",
+  "snapshot": {
+   "title": "The snapshot (operator order 2026-12-19)",
+   "when": "The desk works the rows that need nothing from the operator first, in the order column. When every remaining open row needs an account or a device from him, the snapshot starts, in this order:",
+   "steps": [
+    {
+     "t": "The gate: the list shows that every remaining open row needs an account or a device from the operator. The commit is tagged.",
+     "rows": [
+      "W-0985"
+     ]
+    },
+    {
+     "t": "A Debian USB installer for the PC. Its first screen is the Statecraft intro in the approved design, then the first start, then home. It carries the base with the communities and the maps.",
+     "rows": [
+      "W-0813",
+      "W-0791"
+     ]
+    },
+    {
+     "t": "The same installer for the Raspberry Pi (ARM).",
+     "rows": [
+      "W-0815"
+     ]
+    },
+    {
+     "t": "The operator reinstalls Voyager, Vinculum and Discovery from the installers as the first live boxes.",
+     "rows": [
+      "W-0796",
+      "W-0803",
+      "W-0806"
+     ]
+    },
+    {
+     "t": "The accounts go in, streaming and Matrix meeting calls first.",
+     "rows": [
+      "W-0986"
+     ]
+    },
+    {
+     "t": "The operator sets up his organization.",
+     "rows": [
+      "W-0987"
+     ]
+    }
+   ],
+   "after": "The translation pass (W-0983) waits until his household and his organizations are live on the mesh and every row before the multi-household launch is done."
+  }
  }
 }

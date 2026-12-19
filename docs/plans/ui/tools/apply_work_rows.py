@@ -10,6 +10,9 @@ fleet (a new phase with its stage, goal, needs and lanes), the new rows, and
 What one run does:
   1. A stage or fleet of a batch that is absent is created. A stage is placed
      after the stage named in "after".
+     A batch may hold "fleet_update" for a fleet that exists: a new goal, new
+     needs text, and "add_lanes" (lane texts added after the present lanes).
+     The rows of that batch name their lane by its number in that fleet.
   2. Each row that is absent is created with status open or deferred, one
      source that names where it came from, and one history line. A row that
      exists is left as it is: after creation a row changes through the Work
@@ -67,6 +70,18 @@ def apply_rows(work, record, needs):
                 at = next((i for i, p in enumerate(work['phases']) if p['id'] == 'done'), len(work['phases']))
                 work['phases'].insert(at, ph)
                 rep['fleets_added'] += 1
+        fu = b.get('fleet_update')
+        if fu:
+            # An existing fleet takes a new goal, new needs text and more lanes. A lane is matched by its text.
+            ph = next(p for p in work['phases'] if p['id'] == fu['id'])
+            for k in ('goal', 'needs'):
+                if fu.get(k) and ph.get(k) != fu[k]:
+                    ph[k] = fu[k]
+                    rep['fleets_updated'] = rep.get('fleets_updated', 0) + 1
+            for t in fu.get('add_lanes', []):
+                if not any(l['text'] == t for l in ph.setdefault('lanes', [])):
+                    ph['lanes'].append({'n': len(ph['lanes']) + 1, 'text': t, 'rows': [], 'kind': 'desk'})
+                    rep['fleets_updated'] = rep.get('fleets_updated', 0) + 1
         for r in b.get('rows', []):
             if r['id'] not in by_id:
                 live = [x['order'] for x in work['items'] if isinstance(x.get('order'), int)]
@@ -133,6 +148,12 @@ def selftest():
     new = work['items'][1]
     assert new['order'] == 2 and new['history'][0]['note'] == 'Desk d: added. From q.' and needs['W-0002']['group'] == 'none'
     assert work['items'][0]['title'] == 'a2' and work['phases'][1]['lanes'][0]['rows'] == ['W-0002', 'W-0001']
+    rec['batches'].append({'date': 'e', 'fleet_update': {'id': 'F2', 'goal': 'g2', 'add_lanes': ['two']},
+                           'rows': [{'id': 'W-0003', 'fleet': 'F2', 'lane': 2, 'title': 'c', 'kind': 'build', 'status': 'open',
+                                     'detail': 'd', 'done_when': 'z', 'sources': [], 'why': 'Later.'}]})
+    rep = apply_rows(work, rec, needs)
+    f2 = work['phases'][1]
+    assert f2['goal'] == 'g2' and [l['text'] for l in f2['lanes']] == ['one', 'two'] and f2['lanes'][1]['rows'] == ['W-0003'], f2
     snap = json.dumps([work, needs], sort_keys=True)
     rep = apply_rows(work, rec, needs)
     assert json.dumps([work, needs], sort_keys=True) == snap and sum(rep.values()) == 0, rep

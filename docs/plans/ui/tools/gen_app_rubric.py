@@ -1609,11 +1609,23 @@ function detailHTML(it){
   if(it.history&&it.history.length)h+=`<dt>History</dt><dd><ul>${it.history.map(x=>`<li><span class="meta">${esc(x.date)}</span> ${hi(x.note)}</li>`).join('')}</ul></dd>`;
   return h+'</dl>'+ovrHTML(it);
 }
+// What the desk does next (work_plan.json desk_order, applied by apply_work_plan.py --fleets): the rule,
+// the count of open rows that need nothing from the operator, and the snapshot order he gave on 2026-12-19.
+function deskNextHTML(){
+  const o=D.deskOrder||{};if(!o.rule)return '';
+  const free=items.filter(it=>isAct(it)&&it.status!=='deferred'&&((D.needs||{})[it.id]||{group:'none'}).group==='none').length;
+  const open=items.filter(isAct).length;
+  let h=`<div class="note" id="desknext"><b>What the desk does next.</b> ${esc(o.rule)} Open rows: ${open}. Rows that need nothing from the operator: ${free}.`;
+  const sn=o.snapshot;
+  if(sn){h+=`<br><b>${esc(sn.title)}.</b> ${esc(sn.when)}<ol style="margin:.3rem 0 .2rem;padding-left:1.4rem">`+(sn.steps||[]).map(x=>`<li>${esc(x.t)} <span class="mono">${(x.rows||[]).map(esc).join(', ')}</span></li>`).join('')+`</ol>${esc(sn.after||'')}`;}
+  return h+'</div>';
+}
 function workView(){
   const rows=workRows();
   const th=COLS.map(([k,l])=>`<th data-k="${k}">${esc(l)}${sortKey===k?` <span class="ar">${sortDir>0?'▲':'▼'}</span>`:''}</th>`).join('');
   const nchg=Object.keys(OVR).filter(changed).length;
   let h=`<div class="qbar"><button class="chip" id="wexport">⭳ Export changes${nchg?' ('+nchg+')':''}</button><span class="qhint">Open a row, set a status and add notes; changes save in this page. Export copies a block of the changes still pending; a change the desk has folded in clears itself on the next reload.</span></div><div id="wexport-wrap" class="qexport-wrap hidden"><button class="qcopy" id="wexport-copy" title="Copy changes to clipboard">⧉ Copy</button><pre id="wexport-out" class="qexport"></pre></div>`;
+  h+=deskNextHTML();
   h+=`<p class="stamp">${rows.length} of ${items.length} items shown</p><div class="tblwrap"><table class="wtable"><thead><tr>${th}</tr></thead><tbody>`;
   rows.forEach(it=>{
     const src=it.sources.map(s=>`<span class="srcbadge">${esc(s.list)}</span>`).join('');
@@ -1774,7 +1786,8 @@ def build_html(work):
     data = {'asOf': work.get('asOf'), 'head': work.get('head'),
             'phases': work.get('phases', []), 'stages': work.get('stages', []),
             'items': work.get('items', []), 'questions': QUESTIONS,
-            'needs': load_needs(), 'futureFleets': FUTURE_FLEETS, 'accountSheet': ACCOUNT_SHEET}
+            'needs': load_needs(), 'futureFleets': FUTURE_FLEETS, 'accountSheet': ACCOUNT_SHEET,
+            'deskOrder': work.get('desk_order') or {}}
     acts = [it for it in work.get('items', []) if it.get('status') in ACTIONABLE]
     qopen = len([x for x in QUESTIONS if x['status'] == 'open'])
     stamp = ('As of %s · main @ %s · %d open work items · %d open questions · one file'

@@ -420,7 +420,10 @@ def apply_fleets(work, plan, needs):
             tgt.append(ph)
     rule = (plan.get('desk_order') or {}).get('rule')
     if rule:
-        work['desk_order'] = {'rule': rule, 'desk_first': rep['desk_first'], 'then': rep['then']}
+        # Other keys of the record (the snapshot order the operator gave) go to the page as written.
+        order = {k: v for k, v in (plan.get('desk_order') or {}).items() if k not in ('desk_first', 'then')}
+        order.update({'desk_first': rep['desk_first'], 'then': rep['then']})
+        work['desk_order'] = order
     return rep
 
 

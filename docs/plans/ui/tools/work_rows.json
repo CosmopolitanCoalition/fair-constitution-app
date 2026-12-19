@@ -992,6 +992,729 @@
     "residency-consent-under-instant": "The answer orders no change.",
     "training-gate-doubtful-forms": "No ruling was given. The desk default stands."
    }
+  },
+  {
+   "date": "2026-12-19",
+   "basis": "List pass L2 of 2026-12-19, fleet F29: assistant tools for the role forms by family, the voice commands of every screen, and the remote control after build/ye-remote. The code was read first.",
+   "fleet_update": {
+    "id": "F29",
+    "add_lanes": [
+     "TV remote on a real screen. Part that waits for the operator."
+    ],
+    "needs": "The operator's remote and a TV-class screen for the remote walk, and the car box for the driving proof. The rest is desk work."
+   },
+   "rows": [
+    {
+     "id": "W-0971",
+     "fleet": "F29",
+     "lane": 2,
+     "title": "Judge forms through the assistant: a field list, a guide step or a written refusal for each",
+     "kind": "build",
+     "status": "open",
+     "blocker": "none",
+     "detail": "Count on 2026-12-19: main be4093ff8 has 154 forms, 25 with an assistant tool (23 through the general form tool, 2 with a tool of their own) and 129 without. With build/yc-courts the count is 159 forms, 25 with a tool and 134 without. Forms without a tool by family, with the five court forms of the day: legislator and legislature acts 47, judge 18, organization 13, resident 12, Speaker 10, election board 7, committee chair 6, executive 5, advocate 5, treasury 4, social 3, governors 2, education 2. No juror form is without a tool; a juror votes on a page. The 18 judge forms without a tool include the three of 2026-12-19: the vote of a judge on the judgment (F-JDG-015), the jury seating order (F-JDG-016) and the testimony record (F-JDG-017). F-JDG-015 is filed by a guide step; F-JDG-016 and F-JDG-017 appear in practice only. Size: M.",
+     "done_when": "Each of the 18 judge forms has a field list for the general form tool, a guided flow act that files it for real, or a written refusal with its reason. The coverage pin shows which of the three each has. A test files the vote of a judge and a testimony record by typed words through the approval card. A seated juror records the vote by voice, or the row records why that stays on the page.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "assistant-form-tools-2026-12-19",
+       "title": "Assistant tools for the role forms: 159 forms, 25 with a tool, 134 without",
+       "wave": "F29"
+      }
+     ],
+     "evidence": [
+      "tests/fixtures/assistant_form_coverage.json",
+      "app/Services/Assistant/Forms/FormFields.php"
+     ],
+     "why": "From the desk count of forms with no assistant tool, judge family."
+    },
+    {
+     "id": "W-0972",
+     "fleet": "F29",
+     "lane": 2,
+     "title": "Resident, social and education forms with no assistant tool; the two lists of the coverage pin agree",
+     "kind": "build",
+     "status": "open",
+     "blocker": "none",
+     "detail": "Count on 2026-12-19: main be4093ff8 has 154 forms, 25 with an assistant tool (23 through the general form tool, 2 with a tool of their own) and 129 without. With build/yc-courts the count is 159 forms, 25 with a tool and 134 without. Forms without a tool by family, with the five court forms of the day: legislator and legislature acts 47, judge 18, organization 13, resident 12, Speaker 10, election board 7, committee chair 6, executive 5, advocate 5, treasury 4, social 3, governors 2, education 2. No juror form is without a tool; a juror votes on a page. The resident forms without a tool that no other row names, the 3 social forms and the 2 education forms are covered here. The coverage file holds two lists of forms with no tool (with and without the general form tool); the second list leaves out 20 forms that have no tool of their own. Size: M.",
+     "done_when": "Each resident (F-IND), social (F-SOC) and education (F-EDU) form without a tool has a field list, a guided flow act or a written refusal. The two lists of the coverage file agree with its list of forms for a box with and without the general form tool. When rows W-0904, W-0906, W-0907, W-0908, W-0909, W-0971 and this row are done, the pin shows no form without one of the three.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "assistant-form-tools-2026-12-19",
+       "title": "Assistant tools for the role forms: 159 forms, 25 with a tool, 134 without",
+       "wave": "F29"
+      }
+     ],
+     "evidence": [
+      "tests/fixtures/assistant_form_coverage.json",
+      "tests/Feature/AssistantBallotPathTest.php"
+     ],
+     "why": "From the desk count of forms with no assistant tool, the families no other row names, and the pin."
+    },
+    {
+     "id": "W-0973",
+     "fleet": "F29",
+     "lane": 3,
+     "title": "Every screen declares its voice commands",
+     "kind": "build",
+     "status": "open",
+     "blocker": "none",
+     "detail": "Operator, 2026-12-19 (typed): \"making sure that all the screens have the context for voice command. I figured that would already be part of it.\" Code today: spoken contracts exist for the screens of guided flows only. app/Services/Flows/Spoken/SpokenScreens.php lists 22 contract ids. Of the 476 steps in the 46 flow files, 34 name a spoken contract and 22 are marked as needing a screen. Of the 364 page files under resources/js/Pages, none declares voice commands of its own. Outside a guided flow the assistant reaches a page through navigation and the general tools. Size: L.",
+     "done_when": "One registry lists every page with the voice commands it takes, or the mark that it takes none with a reason. A test fails when a page file has no entry. The count of pages with no entry is 0 (it is 364 today). The assistant is given the commands of the page that is open. A test speaks one command on a ballot page, an endorsement page and a bill page and the page acts on it.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "assistant-opens-ballot",
+       "title": "Answer of 2026-12-19 (typed): the assistant brings up the person's own ballot; all the screens have the context for voice command",
+       "wave": "F29"
+      }
+     ],
+     "evidence": [
+      "app/Services/Flows/Spoken/SpokenScreens.php",
+      "resources/js/Pages"
+     ],
+     "why": "From the operator's words of 2026-12-19 on voice context for every screen (rubric assistant-opens-ballot)."
+    },
+    {
+     "id": "W-0974",
+     "fleet": "F29",
+     "lane": 14,
+     "title": "Walk the four remote fixes of build/ye-remote on a real TV-class screen with the operator's remote",
+     "kind": "verify",
+     "status": "open",
+     "blocker": "device",
+     "detail": "build/ye-remote made four fixes, proven by tests with made key events and not on a real screen: left and right stay on the row; a map takes the remote (OK enters, the arrows move it, Back leaves); the legislative maps page opens on a full load; Back leaves every page. The standing test is tests/js/remoteReachSweep.test.mjs. Size: S.",
+     "done_when": "On a TV-class screen with the real remote, each of the four fixes is seen: sideways arrows on three Community pages, a map entered, moved and left, the legislative maps page opened from a full load, and Back from five pages. The result of each is recorded in this row. A defect found has a commit.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "ye-remote-walk-2026-12-19",
+       "title": "Remote control: a walk on a real TV-class screen of the four fixes of build/ye-remote",
+       "wave": "F29"
+      }
+     ],
+     "evidence": [
+      "tests/js/remoteReachSweep.test.mjs"
+     ],
+     "why": "From the merge of build/ye-remote on 2026-12-19: the fixes are not checked on a real screen.",
+     "need": {
+      "group": "device",
+      "thing": "Your TV remote and the TV-class screen",
+      "step": "Walk the four fixes with the remote on the TV, or tell the desk when the TV and remote are free.",
+      "desk_can": "Prepare the list of pages and keys, and repeat the made-key tests before the walk."
+     }
+    },
+    {
+     "id": "W-0975",
+     "fleet": "F29",
+     "lane": 10,
+     "title": "The residency maps and the setup mini map pan by remote",
+     "kind": "build",
+     "status": "open",
+     "blocker": "none",
+     "detail": "The remote reach sweep records maps with no remote mode: the two maps of the residency page zoom by buttons and do not pan by remote, and the setup mini map has no keys (tests/js/remoteReachSweep.test.mjs:68-75; resources/js/Pages/Civic/Residency.vue). Size: S.",
+     "done_when": "The maps of the residency page and the setup mini map take the remote mode of the other maps: OK enters, the arrows pan, Back leaves. The list of maps with keys off in the sweep test is empty.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "ye-remote-walk-2026-12-19",
+       "title": "Remote control: the pages not fully reachable",
+       "wave": "F29"
+      }
+     ],
+     "evidence": [
+      "tests/js/remoteReachSweep.test.mjs",
+      "resources/js/Pages/Civic/Residency.vue"
+     ],
+     "why": "From the remote reach sweep of build/ye-remote: pages not fully reachable by remote."
+    }
+   ],
+   "reuse": [
+    {
+     "id": "W-0904",
+     "lane": 1,
+     "why": "Assistant tools by family, desk count of 2026-12-19: this row holds the member acts of the legislator family (47 legislator and legislature forms have no tool; W-0907 holds the acts that create institutions).",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "assistant-form-tools-2026-12-19",
+       "title": "Assistant tools for the role forms: 159 forms, 25 with a tool, 134 without",
+       "wave": "F29"
+      }
+     ]
+    },
+    {
+     "id": "W-0906",
+     "lane": 1,
+     "why": "Assistant tools by family, desk count of 2026-12-19: this row holds the Speaker and committee chair families (10 and 6 forms with no tool). The row now names every form of the two families.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "assistant-form-tools-2026-12-19",
+       "title": "Assistant tools for the role forms: 159 forms, 25 with a tool, 134 without",
+       "wave": "F29"
+      }
+     ],
+     "title": "Speaker and chair forms through the assistant: every form of the two families",
+     "done_when": "Each of the 10 Speaker forms and 6 committee chair forms without a tool has a field list, a guided flow act or a written refusal, and the coverage pin shows which. F-SPK-002 and F-CHR-002 (the two agenda forms) have a spoken or typed path.",
+     "old_title": "Speaker and chair acts through the assistant's form tool, and the two agenda forms",
+     "old_done_when": "FormFields covers F-SPK-001/002/003/004/009 and F-CHR-001..006 and the coverage pin lists them as 'general'. F-SPK-002 and F-CHR-002 have a spoken or typed path."
+    },
+    {
+     "id": "W-0907",
+     "lane": 2,
+     "why": "Assistant tools by family, desk count of 2026-12-19: this row holds the executive, election board, governors and treasury families (5, 7, 2 and 4 forms with no tool) and the legislature acts that create institutions.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "assistant-form-tools-2026-12-19",
+       "title": "Assistant tools for the role forms: 159 forms, 25 with a tool, 134 without",
+       "wave": "F29"
+      }
+     ]
+    },
+    {
+     "id": "W-0908",
+     "lane": 2,
+     "why": "Assistant tools by family, desk count of 2026-12-19: this row holds the advocate family and the court forms of a party, with the two joinder forms of 2026-12-19. The judge forms are row W-0971.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "assistant-form-tools-2026-12-19",
+       "title": "Assistant tools for the role forms: 159 forms, 25 with a tool, 134 without",
+       "wave": "F29"
+      }
+     ],
+     "title": "Advocate and party court forms through the assistant, with the two joinder forms",
+     "done_when": "F-ADV-001, F-ADV-004, F-ADV-005 (ask to join a case), F-IND-016 and F-IND-028 (a party invites or accepts an advocate) each have a field list, a guided flow act or a written refusal. The coverage pin shows which.",
+     "old_title": "The remaining court acts by voice: advocate registration, brief, constitutional challenge, dismissal order",
+     "old_done_when": "F-ADV-001, F-ADV-004, F-IND-016 and F-JDG-013 each have a FormFields field list or a guided flow act. The coverage pin shows the court forms that a flow or the form tool files."
+    },
+    {
+     "id": "W-0909",
+     "lane": 2,
+     "why": "Assistant tools by family, desk count of 2026-12-19: this row holds the organization family (13 forms with no tool). The row now names every form of the family.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "assistant-form-tools-2026-12-19",
+       "title": "Assistant tools for the role forms: 159 forms, 25 with a tool, 134 without",
+       "wave": "F29"
+      }
+     ],
+     "title": "Organization forms through the assistant: every form of the family",
+     "done_when": "Each of the 13 organization forms without a tool has a field list, a guided flow act or a written refusal, and the coverage pin shows which. A member files a board motion by voice and confirms it by voice or on the phone.",
+     "old_title": "Spoken and typed filing for organization board acts",
+     "old_done_when": "FormFields covers F-ORG-012 internal motion and F-ORG-013 internal meeting at least; a member files a board motion by voice in demo mode and approves the card on the phone."
+    },
+    {
+     "id": "W-0931",
+     "lane": 9,
+     "why": "Remote control after build/ye-remote: this row covers the district editor rows, which the remote reach sweep records as desktop only. No second row is added.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "ye-remote-walk-2026-12-19",
+       "title": "Remote control: the pages not fully reachable",
+       "wave": "F29"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "basis": "List pass L2 of 2026-12-19, fleet F31: the operator's typed answers of the evening of 2026-12-19, the research he named for voices on a shared display, and his condition for the translation pass. The code was read first.",
+   "fleet_update": {
+    "id": "F31",
+    "goal": "The code does what the operator ruled on 2026-12-19 for votes and bodies, courts, organizations and endorsements, voice and the assistant, and the mesh. Research on telling voices apart on a shared display is added. The translation pass is deferred by his word until everything before the multi-household launch is done.",
+    "needs": "Nothing from the operator for the open rows. Some rows wait for an answer in the Open Questions tab. The deferred rows wait for his word.",
+    "add_lanes": [
+     "Voices on a shared display: research.",
+     "Translation."
+    ]
+   },
+   "rows": [
+    {
+     "id": "W-0976",
+     "fleet": "F31",
+     "lane": 8,
+     "title": "Research: a low-compute way to tell voices apart for elevated acts on a shared household display",
+     "kind": "design",
+     "status": "open",
+     "blocker": "none",
+     "detail": "Operator, 2026-12-19: \"Research and development of something that is low compute cost that can distinguish voices for elevated purposes such as these may be in order.\" and, typed the same evening: with a voice print a vote may be confirmed by voice alone; without one the elevated act needs the screen. Code today: a shared household display refuses a vote by voice, because a voice does not sign a person in. A page for a person's voice print exists (/settings/voice-print). Size: M.",
+     "done_when": "A written comparison of at least three speaker recognition methods that run on a Raspberry Pi 5 with no graphics card, with for each: memory, time for one check, false accept rate and false reject rate on recorded samples of at least four voices of one household, and the enrolment time. One method is named for the build with its threshold. The report says how a recording played back is refused. The screen stays the fallback when the check is not sure.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "voice-shared-display",
+       "title": "Answer of 2026-12-19 (typed): with a voice print an elevated act is confirmed by voice alone; without one it needs the screen",
+       "wave": "F31"
+      }
+     ],
+     "evidence": [],
+     "why": "From the operator's words of 2026-12-19 on telling voices apart (rubric voice-shared-display)."
+    },
+    {
+     "id": "W-0977",
+     "fleet": "F31",
+     "lane": 8,
+     "title": "Research: a second biometric option for confirmation, alone or with the voice",
+     "kind": "design",
+     "status": "open",
+     "blocker": "none",
+     "detail": "Operator, 2026-12-19: \"I can also see a potential alternate or in conjunction biometric option for confirmation and a screen in lack of such a situation.\" Code today: passkeys exist for sign-in on a person's own device; no biometric check exists on a shared display. Size: M.",
+     "done_when": "A written comparison of the options a household box can use with no cloud service: a passkey on the person's phone or watch (fingerprint or face on that device), a fingerprint reader on the box, and a face check by the box camera. For each: the hardware needed, the cost, what is stored and where, and how it joins the voice check. One option is named for the build. The screen stays the fallback.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "voice-shared-display",
+       "title": "Answer of 2026-12-19 (typed): an alternate or joint biometric option for confirmation, and a screen where none is there",
+       "wave": "F31"
+      }
+     ],
+     "evidence": [],
+     "why": "From the operator's words of 2026-12-19 on a second biometric option (rubric voice-shared-display)."
+    },
+    {
+     "id": "W-0978",
+     "fleet": "F31",
+     "lane": 3,
+     "title": "A person can endorse the person's own candidacy",
+     "kind": "fix",
+     "status": "open",
+     "blocker": "none",
+     "detail": "Ruling (rubric self-endorsement): \"A person can endorse themselves. Why not?\" Code today: the endorsement form refuses a person who endorses the person's own candidacy (app/Domain/Forms/Handlers/IndividualEndorsement.php:75-81). An organization that endorses the candidacy of its own agent has no check. Size: S.",
+     "done_when": "A test: a candidate endorses the candidate's own candidacy and it is accepted and shown on the public list as an endorsement by that person. The refusal and its text are gone from the handler, the guide and the page.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "self-endorsement",
+       "title": "Answer of 2026-12-19 (typed): a person can endorse themselves",
+       "wave": "F31"
+      }
+     ],
+     "evidence": [
+      "app/Domain/Forms/Handlers/IndividualEndorsement.php"
+     ],
+     "why": "From the operator's answer of 2026-12-19 (typed), rubric self-endorsement. The code was read first."
+    },
+    {
+     "id": "W-0979",
+     "fleet": "F31",
+     "lane": 2,
+     "title": "A double jeopardy claim: filed to the court on a case, normally by the defense, decided by the panel",
+     "kind": "build",
+     "status": "open",
+     "blocker": "none",
+     "detail": "Ruling (rubric double-jeopardy-claim): a person can claim that double jeopardy is breached, as a petition to the court; the defense normally files it. Code today: an appeal of a criminal case may only affirm or vacate (app/Domain/Forms/Handlers/OpinionRulingFiling.php:98-104), and a new criminal filing for the same act is barred (app/Services/ConstitutionalValidator.php:1355-1397). No form lets a party claim a breach. The appeal form does not read the verdict, so a vacate of an acquittal is accepted and its effect is not defined. Size: M.",
+     "done_when": "A party of a case, or the joined advocate of that party, files a double jeopardy claim on the case with the reason. The panel of the case votes on it with the judgment vote rules. An upheld claim ends the proceeding it names and the record says so. A refused claim leaves the case as it was. Tests cover an upheld and a refused claim, and a claim by a person who is not a party is refused. The effect of a vacate of an acquittal is defined and tested.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "double-jeopardy-claim",
+       "title": "Answer of 2026-12-19 (typed): a claim that double jeopardy is breached is filed to the court, normally by the defense",
+       "wave": "F31"
+      }
+     ],
+     "evidence": [
+      "app/Domain/Forms/Handlers/OpinionRulingFiling.php",
+      "app/Services/ConstitutionalValidator.php",
+      "tests/Unit/AppealWorkflowTest.php"
+     ],
+     "why": "From the operator's answer of 2026-12-19 (typed), rubric double-jeopardy-claim. The code was read first."
+    },
+    {
+     "id": "W-0980",
+     "fleet": "F31",
+     "lane": 2,
+     "title": "A panel is always odd in number: one test over every way a panel forms and changes",
+     "kind": "test",
+     "status": "open",
+     "blocker": "none",
+     "detail": "Ruling (rubric panel-odd): a panel should never be even. Code today: app/Services/Judiciary/PanelSizing.php forces an odd size of at least 3 (3 for minor and moderate cases, 5 for serious cases, the whole court made odd for major constitutional questions), and the judgment vote needs a full panel (build/yc-courts, app/Services/Judiciary/JudgmentVotes.php:60-72). The founding text says: \"The number of Judges sat to a case should be at least three (3), Odd in number, and scale with the severity\". The smallest panel is 3, not 1. tests/Constitutional/PanelSizingTest.php pins the sizing. No test covers a panel that loses a judge after it forms. Size: S.",
+     "done_when": "A test forms a panel for each severity over courts of 5 to 12 seated judges and finds an odd size each time. A panel judge leaves the court or the case after the panel forms: the seat is filled before any vote, or the vote is refused with a plain reason; an even panel never votes. The case page shows the reason.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "panel-odd",
+       "title": "Answer of 2026-12-19 (typed): a panel should never be even",
+       "wave": "F31"
+      }
+     ],
+     "evidence": [
+      "app/Services/Judiciary/PanelSizing.php",
+      "tests/Constitutional/PanelSizingTest.php"
+     ],
+     "why": "From the operator's answer of 2026-12-19 (typed), rubric panel-odd. The code and the founding text were read first."
+    },
+    {
+     "id": "W-0981",
+     "fleet": "F31",
+     "lane": 2,
+     "title": "Judge tools for a jury that does not agree: more time, a new jury, or an end",
+     "kind": "build",
+     "status": "open",
+     "blocker": "none",
+     "detail": "Ruling (rubric jury-not-agree): what happens when a jury does not agree is part of the judge tools. Code today (build/yc-courts): a jury verdict needs every juror to agree (app/Services/Judiciary/JuryVotes.php:93). A juror may change the vote. A jury that does not agree leaves the case in deliberation with no message, no time limit and no way out. Size: M.",
+     "done_when": "A panel judge of a jury case sees that the jury does not agree, with the count of jurors who have voted and no word on how each voted. The judge files one of three orders: more time for the jury, discharge of the jury and a new jury, or an end of the case with no verdict. Each order is on the record of the case. Tests cover the three orders. The jury-service guide and the hearing guide state them.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "jury-not-agree",
+       "title": "Answer of 2026-12-19 (typed): a jury that does not agree is handled by the judge tools",
+       "wave": "F31"
+      }
+     ],
+     "evidence": [
+      "app/Services/Judiciary/JuryVotes.php",
+      "app/Services/Judiciary/JuryService.php"
+     ],
+     "why": "From the operator's answer of 2026-12-19 (typed), rubric jury-not-agree. The code was read first."
+    },
+    {
+     "id": "W-0982",
+     "fleet": "F31",
+     "lane": 2,
+     "title": "The time to appeal a closed case is an amendable setting, with no number in code",
+     "kind": "build",
+     "status": "open",
+     "blocker": "none",
+     "detail": "Ruling (rubric appeal-time-limit): the appeal rules are a setting, not an arbitrary number. Code today (build/yc-courts): an appeal of a closed case checks the status only; no time limit, setting or column exists (app/Domain/Forms/Handlers/AppealFiling.php:80). The full design of appeals is deferred (row W-0968). Size: S.",
+     "done_when": "The constitutional settings hold the days to appeal a closed case, with an empty value meaning no limit, which is the default. A legislature changes it by a settings act. An appeal filed after the days in force is refused with a plain reason that names the value. Tests cover no limit, inside the limit and after the limit. The case page shows the last day to appeal when a limit is in force.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "appeal-time-limit",
+       "title": "Answer of 2026-12-19 (typed): the time to appeal is a setting, not an arbitrary number",
+       "wave": "F31"
+      }
+     ],
+     "evidence": [
+      "app/Domain/Forms/Handlers/AppealFiling.php"
+     ],
+     "why": "From the operator's answer of 2026-12-19 (typed), rubric appeal-time-limit. The code was read first."
+    },
+    {
+     "id": "W-0983",
+     "fleet": "F31",
+     "lane": 9,
+     "title": "Translation pass: every string through the catalogue, then the dictionary filled for the new and changed words",
+     "kind": "content",
+     "status": "deferred",
+     "blocker": "none",
+     "detail": "Operator, 2026-12-19: \"we will need to do another language translation pass to make sure no strings are hardcoded such that they can be swapped out. Where strings have changed or there are holes with new words and phrases then the dictionary will need to be expanded with another run ... I dont want to do a translation run until we are done with everything prior to multihousehold launch. and that shouldnt happen until this household and the organizations I am attached to are live on the mesh.\" Deferred by his word. The earlier run gave the text to local Gemma models through Ollama for cost. Rows W-0790, W-0855, W-0776 and W-0955 hold parts of the same pass (setup flow texts, guided flow texts, the get-to-know examples, the case page appeal text). Size: L.",
+     "done_when": "Condition to start: every row before the multi-household launch is done, and the operator's household and his organizations are live on the mesh. Then: no page or server sentence holds a fixed string outside the catalogue; every catalogue of the English set exists in each of the 76 languages; the list of catalogues that wait for translation is empty; the i18n coverage tests pass. The run uses the local models as before unless the operator says otherwise.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "operator order",
+       "ref": "operator order 2026-12-19",
+       "title": "No translation run until everything before the multi-household launch is done",
+       "wave": "F31"
+      }
+     ],
+     "evidence": [],
+     "why": "From the operator's words of 2026-12-19 on the translation pass. Deferred with his condition as the reason.",
+     "need": {
+      "group": "other",
+      "thing": "Your word to start the translation pass",
+      "step": "Say go when your household and your organizations are live on the mesh and the rows before the multi-household launch are done.",
+      "desk_can": "Keep the hardcoded-string check green on every wave (row W-0984)."
+     }
+    },
+    {
+     "id": "W-0984",
+     "fleet": "F31",
+     "lane": 9,
+     "title": "The hardcoded-string check stays in the tests on every wave",
+     "kind": "test",
+     "status": "open",
+     "blocker": "none",
+     "detail": "The translation pass is deferred (row W-0983). Until then the check for fixed strings must hold so the pass stays small. Code today: tests/js/i18nRawScan.test.mjs walks every page file and fails on text outside the catalogue; tests/Feature/ServerSentenceCatalogueTest.php and the PhpCatalogue tests do the same for server sentences. Guided flow files and assistant spoken sentences are not all covered: the spoken yes list is English only (app/Services/Assistant/Voice/SpokenConfirmation.php:43). Size: S.",
+     "done_when": "Each wave merge runs the page scan and the server sentence tests and they pass; the result is in the merge message. The scan also covers the guided flow files and the spoken word lists, or this row lists what it leaves out with a reason. The spoken yes and no words come from language data, not from code.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "operator order",
+       "ref": "operator order 2026-12-19",
+       "title": "Make sure no strings are hardcoded such that they can be swapped out",
+       "wave": "F31"
+      }
+     ],
+     "evidence": [
+      "tests/js/i18nRawScan.test.mjs",
+      "tests/Feature/ServerSentenceCatalogueTest.php",
+      "app/Services/Assistant/Voice/SpokenConfirmation.php"
+     ],
+     "why": "From the operator's words of 2026-12-19: no hardcoded strings, checked while the translation pass waits."
+    }
+   ],
+   "reuse": [
+    {
+     "id": "W-0967",
+     "lane": 6,
+     "why": "The desk list of 2026-12-19 (evening) names transcription and translation of meetings with provider accounts and built-in means. This row already holds it. No second row is added.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-2026-12-19",
+       "title": "Transcription and translation of meetings with provider accounts and built-in means",
+       "wave": "F31"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "basis": "List pass L2 of 2026-12-19, fleet F26: the snapshot the operator ordered on 2026-12-19. Order: when every remaining row needs an account or a device from him, a Debian USB installer for the PC, the same for the Raspberry Pi, he reinstalls Voyager, Vinculum and Discovery as the first live boxes, the accounts go in with streaming and Matrix meeting calls first, then he sets up his organization.",
+   "fleet_update": {
+    "id": "F26",
+    "goal": "The snapshot the operator ordered on 2026-12-19, in this order. 1: the list shows that every remaining open row needs an account or a device from him. 2: a Debian USB installer for a PC; its first screen is the Statecraft intro in the approved design, then the first start, then home; it carries the base with the communities and the maps. 3: the same for the Raspberry Pi (ARM). 4: he reinstalls Voyager, Vinculum and Discovery from the installers as the first live boxes. 5: the accounts go in, streaming and Matrix meeting calls first. 6: he sets up his organization. The published release and the four boxes made again follow.",
+    "needs": "Needs from the operator: the reinstall of Voyager, Vinculum and Discovery from the installers; his accounts, streaming and Matrix first; the setup of his organization; his word to publish the first release.",
+    "add_lanes": [
+     "The snapshot gate.",
+     "After the installers: the first live boxes, the accounts, then the operator's organization."
+    ]
+   },
+   "rows": [
+    {
+     "id": "W-0985",
+     "fleet": "F26",
+     "lane": 4,
+     "title": "Snapshot gate: every remaining open row needs an account or a device from the operator",
+     "kind": "ops",
+     "status": "open",
+     "blocker": "none",
+     "detail": "Operator order 2026-12-19: the snapshot starts when every remaining row needs an account or a device from him. The Work tab counts the open rows that need nothing from him; the snapshot starts when that count has only the installer rows left. Size: S.",
+     "done_when": "The desk records in this row the count of open rows that need nothing from the operator. When each such row is an installer row of this fleet or is deferred, the desk tags the commit as the snapshot, records the hash here, and starts rows W-0813 and W-0815.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "operator order",
+       "ref": "operator order 2026-12-19 (snapshot)",
+       "title": "The snapshot: USB installers, the first live boxes, accounts, then his organization",
+       "wave": "F26"
+      }
+     ],
+     "evidence": [],
+     "why": "From the operator order of 2026-12-19 on the snapshot."
+    },
+    {
+     "id": "W-0986",
+     "fleet": "F26",
+     "lane": 5,
+     "title": "Accounts go in on the live boxes: streaming and Matrix meeting calls first",
+     "kind": "verify",
+     "status": "open",
+     "blocker": "provider_account",
+     "detail": "Operator order 2026-12-19: after the first live boxes are installed, the accounts go in, with streaming and Matrix meeting calls first. The account sheet in the Needs you tab lists each account and where it is entered. The operator enters each secret himself on the page of the box. Size: M.",
+     "done_when": "On Voyager the operator has entered the stream keys and one live stream from a room reaches each platform he chose. A Matrix meeting call between two of the live boxes, and one with a guest from outside the house, works with sound and picture. The other accounts of the account sheet follow in the order of the sheet. Each result is recorded on the row that waits for that account.",
+     "depends_on": [
+      "W-0796"
+     ],
+     "sources": [
+      {
+       "list": "operator order",
+       "ref": "operator order 2026-12-19 (snapshot)",
+       "title": "The snapshot: USB installers, the first live boxes, accounts, then his organization",
+       "wave": "F26"
+      }
+     ],
+     "evidence": [],
+     "why": "From the operator order of 2026-12-19 on the snapshot.",
+     "need": {
+      "group": "account",
+      "thing": "Your stream keys and the Matrix account for meeting calls",
+      "step": "Enter the stream keys and the Matrix account on Voyager after the reinstall. The other accounts follow.",
+      "desk_can": "Prepare each page, run the checks after each entry and record the result."
+     }
+    },
+    {
+     "id": "W-0987",
+     "fleet": "F26",
+     "lane": 5,
+     "title": "The operator sets up his organization on the live mesh",
+     "kind": "verify",
+     "status": "open",
+     "blocker": "operator_run",
+     "detail": "Operator order 2026-12-19: after the accounts, he sets up his organization. The translation pass and the multi-household launch wait until his household and his organizations are live on the mesh (row W-0983). Size: M.",
+     "done_when": "The operator has founded his organization on Voyager through the start-an-organization guide, with its members, its board and its credentials, and it shows on the mesh page of the other live boxes. Each defect found has a commit. The row lists the organizations that are live.",
+     "depends_on": [
+      "W-0986"
+     ],
+     "sources": [
+      {
+       "list": "operator order",
+       "ref": "operator order 2026-12-19 (snapshot)",
+       "title": "The snapshot: USB installers, the first live boxes, accounts, then his organization",
+       "wave": "F26"
+      }
+     ],
+     "evidence": [],
+     "why": "From the operator order of 2026-12-19 on the snapshot.",
+     "need": {
+      "group": "other",
+      "thing": "Your setup of your organization on the live box",
+      "step": "Found your organization on Voyager after the accounts are in.",
+      "desk_can": "Watch the run, fix each defect and record the result."
+     }
+    }
+   ],
+   "reuse": [
+    {
+     "id": "W-0813",
+     "lane": 1,
+     "why": "Rewritten to the snapshot the operator ordered on 2026-12-19: a Debian USB installer whose first screen is the Statecraft intro in the approved design, then the first start, then home, with the base, the communities and the maps.",
+     "sources": [
+      {
+       "list": "operator order",
+       "ref": "operator order 2026-12-19 (snapshot)",
+       "title": "The snapshot: USB installers, the first live boxes, accounts, then his organization",
+       "wave": "F26"
+      }
+     ],
+     "title": "PC installer: a Debian USB stick that opens on the Statecraft intro, then the first start, then home, with the base, the communities and the maps",
+     "done_when": "A blank PC started from the stick installs Debian and Statecraft with no question. The first screen the person sees is the Statecraft intro in the approved design. The first start follows, then the home page. The box holds the base with the communities and the map data, with the row counts of the manifest. Proven in a virtual machine on the desk PC before the operator uses it on Voyager.",
+     "old_title": "PC installer: one USB stick installs Linux, Statecraft and the map data with no questions",
+     "old_done_when": "A blank PC started from the stick reaches the setup page with the map data loaded and no question asked."
+    },
+    {
+     "id": "W-0815",
+     "lane": 2,
+     "why": "Rewritten to the snapshot the operator ordered on 2026-12-19: the same installer for the Raspberry Pi (ARM).",
+     "sources": [
+      {
+       "list": "operator order",
+       "ref": "operator order 2026-12-19 (snapshot)",
+       "title": "The snapshot: USB installers, the first live boxes, accounts, then his organization",
+       "wave": "F26"
+      }
+     ],
+     "title": "Raspberry Pi (ARM) installer: a card that opens on the Statecraft intro, then the first start, then home, for the Pi 5 and the Pi 3B+",
+     "done_when": "A card written with the image brings a blank Pi to the Statecraft intro in the approved design with no keyboard and no build on the box. The first start follows, then the home page. The Pi 5 image carries the base with the communities and the maps; the Pi 3B+ image carries what its memory holds and the row says what that is.",
+     "old_title": "Raspberry Pi image with Statecraft inside, for the Pi 5 and the Pi 3B+",
+     "old_done_when": "A card written with the image brings a blank Pi to the setup page with no keyboard and no network build."
+    },
+    {
+     "id": "W-0796",
+     "lane": 5,
+     "why": "Rewritten to the snapshot the operator ordered on 2026-12-19: he reinstalls Voyager from the USB installer as the first live box.",
+     "sources": [
+      {
+       "list": "operator order",
+       "ref": "operator order 2026-12-19 (snapshot)",
+       "title": "The snapshot: USB installers, the first live boxes, accounts, then his organization",
+       "wave": "F26"
+      }
+     ],
+     "title": "Voyager reinstalled by the operator from the USB installer, as the first live box",
+     "done_when": "The operator starts Voyager from the USB stick. Voyager shows the Statecraft intro, the first start and the Finish card with no repair by hand. Each defect found has a commit. The list of hand repairs is empty.",
+     "old_title": "Voyager first run through the setup flow, by the desk",
+     "old_done_when": "Voyager shows the Finish card. Each defect found has a commit. The list of hand repairs is empty.",
+     "need": {
+      "group": "other",
+      "thing": "Your reinstall of Voyager from the USB installer",
+      "step": "Start Voyager from the USB stick when the desk says the installer is proven.",
+      "desk_can": "Prove the installer in a virtual machine first; follow the first start on Voyager and fix each defect."
+     }
+    },
+    {
+     "id": "W-0803",
+     "lane": 5,
+     "why": "Rewritten to the snapshot the operator ordered on 2026-12-19: he reinstalls Vinculum from the Raspberry Pi installer as a live box.",
+     "sources": [
+      {
+       "list": "operator order",
+       "ref": "operator order 2026-12-19 (snapshot)",
+       "title": "The snapshot: USB installers, the first live boxes, accounts, then his organization",
+       "wave": "F26"
+      }
+     ],
+     "title": "Vinculum reinstalled by the operator from the Raspberry Pi installer, and joined to the household of Voyager",
+     "done_when": "The operator starts Vinculum from the installer card. It reaches home through the first start and shows on Voyager's mesh page as a node of the same household.",
+     "old_title": "Vinculum wiped, installed, and joined to the household of Voyager",
+     "old_done_when": "Vinculum shows on Voyager's mesh page as a node of the same household.",
+     "need": {
+      "group": "other",
+      "thing": "Your reinstall of Vinculum from the installer card",
+      "step": "Start Vinculum from the card after Voyager is live.",
+      "desk_can": "Write the card image; follow the first start and the join and fix each defect."
+     }
+    },
+    {
+     "id": "W-0806",
+     "lane": 5,
+     "why": "Rewritten to the snapshot the operator ordered on 2026-12-19: he reinstalls Discovery from the Raspberry Pi installer as a live box.",
+     "sources": [
+      {
+       "list": "operator order",
+       "ref": "operator order 2026-12-19 (snapshot)",
+       "title": "The snapshot: USB installers, the first live boxes, accounts, then his organization",
+       "wave": "F26"
+      }
+     ],
+     "title": "Discovery reinstalled by the operator from the Raspberry Pi installer, as the smallest live box",
+     "done_when": "The operator starts Discovery from the installer card. It shows the shell on its TV and sends speech to Voyager. Its memory use stays under its limit for one day.",
+     "old_title": "Discovery wiped and installed as the smallest box",
+     "old_done_when": "Discovery shows the shell on its TV and sends speech to Voyager. Its memory use stays under its limit for one day.",
+     "need": {
+      "group": "other",
+      "thing": "Your reinstall of Discovery from the installer card",
+      "step": "Start Discovery from the card after Voyager is live.",
+      "desk_can": "Write the card image; follow the first start and measure the memory for one day."
+     }
+    }
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "basis": "List pass L2 of 2026-12-19, fleet F1: a migration is judged against the table sizes of Defiant before it ships.",
+   "fleet_update": {
+    "id": "F1"
+   },
+   "rows": [
+    {
+     "id": "W-0988",
+     "fleet": "F1",
+     "lane": 5,
+     "title": "A check flags a migration that loops over a large table, before it ships to Defiant",
+     "kind": "build",
+     "status": "open",
+     "blocker": "none",
+     "detail": "Defiant holds a database of about 450 GB on one spinning disk. A migration that reads or writes a large table row by row, or in one statement, can hold the box for hours. On 2026-12-19 the carry of old bills in the bill readings migration had to be changed to read its table in disk order on PostgreSQL (commit b48bf5b7a). scripts/audit holds the schema rule audits (schema_audit.py, schema_rules.py, schema_audit_values.py, rule_fingerprint.py); none reads a table size. Size: S.",
+     "done_when": "A script in scripts/audit reads each migration added since the baseline and a committed list of the large tables of Defiant with their row counts. It flags a migration that loops over, updates or adds an index or a default to a listed table with no chunking. A test runs it on every migration and passes, with each accepted case named with a reason. The list of large tables has a command that refreshes it from a box.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "defiant-migration-size-2026-12-19",
+       "title": "A migration is judged against the table sizes of Defiant before it ships",
+       "wave": "F1"
+      }
+     ],
+     "evidence": [
+      "scripts/audit/schema_audit.py",
+      "scripts/audit/schema_rules.py"
+     ],
+     "why": "From the Defiant update of 2026-12-19: a migration must be judged against the table sizes of Defiant before it ships."
+    }
+   ]
   }
  ]
 }
