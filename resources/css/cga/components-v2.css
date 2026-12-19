@@ -562,7 +562,7 @@ a.class-card:hover { border-color: var(--gov-border-strong); text-decoration: no
 .gate-chip--fail { color: var(--status-danger-fg); border-color: color-mix(in oklch, var(--status-danger) 45%, transparent); }
 
 /* named-role cards (the Tier-1 console) */
-.op-role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-4); }
+.op-role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4); }
 .op-role-card {
   display: flex; flex-direction: column; gap: var(--space-2);
   background: var(--gov-surface); border: 1px solid var(--gov-border);

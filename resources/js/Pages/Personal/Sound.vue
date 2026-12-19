@@ -99,9 +99,10 @@ onMounted(async () => { await loadSound(true); ready.value = true; });
                         <div class="hh-transport" role="group" :aria-label="t('c_hhpages.snd_controls_of', { name: s.name })">
                             <Btn v-if="playing(s)" variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_pause_on', { name: s.name })" @click="act(s, 'pause')"><Icon name="pause" /><span>{{ t('c_personal.mdp_pause') }}</span></Btn>
                             <Btn v-else variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_play_on', { name: s.name })" @click="act(s, 'play')"><Icon name="play" /><span>{{ t('c_personal.mdp_play') }}</span></Btn>
-                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_next_on', { name: s.name })" :title="t('c_personal.ws_next')" @click="act(s, 'next')"><Icon name="next" /></Btn>
-                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_quieter_on', { name: s.name })" :title="t('c_personal.mdp_quieter')" @click="act(s, 'volume_down')"><Icon name="volume-down" /></Btn>
-                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_louder_on', { name: s.name })" :title="t('c_personal.mdp_louder')" @click="act(s, 'volume_up')"><Icon name="volume-up" /></Btn>
+                            <!-- Lane F29-W3: the words show on the button, as on Play, so a finger and a remote read them too. -->
+                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_next_on', { name: s.name })" @click="act(s, 'next')"><Icon name="next" /><span>{{ t('c_personal.ws_next') }}</span></Btn>
+                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_quieter_on', { name: s.name })" @click="act(s, 'volume_down')"><Icon name="volume-down" /><span>{{ t('c_personal.mdp_quieter') }}</span></Btn>
+                            <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_hhpages.snd_louder_on', { name: s.name })" @click="act(s, 'volume_up')"><Icon name="volume-up" /><span>{{ t('c_personal.mdp_louder') }}</span></Btn>
                         </div>
                     </li>
                 </ul>

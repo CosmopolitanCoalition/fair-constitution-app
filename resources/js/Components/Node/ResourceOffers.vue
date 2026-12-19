@@ -274,8 +274,8 @@ onMounted(() => call('', 'GET'));
 
 <style scoped>
 .rso-chart { inline-size: 100%; max-inline-size: 44rem; block-size: auto; }
-.rso-chart text { fill: var(--gov-fg); font-size: 13px; }
-.rso-chart text.edge { font-size: 11px; }
+.rso-chart text { fill: var(--gov-fg); font-size: var(--text-sm); }
+.rso-chart text.edge { font-size: var(--text-xs); }
 .rso-chart ellipse { fill: var(--gov-surface-2); stroke: var(--gov-border); stroke-width: 1.5; }
 .rso-chart ellipse.center { stroke: var(--gov-primary); stroke-width: 2; }
 .rso-chart text.center-text { font-weight: var(--weight-semibold); }

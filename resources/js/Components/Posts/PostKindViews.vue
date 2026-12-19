@@ -14,6 +14,7 @@
  * Each view reads the server with the same sight rules as the home feed.
  */
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { trapFocus } from '@/lib/focusTrap.js'; // lane F29-W3: Tab stays in the open layer
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -153,14 +154,14 @@ onBeforeUnmount(() => { if (listening && typeof document !== 'undefined') docume
             <p class="muted">{{ t('c_personal.pkd_short_hint') }}</p>
             <Btn variant="primary" @click="openStage(0)">{{ t('c_personal.pkd_short_start', { n: items.length }) }}</Btn>
             <div v-if="stageOpen && current" ref="stage" class="pkd-stage" tabindex="-1" role="dialog" aria-modal="true"
-                :aria-label="t('c_personal.pkd_short_label', { name: current.author, n: index + 1, total: items.length })"
+                :aria-label="t('c_personal.pkd_short_label', { name: current.author, n: index + 1, total: items.length })" @keydown="trapFocus($event, $event.currentTarget)"
                 @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
                 <video :key="current.id" class="pkd-video" :src="fileOf(current, 'video')?.url" :muted="!soundOn" autoplay loop playsinline preload="auto"
                     :aria-label="t('c_personal.pkd_video_by', { name: current.author })"></video>
                 <!-- The next video loads ahead. It is not shown and not heard. -->
                 <video v-if="coming" :key="`next-${coming.id}`" class="pkd-preload" :src="fileOf(coming, 'video')?.url" muted preload="auto" tabindex="-1" aria-hidden="true"
                     :aria-label="t('c_personal.pkd_video_by', { name: coming.author })"></video>
-                <div class="pkd-caption">
+                <div tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="pkd-caption">
                     <p><strong>{{ current.author }}</strong> <span>{{ when(current.at) }}</span></p>
                     <p class="pkd-body">{{ current.body }}</p>
                 </div>
@@ -184,9 +185,9 @@ onBeforeUnmount(() => { if (listening && typeof document !== 'undefined') docume
                 </li>
             </ul>
             <div v-if="shown && setPictures.length" ref="setBox" class="pkd-stage" tabindex="-1" role="dialog" aria-modal="true"
-                :aria-label="t('c_personal.pkd_set_label', { name: shown.post.author, n: shown.i + 1, total: setPictures.length })">
+                :aria-label="t('c_personal.pkd_set_label', { name: shown.post.author, n: shown.i + 1, total: setPictures.length })" @keydown="trapFocus($event, $event.currentTarget)">
                 <img class="pkd-picture" :src="setPictures[shown.i].url" :alt="t('c_personal.pkd_picture_n', { name: shown.post.author, n: shown.i + 1, total: setPictures.length })">
-                <div class="pkd-caption">
+                <div tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="pkd-caption">
                     <p><strong>{{ shown.post.author }}</strong> <span>{{ when(shown.post.at) }}</span></p>
                     <p class="pkd-body">{{ shown.post.body }}</p>
                 </div>
@@ -291,7 +292,7 @@ onBeforeUnmount(() => { if (listening && typeof document !== 'undefined') docume
     padding: 0 0.5rem;
 }
 /* A television is read from across the room: bigger tiles and controls. */
-html[data-device="tv"] .pkd-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+html[data-device="tv"] .pkd-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.25rem), 1fr)); gap: 1rem; }
 html[data-device="tv"] .pkd-controls { font-size: 1.4rem; }
 /* On a phone the controls sit in a row that fits the width. */
 @media (max-width: 600px) {

@@ -138,7 +138,7 @@ const byLabel = m => answeredLabel(m, t);
                         <details v-if="current.summary"><summary>{{ t('c_personal.jarvis_summary') }}</summary><p class="jv-summary">{{ current.summary }}</p></details>
                     </form>
                 </template>
-                <div ref="threadEl" class="jv-thread" role="log" aria-live="polite">
+                <div tabindex="0" :aria-label="t('c_frame.scroll_box')" ref="threadEl" class="jv-thread" role="log" aria-live="polite">
                     <p v-if="!messages.length" class="muted">{{ t('c_personal.jarvis_empty') }}</p>
                     <div v-for="m in messages" :key="m.id" class="jv-msg" :class="m.role">
                         <span class="jv-who">{{ m.role === 'user' ? t('c_personal.jarvis_you') : t('c_frame.assistant') }} · {{ when(m) }}</span>

@@ -9,6 +9,7 @@
      page.unnamed()   controls a screen reader and the spoken assistant cannot name
      page.pointerOnly() drawn nodes only a pointer can use (hover, double click, drag, a click on a plain box)
      page.press(name) presses the first enabled control with that name (or a node); returns the node
+   Options: page (shared props), stubs (module stand-ins by specifier), url, globals (window, document, ... for the vm).
 */
 import { h } from 'vue';
 import { createLoader, mount, settle } from './sfcMount.mjs';
@@ -31,7 +32,7 @@ function nameOf(node, all) {
     return textOf(node) || String(p.title || '');
 }
 
-export async function mountCivic(path, props = {}, { page = {}, stubs = {}, url = '/' } = {}) {
+export async function mountCivic(path, props = {}, { page = {}, stubs = {}, url = '/', globals = {} } = {}) {
     const posts = [];
     const router = {
         post: (u, data, opts) => { posts.push({ kind: 'post', url: u, data }); opts?.onSuccess?.(); opts?.onFinish?.(); },
@@ -63,6 +64,7 @@ export async function mountCivic(path, props = {}, { page = {}, stubs = {}, url 
         globals: {
             requestAnimationFrame: (fn) => setTimeout(fn, 0), setInterval: () => 0, clearInterval: () => {},
             fetch: async () => ({ ok: false, json: async () => ({}) }),
+            ...globals,
         },
     });
     const component = await loader.load(path);

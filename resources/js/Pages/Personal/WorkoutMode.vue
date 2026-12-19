@@ -192,7 +192,7 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
         <EmptyState v-if="loaded && !st.ready" icon="alert-triangle" :title="t('c_me_workouts.not_ready_title')" :body="t('c_personal.wkt_not_ready')" />
 
         <!-- A workout runs already: resume it or end it. -->
-        <section v-if="blocked" class="frame-card wm-stage" role="alertdialog" aria-labelledby="wm-blocked-title">
+        <section v-if="blocked" class="frame-card wm-stage" role="group" aria-labelledby="wm-blocked-title">
             <h2 id="wm-blocked-title" class="wm-name">{{ t('c_personal.wkt_one_live') }}</h2>
             <p class="wm-line">{{ blocked.session.day_name }}<template v-if="blocked.session.program_name"> · {{ blocked.session.program_name }}</template></p>
             <Btn variant="primary" class="wm-main" @click="resumeBlocked"><Icon name="play" />{{ t('c_personal.wkt_resume_it') }}</Btn>

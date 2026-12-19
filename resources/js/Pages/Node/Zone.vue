@@ -158,7 +158,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
                 </ol>
                 <details>
                     <summary>{{ t('c_personal.znr_file_show') }}</summary>
-                    <pre class="znr-file" data-no-i18n>{{ state.zone_file }}</pre>
+                    <pre tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="znr-file" data-no-i18n>{{ state.zone_file }}</pre>
                 </details>
             </section>
         </template>

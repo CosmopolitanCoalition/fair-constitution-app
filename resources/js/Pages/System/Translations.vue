@@ -1,4 +1,5 @@
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
  * System/Translations — Phase N (lane 5) translation status board.
@@ -30,6 +31,7 @@ import Stat from '@/Components/Ui/Stat.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import CitationLine from '@/Components/Ui/CitationLine.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import Hint from '@/Components/Ui/Hint.vue'; // lane F29-W3: the one hint, shown on hover, focus and tap
 
 defineOptions({ layout: AppShellV2 });
 
@@ -391,9 +393,10 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                 </template>
                 <template #cell-namespace="{ row }">{{ row.namespace || noneWord() }}</template>
                 <template #cell-bar="{ row }">
-                    <div class="cov-bar" :title="`${workerPct(row)}%`">
+                    <div class="cov-bar" aria-hidden="true">
                         <div class="cov-bar-fill" :style="{ width: `${Math.max(workerPct(row), 0.6)}%` }" />
                     </div>
+                    <span class="cov-bar-pct" data-no-i18n>{{ workerPct(row) }}%</span>
                 </template>
                 <template #cell-done="{ row }">
                     <span data-no-i18n>{{ row.done }}/{{ row.total }}</span>
@@ -428,9 +431,9 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             </p>
 
             <div class="tlegend">
-                <span v-for="s in states" :key="s.id" class="leg" :title="s.desc">
-                    <span class="swatch" :class="`swatch--${s.id}`" />{{ s.label }}
-                </span>
+                <Hint v-for="s in states" :key="s.id" :text="s.desc || ''" :label="s.label">
+                    <span class="leg"><span class="swatch" :class="`swatch--${s.id}`" />{{ s.label }}</span>
+                </Hint>
             </div>
 
             <div class="table-wrap">
@@ -441,8 +444,8 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                     <thead>
                         <tr>
                             <th scope="col">{{ t('c_system.translations.th_language', 'Language') }}</th>
-                            <th v-for="m in modalities" :key="m.id" scope="col" :title="m.basis">
-                                {{ m.label }}
+                            <th v-for="m in modalities" :key="m.id" scope="col">
+                                <Hint v-if="m.basis" :text="m.basis" :label="m.label">{{ m.label }}</Hint><template v-else>{{ m.label }}</template>
                             </th>
                             <th scope="col">{{ t('c_system.translations.th_overall', 'Overall') }}</th>
                         </tr>
@@ -465,12 +468,13 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                                     ? t('c_system.translations.cell_aria_none', '{modality}: {state}', { named: { modality: m.label, state: byState[r.cells[m.id].state]?.label } })
                                     : t('c_system.translations.cell_aria', '{modality}: {state}, {pct} percent', { named: { modality: m.label, state: byState[r.cells[m.id].state]?.label, pct: r.cells[m.id].pct } })"
                             >
-                                <span class="tdot" :title="byState[r.cells[m.id].state]?.label">
+                                <span class="tdot">
                                     {{ cellLabel(r.cells[m.id]) }}
+                                    <small class="tdot-state">{{ byState[r.cells[m.id].state]?.label }}</small>
                                 </span>
                             </td>
                             <td class="tcell">
-                                <div class="tprog" :title="`${r.overall}% overall`">
+                                <div class="tprog" aria-hidden="true">
                                     <i :style="{ inlineSize: `${r.overall}%` }" />
                                 </div>
                                 <span class="lang-code" data-no-i18n>{{ r.overall }}%</span>
@@ -570,7 +574,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                     :caption="t('c_system.translations.by_language_caption', 'Translation coverage per language')"
                 >
                     <template #cell-bar="{ row }">
-                        <div class="cov-bar" :title="`${row.pct}%`">
+                        <div class="cov-bar" aria-hidden="true">
                             <div class="cov-bar-fill" :style="{ width: `${Math.max(row.pct, 0.6)}%` }" />
                         </div>
                     </template>
@@ -759,7 +763,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             <!-- RUNS -->
             <h3>{{ t('c_system.translations.pkg_runs_title', 'Recent runs') }}</h3>
             <p v-if="!pkgRuns.length" class="muted">{{ t('c_system.translations.pkg_no_runs', 'No package runs yet.') }}</p>
-            <table v-else class="pkg-table">
+            <table v-stack-table v-else class="pkg-table">
                 <thead>
                     <tr>
                         <th scope="col">{{ t('c_system.translations.pkg_col_kind', 'Kind') }}</th>
@@ -783,7 +787,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                             <!-- Progress of a running job, one step per file. -->
                             <span v-if="lpkInFlight(r) && r.progress" class="gloss lpk-block" data-no-i18n>
                                 {{ t('c_personal.lpk_progress', 'File {done} of {total}', { named: { done: r.progress.done, total: r.progress.total } }) }}
-                                <progress class="lpk-bar" :max="r.progress.total || 1" :value="r.progress.done || 0"></progress>
+                                <progress class="lpk-bar" :max="r.progress.total || 1" :value="r.progress.done || 0" :aria-label="t('c_personal.lpk_progress', 'File {done} of {total}', { named: { done: r.progress.done, total: r.progress.total } })"></progress>
                             </span>
                             <!-- The check report of an import. It shows before anything is written. -->
                             <details v-if="r.kind === 'import' && r.report && r.report.added !== undefined" class="lpk-report" :open="r.status === 'dry_run_ready'">
@@ -804,7 +808,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                                 <!-- Lane language-pack: the counts of each file. -->
                                 <template v-if="r.report.per_file?.length">
                                     <h4>{{ t('c_personal.lpk_per_file_title', 'Each file') }}</h4>
-                                    <table class="pkg-table">
+                                    <table v-stack-table class="pkg-table">
                                         <thead>
                                             <tr>
                                                 <th scope="col">{{ t('c_personal.lpk_col_file', 'File') }}</th>
@@ -827,7 +831,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                                 </template>
                                 <template v-if="r.report.placeholders?.length">
                                     <h4>{{ t('c_personal.lpk_placeholders_title', 'Placeholders that do not match') }}</h4>
-                                    <ul class="lpk-list" data-no-i18n>
+                                    <ul tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n>
                                         <li v-for="(x, i) in r.report.placeholders" :key="'p' + i">
                                             <code>{{ x.namespace }} · {{ x.key }}</code>
                                             <span class="gloss">{{ t('c_personal.lpk_expected_found', 'English has {expected}. The package has {found}.', { named: { expected: (x.expected || []).join(' ') || '0', found: (x.found || []).join(' ') || '0' } }) }}</span>
@@ -836,13 +840,13 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                                 </template>
                                 <template v-if="r.report.unknown?.length">
                                     <h4>{{ t('c_personal.lpk_unknown_title', 'Keys the app does not have') }}</h4>
-                                    <ul class="lpk-list" data-no-i18n>
+                                    <ul tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n>
                                         <li v-for="(x, i) in r.report.unknown" :key="'u' + i"><code>{{ x.namespace }} · {{ x.key }}</code></li>
                                     </ul>
                                 </template>
                                 <template v-if="lpkOtherRejections(r).length">
                                     <h4>{{ t('c_personal.lpk_other_title', 'Other refused lines') }}</h4>
-                                    <ul class="lpk-list" data-no-i18n>
+                                    <ul tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n>
                                         <li v-for="(x, i) in lpkOtherRejections(r)" :key="'r' + i">
                                             <code>{{ x.namespace }} · {{ x.key }}</code> <span class="gloss">{{ x.reason }}</span>
                                         </li>
@@ -850,13 +854,13 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                                 </template>
                                 <template v-if="r.report.missing_keys?.length">
                                     <h4>{{ t('c_personal.lpk_missing_title', 'Not in the package') }}</h4>
-                                    <ul class="lpk-list" data-no-i18n>
+                                    <ul tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n>
                                         <li v-for="(x, i) in r.report.missing_keys" :key="'m' + i"><code>{{ x.namespace }} · {{ x.key }}</code></li>
                                     </ul>
                                 </template>
                                 <template v-if="r.report.skipped?.length">
                                     <h4>{{ t('c_personal.lpk_skipped_title', 'Files that were not read') }}</h4>
-                                    <ul class="lpk-list" data-no-i18n>
+                                    <ul tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n>
                                         <li v-for="(x, i) in r.report.skipped" :key="'s' + i"><code>{{ x.file }}</code> <span class="gloss">{{ x.reason }}</span></li>
                                     </ul>
                                 </template>
@@ -943,6 +947,10 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
     gap: var(--space-6, 1.5rem);
     margin-bottom: var(--space-4, 1rem);
 }
+
+/* Lane F29-W3: the share and the state are words on the page, not only a hover hint. */
+.cov-bar-pct { display: block; font-size: var(--text-xs); color: var(--gov-fg-muted); }
+.tdot-state { display: block; font-size: var(--text-xs); font-weight: 400; color: var(--gov-fg-muted); }
 
 .cov-bar {
     position: relative;

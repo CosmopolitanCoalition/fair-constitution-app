@@ -130,7 +130,7 @@ const when = v => (v ? lf.dateTime(v) : '');
                     <span v-if="run.seconds !== null" class="muted"> · {{ t('c_personal.cab_seconds_fmt', { n: run.seconds }) }}</span>
                 </p>
                 <p><strong>{{ t('c_personal.cab_asked') }}</strong> {{ run.request }}</p>
-                <pre v-if="run.output" class="cab-output">{{ run.output }}</pre>
+                <pre tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" v-if="run.output" class="cab-output">{{ run.output }}</pre>
                 <p v-if="run.tools_used.length" class="muted">{{ t('c_personal.cab_tools_fmt', { list: run.tools_used.join(', ') }) }}</p>
                 <ul v-if="run.writes.length" class="cab-rules">
                     <li v-for="(w, i) in run.writes" :key="i">{{ w.path }} · {{ t(`c_personal.cab_write_${w.status.replaceAll('-', '_')}`) }}</li>

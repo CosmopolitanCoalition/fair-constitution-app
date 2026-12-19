@@ -40,6 +40,10 @@ const CEILING = {
     remote_reach: 0,
     modal: 0,
     unnamed: 0,
+    // Lane F29-W3 added these three classes and fixed the Community pages to zero in each.
+    drag_only: 0,
+    hover_hint: 0,
+    dense_form: 0,
 };
 
 /* ------------------------------------------------------------ 1. the detector */
@@ -51,9 +55,10 @@ test('the analyzer finds each kind of fault', () => {
     const cases = [
         ['<span @dblclick="go">open</span>', '', 'pointer_only/double_click'],
         ['<div @mouseenter="show = true">menu</div>', '', 'pointer_only/hover_handler'],
-        ['<li draggable="true" @dragstart="grab">row</li>', '', 'pointer_only/drag_no_button'],
+        ['<li draggable="true" @dragstart="grab">row</li>', '', 'drag_only/drag_no_button'],
         ['<div class="rowx" @click="open">row</div>', '', 'pointer_only/click_not_a_control'],
-        ['<span class="markx" title="What this mark means"></span>', '', 'pointer_only/title_only_hint'],
+        ['<span class="markx" title="What this mark means"></span>', '', 'hover_hint/title_only_hint'],
+        ['<span title="What this mark means">M<span class="visually-hidden">What this mark means</span></span>', '', 'hover_hint/hint_hidden_copy'],
         ['<div class="mx"><span class="tip">x</span></div>', '.mx:hover .tip { display: block; }', 'pointer_only/hover_reveal'],
         ['<button class="tinyx" @click="go">Go</button>', '.tinyx { max-block-size: 1.5rem; }', 'small_target/control_small'],
         ['<input type="checkbox" aria-label="Agree" />', '', 'small_target/check_small'],
@@ -87,7 +92,7 @@ test('the analyzer passes the right form of each thing', () => {
         ['<label for="n">Name</label><input id="n" type="text" class="field-input" />', ''],
         ['<div class="table-wrap" tabindex="0"><table><tbody><tr><td>1</td></tr></tbody></table></div>', ''],
         ['<table class="table table--stack"><tbody><tr><td data-label="A">1</td></tr></tbody></table>', ''],
-        ['<span title="What this mark means">M<span class="visually-hidden">What this mark means</span></span>', ''],
+        ['<Hint text="What this mark means"><span>M</span></Hint>', ''],
         ['<div class="boxx" tabindex="0" role="region" aria-label="Text"><p>long</p></div>', '.boxx { overflow: auto; }'],
         ['<button class="btn" aria-label="Close"><Icon name="x" /></button>', ''],
         ['<p class="wx">a</p>', '@media (min-width: 48rem) { .wx { min-inline-size: 30rem; } }'],
@@ -149,7 +154,8 @@ test('cga/civic-devices.css gives every control the target size on touch and tv'
     for (const part of ['button', '[role="button"]', 'summary', 'select', 'textarea', 'input:not(', 'label:has(> input:is([type="checkbox"], [type="radio"]))']) {
         assert.ok(all.includes(part), `a target rule lands on ${part}`);
     }
-    for (const r of target) assert.match(r.selector, /\[data-screen="touch"\], \[data-screen="tv"\]/, 'the rule is for touch and tv: ' + r.selector.slice(0, 60));
+    // The car rules (lane F29-W3) set the car size; every other target rule is for touch and tv.
+    for (const r of target.filter((x) => !x.selector.startsWith('[data-device="car"]'))) assert.match(r.selector, /\[data-screen="touch"\], \[data-screen="tv"\]/, 'the rule is for touch and tv: ' + r.selector.slice(0, 60));
     assert.match(all, /:not\(\.app-shell--flush\)/, 'the map pages are left alone');
     assert.match(all, /:not\(\.leaflet-container \*\)/, 'the map controls are left alone');
     // The frame sets the target: 3rem on touch, 3.5rem on tv.

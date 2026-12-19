@@ -67,7 +67,8 @@ onBeforeUnmount(() => {
             class="h-full w-full" :class="presenting ? 'bg-black object-contain' : 'object-cover'"></video>
 
         <div v-show="!videoTrack" class="flex h-full w-full items-center justify-center">
-            <Avatar :initials="initials" :title="label" />
+            <!-- The name is in the line below the tile: the disc needs no hint of its own (lane F29-W3). -->
+            <Avatar :initials="initials" />
         </div>
 
         <div class="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-black/70 to-transparent px-2 py-1.5 text-xs text-white">

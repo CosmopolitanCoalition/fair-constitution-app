@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
                         <option value="">{{ t('c_personal.lay_pick_short') }}</option>
                         <option v-for="c in state.choices" :key="c.key" :value="c.key">{{ choiceName(c) }}</option>
                     </select>
-                    <Btn v-if="!guest" variant="ghost" size="sm" :aria-label="t('c_personal.lay_close', { n: i + 1 })" :title="t('c_personal.lay_close', { n: i + 1 })" @click="close(i + 1)"><Icon name="x" /></Btn>
+                    <Btn v-if="!guest" variant="ghost" size="sm" :aria-label="t('c_personal.lay_close', { n: i + 1 })" @click="close(i + 1)"><Icon name="x" /><span>{{ t('c_personal.pkd_close') }}</span></Btn>
                 </header>
                 <iframe v-if="tile.kind === 'page' || tile.kind === 'assistant'" :key="frameKey(tile, i)" :ref="el => hook(el, i)" class="lay-frame" :src="tile.href"
                     :title="tile.kind === 'assistant' ? t('c_personal.lay_assistant') : tileName(tile)" @load="hook($event.target, i)" />
