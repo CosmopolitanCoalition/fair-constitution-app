@@ -101,7 +101,10 @@ class PhaseCGroupBControllersTest extends TestCase
 
         // All powers remain in the surface reference disclosure. The old
         // nine-card launchpad is consolidated into tested workspace links.
-        $this->assertCount(9, array_filter($ids, fn ($id) => str_starts_with($id, 'F-SPK-')));
+        // Operator ruling speaker-puts-question (2026-12-19): F-SPK-011 and F-SPK-012 join the nine.
+        $this->assertContains('F-SPK-011', $ids);
+        $this->assertContains('F-SPK-012', $ids);
+        $this->assertCount(11, array_filter($ids, fn ($id) => str_starts_with($id, 'F-SPK-')));
     }
 
     /**

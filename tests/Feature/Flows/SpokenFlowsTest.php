@@ -436,11 +436,11 @@ class SpokenFlowsTest extends TestCase
         $this->on('next', 'quorum', 'next');
         $this->on('Next.', 'threshold', 'next');
         $branch = $this->on('next', 'branch', 'option');
-        $this->assertStringContainsString('1: All members are present. 2: Too few members are present.', $branch['speech']);
-        $two = $this->on('members are present', 'branch', 'option');
+        $this->assertStringContainsString('1: All members vote. 2: Too few members vote.', $branch['speech']);
+        $two = $this->on('members vote', 'branch', 'option');
         $this->assertStringContainsString($this->t('c_flow', 'spoken_again_two'), $two['speech'], 'words of two options are asked again');
         $this->assertArrayNotHasKey('branch', $this->answersOf('chamber-vote'));
-        $this->on('all members are present', 'value', 'option');
+        $this->on('all members vote', 'value', 'option');
         $why = $this->on('Yes.', 'why', 'text');
         $this->assertStringContainsString($this->t('c_flow', 'spoken_chose', ['label' => 'Yes']), $why['speech']);
         $cast = $this->on('skip', 'cast', 'yes');

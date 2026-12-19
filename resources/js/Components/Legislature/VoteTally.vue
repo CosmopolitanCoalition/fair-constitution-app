@@ -18,14 +18,13 @@
  * Casting is emit-only: the page owns the POST /votes/{vote}/cast.
  */
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue';
-import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useI18n } from 'vue-i18n';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const props = defineProps({
     /** 'unicameral' | 'bicameral' — legislatures.type_b_seats > 0. */
@@ -61,7 +60,11 @@ const props = defineProps({
 });
 
 /* The closing time of an open vote and the time left. The server closes the vote; this is display only. */
-const localeFmt = useLocaleFormat();
+/* The app locale for the closing time (en-XA is the test locale: it reads as en). */
+const closingFmt = computed(() => {
+    const code = locale?.value;
+    return new Intl.DateTimeFormat(!code || code === 'en-XA' ? 'en' : code, { dateStyle: 'medium', timeStyle: 'short' });
+});
 const nowMs = ref(Date.now());
 let closingTick = null;
 onMounted(() => {
@@ -73,7 +76,7 @@ const closing = computed(() => {
     const at = new Date(props.closesAt);
     if (Number.isNaN(at.getTime())) return null;
     const minutes = Math.ceil((at.getTime() - nowMs.value) / 60000);
-    const when = localeFmt.dateTime(at);
+    const when = closingFmt.value.format(at);
     if (minutes <= 0) return { when, left: null };
     const days = Math.floor(minutes / 1440);
     const hours = Math.floor((minutes % 1440) / 60);

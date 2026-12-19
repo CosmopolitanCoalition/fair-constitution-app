@@ -17,7 +17,10 @@ use Tests\TestCase;
  *  2. cv1.4aefb74f: the namespace-level __() at the top of
  *     ConstitutionalValidator, so a refusal is thrown with or without a
  *     translator (ChamberOpsRulesTest).
- * Neither step changed a rule. The second test proves it: it reverses exactly
+ *  3. cv1.e7394a4e (2026-12-19, operator ruling floor-vote-closing): one new
+ *     amendable setting in ConstitutionalValidator::SETTING_BOUNDS,
+ *     floor_vote_hours. No count, threshold or existing bound changed.
+ * No step changed an election rule. The second test proves it: it reverses exactly
  * those lines and reproduces each earlier fingerprint.
  */
 class ElectionVersionCompatibilityTest extends TestCase
@@ -30,11 +33,13 @@ class ElectionVersionCompatibilityTest extends TestCase
         $preD021 = ConstitutionalVersionService::FINGERPRINT_PRE_D021;
         $d021 = ConstitutionalVersionService::FINGERPRINT_D021;
         $cacheFlush = ConstitutionalVersionService::FINGERPRINT_CACHE_FLUSH;
-        $new = ConstitutionalVersionService::FINGERPRINT_TRANSLATOR_SAFE;
+        $translatorSafe = ConstitutionalVersionService::FINGERPRINT_TRANSLATOR_SAFE;
+        $new = ConstitutionalVersionService::FINGERPRINT_FLOOR_VOTE_HOURS;
         self::assertSame('cv1.ac7230fe88c24e2fcd8f323f5e160b78', $preD021);
         self::assertSame('cv1.35f8a64e89b09eda7046ff11a3d94f6c', $d021);
         self::assertSame('cv1.86dfbbed5eaaeb3a85790a535c508616', $cacheFlush);
-        self::assertSame('cv1.4aefb74ffb400d052f72a79b45477338', $new);
+        self::assertSame('cv1.4aefb74ffb400d052f72a79b45477338', $translatorSafe);
+        self::assertSame('cv1.e7394a4e3a53a5a68786540d13c9fff3', $new);
 
         $service = new ConstitutionalVersionService();
         self::assertSame($new, $service->derive());
@@ -50,14 +55,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         }
 
         // After D021 no rule changed, so every kind pinned there certifies.
-        foreach ([$d021, $cacheFlush] as $pinned) {
+        foreach ([$d021, $cacheFlush, $translatorSafe] as $pinned) {
             foreach (['general','special','referendum','org_board_owner','judicial','executive'] as $kind) {
                 self::assertTrue($service->permitsElectionCertification($pinned, $kind, 'stv_droop'));
             }
         }
 
         $future = new class extends ConstitutionalVersionService { public function derive(): string { return 'cv1.future'; } };
-        foreach ([$preD021, $d021, $cacheFlush, $new] as $pinned) {
+        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $new] as $pinned) {
             self::assertFalse($future->permitsElectionCertification($pinned, 'general', 'stv_droop'));
         }
         self::assertTrue($service->permitsElectionCertification($new, 'general', 'stv_droop'));
@@ -69,18 +74,33 @@ class ElectionVersionCompatibilityTest extends TestCase
         // Proves no counting/finalist/apportionment/other hardened rule changed.
         // Each call reverses one more reviewed step and reproduces the
         // fingerprint recorded before it.
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_FLOOR_VOTE_HOURS, $this->surface(false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_TRANSLATOR_SAFE, $this->surface(false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_CACHE_FLUSH, $this->surface(true, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_D021, $this->surface(true, true, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_PRE_D021, $this->surface(true, true, true));
     }
 
-    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold): string
+    /** The one setting bound of the operator ruling floor-vote-closing (2026-12-19), with its comment. */
+    private const FLOOR_VOTE_HOURS = "        // Ruling floor-vote-closing (operator, 2026-12-19): a floor vote closes at a set\n"
+        ."        // time. The hours from opening to closing, default 24 (ChamberVoteService). The\n"
+        ."        // Speaker may set a time per vote inside the same range. One hour is the floor so\n"
+        ."        // that no vote can be closed at once; one week is the ceiling. The Template names\n"
+        ."        // no number, so the range is 'as implemented'.\n"
+        ."        'floor_vote_hours' => ['min' => 1, 'max' => 168, 'citation' => 'Art. II §2 · as implemented'],\n";
+
+    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true): string
     {
         $hash = hash_init('sha256');
         foreach ((new ConstitutionalVersionService())->surfaceFiles() as $file) {
             $body = str_replace("\r\n", "\n", file_get_contents(base_path($file)));
             if ($file === 'app/Services/ConstitutionalValidator.php') {
+                if ($withoutFloorVoteHours) {
+                    // The one added setting bound. Nothing else of the file differs.
+                    self::assertSame(1, substr_count($body, self::FLOOR_VOTE_HOURS));
+                    self::assertSame(1, substr_count($body, 'floor_vote_hours'));
+                    $body = str_replace(self::FLOOR_VOTE_HOURS, '', $body);
+                }
                 if ($withoutTranslatorShim) {
                     // The whole block between the use line and the class header.
                     self::assertSame(1, substr_count($body, self::SHIM_START));
