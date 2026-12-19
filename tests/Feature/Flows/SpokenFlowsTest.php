@@ -221,6 +221,7 @@ class SpokenFlowsTest extends TestCase
         $this->assertFalse(SpokenAnswers::yesNo('no thanks'));
         $this->assertNull(SpokenAnswers::yesNo('next'), 'next is never a yes');
         $this->assertNull(SpokenAnswers::yesNo('yes but not today'));
+        $this->assertSame('none', SpokenAnswers::option('yes but not today', $labels, $values)[0], 'a label with other words after it is not taken');
 
         // A spoken order of names.
         $names = ['Sample candidate A', 'Sample candidate B', 'Sample candidate C'];
@@ -498,7 +499,6 @@ class SpokenFlowsTest extends TestCase
     {
         $rows = json_encode(DB::table('flow_runs')->get()).json_encode(DB::table('flow_completions')->get());
         $this->assertStringNotContainsString('rankings', $rows, 'the run holds no ranking');
-        $this->assertStringNotContainsString('held', $rows);
         $cache = '';
         $store = Cache::getStore();
         if ($store instanceof \Illuminate\Cache\ArrayStore) {

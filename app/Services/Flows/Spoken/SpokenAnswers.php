@@ -139,8 +139,8 @@ final class SpokenAnswers
         if (count($hit) === 1) {
             return ['one', array_values($hit)];
         }
-        // The first words of the label, or the label and more words after it.
-        $hit = array_keys(array_filter($norms, fn ($l) => $l !== '' && (str_starts_with($l.' ', $t.' ') || str_starts_with($t.' ', $l.' '))));
+        // The first words of the label. (A label with more words after it is not taken: "yes, but not today" is not a yes.)
+        $hit = array_keys(array_filter($norms, fn ($l) => $l !== '' && str_starts_with($l.' ', $t.' ')));
         if (count($hit) === 1) {
             return ['one', array_values($hit)];
         }

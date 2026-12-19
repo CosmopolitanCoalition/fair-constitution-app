@@ -122,9 +122,24 @@ final class SpokenIntents
             if ($w === '' || in_array($w, self::SMALL, true)) {
                 continue;
             }
-            $out[] = mb_strlen($w) > 3 && str_ends_with($w, 's') && ! str_ends_with($w, 'ss') ? mb_substr($w, 0, -1) : $w;
+            $out[] = self::stem($w);
         }
 
         return array_values(array_unique($out));
+    }
+
+    /** One form for "add" and "adding", "task" and "tasks", "vote" and "voting". Both sides of a match are read this way. */
+    private static function stem(string $w): string
+    {
+        if (preg_match('/[^a-z]/', $w)) {
+            return $w;
+        }
+        if (strlen($w) > 5 && str_ends_with($w, 'ing')) {
+            $w = substr($w, 0, -3);
+        } elseif (strlen($w) > 3 && str_ends_with($w, 's') && ! str_ends_with($w, 'ss')) {
+            $w = substr($w, 0, -1);
+        }
+
+        return strlen($w) > 3 && str_ends_with($w, 'e') ? substr($w, 0, -1) : $w;
     }
 }
