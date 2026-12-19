@@ -1,0 +1,81 @@
+{
+    "id": "advocate-first-case",
+    "version": 1,
+    "title": "adv_title",
+    "catalogue": "c_flow_citizen",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-03", "R-21"],
+    "space": "community",
+    "facts": ["mode", "signed_in", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-advocate-case",
+    "learn": "adv_learn",
+    "minutes": 7,
+    "group": "advocate",
+    "launch": [
+        { "surface": "judiciary.advocate", "label": "adv_launch" },
+        { "surface": "judiciary.case.advocate", "label": "adv_launch", "subject": "case", "show": "may-act" },
+        { "surface": "learn.advocate", "label": "adv_launch", "mode": "practice" }
+    ],
+    "done": "/judiciary/advocate",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "adv_what_h", "lede": "adv_what_lede", "say": "adv_what_say",
+            "cite": ["founding:IV.4"], "handsFree": true },
+        { "id": "gate", "kind": "info", "screen": "CitFacts", "chapter": "gate", "title": "adv_gate_h", "lede": "adv_gate_lede", "say": "adv_gate_say",
+            "read": { "service": "advocate.gate" } },
+        { "id": "case", "kind": "info", "screen": "CitFacts", "chapter": "case", "title": "adv_case_h", "lede": "adv_case_lede", "say": "adv_case_say",
+            "read": { "service": "advocate.case" } },
+        { "id": "motion-text", "kind": "input", "chapter": "motion", "title": "adv_motion_text_h", "lede": "adv_motion_text_lede", "say": "adv_motion_text_say",
+            "when": { "set": "facts.subject.named" },
+            "fields": [
+                { "name": "title", "type": "text", "label": "adv_motion_title_field", "required": true, "max": 200 },
+                { "name": "body", "type": "textarea", "label": "adv_motion_body_field", "required": true, "max": 4000 }
+            ],
+            "valid": { "all": [{ "set": "answers.motion-text.title" }, { "set": "answers.motion-text.body" }] } },
+        { "id": "motion", "kind": "act", "chapter": "motion", "title": "adv_motion_h", "lede": "adv_motion_lede", "say": "adv_motion_say",
+            "when": { "set": "facts.subject.named" },
+            "act": { "form": "F-ADV-002", "label": "adv_motion_button",
+                "payload": { "case_id": "facts.subject.id", "title": "answers.motion-text.title", "body": "answers.motion-text.body" } },
+            "cite": ["founding:IV.4"] },
+        { "id": "evidence-text", "kind": "input", "chapter": "evidence", "title": "adv_evidence_text_h", "lede": "adv_evidence_text_lede", "say": "adv_evidence_text_say",
+            "when": { "set": "facts.subject.named" },
+            "fields": [
+                { "name": "title", "type": "text", "label": "adv_evidence_title_field", "required": true, "max": 200 },
+                { "name": "body", "type": "textarea", "label": "adv_evidence_body_field", "required": true, "max": 4000 }
+            ],
+            "valid": { "all": [{ "set": "answers.evidence-text.title" }, { "set": "answers.evidence-text.body" }] } },
+        { "id": "evidence", "kind": "act", "chapter": "evidence", "title": "adv_evidence_h", "lede": "adv_evidence_lede", "say": "adv_evidence_say",
+            "when": { "set": "facts.subject.named" },
+            "act": { "form": "F-ADV-003", "label": "adv_evidence_button",
+                "payload": { "case_id": "facts.subject.id", "title": "answers.evidence-text.title", "body": "answers.evidence-text.body" } } },
+        { "id": "next", "kind": "info", "screen": "CitFacts", "chapter": "next", "title": "adv_next_h", "lede": "adv_next_lede", "say": "adv_next_say",
+            "read": { "service": "advocate.case" },
+            "when": { "set": "facts.subject.named" } },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "adv_check_h", "lede": "adv_check_lede", "say": "adv_check_say",
+            "questions": [
+                { "id": "register", "q": "adv_q_register", "answer": "resident",
+                    "options": [
+                        { "value": "exam", "label": "adv_q_register_exam" },
+                        { "value": "resident", "label": "adv_q_register_resident" }
+                    ] },
+                { "id": "lesson", "q": "adv_q_lesson", "answer": "first-filing",
+                    "options": [
+                        { "value": "first-filing", "label": "adv_q_lesson_first" },
+                        { "value": "registration", "label": "adv_q_lesson_registration" }
+                    ] },
+                { "id": "ruling", "q": "adv_q_ruling", "answer": "reason",
+                    "options": [
+                        { "value": "reason", "label": "adv_q_ruling_reason" },
+                        { "value": "silent", "label": "adv_q_ruling_silent" }
+                    ] },
+                { "id": "deliberation", "q": "adv_q_deliberation", "answer": "closed",
+                    "options": [
+                        { "value": "closed", "label": "adv_q_deliberation_closed" },
+                        { "value": "open", "label": "adv_q_deliberation_open" }
+                    ] }
+            ] }
+    ]
+}

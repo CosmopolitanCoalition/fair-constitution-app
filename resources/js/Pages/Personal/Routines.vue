@@ -15,6 +15,7 @@ import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF5-C: the make-routine guide while there is no routine
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -185,6 +186,7 @@ const expires = r => new Date(r.last_run.approval.expires_at).toLocaleTimeString
                 <Btn variant="primary" size="sm" @click="toForm"><Icon name="plus" size="sm" />{{ t('c_personal.vrt_new_title') }}</Btn>
                 <a href="#rpk-templates" class="btn btn--ghost btn--sm">{{ t('c_personal.rpk_templates_title') }}</a>
             </EmptyState>
+            <FlowLaunchCards v-if="!list.length" surface="me.routines.empty" />
             <ul v-else class="frame-list">
                 <li v-for="r in list" :key="r.id" class="frame-row rtn-row">
                     <div class="frame-row-main">

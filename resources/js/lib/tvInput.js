@@ -142,6 +142,41 @@ function scrollToward(el, dir, doc, win) {
     return false;
 }
 
+/* The place of the last control a key was pressed on, for each page (lane F29-W2). A press of OK
+   often removes the pressed control: an Add button becomes a mark, a vote row closes. The focus then
+   falls to the body. The next arrow goes on from that place, not from the top of the page. */
+const lastPlace = new WeakMap();
+const pathOf = win => { try { return String(win.location?.pathname ?? ''); } catch { return ''; } };
+const scrollOf = win => ({ x: Number(win.scrollX) || 0, y: Number(win.scrollY) || 0 });
+
+function notePlace(doc, win) {
+    const el = doc.activeElement;
+    if (!el || el === doc.body || el === doc.documentElement || !visible(el)) return;
+    lastPlace.set(doc, { box: plainBox(el.getBoundingClientRect()), scroll: scrollOf(win), path: pathOf(win) });
+}
+
+/* The remembered box in the view as it is now, or null on another page. */
+function placeNow(doc, win) {
+    const p = lastPlace.get(doc);
+    if (!p || p.path !== pathOf(win)) return null;
+    const now = scrollOf(win), dx = p.scroll.x - now.x, dy = p.scroll.y - now.y;
+    return { left: p.box.left + dx, right: p.box.right + dx, top: p.box.top + dy, bottom: p.box.bottom + dy };
+}
+
+/** The control whose middle is nearest to the middle of `box`, or null. Exported for tests. */
+export function nearestTo(box, boxes) {
+    if (!box || !Array.isArray(boxes)) return -1;
+    const mx = (box.left + box.right) / 2, my = (box.top + box.bottom) / 2;
+    let best = -1, bestD = Infinity;
+    for (let i = 0; i < boxes.length; i++) {
+        const b = boxes[i];
+        if (!b) continue;
+        const d = Math.hypot((b.left + b.right) / 2 - mx, (b.top + b.bottom) / 2 - my);
+        if (d < bestD) { best = i; bestD = d; }
+    }
+    return best;
+}
+
 function move(e, dir, doc, win) {
     const active = doc.activeElement;
     const tag = tagOf(active), type = typeOf(active);
@@ -163,7 +198,10 @@ function move(e, dir, doc, win) {
             const r = el.getBoundingClientRect();
             return r.bottom > 0 && r.right > 0 && r.top < win.innerHeight && r.left < win.innerWidth;
         });
-        target = onScreen.find(el => el.closest('main, [role="main"]')) || onScreen[0] || null;
+        // The focused control went away: go on from its place. Else the first control of the page body.
+        const place = placeNow(doc, win);
+        const near = place ? nearestTo(place, onScreen.map(el => plainBox(el.getBoundingClientRect()))) : -1;
+        target = (near >= 0 ? onScreen[near] : null) || onScreen.find(el => el.closest('main, [role="main"]')) || onScreen[0] || null;
     }
     if (target) {
         e.preventDefault();
@@ -248,6 +286,7 @@ export function tvKeydown(e, ctx = {}) {
         tellKeyboard(doc, win, intent.kind === 'move' ? { kind: 'move', dir: intent.dir } : { kind: intent.kind === 'activate' ? 'press' : 'close' });
         return 'keyboard';
     }
+    notePlace(doc, win);
     if (intent.kind === 'move') return move(e, intent.dir, doc, win);
     if (intent.kind === 'activate') return activate(e, doc, win);
     return back(e, doc, win);

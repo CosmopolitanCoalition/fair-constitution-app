@@ -1,0 +1,70 @@
+{
+    "id": "sample-routine",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "button",
+            "answers": {
+                "name": {
+                    "name": "Sample morning"
+                },
+                "steps": {
+                    "values": [
+                        "say",
+                        "tasks"
+                    ]
+                },
+                "line": {
+                    "line": "Sample good morning"
+                },
+                "start": {
+                    "value": "button"
+                }
+            }
+        },
+        {
+            "name": "at-a-time",
+            "answers": {
+                "name": {
+                    "name": "Sample evening"
+                },
+                "steps": {
+                    "values": [
+                        "events"
+                    ]
+                },
+                "start": {
+                    "value": "time"
+                },
+                "time": {
+                    "time": "19:30"
+                }
+            }
+        },
+        {
+            "name": "by-voice",
+            "answers": {
+                "name": {
+                    "name": "Sample start"
+                },
+                "steps": {
+                    "values": [
+                        "say"
+                    ]
+                },
+                "line": {
+                    "line": "Sample line"
+                },
+                "start": {
+                    "value": "voice"
+                },
+                "phrase": {
+                    "phrase": "sample start words"
+                }
+            }
+        }
+    ]
+}

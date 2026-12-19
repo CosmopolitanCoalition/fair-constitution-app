@@ -1,0 +1,263 @@
+{
+    "id": "pair-screen",
+    "version": 1,
+    "title": "ps_title",
+    "catalogue": "c_flow_home",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "household",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-screen",
+    "learn": "ps_learn",
+    "minutes": 3,
+    "group": "home",
+    "launch": [
+        {
+            "surface": "settings.interfaces.devices.empty",
+            "label": "ps_launch"
+        }
+    ],
+    "done": "/settings/interfaces",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "screen",
+            "title": "ps_what_h",
+            "lede": "ps_what_lede",
+            "say": "ps_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "where",
+            "kind": "own",
+            "screen": "HomePairWhere",
+            "chapter": "screen",
+            "title": "ps_where_h",
+            "say": "ps_where_say",
+            "read": {
+                "service": "screens.where"
+            }
+        },
+        {
+            "id": "code",
+            "kind": "input",
+            "chapter": "pair",
+            "title": "ps_code_h",
+            "lede": "ps_code_lede",
+            "say": "ps_code_say",
+            "when": {
+                "ne": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "fields": [
+                {
+                    "name": "code",
+                    "type": "text",
+                    "label": "ps_code_field",
+                    "required": true,
+                    "max": 20
+                }
+            ],
+            "valid": {
+                "set": "answers.code.code"
+            }
+        },
+        {
+            "id": "code-practice",
+            "kind": "input",
+            "chapter": "pair",
+            "title": "ps_code_h",
+            "lede": "ps_code_practice_lede",
+            "say": "ps_code_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "fields": [
+                {
+                    "name": "code",
+                    "type": "text",
+                    "label": "ps_code_field",
+                    "required": true,
+                    "max": 20
+                }
+            ],
+            "valid": {
+                "set": "answers.code-practice.code"
+            }
+        },
+        {
+            "id": "shows",
+            "kind": "choice",
+            "chapter": "pair",
+            "title": "ps_shows_h",
+            "say": "ps_shows_say",
+            "options": [
+                {
+                    "value": "display",
+                    "label": "ps_shows_display",
+                    "desc": "ps_shows_display_d"
+                },
+                {
+                    "value": "both",
+                    "label": "ps_shows_both",
+                    "desc": "ps_shows_both_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.shows.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "room",
+            "kind": "input",
+            "chapter": "pair",
+            "title": "ps_room_h",
+            "lede": "ps_room_lede",
+            "say": "ps_room_say",
+            "optional": true,
+            "fields": [
+                {
+                    "name": "room",
+                    "type": "text",
+                    "label": "ps_room_field",
+                    "max": 60
+                }
+            ]
+        },
+        {
+            "id": "pair",
+            "kind": "act",
+            "chapter": "pair",
+            "title": "ps_pair_h",
+            "lede": "ps_pair_lede",
+            "say": "ps_pair_say",
+            "act": {
+                "service": "screens.pair",
+                "label": "ps_pair_button",
+                "payload": {
+                    "code": [
+                        "answers.code.code",
+                        "answers.code-practice.code"
+                    ],
+                    "allowed": "answers.shows.value",
+                    "room": "answers.room.room"
+                }
+            },
+            "cite": []
+        },
+        {
+            "id": "paired",
+            "kind": "info",
+            "chapter": "pair",
+            "title": "ps_paired_h",
+            "lede": "ps_paired_lede",
+            "say": "ps_paired_say",
+            "when": {
+                "eq": [
+                    "answers.pair.status",
+                    "accepted"
+                ]
+            },
+            "read": {
+                "service": "screens.read"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-paired",
+            "kind": "info",
+            "chapter": "pair",
+            "title": "ps_not_paired_h",
+            "lede": "ps_not_paired_lede",
+            "say": "ps_not_paired_say",
+            "when": {
+                "ne": [
+                    "answers.pair.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "ps_check_h",
+            "lede": "ps_check_lede",
+            "say": "ps_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "password",
+                    "q": "ps_check_password_q",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "ps_check_password_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "ps_check_password_yes"
+                        }
+                    ]
+                },
+                {
+                    "id": "code",
+                    "q": "ps_check_code_q",
+                    "answer": "once",
+                    "options": [
+                        {
+                            "value": "once",
+                            "label": "ps_check_code_once"
+                        },
+                        {
+                            "value": "always",
+                            "label": "ps_check_code_always"
+                        }
+                    ]
+                },
+                {
+                    "id": "remove",
+                    "q": "ps_check_remove_q",
+                    "answer": "yes",
+                    "options": [
+                        {
+                            "value": "yes",
+                            "label": "ps_check_remove_yes"
+                        },
+                        {
+                            "value": "no",
+                            "label": "ps_check_remove_no"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

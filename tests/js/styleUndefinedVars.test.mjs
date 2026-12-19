@@ -84,7 +84,8 @@ test('a plain control inside PageScaffold gets the shared look from weightless r
     const rules = shared.split('\n').filter((line) => line.includes('.page-scaffold') && line.includes('{'));
     assert.ok(rules.length >= 5);
     // Every selector part sits inside :where(), so a class or a scoped style always wins.
-    for (const line of rules) assert.ok(line.startsWith(':where(.page-scaffold) :where('), line);
+    // Lane F29-W2: the same defaults reach a CivicPage and an organization page, where a plain button had no look.
+    for (const line of rules) assert.ok(line.startsWith(':where(.page-scaffold, .civ-page, .app-shell--sp-organizations .frame-page) :where('), line);
     for (const tag of ['button:not([class])', 'select:not([class])', 'textarea:not([class])', 'input:not([class])']) {
         assert.ok(shared.includes(tag), `${tag} has a default`);
     }

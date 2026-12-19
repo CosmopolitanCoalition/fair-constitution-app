@@ -1,0 +1,341 @@
+{
+    "id": "make-routine",
+    "version": 1,
+    "title": "rt_title",
+    "catalogue": "c_flow_home",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-routine",
+    "learn": "rt_learn",
+    "minutes": 4,
+    "group": "home",
+    "launch": [
+        {
+            "surface": "me.routines.empty",
+            "label": "rt_launch"
+        }
+    ],
+    "done": "/workspace/routines",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "routine",
+            "title": "rt_what_h",
+            "lede": "rt_what_lede",
+            "say": "rt_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "name",
+            "kind": "input",
+            "chapter": "routine",
+            "title": "rt_name_h",
+            "lede": "rt_name_lede",
+            "say": "rt_name_say",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "text",
+                    "label": "rt_name_field",
+                    "required": true,
+                    "max": 80
+                }
+            ],
+            "valid": {
+                "set": "answers.name.name"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "steps",
+            "kind": "choice",
+            "chapter": "routine",
+            "title": "rt_steps_h",
+            "lede": "rt_steps_lede",
+            "say": "rt_steps_say",
+            "many": true,
+            "options": [
+                {
+                    "value": "say",
+                    "label": "rt_steps_say_opt",
+                    "desc": "rt_steps_say_d"
+                },
+                {
+                    "value": "events",
+                    "label": "rt_steps_events",
+                    "desc": "rt_steps_events_d"
+                },
+                {
+                    "value": "tasks",
+                    "label": "rt_steps_tasks",
+                    "desc": "rt_steps_tasks_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.steps.values"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "line",
+            "kind": "input",
+            "chapter": "routine",
+            "title": "rt_line_h",
+            "lede": "rt_line_lede",
+            "say": "rt_line_say",
+            "when": {
+                "has": [
+                    "answers.steps.values",
+                    "say"
+                ]
+            },
+            "fields": [
+                {
+                    "name": "line",
+                    "type": "text",
+                    "label": "rt_line_field",
+                    "required": true,
+                    "max": 300
+                }
+            ],
+            "valid": {
+                "set": "answers.line.line"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "start",
+            "kind": "choice",
+            "chapter": "start",
+            "title": "rt_start_h",
+            "say": "rt_start_say",
+            "options": [
+                {
+                    "value": "voice",
+                    "label": "rt_start_voice",
+                    "desc": "rt_start_voice_d"
+                },
+                {
+                    "value": "button",
+                    "label": "rt_start_button",
+                    "desc": "rt_start_button_d"
+                },
+                {
+                    "value": "time",
+                    "label": "rt_start_time",
+                    "desc": "rt_start_time_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.start.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "phrase",
+            "kind": "input",
+            "chapter": "start",
+            "title": "rt_phrase_h",
+            "lede": "rt_phrase_lede",
+            "say": "rt_phrase_say",
+            "when": {
+                "eq": [
+                    "answers.start.value",
+                    "voice"
+                ]
+            },
+            "fields": [
+                {
+                    "name": "phrase",
+                    "type": "text",
+                    "label": "rt_phrase_field",
+                    "required": true,
+                    "max": 80
+                }
+            ],
+            "valid": {
+                "set": "answers.phrase.phrase"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "time",
+            "kind": "input",
+            "chapter": "start",
+            "title": "rt_time_h",
+            "lede": "rt_time_lede",
+            "say": "rt_time_say",
+            "when": {
+                "eq": [
+                    "answers.start.value",
+                    "time"
+                ]
+            },
+            "fields": [
+                {
+                    "name": "time",
+                    "type": "text",
+                    "label": "rt_time_field",
+                    "required": true,
+                    "max": 20
+                }
+            ],
+            "valid": {
+                "set": "answers.time.time"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "save",
+            "kind": "act",
+            "chapter": "save",
+            "title": "rt_save_h",
+            "lede": "rt_save_lede",
+            "say": "rt_save_say",
+            "act": {
+                "service": "routines.save",
+                "label": "rt_save_button",
+                "payload": {
+                    "name": "answers.name.name",
+                    "steps": "answers.steps.values",
+                    "line": "answers.line.line",
+                    "start": "answers.start.value",
+                    "phrase": "answers.phrase.phrase",
+                    "time": "answers.time.time"
+                }
+            },
+            "cite": []
+        },
+        {
+            "id": "run",
+            "kind": "act",
+            "chapter": "hear",
+            "title": "rt_run_h",
+            "lede": "rt_run_lede",
+            "say": "rt_run_say",
+            "when": {
+                "eq": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            },
+            "act": {
+                "service": "routines.run",
+                "label": "rt_run_button",
+                "payload": {
+                    "name": "answers.name.name"
+                }
+            },
+            "cite": []
+        },
+        {
+            "id": "heard",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "rt_heard_h",
+            "say": "rt_heard_say",
+            "when": {
+                "eq": [
+                    "answers.run.status",
+                    "accepted"
+                ]
+            },
+            "read": {
+                "service": "routines.last"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-saved",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "rt_not_saved_h",
+            "lede": "rt_not_saved_lede",
+            "say": "rt_not_saved_say",
+            "when": {
+                "ne": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "rt_check_h",
+            "lede": "rt_check_lede",
+            "say": "rt_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "whose",
+                    "q": "rt_check_whose_q",
+                    "answer": "me",
+                    "options": [
+                        {
+                            "value": "me",
+                            "label": "rt_check_whose_me"
+                        },
+                        {
+                            "value": "all",
+                            "label": "rt_check_whose_all"
+                        }
+                    ]
+                },
+                {
+                    "id": "start",
+                    "q": "rt_check_start_q",
+                    "answer": "all",
+                    "options": [
+                        {
+                            "value": "all",
+                            "label": "rt_check_start_all"
+                        },
+                        {
+                            "value": "time",
+                            "label": "rt_check_start_time"
+                        }
+                    ]
+                },
+                {
+                    "id": "practice",
+                    "q": "rt_check_practice_q",
+                    "answer": "nothing",
+                    "options": [
+                        {
+                            "value": "nothing",
+                            "label": "rt_check_practice_nothing"
+                        },
+                        {
+                            "value": "routine",
+                            "label": "rt_check_practice_routine"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -45,6 +45,9 @@ class FlowPracticeProofTest extends TestCase
             'legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions', 'chamber_votes', 'chamber_vote_tallies', 'vote_casts',
             'cases', 'case_parties', 'case_filings', 'panels', 'panel_judges', 'verdicts',
             'election_races', 'ballot_envelopes', 'ballots', 'legislature_district_jurisdictions',
+            // Lane GF5-B: the window of a residency claim (ResidencyService::thresholdDays).
+            'constitutional_settings',
+            'clock_timers', 'committee_meetings', 'committee_reports', 'petitions', 'petition_signatures', // lane GF5-A
         ], foreignKeys: true);
         // A table a migration after the baseline makes: the two columns the race footprint reads.
         Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
@@ -177,8 +180,16 @@ class FlowPracticeProofTest extends TestCase
         }
         $prover = app(PracticeProver::class);
         $this->assertSame([], $prover->guard());
-        $flows = $prover->practiceFlows();
-        $this->assertSame(['add-task', 'board-chair-vote', 'chamber-vote', 'court-hearing', 'ranked-ballot'], array_keys($flows));
+        // Every flow file is walked by one test: the flows below here, the home flows by FlowHomeTest
+        // (their tables come from migrations this fixture does not run). A flow with no practice mode has no walk.
+        $walked = ['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'chamber-vote', 'committee-meeting', 'court-hearing', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office'];
+        $noPractice = ['first-start'];
+        $all = array_keys(app(FlowRegistry::class)->all());
+        $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, $noPractice)), 'A flow file no test walks.');
+        $this->assertSame([], array_values(array_intersect($walked, FlowHomeTest::WALKS)));
+        $this->assertSame(array_values(array_diff($all, $noPractice)), array_keys($prover->practiceFlows()));
+        $flows = array_intersect_key($prover->practiceFlows(), array_flip($walked));
+        $this->assertSame($walked, array_keys($flows));
 
         $before = $this->everything();
         $head = $this->chainHead();
@@ -192,7 +203,7 @@ class FlowPracticeProofTest extends TestCase
 
         // Every act and every scripted move of every flow ran (the walker says so when one did not), in each walk it is on.
         $acts = array_values(array_filter($lines, fn ($l) => $l['kind'] === 'act'));
-        $this->assertCount(11, $acts);
+        $this->assertCount(30, $acts); // 11, lane GF5-B 6 (two declarations of a home, two candidacies, a motion and evidence), lane GF5-A 13 (speaker-session 6, committee-meeting 6, sign-petition 1)
         $this->assertContains('accepted, 10 scripted moves', array_column($acts, 'note')); // the nine sample ballots and the count
         $this->assertSame($before, $this->everything(), 'A proof walk leaves no row.');
         $this->assertSame($head, $this->chainHead(), 'A proof walk leaves no audit entry.');
@@ -232,7 +243,8 @@ class FlowPracticeProofTest extends TestCase
     {
         $baseline = (string) file_get_contents(base_path('database/schema/pgsql-schema.sql'));
         foreach (PracticeProver::TABLES as $table) {
-            if (in_array($table, ['personal_tasks', 'flow_runs', 'flow_completions'], true)) {
+            if (in_array($table, ['personal_tasks', 'flow_runs', 'flow_completions', 'routines', 'routine_runs', 'device_pairings', 'personal_calendars',
+                'personal_events', 'households', 'household_members', 'household_homes', 'household_link_invites', 'assistant_refusals', 'sign_in_tries'], true)) {
                 continue; // made by later migrations
             }
             $this->assertStringContainsString('CREATE TABLE public.'.$table.' (', $baseline, $table);

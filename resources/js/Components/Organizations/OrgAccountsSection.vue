@@ -126,14 +126,14 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                     </form>
                     <div v-if="logs[a.id]">
                         <h5>{{ t('c_personal.oac_log_title') }}</h5>
-                        <div v-if="logs[a.id].length" class="org-scroll"><table class="table">
+                        <div v-if="logs[a.id].length" class="org-scroll" tabindex="0" role="region" :aria-label="t('c_personal.oac_log_title')"><table class="table table--stack">
                             <thead><tr><th>{{ t('c_personal.oac_log_when') }}</th><th>{{ t('c_personal.oac_log_who') }}</th><th>{{ t('c_personal.oac_log_use') }}</th><th>{{ t('c_personal.oac_log_outcome') }}</th></tr></thead>
                             <tbody>
                                 <tr v-for="(e, i) in logs[a.id]" :key="i">
-                                    <td>{{ when(e.at) }}</td>
-                                    <td>{{ e.who }}</td>
-                                    <td>{{ e.use_label }}</td>
-                                    <td>{{ e.outcome === 'ok' ? t('c_personal.oac_log_ok') : t('c_personal.oac_log_refused') }}<span v-if="e.detail" class="muted"> · {{ e.detail }}</span></td>
+                                    <td :data-label="t('c_personal.oac_log_when')">{{ when(e.at) }}</td>
+                                    <td :data-label="t('c_personal.oac_log_who')">{{ e.who }}</td>
+                                    <td :data-label="t('c_personal.oac_log_use')">{{ e.use_label }}</td>
+                                    <td :data-label="t('c_personal.oac_log_outcome')"><span>{{ e.outcome === 'ok' ? t('c_personal.oac_log_ok') : t('c_personal.oac_log_refused') }}<span v-if="e.detail" class="muted"> · {{ e.detail }}</span></span></td>
                                 </tr>
                             </tbody>
                         </table></div>

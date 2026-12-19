@@ -28,6 +28,8 @@ import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Field from '@/Components/Ui/Field.vue';
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
+// Lane GF5-B: the guided first case of an advocate (resources/flows/advocate-first-case.json launch).
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import '../../../css/cga/community-courts.css';
 
 defineOptions({ layout: AppShellV2 });
@@ -358,6 +360,9 @@ function submitFiling() {
                 <button v-if="case_pages.previous || directories.roster.error" type="button" class="btn btn--ghost btn--sm" :disabled="directories.roster.busy" @click="browseCases('roster', case_pages.first)">{{ t('c_institutions.advocate_console.first_page', 'First page') }}</button>
             </nav>
         </FrameCard>
+
+        <!-- Lane GF5-B: file a first motion and evidence with a guide, or practise on a sample case. -->
+        <FlowLaunchCards surface="judiciary.advocate" />
 
         <!-- ============================================= new filing ====== -->
         <FrameCard id="new-filing" :title="t('c_institutions.advocate_console.new_filing_title', 'New filing')">

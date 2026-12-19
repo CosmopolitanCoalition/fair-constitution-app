@@ -108,3 +108,22 @@ test('empty lists still expose recovery pagination and do not remove the report 
     assert.match(html, /No bills before the committee/); assert.match(html, /No reports yet/);
     assert.match(html, /data-component="FormCard"/); assert.match(html, /Your chosen bill stays selected/);
 });
+
+test('the chair opens a called meeting and adjourns an open one, each through its own form card and route', async () => {
+    const called = props(); called.meeting = { id: 'hearing-1', status: 'scheduled', agenda: [] };
+    called.surface.forms = [{ id: 'F-CHR-005' }, { id: 'F-CHR-006' }]; called.can = { open: true, adjourn: false };
+    let { html } = await load(called, true);
+    assert.match(html, /Open the meeting/); assert.doesNotMatch(html, /Adjourn the meeting/);
+    called.can = {}; ({ html } = await load(called, true));
+    assert.doesNotMatch(html, /Open the meeting/); // the same gate the page shows for the chair's other acts
+    const opened = props(); opened.meeting = { id: 'hearing-1', status: 'open', agenda: [] };
+    opened.surface.forms = [{ id: 'F-CHR-005' }, { id: 'F-CHR-006' }]; opened.can = { open: false, adjourn: true };
+    ({ html } = await load(opened, true));
+    assert.match(html, /Adjourn the meeting/); assert.match(html, /sealed into the public record/); assert.doesNotMatch(html, /Open the meeting/);
+    const fixture = await load(opened); const { state, calls } = fixture;
+    state.submitOpen(); assert.equal(calls[0].url, '/meetings/hearing-1/open'); assert.equal(JSON.stringify(calls[0].data), '{"form_id":"F-CHR-005"}');
+    state.adjournForm.minutes_body = 'Heard two bills.'; state.submitAdjourn();
+    assert.equal(calls[1].url, '/meetings/hearing-1/adjourn');
+    assert.equal(JSON.stringify(calls[1].data), JSON.stringify({ form_id: 'F-CHR-006', minutes_title: null, minutes_body: 'Heard two bills.' }));
+    fixture.close();
+});

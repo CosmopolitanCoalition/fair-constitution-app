@@ -1,0 +1,255 @@
+<?php
+
+namespace App\Services\Flows\Civic;
+
+use App\Models\ChamberVote;
+use App\Models\Legislature;
+use App\Models\LegislatureMember;
+use App\Models\LegislatureSession;
+use App\Models\SessionAttendance;
+use App\Models\VoteCast;
+use App\Services\ConstitutionalValidator;
+use App\Services\Flows\FlowHolder;
+use App\Services\SettingsResolver;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Lane GF5-A: the services of the flow `speaker-session` (resources/flows/speaker-session.json).
+ * A sitting of a chamber from opening to closing, as the Speaker runs it.
+ *
+ *   speaker.chamber    (read) the chamber, its serving members and quorum, whether the person is
+ *                      its Speaker, the session state and the meeting clock.
+ *   speaker.open       files F-SPK-001 with open_now: the Speaker calls and opens a session.
+ *   session.present    files F-LEG-002 for the person: a member marks their own presence. The
+ *                      Speaker marks only their own; the members of the practice do the same by script.
+ *   speaker.count      files F-SPK-003: the Speaker publishes the quorum count of the open session.
+ *   speaker.quorum     (read) present against the quorum, as the count snapshot reads it.
+ *   speaker.question   files F-LEG-007 (a procedural motion with the person's words): the motion
+ *                      opens its chamber vote at once. The code has no separate "put the question"
+ *                      act: a member's motion opens the vote, and the Speaker is a member.
+ *   session.vote       files F-LEG-004 on the newest open motion vote of the session (the scripted
+ *                      members of the practice vote with it).
+ *   speaker.result     (read) the tally of the newest motion vote of the session and its outcome.
+ *   speaker.tiebreak   files F-SPK-004 on the newest tied vote of the session.
+ *   speaker.adjourn    files F-SPK-009 with the person's minutes: the session adjourns.
+ *   speaker.closed     (read) the newest session: adjourned or not, the minutes, the meeting clock.
+ *
+ * Every id is found here at the moment of filing, so a screen never holds a stale one. Every gate
+ * is the engine's: CivicFiling::file goes through ConstitutionalEngine::file.
+ */
+final class SpeakerSessionFlow
+{
+    /** Every catalogue key a line may carry. The lane's tests hold each to the English catalogue. */
+    public const KEYS = [
+        'sp_none', 'gate_practice', 'sp_place', 'sp_serving', 'sp_quorum_rule', 'sp_you_speaker', 'sp_you_member', 'sp_you_no_seat',
+        'sp_no_speaker', 'sp_session_none', 'sp_session_open', 'sp_session_scheduled', 'sp_session_failed', 'sp_due', 'sp_days',
+        'sp_q_none', 'sp_q_session', 'sp_q_present', 'sp_q_need', 'sp_q_met', 'sp_q_short', 'sp_q_not_counted', 'sp_q_self',
+        'sp_q_compel', 'sp_r_none', 'sp_r_question', 'sp_r_tally', 'sp_r_open', 'sp_r_adopted', 'sp_r_failed', 'sp_r_tied',
+        'sp_r_broke', 'sp_r_speaker', 'sp_c_none', 'sp_c_open', 'sp_c_adjourned', 'sp_c_minutes', 'sp_c_clock', 'sp_c_no_clock',
+    ];
+
+    public function run(string $id, FlowHolder $holder, array $payload): array
+    {
+        $leg = $this->legislature($payload);
+
+        return match ($id) {
+            'speaker.chamber' => $this->chamber($leg, $holder),
+            'speaker.quorum' => $this->quorum($leg),
+            'speaker.result' => $this->result($leg),
+            'speaker.closed' => $this->closed($leg),
+            'speaker.open' => CivicFiling::file('F-SPK-001', $holder->user, ['legislature_id' => $leg?->id, 'open_now' => true]),
+            'session.present' => CivicFiling::file('F-LEG-002', $holder->user, ['session_id' => $this->current($leg)?->id]),
+            'speaker.count' => CivicFiling::file('F-SPK-003', $holder->user, ['session_id' => $this->current($leg)?->id]),
+            'speaker.question' => CivicFiling::file('F-LEG-007', $holder->user, ['session_id' => $this->current($leg)?->id,
+                'kind' => 'procedural', 'text' => trim((string) ($payload['text'] ?? ''))]),
+            'session.vote' => CivicFiling::file('F-LEG-004', $holder->user, ['vote_id' => $this->vote($leg, ChamberVote::STATUS_OPEN)?->id,
+                'value' => (string) ($payload['value'] ?? '')]),
+            'speaker.tiebreak' => CivicFiling::file('F-SPK-004', $holder->user, ['vote_id' => $this->vote($leg, ChamberVote::STATUS_CLOSED, true)?->id,
+                'value' => (string) ($payload['value'] ?? '')]),
+            'speaker.adjourn' => CivicFiling::file('F-SPK-009', $holder->user, ['session_id' => $this->current($leg)?->id,
+                'minutes_body' => trim((string) ($payload['minutes'] ?? ''))]),
+        };
+    }
+
+    /** The legislature the run is about: the act's legislature_id, else the run's subject. */
+    private function legislature(array $payload): ?Legislature
+    {
+        $subject = (array) ($payload['subject'] ?? []);
+        if (isset($subject['kind']) && $subject['kind'] !== 'legislature') {
+            return null;
+        }
+        $id = $payload['legislature_id'] ?? ($subject['id'] ?? null);
+
+        return is_string($id) && preg_match('/^[0-9a-f-]{36}$/i', $id) ? Legislature::query()->find($id) : null;
+    }
+
+    /** The unresolved session of the chamber (scheduled, open or failed quorum), the newest first. */
+    private function current(?Legislature $leg): ?LegislatureSession
+    {
+        return $leg === null ? null : LegislatureSession::query()->where('legislature_id', $leg->id)
+            ->whereIn('status', [LegislatureSession::STATUS_SCHEDULED, LegislatureSession::STATUS_OPEN, LegislatureSession::STATUS_FAILED_QUORUM])
+            ->orderByDesc('session_no')->first();
+    }
+
+    private function newest(?Legislature $leg): ?LegislatureSession
+    {
+        return $leg === null ? null : LegislatureSession::query()->where('legislature_id', $leg->id)->orderByDesc('session_no')->first();
+    }
+
+    /** The newest motion vote of the current session (open, or closed and tied when $tied). */
+    private function vote(?Legislature $leg, ?string $status = null, bool $tied = false): ?ChamberVote
+    {
+        $session = $this->current($leg);
+        if ($session === null) {
+            return null;
+        }
+        $q = ChamberVote::query()->where('held_in_session_id', $session->id)->where('body_type', ChamberVote::BODY_LEGISLATURE)
+            ->where('votable_type', 'motion');
+        if ($status !== null) {
+            $q->where('status', $status);
+        }
+        if ($tied) {
+            $q->where('outcome', ChamberVote::OUTCOME_TIED);
+        }
+
+        return $q->orderByDesc('opened_at')->orderByDesc('id')->first();
+    }
+
+    /** @return array{member: ?LegislatureMember, speaker: bool} */
+    private function seat(Legislature $leg, FlowHolder $holder): array
+    {
+        $member = LegislatureMember::query()->where('legislature_id', $leg->id)->where('user_id', (string) $holder->userId())
+            ->whereIn('status', LegislatureMember::CURRENT_STATUSES)->first();
+
+        return ['member' => $member, 'speaker' => $member !== null && (string) $leg->speaker_id === (string) $member->id];
+    }
+
+    private function serving(Legislature $leg): int
+    {
+        return LegislatureMember::query()->where('legislature_id', $leg->id)->whereIn('status', LegislatureMember::CURRENT_STATUSES)->count();
+    }
+
+    private function chamber(?Legislature $leg, FlowHolder $holder): array
+    {
+        $base = ['status' => 'read', 'words' => '', 'who' => ['R-10']];
+        if ($leg === null) {
+            return $base + ['found' => false, 'may_act' => false, 'offer_practice' => true, 'why' => 'none',
+                'lines' => [self::line('sp_none'), self::line('gate_practice')]];
+        }
+        $seat = $this->seat($leg, $holder);
+        $serving = $this->serving($leg);
+        $lines = [];
+        $place = DB::table('jurisdictions')->where('id', $leg->jurisdiction_id)->value('name');
+        if ($place !== null) {
+            $lines[] = self::line('sp_place', ['place' => (string) $place]);
+        }
+        $lines[] = self::line('sp_serving', ['n' => $serving]);
+        $lines[] = self::line('sp_quorum_rule', ['q' => ConstitutionalValidator::quorum($serving), 'n' => $serving]);
+        if ($seat['speaker']) {
+            $lines[] = self::line('sp_you_speaker');
+        } elseif ($seat['member'] !== null) {
+            $lines[] = self::line($leg->speaker_id === null ? 'sp_no_speaker' : 'sp_you_member');
+        } else {
+            $lines[] = self::line('sp_you_no_seat');
+            $lines[] = self::line('gate_practice');
+        }
+        $session = $this->current($leg);
+        $lines[] = match ($session?->status) {
+            null => self::line('sp_session_none'),
+            LegislatureSession::STATUS_OPEN => self::line('sp_session_open', ['n' => (int) $session->session_no]),
+            LegislatureSession::STATUS_FAILED_QUORUM => self::line('sp_session_failed', ['n' => (int) $session->session_no]),
+            default => self::line('sp_session_scheduled', ['n' => (int) $session->session_no]),
+        };
+        $days = app(SettingsResolver::class)->resolveInt((string) $leg->jurisdiction_id, 'max_days_between_meetings', 90);
+        $lines[] = self::line('sp_days', ['days' => $days]);
+        if ($leg->next_meeting_due_by !== null) {
+            $lines[] = self::line('sp_due', ['date' => substr((string) $leg->next_meeting_due_by, 0, 10)]);
+        }
+        $may = $seat['speaker'] && $session === null;
+
+        return $base + ['found' => true, 'may_act' => $may, 'offer_practice' => $seat['member'] === null,
+            'why' => $may ? null : ($seat['speaker'] ? 'not_now' : 'no_seat'), 'lines' => $lines];
+    }
+
+    private function quorum(?Legislature $leg): array
+    {
+        $session = $this->current($leg);
+        if ($session === null || $session->status === LegislatureSession::STATUS_SCHEDULED) {
+            return ['status' => 'read', 'words' => '', 'lines' => [self::line('sp_q_none'), self::line('sp_q_self')]];
+        }
+        $serving = (int) ($session->serving_at_open ?? 0);
+        $need = (int) ($session->quorum_required ?? 0);
+        $present = SessionAttendance::query()->where('session_id', $session->id)->whereIn('status', SessionAttendance::COUNTED_PRESENT)->count();
+        $lines = [self::line('sp_q_session', ['n' => (int) $session->session_no]),
+            self::line('sp_q_present', ['p' => $present, 'n' => $serving]), self::line('sp_q_need', ['q' => $need, 'n' => $serving])];
+        if ($session->quorum_met === null) {
+            $lines[] = self::line('sp_q_not_counted');
+        } elseif ($session->quorum_met) {
+            $lines[] = self::line('sp_q_met');
+        } else {
+            $lines[] = self::line('sp_q_short', ['more' => max(0, $need - $present)]);
+            $lines[] = self::line('sp_q_compel');
+        }
+        $lines[] = self::line('sp_q_self');
+
+        return ['status' => 'read', 'words' => '', 'lines' => $lines, 'meter' => ['have' => $present, 'need' => $need]];
+    }
+
+    private function result(?Legislature $leg): array
+    {
+        $vote = $this->vote($leg);
+        if ($vote === null) {
+            return ['status' => 'read', 'words' => '', 'lines' => [self::line('sp_r_none'), self::line('sp_r_speaker')]];
+        }
+        $lines = [];
+        $text = DB::table('motions')->where('id', $vote->votable_id)->value('text');
+        if (is_string($text) && $text !== '') {
+            $lines[] = self::line('sp_r_question', ['text' => $text]);
+        }
+        $yes = $no = $abstain = 0;
+        foreach (DB::table('chamber_vote_tallies')->where('vote_id', $vote->id)->get(['yes', 'no', 'abstain']) as $t) {
+            $yes += (int) $t->yes;
+            $no += (int) $t->no;
+            $abstain += (int) $t->abstain;
+        }
+        $lines[] = self::line('sp_r_tally', ['yes' => $yes, 'no' => $no, 'abstain' => $abstain]);
+        if ($vote->status === ChamberVote::STATUS_OPEN) {
+            $cast = VoteCast::query()->where('vote_id', $vote->id)->where('is_tiebreak', false)->count();
+            $lines[] = self::line('sp_r_open', ['left' => max(0, (int) $vote->serving_snapshot - 1 - $cast)]);
+        } elseif ($vote->outcome === ChamberVote::OUTCOME_TIED) {
+            $lines[] = self::line('sp_r_tied');
+        } else {
+            if ($vote->speaker_tiebreak) {
+                $lines[] = self::line('sp_r_broke');
+            }
+            $lines[] = self::line($vote->outcome === ChamberVote::OUTCOME_ADOPTED ? 'sp_r_adopted' : 'sp_r_failed');
+        }
+        $lines[] = self::line('sp_r_speaker');
+
+        return ['status' => 'read', 'words' => '', 'lines' => $lines, 'outcome' => $vote->outcome, 'vote_status' => $vote->status];
+    }
+
+    private function closed(?Legislature $leg): array
+    {
+        $session = $this->newest($leg);
+        if ($session === null) {
+            return ['status' => 'read', 'words' => '', 'lines' => [self::line('sp_c_none')]];
+        }
+        if ($session->status !== LegislatureSession::STATUS_ADJOURNED) {
+            return ['status' => 'read', 'words' => '', 'lines' => [self::line('sp_c_open', ['n' => (int) $session->session_no])]];
+        }
+        $lines = [self::line('sp_c_adjourned', ['n' => (int) $session->session_no]), self::line('sp_c_minutes')];
+        $due = $leg->fresh()?->next_meeting_due_by;
+        $lines[] = $session->quorum_met === true && $due !== null
+            ? self::line('sp_c_clock', ['date' => substr((string) $due, 0, 10)])
+            : self::line('sp_c_no_clock');
+
+        return ['status' => 'read', 'words' => '', 'lines' => $lines];
+    }
+
+    /** @return array{key: string, args: object, keys: object} */
+    private static function line(string $key, array $args = []): array
+    {
+        return ChamberVoteGuide::line($key, $args);
+    }
+}

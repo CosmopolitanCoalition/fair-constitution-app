@@ -1,0 +1,90 @@
+/* ============================================================================
+   CGA — cga/civic-devices.css  (lane F29-W2)
+
+   The Community and Organizations pages on every screen and every input.
+   One place for the rules that make a control of these pages usable by a
+   finger, by a TV remote and by keys, whatever class the page gave it:
+
+     1. every control has the target size of the screen class (--frame-target);
+     2. a check box or a radio button is selected by its whole label;
+     3. a table reads as a stack of cards on a narrow screen (.table--stack);
+     4. the rank list and the vote buttons have room at 360 pixels;
+     5. long fixed text wraps; a box that scrolls shows where the focus is.
+
+   Scope: the main part of a page in the two spaces, and any CivicPage. The map
+   pages (the flush shell) and the map controls are outside it.
+   Tokens only. Sizes in rem. No colour alone carries a state.
+   tests/js/civicDevices.test.mjs reads this file.
+   ============================================================================ */
+
+/* ------------------------------------------------------------ 1. TARGETS */
+:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, :is(.app-shell--sp-community, .app-shell--sp-organizations):not(.app-shell--flush) .main-content)
+  :is(button, [role="button"], summary, select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="file"], [type="color"])):not(.leaflet-container *) {
+  min-block-size: var(--frame-target, 3rem);
+}
+:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, :is(.app-shell--sp-community, .app-shell--sp-organizations):not(.app-shell--flush) .main-content)
+  :is(button, [role="button"]):not(.leaflet-container *) {
+  min-inline-size: var(--frame-target, 3rem);
+}
+/* A link drawn as a row, a chip or a button is a target too. A link in a line of text is not. */
+:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, :is(.app-shell--sp-community, .app-shell--sp-organizations):not(.app-shell--flush) .main-content)
+  a:is(.btn, .frame-row, .frame-chip, .frame-fchip, .frame-card-more) {
+  min-block-size: var(--frame-target, 3rem);
+}
+
+/* ------------------------------------------------- 2. CHECKS AND RADIOS */
+:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, :is(.app-shell--sp-community, .app-shell--sp-organizations):not(.app-shell--flush) .main-content)
+  label:has(> input:is([type="checkbox"], [type="radio"])) {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-block-size: var(--frame-target, 3rem); padding-inline-end: var(--space-2);
+}
+:is([data-screen="touch"], [data-screen="tv"]) :is(.civ-page, :is(.app-shell--sp-community, .app-shell--sp-organizations):not(.app-shell--flush) .main-content)
+  input:is([type="checkbox"], [type="radio"]) {
+  inline-size: 1.5rem; block-size: 1.5rem; flex: none;
+}
+
+/* ------------------------------------------------------- 3. STACKED TABLE
+   Below 40rem a .table--stack table is a list of cards: one card for a row,
+   one line for a cell, the column name before the value (data-label, set by
+   Ui/DataTable or written on the cell). The head row stays for a screen reader. */
+@media (max-width: 40rem) {
+  .table--stack, .table--stack > tbody, .table--stack > tbody > tr, .table--stack > tbody > tr > :is(td, th) { display: block; inline-size: 100%; min-inline-size: 0; }
+  .table--stack > thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .table--stack > tbody > tr { padding-block: var(--space-2); border-block-end: 1px solid var(--gov-border-strong); }
+  .table--stack > tbody > tr:last-child { border-block-end: 0; }
+  .table--stack > tbody > tr > :is(td, th) {
+    display: grid; grid-template-columns: minmax(5.5rem, 38%) minmax(0, 1fr); gap: var(--space-1) var(--space-3);
+    padding: var(--space-1) 0; border: 0; text-align: start !important; overflow-wrap: anywhere;
+  }
+  .table--stack > tbody > tr > :is(td, th)::before {
+    content: attr(data-label); color: var(--gov-fg-muted); font-size: var(--text-sm); font-weight: var(--weight-semibold);
+  }
+  .table--stack > tbody > tr > :is(td, th):is([data-label=""], :not([data-label])) { grid-template-columns: minmax(0, 1fr); }
+  .table--stack > tbody > tr > :is(td, th):is([data-label=""], :not([data-label]))::before { content: none; }
+}
+
+/* -------------------------------------------- 4. RANK LIST AND VOTE ROW */
+.rank-item { flex-wrap: wrap; }
+.rank-item .rl-name { flex: 1 1 8rem; min-inline-size: 0; overflow-wrap: anywhere; }
+:is([data-screen="touch"], [data-screen="tv"]) .rank-controls { gap: var(--space-2); }
+:is([data-screen="touch"], [data-screen="tv"]) .rank-controls .btn { min-inline-size: var(--frame-target, 3rem); min-block-size: var(--frame-target, 3rem); }
+/* Yes, No and Abstain: three separate targets with space between them, so a finger does not press the wrong one. */
+.vote-cast { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+:is([data-screen="touch"], [data-screen="tv"]) .vote-cast > .btn { flex: 1 1 6rem; min-block-size: var(--frame-target, 3rem); }
+
+/* The approve switch and the filter chips: words a finger and a far screen can read. */
+:is([data-screen="touch"], [data-screen="tv"]) :is(.switch, .chip-toggle) { font-size: var(--text-sm); padding-inline: var(--space-4); }
+/* A candidate row on a narrow screen: the name and its marks on the first line, the switch and the count below. */
+@media (max-width: 40rem) {
+  .candidate-row { grid-template-columns: minmax(0, 1fr) auto; padding-inline: var(--space-2); }
+  .candidate-row > .candidate-main { grid-column: 1 / -1; grid-row: 1; }
+  .candidate-row > .switch { justify-self: start; }
+}
+
+/* ------------------------------------------- 5. FIXED TEXT, SCROLL BOXES */
+:is(.civ-page, :is(.app-shell--sp-community, .app-shell--sp-organizations):not(.app-shell--flush) .main-content) pre {
+  white-space: pre-wrap; overflow-wrap: anywhere; max-inline-size: 100%;
+}
+/* A box that scrolls takes the focus (tabindex 0), so the arrow keys and a remote can scroll it. */
+.civ-scroll:focus-visible, .civ-scroll-stop:focus-visible { outline: 2px solid var(--gov-focus); outline-offset: 2px; }
+[data-screen="tv"] :is(.civ-scroll, .civ-scroll-stop):focus-visible { outline: var(--focus-ring-width, 5px) solid var(--gov-gold); outline-offset: var(--focus-ring-offset, 5px); }
