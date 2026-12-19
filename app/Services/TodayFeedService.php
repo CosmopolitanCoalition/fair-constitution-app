@@ -301,10 +301,10 @@ class TodayFeedService
                 'status'       => $voted ? 'open' : 'soon',
                 'title'        => __('Referendum: :question', ['question' => Str::limit($question->question, 90)]),
                 'what'         => $voted
-                    ? __('Ballots are in; the result certifies against the whole civic population.')
+                    ? __('Ballots are in. The result is certified against the votes cast.')
                     : __('A referendum question is attached to the next jurisdiction-wide ballot.'),
                 'part'         => $voted
-                    ? __('Watch the certification: pass or fail resolves against everyone eligible.')
+                    ? __('Watch the certification. A resident who did not vote is not counted as yes or as no.')
                     : __('You decide this one directly: a single question, yes or no, on your ballot.'),
                 'jurisdiction' => $name,
                 'pill'         => $voted

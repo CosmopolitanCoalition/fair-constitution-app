@@ -28,9 +28,13 @@ use Illuminate\Support\Facades\DB;
  *    accepts a threshold input; the DB CHECK is the backstop.
  *  - pass/fail resolves ONLY through the PROTECTED
  *    ConstitutionalValidator::quorum()/supermajority() functions over the
- *    CIVIC population (CivicPopulation::of — active associations, never
- *    WorldPop). Absent voters are arithmetically identical to a no —
- *    the population peg, same semantics as the chamber lanes.
+ *    VOTES CAST (yes + no). Operator ruling 2026-12-19, rubric
+ *    `referendum-non-voter`: "A non-vote is a non-vote. It is neither a
+ *    yes nor no." A resident who does not vote is outside the count.
+ *    There is no turnout floor. The civic population
+ *    (CivicPopulation::of — active associations, never WorldPop) is
+ *    still snapshotted at tally as a record of the electorate.
+ *    A question certified before the ruling keeps its recorded outcome.
  *  - `referendum_passed_by_supermajority` is computed REGARDLESS of the
  *    question's threshold class (a majority-class question passing at
  *    population-supermajority strength earns the CLK-19 shield —
@@ -68,6 +72,27 @@ class ReferendumService
         return $actType === 'supermajority'
             ? ReferendumQuestion::THRESHOLD_SUPERMAJORITY
             : ReferendumQuestion::THRESHOLD_MAJORITY;
+    }
+
+    /**
+     * The yes count a question needs, measured against the VOTES CAST
+     * (operator ruling 2026-12-19, rubric `referendum-non-voter`: "A
+     * non-vote is a non-vote. It is neither a yes nor no."). The two
+     * PROTECTED threshold functions do the arithmetic; the fraction comes
+     * from the place's settings. No turnout floor exists. Zero ballots
+     * need 1 yes (majority) and so cannot pass.
+     *
+     * @return array{cast: int, majority: int, supermajority: int}
+     */
+    public static function requiredOfVotesCast(int $yes, int $no, int $numerator = 2, int $denominator = 3): array
+    {
+        $cast = max(0, $yes) + max(0, $no);
+
+        return [
+            'cast'          => $cast,
+            'majority'      => ConstitutionalValidator::quorum($cast),
+            'supermajority' => ConstitutionalValidator::supermajority($cast, $numerator, $denominator),
+        ];
     }
 
     // =========================================================================
@@ -139,7 +164,7 @@ class ReferendumService
             kind: 'act',
             title: 'Referendum delegated: ' . mb_strimwidth((string) $payload['question'], 0, 120, '…'),
             body: sprintf(
-                "Delegated to referendum by supermajority resolution (F-LEG-023). Threshold: %s of the civic population. Derived from the act type, never editable. The question rides the next jurisdiction-wide ballot (WF-ELE-07).\n\n%s",
+                "Delegated to referendum by supermajority resolution (F-LEG-023). Threshold: %s of the votes cast. Derived from the act type, never editable. The question rides the next jurisdiction-wide ballot (WF-ELE-07).\n\n%s",
                 $question->threshold,
                 (string) $payload['law_text']
             ),
@@ -353,8 +378,8 @@ class ReferendumService
 
     /**
      * F-ELB-004 side-effect (CertificationService::certify, general path):
-     * resolve every VOTED question of this election against the population
-     * peg, enact passed questions (CLK-19 shield inputs computed), archive
+     * resolve every VOTED question of this election against the votes cast
+     * (yes + no; a non-vote is not counted), enact passed questions (CLK-19 shield inputs computed), archive
      * failed ones. $shieldElectionId = the legislature's open successor
      * general (created in the same certification transaction).
      *
@@ -382,10 +407,14 @@ class ReferendumService
             $numerator   = $this->settings->resolveInt($jurisdictionId, 'supermajority_numerator', 2);
             $denominator = $this->settings->resolveInt($jurisdictionId, 'supermajority_denominator', 3);
 
-            // The population peg — the SAME two PROTECTED functions as
-            // every chamber lane; absent voters count exactly like a no.
-            $requiredMajority = ConstitutionalValidator::quorum($eligible);
-            $requiredSuper    = ConstitutionalValidator::supermajority($eligible, $numerator, $denominator);
+            // The votes cast are the denominator (ruling 2026-12-19): yes
+            // against yes plus no, through the SAME two PROTECTED functions
+            // as every chamber lane. A non-vote is neither yes nor no.
+            // Zero ballots cannot pass (quorum(0) = 1).
+            $cast             = $yes + (int) $question->no_count;
+            $needs            = self::requiredOfVotesCast($yes, (int) $question->no_count, $numerator, $denominator);
+            $requiredMajority = $needs['majority'];
+            $requiredSuper    = $needs['supermajority'];
 
             $required = $question->threshold === ReferendumQuestion::THRESHOLD_SUPERMAJORITY
                 ? $requiredSuper
@@ -430,6 +459,7 @@ class ReferendumService
                 'yes'                      => $yes,
                 'no'                       => (int) $question->no_count,
                 'eligible_population'      => $eligible,
+                'votes_cast'               => $cast,
                 'required_yes'             => $required,
                 'passed'                   => $passed,
                 'passed_by_supermajority'  => $passedBySupermajority,
@@ -448,19 +478,19 @@ class ReferendumService
             $this->records->publish(
                 kind: 'certification',
                 title: sprintf(
-                    'Referendum %s: %s (%d yes / %d no; needed %d of %d civic population)',
+                    'Referendum %s: %s (%d yes / %d no; needed %d of %d votes cast)',
                     $passed ? 'PASSED' : 'failed',
                     mb_strimwidth($question->question, 0, 100, '…'),
                     $yes,
                     (int) $question->no_count,
                     $required,
-                    $eligible
+                    $cast
                 ),
                 body: $passed && $law !== null
                     ? "Enacted as {$law->act_number}." . ($passedBySupermajority
-                        ? ' Passed by population supermajority: shielded from legislative modification until the next general election certifies (Art. II §6 · CLK-19).'
+                        ? ' Passed by a supermajority of the votes cast: shielded from legislative modification until the next general election certifies (Art. II §6 · CLK-19).'
                         : '')
-                    : 'The question did not reach its population threshold; absent voters count exactly like a no.',
+                    : 'The question did not reach its threshold of the votes cast. A resident who did not vote is not counted.',
                 attrs: [
                     'jurisdiction_id' => $jurisdictionId,
                     'via_form'        => 'F-ELB-004',
