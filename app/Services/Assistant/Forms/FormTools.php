@@ -28,7 +28,8 @@ use Illuminate\Support\Str;
  * The filing tool is of the approval class. AssistantService runs it only from an approved
  * request, so file() is reached only after the person said yes to a card that shows every value.
  * The tool files only forms that have a field list (FormFields) and never a form with a secret
- * ballot or a key field.
+ * ballot or a key field. Lane N1: the field list of most forms is derived from the handler of the
+ * form and the page that files it (FormFields, derived_fields.php), so one mechanism covers every family.
  */
 class FormTools
 {
@@ -91,8 +92,12 @@ class FormTools
 
     /**
      * What stops a filing before the approval card, as a sentence to say, or null when the
-     * request is complete. Every missing required field is asked for by its plain label.
+     * request is complete. A missing required field is asked for by its plain label, one field
+     * in one answer (lane N1), so a person who speaks gives one value at a time.
      * Nothing is read from a database here.
+     *
+     * $args may carry "leave_out": the names of fields the person said to leave out. It counts
+     * only for a field of a derived list (FormFields: sure = false). The form engine then decides.
      *
      * @param  array<string, mixed>  $args
      */
@@ -116,6 +121,7 @@ class FormTools
         }
         $given = $this->given($args);
         $known = array_column($entry['fields'], 'name');
+        $skip = self::leftOut($args);
         foreach (array_keys($given) as $key) {
             if (FormFields::secret((string) $key)) {
                 return 'I never take a secret value or a ballot choice. Leave out "'.$key.'".';
@@ -127,10 +133,14 @@ class FormTools
         $ask = [];
         $wrong = [];
         foreach ($entry['fields'] as $f) {
+            if (! self::belongs($f, $given)) {
+                // A field of another action of the form. It is not asked for and not filed.
+                continue;
+            }
             $has = array_key_exists($f['name'], $given) && ! self::blank($given[$f['name']]);
             if (! $has) {
-                if ($this->needed($f, $given)) {
-                    $ask[] = '- '.$f['label'].self::hint($f);
+                if ($this->needed($f, $given) && ! ($f['sure'] === false && in_array($f['name'], $skip, true))) {
+                    $ask[] = '- '.$f['label'].self::hint($f).($f['sure'] === false ? ' Say "leave it out" when this filing does not need it.' : '');
                 }
 
                 continue;
@@ -146,7 +156,9 @@ class FormTools
             return "I did not understand these values for {$name}:\n".implode("\n", $wrong);
         }
         if ($ask !== []) {
-            return "To file {$name} I still need:\n".implode("\n", $ask);
+            $more = count($ask) - 1;
+
+            return "To file {$name} I still need:\n".$ask[0].($more > 0 ? "\nAfter that I ask for {$more} more." : '');
         }
 
         return null;
@@ -167,7 +179,12 @@ class FormTools
         $lines = ['Form: '.$entry['name'].' ('.$entry['id'].')', 'Filed by: you, in your own name.'];
         foreach ($this->payload($entry, $this->given($args)) as $key => $value) {
             $label = (string) (collect($entry['fields'])->firstWhere('name', $key)['label'] ?? $key);
-            $shown = is_bool($value) ? ($value ? 'yes' : 'no') : (is_array($value) ? implode(', ', $value) : (string) $value);
+            $shown = match (true) {
+                is_bool($value) => $value ? 'yes' : 'no',
+                is_array($value) && array_is_list($value) && $value === array_filter($value, 'is_scalar') => implode(', ', $value),
+                is_array($value) => (string) json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+                default => (string) $value,
+            };
             $lines[] = $label.': '.$shown;
         }
 
@@ -318,7 +335,7 @@ class FormTools
     {
         $out = [];
         foreach ($entry['fields'] as $f) {
-            if (! array_key_exists($f['name'], $given) || self::blank($given[$f['name']])) {
+            if (! array_key_exists($f['name'], $given) || self::blank($given[$f['name']]) || ! self::belongs($f, $given)) {
                 continue;
             }
             [$ok, $value] = self::clean($f, $given[$f['name']]);
@@ -342,13 +359,64 @@ class FormTools
             return true;
         }
         foreach (($f['needed_when'] ?? []) as $other => $values) {
-            if (is_scalar($given[$other] ?? null) && in_array((string) $given[$other], $values, true)) {
+            if (is_scalar($given[$other] ?? null) && in_array(str_replace(' ', '_', strtolower(trim((string) $given[$other]))), $values, true)) {
                 return true;
             }
         }
         $unless = $f['needed_unless'] ?? null;
 
         return $unless !== null && (! array_key_exists($unless, $given) || self::blank($given[$unless]));
+    }
+
+    /**
+     * Does the field belong to the action the person chose? A field with no "only_when" always does.
+     * While the deciding field is not given, the field does not belong yet.
+     *
+     * @param  array<string, mixed>  $f
+     * @param  array<string, mixed>  $given
+     */
+    private static function belongs(array $f, array $given): bool
+    {
+        foreach ((array) ($f['only_when'] ?? []) as $other => $values) {
+            $now = is_scalar($given[$other] ?? null) ? str_replace(' ', '_', strtolower(trim((string) $given[$other]))) : '';
+            if (! in_array($now, (array) $values, true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The names of the fields the person said to leave out.
+     *
+     * @param  array<string, mixed>  $args
+     * @return list<string>
+     */
+    private static function leftOut(array $args): array
+    {
+        $names = $args['leave_out'] ?? [];
+        $names = is_string($names) ? explode(',', $names) : (is_array($names) ? $names : []);
+
+        return array_values(array_filter(array_map(fn ($n) => is_scalar($n) ? trim((string) $n) : '', $names), fn ($n) => $n !== ''));
+    }
+
+    /** True when a structured value holds a key with a secret name at any depth, or is deeper than six levels. */
+    private static function holdsSecret(array $value, int $depth = 0): bool
+    {
+        if ($depth > 6) {
+            return true;
+        }
+        foreach ($value as $key => $item) {
+            if (is_string($key) && FormFields::secret($key)) {
+                return true;
+            }
+            if (is_array($item) && self::holdsSecret($item, $depth + 1)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function blank(mixed $value): bool
@@ -396,6 +464,23 @@ class FormTools
                 $word = is_scalar($value) ? str_replace(' ', '_', strtolower(trim((string) $value))) : '';
 
                 return in_array($word, (array) $f['choices'], true) ? [true, $word] : [false, null];
+            case 'number':
+                $text = is_scalar($value) && ! is_bool($value) ? trim((string) $value) : '';
+                if (! is_numeric($text)) {
+                    return [false, null];
+                }
+
+                return [true, ctype_digit(ltrim($text, '-')) ? (int) $text : (float) $text];
+            case 'object':
+                // A structured value: the rows of an agenda, the lines of a budget. It may arrive as JSON text.
+                if (is_string($value)) {
+                    $value = json_decode($value, true);
+                }
+                if (! is_array($value) || $value === [] || self::holdsSecret($value) || strlen((string) json_encode($value)) > self::VALUE_MAX) {
+                    return [false, null];
+                }
+
+                return [true, $value];
             case 'id':
             case 'uuid':
                 // Every item of this node has a UUID as its id. Another text names no item.
@@ -419,6 +504,7 @@ class FormTools
         return match (true) {
             $f['type'] === 'choice' => '. Choose one: '.implode(', ', array_map(fn ($c) => str_replace('_', ' ', (string) $c), (array) $f['choices'])).'.',
             $f['type'] === 'boolean' => '. Say yes or no.',
+            $f['type'] === 'number' => '. Say a number.',
             $f['source'] === 'in_front' => '. Open its page and ask again, so I can see which one you mean.',
             default => '.',
         };

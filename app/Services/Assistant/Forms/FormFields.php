@@ -7,14 +7,24 @@ use App\Domain\Forms\FormRegistry;
 /**
  * W-0595 - the field list of each constitutional form the assistant can help file.
  *
- * Each entry was written from the form handler's own checks (app/Domain/Forms/Handlers) and
- * the service the handler calls. An entry lists only fields the handler reads. Where the page
- * of a form offers more than this list, the entry says so in "note" and the list stays narrow.
- * A form with no entry here is "not covered": the general filing tool refuses it and names
- * the page.
+ * Two sources, one shape (lane N1, rulings of 2026-12-19: the assistant acts for its person in
+ * any act the person may do):
+ *
+ *   FORMS    entries written by hand from the handler's own checks. A hand entry wins.
+ *   derived  the list of every other form, read from the code that files it: the keys the
+ *            handler of the form reads, whether the handler refuses the filing without a key,
+ *            the fixed values it accepts, the action a key belongs to, and the type the page
+ *            of the form sends. scripts/assistant/derive_form_fields.mjs writes it to
+ *            derived_fields.php; tests/js/derivedFormFields.test.mjs fails when a handler
+ *            changed and the file was not written again. HINTS corrects one field of a
+ *            derived list (a plain label, a choice list) without a second hand list.
+ *
+ * An entry lists only fields the handler reads. A form with no entry is "not covered": the
+ * general filing tool refuses it and names the page. A form that stays without a tool has its
+ * reason of law or safety in REFUSED.
  *
  * One field is: name, type, required, label, source, and when needed: choices, must_be,
- * needed_when, needed_unless.
+ * needed_when, needed_unless, only_when, sure.
  *
  *   type     text      one line the person says or types
  *            longtext  a longer text
@@ -23,12 +33,17 @@ use App\Domain\Forms\FormRegistry;
  *            boolean   yes or no
  *            choice    one value of "choices"
  *            list      several ids or short words
+ *            number    a number
+ *            object    a structured value: rows of an agenda, lines of a budget
  *   source   typed     the person says or types it
  *            in_front  the item on the page in front of the person
  *            choice    one of a fixed list
  *   must_be        the one value the handler accepts (a consent that must be yes)
  *   needed_when    the field is required when another field holds one of the given values
  *   needed_unless  the field is required unless the named field is given
+ *   only_when      the field belongs to the given values of another field (the action of the form)
+ *   sure           false for a derived field: the code read says the handler asks for it, and the
+ *                  person may still say "leave it out". The form engine then decides.
  *
  * The assistant:form-coverage command prints this list beside the form registry.
  */
@@ -56,13 +71,61 @@ class FormFields
      */
     public const REFUSED = [
         'F-IND-001' => 'An account is made on the sign-up page. It needs a password, and the assistant never takes a password.',
-        'F-IND-002' => 'Account and profile details are changed on your profile page.',
         'F-IND-005' => 'A location check is sent by your device. It cannot be typed or spoken.',
         'F-IND-007' => 'A ballot is secret. You mark it yourself on the ballot page.',
         'F-IND-008' => 'A referendum vote is secret. It goes through its own ballot card, or you cast it on the ballot page.',
         'F-ORG-010' => 'A board chair ballot is a ranked ballot. You mark it yourself on the board page.',
         'F-EDU-001' => 'A training check is answered by you on the lesson page.',
+        // Lane N1: the forms that stay without a tool, each with its reason of law or safety.
+        'F-LEG-010' => 'Your order of committees is a ranking. The assistant never carries a ranking outside the ballot path, so no ballot order can pass through this tool. You set it in the committee preference guide or on its page.',
+        'F-ELB-008' => 'A district is drawn on the map. A boundary cannot be typed or spoken, and a wrong shape changes who votes where.',
+        'F-LEG-020' => 'This consent is given by your floor vote. No separate filing exists, so that one vote is counted once.',
+        'F-LEG-021' => 'This consent is given by your floor vote. No separate filing exists, so that one vote is counted once.',
+        'F-SOC-002' => 'Testimony is carried into the record from the hall where you gave it, with the proof of the room. It is not typed a second time.',
     ];
+
+    /** The file the derived lists are read from. */
+    public const DERIVED = __DIR__.'/derived_fields.php';
+
+    /**
+     * Corrections to a derived list: a plain label, a choice list, a field to leave out.
+     * 'fields' => name => the values that replace the derived values. 'drop' => names the person never gives.
+     * 'note' => what the page of the form offers beyond the list.
+     */
+    private const HINTS = [
+        'F-LEG-004' => ['fields' => ['vote_id' => ['label' => 'Floor vote'], 'value' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['yes', 'no', 'abstain'], 'label' => 'Your vote'], 'explanation' => ['label' => 'Your reason, for the record']]],
+        'F-LEG-005' => ['fields' => ['vote_id' => ['label' => 'Committee vote'], 'value' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['yes', 'no', 'abstain'], 'label' => 'Your vote'], 'explanation' => ['label' => 'Your reason, for the record']]],
+        'F-SPK-004' => ['fields' => ['vote_id' => ['label' => 'Tied vote'], 'value' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['yes', 'no'], 'label' => 'Your tie-breaking vote'], 'explanation' => ['label' => 'Your reason, for the record']]],
+        'F-LEG-001' => ['fields' => ['legislature_id' => ['label' => 'Legislature whose oath you take']]],
+        'F-LEG-002' => ['fields' => ['session_id' => ['label' => 'Session you attend']]],
+        'F-LEG-003' => ['fields' => ['law_text' => ['label' => 'Text of the bill'], 'act_type' => ['label' => 'Kind of act'], 'scope_judiciary_id' => ['label' => 'Court that hears a challenge to it'], 'scale' => ['label' => 'Communities it applies to'], 'effective_at' => ['label' => 'Day it takes effect']]],
+        'F-LEG-006' => ['fields' => ['body' => ['label' => 'Your statement for the public record']]],
+        'F-JDG-011' => ['fields' => ['case_id' => ['label' => 'Case whose hearing you open']]],
+        'F-JDG-012' => ['fields' => ['case_id' => ['label' => 'Case you send to deliberation']]],
+        'F-JDG-013' => ['fields' => ['case_id' => ['label' => 'Case you dismiss'], 'reason' => ['label' => 'Reason, named in the public record']]],
+        'F-JDG-014' => ['fields' => ['ruling' => ['label' => 'Your ruling'], 'ruling_reason' => ['label' => 'Reason for the ruling'], 'filing_kind' => ['label' => 'What you rule on'], 'references_filing_id' => ['label' => 'Filing you rule on']]],
+        'F-JDG-015' => ['fields' => ['case_id' => ['label' => 'Case you judge'], 'outcome' => ['required' => true, 'label' => 'Outcome you vote for'], 'reason' => ['label' => 'Your written reason']]],
+        'F-JDG-017' => ['fields' => ['case_id' => ['label' => 'Case'], 'witness_name' => ['label' => 'Name of the witness'], 'body' => ['label' => 'What the witness said'], 'witness_user_id' => ['label' => 'Account of the witness, when the witness has one']]],
+        'F-ORG-012' => ['fields' => [
+            'action' => ['label' => 'What you do: propose a motion, vote on one, close one, or set the rules of a household'],
+            'body_type' => ['label' => 'Kind of body: the board, the members or the household'],
+            'body_id' => ['label' => 'Body that decides'],
+            'text' => ['label' => 'Text of the motion', 'needed_when' => ['action' => ['propose']]],
+            'motion_id' => ['label' => 'Motion', 'needed_when' => ['action' => ['vote', 'close']]],
+            'value' => ['label' => 'Your vote', 'needed_when' => ['action' => ['vote']]],
+        ]],
+        'F-ADV-001' => ['drop' => ['filed_by_user_id']],
+        'F-IND-017' => ['drop' => ['filed_by_user_id']],
+    ];
+
+    /** @var array<string, array<string, mixed>>|null the derived lists, read once */
+    private static ?array $derived = null;
+
+    /**
+     * Names that end in "key" and name a public item: the setting a bill changes, the step of a closing,
+     * the lesson of a training. They carry no secret. Every other name that ends in "key" stays secret.
+     */
+    public const PUBLIC_KEYS = ['setting_key', 'targets_setting_key', 'step_key', 'track_key', 'module_key'];
 
     /** The kinds of place a form belongs to. */
     public const PLACES = ['community', 'organization', 'court', 'personal'];
@@ -74,6 +137,13 @@ class FormFields
      * form offers beyond this list.
      */
     private const FORMS = [
+        // Lane N1: the profile form. The handler takes these fields and no sign-in detail (ProfileManagement).
+        'F-IND-002' => ['place' => 'personal', 'note' => 'Who sees your profile, your languages and your message choices are set on your profile page.', 'fields' => [
+            ['name' => 'display_name', 'type' => 'text', 'required' => false, 'label' => 'Name shown to others', 'source' => 'typed'],
+            ['name' => 'handle', 'type' => 'text', 'required' => false, 'label' => 'Your short public name', 'source' => 'typed'],
+            ['name' => 'bio', 'type' => 'longtext', 'required' => false, 'label' => 'A few words about you', 'source' => 'typed'],
+            ['name' => 'timezone', 'type' => 'text', 'required' => false, 'label' => 'Your time zone', 'source' => 'typed'],
+        ]],
         'F-IND-003' => ['place' => 'community', 'fields' => [
             ['name' => 'jurisdiction_id', 'type' => 'uuid', 'required' => true, 'label' => 'Community you live in', 'source' => 'in_front'],
             ['name' => 'ping_consent', 'type' => 'boolean', 'required' => true, 'must_be' => true, 'label' => 'You agree that your device sends its location to check your residency', 'source' => 'typed'],
@@ -195,23 +265,109 @@ class FormFields
      */
     public static function for(string $formId): ?array
     {
-        $form = self::FORMS[$formId] ?? null;
+        $form = self::raw($formId);
         if ($form === null || ! isset(FormRegistry::FORMS[$formId])) {
             return null;
         }
         $fields = [];
         foreach ($form['fields'] as $f) {
-            $fields[] = $f + self::BLANK + ['choices' => null, 'must_be' => null, 'needed_when' => null, 'needed_unless' => null];
+            $fields[] = $f + self::BLANK + ['choices' => null, 'must_be' => null, 'needed_when' => null, 'needed_unless' => null, 'only_when' => null, 'sure' => true];
         }
 
         return ['id' => $formId, 'name' => (string) FormRegistry::FORMS[$formId]['name'], 'place' => (string) $form['place'],
-            'note' => $form['note'] ?? null, 'fields' => $fields];
+            'note' => $form['note'] ?? null, 'derived' => ! isset(self::FORMS[$formId]), 'fields' => $fields];
     }
 
-    /** @return list<string> the ids of the covered forms */
+    /** @return list<string> the ids of the covered forms: a field list, and no reason that refuses the form */
     public static function covered(): array
     {
+        $out = [];
+        foreach (array_keys(FormRegistry::FORMS) as $id) {
+            if (self::raw((string) $id) !== null && self::refusal((string) $id) === null) {
+                $out[] = (string) $id;
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return list<string> the ids of the forms with a list written by hand */
+    public static function byHand(): array
+    {
         return array_keys(self::FORMS);
+    }
+
+    /**
+     * The derived lists as the file holds them: form id => [place, handler, pages, fields].
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function derivedLists(): array
+    {
+        if (self::$derived === null) {
+            $read = is_file(self::DERIVED) ? require self::DERIVED : [];
+            self::$derived = is_array($read) ? $read : [];
+        }
+
+        return self::$derived;
+    }
+
+    /**
+     * The list of one form before its fields get their full shape: the hand entry, or the derived
+     * list with its hints. Null when the form has neither, or when the derived list is empty.
+     *
+     * A field with a secret name never reaches a derived list. When the handler needs that field,
+     * the form is refused (refusal()). When the handler can do without it, the field is left out
+     * and the note says that the page takes it.
+     *
+     * @return array{place: string, note?: ?string, fields: list<array<string, mixed>>}|null
+     */
+    private static function raw(string $formId): ?array
+    {
+        if (isset(self::FORMS[$formId])) {
+            return self::FORMS[$formId];
+        }
+        $form = self::derivedLists()[$formId] ?? null;
+        if (! is_array($form)) {
+            return null;
+        }
+        $hint = self::HINTS[$formId] ?? [];
+        $fields = [];
+        $left = false;
+        foreach ((array) ($form['fields'] ?? []) as $f) {
+            $name = (string) ($f['name'] ?? '');
+            if ($name === '' || in_array($name, (array) ($hint['drop'] ?? []), true)) {
+                continue;
+            }
+            if (self::secret($name)) {
+                $left = true;
+
+                continue;
+            }
+            // A derived "required" is a reading of the code. The person may leave the field out; the engine decides.
+            $fields[] = ((array) ($hint['fields'][$name] ?? [])) + $f + ['sure' => false];
+        }
+        if ($fields === []) {
+            return null;
+        }
+        $note = $hint['note'] ?? ($left ? 'A ranking, a ballot choice or a key of this form is given on its page.' : null);
+
+        return ['place' => in_array($form['place'] ?? null, self::PLACES, true) ? (string) $form['place'] : 'community', 'note' => $note, 'fields' => $fields];
+    }
+
+    /** True when the handler of a derived form needs a field with a secret name: the tool cannot file that form. */
+    private static function needsSecret(string $formId): bool
+    {
+        if (isset(self::FORMS[$formId])) {
+            return false;
+        }
+        foreach ((array) (self::derivedLists()[$formId]['fields'] ?? []) as $f) {
+            if (self::secret((string) ($f['name'] ?? '')) && (! empty($f['required']) || ! empty($f['needed_when']))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -231,6 +387,9 @@ class FormFields
                 return 'That form carries a secret value. You file it yourself on its page.';
             }
         }
+        if (self::needsSecret($formId)) {
+            return 'That form carries a secret value. You file it yourself on its page.';
+        }
 
         return null;
     }
@@ -239,6 +398,9 @@ class FormFields
     public static function secret(string $name): bool
     {
         $name = strtolower(trim($name));
+        if (in_array($name, self::PUBLIC_KEYS, true)) {
+            return false;
+        }
 
         return in_array($name, self::SECRET_NAMES, true) || preg_match(self::SECRET_WORDS, $name) === 1;
     }

@@ -107,11 +107,21 @@ class FormCoverage
         $notes = is_array($pin['notes'] ?? null) ? $pin['notes'] : [];
         $notes[$state] = $note;
         $rows = self::rows();
+        // Lane N1: each form with no tool carries its written reason of law or safety, where the general tool is built.
+        $reasons = is_array($pin['reasons'] ?? null) ? $pin['reasons'] : [];
+        if (self::generalBuilt()) {
+            $reasons = [];
+            $fields = self::FIELD_LISTS;
+            foreach (self::withNoTool() as $id) {
+                $reasons[$id] = $fields::refusal($id);
+            }
+        }
         $body = [
             'about' => 'Every constitutional form and the assistant tool that can file it. Written by: php artisan assistant:tool-coverage --write --note="why the list changed". The pin test compares with_no_tool with the code.',
             'total_forms' => count($rows),
             'notes' => $notes,
             'with_no_tool' => $lists,
+            'reasons' => $reasons,
             'written_for' => $state,
             'forms' => $rows,
         ];
