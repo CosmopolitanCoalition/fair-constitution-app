@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Services\Flows\Box;
+
+use App\Services\Flows\FlowHolder;
+use App\Services\Relationships\RelationshipBook;
+use App\Support\RealPeople;
+use App\Support\RegistrationGate;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Lane GF11: the services of the add-person guide (resources/flows/add-person.json).
+ *
+ *   people.box     (read) who may make an account on this box, in words: the registration mode the
+ *                  People page shows (RegistrationGate). The owner also hears how many people have an
+ *                  account; the People page shows that list to the owner only.
+ *   people.invite  invites a person by name and email through RelationshipBook::invite, the call of
+ *                  the Relationships page (RelationshipsController::invite). A person with no account
+ *                  gets a one-time invite link; a person who has one gets a request to link.
+ *   people.page    (read) the hand-over: the invite link waits on the Relationships page. This read
+ *                  says whether a link for that email is open and until when. It never gives the link:
+ *                  the link is the key to the new account, so it shows on that page only.
+ *
+ * The box sends no mail. The person who invites passes the link on.
+ */
+final class PeopleGuide
+{
+    public const PAGE = '/settings/relationships';
+
+    public function run(string $id, FlowHolder $holder, array $payload): array
+    {
+        return match ($id) {
+            'people.box' => $this->box($holder),
+            'people.invite' => $this->invite($holder, $payload),
+            'people.page' => $this->page($holder, $payload),
+        };
+    }
+
+    private function box(FlowHolder $holder): array
+    {
+        $mode = RegistrationGate::mode();
+        $words = match ($mode) {
+            'closed' => 'This box takes no new accounts by itself. The owner makes each account.',
+            'invite' => 'This box takes new accounts by invite. A new person opens their invite link first.',
+            default => 'Anyone who reaches this box may make an account. An invite link also works.',
+        };
+        if (BoxOwner::is($holder)) {
+            $n = RealPeople::query()->count();
+            $words .= ' '.($n === 1 ? 'One person has an account here: you.' : $n.' people have an account here.');
+        }
+
+        return ['status' => 'read', 'mode' => $mode, 'words' => $words];
+    }
+
+    private function invite(FlowHolder $holder, array $p): array
+    {
+        $email = mb_strtolower(trim((string) ($p['email'] ?? '')));
+        $name = trim((string) ($p['name'] ?? ''));
+        $known = $email !== '' && RealPeople::byEmail($email) !== null;
+        $problem = app(RelationshipBook::class)->invite($holder->user, $email, null, $name);
+        if ($problem !== null) {
+            return ['status' => 'refused', 'reason' => $problem];
+        }
+
+        return ['status' => 'accepted', 'known' => $known, 'words' => $known
+            ? 'That person already has an account on this box. They got a request to link with you.'
+            : 'The invite link is ready on the Relationships page.'];
+    }
+
+    private function page(FlowHolder $holder, array $p): array
+    {
+        $email = mb_strtolower(trim((string) ($p['answers']['who']['email'] ?? '')));
+        $out = ['status' => 'read', 'page' => self::PAGE];
+        $link = $email !== '' && Schema::hasTable('relationship_invites')
+            ? DB::table('relationship_invites')->where('inviter_user_id', (string) $holder->userId())->where('email', $email)
+                ->where('status', 'pending')->where('expires_at', '>', now())->orderByDesc('created_at')->first(['name', 'expires_at'])
+            : null;
+        if ($link !== null) {
+            return $out + ['done' => true, 'words' => 'The invite link for '.$link->name.' is ready. It works until '.substr((string) $link->expires_at, 0, 10)
+                .'. Open the Relationships page, copy the link, and send it to them yourself.'];
+        }
+        if ($email !== '' && RealPeople::byEmail($email) !== null) {
+            return $out + ['done' => true, 'words' => 'That person already has an account. Your request to link waits on their Relationships page.'];
+        }
+
+        return $out + ['done' => false, 'words' => 'No invite link is open for that email. You can make one on the Relationships page.'];
+    }
+}

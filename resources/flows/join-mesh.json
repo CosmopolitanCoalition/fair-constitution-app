@@ -1,0 +1,354 @@
+{
+    "id": "join-mesh",
+    "version": 1,
+    "title": "jm_title",
+    "spoken_names": [
+        "link my box to another box",
+        "link to another box",
+        "link boxes",
+        "join the mesh"
+    ],
+    "catalogue": "c_flow_box",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-join-mesh",
+    "learn": "jm_learn",
+    "minutes": 5,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "node.sharing",
+            "label": "jm_launch"
+        }
+    ],
+    "offer": [
+        {
+            "empty": "box-link",
+            "reason": "jm_offer_empty"
+        }
+    ],
+    "done": "/node/sharing",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "jm_what_h",
+            "lede": "jm_what_lede",
+            "say": "jm_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "shared",
+            "kind": "info",
+            "chapter": "what",
+            "title": "jm_shared_h",
+            "lede": "jm_shared_lede",
+            "say": "jm_shared_say",
+            "handsFree": true
+        },
+        {
+            "id": "state",
+            "kind": "info",
+            "chapter": "what",
+            "title": "jm_state_h",
+            "lede": "jm_state_lede",
+            "say": "jm_state_say",
+            "read": {
+                "service": "mesh.state"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "allow",
+            "kind": "act",
+            "chapter": "ask",
+            "title": "jm_allow_h",
+            "lede": "jm_allow_lede",
+            "say": "jm_allow_say",
+            "act": {
+                "service": "mesh.allow",
+                "label": "jm_allow_button"
+            }
+        },
+        {
+            "id": "side",
+            "kind": "choice",
+            "chapter": "ask",
+            "title": "jm_side_h",
+            "say": "jm_side_say",
+            "options": [
+                {
+                    "value": "ask",
+                    "label": "jm_side_ask",
+                    "desc": "jm_side_ask_d"
+                },
+                {
+                    "value": "answer",
+                    "label": "jm_side_answer",
+                    "desc": "jm_side_answer_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.side.value"
+            },
+            "handsFree": true,
+            "when": {
+                "eq": [
+                    "answers.allow.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "address",
+            "kind": "input",
+            "chapter": "ask",
+            "title": "jm_address_h",
+            "lede": "jm_address_lede",
+            "say": "jm_address_say",
+            "fields": [
+                {
+                    "name": "address",
+                    "type": "text",
+                    "label": "jm_address_label",
+                    "required": true,
+                    "max": 500
+                }
+            ],
+            "valid": {
+                "set": "answers.address.address"
+            },
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.side.value",
+                            "ask"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "facts.mode",
+                            "real"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "ask",
+            "kind": "act",
+            "chapter": "ask",
+            "title": "jm_ask_h",
+            "lede": "jm_ask_lede",
+            "say": "jm_ask_say",
+            "act": {
+                "service": "mesh.ask",
+                "label": "jm_ask_button",
+                "payload": {
+                    "address": "answers.address.address"
+                }
+            },
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.side.value",
+                            "ask"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "facts.mode",
+                            "real"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "digits",
+            "kind": "own",
+            "screen": "BoxMeshDigits",
+            "chapter": "compare",
+            "title": "jm_digits_h",
+            "say": "jm_digits_say",
+            "spoken": "box-digits",
+            "read": {
+                "service": "mesh.digits"
+            },
+            "when": {
+                "eq": [
+                    "answers.allow.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "match",
+            "kind": "choice",
+            "chapter": "compare",
+            "title": "jm_match_h",
+            "say": "jm_match_say",
+            "options": [
+                {
+                    "value": "same",
+                    "label": "jm_match_same",
+                    "desc": "jm_match_same_d"
+                },
+                {
+                    "value": "different",
+                    "label": "jm_match_different",
+                    "desc": "jm_match_different_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.match.value"
+            },
+            "handsFree": true,
+            "when": {
+                "set": "answers.digits.id"
+            }
+        },
+        {
+            "id": "confirm",
+            "kind": "act",
+            "chapter": "compare",
+            "title": "jm_confirm_h",
+            "lede": "jm_confirm_lede",
+            "say": "jm_confirm_say",
+            "act": {
+                "service": "mesh.confirm",
+                "label": "jm_confirm_button",
+                "payload": {
+                    "id": "answers.digits.id"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.match.value",
+                    "same"
+                ]
+            }
+        },
+        {
+            "id": "refuse",
+            "kind": "act",
+            "chapter": "compare",
+            "title": "jm_refuse_h",
+            "lede": "jm_refuse_lede",
+            "say": "jm_refuse_say",
+            "act": {
+                "service": "mesh.refuse",
+                "label": "jm_refuse_button",
+                "payload": {
+                    "id": "answers.digits.id"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.match.value",
+                    "different"
+                ]
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "compare",
+            "title": "jm_after_h",
+            "lede": "jm_after_lede",
+            "say": "jm_after_say",
+            "read": {
+                "service": "mesh.state"
+            }
+        },
+        {
+            "id": "end",
+            "kind": "info",
+            "chapter": "end",
+            "title": "jm_end_h",
+            "lede": "jm_end_lede",
+            "say": "jm_end_say",
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "jm_check_h",
+            "lede": "jm_check_lede",
+            "say": "jm_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "numbers",
+                    "q": "jm_check_numbers_q",
+                    "answer": "call",
+                    "options": [
+                        {
+                            "value": "call",
+                            "label": "jm_check_numbers_call"
+                        },
+                        {
+                            "value": "trust",
+                            "label": "jm_check_numbers_trust"
+                        }
+                    ]
+                },
+                {
+                    "id": "both",
+                    "q": "jm_check_both_q",
+                    "answer": "both",
+                    "options": [
+                        {
+                            "value": "both",
+                            "label": "jm_check_both_both"
+                        },
+                        {
+                            "value": "one",
+                            "label": "jm_check_both_one"
+                        }
+                    ]
+                },
+                {
+                    "id": "private",
+                    "q": "jm_check_private_q",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "jm_check_private_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "jm_check_private_yes"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

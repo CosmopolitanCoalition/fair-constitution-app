@@ -33,6 +33,10 @@ final class SpokenScreens
         'more-ballot' => Screens\MoreSpoken::class,
         'more-rank' => Screens\MoreSpoken::class,
         'more-pick' => Screens\MoreSpoken::class,
+        // Lane GF11: the numbers of a link request, the voice pick and the sound check.
+        'box-digits' => Screens\BoxSpoken::class,
+        'box-voice' => Screens\BoxSpoken::class,
+        'box-sound' => Screens\BoxSpoken::class,
     ];
 
     /** True when the value is the screen mark or a contract id. */

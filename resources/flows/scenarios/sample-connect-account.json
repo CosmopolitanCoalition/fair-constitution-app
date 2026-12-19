@@ -1,0 +1,31 @@
+{
+    "id": "sample-connect-account",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "microsoft",
+            "answers": {
+                "which": {
+                    "value": "microsoft"
+                }
+            },
+            "expect": {
+                "test": "refused"
+            }
+        },
+        {
+            "name": "google",
+            "answers": {
+                "which": {
+                    "value": "google"
+                }
+            },
+            "expect": {
+                "test": "refused"
+            }
+        }
+    ]
+}

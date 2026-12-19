@@ -1,0 +1,45 @@
+{
+    "id": "sample-join-mesh",
+    "version": 1,
+    "cast": [],
+    "world": [
+        {
+            "make": "box-link",
+            "as": "link",
+            "with": {
+                "name": "Sample box"
+            }
+        }
+    ],
+    "moves": [],
+    "prove": [
+        {
+            "name": "numbers-match",
+            "answers": {
+                "side": {
+                    "value": "answer"
+                },
+                "digits": {
+                    "id": "read.digits.id"
+                },
+                "match": {
+                    "value": "same"
+                }
+            }
+        },
+        {
+            "name": "numbers-differ",
+            "answers": {
+                "side": {
+                    "value": "answer"
+                },
+                "digits": {
+                    "id": "read.digits.id"
+                },
+                "match": {
+                    "value": "different"
+                }
+            }
+        }
+    ]
+}
