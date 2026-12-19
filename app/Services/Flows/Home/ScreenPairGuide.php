@@ -53,6 +53,11 @@ final class ScreenPairGuide
         if ($code === '' || mb_strlen($code) > 20) {
             return ['status' => 'refused', 'reason' => 'Type the code the screen shows.'];
         }
+        // Practice pairs only the sample screen. Any other code is refused here, before the pairing
+        // service sees it: a practice try never tests a real code, so it is not counted either.
+        if (Rehearsal::open() && DevicePairing::normalize($code) !== DevicePairing::normalize(HomeWorlds::SAMPLE_CODE)) {
+            return ['status' => 'refused', 'reason' => PairApproval::WRONG];
+        }
         $room = trim((string) ($p['room'] ?? ''));
         $problem = app(PairApproval::class)->approve(request(), (string) $holder->userId(), [
             'code' => $code, 'allowed' => $allowed, 'owner_type' => 'person',
