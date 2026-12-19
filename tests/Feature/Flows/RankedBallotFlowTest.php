@@ -1,0 +1,567 @@
+<?php
+
+namespace Tests\Feature\Flows;
+
+use App\Domain\Ballots\BallotBox;
+use App\Domain\Engine\Contracts\ResolvesRoles;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\AuditEntry;
+use App\Models\ElectionRace;
+use App\Models\User;
+use App\Services\Assistant\AssistantAccess;
+use App\Services\Assistant\Locked\LockedAnswers;
+use App\Services\AuditService;
+use App\Services\ConstitutionalValidator;
+use App\Services\Education\TrainingGateService;
+use App\Services\Flows\FlowRegistry;
+use App\Services\Flows\FlowRuns;
+use App\Services\Flows\FlowValidator;
+use App\Services\Flows\Practice\Rehearsal;
+use App\Services\Flows\Practice\RehearsalScan;
+use App\Services\Flows\Practice\Scenarios;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Mockery\MockInterface;
+use Tests\TestCase;
+
+/**
+ * Lane GF3-B - the ranked-ballot flow (resources/flows/ranked-ballot.json).
+ *
+ *   - practice: the whole walk on the sample election. The person's sample ballot and the nine
+ *     scripted sample ballots go through the real engine, the real F-IND-007 handler and the real
+ *     ballot box; the sample count officer counts them with the real STV count (rounds, a surplus
+ *     transfer). Nothing stays: every table, the audit chain head, no receipt. The check questions
+ *     are graded and the finished practice records its completion;
+ *   - SECRECY in a real run: the ranking goes with the act request only. The run keeps that the
+ *     step was done and nothing of the choice (no candidacy id, no name, no receipt, no order); the
+ *     ballot store holds the ranking; the receipt is answered once. A cast without its ranking is
+ *     refused before anything is filed, so no rejection entry is written either;
+ *   - real mode is honest about the gate: a person with no residency in the race's place sees no
+ *     open race and the reason, the cast step is not on the path, and the flow offers practice.
+ *
+ * Runs on the sqlite fixture connection with the election tables made by hand (the columns the
+ * ballot path reads, as AssistantBallotPathTest). The engine, the handler, the ballot box and the
+ * count are the real ones; the validator and the training gate are stubbed, the audit append
+ * writes a sqlite twin of audit_log, and the roles come from the residency rows.
+ */
+class RankedBallotFlowTest extends TestCase
+{
+    private const FLOW = '/api/flows/ranked-ballot';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        foreach (['flow_runs', 'flow_completions', 'ballots', 'ballot_envelopes', 'candidacies', 'election_races', 'elections',
+            'legislature_district_jurisdictions', 'legislature_type_b_panel_jurisdictions', 'residency_confirmations', 'jurisdictions',
+            'instance_settings', 'audit_log', 'users'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        $this->tables();
+        (require base_path('database/migrations/2027_01_13_100000_create_flow_runs_table.php'))->up();
+        (require base_path('database/migrations/2027_01_13_110000_create_flow_completions_table.php'))->up();
+        FlowRuns::forget();
+
+        $this->app->instance(FlowRegistry::class, new FlowRegistry(resource_path('flows')));
+        $this->app->instance(Scenarios::class, new Scenarios(resource_path('flows/scenarios')));
+        $this->mock(AssistantAccess::class, fn (MockInterface $m) => $m->shouldReceive('households')->andReturn([]));
+        $this->mock(LockedAnswers::class, fn (MockInterface $m) => $m->shouldReceive('filter')->andReturnNull());
+        $this->app->instance(AuditService::class, new class extends AuditService
+        {
+            public function append(string $module, string $event, array $payload, ?string $ref = null, ?string $actorId = null,
+                ?string $jurisdictionId = null, bool $rejected = false, ?string $blockedReason = null): AuditEntry
+            {
+                $prev = (string) DB::table('audit_log')->orderByDesc('seq')->value('hash');
+                $canonical = AuditService::canonicalJson($payload);
+                $id = (string) Str::uuid();
+                DB::table('audit_log')->insert(['id' => $id, 'module' => $module, 'event' => $event, 'ref' => $ref, 'actor_user_id' => $actorId,
+                    'payload' => $canonical, 'prev_hash' => $prev, 'hash' => AuditService::chainHash($prev, $canonical),
+                    'rejected' => $rejected, 'blocked_reason' => $blockedReason, 'created_at' => now()]);
+
+                return (new AuditEntry)->forceFill(['id' => $id, 'module' => $module, 'event' => $event, 'rejected' => $rejected]);
+            }
+        });
+        $this->mock(ConstitutionalValidator::class, fn (MockInterface $m) => $m->shouldReceive('check')->andReturnNull());
+        $this->mock(TrainingGateService::class, fn (MockInterface $m) => $m->shouldReceive('assertMayAct')->andReturnNull());
+        // A person with an active residency row is a resident and a voter (R-04), as the role derivation says.
+        $this->app->bind(ResolvesRoles::class, fn () => new class implements ResolvesRoles
+        {
+            public function rolesFor(?User $user): array
+            {
+                if ($user === null) {
+                    return [];
+                }
+
+                return DB::table('residency_confirmations')->where('user_id', $user->getKey())->where('is_active', true)->exists()
+                    ? ['R-01', 'R-03', 'R-04'] : ['R-01'];
+            }
+        });
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
+        $this->withoutVite();
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+    }
+
+    protected function tearDown(): void
+    {
+        Schema::dropIfExists('flow_runs');
+        Schema::dropIfExists('flow_completions');
+        FlowRuns::forget();
+        parent::tearDown();
+    }
+
+    private function tables(): void
+    {
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('display_name')->nullable();
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->string('timezone')->default('UTC');
+            $t->string('locale')->default('en');
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('audit_log', function ($t) {
+            $t->increments('seq');
+            $t->uuid('id');
+            $t->string('module');
+            $t->string('event');
+            $t->string('ref')->nullable();
+            $t->uuid('actor_user_id')->nullable();
+            $t->text('payload');
+            $t->string('prev_hash', 64);
+            $t->string('hash', 64);
+            $t->boolean('rejected')->default(false);
+            $t->text('blocked_reason')->nullable();
+            $t->timestampTz('created_at')->nullable();
+        });
+        DB::table('audit_log')->insert(['id' => (string) Str::uuid(), 'module' => 'system', 'event' => 'genesis', 'payload' => '{}',
+            'prev_hash' => str_repeat('0', 64), 'hash' => hash('sha256', 'genesis'), 'created_at' => now()]);
+        Schema::create('instance_settings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('instance_name')->nullable();
+            $t->string('instance_class')->nullable();
+            $t->text('hosted_node_types')->nullable();
+            $t->text('node_scopes')->nullable();
+            $t->string('map_mode')->nullable();
+            $t->string('time_mode')->nullable();
+            $t->integer('setup_step_completed')->default(0);
+            $t->uuid('mirror_of_server_id')->nullable();
+            $t->timestampTz('setup_completed_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Test box', 'created_at' => now(), 'updated_at' => now()]);
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('slug')->nullable();
+            $t->uuid('parent_id')->nullable();
+            $t->integer('adm_level')->default(2);
+            $t->boolean('is_active')->default(true);
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('residency_confirmations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id')->index();
+            $t->uuid('jurisdiction_id');
+            $t->integer('days_confirmed')->default(0);
+            $t->boolean('voting_right_active')->default(false);
+            $t->boolean('candidacy_right_active')->default(false);
+            $t->boolean('is_active')->default(true);
+            $t->integer('depth')->nullable();
+            $t->timestampTz('confirmed_at')->nullable();
+            $t->timestampsTz();
+        });
+        Schema::create('legislature_district_jurisdictions', function ($t) {
+            $t->uuid('district_id');
+            $t->uuid('jurisdiction_id');
+        });
+        Schema::create('legislature_type_b_panel_jurisdictions', function ($t) {
+            $t->uuid('panel_id');
+            $t->uuid('jurisdiction_id');
+        });
+        Schema::create('elections', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id')->index();
+            $t->uuid('legislature_id')->nullable();
+            $t->string('kind')->default('general');
+            $t->string('voting_method')->nullable();
+            $t->string('status')->default('scheduled');
+            $t->string('trigger')->nullable();
+            $t->text('ballot_key_wrapped')->nullable();
+            $t->string('constitutional_version')->nullable();
+            $t->timestampTz('ranked_opens_at')->nullable();
+            $t->timestampTz('ranked_closes_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('election_races', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('election_id')->index();
+            $t->uuid('district_id')->nullable();
+            $t->uuid('type_b_panel_id')->nullable();
+            $t->uuid('jurisdiction_id');
+            $t->string('seat_kind')->default('type_a');
+            $t->integer('seats')->default(5);
+            $t->integer('finalist_count')->default(15);
+            $t->string('electorate_type')->default('residents');
+            $t->integer('quota')->nullable();
+            $t->integer('total_valid_ballots')->nullable();
+            $t->string('status')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('candidacies', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('election_id');
+            $t->uuid('race_id')->nullable()->index();
+            $t->uuid('user_id');
+            $t->string('status');
+            $t->timestampTz('residency_attested_at')->nullable();
+            $t->timestampTz('validated_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('ballot_envelopes', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('race_id')->nullable();
+            $t->uuid('user_id');
+            $t->string('kind');
+            $t->uuid('referendum_question_id')->nullable();
+            $t->timestampTz('committed_at')->nullable();
+            $t->timestampTz('created_at')->nullable();
+            $t->unique(['race_id', 'user_id', 'kind']);
+        });
+        Schema::create('ballots', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('race_id')->nullable();
+            $t->string('kind');
+            $t->uuid('referendum_question_id')->nullable();
+            $t->text('payload_encrypted');
+            $t->string('salt');
+            $t->string('ballot_hash');
+            $t->timestampTz('cast_bucket')->nullable();
+            $t->boolean('counted')->default(false);
+        });
+    }
+
+    private function person(string $name): User
+    {
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => $name, 'email' => Str::lower(Str::random(10)).'@example.test',
+            'password' => Hash::make('pw'), 'created_at' => now(), 'updated_at' => now()]);
+
+        return User::query()->findOrFail($id);
+    }
+
+    private function place(string $name): string
+    {
+        $id = (string) Str::uuid();
+        DB::table('jurisdictions')->insert(['id' => $id, 'name' => $name, 'slug' => Str::slug($name).'-'.Str::random(4), 'created_at' => now(), 'updated_at' => now()]);
+
+        return $id;
+    }
+
+    private function livesIn(User $u, string $place): void
+    {
+        DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $u->id, 'jurisdiction_id' => $place,
+            'is_active' => true, 'depth' => 0, 'confirmed_at' => now()]);
+    }
+
+    /** A real election in its ranked window with three finalists; the names are new for each test. */
+    private function election(): array
+    {
+        $place = $this->place('Testville');
+        $election = (string) Str::uuid();
+        $race = (string) Str::uuid();
+        DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'status' => 'ranked_open', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $place, 'seats' => 5, 'created_at' => now(), 'updated_at' => now()]);
+        $ids = [];
+        $names = [];
+        foreach (['Zarah', 'Bram', 'Imre'] as $i => $first) {
+            $name = $first.' Q'.Str::lower(Str::random(7));
+            $who = $this->person($name);
+            $id = (string) Str::uuid();
+            DB::table('candidacies')->insert(['id' => $id, 'election_id' => $election, 'race_id' => $race, 'user_id' => $who->id, 'status' => 'finalist',
+                'validated_at' => now()->subDays(3 - $i), 'created_at' => now(), 'updated_at' => now()]);
+            $ids[] = $id;
+            $names[] = $name;
+        }
+
+        return ['place' => $place, 'election' => $election, 'race' => $race, 'ids' => $ids, 'names' => $names];
+    }
+
+    /** @return array<string, int> the row count of every table but the runs */
+    private function rows(): array
+    {
+        $out = [];
+        foreach (DB::select("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name") as $t) {
+            $out[$t->name] = DB::table($t->name)->count();
+        }
+
+        return $out;
+    }
+
+    private function chainHead(): array
+    {
+        $h = DB::table('audit_log')->orderByDesc('seq')->first();
+
+        return [(int) $h->seq, (string) $h->hash];
+    }
+
+    private function next(string $q, string $from, ?string $at)
+    {
+        $r = $this->postJson(self::FLOW.'/next'.$q, ['from' => $from])->assertOk();
+        if ($at !== null) {
+            $r->assertJsonPath('at', $at);
+        }
+
+        return $r;
+    }
+
+    /** Walks the three teaching steps and the race step. Answers what the race screen read. */
+    private function toRank(string $q): array
+    {
+        $this->next($q, 'what', 'lower');
+        $this->next($q, 'lower', 'secret');
+        $this->next($q, 'secret', 'race');
+        $race = $this->getJson(self::FLOW.'/steps/race'.$q)->assertOk()->json();
+        $this->assertTrue($race['open']);
+        $this->putJson(self::FLOW.'/answer'.$q, ['step' => 'race', 'answer' => ['why' => 'open', 'race_id' => $race['race_id'],
+            'election_id' => $race['election_id'], 'jurisdiction_id' => $race['jurisdiction_id']]])->assertOk();
+        $this->next($q, 'race', 'rank');
+
+        return $race;
+    }
+
+    public function test_the_flow_files_are_sound(): void
+    {
+        $this->app->instance(RehearsalScan::class, new RehearsalScan);
+        foreach (['ranked-ballot', 'board-chair-vote'] as $id) {
+            $this->assertSame([], app(FlowValidator::class)->validate(app(FlowRegistry::class)->get($id), $id.'.json'), $id);
+        }
+        // A sealed key read from the answers, and a hands-free sealed step, are refused.
+        $def = app(FlowRegistry::class)->get('ranked-ballot');
+        $bad = $def;
+        $cast = array_search('cast', array_column($bad['steps'], 'id'), true);
+        $bad['steps'][$cast]['act']['payload']['rankings'] = 'answers.race.race_id';
+        $bad['steps'][$cast]['handsFree'] = true;
+        $faults = implode("\n", app(FlowValidator::class)->validate($bad));
+        $this->assertMatchesRegularExpression('/sealed/', $faults);
+        $this->assertMatchesRegularExpression('/hands-free|handsFree/', $faults);
+    }
+
+    public function test_practice_walks_the_sample_election_through_the_real_ballot_path_and_count_and_leaves_nothing(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $q = '?mode=practice';
+
+        $race = $this->toRank($q);
+        $this->assertTrue($race['practice']);
+        $this->assertSame('Sample town', $race['place']);
+        $this->assertSame(2, $race['seats']);
+        $this->assertSame(['Sample candidate A', 'Sample candidate B', 'Sample candidate C', 'Sample candidate D', 'Sample candidate E'],
+            array_column($race['candidates'], 'name'));
+        // The same ids on the next request: the rank screen reads the same race.
+        $again = $this->getJson(self::FLOW.'/steps/rank'.$q)->assertOk()->json();
+        $this->assertSame(array_column($race['candidates'], 'id'), array_column($again['candidates'], 'id'));
+        $this->putJson(self::FLOW.'/answer'.$q, ['step' => 'rank', 'answer' => ['ready' => true]])->assertOk();
+        $this->next($q, 'rank', 'cast');
+
+        $before = $this->rows();
+        $head = $this->chainHead();
+        $ids = array_column($race['candidates'], 'id', 'name');
+        $mine = [$ids['Sample candidate B'], $ids['Sample candidate A']];
+        $res = $this->postJson(self::FLOW.'/acts/cast'.$q, ['sealed' => ['rankings' => $mine]])->assertOk()
+            ->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.practice', true)->assertJsonPath('act.form', 'F-IND-007')
+            ->assertJsonMissingPath('receipt')->assertJsonMissingPath('act.receipt')->assertJsonMissingPath('act.audit')->json();
+
+        // Nine sample ballots went through the same gates, then the sample count officer counted.
+        $others = $res['act']['others'];
+        $this->assertCount(10, $others);
+        foreach ($others as $o) {
+            $this->assertSame('accepted', $o['status'], json_encode($o));
+        }
+        $count = $others[9]['count'];
+        $this->assertSame('Sample count officer', $others[9]['by']);
+        $this->assertSame(['seats' => 2, 'quota' => 4, 'total' => 10], ['seats' => $count['seats'], 'quota' => $count['quota'], 'total' => $count['total']]);
+        $this->assertContains('Sample candidate A', $count['elected']);
+        $this->assertCount(2, $count['elected']);
+        $this->assertGreaterThan(1, count($count['rounds']));
+        $kinds = array_column(array_filter(array_column($count['rounds'], 'transfer')), 'kind');
+        $this->assertContains('surplus', $kinds, 'the count shows a surplus transfer');
+        $this->assertSame('Sample candidate A', $count['rounds'][0]['who']);
+        $this->assertSame('elect', $count['rounds'][0]['action']);
+
+        // Nothing stays: every table, the chain head, the ballot store.
+        $this->assertSame($before, $this->rows());
+        $this->assertSame($head, $this->chainHead());
+        $this->assertSame(0, DB::table('ballots')->count());
+        $this->assertSame(0, DB::table('ballot_envelopes')->count());
+        $this->assertSame(1, DB::table('users')->count(), 'no sample person stays');
+        $this->assertFalse(Rehearsal::open());
+        // The practice run keeps no part of the sample ballot of the person either.
+        $row = json_encode(DB::table('flow_runs')->where('mode', 'practice')->first());
+        foreach ($mine as $id) {
+            $this->assertStringNotContainsString($id, $row);
+        }
+
+        $this->next($q, 'cast', 'count');
+        $this->next($q, 'count', 'check');
+        $this->putJson(self::FLOW.'/answer'.$q, ['step' => 'check', 'answer' => ['values' => ['lower' => 'no', 'how-many' => 'any', 'kept' => 'voted', 'surplus' => 'move']]])
+            ->assertOk()->assertJsonPath('answers.check.right', 4)->assertJsonPath('answers.check.passed', true);
+        $this->next($q, 'check', null)->assertJsonPath('finished', true);
+        $this->postJson(self::FLOW.'/finish'.$q)->assertOk()->assertJsonPath('completion.passed', true)
+            ->assertJsonPath('completion.flow', 'ranked-ballot')->assertJsonPath('completion.of', 4);
+        $this->assertSame(1, DB::table('flow_completions')->where('user_id', $ann->id)->count());
+        $this->assertSame(1, DB::table('audit_log')->count(), 'only the genesis row');
+    }
+
+    public function test_a_real_cast_keeps_no_part_of_the_choice_in_the_run_and_the_ballot_store_holds_it(): void
+    {
+        $e = $this->election();
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $e['place']);
+        $this->actingAs($ann);
+
+        $race = $this->toRank('');
+        $this->assertSame($e['race'], $race['race_id']);
+        $this->assertSame($e['ids'], array_column($race['candidates'], 'id'));
+        $this->putJson(self::FLOW.'/answer', ['step' => 'rank', 'answer' => ['ready' => true]])->assertOk();
+        $this->next('', 'rank', 'cast');
+
+        // Without the ranking the step is refused before anything is filed: no rejection entry.
+        $head = $this->chainHead();
+        $this->postJson(self::FLOW.'/acts/cast')->assertStatus(422);
+        $this->postJson(self::FLOW.'/acts/cast', ['sealed' => ['rankings' => []]])->assertStatus(422);
+        $this->assertSame($head, $this->chainHead());
+
+        $order = [$e['ids'][2], $e['ids'][0]];
+        $res = $this->postJson(self::FLOW.'/acts/cast', ['sealed' => ['rankings' => $order]])->assertOk()
+            ->assertJsonPath('act.status', 'accepted')->assertJsonMissingPath('act.practice')->json();
+        $receipt = (string) $res['receipt'];
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $receipt, 'the receipt is answered once');
+
+        // The ballot store holds the ranking, under one envelope.
+        $store = iterator_to_array(app(BallotBox::class)->decryptForCount(ElectionRace::query()->findOrFail($e['race'])), false);
+        $this->assertSame([$order], $store);
+        $this->assertSame(1, DB::table('ballot_envelopes')->where('user_id', $ann->id)->count());
+
+        // THE SECRECY PROOF: the run keeps that the step was done, and no part of the choice.
+        $row = DB::table('flow_runs')->where('flow_id', 'ranked-ballot')->sole();
+        $kept = json_encode($row);
+        foreach (array_merge($e['ids'], $e['names'], [$receipt]) as $part) {
+            $this->assertStringNotContainsString($part, $kept, 'the run holds a part of the ballot');
+        }
+        $acts = FlowRuns::decode($row->acts);
+        $this->assertSame('accepted', $acts['cast']['status']);
+        $this->assertSame([], array_diff(array_keys($acts['cast']), ['status', 'form', 'name', 'who', 'pass', 'at']), 'the act record holds only the outcome');
+        $this->assertSame(['ready' => true], FlowRuns::decode($row->answers)['rank']);
+        // The audit entry of the ballot names the race and the envelope, not the ranking (the ballot path's own rule).
+        $audit = (string) DB::table('audit_log')->where('actor_user_id', $ann->id)->where('event', 'ballot.committed')->value('payload');
+        $this->assertEqualsCanonicalizing(['envelope_id', 'race_id'], array_keys(json_decode($audit, true)));
+
+        // The page reads the run back: the record, no receipt.
+        $this->getJson(self::FLOW)->assertOk()->assertJsonPath('acts.cast.status', 'accepted')->assertJsonMissingPath('acts.cast.receipt');
+        // The vote is done: the race step now says so, and a second cast is refused by the ballot path.
+        $this->getJson(self::FLOW.'/steps/race')->assertOk()->assertJsonPath('open', false)->assertJsonPath('why', 'voted');
+        $this->postJson(self::FLOW.'/acts/cast', ['sealed' => ['rankings' => $order]])->assertOk()->assertJsonPath('again', true);
+        $this->assertSame(1, DB::table('ballot_envelopes')->where('user_id', $ann->id)->count());
+    }
+
+    public function test_real_mode_says_why_when_no_race_is_open_for_the_person_and_never_files(): void
+    {
+        $e = $this->election();
+        $cy = $this->person('Cy');
+        $this->livesIn($cy, $this->place('Otherton'));
+        $this->actingAs($cy);
+
+        $this->next('', 'what', 'lower');
+        $this->next('', 'lower', 'secret');
+        $this->next('', 'secret', 'race');
+        $this->getJson(self::FLOW.'/steps/race')->assertOk()->assertJsonPath('open', false)->assertJsonPath('why', 'none')
+            ->assertJsonMissingPath('candidates');
+        $this->putJson(self::FLOW.'/answer', ['step' => 'race', 'answer' => ['why' => 'none']])->assertOk();
+        $this->next('', 'race', 'closed');
+        // The cast step is not on this path: the gate is the footprint of the race, never weakened.
+        $this->postJson(self::FLOW.'/acts/cast', ['sealed' => ['rankings' => [$e['ids'][0]]]])->assertStatus(409);
+        $this->next('', 'closed', 'check');
+        $this->assertSame(0, DB::table('ballot_envelopes')->count());
+        $this->assertSame(1, DB::table('audit_log')->count());
+
+        // A person whose answer claims the race all the same meets the gate of the ballot path itself.
+        $this->putJson(self::FLOW.'/answer', ['step' => 'race', 'answer' => ['why' => 'open', 'race_id' => $e['race'],
+            'election_id' => $e['election'], 'jurisdiction_id' => $e['place']]])->assertOk();
+        $this->putJson(self::FLOW.'/answer', ['step' => 'rank', 'answer' => ['ready' => true]])->assertOk();
+        $this->postJson(self::FLOW.'/acts/cast', ['sealed' => ['rankings' => [$e['ids'][0]]]])->assertOk()
+            ->assertJsonPath('act.status', 'refused')->assertJsonPath('act.who', ['R-04']);
+        $this->assertSame(0, DB::table('ballot_envelopes')->count());
+        $this->assertSame(0, DB::table('ballots')->count());
+    }
+
+    public function test_several_open_races_add_a_which_race_step_and_the_cast_goes_to_the_chosen_race(): void
+    {
+        $a = $this->election();
+        $b = $this->election();
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $a['place']);
+        $this->livesIn($ann, $b['place']);
+        $this->actingAs($ann);
+
+        $this->next('', 'what', 'lower');
+        $this->next('', 'lower', 'secret');
+        $this->next('', 'secret', 'race');
+        // Before the choice the race step names no race: it says how many are open.
+        $this->getJson(self::FLOW.'/steps/race')->assertOk()->assertJsonPath('open', true)->assertJsonPath('many', true)
+            ->assertJsonPath('count', 2)->assertJsonMissingPath('race_id')->assertJsonMissingPath('candidates');
+        $this->putJson(self::FLOW.'/answer', ['step' => 'race', 'answer' => ['why' => 'open', 'many' => true]])->assertOk();
+        $this->next('', 'race', 'which');
+
+        $list = $this->getJson(self::FLOW.'/steps/which')->assertOk()->json('races');
+        $this->assertEqualsCanonicalizing([$a['race'], $b['race']], array_column($list, 'race_id'));
+        // The which step goes on only with a choice.
+        $this->postJson(self::FLOW.'/next', ['from' => 'which'])->assertStatus(422);
+        $this->putJson(self::FLOW.'/answer', ['step' => 'which', 'answer' => ['race_id' => $b['race'], 'election_id' => $b['election'],
+            'jurisdiction_id' => $b['place']]])->assertOk();
+        $this->next('', 'which', 'rank');
+
+        // The rank screen reads the chosen race and its candidates.
+        $rank = $this->getJson(self::FLOW.'/steps/rank')->assertOk()->assertJsonPath('race_id', $b['race'])->json();
+        $this->assertSame($b['ids'], array_column($rank['candidates'], 'id'));
+        $this->putJson(self::FLOW.'/answer', ['step' => 'rank', 'answer' => ['ready' => true]])->assertOk();
+        $this->next('', 'rank', 'cast');
+        $this->postJson(self::FLOW.'/acts/cast', ['sealed' => ['rankings' => [$b['ids'][1]]]])->assertOk()
+            ->assertJsonPath('act.status', 'accepted');
+        $this->assertSame(1, DB::table('ballot_envelopes')->where('race_id', $b['race'])->where('user_id', $ann->id)->count());
+        $this->assertSame(0, DB::table('ballot_envelopes')->where('race_id', $a['race'])->count());
+
+        // One race is left: the race step names it, and the which step is off the path.
+        $this->getJson(self::FLOW.'/steps/race')->assertOk()->assertJsonPath('open', true)->assertJsonPath('many', false)
+            ->assertJsonPath('race_id', $a['race']);
+    }
+
+    public function test_one_open_race_skips_the_which_race_step(): void
+    {
+        $e = $this->election();
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $e['place']);
+        $this->actingAs($ann);
+
+        $race = $this->toRank('');
+        $this->assertFalse($race['many']);
+        $this->assertSame($e['race'], $race['race_id']);
+        $this->getJson(self::FLOW.'/steps/which')->assertStatus(409);
+    }
+}

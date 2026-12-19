@@ -1,0 +1,49 @@
+{
+    "id": "sample-election",
+    "version": 1,
+    "cast": [
+        { "as": "cand-a", "name": "Sample candidate A" },
+        { "as": "cand-b", "name": "Sample candidate B" },
+        { "as": "cand-c", "name": "Sample candidate C" },
+        { "as": "cand-d", "name": "Sample candidate D" },
+        { "as": "cand-e", "name": "Sample candidate E" },
+        { "as": "voter-1", "name": "Sample voter 1" },
+        { "as": "voter-2", "name": "Sample voter 2" },
+        { "as": "voter-3", "name": "Sample voter 3" },
+        { "as": "voter-4", "name": "Sample voter 4" },
+        { "as": "officer", "name": "Sample count officer" }
+    ],
+    "world": [
+        {
+            "make": "election",
+            "as": "election",
+            "with": {
+                "place": "Sample town",
+                "seats": 2,
+                "candidates": ["cand-a", "cand-b", "cand-c", "cand-d", "cand-e"],
+                "voters": ["voter-1", "voter-2", "voter-3", "voter-4"],
+                "orders": {
+                    "a_b": ["cand-a", "cand-b"],
+                    "a_c": ["cand-a", "cand-c"],
+                    "a": ["cand-a"],
+                    "b_a": ["cand-b", "cand-a"],
+                    "c_d": ["cand-c", "cand-d"],
+                    "d_c": ["cand-d", "cand-c"],
+                    "e_c": ["cand-e", "cand-c"]
+                }
+            }
+        }
+    ],
+    "moves": [
+        { "after": "cast", "by": "cand-a", "act": { "form": "F-IND-007", "payload": { "race_id": "world.election.race_id", "jurisdiction_id": "world.election.jurisdiction_id", "rankings": "world.election.orders.a_b" } } },
+        { "after": "cast", "by": "voter-1", "act": { "form": "F-IND-007", "payload": { "race_id": "world.election.race_id", "jurisdiction_id": "world.election.jurisdiction_id", "rankings": "world.election.orders.a_b" } } },
+        { "after": "cast", "by": "voter-2", "act": { "form": "F-IND-007", "payload": { "race_id": "world.election.race_id", "jurisdiction_id": "world.election.jurisdiction_id", "rankings": "world.election.orders.a_b" } } },
+        { "after": "cast", "by": "voter-3", "act": { "form": "F-IND-007", "payload": { "race_id": "world.election.race_id", "jurisdiction_id": "world.election.jurisdiction_id", "rankings": "world.election.orders.a_c" } } },
+        { "after": "cast", "by": "voter-4", "act": { "form": "F-IND-007", "payload": { "race_id": "world.election.race_id", "jurisdiction_id": "world.election.jurisdiction_id", "rankings": "world.election.orders.a" } } },
+        { "after": "cast", "by": "cand-b", "act": { "form": "F-IND-007", "payload": { "race_id": "world.election.race_id", "jurisdiction_id": "world.election.jurisdiction_id", "rankings": "world.election.orders.b_a" } } },
+        { "after": "cast", "by": "cand-c", "act": { "form": "F-IND-007", "payload": { "race_id": "world.election.race_id", "jurisdiction_id": "world.election.jurisdiction_id", "rankings": "world.election.orders.c_d" } } },
+        { "after": "cast", "by": "cand-d", "act": { "form": "F-IND-007", "payload": { "race_id": "world.election.race_id", "jurisdiction_id": "world.election.jurisdiction_id", "rankings": "world.election.orders.d_c" } } },
+        { "after": "cast", "by": "cand-e", "act": { "form": "F-IND-007", "payload": { "race_id": "world.election.race_id", "jurisdiction_id": "world.election.jurisdiction_id", "rankings": "world.election.orders.e_c" } } },
+        { "after": "cast", "by": "officer", "act": { "service": "ballot.tally", "payload": { "race_id": "world.election.race_id" } } }
+    ]
+}

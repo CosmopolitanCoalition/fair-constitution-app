@@ -49,6 +49,12 @@ final class Scenarios
         // Lane GF3-A: a sample chamber with two floor votes (Worlds/ChamberWorld), a sample court with one case (Worlds/CourtWorld).
         'chamber' => ['with' => ['bill', 'short_bill', 'members', 'speaker', 'absent'], 'names' => ['bill', 'short_bill']],
         'court' => ['with' => ['title', 'court', 'judges', 'advocate'], 'names' => ['title', 'court']],
+        // Lane GF3-B (Civic\CivicWorlds): `casts` keys list cast names ("holder" is the person
+        // practising); `orders` maps an order name to a ranking of cast names.
+        'election' => ['with' => ['place', 'seats', 'candidates', 'voters', 'orders'], 'names' => ['place'],
+            'casts' => ['candidates', 'voters']],
+        'board' => ['with' => ['name', 'place', 'workers', 'owners', 'worker_side', 'orders'], 'names' => ['name', 'place'],
+            'casts' => ['owners', 'worker_side']],
     ];
 
     /** The `with` keys that name cast members: one name, or a list of names. */
@@ -150,6 +156,9 @@ final class Scenarios
                     }
                 }
             }
+            foreach (\App\Services\Flows\Civic\CivicWorlds::faults($make, $with, array_keys($cast)) as $m) {
+                $fault($where.': '.$m);
+            }
             if (isset($thing['as'])) {
                 if (! is_string($thing['as']) || ! preg_match(self::ID, $thing['as']) || isset($world[$thing['as']])) {
                     $fault($where.': as is a kebab-case name used once.');
@@ -224,12 +233,15 @@ final class Scenarios
             $cast[$c['as']] = ['user' => $this->samplePerson((string) $c['name']), 'name' => (string) $c['name']];
         }
         $world = [];
-        foreach ((array) ($s['world'] ?? []) as $thing) {
+        \App\Services\Flows\Civic\CivicWorlds::reset();
+        foreach ((array) ($s['world'] ?? []) as $i => $thing) {
             $for = ($thing['for'] ?? 'holder') === 'holder' ? $holder->user : ($cast[$thing['for']]['user'] ?? null);
             $made = match ($thing['make']) {
                 'task' => $this->task($for, (array) ($thing['with'] ?? [])),
                 'chamber' => app(Worlds\ChamberWorld::class)->build($for, $cast, (array) ($thing['with'] ?? [])),
                 'court' => app(Worlds\CourtWorld::class)->build($for, $cast, (array) ($thing['with'] ?? [])),
+                'election', 'board' => app(\App\Services\Flows\Civic\CivicWorlds::class)->build(
+                    (string) $thing['make'], (array) ($thing['with'] ?? []), $holder, $cast, (string) $s['id'], (string) ($thing['as'] ?? $i)),
             };
             if (isset($thing['as'])) {
                 $world[$thing['as']] = $made;

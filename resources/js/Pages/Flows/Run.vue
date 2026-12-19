@@ -12,8 +12,8 @@
  * resources/flows/first-start.json through resources/js/firstStart/steps.js.
  *
  * A screen gets one prop, `flow`: step, mine, answers, mode, t(key, args), chapterText, busy,
- * answer(values), setDraft(values), next(), back(), act(), actRecord, lastAct, read(), words,
- * readFailed, cite(id), say(text), blip().
+ * answer(values), setDraft(values), next(), back(), act(sealed?), actRecord, acts, lastAct, read(),
+ * words, readFailed, cite(id), say(text), blip().
  *
  * Lane GF2: a practice run (?mode=practice) shows the practice banner on every screen; its acts
  * and reads are rehearsed on the server and nothing is saved. A finished practice run shows its
@@ -167,6 +167,8 @@ const flow = computed(() => {
         get readFailed() { return state.readFailed },
         cite,
         get actRecord() { return nav.actOf(s?.id) },
+        // Lane GF3-B: the act records of the run, by step id (a result screen reads an earlier act).
+        get acts() { return state.run.acts || {} },
         mode: state.run.mode,
         chapterText: chapterText.value,
         t,
@@ -174,7 +176,7 @@ const flow = computed(() => {
         setDraft: (values) => nav.setDraft(values),
         next: goNext,
         back: goBack,
-        act: () => nav.act(),
+        act: (sealed) => nav.act(sealed),
         read: () => nav.read(),
         say,
         blip,

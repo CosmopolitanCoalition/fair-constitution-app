@@ -17,6 +17,9 @@ use App\Services\Flows\Practice\Scenarios;
  * (Practice/RehearsalScan); its scenario exists and is sound (Practice/Scenarios); a check step
  * has 1 to 10 questions, each with two or more options and its right answer among them; a citation
  * is law:<id>, law:<kind> or founding:<article> (FlowCitations).
+ *
+ * Lane GF3-B rules: an own step may read (an allow-listed read service, like an info step); an act
+ * may list `sealed` payload keys its own screen sends with the act request (FlowActs::sealedValues).
  */
 class FlowValidator
 {
@@ -265,7 +268,7 @@ class FlowValidator
             match ($kind) {
                 'choice' => $this->choice($s, $w, $fault, $key),
                 'input' => $this->input($s, $w, $fault, $key),
-                'info' => $this->info($s, $w, $fault),
+                'info', 'own' => $this->info($s, $w, $fault),
                 'act' => $this->act($s, $w, fn (string $m) => $fault(self::later($m, $byId)), $knownWhen, $practises),
                 'check' => $this->check($s, $w, $fault, $key),
                 default => null,
@@ -431,6 +434,10 @@ class FlowValidator
                 $fault($w.': service '.$service.' is not on the allow-list.');
             } elseif (! FlowActs::SERVICES[$service]['writes']) {
                 $fault($w.': an act writes; service '.$service.' only reads (use an info step).');
+            } elseif ($practises) {
+                foreach (app(FlowActs::class)->practiceBlock(['service' => $service]) as $why) {
+                    $fault($w.': service '.$service.' files a form that cannot be rehearsed ('.$why.'); drop practice from modes.');
+                }
             }
         }
         if (isset($a['payload'])) {
@@ -438,14 +445,38 @@ class FlowValidator
                 $fault($w.': payload is a map of refs.');
             } else {
                 foreach ($a['payload'] as $k => $r) {
-                    foreach (Condition::check(['set' => $r], $known, $w.' payload '.$k) as $m) {
-                        $fault($m);
+                    // One ref, or a list of two or more refs where the first that holds a value counts.
+                    if (is_array($r) && (! array_is_list($r) || count($r) < 2)) {
+                        $fault($w.' payload '.$k.': a list of refs holds two or more refs.');
+
+                        continue;
+                    }
+                    foreach (is_array($r) ? $r : [$r] as $one) {
+                        foreach (Condition::check(['set' => $one], $known, $w.' payload '.$k) as $m) {
+                            $fault($m);
+                        }
                     }
                 }
             }
         }
         if (isset($a['fixed']) && (! is_array($a['fixed']) || array_is_list($a['fixed']))) {
             $fault($w.': fixed is a map of values.');
+        }
+        // Lane GF3-B: sealed keys come from the screen with the act request and are never kept.
+        if (isset($a['sealed'])) {
+            $sealed = $a['sealed'];
+            if (! is_array($sealed) || ! array_is_list($sealed) || $sealed === []
+                || array_filter($sealed, fn ($k) => ! is_string($k) || ! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $k)) !== []) {
+                $fault($w.': sealed is a list of payload key names.');
+            } elseif (array_intersect($sealed, array_keys(array_merge((array) ($a['payload'] ?? []), (array) ($a['fixed'] ?? [])))) !== []) {
+                $fault($w.': a sealed key is not also a payload or fixed key.');
+            }
+            if (! isset($s['screen'])) {
+                $fault($w.': a sealed act names the screen that sends its values.');
+            }
+            if (! empty($s['handsFree'])) {
+                $fault($w.': a sealed act ends on a screen; it is never hands-free.');
+            }
         }
     }
 

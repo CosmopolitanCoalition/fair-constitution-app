@@ -144,11 +144,14 @@ export function createNavigator({ definition, run, api, state = {} }) {
             }
             return r;
         },
-        /** Performs the act of the step on screen. The server files it once. */
-        async act() {
+        /**
+         * Performs the act of the step on screen. The server files it once. `sealed`: the values a
+         * sealed step sends from its screen (lane GF3-B). A ballot's receipt is kept here only.
+         */
+        async act(sealed) {
             const id = state.at;
-            const r = await call(async () => take(await api.act(id)));
-            if (r) state.lastAct = { ...r.act, again: Boolean(r.again) };
+            const r = await call(async () => take(await (sealed ? api.act(id, sealed) : api.act(id))));
+            if (r) state.lastAct = { ...r.act, again: Boolean(r.again), ...(r.receipt ? { receipt: r.receipt } : {}) };
             return r;
         },
         /**
