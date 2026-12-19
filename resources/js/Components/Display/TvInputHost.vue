@@ -44,4 +44,7 @@ html[data-device="tv"] :focus:not(body) {
     /* Room around a control that was scrolled into view, so it does not sit under a fixed bar. */
     scroll-margin: 6rem 2rem;
 }
+/* A map fills its panel, so a ring outside it is cut off: the ring is drawn inside. Thicker when entered. */
+html[data-device="tv"] .leaflet-container:focus { outline-offset: -6px; }
+html[data-device="tv"] .leaflet-container.map-remote--entered:focus { outline-width: 8px; outline-offset: -8px; }
 </style>

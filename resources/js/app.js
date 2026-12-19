@@ -10,6 +10,7 @@ import DeviceShell from '@/Layouts/DeviceShell.vue';
 import NavigationProgress from '@/Components/Shell/NavigationProgress.vue';
 import { i18n, loadLocale } from '@/i18n/index.js';
 import { startAppearance, syncAppearance } from '@/composables/useAppearance.js';
+import { showStartFailure } from '@/lib/startFailure.js';
 
 /* The catalogs are fetched, not bundled (see i18n/index.js). Load English (the
    fallback) and the page's locale BEFORE the first paint so a French reader
@@ -81,14 +82,12 @@ createInertiaApp({
         startScreenActs({ axios: window.axios, router });
     },
 }).catch((error) => {
-    const notice = document.getElementById('initial-page-loading');
-    if (notice) {
-        notice.textContent = i18n.global.t('c_loading.start_failed');
-        const retry = document.createElement('a');
-        retry.href = window.location.href;
-        retry.textContent = i18n.global.t('c_loading.refresh');
-        notice.append(retry);
-        notice.setAttribute('role', 'alert');
-    }
+    // No part of the shell is there. The notice gets Go back (focused), Home and Refresh, and hears the Back key.
+    showStartFailure(document.getElementById('initial-page-loading'), {
+        failed: i18n.global.t('c_loading.start_failed'),
+        back: i18n.global.t('c_loading.go_back'),
+        home: i18n.global.t('c_loading.home'),
+        refresh: i18n.global.t('c_loading.refresh'),
+    });
     console.error('Unable to open the application', error);
 });

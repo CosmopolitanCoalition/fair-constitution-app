@@ -193,6 +193,10 @@
       "committee_detail.minutes_title",
       "committee_detail.open_meeting"
     ],
+    "c_loading.json": [
+      "go_back",
+      "home"
+    ],
     "c_navigation.json": [
       "assistant",
       "learn-flows",
@@ -369,6 +373,11 @@
     ],
     "c_system.json": [
       "clocks.CLK-23"
+    ],
+    "places.json": [
+      "map_remote_enter",
+      "map_remote_move",
+      "map_remote_zoom"
     ]
   }
 }

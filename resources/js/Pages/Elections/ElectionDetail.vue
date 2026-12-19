@@ -16,6 +16,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import ThisItemInFront from '@/Components/Assistant/ThisItemInFront.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
@@ -131,6 +132,8 @@ async function mountMap() {
     if (mapDisposed || !mapEl.value) return;
 
     map = L.map(mapEl.value, { zoomControl: true, attributionControl: true, worldCopyJump: true });
+    // TV remote: OK enters the map, the arrows move it, Back leaves it (lane E1).
+    attachMapRemote(map, mapRemoteWords(t));
     map.attributionControl.setPrefix(
         '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>',
     );

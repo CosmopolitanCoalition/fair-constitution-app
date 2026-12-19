@@ -13,5 +13,6 @@
   "try_again": "Try again",
   "back_home": "Go to the home page",
   "back_to": "Back to {name}",
-  "sign_in": "Sign in"
+  "sign_in": "Sign in",
+  "go_back": "Go back"
 }
