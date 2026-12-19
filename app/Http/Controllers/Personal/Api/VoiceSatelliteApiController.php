@@ -66,6 +66,8 @@ class VoiceSatelliteApiController extends Controller
             'history.*.text' => ['nullable', 'string', 'max:2000'],
             'session' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9\-]+$/'],
             'wakeless' => ['nullable', 'boolean'],
+            // Lane F29-W4: the closed token of a guided flow the board holds (SpokenCarry).
+            'carry' => ['nullable', 'string', 'max:24000'],
         ]);
         $audio = $this->satellite->take($this->keyId($request), $data['utterance']);
         abort_if($audio === null, 410, 'The audio of this request is gone. Say it again.');
@@ -99,6 +101,14 @@ class VoiceSatelliteApiController extends Controller
         if ($heard === '') {
             // Nothing was said. The board goes back to listening for the wake word.
             return response()->json(['mode' => 'ignored', 'text' => '', 'speech' => '', 'heard' => '', 'follow' => false, 'approval_window' => 0]);
+        }
+        // Lane F29-W4: words for a guided flow run the flow turn, as at a room box, for this board's room.
+        // The words of a sealed step (a ballot's order) are not shown, not kept and not sent back.
+        $flow = app(\App\Services\Flows\Spoken\SpokenSatellite::class)->turn($request->user(), $this->keyId($request), $heard, $data['carry'] ?? null);
+        if ($flow !== null) {
+            unset($heard);
+
+            return response()->json($flow)->header('Cache-Control', 'no-store');
         }
         // Lane wi-voice-state-card: the words are written down. The screen of this board goes from "writing down your words" to thinking, with the words.
         rescue(function () use ($request, $heard) {

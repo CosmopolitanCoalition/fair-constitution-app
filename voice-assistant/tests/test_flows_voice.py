@@ -8,6 +8,15 @@
   - Sealed words (a ballot's order) are in no log line, no state file, no screen update and no history.
   - A private answer of the node is said aloud and shown nowhere.
 
+Lane F29-W4:
+  - The words come from the node (GET assistant/flows, "words"). The English fixture here is what
+    the node serves for English (pinned on the node side, SpokenFlowsTest). A second language is
+    honoured, and a language with no list reads the English one.
+  - Short answers inside a flow ("yeah", "okay", "two") are kept; a sound ("you", "um") is not.
+  - A silent person is asked again once, then the flow parks and stays open on the node.
+  - A satellite runs a flow by voice: its sound goes to the node with the token, a fake node writes
+    the words down, and a sealed ranking is written nowhere on the satellite.
+
 A fake stands in for the node and for the sound. What a real room does to the words (speech to
 text of names, a noisy car) is not tested here."""
 import contextlib
@@ -26,10 +35,22 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from statecraft_voice import audio, config, flows, loop  # noqa: E402
 
 ORDER = "Vesna Okonkwo then Tariq Bellweather then Ines Quillfeather"
+HERE = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(HERE, "fixtures", "spoken_words_en.json"), encoding="utf-8") as _f:
+    WORDS_EN = json.load(_f)
+
+
+def english():
+    """The English words, as the node serves them, kept for this test."""
+    flows.use_words(WORDS_EN)
 READ_BACK = "Your order is: 1: Vesna Okonkwo. 2: Tariq Bellweather. 3: Ines Quillfeather. Say yes to keep it."
 
 
 class Intents(unittest.TestCase):
+    def setUp(self):
+        english()
+        self.addCleanup(flows.WORDS.update, {"w": None, "t": 0.0})
+
     def test_words_that_open_a_practice(self):
         for said, name in (
             ("Practice a chamber vote.", "a chamber vote"),
@@ -66,13 +87,40 @@ class Intents(unittest.TestCase):
             self.assertIsNone(flows.intent(said), said)
             self.assertFalse(flows.takes(said), said)
 
-    def test_the_patterns_are_the_patterns_of_the_node(self):
-        """The loop chooses the address; the node decides. Both hold the same patterns (SpokenIntents.php)."""
-        here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        with open(os.path.join(here, "app", "Services", "Flows", "Spoken", "SpokenIntents.php"), encoding="utf-8") as f:
-            php = f.read()
-        for pattern in [flows.LIST.pattern, flows.RESUME.pattern] + [p.pattern for p, _ in flows.START] + [p.pattern for p, _ in flows.LOOSE]:
-            self.assertIn("'/" + pattern + "/'", php, pattern)
+    def test_the_words_are_the_words_of_the_node(self):
+        """The loop chooses the address; the node decides. The words come from the node, from one source
+        (SpokenLexicon.php). This file and the node's code hold no word list."""
+        root = os.path.dirname(os.path.dirname(HERE))
+        with open(os.path.join(root, "voice-assistant", "statecraft_voice", "flows.py"), encoding="utf-8") as f:
+            code = f.read()
+        for name in ("LIST", "RESUME", "START", "LOOSE"):
+            self.assertFalse(hasattr(flows, name), name)
+        self.assertNotIn("teach me|", code)
+        with open(os.path.join(root, "app", "Services", "Flows", "Spoken", "SpokenIntents.php"), encoding="utf-8") as f:
+            self.assertNotIn("teach me|", f.read())
+        with open(os.path.join(root, "app", "Services", "Flows", "Spoken", "SpokenAnswers.php"), encoding="utf-8") as f:
+            self.assertNotIn("yeah|", f.read())
+        with open(os.path.join(root, "resources", "js", "i18n", "locales", "en", "c_flow.json"), encoding="utf-8") as f:
+            cat = json.load(f)
+        self.assertIn("teach me", cat["spoken_words_start_practice"], "the one source")
+
+    def test_with_no_words_from_the_node_nothing_opens_a_flow_here(self):
+        flows.WORDS.update(w=None, t=0.0)
+        with mock.patch.object(flows, "_refresh", lambda now, get=None: None):
+            self.assertIsNone(flows.intent("What can I practice?"))
+
+    def test_a_second_language_is_honoured_and_a_language_with_no_list_reads_english(self):
+        """A tiny made-up language ("xx") with its own lists. A list it does not hold reads English on the node."""
+        xx = json.loads(json.dumps(WORDS_EN))
+        xx.update(language="xx", own=["list", "start_practice", "yes"], list="^(?:was kann ich (?:ueben|lernen))$",
+                  start=[["^(?:ueb|uebe) (.+?)$", "practice"]], yes="^(?:jo|jawohl)$")
+        flows.use_words(xx)
+        self.assertEqual(flows.intent("Was kann ich üben?"), None, "a mark is part of the word")
+        self.assertEqual(flows.intent("was kann ich lernen"), {"kind": "list"})
+        self.assertEqual(flows.intent("Uebe eine Abstimmung"), {"kind": "start", "name": "eine abstimmung", "mode": "practice"})
+        self.assertIsNone(flows.intent("What can I practice?"), "the English words are not this language's")
+        self.assertEqual(flows.control("next"), "next", "the control words this language does not hold are English")
+        self.assertEqual(flows.plain("Ça va, Ünal!"), "ça va ünal", "letters of any language are words")
 
     def test_loose_words_open_a_guide_only_by_a_whole_name_the_node_lists(self):
         """"How do I pair a screen" names a guide; "help me with my calendar" does not. The names come
@@ -123,6 +171,8 @@ class Base(unittest.TestCase):
     def setUp(self):
         flows.clear()
         self.addCleanup(flows.clear)
+        english()
+        self.addCleanup(flows.WORDS.update, {"w": None, "t": 0.0})
         self.cfg = dict(config.DEFAULTS, live_port=0, rooms=False, log_level="info")
         p = mock.patch.object(flows, "settings", lambda: dict(self.cfg))
         p.start()
@@ -229,7 +279,12 @@ class InTheLoop(Base):
     def run_turn(self, first=False):
         def record(mic, wait_s, silence_ms, **k):
             self.waits = getattr(self, "waits", []) + [wait_s]
-            return self.heard.pop(0), True, 2.0
+            if getattr(self, "clock", None) is not None:
+                self.clock[0] += wait_s   # the fake clock: the whole wait passed
+            said = self.heard.pop(0)
+            if said is None:   # nobody spoke
+                return "", False, 0.0
+            return said, True, 2.0
 
         def post(body):
             self.sent.append(dict(body))
@@ -359,6 +414,189 @@ class InTheLoop(Base):
             p.add(bytes(loop.RATE * 2))
             p.finish()
         self.assertEqual(len(shown), 1, "outside a sealed step the words show as before")
+
+    # ------------------------------------------------------------------ lane F29-W4
+
+    def test_a_silent_person_is_asked_again_once_then_the_flow_parks(self):
+        """flow_wait_s with a fake clock: one re-prompt, then the flow parks on this box. The node is
+        not called, so the run stays open there, and "continue the guide" takes it up."""
+        self.clock = [5000.0]
+        flows.STATE.update(carry="tok-1", t=5000.0, sealed=False, wants="option", flow="add-task")
+        self.heard = [None, None, "Continue the guide."]
+        self.node = [{"mode": "flow", "speech": "When is it due?", "follow": True, "active": True, "carry": "tok-9", "wants": "option"}]
+        with mock.patch.object(loop.time, "time", lambda: self.clock[0]):
+            first = self.run_turn()
+            self.assertTrue(first["follow"], "the microphone stays open for one more wait")
+            self.assertEqual(self.said, [WORDS_EN["say"]["reprompt"]])
+            self.assertTrue(flows.active())
+            second = self.run_turn()
+            self.assertFalse(second["follow"])
+            self.assertEqual(self.said[-1], WORDS_EN["say"]["parked"])
+            self.assertIn("continue the guide", self.said[-1].lower())
+            self.assertFalse(flows.active(), "parked: no flow takes the next words on this box")
+            self.assertEqual(self.sent, [], "the node was not told: the run stays open there")
+            self.assertTrue(all(w >= 20.0 for w in self.waits[:2]), self.waits)
+            self.assertEqual(self.clock[0], 5000.0 + sum(self.waits))
+            self.run_turn(first=True)
+        self.assertEqual(self.sent, [{"message": "Continue the guide."}], "taken up with no token: the node finds the open run")
+
+    def test_an_answer_resets_the_silence(self):
+        flows.STATE.update(carry="tok-1", t=loop.time.time(), wants="next")
+        self.heard = [None, "next", None]
+        self.node = [{"mode": "flow", "speech": "Step two.", "follow": True, "active": True, "carry": "tok-2", "wants": "next"}]
+        self.run_turn()
+        self.run_turn()
+        self.assertTrue(self.run_turn()["follow"], "after an answer the first silence is asked again, not parked")
+        self.assertTrue(flows.active())
+
+
+class ShortAnswers(Base):
+    """The filter of the loop that drops a sound written down as a word (loop.clean)."""
+    def test_short_answers_are_kept_inside_a_flow_that_waits_for_them(self):
+        now = loop.time.time()
+        flows.STATE.update(carry="tok-1", t=now, wants="yes")
+        for said in ("Yeah.", "Okay", "ok", "yes", "No.", "stop"):
+            self.assertEqual(loop.clean(said), said, said)
+        for said in ("you", "Um.", "Thank you.", "hmm"):
+            self.assertEqual(loop.clean(said), "", "a sound is never an answer to an act: " + said)
+        flows.STATE.update(wants="option")
+        for said in ("two", "Okay.", "yeah", "Second."):
+            self.assertEqual(loop.clean(said), said, said)
+        self.assertEqual(loop.clean("uh"), "")
+        flows.STATE.update(wants="text")
+        self.assertEqual(loop.clean("Okay"), "Okay")
+        self.assertEqual(loop.clean("Thanks"), "", "a sound, not a name")
+        flows.STATE.update(wants="next")
+        self.assertEqual(loop.clean("okay"), "okay", "okay goes on from a step that only tells")
+        self.assertEqual(loop.clean("bye"), "")
+
+    def test_outside_a_flow_the_filter_is_as_before(self):
+        flows.clear()
+        for said in ("okay", "yeah", "you", "Thank you."):
+            self.assertEqual(loop.clean(said), "", said)
+        self.assertEqual(loop.clean("turn on the lights"), "turn on the lights")
+
+
+class Satellite(InTheLoop):
+    """A satellite in another room runs a flow by voice. It sends sound; a fake node writes the
+    words down with a fake recognizer and runs a fake flow turn."""
+    def setUp(self):
+        super().setUp()
+        self.cfg.update(mode="satellite", room="Test room", sat_chunk_bytes=4096, sat_tries=1)
+        self.frames = {}          # the fake recognizer: the sound of each request, and its words
+        self.pieces, self.turns, self.headers = {}, [], []
+        self.flow_node = []
+
+    def say_into_the_mic(self, words):
+        """Fake audio frames for a request: a pattern only this request has."""
+        pcm = bytes([len(self.frames) + 1, 0]) * 8000
+        self.frames[pcm] = words
+        return pcm
+
+    def fake_urlopen(self, req, timeout=None):
+        """The node, at the address the satellite calls."""
+        path = req.full_url.rsplit("/satellite", 1)[1]
+        self.headers.append({"X-Room": req.get_header("X-room"), "path": path})
+        if path == "/audio":
+            self.pieces.setdefault(req.get_header("X-utterance"), []).append(req.data)
+            raw = b'{"ok": true}'
+        else:
+            body = json.loads(req.data)
+            self.turns.append({k: v for k, v in body.items() if k in ("carry", "wakeless")})
+            heard = self.frames[b"".join(self.pieces.pop(body["utterance"]))]
+            # This fake node returns the words even when they are sealed. The satellite must still keep them nowhere.
+            raw = json.dumps(dict(self.flow_node.pop(0), heard=heard)).encode()
+
+        class Reply(io.BytesIO):
+            headers = {"Content-Type": "application/json"}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+        return Reply(raw)
+
+    def sat_turn(self, words, first=False):
+        pcm = None if words is None else self.say_into_the_mic(words)
+
+        def record(mic, wait_s, silence_ms, **k):
+            self.waits = getattr(self, "waits", []) + [wait_s]
+            loop.LAST["pcm"] = pcm or b""
+            return "", pcm is not None, 2.0
+        with mock.patch.object(loop, "record", record), \
+                mock.patch.object(loop.satellite, "on", lambda: True), \
+                mock.patch.object(loop.satellite, "settings", lambda: dict(self.cfg)), \
+                mock.patch.object(loop.satellite, "api_key", lambda: "not-a-key"), \
+                mock.patch.object(loop.satellite.urllib.request, "urlopen", self.fake_urlopen), \
+                mock.patch.object(loop.satellite, "mark_up", lambda: None):
+            return self.run_turn_satellite(first)
+
+    def run_turn_satellite(self, first):
+        out = io.StringIO()
+        patches = [
+            mock.patch.object(loop, "settings", lambda: dict(self.cfg)),
+            mock.patch.object(audio, "settings", lambda: dict(self.cfg)),
+            mock.patch.object(loop, "STATE", os.path.join(self.tmp, "loop.json")),
+            mock.patch.object(loop.screen, "show", lambda *a, **k: self.shown.append((a, k))),
+            mock.patch.object(loop.speaker, "encoder", lambda: None),
+            mock.patch.object(loop.modes, "dictating", lambda: False),
+            mock.patch.object(loop.modes, "fetch", lambda: None),
+            mock.patch.object(loop.audio, "speaking", lambda: False),
+            mock.patch.object(loop.audio, "aec_up", lambda wait=True: True),
+            mock.patch.object(loop.audio, "stop_speech", lambda: None),
+            mock.patch.object(loop.audio, "chime", lambda *a: None),
+            mock.patch.object(loop.sounds, "play", lambda name, wait=True: True),
+            mock.patch.object(loop.time, "sleep", lambda s: None),
+            mock.patch.object(loop, "say", lambda text, voice=None, kind="": self.said.append(text)),
+            mock.patch.object(loop.rooms, "answer", lambda turn, text: self.room.append(text)),
+        ]
+        with contextlib.ExitStack() as stack:
+            for p in patches:
+                stack.enter_context(p)
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                res = loop.turn(FakeMic(), first)
+        self.log = getattr(self, "log", "") + out.getvalue()
+        return res
+
+    def test_a_satellite_runs_a_flow_by_voice_and_a_sealed_ranking_is_written_nowhere(self):
+        self.flow_node = [
+            {"mode": "flow", "speech": "Practice: Cast a ranked ballot. Say the names in your order.", "follow": True, "active": True,
+             "carry": "tok-1", "wants": "names", "sealed": True, "flow": "ranked-ballot"},
+            {"mode": "flow", "speech": READ_BACK, "follow": True, "active": True, "carry": "tok-2", "wants": "yes", "sealed": True, "private": True,
+             "flow": "ranked-ballot"},
+            {"mode": "flow", "speech": "Your order is set. Say yes to do this: Cast my ballot.", "follow": True, "active": True, "carry": "tok-3",
+             "wants": "yes", "flow": "ranked-ballot"},
+        ]
+        self.assertTrue(self.sat_turn("Teach me to vote.", first=True)["follow"])
+        self.assertTrue(flows.sealed(), "the token of the node is held in memory on the satellite")
+        self.assertTrue(self.sat_turn(ORDER)["follow"])
+        self.assertTrue(self.sat_turn("Yes.")["follow"])
+        self.assertEqual([t.get("carry") for t in self.turns], [None, "tok-1", "tok-2"], "the token goes with the sound")
+        self.assertTrue(all(h.get("X-Room") == "Test room" for h in self.headers), "the satellite names its own room")
+        self.assertEqual(self.said[1], READ_BACK, "the order is said aloud in the satellite's room")
+        written = self.everything_written()
+        for word in ("Vesna", "Okonkwo", "Tariq", "Bellweather", "Ines", "Quillfeather"):
+            self.assertNotIn(word, written)
+        self.assertIn("transcript: written down on the node, not kept", self.log)
+        self.assertIn("transcript: Teach me to vote.", self.log, "words that are not secret are logged as before")
+        self.assertEqual(list(loop.HISTORY), [], "a flow turn is not conversation history")
+        self.assertGreaterEqual(self.waits[1], 20.0, "a step waits for its answer on a satellite too")
+
+    def test_a_silent_person_at_a_satellite_is_asked_again_then_the_flow_parks(self):
+        flows.STATE.update(carry="tok-1", t=loop.time.time(), wants="option")
+        self.assertTrue(self.sat_turn(None)["follow"])
+        self.assertFalse(self.sat_turn(None)["follow"])
+        self.assertEqual(self.said, [WORDS_EN["say"]["reprompt"], WORDS_EN["say"]["parked"]])
+        self.assertEqual(self.turns, [], "no sound was sent")
+        self.assertFalse(flows.active())
+
+    def test_words_the_node_passes_end_the_flow_on_the_satellite(self):
+        flows.STATE.update(carry="tok-1", t=loop.time.time(), wants="next")
+        self.flow_node = [{"mode": "assistant", "speech": "It is noon.", "follow": False}]
+        self.sat_turn("what time is it")
+        self.assertFalse(flows.active())
+        self.assertEqual(self.said, ["It is noon."])
 
 
 if __name__ == "__main__":

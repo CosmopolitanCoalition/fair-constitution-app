@@ -14,7 +14,7 @@ namespace App\Services\Flows\Spoken;
  *            words a person also says for other things: they open a guide only when the name
  *            after them is the name of a guide; else the words go to the assistant
  *
- * The room voice loop holds the same patterns (voice-assistant/statecraft_voice/flows.py), so it
+ * The room voice loop reads the same lists (voice-assistant/statecraft_voice/flows.py), so it
  * knows which words to send here. This class decides; the loop only routes. For the loose words the
  * loop reads the names of the guides from GET /api/v1/assistant/flows (names()), so a new flow file
  * with its spoken_names needs no change in the loop.
@@ -25,26 +25,11 @@ namespace App\Services\Flows\Spoken;
  */
 final class SpokenIntents
 {
-    private const LIST = '/^(what can i (practice|practise|learn|try|rehearse)( here| now)?|what (guides|lessons|practices) (are there|do you have|can i (do|start|try))|(list|name|tell me|read me) (the |my |all the )?(guides|lessons|practices)|which (guides|lessons|practices) (are there|do you have)|what can you teach me)$/';
-
-    private const RESUME = '/^((continue|resume|go on with|carry on with|back to|pick up|open) (the |my )?(guide|practice|practise|lesson)( again)?|(continue|resume) where i (was|left off|stopped))$/';
-
-    /** @var list<array{0: string, 1: string}> a pattern whose first group is the name, and the run mode */
-    private const START = [
-        ['/^(?:lets |let us |i want to |i would like to |can i |help me )?(?:practice|practise|rehearse)(?: how to| to| how i)? (.+)$/', 'practice'],
-        ['/^(?:teach me|show me how|learn|i want to learn|let me learn)(?: how)?(?: to)? (.+)$/', 'practice'],
-        ['/^(?:start|open|begin|run|do) (?:the |a |an |my )?(.+?) (?:practice|practise|lesson)$/', 'practice'],
-        ['/^(?:start|open|begin|run) (?:the |a |an |my )?(?:practice|practise|lesson) (?:for|of|on|to) (.+)$/', 'practice'],
-        ['/^(?:start|open|begin|run) (?:the |a |an |my )?(.+?) (?:guide|flow)$/', 'real'],
-        ['/^(?:start|open|begin|run) (?:the |a |an |my )?guide (?:for|to|on|of) (.+)$/', 'real'],
-        ['/^(?:guide|walk|take) me through (.+)$/', 'real'],
-    ];
-
-    /** @var list<array{0: string, 1: string}> loose words: a start only when the name is the name of a guide */
-    private const LOOSE = [
-        ['/^(?:how do i|how can i|how would i|how to) (.+)$/', 'practice'],
-        ['/^(?:help me|can you help me|please help me)(?: to)? (.+)$/', 'practice'],
-    ];
+    /*
+     * Lane F29-W4: the words that open a flow are the lists of the person's language in the
+     * catalogue (SpokenLexicon: list, resume, start_practice, start_real, loose). The room voice
+     * loop reads the same lists from GET /api/v1/assistant/flows.
+     */
 
     /** Words of a name that tell no flow from another. */
     private const SMALL = ['a', 'an', 'the', 'my', 'your', 'to', 'in', 'of', 'for', 'and', 'with', 'how', 'it', 'on', 'by', 'sample', 'guide', 'practice', 'practise', 'lesson'];
@@ -57,19 +42,20 @@ final class SpokenIntents
     public static function parse(string $said): ?array
     {
         $t = SpokenAnswers::norm($said);
-        if (preg_match(self::LIST, $t)) {
+        $words = SpokenLexicon::current()->intents();
+        if (preg_match('/'.$words['list'].'/u', $t)) {
             return ['kind' => 'list'];
         }
-        if (preg_match(self::RESUME, $t)) {
+        if (preg_match('/'.$words['resume'].'/u', $t)) {
             return ['kind' => 'resume'];
         }
-        foreach (self::START as [$pattern, $mode]) {
-            if (preg_match($pattern, $t, $m) && trim($m[1]) !== '') {
+        foreach ($words['start'] as [$pattern, $mode]) {
+            if (preg_match('/'.$pattern.'/u', $t, $m) && trim($m[1]) !== '') {
                 return ['kind' => 'start', 'name' => trim($m[1]), 'mode' => $mode];
             }
         }
-        foreach (self::LOOSE as [$pattern, $mode]) {
-            if (preg_match($pattern, $t, $m) && trim($m[1]) !== '') {
+        foreach ($words['loose'] as [$pattern, $mode]) {
+            if (preg_match('/'.$pattern.'/u', $t, $m) && trim($m[1]) !== '') {
                 return ['kind' => 'start', 'name' => trim($m[1]), 'mode' => $mode, 'loose' => true];
             }
         }

@@ -211,9 +211,12 @@ def echo_of(text, spoken):
 
 
 def clean(text):
+    """The words of a request, or "" for words that are only a sound ("um", "thank you" on silence).
+    Lane F29-W4: inside a guided flow that waits for an answer, a short answer that fits the step
+    ("yeah", "okay", "two") is kept (flows.short_answer). Outside a flow the rule is as before."""
     t = HEYJ.sub("", (text or "").strip()).strip()
-    words = re.findall(r"[a-z0-9']+", t.lower())
-    if not words or JUNK.match(t):
+    words = re.findall(r"\w+", t.lower())
+    if not words or (JUNK.match(t) and not flows.short_answer(t)):
         return ""
     if len(words) >= 4 and len(set(words)) <= 2:   # "Thank you Thank you ..." on silence
         return ""
@@ -649,6 +652,8 @@ def turn(mic, first, window=0):
         if LAST["stt_failed"]:
             fault("stt_down")
             return dict(done, fault="stt_down")
+        if not first and not window and flows.active():   # lane F29-W4: a step of a guided flow got no answer
+            return flow_silence(done)
         if heard and first and cfg["miss_say"]:
             say(MISS)
         publish("idle")
@@ -734,11 +739,29 @@ def answer_out(ans, text, done):
     return {"follow": ans["follow"], "window": ans["window"], "fault": None}
 
 
+def flow_silence(done):
+    """Lane F29-W4: a step of a guided flow got no answer in flow_wait_s. The first time the step is
+    asked again in one short sentence and the microphone stays open. The second time the flow is
+    parked on this box: the place stays on the node, and "continue the guide" takes it up."""
+    step = flows.silent()
+    log("flow: no answer, %s" % ("asked again" if step == "reprompt" else "parked"))
+    line = flows.sentence("reprompt" if step == "reprompt" else "parked")
+    publish("speaking" if line else "idle", reply=line or None)
+    if line:
+        say(line)
+    return dict(done, follow=step == "reprompt")
+
+
 def satellite_turn(heard, window, done):
     """Lane voice-satellite (W-0726): sends the recorded request to the node and plays the answer.
-    The audio is held in memory only, and dropped when it is sent."""
+    The audio is held in memory only, and dropped when it is sent.
+    Lane F29-W4: inside a guided flow the token of the flow goes with the sound. The node writes the
+    words down and runs the flow turn for this satellite's room. The words of a sealed step come back
+    as no words, and a flow turn is not conversation history."""
     pcm, LAST["pcm"] = LAST["pcm"], b""
     if not heard or not pcm:
+        if not window and flows.active():
+            return flow_silence(done)
         publish("idle")
         log("turn: nothing heard")
         return done
@@ -747,15 +770,19 @@ def satellite_turn(heard, window, done):
     publish("transcribing")
     t_rt = time.time()
     zone = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1]
-    ans = satellite.ask(pcm, SESSION["id"], wakeless=bool(window), history=list(HISTORY), tz=zone)
+    secret = flows.sealed()
+    token = None if window else flows.carry()
+    ans = satellite.ask(pcm, SESSION["id"], wakeless=bool(window), history=list(HISTORY), tz=zone, **({"carry": token} if token else {}))
     pcm = None
     log(satellite.took_line("satellite turn", time.time() - t_rt, ans))
-    heard_text = ans.get("heard") or ""
+    heard_text = "" if secret else (ans.get("heard") or "")
+    if secret:
+        log("transcript: written down on the node, not kept")
     if heard_text:
         log("transcript: %s" % " ".join(heard_text.split()))
         if not ans["ignored"] and not ans["fault"]:
             publish("thinking", heard_text)
-    if heard_text and not ans["ignored"] and not ans["fault"]:
+    if heard_text and not ans["ignored"] and not ans["fault"] and not ans.get("flow"):
         HISTORY.append({"role": "user", "text": heard_text})
         HISTORY.append({"role": "assistant", "text": ans["speech"]})
     target = ans.get("open")
@@ -865,6 +892,7 @@ def main():
     publish("idle")
     last_end = 0.0
     notices.start()   # lane notifier (W-0736): ask the node for lines to say
+    flows.start()     # lane F29-W4: the names of the guides and the spoken words of the person's language
     watch = MicWatch()
     stale = False   # True while old sound is dropped: one log line for each time the loop falls behind
     while True:
