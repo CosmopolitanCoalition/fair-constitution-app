@@ -1,0 +1,398 @@
+<?php
+
+namespace Tests\Feature\Flows\Concerns;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Lane GF2b: sqlite tables made from the BASELINE (database/schema/pgsql-schema.sql) and the
+ * migrations after it, with the rules that sqlite can hold. A practice world that passes here and
+ * fails on PostgreSQL on one of these rules cannot be written any more:
+ *
+ *   columns         the same names; a column the baseline does not hold is refused by the insert.
+ *   NOT NULL        carried, unless the default is one only PostgreSQL computes (a new uuid).
+ *   defaults        the plain ones (a text, a number, true or false, the time now).
+ *   CHECK           carried when the rule reads only columns, texts, numbers and the plain
+ *                   operators (= <> < > IN, IS NULL, AND, OR, NOT). The lists of allowed values
+ *                   (status, kind, class) and the either-or rules are of this kind.
+ *   UNIQUE          every unique constraint, every primary key and every unique index, the
+ *                   partial ones with their WHERE rule.
+ *   append-only     a table whose baseline trigger refuses every UPDATE and DELETE refuses them
+ *                   here too.
+ *   foreign keys    carried on request (pgTables with $foreignKeys), between the tables of the
+ *                   same call: a row that names a missing row, or is written before it, fails.
+ *   later migrations  what the migrations after the baseline change on a baseline table, read
+ *                   from their files in order (later()): a column added in a Schema::table block,
+ *                   a check constraint dropped or set again, a unique index dropped or made, when
+ *                   the statement is plain SQL with a plain name. So the bench holds the check and
+ *                   index a box holds today, not the one of the baseline day.
+ *
+ * Not carried: a rule that needs a PostgreSQL function or type (a regular expression, jsonb, a
+ * geometry), a deferred constraint, an exclusion constraint, the other triggers, a migration
+ * statement built from PHP values, and a unique index a migration makes through the schema
+ * builder. `flows:prove-practice` runs the sample worlds on the live PostgreSQL of a box for
+ * those. What was left out of a table is listed in $leftOut.
+ */
+trait BaselineTables
+{
+    private static ?string $baselineSql = null;
+
+    /** @var array<string, array{checks: list<string>, unique: list<string>, triggers: list<string>, foreign: list<string>}> */
+    public static array $carried = [];
+
+    /** @var array<string, array<string, string>> table => rule name => why it was left out */
+    public static array $leftOut = [];
+
+    private const KEYWORDS = ['AND', 'OR', 'NOT', 'IS', 'NULL', 'IN', 'TRUE', 'FALSE'];
+
+    private const FUNCTIONS = ['length', 'lower', 'upper', 'coalesce', 'abs'];
+
+    /** @var list<array>|null what the migrations after the baseline change, in order */
+    private static ?array $laterOps = null;
+
+    /**
+     * What the migrations after the baseline change on tables, in file order and in the order of
+     * each file's up(): ['column', table, name, type, chain], ['check', table, name, ?expr],
+     * ['drop_check', table, name], ['unique', table, name, ?list, ?where], ['drop_index', name].
+     *
+     * @return list<array>
+     */
+    private static function later(): array
+    {
+        if (self::$laterOps !== null) {
+            return self::$laterOps;
+        }
+        $ops = [];
+        $files = glob(base_path('database/migrations/*.php')) ?: [];
+        sort($files);
+        foreach ($files as $file) {
+            $up = explode('public function down', (string) file_get_contents($file))[0];
+            $found = [];
+            preg_match_all('/Schema::table\(\s*\'([a-z_0-9]+)\'\s*,.*?\}\s*\)\s*;/s', $up, $blocks, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($blocks as $b) {
+                preg_match_all('/\$\w+->(uuid|foreignUuid|string|char|text|longText|integer|unsignedInteger|smallInteger|unsignedSmallInteger|tinyInteger|unsignedTinyInteger|bigInteger|unsignedBigInteger|boolean|timestampTz|timestamp|dateTimeTz|date|json|jsonb|decimal|float|double)\(\'([a-z_0-9]+)\'([^;]*);/', $b[0][0], $cols, PREG_SET_ORDER);
+                foreach ($cols as $c) {
+                    $found[] = [$b[0][1], ['column', $b[1][0], $c[2], $c[1], $c[3]]];
+                }
+            }
+            preg_match_all('/ALTER TABLE\s+"?([a-z_0-9]+)"?\s+DROP CONSTRAINT\s+(?:IF EXISTS\s+)?"?([a-z_0-9]+)"?/', $up, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($m as $x) {
+                $found[] = [$x[0][1], ['drop_check', $x[1][0], $x[2][0]]];
+            }
+            preg_match_all('/ALTER TABLE\s+"?([a-z_0-9]+)"?\s+ADD CONSTRAINT\s+"?([a-z_0-9]+)"?\s+CHECK\s*(?=\()/', $up, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($m as $x) {
+                [$expr] = self::balanced(substr($up, $x[0][1] + strlen($x[0][0]), 4000));
+                $found[] = [$x[0][1], ['check', $x[1][0], $x[2][0], $expr === null || str_contains($expr, '$') ? null : str_replace("\\'", "'", $expr)]];
+            }
+            preg_match_all('/DROP INDEX\s+(?:CONCURRENTLY\s+)?(?:IF EXISTS\s+)?"?([a-z_0-9]+)"?/', $up, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($m as $x) {
+                $found[] = [$x[0][1], ['drop_index', $x[1][0]]];
+            }
+            preg_match_all('/CREATE UNIQUE INDEX\s+(?:CONCURRENTLY\s+)?(?:IF NOT EXISTS\s+)?"?([a-z_0-9]+)"?\s+ON\s+"?([a-z_0-9]+)"?\s*(?=\()/', $up, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($m as $x) {
+                [$list, $tail] = self::balanced(substr($up, $x[0][1] + strlen($x[0][0]), 4000));
+                $where = null;
+                $plain = $list !== null && ! str_contains($list, '$');
+                if ($plain && preg_match('/^\s*WHERE\s+(.*?)(?:\n\s*SQL\b|[\'"]\s*\)\s*;)/s', (string) $tail, $w)) {
+                    $where = str_replace("\\'", "'", trim($w[1]));
+                    $plain = ! str_contains($where, '$');
+                }
+                $found[] = [$x[0][1], ['unique', $x[2][0], $x[1][0], $plain ? $list : null, $where]];
+            }
+            usort($found, fn ($a, $b) => $a[0] <=> $b[0]);
+            array_push($ops, ...array_column($found, 1));
+        }
+
+        return self::$laterOps = $ops;
+    }
+
+    private static function baseline(): string
+    {
+        return self::$baselineSql ??= (string) file_get_contents(base_path('database/schema/pgsql-schema.sql'));
+    }
+
+    /** Makes one sqlite table with the columns and rules of the baseline table of the same name. */
+    protected function pgTable(string $name): void
+    {
+        $this->pgTables([$name]);
+    }
+
+    /**
+     * Makes the tables. With $foreignKeys, a foreign key between two tables of this call is carried.
+     *
+     * @param  list<string>  $names
+     */
+    protected function pgTables(array $names, bool $foreignKeys = false): void
+    {
+        $names = array_values(array_unique($names));
+        Schema::disableForeignKeyConstraints();
+        foreach ($names as $name) {
+            Schema::dropIfExists($name);
+        }
+        foreach ($names as $name) {
+            $this->makeBaselineTable($name, $foreignKeys ? $names : []);
+        }
+        Schema::enableForeignKeyConstraints();
+    }
+
+    private function makeBaselineTable(string $name, array $fkTables): void
+    {
+        $sql = self::baseline();
+        if (! preg_match('/^CREATE TABLE public\.'.preg_quote($name, '/').' \((.*?)^\);/ms', $sql, $m)) {
+            throw new \RuntimeException("The baseline holds no table {$name}.");
+        }
+        self::$carried[$name] = ['checks' => [], 'unique' => [], 'triggers' => [], 'foreign' => []];
+        self::$leftOut[$name] = [];
+        $cols = [];
+        $columns = [];
+        $checks = [];
+        foreach (preg_split('/\R/', trim($m[1])) as $line) {
+            $line = rtrim(trim($line), ',');
+            if (preg_match('/^CONSTRAINT (\S+) CHECK \((.*)\)$/', $line, $c)) {
+                $checks[$c[1]] = $c[2];
+
+                continue;
+            }
+            if ($line === '' || str_starts_with($line, 'CONSTRAINT') || ! preg_match('/^"?([a-z_0-9]+)"?\s+(.*)$/', $line, $c)) {
+                continue;
+            }
+            [$col, $rest] = [$c[1], $c[2]];
+            $columns[] = $col;
+            $int = preg_match('/^(bigint|integer|smallint)\b/', $rest) === 1;
+            if ($col === 'seq' && $int) {
+                $cols[] = '"seq" INTEGER PRIMARY KEY AUTOINCREMENT';
+
+                continue;
+            }
+            $default = preg_match('/ DEFAULT (.+?)(?: NOT NULL)?$/', $rest, $d) ? $d[1] : null;
+            $lit = null;
+            if ($default !== null) {
+                if (preg_match("/^'((?:[^']|'')*)'::/", $default, $q)) {
+                    $lit = $int && is_numeric($q[1]) ? $q[1] : "'".$q[1]."'";
+                } elseif (preg_match('/^-?\d+(\.\d+)?$/', $default)) {
+                    $lit = $default;
+                } elseif ($default === 'true' || $default === 'false') {
+                    $lit = $default === 'true' ? '1' : '0';
+                } elseif (in_array($default, ['CURRENT_TIMESTAMP', 'now()'], true)) {
+                    $lit = 'CURRENT_TIMESTAMP';
+                }
+            }
+            // A number column keeps number affinity, so a CHECK that compares it compares numbers.
+            $type = $int ? 'INTEGER' : (str_starts_with($rest, 'boolean') ? 'BOOLEAN'
+                : (preg_match('/^(numeric|double precision|real)\b/', $rest) ? 'NUMERIC' : 'TEXT'));
+            $def = '"'.$col.'" '.$type;
+            if ($lit !== null) {
+                $def .= ' DEFAULT '.$lit;
+            }
+            // A default the database computes (a new uuid) has no sqlite twin: the column stays open.
+            if (str_ends_with($rest, 'NOT NULL') && ($default === null || $lit !== null)) {
+                $def .= ' NOT NULL';
+            }
+            $cols[] = $def;
+        }
+        // Unique constraints, primary keys and unique indexes of the baseline, by name.
+        $uniques = [];
+        preg_match_all('/^ALTER TABLE ONLY public\.'.preg_quote($name, '/').'\n\s+ADD CONSTRAINT (\S+) (UNIQUE|PRIMARY KEY) \(([^)]*)\)([^;]*);/m', $sql, $us, PREG_SET_ORDER);
+        foreach ($us as $u) {
+            if (str_contains($u[4], 'DEFERRABLE')) {
+                self::$leftOut[$name][$u[1]] = 'a deferred constraint';
+            } else {
+                $uniques[$u[1]] = [$u[3], null];
+            }
+        }
+        preg_match_all('/^CREATE UNIQUE INDEX (\S+) ON public\.'.preg_quote($name, '/').' USING btree (.*);$/m', $sql, $ix, PREG_SET_ORDER);
+        foreach ($ix as $i) {
+            [$list, $tail] = self::balanced($i[2]);
+            if ($list === null || ($tail !== '' && ! preg_match('/^ WHERE (.*)$/', $tail, $w))) {
+                self::$leftOut[$name][$i[1]] = 'the index needs PostgreSQL';
+            } else {
+                $uniques[$i[1]] = [$list, $tail !== '' ? $w[1] : null];
+            }
+        }
+        // What the migrations after the baseline change on this table.
+        foreach (self::later() as $op) {
+            if ($op[0] === 'drop_index') {
+                unset($uniques[$op[1]]);
+            } elseif ($op[1] !== $name) {
+                continue;
+            } elseif ($op[0] === 'column') {
+                if (! in_array($op[2], $columns, true)) {
+                    $columns[] = $op[2];
+                    $cols[] = self::laterColumn($op[2], $op[3], $op[4]);
+                }
+            } elseif ($op[0] === 'drop_check') {
+                unset($checks[$op[2]]);
+            } elseif ($op[0] === 'check') {
+                unset($checks[$op[2]]);
+                if ($op[3] === null) {
+                    self::$leftOut[$name][$op[2]] = 'set by a later migration from PHP values';
+                } else {
+                    $checks[$op[2]] = $op[3];
+                }
+            } elseif ($op[0] === 'unique') {
+                unset($uniques[$op[2]]);
+                if ($op[3] === null) {
+                    self::$leftOut[$name][$op[2]] = 'made by a later migration from PHP values';
+                } else {
+                    $uniques[$op[2]] = [$op[3], $op[4]];
+                }
+            }
+        }
+        foreach ($checks as $rule => $expr) {
+            $lite = self::lite($expr, $columns);
+            if ($lite === null) {
+                self::$leftOut[$name][$rule] = 'the rule needs PostgreSQL';
+
+                continue;
+            }
+            $cols[] = 'CONSTRAINT "'.$rule.'" CHECK ('.$lite.')';
+            self::$carried[$name]['checks'][] = $rule;
+        }
+        if ($fkTables !== []) {
+            preg_match_all('/^ALTER TABLE ONLY public\.'.preg_quote($name, '/').'\n\s+ADD CONSTRAINT (\S+) FOREIGN KEY \(([a-z_0-9, "]+)\) REFERENCES public\.([a-z_0-9]+)\(([a-z_0-9, "]+)\)([^;]*);/m', $sql, $fks, PREG_SET_ORDER);
+            foreach ($fks as $fk) {
+                if (! in_array($fk[3], $fkTables, true)) {
+                    continue;
+                }
+                if (str_contains($fk[5], 'DEFERRABLE')) {
+                    self::$leftOut[$name][$fk[1]] = 'a deferred constraint';
+
+                    continue;
+                }
+                $cols[] = 'CONSTRAINT "'.$fk[1].'" FOREIGN KEY ('.$fk[2].') REFERENCES "'.$fk[3].'" ('.$fk[4].')';
+                self::$carried[$name]['foreign'][] = $fk[1];
+            }
+        }
+        DB::statement('CREATE TABLE "'.$name.'" ('.implode(', ', $cols).')');
+
+        foreach ($uniques as $index => [$list, $where]) {
+            $this->uniqueIndex($name, $index, $list, $where, $columns);
+        }
+        // Append-only tables: the baseline trigger refuses every UPDATE and DELETE.
+        if (preg_match('/^CREATE TRIGGER (\S+) BEFORE DELETE OR UPDATE ON public\.'.preg_quote($name, '/').' FOR EACH ROW EXECUTE FUNCTION public\.([a-z_0-9]+)\(\);/m', $sql, $t)
+            && preg_match('/^CREATE FUNCTION public\.'.preg_quote($t[2], '/').'\(\) RETURNS trigger\s+LANGUAGE plpgsql\s+AS \$\$\s*BEGIN\s*RAISE EXCEPTION [^;]*;\s*END;\s*\$\$;/m', $sql)) {
+            foreach (['UPDATE', 'DELETE'] as $op) {
+                DB::statement('CREATE TRIGGER "'.$t[1].'_'.strtolower($op).'" BEFORE '.$op.' ON "'.$name.'" BEGIN SELECT RAISE(ABORT, \''.$name.' is append-only: '.$op.' is not permitted\'); END');
+            }
+            self::$carried[$name]['triggers'][] = $t[1];
+        }
+    }
+
+    /** A column a later migration adds in a Schema::table block: its builder type and the rest of the call chain. */
+    private static function laterColumn(string $col, string $type, string $chain): string
+    {
+        $sql = '"'.$col.'" '.(str_contains(strtolower($type), 'integer') ? 'INTEGER' : ($type === 'boolean' ? 'BOOLEAN'
+            : (in_array($type, ['decimal', 'float', 'double'], true) ? 'NUMERIC' : 'TEXT')));
+        $lit = null;
+        if (preg_match('/->default\(\s*(true|false|-?\d+(?:\.\d+)?|\'(?:[^\'\\\\])*\')\s*\)/', $chain, $d)) {
+            $lit = $d[1] === 'true' ? '1' : ($d[1] === 'false' ? '0' : $d[1]);
+            $sql .= ' DEFAULT '.$lit;
+        }
+        // Not nullable with a default the bench cannot read (a call, a constant): the column stays open.
+        if (! str_contains($chain, '->nullable(') && ($lit !== null || ! str_contains($chain, '->default('))) {
+            $sql .= ' NOT NULL';
+        }
+
+        return $sql;
+    }
+
+    private function uniqueIndex(string $table, string $name, string $list, ?string $where, array $columns): void
+    {
+        $cols = self::lite($list, $columns);
+        $rule = $where === null ? '' : self::lite($where, $columns);
+        if ($cols === null || $rule === null) {
+            self::$leftOut[$table][$name] = 'the index needs PostgreSQL';
+
+            return;
+        }
+        // The seq of the audit chain is the sqlite row id already.
+        if ($cols === 'seq') {
+            return;
+        }
+        DB::statement('CREATE UNIQUE INDEX "'.$table.'__'.$name.'" ON "'.$table.'" ('.$cols.')'.($rule === '' ? '' : ' WHERE '.$rule));
+        self::$carried[$table]['unique'][] = $name;
+    }
+
+    /**
+     * Splits "(a, b) WHERE ..." into the text inside the first balanced brackets and the rest.
+     *
+     * @return array{0: ?string, 1: string}
+     */
+    private static function balanced(string $s): array
+    {
+        if (($s[0] ?? '') !== '(') {
+            return [null, $s];
+        }
+        $depth = 0;
+        $quote = false;
+        for ($i = 0, $n = strlen($s); $i < $n; $i++) {
+            $ch = $s[$i];
+            if ($ch === "'") {
+                $quote = ! $quote;
+            } elseif (! $quote && $ch === '(') {
+                $depth++;
+            } elseif (! $quote && $ch === ')' && --$depth === 0) {
+                return [substr($s, 1, $i - 1), substr($s, $i + 1)];
+            }
+        }
+
+        return [null, $s];
+    }
+
+    /**
+     * A PostgreSQL rule as sqlite reads it, or null when it needs PostgreSQL. The casts go; a list
+     * test (= ANY (ARRAY[...])) becomes IN (...). What is left may hold only columns of the table,
+     * texts, numbers, the plain operators and a few plain functions.
+     *
+     * @param  list<string>  $columns
+     */
+    public static function lite(string $expr, array $columns): ?string
+    {
+        $cast = '::(?:character varying|timestamp(?:\(\d\))? with(?:out)? time zone|double precision|[a-z_0-9]+)(?:\(\d+(?:,\s*\d+)?\))?(?:\[\])?';
+        $e = preg_replace_callback('/(=|<>) (ANY|ALL) \(\(?ARRAY\[((?:\'(?:[^\']|\'\')*\'|[^\]\'])*)\]\)?(?:'.$cast.')?\)/', function (array $m) use ($cast) {
+            if (! (($m[1] === '=' && $m[2] === 'ANY') || ($m[1] === '<>' && $m[2] === 'ALL'))) {
+                return $m[0];
+            }
+
+            return ($m[1] === '=' ? 'IN' : 'NOT IN').' ('.preg_replace('/'.$cast.'/', '', $m[3]).')';
+        }, $expr);
+        if ($e === null) {
+            return null;
+        }
+        // The casts outside the texts go.
+        $parts = preg_split('/(\'(?:[^\']|\'\')*\')/', $e, -1, PREG_SPLIT_DELIM_CAPTURE);
+        foreach ($parts as $i => $part) {
+            if ($i % 2 === 0) {
+                $parts[$i] = preg_replace('/'.$cast.'/', '', $part);
+            }
+        }
+        $e = str_replace('char_length(', 'length(', implode('', $parts));
+
+        $token = '\'(?:[^\']|\'\')*\'|\d+(?:\.\d+)?|"[a-z_0-9]+"|[A-Za-z_][A-Za-z_0-9]*|<>|<=|>=|=|<|>|\(|\)|,|\+|-|\*';
+        if (! preg_match_all('/\G\s*('.$token.')/', $e, $tokens, PREG_SET_ORDER)) {
+            return null;
+        }
+        $read = 0;
+        foreach ($tokens as $t) {
+            $read += strlen($t[0]);
+        }
+        if (trim(substr($e, $read)) !== '') {
+            return null;
+        }
+        foreach ($tokens as $t) {
+            $tok = $t[1];
+            if (preg_match('/^[A-Za-z_]/', $tok) && ! in_array($tok, $columns, true) && ! in_array(strtoupper($tok), self::KEYWORDS, true)
+                && ! in_array(strtolower($tok), self::FUNCTIONS, true)) {
+                return null;
+            }
+            if ($tok[0] === '"' && ! in_array(trim($tok, '"'), $columns, true)) {
+                return null;
+            }
+        }
+        // A column name is quoted: some are words of sqlite (trigger, order).
+        $e = (string) preg_replace_callback('/'.$token.'/', fn (array $m) => in_array($m[0], $columns, true) ? '"'.$m[0].'"' : $m[0], $e);
+
+        return trim($e);
+    }
+}

@@ -50,13 +50,16 @@ final class ChamberWorld
             'created_at' => $now, 'updated_at' => $now]);
 
         $members = [];
-        $seat = function (string $key, User $user) use (&$members, $legislature, $now) {
+        $seat = function (string $key, User $user) use (&$members, $legislature, $now, $cast) {
             $id = (string) Str::uuid();
             DB::table('legislature_members')->insert(['id' => $id, 'legislature_id' => $legislature, 'user_id' => (string) $user->getKey(),
                 'seat_type' => 'a', 'status' => LegislatureMember::STATUS_SEATED, 'seat_no' => count($members) + 1,
                 'seated_on' => $now->toDateString(), 'seated_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
             $members[$key] = $id;
-            SampleOffices::trained($user, 'F-LEG-004');
+            // The sample training is for a member who votes: the person practising, and a cast member with a scripted move.
+            if ($key === 'holder' || ($cast[$key]['acts'] ?? true)) {
+                SampleOffices::trained($user, 'F-LEG-004');
+            }
             SampleOffices::forget($user);
         };
         $seat('holder', $holder);

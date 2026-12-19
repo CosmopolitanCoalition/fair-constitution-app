@@ -47,6 +47,8 @@ use Tests\TestCase;
  */
 class BoardChairFlowTest extends TestCase
 {
+    use Concerns\BaselineTables;
+
     private const FLOW = '/api/flows/board-chair-vote';
 
     /** What the stub handler was asked, in order. */
@@ -60,6 +62,10 @@ class BoardChairFlowTest extends TestCase
             Schema::dropIfExists($table);
         }
         $this->tables();
+        // Lane GF2b: the tables the sample world writes are made from the baseline, with its NOT NULL
+        // rules, check constraints and unique indexes (Concerns/BaselineTables), so a sample row
+        // PostgreSQL would refuse is refused here too.
+        $this->pgTables(['users', 'jurisdictions', 'organizations', 'boards', 'board_seats']);
         (require base_path('database/migrations/2027_01_13_100000_create_flow_runs_table.php'))->up();
         (require base_path('database/migrations/2027_01_13_110000_create_flow_completions_table.php'))->up();
         FlowRuns::forget();
@@ -225,7 +231,7 @@ class BoardChairFlowTest extends TestCase
     {
         $id = (string) Str::uuid();
         DB::table('users')->insert(['id' => $id, 'name' => $name, 'email' => Str::lower(Str::random(10)).'@example.test',
-            'password' => Hash::make('pw'), 'created_at' => now(), 'updated_at' => now()]);
+            'password' => Hash::make('pw'), 'terms_accepted_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
 
         return User::query()->findOrFail($id);
     }
@@ -234,12 +240,12 @@ class BoardChairFlowTest extends TestCase
     private function organization(User $member): array
     {
         $place = (string) Str::uuid();
-        DB::table('jurisdictions')->insert(['id' => $place, 'name' => 'Testville', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('jurisdictions')->insert(['id' => $place, 'name' => 'Testville', 'slug' => 'testville-'.Str::lower(Str::random(6)), 'created_at' => now(), 'updated_at' => now()]);
         $org = (string) Str::uuid();
         $board = (string) Str::uuid();
         DB::table('boards')->insert(['id' => $board, 'boardable_type' => Board::BOARDABLE_ORGANIZATIONS, 'boardable_id' => $org, 'owner_seats' => 1,
             'worker_seats' => 0, 'worker_headcount' => 40, 'status' => Board::STATUS_ACTIVE, 'created_at' => now(), 'updated_at' => now()]);
-        DB::table('organizations')->insert(['id' => $org, 'jurisdiction_id' => $place, 'type' => 'business', 'name' => 'Test works',
+        DB::table('organizations')->insert(['id' => $org, 'jurisdiction_id' => $place, 'type' => 'business', 'name' => 'Test works', 'slug' => 'test-works-'.Str::lower(Str::random(6)),
             'status' => Organization::STATUS_ACTIVE, 'board_id' => $board, 'created_at' => now(), 'updated_at' => now()]);
         $seat = (string) Str::uuid();
         DB::table('board_seats')->insert(['id' => $seat, 'board_id' => $board, 'seat_class' => BoardSeat::CLASS_OWNER_ELECTED, 'seat_no' => 1,

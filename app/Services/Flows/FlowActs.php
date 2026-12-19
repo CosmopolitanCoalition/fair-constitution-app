@@ -10,6 +10,7 @@ use App\Services\Assistant\SpokenTasks;
 use App\Services\Flows\Practice\Rehearsal;
 use App\Services\Flows\Practice\RehearsalScan;
 use App\Services\Flows\Practice\Scenarios;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -34,6 +35,17 @@ use Illuminate\Support\Facades\DB;
  * the run's earlier accepted practice acts, so the made-up world carries from screen to screen
  * without ever being saved. A form whose code has an effect a rehearsal cannot hold
  * (Practice/RehearsalScan.php) is never rehearsed: the step answers that practice is not available.
+ *
+ * Kept practice reads (lane GF2b). Building the sample world is the cost of a practice request. A
+ * read of a service that sees only the sample world (`sample_only`) gives the same answer for the
+ * same world, so its answer is kept for READ_SECONDS under a key of everything the world is made
+ * from: the run, its pass, the flow and scenario files, the acts replayed before the step with
+ * their payloads, the answers the scripted moves read, and the answers the service reads
+ * (`reads_answers`). One rehearsal answers every read of the same world at once: a read that
+ * misses also answers the other read steps of its world, and an accepted act answers the reads of
+ * the screens after it, in the act's own rehearsal. An ACT is never answered from a kept value:
+ * every act runs the engine and its gates again. A kept value is an answer the person's own run
+ * was already given; it holds no row and it ends with its time or with any change of the key.
  */
 class FlowActs
 {
@@ -47,21 +59,24 @@ class FlowActs
         'tasks.add' => ['writes' => true, 'fields' => ['title', 'day']],
         'tasks.read' => ['writes' => false, 'fields' => []],
         // Lane GF3-A (Civic/ChamberVoteGuide, Civic/CourtHearingGuide). The reads take the run's subject.
-        'chamber.floor' => ['writes' => false, 'fields' => []],
-        'chamber.quorum' => ['writes' => false, 'fields' => []],
-        'chamber.threshold' => ['writes' => false, 'fields' => []],
-        'chamber.result' => ['writes' => false, 'fields' => []],
-        'court.docket' => ['writes' => false, 'fields' => []],
+        // `sample_only`: in practice the read sees only the sample world, so its answer may be kept
+        // (lane GF2b); `reads_answers` names the steps whose answers the read uses. tasks.read also
+        // reads the person's real list, so it is never kept.
+        'chamber.floor' => ['writes' => false, 'fields' => [], 'sample_only' => true, 'reads_answers' => ['branch']],
+        'chamber.quorum' => ['writes' => false, 'fields' => [], 'sample_only' => true, 'reads_answers' => ['branch']],
+        'chamber.threshold' => ['writes' => false, 'fields' => [], 'sample_only' => true, 'reads_answers' => ['branch']],
+        'chamber.result' => ['writes' => false, 'fields' => [], 'sample_only' => true, 'reads_answers' => ['branch']],
+        'court.docket' => ['writes' => false, 'fields' => [], 'sample_only' => true, 'reads_answers' => []],
         'court.verdict' => ['writes' => true, 'fields' => ['case_id', 'outcome', 'panel_vote_for', 'panel_vote_against', 'summary']],
         // Lane GF3-B: the civic services of the ranked-ballot and board-chair-vote flows. `class`
         // runs them; `forms` names the engine forms a service files, so practice scans them too.
-        'ballot.race' => ['writes' => false, 'fields' => [], 'class' => Civic\BallotFlow::class],
-        'ballot.races' => ['writes' => false, 'fields' => [], 'class' => Civic\BallotFlow::class],
+        'ballot.race' => ['writes' => false, 'fields' => [], 'class' => Civic\BallotFlow::class, 'sample_only' => true, 'reads_answers' => ['which']],
+        'ballot.races' => ['writes' => false, 'fields' => [], 'class' => Civic\BallotFlow::class, 'sample_only' => true, 'reads_answers' => []],
         'ballot.tally' => ['writes' => true, 'fields' => ['race_id'], 'class' => Civic\BallotFlow::class],
-        'board.seats' => ['writes' => false, 'fields' => [], 'class' => Civic\BoardFlow::class],
+        'board.seats' => ['writes' => false, 'fields' => [], 'class' => Civic\BoardFlow::class, 'sample_only' => true, 'reads_answers' => []],
         'board.open' => ['writes' => true, 'fields' => ['organization_id'], 'class' => Civic\BoardFlow::class, 'forms' => ['F-ORG-010']],
         'board.cast' => ['writes' => true, 'fields' => ['organization_id', 'rankings'], 'class' => Civic\BoardFlow::class, 'forms' => ['F-ORG-010']],
-        'board.result' => ['writes' => false, 'fields' => [], 'class' => Civic\BoardFlow::class],
+        'board.result' => ['writes' => false, 'fields' => [], 'class' => Civic\BoardFlow::class, 'sample_only' => true, 'reads_answers' => []],
     ];
 
     /** A run's subject: "<kind>:<uuid>", the one thing the run is about (a vote, a case). */
@@ -71,6 +86,12 @@ class FlowActs
     public const MAX_SEALED_BYTES = 8192;
 
     public const CLAIM_SECONDS = 120;
+
+    /** How long a kept practice read lives. */
+    public const READ_SECONDS = 600;
+
+    /** Replays of earlier practice acts that failed in the open rehearsal: such a world keeps no read. */
+    private int $replayFaults = 0;
 
     public function __construct(private readonly FlowRuns $runs) {}
 
@@ -184,18 +205,162 @@ class FlowActs
             return $this->service($svc, $holder, ['subject' => self::subject($def, $row, null), 'answers' => $answers()]);
         }
 
+        // A read of the same sample world was answered a moment ago: the kept answer (lane GF2b).
+        $ctx = $this->keepsReads($svc) ? $this->context($def, $row, $holder) : null;
+        $worldKey = $ctx !== null ? $this->worldKey($def, $ctx, $stepId) : null;
+        $key = $ctx !== null ? self::readKey($worldKey, $svc, $ctx) : null;
+        if ($key !== null && is_array($kept = Cache::get($key))) {
+            return $kept + ['practice' => true];
+        }
+
         // Practice reads the practice world: the scenario and the run's earlier acts, then nothing stays.
         try {
-            $out = app(Rehearsal::class)->run(function () use ($def, $row, $holder, $stepId, $svc, $answers) {
+            $out = app(Rehearsal::class)->run(function () use ($def, $row, $holder, $stepId, $svc, $answers, $ctx, $worldKey, $key) {
                 $world = $this->stage($def, $row, $holder, $stepId);
+                $value = $this->service($svc, $holder, ['subject' => self::subject($def, $row, $world), 'answers' => $answers()]);
+                // The other read steps of this same world are answered now, while the world stands.
+                $more = $ctx !== null && $this->replayFaults === 0 ? $this->readsOfWorld($def, $row, $holder, $ctx, $world, $worldKey, [$key => true]) : [];
 
-                return $this->service($svc, $holder, ['subject' => self::subject($def, $row, $world), 'answers' => $answers()]);
+                return ['value' => $value, 'keep' => $ctx !== null && $this->replayFaults === 0 ? [$key => $value] + $more : []];
             });
         } finally {
             $this->forgetRoles($holder);
         }
+        $this->keepReads($out['value']['keep']);
 
-        return $out['value'] + ['practice' => true];
+        return $out['value']['value'] + ['practice' => true];
+    }
+
+    /** True when the practice answer of a read service may be kept: the switch is on and the service sees only the sample world. */
+    private function keepsReads(string $svc): bool
+    {
+        return (bool) config('flows.practice.keep_reads', true) && ! empty(self::SERVICES[$svc]['sample_only']);
+    }
+
+    /**
+     * What a practice world of the run is made from, read once per request.
+     *
+     * @return array{row: object, holder: FlowHolder, scenario: ?array, acts: array, facts: array, stamp: ?string, path: list<string>, answers: array}
+     */
+    private function context(array $def, object $row, FlowHolder $holder): array
+    {
+        $facts = FlowRuns::facts($row, $holder);
+        $answers = FlowRuns::decode($row->answers);
+
+        return ['row' => $row, 'holder' => $holder,
+            'scenario' => is_string($def['practice'] ?? null) ? app(Scenarios::class)->get($def['practice']) : null,
+            'acts' => FlowRuns::currentActs($row), 'facts' => $facts, 'stamp' => null,
+            'path' => FlowPath::path($def, $answers, $facts), 'answers' => $this->onPath($def, $answers, $facts)];
+    }
+
+    /**
+     * The earlier acts a practice request at $stepId replays, in flow order: the accepted acts of
+     * this pass on the path before the step ($through: and the step itself). A sealed act kept none
+     * of its values, so it cannot be replayed (lane GF3-B).
+     *
+     * @return list<array>
+     */
+    private function replayed(array $def, array $acts, array $path, string $stepId, bool $through = false): array
+    {
+        $out = [];
+        foreach ($def['steps'] as $s) {
+            if ($s['id'] === $stepId && ! $through) {
+                break;
+            }
+            if (($s['kind'] ?? null) === 'act' && in_array($s['id'], $path, true) && ($acts[$s['id']]['status'] ?? null) === 'accepted'
+                && ((array) ($s['act']['sealed'] ?? [])) === []) {
+                $out[] = $s;
+            }
+            if ($s['id'] === $stepId) {
+                break;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * The key of the sample world a practice request at $stepId stands in: everything the world is
+     * built from. Two requests with the same key build the same world.
+     */
+    private function worldKey(array $def, array &$ctx, string $stepId, bool $through = false): string
+    {
+        $ctx['stamp'] ??= md5((string) json_encode($def)).md5((string) json_encode($ctx['scenario']));
+        $replayed = [];
+        $after = [];
+        foreach ($this->replayed($def, $ctx['acts'], $ctx['path'], $stepId, $through) as $s) {
+            $replayed[] = [$s['id'], $this->payload($s['act'], $ctx['answers'], $ctx['facts'])];
+            $after[$s['id']] = true;
+        }
+        $moves = [];
+        foreach ((array) ($ctx['scenario']['moves'] ?? []) as $i => $mv) {
+            if (! isset($after[$mv['after'] ?? ''])) {
+                continue;
+            }
+            foreach ((array) ($mv['act']['payload'] ?? []) as $k => $ref) {
+                if (is_string($ref) && str_starts_with($ref, 'answers.')) {
+                    $moves[$i.'.'.$k] = self::dig($ref, ['answers' => $ctx['answers']]);
+                }
+            }
+        }
+        $row = $ctx['row'];
+
+        return hash('sha256', (string) json_encode([
+            (string) $row->id, (int) $row->pass, (string) $row->subject_ref, $ctx['holder']->key, app()->getLocale(),
+            $ctx['stamp'], $replayed, $moves,
+        ]));
+    }
+
+    /** The key of one kept read: the world, the service, and the answers the service reads. */
+    private static function readKey(string $worldKey, string $svc, array $ctx): string
+    {
+        $uses = array_intersect_key($ctx['answers'], array_flip((array) (self::SERVICES[$svc]['reads_answers'] ?? [])));
+        ksort($uses);
+
+        return 'flow-practice-read:'.hash('sha256', $worldKey.'|'.$svc.'|'.json_encode($uses));
+    }
+
+    /**
+     * The answers of every keepable read step on the path whose world is $worldKey, by read key.
+     * Only inside the rehearsal that built that world. A read that fails here is left out: its own
+     * request runs it and answers the failure.
+     *
+     * @param  array<string, true>  $have  read keys answered already
+     * @return array<string, array>
+     */
+    private function readsOfWorld(array $def, object $row, FlowHolder $holder, array $ctx, array $world, string $worldKey, array $have = []): array
+    {
+        $out = [];
+        foreach ($def['steps'] as $s) {
+            $svc = $s['read']['service'] ?? null;
+            if (! in_array($s['kind'] ?? null, ['info', 'own'], true) || ! is_string($svc) || ! isset(self::SERVICES[$svc]) || self::SERVICES[$svc]['writes']
+                || ! $this->keepsReads($svc) || ! in_array($s['id'], $ctx['path'], true)) {
+                continue;
+            }
+            $key = self::readKey($worldKey, $svc, $ctx);
+            if (isset($have[$key]) || isset($out[$key]) || $this->worldKey($def, $ctx, $s['id']) !== $worldKey) {
+                continue;
+            }
+            try {
+                $out[$key] = $this->service($svc, $holder, ['subject' => self::subject($def, $row, $world), 'answers' => $ctx['answers']]);
+            } catch (\Throwable) {
+                // Left out.
+            }
+        }
+
+        return $out;
+    }
+
+    /** Keeps read answers, outside the rehearsal (inside one the cache is an overlay that ends with it). */
+    private function keepReads(array $reads): void
+    {
+        foreach ($reads as $key => $value) {
+            try {
+                Cache::put($key, $value, self::READ_SECONDS);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
     }
 
     /**
@@ -278,6 +443,13 @@ class FlowActs
                     }
                     // A sample ballot's receipt means nothing outside the rehearsal: it never leaves.
                     app(\App\Domain\Ballots\BallotReceiptHolder::class)->take();
+                    // The reads of the screens after this act, while the world stands (lane GF2b). The
+                    // world here is the one a later read builds: the scenario, the earlier acts, this
+                    // act and its moves. A sealed act is not replayed later, so nothing is kept after it.
+                    if (($record['status'] ?? null) === 'accepted' && $sealed === [] && ((array) ($step['act']['sealed'] ?? [])) === []
+                        && $this->replayFaults === 0 && config('flows.practice.keep_reads', true)) {
+                        $record['_reads'] = $this->readsAfter($def, $row, $holder, $step['id'], $world);
+                    }
 
                     return $record;
                 } catch (\Throwable $e) {
@@ -290,7 +462,8 @@ class FlowActs
             $this->forgetRoles($holder);
         }
         $record = $out['value'];
-        unset($record['audit']);
+        $this->keepReads((array) ($record['_reads'] ?? []));
+        unset($record['audit'], $record['_reads']);
 
         return $base + $record + ['practice' => true, 'held' => $out['held']];
     }
@@ -325,33 +498,44 @@ class FlowActs
     private function stage(array $def, object $row, FlowHolder $holder, string $stepId): array
     {
         $world = ['cast' => [], 'world' => []];
+        $this->replayFaults = 0;
         $scenario = is_string($def['practice'] ?? null) ? app(Scenarios::class)->get($def['practice']) : null;
         if ($scenario !== null) {
             $world = app(Scenarios::class)->build($scenario, $holder);
         }
-        $acts = FlowRuns::currentActs($row);
         $facts = FlowRuns::facts($row, $holder);
         $path = FlowPath::path($def, FlowRuns::decode($row->answers), $facts);
-        foreach ($def['steps'] as $s) {
-            if ($s['id'] === $stepId) {
-                break;
-            }
-            if (($s['kind'] ?? null) !== 'act' || ! in_array($s['id'], $path, true) || ($acts[$s['id']]['status'] ?? null) !== 'accepted') {
-                continue;
-            }
-            // A sealed act kept none of its values, so it cannot be replayed (lane GF3-B).
-            if (((array) ($s['act']['sealed'] ?? [])) !== []) {
-                continue;
-            }
+        foreach ($this->replayed($def, FlowRuns::currentActs($row), $path, $stepId) as $s) {
             try {
                 $this->actOnce($def, $row, $holder, $s['act'], $world);
                 $this->moves($def, $row, $holder, $s['id'], $world);
             } catch (\Throwable $e) {
+                $this->replayFaults++;
                 report($e);
             }
         }
 
         return $world;
+    }
+
+    /**
+     * The answers of the read steps that stand in the world just after the accepted act of $stepId,
+     * by read key. The run is read as it will be kept: the act accepted, its outcome its answer.
+     *
+     * @return array<string, array>
+     */
+    private function readsAfter(array $def, object $row, FlowHolder $holder, string $stepId, array $world): array
+    {
+        $after = clone $row;
+        $acts = FlowRuns::decode($row->acts);
+        $acts[$stepId] = ['status' => 'accepted', 'pass' => (int) $row->pass];
+        $answers = FlowRuns::decode($row->answers);
+        $answers[$stepId] = ['status' => 'accepted'];
+        $after->acts = FlowRuns::encode($acts);
+        $after->answers = FlowRuns::encode($answers);
+        $ctx = $this->context($def, $after, $holder);
+
+        return $this->readsOfWorld($def, $after, $holder, $ctx, $world, $this->worldKey($def, $ctx, $stepId, true));
     }
 
     /** Runs one act of the run's holder with the run's answers. */

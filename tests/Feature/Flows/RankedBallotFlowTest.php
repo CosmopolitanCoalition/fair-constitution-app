@@ -50,6 +50,8 @@ use Tests\TestCase;
  */
 class RankedBallotFlowTest extends TestCase
 {
+    use Concerns\BaselineTables;
+
     private const FLOW = '/api/flows/ranked-ballot';
 
     protected function setUp(): void
@@ -61,6 +63,10 @@ class RankedBallotFlowTest extends TestCase
             Schema::dropIfExists($table);
         }
         $this->tables();
+        // Lane GF2b: the tables the sample world writes are made from the baseline, with its NOT NULL
+        // rules, check constraints and unique indexes (Concerns/BaselineTables), so a sample row
+        // PostgreSQL would refuse is refused here too.
+        $this->pgTables(['users', 'jurisdictions', 'residency_confirmations', 'elections', 'election_races', 'candidacies', 'ballot_envelopes', 'ballots']);
         (require base_path('database/migrations/2027_01_13_100000_create_flow_runs_table.php'))->up();
         (require base_path('database/migrations/2027_01_13_110000_create_flow_completions_table.php'))->up();
         FlowRuns::forget();
@@ -260,7 +266,7 @@ class RankedBallotFlowTest extends TestCase
     {
         $id = (string) Str::uuid();
         DB::table('users')->insert(['id' => $id, 'name' => $name, 'email' => Str::lower(Str::random(10)).'@example.test',
-            'password' => Hash::make('pw'), 'created_at' => now(), 'updated_at' => now()]);
+            'password' => Hash::make('pw'), 'terms_accepted_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
 
         return User::query()->findOrFail($id);
     }
@@ -276,7 +282,7 @@ class RankedBallotFlowTest extends TestCase
     private function livesIn(User $u, string $place): void
     {
         DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $u->id, 'jurisdiction_id' => $place,
-            'is_active' => true, 'depth' => 0, 'confirmed_at' => now()]);
+            'is_active' => true, 'depth' => 0, 'days_confirmed' => 30, 'confirmed_at' => now()]);
     }
 
     /** A real election in its ranked window with three finalists; the names are new for each test. */
@@ -286,14 +292,15 @@ class RankedBallotFlowTest extends TestCase
         $election = (string) Str::uuid();
         $race = (string) Str::uuid();
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'status' => 'ranked_open', 'created_at' => now(), 'updated_at' => now()]);
-        DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $place, 'seats' => 5, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $place, 'seat_kind' => 'type_a', 'seats' => 5, 'finalist_count' => 3,
+            'created_at' => now(), 'updated_at' => now()]);
         $ids = [];
         $names = [];
         foreach (['Zarah', 'Bram', 'Imre'] as $i => $first) {
             $name = $first.' Q'.Str::lower(Str::random(7));
             $who = $this->person($name);
             $id = (string) Str::uuid();
-            DB::table('candidacies')->insert(['id' => $id, 'election_id' => $election, 'race_id' => $race, 'user_id' => $who->id, 'status' => 'finalist',
+            DB::table('candidacies')->insert(['id' => $id, 'election_id' => $election, 'race_id' => $race, 'user_id' => $who->id, 'status' => 'finalist', 'residency_attested_at' => now(),
                 'validated_at' => now()->subDays(3 - $i), 'created_at' => now(), 'updated_at' => now()]);
             $ids[] = $id;
             $names[] = $name;

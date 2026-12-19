@@ -8,7 +8,6 @@ use App\Services\Flows\FlowActs;
 use App\Services\Flows\FlowHolder;
 use App\Services\Flows\FlowRegistry;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -30,6 +29,8 @@ use Illuminate\Support\Str;
  *           After the person's act of step `after` is accepted, cast member `by` files the act,
  *           through the same engine and gates. Payload refs read answers.<step>..., world.<as>...
  *           and cast.<as>.id.
+ *   prove   the proof walks (lane GF2b, Practice/PracticeProver): [{ name, answers, sealed, expect }].
+ *           `php artisan flows:prove-practice` and the bench walk each one end to end.
  *   subject the subject of a practice run (lane GF3-A): { key: "world.<as>.<key>" }. An act payload
  *           reads it as facts.subject.<key>; a read service takes it whole. A real run's subject is
  *           its subject_ref (FlowActs::subject).
@@ -59,6 +60,12 @@ final class Scenarios
 
     /** The `with` keys that name cast members: one name, or a list of names. */
     public const CAST_KEYS = ['members', 'speaker', 'absent', 'judges', 'advocate'];
+
+    /** The password text of a sample person: no hash of any password, so no sign-in can match it. */
+    public const NO_SIGN_IN = '!practice: a sample person does not sign in';
+
+    /** How many sample worlds this process built (the cost a kept read saves; read by tests and the timing check). */
+    public static int $builds = 0;
 
     /** @var array<string, array>|null */
     private ?array $all = null;
@@ -215,22 +222,59 @@ final class Scenarios
             }
         }
 
+        // The proof walks (Practice/PracticeProver): each names steps of the flow.
+        $steps = [];
+        foreach ((array) ($def['steps'] ?? []) as $step) {
+            if (is_string($step['id'] ?? null)) {
+                $steps[$step['id']] = (string) ($step['kind'] ?? 'own');
+            }
+        }
+        foreach ((array) ($s['prove'] ?? []) as $i => $walk) {
+            $where = 'proof walk '.($i + 1);
+            if (! is_array($walk) || ! is_string($walk['name'] ?? null) || ! preg_match(self::ID, $walk['name'])) {
+                $fault($where.': a walk has a kebab-case name.');
+
+                continue;
+            }
+            foreach (['answers' => null, 'sealed' => 'act', 'expect' => 'act'] as $part => $kind) {
+                $map = $walk[$part] ?? [];
+                if (! is_array($map) || ($map !== [] && array_is_list($map))) {
+                    $fault($where.': '.$part.' is a map by step.');
+
+                    continue;
+                }
+                foreach (array_keys($map) as $id) {
+                    if (! isset($steps[$id]) || ($kind !== null && $steps[$id] !== $kind) || ($kind === null && in_array($steps[$id], ['act', 'check'], true))) {
+                        $fault($where.': '.$part.' names '.$id.', which is no '.($kind ?? 'answered').' step of flow '.($def['id'] ?? '?').'.');
+                    }
+                }
+            }
+        }
+
         return $out;
     }
 
     /**
      * Builds the scenario for one practice request. Call it only inside a rehearsal.
      *
-     * @return array{cast: array<string, array{user: User, name: string}>, world: array<string, array>}
+     * @return array{cast: array<string, array{user: User, name: string, acts: bool}>, world: array<string, array>}
      */
     public function build(array $s, FlowHolder $holder): array
     {
         if (! Rehearsal::open()) {
             throw new \LogicException('A scenario is built only inside a rehearsal.');
         }
+        self::$builds++;
+        // The cast members who file a scripted move. Only they and the person practising meet an act
+        // gate, so only they need the sample training of a sample office (Worlds\SampleOffices).
+        $acting = [];
+        foreach ((array) ($s['moves'] ?? []) as $mv) {
+            $acting[(string) ($mv['by'] ?? '')] = true;
+        }
         $cast = [];
-        foreach ((array) ($s['cast'] ?? []) as $c) {
-            $cast[$c['as']] = ['user' => $this->samplePerson((string) $c['name']), 'name' => (string) $c['name']];
+        $people = $this->samplePeople(array_map(fn ($c) => (string) $c['name'], array_values((array) ($s['cast'] ?? []))));
+        foreach (array_values((array) ($s['cast'] ?? [])) as $i => $c) {
+            $cast[$c['as']] = ['user' => $people[$i], 'name' => (string) $c['name'], 'acts' => isset($acting[$c['as']])];
         }
         $world = [];
         \App\Services\Flows\Civic\CivicWorlds::reset();
@@ -251,19 +295,32 @@ final class Scenarios
         return ['cast' => $cast, 'world' => $world];
     }
 
-    private function samplePerson(string $name): User
+    /**
+     * The sample people of a cast, in the order of the names: one insert and one read for all of
+     * them. A sample person cannot sign in: the password column holds a fixed text that is no hash
+     * of any password (hashing a random one for each person was most of the cost of a build, and
+     * the row is gone with the rehearsal).
+     *
+     * @param  list<string>  $names
+     * @return list<User>
+     */
+    private function samplePeople(array $names): array
     {
-        $id = (string) Str::uuid();
-        $row = [
-            'id' => $id, 'name' => $name, 'email' => 'practice-'.$id.'@practice.invalid',
-            'password' => Hash::make(Str::random(40)), 'created_at' => now(), 'updated_at' => now(),
-        ];
-        if (Schema::hasColumn('users', 'terms_accepted_at')) {
-            $row['terms_accepted_at'] = now();
+        if ($names === []) {
+            return [];
         }
-        DB::table('users')->insert($row);
+        $now = now();
+        $terms = Schema::hasColumn('users', 'terms_accepted_at');
+        $rows = [];
+        foreach ($names as $name) {
+            $id = (string) Str::uuid();
+            $rows[] = ['id' => $id, 'name' => $name, 'email' => 'practice-'.$id.'@practice.invalid',
+                'password' => self::NO_SIGN_IN, 'created_at' => $now, 'updated_at' => $now] + ($terms ? ['terms_accepted_at' => $now] : []);
+        }
+        DB::table('users')->insert($rows);
+        $made = User::query()->whereIn('id', array_column($rows, 'id'))->get()->keyBy(fn (User $u) => (string) $u->getKey());
 
-        return User::query()->findOrFail($id);
+        return array_map(fn (array $r) => $made[$r['id']] ?? throw new \LogicException('A sample person was not made.'), $rows);
     }
 
     private function task(?User $for, array $with): array

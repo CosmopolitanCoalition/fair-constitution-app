@@ -31,5 +31,8 @@
         { "after": "cast", "by": "owner-2", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.o2" } } },
         { "after": "cast", "by": "owner-3", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.o3" } } },
         { "after": "cast", "by": "worker-2", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.w2" } } }
+    ],
+    "prove": [
+        {"name": "chair", "answers": {"board": {"why": "open", "organization_id": "read.board.organization_id", "vote_open": false}, "rank": {"rankings": ["read.rank.members.0.id", "read.rank.members.3.id"], "names": ["read.rank.members.0.name", "read.rank.members.3.name"]}}}
     ]
 }

@@ -131,5 +131,9 @@
                 }
             }
         }
+    ],
+    "prove": [
+        {"name": "pass", "answers": {"branch": {"value": "pass"}, "value": {"value": "yes"}, "why": {"explanation": "Sample reason of the proof."}}},
+        {"name": "quorum", "answers": {"branch": {"value": "quorum"}, "value": {"value": "yes"}}}
     ]
 }
