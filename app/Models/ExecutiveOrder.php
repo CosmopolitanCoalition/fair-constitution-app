@@ -71,6 +71,19 @@ class ExecutiveOrder extends Model
     ];
 
     /**
+     * Who struck the order: 'legislature' when the legislature of the place struck it by vote
+     * (F-LEG-051, ruling 2026-12-19), 'court' when a court did, null when it is not struck.
+     */
+    public function struckBy(): ?string
+    {
+        if ($this->status !== self::STATUS_STRUCK) {
+            return null;
+        }
+
+        return ($this->getAttributes()['struck_by'] ?? null) === 'legislature' ? 'legislature' : 'court';
+    }
+
+    /**
      * Lane court-paths: whether the order has effect now. An issued order and an order under
      * court review are in force, unless the court suspended it. A struck, revoked or rejected
      * order has no effect.
