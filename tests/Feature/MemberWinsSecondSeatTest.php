@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\Elections\RunCountbackJob;
+use App\Models\ClockTimer;
 use App\Models\Election;
 use App\Models\ElectionCertification;
 use App\Models\LegislatureMember;
@@ -40,8 +41,8 @@ class MemberWinsSecondSeatTest extends TestCase
         parent::setUp();
         $this->bootCivic(['election_races', 'tabulations', 'race_results', 'vacancies', 'clock_timers']);
         $this->mock(ClockService::class, function (MockInterface $m) {
-            $m->shouldReceive('arm')->andReturnNull();
-            $m->shouldReceive('cancel')->andReturnNull();
+            $m->shouldReceive('arm')->andReturnUsing(fn () => new ClockTimer);
+            $m->shouldReceive('cancel')->andReturnTrue();
         });
         $this->mock(ReferendumService::class, fn (MockInterface $m) => $m->shouldReceive('certifyForElection')->andReturn([]));
         $this->mock(ElectionLifecycleService::class);
