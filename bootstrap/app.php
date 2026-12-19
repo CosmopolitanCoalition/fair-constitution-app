@@ -138,6 +138,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.key' => \App\Http\Middleware\AuthenticateApiKey::class,
             // District map write gate: the node operator or a seated election board member.
             'map.editor' => \App\Http\Middleware\EnsureMapEditor::class,
+            // Ruling 2026-12-19: an office holder with the training still open is sent to it (office.training:<track>).
+            'office.training' => \App\Http\Middleware\StartOfficeTraining::class,
         ]);
 
         // WI-4: the dev-tools 404 gate must run BEFORE 'auth' (whose

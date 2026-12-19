@@ -156,6 +156,13 @@ class EducationNoGateTest extends TestCase
             $root.'/Services/Education/TrainingGateService.php',
             $root.'/Domain/Engine/ConstitutionalEngine.php',
             $root.'/Services/Education/SeatedMemberTrainingService.php',
+            // Operator ruling 2026-12-19 (rubric practice-sample-training): practice is part of
+            // the learning. The practice world reads the gate and writes the sample completion
+            // inside the rehearsal that is rolled back. It never enforces the gate.
+            $root.'/Services/Flows/Practice/Worlds/SampleOffices.php',
+            // Same ruling: the advocate guide reads the gate to tell the person which training
+            // is still open and where it starts. It never enforces the gate.
+            $root.'/Services/Flows/Civic/AdvocateGuide.php',
         ];
 
         // May ENFORCE (name assertMayAct): the gate defines it, the engine

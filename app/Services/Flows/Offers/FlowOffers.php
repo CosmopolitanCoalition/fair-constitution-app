@@ -18,7 +18,8 @@ use Illuminate\Support\Str;
  *   newCount(user)          the offers not shown yet (the badge of the Learn menu)
  *   seen(user, ids)         the Today strip showed them: each offer shows as new once
  *   dismiss(user, id, ever) "Not now" hides it for SNOOZE_DAYS; "Do not show again" for good
- *   noticeRoleGains(user)   one notice for each role the person gained since the last check
+ *   noticeRoleGains(user)   one notice for each role the person gained since the last check; a role
+ *                           whose training is still owed gets the notice to complete the training
  *
  * THE RULES ARE DATA. Each flow file lists its rules under `offer` (OfferRules has the format): a
  * role the person holds, work open to the person now, or a tool not used yet. A flow with no rule
@@ -177,7 +178,23 @@ final class FlowOffers
         $marks = $this->marks($uid);
         $done = $this->finished($uid);
         $sent = [];
+        // Ruling 2026-12-19 (rubric flow-office-offer): a person who gains an office gets a notice
+        // to complete its training. The owed tracks come from the one reader of seated holders.
+        $owed = rescue(fn () => app(\App\Services\Education\SeatedMemberTrainingService::class)->owedTracks($user, $gained), [], false);
         foreach ($gained as $role) {
+            if (isset($owed[$role])) {
+                $flow = app(\App\Services\Education\TrainingStart::class)->flow($user, $owed[$role]);
+                $def = $flow !== null ? $this->flows->get($flow) : null;
+                $body = __('The training is a short guide of the tools of the office, followed by a few questions. It starts when you open the tools of the office.');
+                if ($def !== null) {
+                    $body .= ' '.__('You can also start it now in Learn: :title.', ['title' => $this->words->t($def, $def['title'] ?? null)]);
+                }
+                app(Notifier::class)->toPerson($uid, 'learn', 2, __('Complete the training of your new office'), $body,
+                    'office-training:'.$owed[$role].':'.now()->format('YmdHis'));
+                $sent[] = $role;
+
+                continue;
+            }
             foreach ($this->flows->all() as $id => $def) {
                 if (! self::offerable($def) || isset($done[$id]) || ($marks[$id]->never ?? false)) {
                     continue;

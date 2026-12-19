@@ -114,7 +114,10 @@ class TrainingGateService
             .'the training is free, in-app, and minutes long; pass its comprehension check and retry.',
             track: $track,
             surfaceId: config('cga.education.surface_by_track')[$track] ?? null,
-            lessonHref: config('cga.education.lesson_href_by_track')[$track] ?? '/learn',
+            // Ruling 2026-12-19 (flow-office-offer): the refusal carries the address where the
+            // training starts at once: the guided flow the track's lesson names, in practice
+            // mode. A track whose lessons name no flow lands on its lesson page.
+            lessonHref: app(TrainingStart::class)->href($actor, $track),
         );
     }
 }

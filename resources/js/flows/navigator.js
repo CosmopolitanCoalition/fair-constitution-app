@@ -39,7 +39,7 @@ function stampOf(run) {
 
 export function createNavigator({ definition, run, api, state = {} }) {
     const steps = definition.steps;
-    Object.assign(state, { run, at: run.at, error: '', busy: false, draft: null, lastAct: null, words: null, readFailed: false, finished: Boolean(run.finished), nextUrl: null, completion: null, inflight: {}, stamp: stampOf(run), moves: 0, signedIn: false });
+    Object.assign(state, { run, at: run.at, error: '', busy: false, draft: null, lastAct: null, words: null, readFailed: false, finished: Boolean(run.finished), nextUrl: null, completion: null, training: [], inflight: {}, stamp: stampOf(run), moves: 0, signedIn: false });
     const reads = new Map();
 
     /*
@@ -64,7 +64,7 @@ export function createNavigator({ definition, run, api, state = {} }) {
      * busy and the words then wiped, so "Your list" stayed on "Getting the words").
      */
     function take(r) {
-        const { act, again, next, completion, ...rest } = r || {};
+        const { act, again, next, completion, training, ...rest } = r || {};
         if (rest.at !== state.at) {
             state.lastAct = null;
             state.words = null;
@@ -246,6 +246,8 @@ export function createNavigator({ definition, run, api, state = {} }) {
             if (r) {
                 state.nextUrl = r.next || '/';
                 state.completion = r.completion || null;
+                // Ruling 2026-12-19: the tracks whose training this practice completed.
+                state.training = Array.isArray(r.training) ? r.training : [];
             }
             return r;
         },

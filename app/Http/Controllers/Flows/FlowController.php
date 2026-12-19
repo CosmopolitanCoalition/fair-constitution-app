@@ -31,7 +31,8 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  *                                                          skip: "Skip for now" on an optional step
  *   POST /api/flows/{flow}/back           {from}           one step back along the branch taken
  *   POST /api/flows/{flow}/restart                         from the first step again, answers kept
- *   POST /api/flows/{flow}/finish                          ends the run; answers {next}, and {completion} for practice
+ *   POST /api/flows/{flow}/finish                          ends the run; answers {next}, and for practice {completion}
+ *                                                          and {training}: the tracks whose training it completed
  *   POST /api/flows/{flow}/acts/{step}    {sealed?}        performs the act of an act step, once
  *                                                          (sealed: the step's sealed values, never kept)
  *   GET  /api/flows/{flow}/steps/{step}                    the words of an info step's read service
@@ -149,19 +150,22 @@ class FlowController extends Controller
     {
         $next = '/';
         $completion = null;
+        $training = [];
 
-        $res = $this->guard($request, $flow, function ($def, $row, $holder) use (&$next, &$completion) {
+        $res = $this->guard($request, $flow, function ($def, $row, $holder) use (&$next, &$completion, &$training) {
             $done = $this->runs->finish($row, $def, $holder);
             // The page the finished flow opens: the host's answer, else the flow file's `done`.
             $next = FlowHosts::of($def)->done($def, $done, $holder) ?? (string) ($def['done'] ?? '/');
             if ($done->mode === 'practice' && $holder->isPerson()) {
                 $completion = app(PracticeCompletions::class)->of((string) $holder->userId(), (string) $def['id']);
+                // Ruling 2026-12-19: the tracks whose training this practice completed.
+                $training = $holder->user !== null ? app(PracticeCompletions::class)->grants($holder->user, (string) $def['id']) : [];
             }
 
             return $done;
         });
         if ($res->getStatusCode() === 200) {
-            $res->setData(['next' => $next, 'completion' => $completion] + (array) $res->getData(true));
+            $res->setData(['next' => $next, 'completion' => $completion, 'training' => $training] + (array) $res->getData(true));
         }
 
         return $res;

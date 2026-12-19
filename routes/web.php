@@ -2468,7 +2468,7 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('election')->name('elections.results.csv');
 
     // FE-B7 — BoardConsole (parallel batch: BoardConsoleController)
-    Route::get('/board', [BoardConsoleController::class, 'show'])->name('board.show');
+    Route::get('/board', [BoardConsoleController::class, 'show'])->middleware('office.training:election_board')->name('board.show');
     Route::post('/board/scheduling-orders', [BoardConsoleController::class, 'schedule'])
         ->name('board.scheduling-orders.store');                                  // F-ELB-001
     Route::post('/board/validations/{candidacy}', [BoardConsoleController::class, 'decideValidation'])
@@ -2574,7 +2574,7 @@ Route::middleware('auth')->group(function () {
 
     // The /legislature/* resolver prefix: nav hrefs stay literal while the
     // canonical surfaces are legislature-scoped (§B shared conventions).
-    Route::get('/legislature/{sub?}', ChamberResolverController::class)
+    Route::get('/legislature/{sub?}', ChamberResolverController::class)->middleware('office.training:legislature')
         ->where('sub', '|session|bills|committees|referendums|emergency-powers|oversight|settings|speaker-tools')
         ->name('legislature.resolve');
 
@@ -2915,7 +2915,7 @@ Route::middleware('auth')->group(function () {
     // ════════════════════════════════════════════════════════════════════════
 
     // ── FE-D0 — /executive[/{sub}] resolver (nav hrefs → exec-scoped surfaces) ─
-    Route::get('/executive/{sub?}', \App\Http\Controllers\Executive\ExecutiveResolverController::class)
+    Route::get('/executive/{sub?}', \App\Http\Controllers\Executive\ExecutiveResolverController::class)->middleware('office.training:executive')
         ->where('sub', 'departments|actions|reporting')->name('executive.resolve');
 
     // ── FE-D2 — Executive/Home ──────────────────────────────────────────────
@@ -3043,7 +3043,7 @@ Route::middleware('auth')->group(function () {
     // ════════════════════════════════════════════════════════════════════════
 
     // ── FE-E0 — per-viewer surfaces (specific routes FIRST) + the resolver ──
-    Route::get('/judiciary/advocate', [\App\Http\Controllers\Judiciary\AdvocateController::class, 'show'])
+    Route::get('/judiciary/advocate', [\App\Http\Controllers\Judiciary\AdvocateController::class, 'show'])->middleware('office.training:advocate')
         ->name('judiciary.advocate');
     Route::post('/advocate/registration', [\App\Http\Controllers\Judiciary\AdvocateController::class, 'register'])
         ->name('judiciary.advocate.register');                                    // F-IND-015
@@ -3055,7 +3055,7 @@ Route::middleware('auth')->group(function () {
     // so it wins for /judiciary/docket (the resolver still handles ''/challenges/jury).
     Route::get('/judiciary/docket', [\App\Http\Controllers\Judiciary\DocketController::class, 'mine'])
         ->name('judiciary.docket.mine');
-    Route::get('/judiciary/{sub?}', \App\Http\Controllers\Judiciary\JudiciaryResolverController::class)
+    Route::get('/judiciary/{sub?}', \App\Http\Controllers\Judiciary\JudiciaryResolverController::class)->middleware('office.training:judiciary')
         ->where('sub', 'docket|challenges|jury')->name('judiciary.resolve');
 
     // ── FE-E2 — Judiciary/Home ──────────────────────────────────────────────

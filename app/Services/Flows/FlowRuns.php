@@ -293,7 +293,7 @@ class FlowRuns
 
     /**
      * The answer of a check step, graded on the server: { values: {question: option}, right, of,
-     * passed }. The right options never go to the page (FlowRegistry::forPage drops them).
+     * passed, again: [the questions answered wrong] }. The right options never go to the page (FlowRegistry::forPage drops them).
      */
     public static function grade(array $step, array $answer): array
     {
@@ -303,6 +303,7 @@ class FlowRuns
         }
         $right = 0;
         $kept = [];
+        $again = [];
         $questions = (array) ($step['questions'] ?? []);
         foreach ($questions as $q) {
             $v = $values[$q['id']] ?? null;
@@ -311,12 +312,18 @@ class FlowRuns
                 throw new FlowRefusal('Answer every question.', 422);
             }
             $kept[$q['id']] = $v;
-            $right += $v === ($q['answer'] ?? null) ? 1 : 0;
+            if ($v === ($q['answer'] ?? null)) {
+                $right++;
+            } else {
+                // Ruling 2026-12-19: a wrong answer is asked again until it is right. The page
+                // learns which questions to ask again, never the right option.
+                $again[] = (string) $q['id'];
+            }
         }
         $of = count($questions);
         $mark = (float) ($step['pass'] ?? 1);
 
-        return ['values' => $kept, 'right' => $right, 'of' => $of, 'passed' => $of > 0 && $right >= (int) ceil($mark * $of - 1e-9)];
+        return ['values' => $kept, 'right' => $right, 'of' => $of, 'passed' => $of > 0 && $right >= (int) ceil($mark * $of - 1e-9), 'again' => $again];
     }
 
     private function cleanChoice(array $step, array $answer): array

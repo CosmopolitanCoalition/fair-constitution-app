@@ -228,12 +228,21 @@ return [
     // that track's forms on this box (a redirect now has a destination) —
     // every untrained role-holder's next role-act will redirect. Sequence
     // with fixture training (plan §5.2, the availability precondition).
+    //
+    // `practice` (operator ruling 2026-12-19, rubric flow-practice-training):
+    // the guided flow that is the tutorial of the role's tools. It is written
+    // to education_modules.practice_flow. A person who finishes that flow in
+    // practice mode with every check question right has completed the
+    // lesson: the completion is filed as F-EDU-001 by the person through the
+    // engine (PracticeTraining). A track with several lessons that name a
+    // flow needs each of them.
     'content' => [
         'legislature' => [
             'title' => 'c_learn.tracks.legislature.title',
             'unit_ref' => 'K2_CURRICULUM U-LEG',
             'modules' => [[
                 'key' => 'chamber-basics',
+                'practice' => 'chamber-vote',
                 'title' => 'c_learn.modules.chamber_basics.title',
                 'summary' => 'c_learn.modules.chamber_basics.summary',
                 'surface_id' => 'legislature/floor',
@@ -256,6 +265,7 @@ return [
             'unit_ref' => 'K2_CURRICULUM U-ELB',
             'modules' => [[
                 'key' => 'running-elections',
+                'practice' => 'certify-election',
                 'title' => 'c_learn.modules.running_elections.title',
                 'summary' => 'c_learn.modules.running_elections.summary',
                 'surface_id' => 'elections/board',
@@ -278,6 +288,7 @@ return [
             'unit_ref' => 'K2_CURRICULUM U-EXE',
             'modules' => [[
                 'key' => 'executive-basics',
+                'practice' => 'executive-order',
                 'title' => 'c_learn.modules.executive_basics.title',
                 'summary' => 'c_learn.modules.executive_basics.summary',
                 'surface_id' => 'executive/office',
@@ -300,6 +311,7 @@ return [
             'unit_ref' => 'K2_CURRICULUM U-BOG',
             'modules' => [[
                 'key' => 'department-basics',
+                'practice' => 'department-governors',
                 'title' => 'c_learn.modules.department_basics.title',
                 'summary' => 'c_learn.modules.department_basics.summary',
                 'surface_id' => 'executive/departments',
@@ -319,6 +331,7 @@ return [
             'unit_ref' => 'K2_CURRICULUM U-JDG',
             'modules' => [[
                 'key' => 'bench-basics',
+                'practice' => 'court-hearing',
                 'title' => 'c_learn.modules.bench_basics.title',
                 'summary' => 'c_learn.modules.bench_basics.summary',
                 'surface_id' => 'judiciary/court',
@@ -341,6 +354,7 @@ return [
             'unit_ref' => 'K2_CURRICULUM U-ADV',
             'modules' => [[
                 'key' => 'advocacy-basics',
+                'practice' => 'advocate-first-case',
                 'title' => 'c_learn.modules.advocacy_basics.title',
                 'summary' => 'c_learn.modules.advocacy_basics.summary',
                 'surface_id' => 'judiciary/cases',

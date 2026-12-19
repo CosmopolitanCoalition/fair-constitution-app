@@ -13,10 +13,11 @@ use Illuminate\Support\Str;
  * Lane GF2: the record that a person finished the practice of a flow (flow_completions): pass,
  * date, flow version, and the check score. One row per person and flow; the last finish writes it.
  *
- * THE SEAM TO TRAINING. Whether a passed practice counts as a role's training (F-EDU-001, the act
- * gate of TrainingGateService) is an open question for the operator. Until he rules, a completion
- * grants nothing: grants() answers an empty list and nothing here files a form, writes the audit
- * chain or touches the training gate. When he rules, grants() is the one place that changes.
+ * THE SEAM TO TRAINING (operator ruling 2026-12-19, rubric flow-practice-training). The training
+ * of a role is the guided tutorial of its tools followed by its check questions. A practice
+ * finished with every check question right completes each lesson that names the flow as its
+ * practice part: record() hands the finish to PracticeTraining, which files F-EDU-001 as the
+ * person through the engine. grants() answers the tracks whose training the person completed.
  */
 final class PracticeCompletions
 {
@@ -82,6 +83,10 @@ final class PracticeCompletions
             }
         });
 
+        if ($holder->user !== null) {
+            app(PracticeTraining::class)->completed($holder->user, (string) $def['id']);
+        }
+
         return $this->of($uid, (string) $def['id']);
     }
 
@@ -101,13 +106,14 @@ final class PracticeCompletions
     }
 
     /**
-     * What a completion grants. Today: nothing (the operator's open question on practice and the
-     * role training). Never a training completion, never a role, never an audit entry.
+     * What the practice of a flow grants its person: the tracks whose training it completed (each
+     * lesson of the track that names a flow has its filed completion). Empty for a flow no lesson
+     * names, and for a practice with a wrong answer.
      *
      * @return list<string>
      */
-    public function grants(array $completion): array
+    public function grants(\App\Models\User $user, string $flowId): array
     {
-        return [];
+        return app(PracticeTraining::class)->tracksOf($user, $flowId);
     }
 }
