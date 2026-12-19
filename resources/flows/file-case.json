@@ -1,0 +1,82 @@
+{
+    "id": "file-case",
+    "version": 1,
+    "title": "fc_title",
+    "catalogue": "c_flow_roles",
+    "spoken_names": ["file a case", "take someone to court", "start a court case"],
+    "keywords": ["court", "case", "lawsuit", "claim", "sue"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-03"],
+    "space": "community",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-file-case",
+    "learn": "fc_learn",
+    "minutes": 6,
+    "group": "court",
+    "launch": [
+        { "surface": "judiciary.docket.file", "label": "fc_launch", "subject": "judiciary" },
+        { "surface": "learn.judiciary", "label": "fc_launch", "mode": "practice" }
+    ],
+    "done": "/",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "fc_what_h", "lede": "fc_what_lede", "say": "fc_what_say",
+            "cite": ["founding:I", "founding:IV.4"], "handsFree": true },
+        { "id": "court", "kind": "info", "chapter": "court", "title": "fc_court_h", "lede": "fc_court_lede", "say": "fc_court_say",
+            "screen": "ExoFacts", "read": { "service": "fc.court" }, "cite": ["founding:IV.1"] },
+        { "id": "kind", "kind": "choice", "chapter": "claim", "title": "fc_kind_h", "lede": "fc_kind_lede", "say": "fc_kind_say",
+            "options": [
+                { "value": "civil", "label": "fc_kind_civil", "desc": "fc_kind_civil_desc" },
+                { "value": "administrative", "label": "fc_kind_admin", "desc": "fc_kind_admin_desc" }
+            ],
+            "valid": { "set": "answers.kind.value" }, "handsFree": true },
+        { "id": "severity", "kind": "choice", "chapter": "claim", "title": "fc_severity_h", "lede": "fc_severity_lede", "say": "fc_severity_say",
+            "options": [
+                { "value": "minor", "label": "fc_severity_minor" },
+                { "value": "moderate", "label": "fc_severity_moderate" },
+                { "value": "serious", "label": "fc_severity_serious" }
+            ],
+            "valid": { "set": "answers.severity.value" }, "handsFree": true },
+        { "id": "claim", "kind": "input", "chapter": "claim", "title": "fc_claim_h", "lede": "fc_claim_lede", "say": "fc_claim_say",
+            "fields": [
+                { "name": "title", "type": "text", "label": "fc_claim_title_field", "required": true, "max": 200 },
+                { "name": "statement", "type": "textarea", "label": "fc_claim_statement_field", "required": true, "max": 4000 }
+            ],
+            "valid": { "all": [{ "set": "answers.claim.title" }, { "set": "answers.claim.statement" }] } },
+        { "id": "file", "kind": "act", "chapter": "file", "title": "fc_file_h", "lede": "fc_file_lede", "say": "fc_file_say",
+            "act": { "service": "fc.file", "label": "fc_file_button",
+                "payload": { "judiciary_id": "facts.subject.id", "kind": "answers.kind.value", "severity": "answers.severity.value",
+                    "title": "answers.claim.title", "statement": "answers.claim.statement" } },
+            "cite": ["founding:I", "founding:IV.4"] },
+        { "id": "docket", "kind": "info", "chapter": "file", "title": "fc_docket_h", "lede": "fc_docket_lede", "say": "fc_docket_say",
+            "screen": "ExoFacts", "read": { "service": "fc.docket" } },
+        { "id": "after", "kind": "info", "chapter": "file", "title": "fc_after_h", "lede": "fc_after_lede", "say": "fc_after_say",
+            "cite": ["founding:IV.1", "founding:IV.4"], "handsFree": true },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "fc_check_h", "lede": "fc_check_lede", "say": "fc_check_say",
+            "questions": [
+                { "id": "who", "q": "fc_q_who", "answer": "resident",
+                    "options": [
+                        { "value": "resident", "label": "fc_q_who_resident" },
+                        { "value": "lawyer", "label": "fc_q_who_lawyer" }
+                    ] },
+                { "id": "severity", "q": "fc_q_severity", "answer": "court",
+                    "options": [
+                        { "value": "filer", "label": "fc_q_severity_filer" },
+                        { "value": "court", "label": "fc_q_severity_court" }
+                    ] },
+                { "id": "first", "q": "fc_q_first", "answer": "filed",
+                    "options": [
+                        { "value": "filed", "label": "fc_q_first_filed" },
+                        { "value": "heard", "label": "fc_q_first_heard" }
+                    ] },
+                { "id": "public", "q": "fc_q_public", "answer": "yes",
+                    "options": [
+                        { "value": "no", "label": "fc_q_public_no" },
+                        { "value": "yes", "label": "fc_q_public_yes" }
+                    ] }
+            ] }
+    ]
+}

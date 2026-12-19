@@ -19,6 +19,7 @@ import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { formatMoney, shortId } from '@/lib/money.js';
 
@@ -242,6 +243,8 @@ const periodHint = k => t(`c_personal.pfi_period_hint_${k}`);
             </form>
             <p v-else class="civ-note frame-card-foot">{{ t('c_civic_frame.rd_pf_propose_who') }}</p>
         </FrameCard>
+
+        <FlowLaunchCards surface="finance.budget" :subject="'jurisdiction:' + f.place.id" :level="3" />
 
         <!-- Budget lines and grant programmes -->
         <FrameCard :title="t('c_personal.pfi_lines')">

@@ -1,0 +1,32 @@
+{
+    "id": "sample-file-case",
+    "version": 1,
+    "cast": [],
+    "world": [
+        {
+            "make": "role-court",
+            "as": "court",
+            "for": "holder"
+        }
+    ],
+    "subject": {
+        "id": "world.court.id"
+    },
+    "prove": [
+        {
+            "name": "file-a-civil-case",
+            "answers": {
+                "kind": {
+                    "value": "civil"
+                },
+                "severity": {
+                    "value": "minor"
+                },
+                "claim": {
+                    "title": "Sample claim about a fence",
+                    "statement": "Sample statement. A neighbour built a fence on my land. I ask the court to have it moved."
+                }
+            }
+        }
+    ]
+}

@@ -214,6 +214,26 @@ class FlowActs
         'endorse.mine' => ['writes' => true, 'fields' => ['candidacy_id', 'seen'], 'class' => Civic\EndorsementGuide::class, 'forms' => ['F-IND-025']],
         'endorse.requests' => ['writes' => false, 'fields' => [], 'class' => Civic\EndorsementGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'endorse.record' => ['writes' => false, 'fields' => [], 'class' => Civic\EndorsementGuide::class, 'sample_only' => true, 'reads_answers' => ['candidacy', 'request']],
+        // Lane GF14: the role flows file-case, budget-act, nominate-judge, department-report and schedule-election.
+        'fc.court' => ['writes' => false, 'fields' => [], 'class' => Civic\CaseFilingGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'fc.file' => ['writes' => true, 'fields' => ['judiciary_id', 'kind', 'severity', 'title', 'statement'], 'class' => Civic\CaseFilingGuide::class, 'forms' => ['F-IND-017']],
+        'fc.docket' => ['writes' => false, 'fields' => [], 'class' => Civic\CaseFilingGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'bg.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\BudgetActGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'bg.draft' => ['writes' => true, 'fields' => ['legislature_id', 'period', 'purpose', 'amount'], 'class' => Civic\BudgetActGuide::class, 'forms' => ['F-LEG-039']],
+        'bg.enact' => ['writes' => true, 'fields' => ['legislature_id'], 'class' => Civic\BudgetActGuide::class, 'forms' => ['F-LEG-039']],
+        'bg.cast' => ['writes' => true, 'fields' => ['legislature_id', 'value'], 'class' => Civic\BudgetActGuide::class, 'forms' => ['F-LEG-004']],
+        'bg.result' => ['writes' => false, 'fields' => [], 'class' => Civic\BudgetActGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'jn.court' => ['writes' => false, 'fields' => [], 'class' => Civic\JudgeNominationGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'jn.people' => ['writes' => false, 'fields' => [], 'class' => Civic\JudgeNominationGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'jn.propose' => ['writes' => true, 'fields' => ['judiciary_id', 'legislature_id', 'nominee', 'statement'], 'class' => Civic\JudgeNominationGuide::class, 'forms' => ['F-LEG-037']],
+        'jn.cast' => ['writes' => true, 'fields' => ['judiciary_id', 'legislature_id', 'which', 'value'], 'class' => Civic\JudgeNominationGuide::class, 'forms' => ['F-LEG-004']],
+        'jn.seated' => ['writes' => false, 'fields' => [], 'class' => Civic\JudgeNominationGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'dr.department' => ['writes' => false, 'fields' => [], 'class' => Civic\DepartmentReportGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'dr.file' => ['writes' => true, 'fields' => ['department_id', 'kind', 'body'], 'class' => Civic\DepartmentReportGuide::class, 'forms' => ['F-BOG-002']],
+        'dr.filed' => ['writes' => false, 'fields' => [], 'class' => Civic\DepartmentReportGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'es.election' => ['writes' => false, 'fields' => [], 'class' => Civic\ElectionScheduleGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'es.order' => ['writes' => true, 'fields' => ['election_id', 'start', 'gap'], 'class' => Civic\ElectionScheduleGuide::class, 'forms' => ['F-ELB-001']],
+        'es.dates' => ['writes' => false, 'fields' => [], 'class' => Civic\ElectionScheduleGuide::class, 'sample_only' => true, 'reads_answers' => []],
     ];
 
     /** A run's subject: "<kind>:<uuid>", the one thing the run is about (a vote, a case). */

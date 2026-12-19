@@ -1,0 +1,75 @@
+{
+    "id": "schedule-election",
+    "version": 1,
+    "title": "es_title",
+    "catalogue": "c_flow_roles",
+    "spoken_names": ["schedule an election", "set the election dates", "election dates"],
+    "keywords": ["election", "dates", "schedule", "board"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-08"],
+    "space": "community",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-schedule",
+    "learn": "es_learn",
+    "minutes": 5,
+    "group": "elections",
+    "launch": [
+        { "surface": "elections.board", "label": "es_launch", "subject": "election_board" },
+        { "surface": "learn.election-board", "label": "es_launch", "mode": "practice" }
+    ],
+    "offer": [
+        { "role": "R-08", "reason": "es_offer_role" }
+    ],
+    "done": "/",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "es_what_h", "lede": "es_what_lede", "say": "es_what_say",
+            "cite": ["founding:II.2"], "handsFree": true },
+        { "id": "election", "kind": "info", "chapter": "election", "title": "es_election_h", "lede": "es_election_lede", "say": "es_election_say",
+            "screen": "ExoFacts", "read": { "service": "es.election" }, "cite": ["founding:II.2"] },
+        { "id": "start", "kind": "choice", "chapter": "dates", "title": "es_start_h", "lede": "es_start_lede", "say": "es_start_say",
+            "options": [
+                { "value": "now", "label": "es_start_now", "desc": "es_start_now_desc" },
+                { "value": "week", "label": "es_start_week", "desc": "es_start_week_desc" }
+            ],
+            "valid": { "set": "answers.start.value" }, "handsFree": true },
+        { "id": "gap", "kind": "choice", "chapter": "dates", "title": "es_gap_h", "lede": "es_gap_lede", "say": "es_gap_say",
+            "options": [
+                { "value": "none", "label": "es_gap_none", "desc": "es_gap_none_desc" },
+                { "value": "week", "label": "es_gap_week", "desc": "es_gap_week_desc" }
+            ],
+            "valid": { "set": "answers.gap.value" }, "handsFree": true },
+        { "id": "order", "kind": "act", "chapter": "order", "title": "es_order_h", "lede": "es_order_lede", "say": "es_order_say",
+            "act": { "service": "es.order", "label": "es_order_button",
+                "payload": { "election_id": "facts.subject.id", "start": "answers.start.value", "gap": "answers.gap.value" } },
+            "cite": ["founding:II.2"] },
+        { "id": "dates", "kind": "info", "chapter": "order", "title": "es_dates_h", "lede": "es_dates_lede", "say": "es_dates_say",
+            "screen": "ExoFacts", "read": { "service": "es.dates" } },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "es_check_h", "lede": "es_check_lede", "say": "es_check_say",
+            "questions": [
+                { "id": "order", "q": "es_q_order", "answer": "approval",
+                    "options": [
+                        { "value": "approval", "label": "es_q_order_approval" },
+                        { "value": "ranked", "label": "es_q_order_ranked" }
+                    ] },
+                { "id": "delay", "q": "es_q_delay", "answer": "no",
+                    "options": [
+                        { "value": "yes", "label": "es_q_delay_yes" },
+                        { "value": "no", "label": "es_q_delay_no" }
+                    ] },
+                { "id": "who", "q": "es_q_who", "answer": "board",
+                    "options": [
+                        { "value": "legislature", "label": "es_q_who_legislature" },
+                        { "value": "board", "label": "es_q_who_board" }
+                    ] },
+                { "id": "freeze", "q": "es_q_freeze", "answer": "cutoff",
+                    "options": [
+                        { "value": "cutoff", "label": "es_q_freeze_cutoff" },
+                        { "value": "never", "label": "es_q_freeze_never" }
+                    ] }
+            ] }
+    ]
+}

@@ -1,0 +1,28 @@
+{
+    "id": "sample-report",
+    "version": 1,
+    "cast": [],
+    "world": [
+        {
+            "make": "role-department",
+            "as": "dept",
+            "for": "holder"
+        }
+    ],
+    "subject": {
+        "id": "world.dept.id"
+    },
+    "prove": [
+        {
+            "name": "file-the-periodic-report",
+            "answers": {
+                "kind": {
+                    "value": "periodic"
+                },
+                "text": {
+                    "body": "Sample report. The sample parks department repaired two sample paths and planted forty trees."
+                }
+            }
+        }
+    ]
+}

@@ -107,5 +107,11 @@
   "starters_intro": "Most people start with these guides.",
   "lesson_with": "Lesson: {title}",
   "find_placeholder": "Type what you want to do",
-  "groups_nav": "Groups"
+  "groups_nav": "Groups",
+  "why_file_case_none": "No court that hears cases was found above your home places. Start it from the docket of a court.",
+  "why_file_case_not_resident": "Become a resident first. Then you may file a case.",
+  "why_budget_act_no_seat": "You hold no seat in a chamber. Start it from the public finance page of your place.",
+  "why_nominate_judge_no_seat": "You hold no seat in the chamber of a place below this court.",
+  "why_department_report_no_seat": "You hold no seat on the board of a department.",
+  "why_schedule_election_no_seat": "You hold no seat on the board of an election that waits for its dates."
 }
