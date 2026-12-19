@@ -8,6 +8,7 @@ use App\Models\CourtCase;
 use App\Models\Jury;
 use App\Models\JuryMember;
 use App\Services\AuditService;
+use App\Services\Judiciary\JurorScreening;
 use App\Support\SurfaceMeta;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -153,34 +154,12 @@ class JurorController extends Controller
             __('Screening is closed for this summons. Voir dire has moved on.')
         );
 
-        // Normalize each question to a yes/no record; anything else is "no".
-        $answers = [];
-        foreach ($this->questions() as $q) {
-            $answers[$q['id']] = $request->input("answers.{$q['id']}") === 'yes' ? 'yes' : 'no';
-        }
-
-        $flagged = in_array('yes', array_values($answers), true);
-
         // Record the juror's own answers to the append-only chain (the record
         // the panel reads) and advance summoned → screening. The court's
         // voir-dire outcome (excuse + replacement draw) is its own R-19/R-20
-        // action — recording here never excuses the juror.
-        if ($summons->screening_status === JuryMember::SCREENING_SUMMONED) {
-            $summons->forceFill(['screening_status' => JuryMember::SCREENING_SCREENING])->save();
-        }
-
-        $this->audit->append(
-            module: 'judiciary',
-            event: 'jury.screening_answered',
-            payload: [
-                'jury_member_id' => (string) $summons->id,
-                'jury_id' => (string) $summons->jury_id,
-                'answers' => $answers,
-                'flagged' => $flagged,
-            ],
-            ref: 'F-JDG-002',
-            actorId: (string) $request->user()->getKey(),
-        );
+        // action — recording here never excuses the juror. One owner of the
+        // record: JurorScreening (the guided flow `jury-service` writes it too).
+        $flagged = app(JurorScreening::class)->record($summons, $request->user(), (array) $request->input('answers', []))['flagged'];
 
         return back()->with(
             'status',

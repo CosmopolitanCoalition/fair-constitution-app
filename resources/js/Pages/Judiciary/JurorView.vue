@@ -23,6 +23,7 @@ import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import JurorScreening from '@/Components/Judiciary/JurorScreening.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import '../../../css/cga/community-courts.css';
 
 defineOptions({ layout: AppShellV2 });
@@ -136,6 +137,8 @@ function submitScreening({ answers }) {
                 :can="can"
                 @submit="submitScreening"
             />
+            <!-- Lane GF6-A: answer the screening and follow the service with a guide, or practise on a sample case. -->
+            <FlowLaunchCards surface="judiciary.jury.summons" :subject="'case:' + summons.case.id" />
         </FrameCard>
 
         <!-- ============================================ protections ======= -->

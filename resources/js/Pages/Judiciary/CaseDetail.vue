@@ -606,6 +606,8 @@ function submitRuling() {
                     </div>
                     <p v-if="appealReason" class="cj-reason" role="status">{{ appealReason }}</p>
                 </form>
+                <!-- Lane GF6-A: a party appeals with a guide, or practises on a sample case. -->
+                <FlowLaunchCards surface="judiciary.case.appeal" :subject="'case:' + kase.id" />
             </template>
 
             <!-- An appealed original: its appeal cases -->
@@ -708,6 +710,8 @@ function submitRuling() {
                         </div>
                         <p v-if="!canRecordVerdict" class="cj-reason" role="status">{{ t('c_institutions.case_detail.verdict_gloss', 'Available once the case is in deliberation.') }}</p>
                     </form>
+                    <!-- Lane GF6-A: a judge of the panel deliberates and records the verdict with a guide. -->
+                    <FlowLaunchCards surface="judiciary.case.verdict" :subject="'case:' + kase.id" />
                 </section>
 
                 <!-- Dismiss (filed/accepted → dismissed) -->

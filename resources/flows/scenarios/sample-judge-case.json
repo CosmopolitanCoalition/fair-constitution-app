@@ -1,0 +1,49 @@
+{
+    "id": "sample-judge-case",
+    "version": 1,
+    "cast": [
+        {
+            "as": "judge-b",
+            "name": "Sample judge B"
+        },
+        {
+            "as": "judge-c",
+            "name": "Sample judge C"
+        }
+    ],
+    "world": [
+        {
+            "make": "heard-case",
+            "as": "case",
+            "with": {
+                "title": "Sample case about a fence",
+                "court": "Sample town court",
+                "judges": [
+                    "judge-b",
+                    "judge-c"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.case.id"
+    },
+    "moves": [],
+    "prove": [
+        {
+            "name": "liable",
+            "answers": {
+                "votes": {
+                    "panel_vote_for": 3,
+                    "panel_vote_against": 0
+                },
+                "outcome": {
+                    "value": "liable"
+                },
+                "finding": {
+                    "summary": "Sample finding. The sample fence stands on the land of the neighbour."
+                }
+            }
+        }
+    ]
+}
