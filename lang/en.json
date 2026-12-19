@@ -28,16 +28,10 @@
     ":count rule changed before launch|:count rules changed before launch": ":count rule changed before launch|:count rules changed before launch",
     ":count seat": ":count seat",
     ":count seats": ":count seats",
-<<<<<<< HEAD
-    ":count seats are open in a legislature — anyone resident may stand.": ":count seats are open in a legislature — anyone resident may stand.",
-    ":court — :jurors jurors + :alternates alternates will be empaneled": ":court — :jurors jurors + :alternates alternates will be empaneled",
-    ":event — :place": ":event — :place",
-    ":form names the court.": ":form names the court.",
-=======
     ":count seats are open in a legislature — anyone resident may stand.": ":count seats are open in a legislature. Anyone resident may stand.",
     ":court — :jurors jurors + :alternates alternates will be empaneled": ":court: :jurors jurors + :alternates alternates will be empaneled",
     ":event — :place": ":event, :place",
->>>>>>> origin/main
+    ":form names the court.": ":form names the court.",
     ":formId is filed by THIS committee's chair or alternate.": ":formId is filed by THIS committee's chair or alternate.",
     ":formId is filed by the committee chair (or the alternate when the chair is absent).": ":formId is filed by the committee chair (or the alternate when the chair is absent).",
     ":formId must be filed by a currently serving member of the committee's chamber.": ":formId must be filed by a currently serving member of the committee's chamber.",
@@ -309,12 +303,8 @@
     "A unicameral chamber's committees carry no kind split.": "A unicameral chamber's committees carry no kind split.",
     "A union change requires BOTH a supermajority of the APPLICANT population AND a supermajority of the UNION constituents (Art. V §7) — :reason": "A union change requires BOTH a supermajority of the APPLICANT population AND a supermajority of the UNION constituents (Art. V §7): :reason",
     "A union process names at least one applicant jurisdiction.": "A union process names at least one applicant jurisdiction.",
-<<<<<<< HEAD
     "A vote on this request is already open.": "A vote on this request is already open.",
-    "A warrant must establish the reason — no warrant issues without a stated reason (Art. II §8).": "A warrant must establish the reason — no warrant issues without a stated reason (Art. II §8).",
-=======
     "A warrant must establish the reason — no warrant issues without a stated reason (Art. II §8).": "A warrant must establish the reason. No warrant issues without a stated reason (Art. II §8).",
->>>>>>> origin/main
     "A worker registration belongs to a person.": "A worker registration belongs to a person.",
     "A yes/no vote takes exactly one of yes|no|abstain (no rankings).": "A yes/no vote takes exactly one of yes|no|abstain (no rankings).",
     "Accept the map data first — review and repair the data flags in the Jurisdiction Viewer, then Accept Map Data & Continue.": "Accept the map data first: review and repair the data flags in the Jurisdiction Viewer, then Accept Map Data & Continue.",
@@ -1156,14 +1146,9 @@
     "Filing": "Filing",
     "Filing accepted for review — a docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4).": "Filing accepted for review. A docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4).",
     "Filing added to the case docket under the attach-window (Art. IV §4).": "Filing added to the case docket under the attach-window (Art. IV §4).",
-<<<<<<< HEAD
-    "Filing testimony seals your statement into this jurisdiction's deliberative record — reserved to those associated with the jurisdiction. You may speak in its open commons, but not seal its record.": "Filing testimony seals your statement into this jurisdiction's deliberative record — reserved to those associated with the jurisdiction. You may speak in its open commons, but not seal its record.",
-    "Filings may not insert locked agenda items — the locked head is engine-composed.": "Filings may not insert locked agenda items — the locked head is engine-composed.",
-    "Fill in: :field.": "Fill in: :field.",
-=======
     "Filing testimony seals your statement into this jurisdiction's deliberative record — reserved to those associated with the jurisdiction. You may speak in its open commons, but not seal its record.": "Filing testimony seals your statement into this jurisdiction's deliberative record, reserved to those associated with the jurisdiction. You may speak in its open commons, but not seal its record.",
     "Filings may not insert locked agenda items — the locked head is engine-composed.": "Filings may not insert locked agenda items. The locked head is engine-composed.",
->>>>>>> origin/main
+    "Fill in: :field.": "Fill in: :field.",
     "Final": "Final",
     "Finalist cutoff": "Finalist cutoff",
     "Finalist cutoff must fall at least :approvalMinDays days after the approval phase opens.": "Finalist cutoff must fall at least :approvalMinDays days after the approval phase opens.",
@@ -1425,12 +1410,8 @@
     "My wallet": "My wallet",
     "My work & hiring": "My work & hiring",
     "Name": "Name",
-<<<<<<< HEAD
     "Name the executive order you challenge.": "Name the executive order you challenge.",
-    "Name the node to fetch from.": "Name the node to fetch from.",
-=======
     "Name the node to fetch from.": "Name the box to fetch from.",
->>>>>>> origin/main
     "Name the open constituent vote (process_id).": "Name the open constituent vote (process_id).",
     "Name the organization the court is asked to dissolve.": "Name the organization the court is asked to dissolve.",
     "Needs a supermajority of applicant individuals plus a supermajority of union constituents · Art. V §7": "Needs a supermajority of applicant individuals plus a supermajority of union constituents · Art. V §7",
@@ -1641,18 +1622,11 @@
     "Only the members of this organization see what it owns.": "Only the members of this organization see what it owns.",
     "Only the named person or the other adults of the household hand over the head role.": "Only the named person or the other adults of the household hand over the head role.",
     "Only the named transferee may consent to receive ownership.": "Only the named transferee may consent to receive ownership.",
-<<<<<<< HEAD
-    "Only the operator of this node can ask another node for this.": "Only the operator of this node can ask another node for this.",
-    "Only the operator of this node can ask for a relay.": "Only the operator of this node can ask for a relay.",
-    "Only the operator of this node can end a relay.": "Only the operator of this node can end a relay.",
-    "Only the operator of this node can offer a relay.": "Only the operator of this node can offer a relay.",
-    "Only the operator of this node changes these settings.": "Only the operator of this node changes these settings.",
-=======
     "Only the operator of this node can ask another node for this.": "Only the operator of this box can ask another box for this.",
     "Only the operator of this node can ask for a relay.": "Only the operator of this box can ask for a relay.",
     "Only the operator of this node can end a relay.": "Only the operator of this box can end a relay.",
     "Only the operator of this node can offer a relay.": "Only the operator of this box can offer a relay.",
->>>>>>> origin/main
+    "Only the operator of this node changes these settings.": "Only the operator of this node changes these settings.",
     "Only the owner of this box can copy the community data.": "Only the owner of this box can copy the community data.",
     "Only the owner of this box can download the community data.": "Only the owner of this box can download the community data.",
     "Only the owner of this box can look at the home network. Add a device by its address.": "Only the owner of this box can look at the home network. Add a device by its address.",
@@ -1837,12 +1811,8 @@
     "Reach = verified residents ÷ population estimate. A gauge, never a lever — it changes no vote, no seat, no right. NOT the Art. VI §3 legitimacy verdict (that is the allegiance/restoration test — see RestorationService) · Preamble; Art. I; Art. II §1": "Reach = verified residents ÷ population estimate. A gauge, never a lever. It changes no vote, no seat, no right. NOT the Art. VI §3 legitimacy verdict (that is the allegiance/restoration test, see RestorationService) · Preamble; Art. I; Art. II §1",
     "Read-write petition denied.": "Read-write petition denied.",
     "Read-write petition not found.": "Read-write petition not found.",
-<<<<<<< HEAD
-    "Read-write petition sent to the host (state: :state) — its government decides by supermajority (Art. V §7). A mirror stays authoritative for nothing until authority flips.": "Read-write petition sent to the host (state: :state) — its government decides by supermajority (Art. V §7). A mirror stays authoritative for nothing until authority flips.",
-    "Reason for dissolution": "Reason for dissolution",
-=======
     "Read-write petition sent to the host (state: :state) — its government decides by supermajority (Art. V §7). A mirror stays authoritative for nothing until authority flips.": "Read-write petition sent to the host (state: :state). Its government decides by supermajority (Art. V §7). A mirror stays authoritative for nothing until authority flips.",
->>>>>>> origin/main
+    "Reason for dissolution": "Reason for dissolution",
     "Rebuilding a lost government": "Rebuilding a lost government",
     "Recognize the next speaker": "Recognize the next speaker",
     "Reconciliation is operator-triggered.": "Reconciliation is operator-triggered.",
@@ -1893,13 +1863,9 @@
     "Report filed — to the executive and the legislature, published to the public record.": "Report filed, to the executive and the legislature, published to the public record.",
     "Report interval (months)": "Report interval (months)",
     "Reports are filed by SEATED committees.": "Reports are filed by SEATED committees.",
-<<<<<<< HEAD
-    "Reports route, they never remove — the routed six · Art. I": "Reports route, they never remove — the routed six · Art. I",
+    "Reports route, they never remove — the routed six · Art. I": "Reports route, they never remove: the routed six · Art. I",
     "Request for write authority received": "Request for write authority received",
     "Request for write authority sent": "Request for write authority sent",
-=======
-    "Reports route, they never remove — the routed six · Art. I": "Reports route, they never remove: the routed six · Art. I",
->>>>>>> origin/main
     "Request marked complete. This records your confirmation; no payment or contract is created.": "Request marked complete. This records your confirmation; no payment or contract is created.",
     "Request published.": "Request published.",
     "Request published. Other participants can now offer help.": "Request published. Other participants can now offer help.",
@@ -1946,16 +1912,10 @@
     "Save the public address of this box first. A relayed box connects to it.": "Save the public address of this box first. A relayed box connects to it.",
     "Save this grouping first (New map or Autoseed), then activate it.": "Save this grouping first (New map or Autoseed), then activate it.",
     "Save this grouping first (New map or Autoseed), then edit it.": "Save this grouping first (New map or Autoseed), then edit it.",
-<<<<<<< HEAD
-    "Saved. To apply it, re-run the start script from the app folder (\"./get-started.sh --reconfigure\" or \".\\get-started.ps1 -Reconfigure\"), or run \"docker compose up -d\" directly — both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click \"Re-check\".": "Saved. To apply it, re-run the start script from the app folder (\"./get-started.sh --reconfigure\" or \".\\get-started.ps1 -Reconfigure\"), or run \"docker compose up -d\" directly — both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click \"Re-check\".",
-    "Saved. To apply it, re-run the start script from the app folder (\"./get-started.sh --reconfigure\" or \".\\get-started.ps1 -Reconfigure\"), or run \"docker compose up -d\" directly — both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click \"Re-check\". Tip: next time, the start script asks for your map folder up front so no recreate is needed.": "Saved. To apply it, re-run the start script from the app folder (\"./get-started.sh --reconfigure\" or \".\\get-started.ps1 -Reconfigure\"), or run \"docker compose up -d\" directly — both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click \"Re-check\". Tip: next time, the start script asks for your map folder up front so no recreate is needed.",
-    "Say who or what you want to join on the other node.": "Say who or what you want to join on the other node.",
-    "Say yes or no.": "Say yes or no.",
-=======
     "Saved. To apply it, re-run the start script from the app folder (\"./get-started.sh --reconfigure\" or \".\\get-started.ps1 -Reconfigure\"), or run \"docker compose up -d\" directly — both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click \"Re-check\".": "Saved. To apply it, re-run the start script from the app folder (\"./get-started.sh --reconfigure\" or \".\\get-started.ps1 -Reconfigure\"), or run \"docker compose up -d\" directly. Both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click \"Re-check\".",
     "Saved. To apply it, re-run the start script from the app folder (\"./get-started.sh --reconfigure\" or \".\\get-started.ps1 -Reconfigure\"), or run \"docker compose up -d\" directly — both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click \"Re-check\". Tip: next time, the start script asks for your map folder up front so no recreate is needed.": "Saved. To apply it, re-run the start script from the app folder (\"./get-started.sh --reconfigure\" or \".\\get-started.ps1 -Reconfigure\"), or run \"docker compose up -d\" directly. Both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click \"Re-check\". Tip: next time, the start script asks for your map folder up front so no recreate is needed.",
     "Say who or what you want to join on the other node.": "Say who or what you want to join on the other box.",
->>>>>>> origin/main
+    "Say yes or no.": "Say yes or no.",
     "Scale & scope declared at introduction · Art. II §2 via Art. V §4": "Scale & scope declared at introduction · Art. II §2 via Art. V §4",
     "Scale Up Institutions": "Scale Up Institutions",
     "Scale jurisdiction [:jurisdictionid] lies outside this legislature's jurisdiction subtree.": "Scale jurisdiction [:jurisdictionid] lies outside this legislature's jurisdiction subtree.",
@@ -2098,12 +2058,8 @@
     "Testimony is filed in the halls of governance (the Art. II §2 deliberation record), not the open square.": "Testimony is filed in the halls of governance (the Art. II §2 deliberation record), not the open square.",
     "That PIN is too easy to guess. Pick another.": "That PIN is too easy to guess. Pick another.",
     "That account is already a member of this household.": "That account is already a member of this household.",
-<<<<<<< HEAD
     "That account is not here.": "That account is not here.",
-    "That address is this node.": "That address is this node.",
-=======
     "That address is this node.": "That address is this box.",
->>>>>>> origin/main
     "That box did not answer. Try again later.": "That box did not answer. Try again later.",
     "That box has no community data to copy.": "That box has no community data to copy.",
     "That box is not linked to this box.": "That box is not linked to this box.",
@@ -2152,17 +2108,11 @@
     "The affected-area supermajority has not been met yet.": "The affected-area supermajority has not been met yet.",
     "The age of majority act is filed. A vote is open in the chamber.": "The age of majority act is filed. A vote is open in the chamber.",
     "The age of majority act is filed. It takes effect only when the chamber adopts it.": "The age of majority act is filed. It takes effect only when the chamber adopts it.",
-<<<<<<< HEAD
     "The allocation is drafted as a budget line. The chamber enacts it with the budget.": "The allocation is drafted as a budget line. The chamber enacts it with the budget.",
-    "The alternate acts only when the chair is absent — attest chair_unavailable on the filing.": "The alternate acts only when the chair is absent — attest chair_unavailable on the filing.",
-    "The answer at that address did not pass the check. Nothing was saved.": "The answer at that address did not pass the check. Nothing was saved.",
-    "The answer at that address is not a node of this kind.": "The answer at that address is not a node of this kind.",
-    "The app settings of this account are not complete. Remove it and add it again.": "The app settings of this account are not complete. Remove it and add it again.",
-=======
     "The alternate acts only when the chair is absent — attest chair_unavailable on the filing.": "The alternate acts only when the chair is absent. Attest chair_unavailable on the filing.",
     "The answer at that address did not pass the check. Nothing was saved.": "The answer at that address did not pass the check. Nothing was saved.",
     "The answer at that address is not a node of this kind.": "The answer at that address is not a box of this kind.",
->>>>>>> origin/main
+    "The app settings of this account are not complete. Remove it and add it again.": "The app settings of this account are not complete. Remove it and add it again.",
     "The appeal goes to :court, the court of the jurisdiction above.": "The appeal goes to :court, the court of the jurisdiction above.",
     "The appropriation is not active.": "The appropriation is not active.",
     "The assigned overseeing executive is unavailable or belongs to another jurisdiction.": "The assigned overseeing executive is unavailable or belongs to another jurisdiction.",
@@ -2212,13 +2162,9 @@
     "The decision is saved. The program has changed since this check. Run the check again before it starts.": "The decision is saved. The program has changed since this check. Run the check again before it starts.",
     "The decision is saved. This node installs no package from outside its catalogue by itself. The node operator installs it on the box.": "The decision is saved. This box installs no package from outside its catalogue by itself. The box operator installs it on the box.",
     "The decision of your legislature is open for its members to vote.": "The decision of your legislature is open for its members to vote.",
-<<<<<<< HEAD
     "The decision passed. Write authority over :place is being handed to :node. This node takes no changes for the place until :node confirms.": "The decision passed. Write authority over :place is being handed to :node. This node takes no changes for the place until :node confirms.",
     "The declaration is filed. A supermajority vote is open in the chamber.": "The declaration is filed. A supermajority vote is open in the chamber.",
-    "The declared area must be this legislature's jurisdiction or a descendant — never beyond its authority.": "The declared area must be this legislature's jurisdiction or a descendant — never beyond its authority.",
-=======
     "The declared area must be this legislature's jurisdiction or a descendant — never beyond its authority.": "The declared area must be this legislature's jurisdiction or a descendant, never beyond its authority.",
->>>>>>> origin/main
     "The delegated committee (:memberCount) cannot exceed the chamber's serving members (:serving).": "The delegated committee (:memberCount) cannot exceed the chamber's serving members (:serving).",
     "The department has no board to decide the proposal — proposals never bypass the board.": "The department has no board to decide the proposal. Proposals never bypass the board.",
     "The designated presider must be a currently serving member of this chamber.": "The designated presider must be a currently serving member of this chamber.",
@@ -2282,14 +2228,9 @@
     "The legislature votes on handing write authority over :place to :node. It passes with a supermajority of all serving members in each chamber.": "The legislature votes on handing write authority over :place to :node. It passes with a supermajority of all serving members in each chamber.",
     "The legislature's window to veto a judicial remedy (Art. IV §5).": "The legislature's window to veto a judicial remedy (Art. IV §5).",
     "The line does not cleanly divide this jurisdiction into two parts": "The line does not cleanly divide this jurisdiction into two parts",
-<<<<<<< HEAD
     "The link with :node has ended. The transfer waits. The operator can undo the handover.": "The link with :node has ended. The transfer waits. The operator can undo the handover.",
-    "The link with that node does not allow this. Ask for a link that includes it.": "The link with that node does not allow this. Ask for a link that includes it.",
-    "The link with that node has ended or no longer allows this.": "The link with that node has ended or no longer allows this.",
-=======
     "The link with that node does not allow this. Ask for a link that includes it.": "The link with that box does not allow this. Ask for a link that includes it.",
     "The link with that node has ended or no longer allows this.": "The link with that box has ended or no longer allows this.",
->>>>>>> origin/main
     "The linked box did not answer. Try again later.": "The linked box did not answer. Try again later.",
     "The linked box names another box that holds the community data files. Link this box to that box first. The map data page in Settings shows its address.": "The linked box names another box that holds the community data files. Link this box to that box first. The map data page in Settings shows its address.",
     "The linked consent record is unavailable or does not match this appointment.": "The linked consent record is unavailable or does not match this appointment.",
@@ -2316,36 +2257,17 @@
     "The oath is taken by the seated member themself.": "The oath is taken by the seated member themself.",
     "The offending law has no legislature to override the finding — Art. IV §5.4.": "The offending law has no legislature to override the finding, Art. IV §5.4.",
     "The open market": "The open market",
-<<<<<<< HEAD
     "The operator of this node undid the handover of :place to :node. This node keeps write authority over the place.": "The operator of this node undid the handover of :place to :node. This node keeps write authority over the place.",
-    "The operator plane — capability, not role · off the constitutional plane": "The operator plane — capability, not role · off the constitutional plane",
+    "The operator plane — capability, not role · off the constitutional plane": "The operator plane: capability, not role · off the constitutional plane",
     "The opinion's finding must match the panel's verdict.": "The opinion's finding must match the panel's verdict.",
     "The order changes only when the court grants a motion.": "The order changes only when the court grants a motion.",
-    "The org sets its own dues policy — not a constitutional value": "The org sets its own dues policy — not a constitutional value",
-    "The organization already has an account with that name. Use a different name.": "The organization already has an account with that name. Use a different name.",
-=======
-    "The operator plane — capability, not role · off the constitutional plane": "The operator plane: capability, not role · off the constitutional plane",
     "The org sets its own dues policy — not a constitutional value": "The org sets its own dues policy, not a constitutional value",
->>>>>>> origin/main
+    "The organization already has an account with that name. Use a different name.": "The organization already has an account with that name. Use a different name.",
     "The organization was not found.": "The organization was not found.",
     "The organization was not registered.": "The organization was not registered.",
     "The organizations you belong to, and the assistant tool that lists them.": "The organizations you belong to, and the assistant tool that lists them.",
     "The original case has no court of record to appeal from.": "The original case has no court of record to appeal from.",
-<<<<<<< HEAD
     "The other node confirmed, but this node could not record the handover yet. Send it again.": "The other node confirmed, but this node could not record the handover yet. Send it again.",
-    "The other node did not answer. Try again later.": "The other node did not answer. Try again later.",
-    "The other node did not answer. Your request is kept. Ask again later.": "The other node did not answer. Your request is kept. Ask again later.",
-    "The other node did not find that. Check the address and send the request again.": "The other node did not find that. Check the address and send the request again.",
-    "The other node did not take the request yet. The request is saved. Press Send again later.": "The other node did not take the request yet. The request is saved. Press Send again later.",
-    "The other node did not take the request.": "The other node did not take the request.",
-    "The other node did not take the request. Ask again later.": "The other node did not take the request. Ask again later.",
-    "The other node did not take your answer.": "The other node did not take your answer.",
-    "The other node has no free tunnel address.": "The other node has no free tunnel address.",
-    "The other node has not offered a relay to this box yet. Ask its operator to offer one.": "The other node has not offered a relay to this box yet. Ask its operator to offer one.",
-    "The other node has not received the request yet. Press Send again first.": "The other node has not received the request yet. Press Send again first.",
-    "The other node holds no approved link with this box.": "The other node holds no approved link with this box.",
-    "The other node sent a plan this box cannot use.": "The other node sent a plan this box cannot use.",
-=======
     "The other node did not answer. Try again later.": "The other box did not answer. Try again later.",
     "The other node did not answer. Your request is kept. Ask again later.": "The other box did not answer. Your request is kept. Ask again later.",
     "The other node did not find that. Check the address and send the request again.": "The other box did not find that. Check the address and send the request again.",
@@ -2358,19 +2280,14 @@
     "The other node has not received the request yet. Press Send again first.": "The other box has not received the request yet. Press Send again first.",
     "The other node holds no approved link with this box.": "The other box holds no approved link with this box.",
     "The other node sent a plan this box cannot use.": "The other box sent a plan this box cannot use.",
->>>>>>> origin/main
     "The overseeing executive must be delegated or elected (status: :status).": "The overseeing executive must be delegated or elected (status: :status).",
     "The owner stays operator": "The owner stays operator",
     "The panel records its verdict before the opinion that decides this case.": "The panel records its verdict before the opinion that decides this case.",
     "The participant is on the witness stand. Testimony remains part of the formal case record.": "The participant is on the witness stand. Testimony remains part of the formal case record.",
     "The password is not correct.": "The password is not correct.",
     "The petition reached its threshold and is heading to the signature audit.": "The petition reached its threshold and is heading to the signature audit.",
-<<<<<<< HEAD
-    "The physical-law compliance floor is exercised on the OPERATOR plane (an active operator account authenticated by key-possession) — it is not a constitutional office and carries no role code; a forged or absent operator is refused.": "The physical-law compliance floor is exercised on the OPERATOR plane (an active operator account authenticated by key-possession) — it is not a constitutional office and carries no role code; a forged or absent operator is refused.",
-    "The place shapes could not be prepared. Try again.": "The place shapes could not be prepared. Try again.",
-=======
     "The physical-law compliance floor is exercised on the OPERATOR plane (an active operator account authenticated by key-possession) — it is not a constitutional office and carries no role code; a forged or absent operator is refused.": "The physical-law compliance floor is exercised on the OPERATOR plane (an active operator account authenticated by key-possession). It is not a constitutional office and carries no role code; a forged or absent operator is refused.",
->>>>>>> origin/main
+    "The place shapes could not be prepared. Try again.": "The place shapes could not be prepared. Try again.",
     "The polygon lies entirely outside :name.": "The polygon lies entirely outside :name.",
     "The power expired before the renewal vote closed (status: :status) — nothing rolls over silently; a new declaration is required.": "The power expired before the renewal vote closed (status: :status). Nothing rolls over silently; a new declaration is required.",
     "The private range of the other node is in use on this box. One side must change its range.": "The private range of the other box is in use on this box. One side must change its range.",
@@ -2442,14 +2359,10 @@
     "These are the vital signs of a demonstration world, not a live civilization.": "These are the vital signs of a demonstration world, not a live civilization.",
     "These channels did not turn on: :list. The others are on.": "These channels did not turn on: :list. The others are on.",
     "These channels turn on only in the operator console now: :list": "These channels turn on only in the operator console now: :list",
-<<<<<<< HEAD
     "This account uses a key. It has no sign-in.": "This account uses a key. It has no sign-in.",
     "This account uses a key. It is tested when a post or a broadcast uses it.": "This account uses a key. It is tested when a post or a broadcast uses it.",
     "This account uses a key. It is used by the outside posts and the broadcasts.": "This account uses a key. It is used by the outside posts and the broadcasts.",
-    "This accused has already been prosecuted to a final verdict for this act — a criminal act cannot be prosecuted again.": "This accused has already been prosecuted to a final verdict for this act — a criminal act cannot be prosecuted again.",
-=======
     "This accused has already been prosecuted to a final verdict for this act — a criminal act cannot be prosecuted again.": "This accused has already been prosecuted to a final verdict for this act. A criminal act cannot be prosecuted again.",
->>>>>>> origin/main
     "This act is not known.": "This act is not known.",
     "This act names a Common Good Corporation.": "This act names a Common Good Corporation.",
     "This act was passed by population supermajority — the legislature cannot modify or repeal it until the next general election certifies; the protection lapses there (CLK-19).": "This act was passed by population supermajority. The legislature cannot modify or repeal it until the next general election certifies; the protection lapses there (CLK-19).",
@@ -2551,44 +2464,15 @@
     "This needs two people, and this node cannot save requests yet.": "This needs two people, and this box cannot save requests yet.",
     "This needs two people. Make it on the household page, where a second adult confirms it.": "This needs two people. Make it on the household page, where a second adult confirms it.",
     "This needs two people. Your request is saved. A second adult confirms it on the household page.": "This needs two people. Your request is saved. A second adult confirms it on the household page.",
-<<<<<<< HEAD
-    "This node already has an owner.": "This node already has an owner.",
-    "This node already knows that node.": "This node already knows that node.",
+    "This node already has an owner.": "This box already has an owner.",
+    "This node already knows that node.": "This box already knows that box.",
     "This node asked :node for write authority over :place. Reasons: :reasons": "This node asked :node for write authority over :place. Reasons: :reasons",
-    "This node cannot reach that node. Links to other nodes may be switched off.": "This node cannot reach that node. Links to other nodes may be switched off.",
-    "This node could not make its key. Ask for help with the setup of this box.": "This node could not make its key. Ask for help with the setup of this box.",
+    "This node cannot reach that node. Links to other nodes may be switched off.": "This box cannot reach that box. Links to other boxes may be switched off.",
+    "This node could not make its key. Ask for help with the setup of this box.": "This box could not make its key. Ask for help with the setup of this box.",
     "This node could not open the sealed election keys, so nothing was taken.": "This node could not open the sealed election keys, so nothing was taken.",
     "This node could not prepare the place and its election keys for :node.": "This node could not prepare the place and its election keys for :node.",
     "This node could not take the election keys. The counted results of an election did not come out the same with the re-wrapped key, so nothing was taken.": "This node could not take the election keys. The counted results of an election did not come out the same with the re-wrapped key, so nothing was taken.",
     "This node could not take the place from the signed manifest, so nothing was taken.": "This node could not take the place from the signed manifest, so nothing was taken.",
-    "This node does not allow this bundle.": "This node does not allow this bundle.",
-    "This node does not know that node yet.": "This node does not know that node yet.",
-    "This node does not take new accounts. The operator of the node makes the account first.": "This node does not take new accounts. The operator of the node makes the account first.",
-    "This node has a real government. The display demo cannot be turned on.": "This node has a real government. The display demo cannot be turned on.",
-    "This node has no key yet. Switch on links to other nodes first.": "This node has no key yet. Switch on links to other nodes first.",
-    "This node has not been measured yet. Run the measurement first, then switch the offer on.": "This node has not been measured yet. Run the measurement first, then switch the offer on.",
-    "This node is already known with another key. Only the operators of this node can accept a new key for it.": "This node is already known with another key. Only the operators of this node can accept a new key for it.",
-    "This node is not ready for join requests yet.": "This node is not ready for join requests yet.",
-    "This node is not ready for links yet.": "This node is not ready for links yet.",
-    "This node is not ready for members on other nodes yet.": "This node is not ready for members on other nodes yet.",
-    "This node is not ready for offers yet.": "This node is not ready for offers yet.",
-    "This node is not ready for relays yet.": "This node is not ready for relays yet.",
-    "This node is not ready for these settings yet.": "This node is not ready for these settings yet.",
-    "This node is not ready for this setting yet.": "This node is not ready for this setting yet.",
-    "This node is not ready for this yet.": "This node is not ready for this yet.",
-    "This node is not ready to send offers yet.": "This node is not ready to send offers yet.",
-    "This node is not set up for household rules yet.": "This node is not set up for household rules yet.",
-    "This node is not set up for succession triggers yet.": "This node is not set up for succession triggers yet.",
-    "This node is not set up for the organization toolkit yet.": "This node is not set up for the organization toolkit yet.",
-    "This node needs a database update before a routine can repeat.": "This node needs a database update before a routine can repeat.",
-    "This node needs a database update before that can be saved.": "This node needs a database update before that can be saved.",
-    "This node no longer has a trusted link with :node, so it cannot hand the place over.": "This node no longer has a trusted link with :node, so it cannot hand the place over.",
-    "This node now holds write authority over :place. :node handed it over after its decision.": "This node now holds write authority over :place. :node handed it over after its decision.",
-=======
-    "This node already has an owner.": "This box already has an owner.",
-    "This node already knows that node.": "This box already knows that box.",
-    "This node cannot reach that node. Links to other nodes may be switched off.": "This box cannot reach that box. Links to other boxes may be switched off.",
-    "This node could not make its key. Ask for help with the setup of this box.": "This box could not make its key. Ask for help with the setup of this box.",
     "This node does not allow this bundle.": "This box does not allow this bundle.",
     "This node does not know that node yet.": "This box does not know that box yet.",
     "This node does not take new accounts. The operator of the node makes the account first.": "This box does not take new accounts. The operator of the box makes the account first.",
@@ -2610,7 +2494,8 @@
     "This node is not set up for the organization toolkit yet.": "This box is not set up for the organization toolkit yet.",
     "This node needs a database update before a routine can repeat.": "This box needs a database update before a routine can repeat.",
     "This node needs a database update before that can be saved.": "This box needs a database update before that can be saved.",
->>>>>>> origin/main
+    "This node no longer has a trusted link with :node, so it cannot hand the place over.": "This node no longer has a trusted link with :node, so it cannot hand the place over.",
+    "This node now holds write authority over :place. :node handed it over after its decision.": "This node now holds write authority over :place. :node handed it over after its decision.",
     "This nomination has been replaced or its governor seat is no longer vacant.": "This nomination has been replaced or its governor seat is no longer vacant.",
     "This nomination no longer names a current governor seat.": "This nomination no longer names a current governor seat.",
     "This nominee page link is invalid. Search for the name again.": "This nominee page link is invalid. Search for the name again.",
@@ -2816,18 +2701,11 @@
     "Voir dire under way — challenge motions only": "Voir dire under way: challenge motions only",
     "Volume-based spam suppression — by behaviour and rate, never by what is said.": "Volume-based spam suppression, by behaviour and rate, never by what is said.",
     "Vote :id is not open (status: :status).": "Vote :id is not open (status: :status).",
-<<<<<<< HEAD
-    "Vote cast — published with your name (Art. II §2).": "Vote cast — published with your name (Art. II §2).",
-    "Vote cast — published with your name and explanation (Art. II §2).": "Vote cast — published with your name and explanation (Art. II §2).",
-    "Vote on a write authority handover opened": "Vote on a write authority handover opened",
-    "Vote — :type (:status)": "Vote — :type (:status)",
-    "Voting and candidacy unlocked — no other requirements · Art. I; Art. V §1": "Voting and candidacy unlocked — no other requirements · Art. I; Art. V §1",
-=======
     "Vote cast — published with your name (Art. II §2).": "Vote cast, published with your name (Art. II §2).",
     "Vote cast — published with your name and explanation (Art. II §2).": "Vote cast, published with your name and explanation (Art. II §2).",
+    "Vote on a write authority handover opened": "Vote on a write authority handover opened",
     "Vote — :type (:status)": "Vote: :type (:status)",
     "Voting and candidacy unlocked — no other requirements · Art. I; Art. V §1": "Voting and candidacy unlocked, no other requirements · Art. I; Art. V §1",
->>>>>>> origin/main
     "Voting closed": "Voting closed",
     "Voting is open — your ballot only ever shows THAT you voted, never how.": "Voting is open. Your ballot only ever shows THAT you voted, never how.",
     "Voting method": "Voting method",
@@ -2900,16 +2778,10 @@
     "You have a new message.": "You have a new message.",
     "You have a new private message.": "You have a new private message.",
     "You have a room invitation.": "You have a room invitation.",
-<<<<<<< HEAD
     "You have already decided on this request.": "You have already decided on this request.",
-    "You have no account in this world yet — one opens with confirmed residency.": "You have no account in this world yet — one opens with confirmed residency.",
-    "You have no active jury summons — jurors are drawn per case from the residency pool.": "You have no active jury summons — jurors are drawn per case from the residency pool.",
-    "You have no wallet in this currency yet — one opens with confirmed residency.": "You have no wallet in this currency yet — one opens with confirmed residency.",
-=======
     "You have no account in this world yet — one opens with confirmed residency.": "You have no account in this world yet. One opens with confirmed residency.",
     "You have no active jury summons — jurors are drawn per case from the residency pool.": "You have no active jury summons. Jurors are drawn per case from the residency pool.",
     "You have no wallet in this currency yet — one opens with confirmed residency.": "You have no wallet in this currency yet. One opens with confirmed residency.",
->>>>>>> origin/main
     "You have no wallet in this currency yet. A wallet opens with confirmed residency.": "You have no wallet in this currency yet. A wallet opens with confirmed residency.",
     "You have not added this bundle yet.": "You have not added this bundle yet.",
     "You have the most routines this node keeps for one owner.": "You have the most routines this box keeps for one owner.",
@@ -2931,14 +2803,9 @@
     "Your community wallet opens when your home is confirmed. Say where you live first.": "Your community wallet opens when your home is confirmed. Say where you live first.",
     "Your conversation is ready — share a link to bring people in.": "Your conversation is ready. Share a link to bring people in.",
     "Your conversations and the model connection stay.": "Your conversations and the model connection stay.",
-<<<<<<< HEAD
     "Your decision is recorded.": "Your decision is recorded.",
-    "Your events, contacts and copied mail stay on this node. So does the account connection.": "Your events, contacts and copied mail stay on this node. So does the account connection.",
-    "Your files stay on this node. Share passwords stay until you revoke them.": "Your files stay on this node. Share passwords stay until you revoke them.",
-=======
     "Your events, contacts and copied mail stay on this node. So does the account connection.": "Your events, contacts and copied mail stay on this box. So does the account connection.",
     "Your files stay on this node. Share passwords stay until you revoke them.": "Your files stay on this box. Share passwords stay until you revoke them.",
->>>>>>> origin/main
     "Your hand is lowered.": "Your hand is lowered.",
     "Your hand is raised — the chair recognizes speakers in turn.": "Your hand is raised. The chair recognizes speakers in turn.",
     "Your hand is raised.": "Your hand is raised.",
