@@ -318,6 +318,8 @@ class FlowRuns
             $v = match ($f['type']) {
                 'number' => is_numeric($v) ? $v + 0 : throw new FlowRefusal('A number is needed.', 422),
                 'date' => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : throw new FlowRefusal('A date is needed.', 422),
+                // A time of day is kept as HH:MM (24 hours), the value of a native time field.
+                'time' => (is_string($v) ? FlowClock::parse($v) : null) ?? throw new FlowRefusal('A time is needed.', 422),
                 default => is_string($v) ? $v : throw new FlowRefusal('Text is needed.', 422),
             };
             if (is_string($v) && isset($f['max']) && mb_strlen($v) > (int) $f['max']) {

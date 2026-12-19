@@ -147,6 +147,7 @@ Route::middleware(['api.key:assistant:voice', \App\Http\Middleware\AttachVoiceCo
 Route::middleware('api.key:assistant:voice')->post('/assistant/wake-words', [\App\Http\Controllers\Personal\VoiceSoundsController::class, 'reportWakeWords'])->middleware('throttle:30,1,jv-vsn-wake');
 // Lane F29-W1: a guided flow by voice. The loop posts the words and the closed token of the turn before. No words are kept.
 Route::middleware(['api.key:assistant:voice', 'throttle:120,1,flw-api-spoken'])->post('/assistant/flows', [\App\Http\Controllers\Flows\SpokenFlowApiController::class, 'turn']);
+Route::middleware(['api.key:assistant:voice', 'throttle:120,1,flw-api-spoken'])->get('/assistant/flows', [\App\Http\Controllers\Flows\SpokenFlowApiController::class, 'index']);
 // Scheduled routine runs the room has not read aloud yet. Each is handed out once.
 Route::middleware('api.key:assistant:voice')->post('/assistant/routines/unspoken', [\App\Http\Controllers\Personal\RoutinesController::class, 'unspoken']);
 // Lane notifier (W-0736): the notifier lines the room has not said yet. Each is handed out once.

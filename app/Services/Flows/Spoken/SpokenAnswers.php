@@ -2,6 +2,8 @@
 
 namespace App\Services\Flows\Spoken;
 
+use App\Services\Flows\FlowClock;
+
 /**
  * Lane F29-W1: reads a spoken answer as text. No state, no database, no model.
  *
@@ -359,6 +361,107 @@ final class SpokenAnswers
         }
         if (preg_match('/^(\d{4}) (\d{2}) (\d{2})$/', $t, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
             return $m[1].'-'.$m[2].'-'.$m[3];
+        }
+
+        return null;
+    }
+
+    /** Number words of a time of day, 0 to 59. */
+    private const CLOCK = ['zero' => 0, 'one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8, 'nine' => 9,
+        'ten' => 10, 'eleven' => 11, 'twelve' => 12, 'thirteen' => 13, 'fourteen' => 14, 'fifteen' => 15, 'sixteen' => 16, 'seventeen' => 17,
+        'eighteen' => 18, 'nineteen' => 19, 'twenty' => 20, 'thirty' => 30, 'forty' => 40, 'fourty' => 40, 'fifty' => 50];
+
+    /**
+     * A time said for a time field, as HH:MM on a 24 hour clock, or null. "Seven thirty", "7:30 pm",
+     * "nine in the morning", "half past seven", "quarter to eight", "twenty one fifteen", "noon".
+     * A time with no am or pm is read on the 24 hour clock: "seven thirty" is 07:30. The runner says
+     * the time back, so a wrong reading is heard and said again.
+     */
+    public static function time(string $said): ?string
+    {
+        $t = (string) preg_replace('/^(at|its|it is|about|around|say|make it) /', '', self::norm($said));
+        if (in_array($t, ['noon', 'midday', 'twelve noon', '12 noon'], true)) {
+            return '12:00';
+        }
+        if ($t === 'midnight') {
+            return '00:00';
+        }
+        // "9am" and "730pm" are one word after norm.
+        $t = trim((string) preg_replace('/^(\d{1,4})(am|pm)$/', '$1 $2', $t));
+        $half = '';
+        if (preg_match('/^(.+?) (am|a m|in the morning|this morning)$/', $t, $m)) {
+            [$half, $t] = ['am', $m[1]];
+        } elseif (preg_match('/^(.+?) (pm|p m|in the afternoon|this afternoon|in the evening|this evening|at night|tonight)$/', $t, $m)) {
+            [$half, $t] = ['pm', $m[1]];
+        }
+        $t = trim((string) preg_replace('/ (o ?clock|oclock|hours|sharp)$/', '', $t));
+        if (preg_match('/^(\d{1,2})(?: (\d{2}))?(?: 00)?$/', $t, $m)) {
+            return FlowClock::of((int) $m[1], isset($m[2]) ? (int) $m[2] : 0, $half);
+        }
+        if (preg_match('/^(\d{1,2})(\d{2})$/', $t, $m)) {
+            return FlowClock::of((int) $m[1], (int) $m[2], $half);
+        }
+        // "half past seven", "quarter to eight", "ten past nine", "twenty minutes to six".
+        if (preg_match('/^(.+?)(?: minutes?)? (past|after|to|before|till) (.+)$/', $t, $m)) {
+            $min = match ($m[1]) {
+                'half' => 30, 'quarter', 'a quarter' => 15,
+                default => self::clockNumber(explode(' ', $m[1])),
+            };
+            $h = self::clockNumber(explode(' ', $m[3]));
+            if ($min === null || $h === null || $min < 1 || $min > 59 || ($m[1] === 'half' && in_array($m[2], ['to', 'before', 'till'], true))) {
+                return null;
+            }
+            if (in_array($m[2], ['past', 'after'], true)) {
+                return FlowClock::of($h, $min, $half);
+            }
+            $h = $h - 1;
+            if ($h === 0 && $half !== '') {
+                $h = 12;
+            } elseif ($h < 0) {
+                $h = 23;
+            }
+
+            return FlowClock::of($h, 60 - $min, $half);
+        }
+        // Words: the hour, then the minutes. The longest hour that leaves good minutes ("twenty one fifteen" is 21:15).
+        $words = explode(' ', $t);
+        for ($k = min(2, count($words)); $k >= 1; $k--) {
+            $h = self::clockNumber(array_slice($words, 0, $k));
+            $rest = array_slice($words, $k);
+            $min = $rest === [] ? 0 : self::clockNumber($rest, true);
+            if ($h !== null && $min !== null && $h <= 23) {
+                return FlowClock::of($h, $min, $half);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * A number of 0 to 59 said as words or digits ("seven", "twenty five", "45"), or null. Minutes may
+     * start with "oh" ("seven oh five").
+     *
+     * @param  list<string>  $words
+     */
+    private static function clockNumber(array $words, bool $minutes = false): ?int
+    {
+        if ($minutes && count($words) === 2 && in_array($words[0], ['oh', 'o', 'zero'], true)) {
+            $n = self::clockNumber([$words[1]]);
+
+            return $n !== null && $n <= 9 ? $n : null;
+        }
+        if (count($words) === 1) {
+            $w = $words[0];
+            if (preg_match('/^\d{1,2}$/', $w)) {
+                return (int) $w <= 59 ? (int) $w : null;
+            }
+
+            return self::CLOCK[$w] ?? null;
+        }
+        if (count($words) === 2 && in_array(self::CLOCK[$words[0]] ?? null, [20, 30, 40, 50], true)) {
+            $unit = self::CLOCK[$words[1]] ?? (preg_match('/^\d$/', $words[1]) ? (int) $words[1] : null);
+
+            return $unit !== null && $unit >= 1 && $unit <= 9 ? self::CLOCK[$words[0]] + $unit : null;
         }
 
         return null;

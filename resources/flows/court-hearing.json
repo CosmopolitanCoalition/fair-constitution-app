@@ -2,6 +2,12 @@
     "id": "court-hearing",
     "version": 1,
     "title": "court_title",
+    "spoken_names": [
+        "court hearing",
+        "hearing",
+        "a hearing",
+        "court case"
+    ],
     "catalogue": "c_flow_civic_a",
     "screens": "flows",
     "runs": "flow_runs",

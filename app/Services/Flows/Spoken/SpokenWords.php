@@ -49,6 +49,34 @@ class SpokenWords
         return $this->t($def, is_string($line['key'] ?? null) ? $line['key'] : null, $args, $locale);
     }
 
+    /**
+     * The words of a read service, in the order its facts screen shows them (screens/LegFacts.vue,
+     * Leg2Facts.vue, CourtFacts.vue, CitFacts.vue, Info.vue): `words`, then a count against a
+     * threshold (`meter`: { have, need }, said with the page's own key meter_label, "4 of 5"), then
+     * each line ({ key, args, keys }). One source of words: the catalogue the page shows.
+     *
+     * @return list<string>
+     */
+    public function facts(array $def, ?array $got, ?string $locale = null): array
+    {
+        $out = [];
+        if (is_string($got['words'] ?? null) && trim($got['words']) !== '') {
+            $out[] = trim($got['words']);
+        }
+        $m = $got['meter'] ?? null;
+        if (is_array($m) && is_numeric($m['have'] ?? null) && is_numeric($m['need'] ?? null) && $m['need'] > 0
+            && ($text = $this->t($def, 'meter_label', ['have' => max(0, $m['have'] + 0), 'need' => $m['need'] + 0], $locale)) !== '') {
+            $out[] = rtrim($text, '.').'.';
+        }
+        foreach ((array) ($got['lines'] ?? []) as $line) {
+            if (is_array($line) && ($text = $this->line($def, $line, $locale)) !== '') {
+                $out[] = $text;
+            }
+        }
+
+        return $out;
+    }
+
     private static function fill(string $text, array $args): string
     {
         return (string) preg_replace_callback('/\{([a-z_][a-z0-9_]*)\}/i', function (array $m) use ($args) {

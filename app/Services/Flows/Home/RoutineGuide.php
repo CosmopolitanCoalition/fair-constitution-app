@@ -2,9 +2,9 @@
 
 namespace App\Services\Flows\Home;
 
+use App\Services\Flows\FlowClock;
 use App\Services\Flows\FlowHolder;
 use App\Services\Routines\Routines;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -105,22 +105,6 @@ final class RoutineGuide
     /** A time of day as the routines page stores it (HH:MM, 24 hours), or null. "7:30 am", "19:05", "7 pm". */
     public static function clock(string $typed): ?string
     {
-        $t = strtolower(trim(preg_replace('/\s+/', ' ', $typed) ?? ''));
-        if (! preg_match('/^(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?$/', $t, $m)) {
-            return null;
-        }
-        $h = (int) $m[1];
-        $min = isset($m[2]) && $m[2] !== '' ? (int) $m[2] : 0;
-        $half = str_starts_with($m[3] ?? '', 'p') ? 'pm' : (str_starts_with($m[3] ?? '', 'a') ? 'am' : '');
-        if ($min > 59 || ($half === '' && $h > 23) || ($half !== '' && ($h < 1 || $h > 12))) {
-            return null;
-        }
-        if ($half === 'pm' && $h < 12) {
-            $h += 12;
-        } elseif ($half === 'am' && $h === 12) {
-            $h = 0;
-        }
-
-        return Carbon::createFromTime($h, $min)->format('H:i');
+        return FlowClock::parse($typed);
     }
 }

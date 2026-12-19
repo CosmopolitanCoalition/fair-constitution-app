@@ -119,6 +119,8 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
 .fs-field { display: block; margin-top: 1.25rem; }
 .fs-inp { width: 100%; min-height: var(--fs-target); padding: 0 1rem; border-radius: .5rem; border: 2px solid var(--gov-border-strong);
   background: var(--gov-surface-2); color: var(--gov-fg); font: inherit; font-size: 1.125rem; }
+/* A time of day: the native picker, wide enough for its parts and its button, never the whole row. */
+.fs-inp--time { width: auto; min-width: 10rem; max-width: 100%; }
 
 /* Options: as many columns as fit; one column on a narrow screen. */
 .fs-opts { display: grid; gap: .75rem; margin: 1.5rem 0 0;

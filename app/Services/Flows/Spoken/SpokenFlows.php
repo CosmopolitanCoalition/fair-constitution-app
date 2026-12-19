@@ -140,7 +140,7 @@ class SpokenFlows
 
             return $this->out($user, null, null, [$this->words->t($none, 'spoken_nothing_open')]);
         }
-        [$kind, $ids] = SpokenIntents::resolve($intent['name'], $this->spokenFlows(), $this->words);
+        [$kind, $ids] = SpokenIntents::resolve($intent['name'], $this->spokenFlows(), $this->words, ! empty($intent['loose']));
         if ($kind === 'none') {
             // Not the name of a guide: the words go on to the assistant.
             return $this->pass();
@@ -390,6 +390,9 @@ class SpokenFlows
                 if (count($fields) > 1 || $caption === '') {
                     $say[] = rtrim($label, '.?').'?';
                 }
+                if (($fields[$i]['type'] ?? null) === 'time') {
+                    $say[] = $t('spoken_time_how');
+                }
                 if (! empty($step['optional']) || empty($fields[$i]['required'])) {
                     $say[] = $t('spoken_skip');
                 }
@@ -416,6 +419,10 @@ class SpokenFlows
             return ['say' => [$caption, $this->handOver($user, $def, $row)], 'wants' => 'next', 'needs_screen' => true];
         }
         $asked = $screen->ask($this->ctx($def, $row, $holder, $step, $state));
+        if (! empty($asked['screen'])) {
+            // The contract says this run of the step needs a screen (a search over the real map).
+            return ['say' => array_merge([$caption], (array) ($asked['say'] ?? []), [$this->handOver($user, $def, $row)]), 'wants' => 'next', 'needs_screen' => true];
+        }
         if (is_array($asked['answer'] ?? null) && $asked['answer'] != (FlowRuns::decode($row->answers)[$step['id']] ?? null)) {
             // The answer the screen keeps the moment it shows.
             $row = $this->runs->answer($def, $row, $holder, (string) $step['id'], $asked['answer']);
@@ -429,7 +436,7 @@ class SpokenFlows
         return ['say' => $say, 'wants' => (string) ($asked['wants'] ?? 'next'), 'sealed' => ! empty($asked['sealed']), 'private' => ! empty($asked['private'])];
     }
 
-    /** The words of a step's read service, as its screen shows them: `words`, or `lines` of catalogue keys. */
+    /** The words of a step's read service, as its screen shows them (SpokenWords::facts). */
     private function readWords(array $def, object $row, FlowHolder $holder, array $step): array
     {
         try {
@@ -441,17 +448,8 @@ class SpokenFlows
 
             return [$this->words->t($def, 'spoken_read_failed')];
         }
-        $out = [];
-        if (is_string($got['words'] ?? null) && $got['words'] !== '') {
-            $out[] = $got['words'];
-        }
-        foreach ((array) ($got['lines'] ?? []) as $line) {
-            if (is_array($line) && ($text = $this->words->line($def, $line)) !== '') {
-                $out[] = $text;
-            }
-        }
 
-        return $out;
+        return $this->words->facts($def, $got);
     }
 
     /**
@@ -690,12 +688,13 @@ class SpokenFlows
             $v = match ($field['type'] ?? 'text') {
                 'number' => SpokenAnswers::amount($text),
                 'date' => SpokenAnswers::day($text, (string) ($user->timezone ?? 'UTC') ?: 'UTC'),
+                'time' => SpokenAnswers::time($text),
                 // Speech to text ends a short answer with a full stop. It is not part of the answer.
                 default => rtrim($text, " .\t\n") !== '' ? rtrim($text, " .\t\n") : null,
             };
             if ($v === null) {
                 $say = [$t(match ($field['type'] ?? 'text') {
-                    'number' => 'spoken_again_number', 'date' => 'spoken_again_day', default => 'spoken_again_text'
+                    'number' => 'spoken_again_number', 'date' => 'spoken_again_day', 'time' => 'spoken_again_time', default => 'spoken_again_text'
                 })];
 
                 return $this->out($user, $state, $row, $say, ['wants' => 'text', 'step' => $id]);
@@ -841,6 +840,9 @@ class SpokenFlows
             return $this->out($user, $state, $row, [$this->handOver($user, $def, $row)], ['wants' => 'next', 'needs_screen' => true, 'step' => $id]);
         }
         $heard = $screen->hear($this->ctx($def, $row, $holder, $step, $state), $said);
+        if (! empty($heard['screen'])) {
+            return $this->out($user, $state, $row, [$this->handOver($user, $def, $row)], ['wants' => 'next', 'needs_screen' => true, 'step' => $id]);
+        }
         if (array_key_exists('pending', $heard)) {
             $state['pending'] = (array) ($heard['pending'] ?? []);
         }

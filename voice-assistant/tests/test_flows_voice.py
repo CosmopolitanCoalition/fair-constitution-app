@@ -71,8 +71,52 @@ class Intents(unittest.TestCase):
         here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         with open(os.path.join(here, "app", "Services", "Flows", "Spoken", "SpokenIntents.php"), encoding="utf-8") as f:
             php = f.read()
-        for pattern in [flows.LIST.pattern, flows.RESUME.pattern] + [p.pattern for p, _ in flows.START]:
+        for pattern in [flows.LIST.pattern, flows.RESUME.pattern] + [p.pattern for p, _ in flows.START] + [p.pattern for p, _ in flows.LOOSE]:
             self.assertIn("'/" + pattern + "/'", php, pattern)
+
+    def test_loose_words_open_a_guide_only_by_a_whole_name_the_node_lists(self):
+        """"How do I pair a screen" names a guide; "help me with my calendar" does not. The names come
+        from the node (GET assistant/flows), so a new guide of the node needs no change here."""
+        names = ["pair a screen", "pair screen", "make a routine", "routine", "sign a petition", "vote", "committee meeting"]
+        for said, name in (
+            ("How do I pair a screen?", "pair a screen"),
+            ("help me make a routine", "make a routine"),
+            ("Help me to sign a petition.", "sign a petition"),
+            ("how can I vote", "vote"),
+            ("how do i run a committee meeting", None),
+        ):
+            got = flows.intent(said, names=names)
+            if name is None:
+                self.assertIsNone(got, said)
+            else:
+                self.assertEqual(got, {"kind": "start", "name": name, "mode": "practice", "loose": True}, said)
+        for said in ("help me with my calendar", "how do I get to the station", "help me find my keys", "how do i"):
+            self.assertIsNone(flows.intent(said, names=names), said)
+        # The strict words still need no list from the node.
+        self.assertEqual(flows.intent("Practice a committee meeting", names=[]), {"kind": "start", "name": "a committee meeting", "mode": "practice"})
+        self.assertEqual(flows.intent("Teach me to sign a petition", names=[]), {"kind": "start", "name": "sign a petition", "mode": "practice"})
+
+    def test_the_names_are_read_from_the_node_and_kept_for_a_while(self):
+        flows.NAMES.update(names=None, t=0.0)
+        self.addCleanup(flows.NAMES.update, {"names": None, "t": 0.0})
+        calls = []
+
+        def get():
+            calls.append(1)
+            return {"flows": [{"id": "pair-screen", "names": ["pair screen", "pair a screen"]}, {"id": "make-routine", "names": ["Make a routine"]}, "junk"]}
+        with mock.patch.object(flows, "settings", lambda: dict(config.DEFAULTS)):
+            self.assertEqual(flows.known_names(now=1000.0, get=get), ["make a routine", "pair a screen", "pair screen"])
+            flows.known_names(now=1000.0 + 599, get=get)
+            self.assertEqual(len(calls), 1, "kept for flow_names_ttl_s")
+            flows.known_names(now=1000.0 + 601, get=get)
+            self.assertEqual(len(calls), 2)
+
+            def down():
+                raise urllib.error.URLError("down")
+            flows.NAMES.update(names=None, t=0.0)
+            self.assertEqual(flows.known_names(now=5000.0, get=down), [], "a node that does not answer gives no names")
+            self.assertEqual(flows.known_names(now=5000.0 + 30, get=get), [], "and is asked again after a minute, not on every word")
+            self.assertEqual(flows.known_names(now=5000.0 + 61, get=get), ["make a routine", "pair a screen", "pair screen"])
 
 
 class Base(unittest.TestCase):

@@ -42,7 +42,7 @@ class FlowValidator
 
     public const RUN_TABLES = ['flow_runs', 'first_start_runs'];
 
-    public const FIELD_TYPES = ['text', 'textarea', 'number', 'date'];
+    public const FIELD_TYPES = ['text', 'textarea', 'number', 'date', 'time'];
 
     private const KEY = '/^[a-z0-9_]+$/';
 

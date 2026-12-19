@@ -10,8 +10,13 @@ flow address of the node (assistant/flows) and not to the assistant (assistant/v
                      "practice a chamber vote", "teach me to vote"         (a practice run)
                      "start the hearing guide", "guide me through ..."     (a real run)
                      "continue the guide"                                  (the open run)
+                     "how do I pair a screen", "help me make a routine"   (loose: a practice run,
+                     only when the words after them are the whole name of a guide of the node)
   inside a flow    every word: an option by name or number, yes, no, a short text, the names of
                    a ranking, and next, back, repeat, stop, skip, help, "show me", "start again".
+
+THE NAMES OF THE GUIDES come from the node (GET assistant/flows), so a new guide of the node
+needs no change here. They are read only for the loose words, and kept for flow_names_ttl_s.
 
 The node answers with a closed token (carry). The loop holds it in memory only and sends it back
 with the next words. It is the place in the flow. Nobody but the node can read it.
@@ -47,6 +52,14 @@ START = (
     (re.compile(r"^(?:start|open|begin|run) (?:the |a |an |my )?guide (?:for|to|on|of) (.+)$"), "real"),
     (re.compile(r"^(?:guide|walk|take) me through (.+)$"), "real"),
 )
+# Words a person also says for other things. They open a guide only when the rest is a whole name of a guide.
+LOOSE = (
+    (re.compile(r"^(?:how do i|how can i|how would i|how to) (.+)$"), "practice"),
+    (re.compile(r"^(?:help me|can you help me|please help me)(?: to)? (.+)$"), "practice"),
+)
+
+# The names of the guides of the node, as said words, and when they came (GET assistant/flows).
+NAMES = {"names": None, "t": 0.0}
 
 
 def norm(text):
@@ -55,9 +68,10 @@ def norm(text):
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", t)).strip()
 
 
-def intent(text):
+def intent(text, names=None, now=None):
     """The words open a flow: {"kind": "list" | "resume" | "start", "name", "mode"}, or None.
-    The node decides again with the same patterns; this only chooses the address."""
+    The node decides again with the same patterns; this only chooses the address. Loose words
+    ("how do I ...") are a start only when the rest is a whole name of a guide of the node."""
     t = norm(text)
     if LIST.match(t):
         return {"kind": "list"}
@@ -67,7 +81,34 @@ def intent(text):
         m = pattern.match(t)
         if m and m.group(1).strip():
             return {"kind": "start", "name": m.group(1).strip(), "mode": mode}
+    for pattern, mode in LOOSE:
+        m = pattern.match(t)
+        if m and m.group(1).strip() and names_a_guide(m.group(1).strip(), known_names(now) if names is None else names):
+            return {"kind": "start", "name": m.group(1).strip(), "mode": mode, "loose": True}
     return None
+
+
+def names_a_guide(name, names):
+    """The words are a whole name of a guide, as the node reads them (SpokenIntents::resolve, exact)."""
+    t = re.sub(r"^(a|an|the|my|how to|to) ", "", norm(name)).strip()
+    return bool(t) and t in set(names or ())
+
+
+def known_names(now=None, get=None):
+    """The names of the guides of the node, read from the node and kept for a while. A node that does
+    not answer gives none: the loose words then go to the assistant."""
+    now = now if now is not None else time.time()
+    cfg = settings()
+    if NAMES["names"] is not None and now - NAMES["t"] < float(cfg.get("flow_names_ttl_s", 600)):
+        return NAMES["names"]
+    try:
+        j = (get or _get)()
+        names = sorted({norm(n) for f in (j.get("flows") or []) if isinstance(f, dict) for n in (f.get("names") or []) if isinstance(n, str) and norm(n)})
+        NAMES.update(names=names, t=now)
+    except Exception:
+        # Try again after a minute, not on every word.
+        NAMES.update(names=NAMES["names"] or [], t=now - float(cfg.get("flow_names_ttl_s", 600)) + 60)
+    return NAMES["names"]
 
 
 def active(now=None):
@@ -97,6 +138,13 @@ def wait_s(cfg=None):
 
 def clear():
     STATE.update(carry=None, t=0.0, sealed=False, wants=None, flow=None)
+
+
+def _get():
+    url = settings()["api_url"].rsplit("/", 1)[0] + "/assistant/flows"
+    req = urllib.request.Request(url, None, {"Authorization": "Bearer " + api_key(), "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=float(settings().get("flow_names_timeout_s", 5))) as r:
+        return json.loads(r.read() or b"{}")
 
 
 def _post(body):

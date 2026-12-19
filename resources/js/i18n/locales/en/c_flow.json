@@ -98,6 +98,8 @@
   "spoken_again_text": "I did not catch that. Say it again.",
   "spoken_again_number": "A number is needed. Say the number.",
   "spoken_again_day": "A day is needed. Say today or tomorrow.",
+  "spoken_again_time": "A time is needed. Say a time, like seven thirty.",
+  "spoken_time_how": "Say a time, like seven thirty or six pm.",
   "spoken_too_long": "That is too long. Say it in fewer words.",
   "spoken_help": "You can say next, back, repeat or stop. Say show me to use a screen.",
   "spoken_help_next": "Say next to go on. You can also say back, repeat or stop.",

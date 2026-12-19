@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Flows;
 
 use App\Http\Controllers\Controller;
 use App\Services\Flows\Spoken\SpokenFlows;
+use App\Services\Flows\Spoken\SpokenIntents;
+use App\Services\Flows\Spoken\SpokenWords;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -12,6 +14,9 @@ use Illuminate\Http\Request;
  * the closed token of the turn before; the answer holds the words to say and the next token.
  *
  *   POST /api/v1/assistant/flows   { message, carry? }   (key scope assistant:voice)
+ *   GET  /api/v1/assistant/flows   the guides a person may start by voice and the names each one
+ *                                  answers to. The loop reads it to route the loose words ("how
+ *                                  do I pair a screen") here only when they name a guide.
  *
  * The person is the owner of the key, as on /assistant/voice. The run is the same run the flow
  * page shows (flow_runs), so a person may go on there.
@@ -24,6 +29,17 @@ use Illuminate\Http\Request;
  */
 class SpokenFlowApiController extends Controller
 {
+    public function index(SpokenFlows $flows, SpokenWords $words): JsonResponse
+    {
+        $out = [];
+        foreach ($flows->spokenFlows() as $id => $def) {
+            $out[] = ['id' => (string) $id, 'title' => $words->t($def, $def['title'] ?? null), 'modes' => array_values((array) ($def['modes'] ?? ['real'])),
+                'names' => SpokenIntents::names((string) $id, $def, $words)];
+        }
+
+        return response()->json(['flows' => $out])->header('Cache-Control', 'no-store');
+    }
+
     public function turn(Request $request, SpokenFlows $flows): JsonResponse
     {
         $data = $request->validate([

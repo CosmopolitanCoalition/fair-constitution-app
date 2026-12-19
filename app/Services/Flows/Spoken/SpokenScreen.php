@@ -23,9 +23,12 @@ namespace App\Services\Flows\Spoken;
  *
  * ask() answers:  say     list<string>  the lines after the step's caption
  *                 wants   'next' | 'names' | 'option' | 'yes' | 'text'
+ *                 screen  bool          this run of the step needs a screen after all (a search
+ *                                       over the real map): the runner opens the flow there
  *                 answer  array|null    kept as the step's answer now (as the screen's flow.answer)
  *                 sealed  bool          the next spoken answer is a sealed value (a ballot's order)
  * hear() answers: say     list<string>
+ *                 screen  bool          as ask(): the runner opens the flow on a screen
  *                 answer  array|null    kept as the step's answer
  *                 pending array|null    what waits for the next turn (an order read back); it
  *                                       travels in the closed token (SpokenCarry), never in a table

@@ -20,6 +20,8 @@ final class SpokenScreens
         'board-seats' => Screens\BoardSpoken::class,
         'board-rank' => Screens\RankingSpoken::class,
         'board-result' => Screens\BoardSpoken::class,
+        'resident-place' => Screens\CitizenSpoken::class,
+        'candidacy-office' => Screens\CitizenSpoken::class,
     ];
 
     /** True when the value is the screen mark or a contract id. */

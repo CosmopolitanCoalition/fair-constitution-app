@@ -2,6 +2,7 @@
     "id": "advocate-first-case",
     "version": 1,
     "title": "adv_title",
+    "spoken_names": ["advocate first case", "first case", "be an advocate", "an advocate", "advocate"],
     "catalogue": "c_flow_citizen",
     "screens": "flows",
     "runs": "flow_runs",

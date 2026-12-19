@@ -121,8 +121,27 @@
      person menu. The logo is left out on every narrow page (the space mark stays), so the title has
      the room; the logo is the way home, and the space navigation holds the same way home. */
   .frame-messages, .frame-keys, .frame-head .wordmark { display: none; }
-  .frame-head .frame-crumb { min-inline-size: 0; }
-  .frame-head .hdr-row { gap: var(--space-2); }
+  .frame-head .frame-crumb { flex: 1 1 0; min-inline-size: 0; }
+  .frame-head .hdr-row { gap: var(--space-2); padding-inline: var(--space-2); }
+  /* Lane F29-W1: on a phone the page title is ONE line, cut with an ellipsis. It never breaks to a
+     letter per line: the controls give way first (below), the title keeps the rest of the row. */
+  .frame-where { flex: 1 1 auto; }
+  .frame-page-name { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; -webkit-line-clamp: none; }
+  .frame-head .frame-tools { gap: var(--space-1); }
+  .frame-head .cmdbar-caret { display: none; }
+  .frame-head .cmdbar-btn { min-inline-size: var(--frame-target); justify-content: center; padding-inline: 0; }
+}
+/* The controls that give way, least important first. At 30rem: the bell and Demo (both then in the
+   person menu, .frame-narrow-only) and the "served by" chip of the This box space (its pages say
+   the same). At 24rem, a 360 pixel phone: Learn (then in the person menu) and the space mark, which
+   is a picture only. The back button, the assistant and the person menu always stay. */
+.frame-person-menu .frame-narrow-only { display: none; }
+@media (max-width: 30rem) {
+  .frame-head .frame-bell, .frame-head .which-box, .frame-head #cmd-demo > .cmdbar-btn { display: none; }
+  .frame-person-menu .frame-narrow-only { display: flex; }
+}
+@media (max-width: 24rem) {
+  .frame-head #cmd-learn > .cmdbar-btn, .frame-head .frame-mk { display: none; }
 }
 [data-screen="touch"] .frame-head .wordmark > span:not(.brand-logo),
 [data-screen="tv"] .frame-head .wordmark > .frame-boxname { display: none; }

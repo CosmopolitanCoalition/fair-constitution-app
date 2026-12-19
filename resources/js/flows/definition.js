@@ -63,7 +63,8 @@
  *   closes      the setup steps it closes (SetupClosure vocabulary), a list
  *   handsFree   true: the step may run with no screen (speech only). Never on a step that files a form.
  *   choice:     options [{ value, label, desc? }], many: true for more than one
- *   input:      fields [{ name, type: text|textarea|number|date, label, required?, max? }]
+ *   input:      fields [{ name, type: text|textarea|number|date|time, label, required?, max? }]
+ *               time: a time of day, kept as HH:MM (24 hours); the page shows a native time picker
  *   info:       read: { service } a read-only service whose words the step shows and says
  *   act:        act: { form: "F-XXX-000" } or { service: "<allow-listed id>" }, label: the key of the
  *               act button's words ("Cast my vote"; required, lane GF4),
@@ -94,7 +95,7 @@ export const SCREEN_DIRS = Object.freeze({
     'first-start': 'resources/js/Pages/FirstStart/steps',
 });
 export const RUN_TABLES = Object.freeze(['flow_runs', 'first_start_runs']);
-export const FIELD_TYPES = Object.freeze(['text', 'textarea', 'number', 'date']);
+export const FIELD_TYPES = Object.freeze(['text', 'textarea', 'number', 'date', 'time']);
 export const ID = /^[a-z][a-z0-9-]{0,39}$/;
 const KEY = /^[a-z0-9_]+$/;
 const ROLE = /^R-\d{2}$/;

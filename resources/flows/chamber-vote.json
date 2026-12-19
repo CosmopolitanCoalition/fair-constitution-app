@@ -2,6 +2,11 @@
     "id": "chamber-vote",
     "version": 1,
     "title": "leg_title",
+    "spoken_names": [
+        "chamber vote",
+        "vote in my chamber",
+        "legislature vote"
+    ],
     "catalogue": "c_flow_civic_a",
     "screens": "flows",
     "runs": "flow_runs",

@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Flows\Concerns\CivicFlowFixture;
+use Tests\Feature\Flows\Concerns\SpokenWalk;
 use Tests\TestCase;
 
 /**
@@ -44,7 +45,11 @@ use Tests\TestCase;
  *   - real mode: an act is not done by a spoken yes; a card goes to the person's screen through the
  *     approval path and the act runs only after that card was approved on a screen;
  *   - the linter asks every own step for its spoken form;
- *   - the address of the voice loop (POST /api/v1/assistant/flows).
+ *   - the address of the voice loop (POST /api/v1/assistant/flows) and the names of the guides
+ *     it reads (GET /api/v1/assistant/flows);
+ *   - EVERY practice flow walked by voice with the answers of its proof walks (Concerns\SpokenWalk):
+ *     each one finishes by voice, or stops at a step that needs a screen and opens it there. The
+ *     home flows are walked the same way in FlowHomeTest, on their own tables.
  *
  * Runs on the sqlite fixture connection, on the fixture of the practice proof (every practice flow
  * of the box with its sample world). The F-ORG-010 handler is a stub, as there.
@@ -52,6 +57,7 @@ use Tests\TestCase;
 class SpokenFlowsTest extends TestCase
 {
     use CivicFlowFixture;
+    use SpokenWalk;
 
     private ?string $carry = null;
 
@@ -69,6 +75,8 @@ class SpokenFlowsTest extends TestCase
             'legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions', 'chamber_votes', 'chamber_vote_tallies', 'vote_casts',
             'cases', 'case_parties', 'case_filings', 'panels', 'panel_judges', 'verdicts',
             'election_races', 'ballot_envelopes', 'ballots', 'legislature_district_jurisdictions',
+            // The citizen and legislature flows walked by voice (as FlowPracticeProofTest boots them).
+            'constitutional_settings', 'clock_timers', 'committee_meetings', 'committee_reports', 'petitions', 'petition_signatures',
         ], foreignKeys: true);
         Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
         Schema::create('legislature_type_b_panel_jurisdictions', function ($t) {
@@ -223,6 +231,17 @@ class SpokenFlowsTest extends TestCase
         $this->assertNull(SpokenAnswers::yesNo('yes but not today'));
         $this->assertSame('none', SpokenAnswers::option('yes but not today', $labels, $values)[0], 'a label with other words after it is not taken');
 
+        // A time of day, as HH:MM. A time with no am or pm is on the 24 hour clock.
+        foreach (['seven thirty' => '07:30', '7:30' => '07:30', '7:30 pm' => '19:30', 'Seven thirty p.m.' => '19:30', '18:30' => '18:30', '9 am' => '09:00',
+            '9am' => '09:00', 'nine in the morning' => '09:00', 'six in the evening' => '18:00', 'half past seven' => '07:30', 'quarter past six pm' => '18:15',
+            'a quarter to eight' => '07:45', 'quarter to one pm' => '12:45', 'ten to nine' => '08:50', 'twenty one fifteen' => '21:15', 'seven oh five' => '07:05',
+            'noon' => '12:00', 'midnight' => '00:00', 'at 7 oclock' => '07:00', "seven o'clock in the evening" => '19:00', '1930' => '19:30', 'twelve am' => '00:00'] as $said => $want) {
+            $this->assertSame($want, SpokenAnswers::time((string) $said), (string) $said);
+        }
+        foreach (['', 'later', 'twenty five hundred', '25:00', '7:61', 'thirteen pm', 'half to seven', 'sometime tomorrow'] as $said) {
+            $this->assertNull(SpokenAnswers::time($said), $said);
+        }
+
         // A spoken order of names.
         $names = ['Sample candidate A', 'Sample candidate B', 'Sample candidate C'];
         $this->assertSame([1, 0], SpokenAnswers::names('Sample candidate B, then sample candidate A.', $names)['order']);
@@ -248,7 +267,8 @@ class SpokenFlowsTest extends TestCase
 
         $flows = app(SpokenFlows::class)->spokenFlows();
         $words = app(SpokenWords::class);
-        $this->assertSame(['add-task', 'board-chair-vote', 'chamber-vote', 'court-hearing', 'ranked-ballot'], array_keys($flows));
+        $this->assertSame(['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'calendar-event', 'chamber-vote', 'committee-meeting', 'court-hearing',
+            'invite-household', 'make-routine', 'pair-screen', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office'], array_keys($flows));
         $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
         $this->assertSame(['one', ['ranked-ballot']], SpokenIntents::resolve('vote', $flows, $words));
         $this->assertSame(['one', ['court-hearing']], SpokenIntents::resolve('hearing', $flows, $words));
@@ -256,6 +276,32 @@ class SpokenFlowsTest extends TestCase
         $this->assertSame(['one', ['add-task']], SpokenIntents::resolve('adding tasks', $flows, $words));
         $this->assertSame(['one', ['board-chair-vote']], SpokenIntents::resolve('the board chair vote', $flows, $words));
         $this->assertSame('none', SpokenIntents::resolve('the piano piece', $flows, $words)[0]);
+        // Every flow is named by natural words: its spoken_names.
+        foreach (['a committee meeting' => 'committee-meeting', 'sign a petition' => 'sign-petition', 'make a routine' => 'make-routine', 'pair a screen' => 'pair-screen',
+            'become a resident' => 'become-resident', 'stand for office' => 'stand-for-office', 'run for office' => 'stand-for-office', 'the speaker session' => 'speaker-session',
+            'add a calendar event' => 'calendar-event', 'invite someone to my household' => 'invite-household', 'be an advocate' => 'advocate-first-case'] as $name => $id) {
+            $this->assertSame(['one', [$id]], SpokenIntents::resolve($name, $flows, $words), $name);
+        }
+        foreach ($flows as $id => $def) {
+            foreach ($def['spoken_names'] ?? [] as $name) {
+                $this->assertSame(['one', [$id]], SpokenIntents::resolve($name, $flows, $words), $id.': '.$name.' names one flow');
+            }
+        }
+        // The words people say for them.
+        $this->assertSame(['kind' => 'start', 'name' => 'a committee meeting', 'mode' => 'practice'], SpokenIntents::parse('Practice a committee meeting.'));
+        $this->assertSame(['kind' => 'start', 'name' => 'sign a petition', 'mode' => 'practice'], SpokenIntents::parse('Teach me to sign a petition'));
+        $this->assertSame(['kind' => 'start', 'name' => 'make a routine', 'mode' => 'practice', 'loose' => true], SpokenIntents::parse('Help me make a routine.'));
+        $this->assertSame(['kind' => 'start', 'name' => 'pair a screen', 'mode' => 'practice', 'loose' => true], SpokenIntents::parse('How do I pair a screen?'));
+        // Loose words open a guide only by a whole name. Else they are for the assistant.
+        $this->assertSame(['one', ['pair-screen']], SpokenIntents::resolve('pair a screen', $flows, $words, true));
+        $this->assertSame('none', SpokenIntents::resolve('with my calendar', $flows, $words, true)[0]);
+        $this->assertSame('pass', $this->hear('help me with my calendar')['mode']);
+        $this->assertSame('pass', $this->hear('how do I get to the station')['mode']);
+        $this->assertSame(0, DB::table('flow_runs')->count());
+        $routine = $this->on('How do I make a routine?', 'what', 'next');
+        $this->assertSame('make-routine', $routine['flow']);
+        $this->on('stop', null);
+        DB::table('flow_runs')->delete();
 
         // Words that are not the name of a guide go to the assistant.
         $this->assertSame('pass', $this->hear('practice the piano piece')['mode']);
@@ -266,12 +312,12 @@ class SpokenFlowsTest extends TestCase
         // The list, then a pick by number. A wrong number is asked again.
         $list = $this->on('What can I practice?', null, 'option');
         $this->assertStringContainsString($this->t('c_flow', 'spoken_list'), $list['speech']);
-        $this->assertStringContainsString('3: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
+        $this->assertStringContainsString('6: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
         $this->assertTrue($list['follow']);
         $again = $this->on('nine', null, 'option');
         $this->assertStringContainsString($this->t('c_flow', 'spoken_again_option'), $again['speech']);
         $this->assertSame(0, DB::table('flow_runs')->count(), 'nothing started on an answer that fits nothing');
-        $started = $this->on('three', 'floor');
+        $started = $this->on('six', 'floor');
         $this->assertSame('chamber-vote', $started['flow']);
         $this->assertSame('practice', $this->flowRun('chamber-vote')->mode);
     }
@@ -738,6 +784,68 @@ class SpokenFlowsTest extends TestCase
         $this->postJson('/api/v1/assistant/flows', ['message' => 'next', 'carry' => $carry])->assertOk()->assertJsonPath('step', 'quorum');
         // A token that is not the node's opens nothing: the words are not for a flow.
         $this->postJson('/api/v1/assistant/flows', ['message' => 'next', 'carry' => 'not-a-token'])->assertOk()->assertJsonPath('mode', 'pass');
+
+        // The names of the guides, for the loose words of the loop ("how do I pair a screen"). A new flow file needs no change in the loop.
+        $get = Route::getRoutes()->match(Request::create('/api/v1/assistant/flows', 'GET'));
+        $this->assertContains('api.key:assistant:voice', $get->gatherMiddleware());
+        $list = $this->getJson('/api/v1/assistant/flows')->assertOk();
+        $this->assertStringContainsString('no-store', (string) $list->headers->get('Cache-Control'));
+        $byId = array_column($list->json('flows'), null, 'id');
+        $this->assertSame(array_keys(app(SpokenFlows::class)->spokenFlows()), array_keys($byId));
+        $this->assertContains('pair a screen', $byId['pair-screen']['names']);
+        $this->assertContains('make a routine', $byId['make-routine']['names']);
+        $this->assertContains('vote', $byId['ranked-ballot']['names']);
+        $this->assertSame(['real', 'practice'], $byId['committee-meeting']['modes']);
+        $this->assertSame('Vote in your chamber', $byId['chamber-vote']['title']);
         $this->assertSame([], $this->reported);
+    }
+
+    // ------------------------------------------------------------------ every practice flow by voice
+
+    public function test_every_practice_flow_is_walked_by_voice_to_its_end_or_to_a_screen(): void
+    {
+        foreach (['F-JDG-011', 'F-ADV-002'] as $form) {
+            $track = config('cga.education.gated_forms')[$form] ?? null;
+            if ($track !== null && ! DB::table('education_tracks')->where('key', $track)->exists()) {
+                $this->publishTraining($form);
+            }
+        }
+        // Every practice flow file is walked by voice: these here, the home flows in FlowHomeTest (their tables).
+        $practice = array_keys(array_filter(app(SpokenFlows::class)->spokenFlows(), fn ($d) => in_array('practice', (array) ($d['modes'] ?? []), true)));
+        $here = array_values(array_diff($practice, FlowHomeTest::WALKS));
+        $this->assertSame([], array_values(array_diff(FlowHomeTest::WALKS, $practice)));
+        $before = $this->everything();
+        $head = $this->chainHead();
+        $walked = $this->walkFlowsByVoice($this->ann, $here);
+        fwrite(STDERR, "\n".$this->voiceTable($walked)."\n");
+        $this->assertSame([], $this->reported);
+        $this->assertSame($before, $this->everything(), 'a practice by voice leaves no row beside its run and its completion');
+        $this->assertSame($head, $this->chainHead());
+        $ends = [];
+        foreach ($walked as $id => $walks) {
+            $ends[$id] = array_values(array_unique(array_map(fn ($w) => $w['end'] === 'finished' ? 'finishes' : 'stops at '.$w['at'], $walks)));
+        }
+        $this->assertSame([
+            'add-task' => ['finishes'], 'advocate-first-case' => ['finishes'], 'become-resident' => ['finishes'], 'board-chair-vote' => ['finishes'],
+            'chamber-vote' => ['finishes'], 'committee-meeting' => ['finishes'], 'court-hearing' => ['finishes'], 'ranked-ballot' => ['finishes'],
+            'sign-petition' => ['finishes'], 'speaker-session' => ['finishes'], 'stand-for-office' => ['finishes'],
+        ], $ends);
+        foreach ($here as $id) {
+            $this->assertSame(1, DB::table('flow_completions')->where('user_id', $this->ann->id)->where('flow_id', $id)->where('passed', true)->count(), $id.': passed by voice');
+        }
+    }
+
+    public function test_a_real_run_of_the_place_step_needs_the_search_on_a_screen(): void
+    {
+        $this->on('Start the become a resident guide.', 'what', 'next');
+        $this->on('next', 'private', 'next');
+        $this->on('next', 'rule', 'next');
+        $place = $this->on('next', 'place', 'next');
+        $this->assertTrue($place['needs_screen'], 'a search over the real places of the box is done on a screen');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_needs_screen'), $place['speech']);
+        $this->assertSame('/flows/become-resident?mode=real', Cache::get('jarvis:act:'.$this->ann->id)['arg']);
+        $again = $this->on('Sample town', 'place');
+        $this->assertTrue($again['needs_screen']);
+        $this->assertArrayNotHasKey('place', $this->answersOf('become-resident', 'real'));
     }
 }
