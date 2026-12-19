@@ -275,7 +275,7 @@ def read_sql(schema: Schema, sql: str, src: str):
             schema.unparsed.append((src, re.sub(r'\s+', ' ', s[m.start():m.start() + 140])))
             continue
         for a in re.finditer(r'(ADD CONSTRAINT "?([a-z_0-9\x00]+)"?\s+(CHECK|UNIQUE|PRIMARY KEY)\s*\(|DROP CONSTRAINT (?:IF EXISTS )?"?([a-z_0-9\x00]+)"?'
-                             r'|ALTER COLUMN "?([a-z_0-9]+)"?\s+(SET NOT NULL|DROP NOT NULL|SET DEFAULT\s+[^,;]+|DROP DEFAULT|TYPE\s+[a-z ]+(?:\(\d+\))?)'
+                             r'|ALTER COLUMN "?([a-z_0-9]+)"?\s+(SET NOT NULL|DROP NOT NULL|SET DEFAULT\s+[^,;]+|DROP DEFAULT|ADD GENERATED|TYPE\s+[a-z ]+(?:\(\d+\))?)'
                              r'|ADD COLUMN (?:IF NOT EXISTS )?("?[a-z_0-9]+"?\s+[^;]*?)(?=,\s*(?:ADD|DROP|ALTER)\b|$)'
                              r'|DROP COLUMN (?:IF EXISTS )?"?([a-z_0-9]+)"?'
                              r'|RENAME COLUMN "?([a-z_0-9]+)"? TO "?([a-z_0-9]+)"?|RENAME TO "?([a-z_0-9]+)"?)', rest, flags=re.I | re.S):
@@ -302,6 +302,8 @@ def read_sql(schema: Schema, sql: str, src: str):
                         col['notnull'] = False
                     elif act == 'DROP DEFAULT':
                         col['default'] = None
+                    elif act == 'ADD GENERATED':
+                        col['default'] = 'identity'  # the database gives the number
                     elif act.startswith('TYPE'):
                         col['type'] = g[5][4:].strip()
                         col['len'] = type_length(col['type'])

@@ -35,9 +35,9 @@
   },
   {
    "id": "R2-2",
-   "rule": "constitutional_settings.last_amendment_route varchar(24)",
-   "what": "The CHECK of the column lists 'legislative_supermajority' and 'constituent_supermajority' (25 characters each); the column held 24. A setting amendment through the constituent door (SettingAmendmentDoorService:72, :165, written at EnactmentService:698) was refused. Found by class LEN.",
-   "fix": "database/migrations/2027_01_14_160000_setting_amendment_route_holds_its_values.php makes the column varchar(32). Standing guard: SchemaRulesValuesTest::test_every_value_of_a_check_list_fits_the_length_of_its_column."
+   "rule": "constitutional_settings.last_amendment_route varchar(24); opinion_law_links.relation varchar(12); judicial_seats.status varchar(16)",
+   "what": "Each column was shorter than a value of its own CHECK list. 'legislative_supermajority' and 'constituent_supermajority' are 25 characters: a setting amendment through the constituent door (SettingAmendmentDoorService:72, :165, written at EnactmentService:698) was refused. 'distinguishes' is 13 characters: an opinion whose law link has that relation (OpinionRulingFiling:152) was refused. 'removal_requested' is 17 characters (no code writes it to a judicial seat today). The first was found by class LEN, the other two by the standing guard on the bench.",
+   "fix": "database/migrations/2027_01_14_160000_columns_hold_the_values_their_checks_list.php makes each column varchar(32). Standing guard: SchemaRulesValuesTest::test_every_value_of_a_check_list_fits_the_length_of_its_column."
   },
   {
    "id": "R2-3",

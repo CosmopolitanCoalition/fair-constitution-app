@@ -304,6 +304,10 @@ trait BaselineTables
                 $lengths[$col] = (int) $len[1];
             }
             $default = preg_match('/ DEFAULT (.+?)(?: NOT NULL)?$/', $rest, $d) ? $d[1] : null;
+            // A number the database gives (a sequence or an identity, set by an ALTER after the table): the column stays open.
+            if ($default === null && preg_match('/^ALTER TABLE (?:ONLY )?public\.'.preg_quote($name, '/').' ALTER COLUMN '.$col.' (?:SET DEFAULT nextval|ADD GENERATED)/m', $sql)) {
+                $default = 'nextval';
+            }
             $lit = null;
             if ($default !== null) {
                 if (preg_match("/^'((?:[^']|'')*)'::/", $default, $q)) {

@@ -1551,8 +1551,7 @@
    "required": [
     "case_id",
     "filing_form",
-    "filing_kind",
-    "seq"
+    "filing_kind"
    ],
    "uniques": 2
   },
@@ -1727,8 +1726,7 @@
     "asset",
     "dedicated_via_form",
     "kind",
-    "organization_id",
-    "seq"
+    "organization_id"
    ],
    "uniques": 2
   },
@@ -2428,7 +2426,7 @@
     "constitutional_settings_amendment_route_check": {
      "column": "last_amendment_route",
      "nullable": true,
-     "source": "2027_01_14_160000_setting_amendment_route_holds_its_values.php",
+     "source": "2027_01_14_160000_columns_hold_the_values_their_checks_list.php",
      "values": [
       "legislative_supermajority",
       "constituent_supermajority",
@@ -5146,7 +5144,7 @@
     "judicial_seats_status_check": {
      "column": "status",
      "nullable": false,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_14_160000_columns_hold_the_values_their_checks_list.php",
      "values": [
       "vacant",
       "nominated",
@@ -7325,7 +7323,7 @@
     "opinion_law_links_relation_check": {
      "column": "relation",
      "nullable": false,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_14_160000_columns_hold_the_values_their_checks_list.php",
      "values": [
       "cites",
       "interprets",
@@ -8731,7 +8729,6 @@
    "partial_uniques": {},
    "required": [
     "kind",
-    "seq",
     "title"
    ],
    "uniques": 2

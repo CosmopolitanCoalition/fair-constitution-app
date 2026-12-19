@@ -3,8 +3,8 @@
 namespace Tests\Feature\Schema;
 
 use App\Domain\Engine\ConstitutionalEngine;
+use App\Domain\Engine\ConstitutionalViolation;
 use App\Domain\Forms\Handlers\OrganizationProfileManagement;
-use App\Exceptions\ConstitutionalViolation;
 use App\Models\AuditEntry;
 use App\Models\Election;
 use App\Models\JudicialSeat;
@@ -48,6 +48,9 @@ use Tests\TestCase;
 class SchemaRulesValuesTest extends TestCase
 {
     use BaselineTables;
+
+    /** Columns a later migration renamed or dropped, which the bench table still holds as the baseline wrote them. */
+    private const KEPT = ['achievements' => ['journey_id'], 'invites' => ['token_hash']];
 
     /** @return array<string, array<string, mixed>> table => the rules of scripts/audit/schema_rules.json */
     private static function jsonTables(): array
@@ -102,9 +105,12 @@ class SchemaRulesValuesTest extends TestCase
             $bench = self::requiredColumns($table);
             sort($bench);
             // The bench reading holds the columns of the baseline and the plain later ones; the other
-            // reading holds every column. They must agree on each column the bench knows.
+            // reading holds every column. They must agree on each column the bench knows. A column a
+            // later migration renamed or dropped is still on the bench (KEPT): the bench is not narrower
+            // than a box there, only wider.
             $known = self::readTable($table)['columns'];
             $box = array_values(array_intersect($json[$table]['required'], $known));
+            $bench = array_values(array_diff($bench, self::KEPT[$table] ?? []));
             sort($box);
             $read += count($bench);
             if ($bench !== $box) {
@@ -148,6 +154,18 @@ class SchemaRulesValuesTest extends TestCase
         $this->assertTrue($this->refused(fn () => DB::table('org_document_packages')->insert($row(str_repeat('k', 65)))));
         // PostgreSQL counts characters, not bytes.
         $this->assertFalse($this->refused(fn () => DB::table('org_document_packages')->insert($row(str_repeat('é', 64)))));
+    }
+
+    public function test_a_law_link_of_an_opinion_takes_each_relation_of_its_list(): void
+    {
+        // opinion_law_links.relation was varchar(12); the list holds 'distinguishes' (13 characters),
+        // which the opinion form passes through from the judge (OpinionRulingFiling).
+        $this->pgTable('opinion_law_links');
+        foreach (self::closedLists('opinion_law_links')['opinion_law_links_relation_check']['values'] as $relation) {
+            $this->assertFalse($this->refused(fn () => DB::table('opinion_law_links')->insert(['id' => (string) Str::uuid(),
+                'opinion_id' => (string) Str::uuid(), 'law_id' => (string) Str::uuid(), 'relation' => $relation])), $relation);
+        }
+        $this->assertSame(32, self::columnLengths('judicial_seats')['status']);
     }
 
     public function test_the_route_of_a_setting_amendment_fits_its_column(): void
@@ -272,10 +290,10 @@ class SchemaRulesValuesTest extends TestCase
         $this->mock(ChamberVoteService::class);
         $this->mock(PublicRecordService::class);
         $this->mock(AuditService::class);
-        $place = (string) Str::uuid();
         $chamberOfPlace = (string) Str::uuid();
         $removing = (string) Str::uuid();
 
+        // One court per place (judiciaries_jurisdiction_id_unique).
         $court = function (?string $source, string $jurisdiction): string {
             $court = (string) Str::uuid();
             DB::table('judiciaries')->insert(['id' => $court, 'jurisdiction_id' => $jurisdiction, 'type' => 'elected', 'status' => 'elected', 'source_legislature_id' => $source]);
@@ -294,11 +312,12 @@ class SchemaRulesValuesTest extends TestCase
 
         // A court with a recorded source chamber: the vacancy names it.
         $source = (string) Str::uuid();
-        $seat = $court($source, $place);
+        $seat = $court($source, (string) Str::uuid());
         $remove->invoke($service, $seat, $removing);
         $this->assertSame($source, (string) $vacancyOf($seat)->legislature_id);
 
         // A court with no recorded source chamber (the demo courts): the chamber of its place.
+        $place = (string) Str::uuid();
         DB::table('legislatures')->insert(['id' => $chamberOfPlace, 'jurisdiction_id' => $place, 'status' => Legislature::STATUS_ACTIVE]);
         $seat = $court(null, $place);
         $remove->invoke($service, $seat, $removing);
