@@ -543,6 +543,15 @@ class FirstStartStartPointTest extends TestCase
             ->assertJsonPath('at', 'restore')->assertJsonPath('answers.restore.restored', true)->assertJsonPath('answers.start.choice', 'restore');
         $this->assertSame(0, DB::table('flow_runs')->where('holder', 'box')->count());
         $this->assertSame(1, DB::table('flow_runs')->where('holder', 'person:'.$ann->id)->count());
+
+        // Lane GF10: the restore job calls it once more after the owner took the run (a retried job):
+        // no new box run is made and the owner's run is unchanged.
+        $taken = DB::table('flow_runs')->where('holder', 'person:'.$ann->id)->first();
+        $all = DB::table('flow_runs')->count();
+        app(\App\Services\FirstStart\FirstStart::class)->restoredBox();
+        $this->assertSame(0, DB::table('flow_runs')->where('holder', 'box')->count());
+        $this->assertSame($all, DB::table('flow_runs')->count());
+        $this->assertEquals($taken, DB::table('flow_runs')->where('holder', 'person:'.$ann->id)->first());
     }
 
     public function test_the_caller_address_comes_from_the_device_on_the_home_network(): void

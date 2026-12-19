@@ -308,6 +308,15 @@ class FirstStart
         }
         $box = self::boxRun();
         if ($box === null) {
+            // Lane GF10: the owner took the restored box run already (takeBoxRun). It is the same run,
+            // with the restore in its answers: a second call makes no new box run and changes nothing.
+            foreach (self::runs()->where('variant', self::MODE_BOX)->where('holder', 'like', 'person:%')->limit(20)->pluck('answers') as $a) {
+                if ((FlowRuns::decode($a)['restore']['restored'] ?? false) === true) {
+                    return;
+                }
+            }
+        }
+        if ($box === null) {
             DB::table(FlowRuns::TABLE)->insertOrIgnore([
                 'id' => (string) Str::uuid(), 'flow_id' => self::FLOW, 'flow_version' => 1, 'holder' => FlowHolder::BOX, 'user_id' => null,
                 'mode' => 'real', 'subject_ref' => '', 'variant' => self::MODE_BOX, 'at' => 'restore',

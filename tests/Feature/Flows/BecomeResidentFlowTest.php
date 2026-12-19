@@ -91,6 +91,57 @@ class BecomeResidentFlowTest extends TestCase
         $this->assertSame(0, DB::table('jurisdictions')->count());
     }
 
+    /**
+     * Lane GF10: a person who already has a home practises declaring one. The relocation rule keeps
+     * the real active claim while the new one waits, so the bench carries the two rules that replaced
+     * residency_claims_one_open_per_user (one waiting claim, one active claim per person). The
+     * practice act is accepted and the real claim and residency are untouched.
+     */
+    public function test_practice_works_for_a_person_who_already_has_a_home_and_leaves_the_real_home_alone(): void
+    {
+        $this->assertContains('residency_claims_one_pending_per_user', self::$carried['residency_claims']['unique']);
+        $this->assertContains('residency_claims_one_active_per_user', self::$carried['residency_claims']['unique']);
+        $this->assertNotContains('residency_claims_one_open_per_user', self::$carried['residency_claims']['unique']);
+
+        $ann = $this->person('Ann');
+        $home = $this->place('Riverton');
+        $claim = (string) Str::uuid();
+        DB::table('residency_claims')->insert(['id' => $claim, 'user_id' => $ann->id, 'jurisdiction_id' => $home, 'status' => 'active',
+            'declared_at' => now()->subYear(), 'ping_consent_at' => now()->subYear(), 'verified_at' => now()->subYear(), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $ann->id, 'jurisdiction_id' => $home, 'claim_id' => $claim,
+            'days_confirmed' => 30, 'confirmed_at' => now()->subYear(), 'is_active' => true]);
+        // The rules still hold for real rows: a second active claim, or a second waiting claim, is refused.
+        $row = fn (string $status) => ['id' => (string) Str::uuid(), 'user_id' => $ann->id, 'jurisdiction_id' => $home, 'status' => $status,
+            'declared_at' => now(), 'ping_consent_at' => now(), 'created_at' => now(), 'updated_at' => now()];
+        DB::table('residency_claims')->insert($row('ping_monitoring'));
+        foreach (['active', 'declared'] as $status) {
+            try {
+                DB::table('residency_claims')->insert($row($status));
+                $this->fail('A second '.$status.' claim of one person was not refused.');
+            } catch (\Illuminate\Database\QueryException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+        DB::table('residency_claims')->where('user_id', $ann->id)->where('status', 'ping_monitoring')->delete();
+
+        $this->actingAs($ann);
+        $before = $this->everything();
+        $head = $this->chainHead();
+        $places = $this->getJson('/api/flows/become-resident/steps/place'.self::P)->assertOk()->json('places');
+        $this->putJson('/api/flows/become-resident/answer'.self::P, ['step' => 'place', 'answer' => ['jurisdiction_id' => $places[0]['id'], 'name' => $places[0]['name']]])->assertOk();
+        $this->putJson('/api/flows/become-resident/answer'.self::P, ['step' => 'consent', 'answer' => ['value' => 'yes']])->assertOk();
+        $act = $this->postJson('/api/flows/become-resident/acts/declare'.self::P)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame([], $this->reported);
+        $home2 = $this->getJson('/api/flows/become-resident/steps/home'.self::P)->assertOk()->json();
+        $this->assertSame('waiting', $home2['state']);
+
+        $this->assertSame($before, $this->everything());
+        $this->assertSame($head, $this->chainHead());
+        $this->assertSame('active', DB::table('residency_claims')->where('id', $claim)->value('status'));
+        $this->assertSame(1, DB::table('residency_claims')->where('user_id', $ann->id)->count());
+    }
+
     public function test_practice_refuses_a_place_that_is_not_the_sample_town(): void
     {
         $this->actingAs($this->person('Ann'));

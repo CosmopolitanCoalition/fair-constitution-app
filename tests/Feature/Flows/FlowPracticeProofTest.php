@@ -176,6 +176,15 @@ class FlowPracticeProofTest extends TestCase
     public function test_every_practice_flow_walks_end_to_end_on_tables_with_the_rules_and_nothing_stays(): void
     {
         $ann = $this->person('Ann');
+        // Lane GF10: the person practising has a real home (an active claim and its residency), as on
+        // a box in use. Every world and act runs over that state (the one-per-person rules hold).
+        $home = (string) Str::uuid();
+        DB::table('jurisdictions')->insert(['id' => $home, 'name' => 'Real town', 'slug' => 'real-town', 'created_at' => now(), 'updated_at' => now()]);
+        $claim = (string) Str::uuid();
+        DB::table('residency_claims')->insert(['id' => $claim, 'user_id' => $ann->id, 'jurisdiction_id' => $home, 'status' => 'active',
+            'declared_at' => now()->subYear(), 'ping_consent_at' => now()->subYear(), 'verified_at' => now()->subYear(), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $ann->id, 'jurisdiction_id' => $home, 'claim_id' => $claim,
+            'days_confirmed' => 30, 'confirmed_at' => now()->subYear(), 'is_active' => true]);
         $this->publishTraining('F-LEG-004');
         foreach (['F-JDG-011', 'F-ADV-002'] as $form) {
             $track = config('cga.education.gated_forms')[$form] ?? null;

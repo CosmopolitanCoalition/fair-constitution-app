@@ -281,20 +281,14 @@ class ResidencyService implements ResidencyHandlerDelegate
 
         $this->insertConfirmations($rows);
 
-        // ── Claim verified → active ─────────────────────────────────────────
-        $claim->forceFill([
-            'status'                         => ResidencyClaim::STATUS_ACTIVE,
-            'qualifying_days'                => $days,
-            'threshold_met_at'               => $claim->threshold_met_at ?? $now,
-            'threshold_days_at_verification' => $threshold,
-            'verified_at'                    => $now,
-        ])->save();
-
         // ── Relocation hand-over (Phase C, WF-CIV-03 — chamber ops §F.2) ────
         // A prior ACTIVE claim is superseded NOW (not at declaration):
         // rights never gapped because it stayed active through monitoring.
         // Its associations outside the new sweep deactivate (transferred);
         // shared ancestors (Earth, …) keep their active rows untouched.
+        // It is superseded BEFORE the new claim turns active, in the same
+        // transaction: one active claim per person is a unique rule
+        // (residency_claims_one_active_per_user).
         $newIds = array_map(fn ($level) => (string) $level->id, $levels);
 
         $priorActive = ResidencyClaim::query()
@@ -312,6 +306,15 @@ class ResidencyService implements ResidencyHandlerDelegate
                 'superseded_at' => $now,
             ])->save();
         }
+
+        // ── Claim verified → active ─────────────────────────────────────────
+        $claim->forceFill([
+            'status'                         => ResidencyClaim::STATUS_ACTIVE,
+            'qualifying_days'                => $days,
+            'threshold_met_at'               => $claim->threshold_met_at ?? $now,
+            'threshold_days_at_verification' => $threshold,
+            'verified_at'                    => $now,
+        ])->save();
 
         $transferred = 0;
 

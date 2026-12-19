@@ -155,6 +155,26 @@ final class BoxClaim
         return $row;
     }
 
+    /**
+     * Lane GF10: what a READ of a box-held run shows. A run no device has claimed (claim_hash empty)
+     * may be read by any device, from the home network or from outside it, so the read shows the
+     * position only: the step, the path with no answers, no answers and no acts. A run with no
+     * claim has answers only when its claim was cleared (a finished run, a restored box); those
+     * answers (the owner's name, the home, the places, the address of the box) stay on the box.
+     * A claimed run is read only by the device that may also change it (mayRead), and shows all.
+     */
+    public static function shown(object $row): object
+    {
+        if (! empty($row->claim_hash)) {
+            return $row;
+        }
+        $copy = clone $row;
+        $copy->answers = '{}';
+        $copy->acts = '{}';
+
+        return $copy;
+    }
+
     /** Clears the claim: the run was handed to a person, or ended. */
     public static function clear(string $runId): void
     {
