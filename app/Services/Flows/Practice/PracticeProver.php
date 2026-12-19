@@ -76,6 +76,9 @@ final class PracticeProver
         // Lane GF9: referendum, petition start, committee preferences, emergency powers, department governors.
         'referendum_questions', 'petitions', 'petition_signatures', 'committees', 'committee_preferences', 'committee_seats',
         'chamber_vote_proposals', 'emergency_powers', 'emergency_power_renewals', 'departments', 'appointments',
+        // Lane GF12: memberships, workers, agreements, endorsements.
+        'org_memberships', 'org_workers', 'org_contracts', 'resident_agreements', 'resident_agreement_signers', 'clauses', 'redlines',
+        'endorsements', 'endorsement_requests',
         // Lane GF11: the box guides' rows.
         'relationship_invites', 'join_requests', 'node_connections', 'federation_peers', 'instance_settings', 'user_integrations', 'node_choices', 'backup_events',
     ];

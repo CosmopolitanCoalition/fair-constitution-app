@@ -202,7 +202,7 @@ class FlowPracticeProofTest extends TestCase
         // A signed-in person runs it again for real from Settings (/first-start?again=1).
         $noPractice = ['first-start'];
         $all = array_keys(app(FlowRegistry::class)->all());
-        $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, FlowBoxTest::WALKS, $noPractice)), 'A flow file no test walks.');
+        $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, OrgFlowsProofTest::WALKS, FlowBoxTest::WALKS, $noPractice)), 'A flow file no test walks.');
         $this->assertSame([], array_values(array_intersect($walked, FlowHomeTest::WALKS)));
         $this->assertSame(array_values(array_diff($all, $noPractice)), array_keys($prover->practiceFlows()));
         $flows = array_intersect_key($prover->practiceFlows(), array_flip($walked));
@@ -262,6 +262,7 @@ class FlowPracticeProofTest extends TestCase
         foreach (PracticeProver::TABLES as $table) {
             if (in_array($table, ['personal_tasks', 'flow_runs', 'flow_completions', 'routines', 'routine_runs', 'device_pairings', 'personal_calendars',
                 'personal_events', 'households', 'household_members', 'household_homes', 'household_link_invites', 'assistant_refusals', 'sign_in_tries',
+                'resident_agreements', 'resident_agreement_signers', 'clauses', 'redlines',
                 'relationship_invites', 'join_requests', 'node_connections', 'user_integrations', 'node_choices', 'backup_events'], true)) {
                 continue; // made by later migrations
             }

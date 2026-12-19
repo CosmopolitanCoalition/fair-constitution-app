@@ -1,0 +1,72 @@
+{
+    "id": "worker-representation",
+    "version": 1,
+    "title": "wr_title",
+    "catalogue": "c_flow_org",
+    "spoken_names": ["worker representation", "worker seats", "workers on the board"],
+    "keywords": ["employees", "union", "labor", "codetermination"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-25"],
+    "space": "organization",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-worker-seats",
+    "learn": "wr_learn",
+    "minutes": 6,
+    "group": "member",
+    "launch": [
+        { "surface": "organizations.co-determination", "label": "wr_launch", "subject": "organization" },
+        { "surface": "organizations.detail", "label": "wr_launch", "subject": "organization" }
+    ],
+    "offer": [
+        { "role": "R-25", "reason": "wr_offer_role" }
+    ],
+    "done": "/organizations",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "wr_what_h", "lede": "wr_what_lede", "say": "wr_what_say",
+            "cite": ["founding:III.6"], "handsFree": true },
+        { "id": "employer", "kind": "own", "screen": "Org2Pick", "spoken": "org-pick", "chapter": "employer", "title": "wr_employer_h",
+            "lede": "wr_employer_lede", "say": "wr_employer_say", "read": { "service": "workers.employers" } },
+        { "id": "seats", "kind": "info", "chapter": "seats", "title": "wr_seats_h", "lede": "wr_seats_lede", "say": "wr_seats_say",
+            "screen": "ExoFacts", "read": { "service": "workers.seats" }, "when": { "set": "answers.employer.id" }, "cite": ["founding:III.6"] },
+        { "id": "election", "kind": "info", "chapter": "seats", "title": "wr_election_h", "lede": "wr_election_lede", "say": "wr_election_say",
+            "screen": "ExoFacts", "read": { "service": "workers.election" }, "when": { "set": "answers.employer.id" }, "cite": ["founding:III.6"] },
+        { "id": "rank", "kind": "own", "screen": "BallotRank", "spoken": "ballot-rank", "chapter": "vote", "say": "wr_rank_say",
+            "when": { "eq": ["answers.employer.vote", true] }, "read": { "service": "workers.ballot" }, "valid": { "eq": ["answers.rank.ready", true] } },
+        { "id": "cast", "kind": "act", "screen": "BallotCast", "chapter": "vote", "title": "rb_cast_h", "lede": "rb_cast_lede", "say": "rb_cast_say",
+            "when": { "eq": ["answers.employer.vote", true] },
+            "act": { "form": "F-IND-007", "label": "rb_cast_button",
+                "payload": { "race_id": "answers.employer.race_id", "jurisdiction_id": "answers.employer.jurisdiction_id" }, "sealed": ["rankings"] },
+            "cite": ["founding:II.2"] },
+        { "id": "count", "kind": "own", "screen": "BallotCount", "spoken": "ballot-count", "chapter": "vote", "say": "rb_count_say",
+            "when": { "eq": ["answers.employer.vote", true] } },
+        { "id": "stand", "kind": "info", "chapter": "learn", "title": "wr_stand_h", "lede": "wr_stand_lede", "say": "wr_stand_say",
+            "cite": ["founding:III.6"], "handsFree": true },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "wr_check_h", "lede": "wr_check_lede", "say": "wr_check_say",
+            "questions": [
+                { "id": "first", "q": "wr_q_first", "answer": "setting",
+                    "options": [
+                        { "value": "setting", "label": "wr_q_first_setting" },
+                        { "value": "owners", "label": "wr_q_first_owners" }
+                    ] },
+                { "id": "parity", "q": "wr_q_parity", "answer": "equal",
+                    "options": [
+                        { "value": "more", "label": "wr_q_parity_more" },
+                        { "value": "equal", "label": "wr_q_parity_equal" }
+                    ] },
+                { "id": "who", "q": "wr_q_who", "answer": "workers",
+                    "options": [
+                        { "value": "workers", "label": "wr_q_who_workers" },
+                        { "value": "owners", "label": "wr_q_who_owners" }
+                    ] },
+                { "id": "between", "q": "wr_q_between", "answer": "step",
+                    "options": [
+                        { "value": "one", "label": "wr_q_between_one" },
+                        { "value": "step", "label": "wr_q_between_step" }
+                    ] }
+            ] }
+    ]
+}

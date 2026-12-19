@@ -42,6 +42,12 @@ KEYWORDS = {
     'start-petition': ['initiative', 'collect signatures'],
     'vote-referendum': ['yes or no', 'ballot question', 'measure'],
     'witness-testimony': ['testify', 'evidence', 'statement'],
+    # Lane GF12: the flows inside an organization.
+    'board-election': ['directors', 'board seats', 'shareholders', 'governance'],
+    'endorse-candidate': ['support', 'recommend', 'back a candidate'],
+    'join-organization': ['membership', 'job', 'employer', 'hire'],
+    'make-agreement': ['contract', 'deal', 'terms', 'promise'],
+    'worker-representation': ['employees', 'union', 'labor', 'codetermination'],
 }
 
 STARTERS = ['become-resident', 'ranked-ballot', 'sign-petition']

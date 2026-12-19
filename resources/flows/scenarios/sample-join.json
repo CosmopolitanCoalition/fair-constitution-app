@@ -1,0 +1,18 @@
+{
+    "id": "sample-join",
+    "version": 1,
+    "cast": [
+        { "as": "agent", "name": "Sample agent" }
+    ],
+    "world": [
+        { "make": "org2-join", "as": "org", "for": "holder", "with": { "agent": "agent" } }
+    ],
+    "subject": { "id": "world.org.id" },
+    "moves": [
+        { "after": "apply", "by": "agent", "label": "jo_move_decided", "act": { "service": "join.decide" } }
+    ],
+    "prove": [
+        { "name": "member", "answers": { "org": { "id": "read.org.items.0.id", "name": "read.org.items.0.name" }, "door": { "value": "member" } } },
+        { "name": "worker", "answers": { "org": { "id": "read.org.items.0.id", "name": "read.org.items.0.name" }, "door": { "value": "worker" } } }
+    ]
+}

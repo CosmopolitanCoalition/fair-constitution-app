@@ -1,0 +1,81 @@
+{
+    "id": "make-agreement",
+    "version": 1,
+    "title": "ag_title",
+    "catalogue": "c_flow_org",
+    "spoken_names": ["make an agreement", "agreement", "resident agreement", "offer an agreement"],
+    "keywords": ["contract", "deal", "terms", "promise"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["person"],
+    "space": "personal",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-agreement",
+    "learn": "ag_learn",
+    "minutes": 6,
+    "group": "everyone",
+    "launch": [
+        { "surface": "economy.resident-agreements", "label": "ag_launch" }
+    ],
+    "done": "/economy/resident-agreements",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "ag_what_h", "lede": "ag_what_lede", "say": "ag_what_say",
+            "cite": ["founding:I"], "handsFree": true },
+        { "id": "draft", "kind": "input", "chapter": "draft", "title": "ag_draft_h", "lede": "ag_draft_lede", "say": "ag_draft_say",
+            "fields": [
+                { "name": "title", "type": "text", "label": "ag_draft_title", "required": true, "max": 200 },
+                { "name": "terms", "type": "textarea", "label": "ag_draft_terms", "required": true, "max": 4000 }
+            ],
+            "valid": { "all": [{ "set": "answers.draft.title" }, { "set": "answers.draft.terms" }] } },
+        { "id": "find", "kind": "input", "chapter": "party", "title": "ag_find_h", "lede": "ag_find_lede", "say": "ag_find_say",
+            "fields": [{ "name": "name", "type": "text", "label": "ag_find_name", "required": true, "max": 120 }],
+            "valid": { "set": "answers.find.name" } },
+        { "id": "party", "kind": "own", "screen": "Org2Pick", "spoken": "org-pick", "chapter": "party", "title": "ag_party_h", "lede": "ag_party_lede",
+            "say": "ag_party_say", "read": { "service": "agree.people" }, "valid": { "set": "answers.party.id" } },
+        { "id": "offer", "kind": "act", "chapter": "offer", "title": "ag_offer_h", "lede": "ag_offer_lede", "say": "ag_offer_say",
+            "act": { "service": "agree.create", "label": "ag_offer_button",
+                "payload": { "title": "answers.draft.title", "terms": "answers.draft.terms", "party": "answers.party.id", "party_name": "answers.party.name" } },
+            "cite": ["founding:I"] },
+        { "id": "change", "kind": "own", "screen": "Org2Pick", "spoken": "org-pick", "chapter": "change", "title": "ag_change_h", "lede": "ag_change_lede",
+            "say": "ag_change_say", "read": { "service": "agree.changes" }, "when": { "eq": ["answers.offer.status", "accepted"] } },
+        { "id": "decide", "kind": "choice", "chapter": "change", "title": "ag_decide_h", "lede": "ag_decide_lede", "say": "ag_decide_say",
+            "when": { "set": "answers.change.id" },
+            "options": [
+                { "value": "accept", "label": "ag_decide_accept", "desc": "ag_decide_accept_desc" },
+                { "value": "reject", "label": "ag_decide_reject", "desc": "ag_decide_reject_desc" }
+            ],
+            "valid": { "set": "answers.decide.value" }, "handsFree": true },
+        { "id": "resolve", "kind": "act", "chapter": "change", "title": "ag_resolve_h", "lede": "ag_resolve_lede", "say": "ag_resolve_say",
+            "when": { "set": "answers.decide.value" },
+            "act": { "service": "agree.resolve", "label": "ag_resolve_button",
+                "payload": { "redline_id": "answers.change.id", "value": "answers.decide.value" } },
+            "cite": ["founding:I"] },
+        { "id": "sign", "kind": "act", "chapter": "sign", "title": "ag_sign_h", "lede": "ag_sign_lede", "say": "ag_sign_say",
+            "when": { "all": [{ "eq": ["answers.decide.value", "accept"] }, { "eq": ["answers.resolve.status", "accepted"] }] },
+            "act": { "service": "agree.sign", "label": "ag_sign_button" },
+            "cite": ["founding:I"] },
+        { "id": "kept", "kind": "info", "chapter": "sign", "title": "ag_kept_h", "lede": "ag_kept_lede", "say": "ag_kept_say",
+            "screen": "ExoFacts", "read": { "service": "agree.kept" } },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "ag_check_h", "lede": "ag_check_lede", "say": "ag_check_say",
+            "questions": [
+                { "id": "force", "q": "ag_q_force", "answer": "all",
+                    "options": [
+                        { "value": "you", "label": "ag_q_force_you" },
+                        { "value": "all", "label": "ag_q_force_all" }
+                    ] },
+                { "id": "change", "q": "ag_q_change", "answer": "again",
+                    "options": [
+                        { "value": "again", "label": "ag_q_change_again" },
+                        { "value": "stays", "label": "ag_q_change_stays" }
+                    ] },
+                { "id": "self", "q": "ag_q_self", "answer": "no",
+                    "options": [
+                        { "value": "no", "label": "ag_q_self_no" },
+                        { "value": "yes", "label": "ag_q_self_yes" }
+                    ] }
+            ] }
+    ]
+}

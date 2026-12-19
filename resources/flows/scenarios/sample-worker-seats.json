@@ -1,0 +1,34 @@
+{
+    "id": "sample-worker-seats",
+    "version": 1,
+    "cast": [
+        { "as": "cand-a", "name": "Sample worker candidate A" },
+        { "as": "cand-b", "name": "Sample worker candidate B" },
+        { "as": "cand-c", "name": "Sample worker candidate C" },
+        { "as": "worker-1", "name": "Sample worker 1" },
+        { "as": "worker-2", "name": "Sample worker 2" },
+        { "as": "worker-3", "name": "Sample worker 3" },
+        { "as": "agent", "name": "Sample agent" }
+    ],
+    "world": [
+        { "make": "org2-workers", "as": "shop", "for": "holder",
+            "with": { "members": ["cand-a", "cand-b", "cand-c"], "voters": ["worker-1", "worker-2", "worker-3"], "agent": "agent", "workers": 1200 } }
+    ],
+    "subject": { "id": "world.shop.id" },
+    "moves": [
+        { "after": "cast", "by": "worker-1", "label": "wr_move_voted", "act": { "form": "F-IND-007",
+            "payload": { "race_id": "world.shop.race_id", "jurisdiction_id": "world.shop.jurisdiction_id", "rankings": "world.shop.orders.first" } } },
+        { "after": "cast", "by": "worker-2", "label": "wr_move_voted", "act": { "form": "F-IND-007",
+            "payload": { "race_id": "world.shop.race_id", "jurisdiction_id": "world.shop.jurisdiction_id", "rankings": "world.shop.orders.last" } } },
+        { "after": "cast", "by": "worker-3", "label": "wr_move_voted", "act": { "form": "F-IND-007",
+            "payload": { "race_id": "world.shop.race_id", "jurisdiction_id": "world.shop.jurisdiction_id", "rankings": "world.shop.orders.first" } } },
+        { "after": "cast", "by": "agent", "label": "be_move_counted", "act": { "service": "boardvote.tally", "payload": { "race_id": "world.shop.race_id" } } }
+    ],
+    "prove": [
+        { "name": "worker-ballot",
+            "answers": { "employer": { "id": "read.employer.items.0.id", "name": "read.employer.items.0.name", "vote": true,
+                "race_id": "read.employer.items.0.keep.race_id", "jurisdiction_id": "read.employer.items.0.keep.jurisdiction_id" },
+                "rank": { "ready": true } },
+            "sealed": { "cast": { "rankings": ["read.rank.candidates.0.id", "read.rank.candidates.2.id"] } } }
+    ]
+}

@@ -20,6 +20,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import TradeTabs from '@/Components/Economy/TradeTabs.vue';
 import { tradeState } from '@/lib/tradeStates.js';
 import SelectionIdentity from '@/Components/Ui/SelectionIdentity.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF12: guided flows inside an organization
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -106,6 +107,8 @@ const REDLINE_KIND = computed(() => ({ add: t('c_orgspace_trade.redline_add'), e
         </SpaceHead>
         <TradeTabs active="agreements" />
         <p class="econ-note"><Icon name="lock" size="sm" aria-hidden="true" /> {{ t('c_economy.resident_agreements.privacy_note', 'Terms are private to the parties. Every party must sign, and no term may waive a constitutional right.') }}</p>
+
+        <FlowLaunchCards surface="economy.resident-agreements" :level="3" />
 
         <!-- ------------------------------------------------- new agreement -->
         <FrameCard v-if="compose" :title="t('c_economy.resident_agreements.terms_parties', 'Terms & parties')">

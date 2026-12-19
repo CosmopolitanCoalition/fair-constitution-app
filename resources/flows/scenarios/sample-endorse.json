@@ -1,0 +1,24 @@
+{
+    "id": "sample-endorse",
+    "version": 1,
+    "cast": [
+        { "as": "cand-a", "name": "Sample candidate A" },
+        { "as": "cand-b", "name": "Sample candidate B" }
+    ],
+    "world": [
+        { "make": "org2-endorse", "as": "race", "for": "holder", "with": { "members": ["cand-a", "cand-b"] } }
+    ],
+    "subject": { "election": "world.race.election_id" },
+    "prove": [
+        { "name": "person",
+            "answers": { "as": { "value": "me" }, "candidacy": { "id": "read.candidacy.items.0.id", "name": "read.candidacy.items.0.name", "checked": true },
+                "seen": { "value": "public" }, "keep": { "value": "withdraw" } } },
+        { "name": "unchecked",
+            "answers": { "as": { "value": "me" }, "candidacy": { "id": "read.candidacy.items.1.id", "name": "read.candidacy.items.1.name", "checked": false },
+                "seen": { "value": "private" } },
+            "expect": { "endorse": "refused" } },
+        { "name": "organization",
+            "answers": { "as": { "value": "org" }, "request": { "id": "read.request.items.0.id", "name": "read.request.items.0.name",
+                "candidacy_id": "read.request.items.0.keep.candidacy_id" }, "org-keep": { "value": "withdraw" } } }
+    ]
+}

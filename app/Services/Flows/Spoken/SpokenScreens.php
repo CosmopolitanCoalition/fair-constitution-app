@@ -33,6 +33,8 @@ final class SpokenScreens
         'more-ballot' => Screens\MoreSpoken::class,
         'more-rank' => Screens\MoreSpoken::class,
         'more-pick' => Screens\MoreSpoken::class,
+        // Lane GF12: the pick screen of the flows inside an organization.
+        'org-pick' => Screens\Org2Spoken::class,
         // Lane GF11: the numbers of a link request, the voice pick and the sound check.
         'box-digits' => Screens\BoxSpoken::class,
         'box-voice' => Screens\BoxSpoken::class,
