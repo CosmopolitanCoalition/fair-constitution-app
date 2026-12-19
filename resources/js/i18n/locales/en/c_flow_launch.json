@@ -93,7 +93,7 @@
   "continue_practice_at": "Continue the practice: {step}",
   "find_label": "Find a guide",
   "find_hint": "Type what you want to do. For example: sign a petition.",
-  "find_none": "No guide fits these words. Try other words.",
+  "find_none": "No guide matches. Try other words.",
   "find_count": "{n} guides fit.",
   "find_results": "Guides that fit",
   "do_now": "Do it now",
@@ -105,5 +105,7 @@
   "filter_mine_none": "No guide is for your roles yet.",
   "starters_title": "Start here",
   "starters_intro": "Most people start with these guides.",
-  "lesson_with": "Lesson: {title}"
+  "lesson_with": "Lesson: {title}",
+  "find_placeholder": "Type what you want to do",
+  "groups_nav": "Groups"
 }

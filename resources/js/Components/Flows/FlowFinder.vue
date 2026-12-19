@@ -12,6 +12,9 @@
  * any link. Touch: the links are large.
  *
  * `list` false: no list is drawn; the parent draws the guides (the Learn page) from `found`.
+ *
+ * Lane P1: the field has a visible label bound to it, a placeholder, and its own fill and edge, so it
+ * reads as a field at rest in the light and the dark theme. No result: "No guide matches. Try other words."
  */
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -102,8 +105,8 @@ defineExpose({ search, q });
 <template>
     <div class="flow-find" role="search">
         <label :for="fieldId" class="flow-find-label">{{ t('c_flow_launch.find_label') }}</label>
-        <input :id="fieldId" ref="field" class="flow-find-field" type="search" autocomplete="off" enterkeyhint="search"
-               :value="q" :aria-describedby="fieldId + '-hint'" @input="onInput" @keydown="onFieldKey">
+        <input :id="fieldId" ref="field" class="field-input flow-find-field" type="search" autocomplete="off" enterkeyhint="search"
+               :placeholder="t('c_flow_launch.find_placeholder')" :value="q" :aria-describedby="fieldId + '-hint'" @input="onInput" @keydown="onFieldKey">
         <p :id="fieldId + '-hint'" class="flow-find-hint">{{ t('c_flow_launch.find_hint') }}</p>
         <p class="flow-find-status" role="status" aria-live="polite">{{ status }}</p>
         <ul v-if="list && results.length" class="flow-find-list" :aria-label="t('c_flow_launch.find_results')">
@@ -115,7 +118,11 @@ defineExpose({ search, q });
 <style scoped>
 .flow-find { display: grid; gap: var(--space-1); min-width: 0; }
 .flow-find-label { font-weight: 600; }
-.flow-find-field { inline-size: 100%; min-block-size: 2.75rem; font-size: 1rem; padding-inline: var(--space-2); }
+/* Lane P1: the field is clearly a field at rest in both themes: its own fill and a strong edge. */
+.flow-find-field { inline-size: 100%; min-block-size: 2.75rem; font-size: 1rem; padding-inline: var(--space-2);
+    background: var(--gov-surface-2, var(--gov-surface)); color: var(--gov-fg); border: 2px solid var(--gov-border-strong, currentColor); border-radius: var(--radius-md, .375rem); }
+.flow-find-field::placeholder { color: var(--gov-fg-muted); opacity: 1; }
+.flow-find-field:focus-visible { outline: 3px solid var(--gov-focus, var(--gov-primary)); outline-offset: 2px; }
 :root[data-screen='tv'] .flow-find-field { min-block-size: 3.5rem; font-size: 1.25rem; }
 .flow-find-hint { margin: 0; font-size: var(--text-xs, .75rem); color: var(--gov-fg-muted); }
 .flow-find-status { margin: 0; font-size: var(--text-sm, .875rem); }

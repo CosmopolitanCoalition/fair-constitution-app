@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Backup\BackupRequests;
+use App\Services\Backup\BackupStore;
 use App\Services\Backup\PeopleBackup;
 use App\Support\RealPeople;
 use Illuminate\Console\Command;
@@ -14,7 +16,8 @@ use Illuminate\Console\Command;
 class BackupPeopleCommand extends Command
 {
     protected $signature = 'backup:people {--manifest : List the people rule and the tables, write nothing} {--verify= : Check the backup in this folder}
-        {--restore : With a check, also load every table into a scratch schema and count it} {--keep= : Backups to keep (default from BACKUP_PEOPLE_KEEP, else 48)}';
+        {--restore : With a check, also load every table into a scratch schema and count it} {--keep= : Backups to keep (default from BACKUP_PEOPLE_KEEP, else 48)}
+        {--request= : The row of the request the owner made on the Backups page (BackupRequests::make)}';
 
     protected $aliases = ['backup:manifest'];
 
@@ -35,9 +38,20 @@ class BackupPeopleCommand extends Command
         }
         $dir = $root.'/'.now()->utc()->format('Ymd\THis\Z');
         $started = microtime(true);
-        $m = $backup->dump($dir, fn (string $table, int $rows) => $this->line(sprintf('  %-44s %8d rows  %5.1fs', $table, $rows, microtime(true) - $started)));
-        $this->info("Wrote $dir: {$m['people']} people, ".count($m['tables']).' tables, '.count($m['left_out']).' left out.');
-        $code = $this->report($backup->verify($dir, (bool) $this->option('restore')));
+        // Lane P1: the state the Backups page shows. Running now; done or failed at the end.
+        $requests = app(BackupRequests::class);
+        $event = $requests->running($this->option('request') ? (string) $this->option('request') : null);
+        try {
+            $m = $backup->dump($dir, fn (string $table, int $rows) => $this->line(sprintf('  %-44s %8d rows  %5.1fs', $table, $rows, microtime(true) - $started)));
+            $this->info("Wrote $dir: {$m['people']} people, ".count($m['tables']).' tables, '.count($m['left_out']).' left out.');
+            $problems = $backup->verify($dir, (bool) $this->option('restore'));
+        } catch (\Throwable $e) {
+            $requests->finished($event, basename($dir), 0, ['The backup could not finish: '.mb_substr($e->getMessage(), 0, 300)]);
+
+            throw $e;
+        }
+        $requests->finished($event, basename($dir), is_dir($dir) ? app(BackupStore::class)->bytes($dir) : 0, $problems);
+        $code = $this->report($problems);
         if ($code === self::SUCCESS) {
             $gone = $backup->prune($root, (int) ($this->option('keep') ?: env('BACKUP_PEOPLE_KEEP', 48)));
             $gone && $this->line("Removed $gone old backups.");

@@ -22,6 +22,7 @@ import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 import GuestRegisterPanel from '@/Components/Civic/Room/GuestRegisterPanel.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import MicCheck from '@/Components/Ui/MicCheck.vue'; // lane P1: the one microphone check of the app
 
 defineOptions({ layout: null });
 
@@ -50,16 +51,17 @@ function join() {
 }
 const roomGone = computed(() => !props.room || props.room.open === false || props.room.encrypted);
 
-// The microphone and camera check: off at the start; a tap asks the browser once and lets go at once.
-const check = ref({ mic: null, camera: null });
-async function checkDevice(kind) {
-    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) { check.value = { ...check.value, [kind]: 'blocked' }; return; }
+// The camera check: off at the start; a tap asks the browser once and lets go at once. The microphone
+// check is the shared one (Ui/MicCheck): a level bar for a few seconds, then the microphone is let go.
+const check = ref({ camera: null });
+async function checkCamera() {
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) { check.value = { camera: 'blocked' }; return; }
     try {
-        const stream = await navigator.mediaDevices.getUserMedia(kind === 'mic' ? { audio: true } : { video: true });
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
         stream.getTracks().forEach((track) => track.stop());
-        check.value = { ...check.value, [kind]: 'works' };
+        check.value = { camera: 'works' };
     } catch {
-        check.value = { ...check.value, [kind]: 'blocked' };
+        check.value = { camera: 'blocked' };
     }
 }
 
@@ -186,9 +188,9 @@ const needsAccount = computed(() => [
                     <Btn type="submit" variant="primary" :disabled="form.processing || !form.name.trim()">{{ t('c_guestcall.join') }}</Btn>
                 </form>
                 <div class="guest-page__check">
-                    <Btn variant="ghost" size="sm" @click="checkDevice('mic')">{{ t('c_guestcall.check_mic') }}</Btn>
-                    <span v-if="check.mic" role="status">{{ check.mic === 'works' ? t('c_guestcall.check_works') : t('c_guestcall.check_blocked') }}</span>
-                    <Btn variant="ghost" size="sm" @click="checkDevice('camera')">{{ t('c_guestcall.check_camera') }}</Btn>
+                    <MicCheck :label="t('c_guestcall.check_mic')" :listening="t('c_guestcall.check_listening')" :heard="t('c_guestcall.check_works')"
+                              :quiet="t('c_guestcall.check_quiet')" :none="t('c_guestcall.check_blocked')" button-class="btn btn--ghost btn--sm" />
+                    <Btn variant="ghost" size="sm" @click="checkCamera">{{ t('c_guestcall.check_camera') }}</Btn>
                     <span v-if="check.camera" role="status">{{ check.camera === 'works' ? t('c_guestcall.check_works') : t('c_guestcall.check_blocked') }}</span>
                 </div>
                 <p class="guest-page__note">{{ t('c_guestcall.account_offer') }}</p>

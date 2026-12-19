@@ -1214,6 +1214,9 @@ Route::middleware('auth')->prefix('node')->group(function () {
     $n = \App\Http\Controllers\Node\NodeController::class;
     Route::get('/', [$n, 'home'])->name('node.home');
     Route::get('/people', [\App\Http\Controllers\Node\PeopleController::class, 'show'])->name('node.people');
+    // Lane P1: the owner adds a person (RelationshipBook::invite, the call of the add-person guide) and cancels an open invite link.
+    Route::post('/people/invite', [\App\Http\Controllers\Node\PeopleController::class, 'invite'])->middleware('throttle:20,1,jv-node-people-invite')->name('node.people.invite');
+    Route::delete('/people/invites/{id}', [\App\Http\Controllers\Node\PeopleController::class, 'cancel'])->whereUuid('id')->middleware('throttle:30,1,jv-node-people-invite')->name('node.people.invites.destroy');
     Route::get('/health', [\App\Http\Controllers\Node\HostHealthController::class, 'page'])->name('node.health');
     Route::get('/health/data', [\App\Http\Controllers\Node\HostHealthController::class, 'data'])->middleware('throttle:60,1,jv-node-health-data')->name('node.health.data');
     // W-0514 - the last stored measurement of what each service of this node uses. Read only.
@@ -1224,6 +1227,8 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::post('/backups/target', [\App\Http\Controllers\Node\BackupsController::class, 'target'])->middleware('throttle:20,1,jv-node-backups-target')->name('node.backups.target');
     Route::delete('/backups/target', [\App\Http\Controllers\Node\BackupsController::class, 'forget'])->middleware('throttle:20,1,jv-node-backups-target')->name('node.backups.forget');
     Route::post('/backups/check', [\App\Http\Controllers\Node\BackupsController::class, 'check'])->middleware('throttle:6,1,jv-node-backups-check')->name('node.backups.check');
+    // Lane P1: Back up now (BackupRequests::make, the call of the back-up-box guide and the admin action).
+    Route::post('/backups/make', [\App\Http\Controllers\Node\BackupsController::class, 'make'])->middleware('throttle:6,1,jv-node-backups-make')->name('node.backups.make');
     Route::get('/data', [$n, 'data'])->name('node.data');
     Route::get('/sharing', [$n, 'sharing'])->name('node.sharing');
     Route::get('/bundles', [$n, 'bundles'])->name('node.bundles');
