@@ -344,7 +344,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
         <template #intro>
             <p class="page-intro">
                 {{ t('c_system.translations.intro_a', 'How much of this application a person can read in their own language. Every figure below is produced by the translation gate') }}
-                (<code data-no-i18n>scripts/i18n/check.mjs</code>) {{ t('c_system.translations.intro_b', '— the same run that fails a build when a language falls behind. Nothing on this page is measured a second way.') }}
+                (<code data-no-i18n>scripts/i18n/check.mjs</code>), {{ t('c_system.translations.intro_b', 'the same run that fails a build when a language falls behind. Nothing on this page is measured a second way.') }}
             </p>
         </template>
 
@@ -363,7 +363,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
 
             <p v-if="halted" class="muted">
                 <StatusBadge tone="warning">{{ t('c_system.translations.halt_requested', 'Halt requested') }}</StatusBadge>
-                {{ t('c_system.translations.halt_note', 'Workers stop at their next committed chunk — at most one chunk is redone.') }}
+                {{ t('c_system.translations.halt_note', 'Workers stop at their next committed chunk. At most one chunk is redone.') }}
             </p>
             <p v-if="deckError" class="muted">{{ deckError }}</p>
 
@@ -404,7 +404,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             <div v-for="w in workers.filter((x) => x.current?.length)" :key="`cur-${w.id}`"
                  class="inflight">
                 <p class="muted inflight-head">
-                    <span data-no-i18n>{{ w.locale }}</span> {{ t('c_system.translations.in_flight', '— in flight right now:') }}
+                    <span data-no-i18n>{{ w.locale }}</span>, {{ t('c_system.translations.in_flight', 'in flight right now:') }}
                 </p>
                 <ul class="inflight-list">
                     <li v-for="(t, i) in w.current" :key="i" class="inflight-item">{{ t }}</li>
@@ -412,7 +412,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             </div>
 
             <p class="muted">
-                {{ t('c_system.translations.worker_note', 'Each worker holds its own copy of the translation model, so the GPU — not the CPU — sets how many can run at once. Work commits in small batches: halting, or a crash, costs at most one batch and never leaves a half-written language.') }}
+                {{ t('c_system.translations.worker_note', 'Each worker holds its own copy of the translation model, so the GPU, not the CPU, sets how many can run at once. Work commits in small batches: halting, or a crash, costs at most one batch and never leaves a half-written language.') }}
             </p>
         </Card>
 
@@ -423,7 +423,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             <p class="gloss">
                 {{ t('c_system.translations.matrix_gloss_a', 'Six kinds of content per language. A cell shows how complete it is and where it sits in the lifecycle.') }} <strong>{{ totals.mapped }}</strong> {{ t('c_system.translations.matrix_gloss_b', 'languages are registered and') }}
                 <strong>{{ totals.translated }}</strong> {{ t('c_system.translations.matrix_gloss_c', 'are marked for translation; the') }}
-                {{ totals.shown }} {{ t('c_system.translations.matrix_gloss_d', 'with catalogs on this instance are shown — a row of dashes for the rest would bury these.') }}
+                {{ totals.shown }} {{ t('c_system.translations.matrix_gloss_d', 'with catalogs on this instance are shown. A row of dashes for the rest would bury these.') }}
             </p>
 
             <div class="tlegend">
@@ -494,7 +494,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                 </div>
             </div>
             <p class="gloss">
-                {{ t('c_system.translations.six_kinds_note', 'Interface and page copy are measured here. The other four are produced outside this app and are reported as not-started rather than left blank — a blank cell reads as "fine", which would be a lie.') }}
+                {{ t('c_system.translations.six_kinds_note', 'Interface and page copy are measured here. The other four are produced outside this app and are reported as not-started rather than left blank. A blank cell reads as "fine", which would be a lie.') }}
             </p>
         </Card>
 
@@ -506,7 +506,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                 </li>
                 <li>
                     <span class="sop-do">{{ t('c_system.translations.sop2_do', 'Generate the first round') }}</span>
-                    <span class="sop-detail">{{ t('c_system.translations.sop2_detail', 'The machine drafts everything at once — people never start from a blank box.') }}</span>
+                    <span class="sop-detail">{{ t('c_system.translations.sop2_detail', 'The machine drafts everything at once. People never start from a blank box.') }}</span>
                 </li>
                 <li>
                     <span class="sop-do">{{ t('c_system.translations.sop3_do', 'Open it for review') }}</span>
@@ -519,7 +519,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             </ol>
             <p class="citation">
                 <Icon name="lock" size="sm" />
-                {{ t('c_system.translations.sop_private', 'Private records never enter the pipeline — a database check forbids it.') }}
+                {{ t('c_system.translations.sop_private', 'Private records never enter the pipeline. A database check forbids it.') }}
             </p>
             <p class="citation">
                 <Icon name="users" size="sm" />
@@ -586,7 +586,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                     </template>
                 </DataTable>
                 <p class="muted">
-                    <strong>{{ t('c_system.translations.same_english_label', 'Same as English') }}</strong> {{ t('c_system.translations.same_english_body', 'counts values byte-identical to the source — a proper noun that legitimately does not translate, or a string nobody has translated yet. It is a hint for reviewers, not a failure.') }}
+                    <strong>{{ t('c_system.translations.same_english_label', 'Same as English') }}</strong> {{ t('c_system.translations.same_english_body', 'counts values byte-identical to the source: a proper noun that legitimately does not translate, or a string nobody has translated yet. It is a hint for reviewers, not a failure.') }}
                 </p>
             </Card>
 
@@ -639,11 +639,11 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                 <StatusBadge tone="info">{{ t('c_system.translations.verifier_role', 'Verifier role · readers of a language') }}</StatusBadge>
             </div>
             <p class="gloss">
-                {{ t('c_system.translations.verifier_gloss', 'Anyone who reads a language can verify its translations. A draft is settled by a quorum of readers who agree — the machine never publishes itself. The languages you read come from your account and give weight to your verifications.') }}
+                {{ t('c_system.translations.verifier_gloss', 'Anyone who reads a language can verify its translations. A draft is settled by a quorum of readers who agree. The machine never publishes itself. The languages you read come from your account and give weight to your verifications.') }}
             </p>
 
             <template v-if="myVerifyLangs.length">
-                <p class="gloss">{{ t('c_system.translations.can_verify', 'You can verify — pick a language to work its queue, worst-first:') }}</p>
+                <p class="gloss">{{ t('c_system.translations.can_verify', 'You can verify. Pick a language to work its queue, worst-first:') }}</p>
                 <div class="cluster" style="gap: var(--space-1)">
                     <Link
                         v-for="l in myVerifyLangs"
@@ -656,7 +656,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                     </Link>
                 </div>
                 <p v-if="viewer.isOperator" class="muted">
-                    {{ t('c_system.translations.operator_note', 'As operator you can verify every language — use this to unstick a queue no reader has reached yet, never to overrule the readers of a language.') }}
+                    {{ t('c_system.translations.operator_note', 'As operator you can verify every language. Use this to unstick a queue no reader has reached yet, never to overrule the readers of a language.') }}
                 </p>
             </template>
 
@@ -665,7 +665,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                     <Link href="/register">{{ t('c_system.translations.sign_up', 'Sign up') }}</Link> {{ t('c_system.translations.sign_up_after', 'and set the languages you read on your profile to start verifying.') }}
                 </p>
                 <p class="muted" v-else>
-                    {{ t('c_system.translations.add_langs_profile', 'Add the languages you read on your profile to start verifying — the queue is gated to readers so a translation is only ever settled by people who can judge it.') }}
+                    {{ t('c_system.translations.add_langs_profile', 'Add the languages you read on your profile to start verifying. The queue is gated to readers so a translation is only ever settled by people who can judge it.') }}
                 </p>
             </template>
         </Card>
@@ -917,7 +917,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
         <Card>
             <h2>{{ t('c_system.translations.add_language_title', 'Add a language') }}</h2>
             <p>
-                {{ t('c_system.translations.add_language_body', 'Don’t see yours? Any of the {n} mapped languages can be opened for translation, and a new one can be requested. The machine drafts every kind of content at once, then it opens for your review — never shipped as final until readers confirm it.', { named: { n: totals.mapped ?? 0 } }) }}
+                {{ t('c_system.translations.add_language_body', 'Don’t see yours? Any of the {n} mapped languages can be opened for translation, and a new one can be requested. The machine drafts every kind of content at once, then it opens for your review, never shipped as final until readers confirm it.', { named: { n: totals.mapped ?? 0 } }) }}
             </p>
             <div class="cluster" style="gap: var(--space-1)">
                 <Link class="btn btn--primary" :href="`/support/report?ref=${encodeURIComponent('Add a language')}`">

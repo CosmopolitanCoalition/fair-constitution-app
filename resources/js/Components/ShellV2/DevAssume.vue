@@ -92,7 +92,7 @@ async function assume() {
                     autocomplete="off"
                 />
                 <select v-model="role" class="assume-input" :aria-label="t('c_shell_components.dev_assume.role_aria', 'Role to assume')">
-                    <option v-for="r in ROLES" :key="r.code" :value="r.code">{{ r.code }} — {{ roleLabel(r) }}</option>
+                    <option v-for="r in ROLES" :key="r.code" :value="r.code">{{ r.code }}: {{ roleLabel(r) }}</option>
                 </select>
                 <button type="button" class="assume-btn" :disabled="busy || !ready" @click="assume">
                     {{ busy ? t('c_shell_components.dev_assume.assuming', 'Assuming…') : t('c_shell_components.dev_assume.assume', 'Assume') }}

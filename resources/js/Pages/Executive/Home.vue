@@ -117,7 +117,7 @@ const execSteps = computed(() => props.machine.map((key) => ({ key, label: execW
             <Link :href="departmentsSummary.href" class="btn btn--ghost">{{ t('c_institutions.executive_home.departments_title', 'Departments') }}</Link>
         </template>
         <template #about>
-            <p>{{ t('c_institutions.executive_home.intro', "The executive is the government's doing arm — it carries out the laws, runs the departments, and answers to the legislature that created it. Every executive starts as a committee delegated by the legislature. A supermajority — plus a supermajority of the places that make it up, where they exist — can convert it to a directly elected office, as either a committee of five or more equal officers, or a single individual with four advisors. Executive terms always equal the legislative term.") }}</p>
+            <p>{{ t('c_institutions.executive_home.intro', "The executive is the government's doing arm. It carries out the laws, runs the departments, and answers to the legislature that created it. Every executive starts as a committee delegated by the legislature. A supermajority, plus a supermajority of the places that make it up, where they exist, can convert it to a directly elected office, as either a committee of five or more equal officers, or a single individual with four advisors. Executive terms always equal the legislative term.") }}</p>
             <p>{{ t('c_civic_frame.ex_how') }}</p>
         </template>
 
@@ -197,11 +197,11 @@ const execSteps = computed(() => props.machine.map((key) => ({ key, label: execW
                 </template>
             </template>
 
-            <p v-else class="civ-note frame-card-foot">{{ t('c_institutions.executive_home.transitional_body', 'The office is in a transitional state — see the conversion record below for where it stands in the dual-supermajority process.') }}</p>
+            <p v-else class="civ-note frame-card-foot">{{ t('c_institutions.executive_home.transitional_body', 'The office is in a transitional state. See the conversion record below for where it stands in the dual-supermajority process.') }}</p>
         </FrameCard>
 
         <!-- ===================================== creation act ========== -->
-        <FrameCard :title="t('c_institutions.executive_home.creation_title', 'Creation act — delegation by the legislature')">
+        <FrameCard :title="t('c_institutions.executive_home.creation_title', 'Creation act: delegation by the legislature')">
             <template v-if="delegation">
                 <p class="ex-chips">
                     <a class="frame-chip frame-chip--muted" :href="delegation.act.href" data-no-i18n>{{ delegation.act.act_number }}</a>
@@ -230,7 +230,7 @@ const execSteps = computed(() => props.machine.map((key) => ({ key, label: execW
         </FrameCard>
 
         <!-- ===================================== conversion act ======== -->
-        <FrameCard :title="t('c_institutions.executive_home.conversion_title', 'Conversion to elected office — dual supermajority')">
+        <FrameCard :title="t('c_institutions.executive_home.conversion_title', 'Conversion to elected office: dual supermajority')">
             <ConstituentConsentPanel
                 v-if="conversion && conversion.process"
                 :legislature-vote="conversion.legislatureVote"

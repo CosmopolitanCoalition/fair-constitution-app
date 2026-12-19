@@ -108,7 +108,7 @@ function post(action, url, data) {
         onStart: () => { busy.value = action; error.value = ''; notice.value = ''; },
         onFinish: () => { busy.value = ''; },
         onError: (errs) => { error.value = errs.constitution || Object.values(errs)[0] || t('c_institution_components.art4_section5_tracker.action_refused', 'The action was refused. Please retry.'); },
-        onSuccess: () => { notice.value = t('c_institution_components.art4_section5_tracker.recorded_notice', 'Recorded on the public register — the tracker reflects the new state.'); },
+        onSuccess: () => { notice.value = t('c_institution_components.art4_section5_tracker.recorded_notice', 'Recorded on the public register. The tracker reflects the new state.'); },
     });
 }
 
@@ -158,7 +158,7 @@ function pathBadge(path) {
     const r = resolution.value;
     const resolved = { tone: 'ok', icon: 'check', text: t('c_institution_components.art4_section5_tracker.badge_resolved', 'Resolved') };
     const open = { tone: 'info', icon: 'clock', text: t('c_institution_components.art4_section5_tracker.badge_open', 'Open') };
-    const closed = { tone: 'muted', icon: 'x', text: t('c_institution_components.art4_section5_tracker.badge_closed', 'Closed — resolved on another path') };
+    const closed = { tone: 'muted', icon: 'x', text: t('c_institution_components.art4_section5_tracker.badge_closed', 'Closed: resolved on another path') };
     if (path === 'A') {
         return r === 'amended' ? resolved : r === 'window_open' ? open : closed;
     }
@@ -315,7 +315,7 @@ function pathBadge(path) {
             <!-- Path 2 — a two-thirds override inside the window -->
             <FrameCard :title="t('c_civic_courts.tr_path2')">
                 <p class="cj-chips"><CivicChip :tone="pathBadge('B').tone" :icon="pathBadge('B').icon">{{ pathBadge('B').text }}</CivicChip></p>
-                <p class="cj-measure frame-card-foot">{{ t('c_institution_components.art4_section5_tracker.override_gloss', 'Supermajority of all serving members — not just those present — recorded within the veto window.') }}</p>
+                <p class="cj-measure frame-card-foot">{{ t('c_institution_components.art4_section5_tracker.override_gloss', 'Supermajority of all serving members, not just those present, recorded within the veto window.') }}</p>
                 <div class="frame-card-foot">
                     <VoteTally
                         v-if="override.vote"
@@ -331,7 +331,7 @@ function pathBadge(path) {
                         :value="override.yes"
                         :max="override.serving"
                         :threshold="override.required"
-                        :label="t('c_institution_components.art4_section5_tracker.override_meter_label', 'Override — votes in favor of all serving')"
+                        :label="t('c_institution_components.art4_section5_tracker.override_meter_label', 'Override: votes in favor of all serving')"
                     >
                         {{ t('c_institution_components.art4_section5_tracker.override_in_favor', '{yes} of {serving} serving members in favor', { named: { yes: override.yes, serving: override.serving } }) }}
                         <template #note>{{ t('c_civic_courts.tr_override_needs', { required: override.required, serving: override.serving }) }}</template>
@@ -362,7 +362,7 @@ function pathBadge(path) {
                 <div v-if="diff" class="frame-card-foot a4-text">
                     <LawDiff
                         :segments="diff.segments"
-                        :label="t('c_institution_components.art4_section5_tracker.law_diff_label', '{name} — {state}', { named: { name: ch.law?.name, state: diff.applied ? t('c_institution_components.art4_section5_tracker.diff_as_edited', 'as edited by the judiciary') : t('c_institution_components.art4_section5_tracker.diff_remedy_preview', 'remedy preview') } })"
+                        :label="t('c_institution_components.art4_section5_tracker.law_diff_label', '{name}: {state}', { named: { name: ch.law?.name, state: diff.applied ? t('c_institution_components.art4_section5_tracker.diff_as_edited', 'as edited by the judiciary') : t('c_institution_components.art4_section5_tracker.diff_remedy_preview', 'remedy preview') } })"
                     />
                 </div>
                 <!-- A seated judge applies the remedy once both windows close -->
@@ -385,7 +385,7 @@ function pathBadge(path) {
         </div>
 
         <!-- 5 · Enforcement -->
-        <FrameCard :title="t('c_institution_components.art4_section5_tracker.enforce_title', 'Executives enforce the outcome — whichever path resolves')">
+        <FrameCard :title="t('c_institution_components.art4_section5_tracker.enforce_title', 'Executives enforce the outcome, whichever path resolves')">
             <p class="cj-measure">{{ t('c_institution_components.art4_section5_tracker.enforce_body', 'Enforcement aligns to the final state of the law: amended, upheld by override, or edited by the court.') }}</p>
             <p v-if="ch.enforcement?.href" class="frame-card-foot"><a :href="ch.enforcement.href" class="btn btn--ghost btn--sm">{{ t('c_institution_components.art4_section5_tracker.executive_actions', 'Executive actions') }}</a></p>
         </FrameCard>

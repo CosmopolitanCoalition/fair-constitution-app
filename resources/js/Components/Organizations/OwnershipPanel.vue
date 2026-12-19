@@ -46,9 +46,26 @@ const STRUCTURE_RULES = () => ({
     nonprofit: t('c_institution_components.ownership_panel.rule_nonprofit', 'Nonprofit — no ownership stakes; the board governs per its charter.'),
 });
 
+/* A structure code ('equal_partnership') in plain words; an unknown or empty code reads "Not set". */
+const structureWord = (code) => {
+    if (!code) return t('c_plainwords.not_set');
+    return t('c_orgspace_gov.structure_' + code, String(code).replaceAll('_', ' '));
+};
 const structureLabel = computed(() =>
-    props.isCgc ? t('c_institution_components.ownership_panel.cgc_structure', 'Common Good Corporation') : (props.structure ?? '—').replaceAll('_', ' '),
+    props.isCgc ? t('c_institution_components.ownership_panel.cgc_structure', 'Common Good Corporation') : structureWord(props.structure),
 );
+
+/* A holder type from the server ('users', 'App\\Models\\Organization', 'individual') in
+   plain words. An unknown type shows nothing rather than the code. */
+const HOLDER_WORDS = {
+    user: 'holder_person', individual: 'holder_person', person: 'holder_person',
+    organization: 'holder_organization', org: 'holder_organization',
+    jurisdiction: 'holder_place', place: 'holder_place',
+};
+function holderWord(type) {
+    const base = String(type ?? '').split('\\').pop().toLowerCase().replace(/s$/, '');
+    return HOLDER_WORDS[base] ? t('c_plainwords.' + HOLDER_WORDS[base]) : '';
+}
 const rule = computed(() => (props.isCgc ? null : STRUCTURE_RULES()[props.structure] ?? null));
 
 const COUNT_LABELS = () => ({
@@ -67,13 +84,13 @@ const fmt = (n) => localeFmt.number(Number(n));
 </script>
 
 <template>
-    <div class="stack" style="gap: var(--space-3)">
-        <p class="cluster" style="gap: var(--space-2); margin: 0">
-            <TagChip data-no-i18n>structure: {{ structureLabel }}</TagChip>
+    <div class="stack own-panel">
+        <p class="cluster own-line">
+            <TagChip>{{ t('c_plainwords.structure_chip', { name: structureLabel }) }}</TagChip>
             <span v-if="rule" class="cc-small">{{ rule }}</span>
         </p>
 
-        <div v-if="counts.length" class="cluster" style="gap: var(--space-6)">
+        <div v-if="counts.length" class="cluster own-stats">
             <Stat
                 v-for="count in counts"
                 :key="count.key"
@@ -85,10 +102,10 @@ const fmt = (n) => localeFmt.number(Number(n));
 
         <!-- CGC variant: the owner-ruling card stands where the stakes table would -->
         <div v-if="isCgc" class="card card--inset">
-            <p style="margin: 0">
+            <p class="own-flush">
                 {{ t('c_institution_components.ownership_panel.cgc_body', 'In a Common Good Corporation the Board of Governors stands where shareholders would — the owner side runs on the share system everywhere else.') }}
             </p>
-            <p class="citation" style="margin-block-start: var(--space-1)">
+            <p class="citation own-cite">
                 {{ t('c_institution_components.ownership_panel.cgc_cite', 'Art. III §5–6 · as implemented (ledger #12)') }}
             </p>
         </div>
@@ -106,7 +123,7 @@ const fmt = (n) => localeFmt.number(Number(n));
             <template #cell-holder="{ row }">
                 <a v-if="row.holder.href" :href="row.holder.href">{{ row.holder.name }}</a>
                 <template v-else>{{ row.holder.name }}</template>
-                <span class="citation" style="display: block">{{ row.holder.type }}</span>
+                <span v-if="holderWord(row.holder.type)" class="citation own-block">{{ holderWord(row.holder.type) }}</span>
             </template>
             <template #cell-units="{ row }">{{ fmt(row.units) }}</template>
             <template #cell-pct="{ row }">{{ row.pct }}%</template>
@@ -114,14 +131,14 @@ const fmt = (n) => localeFmt.number(Number(n));
         <p v-else class="gloss">{{ t('c_institution_components.ownership_panel.no_stakes', 'No ownership stakes on record for this structure.') }}</p>
 
         <template v-if="structureHistory.length">
-            <p class="citation" style="margin: 0">{{ t('c_institution_components.ownership_panel.history_preserved', 'structure history preserved — append-only record') }}</p>
+            <p class="citation own-flush">{{ t('c_institution_components.ownership_panel.history_preserved', 'structure history preserved — append-only record') }}</p>
             <div>
                 <LogRow v-for="(event, i) in structureHistory" :key="event.seq ?? i" :seq="event.seq ?? i + 1">
-                    <span style="flex: 1 1 16rem; min-inline-size: 0" data-no-i18n>
-                        {{ (event.from_structure ?? '—').replaceAll('_', ' ') }} →
-                        <strong>{{ (event.to_structure ?? '—').replaceAll('_', ' ') }}</strong>
-                        <span class="citation" style="display: block">
-                            {{ event.rule_applied }} · {{ event.at }}
+                    <span class="own-event">
+                        {{ structureWord(event.from_structure) }} →
+                        <strong>{{ structureWord(event.to_structure) }}</strong>
+                        <span class="citation own-block">
+                            {{ [event.rule_applied, event.at].filter(Boolean).join(' · ') }}
                         </span>
                     </span>
                 </LogRow>
@@ -129,3 +146,13 @@ const fmt = (n) => localeFmt.number(Number(n));
         </template>
     </div>
 </template>
+
+<style scoped>
+.own-panel { gap: var(--space-3); }
+.own-line { gap: var(--space-2); margin: 0; }
+.own-stats { gap: var(--space-6); }
+.own-flush { margin: 0; }
+.own-cite { margin-block-start: var(--space-1); }
+.own-block { display: block; }
+.own-event { flex: 1 1 16rem; min-inline-size: 0; }
+</style>

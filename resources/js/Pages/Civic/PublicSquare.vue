@@ -56,7 +56,7 @@ const scoped = (path) => (scope.value ? `${path}?jurisdiction=${encodeURICompone
 <template>
     <CivicPage :surface="surface" :title="selectedPlace ? $t('places.square_in', { name: selectedPlace.name }) : undefined" :area="t('c_civic_frame.area_square')">
         <template #intro>
-            {{ t('c_civic.public_square.intro', 'The public square is open to every resident of the jurisdiction. Anyone associated may post; no one — operator, legislator, or judge — may remove a post on viewpoint. The only removals are four narrow, logged carve-outs (Art. I).') }}
+            {{ t('c_civic.public_square.intro', 'The public square is open to every resident of the jurisdiction. Anyone associated may post; no one (operator, legislator, or judge) may remove a post on viewpoint. The only removals are four narrow, logged carve-outs (Art. I).') }}
         </template>
         <template #actions>
             <a v-if="canPost" href="#sq-post" class="btn btn--primary">{{ t('c_civic_frame.rb_sq_new_thread') }}</a>
@@ -89,7 +89,7 @@ const scoped = (path) => (scope.value ? `${path}?jurisdiction=${encodeURICompone
                     </article>
                 </li>
             </ul>
-            <EmptyState v-else icon="message-square" :title="t('c_civic.public_square.no_threads', 'No threads yet — any associated resident can open one.')">
+            <EmptyState v-else icon="message-square" :title="t('c_civic.public_square.no_threads', 'No threads yet. Any associated resident can open one.')">
                 <a v-if="canPost" href="#sq-post" class="btn btn--secondary btn--sm">{{ t('c_civic_frame.rb_sq_new_thread') }}</a>
                 <Link v-else href="/civic/residency" class="btn btn--secondary btn--sm">{{ t('c_civic.public_square.declare_residency', 'Declare residency →') }}</Link>
             </EmptyState>
@@ -154,7 +154,7 @@ const scoped = (path) => (scope.value ? `${path}?jurisdiction=${encodeURICompone
 
         <template #about>
             <p>
-                {{ t('c_civic.public_square.about', "Reactions, follows, and per-user blocks stay local to your device and never federate. A post can be removed only under a logged carve-out (a judicial order, or protecting another's rights) — every such removal is itself a public, appealable record.") }}
+                {{ t('c_civic.public_square.about', "Reactions, follows, and per-user blocks stay local to your device and never federate. A post can be removed only under a logged carve-out (a judicial order, or protecting another's rights). Every such removal is itself a public, appealable record.") }}
             </p>
         </template>
     </CivicPage>

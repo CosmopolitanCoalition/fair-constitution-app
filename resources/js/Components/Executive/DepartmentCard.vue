@@ -19,6 +19,9 @@ import { useI18n } from 'vue-i18n';
 import BoardStrip from '@/Components/Organizations/BoardStrip.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import TagChip from '@/Components/Ui/TagChip.vue';
+import ReferenceText from '@/Components/Ui/ReferenceText.vue';
+import { plainState } from '@/lib/plain.js';
+import { referenceLabel } from '@/lib/referenceLabels.js';
 
 const { t } = useI18n();
 
@@ -33,26 +36,23 @@ const props = defineProps({
     department: { type: Object, required: true },
 });
 
-const KIND_LABELS = {
-    chief_executive: 'Chief Executive',
-    treasury: 'Treasury',
-    defense: 'Defense',
-    state: 'State',
-    justice: 'Justice',
-    other: 'Custom',
-};
-const kindLabel = computed(() => KIND_LABELS[props.department.kind] ?? props.department.kind);
+/* The department kind in plain words (c_references.department.kind_*); an unknown kind reads "Custom". */
+const KINDS = ['chief_executive', 'treasury', 'defense', 'state', 'justice', 'other'];
+const kindLabel = computed(() => {
+    const kind = KINDS.includes(props.department.kind) ? props.department.kind : 'other';
+    return t('c_references.department.kind_' + kind);
+});
 
-/* ESM-17 status badge. */
+/* ESM-17 status badge: tone and icon per status; the words come from the catalogue. */
 const STATUS_TONES = {
-    operating: ['success', 'check', 'Operating'],
-    chartered: ['info', 'file-text', 'Chartered'],
-    oversight_assigned: ['info', 'shield', 'Oversight assigned'],
-    governors_nominated: ['info', 'clock', 'Governors nominated'],
-    consented: ['info', 'check', 'Consented'],
-    reporting: ['info', 'bar-chart', 'Reporting'],
-    rechartered: ['neutral', 'refresh-cw', 'Re-chartered'],
-    dissolved: ['neutral', 'minus', 'Dissolved'],
+    operating: ['success', 'check'],
+    chartered: ['info', 'file-text'],
+    oversight_assigned: ['info', 'shield'],
+    governors_nominated: ['info', 'clock'],
+    consented: ['info', 'check'],
+    reporting: ['info', 'bar-chart'],
+    rechartered: ['neutral', 'refresh-cw'],
+    dissolved: ['neutral', 'minus'],
 };
 const STATUS_LABELS = () => ({
     operating: t('c_institution_components.department_card.status_operating', 'Operating'),
@@ -66,8 +66,8 @@ const STATUS_LABELS = () => ({
 });
 const statusBadge = computed(() => {
     const entry = STATUS_TONES[props.department.status];
-    if (!entry) return { tone: 'neutral', icon: null, text: props.department.status };
-    return { tone: entry[0], icon: entry[1], text: STATUS_LABELS()[props.department.status] ?? props.department.status };
+    if (!entry) return { tone: 'neutral', icon: null, text: plainState(props.department.status ?? '') };
+    return { tone: entry[0], icon: entry[1], text: STATUS_LABELS()[props.department.status] };
 });
 
 /* Co-determination cell — state from engine seat counts only. */
@@ -98,18 +98,20 @@ const reportChip = computed(() => {
 });
 
 const fmt = (n) => localeFmt.number(Number(n ?? 0));
+/* The charter form in plain words, shown after the act number. */
+const charterForm = computed(() => referenceLabel('F-LEG-016', { translate: (key, fallback) => t(key, fallback) }));
 </script>
 
 <template>
     <div class="card">
         <div class="card-title">
-            <h3 style="font-size: var(--text-base)">
+            <h3 class="dc-title">
                 <a :href="department.href">{{ department.name }}</a>
             </h3>
         </div>
 
-        <p class="cluster" style="gap: var(--space-2)">
-            <TagChip data-no-i18n>{{ kindLabel }}</TagChip>
+        <p class="cluster dc-row">
+            <TagChip>{{ kindLabel }}</TagChip>
             <StatusBadge :tone="statusBadge.tone" :icon="statusBadge.icon">{{ statusBadge.text }}</StatusBadge>
             <StatusBadge tone="info" icon="users">{{ t('c_institution_components.department_card.workers', '{n} workers', { named: { n: fmt(department.worker_count) } }) }}</StatusBadge>
         </p>
@@ -123,26 +125,33 @@ const fmt = (n) => localeFmt.number(Number(n ?? 0));
         />
 
         <!-- co-determination cell — the registry contract -->
-        <p class="cluster" style="gap: var(--space-2); margin-block-start: var(--space-2)">
+        <p class="cluster dc-row dc-codet">
             <StatusBadge :tone="codet.tone" :icon="codet.icon">{{ codet.text }}</StatusBadge>
-            <span class="citation">{{ codet.citation }}</span>
+            <span class="citation"><ReferenceText>{{ codet.citation }}</ReferenceText></span>
         </p>
 
-        <p class="cluster" style="gap: var(--space-2)">
-            <a v-if="department.charter" class="tag-chip" :href="department.charter.href" data-no-i18n>
-                {{ department.charter.act_number }} · F-LEG-016
+        <p class="cluster dc-row">
+            <a v-if="department.charter" class="tag-chip" :href="department.charter.href">
+                {{ department.charter.act_number }} · {{ charterForm }}
             </a>
             <StatusBadge v-if="reportChip" :tone="reportChip.tone" :icon="reportChip.icon">
                 {{ reportChip.text }}
             </StatusBadge>
         </p>
 
-        <p v-if="department.oversees_cgcs?.length" class="citation" style="margin: 0">
+        <p v-if="department.oversees_cgcs?.length" class="citation dc-flush">
             {{ t('c_institution_components.department_card.oversees', 'oversees:') }}
             <template v-for="(cgc, i) in department.oversees_cgcs" :key="cgc.name">
                 <template v-if="i > 0"> · </template><a :href="cgc.href">{{ cgc.name }}</a>
             </template>
-            {{ t('c_institution_components.department_card.cgc_public_domain', '— CGC IP perpetually public domain · Art. III §5') }}
+            {{ t('c_institution_components.department_card.cgc_public_domain', ', CGC IP perpetually public domain · Art. III §5') }}
         </p>
     </div>
 </template>
+
+<style scoped>
+.dc-title { font-size: var(--text-base); }
+.dc-row { gap: var(--space-2); }
+.dc-codet { margin-block-start: var(--space-2); }
+.dc-flush { margin: 0; }
+</style>

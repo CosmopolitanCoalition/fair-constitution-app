@@ -63,11 +63,11 @@ const actKey = (act) => 'c_tour.act.' + act.toLowerCase().replace(/[^a-z0-9]+/g,
             <Link href="/journeys" class="btn btn--ghost">{{ t('c_civic_frame.ra_rx_journeys') }}</Link>
         </template>
         <template #about>
-            <p>{{ t('c_front.index.lr_note', 'The tour never traps you — each screen is the real page, fully usable, with the Back / Next bar added on top. Leave the tour any time from the normal menu, or come back here for the full list.') }}</p>
+            <p>{{ t('c_front.index.lr_note', 'The tour never traps you. Each screen is the real page, fully usable, with the Back / Next bar added on top. Leave the tour any time from the normal menu, or come back here for the full list.') }}</p>
         </template>
 
         <!-- The first-visit track -->
-        <FrameCard :title="t('c_front.index.first_visit_h', 'First visit — ten stops')">
+        <FrameCard :title="t('c_front.index.first_visit_h', 'First visit: ten stops')">
             <p class="civ-note">
                 {{ t('c_front.index.first_visit_body', 'The short version, the way a real arrival goes: a friend\'s invite, a live room, home, the living world, and your first ballot. About ten minutes.') }}
             </p>

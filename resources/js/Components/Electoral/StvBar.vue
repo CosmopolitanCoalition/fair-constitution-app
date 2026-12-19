@@ -25,7 +25,7 @@ const { t } = useI18n();
 
 const props = defineProps({
     name: { type: String, required: true },
-    /** null → renders '—' (struck countback member). */
+    /** null → renders "not counted" (struck countback member). */
     votes: { type: Number, default: null },
     /** null → no quota mark (transfer-breakdown rows). */
     quota: { type: Number, default: null },
@@ -64,7 +64,7 @@ const quotaPct = computed(() =>
 );
 
 const displayVotes = computed(() =>
-    props.votes === null ? '—' : localeFmt.number(Math.round(props.votes)),
+    props.votes === null ? t('c_plainwords.not_counted') : localeFmt.number(Math.round(props.votes)),
 );
 /* Display rounds; the exact (≤ 3dp Gregory) value rides in the title. */
 const votesTitle = computed(() =>
@@ -72,6 +72,12 @@ const votesTitle = computed(() =>
         ? String(props.votes)
         : null,
 );
+
+/* A round badge code ('r16') reads "Round 16"; any other badge shows as given. */
+const badgeText = computed(() => {
+    const m = props.badge ? props.badge.match(/^r(\d+)$/) : null;
+    return m ? t('c_institution_components.stv_round.round_n', 'Round {n}', { named: { n: m[1] } }) : props.badge;
+});
 
 const linkTitle = computed(() => {
     const electedRound = props.elected && props.badge ? props.badge.match(/^r(\d+)$/) : null;
@@ -81,8 +87,8 @@ const linkTitle = computed(() => {
           ? t('c_institution_components.stv_bar.votes', '{n} votes', { named: { n: localeFmt.number(Math.round(props.votes)) } })
           : null;
     return tip
-        ? t('c_institution_components.stv_bar.link_title_tip', '{name} — open public profile · {tip}', { named: { name: props.name, tip } })
-        : t('c_institution_components.stv_bar.link_title', '{name} — open public profile', { named: { name: props.name } });
+        ? t('c_institution_components.stv_bar.link_title_tip', '{name}: open public profile · {tip}', { named: { name: props.name, tip } })
+        : t('c_institution_components.stv_bar.link_title', '{name}: open public profile', { named: { name: props.name } });
 });
 </script>
 
@@ -101,8 +107,8 @@ const linkTitle = computed(() => {
                 v-if="badge"
                 tone="success"
                 icon="check"
-                style="margin-inline-start: var(--space-1)"
-            >{{ badge }}</StatusBadge>
+                class="sb-badge"
+            >{{ badgeText }}</StatusBadge>
             <TagChip v-for="chip in chips" :key="chip">{{ chip }}</TagChip>
         </span>
         <span class="stv-track" aria-hidden="true">
@@ -122,3 +128,7 @@ const linkTitle = computed(() => {
         <span class="stv-votes" :title="votesTitle || undefined">{{ displayVotes }}</span>
     </div>
 </template>
+
+<style scoped>
+.sb-badge { margin-inline-start: var(--space-1); }
+</style>

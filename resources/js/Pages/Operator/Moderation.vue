@@ -34,14 +34,14 @@ const props = defineProps({
 });
 
 const carveouts = [
-    { key: 'm1_judicial', name: t('c_operator_pages.moderation.carve_m1_name', 'Judicial order'), who: t('c_operator_pages.moderation.carve_m1_who', 'A judge — once a government is seated'), logged: true },
+    { key: 'm1_judicial', name: t('c_operator_pages.moderation.carve_m1_name', 'Judicial order'), who: t('c_operator_pages.moderation.carve_m1_who', 'A judge, once a government is seated'), logged: true },
     { key: 'm2_rights', name: t('c_operator_pages.moderation.carve_m2_name', 'Rights protection'), who: t('c_operator_pages.moderation.carve_m2_who', 'Operator relay below the flip → judicial above it'), logged: true },
     { key: 'm3_per_user', name: t('c_operator_pages.moderation.carve_m3_name', 'Per-user block'), who: t('c_operator_pages.moderation.carve_m3_who', 'Each person, their own screen only'), logged: false },
-    { key: 'm4_antispam', name: t('c_operator_pages.moderation.carve_m4_name', 'Anti-spam'), who: t('c_operator_pages.moderation.carve_m4_who', 'The system — behaviour, never viewpoint'), logged: true },
+    { key: 'm4_antispam', name: t('c_operator_pages.moderation.carve_m4_name', 'Anti-spam'), who: t('c_operator_pages.moderation.carve_m4_who', 'The system: behaviour, never viewpoint'), logged: true },
 ];
 
 const legalBases = [
-    { key: 'csam_hashmatch', name: t('c_operator_pages.moderation.legal_csam_name', 'Illegal-image match'), effect: t('c_operator_pages.moderation.legal_csam_effect', 'Purges the bytes — delete, not quarantine') },
+    { key: 'csam_hashmatch', name: t('c_operator_pages.moderation.legal_csam_name', 'Illegal-image match'), effect: t('c_operator_pages.moderation.legal_csam_effect', 'Purges the bytes: delete, not quarantine') },
     { key: 'court_order_specific', name: t('c_operator_pages.moderation.legal_court_name', 'Specific court order'), effect: t('c_operator_pages.moderation.legal_court_effect', 'Redacts the named event') },
     { key: 'true_threat', name: t('c_operator_pages.moderation.legal_threat_name', 'True threat'), effect: t('c_operator_pages.moderation.legal_threat_effect', 'Redacts the named event') },
 ];
@@ -52,7 +52,7 @@ const legalBases = [
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
         <template #intro>
-            {{ t('c_operator_pages.moderation.intro', "The operator holds no power to remove on viewpoint — hosting buys no say. Below the flip an operator can only relay narrow protections, everything logged; the moment a government seats itself, removal authority passes to judges and the operator's relay leg closes automatically.") }}
+            {{ t('c_operator_pages.moderation.intro', "The operator holds no power to remove on viewpoint. Hosting buys no say. Below the flip an operator can only relay narrow protections, everything logged; the moment a government seats itself, removal authority passes to judges and the operator's relay leg closes automatically.") }}
         </template>
 
         <Card v-if="!authed" as="section" :title="t('c_operator_pages.moderation.signin_title', 'Operator sign-in required')">
@@ -67,7 +67,7 @@ const legalBases = [
         <template v-else>
             <Card as="section" :title="t('c_operator_pages.moderation.flip_title', 'The legitimacy flip')">
                 <p>
-                    {{ t('c_operator_pages.moderation.flip_body', 'The flip is automatic — a pure function of facts, never a manual mode change. Below: the operator board relays narrow protections. Above: only a live judicial attestation removes anything.') }}
+                    {{ t('c_operator_pages.moderation.flip_body', 'The flip is automatic: a pure function of facts, never a manual mode change. Below: the operator board relays narrow protections. Above: only a live judicial attestation removes anything.') }}
                 </p>
                 <div class="cluster">
                     <Stat :label="t('c_operator_pages.moderation.stat_seated', 'Seated legislatures on this box')" :value="moderation?.seated_legislatures ?? 0" />
@@ -77,14 +77,14 @@ const legalBases = [
                         <h4>{{ t('c_operator_pages.moderation.below_flip', 'Below the flip') }}</h4>
                         <StatusBadge tone="neutral">{{ t('c_operator_pages.moderation.no_seated_gov', 'No seated government') }}</StatusBadge>
                         <p>
-                            {{ t('c_operator_pages.moderation.below_body_before', 'The operator may relay a rights-protection removal — logged with basis') }} <span data-no-i18n>operator_relay</span>{{ t('c_operator_pages.moderation.below_body_after', ", so it can never be mistaken for a judge's ruling.") }}
+                            {{ t('c_operator_pages.moderation.below_body_before', 'The operator may relay a rights-protection removal, logged with basis') }} <span data-no-i18n>operator_relay</span>{{ t('c_operator_pages.moderation.below_body_after', ", so it can never be mistaken for a judge's ruling.") }}
                         </p>
                     </div>
                     <div>
                         <h4>{{ t('c_operator_pages.moderation.above_flip', 'Above the flip') }}</h4>
                         <StatusBadge tone="success" icon="check">{{ t('c_operator_pages.moderation.leg_seated', 'A legislature is seated') }}</StatusBadge>
                         <p>
-                            {{ t('c_operator_pages.moderation.above_body', 'Only a live, key-pinned judicial attestation (R-19/R-20) removes anything. The operator is no longer honoured — by code, not policy.') }}
+                            {{ t('c_operator_pages.moderation.above_body', 'Only a live, key-pinned judicial attestation (R-19/R-20) removes anything. The operator is no longer honoured, by code, not policy.') }}
                         </p>
                     </div>
                 </div>
@@ -107,17 +107,17 @@ const legalBases = [
                     </template>
                     <template #cell-count="{ row }">
                         <span v-if="row.logged" data-no-i18n>{{ moderation?.carveout_counts?.[row.key] ?? 0 }}</span>
-                        <span v-else>{{ t('c_operator_pages.moderation.yours_alone', '— (yours alone)') }}</span>
+                        <span v-else>{{ t('c_operator_pages.moderation.yours_alone', '(yours alone)') }}</span>
                     </template>
                 </DataTable>
                 <p>
-                    <strong>{{ t('c_operator_pages.moderation.no_content_control', 'There is no "remove for content" control.') }}</strong> {{ t('c_operator_pages.moderation.no_content_control_after', "It does not exist to be granted, delegated, or seized — a per-user block affects only the blocker's own screen and is never recorded anywhere.") }}
+                    <strong>{{ t('c_operator_pages.moderation.no_content_control', 'There is no "remove for content" control.') }}</strong> {{ t('c_operator_pages.moderation.no_content_control_after', "It does not exist to be granted, delegated, or seized. A per-user block affects only the blocker's own screen and is never recorded anywhere.") }}
                 </p>
             </Card>
 
             <Card as="section" :title="t('c_operator_pages.moderation.legal_floor_title', 'The legal floor (M-5)')">
                 <p>
-                    {{ t('c_operator_pages.moderation.legal_floor_body', 'An operator account by key-possession — not a standing attestation, off the constitutional plane. The list of legal bases is closed, grown only by code release; the list SOURCE is recorded, never the hash; the trail is append-only.') }}
+                    {{ t('c_operator_pages.moderation.legal_floor_body', 'An operator account by key-possession, not a standing attestation, off the constitutional plane. The list of legal bases is closed, grown only by code release; the list SOURCE is recorded, never the hash; the trail is append-only.') }}
                 </p>
                 <DataTable
                     :columns="[
@@ -135,7 +135,7 @@ const legalBases = [
                 <p class="citation">{{ t('c_operator_pages.moderation.legal_floor_cite', 'Key-possession · closed list · append-only sealed trail · F-SOC-004') }}</p>
             </Card>
 
-            <Card v-if="(moderation?.recent_carveouts ?? []).length || (moderation?.recent_legal ?? []).length" as="section" :title="t('c_operator_pages.moderation.sealed_trail_title', 'The sealed trail — most recent')">
+            <Card v-if="(moderation?.recent_carveouts ?? []).length || (moderation?.recent_legal ?? []).length" as="section" :title="t('c_operator_pages.moderation.sealed_trail_title', 'The sealed trail: most recent')">
                 <DataTable
                     v-if="(moderation?.recent_carveouts ?? []).length"
                     :caption="t('c_operator_pages.moderation.cap_carveout_rows', 'Recent carve-out log rows')"

@@ -13,7 +13,7 @@ import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SpacePages from '@/Components/Frame/SpacePages.vue';
-import { ROLE_LABELS } from '@/lib/roles.js';
+import { referenceLabel } from '@/lib/referenceLabels.js';
 import { PAGES } from '@/registry/surfaces.js';
 import { SET_HOME_HREF } from '@/lib/spaces.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -31,7 +31,8 @@ const chain = computed(() => [...(props.places?.chain ?? [])].sort((a, b) => (a.
 /* Each office with the registry pages its holders work on. */
 const officeCards = computed(() => props.offices.map((id) => ({
     id,
-    label: ROLE_LABELS[id] ?? id,
+    /* The office name in plain words from the catalogue (c_references.role.*); an unknown id reads as a civic role, never the code. */
+    label: referenceLabel(id, { translate: (key, fallback) => t(key, fallback) }),
     pages: PAGES.filter((p) => p.href && !p.href.startsWith('tour:') && Array.isArray(p.roles) && p.roles.includes(id)).slice(0, 6),
 })));
 const fmt = (iso) => (iso ? lf.date(iso, { day: 'numeric', month: 'short', year: 'numeric' }) : '');

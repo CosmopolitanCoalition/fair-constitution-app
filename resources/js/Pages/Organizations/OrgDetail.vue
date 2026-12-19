@@ -81,12 +81,12 @@ const TYPE_LABELS = {
     informal: t('c_institutions.org_detail.type_informal', 'Informal group'),
 };
 const STRUCTURE_LABELS = {
-    sole: t('c_institutions.org_detail.struct_sole', 'Sole — one owner'),
+    sole: t('c_institutions.org_detail.struct_sole', 'Sole: one owner'),
     equal_partnership: t('c_institutions.org_detail.struct_equal_partnership', 'Equal partnership'),
     unequal_partnership: t('c_institutions.org_detail.struct_unequal_partnership', 'Unequal partnership'),
     stock: t('c_institutions.org_detail.struct_stock', 'Stock / shareholders'),
     member_owned: t('c_institutions.org_detail.struct_member_owned', 'Member-owned'),
-    nonprofit: t('c_institutions.org_detail.struct_nonprofit', 'Nonprofit — no owners'),
+    nonprofit: t('c_institutions.org_detail.struct_nonprofit', 'Nonprofit: no owners'),
 };
 const typeLabel = (v) => TYPE_LABELS[v] ?? titleize(v);
 const structureLabel = (v) => STRUCTURE_LABELS[v] ?? titleize(v);
@@ -641,7 +641,7 @@ function contractStatusBadge(contract) {
                     <strong>{{ organization.agent?.name ?? t('c_orgspace.none_yet') }}</strong>
                     <span v-if="organization.agent?.is_viewer" class="org-muted"> {{ t('c_institutions.org_detail.citation_you', '· you') }}</span>
                 </p>
-                <p class="org-muted">{{ t('c_institutions.org_detail.agent_gloss', 'Transfer agency to any registered person. The transfer is immediate and unilateral — the person becomes the representative at once, and you lose management of this organization.') }}</p>
+                <p class="org-muted">{{ t('c_institutions.org_detail.agent_gloss', 'Transfer agency to any registered person. The transfer is immediate and unilateral. The person becomes the representative at once, and you lose management of this organization.') }}</p>
 
                 <form class="org-form io4-controls" :aria-busy="agentSearching" novalidate @submit.prevent="searchAgent">
                     <Field :label="t('c_institutions.org_detail.f_find_by', 'Find by')">

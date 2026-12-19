@@ -173,7 +173,7 @@ function resultChip(row) {
                                   :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></textarea>
                     </template>
                 </Field>
-                <Field :label="t('c_legislature_pages_b.referendums.law_text_label', 'Law text')" :hint="t('c_legislature_pages_b.referendums.law_text_hint', 'The binding text the referendum enacts — not a summary.')" :error="delegateForm.errors.law_text" required>
+                <Field :label="t('c_legislature_pages_b.referendums.law_text_label', 'Law text')" :hint="t('c_legislature_pages_b.referendums.law_text_hint', 'The binding text the referendum enacts, not a summary.')" :error="delegateForm.errors.law_text" required>
                     <template #control="{ id, invalid, describedBy }">
                         <textarea :id="id" v-model="delegateForm.law_text" class="field-input" rows="3" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></textarea>
                     </template>

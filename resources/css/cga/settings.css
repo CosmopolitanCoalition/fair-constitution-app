@@ -50,9 +50,7 @@ a.settings-tile:hover, a.settings-tile:focus-visible { border-color: var(--gov-p
 .settings-copy code { flex: 1 1 12rem; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--gov-bg); border: 1px solid var(--gov-border); }
 .settings-group-title { margin: var(--space-4) 0 0; font-size: var(--text-xl); }
 
-/* A key field hides what is typed without being a password field, so a browser never offers a saved sign-in password for it. */
-.app-setting-card input.settings-secret, .settings-card input.settings-secret, .settings input.settings-secret { -webkit-text-security: disc; font-family: var(--font-mono); }
-.app-setting-card input.settings-secret:placeholder-shown, .settings-card input.settings-secret:placeholder-shown, .settings input.settings-secret:placeholder-shown { -webkit-text-security: none; font-family: inherit; }
+/* A key field: cga/secret-field.css. Its hidden state is the class is-hidden only, so Show shows the value here too. */
 .settings-tile { grid-template-rows: auto auto 1fr auto; }
 .settings-tile .btn { align-self: end; justify-self: start; }
 

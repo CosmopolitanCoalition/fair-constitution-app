@@ -143,17 +143,17 @@ function submit() {
     <main id="main" class="register-page ndp">
         <div class="stack">
             <Banner v-if="continuationLabel" tone="info" :title="t('c_front.register.invited_title', 'You were invited')" style="margin-block-end: var(--space-2)">
-                <template v-if="inviterName">{{ t('c_front.register.invited_prefix', { inviter: inviterName }) }} <strong>{{ continuationLabel }}</strong> {{ t('c_front.register.land_after', '— you’ll land there right after.') }}</template>
-                <template v-else>{{ t('c_front.register.continue_to', 'You’ll continue to') }} <strong>{{ continuationLabel }}</strong> {{ t('c_front.register.land_after', '— you’ll land there right after.') }}</template>
+                <template v-if="inviterName">{{ t('c_front.register.invited_prefix', { inviter: inviterName }) }} <strong>{{ continuationLabel }}</strong> {{ t('c_front.register.land_after', ', you’ll land there right after.') }}</template>
+                <template v-else>{{ t('c_front.register.continue_to', 'You’ll continue to') }} <strong>{{ continuationLabel }}</strong> {{ t('c_front.register.land_after', ', you’ll land there right after.') }}</template>
             </Banner>
 
             <header>
                 <span class="eyebrow">{{ t('c_front.register.eyebrow', 'Civic onboarding · step 1 of 3') }}</span>
                 <h1>{{ t('c_front.register.title', 'Create your account') }}</h1>
                 <p class="page-intro">
-                    {{ t('c_front.register.intro', 'Anyone can register — being a person is the only requirement. Your rights are inherent; this account simply gives them a record to attach to. Voting and candidacy unlock later, automatically, when your residency is verified.') }}
+                    {{ t('c_front.register.intro', 'Anyone can register. Being a person is the only requirement. Your rights are inherent; this account simply gives them a record to attach to. Voting and candidacy unlock later, automatically, when your residency is verified.') }}
                 </p>
-                <p class="citation">{{ t('c_front.register.intro_cite', 'Registration is open to any person — rights are inherent · Art. I') }}</p>
+                <p class="citation">{{ t('c_front.register.intro_cite', 'Registration is open to any person, rights are inherent · Art. I') }}</p>
             </header>
 
             <Card as="section" aria-labelledby="reg-h">
@@ -175,7 +175,7 @@ function submit() {
                         v-model="account"
                         :errors="form.errors"
                         :name-label="invitePreview ? t('c_front.register.name_label_invite', 'What should people call you?') : t('c_front.register.name_label', 'Full name')"
-                        :name-hint="invitePreview ? t('c_front.register.name_hint_invite', 'Any name you like — you can change it later.') : t('c_front.register.name_hint', 'Use the name you want on your public civic record.')"
+                        :name-hint="invitePreview ? t('c_front.register.name_hint_invite', 'Any name you like. You can change it later.') : t('c_front.register.name_hint', 'Use the name you want on your public civic record.')"
                         :email-known="emailKnown"
                     />
 

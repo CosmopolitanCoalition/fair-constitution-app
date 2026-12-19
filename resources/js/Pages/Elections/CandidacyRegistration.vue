@@ -96,7 +96,7 @@ const stoppedEnd = computed(() => ['rejected', 'withdrawn', 'non_finalist', 'def
             <Link :href="`/elections/${election.id}`" class="btn btn--ghost">{{ t('c_civic_frame.ballot_back_election') }}</Link>
         </template>
         <template #about>
-            <p>{{ t('c_elections.candidacy.intro', 'If you live somewhere, you can run for office there — that\'s the only requirement. Sign-ups stay open the whole time between elections: they open the moment the last election is certified and close only when the final ballot locks (the finalist cutoff).') }}</p>
+            <p>{{ t('c_elections.candidacy.intro', 'If you live somewhere, you can run for office there. That\'s the only requirement. Sign-ups stay open the whole time between elections: they open the moment the last election is certified and close only when the final ballot locks (the finalist cutoff).') }}</p>
             <p>{{ t('c_civic_frame.cand_about') }}</p>
         </template>
 
@@ -110,7 +110,7 @@ const stoppedEnd = computed(() => ['rejected', 'withdrawn', 'non_finalist', 'def
         <!-- ───────────── no home here yet: the one step that fills it ───── -->
         <EmptyState v-if="!viewerAssociated && !myCandidacy" icon="map-pin"
                     :title="t('c_elections.candidacy.establish_title', 'Establish residency to stand for office')"
-                    :body="t('c_elections.candidacy.establish_body', 'Voting and candidacy unlock together the moment residency verifies — no other requirement exists, by constitutional design.')">
+                    :body="t('c_elections.candidacy.establish_body', 'Voting and candidacy unlock together the moment residency verifies. No other requirement exists, by constitutional design.')">
             <Link href="/civic/residency" class="btn btn--primary btn--sm">{{ t('c_elections.candidacy.declare_residency', 'Declare residency') }}</Link>
         </EmptyState>
 
@@ -123,14 +123,14 @@ const stoppedEnd = computed(() => ['rejected', 'withdrawn', 'non_finalist', 'def
             </p>
             <p v-if="myCandidacy.status === 'registered'" class="frame-card-foot">{{ t('c_civic_frame.cand_registered_body') }}</p>
             <template v-else-if="inPool">
-                <p class="frame-card-foot">{{ t('c_elections.candidacy.pool_title', 'Validated — you are in the approval pool.') }}</p>
+                <p class="frame-card-foot">{{ t('c_elections.candidacy.pool_title', 'Validated. You are in the approval pool.') }}</p>
                 <div class="civ-actions frame-card-foot">
                     <Link :href="`/elections/${election.id}/open-ballot`" class="btn btn--secondary">{{ t('c_elections.candidacy.see_standing', 'See your standing on the open ballot') }}</Link>
                     <Link :href="`/candidates/${myCandidacy.id}`" class="btn btn--secondary">{{ t('c_civic_frame.cand_profile') }}</Link>
                 </div>
             </template>
             <p v-else-if="myCandidacy.status === 'rejected'" class="frame-card-foot">
-                {{ t('c_elections.candidacy.rejected_pool_before', 'The only permissible ground for rejection is the absence of a residency association in the selected jurisdiction — anything else would violate Art. I. If you believe this is wrong, correct your residency declaration or') }}
+                {{ t('c_elections.candidacy.rejected_pool_before', 'The only permissible ground for rejection is the absence of a residency association in the selected jurisdiction. Anything else would violate Art. I. If you believe this is wrong, correct your residency declaration or') }}
                 <Link href="/judiciary/docket">{{ t('c_elections.candidacy.rejected_pool_link', 'challenge the decision in court') }}</Link>{{ t('c_elections.candidacy.rejected_pool_after', '.') }}
             </p>
             <p v-else-if="myCandidacy.status === 'withdrawn'" class="frame-card-foot">{{ t('c_elections.candidacy.withdrawn_body', 'Withdrawal is a permanent public record.') }}</p>
@@ -149,17 +149,17 @@ const stoppedEnd = computed(() => ['rejected', 'withdrawn', 'non_finalist', 'def
                 :disabled="!registrationOpen || !offices.length"
                 @submit="submit"
             >
-                <Field :label="t('c_elections.candidacy.office_label', 'Office (election race)')" :hint="t('c_elections.candidacy.office_hint', 'Only jurisdictions you are associated with are listed — candidacy follows residency, nothing else.')" :error="form.errors.race_id" required>
+                <Field :label="t('c_elections.candidacy.office_label', 'Office (election race)')" :hint="t('c_elections.candidacy.office_hint', 'Only jurisdictions you are associated with are listed. Candidacy follows residency, nothing else.')" :error="form.errors.race_id" required>
                     <template #control="{ id, invalid, describedBy }">
                         <select :id="id" v-model="form.race_id" class="field-input" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy">
-                            <option value="" disabled>{{ t('c_elections.candidacy.select_race', '— select a race —') }}</option>
+                            <option value="" disabled>{{ t('c_elections.candidacy.select_race', 'Select a race') }}</option>
                             <option v-for="office in offices" :key="office.race_id" :value="office.race_id">
                                 {{ t('c_elections.candidacy.office_option', { label: office.label, seats: office.seats }) }}
                             </option>
                         </select>
                     </template>
                 </Field>
-                <p v-if="!offices.length" class="civ-note">{{ t('c_elections.candidacy.no_offices', 'No race footprint of this election contains one of your associations — this election may simply not be yours to stand in.') }}</p>
+                <p v-if="!offices.length" class="civ-note">{{ t('c_elections.candidacy.no_offices', 'No race footprint of this election contains one of your associations. This election may simply not be yours to stand in.') }}</p>
 
                 <Field :label="t('c_elections.candidacy.platform_label', 'Platform statement (optional)')" :hint="t('c_civic_frame.cand_platform_hint')" :error="form.errors.platform_statement">
                     <template #control="{ id, invalid, describedBy }">

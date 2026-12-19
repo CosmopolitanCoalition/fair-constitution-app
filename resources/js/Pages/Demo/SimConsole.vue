@@ -184,7 +184,7 @@ const statusTone = computed(() => {
         <Head :title="t('c_operator_pages.sim_console.head_title', 'Simulated world')" />
             <header class="flex flex-wrap items-baseline justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold text-gray-100">{{ t('c_operator_pages.sim_console.h1', 'Simulated world — populate engine') }}</h1>
+                    <h1 class="text-2xl font-semibold text-gray-100">{{ t('c_operator_pages.sim_console.h1', 'Simulated world: populate engine') }}</h1>
                     <p class="mt-1 text-sm text-gray-400">
                         {{ t('c_setup.progress_snapshot.cadence') }}
                     </p>
@@ -263,7 +263,7 @@ const statusTone = computed(() => {
                     </div>
 
                     <p v-if="canStart" class="mt-2 text-xs text-gray-400">
-                        {{ t('c_operator_pages.sim_console.smoke_hint', 'A smoke limit enumerates only the N largest jurisdictions — leave it blank to populate the whole set. Enumeration runs on the queue; the bars come alive within the minute.') }}
+                        {{ t('c_operator_pages.sim_console.smoke_hint', 'A smoke limit enumerates only the N largest jurisdictions. Leave it blank to populate the whole set. Enumeration runs on the queue; the bars come alive within the minute.') }}
                     </p>
 
                     <!-- The server's refusal or error, verbatim. -->
@@ -273,7 +273,7 @@ const statusTone = computed(() => {
                     <p v-if="controlMarker && controlMarker.note" class="mt-2 text-xs text-gray-400">
                         <span class="font-mono text-gray-400">{{ controlMarker.action }}</span>
                         <span v-if="controlMarker.status"> · {{ controlMarker.status }}</span>
-                        — {{ controlMarker.note }}
+                        · {{ controlMarker.note }}
                     </p>
                     <pre
                         v-else-if="controlMarker && controlMarker.tail"
@@ -284,8 +284,8 @@ const statusTone = computed(() => {
 
             <div v-if="!run" class="rounded-lg border border-gray-700/60 bg-gray-900/40 p-6 text-sm text-gray-400">
                 {{ t('c_operator_pages.sim_console.no_run_before', 'No populate run yet. Start one with') }}
-                <code class="rounded bg-gray-800 px-1.5 py-0.5 font-mono text-gray-200" data-no-i18n>php artisan sim:start</code>
-                {{ t('c_operator_pages.sim_console.no_run_after', '— this page comes alive within the minute, when the pump seeds its first workers.') }}
+                <code class="rounded bg-gray-800 px-1.5 py-0.5 font-mono text-gray-200" data-no-i18n>php artisan sim:start</code>.
+                {{ t('c_operator_pages.sim_console.no_run_after', 'This page comes alive within the minute, when the pump seeds its first workers.') }}
             </div>
 
             <template v-else>
@@ -313,7 +313,7 @@ const statusTone = computed(() => {
                     </div>
 
                     <p v-if="run.halt_requested" class="mt-3 text-sm text-amber-300">
-                        {{ t('c_operator_pages.sim_console.halt_requested', 'Halt requested — workers stop at their next claim boundary, never mid-item. Clearing the flag resumes exactly where it stopped.') }}
+                        {{ t('c_operator_pages.sim_console.halt_requested', 'Halt requested. Workers stop at their next claim boundary, never mid-item. Clearing the flag resumes exactly where it stopped.') }}
                     </p>
                     <p v-else-if="run.is_paused" class="mt-3 text-sm text-amber-300">
                         {{ t('c_operator_pages.sim_console.paused', { until: run.paused_until }) }}
@@ -391,10 +391,10 @@ const statusTone = computed(() => {
                         </div>
                     </dl>
                     <p class="mt-2 text-xs text-gray-400">
-                        {{ t('c_operator_pages.sim_console.chamber_note', 'A chamber exists as soon as a place is activated, but only an election puts people in it — seating anyone without one would manufacture members nobody voted for. An empty chamber is the correct state, not a failure.') }}
+                        {{ t('c_operator_pages.sim_console.chamber_note', 'A chamber exists as soon as a place is activated, but only an election puts people in it. Seating anyone without one would manufacture members nobody voted for. An empty chamber is the correct state, not a failure.') }}
                         <span v-if="rails.active_district_maps !== undefined">
-                            {{ t('c_operator_pages.sim_console.active_maps_label', 'Active district maps:') }} <span class="font-mono text-gray-400">{{ fmt(rails.active_district_maps) }}</span>
-                            {{ t('c_operator_pages.sim_console.draft_before', '— a drawn map is a') }} <em>{{ t('c_operator_pages.sim_console.draft', 'draft') }}</em> {{ t('c_operator_pages.sim_console.draft_after', 'until adopted, and a chamber above nine seats cannot elect without an adopted one.') }}
+                            {{ t('c_operator_pages.sim_console.active_maps_label', 'Active district maps:') }} <span class="font-mono text-gray-400">{{ fmt(rails.active_district_maps) }}</span>.
+                            {{ t('c_operator_pages.sim_console.draft_before', 'A drawn map is a') }} <em>{{ t('c_operator_pages.sim_console.draft', 'draft') }}</em> {{ t('c_operator_pages.sim_console.draft_after', 'until adopted, and a chamber above nine seats cannot elect without an adopted one.') }}
                         </span>
                     </p>
 
@@ -416,11 +416,11 @@ const statusTone = computed(() => {
                         class="mt-4 rounded border border-amber-500/40 bg-amber-500/5 p-3"
                     >
                         <h3 class="text-xs font-semibold uppercase tracking-wide text-amber-300">
-                            {{ t('c_operator_pages.sim_console.over_bound_title', 'Over the Type B bound') }} — {{ fmt(rails.over_bound.count) }}
+                            {{ t('c_operator_pages.sim_console.over_bound_title', 'Over the Type B bound') }}: {{ fmt(rails.over_bound.count) }}
                             {{ rails.over_bound.count === 1 ? t('c_operator_pages.sim_console.chamber', 'chamber') : t('c_operator_pages.sim_console.chambers', 'chambers') }}
                         </h3>
                         <p class="mt-1 text-xs text-gray-400">
-                            {{ t('c_operator_pages.sim_console.over_bound_body_before', 'Art. V §3 binds the Type B chamber to the Type A total. These exceed it: the seat ladder floors at two seats per constituent and cannot go lower, and the next step — grouping constituent jurisdictions into shared panels — is not built. A chamber marked') }}
+                            {{ t('c_operator_pages.sim_console.over_bound_body_before', 'Art. V §3 binds the Type B chamber to the Type A total. These exceed it: the seat ladder floors at two seats per constituent and cannot go lower, and the next step, grouping constituent jurisdictions into shared panels, is not built. A chamber marked') }}
                             <span class="text-amber-200">{{ t('c_operator_pages.sim_console.seated', 'seated') }}</span> {{ t('c_operator_pages.sim_console.over_bound_body_after', 'has already returned members under a seat count no settled rule authorises.') }}
                         </p>
                         <ul class="mt-2 space-y-1">
@@ -454,11 +454,11 @@ const statusTone = computed(() => {
                         class="mt-4 rounded border border-rose-500/40 bg-rose-500/5 p-3"
                     >
                         <h3 class="text-xs font-semibold uppercase tracking-wide text-rose-300">
-                            {{ t('c_operator_pages.sim_console.seat_gap_title', 'Seats that cannot be filled') }} — {{ fmt(rails.seat_gap.count) }}
+                            {{ t('c_operator_pages.sim_console.seat_gap_title', 'Seats that cannot be filled') }}: {{ fmt(rails.seat_gap.count) }}
                             {{ rails.seat_gap.count === 1 ? t('c_operator_pages.sim_console.chamber', 'chamber') : t('c_operator_pages.sim_console.chambers', 'chambers') }}
                         </h3>
                         <p class="mt-1 text-xs text-gray-400">
-                            {{ t('c_operator_pages.sim_console.seat_gap_body', 'The cube-root law fixes how many seats a chamber has; its districts must sum to exactly that. Where they do not, the difference is seats the constitution declares and no election can fill — every count lands short, permanently. This is a defect in the district plan, and only redrawing it repairs it.') }}
+                            {{ t('c_operator_pages.sim_console.seat_gap_body', 'The cube-root law fixes how many seats a chamber has; its districts must sum to exactly that. Where they do not, the difference is seats the constitution declares and no election can fill. Every count lands short, permanently. This is a defect in the district plan, and only redrawing it repairs it.') }}
                         </p>
                         <ul class="mt-2 space-y-1">
                             <li
@@ -504,7 +504,7 @@ const statusTone = computed(() => {
                         </div>
                     </dl>
                     <p class="mt-3 text-xs text-gray-400">
-                        {{ t('c_operator_pages.sim_console.people_minted_note', 'People minted is deliberately far below population modelled: identity is materialized only where the constitution requires it — a candidate, a member — and everyone else is counted exactly as a cohort rather than stored as a row.') }}
+                        {{ t('c_operator_pages.sim_console.people_minted_note', 'People minted is deliberately far below population modelled: identity is materialized only where the constitution requires it (a candidate, a member) and everyone else is counted exactly as a cohort rather than stored as a row.') }}
                     </p>
                 </section>
 
@@ -517,7 +517,7 @@ const statusTone = computed(() => {
                         <li v-for="(i, idx) in reviewItems" :key="idx">
                             <span class="font-mono text-amber-400/70">{{ i.kind }}</span>
                             <span class="ml-2">{{ i.jurisdiction }}</span>
-                            <span v-if="i.reason" class="ml-2 text-amber-200/60">— {{ i.reason }}</span>
+                            <span v-if="i.reason" class="ml-2 text-amber-200/60">· {{ i.reason }}</span>
                         </li>
                     </ul>
                 </section>

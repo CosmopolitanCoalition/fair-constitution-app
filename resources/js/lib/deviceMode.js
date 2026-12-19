@@ -35,14 +35,23 @@ const CAR_AGENT = /\b(android automotive|qtcarbrowser|carplay|automotive)\b/i;
 
 /**
  * Work out the mode from plain facts about the screen. Pure: the same facts give the same mode.
- * @param {{width:number, height?:number, coarse?:boolean, fine?:boolean, hover?:boolean, agent?:string, car?:boolean}} facts
+ *
+ * A paired display (`display`, the kiosk session) follows its real screen, like any other screen:
+ * a laptop paired as a display has a fine pointer and is a desktop (monitor class); a 7-inch touch
+ * screen has a coarse pointer only and is a tablet or a phone (touch class); a television (its
+ * browser names it, or `tv` says so) is a TV. One more rule holds for a paired display only: with
+ * no pointer at all (no mouse, no touch) at any width from 600 up, it is driven by a remote or by
+ * voice, so it is a TV. A choice made by hand on the screen (kept on that screen) wins over all of it.
+ * @param {{width:number, height?:number, coarse?:boolean, fine?:boolean, hover?:boolean, agent?:string, car?:boolean, tv?:boolean, display?:boolean}} facts
  */
 export function detectDeviceMode(facts = {}) {
     const width = Number(facts.width) || 0;
     const agent = String(facts.agent || '');
     if (facts.car || CAR_AGENT.test(agent)) return 'car';
-    // A paired display marked as a TV (the kiosk session), or a television browser.
+    // A screen said to be a TV, or a television browser.
     if (facts.tv || TV_AGENT.test(agent)) return 'tv';
+    // A paired display with no pointer at all is driven by a remote or by voice.
+    if (facts.display && width >= 600 && facts.fine === false && facts.coarse === false) return 'tv';
     // A large screen with no pointer that can hover and no touch is driven by a remote.
     if (width >= 1280 && facts.fine === false && facts.coarse === false) return 'tv';
     if (width > 0 && width < 600) return 'phone';
@@ -53,8 +62,9 @@ export function detectDeviceMode(facts = {}) {
 const detected = ref('desktop');
 const chosen = ref(null);
 const carSession = ref(false);
-/* Lane A0: a paired display marked as a TV. It is a detection fact: a choice made by hand on the device still wins. */
-const tvDisplay = ref(false);
+/* A paired display (the kiosk session). It is a detection fact, not a class: the screen class follows
+ * the real screen (detectDeviceMode), and a choice made by hand on the device still wins. */
+const pairedDisplay = ref(false);
 /* The setup rehearsal layout picker (W-0769, design R4). It lasts for this page only and is never
  * written to storage, so the person's real choice on this device stays as it was. */
 const override = ref(null);
@@ -71,7 +81,7 @@ function readFacts() {
         hover: match('(any-hover: hover)'),
         agent: window.navigator?.userAgent || '',
         car: carSession.value,
-        tv: tvDisplay.value,
+        display: pairedDisplay.value,
     };
 }
 
@@ -118,9 +128,10 @@ export function ensureDeviceMode() {
     if (!started) startDeviceMode();
 }
 
-/** Lane A0: mark this screen as a paired TV display (true) or not. Detection runs again at once. */
+/** Mark this screen as a paired display (true) or not. Detection runs again at once; the class
+ * still follows the real screen (see detectDeviceMode). */
 export function setTvDisplay(on) {
-    tvDisplay.value = !!on;
+    pairedDisplay.value = !!on;
     if (started) refresh();
 }
 

@@ -3594,3 +3594,7 @@ Route::get('/kiosk/enter', [\App\Http\Controllers\Auth\KioskEntryController::cla
     ->middleware(['signed', 'throttle:20,1,jv-kiosk-enter'])->name('kiosk.enter');
 
 require __DIR__.'/auth.php';
+
+// Polish lane two: an address no route answers gets the Error page inside the web group, so a
+// signed-in person sees it in the frame (MissingPageController; the renderer is in bootstrap/app.php).
+Route::fallback(\App\Http\Controllers\MissingPageController::class);

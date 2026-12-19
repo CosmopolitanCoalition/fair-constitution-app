@@ -175,7 +175,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                     </li>
                 </ul>
                 <p class="muted">
-                    {{ t('c_operator_pages.operations.signed_in_as', 'Signed in as') }} <strong>{{ operator }}</strong>{{ t('c_operator_pages.operations.secrets_note', '. Secrets show only whether they are set — values never leave the box.') }}
+                    {{ t('c_operator_pages.operations.signed_in_as', 'Signed in as') }} <strong>{{ operator }}</strong>{{ t('c_operator_pages.operations.secrets_note', '. Secrets show only whether they are set. Values never leave the box.') }}
                 </p>
             </section>
 
@@ -197,12 +197,12 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
                         <template v-if="it.secret">
                             <span v-if="!it.configured" class="muted">{{ t('c_operator_pages.operations.not_set', 'not set') }}</span>
                             <span v-else>{{ t('c_operator_pages.operations.configured', 'configured') }}</span>
-                            <StatusBadge v-if="it.dev_default" tone="danger">{{ t('c_operator_pages.operations.dev_default', 'dev default — rotate') }}</StatusBadge>
+                            <StatusBadge v-if="it.dev_default" tone="danger">{{ t('c_operator_pages.operations.dev_default', 'dev default: rotate') }}</StatusBadge>
                         </template>
 
                         <!-- A setting that is on or off (federation enabled) -->
                         <Btn v-else-if="it.control === 'bool'" variant="secondary" @click="toggleBool(it)">
-                            {{ it.value === 'yes' ? t('c_operator_pages.operations.enabled_disable', 'Enabled — disable') : t('c_operator_pages.operations.disabled_enable', 'Disabled — enable') }}
+                            {{ it.value === 'yes' ? t('c_operator_pages.operations.enabled_disable', 'Enabled: disable') : t('c_operator_pages.operations.disabled_enable', 'Disabled: enable') }}
                         </Btn>
 
                         <!-- A number or a text the operator may change at once -->
@@ -273,9 +273,9 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
 
             <!-- Changes that need a restart (LiveKit networking). A program on the host applies them. -->
             <section class="app-setting-card" aria-labelledby="ops-apply-h">
-                <h2 id="ops-apply-h">{{ t('c_operator_pages.operations.apply_restart_title', 'Apply restart-tier changes — LiveKit networking') }}</h2>
+                <h2 id="ops-apply-h">{{ t('c_operator_pages.operations.apply_restart_title', 'Apply restart-tier changes: LiveKit networking') }}</h2>
                 <p class="muted">
-                    {{ t('c_operator_pages.operations.apply_restart_before', 'These knobs are env-baked, so applying rewrites') }} <code data-no-i18n>.env</code> {{ t('c_operator_pages.operations.apply_restart_mid', "and recreates the container — which the app can't do from inside itself. A host-side supervisor does it: run") }}
+                    {{ t('c_operator_pages.operations.apply_restart_before', 'These knobs are env-baked, so applying rewrites') }} <code data-no-i18n>.env</code> {{ t('c_operator_pages.operations.apply_restart_mid', "and recreates the container, which the app can't do from inside itself. A host-side supervisor does it: run") }}
                     <code data-no-i18n>python3 scripts/ops/infra_supervisor.py</code> {{ t('c_operator_pages.operations.apply_restart_after', 'on the host first (see the LiveKit runbook). No secrets are applyable here.') }}
                 </p>
 
@@ -288,15 +288,14 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
 
                 <Banner v-if="applyState && applyState.lifecycle !== 'idle'" :tone="applyTone" role="status">
                     <strong>{{ applyLabel }}</strong>
-                    <span v-if="applyState.lifecycle === 'pending' && !applyState.supervisor_seen">
-                        {{ t('c_operator_pages.operations.waiting_supervisor_before', '— waiting for the host supervisor. Is') }} <code data-no-i18n>scripts/ops/infra_supervisor.py</code> {{ t('c_operator_pages.operations.waiting_supervisor_after', 'running on the host?') }}
+                    <span v-if="applyState.lifecycle === 'pending' && !applyState.supervisor_seen">{{ t('c_operator_pages.operations.waiting_supervisor_before', ': waiting for the host supervisor. Is') }} <code data-no-i18n>scripts/ops/infra_supervisor.py</code> {{ t('c_operator_pages.operations.waiting_supervisor_after', 'running on the host?') }}
                     </span>
-                    <span v-if="applyState.error"> — {{ applyState.error }}</span>
+                    <span v-if="applyState.error">: {{ applyState.error }}</span>
                 </Banner>
             </section>
 
             <p class="app-setting-card" role="note">
-                {{ t('c_operator_pages.operations.footer_before', 'Instant-tier knobs are edited in place (applied on the next request). Restart-tier LiveKit networking is applied via the host supervisor above. Secret rotation is intentionally not yet wired — it is gated on the credential-security pass; rotate via') }} <code data-no-i18n>matrix:setup</code> {{ t('c_operator_pages.operations.footer_after', 'for now.') }}
+                {{ t('c_operator_pages.operations.footer_before', 'Instant-tier knobs are edited in place (applied on the next request). Restart-tier LiveKit networking is applied via the host supervisor above. Secret rotation is intentionally not yet wired. It is gated on the credential-security pass; rotate via') }} <code data-no-i18n>matrix:setup</code> {{ t('c_operator_pages.operations.footer_after', 'for now.') }}
             </p>
         </template>
     </NodeFrame>

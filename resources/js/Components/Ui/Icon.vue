@@ -1,11 +1,16 @@
+<script>
+/* One warning per unknown name for the whole page, shared by every Icon. */
+const WARNED = new Set();
+</script>
+
 <script setup>
 /**
  * Ui/Icon — the app's single icon entry point (DESIGN_frontend_port.md §A5).
  *
  * Wraps lucide-vue-next behind the mockups' 38-name kebab vocabulary
  * (mockups/assets/js/icons.js) — that vocabulary is the app contract;
- * lucide is an implementation detail. Unknown names fall back to `info`
- * (mirrors shell.js behavior).
+ * lucide is an implementation detail. An unknown name draws `info` and, in
+ * development, logs a console warning that names it, so a typo is seen.
  *
  * - `label` set   → role="img" + aria-label (meaningful icon)
  * - `label` unset → aria-hidden (decorative icon)
@@ -105,6 +110,24 @@ import {
     Volume2,
     VolumeX,
     Wand2,
+    // Polish lane two: marks the pages name that had no glyph and drew 'info'.
+    Calendar,
+    Circle,
+    CircleCheck,
+    CircleX,
+    Contrast,
+    Cpu,
+    Database,
+    Eye,
+    GitBranch,
+    HardDrive,
+    Link as LinkGlyph,
+    LockOpen,
+    Maximize,
+    MessageCircle,
+    Tag,
+    Wallet,
+    Waves,
 } from 'lucide-vue-next';
 
 /* The 38-name vocabulary from mockups/assets/js/icons.js, mapped to lucide. */
@@ -179,6 +202,10 @@ const ICONS = {
     'power': Power, 'qr': QrCode, 'radio': Radio, 'previous': SkipBack, 'next': SkipForward,
     'speaker': Speaker, 'stop': Square, 'thermometer': Thermometer, 'trash': Trash2, 'tv': Tv, 'undo': Undo2, 'usb': Usb,
     'user-plus': UserPlus, 'volume-down': Volume1, 'volume-up': Volume2, 'mute': VolumeX, 'volume': Volume2, 'scene': Wand2,
+    /* Polish lane two: names the pages already use, and the state marks of the shared components. */
+    'unlock': LockOpen, 'fullscreen': Maximize, 'check-circle': CircleCheck, 'x-circle': CircleX, 'circle': Circle, 'eye': Eye,
+    'calendar': Calendar, 'link': LinkGlyph, 'wallet': Wallet, 'database': Database, 'hard-drive': HardDrive, 'cpu': Cpu,
+    'message-circle': MessageCircle, 'git-branch': GitBranch, 'contrast': Contrast, 'label': Tag, 'wave': Waves,
 };
 
 /* Icons whose geometry encodes reading direction — flipped under [dir="rtl"]
@@ -204,7 +231,15 @@ const props = defineProps({
     label: { type: String, default: null },
 });
 
-const glyph = computed(() => ICONS[props.name] ?? Info);
+const glyph = computed(() => {
+    const found = ICONS[props.name];
+    if (found) return found;
+    if (import.meta.env?.DEV && !WARNED.has(props.name)) {
+        WARNED.add(props.name);
+        console.warn(`[Icon] unknown icon name "${props.name}"; it draws "info". Add it to Ui/Icon.vue or use a known name.`);
+    }
+    return Info;
+});
 const directional = computed(() => DIRECTIONAL.has(props.name));
 </script>
 

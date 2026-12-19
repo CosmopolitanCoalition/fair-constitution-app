@@ -38,18 +38,18 @@ const props = defineProps({
 
 /* The path of a border settlement: deliberation, the referendum of the affected people, the map update. */
 const steps = [
-    { key: 'deliberation', label: t('c_jurisdictions.between_governments.step_deliberation', 'Deliberation — the proposal is drafted and discussed in the open') },
-    { key: 'referendum', label: t('c_jurisdictions.between_governments.step_referendum', 'Referendum — everyone inside the moving boundary votes') },
-    { key: 'done', label: t('c_jurisdictions.between_governments.step_done', 'Done — the map updates and everyone\'s records follow') },
+    { key: 'deliberation', label: t('c_jurisdictions.between_governments.step_deliberation', 'Deliberation: the proposal is drafted and discussed in the open') },
+    { key: 'referendum', label: t('c_jurisdictions.between_governments.step_referendum', 'Referendum: everyone inside the moving boundary votes') },
+    { key: 'done', label: t('c_jurisdictions.between_governments.step_done', 'Done: the map updates and everyone\'s records follow') },
 ];
 /* An open settlement is in its referendum; once the supermajority is met it waits for adoption. */
 const stepOf = (s) => (s.status === 'open' ? (s.supermajority_met ? 'done' : 'referendum') : 'referendum');
 
 const statusChip = (s) =>
     s.status === 'adopted' ? { tone: 'ok', icon: 'check', label: t('c_jurisdictions.between_governments.badge_ratified', 'Ratified') }
-        : s.status === 'rejected' ? { tone: 'bad', icon: 'x', label: t('c_jurisdictions.between_governments.badge_rejected', 'Rejected — supermajority not reached') }
+        : s.status === 'rejected' ? { tone: 'bad', icon: 'x', label: t('c_jurisdictions.between_governments.badge_rejected', 'Rejected: supermajority not reached') }
             : s.status === 'expired' ? { tone: 'muted', icon: 'minus', label: t('c_jurisdictions.between_governments.badge_expired', 'Expired') }
-                : s.supermajority_met ? { tone: 'info', icon: 'check', label: t('c_jurisdictions.between_governments.badge_met', 'Supermajority met — adoption pending') }
+                : s.supermajority_met ? { tone: 'info', icon: 'check', label: t('c_jurisdictions.between_governments.badge_met', 'Supermajority met, adoption pending') }
                     : { tone: 'info', icon: 'clock', label: t('c_jurisdictions.between_governments.badge_open', 'Proposal open') };
 
 const jurisdictionA = ref('');
@@ -85,7 +85,7 @@ const adopt = (s) => act(s.id, `/federation/border/${s.id}/adopt`);
 <template>
     <CivicPage :surface="surface" :title="t('c_jurisdictions.between_governments.title', 'Between governments')" :area="t('c_civic_frame.area_places')">
         <template #intro>
-            {{ t('c_jurisdictions.between_governments.intro_before', 'When two self-governing places share an edge — or a disagreement about where that edge sits — the constitution gives a peaceful way through. The everyday case is a boundary change: the people who live inside the moving boundary deliberate, vote, and the map updates. Bigger moves are ') }}<a href="/jurisdictions/union-formation">{{ t('c_jurisdictions.between_governments.intro_link_union', 'merging into a union') }}</a>{{ t('c_jurisdictions.between_governments.intro_mid', ' and ') }}<a href="/jurisdictions/disintermediation">{{ t('c_jurisdictions.between_governments.intro_link_disinter', 'removing a middle layer') }}</a>.
+            {{ t('c_jurisdictions.between_governments.intro_before', 'When two self-governing places share an edge, or a disagreement about where that edge sits, the constitution gives a peaceful way through. The everyday case is a boundary change: the people who live inside the moving boundary deliberate, vote, and the map updates. Bigger moves are ') }}<a href="/jurisdictions/union-formation">{{ t('c_jurisdictions.between_governments.intro_link_union', 'merging into a union') }}</a>{{ t('c_jurisdictions.between_governments.intro_mid', ' and ') }}<a href="/jurisdictions/disintermediation">{{ t('c_jurisdictions.between_governments.intro_link_disinter', 'removing a middle layer') }}</a>.
         </template>
         <template #actions>
             <a href="/jurisdictions/union-formation" class="btn btn--ghost btn--sm">{{ t('c_jurisdictions.between_governments.about_link', 'union formation') }}</a>
@@ -93,13 +93,13 @@ const adopt = (s) => act(s.id, `/federation/border/${s.id}/adopt`);
         </template>
         <template #about>
             <p>
-                {{ t('c_jurisdictions.between_governments.about_before', 'A proposal goes through open deliberation, then a referendum of the affected population — a two-thirds supermajority of everyone affected, not just those voting. Recognized peers who want to go further continue in ') }}<a href="/jurisdictions/union-formation">{{ t('c_jurisdictions.between_governments.about_link', 'union formation') }}</a>{{ t('c_jurisdictions.between_governments.about_after', '. The peer-discovery, record-sync and server-authority machinery that used to share this page now lives on the operator\'s mesh pages.') }}
+                {{ t('c_jurisdictions.between_governments.about_before', 'A proposal goes through open deliberation, then a referendum of the affected population: a two-thirds supermajority of everyone affected, not just those voting. Recognized peers who want to go further continue in ') }}<a href="/jurisdictions/union-formation">{{ t('c_jurisdictions.between_governments.about_link', 'union formation') }}</a>{{ t('c_jurisdictions.between_governments.about_after', '. The peer-discovery, record-sync and server-authority machinery that used to share this page now lives on the operator\'s mesh pages.') }}
             </p>
         </template>
 
         <FrameCard :title="t('c_jurisdictions.between_governments.border_title', 'Border settlement')">
             <p>
-                {{ t('c_jurisdictions.between_governments.border_intro', 'Boundary changes between places pass by a supermajority of the affected population — the people inside the moving boundary decide, not the legislatures around them.') }}
+                {{ t('c_jurisdictions.between_governments.border_intro', 'Boundary changes between places pass by a supermajority of the affected population. The people inside the moving boundary decide, not the legislatures around them.') }}
             </p>
             <CivicSteps class="bg-steps" :steps="steps" :current="null" :label="t('c_civic_frame.rd_bg_steps_label')" />
             <p class="civ-note">{{ t('c_jurisdictions.between_governments.citation', 'Boundary changes pass by a two-thirds supermajority of the affected population · Art. V §2') }}</p>
@@ -145,7 +145,7 @@ const adopt = (s) => act(s.id, `/federation/border/${s.id}/adopt`);
                 :label="t('c_jurisdictions.between_governments.history_label', 'Border settlement history pages')"
             />
             <p class="civ-note frame-card-foot">
-                {{ t('c_jurisdictions.between_governments.ratified_note', 'Once a settlement is ratified, every affected resident\'s home association is re-checked against the new boundary — rights re-attach automatically on the new side of the line. Nobody has to re-register.') }}
+                {{ t('c_jurisdictions.between_governments.ratified_note', 'Once a settlement is ratified, every affected resident\'s home association is re-checked against the new boundary. Rights re-attach automatically on the new side of the line. Nobody has to re-register.') }}
             </p>
         </FrameCard>
 

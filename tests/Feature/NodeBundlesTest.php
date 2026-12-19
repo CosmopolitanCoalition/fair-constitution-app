@@ -243,7 +243,7 @@ class NodeBundlesTest extends TestCase
         $this->assertFalse($this->installed($dana, 'tasks_notes'));
         $this->assertSame(['on' => false, 'by' => 'node'], $this->tool($dana, 'tasks'));
         $this->assertSame(['on' => false, 'by' => 'node'], $this->tool($dana, 'journal'));
-        $this->act($dana, 'tasks_notes', 'install')->assertStatus(422)->assertJsonPath('message', 'This node does not allow this bundle.');
+        $this->act($dana, 'tasks_notes', 'install')->assertStatus(422)->assertJsonPath('message', 'This box does not allow this bundle.');
         $this->act($sam, 'tasks_notes', 'install')->assertStatus(422);
         $check = $this->actingAs($dana)->postJson('/node/bundles/check', ['bundle' => 'tasks_notes'])->assertOk()->json('checks.0');
         $this->assertFalse($check['ok']);

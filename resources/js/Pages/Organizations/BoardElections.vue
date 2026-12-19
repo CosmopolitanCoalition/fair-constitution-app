@@ -357,7 +357,7 @@ const nominationStrips = computed(() => {
 
                 <p v-if="chair?.pending_reason === 'composition_changed'" class="og-note og-note--warn" role="status">
                     <Icon name="alert-triangle" size="sm" />
-                    <span><strong>{{ text('composition_changed_title', 'Composition changed — a fresh joint chair election is required before the board acts.') }}</strong>
+                    <span><strong>{{ text('composition_changed_title', 'Composition changed. A fresh joint chair election is required before the board acts.') }}</strong>
                         {{ text('chair_re_election', 'When the board’s membership changes, the entire board elects its chair again.') }}</span>
                 </p>
 

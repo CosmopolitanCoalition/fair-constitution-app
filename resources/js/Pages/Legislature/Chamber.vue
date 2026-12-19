@@ -97,14 +97,14 @@ function stepBadge(step) {
 <template>
     <CivicPage
         :surface="surface"
-        :title="legislature ? t('c_legislature_workspace.chamber_page.title', { name: legislature.name }, 'Chamber — {name}') : t('c_legislature_workspace.chamber_page.title_empty', 'Chamber')"
+        :title="legislature ? t('c_legislature_workspace.chamber_page.title', { name: legislature.name }, 'Chamber: {name}') : t('c_legislature_workspace.chamber_page.title_empty', 'Chamber')"
     >
         <template #intro>{{ t('c_civic_frame.ch_intro') }}</template>
         <template v-if="legislature" #actions>
             <Link :href="'/rooms/chamber/' + legislature.id" class="btn btn--primary">{{ t('c_rooms.open_chamber', 'Enter live chamber') }}</Link>
         </template>
         <template #about>
-            <p>{{ t('c_legislature_workspace.chamber_page.about', 'The chamber is circular — there is no head of the room; the Speaker presides from among equals and votes only to break ties (Art. II §3). Seat-map seniority and the roster\'s normalized vote share are display of certified records.') }}</p>
+            <p>{{ t('c_legislature_workspace.chamber_page.about', 'The chamber is circular. There is no head of the room; the Speaker presides from among equals and votes only to break ties (Art. II §3). Seat-map seniority and the roster\'s normalized vote share are display of certified records.') }}</p>
             <p>{{ t('c_civic_frame.ch_share_note') }}</p>
         </template>
 
@@ -178,7 +178,7 @@ function stepBadge(step) {
 
             <!-- =========================== term + vacancies ============== -->
             <div class="frame-grid">
-                <FrameCard :title="t('c_legislature_workspace.chamber_page.term_title', 'Term — one clock for every elected office')">
+                <FrameCard :title="t('c_legislature_workspace.chamber_page.term_title', 'Term: one clock for every elected office')">
                     <dl class="civ-stats">
                         <div><dt>{{ t('c_civic_frame.ch_days_left') }}</dt><dd>{{ legislature.term.days_remaining ?? '—' }}</dd></div>
                     </dl>
@@ -204,7 +204,7 @@ function stepBadge(step) {
                             </Link>
                         </li>
                     </ul>
-                    <EmptyState v-else icon="check" :title="t('c_legislature_workspace.chamber_page.no_vacancies', 'No open vacancies — every seat is either serving or filled.')" />
+                    <EmptyState v-else icon="check" :title="t('c_legislature_workspace.chamber_page.no_vacancies', 'No open vacancies. Every seat is either serving or filled.')" />
                     <p v-if="vacancies.length" class="civ-note frame-card-foot">{{ t('c_civic_frame.bc_vac_note') }}</p>
                 </FrameCard>
             </div>

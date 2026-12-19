@@ -23,7 +23,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "act.run_a_node": {
+  "act.run_a_box": {
     "status": "machine",
     "provider": "ollama"
   },

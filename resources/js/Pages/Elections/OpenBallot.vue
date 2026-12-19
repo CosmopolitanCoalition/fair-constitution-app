@@ -137,7 +137,7 @@ function loadEndorsements(candidateId, url = null) {
 </script>
 
 <template>
-    <CivicPage :surface="surface" :title="race ? t('c_elections.open.title_race', 'Open ballot — {race}', { named: { race: race.label } }) : t('c_elections.open.title', 'Open ballot')">
+    <CivicPage :surface="surface" :title="race ? t('c_elections.open.title_race', 'Open ballot: {race}', { named: { race: race.label } }) : t('c_elections.open.title', 'Open ballot')">
         <template #intro>
             {{ t('c_elections.open.intro', 'Approve the candidates you trust. You can change your mind until the phase closes. The top finalists then go on the ranked ballot, where write-ins stay open.') }}
         </template>
@@ -192,7 +192,7 @@ function loadEndorsements(candidateId, url = null) {
             <Banner v-if="!inFootprint" tone="info">{{ t('c_elections.open.browse_only', 'You can browse this race. Approving requires a residency association here.') }}</Banner>
 
             <form @submit.prevent="applyFilters">
-                <FilterBar :label="t('c_elections.open.filter_label', 'Search the entire race — ranks always reflect the full race')">
+                <FilterBar :label="t('c_elections.open.filter_label', 'Search the entire race. Ranks always reflect the full race')">
                     <Field :label="t('c_elections.open.filter_name', 'Candidate name, statement or topic')" id="ob-search">
                         <template #control="{ id }"><input :id="id" v-model="filters.q" type="search" class="field-input" maxlength="160" autocomplete="off" /></template>
                     </Field>

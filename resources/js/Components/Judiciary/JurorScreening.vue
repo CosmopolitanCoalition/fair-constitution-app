@@ -67,7 +67,7 @@ function submit() {
 <template>
     <form class="stack" style="gap: var(--space-3)" novalidate @submit.prevent="submit">
         <p>
-            {{ t('c_institution_components.juror_screening.honesty', 'Answer honestly — screening removes conflicts of interest, never opinions, demographics, or politics. Your answers go to the panel judges only.') }}
+            {{ t('c_institution_components.juror_screening.honesty', 'Answer honestly. Screening removes conflicts of interest, never opinions, demographics, or politics. Your answers go to the panel judges only.') }}
         </p>
 
         <fieldset style="border: 0; padding: 0; margin: 0">

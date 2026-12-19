@@ -122,7 +122,7 @@ const statusLabel = status => ({ nominated: t('c_institution_components.cgc_gove
         <article v-for="appointment in appointments" :id="`governor-${appointment.id}`" :key="appointment.id" class="governor-record">
             <h3>{{ t('c_institution_components.cgc_governors.seat_label', 'Governor seat {n}', { named: { n: appointment.seat_no } }) }} · {{ statusLabel(appointment.status) }}</h3>
             <SelectionIdentity :person="appointment.nominee" />
-            <p v-if="appointment.term">{{ t('c_institution_components.cgc_governors.term', 'Term: {starts} – {ends}', { named: { starts: appointment.term.starts_on, ends: appointment.term.ends_on } }) }}</p>
+            <p v-if="appointment.term">{{ t('c_institution_components.cgc_governors.term', 'Term: {starts} to {ends}', { named: { starts: appointment.term.starts_on, ends: appointment.term.ends_on } }) }}</p>
             <details v-if="appointment.dossier"><summary>{{ t('c_institution_components.cgc_governors.published_dossier', 'Published nomination dossier') }}</summary><p class="governor-dossier">{{ appointment.dossier.body || t('c_institution_components.cgc_governors.no_statement', 'No accompanying statement was supplied.') }}</p></details>
             <ConsentVoteCard v-if="appointment.consent" :consent="appointment.consent" :can-cast="appointment.consent.can_cast" />
             <p v-if="appointment.consent_notice" role="status">{{ appointment.consent_notice }}</p>

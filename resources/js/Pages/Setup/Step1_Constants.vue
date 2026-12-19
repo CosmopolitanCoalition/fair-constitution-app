@@ -106,7 +106,7 @@ const GAME_MODES = [
     {
         id: 'sandbox',
         label: t('c_setup.step1_constants.game_mode_sandbox', 'Sandbox / Dev'),
-        blurb: t('c_setup.step1_constants.game_mode_sandbox_blurb', 'No constitutional hardening — a dev toolbox can assume any role and manufacture qualifications. For demoing, testing, and building the world before it goes live.'),
+        blurb: t('c_setup.step1_constants.game_mode_sandbox_blurb', 'No constitutional hardening. A dev toolbox can assume any role and manufacture qualifications. For demoing, testing, and building the world before it goes live.'),
     },
 ]
 
@@ -141,16 +141,16 @@ const submitting = ref(false)
 const submitError = ref(null)
 
 const SIZING_LAWS = [
-    { id: 'cube_root', label: t('c_setup.step1_constants.sizing_law_cube_root', 'Cube-Root Law — round(population^(1/3))'), enabled: true },
+    { id: 'cube_root', label: t('c_setup.step1_constants.sizing_law_cube_root', 'Cube-Root Law: round(population^(1/3))'), enabled: true },
 ]
 
 // Mirrors SubdivisionAutoseedService::TEMPLATES — the line-split methods for
 // a childless giant. 'shortest' is the compactness-preserving default.
 const AUTOSEED_TEMPLATES = [
-    { id: 'shortest',          label: t('c_setup.step1_constants.autoseed_shortest', 'Shortest split-line — shortest balanced cuts (compact, default)') },
-    { id: 'vertical_strips',   label: t('c_setup.step1_constants.autoseed_vertical', 'Vertical strips — north–south cuts') },
-    { id: 'horizontal_strips', label: t('c_setup.step1_constants.autoseed_horizontal', 'Horizontal strips — east–west cuts') },
-    { id: 'community_cells',   label: t('c_setup.step1_constants.autoseed_cells', 'Community cells — balanced population cells') },
+    { id: 'shortest',          label: t('c_setup.step1_constants.autoseed_shortest', 'Shortest split-line: shortest balanced cuts (compact, default)') },
+    { id: 'vertical_strips',   label: t('c_setup.step1_constants.autoseed_vertical', 'Vertical strips: north-south cuts') },
+    { id: 'horizontal_strips', label: t('c_setup.step1_constants.autoseed_horizontal', 'Horizontal strips: east-west cuts') },
+    { id: 'community_cells',   label: t('c_setup.step1_constants.autoseed_cells', 'Community cells: balanced population cells') },
 ]
 
 const VOTING_METHODS = [
@@ -268,14 +268,14 @@ async function onSubmit() {
                     {{ t('c_setup.step1_constants.heading', 'Constitution & Economy Defaults') }}
                 </h1>
                 <p class="text-gov-fg-muted text-sm max-w-3xl">
-                    {{ t('c_setup.step1_constants.intro', 'You are founding the constitution and its economy now — the values below are the Fair Constitution Template\'s suggested defaults (the "defaults of defaults"), shown as reference. You can depart from them here. After setup, any further amendments must go through valid legislative acts.') }}
+                    {{ t('c_setup.step1_constants.intro', 'You are founding the constitution and its economy now. The values below are the Fair Constitution Template\'s suggested defaults (the "defaults of defaults"), shown as reference. You can depart from them here. After setup, any further amendments must go through valid legislative acts.') }}
                 </p>
             </header>
 
             <!-- Set once, inherited everywhere. -->
             <div class="flex items-start gap-3 bg-status-info/15 border border-status-info rounded-lg p-4 mb-6">
                 <div class="text-status-info mt-0.5" data-no-i18n>ℹ</div>
-                <p class="text-sm text-gov-fg-strong" v-html="t('c_setup.step1_constants.inherit_note', '<span class=&quot;font-semibold text-gov-fg&quot;>Set once, inherited everywhere.</span> Every constitutional and economic default here seeds each jurisdiction\'s own amendable settings and cascades to new child jurisdictions as they come online — so they don\'t reinvent the wheel. Each jurisdiction can still amend its own values locally once its legitimacy gate activates. The <span class=&quot;font-semibold text-gov-fg&quot;>game mode</span> below is a world-wide property, not per-jurisdiction.')"></p>
+                <p class="text-sm text-gov-fg-strong" v-html="t('c_setup.step1_constants.inherit_note', '<span class=&quot;font-semibold text-gov-fg&quot;>Set once, inherited everywhere.</span> Every constitutional and economic default here seeds each jurisdiction\'s own amendable settings and cascades to new child jurisdictions as they come online, so they don\'t reinvent the wheel. Each jurisdiction can still amend its own values locally once its legitimacy gate activates. The <span class=&quot;font-semibold text-gov-fg&quot;>game mode</span> below is a world-wide property, not per-jurisdiction.')"></p>
             </div>
 
             <!-- ─────────── Game Mode (WORLD property) ─────────── -->
@@ -430,10 +430,10 @@ async function onSubmit() {
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-semibold text-gov-fg-strong mb-1">
-                                {{ t('c_setup.step1_constants.special_min_label', 'Special Election — Min Days After Vacancy') }}
+                                {{ t('c_setup.step1_constants.special_min_label', 'Special Election: Min Days After Vacancy') }}
                             </label>
                             <input
-                                v-model.number="specialElectionMinDays" :aria-label="t('c_setup.step1_constants.special_min_label', 'Special Election — Min Days After Vacancy')"
+                                v-model.number="specialElectionMinDays" :aria-label="t('c_setup.step1_constants.special_min_label', 'Special Election: Min Days After Vacancy')"
                                 type="number"
                                 min="1"
                                 class="w-full bg-gov-surface-2 border border-gov-border-strong rounded-md px-3 py-2 text-gov-fg focus:border-blue-500 focus:outline-none"
@@ -442,10 +442,10 @@ async function onSubmit() {
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-gov-fg-strong mb-1">
-                                {{ t('c_setup.step1_constants.special_max_label', 'Special Election — Max Days After Vacancy') }}
+                                {{ t('c_setup.step1_constants.special_max_label', 'Special Election: Max Days After Vacancy') }}
                             </label>
                             <input
-                                v-model.number="specialElectionMaxDays" :aria-label="t('c_setup.step1_constants.special_max_label', 'Special Election — Max Days After Vacancy')"
+                                v-model.number="specialElectionMaxDays" :aria-label="t('c_setup.step1_constants.special_max_label', 'Special Election: Max Days After Vacancy')"
                                 type="number"
                                 min="1"
                                 class="w-full bg-gov-surface-2 border border-gov-border-strong rounded-md px-3 py-2 text-gov-fg focus:border-blue-500 focus:outline-none"
@@ -606,10 +606,10 @@ async function onSubmit() {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-semibold text-gov-fg-strong mb-1">
-                            {{ t('c_setup.step1_constants.worker_min_label', 'Worker Rep — First Seat Threshold (employees)') }}
+                            {{ t('c_setup.step1_constants.worker_min_label', 'Worker Rep: First Seat Threshold (employees)') }}
                         </label>
                         <input
-                            v-model.number="workerRepMinEmployees" :aria-label="t('c_setup.step1_constants.worker_min_label', 'Worker Rep — First Seat Threshold (employees)')"
+                            v-model.number="workerRepMinEmployees" :aria-label="t('c_setup.step1_constants.worker_min_label', 'Worker Rep: First Seat Threshold (employees)')"
                             type="number"
                             min="1"
                             class="w-full bg-gov-surface-2 border border-gov-border-strong rounded-md px-3 py-2 text-gov-fg focus:border-blue-500 focus:outline-none"
@@ -658,7 +658,7 @@ async function onSubmit() {
             <section class="bg-gov-surface border border-gov-border rounded-lg p-6 mb-5">
                 <h2 class="text-lg font-semibold text-gov-fg mb-1">{{ t('c_setup.step1_constants.section_economy', 'Economy defaults') }}</h2>
                 <p class="text-sm text-gov-fg-muted mb-4">
-                    {{ t('c_setup.step1_constants.economy_intro', 'The starting economy for your world — these cascade to child jurisdictions just like the constitutional ones.') }}
+                    {{ t('c_setup.step1_constants.economy_intro', 'The starting economy for your world. These cascade to child jurisdictions just like the constitutional ones.') }}
                 </p>
                 <div class="space-y-5">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -700,10 +700,10 @@ async function onSubmit() {
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-semibold text-gov-fg-strong mb-1">
-                                {{ t('c_setup.step1_constants.stipend_floor_label', 'Civic stipend — residency floor') }}
+                                {{ t('c_setup.step1_constants.stipend_floor_label', 'Civic stipend: residency floor') }}
                             </label>
                             <input
-                                v-model.number="civicStipendFloor" :aria-label="t('c_setup.step1_constants.stipend_floor_label', 'Civic stipend — residency floor')"
+                                v-model.number="civicStipendFloor" :aria-label="t('c_setup.step1_constants.stipend_floor_label', 'Civic stipend: residency floor')"
                                 type="number"
                                 min="0"
                                 class="w-full bg-gov-surface-2 border border-gov-border-strong rounded-md px-3 py-2 text-gov-fg focus:border-blue-500 focus:outline-none"

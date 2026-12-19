@@ -3,11 +3,11 @@
 Written by `scripts/learn/write_setup_docs.mjs` from the text of the app. Do not edit by hand.
 The app shows the same guide on the Learn page at `/learn?guide=assistant-speaker`.
 
-A room speaker hears the wake word, turns your request into text on the box, sends it to the node and speaks the answer. The sound never leaves the box.
+A room speaker hears the wake word, turns your request into text on the speaker, sends it to your box and speaks the answer. The sound never leaves the speaker.
 
 ## What you need
 
-1. A Linux computer with a microphone and speakers. The simplest one is the box of the node itself.
+1. A Linux computer with a microphone and speakers. The simplest one is the box itself.
 2. The speech services: speech to text and speech output. They run on the same computer as the voice program.
 3. The voice program from the voice-assistant folder of this app, installed on that computer.
 
@@ -30,7 +30,7 @@ python -m statecraft_voice.pair "Living room"
 ## Check that it works
 
 1. Say: Hey Jarvis, what time is it. The speaker answers.
-2. On Box health, read the speech accuracy that the node measured.
+2. On Box health, read the speech accuracy that the box measured.
 
 ## What it may do
 

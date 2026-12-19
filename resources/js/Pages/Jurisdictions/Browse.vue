@@ -18,6 +18,7 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import AdmChip from '@/Components/Ui/AdmChip.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import PlaceRow from '@/Components/Community/PlaceRow.vue';
 // Lane which-box (W-0550): the notice and the box indicator for a box that does not keep the community record.
 import NodeSourceNotice from '@/Components/Node/NodeSourceNotice.vue';
 
@@ -69,7 +70,17 @@ function findPlaces() {
 </script>
 
 <template>
-    <CivicPage :title="title" :area="t('c_civic_frame.area_places')">
+    <CivicPage :title="title" :area="false">
+        <!-- The one place row of this page: the list's own position, each step opens the places inside it. -->
+        <PlaceRow v-if="!node_source && parent"
+                  browse
+                  :current="parent"
+                  :chain="chain"
+                  :cosmic-prefix="jurisdictionContext?.cosmicPrefix ?? ''"
+                  :home="home && home.slug !== parent.slug ? home : null">
+            <Link :href="overviewHref(parent)" class="btn btn--secondary btn--sm">{{ t('places.open_place', { name: parent.name }) }}</Link>
+            <Link :href="`${overviewHref(parent)}/map`" class="btn btn--ghost btn--sm"><Icon name="map" size="sm" /> {{ t('places.boundary_map') }}</Link>
+        </PlaceRow>
         <template #intro>{{ t('places.intro') }}</template>
         <template #actions>
             <Link v-if="home?.slug" :href="overviewHref(home)" class="btn btn--primary">{{ t('places.my_place') }}</Link>
@@ -107,18 +118,8 @@ function findPlaces() {
         </template>
         <template v-else>
             <FrameCard :title="t('c_civic_frame.ra_br_find')">
-                <!-- The walk through the tree: this is the list's own position, one link per level. -->
-                <nav v-if="chain.length" class="ra-trail" :aria-label="t('places.trail')">
-                    <Link href="/jurisdictions?scope=roots">{{ t('places.worlds') }}</Link>
-                    <template v-for="place in chain" :key="place.id">
-                        <Icon name="chevron-right" size="sm" class="civ-row-chev" aria-hidden="true" />
-                        <Link :href="browseHref(place)" :aria-current="place.id === parent?.id ? 'location' : undefined">{{ place.name }}</Link>
-                    </template>
-                </nav>
                 <div v-if="parent" class="civ-actions ra-gap">
                     <Link :href="parentBrowse" class="btn btn--ghost btn--sm"><Icon name="arrow-up" size="sm" /> {{ t('places.up') }}</Link>
-                    <Link :href="overviewHref(parent)" class="btn btn--secondary btn--sm">{{ t('places.open_place', { name: parent.name }) }}</Link>
-                    <Link :href="`${overviewHref(parent)}/map`" class="btn btn--ghost btn--sm"><Icon name="map" size="sm" /> {{ t('places.boundary_map') }}</Link>
                 </div>
                 <form class="civ-form ra-gap" role="search" @submit.prevent="findPlaces">
                     <label class="field">
@@ -173,8 +174,6 @@ function findPlaces() {
 
 <style scoped>
 .ra-gap { margin-block-start: var(--space-3); }
-.ra-trail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); overflow-wrap: anywhere; }
-.ra-trail [aria-current] { font-weight: 700; }
 .ra-row { flex-wrap: wrap; }
 .ra-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .ra-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

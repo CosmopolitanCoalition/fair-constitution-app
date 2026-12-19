@@ -86,9 +86,9 @@ const peerStatus = (status) =>
  * never a rank (design §2: "mirror" survives only as a description).
  */
 const RELATION_GLOSS = {
-    sovereign: t('c_operator_pages.mesh.relation_sovereign', 'a peer with its own home copies — we sync both ways'),
+    sovereign: t('c_operator_pages.mesh.relation_sovereign', 'a peer with its own home copies. We sync both ways'),
     host: t('c_operator_pages.mesh.relation_host', 'the box we joined under'),
-    mirror: t('c_operator_pages.mesh.relation_mirror', 'holds no place’s home copy here — still a full peer for reads and forwarded writes'),
+    mirror: t('c_operator_pages.mesh.relation_mirror', 'holds no place’s home copy here, still a full peer for reads and forwarded writes'),
 };
 const relationGloss = (relation) => RELATION_GLOSS[relation] ?? '';
 
@@ -99,8 +99,8 @@ const GATE_ICON = { pass: 'check', warn: 'alert-triangle', fail: 'x' };
 const SYNC_RESULT = {
     applied: { tone: 'success', icon: 'check', label: t('c_operator_pages.mesh.sync_applied', 'Applied') },
     conflict_authoritative_wins: { tone: 'warning', icon: 'alert-triangle', label: t('c_operator_pages.mesh.sync_conflict', 'Authority disputed → resolved') },
-    rejected_tamper: { tone: 'danger', icon: 'x', label: t('c_operator_pages.mesh.sync_tamper', 'Rejected — tampered') },
-    rejected_non_authoritative: { tone: 'danger', icon: 'x', label: t('c_operator_pages.mesh.sync_non_auth', 'Rejected — not the home copy') },
+    rejected_tamper: { tone: 'danger', icon: 'x', label: t('c_operator_pages.mesh.sync_tamper', 'Rejected: tampered') },
+    rejected_non_authoritative: { tone: 'danger', icon: 'x', label: t('c_operator_pages.mesh.sync_non_auth', 'Rejected: not the home copy') },
 };
 const syncResult = (result) =>
     SYNC_RESULT[result] ?? { tone: 'neutral', icon: 'info', label: String(result ?? '—').replaceAll('_', ' ') };
@@ -152,7 +152,7 @@ const syncColumns = [
         <span class="ndp-page" hidden></span>
         <p><Link href="/operator/federation">{{ t('c_operator_pages.mesh.open_controls', 'Open connection, invitation, and access controls') }}</Link></p>
         <template #intro>
-            {{ t('c_operator_pages.mesh.intro', 'How your node finds its peers, carries their records, and survives a hostile network — the federation layer the citizen game rides on.') }}
+            {{ t('c_operator_pages.mesh.intro', 'How your node finds its peers, carries their records, and survives a hostile network: the federation layer the citizen game rides on.') }}
         </template>
 
         <Banner v-if="flash" tone="info">{{ flash }}</Banner>
@@ -162,7 +162,7 @@ const syncColumns = [
             <span><Icon name="shield" size="sm" /></span>
             <div>
                 <strong style="color: var(--gov-fg)">{{ t('c_operator_pages.mesh.plane_off_strong', 'Off the constitutional plane.') }}</strong>
-                {{ t('c_operator_pages.mesh.plane_off_body', 'Joining, syncing and naming peers are capabilities — they buy no vote, no seat, and no say in any constitutional act.') }}
+                {{ t('c_operator_pages.mesh.plane_off_body', 'Joining, syncing and naming peers are capabilities. They buy no vote, no seat, and no say in any constitutional act.') }}
             </div>
         </div>
 
@@ -200,11 +200,11 @@ const syncColumns = [
                     <h2>{{ t('c_operator_pages.mesh.your_peers', 'Your peers') }} <span class="citation">{{ t('c_operator_pages.mesh.n_known', { n: peers.length }) }}</span></h2>
                 </template>
                 <p class="cc-small">
-                    {{ t('c_operator_pages.mesh.peers_body', 'Every box this node has handshaked with, and where each one sits in the trust lifecycle. The relation chip records how you stand to each peer — it describes data placement, never a rank.') }}
+                    {{ t('c_operator_pages.mesh.peers_body', 'Every box this node has handshaked with, and where each one sits in the trust lifecycle. The relation chip records how you stand to each peer. It describes data placement, never a rank.') }}
                 </p>
 
                 <p v-if="peers.length === 0" class="gloss">
-                    {{ t('c_operator_pages.mesh.no_peers_before', 'No peers yet — this box stands alone. Joining a cluster starts with a one-shot join-key minted by a host operator; the join wizard is on') }}
+                    {{ t('c_operator_pages.mesh.no_peers_before', 'No peers yet. This box stands alone. Joining a cluster starts with a one-shot join-key minted by a host operator; the join wizard is on') }}
                     <Link href="/operator/federation">{{ t('c_operator_pages.mesh.connections_link', 'Connections and access') }}</Link>{{ t('c_operator_pages.mesh.no_peers_after', ". Joining never moves authority: which box holds a place's home copy stays exactly where it was.") }}
                 </p>
 
@@ -253,20 +253,20 @@ const syncColumns = [
             <!-- ====================================== becoming a full peer ===== -->
             <Card as="section" :title="t('c_operator_pages.mesh.becoming_title', 'Becoming a full peer')">
                 <p class="cc-small">
-                    {{ t('c_operator_pages.mesh.becoming_before', "There is one path to peerage, and every node walks it: get a certificate, take clients, and hold the whole public record. Once you're in, your box is a full, equal peer — it serves players like any other node. Role elevation is the separate, trust-gated ladder on") }}
+                    {{ t('c_operator_pages.mesh.becoming_before', "There is one path to peerage, and every node walks it: get a certificate, take clients, and hold the whole public record. Once you're in, your box is a full, equal peer. It serves players like any other node. Role elevation is the separate, trust-gated ladder on") }}
                     <Link href="/operator/roles">{{ t('c_operator_pages.mesh.roles_link', 'Roles & channels') }}</Link>{{ t('c_operator_pages.mesh.becoming_after', '.') }}
                 </p>
                 <div class="grid-2">
                     <Card inset>
                         <strong style="color: var(--gov-fg)">{{ t('c_operator_pages.mesh.differ_title', 'What makes nodes differ') }}</strong>
                         <p class="cc-small">
-                            {{ t('c_operator_pages.mesh.differ_body', "Only two things. Services a box's hardware can't host — a small box might skip voice or the live rooms. And the trust-gated naming channels, which reach under other peers' zones and so need those peers' consent.") }}
+                            {{ t('c_operator_pages.mesh.differ_body', "Only two things. Services a box's hardware can't host. A small box might skip voice or the live rooms. And the trust-gated naming channels, which reach under other peers' zones and so need those peers' consent.") }}
                         </p>
                     </Card>
                     <Card inset>
                         <strong style="color: var(--gov-fg)">{{ t('c_operator_pages.mesh.authority_title', 'What “authority” means') }}</strong>
                         <p class="cc-small">
-                            {{ t('c_operator_pages.mesh.authority_before', "For every jurisdiction, one box's record is the authoritative one — a bookkeeping fact about where the home copy lives, never a rank. A player can act on") }} <strong>{{ t('c_operator_pages.mesh.any', 'any') }}</strong> {{ t('c_operator_pages.mesh.authority_after', "node: the action is verified — signed by their own device, carrying an attestation from their home server — and forwarded to the place's home copy.") }}
+                            {{ t('c_operator_pages.mesh.authority_before', "For every jurisdiction, one box's record is the authoritative one: a bookkeeping fact about where the home copy lives, never a rank. A player can act on") }} <strong>{{ t('c_operator_pages.mesh.any', 'any') }}</strong> {{ t('c_operator_pages.mesh.authority_after', "node: the action is verified (signed by their own device, carrying an attestation from their home server) and forwarded to the place's home copy.") }}
                         </p>
                     </Card>
                 </div>
@@ -279,30 +279,30 @@ const syncColumns = [
                     </p>
                     <ol class="cc-small" style="margin-block-end: var(--space-2)">
                         <li>
-                            <strong>{{ t('c_operator_pages.mesh.step_export_strong', 'Sealed export') }}</strong> {{ t('c_operator_pages.mesh.step_export_body', "— the departing box seals a signed export of the jurisdiction's records.") }}
+                            <strong>{{ t('c_operator_pages.mesh.step_export_strong', 'Sealed export') }}</strong>{{ t('c_operator_pages.mesh.step_export_body', ": the departing box seals a signed export of the jurisdiction's records.") }}
                         </li>
                         <li>
-                            <strong>{{ t('c_operator_pages.mesh.step_flip_strong', 'Verified flip') }}</strong> {{ t('c_operator_pages.mesh.step_flip_body', '— the receiving peer verifies it against the audit chain, and the mesh records the new home.') }}
+                            <strong>{{ t('c_operator_pages.mesh.step_flip_strong', 'Verified flip') }}</strong>{{ t('c_operator_pages.mesh.step_flip_body', ': the receiving peer verifies it against the audit chain, and the mesh records the new home.') }}
                         </li>
                         <li>
-                            <strong>{{ t('c_operator_pages.mesh.step_repeer_strong', 'Re-peer') }}</strong> {{ t('c_operator_pages.mesh.step_repeer_body', '— every other node re-points at the new home copy on its next sync.') }}
+                            <strong>{{ t('c_operator_pages.mesh.step_repeer_strong', 'Re-peer') }}</strong>{{ t('c_operator_pages.mesh.step_repeer_body', ': every other node re-points at the new home copy on its next sync.') }}
                         </li>
                     </ol>
                     <p class="gloss">
                         {{ t('c_operator_pages.mesh.moving_note', 'Nothing is lost and nothing pauses: reads continue everywhere throughout, and forwarded writes queue until the flip lands.') }}
                     </p>
                 </Card>
-                <span class="citation">{{ t('c_operator_pages.mesh.peerage_cite', 'One process to peerage — authority attaches to a place, never a node') }}</span>
+                <span class="citation">{{ t('c_operator_pages.mesh.peerage_cite', 'One process to peerage: authority attaches to a place, never a node') }}</span>
             </Card>
 
             <!-- ==================================== Full Faith & Credit ======== -->
-            <Card as="section" :title="t('c_operator_pages.mesh.ffc_title', 'Full Faith & Credit — the sync ledger')">
+            <Card as="section" :title="t('c_operator_pages.mesh.ffc_title', 'Full Faith & Credit: the sync ledger')">
                 <p class="cc-small">
-                    {{ t('c_operator_pages.mesh.ffc_body', "When peers carry one another's records, the sync ledger is the receipt. Each row is one push or pull, with its result and the record range it covered. An “authority disputed → resolved” result means the dispute resolved in favour of the place's home copy — the constitutional record never forks.") }}
+                    {{ t('c_operator_pages.mesh.ffc_body', "When peers carry one another's records, the sync ledger is the receipt. Each row is one push or pull, with its result and the record range it covered. An “authority disputed → resolved” result means the dispute resolved in favour of the place's home copy. The constitutional record never forks.") }}
                 </p>
 
                 <p v-if="sync.length === 0" class="gloss">
-                    {{ t('c_operator_pages.mesh.no_sync', 'No sync entries yet — the ledger starts writing the moment a peer carries records to or from this box.') }}
+                    {{ t('c_operator_pages.mesh.no_sync', 'No sync entries yet. The ledger starts writing the moment a peer carries records to or from this box.') }}
                 </p>
 
                 <DataTable
@@ -339,7 +339,7 @@ const syncColumns = [
                 <div class="lr-note">
                     <Icon name="lock" size="sm" />
                     <span>
-                        {{ t('c_operator_pages.mesh.ledger_lr_before', 'The sync ledger is') }} <strong>{{ t('c_operator_pages.mesh.append_only_public', 'append-only and public') }}</strong> {{ t('c_operator_pages.mesh.ledger_lr_after', '— like every record on the constitutional plane, it can be read by anyone and never rewritten.') }}
+                        {{ t('c_operator_pages.mesh.ledger_lr_before', 'The sync ledger is') }} <strong>{{ t('c_operator_pages.mesh.append_only_public', 'append-only and public') }}</strong>{{ t('c_operator_pages.mesh.ledger_lr_after', ', like every record on the constitutional plane, it can be read by anyone and never rewritten.') }}
                     </span>
                 </div>
             </Card>
@@ -347,10 +347,10 @@ const syncColumns = [
             <!-- ============================================== transports ======= -->
             <Card as="section" :title="t('c_operator_pages.mesh.transports_title', 'Transports')">
                 <p class="cc-small">
-                    {{ t('c_operator_pages.mesh.transports_before', 'The same signed bytes ride any advertised channel, tried in priority order — so the mesh survives even when the open internet does not. These are the endpoints') }} <em>{{ t('c_operator_pages.mesh.this_box', 'this box') }}</em> {{ t('c_operator_pages.mesh.transports_after', 'advertises to its peers.') }}
+                    {{ t('c_operator_pages.mesh.transports_before', 'The same signed bytes ride any advertised channel, tried in priority order, so the mesh survives even when the open internet does not. These are the endpoints') }} <em>{{ t('c_operator_pages.mesh.this_box', 'this box') }}</em> {{ t('c_operator_pages.mesh.transports_after', 'advertises to its peers.') }}
                 </p>
                 <p v-if="transports.length === 0" class="gloss">
-                    {{ t('c_operator_pages.mesh.no_transports', 'No transports advertised yet — peers can still reach this box at its federation URL below, but registering transports gives the mesh fallback rungs when that URL fails.') }}
+                    {{ t('c_operator_pages.mesh.no_transports', 'No transports advertised yet. Peers can still reach this box at its federation URL below, but registering transports gives the mesh fallback rungs when that URL fails.') }}
                 </p>
                 <div v-else class="cluster" style="gap: var(--space-2)">
                     <span
@@ -363,7 +363,7 @@ const syncColumns = [
                     </span>
                 </div>
                 <p v-if="selfUrl" class="cc-small">
-                    {{ t('c_operator_pages.mesh.federation_url', 'Federation URL — how peers address this box:') }}
+                    {{ t('c_operator_pages.mesh.federation_url', 'Federation URL: how peers address this box:') }}
                     <span class="advanced-note" data-no-i18n>{{ selfUrl }}</span>
                 </p>
             </Card>
@@ -371,7 +371,7 @@ const syncColumns = [
             <!-- ================================================== gates ======== -->
             <Card as="section" :title="t('c_operator_pages.mesh.gates_title', 'Peerage gates')">
                 <p class="cc-small">
-                    {{ t('c_operator_pages.mesh.gates_body', 'What this box still needs before (or to remain) a full peer — a certificate, an identity, a reachable URL. Each gate is probed live; nothing here is a rank, only readiness.') }}
+                    {{ t('c_operator_pages.mesh.gates_body', 'What this box still needs before (or to remain) a full peer: a certificate, an identity, a reachable URL. Each gate is probed live; nothing here is a rank, only readiness.') }}
                 </p>
                 <ul style="list-style: none; padding: 0; display: grid; gap: var(--space-2)">
                     <li v-for="g in gates" :key="g.key" class="cluster" style="gap: var(--space-2)">
@@ -388,7 +388,7 @@ const syncColumns = [
 
         <template #about>
             <p>
-                {{ t('c_operator_pages.mesh.about', "This console reads the mesh as it is — peers from the handshake registry, our advertised transports, the live peerage gates, and the last 25 entries of the append-only sync ledger. Every join, sync and departure it shows was recorded by the federation services; the page changes nothing. Cluster join is infrastructure, not a constitutional act: it grants no vote, no seat, and no authority over any place's record.") }}
+                {{ t('c_operator_pages.mesh.about', "This console reads the mesh as it is: peers from the handshake registry, our advertised transports, the live peerage gates, and the last 25 entries of the append-only sync ledger. Every join, sync and departure it shows was recorded by the federation services; the page changes nothing. Cluster join is infrastructure, not a constitutional act: it grants no vote, no seat, and no authority over any place's record.") }}
             </p>
         </template>
     </NodeFrame>

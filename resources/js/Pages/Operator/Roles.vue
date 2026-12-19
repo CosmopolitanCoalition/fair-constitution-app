@@ -88,7 +88,7 @@ const statePill = (state) => STATE_PILL[state] ?? STATE_PILL.qualifiable;
 
 /* Named-role roll-ups (MeshGateService::ROLE_*). */
 const ROLE_PILL = {
-    established: { tone: 'success', label: t('c_operator_pages.roles.role_active', 'Active — every channel on') },
+    established: { tone: 'success', label: t('c_operator_pages.roles.role_active', 'Active: every channel on') },
     partial: { tone: 'info', label: t('c_operator_pages.roles.role_partial', 'Partly on') },
     requested: { tone: 'warning', label: t('c_operator_pages.roles.state_waiting', 'Waiting for approval') },
     qualifiable: { tone: 'warning', label: t('c_operator_pages.roles.state_ready', 'Ready to turn on') },
@@ -170,7 +170,7 @@ const PENDING_COLUMNS = [
 const LIFECYCLE = [
     { node: 'qualify', words: t('c_operator_pages.roles.life_qualify', 'the node proves it can run the channel (reachable, on the right version, and has the storage and data the channel needs)') },
     { node: 'request', words: t('c_operator_pages.roles.life_request', 'the operator asks for the capability over a named peer or jurisdiction') },
-    { node: 'approve', words: t('c_operator_pages.roles.life_approve', 'the dual-meter consents — operator board, or the seated government') },
+    { node: 'approve', words: t('c_operator_pages.roles.life_approve', 'the dual-meter consents: operator board, or the seated government') },
     { node: 'join', words: t('c_operator_pages.roles.life_join', 'the channel turns on; it now shows as Active') },
 ];
 
@@ -186,13 +186,13 @@ const METERS = [
         id: 'B', name: t('c_operator_pages.roles.meter_b_name', 'the seated government'), super: true,
         who: t('c_operator_pages.roles.meter_b_who', 'the constituent legislatures, by supermajority (a multi-jurisdiction vote)'),
         threshold: t('c_operator_pages.roles.meter_b_threshold', 'supermajority of constituent jurisdictions'),
-        applies: t('c_operator_pages.roles.meter_b_applies', 'the moment a legislature is seated — it SUPERSEDES Meter A'),
+        applies: t('c_operator_pages.roles.meter_b_applies', 'the moment a legislature is seated. It SUPERSEDES Meter A'),
     },
     {
         id: 'C', name: t('c_operator_pages.roles.meter_c_name', 'co-affected peers'), super: false,
         who: t('c_operator_pages.roles.meter_c_who', 'every peer whose subtree the channel would touch'),
         threshold: t('c_operator_pages.roles.meter_c_threshold', 'unanimity (any one peer can refuse)'),
-        applies: t('c_operator_pages.roles.meter_c_applies', 'only channels that act under a peer’s zone — broker.dns, authority.grant'),
+        applies: t('c_operator_pages.roles.meter_c_applies', 'only channels that act under a peer’s zone: broker.dns, authority.grant'),
     },
 ];
 </script>
@@ -202,7 +202,7 @@ const METERS = [
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
         <template #intro>
-            {{ t('c_operator_pages.roles.intro', 'A box’s “role” is nothing more than the set of capability channels it runs. Trust here is composable — you add the channels you can serve, one at a time. There are no tiers to climb and no rank to earn.') }}
+            {{ t('c_operator_pages.roles.intro', 'A box’s “role” is nothing more than the set of capability channels it runs. Trust here is composable. You add the channels you can serve, one at a time. There are no tiers to climb and no rank to earn.') }}
         </template>
 
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
@@ -211,7 +211,7 @@ const METERS = [
         <!-- Not an operator → the same sign-in gate as /operator/operations. -->
         <Card v-if="!authed" :title="t('c_operator_pages.roles.signin_title', 'Operator sign-in required')">
             <p>
-                {{ t('c_operator_pages.roles.signin_body', 'The roles board is shown only to a signed-in operator. Operator accounts live on the operator plane — they have no link to citizen users and carry no citizen power.') }}
+                {{ t('c_operator_pages.roles.signin_body', 'The roles board is shown only to a signed-in operator. Operator accounts live on the operator plane. They have no link to citizen users and carry no citizen power.') }}
             </p>
             <p>
                 <Btn as="a" href="/operator/login" variant="primary">{{ t('c_operator_pages.roles.signin_btn', 'Sign in as an operator') }}</Btn>
@@ -230,10 +230,10 @@ const METERS = [
                 <span><Icon name="shield" size="sm" /></span>
                 <div>
                     <strong>{{ t('c_operator_pages.roles.plane_off_strong', 'Off the constitutional plane.') }}</strong>
-                    {{ t('c_operator_pages.roles.plane_off_body', 'Running a node is infrastructure, not a citizen privilege — it buys you no extra vote, no seat, no say in any constitutional act. Operator accounts have no link to citizen users.') }}
+                    {{ t('c_operator_pages.roles.plane_off_body', 'Running a node is infrastructure, not a citizen privilege. It buys you no extra vote, no seat, no say in any constitutional act. Operator accounts have no link to citizen users.') }}
                     <br />
                     <span class="citation">
-                        {{ t('c_operator_pages.roles.signed_in_grant', { name: operator ?? 'operator' }) }}{{ scope ? t('c_operator_pages.roles.scope_default', { id: shortId(scope) }) : '' }}{{ t('c_operator_pages.roles.never_rank', ' — never to a node as a rank.') }}
+                        {{ t('c_operator_pages.roles.signed_in_grant', { name: operator ?? 'operator' }) }}{{ scope ? t('c_operator_pages.roles.scope_default', { id: shortId(scope) }) : '' }}{{ t('c_operator_pages.roles.never_rank', ', never to a node as a rank.') }}
                     </span>
                 </div>
             </div>
@@ -242,7 +242,7 @@ const METERS = [
             <section aria-labelledby="roles-h" class="stack">
                 <h2 id="roles-h">{{ t('c_operator_pages.roles.four_roles_title', 'The four named roles') }}</h2>
                 <p class="page-intro">
-                    {{ t('c_operator_pages.roles.four_roles_intro', 'Four friendly names group the nine channels — no new power, just a grouping. Each card shows its channel set, the duty you take on, and whether it turns on by itself or needs a government decision.') }}
+                    {{ t('c_operator_pages.roles.four_roles_intro', 'Four friendly names group the nine channels: no new power, just a grouping. Each card shows its channel set, the duty you take on, and whether it turns on by itself or needs a government decision.') }}
                 </p>
 
                 <div class="op-role-grid">
@@ -281,12 +281,12 @@ const METERS = [
                         <span class="citation">
                             {{
                                 roleSelfAsserted(r)
-                                    ? t('c_operator_pages.roles.self_gloss', 'Self-asserted — every channel goes live on one click; no gate.')
-                                    : t('c_operator_pages.roles.governed_gloss', 'Governed — requested, then dual-meter approval (operator board, or the seated government).')
+                                    ? t('c_operator_pages.roles.self_gloss', 'Self-asserted: every channel goes live on one click; no gate.')
+                                    : t('c_operator_pages.roles.governed_gloss', 'Governed: requested, then dual-meter approval (operator board, or the seated government).')
                             }}
                         </span>
                         <span v-if="r.petition" class="gloss">
-                            {{ t('c_operator_pages.roles.petition_gloss', 'Read–write authority is a fact about a place — where its home copy lives. It moves between consenting nodes per jurisdiction; it is not a rank this box petitions for.') }}
+                            {{ t('c_operator_pages.roles.petition_gloss', 'Read-write authority is a fact about a place: where its home copy lives. It moves between consenting nodes per jurisdiction; it is not a rank this box petitions for.') }}
                         </span>
                     </div>
                 </div>
@@ -301,21 +301,21 @@ const METERS = [
             <section aria-labelledby="chan-h" class="stack">
                 <h2 id="chan-h">{{ t('c_operator_pages.roles.nine_channels_title', 'The nine channels') }}</h2>
                 <p class="page-intro">
-                    {{ t('c_operator_pages.roles.nine_intro_1', 'The whole closed vocabulary. Three channels are') }} <strong>{{ t('c_operator_pages.roles.self_asserted_word', 'self-asserted') }}</strong> —
-                    <span data-no-i18n><code>mesh.member</code>, <code>mirror</code>,</span> {{ t('c_operator_pages.roles.and_word', 'and') }} <code data-no-i18n>etl</code> {{ t('c_operator_pages.roles.nine_intro_2', '— and need no gate at all: they only ever describe what your own box does. The other six are') }}
+                    {{ t('c_operator_pages.roles.nine_intro_1', 'The whole closed vocabulary. Three channels are') }} <strong>{{ t('c_operator_pages.roles.self_asserted_word', 'self-asserted') }}</strong>:
+                    <span data-no-i18n><code>mesh.member</code>, <code>mirror</code>,</span> {{ t('c_operator_pages.roles.and_word', 'and') }} <code data-no-i18n>etl</code>{{ t('c_operator_pages.roles.nine_intro_2', '. They need no gate at all: they only ever describe what your own box does. The other six are') }}
                     <strong>{{ t('c_operator_pages.roles.governed_word', 'governed') }}</strong>{{ t('c_operator_pages.roles.nine_intro_3', ', because each one grants a duty over others, or hangs a name under a peer’s zone.') }}
                 </p>
 
                 <div v-if="founding" class="plane-wall" style="margin-bottom: var(--space-4)">
                     <span><Icon name="info" size="sm" /></span>
                     <span>
-                        <strong>{{ t('c_operator_pages.roles.founding_strong', 'You are the founding operator.') }}</strong> {{ t('c_operator_pages.roles.founding_body', 'There is no mesh to answer to and no government seated yet, so every role is yours to switch on directly — governed channels included. Once your world is founded and a government seats, governed channels return to the dual-meter consent path for any later change.') }}
+                        <strong>{{ t('c_operator_pages.roles.founding_strong', 'You are the founding operator.') }}</strong> {{ t('c_operator_pages.roles.founding_body', 'There is no mesh to answer to and no government seated yet, so every role is yours to switch on directly, governed channels included. Once your world is founded and a government seats, governed channels return to the dual-meter consent path for any later change.') }}
                     </span>
                 </div>
 
                 <div class="cluster" style="gap: var(--space-6)">
                     <Stat :value="`${activeCount} / ${channels.length}`" :label="t('c_operator_pages.roles.stat_active', 'channels active on this box')" />
-                    <Stat :value="founding ? 0 : governedCount" :label="founding ? t('c_operator_pages.roles.stat_awaiting_founding', 'awaiting consent (none — you are founding)') : t('c_operator_pages.roles.stat_governed', 'governed channels (dual-meter)')" />
+                    <Stat :value="founding ? 0 : governedCount" :label="founding ? t('c_operator_pages.roles.stat_awaiting_founding', 'awaiting consent (none, you are founding)') : t('c_operator_pages.roles.stat_governed', 'governed channels (dual-meter)')" />
                     <Stat :value="pending.length" :label="t('c_operator_pages.roles.stat_open_requests', 'open role-grant requests')" :accent="pending.length > 0" />
                 </div>
 
@@ -343,7 +343,7 @@ const METERS = [
                         <span
                             v-if="row.affects_peer_subtree"
                             class="relation-chip"
-                            :title="t('c_operator_pages.roles.meter_c_title', 'acts under a peer’s zone — co-affected peers must consent')"
+                            :title="t('c_operator_pages.roles.meter_c_title', 'acts under a peer’s zone. Co-affected peers must consent')"
                         >{{ t('c_operator_pages.roles.meter_c_chip', 'Meter C') }}</span>
                     </template>
 
@@ -365,7 +365,7 @@ const METERS = [
                                 >{{ busy === `${row.capability}:revoke` ? t('c_operator_pages.roles.dropping', 'Dropping…') : t('c_operator_pages.roles.drop', 'Drop') }}</Btn>
                             </template>
                             <template v-else-if="row.state === 'requested'">
-                                <span class="gloss">{{ t('c_operator_pages.roles.waiting_dual_meter', 'Waiting on the dual-meter — see the pending list below.') }}</span>
+                                <span class="gloss">{{ t('c_operator_pages.roles.waiting_dual_meter', 'Waiting on the dual-meter. See the pending list below.') }}</span>
                             </template>
                             <template v-else-if="founding">
                                 <!-- Founding node: every role is yours to switch on directly. -->
@@ -402,7 +402,7 @@ const METERS = [
                     <span><Icon name="info" size="sm" /></span>
                     <div>
                         <strong>{{ t('c_operator_pages.roles.self_vs_gov_strong', 'Self-asserted vs governed.') }}</strong>
-                        {{ t('c_operator_pages.roles.self_vs_gov_body', 'A self-asserted channel touches nobody but you, so it is yours to switch on. A governed channel either grants a duty over other people or writes a name under a peer’s zone — so it is requested, never claimed, and approved by the dual-meter below.') }}
+                        {{ t('c_operator_pages.roles.self_vs_gov_body', 'A self-asserted channel touches nobody but you, so it is yours to switch on. A governed channel either grants a duty over other people or writes a name under a peer’s zone, so it is requested, never claimed, and approved by the dual-meter below.') }}
                     </div>
                 </div>
             </section>
@@ -411,7 +411,7 @@ const METERS = [
             <section aria-labelledby="life-h" class="stack">
                 <h2 id="life-h">{{ t('c_operator_pages.roles.lifecycle_title', 'How a channel goes live') }}</h2>
                 <p class="page-intro">
-                    {{ t('c_operator_pages.roles.lifecycle_intro', 'A governed channel walks four plain steps. A self-asserted channel skips straight to Active — there is no request and no approval to wait on.') }}
+                    {{ t('c_operator_pages.roles.lifecycle_intro', 'A governed channel walks four plain steps. A self-asserted channel skips straight to Active. There is no request and no approval to wait on.') }}
                 </p>
 
                 <Card>
@@ -426,7 +426,7 @@ const METERS = [
 
                     <ol class="stack" style="font-size: var(--text-sm); padding-inline-start: var(--space-4)">
                         <li v-for="s in LIFECYCLE" :key="s.node">
-                            <span class="advanced-note">{{ s.node }}</span> — {{ s.words }}
+                            <span class="advanced-note">{{ s.node }}</span>: {{ s.words }}
                         </li>
                     </ol>
 
@@ -434,14 +434,13 @@ const METERS = [
                         {{ t('c_operator_pages.roles.self_asserted_channels', 'Self-asserted (mesh.member · mirror · etl):') }}
                         <span class="fsm-node">{{ t('c_operator_pages.roles.establish', 'establish') }}</span>
                         <Icon name="arrow-right" size="sm" />
-                        <span class="pill pill--live">{{ t('c_operator_pages.roles.active_pill', 'Active') }}</span>
-                        {{ t('c_operator_pages.roles.one_click_no_gate', '— one click, no gate.') }}
+                        <span class="pill pill--live">{{ t('c_operator_pages.roles.active_pill', 'Active') }}</span>{{ t('c_operator_pages.roles.one_click_no_gate', ': one click, no gate.') }}
                     </p>
                 </Card>
 
                 <Card :title="t('c_operator_pages.roles.run_step_title', 'Run a step from here')" as="section">
                     <p class="gloss">
-                        {{ t('c_operator_pages.roles.run_step_body', 'Qualify probes whether this box can host the channel — it changes nothing. Request turns a self-asserted channel on, or opens a governed request for the dual-meter to decide.') }}
+                        {{ t('c_operator_pages.roles.run_step_body', 'Qualify probes whether this box can host the channel. It changes nothing. Request turns a self-asserted channel on, or opens a governed request for the dual-meter to decide.') }}
                     </p>
 
                     <form class="stack" @submit.prevent="submitRequest">
@@ -454,19 +453,19 @@ const METERS = [
                                     :aria-invalid="invalid ? 'true' : undefined"
                                     :aria-describedby="describedBy"
                                 >
-                                    <optgroup :label="t('c_operator_pages.roles.optgroup_self', 'Self-asserted — one click, no gate')">
+                                    <optgroup :label="t('c_operator_pages.roles.optgroup_self', 'Self-asserted: one click, no gate')">
                                         <option
                                             v-for="c in channels.filter((x) => x.kind === 'self-asserted')"
                                             :key="c.capability"
                                             :value="c.capability"
-                                        >{{ c.capability }} — {{ c.label }}</option>
+                                        >{{ c.capability }}: {{ c.label }}</option>
                                     </optgroup>
-                                    <optgroup :label="t('c_operator_pages.roles.optgroup_governed', 'Governed — dual-meter approval')">
+                                    <optgroup :label="t('c_operator_pages.roles.optgroup_governed', 'Governed: dual-meter approval')">
                                         <option
                                             v-for="c in channels.filter((x) => x.kind === 'governed')"
                                             :key="c.capability"
                                             :value="c.capability"
-                                        >{{ c.capability }} — {{ c.label }}</option>
+                                        >{{ c.capability }}: {{ c.label }}</option>
                                     </optgroup>
                                 </select>
                             </template>
@@ -475,7 +474,7 @@ const METERS = [
                         <Field
                             :label="t('c_operator_pages.roles.field_scope', 'Scope (optional jurisdiction id)')"
                             :error="act.errors.scope"
-                            :hint="t('c_operator_pages.roles.field_scope_hint', 'Leave blank for the root jurisdiction. A grant acts over a place — never over the mesh as a rank.')"
+                            :hint="t('c_operator_pages.roles.field_scope_hint', 'Leave blank for the root jurisdiction. A grant acts over a place, never over the mesh as a rank.')"
                         >
                             <template #control="{ id, invalid, describedBy }">
                                 <input
@@ -492,7 +491,7 @@ const METERS = [
 
                         <div class="cluster" style="gap: var(--space-2)">
                             <Btn variant="secondary" :disabled="act.processing" @click="submitQualify">
-                                {{ act.processing ? t('c_operator_pages.roles.working', 'Working…') : t('c_operator_pages.roles.qualify_probe', 'Qualify — probe this box') }}
+                                {{ act.processing ? t('c_operator_pages.roles.working', 'Working…') : t('c_operator_pages.roles.qualify_probe', 'Qualify: probe this box') }}
                             </Btn>
                             <Btn variant="primary" type="submit" :disabled="act.processing">
                                 {{
@@ -513,7 +512,7 @@ const METERS = [
                         </p>
                         <p style="font-size: var(--text-sm)">{{ probe.detail }}</p>
                         <p v-if="probe.affects_peer_subtree" class="gloss">
-                            {{ t('c_operator_pages.roles.probe_meter_c', 'This channel acts under a peer’s zone — co-affected peers must also consent (Meter C).') }}
+                            {{ t('c_operator_pages.roles.probe_meter_c', 'This channel acts under a peer’s zone. Co-affected peers must also consent (Meter C).') }}
                         </p>
                     </Card>
                 </Card>
@@ -523,7 +522,7 @@ const METERS = [
             <section aria-labelledby="pending-h" class="stack">
                 <h2 id="pending-h">{{ t('c_operator_pages.roles.waiting_title', 'Waiting for approval') }}</h2>
                 <p class="page-intro">
-                    {{ t('c_operator_pages.roles.waiting_intro', 'A governed channel is approved by a dual-meter — operators while no government is seated, the seated government the moment one exists — plus a third meter for the few channels that reach under a peer’s zone. The meters below are live reads; nothing here re-counts a vote.') }}
+                    {{ t('c_operator_pages.roles.waiting_intro', 'A governed channel is approved by a dual-meter (operators while no government is seated, the seated government the moment one exists) plus a third meter for the few channels that reach under a peer’s zone. The meters below are live reads; nothing here re-counts a vote.') }}
                 </p>
 
                 <div class="meter-abc" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-4)">
@@ -592,13 +591,13 @@ const METERS = [
                             @click="approveRow(row.id)"
                         >{{ busy === `approve:${row.id}` ? t('c_operator_pages.roles.attesting', 'Attesting…') : t('c_operator_pages.roles.attest_approve', 'Attest & approve') }}</Btn>
                         <div v-if="row.consent_leg === 'seated'" class="gloss">
-                            {{ t('c_operator_pages.roles.seated_gloss', 'A seated government approves through its own vote — this button can only attest Meter A, and the grant will refuse with its citation until that vote passes.') }}
+                            {{ t('c_operator_pages.roles.seated_gloss', 'A seated government approves through its own vote. This button can only attest Meter A, and the grant will refuse with its citation until that vote passes.') }}
                         </div>
                     </template>
                 </DataTable>
 
                 <p class="citation">
-                    {{ t('c_operator_pages.roles.approval_cite', 'Approval mints a verified grant — dual-meter consent (Art. VII admissibility; seated-government supersession), never a self-claim. Dropping one of your own channels is always unilateral.') }}
+                    {{ t('c_operator_pages.roles.approval_cite', 'Approval mints a verified grant: dual-meter consent (Art. VII admissibility; seated-government supersession), never a self-claim. Dropping one of your own channels is always unilateral.') }}
                 </p>
             </section>
         </template>

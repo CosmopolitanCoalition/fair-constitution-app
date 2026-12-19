@@ -103,7 +103,7 @@ const diffRows = (diff) =>
 <template>
     <CivicPage :surface="surface" :title="t('c_jurisdictions.union_formation.title', 'Union formation')" :area="t('c_civic_frame.area_places')">
         <template #intro>
-            {{ t('c_jurisdictions.union_formation.intro', 'Two or more independent places form a union by checking where their settings and institutions differ, agreeing one shared value for each difference, and ratifying by supermajority — of the applicant population and of the union\'s constituent jurisdictions. Exit mirrors entry: no one-way doors.') }}
+            {{ t('c_jurisdictions.union_formation.intro', 'Two or more independent places form a union by checking where their settings and institutions differ, agreeing one shared value for each difference, and ratifying by supermajority, of the applicant population and of the union\'s constituent jurisdictions. Exit mirrors entry: no one-way doors.') }}
         </template>
 
         <FrameCard :title="t('c_jurisdictions.union_formation.ratification_meters', 'Ratification meters')">
@@ -169,7 +169,7 @@ const diffRows = (diff) =>
                 <h3 class="civ-section-title">{{ t('c_jurisdictions.union_formation.move_forward', 'Move this process forward') }}</h3>
                 <form class="civ-form" @submit.prevent="applicantReferendum(p)">
                     <label class="field" :for="`ar-${p.id}`">
-                        <span class="field-label">{{ t('c_jurisdictions.union_formation.ar_label', 'Applicant population — yes votes recorded') }}</span>
+                        <span class="field-label">{{ t('c_jurisdictions.union_formation.ar_label', 'Applicant population: yes votes recorded') }}</span>
                         <input :id="`ar-${p.id}`" v-model="referendumVotes[p.id]" class="field-input un-num" type="number" min="0" inputmode="numeric" />
                     </label>
                     <div class="civ-actions">
@@ -211,13 +211,13 @@ const diffRows = (diff) =>
                         <button type="button" class="btn btn--primary btn--sm" :disabled="submitting || chosenSiblings.length === 0" @click="propose">{{ t('c_jurisdictions.union_formation.open_proposal', 'Open the chamber proposal') }}</button>
                     </div>
                 </fieldset>
-                <p v-else class="civ-note">{{ t('c_jurisdictions.union_formation.no_siblings', 'No neighbouring places share a parent with yours — a founding union needs at least two independent partners.') }}</p>
+                <p v-else class="civ-note">{{ t('c_jurisdictions.union_formation.no_siblings', 'No neighbouring places share a parent with yours. A founding union needs at least two independent partners.') }}</p>
             </template>
             <p v-else class="civ-note">{{ t('c_jurisdictions.union_formation.proposing_requires', 'Proposing requires a current legislative seat. Anyone may watch the process; only a seated representative may open it.') }}</p>
         </FrameCard>
 
         <FrameCard :title="t('c_jurisdictions.union_formation.mirror_title', 'Join and exit mirror each other')">
-            <p>{{ t('c_jurisdictions.union_formation.mirror_body', 'Joining an existing union runs the same entrance-clause process, and departure requires the same supermajorities. The entrance process and the exit process mirror each other — no one-way doors.') }}</p>
+            <p>{{ t('c_jurisdictions.union_formation.mirror_body', 'Joining an existing union runs the same entrance-clause process, and departure requires the same supermajorities. The entrance process and the exit process mirror each other. No one-way doors.') }}</p>
         </FrameCard>
 
         <template #about>

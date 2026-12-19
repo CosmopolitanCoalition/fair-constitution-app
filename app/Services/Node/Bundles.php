@@ -266,7 +266,7 @@ class Bundles
             return self::kitSentence((string) $bundle['kit']);
         }
         if (($this->states(self::NODE)[$bundleId] ?? null) === 'blocked') {
-            return 'This node does not allow this bundle.';
+            return __('This node does not allow this bundle.');
         }
 
         // Only a switch the person set to off is changed. A tool the node forbids stays off, and the check says so.

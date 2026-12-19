@@ -102,7 +102,7 @@ class ResourceSettings
             return 'This node is not ready for these settings yet.';
         }
         if (! ($by->is_operator ?? false)) {
-            return 'Only the owner of this node can change these settings.';
+            return __('Only the owner of this node can change these settings.');
         }
         $clean = [];
         foreach (['replication_target', 'member_quota', 'member_minimum', 'own_disk_limit', 'own_memory_limit'] as $key) {

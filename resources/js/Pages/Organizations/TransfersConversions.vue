@@ -139,7 +139,7 @@ function consentBadge(at) {
         </EmptyState>
 
         <!-- ============================ 1. mutual transfer ============== -->
-        <FrameCard :title="t('c_institutions.transfers_conversions.transfer_title', 'Mutual transfer — both consents required')">
+        <FrameCard :title="t('c_institutions.transfers_conversions.transfer_title', 'Mutual transfer: both consents required')">
             <p class="og-text">{{ t('c_orgspace_gov.transfer_body') }}</p>
             <ul v-if="transfers.length" class="frame-list">
                 <li v-for="row in transfers" :key="row.id" class="frame-row">
@@ -186,7 +186,7 @@ function consentBadge(at) {
         </FrameCard>
 
         <!-- ====================== 2. monopoly acquisition =============== -->
-        <FrameCard :title="t('c_institutions.transfers_conversions.acquisition_title', 'Monopoly acquisition — the one path that overrides owner consent')">
+        <FrameCard :title="t('c_institutions.transfers_conversions.acquisition_title', 'Monopoly acquisition: the one path that overrides owner consent')">
             <p class="og-text">{{ t('c_orgspace_gov.acquisition_body') }}</p>
             <div v-if="deepLinks.monopolyAcquisition" class="frame-card-foot">
                 <Link :href="deepLinks.monopolyAcquisition" class="btn btn--ghost btn--sm">{{ t('c_orgspace_gov.intro_monopoly_bill') }}</Link>
@@ -256,7 +256,7 @@ function consentBadge(at) {
 
         <!-- ============ 4. internal restructuring + dissolution ========= -->
         <FrameCard :title="t('c_institutions.transfers_conversions.restructuring_title', 'Internal restructuring and dissolution')">
-            <p class="og-text">{{ t('c_institutions.transfers_conversions.restructuring_body', 'Internal restructuring needs no legislature — owner consent per the current structure\'s own rules (a partnership change, for instance, requires unanimity of partners). Structure history is preserved on the public record.') }}</p>
+            <p class="og-text">{{ t('c_institutions.transfers_conversions.restructuring_body', 'Internal restructuring needs no legislature: owner consent per the current structure\'s own rules (a partnership change, for instance, requires unanimity of partners). Structure history is preserved on the public record.') }}</p>
             <ul v-if="restructurings.length" class="frame-list">
                 <li v-for="(row, i) in restructurings" :key="row.id ?? i" class="frame-row">
                     <span class="frame-row-main">
@@ -274,7 +274,7 @@ function consentBadge(at) {
                     </span>
                 </li>
             </ul>
-            <p v-else class="og-muted">{{ t('c_institutions.transfers_conversions.no_restructurings', 'No internal restructurings recorded here — structure history renders on each organization\'s ownership panel.') }}</p>
+            <p v-else class="og-muted">{{ t('c_institutions.transfers_conversions.no_restructurings', 'No internal restructurings recorded here. Structure history renders on each organization\'s ownership panel.') }}</p>
 
             <form v-if="urls?.restructure" class="og-form" @submit.prevent="submitRestructure">
                 <h3>{{ t('c_orgspace_gov.restructure_heading') }}</h3>

@@ -168,7 +168,7 @@ useLiveRoom({
                 <TranslateNote v-if="roomId" kind="room" :source="roomId" />
                 <div v-if="roomId" ref="threadEl" class="msg-thread" :aria-label="t('c_civic.private_room.conversation', 'Conversation')" aria-live="polite">
                     <p v-if="messages.length === 0" class="civ-note pr-empty">
-                        {{ t('c_civic.private_room.no_messages', { offline: reachable ? '' : t('c_civic.private_room.offline_suffix', ' — this room is offline right now') }) }}
+                        {{ t('c_civic.private_room.no_messages', { offline: reachable ? '' : t('c_civic.private_room.offline_suffix', '. This room is offline right now.') }) }}
                     </p>
                     <div
                         v-for="m in messages"
@@ -182,7 +182,7 @@ useLiveRoom({
                         <span class="msg-when">{{ msgWhen(m) }}</span>
                     </div>
                 </div>
-                <EmptyState v-else icon="refresh-cw" :title="t('c_civic.private_room.channel_not_up', 'The live channel for this room isn’t up yet — try again shortly.')" />
+                <EmptyState v-else icon="refresh-cw" :title="t('c_civic.private_room.channel_not_up', 'The live channel for this room isn’t up yet. Try again shortly.')" />
 
                 <div v-if="roomId" class="msg-composer">
                     <form class="civ-form" @submit.prevent="submit">

@@ -25,6 +25,9 @@
  *      flow.answer(values)   keeps the step's answer. With `server: true` it calls
  *                            PUT /api/first-start/steps/<id> (the real setting) and keeps what the
  *                            server answers; else PUT /api/first-start/answer. Returns a promise.
+ *      flow.confirm(fn)      a screen that shows a default registers fn () => values (or null). Next with no
+ *                            answer yet keeps fn()'s values as the answer, so the summary lists the shown
+ *                            default too. Skip keeps nothing.
  *      flow.data()           GET /api/first-start/steps/<id>: the lists the step shows (server steps).
  *      flow.say(text)        a new caption (spoken when the voice is on). Use t() text.
  *      flow.blip()           the short choice sound (silent when sound is off).

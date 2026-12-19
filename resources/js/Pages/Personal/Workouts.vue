@@ -457,7 +457,6 @@ onMounted(load);
 
 <style scoped>
 .wkm-msg { justify-self: start; }
-.muted { color: var(--gov-fg-muted); }
 .wkm-wrap { flex-wrap: wrap; }
 .wkm-top { align-items: flex-start; }
 .wkm-gap { margin-block-start: var(--space-4); }

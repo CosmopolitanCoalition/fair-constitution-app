@@ -271,7 +271,7 @@ function adjourn() {
 </script>
 
 <template>
-    <CivicPage :surface="surface" :title="t('c_legislature_workspace.session_console.title', { name: legislature.name }, 'Session console — {name}')">
+    <CivicPage :surface="surface" :title="t('c_legislature_workspace.session_console.title', { name: legislature.name }, 'Session console: {name}')">
         <template #intro>{{ t('c_civic_frame.ses_intro') }}</template>
         <template #actions>
             <Link :href="`/legislatures/${legislature.id}/sessions`" class="btn btn--ghost">{{ t('c_legislature_workspace.session_console.all_sessions', 'All sessions') }}</Link>
@@ -299,7 +299,7 @@ function adjourn() {
 
         <!-- ============================================ CLK-02 due ====== -->
         <Banner v-if="dueBanner" :tone="dueBanner.days_left <= 14 ? 'warning' : 'info'" role="status">
-            {{ t('c_legislature_workspace.session_console.due_banner', { days: dueBanner.days_left, unit: dueBanner.days_left === 1 ? t('c_legislature_workspace.session_console.day', 'day') : t('c_legislature_workspace.session_console.days', 'days'), due: dueBanner.due_at }, 'Session due in {days} {unit} (by {due}) — discretion can never produce "no session"; the scheduler compels it.') }}
+            {{ t('c_legislature_workspace.session_console.due_banner', { days: dueBanner.days_left, unit: dueBanner.days_left === 1 ? t('c_legislature_workspace.session_console.day', 'day') : t('c_legislature_workspace.session_console.days', 'days'), due: dueBanner.due_at }, 'Session due in {days} {unit} (by {due}). Discretion can never produce "no session"; the scheduler compels it.') }}
         </Banner>
 
         <!-- ================================== speaker balloting ========= -->
@@ -308,7 +308,7 @@ function adjourn() {
 
             <template v-if="speakerBallot?.vote && speakerBallot.vote.status === 'open'">
                 <p class="civ-note ses-gap">
-                    {{ t('c_legislature_workspace.session_console.balloting_open', { cast: speakerBallot.cast_count, serving: legislature.serving }, 'balloting open — {cast} of {serving} serving have cast · closes at full participation') }}
+                    {{ t('c_legislature_workspace.session_console.balloting_open', { cast: speakerBallot.cast_count, serving: legislature.serving }, 'balloting open: {cast} of {serving} serving have cast · closes at full participation') }}
                 </p>
                 <VoteTally
                     mode="unicameral"
@@ -339,7 +339,7 @@ function adjourn() {
             <template v-if="speakerBallot?.rounds?.rounds?.length">
                 <h3 class="civ-section-title frame-card-foot">{{ t('c_civic_frame.ses_rounds') }}</h3>
                 <div v-for="round in speakerBallot.rounds.rounds" :key="round.round" class="ses-round">
-                    <span class="frame-row-t">{{ t('c_legislature_workspace.session_console.round_label', { n: round.round }, 'round {n}') }} — {{ round.action }}{{ round.subject ? ` · ${round.subject}` : '' }}</span>
+                    <span class="frame-row-t">{{ t('c_legislature_workspace.session_console.round_label', { n: round.round }, 'round {n}') }}: {{ round.action }}{{ round.subject ? ` · ${round.subject}` : '' }}</span>
                     <p class="civ-note mono" data-no-i18n>
                         <template v-for="tally in round.tallies" :key="tally.member_id">
                             {{ tally.name }}: {{ tally.votes }}&ensp;
@@ -409,7 +409,7 @@ function adjourn() {
                         :value="presentCount"
                         :max="session.serving_at_open"
                         :threshold="session.quorum_required"
-                        :label="t('c_legislature_workspace.session_console.quorum_label', 'Quorum — present of all serving')"
+                        :label="t('c_legislature_workspace.session_console.quorum_label', 'Quorum: present of all serving')"
                     >
                         {{ t('c_legislature_workspace.session_console.present_of', { present: presentCount, serving: session.serving_at_open }, '{present} of {serving} serving present') }}
                         <template #note>
@@ -447,7 +447,7 @@ function adjourn() {
                         :disabled="publishing"
                         @click="publishQuorum"
                     >{{ t('c_civic_frame.ses_publish_quorum') }}</Btn>
-                    <CivicChip v-if="session.quorum_met === true" tone="ok" icon="check">{{ t('c_legislature_workspace.session_console.quorum_met', 'Quorum met — published') }}</CivicChip>
+                    <CivicChip v-if="session.quorum_met === true" tone="ok" icon="check">{{ t('c_legislature_workspace.session_console.quorum_met', 'Quorum met, published') }}</CivicChip>
                     <CivicChip v-else-if="session.quorum_met === false" tone="bad" icon="alert-triangle">{{ t('c_civic_frame.ses_quorum_not_met') }}</CivicChip>
                 </div>
 
@@ -461,7 +461,7 @@ function adjourn() {
             </FrameCard>
 
             <!-- ============================================ agenda ====== -->
-            <FrameCard id="session-agenda" :title="t('c_legislature_workspace.session_console.agenda_title', 'Agenda — constitutional order')">
+            <FrameCard id="session-agenda" :title="t('c_legislature_workspace.session_console.agenda_title', 'Agenda: constitutional order')">
                 <p class="civ-note">{{ t('c_civic_frame.ses_agenda_note') }}</p>
                 <AgendaStrip
                     :items="session.agenda"
@@ -547,7 +547,7 @@ function adjourn() {
                     <Field
                         :label="t('c_legislature_workspace.session_console.motion_text_label', 'Motion text')"
                         :error="motionForm.errors.text ?? motionForm.errors.constitution"
-                        :hint="t('c_legislature_workspace.session_console.motion_text_hint', 'The deciding vote opens in the same filing — ordinary majority of all serving.')"
+                        :hint="t('c_legislature_workspace.session_console.motion_text_hint', 'The deciding vote opens in the same filing: ordinary majority of all serving.')"
                     >
                         <template #control="{ id, invalid, describedBy }">
                             <textarea
@@ -566,7 +566,7 @@ function adjourn() {
 
             <!-- =========================== statements + adjournment ===== -->
             <div id="session-minutes" class="frame-grid">
-                <FrameCard :title="t('c_legislature_workspace.session_console.statements_title', 'Statements — into the public record')">
+                <FrameCard :title="t('c_legislature_workspace.session_console.statements_title', 'Statements: into the public record')">
                     <FormCard
                         v-if="can.statement && formMeta('F-LEG-006')"
                         :form="formMeta('F-LEG-006')"
@@ -635,7 +635,7 @@ function adjourn() {
         </template>
 
         <!-- ============================== last adjourned session ======== -->
-        <FrameCard v-else-if="session && !live" :title="t('c_legislature_workspace.session_console.record_no', { n: session.session_no }, 'Session {n} — record')">
+        <FrameCard v-else-if="session && !live" :title="t('c_legislature_workspace.session_console.record_no', { n: session.session_no }, 'Session {n}: record')">
             <p><CivicChip :tone="session.status === 'adjourned' ? 'muted' : 'bad'">{{ sessionWord(session.status) }}</CivicChip></p>
             <p class="frame-card-foot">
                 {{ t('c_legislature_workspace.session_console.record_summary', { opened: fmt(session.opened_at), adjourned: fmt(session.adjourned_at), quorum: session.quorum_met ? t('c_legislature_workspace.session_console.q_met', 'met') : t('c_legislature_workspace.session_console.q_not_met', 'not met'), present: session.present, serving: session.serving_at_open, required: session.quorum_required }, 'Opened {opened} · adjourned {adjourned} · quorum {quorum} ({present} of {serving} serving present; required {required}).') }}

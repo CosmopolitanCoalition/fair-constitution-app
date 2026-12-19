@@ -116,11 +116,11 @@ const deviceColumns = [
 const forwardedChecks = [
     {
         check: t('c_operator_pages.identity.check_attestation', 'Attestation'),
-        detail: t('c_operator_pages.identity.check_attestation_detail', 'The issuer’s pinned key verifies the snapshot — fails closed on expiry, revocation, or mutation.'),
+        detail: t('c_operator_pages.identity.check_attestation_detail', 'The issuer’s pinned key verifies the snapshot. It fails closed on expiry, revocation, or mutation.'),
     },
     {
         check: t('c_operator_pages.identity.check_action', 'Action signature'),
-        detail: t('c_operator_pages.identity.check_action_detail', 'The device signed THIS exact write (form + payload + subject) — non-repudiation.'),
+        detail: t('c_operator_pages.identity.check_action_detail', 'The device signed THIS exact write (form + payload + subject): non-repudiation.'),
     },
     {
         check: t('c_operator_pages.identity.check_subject', 'Subject'),
@@ -138,7 +138,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
         <template #intro>
-            {{ t('c_operator_pages.identity.intro', "The identity layer that lets a server know who you are across the mesh, and lets a citizen’s public standing travel with them onto a server that isn’t home. Two separate identities live here — yours as an operator, and the attested standing of a citizen passing through. They never touch.") }}
+            {{ t('c_operator_pages.identity.intro', "The identity layer that lets a server know who you are across the mesh, and lets a citizen’s public standing travel with them onto a server that isn’t home. Two separate identities live here: yours as an operator, and the attested standing of a citizen passing through. They never touch.") }}
         </template>
 
         <Banner v-if="flash" tone="info">{{ flash }}</Banner>
@@ -146,7 +146,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
         <!-- Not an operator → the sign-in gate (the /operator/operations mechanism), no data. -->
         <Card v-if="!authed" :title="t('c_operator_pages.identity.signin_title', 'Operator sign-in required')">
             <p>
-                {{ t('c_operator_pages.identity.signin_body', 'The identity plane is shown only to a signed-in operator. Nothing here carries constitutional power — it is how this box proves which box is talking.') }}
+                {{ t('c_operator_pages.identity.signin_body', 'The identity plane is shown only to a signed-in operator. Nothing here carries constitutional power. It is how this box proves which box is talking.') }}
             </p>
             <div class="cluster">
                 <Btn as="a" href="/operator/login" variant="primary" icon="lock">
@@ -159,7 +159,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
             <div class="plane-wall">
                 <Icon name="shield" size="sm" />
                 <div>
-                    <strong>{{ t('c_operator_pages.identity.wall_strong', 'The plane wall holds here too.') }}</strong> {{ t('c_operator_pages.identity.wall_body', 'Operator identity is wholly separate from citizen identity — an operator account has no link to any citizen user.') }}<br />
+                    <strong>{{ t('c_operator_pages.identity.wall_strong', 'The plane wall holds here too.') }}</strong> {{ t('c_operator_pages.identity.wall_body', 'Operator identity is wholly separate from citizen identity. An operator account has no link to any citizen user.') }}<br />
                     <span class="citation">{{ t('c_operator_pages.identity.wall_cite', 'capability, not role') }}</span>
                 </div>
             </div>
@@ -168,11 +168,11 @@ const checkSteps = forwardedChecks.map((c, i) => ({
             <section aria-labelledby="me-h" class="stack">
                 <h2 id="me-h">{{ t('c_operator_pages.identity.your_identity', 'Your operator identity') }}</h2>
                 <p class="page-intro">
-                    {{ t('c_operator_pages.identity.your_identity_intro', 'Who this box is on the mesh, and who you are on this box. This is infrastructure identity — it grants no vote, no seat, no constitutional say.') }}
+                    {{ t('c_operator_pages.identity.your_identity_intro', 'Who this box is on the mesh, and who you are on this box. This is infrastructure identity. It grants no vote, no seat, no constitutional say.') }}
                 </p>
 
                 <Banner v-if="!minted" tone="info" :title="t('c_operator_pages.identity.no_mesh_id_title', 'No mesh identity minted yet')">
-                    {{ t('c_operator_pages.identity.no_mesh_id_body', 'This box has not cut its Ed25519 signing keypair. It mints the first time federation needs it — reading this page never mints one.') }}
+                    {{ t('c_operator_pages.identity.no_mesh_id_body', 'This box has not cut its Ed25519 signing keypair. It mints the first time federation needs it. Reading this page never mints one.') }}
                 </Banner>
 
                 <Card :title="node?.instance_name || t('c_operator_pages.identity.this_node', 'This node')" :eyebrow="t('c_operator_pages.identity.this_node', 'This node')">
@@ -206,7 +206,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
                         </div>
                         <div class="stack" style="gap: var(--space-2)">
                             <div>
-                                <span class="citation">{{ t('c_operator_pages.identity.public_key_label', 'Public key (Ed25519 — the public half only)') }}</span><br />
+                                <span class="citation">{{ t('c_operator_pages.identity.public_key_label', 'Public key (Ed25519, the public half only)') }}</span><br />
                                 <code
                                     v-if="node?.public_key"
                                     data-no-i18n
@@ -280,7 +280,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
 
                 <h3>{{ t('c_operator_pages.identity.devices', 'Devices') }}</h3>
                 <p class="page-intro">
-                    {{ t('c_operator_pages.identity.devices_intro', 'Each device enrols its own key. Possession of a device key — never a password — is what other servers recognise.') }}
+                    {{ t('c_operator_pages.identity.devices_intro', 'Each device enrols its own key. Possession of a device key, never a password, is what other servers recognise.') }}
                 </p>
 
                 <DataTable
@@ -313,7 +313,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
                 <div class="lr-note">
                     <Icon name="lock" size="sm" />
                     <div>
-                        {{ t('c_operator_pages.identity.lr_password', 'Your local password signs you in on this box only — other boxes recognise you by device-key possession, never by a password.') }}
+                        {{ t('c_operator_pages.identity.lr_password', 'Your local password signs you in on this box only. Other boxes recognise you by device-key possession, never by a password.') }}
                     </div>
                 </div>
                 <p class="advanced-note">
@@ -332,7 +332,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
                 <div class="plane-wall">
                     <Icon name="info" size="sm" />
                     <div>
-                        <strong>{{ t('c_operator_pages.identity.att_strong', 'An attestation carries only public standing.') }}</strong> {{ t('c_operator_pages.identity.att_before', 'Role codes, the device key, the issuer, a TTL, and a signature — and') }} <em>{{ t('c_operator_pages.identity.nothing_else', 'nothing else') }}</em>{{ t('c_operator_pages.identity.att_after', '. Never credentials, never locations, never ballots. Roles are still derived live, never stored.') }}<br />
+                        <strong>{{ t('c_operator_pages.identity.att_strong', 'An attestation carries only public standing.') }}</strong> {{ t('c_operator_pages.identity.att_before', 'Role codes, the device key, the issuer, a TTL, and a signature, and') }} <em>{{ t('c_operator_pages.identity.nothing_else', 'nothing else') }}</em>{{ t('c_operator_pages.identity.att_after', '. Never credentials, never locations, never ballots. Roles are still derived live, never stored.') }}<br />
                         <span class="citation"
                             >{{ t('c_operator_pages.identity.att_cite', 'voting and candidacy are absolute rights, derived from residency, never persisted') }}</span
                         >
@@ -343,7 +343,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
                     <Card>
                         <h3 style="margin: 0">{{ t('c_operator_pages.identity.what_att_title', 'What an attestation is') }}</h3>
                         <p style="font-size: var(--text-sm)">
-                            {{ t('c_operator_pages.identity.what_att_body', 'A short-lived (≤ 24h), revocable, instance-signed snapshot of a person’s derived standing, bound to a device key. Only the HOME authority attests. It carries only public standing — never credentials, locations, or ballots.') }}
+                            {{ t('c_operator_pages.identity.what_att_body', 'A short-lived (≤ 24h), revocable, instance-signed snapshot of a person’s derived standing, bound to a device key. Only the HOME authority attests. It carries only public standing, never credentials, locations, or ballots.') }}
                         </p>
                         <div class="fsm">
                             <span class="fsm-node">{{ t('c_operator_pages.identity.fsm_home_attests', 'home authority attests') }}</span>
@@ -365,9 +365,9 @@ const checkSteps = forwardedChecks.map((c, i) => ({
                         >
                     </Card>
                     <Card>
-                        <h3 style="margin: 0">{{ t('c_operator_pages.identity.enrol_title', 'Device enrolment — no escrow') }}</h3>
+                        <h3 style="margin: 0">{{ t('c_operator_pages.identity.enrol_title', 'Device enrolment: no escrow') }}</h3>
                         <p style="font-size: var(--text-sm)">
-                            {{ t('c_operator_pages.identity.enrol_body', 'A device enrols its Ed25519 PUBLIC key — the secret never leaves the device (no escrow).') }}
+                            {{ t('c_operator_pages.identity.enrol_body', 'A device enrols its Ed25519 PUBLIC key. The secret never leaves the device (no escrow).') }}
                         </p>
                         <div class="lr-note">
                             <Icon name="lock" size="sm" />
@@ -378,7 +378,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
                     </Card>
                 </div>
 
-                <h3>{{ t('c_operator_pages.identity.forwarded_title', 'The forwarded write — three checks') }}</h3>
+                <h3>{{ t('c_operator_pages.identity.forwarded_title', 'The forwarded write: three checks') }}</h3>
                 <p class="page-intro">
                     {{ t('c_operator_pages.identity.forwarded_intro', 'When a forwarded write arrives, it must clear all three checks before the engine will authorize it. Any failure is fail-closed.') }}
                 </p>
@@ -389,7 +389,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
                     </li>
                 </ul>
                 <p class="advanced-note">
-                    {{ t('c_operator_pages.identity.subject_note', 'Subject: the attested user resolves locally before authorization — citizenship is read live, never trusted from the wire alone.') }}
+                    {{ t('c_operator_pages.identity.subject_note', 'Subject: the attested user resolves locally before authorization. Citizenship is read live, never trusted from the wire alone.') }}
                 </p>
 
                 <div class="grid-2">
@@ -425,7 +425,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
             <div class="plane-wall">
                 <Icon name="shield" size="sm" />
                 <div>
-                    <strong>{{ t('c_operator_pages.identity.two_id_strong', 'Two identities, one wall.') }}</strong> {{ t('c_operator_pages.identity.two_id_body', 'Your operator account proves which box is talking; a citizen’s attestation proves what they may do. Neither can be read as the other — and neither buys a constitutional privilege.') }}<br />
+                    <strong>{{ t('c_operator_pages.identity.two_id_strong', 'Two identities, one wall.') }}</strong> {{ t('c_operator_pages.identity.two_id_body', 'Your operator account proves which box is talking; a citizen’s attestation proves what they may do. Neither can be read as the other, and neither buys a constitutional privilege.') }}<br />
                     <span class="citation">{{ t('c_operator_pages.identity.two_id_cite', 'off the constitutional plane') }}</span>
                 </div>
             </div>

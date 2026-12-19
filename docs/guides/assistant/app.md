@@ -7,13 +7,13 @@ The assistant opens from every page of the app. You can type to it. You can also
 
 ## What you need
 
-1. An account on this node, and a browser on a phone or a computer.
-2. A language model for free questions. Your own key goes on the Assistant keys page. The node may also share one model with everyone. With no model, the assistant answers set requests only.
+1. An account on this box, and a browser on a phone or a computer.
+2. A language model for free questions. Your own key goes on the Assistant keys page. The box may also share one model with everyone. With no model, the assistant answers set requests only.
 3. For speech, a browser that turns speech into text, and permission to use the microphone.
 
 ## Steps
 
-1. Sign in to this node.
+1. Sign in to this box.
 2. Open the assistant with the assistant button. It opens on every page.
 3. Type a request in the box and select Send.
 4. To speak, select Speak and say your request. The words fill the box. Select Send when they are right. Select Stop listening to stop early.
@@ -32,9 +32,9 @@ The assistant opens from every page of the app. You can type to it. You can also
 
 ## What it may not do
 
-1. It cannot use a tool that you, your household or the node switched off.
+1. It cannot use a tool that you, your household or the box switched off.
 2. It cannot run a changing tool without your approval. Select Reject to stop it.
-3. In the browser, speech to text is done by the browser. The node keeps the text of the turn, not a sound recording.
+3. In the browser, speech to text is done by the browser. The box keeps the text of the turn, not a sound recording.
 
 ## Pages it uses
 

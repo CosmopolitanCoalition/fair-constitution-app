@@ -128,9 +128,9 @@ const meterCards = computed(() => {
 const consentLegNote = computed(() => {
     const leg = meters.value?.consent_leg ?? null;
     if (leg === 'seated')
-        return text('consent_leg.seated', 'A government is seated for this scope — Meter B holds consent, and the operator board can no longer attest on its behalf.');
+        return text('consent_leg.seated', 'A government is seated for this scope. Meter B holds consent, and the operator board can no longer attest on its behalf.');
     if (leg === 'operator')
-        return text('consent_leg.operator', 'No government is seated for this scope yet — consent runs through Meter A, the operator board.');
+        return text('consent_leg.operator', 'No government is seated for this scope yet. Consent runs through Meter A, the operator board.');
     return null;
 });
 
@@ -167,7 +167,7 @@ const scope = computed(() => data.value?.scope ?? null);
         <Card v-if="!authed" as="section">
             <template #title><h2>{{ text('signin_title', 'Operator sign-in required') }}</h2></template>
             <p class="cc-small">
-                {{ text('signin_body', 'The mesh console is shown only to a signed-in operator. Operator accounts live on their own plane — they are not citizen users, and signing in here grants no citizen power.') }}
+                {{ text('signin_body', 'The mesh console is shown only to a signed-in operator. Operator accounts live on their own plane. They are not citizen users, and signing in here grants no citizen power.') }}
             </p>
             <Btn as="a" href="/operator/login" variant="primary" icon="arrow-right">
                 {{ text('signin_cta', 'Sign in as an operator') }}
@@ -210,7 +210,7 @@ const scope = computed(() => data.value?.scope ?? null);
                         <StatusBadge :tone="g.status === 'fail' ? 'danger' : 'warning'" icon="alert-triangle">
                             {{ g.status === 'fail' ? text('gate.blocked', 'Blocked') : text('gate.todo', 'To do') }}
                         </StatusBadge>
-                        {{ g.label }} — <span data-no-i18n>{{ g.detail }}</span>
+                        {{ g.label }}: <span data-no-i18n>{{ g.detail }}</span>
                     </li>
                 </ul>
             </Card>
@@ -255,7 +255,7 @@ const scope = computed(() => data.value?.scope ?? null);
                                         {{ text('kind_self_asserted', 'self-asserted') }}
                                     </StatusBadge>
                                     <StatusBadge v-else tone="warning" icon="shield">{{ text('kind_governed', 'governed') }}</StatusBadge>
-                                    <span v-if="row.affects_peer_subtree" class="relation-chip" :title="text('meter_c_title', 'Acts under a peer\'s own zone — every co-affected peer must consent')">
+                                    <span v-if="row.affects_peer_subtree" class="relation-chip" :title="text('meter_c_title', 'Acts under a peer\'s own zone. Every co-affected peer must consent')">
                                         {{ text('meter_c', 'Meter C') }}
                                     </span>
                                 </template>
@@ -290,7 +290,7 @@ const scope = computed(() => data.value?.scope ?? null);
                                 {{ text('scope_line', 'Scope: the root jurisdiction') }} <span data-no-i18n>· {{ scope }}</span>
                             </p>
                             <p v-else class="citation">
-                                {{ text('scope_none', 'No root jurisdiction yet — the meters attach to a scope once the world is seeded.') }}
+                                {{ text('scope_none', 'No root jurisdiction yet. The meters attach to a scope once the world is seeded.') }}
                             </p>
                             <div class="meter-abc">
                                 <div
@@ -321,7 +321,7 @@ const scope = computed(() => data.value?.scope ?? null);
                                             {{ m.count === 1 ? text('coaffected_peer_one', 'co-affected peer must consent (unanimity).') : text('coaffected_peer_many', 'co-affected peers must consent (unanimity).') }}
                                         </template>
                                         <template v-else>
-                                            {{ text('coaffected_peer_none', 'No co-affected peers — Meter C auto-passes.') }}
+                                            {{ text('coaffected_peer_none', 'No co-affected peers. Meter C auto-passes.') }}
                                         </template>
                                     </p>
                                 </div>
@@ -350,7 +350,7 @@ const scope = computed(() => data.value?.scope ?? null);
                         <section aria-labelledby="op-console-mesh-h">
                             <h3 id="op-console-mesh-h">{{ text('mesh_heading', 'Peers, sync & transports') }}</h3>
                             <p class="gloss">
-                                {{ text('mesh_gloss', 'The full tables — every peer, the sync ledger, and the transport ladder — live in one place:') }}
+                                {{ text('mesh_gloss', 'The full tables (every peer, the sync ledger, and the transport ladder) live in one place:') }}
                                 <Link href="/operator/mesh">{{ text('mesh_link', 'Mesh & federation') }}</Link>.
                             </p>
                         </section>
@@ -375,9 +375,9 @@ const scope = computed(() => data.value?.scope ?? null);
 
         <template #about>
             <p>
-                {{ text('about_before', 'This console is the read surface over the node\'s mesh services — the same gates the') }}
+                {{ text('about_before', 'This console is the read surface over the node\'s mesh services: the same gates the') }}
                 <span data-no-i18n>mesh:gates</span>
-                {{ text('about_after', 'command prints, the same role and channel states the roles board acts on, and the same three consent meters that govern every capability grant and upgrade. Authority here always means a fact about a place — which node holds a jurisdiction\'s home copy — never a rank of node.') }}
+                {{ text('about_after', 'command prints, the same role and channel states the roles board acts on, and the same three consent meters that govern every capability grant and upgrade. Authority here always means a fact about a place (which node holds a jurisdiction\'s home copy), never a rank of node.') }}
             </p>
         </template>
     </NodeFrame>

@@ -123,7 +123,7 @@ test('W-0338 Bootstrap renders a non-empty document title', async (t) => {
     assert.ok(title, '<title> rendered');
     const text = (title.text || title.children.map(c => c.text).join('')).trim();
     assert.ok(text.length > 0, 'title is non-empty');
-    assert.equal(text, 'Set up this node');
+    assert.equal(text, 'Set up this box');
     const frame = await readFile(new URL('../../resources/js/Components/Setup/StepFrame.vue', import.meta.url), 'utf8');
     assert.match(frame, /<Head :title="title" \/>/, 'StepFrame sets the document title from its title prop');
 });

@@ -44,5 +44,5 @@ bash get-started.sh
 
 ## Pages it uses
 
-- Set up this node: `/setup/bootstrap`
-- Found the instance: `/setup`
+- Set up this box: `/setup/bootstrap`
+- Box setup: `/setup`

@@ -14,6 +14,7 @@
  */
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import ReferenceText from '@/Components/Ui/ReferenceText.vue';
 
 const { t } = useI18n();
 
@@ -26,10 +27,10 @@ const props = defineProps({
 const text = computed(
     () =>
         props.label ??
-        t('c_institution_components.finalist_line.text', 'finalist line — top {count} advance to the ranked ballot · CLK-21', { named: { count: props.count } }),
+        t('c_institution_components.finalist_line.text', 'finalist line: top {count} advance to the ranked ballot · CLK-21', { named: { count: props.count } }),
 );
 </script>
 
 <template>
-    <div class="finalist-line" role="separator" :aria-label="t('c_institution_components.finalist_line.aria', 'Finalist line')">{{ text }}</div>
+    <div class="finalist-line" role="separator" :aria-label="t('c_institution_components.finalist_line.aria', 'Finalist line')"><ReferenceText>{{ text }}</ReferenceText></div>
 </template>

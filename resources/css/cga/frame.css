@@ -276,7 +276,7 @@
 .frame-big { font-size: var(--text-3xl); font-weight: 700; line-height: 1.1; }
 
 .frame-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.frame-row { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); border-block-start: 1px solid var(--gov-border); min-block-size: var(--frame-target); }
+.frame-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-block: var(--space-2); border-block-start: 1px solid var(--gov-border); min-block-size: var(--frame-target); }
 .frame-row:first-child { border-block-start: 0; }
 .frame-row-main { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
 .frame-row-t { font-weight: 600; overflow-wrap: anywhere; }
@@ -291,6 +291,7 @@ a.frame-row:hover .frame-row-t { text-decoration: underline; }
 .frame-chip--ok { color: var(--status-success-fg); border-color: var(--status-success); background: color-mix(in oklch, var(--status-success) 18%, var(--gov-surface)); }
 .frame-chip--warn { color: var(--status-warning-fg); border-color: var(--status-warning); background: color-mix(in oklch, var(--status-warning) 18%, var(--gov-surface)); }
 .frame-chip--info { color: var(--status-info-fg); border-color: var(--status-info); background: color-mix(in oklch, var(--status-info) 16%, var(--gov-surface)); }
+.frame-chip--danger { color: var(--status-danger-fg); border-color: var(--status-danger); background: color-mix(in oklch, var(--status-danger) 18%, var(--gov-surface)); }
 .frame-chip--muted { color: var(--gov-fg-muted); }
 .frame-owner { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--text-sm); }
 .frame-owner .frame-mk { inline-size: 1.5rem; block-size: 1.5rem; border-radius: var(--radius-sm); }
@@ -345,10 +346,9 @@ a.frame-row:hover .frame-row-t { text-decoration: underline; }
 .fc-stage-top .fc-stage-name { flex: 1; font-weight: 600; }
 .fc-stage-card details > summary { cursor: pointer; font-size: var(--text-sm); color: var(--gov-fg-muted); min-block-size: calc(var(--frame-target) * .8); display: flex; align-items: center; }
 
-/* Lane F2: narrow screens. A row wraps its end chips under the title; a chip may wrap its words;
+/* Lane F2: narrow screens. A row (it always wraps) puts its end chips under the title; a chip may wrap its words;
    the page head and the progress lines never cut text off. */
 @media (max-width: 40rem) {
-  .frame-row { flex-wrap: wrap; }
   .frame-row-end { flex-basis: 100%; justify-content: flex-start; }
   .frame-chip { white-space: normal; }
   .frame-page-head .frame-ph-text { min-inline-size: 0; }

@@ -725,7 +725,7 @@ return [
      * JourneyService::markStep accepts only 'live', so POST /journeys/{id}/steps refuses these two.
      */
     'set-up-your-node' => [
-        'title'  => 'Set up your node',
+        'title'  => 'Set up your box',
         'steps'  => [
             [
                 'label' => 'Finish setting up',

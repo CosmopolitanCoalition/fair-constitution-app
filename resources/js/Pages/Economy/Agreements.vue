@@ -45,7 +45,7 @@ const tone = (s) => TONE[s] ?? ['muted', 'minus'];
                     <li v-for="agreement in group.rows" :key="agreement.id" class="frame-row">
                         <span class="frame-row-main">
                             <span class="frame-row-s">{{ agreement.family === 'org' ? (kinds[agreement.kind] ?? t('c_economy.agreements.kind_fallback', 'Agreement')) : t('c_economy.agreements.personal_agreement', 'Personal agreement') }}</span>
-                            <Link :href="agreement.href" class="frame-row-t">{{ agreement.family === 'org' ? `${agreement.org_name} — ${agreement.counterparty}` : agreement.title }}</Link>
+                            <Link :href="agreement.href" class="frame-row-t">{{ agreement.family === 'org' ? `${agreement.org_name} · ${agreement.counterparty}` : agreement.title }}</Link>
                             <span v-if="agreement.family === 'org'" class="frame-row-s">
                                 {{ agreement.org_name }}: {{ agreement.signed_by_org ? t('c_economy.agreements.signed', 'signed') : t('c_economy.agreements.awaiting_signature', 'awaiting signature') }} ·
                                 {{ agreement.counterparty }}: {{ agreement.signed_by_counterparty ? t('c_economy.agreements.signed', 'signed') : t('c_economy.agreements.awaiting_signature', 'awaiting signature') }}

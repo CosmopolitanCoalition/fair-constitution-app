@@ -75,7 +75,7 @@ test('actual pagers expose every selected history and report snapshots retain th
     for (const label of ['Places', 'Public accounts', 'Ledger history', 'Issuance history', 'Budgets', 'Budget spending lines', 'Borrowing history', 'Revenue sources', 'Levies']) {
         assert.match(html, new RegExp(`aria-label="${label}"[^>]*>.*?Previous.*?Next.*?First page`, 's'));
     }
-    assert.match(html, /Schools — F2\.123456/); assert.match(html, /0\.123456 on per capita/);
+    assert.match(html, /Schools: F2\.123456/); assert.match(html, /0\.123456 on per capita/);
     assert.match(html, /Last completed currency report:/); assert.match(html, /A newer report is being collected/);
     assert.match(html, /including pseudonymous economic accounts/);
 });

@@ -79,7 +79,7 @@ class ResourceOfferWire
             return 'This node is not ready to send offers yet.';
         }
         if (! ($by->is_operator ?? false)) {
-            return 'Only the owner of this node can send an offer.';
+            return __('Only the owner of this node can send an offer.');
         }
         $offer = Str::isUuid($offerId) ? DB::table(ResourceOffers::OFFERS)->where('id', $offerId)->first() : null;
         if ($offer === null) {

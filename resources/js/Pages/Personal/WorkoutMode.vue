@@ -334,7 +334,6 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
 .wm-choices .frame-row { border: 0; padding-block: var(--space-1); }
 .btn.wm-choice { inline-size: 100%; justify-content: flex-start; min-block-size: calc(var(--frame-target, 2.75rem) * 1.5); font-size: var(--text-xl); gap: var(--space-3); white-space: normal; text-align: start; }
 .wm-free { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; margin-block-start: var(--space-4); }
-.muted { color: var(--gov-fg-muted); }
 /* The remote keys line is for a TV and a keyboard; a phone hides it. */
 @media (max-width: 40rem) {
   .tv-keys { display: none; }

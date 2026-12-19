@@ -58,7 +58,7 @@ const noEndorsements = computed(() => orgs.value.length === 0 && individualCount
 const tags = computed(() => props.candidacy.position_tags ?? []);
 
 const linkTitle = computed(() =>
-    t('c_institution_components.candidate_row.link_title', '{name} — open public profile · {standing} · {approvals} approvals', { named: {
+    t('c_institution_components.candidate_row.link_title', '{name}: open public profile · {standing} · {approvals} approvals', { named: {
         name: props.candidacy.name,
         standing:
             props.rank === null
@@ -83,22 +83,20 @@ const linkTitle = computed(() =>
         <span v-else aria-hidden="true"></span>
 
         <div class="candidate-main">
-            <span class="citation" style="margin-inline-end: var(--space-2)">{{ rank === null ? t('c_institution_components.candidate_row.awaiting_ranking', 'Awaiting daily ranking') : `#${rank}` }}</span>
+            <span class="citation cr-rank">{{ rank === null ? t('c_institution_components.candidate_row.awaiting_ranking', 'Awaiting daily ranking') : `#${rank}` }}</span>
             <Link class="candidate-name" :href="candidacy.profile_href" :title="linkTitle">{{
                 candidacy.name
             }}</Link>
             {{ ' ' }}
-            <Link v-if="candidacy.profile_reference" class="citation" :href="candidacy.profile_href"
+            <Link v-if="candidacy.profile_reference" class="citation cr-ref" :href="candidacy.profile_href"
                 :title="t('c_institution_components.candidate_row.reference_title', 'Public candidacy reference: {reference}', { named: { reference: candidacy.profile_reference } })"
-                :aria-label="t('c_institution_components.candidate_row.profile_aria', 'Open {name}’s candidate profile, reference {reference}', { named: { name: candidacy.name, reference: candidacy.profile_reference } })"
-                style="margin-inline: var(--space-2)">
-                {{ candidacy.public_handle || `Profile …${candidacy.profile_reference.slice(-12)}` }}
+                :aria-label="t('c_institution_components.candidate_row.profile_aria', 'Open {name}’s candidate profile, reference {reference}', { named: { name: candidacy.name, reference: candidacy.profile_reference } })">
+                {{ candidacy.public_handle || t('c_plainwords.profile_short', { ref: candidacy.profile_reference.slice(-12) }) }}
             </Link>
             <StatusBadge v-if="candidacy.incumbent" tone="neutral">{{ t('c_institution_components.candidate_row.incumbent', 'incumbent') }}</StatusBadge>
             <span
                 v-if="candidacy.statement"
-                class="cc-small"
-                style="display: block; color: var(--gov-fg-muted)"
+                class="cc-small cr-statement"
             >{{ candidacy.statement }}</span>
             <span class="candidate-meta">
                 <OrgChip
@@ -106,7 +104,7 @@ const linkTitle = computed(() =>
                     :key="org.id"
                     :name="org.name"
                     :org-type="org.type"
-                    style="padding-block: 0; font-size: var(--text-xs)"
+                    class="cr-org"
                 />
                 <TagChip v-if="individualCount">{{ t('c_institution_components.candidate_row.individual_endorsements', '{n} individual endorsements', { named: { n: individualCount } }) }}</TagChip>
                 <!-- zero-endorsement candidates are first-class -->
@@ -117,11 +115,18 @@ const linkTitle = computed(() =>
         </div>
 
         <div class="standing">
-            <span class="standing-approvals">{{ rank === null ? '—' : localeFmt.number(approvals) }}</span>
+            <span class="standing-approvals">{{ rank === null ? '' : localeFmt.number(approvals) }}</span>
             <span v-if="rank === null" class="standing-delta">{{ t('c_institution_components.candidate_row.first_count_pending', 'First daily count pending') }}</span>
             <span v-else-if="delta > 0" class="standing-delta standing-delta--up">{{ t('c_institution_components.candidate_row.delta_up', '▲ {n} since yesterday', { named: { n: delta } }) }}</span>
             <span v-else-if="delta < 0" class="standing-delta standing-delta--down">{{ t('c_institution_components.candidate_row.delta_down', '▼ {n} since yesterday', { named: { n: Math.abs(delta) } }) }}</span>
-            <span v-else class="standing-delta standing-delta--flat">{{ t('c_institution_components.candidate_row.delta_steady', '— steady') }}<span class="visually-hidden">{{ t('c_institution_components.candidate_row.delta_steady_sr', ' since yesterday') }}</span></span>
+            <span v-else class="standing-delta standing-delta--flat">{{ t('c_institution_components.candidate_row.delta_steady', '= steady') }}<span class="visually-hidden">{{ t('c_institution_components.candidate_row.delta_steady_sr', ' since yesterday') }}</span></span>
         </div>
     </div>
 </template>
+
+<style scoped>
+.cr-rank { margin-inline-end: var(--space-2); }
+.cr-ref { margin-inline: var(--space-2); }
+.cr-statement { display: block; color: var(--gov-fg-muted); }
+.cr-org { padding-block: 0; font-size: var(--text-xs); }
+</style>

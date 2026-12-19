@@ -140,7 +140,7 @@ async function cast() {
                 </div>
 
                 <p class="chamcast-dim chamcast-note">
-                    {{ t('c_shell_components.dev_chamber_cast.ballots_note', 'Ballots file as the seated members through the real engine — the outcome is the engine\'s alone. Restrict to one chamber to watch dual agreement fail on purpose.') }}
+                    {{ t('c_shell_components.dev_chamber_cast.ballots_note', 'Ballots file as the seated members through the real engine. The outcome is the engine\'s alone. Restrict to one chamber to watch dual agreement fail on purpose.') }}
                 </p>
 
                 <button
@@ -165,7 +165,7 @@ async function cast() {
                         <li v-for="ref in outcome.refusals" :key="ref" class="chamcast-dim">{{ t('c_shell_components.dev_chamber_cast.refused', { reason: ref }) }}</li>
                     </ul>
                     <p class="chamcast-result-head">
-                        {{ t('c_shell_components.dev_chamber_cast.vote_is', 'The vote is') }} <strong>{{ outcome.status }}</strong><template v-if="outcome.outcome"> — <strong>{{ outcome.outcome }}</strong></template>.
+                        {{ t('c_shell_components.dev_chamber_cast.vote_is', 'The vote is') }} <strong>{{ outcome.status }}</strong><template v-if="outcome.outcome">, <strong>{{ outcome.outcome }}</strong></template>.
                     </p>
                     <p class="chamcast-dim chamcast-note">{{ outcome.ballots_only }}</p>
                 </div>

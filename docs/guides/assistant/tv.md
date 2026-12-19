@@ -3,17 +3,17 @@
 Written by `scripts/learn/write_setup_docs.mjs` from the text of the app. Do not edit by hand.
 The app shows the same guide on the Learn page at `/learn?guide=assistant-tv`.
 
-A TV or another large screen shows the app and the assistant. It pairs with the node by a short code. It never needs your password.
+A TV or another large screen shows the app and the assistant. It pairs with the box by a short code. It never needs your password.
 
 ## What you need
 
 1. A screen with a web browser, or a small Linux computer connected to the TV.
-2. The address of this node, reachable from the screen.
-3. Your phone or computer, signed in to this node, to approve the code.
+2. The address of this box, reachable from the screen.
+3. Your phone or computer, signed in to this box, to approve the code.
 
 ## Steps
 
-1. On the screen, open the address of this node followed by /pair. A Linux box can start straight into that page with the install script below.
+1. On the screen, open the address of this box followed by /pair. A Linux box can start straight into that page with the install script below.
 2. The screen shows a short code.
 3. On your phone or computer, open Settings, then Apps and devices. Under Pair a device, type the code and select Find the device.
 4. Under What this device may do, pick Screen. Give the screen a name and a room, and choose who owns it. Then select Pair this device.

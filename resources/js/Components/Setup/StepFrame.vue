@@ -11,6 +11,7 @@
  * Slots: default (the question), next (the main act: a submit button or a link), lede.
  */
 import { computed } from 'vue';
+import { claimFrameTitle } from '@/lib/frameTitle.js';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -24,6 +25,7 @@ const props = defineProps({
     back: { type: String, default: null },
 });
 const { t } = useI18n({ useScope: 'global' });
+claimFrameTitle(() => props.title);
 const backUrl = computed(() => props.back ?? props.setup?.back_url ?? null);
 const rehearsal = computed(() => props.setup?.mode === 'rehearsal');
 const page = usePage();

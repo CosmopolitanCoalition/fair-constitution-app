@@ -93,14 +93,14 @@ function submit() {
 <template>
     <CivicPage :title="t('c_front.report.page_title', 'Report a problem')" :area="t('c_civic_frame.area_help')">
         <template #intro>
-            {{ t('c_front.report.intro', 'Report a problem — a bug, a question, or something that needs review. You get a reference number back so you can follow up.') }}
+            {{ t('c_front.report.intro', 'Report a problem: a bug, a question, or something that needs review. You get a reference number back so you can follow up.') }}
         </template>
         <template v-if="!isGuest" #actions>
             <Link href="/support/tickets" class="btn btn--ghost">{{ t('c_civic_frame.rc_rp_my_reports') }}</Link>
         </template>
         <template #about>
             <p>
-                {{ t('c_front.report.about', 'Every report is one of six subjects, and each routes to one place — the operators, translation support, moderation & the legal floor, or the product backlog. The intake routes a request; it never edits or removes content itself.') }}
+                {{ t('c_front.report.about', 'Every report is one of six subjects, and each routes to one place: the operators, translation support, moderation & the legal floor, or the product backlog. The intake routes a request; it never edits or removes content itself.') }}
             </p>
         </template>
 
@@ -135,7 +135,7 @@ function submit() {
 
                 <Field
                     :label="t('c_front.report.subject_label', 'A one-line summary (optional)')"
-                    :hint="t('c_front.report.subject_hint', 'A short subject helps triage — the details go below.')"
+                    :hint="t('c_front.report.subject_hint', 'A short subject helps triage. The details go below.')"
                     :error="form.errors.subject"
                 >
                     <template #control="{ id, invalid, describedBy }">

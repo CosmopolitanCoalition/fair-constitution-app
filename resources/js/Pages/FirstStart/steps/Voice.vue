@@ -13,6 +13,8 @@ const voices = ref([])
 const speeds = ref([])
 const boxVoice = ref('')
 const v = reactive({ voice: props.flow.mine?.voice ?? null, speed: props.flow.mine?.speed || 'normal' })
+// Next with no change keeps what the screen shows (the summary lists it).
+props.flow.confirm?.(() => ({ voice: v.voice, speed: v.speed }))
 
 onMounted(async () => {
     try {

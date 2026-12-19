@@ -39,14 +39,14 @@ const steps = [
 
 <template>
     <CivicPage :title="t('places.message_new.title', 'New message')" :area="t('c_community.messages', 'Messages')">
-        <template #intro>{{ t('places.message_new.intro', 'Message one person directly, or start a group with a few. Either way it is just a conversation — talk, files, voice, and video.') }}</template>
+        <template #intro>{{ t('places.message_new.intro', 'Message one person directly, or start a group with a few. Either way it is just a conversation: talk, files, voice, and video.') }}</template>
 
         <FrameCard :title="t('places.message_new.name_label', 'Name this conversation')">
             <div class="civ-scroll prc-steps"><CivicSteps :steps="steps" current="name" :label="t('places.message_new.title', 'New message')" /></div>
             <form class="civ-form" @submit.prevent="start">
                 <Field
                     :label="t('places.message_new.name_label', 'Name this conversation')"
-                    :hint="t('places.message_new.name_hint', 'A friendly label so you can find it later — direct or group, one field starts it.')"
+                    :hint="t('places.message_new.name_hint', 'A friendly label so you can find it later. Direct or group, one field starts it.')"
                     :error="form.errors.name"
                 >
                     <template #control="{ id, invalid, describedBy }">
@@ -56,7 +56,7 @@ const steps = [
                             type="text"
                             class="field-input"
                             maxlength="200"
-                            :placeholder="t('places.message_new.name_placeholder', 'e.g. Saturday crew — or a friend’s name for a direct message')"
+                            :placeholder="t('places.message_new.name_placeholder', 'e.g. Saturday crew, or a friend’s name for a direct message')"
                             :aria-invalid="invalid ? 'true' : undefined"
                             :aria-describedby="describedBy"
                         />
@@ -73,13 +73,13 @@ const steps = [
         </FrameCard>
 
         <FrameCard :title="t('places.message_new.note_link_title', 'You add people with a link, not by searching for them.')">
-            <p class="civ-note">{{ t('places.message_new.note_link_body', 'Names here are pseudonymous and there is no directory to look anyone up in — so once the conversation exists, you share a private invite link and whoever opens it lands inside. Nobody can be added without a link they chose to open.') }}</p>
+            <p class="civ-note">{{ t('places.message_new.note_link_body', 'Names here are pseudonymous and there is no directory to look anyone up in, so once the conversation exists, you share a private invite link and whoever opens it lands inside. Nobody can be added without a link they chose to open.') }}</p>
         </FrameCard>
 
         <FrameCard :title="t('places.message_new.note_temp_title', 'A group message is temporary and private.')">
             <p class="civ-note">
-                {{ t('places.message_new.note_temp_body', 'It grants no governance power, and it is private like a ballot — only the people in it can read it. When everyone leaves, it is gone. If a group wants to last, it can become an') }}
-                <Link href="/organizations" class="prose-link">{{ t('places.message_new.organization', 'organization') }}</Link>{{ t('places.message_new.note_temp_tail', ' — but it never has to.') }}
+                {{ t('places.message_new.note_temp_body', 'It grants no governance power, and it is private like a ballot. Only the people in it can read it. When everyone leaves, it is gone. If a group wants to last, it can become an') }}
+                <Link href="/organizations" class="prose-link">{{ t('places.message_new.organization', 'organization') }}</Link>{{ t('places.message_new.note_temp_tail', ', but it never has to.') }}
             </p>
         </FrameCard>
     </CivicPage>

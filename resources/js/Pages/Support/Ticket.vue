@@ -127,7 +127,7 @@ function dateOf(iso) {
                     <Field :label="t('c_front.ticket.severity_label', 'Severity')" :error="form.errors.severity">
                         <template #control="{ id }">
                             <select :id="id" v-model="form.severity" class="select">
-                                <option value="">{{ t('c_front.ticket.severity_none', '— none —') }}</option>
+                                <option value="">{{ t('c_front.ticket.severity_none', '(none)') }}</option>
                                 <option v-for="s in severities" :key="s" :value="s">{{ severityWord(s) }}</option>
                             </select>
                         </template>
@@ -136,7 +136,7 @@ function dateOf(iso) {
                 <div class="civ-actions">
                     <Btn type="submit" variant="primary" :disabled="form.processing">{{ t('c_front.ticket.save', 'Save') }}</Btn>
                 </div>
-                <p class="civ-note">{{ t('c_front.ticket.triage_note', 'Triage is an attributed record change — it routes and tracks, it never removes content.') }}</p>
+                <p class="civ-note">{{ t('c_front.ticket.triage_note', 'Triage is an attributed record change. It routes and tracks, it never removes content.') }}</p>
             </form>
             <p v-else class="civ-note">{{ t('c_civic_frame.rc_tk_triage_who') }}</p>
         </FrameCard>
