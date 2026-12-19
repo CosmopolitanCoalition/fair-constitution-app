@@ -186,24 +186,26 @@ final class SpokenAnswers
      */
     public static function options(string $said, array $labels, array $values = []): array
     {
-        [$kind, $hit] = self::option($said, $labels, $values);
-        if ($kind === 'one') {
-            return [$kind, $hit];
-        }
         $parts = array_values(array_filter(array_map('trim', preg_split('/\s*(?:,|;|\band\b|\bplus\b|\bthen\b)\s*/iu', $said) ?: [])));
         if (count($parts) < 2) {
-            return [$kind, $hit];
+            return self::option($said, $labels, $values);
         }
         $out = [];
+        $fault = null;
         foreach ($parts as $p) {
             [$k, $h] = self::option($p, $labels, $values);
-            if ($k !== 'one') {
-                return [$k, $h];
+            if ($k === 'one') {
+                $out[$h[0]] = true;
+            } else {
+                $fault ??= [$k, $h];
             }
-            $out[$h[0]] = true;
+        }
+        if ($fault === null) {
+            return ['one', array_keys($out)];
         }
 
-        return ['one', array_keys($out)];
+        // No part is an option by itself: the words may be one label that holds "and". Else a part that fits nothing decides.
+        return $out === [] ? self::option($said, $labels, $values) : $fault;
     }
 
     /**

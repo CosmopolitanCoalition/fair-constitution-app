@@ -99,47 +99,45 @@ final class SpokenIntents
         if (count($hit) > 1) {
             return ['many', array_map('strval', $hit)];
         }
-        // Every word of the name that carries meaning is a word of the flow's names.
-        $said = self::words($t);
-        if ($said === []) {
-            return ['none', []];
-        }
-        $hit = [];
-        foreach ($names as $id => $list) {
-            if (array_diff($said, self::words(implode(' ', $list))) === []) {
-                $hit[] = (string) $id;
+        // Every word of the name that carries meaning is a word of the flow's names. First the words as
+        // they were said; when that fits no flow, "adding" is read as "add".
+        foreach ([false, true] as $ing) {
+            $said = self::words($t, $ing);
+            if ($said === []) {
+                return ['none', []];
+            }
+            $hit = [];
+            foreach ($names as $id => $list) {
+                if (array_diff($said, self::words(implode(' ', $list))) === []) {
+                    $hit[] = (string) $id;
+                }
+            }
+            if ($hit !== []) {
+                return count($hit) === 1 ? ['one', $hit] : ['many', $hit];
             }
         }
 
-        return count($hit) === 1 ? ['one', $hit] : ($hit === [] ? ['none', []] : ['many', $hit]);
+        return ['none', []];
     }
 
-    /** @return list<string> */
-    private static function words(string $norm): array
+    /**
+     * The words that carry meaning, each once. A plural reads as its singular.
+     *
+     * @return list<string>
+     */
+    private static function words(string $norm, bool $ing = false): array
     {
         $out = [];
         foreach (explode(' ', $norm) as $w) {
             if ($w === '' || in_array($w, self::SMALL, true)) {
                 continue;
             }
-            $out[] = self::stem($w);
+            if ($ing && preg_match('/^[a-z]{3,}ing$/', $w)) {
+                $w = substr($w, 0, -3);
+            }
+            $out[] = mb_strlen($w) > 3 && str_ends_with($w, 's') && ! str_ends_with($w, 'ss') ? mb_substr($w, 0, -1) : $w;
         }
 
         return array_values(array_unique($out));
-    }
-
-    /** One form for "add" and "adding", "task" and "tasks", "vote" and "voting". Both sides of a match are read this way. */
-    private static function stem(string $w): string
-    {
-        if (preg_match('/[^a-z]/', $w)) {
-            return $w;
-        }
-        if (strlen($w) > 5 && str_ends_with($w, 'ing')) {
-            $w = substr($w, 0, -3);
-        } elseif (strlen($w) > 3 && str_ends_with($w, 's') && ! str_ends_with($w, 'ss')) {
-            $w = substr($w, 0, -1);
-        }
-
-        return strlen($w) > 3 && str_ends_with($w, 'e') ? substr($w, 0, -1) : $w;
     }
 }
