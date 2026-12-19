@@ -152,11 +152,13 @@ class VoiceLoopTest extends TestCase
         };
         $id = $make();
         $this->mock(AssistantService::class, function ($m) use (&$id) {
-            $m->shouldReceive('reply')->andReturnUsing(fn () => [
-                'text' => 'That needs your approval. It is waiting on your screen. You can also say approve or reject.',
-                'mode' => 'model', 'tool' => 'frm_file_form', 'denied' => 'approval-pending',
-                'approval' => ['id' => $id, 'title' => 'Run: File a form', 'detail' => null, 'risk' => 'high', 'expires_at' => (string) now()->addMinutes(30)],
-            ]);
+            $m->shouldReceive('reply')->andReturnUsing(function () use (&$id) {
+                return [
+                    'text' => 'That needs your approval. It is waiting on your screen. You can also say approve or reject.',
+                    'mode' => 'model', 'tool' => 'frm_file_form', 'denied' => 'approval-pending',
+                    'approval' => ['id' => $id, 'title' => 'Run: File a form', 'detail' => null, 'risk' => 'high', 'expires_at' => (string) now()->addMinutes(30)],
+                ];
+            });
             $m->shouldReceive('runApproved')->andReturn('Filed: Petition Signature.');
         });
 

@@ -303,9 +303,12 @@ class ChamberVoteFlowTest extends TestCase
         $done = $say('yes');
         $this->assertSame('result', $done['step'], $done['speech']);
         $this->assertSame('no', DB::table('vote_casts')->where('vote_id', $vote)->value('value'));
-        $entry = DB::table('audit_log')->where('ref', 'F-LEG-004')->sole();
-        $this->assertSame([(string) $bo->id, 0], [(string) $entry->actor_user_id, (int) $entry->rejected]);
-        $this->assertSame('voice', json_decode((string) $entry->payload, true)['_confirmed_by'] ?? null, 'the record says the filing was confirmed by voice');
+        $this->assertSame(1, DB::table('vote_casts')->where('vote_id', $vote)->count(), 'the vote was cast once');
+        // The record of Bo's filing: accepted, in Bo's name, with the mark of the voice.
+        $entries = DB::table('audit_log')->where('ref', 'F-LEG-004')->where('actor_user_id', $bo->id)->orderBy('seq')->get();
+        $this->assertCount(1, $entries, json_encode(DB::table('audit_log')->where('ref', 'F-LEG-004')->get(['event', 'actor_user_id', 'rejected'])));
+        $this->assertSame(0, (int) $entries[0]->rejected);
+        $this->assertSame('voice', json_decode((string) $entries[0]->payload, true)['_confirmed_by'] ?? null, 'the record says the filing was confirmed by voice');
     }
 
     public function test_a_real_run_with_no_vote_named_has_one_screen_that_offers_practice(): void
