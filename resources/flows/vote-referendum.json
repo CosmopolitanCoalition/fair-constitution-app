@@ -41,7 +41,7 @@
             "cite": ["founding:II.6"], "handsFree": true },
         { "id": "check", "kind": "check", "chapter": "check", "title": "rf_check_h", "lede": "rf_check_lede", "say": "rf_check_say",
             "questions": [
-                { "id": "absent", "q": "rf_q_absent", "answer": "no",
+                { "id": "absent", "q": "rf_q_absent", "answer": "ignored",
                     "options": [
                         { "value": "ignored", "label": "rf_q_absent_ignored" },
                         { "value": "no", "label": "rf_q_absent_no" }

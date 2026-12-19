@@ -6,10 +6,10 @@ use App\Domain\Ballots\BallotBox;
 use App\Domain\Ballots\BallotReceiptHolder;
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Domain\Forms\Contracts\FormHandler;
+use App\Domain\Forms\Support\RaceFootprint;
 use App\Models\Election;
 use App\Models\ReferendumQuestion;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 /**
  * F-IND-008 — Referendum Vote (R-04). Mirrors F-IND-007 BallotSubmission
@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\DB;
  *
  *  - the question is SCHEDULED on an election whose ranked window is open;
  *  - the voter holds an active association with the QUESTION's
- *    jurisdiction (Art. I — the only gate);
+ *    jurisdiction (Art. I — the only gate), read through the election
+ *    owner RaceFootprint: a resident of any place inside it qualifies;
  *  - double vote barred by the (question, voter) partial unique;
  *  - the {question_id, choice} payload seals under the election's wrapped
  *    key through BallotBox (the single secrecy-boundary writer); the
@@ -93,12 +94,14 @@ class ReferendumVote implements FormHandler
         }
 
         // Art. I — association with the question's jurisdiction is the
-        // ONLY gate.
-        $associated = DB::table('residency_confirmations')
-            ->where('user_id', (string) $actor->getKey())
-            ->where('jurisdiction_id', (string) $question->jurisdiction_id)
-            ->where('is_active', true)
-            ->exists();
+        // ONLY gate. The election owner answers it (RaceFootprint): a
+        // resident of any place inside the question's place holds an
+        // active association with the question's place (operator ruling
+        // 2026-12-19, `referendum-residency-level`).
+        $associated = RaceFootprint::userAssociatedWith(
+            (string) $actor->getKey(),
+            (string) $question->jurisdiction_id,
+        );
 
         if (! $associated) {
             throw new ConstitutionalViolation(

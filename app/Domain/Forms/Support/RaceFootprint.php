@@ -72,6 +72,34 @@ class RaceFootprint
         );
     }
 
+    /**
+     * Whether the user holds an ACTIVE association with one jurisdiction.
+     * The verification sweep writes one row per enclosing jurisdiction, so
+     * a resident of any place inside the jurisdiction holds a row on the
+     * jurisdiction itself. A question-scoped ballot (F-IND-008, the
+     * referendum vote) reads its electorate here: the same rows an at-large
+     * race reads (operator ruling 2026-12-19, `referendum-residency-level`:
+     * "you can vote in any referendum to which you are part of that chain").
+     */
+    public static function userAssociatedWith(string $userId, string $jurisdictionId): bool
+    {
+        return self::associationsOf($userId)
+            ->where('jurisdiction_id', $jurisdictionId)
+            ->exists();
+    }
+
+    /**
+     * The jurisdiction ids of the user's active associations, as a
+     * sub-select: the user's home and every place that encloses it.
+     */
+    public static function associationsOf(string $userId): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('residency_confirmations')
+            ->select('jurisdiction_id')
+            ->where('user_id', $userId)
+            ->where('is_active', true);
+    }
+
     /** Whether the user holds an active association inside ONE race's footprint. */
     public static function userInFootprint(string $userId, ElectionRace $race): bool
     {

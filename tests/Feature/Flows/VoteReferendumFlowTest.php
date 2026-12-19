@@ -138,6 +138,61 @@ class VoteReferendumFlowTest extends TestCase
         $this->assertSame([], $this->reported);
     }
 
+    /**
+     * Operator ruling 2026-12-19 (`referendum-residency-level`): "you can vote in any referendum to
+     * which you are part of that chain". The residency sweep gives a town resident one active row
+     * for the town and one for each place that encloses it. The vote reads those rows through the
+     * election owner (RaceFootprint), so the county's question is open to the town's resident.
+     */
+    public function test_a_resident_of_a_place_inside_the_referendums_place_votes_and_an_outsider_does_not(): void
+    {
+        $ann = $this->person('Ann');
+        $bo = $this->person('Bo');
+        $county = $this->realPlace('Lake County');
+        $town = $this->realPlace('Riverton', [$ann]);
+        $this->realPlace('Far Town', [$bo]);
+        // What the sweep writes for Ann: the enclosing county, one level up.
+        DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $ann->id, 'jurisdiction_id' => $county,
+            'days_confirmed' => 30, 'confirmed_at' => now(), 'voting_right_active' => true, 'candidacy_right_active' => true,
+            'is_active' => true, 'depth' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        $question = $this->realQuestion($county, $ann);
+
+        $this->assertTrue(\App\Domain\Forms\Support\RaceFootprint::userAssociatedWith((string) $ann->id, $county));
+        $this->assertFalse(\App\Domain\Forms\Support\RaceFootprint::userAssociatedWith((string) $bo->id, $county));
+
+        $this->actingAs($ann);
+        $walk = $this->walkMore('vote-referendum', '?subject=referendum:'.$question, [
+            'choose' => ['ready' => true, 'question_id' => $question],
+        ], 'result', ['vote' => ['choice' => 'yes']]);
+        $this->assertTrue($walk['reads']['question']['may_act'], json_encode($walk['reads']['question']));
+        $this->assertContains('rf_you_resident', $this->keys($walk['reads']['question']));
+        $this->assertSame('accepted', $walk['acts']['vote']['status'], $this->told($walk['acts']['vote']));
+        $this->assertSame(1, DB::table('ballot_envelopes')->count());
+
+        $this->actingAs($bo);
+        $out = $this->walkMore('vote-referendum', '?subject=referendum:'.$question, [
+            'choose' => ['ready' => true, 'question_id' => $question],
+        ], 'result', ['vote' => ['choice' => 'yes']]);
+        $this->assertSame('refused', $out['acts']['vote']['status'], $this->told($out['acts']['vote']));
+        $this->assertSame(1, DB::table('ballot_envelopes')->count());
+
+        // One owner answers "may this person vote here": the handler and the guide read no residency row themselves.
+        foreach (['Domain/Forms/Handlers/ReferendumVote.php', 'Services/Flows/Civic/ReferendumGuide.php'] as $file) {
+            $source = (string) file_get_contents(app_path($file));
+            $this->assertStringContainsString('RaceFootprint::', $source, $file);
+            $this->assertStringNotContainsString('residency_confirmations', $source, $file);
+        }
+    }
+
+    /** The result step states the rule of 2026-12-19: a non-vote is not counted. */
+    public function test_the_check_question_on_a_non_vote_has_the_answer_left_out_of_the_count(): void
+    {
+        $def = app(FlowRegistry::class)->get('vote-referendum');
+        $check = collect($def['steps'])->firstWhere('id', 'check');
+        $absent = collect($check['questions'])->firstWhere('id', 'absent');
+        $this->assertSame('ignored', $absent['answer']);
+    }
+
     /** A real question of a petition on the ballot of an election whose vote is open now. */
     private function realQuestion(string $place, User $creator): string
     {

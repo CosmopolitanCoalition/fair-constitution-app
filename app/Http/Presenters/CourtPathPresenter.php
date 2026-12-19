@@ -56,6 +56,7 @@ class CourtPathPresenter
                 'suspended' => $order->suspended_at !== null,
                 'outcome' => $order->review_outcome ?? null,
                 'struck_at' => $order->struck_at?->toDateString(),
+                'struck_by' => $order->struckBy(),
                 'case' => $case !== null ? [
                     'docket_no' => (string) $case->docket_no,
                     'status' => (string) $case->status,

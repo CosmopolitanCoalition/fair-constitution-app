@@ -34,7 +34,7 @@ class ReadContent
      * is approved. They run as they are: a second card in front of theirs would only repeat it, and
      * the card of a ballot keeps its choices under a seal that a plain card does not have.
      */
-    public const OWN_CARD = ['blt_cast_ballot', 'blt_ballot_approve', 'nvc_ack'];
+    public const OWN_CARD = ['blt_cast_ballot', 'blt_ballot_approve', 'blt_referendum_vote', 'nvc_ack'];
 
     /** Tools of the changing class that only read with these values. */
     private const READS_WITH = ['rpk_routines' => ['action', 'list']];

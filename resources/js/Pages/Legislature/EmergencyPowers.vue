@@ -5,7 +5,7 @@ const localeFmt = useLocaleFormat();
  *
  * Each power in force: its clock as a clear countdown in words (day, days left, the end
  * date; it ends by itself, nothing rolls over), its path as a step line, the cause, area
- * and methods, the renewal (a fresh two-thirds vote, only inside the renewal window) and
+ * and methods, the renewal (a fresh two-thirds vote, at any time while the power is in force) and
  * court review (any resident asks a court through a constitutional challenge) · the open
  * votes · the invocation form (two causes only; the length is checked before any vote) ·
  * the rails no emergency can cross · the ended powers.
@@ -192,11 +192,6 @@ function fmtDate(iso) {
 
                 <!-- Renewal -->
                 <h3 class="civ-section-title frame-card-foot">{{ t('c_legislature_pages.emergency_powers.renewal', 'Renewal') }}</h3>
-                <p>
-                    <CivicChip :tone="power.renewal_window.open_now ? 'warn' : 'muted'" icon="clock">
-                        {{ power.renewal_window.open_now ? t('c_civic_leg.em_renew_open') : t('c_civic_leg.em_renew_opens', { date: fmtDate(power.renewal_window.opens_at) }) }}
-                    </CivicChip>
-                </p>
                 <p class="civ-note">{{ t('c_civic_leg.em_renew_rule', { max: invokeForm.maxDays }) }}</p>
                 <ul v-if="power.renewals.length" class="frame-list">
                     <li v-for="(renewal, ri) in power.renewals" :key="ri" class="frame-row">
@@ -204,8 +199,7 @@ function fmtDate(iso) {
                     </li>
                 </ul>
                 <div v-if="can.renew" class="civ-actions frame-card-foot">
-                    <Btn variant="secondary" size="sm" :disabled="!power.renewal_window.open_now" :aria-expanded="renewTarget === power.id ? 'true' : 'false'" @click="renewTarget = renewTarget === power.id ? null : power.id">{{ t('c_civic_leg.em_renew') }}</Btn>
-                    <span v-if="!power.renewal_window.open_now" class="civ-note">{{ t('c_civic_leg.em_renew_wait', { date: fmtDate(power.renewal_window.opens_at) }) }}</span>
+                    <Btn variant="secondary" size="sm" :aria-expanded="renewTarget === power.id ? 'true' : 'false'" @click="renewTarget = renewTarget === power.id ? null : power.id">{{ t('c_civic_leg.em_renew') }}</Btn>
                 </div>
                 <p v-else class="civ-note">{{ t('c_civic_leg.em_who_renews') }}</p>
                 <div v-if="renewTarget === power.id" class="civ-form frame-card-foot">

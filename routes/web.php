@@ -2948,6 +2948,9 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('executive')->middleware('throttle:60,1,exe-org-lookup')->name('executive.organization-lookup');
     Route::post('/executives/{executive}/orders', [\App\Http\Controllers\Executive\ExecutiveActionController::class, 'storeOrder'])
         ->whereUuid('executive')->name('executive.orders.store');                  // F-EXE-005
+    // Ruling 2026-12-19 (`legislature-answers-order`): a member of the legislature of the order's place moves to strike it.
+    Route::post('/executive-orders/{order}/strike', [\App\Http\Controllers\Legislature\OrderStrikeController::class, 'store'])
+        ->whereUuid('order')->middleware('throttle:20,1,leg-order-strike')->name('executive.orders.strike'); // F-LEG-051
     Route::post('/executives/{executive}/policy-proposals', [\App\Http\Controllers\Executive\ExecutiveActionController::class, 'storeProposal'])
         ->whereUuid('executive')->name('executive.proposals.store');               // F-EXE-002
     Route::post('/executives/{executive}/investigations', [\App\Http\Controllers\Executive\ExecutiveActionController::class, 'storeInvestigation'])

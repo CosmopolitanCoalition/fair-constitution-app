@@ -18,12 +18,12 @@ use Tests\TestCase;
 
 /**
  * Lane GF9: the guided flow `emergency-powers` (a member declares an emergency; the chamber votes;
- * the power is renewed in its window or ends by itself).
+ * the power is renewed or ends by itself).
  *
  *   - the flow file and its scenario are sound, and every line key of the guide has its words;
  *   - practice, end to end in the sample chamber: a ten-day power for a natural disaster files through
  *     the real form (F-LEG-024), the chamber adopts it by two thirds of all serving members (F-LEG-004),
- *     and it is renewed in its window (F-LEG-025) by a second vote. Then nothing stays;
+ *     and it is renewed (F-LEG-025) by a second vote. Then nothing stays;
  *   - practice: a sixty-day power cannot be renewed yet, and the engine says why;
  *   - real mode: a person with no seat in the chamber is told so, and the engine refuses the
  *     declaration with the reason;
@@ -87,7 +87,7 @@ class EmergencyPowersFlowTest extends TestCase
             $this->assertTrue($act['practice']);
         }
         $this->assertContains('em_power', $this->keys($walk['reads']['result']), json_encode($walk['reads']['result']));
-        $this->assertContains('em_power_window_open', $this->keys($walk['reads']['result']));
+        $this->assertContains('em_power_renew_any', $this->keys($walk['reads']['result']));
         $this->assertContains('em_renewed', $this->keys($walk['reads']['renewed']), json_encode($walk['reads']['renewed']));
         $this->postJson('/api/flows/emergency-powers/finish'.self::P)->assertOk()->assertJsonPath('completion.passed', true);
 
@@ -97,7 +97,8 @@ class EmergencyPowersFlowTest extends TestCase
         $this->assertSame(0, DB::table('emergency_powers')->count());
     }
 
-    public function test_practice_a_sixty_day_power_cannot_be_renewed_yet_and_the_engine_says_why(): void
+    /** Ruling 2026-12-19 (`emergency-renewal-window`): a renewal is filed at any time while the power is in force. */
+    public function test_practice_a_sixty_day_power_is_renewed_on_its_first_day(): void
     {
         $ann = $this->person('Ann');
         $this->actingAs($ann);
@@ -108,13 +109,15 @@ class EmergencyPowersFlowTest extends TestCase
             'draft' => self::DRAFT + ['days' => 60],
             'stance' => ['value' => 'no'],
             'extend' => ['days' => 20],
+            'renew-stance' => ['value' => 'yes'],
         ], 'end');
         $this->assertSame('accepted', $walk['acts']['vote']['status'], $this->told($walk['acts']['vote']));
-        $this->assertContains('em_power_window', $this->keys($walk['reads']['result']), json_encode($walk['reads']['result']));
+        $this->assertContains('em_power_renew_any', $this->keys($walk['reads']['result']), json_encode($walk['reads']['result']));
         $renew = $walk['acts']['renew'];
-        $this->assertSame('refused', $renew['status'], $this->told($renew));
-        $this->assertNotSame('', trim((string) $renew['reason']));
-        $this->assertArrayNotHasKey('renew-vote', $walk['acts'], 'no vote opens on a refused renewal');
+        $this->assertSame('accepted', $renew['status'], $this->told($renew));
+        $this->assertSame('F-LEG-025', $renew['form']);
+        $this->assertSame('accepted', $walk['acts']['renew-vote']['status'], $this->told($walk['acts']['renew-vote']));
+        $this->assertContains('em_renewed', $this->keys($walk['reads']['renewed']), json_encode($walk['reads']['renewed']));
         $this->assertSame($before, $this->everything());
     }
 

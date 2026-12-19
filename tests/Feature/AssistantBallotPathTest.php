@@ -584,6 +584,121 @@ class AssistantBallotPathTest extends TestCase
         $this->assertNoChoiceIn($this->kept(), $e, 'A store or the log');
     }
 
+    /** The referendum table with the columns the vote path reads, and one question on an open ballot of a place. */
+    private function openQuestion(string $place): array
+    {
+        Schema::dropIfExists('referendum_questions');
+        Schema::create('referendum_questions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id')->index();
+            $t->uuid('election_id')->nullable();
+            $t->string('origin')->default('delegation');
+            $t->text('question');
+            $t->text('law_text')->nullable();
+            $t->string('act_type')->default('ordinary');
+            $t->string('threshold')->default('majority');
+            $t->string('status')->default('queued');
+            $t->integer('yes_count')->nullable();
+            $t->integer('no_count')->nullable();
+            $t->integer('eligible_population')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        $election = (string) Str::uuid();
+        DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'status' => 'ranked_open', 'created_at' => now(), 'updated_at' => now()]);
+        $question = (string) Str::uuid();
+        DB::table('referendum_questions')->insert(['id' => $question, 'jurisdiction_id' => $place, 'election_id' => $election,
+            'question' => 'Shall the library open on Sundays?', 'law_text' => 'The library opens on Sundays.', 'status' => 'scheduled',
+            'created_at' => now(), 'updated_at' => now()]);
+
+        return ['election' => $election, 'question' => $question];
+    }
+
+    /**
+     * Operator ruling 2026-12-19 (rubric `voice-ballot-kinds`): the assistant carries a referendum
+     * ballot as it carries an election ballot, once the person confirms. Same card, same seal,
+     * same cast path (form F-IND-008 through the engine), and it reads only the person's own questions.
+     */
+    public function test_a_referendum_ballot_goes_through_the_card_the_seal_and_the_path_of_the_page(): void
+    {
+        $county = $this->place('Lake County');
+        $town = $this->place('Riverton');
+        $ann = $this->person('Ann');
+        $bo = $this->person('Bo');
+        // Ann lives in the town. The residency sweep gave her a row for the county around it too.
+        $this->livesIn($ann, $town);
+        $this->livesIn($ann, $county);
+        $this->livesIn($bo, $this->place('Far Town'));
+        $q = $this->openQuestion($county);
+
+        // Bo is outside the place. The tool reads no question for Bo and makes no card.
+        $none = $this->say($bo, 'Vote yes on the referendum.')->assertOk()->assertJsonPath('tool', BallotTools::REFERENDUM);
+        $this->assertStringContainsString('No referendum question is open', (string) $none->json('text'));
+        $this->assertStringNotContainsString('library', (string) $none->json('text'), 'A question of a place the person is not in is not read to them.');
+        $this->assertNull($this->card($bo));
+
+        // Ann says yes. The assistant makes a card and casts nothing.
+        $reply = $this->say($ann, 'Vote yes on the referendum.')->assertOk()->assertJsonPath('tool', BallotTools::REFERENDUM);
+        $this->assertStringNotContainsStringIgnoringCase('yes', (string) $reply->json('text'), 'The answer does not repeat the choice.');
+        $this->assertSame(0, DB::table('ballot_envelopes')->count(), 'Nothing is cast before the card is approved.');
+        $card = $this->card($ann);
+        $this->assertSame(['pending', 'ballot', 'high', BallotTools::REFERENDUM], [$card->status, $card->kind, $card->risk, $card->tool]);
+        $this->assertSame(['card' => $card->id], json_decode((string) $card->tool_args, true));
+        $this->assertStringContainsString('Lake County', (string) $card->title);
+        $this->assertStringNotContainsString($q['question'], (string) $card->sealed);
+        $this->assertSame(['question_id' => $q['question'], 'choice' => 'yes'], BallotSeal::open((string) $card->id, (string) $ann->id, $card->sealed));
+        $this->assertNull(BallotSeal::open((string) $card->id, (string) $bo->id, $card->sealed));
+        $turns = DB::table('assistant_messages')->where('user_id', $ann->id)->pluck('body')->all();
+        $this->assertSame([TurnRedactor::BALLOT], array_values(array_unique($turns)), 'Every stored turn of a referendum ballot is the fixed sentence.');
+
+        // The card on Ann's own screen shows the question and the choice. Bo sees none and cannot approve it.
+        $shown = $this->actingAs($ann)->postJson('/assistant-ballot-cards')->assertOk()->assertHeader('Cache-Control', 'no-store, private')->json('cards');
+        $this->assertCount(1, $shown);
+        $this->assertSame(['referendum', 'yes', 'Shall the library open on Sundays?', 'Lake County'],
+            [$shown[0]['kind'], $shown[0]['choice'], $shown[0]['race']['label'], $shown[0]['place']]);
+        $this->actingAs($bo)->postJson('/assistant-ballot-cards')->assertOk()->assertJsonCount(0, 'cards');
+        $this->actingAs($bo)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertStatus(409);
+        $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve", ['choice' => 'maybe'])->assertStatus(422);
+        $this->assertNotNull($this->card($ann)->sealed);
+
+        // Ann changes the choice on the card and approves. The ballot is cast once, as Ann, with the choice of the card.
+        $done = $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve", ['choice' => 'no'])->assertOk()
+            ->assertJsonPath('ok', true)->assertJsonPath('text', BallotTools::REFERENDUM_DONE)->json();
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', (string) $done['receipt']['hash']);
+        $after = $this->card($ann);
+        $this->assertSame(['approved', null, BallotTools::REFERENDUM_DONE], [$after->status, $after->sealed, $after->result]);
+        $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertStatus(409);
+        $this->assertSame(1, DB::table('ballot_envelopes')->where('user_id', $ann->id)->where('kind', 'referendum')->where('referendum_question_id', $q['question'])->count());
+        $question = \App\Models\ReferendumQuestion::query()->findOrFail($q['question']);
+        $this->assertSame(['no'], iterator_to_array(app(BallotBox::class)->decryptReferendumForCount($question), false));
+        // The record is the record of the page: who took part, and nothing of the choice.
+        $recorded = json_decode((string) DB::table('audit_log')->where('actor_user_id', $ann->id)->where('event', 'referendum.ballot_committed')->value('payload'), true);
+        $this->assertSame(['referendum_question_id', 'envelope_id'], array_keys($recorded));
+        $this->assertSame(0, DB::table('assistant_approvals')->whereNotNull('sealed')->count(), 'No seal is left.');
+
+        // Ann has voted. The tool reads no open question for her now.
+        $again = $this->say($ann, 'Vote no on the referendum.')->assertOk();
+        $this->assertStringContainsString('No referendum question is open', (string) $again->json('text'));
+
+        // A card planted for Bo is refused by the gate of the vote path, and its seal is destroyed.
+        $made = app(Approvals::class)->create($bo->id, ['kind' => 'ballot', 'risk' => 'high', 'title' => 'Cast your referendum ballot', 'minutes' => 10]);
+        DB::table('assistant_approvals')->where('id', $made->id)->update(['tool' => BallotTools::REFERENDUM, 'tool_args' => json_encode(['card' => $made->id]),
+            'sealed' => BallotSeal::seal((string) $made->id, (string) $bo->id, ['question_id' => $q['question'], 'choice' => 'yes'])]);
+        $late = $this->actingAs($bo)->postJson("/assistant-ballot-cards/{$made->id}/approve")->assertOk()->assertJsonPath('ok', false)->json('text');
+        $this->assertStringStartsWith('Nothing was cast.', (string) $late);
+        $this->assertNull(DB::table('assistant_approvals')->where('id', $made->id)->value('sealed'));
+        $this->assertSame(0, DB::table('ballot_envelopes')->where('user_id', $bo->id)->count());
+
+        // The tool is registered the way the election ballot tool is.
+        $this->assertTrue(AssistantTools::has(BallotTools::REFERENDUM));
+        $this->assertContains(BallotTools::REFERENDUM, BallotSeal::TOOLS);
+        $row = array_column(FormCoverage::rows(), null, 'id')['F-IND-008'];
+        $this->assertSame(['own', BallotTools::REFERENDUM], [$row['via'], $row['tool']]);
+        $this->assertSame('yes', BallotTools::yesOrNo('', 'vote yes on the referendum'));
+        $this->assertNull(BallotTools::yesOrNo('', 'yes or no on the referendum'));
+        $this->assertSame('no', BallotTools::yesOrNo('No', 'anything'));
+    }
+
     public function test_names_are_read_in_the_order_they_are_said(): void
     {
         $people = [['id' => 'a', 'name' => 'Ann Lee'], ['id' => 'b', 'name' => 'Ann Lee Jones'], ['id' => 'c', 'name' => 'Omar Diaz'], ['id' => 'd', 'name' => 'Rank Ballot']];
