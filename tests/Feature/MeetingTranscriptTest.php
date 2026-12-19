@@ -626,4 +626,19 @@ class MeetingTranscriptTest extends TestCase
         $this->accounts->of[(string) $owner->id]['model'] = ['endpoint' => 'https://cloud.example.test/v1', 'model' => 'm', 'key' => 'k'];
         $this->actingAs($owner)->postJson('/transcripts/'.$this->transcriptOf($private)->id.'/summary')->assertStatus(422);
     }
+
+    public function test_the_guide_is_a_lawful_flow_and_its_act_saves_the_caption_language(): void
+    {
+        $def = json_decode((string) file_get_contents(base_path('resources/flows/meeting-transcript.json')), true);
+        $this->assertSame([], app(\App\Services\Flows\FlowValidator::class)->validate($def));
+        $this->assertSame(\App\Services\Flows\Home\TranscriptGuide::class, \App\Services\Flows\FlowActs::SERVICES['transcript.captions']['class']);
+        $ann = $this->person('Ann');
+        $guide = app(\App\Services\Flows\Home\TranscriptGuide::class);
+        app()->setLocale('fr');
+        $this->assertSame('accepted', $guide->run('transcript.captions', \App\Services\Flows\FlowHolder::person($ann), ['choice' => 'mine'])['status']);
+        $this->assertSame('fr', app(MeetingTranscripts::class)->captionLanguage($ann->id));
+        app()->setLocale('en');
+        $this->assertSame('accepted', $guide->run('transcript.captions', \App\Services\Flows\FlowHolder::person($ann), ['choice' => 'spoken'])['status']);
+        $this->assertSame('auto', app(MeetingTranscripts::class)->captionLanguage($ann->id));
+    }
 }

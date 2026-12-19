@@ -200,7 +200,9 @@ class FlowPracticeProofTest extends TestCase
         // The first start has no practice mode (lane GF7 looked again): its screens who, start, find, restore,
         // home, uses, places and reach write through their own addresses, which a rehearsal does not hold.
         // A signed-in person runs it again for real from Settings (/first-start?again=1).
-        $noPractice = ['first-start'];
+        // The meeting-transcript guide (W-0967) has no practice mode: its one act saves the person's own caption
+        // language. MeetingTranscriptTest runs that act and lints the flow file.
+        $noPractice = ['first-start', 'meeting-transcript'];
         $all = array_keys(app(FlowRegistry::class)->all());
         $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, OrgFlowsProofTest::WALKS, FlowBoxTest::WALKS, RoleFlowsProofTest::WALKS, $noPractice)), 'A flow file no test walks.');
         $this->assertSame([], array_values(array_intersect($walked, FlowHomeTest::WALKS)));

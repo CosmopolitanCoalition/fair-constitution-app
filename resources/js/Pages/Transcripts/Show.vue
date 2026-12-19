@@ -97,7 +97,7 @@ const askSummary = () => act(async () => { summary.value = (await call(base + '/
 const toDocket = () => act(async () => {
     const data = await call(base + '/docket', { method: 'POST' });
     docketLeft.value = data.left ?? 0;
-    notice.value = w('docket_done', { count: (data.entries || []).length });
+    notice.value = w('docket_done', { count: Number(data.entries) || 0 });
 });
 const remove = () => act(async () => {
     await call(base, { method: 'DELETE' });
