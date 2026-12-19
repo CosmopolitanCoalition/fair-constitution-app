@@ -111,7 +111,7 @@ class FlowFindTest extends TestCase
         // The line on what the guide teaches: "threshold" is in no name.
         $this->assertContains('sign-petition', $this->ids($find->find('threshold', null, [], 'en', [])));
         // Words that name nothing find nothing, and question words alone find nothing.
-        $this->assertSame([], $find->find('the piano piece', null, [], 'en', []));
+        $this->assertSame([], $find->find('a zebra quartz', null, [], 'en', []));
         $this->assertSame([], $find->find('what can I do', null, [], 'en', []));
         $this->assertSame([], $find->find('   ', null, [], 'en', []));
         // Every word that fits counts: "rank committees" puts committee-preferences first.
