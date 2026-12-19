@@ -21,7 +21,7 @@ class PublicFinancePage
 {
     private const LIMIT = 50;
 
-    public function __construct(private readonly TreasuryOffice $office) {}
+    public function __construct(private readonly TreasuryOffice $office, private readonly BudgetDrafts $budgets) {}
 
     /** @return array<string, mixed> */
     public function build(object $place, ?User $viewer): array
@@ -47,6 +47,13 @@ class PublicFinancePage
             ],
             'streams'    => $streams,
             'pending'    => $this->pendingActs($placeId),
+            // Lane xf-gaps: the budgets of the place and their state. Everyone reads them. A serving
+            // member of the place's legislature drafts one and moves it to a vote (F-LEG-039).
+            'budget'     => [
+                'drafts'        => $this->budgets->forPlace($placeId),
+                'departments'   => $this->budgets->departments($placeId),
+                'has_executive' => $executive !== null,
+            ],
             'lines'      => $lines,
             'programmes' => $this->programmes($placeId),
             'borrowings' => $borrowings,

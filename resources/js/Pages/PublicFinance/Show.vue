@@ -9,6 +9,10 @@
  *
  * Each button files a form through the server. A role decides who may act, never who may read.
  * Shown in the one frame (CivicPage + FrameCards); every endpoint and form body is unchanged.
+ *
+ * Lane xf-gaps: the budgets of the place. Everyone reads them with their state. A serving member
+ * of the place's legislature drafts one (lines and a total) and moves it to a vote. Both acts post
+ * to the budget doors the guided flow `budget-act` also files through (F-LEG-039): one write path.
  */
 import { computed, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -22,12 +26,13 @@ import Btn from '@/Components/Ui/Btn.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { formatMoney, shortId } from '@/lib/money.js';
+import { draftBody, draftReady, mayMove, newDraft, newLine, sumAmounts } from '@/lib/budgetDraft.js';
 
 defineOptions({ layout: AppShellV2 });
 const props = defineProps({ finance: { type: Object, required: true } });
 const { t, te } = useI18n();
 const state = ref(props.finance);
-const busy = ref(false), error = ref(''), notice = ref('');
+const busy = ref(false), error = ref(''), notice = ref(''), lesson = ref('');
 const f = computed(() => state.value);
 const money = v => formatMoney(v, f.value.currency);
 
@@ -58,12 +63,13 @@ watch(state, (v) => {
 const BASES = ['income', 'transaction', 'property', 'per_capita', 'custom'];
 const PERIODS = ['year', 'quarter', 'month'];
 
-async function send(path, body, done) {
-    busy.value = true; error.value = ''; notice.value = '';
+async function send(path, body, done, base = '/public-finance') {
+    busy.value = true; error.value = ''; notice.value = ''; lesson.value = '';
     try {
-        const r = await csrfFetch(`/public-finance${path}`, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }, t);
+        const r = await csrfFetch(`${base}${path}`, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }, t);
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.message || t('c_personal.pfi_failed'));
+        // A role's first act asks for the role's training: the refusal names the lesson.
+        if (!r.ok) { lesson.value = j.training_required?.lesson_href || ''; throw new Error(j.message || t('c_personal.pfi_failed')); }
         if (j.finance) state.value = j.finance;
         notice.value = j.audit_seq ? `${done} ${t('c_personal.pfi_audit_no', { seq: j.audit_seq })}` : done;
         return true;
@@ -90,6 +96,19 @@ const closeProgramme = p => send(`/programmes/${p.id}/close`, {}, t('c_personal.
 const apply = p => { const a = of(applyForm, p.id, APPLY); send(`/programmes/${p.id}/applications`, { ...a, organization_id: a.organization_id || null }, t('c_personal.pfi_applied')); };
 const decide = (g, action) => { const d = of(decision, g.id, DECISION); send(`/applications/${g.id}/${action}`, d, t(`c_personal.pfi_decided_${action}`)); };
 
+// The draft of a budget: a period and its lines. The total is the sum of the lines.
+const budget = ref(newDraft());
+const budgetTotal = computed(() => sumAmounts(budget.value.lines));
+const budgetReady = computed(() => draftReady(budget.value));
+const addLine = () => budget.value.lines.push(newLine());
+const removeLine = i => budget.value.lines.splice(i, 1);
+async function saveBudget() {
+    const ok = await send(`/${f.value.viewer.legislature_id}/budgets`, draftBody(budget.value, f.value.currency?.id), t('c_personal.pfi_budget_saved'), '/legislatures');
+    if (ok) budget.value = newDraft();
+}
+const moveBudget = b => send(`/${b.legislature_id}/budgets/${b.id}/enact`, {}, t('c_personal.pfi_budget_moved'), '/legislatures');
+const canMove = b => mayMove(b, f.value.viewer.legislature_id, f.value.budget.has_executive);
+
 const lineName = id => (f.value.lines.find(l => l.id === id) || {}).line || '';
 const kindLabel = k => t(`c_personal.pfi_kind_${k}`);
 const statusLabel = s => (te(`c_personal.pfi_status_${s}`) ? t(`c_personal.pfi_status_${s}`) : t('c_civic_frame.stage_unknown'));
@@ -99,6 +118,7 @@ const TONE = {
     proposed: 'info', pending: 'info', filed: 'info', assessed: 'info', submitted: 'info', drawn: 'info',
     disputed: 'warn', defaulted: 'bad', declined: 'bad', repealed: 'muted', lapsed: 'muted', closed: 'muted',
     withdrawn: 'muted', exhausted: 'muted',
+    draft: 'muted', in_vote: 'info', vote_failed: 'warn', enacted: 'ok',
 };
 const statusTone = s => TONE[s] ?? 'muted';
 const levyMeasure = l => (l.amount ? t('c_personal.pfi_levy_fixed', { amount: money(l.amount) }) : t('c_personal.pfi_levy_rate', { rate: l.rate_percent, base: t(`c_personal.pfi_base_${l.base}`) }));
@@ -112,7 +132,7 @@ const periodHint = k => t(`c_personal.pfi_period_hint_${k}`);
             <Link :href="`/economy/treasury?jurisdiction=${f.place.id}`" class="btn btn--ghost btn--sm">{{ t('c_personal.pfi_treasury_link') }}</Link>
         </template>
 
-        <p v-if="error" class="field-error" role="alert">{{ error }}</p>
+        <p v-if="error" class="field-error" role="alert">{{ error }} <a v-if="lesson" :href="lesson" class="btn btn--ghost btn--sm">{{ t('c_personal.pfi_training_link') }}</a></p>
         <p v-if="notice" class="civ-note" role="status">{{ notice }}</p>
 
         <FrameCard :title="t('c_personal.pfi_totals')">
@@ -245,6 +265,63 @@ const periodHint = k => t(`c_personal.pfi_period_hint_${k}`);
         </FrameCard>
 
         <FlowLaunchCards surface="finance.budget" :subject="'jurisdiction:' + f.place.id" :level="3" />
+
+        <!-- Budgets: everyone reads them. A serving member drafts one and moves it to a vote. -->
+        <FrameCard :title="t('c_personal.pfi_budgets')">
+            <p class="civ-note">{{ t('c_personal.pfi_budgets_hint') }}</p>
+            <EmptyState v-if="!f.budget.drafts.length" icon="info" :title="t('c_personal.pfi_budgets_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="b in f.budget.drafts" :key="b.id" class="frame-row pf-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ b.fiscal_label }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.pfi_budget_total', { amount: money(b.total) }) }}</span>
+                        <span v-for="l in b.lines" :key="l.id" class="frame-row-s pf-wrap">{{ l.department
+                            ? t('c_personal.pfi_budget_line_dept', { line: l.line, amount: money(l.amount), department: l.department })
+                            : t('c_personal.pfi_budget_line', { line: l.line, amount: money(l.amount) }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <CivicChip :tone="statusTone(b.state)">{{ statusLabel(b.state) }}</CivicChip>
+                        <Btn v-if="canMove(b)" size="sm" variant="primary" :disabled="busy" @click="moveBudget(b)">{{ t('c_personal.pfi_budget_move') }}</Btn>
+                        <Link v-if="b.state === 'in_vote' && b.legislature_id" :href="`/legislatures/${b.legislature_id}/chamber`" class="btn btn--ghost btn--sm">{{ t('c_personal.pfi_budget_see_vote') }}</Link>
+                    </span>
+                </li>
+            </ul>
+            <template v-if="f.viewer.legislature_id">
+                <p v-if="!f.budget.has_executive" class="civ-note frame-card-foot">{{ t('c_personal.pfi_budget_need_exec') }}</p>
+                <details class="pf-details frame-card-foot">
+                    <summary>{{ t('c_personal.pfi_budget_draft') }}</summary>
+                    <form class="civ-form pf-form" @submit.prevent="saveBudget">
+                        <p class="civ-note">{{ t('c_personal.pfi_budget_draft_hint') }}</p>
+                        <label class="field"><span class="field-label">{{ t('c_personal.pfi_budget_period') }}</span>
+                            <input v-model="budget.fiscal_label" class="field-input" type="text" maxlength="64" :placeholder="t('c_personal.pfi_period_hint_year')" required>
+                        </label>
+                        <fieldset v-for="(l, i) in budget.lines" :key="i" class="me-fieldset">
+                            <legend>{{ t('c_personal.pfi_budget_line_n', { n: i + 1 }) }}</legend>
+                            <label class="field"><span class="field-label">{{ t('c_personal.pfi_purpose') }}</span>
+                                <input v-model="l.line" class="field-input" type="text" maxlength="160" required>
+                            </label>
+                            <label class="field"><span class="field-label">{{ t('c_personal.pfi_amount') }}</span>
+                                <input v-model="l.amount" class="field-input" type="text" inputmode="decimal" required>
+                            </label>
+                            <label v-if="f.budget.departments.length" class="field"><span class="field-label">{{ t('c_personal.pfi_budget_department') }}</span>
+                                <select v-model="l.department_id" class="field-input">
+                                    <option value="">{{ t('c_personal.pfi_budget_no_department') }}</option>
+                                    <option v-for="d in f.budget.departments" :key="d.id" :value="d.id">{{ d.name }}</option>
+                                </select>
+                            </label>
+                            <div v-if="budget.lines.length > 1" class="civ-actions">
+                                <Btn size="sm" :disabled="busy" @click="removeLine(i)">{{ t('c_personal.pfi_budget_remove_line', { n: i + 1 }) }}</Btn>
+                            </div>
+                        </fieldset>
+                        <div class="civ-actions"><Btn :disabled="busy" @click="addLine">{{ t('c_personal.pfi_budget_add_line') }}</Btn></div>
+                        <p class="pf-total" role="status">{{ t('c_personal.pfi_budget_total', { amount: money(budgetTotal) }) }}</p>
+                        <p v-if="!budgetReady" class="civ-note">{{ t('c_personal.pfi_budget_rule') }}</p>
+                        <div class="civ-actions"><Btn type="submit" variant="primary" :disabled="busy || !budgetReady">{{ t('c_personal.pfi_budget_save') }}</Btn></div>
+                    </form>
+                </details>
+            </template>
+            <p v-else class="civ-note frame-card-foot">{{ t('c_personal.pfi_budget_who') }}</p>
+        </FrameCard>
 
         <!-- Budget lines and grant programmes -->
         <FrameCard :title="t('c_personal.pfi_lines')">
@@ -436,4 +513,5 @@ const periodHint = k => t(`c_personal.pfi_period_hint_${k}`);
 .pf-amounts { flex-direction: column; align-items: flex-end; }
 .pf-decide { margin-block-start: var(--space-2); align-items: flex-end; }
 .pf-gap { margin-block-start: var(--space-4); }
+.pf-total { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 </style>

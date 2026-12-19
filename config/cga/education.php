@@ -34,6 +34,10 @@
 |   - F-SPK-009 (dual-filer R-10/R-29 record-keeping).
 |   - F-EDU-001 itself (the door the redirect points to cannot lock).
 |   - The org/content plane: F-ORG-* (private association), F-EDU-002.
+|
+| THE FULL LIST. `ungated_families` and `ungated_forms` below hold every form
+| that is not gated, each with its reason. A registered form is in one list
+| or the other (EducationGateCoverageTest).
 */
 
 return [
@@ -78,12 +82,26 @@ return [
         'F-LEG-034' => 'legislature', 'F-LEG-035' => 'legislature',
         // Lane court-paths: the court dissolution act, gated like the creation act F-LEG-017.
         'F-LEG-044' => 'legislature',
+        // Lane xf-gaps: member acts added after the first list. Each one opens a vote, drafts an
+        // act or moves one to the floor, so each is a role-authority act of a serving member.
+        // F-LEG-037 judicial nomination proposal, F-LEG-038 judicial committee designation,
+        // F-LEG-039 budget act, F-LEG-040 additional article act, F-LEG-045 declaration of war,
+        // F-LEG-046 military resource allocation, F-LEG-047 age of consent and majority act,
+        // F-LEG-049 authority handover act, F-TRE-005 schedule of a revenue or borrowing act
+        // (it introduces a bill, like F-LEG-003).
+        'F-LEG-037' => 'legislature', 'F-LEG-038' => 'legislature',
+        'F-LEG-039' => 'legislature', 'F-LEG-040' => 'legislature',
+        'F-LEG-045' => 'legislature', 'F-LEG-046' => 'legislature',
+        'F-LEG-047' => 'legislature', 'F-LEG-049' => 'legislature',
+        'F-TRE-005' => 'legislature',
         'F-SPK-001' => 'legislature', 'F-SPK-002' => 'legislature',
         'F-SPK-003' => 'legislature', 'F-SPK-004' => 'legislature',
         'F-SPK-005' => 'legislature', 'F-SPK-006' => 'legislature',
         'F-SPK-007' => 'legislature', 'F-SPK-008' => 'legislature',
         'F-CHR-001' => 'legislature', 'F-CHR-002' => 'legislature',
         'F-CHR-003' => 'legislature', 'F-CHR-004' => 'legislature',
+        // The chair opens and adjourns the meeting that F-CHR-001 called.
+        'F-CHR-005' => 'legislature', 'F-CHR-006' => 'legislature',
 
         // Election board.
         'F-ELB-001' => 'election_board', 'F-ELB-002' => 'election_board',
@@ -95,6 +113,8 @@ return [
         'F-EXE-001' => 'executive', 'F-EXE-002' => 'executive',
         'F-EXE-003' => 'executive', 'F-EXE-004' => 'executive',
         'F-EXE-005' => 'executive',
+        // The executive opens a grant programme, awards, declines and pays (lane public-finance).
+        'F-TRE-008' => 'executive',
 
         // Board of Governors.
         'F-BOG-001' => 'board_of_governors', 'F-BOG-002' => 'board_of_governors',
@@ -113,6 +133,36 @@ return [
         // Advocates.
         'F-ADV-001' => 'advocate', 'F-ADV-002' => 'advocate',
         'F-ADV-003' => 'advocate', 'F-ADV-004' => 'advocate',
+    ],
+
+    // ── The forms that are never gated, each with its reason ────────────
+    // Every registered form is in `gated_forms`, or in a family below, or in
+    // `ungated_forms`. EducationGateCoverageTest fails for a form in none of
+    // them, so a new form cannot be forgotten. To add a form: decide by the
+    // rule in the header. A role-authority act goes in `gated_forms`. Any
+    // other form goes here with one sentence that says why.
+    'ungated_families' => [
+        'F-IND' => 'Rights of a person. The gate service also refuses this family by its own code.',
+        'F-CAN' => 'Rights of a candidate. The gate service also refuses this family by its own code.',
+        'F-SOC' => 'Speech. The gate service also refuses this family by its own code.',
+        'F-EDU' => 'The education plane. The door that the redirect points to cannot lock.',
+        'F-ORG' => 'Private association. An organization is not a public office.',
+    ],
+    'ungated_forms' => [
+        'F-LEG-001' => 'Acquisition. The oath and the seating are how a member gets the role.',
+        'F-LEG-002' => 'Presence. A quorum can form with members who have no training.',
+        'F-LEG-006' => 'Speech. A statement on the record is never gated.',
+        'F-LEG-036' => 'The exit door. A member with no training can still vacate the seat.',
+        'F-LEG-020' => 'A catalog form that nobody files. The consent vote is cast with F-LEG-004.',
+        'F-LEG-021' => 'A catalog form that nobody files. The consent vote is cast with F-LEG-004.',
+        'F-LEG-048' => 'Filed by the system only (the closing job). No person holds a role for it.',
+        'F-LEG-050' => 'Decided by the operator board of the node. No role and no track covers it.',
+        'F-SPK-009' => 'Record keeping with two filers (the Speaker and office staff).',
+        // Open question for the operator (rubric `training-gate-doubtful-forms`).
+        'F-SPK-010' => 'Rooms are infrastructure. Four roles of three tracks file it. Not gated until the operator rules.',
+        'F-JDG-021' => 'Filed by a justice whose seat ended with the closed court. No role at the engine. Not gated until the operator rules.',
+        'F-TRE-006' => 'Any person may lend, so the form is open. The draw and the repayment are acts of an officer. Not gated until the operator rules.',
+        'F-TRE-007' => 'Any person applies for a grant. It is not an act of a role.',
     ],
 
     // ── Where the refusal's redirect lands, per track (§5.2) ────────────

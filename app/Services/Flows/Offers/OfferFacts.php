@@ -25,6 +25,15 @@ final class OfferFacts
 {
     private const CLAIM_GONE = ['superseded', 'lapsed'];
 
+    /**
+     * The roles that have no place, each with its reason. Every other role RoleService derives has
+     * a case in readRole(), which names the place where the person holds it. OfferRolePlaceTest
+     * fails for a role that is in neither.
+     */
+    public const NO_PLACE = [
+        'R-01' => 'An account. A person holds it on the box, not in a place or a body.',
+    ];
+
     /** @var array<string, mixed> */
     private array $memo = [];
 
@@ -117,6 +126,9 @@ final class OfferFacts
     /** @return array{place: ?string, since: ?string} */
     private function readRole(string $uid, string $role): array
     {
+        if (isset(self::NO_PLACE[$role])) {
+            return ['place' => null, 'since' => null];
+        }
         $current = LegislatureMember::CURRENT_STATUSES;
         $row = match ($role) {
             'R-03', 'R-04', 'R-05' => DB::table('residency_confirmations as r')->join('jurisdictions as j', 'j.id', '=', 'r.jurisdiction_id')
@@ -156,10 +168,63 @@ final class OfferFacts
                 ->where('a.user_id', $uid)->where('a.status', 'registered')->whereNull('a.deleted_at')->whereNull('ju.deleted_at')
                 ->orderByDesc('a.registered_at')->first(['ju.court_name as place', 'a.registered_at as since']),
             'R-22' => DB::table('jury_members as m')->join('juries as ju', 'ju.id', '=', 'm.jury_id')
+                ->leftJoin('cases as ca', 'ca.id', '=', 'ju.case_id')->leftJoin('judiciaries as co', 'co.id', '=', 'ca.judiciary_id')
                 ->where('m.user_id', $uid)->whereIn('m.screening_status', ['summoned', 'screening', 'cleared', 'empaneled'])
-                ->whereNull('m.deleted_at')->whereNull('ju.deleted_at')->orderByDesc('m.created_at')->first(['m.created_at as since']),
+                ->whereNull('m.deleted_at')->whereNull('ju.deleted_at')->orderByDesc('m.created_at')
+                ->first(['co.court_name as place', 'm.created_at as since']),
             'R-26', 'R-27', 'R-28' => $this->boardSeat($uid, $role),
-            default => null,
+            // The roles below had no case before lane xf-gaps. Each read follows the fact RoleService derives the role from.
+            'R-02' => DB::table('residency_claims as c')->join('jurisdictions as j', 'j.id', '=', 'c.jurisdiction_id')
+                ->where('c.user_id', $uid)->where('c.status', 'active')->whereNull('c.deleted_at')
+                ->orderByDesc('c.verified_at')->first(['j.name as place', 'c.verified_at as since']),
+            'R-06', 'R-07' => DB::table('candidacies as c')->join('elections as e', 'e.id', '=', 'c.election_id')
+                ->join('jurisdictions as j', 'j.id', '=', 'e.jurisdiction_id')
+                ->where('c.user_id', $uid)->whereIn('c.status', RoleService::STANDING_CANDIDACY_STATUSES)->whereNull('c.deleted_at')
+                ->whereNotIn('e.status', RoleService::CLOSED_ELECTION_STATUSES)->whereNull('e.deleted_at')
+                ->when($role === 'R-07', fn ($q) => $q->whereExists(fn ($x) => $x->from('endorsements as en')
+                    ->whereColumn('en.candidate_id', 'c.id')->where('en.endorser_type', 'organization')
+                    ->where('en.is_active', true)->whereNull('en.withdrawn_at')))
+                ->orderByDesc('c.created_at')->first(['j.name as place', 'c.created_at as since']),
+            'R-17' => DB::table('executive_members as m')->join('executives as e', 'e.id', '=', 'm.executive_id')
+                ->join('jurisdictions as j', 'j.id', '=', 'e.jurisdiction_id')
+                ->where('m.user_id', $uid)->where('m.role', 'advisor')->where('m.status', 'seated')->whereNull('m.deleted_at')
+                ->where('e.status', '!=', 'dissolved')->whereNull('e.deleted_at')
+                ->orderByDesc('m.joined_at')->first(['j.name as place', 'm.joined_at as since']),
+            // A seat on the board of a department: the place is the department (governor and worker seats both).
+            'R-18' => DB::table('board_seats as s')->join('boards as b', 'b.id', '=', 's.board_id')
+                ->join('departments as d', 'd.id', '=', 'b.boardable_id')
+                ->where('s.holder_user_id', $uid)->where('s.status', 'seated')->whereNull('s.deleted_at')
+                ->where('b.boardable_type', 'departments')->where('b.status', '!=', 'dissolved')->whereNull('b.deleted_at')
+                ->whereNull('d.deleted_at')->orderByDesc('s.created_at')->first(['d.name as place', 's.created_at as since']),
+            'R-23' => DB::table('organizations')->where('agent_user_id', $uid)->where('is_active', true)->whereNull('deleted_at')
+                ->orderBy('name')->first(['name as place']),
+            'R-24' => DB::table('org_memberships as m')->join('organizations as o', 'o.id', '=', 'm.organization_id')
+                ->where('m.user_id', $uid)->where('m.status', 'active')->whereNull('m.deleted_at')
+                ->where('o.status', '!=', 'dissolved')->whereNull('o.deleted_at')
+                ->orderByDesc('m.accepted_at')->first(['o.name as place', 'm.accepted_at as since']),
+            // A worker of an organization or of a department: the employer is the place.
+            'R-25' => DB::table('org_workers as w')
+                ->leftJoin('organizations as o', fn ($j) => $j->on('o.id', '=', 'w.employer_id')->where('w.employer_type', 'organizations'))
+                ->leftJoin('departments as d', fn ($j) => $j->on('d.id', '=', 'w.employer_id')->where('w.employer_type', 'departments'))
+                ->where('w.user_id', $uid)->where('w.status', 'active')->whereNull('w.deleted_at')
+                ->orderByDesc('w.started_at')->first([DB::raw('coalesce(o.name, d.name) as place'), 'w.started_at as since']),
+            // Staff of an administrative office: the office belongs to a legislature, so the place is that legislature's place.
+            'R-29' => DB::table('appointments as a')->join('admin_offices as o', 'o.id', '=', 'a.appointable_id')
+                ->join('terms as t', 't.id', '=', 'a.term_id')->join('legislatures as l', 'l.id', '=', 'o.legislature_id')
+                ->join('jurisdictions as j', 'j.id', '=', 'l.jurisdiction_id')
+                ->where('a.appointable_type', 'admin_offices')->where('a.nominee_user_id', $uid)->where('a.status', 'seated')->whereNull('a.deleted_at')
+                ->where('o.status', '!=', 'dissolved')->whereNull('o.deleted_at')->where('t.status', 'active')->whereNull('t.deleted_at')
+                ->first(['j.name as place']),
+            'R-30' => DB::table('appointments as a')->join('terms as t', 't.id', '=', 'a.term_id')
+                ->join('departments as d', 'd.id', '=', 'a.appointable_id')
+                ->where('a.appointable_type', 'departments')->where('a.nominee_user_id', $uid)->where('a.status', 'seated')->whereNull('a.deleted_at')
+                ->where('t.office_kind', 'civil_officer')->where('t.status', 'active')->whereNull('t.deleted_at')
+                ->first(['d.name as place']),
+            'R-31' => DB::table('org_staff_grants as g')->join('organizations as o', 'o.id', '=', 'g.organization_id')
+                ->where('g.grantee_user_id', $uid)->where('g.status', 'active')->whereNull('g.deleted_at')
+                ->where('o.status', '!=', 'dissolved')->whereNull('o.deleted_at')
+                ->orderByDesc('g.granted_at')->first(['o.name as place', 'g.granted_at as since']),
+            // No default arm. A role id with no case here and no line in NO_PLACE is a fault (OfferRolePlaceTest).
         };
 
         return ['place' => self::text($row->place ?? null), 'since' => self::text($row->since ?? null)];
@@ -176,6 +241,13 @@ final class OfferFacts
             'R-27' => $q->where('s.seat_class', 'worker_elected'),
             default => $q->where('s.is_chair', true),
         };
+
+        // The chair of a department board (R-28 covers any class): the place is the department.
+        if ($role === 'R-28' && self::has('departments')) {
+            $q->leftJoin('departments as dp', fn ($j) => $j->on('dp.id', '=', 'b.boardable_id')->where('b.boardable_type', 'departments'));
+
+            return $q->first([DB::raw('coalesce(o.name, dp.name) as place')]);
+        }
 
         return $q->first(['o.name as place']);
     }
