@@ -1,0 +1,25 @@
+{
+    "id": "sample-referendum",
+    "version": 1,
+    "cast": [
+        { "as": "resident-a", "name": "Sample resident A" },
+        { "as": "resident-b", "name": "Sample resident B" },
+        { "as": "resident-c", "name": "Sample resident C" }
+    ],
+    "world": [
+        { "make": "more-referendum", "as": "ref", "for": "holder",
+            "with": { "members": ["resident-a", "resident-b", "resident-c"] } }
+    ],
+    "subject": { "id": "world.ref.id" },
+    "moves": [
+        { "after": "vote", "by": "resident-a", "label": "rf_move_voted",
+            "act": { "form": "F-IND-008", "payload": { "question_id": "world.ref.question_id" }, "fixed": { "choice": "yes" } } },
+        { "after": "vote", "by": "resident-b", "label": "rf_move_voted",
+            "act": { "form": "F-IND-008", "payload": { "question_id": "world.ref.question_id" }, "fixed": { "choice": "no" } } }
+    ],
+    "prove": [
+        { "name": "vote-yes",
+            "answers": { "choose": { "ready": true, "question_id": "read.choose.question_id" } },
+            "sealed": { "vote": { "choice": "read.choose.items.0.id" } } }
+    ]
+}

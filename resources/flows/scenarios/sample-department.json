@@ -1,0 +1,129 @@
+{
+    "id": "sample-department",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        },
+        {
+            "as": "member-c",
+            "name": "Sample member C"
+        },
+        {
+            "as": "member-d",
+            "name": "Sample member D"
+        },
+        {
+            "as": "resident-a",
+            "name": "Sample resident A"
+        },
+        {
+            "as": "resident-b",
+            "name": "Sample resident B"
+        },
+        {
+            "as": "resident-c",
+            "name": "Sample resident C"
+        }
+    ],
+    "world": [
+        {
+            "make": "more-department",
+            "as": "dept",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "member-a",
+                    "member-b",
+                    "member-c",
+                    "member-d"
+                ],
+                "residents": [
+                    "resident-a",
+                    "resident-b",
+                    "resident-c"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.dept.id"
+    },
+    "moves": [
+        {
+            "after": "nominate",
+            "by": "member-a",
+            "label": "gv_move_voted",
+            "act": {
+                "service": "gv.consent",
+                "payload": {
+                    "department_id": "world.dept.id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "nominate",
+            "by": "member-b",
+            "label": "gv_move_voted",
+            "act": {
+                "service": "gv.consent",
+                "payload": {
+                    "department_id": "world.dept.id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "nominate",
+            "by": "member-c",
+            "label": "gv_move_voted",
+            "act": {
+                "service": "gv.consent",
+                "payload": {
+                    "department_id": "world.dept.id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "nominate",
+            "by": "member-d",
+            "label": "gv_move_voted",
+            "act": {
+                "service": "gv.consent",
+                "payload": {
+                    "department_id": "world.dept.id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "nominate-and-consent",
+            "answers": {
+                "nominee": {
+                    "id": "read.nominee.items.0.id",
+                    "name": "read.nominee.items.0.name"
+                },
+                "stance": {
+                    "value": "yes"
+                }
+            }
+        }
+    ]
+}

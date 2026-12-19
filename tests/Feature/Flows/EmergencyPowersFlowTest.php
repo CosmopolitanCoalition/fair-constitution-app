@@ -1,0 +1,153 @@
+<?php
+
+namespace Tests\Feature\Flows;
+
+use App\Services\Flows\Civic\EmergencyPowersGuide;
+use App\Services\Flows\FlowRegistry;
+use App\Services\Flows\FlowValidator;
+use App\Services\Flows\Practice\RehearsalScan;
+use App\Services\Flows\Practice\Scenarios;
+use Illuminate\Support\Facades\DB;
+use Tests\Feature\Flows\Concerns\MoreFlowSupport;
+use Tests\TestCase;
+
+/**
+ * Lane GF9: the guided flow `emergency-powers` (a member declares an emergency; the chamber votes;
+ * the power is renewed in its window or ends by itself).
+ *
+ *   - the flow file and its scenario are sound, and every line key of the guide has its words;
+ *   - practice, end to end in the sample chamber: a ten-day power for a natural disaster files through
+ *     the real form (F-LEG-024), the chamber adopts it by two thirds of all serving members (F-LEG-004),
+ *     and it is renewed in its window (F-LEG-025) by a second vote. Then nothing stays;
+ *   - practice: a sixty-day power cannot be renewed yet, and the engine says why;
+ *   - real mode: a person with no seat in the chamber is told so, and the engine refuses the
+ *     declaration with the reason;
+ *   - a member who holds a real seat still practises, and the practice adds nothing.
+ */
+class EmergencyPowersFlowTest extends TestCase
+{
+    use MoreFlowSupport;
+
+    private const P = '?mode=practice';
+
+    private const DRAFT = ['label' => 'River flood', 'methods' => 'Close the river roads. Open the school as a shelter.'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->bootMore();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->dropCivic();
+        parent::tearDown();
+    }
+
+    public function test_the_flow_and_its_scenario_are_sound_and_every_line_key_has_its_words(): void
+    {
+        $def = app(FlowRegistry::class)->get('emergency-powers');
+        $this->assertSame([], app(FlowValidator::class)->validate($def));
+        $scenario = app(Scenarios::class)->get((string) $def['practice']);
+        $this->assertSame([], app(Scenarios::class)->validate($scenario, $def, app(RehearsalScan::class)));
+        $this->assertKeysHaveWords(EmergencyPowersGuide::KEYS);
+    }
+
+    public function test_practice_declares_adopts_and_renews_a_ten_day_power_and_nothing_stays(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $before = $this->everything();
+        $head = $this->chainHead();
+
+        $walk = $this->walkMore('emergency-powers', self::P, [
+            'cause' => ['value' => 'natural-disaster'],
+            'draft' => self::DRAFT + ['days' => 10],
+            'stance' => ['value' => 'yes'],
+            'extend' => ['days' => 20],
+            'renew-stance' => ['value' => 'yes'],
+            'check' => $this->checks('emergency-powers'),
+        ]);
+        $this->assertSame('', $walk['at'], 'the walk finished');
+        $chamber = $walk['reads']['chamber'];
+        $this->assertTrue($chamber['may_act'], json_encode($chamber));
+        $this->assertSame(['need' => 4, 'n' => 5], $this->line($chamber, 'em_need')['args']);
+        foreach (['declare' => 'F-LEG-024', 'vote' => 'F-LEG-004', 'renew' => 'F-LEG-025', 'renew-vote' => 'F-LEG-004'] as $step => $form) {
+            $act = $walk['acts'][$step];
+            $this->assertSame('accepted', $act['status'], $step.' '.$this->told($act));
+            $this->assertSame($form, $act['form']);
+            $this->assertTrue($act['practice']);
+        }
+        $this->assertContains('em_power', $this->keys($walk['reads']['result']), json_encode($walk['reads']['result']));
+        $this->assertContains('em_power_window_open', $this->keys($walk['reads']['result']));
+        $this->assertContains('em_renewed', $this->keys($walk['reads']['renewed']), json_encode($walk['reads']['renewed']));
+        $this->postJson('/api/flows/emergency-powers/finish'.self::P)->assertOk()->assertJsonPath('completion.passed', true);
+
+        $this->assertSame($before, $this->everything());
+        $this->assertSame([], $this->reported);
+        $this->assertSame($head, $this->chainHead());
+        $this->assertSame(0, DB::table('emergency_powers')->count());
+    }
+
+    public function test_practice_a_sixty_day_power_cannot_be_renewed_yet_and_the_engine_says_why(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $before = $this->everything();
+
+        $walk = $this->walkMore('emergency-powers', self::P, [
+            'cause' => ['value' => 'actual-invasion'],
+            'draft' => self::DRAFT + ['days' => 60],
+            'stance' => ['value' => 'no'],
+            'extend' => ['days' => 20],
+        ], 'end');
+        $this->assertSame('accepted', $walk['acts']['vote']['status'], $this->told($walk['acts']['vote']));
+        $this->assertContains('em_power_window', $this->keys($walk['reads']['result']), json_encode($walk['reads']['result']));
+        $renew = $walk['acts']['renew'];
+        $this->assertSame('refused', $renew['status'], $this->told($renew));
+        $this->assertNotSame('', trim((string) $renew['reason']));
+        $this->assertArrayNotHasKey('renew-vote', $walk['acts'], 'no vote opens on a refused renewal');
+        $this->assertSame($before, $this->everything());
+    }
+
+    public function test_real_mode_tells_a_person_with_no_seat_and_the_engine_refuses_with_the_reason(): void
+    {
+        [$legislature] = $this->realChamber([$this->person('Ann'), $this->person('Cy')]);
+        $bo = $this->person('Bo');
+        $this->actingAs($bo);
+        $card = $this->getJson('/api/flows?surface=legislature.emergency-powers.declare&subject=legislature:'.$legislature)->assertOk()->json('flows.0');
+        $this->assertSame('emergency-powers', $card['id']);
+        $this->assertFalse($card['may_act']);
+        $this->assertSame('no_seat', $card['why']);
+
+        $walk = $this->walkMore('emergency-powers', '?subject=legislature:'.$legislature, [
+            'cause' => ['value' => 'natural-disaster'],
+            'draft' => self::DRAFT + ['days' => 10],
+        ], 'result');
+        $this->assertContains('em_you_no_seat', $this->keys($walk['reads']['chamber']));
+        $act = $walk['acts']['declare'];
+        $this->assertSame('refused', $act['status'], $this->told($act));
+        $this->assertNotSame('', trim((string) $act['reason']));
+        $this->assertArrayNotHasKey('practice', $act);
+        $this->assertSame(0, DB::table('chamber_vote_proposals')->count());
+    }
+
+    public function test_a_member_with_a_real_seat_still_practises_and_the_practice_adds_nothing(): void
+    {
+        $ann = $this->person('Ann');
+        [$legislature] = $this->realChamber([$ann, $this->person('Bo')]);
+        $this->actingAs($ann);
+        $before = $this->everything();
+
+        $walk = $this->walkMore('emergency-powers', self::P, [
+            'cause' => ['value' => 'natural-disaster'],
+            'draft' => self::DRAFT + ['days' => 10],
+            'stance' => ['value' => 'yes'],
+        ], 'extend');
+        $this->assertNotSame($legislature, $walk['reads']['chamber']['legislature_id'], 'practice declares in the sample chamber');
+        $this->assertSame('accepted', $walk['acts']['declare']['status'], $this->told($walk['acts']['declare']));
+        $this->assertSame('accepted', $walk['acts']['vote']['status'], $this->told($walk['acts']['vote']));
+        $this->assertSame($before, $this->everything());
+        $this->assertSame([], $this->reported);
+    }
+}

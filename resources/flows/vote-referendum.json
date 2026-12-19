@@ -1,0 +1,65 @@
+{
+    "id": "vote-referendum",
+    "version": 1,
+    "title": "rf_title",
+    "catalogue": "c_flow_more",
+    "spoken_names": ["referendum", "vote on a referendum", "referendum vote"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-04"],
+    "space": "community",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-referendum",
+    "learn": "rf_learn",
+    "minutes": 5,
+    "group": "voter",
+    "launch": [
+        { "surface": "elections.ranked-ballot.referendum", "label": "rf_launch", "subject": "referendum" },
+        { "surface": "community.home", "label": "rf_launch", "show": "may-act" }
+    ],
+    "done": "/",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "rf_what_h", "lede": "rf_what_lede", "say": "rf_what_say",
+            "cite": ["founding:II.6"], "handsFree": true },
+        { "id": "question", "kind": "info", "chapter": "question", "title": "rf_question_h", "lede": "rf_question_lede", "say": "rf_question_say",
+            "screen": "ExoFacts", "read": { "service": "rf.question" }, "cite": ["founding:I"] },
+        { "id": "secret", "kind": "info", "chapter": "learn", "title": "rf_secret_h", "lede": "rf_secret_lede", "say": "rf_secret_say",
+            "cite": ["founding:II"], "handsFree": true },
+        { "id": "choose", "kind": "own", "screen": "MoreBallot", "spoken": "more-ballot", "chapter": "vote", "title": "rf_choose_h", "say": "rf_choose_say",
+            "read": { "service": "rf.ballot" }, "valid": { "eq": ["answers.choose.ready", true] } },
+        { "id": "vote", "kind": "act", "screen": "MoreCast", "chapter": "vote", "title": "rf_vote_h", "lede": "rf_vote_lede", "say": "rf_vote_say",
+            "act": { "form": "F-IND-008", "label": "rf_vote_button", "payload": { "question_id": ["facts.subject.id", "answers.choose.question_id"] },
+                "sealed": ["choice"] },
+            "cite": ["founding:II.6"] },
+        { "id": "result", "kind": "info", "chapter": "result", "title": "rf_result_h", "lede": "rf_result_lede", "say": "rf_result_say",
+            "screen": "ExoFacts", "read": { "service": "rf.result" }, "cite": ["founding:VII"] },
+        { "id": "law", "kind": "info", "chapter": "result", "title": "rf_law_h", "lede": "rf_law_lede", "say": "rf_law_say",
+            "cite": ["founding:II.6"], "handsFree": true },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "rf_check_h", "lede": "rf_check_lede", "say": "rf_check_say",
+            "questions": [
+                { "id": "absent", "q": "rf_q_absent", "answer": "no",
+                    "options": [
+                        { "value": "ignored", "label": "rf_q_absent_ignored" },
+                        { "value": "no", "label": "rf_q_absent_no" }
+                    ] },
+                { "id": "who", "q": "rf_q_who", "answer": "resident",
+                    "options": [
+                        { "value": "resident", "label": "rf_q_who_resident" },
+                        { "value": "registered", "label": "rf_q_who_registered" }
+                    ] },
+                { "id": "kept", "q": "rf_q_kept", "answer": "voted",
+                    "options": [
+                        { "value": "choice", "label": "rf_q_kept_choice" },
+                        { "value": "voted", "label": "rf_q_kept_voted" }
+                    ] },
+                { "id": "pass", "q": "rf_q_pass", "answer": "law",
+                    "options": [
+                        { "value": "law", "label": "rf_q_pass_law" },
+                        { "value": "advice", "label": "rf_q_pass_advice" }
+                    ] }
+            ] }
+    ]
+}

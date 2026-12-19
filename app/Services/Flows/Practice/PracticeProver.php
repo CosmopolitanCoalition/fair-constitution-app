@@ -68,6 +68,9 @@ final class PracticeProver
         'executives', 'executive_members', 'executive_orders', 'election_boards', 'election_board_members', 'tabulations', 'tabulation_rounds',
         'race_results', 'election_certifications', 'terms',
         'juries', 'jury_members', 'matrix_identities', // lane GF6-A: the court room guides
+        // Lane GF9: referendum, petition start, committee preferences, emergency powers, department governors.
+        'referendum_questions', 'petitions', 'petition_signatures', 'committees', 'committee_preferences', 'committee_seats',
+        'chamber_vote_proposals', 'emergency_powers', 'emergency_power_renewals', 'departments', 'appointments',
     ];
 
     /** @var list<string> what the application reported while a step ran (a practice step reports its cause) */

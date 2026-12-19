@@ -17,6 +17,7 @@ import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -124,6 +125,8 @@ function submitCreate() {
             <p class="civ-note">{{ t('c_civic_leg.pt_needed_note', { pct: thresholdSetting.pct }) }}</p>
         </FrameCard>
 
+        <!-- Lane GF9: start a petition with a guide, or practise it on a sample first. -->
+        <FlowLaunchCards surface="civic.petitions.create" :subject="selectedPlace?.id ? 'jurisdiction:' + selectedPlace.id : ''" :level="3" />
         <!-- ==================================== start one ================ -->
         <div v-if="isAssociated && createOpen && formMeta('F-IND-009')" id="pt-create">
             <p v-if="selectedPlace" class="civ-note">{{ $t('places.filing_choices') }}</p>

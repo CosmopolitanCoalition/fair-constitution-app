@@ -29,6 +29,10 @@ final class SpokenScreens
         'first-start-size' => \App\Services\FirstStart\FirstStartSpoken::class,
         'first-start-assistant' => \App\Services\FirstStart\FirstStartSpoken::class,
         'exo-basis' => Screens\ExoSpoken::class,
+        // Lane GF9: the referendum ballot, the committee ranking and the nominee pick.
+        'more-ballot' => Screens\MoreSpoken::class,
+        'more-rank' => Screens\MoreSpoken::class,
+        'more-pick' => Screens\MoreSpoken::class,
     ];
 
     /** True when the value is the screen mark or a contract id. */

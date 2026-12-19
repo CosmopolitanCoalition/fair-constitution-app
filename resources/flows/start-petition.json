@@ -1,0 +1,72 @@
+{
+    "id": "start-petition",
+    "version": 1,
+    "title": "ps_title",
+    "catalogue": "c_flow_more",
+    "spoken_names": ["start a petition", "new petition", "initiative petition"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-03"],
+    "space": "community",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-petition-start",
+    "learn": "ps_learn",
+    "minutes": 6,
+    "group": "resident",
+    "launch": [
+        { "surface": "civic.petitions.create", "label": "ps_launch", "subject": "jurisdiction" }
+    ],
+    "done": "/",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "ps_what_h", "lede": "ps_what_lede", "say": "ps_what_say",
+            "cite": ["founding:II.6"], "handsFree": true },
+        { "id": "place", "kind": "info", "chapter": "place", "title": "ps_place_h", "lede": "ps_place_lede", "say": "ps_place_say",
+            "screen": "ExoFacts", "read": { "service": "ps.place" }, "cite": ["founding:I"] },
+        { "id": "kind", "kind": "choice", "chapter": "draft", "title": "ps_kind_h", "lede": "ps_kind_lede", "say": "ps_kind_say",
+            "options": [
+                { "value": "ordinary", "label": "ps_kind_ordinary_o", "desc": "ps_kind_ordinary_d" },
+                { "value": "supermajority", "label": "ps_kind_super_o", "desc": "ps_kind_super_d" }
+            ],
+            "valid": { "set": "answers.kind.value" }, "cite": ["founding:VII"] },
+        { "id": "draft", "kind": "input", "chapter": "draft", "title": "ps_draft_h", "lede": "ps_draft_lede", "say": "ps_draft_say",
+            "fields": [
+                { "name": "title", "type": "text", "label": "ps_draft_title", "required": true, "max": 200 },
+                { "name": "law_text", "type": "textarea", "label": "ps_draft_text", "required": true, "max": 8000 }
+            ],
+            "valid": { "all": [{ "set": "answers.draft.title" }, { "set": "answers.draft.law_text" }] } },
+        { "id": "file", "kind": "act", "chapter": "file", "title": "ps_file_h", "lede": "ps_file_lede", "say": "ps_file_say",
+            "act": { "service": "ps.file", "label": "ps_file_button",
+                "payload": { "jurisdiction_id": "facts.subject.id", "title": "answers.draft.title", "law_text": "answers.draft.law_text", "act_type": "answers.kind.value" } },
+            "cite": ["founding:II.6"] },
+        { "id": "mine", "kind": "info", "chapter": "share", "title": "ps_mine_h", "lede": "ps_mine_lede", "say": "ps_mine_say",
+            "screen": "ExoFacts", "read": { "service": "ps.mine" } },
+        { "id": "next", "kind": "info", "chapter": "share", "title": "ps_next_h", "lede": "ps_next_lede", "say": "ps_next_say",
+            "cite": ["founding:II.6", "founding:IV"], "handsFree": true },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "ps_check_h", "lede": "ps_check_lede", "say": "ps_check_say",
+            "questions": [
+                { "id": "who", "q": "ps_q_who", "answer": "resident",
+                    "options": [
+                        { "value": "member", "label": "ps_q_who_member" },
+                        { "value": "resident", "label": "ps_q_who_resident" }
+                    ] },
+                { "id": "need", "q": "ps_q_need", "answer": "share",
+                    "options": [
+                        { "value": "share", "label": "ps_q_need_share" },
+                        { "value": "fixed", "label": "ps_q_need_fixed" }
+                    ] },
+                { "id": "self", "q": "ps_q_self", "answer": "sign",
+                    "options": [
+                        { "value": "counted", "label": "ps_q_self_counted" },
+                        { "value": "sign", "label": "ps_q_self_sign" }
+                    ] },
+                { "id": "then", "q": "ps_q_then", "answer": "ballot",
+                    "options": [
+                        { "value": "ballot", "label": "ps_q_then_ballot" },
+                        { "value": "chamber", "label": "ps_q_then_chamber" }
+                    ] }
+            ] }
+    ]
+}

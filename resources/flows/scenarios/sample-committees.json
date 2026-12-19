@@ -1,0 +1,26 @@
+{
+    "id": "sample-committees",
+    "version": 1,
+    "cast": [
+        { "as": "speaker", "name": "Sample speaker" },
+        { "as": "member-a", "name": "Sample member A" },
+        { "as": "panel-a", "name": "Sample panel member A" },
+        { "as": "panel-b", "name": "Sample panel member B" },
+        { "as": "panel-c", "name": "Sample panel member C" }
+    ],
+    "world": [
+        { "make": "more-committees", "as": "chamber", "for": "holder",
+            "with": { "members": ["speaker", "member-a", "panel-a", "panel-b", "panel-c"], "speaker": "speaker", "panel": 3 } }
+    ],
+    "subject": { "id": "world.chamber.id" },
+    "moves": [
+        { "after": "file", "by": "speaker", "label": "cp_move_assigned",
+            "act": { "form": "F-SPK-005", "payload": { "legislature_id": "world.chamber.id" } } }
+    ],
+    "prove": [
+        { "name": "rank-all",
+            "answers": { "rank": {
+                "rankings": ["read.rank.items.0.id", "read.rank.items.1.id", "read.rank.items.2.id"],
+                "names": ["read.rank.items.0.name", "read.rank.items.1.name", "read.rank.items.2.name"] } } }
+    ]
+}

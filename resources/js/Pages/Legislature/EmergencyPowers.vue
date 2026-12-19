@@ -21,6 +21,7 @@ import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -258,6 +259,8 @@ function fmtDate(iso) {
             </ul>
         </FrameCard>
 
+        <!-- Lane GF9: declare an emergency with a guide, or practise it on a sample first. -->
+        <FlowLaunchCards surface="legislature.emergency-powers.declare" :subject="'legislature:' + legislature.id" :level="3" />
         <!-- ==================================== invoke =================== -->
         <div v-if="can.invoke && invokeOpen && formMeta('F-LEG-024')" id="em-invoke">
             <FormCard :form="formMeta('F-LEG-024')" :inertia-form="invoke" :submit-label="t('c_legislature_pages.emergency_powers.put_invocation', 'Put invocation to a vote')" @submit="submitInvoke">
