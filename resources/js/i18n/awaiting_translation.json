@@ -120,7 +120,6 @@
       "twofactor.title"
     ],
     "c_gap_civic_social.json": [
-      "person_profile.endorse_not_own",
       "person_profile.endorse_signin_anyone",
       "person_profile.withdraw_any_time"
     ],

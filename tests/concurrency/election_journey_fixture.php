@@ -418,8 +418,10 @@ try {
     check($re['endorsement_id'] === $rowId && DB::table('endorsements')->where('id', $rowId)->value('is_active') === true, 'Re-endorse did not reactivate the same row');
     emit(['stage' => 'individual_endorsement', 'row' => $rowId, 'toggled' => true]);
 
-    // Own-candidacy endorsement refusal (C1 endorsing own candidacy).
-    refuses('endorse_own_candidacy', 'endorse your own candidacy', fn () => $indHandler->handle($actor($C1), ['candidacy_id' => $candOf[$C1], 'is_public' => true]));
+    // A candidate endorses the candidate's own candidacy (operator ruling 2026-12-19, row W-0978), then withdraws it.
+    $own = $indHandler->handle($actor($C1), ['candidacy_id' => $candOf[$C1], 'is_public' => true]);
+    check($own['withdrawn'] === false && $own['is_public'] === true, 'Own-candidacy endorsement not accepted');
+    $wdHandler->handle($actor($C1), ['candidacy_id' => $candOf[$C1]]);
 
     // -------------------------------------------------------------------
     // Approvals: cast/revoke/recast (V3). Standings underpin the finalist cut.

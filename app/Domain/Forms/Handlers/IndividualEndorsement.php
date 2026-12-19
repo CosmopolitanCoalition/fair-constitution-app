@@ -24,8 +24,9 @@ use App\Services\Civic\CivicEndorsements;
  *
  * Operator ruling 2026-12-19 (rubric org-endorses-unchecked, endorsement-withdraw-late):
  * any person may endorse any candidate at any time, and withdraw at any time.
- * The handler holds two rules only: the actor is a signed-in person, and the
- * actor is not the candidate. The election board check, the race, the
+ * The handler holds one rule only: the actor is a signed-in person. A person
+ * may endorse the person's own candidacy (operator ruling 2026-12-19, rubric
+ * self-endorsement, row W-0978). The election board check, the race, the
  * residency of the endorser and the status of the candidacy do not decide an
  * endorsement. One logical row is toggled: withdraw then re-endorse is the
  * same row (D-2).
@@ -70,14 +71,6 @@ class IndividualEndorsement implements FormHandler
 
         $candidacy = Candidacy::query()->findOrFail($payload['candidacy_id'] ?? null);
         $actorId = (string) $actor->getKey();
-
-        // A candidate cannot endorse their own candidacy.
-        if ((string) $candidacy->user_id === $actorId) {
-            throw new ConstitutionalViolation(
-                'You cannot endorse your own candidacy.',
-                'Art. II §2 · CGA Forms Catalog (F-IND-025)'
-            );
-        }
 
         $isPublic = (bool) ($payload['is_public'] ?? false);
 

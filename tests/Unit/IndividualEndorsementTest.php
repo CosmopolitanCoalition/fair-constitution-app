@@ -262,11 +262,16 @@ class IndividualEndorsementTest extends TestCase
         }
     }
 
-    public function test_owner_cannot_endorse_their_own_candidacy(): void
+    /** Operator ruling 2026-12-19 (rubric self-endorsement, row W-0978): a person can endorse the person's own candidacy. */
+    public function test_a_candidate_endorses_their_own_candidacy_and_it_is_on_the_public_list(): void
     {
-        $this->resident(1); // even a resident owner is refused
-        $this->refused(fn () => (new IndividualEndorsement)->handle(User::find($this->id(1)), ['candidacy_id' => $this->id(100)]), 'your own candidacy');
-        self::assertSame(0, Endorsement::count());
+        $made = (new IndividualEndorsement)->handle(User::find($this->id(1)), ['candidacy_id' => $this->id(100), 'is_public' => true]);
+        self::assertFalse($made['withdrawn']);
+        self::assertSame(1, Endorsement::query()->active()->count());
+
+        $page = $this->directory->individuals($this->request(), $this->candidate());
+        self::assertSame([$this->id(1)], array_column($page['rows'], 'user_id'));
+        self::assertSame(['total' => 1, 'public' => 1, 'private' => 0], $page['counts']);
     }
 
     public function test_withdraw_without_an_active_row_of_your_own_is_refused(): void
@@ -341,10 +346,10 @@ class IndividualEndorsementTest extends TestCase
         ]);
         self::assertNotNull($after['viewerEndorsement']['endorsed_at']);
 
-        // The candidate (owner) gets no control.
+        // The candidate (owner) gets the control too (ruling 2026-12-19, row W-0978).
         $owner = $panel->for($this->candidate(), User::find($this->id(1)));
         self::assertTrue($owner['isOwner']);
-        self::assertFalse($owner['can']['endorse']);
+        self::assertTrue($owner['can']['endorse']);
         self::assertFalse($owner['can']['withdraw_endorsement']);
 
         // A person with no residency in the race gets the control too (ruling 2026-12-19).

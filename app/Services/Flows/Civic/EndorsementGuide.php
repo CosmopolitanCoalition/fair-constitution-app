@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
  *
  *   As a person (F-IND-025, withdrawn by F-IND-026): any person endorses any candidacy at any time
  *   (operator ruling 2026-12-19). The election board check does not decide it. Private by default.
- *   A person cannot endorse their own candidacy.
+ *   A person may endorse the person's own candidacy (ruling 2026-12-19, row W-0978).
  *   As an organization (F-ORG-002): the agent answers a request of the candidate (F-CAN-002), or
  *   endorses unasked on the page of the candidate (action 'endorse'). An organization's endorsement is public.
  *
@@ -55,7 +55,7 @@ final class EndorsementGuide
         }
         $q = DB::table('candidacies as c')->join('users as u', 'u.id', '=', 'c.user_id')->join('elections as e', 'e.id', '=', 'c.election_id')
             ->leftJoin('jurisdictions as j', 'j.id', '=', 'e.jurisdiction_id')
-            ->whereIn('c.status', self::STANDING)->whereNull('c.deleted_at')->whereNull('e.deleted_at')->where('c.user_id', '<>', $uid);
+            ->whereIn('c.status', self::STANDING)->whereNull('c.deleted_at')->whereNull('e.deleted_at');
         $one = self::uuid($subject['id'] ?? null);
         $election = self::uuid($subject['election'] ?? null);
         if ($one !== null && ($subject['kind'] ?? null) === 'candidacy') {
