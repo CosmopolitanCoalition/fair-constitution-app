@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
  * vote, a court case) or `open` (a ballot, a board), and why not. No gate is decided here: the
  * read is the same one the flow shows on its first screen, and the act itself is the engine's.
  * A flow with no read before its first act (add a task) may be done by any signed-in person.
+ * A launch entry with `show: first` gives its card until the person finished the flow once.
  * Cheap: real reads only. No run row and no practice world are made for a card.
  *
  * Lane F29-W5: `open` is the person's run of the flow that is not finished (the card's subject, real
@@ -87,6 +88,11 @@ final class FlowLaunch
                 if (($launch['show'] ?? 'always') === 'may-act' && ! $card['may_act']) {
                     break;
                 }
+                // Lane D1 (ruling first-live-room, 2026-12-19): a card with `show: first` is offered until
+                // the person finished the guide once, in practice or for real. Then the page stands alone.
+                if (($launch['show'] ?? 'always') === 'first' && (isset($done[$def['id']]) || $this->finishedReal($user, (string) $def['id']))) {
+                    break;
+                }
                 $out[] = $card;
                 break;
             }
@@ -99,6 +105,13 @@ final class FlowLaunch
     public static function forPage(?User $user, string $surface, string $subject = ''): array
     {
         return app(self::class)->forSurface($user, $surface, $subject);
+    }
+
+    /** The person finished a real run of the flow (flow_runs). */
+    private function finishedReal(?User $user, string $flowId): bool
+    {
+        return $user !== null && FlowRuns::available() && DB::table(FlowRuns::TABLE)->where('user_id', (string) $user->getKey())
+            ->where('flow_id', $flowId)->where('mode', 'real')->whereNotNull('finished_at')->exists();
     }
 
     /** @return list<array> the listed flows a person holds runs of (a flow with "listed": false has no card) */

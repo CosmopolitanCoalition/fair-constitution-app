@@ -71,6 +71,43 @@ class WitnessTestimonyFlowTest extends TestCase
         $this->assertSame(0, DB::table('matrix_identities')->count());
     }
 
+    /**
+     * Ruling first-live-room (2026-12-19): the guide of a first live room is offered on the room page
+     * until the person finished it once. It teaches the hand, the floor and the stand. It adds no
+     * form: its one act is the hand of the room (the same floor action), in practice only.
+     */
+    public function test_the_first_live_room_guide_is_offered_until_the_person_finished_it_once(): void
+    {
+        $f = 'first-live-room';
+        $def = app(\App\Services\Flows\FlowRegistry::class)->get($f);
+        $this->assertSame([], app(\App\Services\Flows\FlowValidator::class)->validate($def), 'the flow file is sound');
+        $this->assertSame(['what', 'hand', 'floor', 'stand', 'kept', 'check'], array_column($def['steps'], 'id'));
+        $acts = array_values(array_filter($def['steps'], fn ($s) => $s['kind'] === 'act'));
+        $this->assertSame([['witness.hand', null]], array_map(fn ($s) => [$s['act']['service'] ?? null, $s['act']['form'] ?? null], $acts), 'no form is filed');
+
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $cards = fn () => array_column($this->getJson('/api/flows?surface=rooms.live.first')->assertOk()->json('flows'), 'id');
+        $this->assertSame([$f], $cards(), 'offered on the room page of a chamber, a committee or a court');
+
+        $before = $this->everything();
+        $head = $this->chainHead();
+        $this->walk($f, ['what', 'hand']);
+        $act = $this->postJson('/api/flows/'.$f.'/acts/hand'.self::P)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame([['Sample judge A', 'accepted', 'witness.stand']], array_map(fn ($o) => [$o['by'], $o['status'], $o['service']], $act['others']));
+        $this->walk($f, ['hand', 'floor', 'stand', 'kept']);
+        $this->passCheck($f, 'kept');
+        $this->assertSame($before, $this->everything(), 'the practice leaves no row');
+        $this->assertSame($head, $this->chainHead());
+
+        $this->assertSame([], $cards(), 'not offered again after it is finished');
+        $this->assertContains($f, array_column($this->getJson('/api/flows')->assertOk()->json('flows'), 'id'), 'the Learn by doing page still lists it');
+        $this->actingAs($this->person('Bo'));
+        $this->assertSame([$f], $cards(), 'another person still gets the offer');
+        $this->assertSame([], $this->reported);
+    }
+
     public function test_real_mode_refuses_the_hand_in_a_closed_court_room_and_takes_it_in_an_open_one(): void
     {
         [$case] = $this->realCourt('closed');

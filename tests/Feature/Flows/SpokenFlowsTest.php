@@ -289,7 +289,7 @@ class SpokenFlowsTest extends TestCase
         $words = app(SpokenWords::class);
         $this->assertSame(['add-person', 'add-task', 'advocate-first-case', 'back-up-box', 'become-resident', 'board-chair-vote', 'board-election', 'budget-act', 'calendar-event', 'certify-election', 'chamber-vote',
             'committee-meeting', 'committee-preferences', 'connect-account', 'court-hearing', 'department-governors', 'department-report', 'emergency-powers', 'endorse-candidate',
-            'executive-order', 'file-appeal', 'file-case', 'first-start', 'invite-household', 'join-mesh', 'join-organization', 'judge-verdict', 'jury-service', 'make-agreement', 'make-routine', 'nominate-judge', 'pair-screen', 'propose-bill', 'ranked-ballot',
+            'executive-order', 'file-appeal', 'file-case', 'first-live-room', 'first-start', 'invite-household', 'join-mesh', 'join-organization', 'judge-verdict', 'jury-service', 'make-agreement', 'make-routine', 'nominate-judge', 'pair-screen', 'propose-bill', 'ranked-ballot',
             'schedule-election', 'sign-petition', 'speaker-session', 'stand-for-office', 'start-organization', 'start-petition', 'voice-setup', 'vote-referendum', 'witness-testimony', 'worker-representation'], array_keys($flows));
         $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
         $this->assertSame(['one', [14]], SpokenAnswers::option('fifteen', array_fill(0, 15, 'x')), 'a list of fifteen guides is answered by number');

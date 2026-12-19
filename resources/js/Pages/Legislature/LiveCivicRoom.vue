@@ -11,6 +11,7 @@ import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import AgendaStrip from '@/Components/Legislature/AgendaStrip.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import CivicFloor from '@/Components/Civic/Room/CivicFloor.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 // Setup flow 19 (W-0784): 'Invite a guest' for a person in the hearing.
 import GuestHostPanel from '@/Components/Civic/Room/GuestHostPanel.vue';
@@ -108,6 +109,8 @@ function toggleHand() {
             <Link v-if="urls.rooms" :href="urls.rooms" class="btn btn--secondary btn--sm">{{ text('browse_rooms', 'Browse rooms') }}</Link>
             <Link v-if="urls.chamber" :href="urls.chamber" class="btn btn--secondary btn--sm">{{ text('committee_workspace', 'Committee workspace') }}</Link>
         </header>
+        <!-- Lane D1 (ruling first-live-room): the guide of a first live room, offered until the person finished it once. -->
+        <FlowLaunchCards v-if="page.props.auth?.user" surface="rooms.live.first" />
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
         <Banner v-if="page.props.errors?.floor" tone="warning" role="alert">{{ page.props.errors.floor }}</Banner>
         <p v-if="status.state === 'adjourned'" class="gloss">{{ text('hearing_adjourned', 'This hearing has adjourned. Its public record is closed; informal discussion and the call remain available.') }}</p>

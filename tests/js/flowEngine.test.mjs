@@ -99,7 +99,7 @@ test('the linter refuses a broken definition and says why', () => {
     // Lane GF4: an act names its button words; a launch entry names a place and a label.
     assert.match(broken((d) => { delete d.steps[3].act.label; }), /act names its button words/);
     assert.match(broken((d) => { d.launch = [{ surface: 'Me Tasks', label: 'add_task_launch' }]; }), /surface is a dotted name/);
-    assert.match(broken((d) => { d.launch[0].show = 'sometimes'; }), /show is always or may-act/);
+    assert.match(broken((d) => { d.launch[0].show = 'sometimes'; }), /show is always, may-act or first/);
     assert.match(broken((d) => { delete d.learn; }), /learn is required/);
 });
 

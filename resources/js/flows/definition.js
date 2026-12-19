@@ -45,6 +45,7 @@
  *               page (me.tasks.empty); label: a key; subject: the kind of the page's subject the
  *               card passes (vote, case); mode: "practice" shows the practice button only;
  *               show: "may-act" shows the card only while the person may do the act now.
+ *               show: "first" shows the card until the person finished the flow once.
  *   learn       (lane GF4) a key: one line on what the person learns. Required on a listed flow.
  *   minutes     (lane GF4) the minutes it takes, 1 to 120. Required on a listed flow.
  *   group       (lane GF4) its group on the Learn by doing page: voter | legislator | judge |
@@ -375,7 +376,7 @@ function launchFaults(def, fault, key) {
         key(l.label, w + ' label');
         if (l.subject !== undefined && (typeof l.subject !== 'string' || !/^[a-z][a-z0-9_-]{0,39}$/.test(l.subject))) fault(w + ': subject is the kind of the subject (vote, case).');
         if (l.mode !== undefined && !(MODES.includes(l.mode) && (def.modes || []).includes(l.mode))) fault(w + ': mode is a mode of the flow.');
-        if (l.show !== undefined && !['always', 'may-act'].includes(l.show)) fault(w + ': show is always or may-act.');
+        if (l.show !== undefined && !['always', 'may-act', 'first'].includes(l.show)) fault(w + ': show is always, may-act or first.');
     });
 }
 

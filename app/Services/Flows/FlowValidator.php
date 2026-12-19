@@ -586,7 +586,7 @@ class FlowValidator
     /**
      * Lane GF4: the launch entries. { surface, label, subject?, mode?, show? }: the place on a page
      * (FlowLaunch::forSurface), the key of its label, the subject kind the page passes, practice
-     * only, and show only while the person may act.
+     * only, and show only while the person may act (may-act) or until the person finished the flow once (first).
      */
     private function launch(array $entries, \Closure $fault, \Closure $key, array $modes): void
     {
@@ -615,8 +615,8 @@ class FlowValidator
             if (isset($l['mode']) && ! (in_array($l['mode'], self::MODES, true) && in_array($l['mode'], $modes, true))) {
                 $fault($w.': mode is a mode of the flow.');
             }
-            if (isset($l['show']) && ! in_array($l['show'], ['always', 'may-act'], true)) {
-                $fault($w.': show is always or may-act.');
+            if (isset($l['show']) && ! in_array($l['show'], ['always', 'may-act', 'first'], true)) {
+                $fault($w.': show is always, may-act or first.');
             }
         }
     }
