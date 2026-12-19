@@ -119,6 +119,25 @@ function submitAgenda() {
         .post(`/meetings/${props.meeting.id}/agenda`, { preserveScroll: true });
 }
 
+/* F-CHR-005 / F-CHR-006: the chair gavels a called meeting in, and an open one out with its minutes. */
+const openForm = useForm({});
+function submitOpen() {
+    openForm
+        .transform(() => ({ form_id: 'F-CHR-005' }))
+        .post(`/meetings/${props.meeting.id}/open`, { preserveScroll: true });
+}
+
+const adjournForm = useForm({ minutes_title: '', minutes_body: '' });
+function submitAdjourn() {
+    adjournForm
+        .transform((data) => ({
+            form_id: 'F-CHR-006',
+            minutes_title: data.minutes_title.trim() || null,
+            minutes_body: data.minutes_body,
+        }))
+        .post(`/meetings/${props.meeting.id}/adjourn`, { preserveScroll: true, onSuccess: () => adjournForm.reset() });
+}
+
 /* ----------------------------------------------- bill votes ------------ */
 const castingBill = ref(null);
 function castBillVote(bill, { value, explanation }) {
@@ -247,6 +266,24 @@ function submitReport() {
                         <Field :label="t('c_legislature_pages.committee_detail.agenda_items', 'Agenda items (one per line)')" :hint="t('c_civic_leg.cd_agenda_hint')" :error="agendaForm.errors.agenda ?? agendaForm.errors.constitution">
                             <template #control="{ id, invalid, describedBy }">
                                 <textarea :id="id" v-model="agendaForm.agenda_text" class="field-input" rows="3" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></textarea>
+                            </template>
+                        </Field>
+                    </FormCard>
+                </div>
+
+                <div v-if="can.open && formMeta('F-CHR-005')" class="frame-card-foot cd-block">
+                    <FormCard :form="formMeta('F-CHR-005')" :inertia-form="openForm" :submit-label="t('c_legislature_pages.committee_detail.open_meeting', 'Open the meeting')" @submit="submitOpen" />
+                </div>
+                <div v-if="can.adjourn && formMeta('F-CHR-006')" class="frame-card-foot cd-block">
+                    <FormCard :form="formMeta('F-CHR-006')" :inertia-form="adjournForm" :submit-label="t('c_legislature_pages.committee_detail.adjourn_meeting', 'Adjourn the meeting')" @submit="submitAdjourn">
+                        <Field :label="t('c_legislature_pages.committee_detail.minutes_title', 'Minutes title (optional)')" :error="adjournForm.errors.minutes_title">
+                            <template #control="{ id, invalid, describedBy }">
+                                <input :id="id" v-model="adjournForm.minutes_title" class="field-input" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy" />
+                            </template>
+                        </Field>
+                        <Field :label="t('c_legislature_pages.committee_detail.minutes_body', 'Minutes')" :hint="t('c_legislature_pages.committee_detail.minutes_hint')" :error="adjournForm.errors.minutes_body ?? adjournForm.errors.constitution" required>
+                            <template #control="{ id, invalid, describedBy }">
+                                <textarea :id="id" v-model="adjournForm.minutes_body" class="field-input" rows="4" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></textarea>
                             </template>
                         </Field>
                     </FormCard>

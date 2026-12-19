@@ -729,6 +729,8 @@ function submitRuling() {
             </div>
             <!-- Lane GF4: hold this hearing with a guide, or practise one on a sample case. -->
             <FlowLaunchCards surface="judiciary.case.court" :subject="'case:' + kase.id" />
+            <!-- Lane GF5-B: an advocate files a motion and evidence on this case with a guide. -->
+            <FlowLaunchCards surface="judiciary.case.advocate" :subject="'case:' + kase.id" />
         </FrameCard>
 
         <!-- ====================== court actions at this state =========== -->

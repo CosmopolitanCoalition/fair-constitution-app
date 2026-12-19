@@ -1,0 +1,42 @@
+{
+    "id": "sample-screen",
+    "version": 1,
+    "cast": [],
+    "world": [
+        {
+            "make": "screen",
+            "as": "screen",
+            "with": {
+                "name": "Sample screen"
+            }
+        }
+    ],
+    "moves": [],
+    "prove": [
+        {
+            "name": "pages",
+            "answers": {
+                "code-practice": {
+                    "code": "SAMP-LE22"
+                },
+                "shows": {
+                    "value": "display"
+                }
+            }
+        },
+        {
+            "name": "pages-and-voice",
+            "answers": {
+                "code-practice": {
+                    "code": "samp le22"
+                },
+                "shows": {
+                    "value": "both"
+                },
+                "room": {
+                    "room": "Sample room"
+                }
+            }
+        }
+    ]
+}

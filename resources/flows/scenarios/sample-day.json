@@ -1,0 +1,52 @@
+{
+    "id": "sample-day",
+    "version": 1,
+    "cast": [],
+    "world": [
+        {
+            "make": "event",
+            "as": "first",
+            "with": {
+                "title": "Sample event A",
+                "at": "17:00"
+            }
+        }
+    ],
+    "moves": [],
+    "prove": [
+        {
+            "name": "today",
+            "answers": {
+                "what": {
+                    "title": "Sample event of the proof"
+                },
+                "day": {
+                    "value": "today"
+                },
+                "time": {
+                    "time": "18:30"
+                },
+                "long": {
+                    "value": "one-hour"
+                }
+            }
+        },
+        {
+            "name": "tomorrow",
+            "answers": {
+                "what": {
+                    "title": "Sample event of the proof"
+                },
+                "day": {
+                    "value": "tomorrow"
+                },
+                "time": {
+                    "time": "9 am"
+                },
+                "long": {
+                    "value": "half-hour"
+                }
+            }
+        }
+    ]
+}

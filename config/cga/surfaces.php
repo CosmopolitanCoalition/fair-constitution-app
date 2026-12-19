@@ -389,6 +389,8 @@ return [
         'forms'     => [
             ['id' => 'F-CHR-001', 'availableTo' => ['R-12', 'R-13'], 'citation' => 'Art. II §4 (meeting call)'],
             ['id' => 'F-CHR-002', 'availableTo' => ['R-12', 'R-13'], 'citation' => 'Art. II §4 (committee agenda)'],
+            ['id' => 'F-CHR-005', 'availableTo' => ['R-12', 'R-13'], 'citation' => 'Art. II §4 (meeting open)'],
+            ['id' => 'F-CHR-006', 'availableTo' => ['R-12', 'R-13'], 'citation' => 'Art. II §4 (adjournment and minutes)'],
             ['id' => 'F-CHR-003', 'citation' => 'Art. II §4 · enabled only after the committee vote passes'],
             ['id' => 'F-CHR-004', 'citation' => 'Art. II §4 (report → public record)'],
             ['id' => 'F-LEG-005', 'citation' => 'Art. II §4 (majority of all committee members)'],

@@ -77,6 +77,16 @@ class FlowActs
         'board.open' => ['writes' => true, 'fields' => ['organization_id'], 'class' => Civic\BoardFlow::class, 'forms' => ['F-ORG-010']],
         'board.cast' => ['writes' => true, 'fields' => ['organization_id', 'rankings'], 'class' => Civic\BoardFlow::class, 'forms' => ['F-ORG-010']],
         'board.result' => ['writes' => false, 'fields' => [], 'class' => Civic\BoardFlow::class, 'sample_only' => true, 'reads_answers' => []],
+        // Lane GF5-B: the citizen path (Civic/ResidencyGuide, Civic/CandidacyGuide, Civic/AdvocateGuide).
+        'resident.rule' => ['writes' => false, 'fields' => [], 'class' => Civic\ResidencyGuide::class],
+        'resident.places' => ['writes' => false, 'fields' => [], 'class' => Civic\ResidencyGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'resident.declare' => ['writes' => true, 'fields' => ['place', 'place_name', 'consent'], 'class' => Civic\ResidencyGuide::class, 'forms' => ['F-IND-003', 'F-IND-006']],
+        'resident.home' => ['writes' => false, 'fields' => [], 'class' => Civic\ResidencyGuide::class],
+        'candidacy.open' => ['writes' => false, 'fields' => [], 'class' => Civic\CandidacyGuide::class],
+        'candidacy.declare' => ['writes' => true, 'fields' => ['office', 'office_name', 'attest', 'platform_statement'], 'class' => Civic\CandidacyGuide::class, 'forms' => ['F-IND-011']],
+        'candidacy.mine' => ['writes' => false, 'fields' => [], 'class' => Civic\CandidacyGuide::class],
+        'advocate.gate' => ['writes' => false, 'fields' => [], 'class' => Civic\AdvocateGuide::class],
+        'advocate.case' => ['writes' => false, 'fields' => [], 'class' => Civic\AdvocateGuide::class, 'sample_only' => true, 'reads_answers' => []],
         // Lane GF5-A: the speaker-session, committee-meeting and sign-petition flows (Civic/SpeakerSessionFlow, CommitteeMeetingFlow, PetitionFlow).
         'speaker.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\SpeakerSessionFlow::class, 'sample_only' => true, 'reads_answers' => []],
         'speaker.open' => ['writes' => true, 'fields' => ['legislature_id'], 'class' => Civic\SpeakerSessionFlow::class, 'forms' => ['F-SPK-001']],
@@ -100,6 +110,17 @@ class FlowActs
         'committee.closed' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteeMeetingFlow::class, 'sample_only' => true, 'reads_answers' => []],
         'petition.read' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionFlow::class, 'sample_only' => true, 'reads_answers' => []],
         'petition.count' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionFlow::class, 'sample_only' => true, 'reads_answers' => []],
+        // Lane GF5-C (Flows/Home): the home and personal flows. Their reads see the person's own rows, so none is kept.
+        'routines.save' => ['writes' => true, 'fields' => ['name', 'steps', 'line', 'start', 'phrase', 'time'], 'class' => Home\RoutineGuide::class],
+        'routines.run' => ['writes' => true, 'fields' => ['name'], 'class' => Home\RoutineGuide::class],
+        'routines.last' => ['writes' => false, 'fields' => [], 'class' => Home\RoutineGuide::class],
+        'screens.where' => ['writes' => false, 'fields' => [], 'class' => Home\ScreenPairGuide::class],
+        'screens.pair' => ['writes' => true, 'fields' => ['code', 'allowed', 'room'], 'class' => Home\ScreenPairGuide::class],
+        'screens.read' => ['writes' => false, 'fields' => [], 'class' => Home\ScreenPairGuide::class],
+        'household.invite' => ['writes' => true, 'fields' => ['name', 'email', 'role'], 'class' => Home\HouseholdInviteGuide::class],
+        'household.link' => ['writes' => false, 'fields' => [], 'class' => Home\HouseholdInviteGuide::class],
+        'calendar.add' => ['writes' => true, 'fields' => ['title', 'day', 'time', 'minutes'], 'class' => Home\CalendarGuide::class],
+        'calendar.day' => ['writes' => false, 'fields' => [], 'class' => Home\CalendarGuide::class],
     ];
 
     /** A run's subject: "<kind>:<uuid>", the one thing the run is about (a vote, a case). */

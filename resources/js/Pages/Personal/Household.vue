@@ -41,6 +41,7 @@ import RegistrationChoice from '@/Components/Setup/RegistrationChoice.vue';
 // that household: only that household, with its coming events, open tasks and notes added.
 import { usePage } from '@inertiajs/vue3';
 import BodyAgenda from '@/Components/Bodies/BodyAgenda.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF5-C: the invite-household guide while the head lives alone
 import { pageHref } from '@/registry/surfaces.js';
 const bodyPage = usePage();
 const focusId = new URLSearchParams(String(bodyPage.url || '').split('?')[1] || '').get('id');
@@ -299,6 +300,7 @@ const many = () => (shownHouseholds() || []).length > 1;
                     </form>
                 </details>
 
+                <FlowLaunchCards v-if="h.just_you && h.my_role === 'head'" surface="household.invite" />
                 <details class="hh-more" :open="!!(h.link_invites && h.link_invites.length)">
                     <summary><Icon name="plus" size="sm" />{{ t('c_personal.hro_link_title') }}</summary>
                     <p class="hh-note">{{ t('c_personal.hro_link_note') }}</p>

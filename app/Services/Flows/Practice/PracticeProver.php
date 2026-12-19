@@ -56,11 +56,14 @@ final class PracticeProver
      * ballot that stayed would show in the audit chain head, which a cast moves.
      */
     public const TABLES = [
-        'users', 'jurisdictions', 'residency_confirmations', 'elections', 'election_races', 'candidacies',
+        'users', 'jurisdictions', 'residency_claims', 'residency_confirmations', 'elections', 'election_races', 'candidacies',
         'organizations', 'boards', 'board_seats', 'legislatures', 'legislature_members', 'legislature_sessions', 'session_attendance',
         'bills', 'bill_versions', 'motions', 'chamber_votes', 'chamber_vote_tallies', 'vote_casts', 'judiciaries', 'judicial_seats',
         'advocates', 'cases', 'case_filings', 'case_parties', 'panels', 'panel_judges', 'verdicts', 'personal_tasks', 'public_records',
         'audit_log', 'clock_timers', 'achievements', 'laws', 'law_versions', 'jobs', 'failed_jobs', FlowRuns::TABLE, PracticeCompletions::TABLE,
+        // Lane GF5-C (Flows/Home): the home flows' rows.
+        'routines', 'routine_runs', 'device_pairings', 'personal_calendars', 'personal_events', 'households', 'household_members',
+        'household_homes', 'household_link_invites', 'invites', 'assistant_refusals', 'sign_in_tries',
     ];
 
     /** @var list<string> what the application reported while a step ran (a practice step reports its cause) */

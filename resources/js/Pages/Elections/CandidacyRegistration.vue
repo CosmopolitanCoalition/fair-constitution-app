@@ -31,6 +31,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import ChipToggle from '@/Components/Ui/ChipToggle.vue';
 import Field from '@/Components/Ui/Field.vue';
+// Lane GF5-B: the guided flow of standing for office (resources/flows/stand-for-office.json launch).
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -197,6 +199,8 @@ const stoppedEnd = computed(() => ['rejected', 'withdrawn', 'non_finalist', 'def
                 </ol>
             </FrameCard>
         </div>
+        <!-- Lane GF5-B: declare with a guide, or practise it on a sample election. -->
+        <FlowLaunchCards surface="elections.candidacy" />
     </CivicPage>
 </template>
 
