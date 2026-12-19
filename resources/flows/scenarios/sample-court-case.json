@@ -1,0 +1,53 @@
+{
+    "id": "sample-court-case",
+    "version": 1,
+    "cast": [
+        {
+            "as": "judge-b",
+            "name": "Sample judge B"
+        },
+        {
+            "as": "judge-c",
+            "name": "Sample judge C"
+        },
+        {
+            "as": "advocate",
+            "name": "Sample advocate"
+        }
+    ],
+    "world": [
+        {
+            "make": "court",
+            "as": "case",
+            "for": "holder",
+            "with": {
+                "title": "Sample case about a fence",
+                "court": "Sample town court",
+                "judges": [
+                    "judge-b",
+                    "judge-c"
+                ],
+                "advocate": "advocate"
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.case.id"
+    },
+    "moves": [
+        {
+            "after": "open",
+            "by": "advocate",
+            "act": {
+                "form": "F-ADV-002",
+                "payload": {
+                    "case_id": "world.case.id"
+                },
+                "fixed": {
+                    "title": "Sample motion for more time",
+                    "body": "Sample motion. The sample advocate asks for two more weeks to file a document."
+                }
+            }
+        }
+    ]
+}

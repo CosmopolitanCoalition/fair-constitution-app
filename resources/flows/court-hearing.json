@@ -1,0 +1,518 @@
+{
+    "id": "court-hearing",
+    "version": 1,
+    "title": "court_title",
+    "catalogue": "c_flow_civic_a",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-19",
+        "R-20"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-court-case",
+    "launch": [
+        {
+            "surface": "judiciary.case.paneled",
+            "label": "court_launch",
+            "subject": "case"
+        },
+        {
+            "surface": "judiciary.docket.mine",
+            "label": "court_launch",
+            "subject": "case"
+        },
+        {
+            "surface": "learn.judiciary",
+            "label": "court_launch",
+            "mode": "practice"
+        }
+    ],
+    "done": "/judiciary/docket",
+    "steps": [
+        {
+            "id": "case",
+            "kind": "info",
+            "chapter": "case",
+            "title": "court_case_h",
+            "say": "court_case_say",
+            "lede": "court_case_lede",
+            "screen": "CourtFacts",
+            "read": {
+                "service": "court.docket"
+            },
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
+            "id": "room",
+            "kind": "info",
+            "chapter": "case",
+            "title": "court_room_h",
+            "say": "court_room_say",
+            "lede": "court_room_lede",
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "witness",
+            "kind": "info",
+            "chapter": "case",
+            "title": "court_witness_h",
+            "say": "court_witness_say",
+            "lede": "court_witness_lede",
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "open",
+            "kind": "act",
+            "chapter": "hearing",
+            "title": "court_open_h",
+            "say": "court_open_say",
+            "lede": "court_open_lede",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "form": "F-JDG-011",
+                "payload": {
+                    "case_id": "facts.subject.id"
+                }
+            },
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
+            "id": "open-refused",
+            "kind": "info",
+            "chapter": "hearing",
+            "title": "court_open_refused_h",
+            "say": "court_open_refused_say",
+            "lede": "court_open_refused_lede",
+            "screen": "CourtFacts",
+            "read": {
+                "service": "court.docket"
+            },
+            "when": {
+                "all": [
+                    {
+                        "set": "facts.subject.named"
+                    },
+                    {
+                        "not": {
+                            "eq": [
+                                "answers.open.status",
+                                "accepted"
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "motion",
+            "kind": "info",
+            "chapter": "motion",
+            "title": "court_motion_h",
+            "say": "court_motion_say",
+            "lede": "court_motion_lede",
+            "screen": "CourtFacts",
+            "read": {
+                "service": "court.docket"
+            },
+            "when": {
+                "eq": [
+                    "answers.open.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "motion-now",
+            "kind": "choice",
+            "chapter": "motion",
+            "title": "court_motion_now_h",
+            "say": "court_motion_now_say",
+            "when": {
+                "eq": [
+                    "answers.open.status",
+                    "accepted"
+                ]
+            },
+            "options": [
+                {
+                    "value": "rule",
+                    "label": "court_motion_now_rule",
+                    "desc": "court_motion_now_rule_d"
+                },
+                {
+                    "value": "none",
+                    "label": "court_motion_now_none",
+                    "desc": "court_motion_now_none_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.motion-now.value"
+            }
+        },
+        {
+            "id": "ruling",
+            "kind": "choice",
+            "chapter": "motion",
+            "title": "court_ruling_h",
+            "say": "court_ruling_say",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.open.status",
+                            "accepted"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.motion-now.value",
+                            "rule"
+                        ]
+                    }
+                ]
+            },
+            "options": [
+                {
+                    "value": "granted",
+                    "label": "court_ruling_opt_granted",
+                    "desc": "court_ruling_opt_granted_d"
+                },
+                {
+                    "value": "denied",
+                    "label": "court_ruling_opt_denied",
+                    "desc": "court_ruling_opt_denied_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.ruling.value"
+            }
+        },
+        {
+            "id": "reason",
+            "kind": "input",
+            "chapter": "motion",
+            "title": "court_reason_h",
+            "say": "court_reason_say",
+            "lede": "court_reason_lede",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.open.status",
+                            "accepted"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.motion-now.value",
+                            "rule"
+                        ]
+                    }
+                ]
+            },
+            "fields": [
+                {
+                    "name": "ruling_reason",
+                    "type": "textarea",
+                    "label": "court_reason_field",
+                    "required": true,
+                    "max": 2000
+                }
+            ],
+            "valid": {
+                "set": "answers.reason.ruling_reason"
+            }
+        },
+        {
+            "id": "rule",
+            "kind": "act",
+            "chapter": "motion",
+            "title": "court_rule_h",
+            "say": "court_rule_say",
+            "lede": "court_rule_lede",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.open.status",
+                            "accepted"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.motion-now.value",
+                            "rule"
+                        ]
+                    }
+                ]
+            },
+            "act": {
+                "form": "F-JDG-014",
+                "payload": {
+                    "case_id": "facts.subject.id",
+                    "ruling": "answers.ruling.value",
+                    "ruling_reason": "answers.reason.ruling_reason"
+                },
+                "fixed": {
+                    "filing_kind": "motion"
+                }
+            }
+        },
+        {
+            "id": "deliberate",
+            "kind": "act",
+            "chapter": "decide",
+            "title": "court_deliberate_h",
+            "say": "court_deliberate_say",
+            "lede": "court_deliberate_lede",
+            "when": {
+                "eq": [
+                    "answers.open.status",
+                    "accepted"
+                ]
+            },
+            "act": {
+                "form": "F-JDG-012",
+                "payload": {
+                    "case_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "votes",
+            "kind": "input",
+            "chapter": "decide",
+            "title": "court_votes_h",
+            "say": "court_votes_say",
+            "lede": "court_votes_lede",
+            "when": {
+                "eq": [
+                    "answers.deliberate.status",
+                    "accepted"
+                ]
+            },
+            "fields": [
+                {
+                    "name": "panel_vote_for",
+                    "type": "number",
+                    "label": "court_votes_for",
+                    "required": true
+                },
+                {
+                    "name": "panel_vote_against",
+                    "type": "number",
+                    "label": "court_votes_against",
+                    "required": true
+                }
+            ],
+            "valid": {
+                "all": [
+                    {
+                        "set": "answers.votes.panel_vote_for"
+                    },
+                    {
+                        "set": "answers.votes.panel_vote_against"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "outcome",
+            "kind": "choice",
+            "chapter": "decide",
+            "title": "court_outcome_h",
+            "say": "court_outcome_say",
+            "lede": "court_outcome_lede",
+            "when": {
+                "eq": [
+                    "answers.deliberate.status",
+                    "accepted"
+                ]
+            },
+            "options": [
+                {
+                    "value": "liable",
+                    "label": "court_outcome_opt_liable",
+                    "desc": "court_outcome_opt_liable_d"
+                },
+                {
+                    "value": "not-liable",
+                    "label": "court_outcome_opt_not_liable",
+                    "desc": "court_outcome_opt_not_liable_d"
+                },
+                {
+                    "value": "guilty",
+                    "label": "court_outcome_opt_guilty",
+                    "desc": "court_outcome_opt_guilty_d"
+                },
+                {
+                    "value": "not-guilty",
+                    "label": "court_outcome_opt_not_guilty",
+                    "desc": "court_outcome_opt_not_guilty_d"
+                },
+                {
+                    "value": "for-petitioner",
+                    "label": "court_outcome_opt_for_petitioner",
+                    "desc": "court_outcome_opt_for_petitioner_d"
+                },
+                {
+                    "value": "for-respondent",
+                    "label": "court_outcome_opt_for_respondent",
+                    "desc": "court_outcome_opt_for_respondent_d"
+                },
+                {
+                    "value": "dismissed",
+                    "label": "court_outcome_opt_dismissed",
+                    "desc": "court_outcome_opt_dismissed_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.outcome.value"
+            }
+        },
+        {
+            "id": "decide",
+            "kind": "act",
+            "chapter": "decide",
+            "title": "court_decide_h",
+            "say": "court_decide_say",
+            "lede": "court_decide_lede",
+            "when": {
+                "eq": [
+                    "answers.deliberate.status",
+                    "accepted"
+                ]
+            },
+            "act": {
+                "service": "court.verdict",
+                "payload": {
+                    "case_id": "facts.subject.id",
+                    "outcome": "answers.outcome.value",
+                    "panel_vote_for": "answers.votes.panel_vote_for",
+                    "panel_vote_against": "answers.votes.panel_vote_against"
+                }
+            },
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
+            "id": "decided",
+            "kind": "info",
+            "chapter": "decide",
+            "title": "court_decided_h",
+            "say": "court_decided_say",
+            "lede": "court_decided_lede",
+            "screen": "CourtFacts",
+            "read": {
+                "service": "court.docket"
+            },
+            "when": {
+                "eq": [
+                    "answers.decide.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "court_check_h",
+            "say": "court_check_say",
+            "lede": "court_check_lede",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "witness",
+                    "q": "court_check_witness_q",
+                    "answer": "live-room",
+                    "options": [
+                        {
+                            "value": "live-room",
+                            "label": "court_check_witness_a"
+                        },
+                        {
+                            "value": "a-form",
+                            "label": "court_check_witness_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "reason",
+                    "q": "court_check_reason_q",
+                    "answer": "reason",
+                    "options": [
+                        {
+                            "value": "word-only",
+                            "label": "court_check_reason_b"
+                        },
+                        {
+                            "value": "reason",
+                            "label": "court_check_reason_a"
+                        }
+                    ]
+                },
+                {
+                    "id": "after",
+                    "q": "court_check_after_q",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "court_check_after_a"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "court_check_after_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "votes",
+                    "q": "court_check_votes_q",
+                    "answer": "two-one",
+                    "options": [
+                        {
+                            "value": "two-two",
+                            "label": "court_check_votes_b"
+                        },
+                        {
+                            "value": "two-one",
+                            "label": "court_check_votes_a"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

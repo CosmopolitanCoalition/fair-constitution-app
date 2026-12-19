@@ -11,7 +11,8 @@ use Illuminate\Support\Str;
  *
  *   law:<uuid>     one law of this box, shown only while it is in force: title, act number, version
  *   law:<kind>     the laws in force of that kind (Law::KIND_*) in the run's place: the run's subject
- *                  must be jurisdiction:<uuid>; without a place nothing shows
+ *                  is jurisdiction:<uuid>, or vote:<uuid> or case:<uuid> (the place of that chamber
+ *                  vote or case); without a place nothing shows
  *   founding:<n>   an article (II) or section (II.2) of the founding text. Shown ONLY when the
  *                  setting flows.founding_citations is on (off by default), and then only the number
  *                  and the name, with the line that the app's rules are the ones in force. The
@@ -102,7 +103,7 @@ final class FlowCitations
         if (Str::isUuid($ref)) {
             $q->whereKey($ref);
         } else {
-            $place = str_starts_with($subject, 'jurisdiction:') ? substr($subject, 13) : null;
+            $place = $this->placeOf($subject);
             if ($place === null || ! Str::isUuid($place)) {
                 return [];
             }
@@ -113,6 +114,29 @@ final class FlowCitations
             'kind' => 'law', 'id' => (string) $l->id, 'title' => (string) $l->title, 'act_number' => (string) $l->act_number,
             'law_kind' => (string) $l->kind, 'version' => (int) $l->current_version_no,
         ])->values()->all();
+    }
+
+    /**
+     * The place of a run's subject: the jurisdiction itself, or (lane GF3-A) the place of the
+     * chamber vote or of the case the run is about.
+     */
+    private function placeOf(string $subject): ?string
+    {
+        [$kind, $id] = array_pad(explode(':', $subject, 2), 2, '');
+        if (! Str::isUuid($id)) {
+            return null;
+        }
+        $table = ['vote' => 'chamber_votes', 'case' => 'cases'][$kind] ?? null;
+        if ($kind === 'jurisdiction' || $table === null) {
+            return $kind === 'jurisdiction' ? $id : null;
+        }
+        try {
+            $place = \Illuminate\Support\Facades\DB::table($table)->where('id', $id)->value('jurisdiction_id');
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $place !== null ? (string) $place : null;
     }
 
     /** @return array<string, string> article or section => its name */

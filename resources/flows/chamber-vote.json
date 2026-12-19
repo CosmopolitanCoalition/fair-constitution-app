@@ -1,0 +1,380 @@
+{
+    "id": "chamber-vote",
+    "version": 1,
+    "title": "leg_title",
+    "catalogue": "c_flow_civic_a",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-09"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-chamber",
+    "launch": [
+        {
+            "surface": "legislature.session.open-vote",
+            "label": "leg_launch",
+            "subject": "vote"
+        },
+        {
+            "surface": "legislature.bill.floor-vote",
+            "label": "leg_launch",
+            "subject": "vote"
+        },
+        {
+            "surface": "learn.legislature",
+            "label": "leg_launch",
+            "mode": "practice"
+        }
+    ],
+    "done": "/legislature",
+    "steps": [
+        {
+            "id": "floor",
+            "kind": "info",
+            "chapter": "floor",
+            "title": "leg_floor_h",
+            "say": "leg_floor_say",
+            "lede": "leg_floor_lede",
+            "screen": "LegFacts",
+            "read": {
+                "service": "chamber.floor"
+            },
+            "cite": [
+                "law:rules_of_order",
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "quorum",
+            "kind": "info",
+            "chapter": "count",
+            "title": "leg_quorum_h",
+            "say": "leg_quorum_say",
+            "lede": "leg_quorum_lede",
+            "screen": "LegFacts",
+            "read": {
+                "service": "chamber.quorum"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "cite": [
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "threshold",
+            "kind": "info",
+            "chapter": "count",
+            "title": "leg_threshold_h",
+            "say": "leg_threshold_say",
+            "lede": "leg_threshold_lede",
+            "screen": "LegFacts",
+            "read": {
+                "service": "chamber.threshold"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "cite": [
+                "founding:II.2",
+                "founding:V.3"
+            ]
+        },
+        {
+            "id": "branch",
+            "kind": "choice",
+            "chapter": "vote",
+            "title": "leg_branch_h",
+            "say": "leg_branch_say",
+            "lede": "leg_branch_lede",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "options": [
+                {
+                    "value": "pass",
+                    "label": "leg_branch_pass",
+                    "desc": "leg_branch_pass_d"
+                },
+                {
+                    "value": "quorum",
+                    "label": "leg_branch_quorum",
+                    "desc": "leg_branch_quorum_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.branch.value"
+            }
+        },
+        {
+            "id": "value",
+            "kind": "choice",
+            "chapter": "vote",
+            "title": "leg_value_h",
+            "say": "leg_value_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "leg_value_opt_yes",
+                    "desc": "leg_value_opt_yes_d"
+                },
+                {
+                    "value": "no",
+                    "label": "leg_value_opt_no",
+                    "desc": "leg_value_opt_no_d"
+                },
+                {
+                    "value": "abstain",
+                    "label": "leg_value_opt_abstain",
+                    "desc": "leg_value_opt_abstain_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.value.value"
+            }
+        },
+        {
+            "id": "why",
+            "kind": "input",
+            "chapter": "vote",
+            "title": "leg_why_h",
+            "say": "leg_why_say",
+            "lede": "leg_why_lede",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "fields": [
+                {
+                    "name": "explanation",
+                    "type": "textarea",
+                    "label": "leg_why_field",
+                    "max": 2000
+                }
+            ]
+        },
+        {
+            "id": "cast",
+            "kind": "act",
+            "chapter": "vote",
+            "title": "leg_cast_h",
+            "say": "leg_cast_say",
+            "lede": "leg_cast_lede",
+            "when": {
+                "all": [
+                    {
+                        "set": "facts.subject.named"
+                    },
+                    {
+                        "not": {
+                            "eq": [
+                                "answers.branch.value",
+                                "quorum"
+                            ]
+                        }
+                    }
+                ]
+            },
+            "act": {
+                "form": "F-LEG-004",
+                "payload": {
+                    "vote_id": "facts.subject.id",
+                    "value": "answers.value.value",
+                    "explanation": "answers.why.explanation"
+                }
+            },
+            "cite": [
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "cast-short",
+            "kind": "act",
+            "chapter": "vote",
+            "title": "leg_cast_h",
+            "say": "leg_cast_say",
+            "lede": "leg_cast_lede",
+            "when": {
+                "eq": [
+                    "answers.branch.value",
+                    "quorum"
+                ]
+            },
+            "act": {
+                "form": "F-LEG-004",
+                "payload": {
+                    "vote_id": "facts.subject.short_id",
+                    "value": "answers.value.value",
+                    "explanation": "answers.why.explanation"
+                }
+            },
+            "cite": [
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "result",
+            "kind": "info",
+            "chapter": "result",
+            "title": "leg_result_h",
+            "say": "leg_result_say",
+            "lede": "leg_result_lede",
+            "screen": "LegFacts",
+            "read": {
+                "service": "chamber.result"
+            },
+            "when": {
+                "any": [
+                    {
+                        "eq": [
+                            "answers.cast.status",
+                            "accepted"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.cast-short.status",
+                            "accepted"
+                        ]
+                    }
+                ]
+            },
+            "cite": [
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "refused",
+            "kind": "info",
+            "chapter": "result",
+            "title": "leg_refused_h",
+            "say": "leg_refused_say",
+            "lede": "leg_refused_lede",
+            "screen": "LegFacts",
+            "read": {
+                "service": "chamber.floor"
+            },
+            "when": {
+                "all": [
+                    {
+                        "set": "facts.subject.named"
+                    },
+                    {
+                        "not": {
+                            "any": [
+                                {
+                                    "eq": [
+                                        "answers.cast.status",
+                                        "accepted"
+                                    ]
+                                },
+                                {
+                                    "eq": [
+                                        "answers.cast-short.status",
+                                        "accepted"
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "leg_check_h",
+            "say": "leg_check_say",
+            "lede": "leg_check_lede",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "quorum",
+                    "q": "leg_check_quorum_q",
+                    "answer": "three-of-five",
+                    "options": [
+                        {
+                            "value": "three-of-five",
+                            "label": "leg_check_quorum_a"
+                        },
+                        {
+                            "value": "half-of-present",
+                            "label": "leg_check_quorum_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "absent",
+                    "q": "leg_check_absent_q",
+                    "answer": "same-as-no",
+                    "options": [
+                        {
+                            "value": "smaller-count",
+                            "label": "leg_check_absent_b"
+                        },
+                        {
+                            "value": "same-as-no",
+                            "label": "leg_check_absent_a"
+                        }
+                    ]
+                },
+                {
+                    "id": "short",
+                    "q": "leg_check_short_q",
+                    "answer": "fails",
+                    "options": [
+                        {
+                            "value": "fails",
+                            "label": "leg_check_short_a"
+                        },
+                        {
+                            "value": "passes",
+                            "label": "leg_check_short_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "two",
+                    "q": "leg_check_two_q",
+                    "answer": "both-chambers",
+                    "options": [
+                        {
+                            "value": "one-total",
+                            "label": "leg_check_two_b"
+                        },
+                        {
+                            "value": "both-chambers",
+                            "label": "leg_check_two_a"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

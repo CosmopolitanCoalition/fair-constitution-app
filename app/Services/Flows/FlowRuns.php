@@ -46,7 +46,10 @@ class FlowRuns
     /** The facts a run's conditions may read. */
     public static function facts(object $row, FlowHolder $holder): array
     {
-        return ['mode' => (string) $row->mode, 'variant' => null, 'signed_in' => $holder->isPerson()];
+        return ['mode' => (string) $row->mode, 'variant' => null, 'signed_in' => $holder->isPerson(),
+            // Lane GF3-A: true when the run is about one thing (subject "<kind>:<uuid>"), or is a practice
+            // run (its scenario makes the thing). An act reads the thing's keys (FlowActs::subject).
+            'subject' => ['named' => $row->mode === 'practice' || preg_match(FlowActs::SUBJECT, (string) ($row->subject_ref ?? '')) === 1]];
     }
 
     /** The holder's run of the flow, made when it does not exist yet. */

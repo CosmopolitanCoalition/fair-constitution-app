@@ -30,6 +30,9 @@ use Illuminate\Support\Str;
  *           After the person's act of step `after` is accepted, cast member `by` files the act,
  *           through the same engine and gates. Payload refs read answers.<step>..., world.<as>...
  *           and cast.<as>.id.
+ *   subject the subject of a practice run (lane GF3-A): { key: "world.<as>.<key>" }. An act payload
+ *           reads it as facts.subject.<key>; a read service takes it whole. A real run's subject is
+ *           its subject_ref (FlowActs::subject).
  *
  * The pilot flows (next lane) add builders for an election, a bill on a floor and a case.
  */
@@ -43,7 +46,13 @@ final class Scenarios
     /** The builders: id => the `with` keys it takes and the keys that are names. */
     public const BUILDERS = [
         'task' => ['with' => ['title', 'day'], 'names' => ['title']],
+        // Lane GF3-A: a sample chamber with two floor votes (Worlds/ChamberWorld), a sample court with one case (Worlds/CourtWorld).
+        'chamber' => ['with' => ['bill', 'short_bill', 'members', 'speaker', 'absent'], 'names' => ['bill', 'short_bill']],
+        'court' => ['with' => ['title', 'court', 'judges', 'advocate'], 'names' => ['title', 'court']],
     ];
+
+    /** The `with` keys that name cast members: one name, or a list of names. */
+    public const CAST_KEYS = ['members', 'speaker', 'absent', 'judges', 'advocate'];
 
     /** @var array<string, array>|null */
     private ?array $all = null;
@@ -133,6 +142,12 @@ final class Scenarios
                     $fault($where.': '.$make.' takes no value '.$k.'.');
                 } elseif (in_array($k, self::BUILDERS[$make]['names'], true) && (! is_string($v) || ! preg_match(self::SAMPLE, $v))) {
                     $fault($where.': '.$k.' must be a plainly sample name ("Sample ...").');
+                } elseif (in_array($k, self::CAST_KEYS, true)) {
+                    foreach ((array) $v as $name) {
+                        if (! is_string($name) || ! isset($cast[$name])) {
+                            $fault($where.': '.$k.' names no cast member.');
+                        }
+                    }
                 }
             }
             if (isset($thing['as'])) {
@@ -141,6 +156,13 @@ final class Scenarios
                 } else {
                     $world[$thing['as']] = true;
                 }
+            }
+        }
+        // The subject of a practice run: keys of facts.subject, each a ref into the world.
+        foreach ((array) ($s['subject'] ?? []) as $k => $ref) {
+            if (! is_string($k) || ! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $k) || ! is_string($ref)
+                || ! preg_match('/^world\.[a-z0-9-]+(\.[a-z0-9_]+)+$/', $ref) || ! isset($world[explode('.', $ref)[1]])) {
+                $fault('subject '.(is_string($k) ? $k : '?').' is a ref into a world thing (world.<as>.<key>).');
             }
         }
         $acts = [];
@@ -206,6 +228,8 @@ final class Scenarios
             $for = ($thing['for'] ?? 'holder') === 'holder' ? $holder->user : ($cast[$thing['for']]['user'] ?? null);
             $made = match ($thing['make']) {
                 'task' => $this->task($for, (array) ($thing['with'] ?? [])),
+                'chamber' => app(Worlds\ChamberWorld::class)->build($for, $cast, (array) ($thing['with'] ?? [])),
+                'court' => app(Worlds\CourtWorld::class)->build($for, $cast, (array) ($thing['with'] ?? [])),
             };
             if (isset($thing['as'])) {
                 $world[$thing['as']] = $made;

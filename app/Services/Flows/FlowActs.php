@@ -46,7 +46,17 @@ class FlowActs
     public const SERVICES = [
         'tasks.add' => ['writes' => true, 'fields' => ['title', 'day']],
         'tasks.read' => ['writes' => false, 'fields' => []],
+        // Lane GF3-A (Civic/ChamberVoteGuide, Civic/CourtHearingGuide). The reads take the run's subject.
+        'chamber.floor' => ['writes' => false, 'fields' => []],
+        'chamber.quorum' => ['writes' => false, 'fields' => []],
+        'chamber.threshold' => ['writes' => false, 'fields' => []],
+        'chamber.result' => ['writes' => false, 'fields' => []],
+        'court.docket' => ['writes' => false, 'fields' => []],
+        'court.verdict' => ['writes' => true, 'fields' => ['case_id', 'outcome', 'panel_vote_for', 'panel_vote_against', 'summary']],
     ];
+
+    /** A run's subject: "<kind>:<uuid>", the one thing the run is about (a vote, a case). */
+    public const SUBJECT = '/^([a-z][a-z0-9_-]{0,39}):([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/';
 
     public const CLAIM_SECONDS = 120;
 
@@ -77,7 +87,7 @@ class FlowActs
             return $claim;
         }
         try {
-            $facts = FlowRuns::facts($row, $holder);
+            $facts = self::withSubject(FlowRuns::facts($row, $holder), self::subject($def, $row, null));
             $payload = $this->payload($step['act'], $this->onPath($def, FlowRuns::decode($this->runs->fresh($row)->answers), $facts), $facts);
             $record = isset($step['act']['form'])
                 ? $this->file((string) $step['act']['form'], $holder, $payload)
@@ -101,18 +111,63 @@ class FlowActs
         if (($step['kind'] ?? null) !== 'info' || ! is_string($svc) || ! isset(self::SERVICES[$svc]) || self::SERVICES[$svc]['writes']) {
             throw new FlowRefusal('This step reads nothing.', 404);
         }
+        $answers = fn () => $this->onPath($def, FlowRuns::decode($row->answers), FlowRuns::facts($row, $holder));
         if ($row->mode !== 'practice') {
-            return $this->service($svc, $holder, []);
+            return $this->service($svc, $holder, ['subject' => self::subject($def, $row, null), 'answers' => $answers()]);
         }
 
         // Practice reads the practice world: the scenario and the run's earlier acts, then nothing stays.
-        $out = app(Rehearsal::class)->run(function () use ($def, $row, $holder, $stepId, $svc) {
-            $this->stage($def, $row, $holder, $stepId);
+        try {
+            $out = app(Rehearsal::class)->run(function () use ($def, $row, $holder, $stepId, $svc, $answers) {
+                $world = $this->stage($def, $row, $holder, $stepId);
 
-            return $this->service($svc, $holder, []);
-        });
+                return $this->service($svc, $holder, ['subject' => self::subject($def, $row, $world), 'answers' => $answers()]);
+            });
+        } finally {
+            $this->forgetRoles($holder);
+        }
 
         return $out['value'] + ['practice' => true];
+    }
+
+    /**
+     * The subject of a run, for an act payload (facts.subject.<key>) and for a read service.
+     * A real run: the kind and id of its subject_ref ("vote:<uuid>"). A practice run: the keys the
+     * scenario's `subject` map names, read from the practice world (so it exists only in a rehearsal).
+     *
+     * @return array<string, string>
+     */
+    public static function subject(array $def, object $row, ?array $world): array
+    {
+        if ($row->mode !== 'practice') {
+            return preg_match(self::SUBJECT, (string) ($row->subject_ref ?? ''), $m) ? ['kind' => $m[1], 'id' => strtolower($m[2])] : [];
+        }
+        $scenario = is_string($def['practice'] ?? null) ? app(Scenarios::class)->get($def['practice']) : null;
+        $out = [];
+        foreach ((array) ($scenario['subject'] ?? []) as $k => $ref) {
+            $v = $world === null ? null : self::dig((string) $ref, ['world' => $world['world']]);
+            if (is_scalar($v)) {
+                $out[(string) $k] = (string) $v;
+            }
+        }
+
+        return $out;
+    }
+
+    /** The facts of a run with the keys of its subject (facts.subject.<key>) beside facts.subject.named. */
+    private static function withSubject(array $facts, array $subject): array
+    {
+        $facts['subject'] = $subject + (array) ($facts['subject'] ?? []);
+
+        return $facts;
+    }
+
+    /** A practice world may seat the person in a sample office. The cached roles of the person end with it. */
+    private function forgetRoles(FlowHolder $holder): void
+    {
+        if ($holder->isPerson()) {
+            \App\Services\Flows\Practice\Worlds\SampleOffices::forget($holder->user);
+        }
     }
 
     /**
@@ -131,21 +186,25 @@ class FlowActs
             return $base + ['status' => 'practice_unavailable', 'practice' => true,
                 'reason' => 'Practice is not available for this step. Nothing was filed.'];
         }
-        $out = app(Rehearsal::class)->run(function () use ($def, $row, $holder, $step) {
-            try {
-                $world = $this->stage($def, $row, $holder, $step['id']);
-                $record = $this->actOnce($def, $row, $holder, $step['act'], $world);
-                if (($record['status'] ?? null) === 'accepted') {
-                    $record['others'] = $this->moves($def, $row, $holder, $step['id'], $world);
+        try {
+            $out = app(Rehearsal::class)->run(function () use ($def, $row, $holder, $step) {
+                try {
+                    $world = $this->stage($def, $row, $holder, $step['id']);
+                    $record = $this->actOnce($def, $row, $holder, $step['act'], $world);
+                    if (($record['status'] ?? null) === 'accepted') {
+                        $record['others'] = $this->moves($def, $row, $holder, $step['id'], $world);
+                    }
+
+                    return $record;
+                } catch (\Throwable $e) {
+                    report($e);
+
+                    return ['status' => 'error', 'reason' => 'This step could not run in practice. Nothing was filed.'];
                 }
-
-                return $record;
-            } catch (\Throwable $e) {
-                report($e);
-
-                return ['status' => 'error', 'reason' => 'This step could not run in practice. Nothing was filed.'];
-            }
-        });
+            });
+        } finally {
+            $this->forgetRoles($holder);
+        }
         $record = $out['value'];
         unset($record['audit']);
 
@@ -206,7 +265,7 @@ class FlowActs
     /** Runs one act of the run's holder with the run's answers. */
     private function actOnce(array $def, object $row, FlowHolder $holder, array $act, array $world): array
     {
-        $facts = FlowRuns::facts($row, $holder);
+        $facts = self::withSubject(FlowRuns::facts($row, $holder), self::subject($def, $row, $world));
         $payload = $this->payload($act, $this->onPath($def, FlowRuns::decode($row->answers), $facts), $facts);
 
         return isset($act['form'])
@@ -381,6 +440,9 @@ class FlowActs
         return match ($id) {
             'tasks.add' => $this->tasksAdd($uid, $tz, $payload),
             'tasks.read' => ['service' => $id, 'status' => 'read', 'words' => app(SpokenTasks::class)->due($uid, 'all', $tz)],
+            'chamber.floor', 'chamber.quorum', 'chamber.threshold', 'chamber.result' => app(Civic\ChamberVoteGuide::class)->read($id, $holder->user, $payload),
+            'court.docket' => app(Civic\CourtHearingGuide::class)->read($holder->user, $payload),
+            'court.verdict' => app(Civic\CourtHearingGuide::class)->verdict($holder->user, $payload),
         };
     }
 
