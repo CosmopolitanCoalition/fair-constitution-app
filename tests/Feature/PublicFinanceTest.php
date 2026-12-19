@@ -322,6 +322,62 @@ class PublicFinanceTest extends TestCase
         $this->assertSame($filing, $office->json('office.returns.0.id'));
     }
 
+    /** Lane xf-gaps: everyone reads the budgets of the place with their state; only a member gets the chamber to draft in. */
+    public function test_the_public_page_shows_the_budgets_with_their_state_to_everyone(): void
+    {
+        $legislature = (string) Str::uuid();
+        DB::table('legislatures')->insert(['id' => $legislature, 'jurisdiction_id' => $this->place, 'created_at' => now(), 'updated_at' => now()]);
+        $department = (string) Str::uuid();
+        DB::table('departments')->insert(['id' => $department, 'jurisdiction_id' => $this->place, 'name' => 'Works', 'created_at' => now(), 'updated_at' => now()]);
+        $budget = function (string $label, string $status, ?string $proposal, int $age) use ($legislature, $department): string {
+            $id = (string) Str::uuid();
+            DB::table('budgets')->insert(['id' => $id, 'jurisdiction_id' => $this->place, 'legislature_id' => $legislature, 'currency_id' => $this->currency,
+                'fiscal_label' => $label, 'total' => '150.5', 'status' => $status, 'created_at' => now()->subMinutes($age), 'updated_at' => now()]);
+            DB::table('budget_lines')->insert([
+                ['id' => (string) Str::uuid(), 'budget_id' => $id, 'line' => 'Roads', 'amount' => '100.5', 'department_id' => $department, 'created_at' => now()->subMinutes(2), 'updated_at' => now()],
+                ['id' => (string) Str::uuid(), 'budget_id' => $id, 'line' => 'Parks', 'amount' => '50', 'department_id' => null, 'created_at' => now()->subMinutes(1), 'updated_at' => now()],
+            ]);
+            if ($proposal !== null) {
+                DB::table('chamber_vote_proposals')->insert(['id' => (string) Str::uuid(), 'legislature_id' => $legislature, 'proposal_kind' => 'budget_enactment',
+                    'vote_id' => (string) Str::uuid(), 'payload' => json_encode(['budget_id' => $id]), 'status' => $proposal, 'created_at' => now(), 'updated_at' => now()]);
+            }
+
+            return $id;
+        };
+        $budget('2030', 'draft', null, 1);
+        $budget('2029', 'draft', 'open', 2);
+        $budget('2028', 'draft', 'rejected', 3);
+        $budget('2027', 'enacted', 'adopted', 4);
+        // A budget of another place is not on this page.
+        DB::table('budgets')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->root, 'currency_id' => $this->currency,
+            'fiscal_label' => 'Root 2030', 'total' => '9', 'status' => 'draft', 'created_at' => now(), 'updated_at' => now()]);
+
+        $visitor = $this->getJson("/public-finance/{$this->place}")->assertOk();
+        $this->assertSame(['2030', '2029', '2028', '2027'], array_column($visitor->json('budget.drafts'), 'fiscal_label'));
+        $this->assertSame(['draft', 'in_vote', 'vote_failed', 'enacted'], array_column($visitor->json('budget.drafts'), 'state'));
+        $this->assertSame('150.5', $visitor->json('budget.drafts.0.total'));
+        $this->assertSame(['line' => 'Roads', 'amount' => '100.5', 'department' => 'Works'], collect($visitor->json('budget.drafts.0.lines.0'))->except('id')->all());
+        $this->assertNull($visitor->json('budget.drafts.0.lines.1.department'));
+        $this->assertNull($visitor->json('budget.drafts.0.vote_id'));
+        $this->assertNotNull($visitor->json('budget.drafts.1.vote_id'), 'an open vote is named');
+        $this->assertNull($visitor->json('budget.drafts.2.vote_id'));
+        $this->assertSame([['id' => $department, 'name' => 'Works']], $visitor->json('budget.departments'));
+        $this->assertTrue($visitor->json('budget.has_executive'));
+        $this->assertNull($visitor->json('viewer.legislature_id'), 'a visitor gets no chamber to draft in');
+
+        // A signed-in person with no seat reads the same budgets and gets no chamber either.
+        $other = $this->actingAs($this->user('reader@example.test'))->getJson("/public-finance/{$this->place}")->assertOk();
+        $this->assertCount(4, $other->json('budget.drafts'));
+        $this->assertNull($other->json('viewer.legislature_id'));
+
+        // A serving member of the place's legislature gets the chamber: the page shows the draft form.
+        $member = $this->user('member@example.test');
+        DB::table('legislature_members')->insert(['id' => (string) Str::uuid(), 'legislature_id' => $legislature, 'user_id' => $member->id,
+            'status' => 'seated', 'created_at' => now(), 'updated_at' => now()]);
+        $seat = $this->actingAs($member)->getJson("/public-finance/{$this->place}")->assertOk();
+        $this->assertSame($legislature, $seat->json('viewer.legislature_id'));
+    }
+
     public function test_the_five_forms_are_registered_and_never_ask_a_fee(): void
     {
         foreach (['F-TRE-005', 'F-IND-018', 'F-TRE-006', 'F-TRE-007', 'F-TRE-008'] as $id) {
@@ -426,6 +482,45 @@ class PublicFinanceTest extends TestCase
             $t->uuid('agent_user_id')->nullable();
             $t->timestamps();
             $t->softDeletes();
+        });
+        // Lane xf-gaps: the budgets card of the page reads these four tables.
+        $make('budgets', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id');
+            $t->uuid('legislature_id')->nullable();
+            $t->uuid('currency_id');
+            $t->string('fiscal_label', 64);
+            $t->decimal('total', 24, 6)->default(0);
+            $t->string('status', 16)->default('draft');
+            $t->timestampTz('enacted_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        $make('budget_lines', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('budget_id');
+            $t->string('line', 160);
+            $t->decimal('amount', 24, 6);
+            $t->uuid('department_id')->nullable();
+            $t->uuid('appropriation_id')->nullable();
+            $t->timestampsTz();
+        });
+        $make('departments', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id');
+            $t->string('name');
+            $t->string('status', 24)->default('operating');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        $make('chamber_vote_proposals', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('legislature_id');
+            $t->string('proposal_kind', 32);
+            $t->uuid('vote_id')->nullable();
+            $t->text('payload');
+            $t->string('status', 12)->default('open');
+            $t->timestampsTz();
         });
         $make('laws', function ($t) {
             $t->uuid('id')->primary();

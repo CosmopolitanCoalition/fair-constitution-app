@@ -235,7 +235,7 @@
   "dr_title": "File a department report",
   "dr_learn": "How a member of a department's board files its report.",
   "dr_launch": "File the report with a guide",
-  "dr_offer_role": "You hold a seat on the board of a department. This guide helps you file its report.",
+  "dr_offer_role": "You hold a seat on the board of {place}. This guide helps you file its report.",
   "dr_what_h": "A department reports in public",
   "dr_what_lede": "The charter of a department sets how often it reports. Any seated member of its board files the report. The executive and the legislature receive it.",
   "dr_what_say": "A department reports on a set schedule. Any member of its board files the report, and it is public.",

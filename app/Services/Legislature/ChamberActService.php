@@ -202,6 +202,12 @@ class ChamberActService
             );
         }
 
+        // One open vote for one budget. A second vote on the same draft could adopt a budget that
+        // the first vote already enacted.
+        if (app(\App\Services\PublicFinance\BudgetDrafts::class)->inVote((string) $legislature->id, $budgetId)) {
+            throw new ConstitutionalViolation(__('A vote on this budget is open now.'), 'Art. II §9 · as implemented');
+        }
+
         return $this->propose(
             $legislature,
             $proposer,
