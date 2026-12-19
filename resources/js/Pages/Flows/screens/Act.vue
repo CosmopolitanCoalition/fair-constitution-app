@@ -1,7 +1,10 @@
 <script setup>
 /* Lane GF1: the built-in screen of an act step. It shows what will be saved, one button files it,
  * and the engine's answer shows in plain words: done, already done (never twice), or not done with
- * the reason, the rule and who may do it. A practice run never files. */
+ * the reason, the rule and who may do it.
+ * Lane GF2: in a practice run the same button rehearses the act through the same gates and the same
+ * answer shows, marked practice; nothing is saved. What the simulated others did shows below it.
+ * A step whose form a rehearsal cannot hold says practice is not available. */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FsHead from '@/Components/FirstStart/FsHead.vue'
@@ -10,22 +13,38 @@ import CitePanel from '@/flows/CitePanel.vue'
 const props = defineProps({ flow: { type: Object, required: true } })
 const { t: tt } = useI18n()
 const s = () => props.flow.step
+const practice = computed(() => props.flow.mode === 'practice')
+const unavailable = computed(() => practice.value && (s().practice_unavailable || rec.value?.status === 'practice_unavailable'))
 const rec = computed(() => props.flow.lastAct || props.flow.actRecord)
 const done = computed(() => rec.value?.status === 'accepted')
+const ended = computed(() => done.value || ['practice_unavailable', 'error'].includes(rec.value?.status))
 const name = computed(() => rec.value?.name || null)
 const review = computed(() => Object.values(s().act?.payload || {})
     .map((ref) => ref.split('.').slice(1).reduce((v, k) => (v && typeof v === 'object' ? v[k] : undefined), props.flow.answers))
     .filter((v) => v !== undefined && v !== null && v !== ''))
 const roles = computed(() => (rec.value?.who || []).map((r) => tt('c_references.role.' + r)).join(', '))
+const heldCount = computed(() => Object.values(rec.value?.held || {}).reduce((a, b) => a + (Number(b) || 0), 0))
+const others = computed(() => rec.value?.others || [])
+
+function heading(r) {
+    const form = Boolean(r.form)
+    if (r.status === 'accepted') {
+        if (practice.value) return form ? props.flow.t('practice_accepted_form', { name: r.name }) : props.flow.t('practice_accepted')
+        return form ? props.flow.t('act_accepted_form', { name: r.name }) : props.flow.t('act_accepted')
+    }
+    if (practice.value) return form ? props.flow.t('practice_refused_form', { name: r.name }) : props.flow.t('practice_refused')
+    return form ? props.flow.t('act_refused_form', { name: r.name }) : props.flow.t('act_refused')
+}
 
 async function file() {
-    if (done.value || props.flow.busy) return
+    if (ended.value || props.flow.busy || unavailable.value) return
     const r = await props.flow.act()
     const a = r?.act
     if (!a) return
-    if (a.status === 'accepted') props.flow.say(a.words || props.flow.t(a.form ? 'act_accepted_form' : 'act_accepted', { name: a.name }))
-    else if (a.status === 'practice_unbuilt') props.flow.say(props.flow.t('practice_unbuilt'))
-    else props.flow.say(props.flow.t(a.form ? 'act_refused_form' : 'act_refused', { name: a.name }))
+    if (a.status === 'practice_unavailable') props.flow.say(props.flow.t('practice_unavailable'))
+    else if (a.status === 'error') props.flow.say(props.flow.t('practice_error'))
+    else if (a.status === 'accepted' && a.words) props.flow.say(a.words)
+    else props.flow.say(heading(a))
 }
 </script>
 
@@ -34,23 +53,24 @@ async function file() {
     <ul v-if="review.length" class="fs-opts fs-opts--one">
         <li v-for="(v, i) in review" :key="i" class="fs-opt fs-opt--compact"><span class="fs-opt-t">{{ v }}</span></li>
     </ul>
-    <p v-if="!rec" class="fs-note">{{ flow.t('act_review') }}</p>
+    <p v-if="unavailable" class="fs-note" role="note">{{ flow.t('practice_unavailable') }}</p>
+    <p v-else-if="!rec" class="fs-note">{{ flow.t('act_review') }}</p>
 
-    <div v-if="!done && rec?.status !== 'practice_unbuilt'" class="fs-field">
+    <div v-if="!ended && !unavailable" class="fs-field">
         <button type="button" class="fs-btn fs-btn--primary" :aria-disabled="flow.busy ? 'true' : 'false'" @click="file">
             {{ flow.busy ? flow.t('act_filing') : rec?.status === 'refused' ? flow.t('act_try_again') : s().act?.form && name ? flow.t('act_file_form', { name }) : flow.t('act_file') }}
         </button>
     </div>
 
-    <div v-if="rec" role="status" aria-live="polite">
-        <template v-if="rec.status === 'accepted'">
-            <p class="fs-h2">{{ rec.form ? flow.t('act_accepted_form', { name }) : flow.t('act_accepted') }}</p>
+    <div v-if="rec && rec.status !== 'practice_unavailable'" role="status" aria-live="polite">
+        <p v-if="rec.status === 'error'" class="fs-h2">{{ flow.t('practice_error') }}</p>
+        <template v-else-if="rec.status === 'accepted'">
+            <p class="fs-h2">{{ heading(rec) }}</p>
             <p v-if="rec.words" class="fs-lede">{{ rec.words }}</p>
             <p v-if="rec.again" class="fs-note">{{ flow.t('act_again') }}</p>
         </template>
-        <p v-else-if="rec.status === 'practice_unbuilt'" class="fs-h2">{{ flow.t('practice_unbuilt') }}</p>
         <template v-else-if="rec.status === 'refused'">
-            <p class="fs-h2">{{ rec.form ? flow.t('act_refused_form', { name }) : flow.t('act_refused') }}</p>
+            <p class="fs-h2">{{ heading(rec) }}</p>
             <p v-if="rec.reason" class="fs-note">{{ flow.t('act_reason', { reason: rec.reason }) }}</p>
             <p v-if="rec.citation" class="fs-note">{{ flow.t('act_citation', { citation: rec.citation }) }}</p>
             <p v-if="roles" class="fs-note">{{ flow.t('act_who', { roles }) }}</p>
@@ -59,6 +79,15 @@ async function file() {
                 <a v-if="rec.training.lesson_href" :href="rec.training.lesson_href">{{ flow.t('act_training_open') }}</a>
             </p>
         </template>
+        <p v-if="practice && heldCount" class="fs-note">{{ flow.t('practice_held', { n: heldCount }) }}</p>
+        <section v-if="others.length" :aria-label="flow.t('practice_others')">
+            <p class="fs-cap-who">{{ flow.t('practice_others') }}</p>
+            <ul>
+                <li v-for="(o, i) in others" :key="i">
+                    {{ flow.t('practice_other', { by: o.by, what: o.words || (o.status === 'accepted' ? flow.t('practice_other_done') : flow.t('practice_other_refused')) }) }}
+                </li>
+            </ul>
+        </section>
     </div>
-    <CitePanel :cite="s().cite || []" :t="flow.t" />
+    <CitePanel :cite="s().cite || []" :t="flow.t" :resolve="flow.cite" />
 </template>

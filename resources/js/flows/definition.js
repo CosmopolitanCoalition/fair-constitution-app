@@ -22,15 +22,19 @@
  *   variants    optional: the variants of the flow (the first start: box | owner | person)
  *   facts       the facts a condition may read (facts.<name>)
  *   extra_answers  answers kept outside the steps (the first start: "sound")
- *   modes       the run modes it supports: "real", and "practice" once GF2 builds the rehearsal
- *   practice    the practice scenario id (GF2), or null
+ *   modes       the run modes it supports: "real", and "practice" (lane GF2): the same acts through
+ *               the same gates in a rehearsal that saves nothing (App\Services\Flows\Practice\Rehearsal).
+ *               The linter refuses practice for a flow whose form has an effect a rehearsal cannot
+ *               hold (Practice\RehearsalScan).
+ *   practice    the practice scenario id: resources/flows/scenarios/<id>.json (Practice\Scenarios:
+ *               cast, world, scripted moves of the others; sample names only), or null
  *   launch      the places that open it (GF4): [{ surface, label }], or []
  *   done        optional: the page the finished flow opens (a path on this box; default /)
  *   steps       in flow order
  *
  * A step:
  *   id          kebab-case, unique in the flow; the key of its answer
- *   kind        choice | info | input | own | act
+ *   kind        choice | info | input | own | act | check
  *   screen      own: the component file name in the `screens` folder. Other kinds use the built-in
  *               screen of the kind and need no screen.
  *   chapter     the progress label: key ch_<chapter>
@@ -40,7 +44,10 @@
  *   when        the branch condition (resources/js/flows/condition.js). False: the step is skipped.
  *   valid       the condition for Next (absent: always)
  *   optional    true: "Skip for now" shows
- *   cite        the citations it shows, a list of text ids (the panel slot is empty in GF1)
+ *   cite        the citations it shows (App\Services\Flows\FlowCitations): "law:<law id>" (one law,
+ *               while in force), "law:<kind>" (the laws in force of that kind in the run's place,
+ *               subject jurisdiction:<id>), "founding:<II | II.2>" (the article number and name only,
+ *               shown only when the setting flows.founding_citations is on; off by default)
  *   closes      the setup steps it closes (SetupClosure vocabulary), a list
  *   handsFree   true: the step may run with no screen (speech only). Never on a step that files a form.
  *   choice:     options [{ value, label, desc? }], many: true for more than one
@@ -49,11 +56,16 @@
  *   act:        act: { form: "F-XXX-000" } or { service: "<allow-listed id>" },
  *               payload: { key: ref } (refs into answers/facts), fixed: { key: value }
  *   own:        the first-start flags: server, ownButtons, hero, next, overlay, planned
+ *   check:      questions [{ id, q, options [{ value, label }], answer }], pass (share right, default 1).
+ *               Graded on the server; the page never gets `answer`. A finished practice run records
+ *               the completion (flow_completions). It grants nothing (no training, no role).
  * ============================================================================================
  */
 import { check, refs } from './condition.js';
 
-export const KINDS = Object.freeze(['choice', 'info', 'input', 'own', 'act']);
+export const KINDS = Object.freeze(['choice', 'info', 'input', 'own', 'act', 'check']);
+export const MAX_QUESTIONS = 10;
+export const CITE = /^(law:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z_]+)|founding:([IVX]+(\.\d{1,2})?))$/;
 export const HOLDERS = Object.freeze(['person', 'box']);
 export const MODES = Object.freeze(['real', 'practice']);
 export const SCREEN_DIRS = Object.freeze({
@@ -101,7 +113,7 @@ export function validate(def, env = {}) {
     if (def.variants !== undefined && !list(def.variants)) fault('variants must be a list of names.');
     if (!list(def.facts ?? [])) fault('facts must be a list of names.');
     if (!list(def.extra_answers ?? [])) fault('extra_answers must be a list of names.');
-    if (!list(def.modes) || !def.modes.includes('real') || def.modes.some((m) => !MODES.includes(m))) fault('modes must list real (and practice when GF2 builds it).');
+    if (!list(def.modes) || !def.modes.includes('real') || def.modes.some((m) => !MODES.includes(m))) fault('modes must list real (and practice for a flow that may be practised).');
     if (def.practice !== null && def.practice !== undefined && typeof def.practice !== 'string') fault('practice is a scenario id or null.');
     if (!Array.isArray(def.launch ?? [])) fault('launch is a list.');
     if (def.done !== undefined && (typeof def.done !== 'string' || !def.done.startsWith('/') || def.done.startsWith('//'))) fault('done is a path on this box.');
@@ -138,7 +150,7 @@ export function validate(def, env = {}) {
         key(s.title, w + ' title');
         key(s.lede, w + ' lede');
         key(s.next, w + ' next');
-        if (['choice', 'info', 'input', 'act'].includes(s.kind) && !s.title) fault(w + ': a built-in screen needs its title key.');
+        if (['choice', 'info', 'input', 'act', 'check'].includes(s.kind) && !s.title) fault(w + ': a built-in screen needs its title key.');
         if (s.variants !== undefined) {
             if (!flowVariants) fault(w + ': variants need the variants of the flow (unreachable).');
             else if (!list(s.variants)) fault(w + ': variants must be a list.');
@@ -162,7 +174,8 @@ export function validate(def, env = {}) {
             }
         }
         if (s.valid !== undefined) check(s.valid, knownValid, w + ' valid').forEach(fault);
-        if (s.cite !== undefined && !list(s.cite)) fault(w + ': cite is a list of text ids.');
+        if (s.cite !== undefined && !Array.isArray(s.cite)) fault(w + ': cite is a list of citation ids.');
+        else (s.cite || []).forEach((c) => { if (typeof c !== 'string' || !CITE.test(c)) fault(w + ': cite ' + c + ' is not law:<id>, law:<kind> or founding:<article>.'); });
         if (s.closes !== undefined && !list(s.closes)) fault(w + ': closes is a list of setup step ids.');
 
         if (s.kind === 'choice') {
@@ -220,6 +233,33 @@ export function validate(def, env = {}) {
                 if (a.fixed !== undefined && (!a.fixed || typeof a.fixed !== 'object' || Array.isArray(a.fixed))) fault(w + ': fixed is a map of values.');
                 if (s.handsFree && hasForm) fault(w + ': a step that files a form is never hands-free; it ends on a screen.');
             }
+        }
+        if (s.kind === 'check') {
+            const qs = s.questions;
+            if (!Array.isArray(qs) || qs.length === 0 || qs.length > MAX_QUESTIONS) fault(w + ': a check step has 1 to ' + MAX_QUESTIONS + ' questions.');
+            else {
+                const qids = new Set();
+                for (const q of qs) {
+                    const qw = w + ' question ' + (q?.id ?? '?');
+                    if (!q || typeof q.id !== 'string' || !ID.test(q.id)) fault(qw + ': id must be kebab-case.');
+                    else if (qids.has(q.id)) fault(qw + ': the id is used twice.');
+                    qids.add(q?.id);
+                    if (!q?.q) fault(qw + ': a question needs its text key (q).');
+                    key(q?.q, qw + ' q');
+                    if (!Array.isArray(q?.options) || q.options.length < 2) { fault(qw + ': a question has two or more options.'); continue; }
+                    const vals = [];
+                    for (const o of q.options) {
+                        if (!o || typeof o.value !== 'string' || !ID.test(o.value) || vals.includes(o.value)) fault(qw + ': an option value is kebab-case text, used once.');
+                        vals.push(o?.value);
+                        if (!o?.label) fault(qw + ': an option needs its label key.');
+                        key(o?.label, qw + ' option label');
+                    }
+                    // The page gets the definition without `answer` (FlowRegistry::forPage): check it only when present.
+                    if (q.answer !== undefined && !vals.includes(q.answer)) fault(qw + ': answer must be one of its option values.');
+                }
+            }
+            if (s.pass !== undefined && !(typeof s.pass === 'number' && s.pass > 0 && s.pass <= 1)) fault(w + ': pass is the share of right answers needed, above 0 and at most 1.');
+            if (s.handsFree) fault(w + ': a check step ends on a screen; it is never hands-free.');
         }
         if (s.handsFree !== undefined && typeof s.handsFree !== 'boolean') fault(w + ': handsFree is true or false.');
         before.add(s.id);

@@ -7,6 +7,9 @@ use App\Domain\Engine\ConstitutionalViolation;
 use App\Domain\Engine\TrainingRequired;
 use App\Domain\Forms\FormRegistry;
 use App\Services\Assistant\SpokenTasks;
+use App\Services\Flows\Practice\Rehearsal;
+use App\Services\Flows\Practice\RehearsalScan;
+use App\Services\Flows\Practice\Scenarios;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -24,8 +27,13 @@ use Illuminate\Support\Facades\DB;
  * A refused act may be tried again (the person changed an answer). A claim older than
  * CLAIM_SECONDS is stale (the process died) and may be taken again: the escape hatch.
  *
- * Practice mode (GF2 seam): a run in practice mode never files. rehearse() answers that practice is
- * not built yet; GF2 replaces it with ConstitutionalEngine::rehearse inside a rolled-back transaction.
+ * Practice mode (lane GF2): a run in practice mode performs the SAME act through the SAME gates
+ * inside a Rehearsal (Practice/Rehearsal.php: one transaction that always rolls back, every
+ * out-of-transaction effect held) and keeps the same answer, marked practice, in the practice run
+ * only. Each practice request first builds the flow's scenario (Practice/Scenarios.php) and replays
+ * the run's earlier accepted practice acts, so the made-up world carries from screen to screen
+ * without ever being saved. A form whose code has an effect a rehearsal cannot hold
+ * (Practice/RehearsalScan.php) is never rehearsed: the step answers that practice is not available.
  */
 class FlowActs
 {
@@ -56,7 +64,9 @@ class FlowActs
             throw new FlowRefusal('This step has no act.', 422);
         }
         if ($row->mode === 'practice') {
-            $record = $this->rehearse($def, $step, (int) $row->pass);
+            $record = $this->rehearse($def, $row, $holder, $step);
+            $record['pass'] = (int) $row->pass;
+            $record['at'] = now()->toIso8601String();
             $this->keep($row, $stepId, $record);
 
             return ['record' => $record, 'again' => false];
@@ -91,20 +101,151 @@ class FlowActs
         if (($step['kind'] ?? null) !== 'info' || ! is_string($svc) || ! isset(self::SERVICES[$svc]) || self::SERVICES[$svc]['writes']) {
             throw new FlowRefusal('This step reads nothing.', 404);
         }
+        if ($row->mode !== 'practice') {
+            return $this->service($svc, $holder, []);
+        }
 
-        return $this->service($svc, $holder, []);
+        // Practice reads the practice world: the scenario and the run's earlier acts, then nothing stays.
+        $out = app(Rehearsal::class)->run(function () use ($def, $row, $holder, $stepId, $svc) {
+            $this->stage($def, $row, $holder, $stepId);
+
+            return $this->service($svc, $holder, []);
+        });
+
+        return $out['value'] + ['practice' => true];
     }
 
     /**
-     * GF2 seam. A practice run never files: it says so, and keeps that as the step's record so the
-     * flow can go on to the next screen.
+     * Rehearses the act of a step: the same gates and the same answer as the real act, then nothing
+     * stays. The record says practice; held effects are counted (what the real act would also
+     * have sent or queued).
      */
-    public function rehearse(array $def, array $step, int $pass): array
+    public function rehearse(array $def, object $row, FlowHolder $holder, array $step): array
     {
-        return [
-            'status' => 'practice_unbuilt', 'pass' => $pass, 'at' => now()->toIso8601String(),
-            'reason' => 'Practice is not built yet. Nothing was filed.',
-        ] + (isset($step['act']['form']) ? ['form' => FormRegistry::canonical((string) $step['act']['form'])] : ['service' => $step['act']['service'] ?? null]);
+        $act = $step['act'];
+        $base = isset($act['form'])
+            ? ['form' => FormRegistry::canonical((string) $act['form'])] + $this->formMeta((string) $act['form'])
+            : ['service' => $act['service'] ?? null];
+        $blocked = $this->practiceBlock($act, $def);
+        if ($blocked !== []) {
+            return $base + ['status' => 'practice_unavailable', 'practice' => true,
+                'reason' => 'Practice is not available for this step. Nothing was filed.'];
+        }
+        $out = app(Rehearsal::class)->run(function () use ($def, $row, $holder, $step) {
+            try {
+                $world = $this->stage($def, $row, $holder, $step['id']);
+                $record = $this->actOnce($def, $row, $holder, $step['act'], $world);
+                if (($record['status'] ?? null) === 'accepted') {
+                    $record['others'] = $this->moves($def, $row, $holder, $step['id'], $world);
+                }
+
+                return $record;
+            } catch (\Throwable $e) {
+                report($e);
+
+                return ['status' => 'error', 'reason' => 'This step could not run in practice. Nothing was filed.'];
+            }
+        });
+        $record = $out['value'];
+        unset($record['audit']);
+
+        return $base + $record + ['practice' => true, 'held' => $out['held']];
+    }
+
+    /**
+     * Why an act cannot be rehearsed: the uncontainable calls in its form's code, and in the code
+     * of the forms the flow's scenario moves file. Empty: it can.
+     *
+     * @return list<string>
+     */
+    public function practiceBlock(array $act, ?array $def = null): array
+    {
+        if (! isset($act['form'])) {
+            return [];
+        }
+        try {
+            return app(RehearsalScan::class)->form((string) $act['form']);
+        } catch (\InvalidArgumentException) {
+            return ['not a form'];
+        }
+    }
+
+    /**
+     * Builds the practice world for a request at $stepId: the scenario, then the run's earlier
+     * accepted acts of this pass in flow order (each with the scenario moves after it). Only inside
+     * a rehearsal.
+     */
+    private function stage(array $def, object $row, FlowHolder $holder, string $stepId): array
+    {
+        $world = ['cast' => [], 'world' => []];
+        $scenario = is_string($def['practice'] ?? null) ? app(Scenarios::class)->get($def['practice']) : null;
+        if ($scenario !== null) {
+            $world = app(Scenarios::class)->build($scenario, $holder);
+        }
+        $acts = FlowRuns::currentActs($row);
+        $facts = FlowRuns::facts($row, $holder);
+        $path = FlowPath::path($def, FlowRuns::decode($row->answers), $facts);
+        foreach ($def['steps'] as $s) {
+            if ($s['id'] === $stepId) {
+                break;
+            }
+            if (($s['kind'] ?? null) !== 'act' || ! in_array($s['id'], $path, true) || ($acts[$s['id']]['status'] ?? null) !== 'accepted') {
+                continue;
+            }
+            try {
+                $this->actOnce($def, $row, $holder, $s['act'], $world);
+                $this->moves($def, $row, $holder, $s['id'], $world);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return $world;
+    }
+
+    /** Runs one act of the run's holder with the run's answers. */
+    private function actOnce(array $def, object $row, FlowHolder $holder, array $act, array $world): array
+    {
+        $facts = FlowRuns::facts($row, $holder);
+        $payload = $this->payload($act, $this->onPath($def, FlowRuns::decode($row->answers), $facts), $facts);
+
+        return isset($act['form'])
+            ? $this->file((string) $act['form'], $holder, $payload)
+            : $this->service((string) $act['service'], $holder, $payload);
+    }
+
+    /**
+     * The scripted moves of the simulated others after an act step: each cast member files the
+     * move's act through the same engine and gates.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function moves(array $def, object $row, FlowHolder $holder, string $after, array $world): array
+    {
+        $scenario = is_string($def['practice'] ?? null) ? app(Scenarios::class)->get($def['practice']) : null;
+        $out = [];
+        $answers = $this->onPath($def, FlowRuns::decode($row->answers), FlowRuns::facts($row, $holder));
+        $scope = ['answers' => $answers, 'world' => $world['world'],
+            'cast' => array_map(fn ($c) => ['id' => (string) $c['user']->getKey()], $world['cast'])];
+        foreach ((array) ($scenario['moves'] ?? []) as $mv) {
+            if (($mv['after'] ?? null) !== $after || ! isset($world['cast'][$mv['by'] ?? ''])) {
+                continue;
+            }
+            $cast = $world['cast'][$mv['by']];
+            $payload = [];
+            foreach ((array) ($mv['act']['payload'] ?? []) as $k => $ref) {
+                $payload[$k] = self::dig((string) $ref, $scope);
+            }
+            $payload = array_merge($payload, (array) ($mv['act']['fixed'] ?? []));
+            $by = FlowHolder::person($cast['user']);
+            $r = isset($mv['act']['form'])
+                ? $this->file((string) $mv['act']['form'], $by, $payload)
+                : $this->service((string) $mv['act']['service'], $by, $payload);
+            unset($r['audit']);
+            $out[] = ['by' => $cast['name']] + $r;
+        }
+
+        return $out;
     }
 
     /**
@@ -184,8 +325,7 @@ class FlowActs
     private function file(string $formId, FlowHolder $holder, array $payload): array
     {
         $canonical = FormRegistry::canonical($formId);
-        $meta = FormRegistry::meta($canonical);
-        $base = ['form' => $canonical, 'name' => $meta['name'], 'who' => array_values($meta['roles'])];
+        $base = ['form' => $canonical] + $this->formMeta($canonical);
         if (! $holder->isPerson()) {
             return $base + ['status' => 'refused', 'reason' => 'Sign in first. A form is filed by a person.', 'citation' => null];
         }
@@ -202,6 +342,28 @@ class FlowActs
         $entry = $result->entry;
 
         return $base + ['status' => 'accepted', 'audit' => $entry->getKey() !== null ? (string) $entry->getKey() : null];
+    }
+
+    /** The value at a dotted ref in a scenario scope (answers, world, cast), or null. */
+    private static function dig(string $ref, array $scope): mixed
+    {
+        $v = $scope;
+        foreach (explode('.', $ref) as $part) {
+            if (! is_array($v) || ! array_key_exists($part, $v)) {
+                return null;
+            }
+            $v = $v[$part];
+        }
+
+        return $v;
+    }
+
+    /** @return array{name: string, who: list<string>} */
+    private function formMeta(string $formId): array
+    {
+        $meta = FormRegistry::meta($formId);
+
+        return ['name' => $meta['name'], 'who' => array_values($meta['roles'])];
     }
 
     /** Runs one allow-listed service for the holder. */

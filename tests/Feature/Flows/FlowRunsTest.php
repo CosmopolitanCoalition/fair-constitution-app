@@ -35,7 +35,7 @@ use Tests\TestCase;
  *     the proof flow "Add a task and hear it back" writes one real task and reads the list back;
  *   - a form act files through the engine with every gate (the engine is faked here; its accept
  *     and its refusals, with the reason, the rule, the roles and the lesson, come back in words);
- *   - a practice run never files;
+ *   - a practice run never files: its act is rehearsed and nothing stays (FlowPracticeTest has the proof);
  *   - permissions: a guest is refused, a person reads and changes only their own runs;
  *   - /flows/first-start opens the first start; the speak address of a flow answers WAV.
  *
@@ -85,6 +85,7 @@ class FlowRunsTest extends TestCase
         File::ensureDirectoryExists($this->dir);
         File::copy(resource_path('flows/add-task.json'), $this->dir.'/add-task.json');
         File::copy(resource_path('flows/first-start.json'), $this->dir.'/first-start.json');
+        File::copyDirectory(resource_path('flows/scenarios'), $this->dir.'/scenarios');
         File::put($this->dir.'/sign-test.json', json_encode([
             'id' => 'sign-test', 'version' => 1, 'title' => 'add_task_title', 'catalogue' => 'c_flow', 'screens' => 'flows',
             'holders' => ['person'], 'audience' => ['R-03'], 'space' => 'community', 'facts' => ['mode'], 'modes' => ['real', 'practice'],
@@ -160,7 +161,7 @@ class FlowRunsTest extends TestCase
         // A reload resumes on the same step, with the answers.
         $this->getJson('/api/flows/add-task')->assertOk()->assertJsonPath('at', 'file')->assertJsonPath('answers.day.value', 'no');
         $this->get('/flows/add-task')->assertOk()->assertInertia(fn (Assert $p) => $p
-            ->component('Flows/Run', false)->where('definition.id', 'add-task')->where('run.at', 'file')->where('signed_in', true)->where('practice_built', false));
+            ->component('Flows/Run', false)->where('definition.id', 'add-task')->where('run.at', 'file')->where('signed_in', true)->where('practice_built', true));
 
         $this->postJson('/api/flows/add-task/next', ['from' => 'file'])->assertStatus(422);
         $this->postJson('/api/flows/add-task/acts/file')->assertOk()->assertJsonPath('act.status', 'accepted');
@@ -231,7 +232,6 @@ class FlowRunsTest extends TestCase
     public function test_a_practice_run_never_files(): void
     {
         $ann = $this->person('ann@example.test');
-        $this->mock(ConstitutionalEngine::class, fn (MockInterface $m) => $m->shouldNotReceive('file'));
         $this->actingAs($ann);
 
         $q = '?mode=practice';
@@ -239,14 +239,11 @@ class FlowRunsTest extends TestCase
         $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'title']);
         $this->putJson('/api/flows/add-task/answer'.$q, ['step' => 'day', 'answer' => ['value' => 'no']]);
         $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'day'])->assertJsonPath('at', 'file');
-        $this->postJson('/api/flows/add-task/acts/file'.$q)->assertOk()->assertJsonPath('act.status', 'practice_unbuilt')
-            ->assertJsonPath('act.reason', 'Practice is not built yet. Nothing was filed.');
-        $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'file'])->assertJsonPath('at', 'not-saved');
-        $this->assertCount(0, $this->tasks());
-
-        $this->putJson('/api/flows/sign-test/answer'.$q, ['step' => 'which', 'answer' => ['petition_id' => 'p-1']]);
-        $this->postJson('/api/flows/sign-test/next'.$q, ['from' => 'which']);
-        $this->postJson('/api/flows/sign-test/acts/sign'.$q)->assertOk()->assertJsonPath('act.status', 'practice_unbuilt')->assertJsonPath('act.form', 'F-IND-010');
+        $this->postJson('/api/flows/add-task/acts/file'.$q)->assertOk()->assertJsonPath('act.status', 'accepted')
+            ->assertJsonPath('act.practice', true)->assertJsonPath('act.words', 'Added the task: Practice task.');
+        $this->postJson('/api/flows/add-task/next'.$q, ['from' => 'file'])->assertJsonPath('at', 'heard');
+        $this->assertCount(0, $this->tasks(), 'the rehearsed task never stays');
+        $this->assertSame(1, DB::table('users')->count(), 'the sample helper of the scenario never stays');
         // A flow that does not list practice has no practice runs.
         $this->getJson('/api/flows/add-task?mode=rehearsal')->assertStatus(422);
     }

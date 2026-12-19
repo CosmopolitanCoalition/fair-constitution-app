@@ -1,0 +1,245 @@
+<?php
+
+namespace App\Services\Flows\Practice;
+
+use App\Models\User;
+use App\Services\Assistant\SpokenTasks;
+use App\Services\Flows\FlowActs;
+use App\Services\Flows\FlowHolder;
+use App\Services\Flows\FlowRegistry;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * Lane GF2: practice scenarios. A scenario is the made-up world a practice run needs, one JSON
+ * file in resources/flows/scenarios/<id>.json, named by a flow's `practice` key. It is built
+ * INSIDE the rehearsal's rolled-back transaction on every practice request (with the run's earlier
+ * practice acts replayed after it), so it never exists outside one request.
+ *
+ * The file:
+ *   id, version
+ *   cast    the simulated other participants: [{ as, name }]. Each is a sample person made for the
+ *           request. A name is plainly a sample name: "Sample <office or thing>", never a
+ *           realistic personal name, room name or place.
+ *   world   the things the practice needs, in order: [{ make, as?, for?, with }]. `make` is a
+ *           builder on the BUILDERS allow-list; `for` is "holder" (the person practising) or a cast
+ *           name; `with` the builder's values. A title or name is a sample name too.
+ *   moves   the scripted moves of the others: [{ after, by, act: { form | service, payload, fixed } }].
+ *           After the person's act of step `after` is accepted, cast member `by` files the act,
+ *           through the same engine and gates. Payload refs read answers.<step>..., world.<as>...
+ *           and cast.<as>.id.
+ *
+ * The pilot flows (next lane) add builders for an election, a bill on a floor and a case.
+ */
+final class Scenarios
+{
+    public const ID = '/^[a-z][a-z0-9-]{0,39}$/';
+
+    /** A name in a scenario: plainly a sample. */
+    public const SAMPLE = '/^Sample [A-Za-z0-9][A-Za-z0-9 ,.\'-]{0,78}$/';
+
+    /** The builders: id => the `with` keys it takes and the keys that are names. */
+    public const BUILDERS = [
+        'task' => ['with' => ['title', 'day'], 'names' => ['title']],
+    ];
+
+    /** @var array<string, array>|null */
+    private ?array $all = null;
+
+    public function __construct(private readonly ?string $dir = null) {}
+
+    public function dir(): string
+    {
+        return $this->dir ?? app(FlowRegistry::class)->dir().'/scenarios';
+    }
+
+    public function get(string $id): ?array
+    {
+        if (! preg_match(self::ID, $id)) {
+            return null;
+        }
+        if ($this->all === null) {
+            $this->all = [];
+            foreach (glob($this->dir().'/*.json') ?: [] as $file) {
+                $s = json_decode((string) file_get_contents($file), true);
+                if (is_array($s) && is_string($s['id'] ?? null)) {
+                    $this->all[$s['id']] = $s + ['_file' => basename($file)];
+                }
+            }
+        }
+
+        return $this->all[$id] ?? null;
+    }
+
+    /**
+     * The faults of a scenario as a flow uses it. Empty: sound.
+     *
+     * @return list<string>
+     */
+    public function validate(array $s, array $def, RehearsalScan $scan): array
+    {
+        $out = [];
+        $w = 'scenario '.($s['id'] ?? '?');
+        $fault = function (string $m) use (&$out, $w) {
+            $out[] = $w.': '.$m;
+        };
+        if (! is_string($s['id'] ?? null) || ! preg_match(self::ID, $s['id'])) {
+            $fault('id must be kebab-case.');
+        } elseif (($s['_file'] ?? $s['id'].'.json') !== $s['id'].'.json') {
+            $fault('the file name must be '.$s['id'].'.json.');
+        }
+        if (! is_int($s['version'] ?? null) || $s['version'] < 1) {
+            $fault('version must be a whole number from 1.');
+        }
+        $cast = [];
+        foreach ((array) ($s['cast'] ?? []) as $c) {
+            $as = is_array($c) ? ($c['as'] ?? null) : null;
+            if (! is_string($as) || ! preg_match(self::ID, $as) || $as === 'holder') {
+                $fault('a cast member has a kebab-case name in `as` (not holder).');
+
+                continue;
+            }
+            if (isset($cast[$as])) {
+                $fault('cast member '.$as.' is named twice.');
+            }
+            $cast[$as] = true;
+            if (! is_string($c['name'] ?? null) || ! preg_match(self::SAMPLE, $c['name'])) {
+                $fault('cast member '.$as.' needs a plainly sample name ("Sample ..."), never a realistic personal name.');
+            }
+        }
+        $world = [];
+        foreach ((array) ($s['world'] ?? []) as $i => $thing) {
+            $where = 'world '.($i + 1);
+            $make = is_array($thing) ? ($thing['make'] ?? null) : null;
+            if (! is_string($make) || ! isset(self::BUILDERS[$make])) {
+                $fault($where.': make must be one of '.implode(', ', array_keys(self::BUILDERS)).'.');
+
+                continue;
+            }
+            $for = $thing['for'] ?? 'holder';
+            if ($for !== 'holder' && ! isset($cast[$for])) {
+                $fault($where.': for names no cast member.');
+            }
+            $with = $thing['with'] ?? [];
+            if (! is_array($with) || ($with !== [] && array_is_list($with))) {
+                $fault($where.': with is a map of values.');
+
+                continue;
+            }
+            foreach ($with as $k => $v) {
+                if (! in_array($k, self::BUILDERS[$make]['with'], true)) {
+                    $fault($where.': '.$make.' takes no value '.$k.'.');
+                } elseif (in_array($k, self::BUILDERS[$make]['names'], true) && (! is_string($v) || ! preg_match(self::SAMPLE, $v))) {
+                    $fault($where.': '.$k.' must be a plainly sample name ("Sample ...").');
+                }
+            }
+            if (isset($thing['as'])) {
+                if (! is_string($thing['as']) || ! preg_match(self::ID, $thing['as']) || isset($world[$thing['as']])) {
+                    $fault($where.': as is a kebab-case name used once.');
+                } else {
+                    $world[$thing['as']] = true;
+                }
+            }
+        }
+        $acts = [];
+        foreach ((array) ($def['steps'] ?? []) as $step) {
+            if (($step['kind'] ?? null) === 'act' && is_string($step['id'] ?? null)) {
+                $acts[] = $step['id'];
+            }
+        }
+        foreach ((array) ($s['moves'] ?? []) as $i => $mv) {
+            $where = 'move '.($i + 1);
+            if (! is_array($mv) || ! in_array($mv['after'] ?? null, $acts, true)) {
+                $fault($where.': after names no act step of flow '.($def['id'] ?? '?').'.');
+            }
+            if (! isset($cast[$mv['by'] ?? ''])) {
+                $fault($where.': by names no cast member.');
+            }
+            $act = $mv['act'] ?? null;
+            $form = is_array($act) ? ($act['form'] ?? null) : null;
+            $service = is_array($act) ? ($act['service'] ?? null) : null;
+            if (is_string($form) === is_string($service)) {
+                $fault($where.': a move names one form or one service.');
+            } elseif (is_string($service) && ! (FlowActs::SERVICES[$service]['writes'] ?? false)) {
+                $fault($where.': service '.$service.' is not a writing service on the allow-list.');
+            } elseif (is_string($form)) {
+                try {
+                    foreach ($scan->form($form) as $why) {
+                        $fault($where.': form '.$form.' cannot be rehearsed: '.$why.'.');
+                    }
+                } catch (\InvalidArgumentException) {
+                    $fault($where.': form '.$form.' is not a form.');
+                }
+            }
+            foreach ((array) ($act['payload'] ?? []) as $k => $ref) {
+                if (! is_string($ref) || ! preg_match('/^(answers|world|cast)\.[a-z0-9-]+(\.[a-z0-9_]+)*$/', $ref)) {
+                    $fault($where.': payload '.$k.' is a ref into answers, world or cast.');
+                } elseif (str_starts_with($ref, 'cast.') && ! isset($cast[explode('.', $ref)[1]])) {
+                    $fault($where.': payload '.$k.' names no cast member.');
+                } elseif (str_starts_with($ref, 'world.') && ! isset($world[explode('.', $ref)[1]])) {
+                    $fault($where.': payload '.$k.' names no world thing.');
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Builds the scenario for one practice request. Call it only inside a rehearsal.
+     *
+     * @return array{cast: array<string, array{user: User, name: string}>, world: array<string, array>}
+     */
+    public function build(array $s, FlowHolder $holder): array
+    {
+        if (! Rehearsal::open()) {
+            throw new \LogicException('A scenario is built only inside a rehearsal.');
+        }
+        $cast = [];
+        foreach ((array) ($s['cast'] ?? []) as $c) {
+            $cast[$c['as']] = ['user' => $this->samplePerson((string) $c['name']), 'name' => (string) $c['name']];
+        }
+        $world = [];
+        foreach ((array) ($s['world'] ?? []) as $thing) {
+            $for = ($thing['for'] ?? 'holder') === 'holder' ? $holder->user : ($cast[$thing['for']]['user'] ?? null);
+            $made = match ($thing['make']) {
+                'task' => $this->task($for, (array) ($thing['with'] ?? [])),
+            };
+            if (isset($thing['as'])) {
+                $world[$thing['as']] = $made;
+            }
+        }
+
+        return ['cast' => $cast, 'world' => $world];
+    }
+
+    private function samplePerson(string $name): User
+    {
+        $id = (string) Str::uuid();
+        $row = [
+            'id' => $id, 'name' => $name, 'email' => 'practice-'.$id.'@practice.invalid',
+            'password' => Hash::make(Str::random(40)), 'created_at' => now(), 'updated_at' => now(),
+        ];
+        if (Schema::hasColumn('users', 'terms_accepted_at')) {
+            $row['terms_accepted_at'] = now();
+        }
+        DB::table('users')->insert($row);
+
+        return User::query()->findOrFail($id);
+    }
+
+    private function task(?User $for, array $with): array
+    {
+        if ($for === null) {
+            return [];
+        }
+        $title = (string) ($with['title'] ?? 'Sample task');
+        $day = in_array($with['day'] ?? null, ['today', 'tomorrow'], true) ? ' '.$with['day'] : '';
+        $tz = (string) ($for->timezone ?? 'UTC') ?: 'UTC';
+        app(SpokenTasks::class)->add((string) $for->getKey(), $title.$day, $tz);
+
+        return ['title' => $title, 'for' => (string) $for->getKey()];
+    }
+}

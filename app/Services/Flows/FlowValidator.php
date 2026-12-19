@@ -4,16 +4,26 @@ namespace App\Services\Flows;
 
 use App\Domain\Forms\FormRegistry;
 use App\Services\FirstStart\FirstStart;
+use App\Services\Flows\Practice\RehearsalScan;
+use App\Services\Flows\Practice\Scenarios;
 
 /**
  * Lane GF1: the linter of a flow definition, the server twin of validate() in
  * resources/js/flows/definition.js. On top of the shape rules it checks the registries only the
  * server knows: a form names an engine form with a handler, a service is on the FlowActs
  * allow-list, a first-start server step has its FirstStart::HANDLERS class.
+ *
+ * Lane GF2 rules: a flow that lists practice rehearses only forms whose code a rehearsal can hold
+ * (Practice/RehearsalScan); its scenario exists and is sound (Practice/Scenarios); a check step
+ * has 1 to 10 questions, each with two or more options and its right answer among them; a citation
+ * is law:<id>, law:<kind> or founding:<article> (FlowCitations).
  */
 class FlowValidator
 {
-    public const KINDS = ['choice', 'info', 'input', 'own', 'act'];
+    public const KINDS = ['choice', 'info', 'input', 'own', 'act', 'check'];
+
+    /** The most check questions on one step. */
+    public const MAX_QUESTIONS = 10;
 
     public const HOLDERS = ['person', 'box'];
 
@@ -114,10 +124,23 @@ class FlowValidator
             $fault('extra_answers must be a list of names.');
         }
         if (! $list($def['modes'] ?? null) || ! in_array('real', $def['modes'], true) || array_diff($def['modes'], self::MODES) !== []) {
-            $fault('modes must list real (and practice when GF2 builds it).');
+            $fault('modes must list real (and practice for a flow that may be practised).');
         }
+        $practises = in_array('practice', (array) ($def['modes'] ?? []), true);
         if (isset($def['practice']) && ! is_string($def['practice'])) {
             $fault('practice is a scenario id or null.');
+        } elseif (is_string($def['practice'] ?? null)) {
+            if (! $practises) {
+                $fault('practice names a scenario but modes does not list practice.');
+            }
+            $scenario = app(Scenarios::class)->get($def['practice']);
+            if ($scenario === null) {
+                $fault('scenario '.$def['practice'].' is not in resources/flows/scenarios.');
+            } else {
+                foreach (app(Scenarios::class)->validate($scenario, $def, app(RehearsalScan::class)) as $m) {
+                    $fault($m);
+                }
+            }
         }
         if (isset($def['launch']) && ! (is_array($def['launch']) && array_is_list($def['launch']))) {
             $fault('launch is a list.');
@@ -177,7 +200,7 @@ class FlowValidator
             foreach (['say', 'title', 'lede', 'next'] as $k) {
                 $key($s[$k] ?? null, $w.' '.$k);
             }
-            if (in_array($kind, ['choice', 'info', 'input', 'act'], true) && empty($s['title'])) {
+            if (in_array($kind, ['choice', 'info', 'input', 'act', 'check'], true) && empty($s['title'])) {
                 $fault($w.': a built-in screen needs its title key.');
             }
             if (isset($s['variants'])) {
@@ -220,8 +243,14 @@ class FlowValidator
                     $fault($m);
                 }
             }
-            if (isset($s['cite']) && ! $list($s['cite'])) {
-                $fault($w.': cite is a list of text ids.');
+            if (isset($s['cite']) && ! (is_array($s['cite']) && array_is_list($s['cite']))) {
+                $fault($w.': cite is a list of citation ids.');
+            } else {
+                foreach ((array) ($s['cite'] ?? []) as $c) {
+                    if (($m = app(FlowCitations::class)->fault($c)) !== null) {
+                        $fault($w.': '.$m);
+                    }
+                }
             }
             if (isset($s['closes']) && ! $list($s['closes'])) {
                 $fault($w.': closes is a list of setup step ids.');
@@ -237,7 +266,8 @@ class FlowValidator
                 'choice' => $this->choice($s, $w, $fault, $key),
                 'input' => $this->input($s, $w, $fault, $key),
                 'info' => $this->info($s, $w, $fault),
-                'act' => $this->act($s, $w, fn (string $m) => $fault(self::later($m, $byId)), $knownWhen),
+                'act' => $this->act($s, $w, fn (string $m) => $fault(self::later($m, $byId)), $knownWhen, $practises),
+                'check' => $this->check($s, $w, $fault, $key),
                 default => null,
             };
             $before[] = $id;
@@ -316,7 +346,59 @@ class FlowValidator
         }
     }
 
-    private function act(array $s, string $w, \Closure $fault, array $known): void
+    private function check(array $s, string $w, \Closure $fault, \Closure $key): void
+    {
+        $qs = $s['questions'] ?? null;
+        if (! is_array($qs) || ! array_is_list($qs) || $qs === [] || count($qs) > self::MAX_QUESTIONS) {
+            $fault($w.': a check step has 1 to '.self::MAX_QUESTIONS.' questions.');
+
+            return;
+        }
+        if (isset($s['pass']) && (! is_numeric($s['pass']) || $s['pass'] <= 0 || $s['pass'] > 1)) {
+            $fault($w.': pass is the share of right answers needed, above 0 and at most 1.');
+        }
+        if (! empty($s['handsFree'])) {
+            $fault($w.': a check step ends on a screen; it is never hands-free.');
+        }
+        $ids = [];
+        foreach ($qs as $q) {
+            $qid = is_array($q) ? ($q['id'] ?? null) : null;
+            $qw = $w.' question '.(is_string($qid) ? $qid : '?');
+            if (! is_string($qid) || ! preg_match(FlowRegistry::ID, $qid)) {
+                $fault($qw.': id must be kebab-case.');
+            } elseif (in_array($qid, $ids, true)) {
+                $fault($qw.': the id is used twice.');
+            }
+            $ids[] = $qid;
+            if (empty($q['q'])) {
+                $fault($qw.': a question needs its text key (q).');
+            }
+            $key($q['q'] ?? null, $qw.' q');
+            $opts = $q['options'] ?? null;
+            if (! is_array($opts) || ! array_is_list($opts) || count($opts) < 2) {
+                $fault($qw.': a question has two or more options.');
+
+                continue;
+            }
+            $values = [];
+            foreach ($opts as $o) {
+                $v = is_array($o) ? ($o['value'] ?? null) : null;
+                if (! is_string($v) || ! preg_match(FlowRegistry::ID, $v) || in_array($v, $values, true)) {
+                    $fault($qw.': an option value is kebab-case text, used once.');
+                }
+                $values[] = $v;
+                if (empty($o['label'])) {
+                    $fault($qw.': an option needs its label key.');
+                }
+                $key($o['label'] ?? null, $qw.' option label');
+            }
+            if (! in_array($q['answer'] ?? null, $values, true)) {
+                $fault($qw.': answer must be one of its option values.');
+            }
+        }
+    }
+
+    private function act(array $s, string $w, \Closure $fault, array $known, bool $practises = false): void
     {
         $a = $s['act'] ?? null;
         if (! is_array($a)) {
@@ -337,6 +419,11 @@ class FlowValidator
             }
             if (! empty($s['handsFree'])) {
                 $fault($w.': a step that files a form is never hands-free; it ends on a screen.');
+            }
+            if ($practises && FormRegistry::exists($form)) {
+                foreach (app(RehearsalScan::class)->form($form) as $why) {
+                    $fault($w.': form '.$form.' cannot be rehearsed ('.$why.'); drop practice from modes.');
+                }
             }
         }
         if (is_string($service)) {

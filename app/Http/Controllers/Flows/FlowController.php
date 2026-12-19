@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Flows;
 use App\Http\Controllers\Controller;
 use App\Services\FirstStart\FirstStart;
 use App\Services\Flows\FlowActs;
+use App\Services\Flows\FlowCitations;
+use App\Services\Flows\Practice\PracticeCompletions;
 use App\Services\Flows\FlowHolder;
 use App\Services\Flows\FlowRefusal;
 use App\Services\Flows\FlowRegistry;
@@ -27,12 +29,14 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  *   POST /api/flows/{flow}/next           {from}           goes on (the last step finishes the run)
  *   POST /api/flows/{flow}/back           {from}           one step back along the branch taken
  *   POST /api/flows/{flow}/restart                         from the first step again, answers kept
- *   POST /api/flows/{flow}/finish                          ends the run; answers {next}
+ *   POST /api/flows/{flow}/finish                          ends the run; answers {next}, and {completion} for practice
  *   POST /api/flows/{flow}/acts/{step}                     performs the act of an act step, once
  *   GET  /api/flows/{flow}/steps/{step}                    the words of an info step's read service
  *   POST /api/flows/{flow}/speak          {text | sample, voice}  the box's own voice (WAV)
  *   GET  /api/flow-runs/{run}                              one of the caller's own runs, by id
  * Every API call takes ?mode=real|practice and ?subject= (query or body); the default is real, ''.
+ * A practice run rehearses its acts and reads (FlowActs, Practice/Rehearsal): nothing is saved but
+ * the practice run itself and, when it finishes, the person's practice completion.
  *
  * Who may call: a signed-in person, on their own runs (the holder is derived from the session,
  * never sent). A guest only for a flow whose holders name the box, while the box has no account.
@@ -73,7 +77,10 @@ class FlowController extends Controller
             'definition' => $this->flows->forPage($def),
             'run' => $this->runs->state($def, $row, $holder),
             'signed_in' => $holder->isPerson(),
-            'practice_built' => false,
+            'practice_built' => true,
+            'citations' => (object) app(FlowCitations::class)->forFlow($def, (string) $row->subject_ref),
+            'completion' => $row->mode === 'practice' && $holder->isPerson()
+                ? app(PracticeCompletions::class)->of((string) $holder->userId(), (string) $def['id']) : null,
         ]);
     }
 
@@ -118,14 +125,19 @@ class FlowController extends Controller
     public function finish(Request $request, string $flow): JsonResponse
     {
         $next = '/';
+        $completion = null;
 
-        $res = $this->guard($request, $flow, function ($def, $row, $holder) use (&$next) {
+        $res = $this->guard($request, $flow, function ($def, $row, $holder) use (&$next, &$completion) {
             $next = (string) ($def['done'] ?? '/');
+            $done = $this->runs->finish($row, $def, $holder);
+            if ($done->mode === 'practice' && $holder->isPerson()) {
+                $completion = app(PracticeCompletions::class)->of((string) $holder->userId(), (string) $def['id']);
+            }
 
-            return $this->runs->finish($row);
+            return $done;
         });
         if ($res->getStatusCode() === 200) {
-            $res->setData(['next' => $next] + (array) $res->getData(true));
+            $res->setData(['next' => $next, 'completion' => $completion] + (array) $res->getData(true));
         }
 
         return $res;
