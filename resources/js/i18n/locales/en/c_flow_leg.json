@@ -292,5 +292,10 @@
     "pt_check_threshold_b": "The same fixed number in every place",
     "pt_check_back_q": "Can you take your signature back?",
     "pt_check_back_a": "Yes, until the board checks the signatures",
-    "pt_check_back_b": "No, never"
+    "pt_check_back_b": "No, never",
+    "cm_offer_work": "A meeting is called for {place}, a committee you chair.",
+    "cm_offer_role": "You chair the committee {place}.",
+    "cm_offer_alt": "You are the alternate chair of the committee {place}.",
+    "pt_offer_work": "A petition takes names in {place}.",
+    "sp_offer_role": "You became Speaker of the chamber of {place}."
 }

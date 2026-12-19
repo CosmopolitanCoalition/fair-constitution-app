@@ -19,6 +19,8 @@ const props = defineProps({
     card: { type: Object, required: true },
     /** The heading level of the card's name: 2 on a list page, 3 inside a page card. */
     level: { type: Number, default: 3 },
+    /** Lane GF8: the person's own progress of this flow (FlowProgress), or null. */
+    progress: { type: Object, default: null },
 });
 
 const { t, te } = useI18n({ useScope: 'global' });
@@ -49,6 +51,12 @@ const practiceState = computed(() => {
     return done.value.passed ? w('practice_passed') : w('practice_done');
 });
 /* A finished practice opens again from its first step. */
+/* Lane GF8: done for real, and the check answers right the first time (two counts, never the answers). */
+const realDone = computed(() => Boolean(props.progress && props.progress.real_done));
+const firstTry = computed(() => {
+    const p = props.progress;
+    return p && Number.isInteger(p.first_of) && p.first_of > 0 ? w('progress_first', { right: p.first_right, of: p.first_of }) : '';
+});
 const practiceHref = computed(() => props.card.practice_href + (done.value ? '&again=1' : ''));
 const headingTag = computed(() => 'h' + Math.min(6, Math.max(2, props.level)));
 const headingId = computed(() => 'flow-card-' + props.card.id + (props.card.subject ? '-' + props.card.subject.replace(/[^a-z0-9]/gi, '') : ''));
@@ -62,6 +70,8 @@ const headingId = computed(() => 'flow-card-' + props.card.id + (props.card.subj
         <p class="flow-card-meta">
             <span v-if="card.minutes">{{ w('minutes', { n: card.minutes }) }}</span>
             <span v-if="practiceState" class="flow-card-state" :class="{ 'is-done': done }">{{ practiceState }}</span>
+            <span v-if="realDone" class="flow-card-state is-done flow-card-real">{{ w('progress_real') }}</span>
+            <span v-if="firstTry" class="flow-card-first">{{ firstTry }}</span>
         </p>
         <p v-if="why" class="flow-card-why" role="note">{{ why }}</p>
         <div class="frame-card-foot flow-card-foot">

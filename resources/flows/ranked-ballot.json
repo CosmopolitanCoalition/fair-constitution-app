@@ -20,6 +20,9 @@
         { "surface": "elections.ranked-ballot", "label": "rb_launch" },
         { "surface": "community.home", "label": "rb_launch", "show": "may-act" }
     ],
+    "offer": [
+        { "work": "open-election", "reason": "rb_offer_work" }
+    ],
     "done": "/",
     "steps": [
         { "id": "what", "kind": "info", "chapter": "learn", "title": "rb_what_h", "lede": "rb_what_lede", "say": "rb_what_say",

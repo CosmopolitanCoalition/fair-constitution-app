@@ -21,6 +21,9 @@
         { "surface": "judiciary.case.advocate", "label": "adv_launch", "subject": "case", "show": "may-act" },
         { "surface": "learn.advocate", "label": "adv_launch", "mode": "practice" }
     ],
+    "offer": [
+        { "role": "R-21", "reason": "adv_offer_role" }
+    ],
     "done": "/judiciary/advocate",
     "steps": [
         { "id": "what", "kind": "info", "chapter": "learn", "title": "adv_what_h", "lede": "adv_what_lede", "say": "adv_what_say",

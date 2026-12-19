@@ -37,6 +37,9 @@
             "label": "ps_launch"
         }
     ],
+    "offer": [
+        { "empty": "screen", "reason": "ps_offer_empty" }
+    ],
     "done": "/settings/interfaces",
     "steps": [
         {
