@@ -30,7 +30,9 @@ class OfferRolePlaceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->bootCivic(['departments']);
+        // The department table, and the tables the open-work reads of an offer look at.
+        $this->bootCivic(['departments', 'chamber_votes', 'chamber_vote_tallies', 'vote_casts', 'committee_meetings', 'cases', 'case_parties',
+            'petitions', 'petition_signatures', 'election_races', 'ballot_envelopes']);
         // The table of the offers (FlowOffers::available), as FlowOffersTest makes it.
         Schema::dropIfExists('flow_offer_marks');
         (require base_path('database/migrations/2027_01_14_100000_create_flow_offer_marks_table.php'))->up();
