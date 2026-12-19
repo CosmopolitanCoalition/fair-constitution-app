@@ -8,7 +8,11 @@
         "juror",
         "a jury summons"
     ],
-    "keywords": ["jury", "summons", "trial"],
+    "keywords": [
+        "jury",
+        "summons",
+        "trial"
+    ],
     "catalogue": "c_flow_court2",
     "screens": "flows",
     "runs": "flow_runs",
@@ -32,7 +36,7 @@
     ],
     "practice": "sample-jury-case",
     "learn": "jy_learn",
-    "minutes": 8,
+    "minutes": 10,
     "group": "court",
     "launch": [
         {
@@ -43,7 +47,10 @@
     ],
     "done": "/judiciary",
     "offer": [
-        { "role": "R-22", "reason": "jy_offer_role" }
+        {
+            "role": "R-22",
+            "reason": "jy_offer_role"
+        }
     ],
     "steps": [
         {
@@ -235,6 +242,21 @@
             "handsFree": true
         },
         {
+            "id": "seated",
+            "kind": "info",
+            "chapter": "hearing",
+            "title": "jy_seated_h",
+            "lede": "jy_seated_lede",
+            "say": "jy_seated_say",
+            "screen": "Crt2Facts",
+            "read": {
+                "service": "jury.summons"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
             "id": "deliberate",
             "kind": "info",
             "chapter": "deliberate",
@@ -242,6 +264,54 @@
             "lede": "jy_deliberate_lede",
             "say": "jy_deliberate_say",
             "handsFree": true
+        },
+        {
+            "id": "vote",
+            "kind": "choice",
+            "chapter": "deliberate",
+            "title": "jy_vote_h",
+            "lede": "jy_vote_lede",
+            "say": "jy_vote_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "options": [
+                {
+                    "value": "not-guilty",
+                    "label": "jy_vote_opt_not_guilty",
+                    "desc": "jy_vote_opt_not_guilty_d"
+                },
+                {
+                    "value": "guilty",
+                    "label": "jy_vote_opt_guilty",
+                    "desc": "jy_vote_opt_guilty_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.vote.value"
+            }
+        },
+        {
+            "id": "cast",
+            "kind": "act",
+            "chapter": "deliberate",
+            "title": "jy_cast_h",
+            "lede": "jy_cast_lede",
+            "say": "jy_cast_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "service": "jury.vote",
+                "label": "jy_cast_button",
+                "payload": {
+                    "case_id": "facts.subject.id",
+                    "outcome": "answers.vote.value"
+                }
+            },
+            "cite": [
+                "founding:IV.4"
+            ]
         },
         {
             "id": "verdict",
@@ -308,7 +378,7 @@
                 {
                     "id": "record",
                     "q": "jy_q_record",
-                    "answer": "first",
+                    "answer": "second",
                     "options": [
                         {
                             "value": "first",

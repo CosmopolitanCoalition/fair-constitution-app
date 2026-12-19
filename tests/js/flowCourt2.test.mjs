@@ -198,12 +198,12 @@ test('each flow: audience, group, learn, minutes, launch, an act label on every 
         assert.equal(def.modes.includes('practice') && typeof def.practice, 'string', id);
     }
     const acts = (id) => json('resources/flows/' + id + '.json').steps.filter((s) => s.kind === 'act').map((s) => s.act.form || s.act.service);
-    assert.deepEqual(acts('jury-service'), ['jury.screening']);
+    assert.deepEqual(acts('jury-service'), ['jury.screening', 'jury.vote']);
     assert.deepEqual(acts('witness-testimony'), ['witness.hand']);
     assert.deepEqual(acts('judge-verdict'), ['F-JDG-012', 'F-JDG-015']);
     assert.deepEqual(acts('file-appeal'), ['F-IND-027']);
     const svc = read('app/Services/Flows/FlowActs.php');
-    for (const s of ['jury.summons', 'jury.screening', 'jury.verdict', 'witness.room', 'witness.hand', 'witness.stand', 'verdict.case', 'appeal.case']) {
+    for (const s of ['jury.summons', 'jury.screening', 'jury.vote', 'witness.room', 'witness.hand', 'witness.stand', 'verdict.case', 'appeal.case']) {
         assert.match(svc, new RegExp("'" + s.replace('.', '\\.') + "' => \\[.*'class' => Civic\\\\CourtRoomGuide::class"), s);
     }
 });

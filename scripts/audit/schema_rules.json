@@ -1551,7 +1551,7 @@
     "case_filings_filing_form_check": {
      "column": "filing_form",
      "nullable": false,
-     "source": "2027_01_04_110000_court_paths.php",
+     "source": "2027_01_16_120000_create_jury_votes_table.php",
      "values": [
       "F-IND-017",
       "F-ADV-001",
@@ -1566,13 +1566,15 @@
       "F-JDG-011",
       "F-JDG-012",
       "F-JDG-013",
-      "F-JDG-014"
+      "F-JDG-014",
+      "F-JDG-016",
+      "F-JDG-017"
      ]
     },
     "case_filings_filing_kind_check": {
      "column": "filing_kind",
      "nullable": false,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_16_120000_create_jury_votes_table.php",
      "values": [
       "case_filing",
       "motion",
@@ -1584,7 +1586,8 @@
       "opinion",
       "sentence",
       "warrant",
-      "ruling"
+      "ruling",
+      "testimony"
      ]
     },
     "case_filings_ruling_check": {
@@ -5499,6 +5502,21 @@
     "screening_status",
     "seat_kind",
     "user_id"
+   ],
+   "uniques": 2
+  },
+  "jury_votes": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "case_id",
+    "id",
+    "jury_id",
+    "jury_member_id",
+    "outcome",
+    "user_id",
+    "voted_at"
    ],
    "uniques": 2
   },

@@ -178,6 +178,8 @@ class CaseService
         // Move the original to `appealed` (status only). Its verdict, opinion
         // and sentencing rows are left exactly as they were.
         $original->forceFill(['status' => CourtCase::STATUS_APPEALED])->save();
+        // The trial of the original case has ended: its jurors are discharged.
+        $this->dischargeJury($original);
         $this->seal('case.appealed', $original, [
             'appeal_case_id' => (string) $appeal->id,
             'appeal_docket_no' => (string) $appeal->docket_no,
@@ -435,8 +437,46 @@ class CaseService
         ])->save();
 
         $this->seal('case.closed', $case, []);
+        $this->dischargeJury($case);
 
         return $case;
+    }
+
+    /**
+     * Operator ruling 2026-12-19 (rubric jury-remaining-steps): the jurors of a case are
+     * discharged when the case closes (or leaves its court by an appeal). The jury and each juror
+     * still in service take the status discharged; a juror the court excused stays excused.
+     */
+    private function dischargeJury(CourtCase $case): void
+    {
+        // A case with no jury has nothing to discharge.
+        if ($case->jury_id === null) {
+            return;
+        }
+
+        $jury = \App\Models\Jury::query()
+            ->whereKey((string) $case->jury_id)
+            ->where('status', '!=', \App\Models\Jury::STATUS_DISCHARGED)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if ($jury === null) {
+            return;
+        }
+
+        $members = \App\Models\JuryMember::query()
+            ->where('jury_id', (string) $jury->id)
+            ->whereIn('screening_status', \App\Models\JuryMember::ACTIVE_SCREENING_STATUSES)
+            ->whereNull('deleted_at')
+            ->get();
+
+        foreach ($members as $member) {
+            $member->forceFill(['screening_status' => \App\Models\JuryMember::SCREENING_DISCHARGED])->save();
+            app(\App\Services\RoleService::class)->flushUser((string) $member->user_id);
+        }
+
+        $jury->forceFill(['status' => \App\Models\Jury::STATUS_DISCHARGED])->save();
+        $this->seal('jury.discharged', $case, ['jury_id' => (string) $jury->id, 'jurors' => $members->count()]);
     }
 
     // =========================================================================

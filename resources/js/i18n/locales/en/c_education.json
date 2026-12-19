@@ -457,7 +457,7 @@
   "education_judiciary_case_detail.s4_do": "See the court rule on motions and evidence",
   "education_judiciary_case_detail.s5_detail": "Arguments close and the case is submitted; deliberation is the only unrecorded space.",
   "education_judiciary_case_detail.s5_do": "Follow the case into deliberation",
-  "education_judiciary_case_detail.s6_detail": "A judge on the panel records the outcome. A panel vote sums to the panel size and the majority carries; a jury verdict is unanimous. A criminal verdict locks double jeopardy.",
+  "education_judiciary_case_detail.s6_detail": "Each judge of the panel records one vote and the app counts the votes; the majority carries. With a jury, each seated juror records one vote; a jury verdict is unanimous. A criminal verdict locks double jeopardy.",
   "education_judiciary_case_detail.s6_do": "Read the verdict",
   "education_judiciary_case_detail.s7_detail": "Opinions, sentences and warrants are all published acts.",
   "education_judiciary_case_detail.s7_do": "Read the ruling",

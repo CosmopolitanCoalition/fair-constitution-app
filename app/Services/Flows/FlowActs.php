@@ -168,7 +168,7 @@ class FlowActs
         // Lane GF6-A: the court room guides (Civic/CourtRoomGuide): juror, witness, judge's verdict, appeal.
         'jury.summons' => ['writes' => false, 'fields' => [], 'class' => Civic\CourtRoomGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'jury.screening' => ['writes' => true, 'fields' => ['case_id', 'q1', 'q2', 'q3', 'q4', 'q5'], 'class' => Civic\CourtRoomGuide::class],
-        'jury.verdict' => ['writes' => true, 'fields' => ['case_id', 'outcome', 'jury_unanimous'], 'class' => Civic\CourtRoomGuide::class],
+        'jury.vote' => ['writes' => true, 'fields' => ['case_id', 'outcome'], 'class' => Civic\CourtRoomGuide::class],
         'witness.room' => ['writes' => false, 'fields' => [], 'class' => Civic\CourtRoomGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'witness.hand' => ['writes' => true, 'fields' => ['case_id'], 'class' => Civic\CourtRoomGuide::class],
         'witness.stand' => ['writes' => true, 'fields' => ['case_id', 'handle'], 'class' => Civic\CourtRoomGuide::class],

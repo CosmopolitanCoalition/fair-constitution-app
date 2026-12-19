@@ -625,7 +625,7 @@ are chosen.
 | 3 | Watch the hearing open | The court opens arguments once the panel and any jury are seated. | F-JDG-011 |
 | 4 | See the court rule on motions and evidence | The bench grants or denies a motion, or admits or excludes evidence, with a written reason appended to the docket. | F-JDG-014 |
 | 5 | Follow the case into deliberation | Arguments close and the case is submitted; deliberation is the only unrecorded space. | F-JDG-012 |
-| 6 | Read the verdict | A judge on the panel records the outcome. A panel vote sums to the panel size and the majority carries; a jury verdict is unanimous. A criminal verdict locks double jeopardy. | Art. IV §4 · Art. II §8 |
+| 6 | Read the verdict | Each judge of the panel records one vote and the app counts the votes; the majority carries. With a jury, each seated juror records one vote; a jury verdict is unanimous. A criminal verdict locks double jeopardy. | Art. IV §4 · Art. II §8 |
 | 7 | Read the ruling | Opinions, sentences and warrants are all published acts. | F-JDG-003 · F-JDG-009 · F-JDG-010 |
 | 8 | See a case dismissed | A case that is not justiciable, or is withdrawn, is dismissed with a stated reason. | F-JDG-013 |
 | 9 | File an appeal | A party to a decided or sentenced case may appeal. The grounds are a proven contradiction in law, or an error in the case that made the judgement invalid. | F-IND-027 · Art. II §8 |

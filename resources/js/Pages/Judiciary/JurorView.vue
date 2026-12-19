@@ -49,11 +49,29 @@ const props = defineProps({
     /** null (unanswered) | 'flagged' | 'clean' — the juror's own self-report echo. */
     recordedOutcome: { type: String, default: null },
     /** { submitScreening } — the holder of THIS summons only. */
+    /** Ruling 2026-12-19: { seated, cast, is_seated_juror, can_vote, my_vote, outcomes }: the vote of a seated juror. */
+    juryVote: { type: Object, default: () => ({ seated: 0, cast: 0, is_seated_juror: false, can_vote: false, my_vote: null, outcomes: [] }) },
     can: { type: Object, default: () => ({ submitScreening: false }) },
 });
 
 const page = usePage();
 const flashStatus = computed(() => page.props.flash?.status ?? null);
+
+/* Ruling 2026-12-19: a seated juror records a vote; the app computes the verdict of the jury. */
+const voteBusy = ref(false);
+const voteError = ref('');
+const voteLabel = (o) => t('c_civic_courts.jv_vote_outcome_' + o);
+function castVote(outcome) {
+    if (voteBusy.value) {
+        return;
+    }
+    router.post(`/judiciary/jury/${props.summons.id}/vote`, { outcome }, {
+        preserveScroll: true,
+        onStart: () => { voteBusy.value = true; voteError.value = ''; },
+        onFinish: () => { voteBusy.value = false; },
+        onError: (errors) => { voteError.value = Object.values(errors)[0] || t('c_civic_courts.cd_adv_error'); },
+    });
+}
 
 /* The juror's service path, positioned from the server `serviceState`. */
 const STEPS = computed(() => [
@@ -160,6 +178,18 @@ function submitScreening({ answers }) {
                 </li>
             </ul>
             <p class="civ-note frame-card-foot cj-measure">{{ t('c_civic_courts.jv_protected_note') }}</p>
+        </FrameCard>
+
+        <!-- ============================================ the vote ========== -->
+        <FrameCard v-if="juryVote.is_seated_juror" :title="t('c_civic_courts.jv_vote_title')">
+            <p class="cj-measure">{{ t('c_civic_courts.jv_vote_note') }}</p>
+            <p class="civ-note">{{ t('c_civic_courts.jv_vote_count', { cast: juryVote.cast, n: juryVote.seated }) }}</p>
+            <p v-if="juryVote.my_vote" class="civ-note" role="status">{{ t('c_civic_courts.jv_vote_mine', { outcome: voteLabel(juryVote.my_vote) }) }}</p>
+            <div v-if="juryVote.can_vote" class="civ-actions frame-card-foot">
+                <button v-for="o in juryVote.outcomes" :key="o" type="button" class="btn" :class="o === juryVote.my_vote ? 'btn--primary' : 'btn--ghost'" :disabled="voteBusy" @click="castVote(o)">{{ voteLabel(o) }}</button>
+            </div>
+            <p v-else class="cj-reason" role="status">{{ t('c_civic_courts.jv_vote_when') }}</p>
+            <p v-if="voteError" class="cj-reason" role="alert">{{ voteError }}</p>
         </FrameCard>
 
         <!-- ============================================ the room ========== -->

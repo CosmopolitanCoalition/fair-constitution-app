@@ -145,7 +145,7 @@ class CaseController extends Controller
             'panel' => $this->panelProps($case),
             'motions' => $this->filingRows($case, CaseFiling::KIND_MOTION),
             'evidence' => $this->filingRows($case, CaseFiling::KIND_EVIDENCE),
-            'jury' => $this->juryProps($case),
+            'jury' => $this->juryProps($case, $isJudge),
             // Ruling 2026-12-19: the vote of each judge of the panel on the judgment.
             'judgment' => $this->judgmentProps($request->user(), $case),
             // Ruling 2026-12-19: the advocates joined to the case, and the requests that wait.
@@ -361,6 +361,27 @@ class CaseController extends Controller
         ]);
 
         return back()->with('status', __('Ruling appended to the docket with its written reason (Art. IV §4).'));
+    }
+
+    /**
+     * F-JDG-016 (operator ruling 2026-12-19, rubric jury-remaining-steps): a judge of the panel
+     * clears a juror, excuses a juror for a conflict or a hardship, or seats the jury.
+     */
+    public function jurySeating(Request $request, CourtCase $case): RedirectResponse
+    {
+        $action = (string) $request->input('action', '');
+        $this->engine->file('F-JDG-016', $request->user(), [
+            'case_id' => (string) $case->id,
+            'action' => $action,
+            'member_id' => $request->filled('member_id') ? (string) $request->input('member_id') : null,
+            'reason' => (string) $request->input('reason', ''),
+        ]);
+
+        return back()->with('status', match ($action) {
+            'seat' => __('The jury is seated. The seated jurors are in the list of the court room (Art. IV §4).'),
+            'excuse' => __('The juror is excused without penalty. The draw takes a replacement when the pool has one (Art. IV §4).'),
+            default => __('The juror is cleared for the jury (Art. IV §4).'),
+        });
     }
 
     /**
@@ -708,13 +729,24 @@ class CaseController extends Controller
      *
      * @return array<string, mixed>|null
      */
-    private function juryProps(CourtCase $case): ?array
+    private function juryProps(CourtCase $case, bool $forCourt = false): ?array
     {
         $jury = $case->jury;
 
         if ($jury === null) {
             return null;
         }
+
+        // Ruling 2026-12-19: the court sees each juror and the stage of each (first 60 rows).
+        $members = ! $forCourt ? collect() : \App\Models\JuryMember::query()
+            ->where('jury_id', (string) $jury->id)
+            ->whereNull('deleted_at')
+            ->with('user:id,name,display_name')
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->limit(60)
+            ->get();
+        $votes = app(\App\Services\Judiciary\JuryVotes::class)->count($jury);
 
         return [
             'drawn' => true,
@@ -726,6 +758,15 @@ class CaseController extends Controller
                 'jurisdiction' => $jury->eligibleJurisdiction?->name ?? __('the jurisdiction'),
             ]),
             'seed_audit_href' => '/audit-chain',
+            'status' => (string) $jury->status,
+            'seated' => $votes['seated'],
+            'votes_cast' => $votes['votes_cast'],
+            'members' => $members->map(fn ($m) => [
+                'id' => (string) $m->id,
+                'name' => (string) ($m->user?->display_name ?: $m->user?->name ?: __('Juror')),
+                'seat_kind' => (string) $m->seat_kind,
+                'status' => (string) $m->screening_status,
+            ])->all(),
         ];
     }
 

@@ -310,6 +310,21 @@ function submitVerdict() {
     });
 }
 
+/* The jury (ruling 2026-12-19): a judge of the panel clears or excuses each juror and seats the jury. */
+const juryBusy = ref(false);
+const juryError = ref('');
+function juryAct(data) {
+    if (juryBusy.value) {
+        return;
+    }
+    router.post(`/cases/${props.case.id}/jury-seating`, data, {
+        preserveScroll: true,
+        onStart: () => { juryBusy.value = true; juryError.value = ''; },
+        onFinish: () => { juryBusy.value = false; },
+        onError: (errors) => { juryError.value = Object.values(errors)[0] || t('c_civic_courts.cd_adv_error'); },
+    });
+}
+
 /* The advocates of the case (ruling 2026-12-19): ask to join, invite, accept, decline. */
 const advocateBusy = ref(false);
 const advocateError = ref('');
@@ -543,6 +558,29 @@ function submitRuling() {
                         {{ t('c_civic_courts.cd_jury_seed') }}
                         <Link :href="jury.seed_audit_href">{{ t('c_civic_courts.cd_check_draw') }}</Link>
                     </p>
+                    <!-- Ruling 2026-12-19: a judge of the panel clears or excuses each juror and seats the jury -->
+                    <p class="civ-note">{{ jury.status === 'voir_dire' ? t('c_civic_courts.cd_jury_screening') : t('c_civic_courts.cd_jury_seated', { n: jury.seated, cast: jury.votes_cast }) }}</p>
+                    <template v-if="isCourt && jury.members && jury.members.length">
+                        <ul class="frame-list">
+                            <li v-for="m in jury.members" :key="m.id" class="frame-row">
+                                <span class="frame-row-main">
+                                    <span class="frame-row-t" data-no-i18n>{{ m.name }}</span>
+                                    <span class="frame-row-s">{{ t('c_civic_courts.cd_juror_' + m.seat_kind) }} · {{ t('c_civic_courts.cd_juror_status_' + m.status) }}</span>
+                                </span>
+                                <span v-if="onPanel && jury.status === 'voir_dire'" class="frame-row-end">
+                                    <button v-if="m.status === 'screening'" type="button" class="btn btn--primary btn--sm" :disabled="juryBusy" @click="juryAct({ action: 'clear', member_id: m.id })">{{ t('c_civic_courts.cd_juror_clear') }}</button>
+                                    <template v-if="['summoned', 'screening', 'cleared'].includes(m.status)">
+                                        <button type="button" class="btn btn--ghost btn--sm" :disabled="juryBusy" @click="juryAct({ action: 'excuse', member_id: m.id, reason: 'conflict' })">{{ t('c_civic_courts.cd_juror_excuse_conflict') }}</button>
+                                        <button type="button" class="btn btn--ghost btn--sm" :disabled="juryBusy" @click="juryAct({ action: 'excuse', member_id: m.id, reason: 'hardship' })">{{ t('c_civic_courts.cd_juror_excuse_hardship') }}</button>
+                                    </template>
+                                </span>
+                            </li>
+                        </ul>
+                        <p v-if="onPanel && jury.status === 'voir_dire'" class="civ-actions frame-card-foot">
+                            <button type="button" class="btn btn--primary btn--sm" :disabled="juryBusy" @click="juryAct({ action: 'seat' })">{{ t('c_civic_courts.cd_jury_seat') }}</button>
+                        </p>
+                        <p v-if="juryError" class="cj-reason" role="alert">{{ juryError }}</p>
+                    </template>
                 </template>
                 <EmptyState v-else-if="kase.jury_entitled" icon="users" :title="t('c_civic_courts.cd_jury_pending')" :body="t('c_civic_courts.cd_jury_pending_body')" />
                 <p v-else class="civ-note">{{ t('c_civic_courts.cd_no_jury') }}</p>

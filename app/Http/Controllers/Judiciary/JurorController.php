@@ -121,6 +121,8 @@ class JurorController extends Controller
             'recordedOutcome' => $answers === null
                 ? null
                 : (in_array('yes', array_values($answers), true) ? 'flagged' : 'clean'),
+            // Ruling 2026-12-19: each seated juror records a vote; the app computes the verdict.
+            'juryVote' => $this->voteProps($summons, $jury, $case, $isHolder),
             'can' => [
                 'submitScreening' => $canSubmit,
             ],
@@ -167,6 +169,44 @@ class JurorController extends Controller
                 ? __('Screening answers recorded, flagged for voir dire review (Art. IV §4). A panel judge follows up; if a conflict is confirmed you are excused without penalty and the draw selects a replacement.')
                 : __('Screening answers recorded: no conflicts declared (Art. IV §4). You remain in the panel pool; empanelment is confirmed at voir dire.')
         );
+    }
+
+    /**
+     * The vote of a seated juror on the verdict (operator ruling 2026-12-19, rubric
+     * jury-remaining-steps). A thin endpoint like the screening: the deliberation of a jury has
+     * no record, so the chain keeps that the juror voted and not the vote. When every seated
+     * juror has voted and all agree, the app records the verdict of the jury (JuryVotes).
+     */
+    public function vote(Request $request, JuryMember $summons): RedirectResponse
+    {
+        abort_unless($request->user() !== null && (string) $summons->user_id === (string) $request->user()->getKey(),
+            403, __('You can record only your own vote as a juror.'));
+
+        $out = app(\App\Services\Judiciary\JuryVotes::class)->cast($summons, $request->user(), (string) $request->input('outcome', ''));
+
+        return back()->with('status', $out['decided']
+            ? __('Your vote is recorded. The jury agrees. The verdict of the jury is on the public record (Art. IV §4).')
+            : ($out['votes_cast'] === $out['seated']
+                ? __('Your vote is recorded. Every juror has voted and the jury does not agree yet. The jury goes on (Art. IV §4).')
+                : __('Your vote is recorded. The verdict is recorded when every juror has voted and all agree (Art. IV §4).')));
+    }
+
+    /** @return array<string, mixed> */
+    private function voteProps(JuryMember $summons, Jury $jury, CourtCase $case, bool $isHolder): array
+    {
+        $votes = app(\App\Services\Judiciary\JuryVotes::class);
+        $count = $votes->count($jury);
+        $seated = $summons->screening_status === JuryMember::SCREENING_EMPANELED && $summons->seat_kind === JuryMember::SEAT_JUROR;
+
+        return [
+            'seated' => $count['seated'],
+            'cast' => $count['votes_cast'],
+            'is_seated_juror' => $seated,
+            'can_vote' => $isHolder && $seated && $case->status === CourtCase::STATUS_DELIBERATION,
+            // Only the juror sees the juror's own vote.
+            'my_vote' => $isHolder ? $votes->voteOf($summons) : null,
+            'outcomes' => \App\Services\Judiciary\CaseService::lawfulOutcomes($case),
+        ];
     }
 
     // -------------------------------------------------------------------------

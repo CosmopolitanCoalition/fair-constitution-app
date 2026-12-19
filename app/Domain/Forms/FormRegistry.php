@@ -290,6 +290,8 @@ class FormRegistry
         'F-JDG-014' => ['name' => 'Motion or Evidence Ruling',                  'roles' => ['R-19', 'R-20']],
         // Operator ruling 2026-12-19 (rubric panel-votes-per-judge): each judge of a panel records a vote on the judgment.
         'F-JDG-015' => ['name' => 'Judgment Vote',                               'roles' => ['R-19', 'R-20']],
+        // Operator ruling 2026-12-19 (rubric jury-remaining-steps): a judge of the panel clears or excuses each juror and seats the jury.
+        'F-JDG-016' => ['name' => 'Jury Seating Order',                          'roles' => ['R-19', 'R-20']],
         // Lane middle-layer (W-0710): a justice of a closed court moves a waiting case to a former
         // child's court. The seat ended with the closing, so the handler checks the closing's record of it.
         'F-JDG-021' => ['name' => 'Case Venue Order',                           'roles' => []],
@@ -577,6 +579,7 @@ class FormRegistry
         'F-JDG-013' => Handlers\DismissalOrder::class,
         'F-JDG-014' => Handlers\MotionEvidenceRuling::class,
         'F-JDG-015' => Handlers\JudgmentVote::class, // Operator ruling 2026-12-19 (rubric panel-votes-per-judge): each judge of a panel records a vote on the judgment.
+        'F-JDG-016' => Handlers\JurySeatingOrder::class, // Operator ruling 2026-12-19 (rubric jury-remaining-steps): a judge of the panel clears or excuses each juror and seats the jury.
         // Lane middle-layer (W-0710): the closing of a dissolved middle layer.
         'F-JDG-021' => Handlers\CaseVenueOrder::class,
         'F-LEG-048' => Handlers\MiddleLayerClosingStep::class,

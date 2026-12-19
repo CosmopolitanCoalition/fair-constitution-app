@@ -204,7 +204,7 @@ class CourtHearingFlowTest extends TestCase
         $read = $guide->read($judges['di'], ['subject' => ['id' => $case]]);
         $this->assertFalse($read['on_panel']);
         $this->assertContains('court_seat_court', array_column($read['lines'], 'key'));
-        $this->assertSame(['cast' => 0, 'n' => 3], $this->line($read, 'court_votes_cast')['args']);
+        $this->assertSame(['cast' => 0, 'n' => 3], (array) $this->line($read, 'court_votes_cast')['args']);
 
         // A judge of the court who is not on the panel is refused. So is a person with no seat.
         $this->assertStringContainsString('panel', $vote($judges['di'], 'not-liable')['refused']);
