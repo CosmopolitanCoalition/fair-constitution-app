@@ -161,6 +161,33 @@ class SeatedMemberTrainingService
     }
 
     /**
+     * Operator ruling 2026-12-19 (rubric flow-office-offer): the tracks whose training a person
+     * still owes for the roles the person holds now. A role maps to its track by
+     * config tracks_by_role. A track with no published lesson owes nothing (the gate is open),
+     * and a track the person completed owes nothing. Read only: it files nothing and gates
+     * nothing. The notice of a new office and the office pages read it.
+     *
+     * @param  list<string>  $roles  the roles of the person (RoleService::rolesFor)
+     * @return array<string, string> role => track, one entry for each owed track
+     */
+    public function owedTracks(User $user, array $roles): array
+    {
+        $map = (array) config('cga.education.tracks_by_role', []);
+        $out = [];
+        foreach ($roles as $role) {
+            $track = $map[$role] ?? null;
+            if (! is_string($track) || in_array($track, $out, true)) {
+                continue;
+            }
+            if ($this->gate->hasLiveTraining($track) && ! $this->gate->hasCompleted($user, $track)) {
+                $out[(string) $role] = $track;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * Train ONE actor for the track of ONE form before a seeder files it. The demo commands use
      * it: their people take a seat and then act, and on a box whose Learn tracks are live the
      * gate would refuse the act (seated members are trained, operator ruling Option A). A form

@@ -99,6 +99,7 @@ export default {
         "F-LEG-049": "Authority Handover Act",
         "F-LEG-050": "Authority Handover Board Decision",
         "F-LEG-051": "Executive Order Strike",
+        "F-LEG-052": "Bill Reading",
         "F-SPK-001": "Session Call / Opening",
         "F-SPK-002": "Agenda Setting",
         "F-SPK-003": "Quorum Count Publication",

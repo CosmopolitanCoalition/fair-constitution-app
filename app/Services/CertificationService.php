@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\Elections\RunCountbackJob;
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Domain\Forms\Contracts\CertificationPipeline;
 use App\Jobs\Elections\TabulateElectionJob;
@@ -232,7 +233,23 @@ class CertificationService implements CertificationPipeline
         // flip and the home-jurisdiction lookup all set-based, provably the
         // same rows seatWinner()/openTerm() write one at a time. The per-term
         // CLK-10 clock (a derived, deadline-less flag) stays per-winner.
+        //
+        // Operator ruling 2026-12-19 (rubric member-wins-second-seat): a sitting member who
+        // wins a special election for another seat of the same legislature loses the first
+        // seat here, at certification, before the new seat is written (one person holds one
+        // current seat: legislature_members_one_current). The first seat ends through the
+        // ONE vacancy path (VacancyService::declare) inside this same transaction, so the
+        // first seat, the new seat and the new vacancy land together or not at all. The
+        // certified races, counts and the ended term row (its ends_on) stay as they are.
+        $firstSeatsEnded = $isSpecial ? $this->endFirstSeatsOfWinners($specs, $legislature) : [];
+
         [$winners, $terms] = $this->seatWinnersBulk($specs, $legislature, $election, $window);
+
+        // The first seat is filled the way every vacancy is: countback first, then a special
+        // election. The job starts after the certification is committed.
+        foreach ($firstSeatsEnded as $ended) {
+            RunCountbackJob::dispatch($ended['vacancy_id'])->afterCommit();
+        }
 
         $nextElectionId = null;
         $referendums    = [];
@@ -292,8 +309,49 @@ class CertificationService implements CertificationPipeline
             ],
             'next_election_id' => $nextElectionId,
             'vacancy_filled'   => $vacancy !== null ? (string) $vacancy->id : null,
+            'first_seats_ended' => $firstSeatsEnded,
             'referendums'      => $referendums,
         ];
+    }
+
+    /**
+     * The seats that winners of a special election already hold in this legislature end, each
+     * with the reason LegislatureMember::REASON_WON_ANOTHER_SEAT, and each opens its vacancy
+     * (operator ruling 2026-12-19, rubric member-wins-second-seat).
+     *
+     * @param  list<array{candidacy: Candidacy, member_id: string}>  $specs
+     * @return list<array{user_id: string, ended_member_id: string, new_member_id: string, vacancy_id: string}>
+     */
+    private function endFirstSeatsOfWinners(array $specs, Legislature $legislature): array
+    {
+        $ended = [];
+
+        foreach ($specs as $spec) {
+            $held = LegislatureMember::query()
+                ->where('legislature_id', $legislature->id)
+                ->where('user_id', $spec['candidacy']->user_id)
+                ->whereIn('status', LegislatureMember::CURRENT_STATUSES)
+                ->get();
+
+            foreach ($held as $seat) {
+                $opened = app(VacancyService::class)->declare(
+                    $seat,
+                    LegislatureMember::REASON_WON_ANOTHER_SEAT,
+                    null,
+                    'F-ELB-004',
+                    false,
+                );
+
+                $ended[] = [
+                    'user_id'         => (string) $seat->user_id,
+                    'ended_member_id' => (string) $seat->id,
+                    'new_member_id'   => $spec['member_id'],
+                    'vacancy_id'      => (string) $opened->id,
+                ];
+            }
+        }
+
+        return $ended;
     }
 
     public function beginAuditRerun(ElectionAudit $audit): void

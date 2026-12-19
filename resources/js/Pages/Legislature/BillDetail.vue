@@ -44,6 +44,9 @@ const props = defineProps({
     legislature: { type: Object, required: true },
     bill: { type: Object, required: true },
     machine: { type: Array, default: () => [] },
+    /* Ruling 2026-12-19 (bill-readings): [{ no, status, recorded_at, objections }] and the next reading due. */
+    readings: { type: Array, default: () => [] },
+    nextReading: { type: Number, default: null },
     versions: { type: Array, default: () => [] },
     diff: { type: Object, default: null },
     lawText: { type: String, default: '' },
@@ -95,6 +98,37 @@ const CHANGE = {
     floor_amendment: () => t('c_civic_frame.bill_v_floor'),
 };
 const changeWord = (k) => (Object.prototype.hasOwnProperty.call(CHANGE, k) ? CHANGE[k]() : k);
+
+/* The readings of the bill as a step line: each reading with its state in words. A reading is
+   read, waived by the body, moved past by the Speaker, or carried from before readings existed. */
+const READING = {
+    1: () => t('c_civic_frame.bill_reading_1'),
+    2: () => t('c_civic_frame.bill_reading_2'),
+    3: () => t('c_civic_frame.bill_reading_3'),
+};
+const READING_STATE = {
+    read: () => t('c_civic_frame.bill_reading_read'),
+    waived: () => t('c_civic_frame.bill_reading_waived'),
+    passed_over: () => t('c_civic_frame.bill_reading_passed'),
+    carried: () => t('c_civic_frame.bill_reading_carried'),
+};
+const readingName = (no) => (READING[no] ? READING[no]() : String(no));
+const readingState = (r) => (r.status && READING_STATE[r.status] ? READING_STATE[r.status]() : t('c_civic_frame.bill_reading_due'));
+const readingSteps = computed(() => props.readings.map((r) => ({ key: 'r' + r.no, label: readingName(r.no) })));
+const readingCurrent = computed(() => {
+    const due = props.readings.find((r) => !r.status);
+    return due ? 'r' + due.no : null;
+});
+const readingsDone = computed(() => props.readings.length > 0 && props.readings.every((r) => r.status));
+const readingBusy = ref(false);
+function readingAct(action) {
+    readingBusy.value = true;
+    router.post(`/bills/${props.bill.id}/readings`, { action }, { preserveScroll: true, onFinish: () => { readingBusy.value = false; } });
+}
+function moveToWaive() {
+    readingBusy.value = true;
+    router.post(`/bills/${props.bill.id}/refer`, { mode: 'waive' }, { preserveScroll: true, onFinish: () => { readingBusy.value = false; } });
+}
 
 function fmt(iso) {
     return iso ? localeFmt.dateTime(new Date(iso)) : noneWord();
@@ -156,6 +190,27 @@ function chairReferToFloor() {
                 <dd>{{ bill.scope.label }}</dd>
             </dl>
             <p class="civ-note">{{ t('c_civic_frame.bill_fixed') }}</p>
+        </FrameCard>
+
+        <!-- ============================================ readings ======== -->
+        <FrameCard v-if="readings.length" id="bill-readings" :title="t('c_civic_frame.bill_readings_title')">
+            <CivicSteps :steps="readingSteps" :current="readingCurrent" :finished="readingsDone" :label="t('c_civic_frame.bill_readings_label')" />
+            <dl class="civ-facts frame-card-foot">
+                <template v-for="r in readings" :key="r.no">
+                    <dt>{{ readingName(r.no) }}</dt>
+                    <dd>
+                        {{ readingState(r) }}<template v-if="r.recorded_at"> · {{ fmt(r.recorded_at) }}</template>
+                        <template v-if="!r.status && r.objections"> · {{ t('c_civic_frame.bill_reading_objected', { n: r.objections }) }}</template>
+                    </dd>
+                </template>
+            </dl>
+            <p class="civ-note">{{ t('c_civic_frame.bill_readings_rule') }}</p>
+            <div v-if="can.readingRead || can.readingPass || can.readingObject || can.readingWaive" class="civ-actions frame-card-foot">
+                <Btn v-if="can.readingRead" variant="primary" size="sm" :disabled="readingBusy" @click="readingAct('read')">{{ t('c_civic_frame.bill_reading_do_read', { reading: readingName(nextReading) }) }}</Btn>
+                <Btn v-if="can.readingPass" variant="ghost" size="sm" :disabled="readingBusy" @click="readingAct('pass')">{{ t('c_civic_frame.bill_reading_do_pass') }}</Btn>
+                <Btn v-if="can.readingWaive" variant="ghost" size="sm" :disabled="readingBusy" @click="moveToWaive">{{ t('c_civic_frame.bill_reading_do_waive') }}</Btn>
+                <Btn v-if="can.readingObject" variant="ghost" size="sm" :disabled="readingBusy" @click="readingAct('object')">{{ t('c_civic_frame.bill_reading_do_object') }}</Btn>
+            </div>
         </FrameCard>
 
         <!-- ============================================ law text ======== -->

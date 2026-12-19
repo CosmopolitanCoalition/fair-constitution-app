@@ -1053,6 +1053,43 @@
    ],
    "uniques": 1
   },
+  "bill_reading_objections": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "bill_id",
+    "id",
+    "member_id",
+    "reading_no"
+   ],
+   "uniques": 2
+  },
+  "bill_readings": {
+   "checks": 2,
+   "closed_lists": {
+    "bill_readings_status_check": {
+     "column": "status",
+     "nullable": false,
+     "source": "2027_01_15_110000_bills_get_readings.php",
+     "values": [
+      "read",
+      "waived",
+      "passed_over",
+      "carried"
+     ]
+    }
+   },
+   "partial_uniques": {},
+   "required": [
+    "bill_id",
+    "id",
+    "reading_no",
+    "recorded_at",
+    "status"
+   ],
+   "uniques": 2
+  },
   "bill_versions": {
    "checks": 1,
    "closed_lists": {
@@ -1736,11 +1773,12 @@
     "chamber_vote_proposals_status_check": {
      "column": "status",
      "nullable": false,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_15_120000_allow_not_applied_proposal_status.php",
      "values": [
       "open",
       "adopted",
-      "rejected"
+      "rejected",
+      "not_applied"
      ]
     }
    },
@@ -2421,7 +2459,7 @@
    "uniques": 2
   },
   "constitutional_settings": {
-   "checks": 4,
+   "checks": 5,
    "closed_lists": {
     "constitutional_settings_amendment_route_check": {
      "column": "last_amendment_route",
@@ -6724,7 +6762,7 @@
     "motions_kind_check": {
      "column": "kind",
      "nullable": false,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_15_110000_bills_get_readings.php",
      "values": [
       "procedural",
       "referral",
@@ -6733,7 +6771,8 @@
       "table",
       "adjourn",
       "replace_speaker",
-      "other"
+      "other",
+      "waive_reading"
      ]
     },
     "motions_status_check": {

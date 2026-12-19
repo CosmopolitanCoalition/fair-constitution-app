@@ -487,10 +487,9 @@ class FlowPracticeTest extends TestCase
         $this->assertTrue((bool) $row->passed);
         $this->assertNotNull($row->passed_at);
 
-        // THE SEAM: a passed practice grants nothing today. No training completion is filed, no audit
-        // entry is written, no role changes (the engine mock above refuses any filing).
-        $completion = app(PracticeCompletions::class)->of($ann->id, 'add-task');
-        $this->assertSame([], app(PracticeCompletions::class)->grants($completion));
+        // THE SEAM (ruling 2026-12-19): a passed practice completes the lessons that name its flow.
+        // No lesson names add-task, so nothing is filed (the engine mock above refuses any filing).
+        $this->assertSame([], app(PracticeCompletions::class)->grants($ann, 'add-task'));
         $this->assertSame(1, DB::table('audit_log')->count(), 'only the genesis row');
 
         // A real run of the same flow has no check and records no completion.

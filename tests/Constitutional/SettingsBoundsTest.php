@@ -87,6 +87,9 @@ class SettingsBoundsTest extends TestCase
             'finalist_multiplier',
             'ranked_window_days',
             'approval_min_days',
+            // Operator ruling 2026-12-19 (rubric bill-readings): "add that" (readings in the
+            // flow of a bill). The number of readings is amendable, 1 to 3, default 3.
+            'bill_readings',
             // Phase L (slice L-1) — the monetary levers, added under
             // constitutional review per this test's own instruction.
             // Rationale: the nine economy columns setup-wizard-v2 shipped were
@@ -151,6 +154,23 @@ class SettingsBoundsTest extends TestCase
         $this->change('approval_min_days', 30);
 
         $this->expectNotToPerformAssertions();
+    }
+
+    /** Operator ruling 2026-12-19 (rubric bill-readings): one to three readings, default three. */
+    public function test_the_number_of_bill_readings_is_bounded(): void
+    {
+        $this->assertSame(3, \App\Services\Legislature\BillReadings::DEFAULT);
+        $this->change('bill_readings', 1);
+        $this->change('bill_readings', 3);
+
+        foreach ([0, 4] as $value) {
+            try {
+                $this->change('bill_readings', $value);
+                $this->fail("bill_readings={$value} was accepted");
+            } catch (ConstitutionalViolation $e) {
+                $this->addToAssertionCount(1);
+            }
+        }
     }
 
     public function test_wave_6_structural_settings_are_bounded(): void

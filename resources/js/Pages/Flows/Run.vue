@@ -344,6 +344,7 @@ async function finish() {
         // A practice run stays on screen to show its completion; the person leaves with Finish again.
         say(state.completion.passed ? t('practice_completed_pass') : t('practice_completed'))
         if (state.completion.of) announce((state.completion.passed ? t('practice_completed_pass') : t('practice_completed')) + ' ' + t('check_score', { right: state.completion.right, of: state.completion.of }))
+        if (state.training && state.training.length) announce(t('practice_training_done'))
         if (!completionShown.value) { completionShown.value = true; return }
     }
     sound.silence()
@@ -602,6 +603,7 @@ onBeforeUnmount(() => {
                 <p v-if="practice && completionShown && state.completion" class="fs-screen fs-h2">
                     {{ state.completion.passed ? t('practice_completed_pass') : t('practice_completed') }}
                     <template v-if="state.completion.of">{{ ' ' + t('check_score', { right: state.completion.right, of: state.completion.of }) }}</template>
+                    <template v-if="state.training && state.training.length">{{ ' ' + t('practice_training_done') }}</template>
                 </p>
                 <!-- Lane F29-W5: in a car, a step that needs the screen waits until the person is parked. -->
                 <section v-if="view && parked" :key="state.at + '-parked'" class="fs-screen fs-parked" aria-labelledby="fs-h">

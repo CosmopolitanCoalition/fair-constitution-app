@@ -120,6 +120,13 @@ class ChamberVoteProposal extends Model
 
     public const STATUS_REJECTED = 'rejected';
 
+    /**
+     * The vote passed and the act could not be applied (operator ruling 2026-12-19, rubric
+     * two-proposals-one-office): the single office it creates exists already. The reason is in
+     * payload.not_applied. The proposer changes the name or the kind and proposes again.
+     */
+    public const STATUS_NOT_APPLIED = 'not_applied';
+
     protected $fillable = [
         'id',
         'legislature_id',

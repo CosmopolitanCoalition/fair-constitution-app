@@ -11,7 +11,13 @@ use App\Models\LegislatureSession;
 use App\Models\User;
 use App\Services\BillService;
 use App\Services\Education\GradingService;
+use App\Domain\Engine\TrainingRequired;
+use App\Http\Middleware\StartOfficeTraining;
+use App\Services\Education\TrainingGateService;
+use App\Services\Education\TrainingStart;
 use App\Services\Flows\FlowHolder;
+use App\Services\Flows\FlowRuns;
+use App\Services\Flows\Practice\PracticeTraining;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowValidator;
 use App\Services\Flows\Offers\FlowOffers;
@@ -493,6 +499,183 @@ class FlowOffersTest extends TestCase
     }
 
     // ------------------------------------------------------------------
+
+    /** The two education tables with the columns the training reads (ruling 2026-12-19). */
+    private function lessons(array $flowsByModule, string $track = 'legislature'): void
+    {
+        Schema::dropIfExists('education_modules');
+        Schema::dropIfExists('education_tracks');
+        Schema::create('education_tracks', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('key');
+            $t->string('status');
+            $t->unsignedSmallInteger('ordering')->default(0);
+            $t->timestampTz('deleted_at')->nullable();
+        });
+        Schema::create('education_modules', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('track_id');
+            $t->string('key');
+            $t->string('status');
+            $t->unsignedSmallInteger('ordering')->default(0);
+            $t->string('practice_flow', 40)->nullable();
+            $t->timestampTz('deleted_at')->nullable();
+        });
+        LessonPractice::reset();
+        $id = (string) Str::uuid();
+        DB::table('education_tracks')->insert(['id' => $id, 'key' => $track, 'status' => 'live']);
+        $n = 0;
+        foreach ($flowsByModule as $module => $flow) {
+            DB::table('education_modules')->insert(['id' => (string) Str::uuid(), 'track_id' => $id, 'key' => $module, 'status' => 'live',
+                'ordering' => $n++, 'practice_flow' => $flow]);
+        }
+    }
+
+    private function practised(User $user, string $flow, int $right, int $of): void
+    {
+        DB::table('flow_completions')->where('user_id', $user->id)->where('flow_id', $flow)->delete();
+        DB::table('flow_completions')->insert(['id' => (string) Str::uuid(), 'user_id' => $user->id, 'flow_id' => $flow, 'flow_version' => 1,
+            'passed' => $right === $of, 'right_count' => $right, 'question_count' => $of, 'finished_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    /** Ruling 2026-12-19 (flow-practice-training): a wrong answer is asked again until it is right. */
+    public function test_a_graded_check_names_the_questions_to_ask_again_and_never_the_right_option(): void
+    {
+        $step = ['id' => 'check', 'kind' => 'check', 'questions' => [
+            ['id' => 'a', 'answer' => 'x', 'options' => [['value' => 'x'], ['value' => 'y']]],
+            ['id' => 'b', 'answer' => 'y', 'options' => [['value' => 'x'], ['value' => 'y']]],
+        ]];
+        $wrong = FlowRuns::grade($step, ['values' => ['a' => 'x', 'b' => 'x']]);
+        $this->assertSame(['b'], $wrong['again']);
+        $this->assertFalse($wrong['passed']);
+        $this->assertSame(['values', 'right', 'of', 'passed', 'again'], array_keys($wrong), 'the right option is not in the answer');
+        $right = FlowRuns::grade($step, ['values' => ['a' => 'x', 'b' => 'y']]);
+        $this->assertSame([], $right['again']);
+        $this->assertTrue($right['passed']);
+    }
+
+    /**
+     * Ruling 2026-12-19 (flow-practice-training): a finished practice with every check question
+     * right completes the lessons that name the flow, through the one completion path: F-EDU-001
+     * filed by the person through the engine. A track that names several flows needs each one.
+     */
+    public function test_a_practice_with_every_answer_right_files_the_training_of_its_track_and_a_track_needs_each_named_flow(): void
+    {
+        $ann = $this->person('Ann');
+        $this->lessons(['floor' => 'chamber-vote', 'bills' => 'propose-bill', 'reading' => null]);
+        $filed = [];
+        $this->mock(ConstitutionalEngine::class, function (MockInterface $m) use (&$filed, $ann) {
+            $m->shouldReceive('file')->andReturnUsing(function (string $form, ?User $actor, array $payload) use (&$filed, $ann) {
+                $this->assertSame((string) $ann->id, (string) $actor?->id, 'the person files the completion');
+                $filed[] = [$form, $payload];
+
+                return new EngineResult($form, new AuditEntry, ['ok' => true]);
+            });
+        });
+        $start = app(TrainingStart::class);
+        $training = app(PracticeTraining::class);
+        $this->assertSame(['chamber-vote', 'propose-bill'], $start->open($ann, 'legislature'));
+        $this->assertSame('/flows/chamber-vote?mode=practice', $start->href($ann, 'legislature'));
+
+        // One of the two named flows, every answer right: the track still needs the other.
+        $this->practised($ann, 'chamber-vote', 4, 4);
+        $this->assertSame([], $training->completed($ann, 'chamber-vote'));
+        $this->assertSame([], $filed);
+        $this->assertSame('/flows/propose-bill?mode=practice', $start->href($ann, 'legislature'));
+
+        // The other flow with one wrong answer is not enough.
+        $this->practised($ann, 'propose-bill', 2, 3);
+        $this->assertSame([], $training->completed($ann, 'propose-bill'));
+        $this->assertSame([], $filed);
+
+        // Asked again until right: now each lesson that names a flow is filed, once, as F-EDU-001.
+        $this->practised($ann, 'propose-bill', 3, 3);
+        $this->assertSame(['legislature'], $training->completed($ann, 'propose-bill'));
+        $this->assertSame([
+            ['F-EDU-001', ['track_key' => 'legislature', 'module_key' => 'floor', 'passed' => true, 'score_pct' => 100]],
+            ['F-EDU-001', ['track_key' => 'legislature', 'module_key' => 'bills', 'passed' => true, 'score_pct' => 100]],
+        ], $filed);
+        // With every named flow done the start is the lesson page.
+        $this->assertSame('/learn/legislature', $start->href($ann, 'legislature'));
+        // A flow no lesson names files nothing.
+        $this->practised($ann, 'add-task', 2, 2);
+        $this->assertSame([], $training->completed($ann, 'add-task'));
+        $this->assertCount(2, $filed);
+    }
+
+    /** Ruling 2026-12-19 (flow-office-offer): the refusal of the gate carries the link that starts the training. */
+    public function test_the_refusal_of_the_gate_carries_the_link_that_starts_the_training_flow(): void
+    {
+        $ann = $this->person('Ann');
+        $this->lessons(['floor' => 'chamber-vote']);
+        try {
+            app(TrainingGateService::class)->assertMayAct($ann, 'F-LEG-003');
+            $this->fail('An untrained person is refused.');
+        } catch (TrainingRequired $e) {
+            $this->assertSame('/flows/chamber-vote?mode=practice', $e->lessonHref);
+            $this->assertSame('/flows/chamber-vote?mode=practice', $e->trainingRequired()['lesson_href']);
+        }
+        // A track whose lesson names no flow lands on the lesson page, as before.
+        $this->lessons(['floor' => null]);
+        try {
+            app(TrainingGateService::class)->assertMayAct($ann, 'F-LEG-003');
+            $this->fail('An untrained person is refused.');
+        } catch (TrainingRequired $e) {
+            $this->assertSame('/learn/legislature', $e->lessonHref);
+        }
+    }
+
+    /**
+     * Ruling 2026-12-19 (flow-office-offer): a person who gains an office gets a notice to complete
+     * the training, and the pages of the office's tools start the training at once.
+     */
+    public function test_a_new_office_holder_gets_the_training_notice_and_the_office_page_starts_the_training(): void
+    {
+        $ann = $this->person('Ann');
+        $bo = $this->person('Bo');
+        $this->lessons(['floor' => 'chamber-vote']);
+        $sent = [];
+        $this->mock(Notifier::class, function (MockInterface $m) use (&$sent) {
+            $m->shouldReceive('toPerson')->andReturnUsing(function (...$args) use (&$sent) {
+                $sent[] = $args;
+
+                return (string) Str::uuid();
+            });
+        });
+        $this->offers($ann);
+        $this->assertSame([], $sent, 'the first check keeps the roles and says nothing');
+        $this->realChamber(['ann' => $ann]);
+        $this->offers($ann);
+        $this->assertCount(1, $sent, json_encode($sent));
+        $this->assertSame($ann->id, $sent[0][0]);
+        $this->assertSame('Complete the training of your new office', $sent[0][3]);
+        $this->assertStringContainsString('It starts when you open the tools of the office.', $sent[0][4]);
+        $this->assertStringStartsWith('office-training:legislature:', $sent[0][5]);
+
+        // The office page: the first visit of the untrained member starts the training.
+        $visit = function (User $user, \Illuminate\Contracts\Session\Session $session, string $track = 'legislature') {
+            app(RoleService::class)->flush();
+            $request = \Illuminate\Http\Request::create('/legislature', 'GET');
+            $request->setUserResolver(fn () => $user);
+            $request->setLaravelSession($session);
+
+            return app(StartOfficeTraining::class)->handle($request, fn () => new \Illuminate\Http\Response('page'), $track);
+        };
+        $session = app('session')->driver('array');
+        $first = $visit($ann, $session);
+        $this->assertSame(302, $first->getStatusCode());
+        $this->assertStringEndsWith('/flows/chamber-vote?mode=practice', (string) $first->headers->get('Location'));
+        // The second visit of the same session opens the page: a role gates acts, never the page.
+        $this->assertSame('page', $visit($ann, $session)->getContent());
+        // A person with no seat, and an office of another track, pass unchanged.
+        $this->assertSame('page', $visit($bo, app('session')->driver('array'))->getContent());
+        $this->assertSame('page', $visit($ann, app('session')->driver('array'), 'judiciary')->getContent());
+        // A trained member passes: the completion is the accepted F-EDU-001 entry.
+        app(\App\Services\AuditService::class)->append('education', 'education.training_completed',
+            ['track_key' => 'legislature', 'module_key' => 'floor', 'passed' => true], 'F-EDU-001', (string) $ann->id);
+        $this->assertSame('page', $visit($ann, app('session')->driver('array'))->getContent());
+    }
+
 
     private function routines(): void
     {

@@ -54,6 +54,10 @@ class EducationCatalogService
                     'minutes' => $module['minutes'] ?? null, 'status' => 'live',
                     'ordering' => $mIndex, 'updated_at' => now(),
                 ];
+                // The guided flow that is the practice part of the lesson (ruling 2026-12-19).
+                if (isset($module['practice']) && \App\Services\Flows\Offers\LessonPractice::column()) {
+                    $moduleRow['practice_flow'] = (string) $module['practice'];
+                }
 
                 $moduleId = $this->upsertModule($trackId, $module['key'], $moduleRow)['id'];
                 $modules++;

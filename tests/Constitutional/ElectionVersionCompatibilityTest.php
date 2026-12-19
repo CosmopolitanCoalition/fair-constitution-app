@@ -20,6 +20,12 @@ use Tests\TestCase;
  *  3. cv1.e7394a4e (2026-12-19, operator ruling floor-vote-closing): one new
  *     amendable setting in ConstitutionalValidator::SETTING_BOUNDS,
  *     floor_vote_hours. No count, threshold or existing bound changed.
+ *  4. cv1.21746034 (2026-12-19, operator rulings fingerprint-election-lifecycle and
+ *     bill-readings): the surface list named ElectionTriggerService, a file that no
+ *     longer exists; it names ElectionLifecycleService now, so that file is in the
+ *     fingerprint. ConstitutionalValidator gained the bound of the new setting
+ *     bill_readings. The second test takes the file out, takes the three bound
+ *     lines out, and reproduces cv1.e7394a4e.
  * No step changed an election rule. The second test proves it: it reverses exactly
  * those lines and reproduces each earlier fingerprint.
  */
@@ -34,12 +40,23 @@ class ElectionVersionCompatibilityTest extends TestCase
         $d021 = ConstitutionalVersionService::FINGERPRINT_D021;
         $cacheFlush = ConstitutionalVersionService::FINGERPRINT_CACHE_FLUSH;
         $translatorSafe = ConstitutionalVersionService::FINGERPRINT_TRANSLATOR_SAFE;
-        $new = ConstitutionalVersionService::FINGERPRINT_FLOOR_VOTE_HOURS;
+        $floorVoteHours = ConstitutionalVersionService::FINGERPRINT_FLOOR_VOTE_HOURS;
+        $new = ConstitutionalVersionService::FINGERPRINT_ELECTION_LIFECYCLE;
         self::assertSame('cv1.ac7230fe88c24e2fcd8f323f5e160b78', $preD021);
         self::assertSame('cv1.35f8a64e89b09eda7046ff11a3d94f6c', $d021);
         self::assertSame('cv1.86dfbbed5eaaeb3a85790a535c508616', $cacheFlush);
         self::assertSame('cv1.4aefb74ffb400d052f72a79b45477338', $translatorSafe);
-        self::assertSame('cv1.e7394a4e3a53a5a68786540d13c9fff3', $new);
+        self::assertSame('cv1.e7394a4e3a53a5a68786540d13c9fff3', $floorVoteHours);
+        self::assertSame('cv1.21746034a0105238e83e908187c8ed43', $new);
+        self::assertSame($new, ConstitutionalVersionService::FINGERPRINT_CURRENT);
+
+        // The list names the service that exists, and every entry of the list exists.
+        self::assertContains('app/Services/ElectionLifecycleService.php', ConstitutionalVersionService::HARDENED_SURFACE);
+        self::assertNotContains('app/Services/ElectionTriggerService.php', ConstitutionalVersionService::HARDENED_SURFACE);
+        foreach (ConstitutionalVersionService::HARDENED_SURFACE as $entry) {
+            self::assertTrue(file_exists(base_path($entry)), $entry.' is in the list and does not exist');
+        }
+        self::assertContains('app/Services/ElectionLifecycleService.php', (new ConstitutionalVersionService())->surfaceFiles());
 
         $service = new ConstitutionalVersionService();
         self::assertSame($new, $service->derive());
@@ -55,14 +72,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         }
 
         // After D021 no rule changed, so every kind pinned there certifies.
-        foreach ([$d021, $cacheFlush, $translatorSafe] as $pinned) {
+        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours] as $pinned) {
             foreach (['general','special','referendum','org_board_owner','judicial','executive'] as $kind) {
                 self::assertTrue($service->permitsElectionCertification($pinned, $kind, 'stv_droop'));
             }
         }
 
         $future = new class extends ConstitutionalVersionService { public function derive(): string { return 'cv1.future'; } };
-        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $new] as $pinned) {
+        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $new] as $pinned) {
             self::assertFalse($future->permitsElectionCertification($pinned, 'general', 'stv_droop'));
         }
         self::assertTrue($service->permitsElectionCertification($new, 'general', 'stv_droop'));
@@ -74,6 +91,7 @@ class ElectionVersionCompatibilityTest extends TestCase
         // Proves no counting/finalist/apportionment/other hardened rule changed.
         // Each call reverses one more reviewed step and reproduces the
         // fingerprint recorded before it.
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_ELECTION_LIFECYCLE, $this->surface(false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_FLOOR_VOTE_HOURS, $this->surface(false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_TRANSLATOR_SAFE, $this->surface(false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_CACHE_FLUSH, $this->surface(true, false, false));
@@ -89,12 +107,28 @@ class ElectionVersionCompatibilityTest extends TestCase
         ."        // no number, so the range is 'as implemented'.\n"
         ."        'floor_vote_hours' => ['min' => 1, 'max' => 168, 'citation' => 'Art. II §2 · as implemented'],\n";
 
-    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true): string
+    /** The one setting bound of the operator ruling bill-readings (2026-12-19), with its comment. */
+    private const BILL_READINGS = "        // Operator ruling 2026-12-19 (rubric bill-readings): the readings of a bill. The first\n"
+        ."        // reading at introduction always happens; a body may set two or three (the default).\n"
+        ."        'bill_readings' => ['min' => 1, 'max' => 3, 'citation' => 'Art. II \u{A7}2 \u{B7} as implemented'],\n";
+
+    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true): string
     {
         $hash = hash_init('sha256');
         foreach ((new ConstitutionalVersionService())->surfaceFiles() as $file) {
+            // 2026-12-19: before this step the list named a file that did not exist, so the
+            // election lifecycle service was not part of the fingerprint.
+            if ($withoutLifecycleStep && $file === 'app/Services/ElectionLifecycleService.php') {
+                continue;
+            }
             $body = str_replace("\r\n", "\n", file_get_contents(base_path($file)));
             if ($file === 'app/Services/ConstitutionalValidator.php') {
+                if ($withoutLifecycleStep) {
+                    // The bound of the new setting bill_readings: three lines, no other line.
+                    self::assertSame(1, substr_count($body, self::BILL_READINGS));
+                    self::assertSame(1, substr_count($body, 'bill_readings'));
+                    $body = str_replace(self::BILL_READINGS, '', $body);
+                }
                 if ($withoutFloorVoteHours) {
                     // The one added setting bound. Nothing else of the file differs.
                     self::assertSame(1, substr_count($body, self::FLOOR_VOTE_HOURS));

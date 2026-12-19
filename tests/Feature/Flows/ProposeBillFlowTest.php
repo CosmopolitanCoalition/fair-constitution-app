@@ -65,7 +65,7 @@ class ProposeBillFlowTest extends TestCase
         $walk = $this->walk('propose-bill', self::P, [
             'kind' => ['value' => 'ordinary'],
             'draft' => ['title' => 'Park hours', 'law_text' => 'The parks of the town open at seven.'],
-            'check' => ['values' => ['who' => 'member', 'next' => 'motion', 'both' => 'both', 'law' => 'version']],
+            'check' => ['values' => ['next' => 'motion', 'readings' => 'motion', 'both' => 'both', 'law' => 'version']],
         ]);
         $this->assertSame('', $walk['at'], 'the walk finished');
         $this->assertTrue($walk['reads']['chamber']['may_act'], json_encode($walk['reads']['chamber']));
