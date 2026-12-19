@@ -60,12 +60,20 @@ class FlowOffersTest extends TestCase
         if (! Schema::hasColumn('election_races', 'type_b_panel_id')) {
             Schema::table('election_races', fn ($t) => $t->uuid('type_b_panel_id')->nullable());
         }
-        foreach (['legislature_type_b_panel_jurisdictions', 'flow_offer_marks', 'routines', 'households', 'household_members', 'web_push_subscriptions'] as $t) {
+        foreach (['legislature_type_b_panel_jurisdictions', 'flow_offer_marks', 'routines', 'households', 'household_members', 'web_push_subscriptions', 'currencies'] as $t) {
             Schema::dropIfExists($t);
         }
         Schema::create('legislature_type_b_panel_jurisdictions', function ($t) {
             $t->uuid('panel_id');
             $t->uuid('jurisdiction_id');
+        });
+        // Lane GF14: the first read of the budget guide looks for the currency of the root place.
+        Schema::create('currencies', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id');
+            $t->string('name', 64);
+            $t->timestampsTz();
+            $t->softDeletesTz();
         });
         (require base_path('database/migrations/2027_01_14_100000_create_flow_offer_marks_table.php'))->up();
         (require base_path('database/migrations/2027_01_14_100100_add_first_try_to_flow_completions.php'))->up();
@@ -74,7 +82,7 @@ class FlowOffersTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (['legislature_type_b_panel_jurisdictions', 'flow_offer_marks', 'routines', 'households', 'household_members', 'web_push_subscriptions'] as $t) {
+        foreach (['legislature_type_b_panel_jurisdictions', 'flow_offer_marks', 'routines', 'households', 'household_members', 'web_push_subscriptions', 'currencies'] as $t) {
             Schema::dropIfExists($t);
         }
         $this->dropCivic();
