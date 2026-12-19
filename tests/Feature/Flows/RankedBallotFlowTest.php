@@ -576,7 +576,7 @@ class RankedBallotFlowTest extends TestCase
             'election_id' => $e['election'], 'jurisdiction_id' => $e['place']]])->assertOk();
         $this->putJson(self::FLOW.'/answer', ['step' => 'rank', 'answer' => ['ready' => true]])->assertOk();
         $this->postJson(self::FLOW.'/acts/cast', ['sealed' => ['rankings' => [$e['ids'][0]]]])->assertOk()
-            ->assertJsonPath('act.status', 'refused')->assertJsonPath('act.who', ['R-04']);
+            ->assertJsonPath('act.status', 'refused')->assertJsonPath('act.who', ['R-04', 'R-24', 'R-25']);
         $this->assertSame(0, DB::table('ballot_envelopes')->count());
         $this->assertSame(0, DB::table('ballots')->count());
     }
