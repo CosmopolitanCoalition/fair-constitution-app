@@ -1939,6 +1939,101 @@
       ]
     },
     {
+      "id": "F31",
+      "name": "F31 Rulings of 2026-12-19",
+      "stage": "SR",
+      "goal": "The code does what the operator ruled on 2026-12-19 for votes and bodies, courts, organizations and endorsements, voice and the assistant, and the mesh. One new piece of work is added. Three items are deferred by his word.",
+      "needs": "Nothing from the operator for the open rows. The three deferred rows wait for his word.",
+      "lanes": [
+        {
+          "n": 1,
+          "text": "Votes and bodies.",
+          "rows": [
+            "W-0937",
+            "W-0938",
+            "W-0939",
+            "W-0940",
+            "W-0941",
+            "W-0942",
+            "W-0943",
+            "W-0944",
+            "W-0945",
+            "W-0946",
+            "W-0947",
+            "W-0948",
+            "W-0949",
+            "W-0950"
+          ],
+          "kind": "desk"
+        },
+        {
+          "n": 2,
+          "text": "Courts.",
+          "rows": [
+            "W-0951",
+            "W-0952",
+            "W-0953",
+            "W-0954",
+            "W-0955",
+            "W-0956",
+            "W-0899"
+          ],
+          "kind": "desk"
+        },
+        {
+          "n": 3,
+          "text": "Organizations and endorsements.",
+          "rows": [
+            "W-0957",
+            "W-0958",
+            "W-0959",
+            "W-0960"
+          ],
+          "kind": "desk"
+        },
+        {
+          "n": 4,
+          "text": "Voice and the assistant.",
+          "rows": [
+            "W-0961",
+            "W-0962",
+            "W-0963",
+            "W-0964",
+            "W-0965",
+            "W-0911",
+            "W-0860"
+          ],
+          "kind": "desk"
+        },
+        {
+          "n": 5,
+          "text": "Mesh.",
+          "rows": [
+            "W-0966"
+          ],
+          "kind": "desk"
+        },
+        {
+          "n": 6,
+          "text": "New work: transcription and translation of meetings.",
+          "rows": [
+            "W-0967"
+          ],
+          "kind": "desk"
+        },
+        {
+          "n": 7,
+          "text": "Deferred by the operator's word.",
+          "rows": [
+            "W-0968",
+            "W-0969",
+            "W-0970"
+          ],
+          "kind": "desk"
+        }
+      ]
+    },
+    {
       "id": "done",
       "name": "Done and moot",
       "goal": "Closed work, kept for the archive."
@@ -40248,14 +40343,14 @@
     },
     {
       "id": "W-0860",
-      "title": "A passed practice flow with its check counts as the role training",
+      "title": "The role tutorial with its check questions is the training and unlocks the acts of the role",
       "phase": "F30",
       "order": 131,
       "kind": "build",
       "status": "open",
       "blocker": "operator_run",
       "detail": "REFACTOR. The gate reads only accepted F-EDU-001 chain entries (TrainingGateService.php:61-71). F-EDU-001 needs a published module of a live track and a score (app/Domain/Forms/Handlers/TrainingCompletion.php:84-121). tracks_by_role maps R-08..R-21 to six tracks (config/cga/education.php:45-58). Proposal: a practice flow can be registered as a module of its track with check questions on its last screens; passing files the real F-EDU-001 (an F-EDU act is never gated, education.php:23-36). Without a ruling, practice flows stay decoration and the existing quiz stays the only door. Calls: F-EDU-001, TrainingGateService, TrainingCompletion. Size: M. Space: community.",
-      "done_when": "a person who finishes the legislator practice flow and passes its check passes the F-LEG-004 gate; a person who skips the check does not; a test pins both.",
+      "done_when": "A person finishes the guided tutorial of a role in practice. A wrong check answer keeps the person on that question until the answer is right. On the last right answer the box files F-EDU-001 for the role's track. A test shows the gated act is refused before and accepted after, with no separate lesson quiz.",
       "depends_on": [],
       "sources": [
         {
@@ -40263,6 +40358,12 @@
           "ref": "guided_flows.json item 8 (2026-12-18)",
           "title": "Finishing a practice flow and the training gate",
           "wave": "GF2 Practice, citations, completion"
+        },
+        {
+          "list": "rubric",
+          "ref": "flow-practice-training",
+          "title": "Answer of 2026-12-19: The training for a role is the guided tutorial of its tools followed by its check questions. A wrong answer is asked again until it is right",
+          "wave": "F31"
         }
       ],
       "evidence": [
@@ -40279,6 +40380,10 @@
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. A practice can be a required part of a lesson. Finishing a practice flow and its check does not open the gate by itself; the gate still reads only F-EDU-001 from the lesson check. The operator answered rubric question flow-practice-training on 2026-12-19: The training is the guided tutorial followed by check questions. A wrong answer is asked again. Passing unlocks the acts of the role. The row waits on nothing from the operator now. Former title: Finishing a practice flow and the training gate. Former done-when: a person who finishes the legislator practice flow and its check passes the F-LEG-004 gate; one who skips the check does not."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: This row covers the operator's answer of 2026-12-19 (rubric flow-practice-training): the training for a role is the guided tutorial followed by its check questions; a wrong answer is asked again until it is right; passing unlocks the acts of the role. Code today: The training gate reads only accepted F-EDU-001 entries (app/Services/Education/TrainingGateService.php:61-71). F-EDU-001 is filed only by the lesson quiz (app/Http/Controllers/Education/LearnController.php:213-243). A lesson that names a practice flow also needs that practice passed (app/Services/Flows/Offers/LessonPractice.php:42-50, LearnController.php:225-230). A finished practice alone grants nothing: PracticeCompletions::grants() returns an empty list (app/Services/Flows/Practice/PracticeCompletions.php:109-112). A check step is graded once against a pass mark (app/Services/Flows/FlowRuns.php:298-320). FlowRuns::next() needs an answer to exist, and no rule holds the person on a wrong answer (FlowRuns.php:173-178). So the quiz is still a separate door, and a wrong answer is not asked again. Former title: A passed practice flow with its check counts as the role training. Former done-when: a person who finishes the legislator practice flow and passes its check passes the F-LEG-004 gate; a person who skips the check does not; a test pins both."
         }
       ]
     },
@@ -41663,6 +41768,12 @@
           "ref": "guided_flows.json item 50 (2026-12-18)",
           "title": "FLAG: no witness role, summons or court testimony act",
           "wave": "GF9 Flags: code vs chart and document"
+        },
+        {
+          "list": "rubric",
+          "ref": "witness-testimony-record",
+          "title": "Answer of 2026-12-19: Testimony is recorded and kept with the record of the body that heard it: the legislative record or the court record. New work named with th",
+          "wave": "F31"
         }
       ],
       "evidence": [
@@ -41679,6 +41790,10 @@
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Both rulings are recorded and the witness guide is scoped to the live room. The ruling says testimony is kept with the record; no form or table stores testimony yet. The operator answered rubric question flow-witness and witness-testimony-record on 2026-12-19: A witness is an ad hoc part. The guide is for any person who uses a live room for the first time. Testimony is kept with the record of the body that heard it. The row waits on nothing from the operator now. Former title: FLAG: no witness role, summons or court testimony act. Former done-when: a ruling says whether a witness summons and a testimony record are built; the witness flow is scoped to it. Also: A ruling is recorded in the rubric; if a witness role is ruled in, a witness can be named on a case, sees the hearing call and gives testimony that enters the docket."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: This row covers the operator's answer of 2026-12-19 on testimony (rubric witness-testimony-record): testimony is recorded and kept with the record of the body that heard it. No new row is added for it."
         }
       ]
     },
@@ -42105,14 +42220,14 @@
     },
     {
       "id": "W-0911",
-      "title": "Settle which secret ballots the assistant may carry",
+      "title": "The assistant carries a referendum ballot the same way it carries an election ballot",
       "phase": "F29",
       "order": 78,
       "kind": "build",
       "status": "open",
       "blocker": "operator_run",
       "detail": "BallotTools carries only the ranked ballot F-IND-007 and open-ballot approvals under the 2026-12-13 ruling (BallotTools.php:25-50). FormFields::REFUSED still refuses F-IND-008 referendum vote and F-ORG-010 board chair ballot as secret, and still holds a stale F-IND-007 refusal line (FormFields.php:57-65). Area: election and ballot. Modes: speech, vehicle, tv. Size: S.",
-      "done_when": "The referendum and board chair ballots either have sealed ballot cards like F-IND-007 or a recorded ruling keeps them page-only; the stale F-IND-007 line is removed.",
+      "done_when": "A person tells the assistant a referendum choice. The assistant makes a sealed ballot card. After the person confirms, F-IND-008 is filed once as the person. The choice is in no conversation, memory, log or audit entry. A test shows the refusal row for F-IND-008 is gone and the choice is kept nowhere outside the seal. The board chair ballot F-ORG-010 follows the same rule, or the row records why not.",
       "depends_on": [],
       "sources": [
         {
@@ -42120,6 +42235,12 @@
           "ref": "interaction_modes.json (2026-12-18)",
           "title": "Settle which secret ballots the assistant may carry",
           "wave": "W2 civic voice forms: courts, orgs, economy"
+        },
+        {
+          "list": "rubric",
+          "ref": "voice-ballot-kinds",
+          "title": "Answer of 2026-12-19: The assistant may carry a referendum ballot as it carries an election ballot. A person who uses an assistant empowers it to act for them in ",
+          "wave": "F31"
         }
       ],
       "evidence": [
@@ -42136,6 +42257,10 @@
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: checked against the code. Still open. The ruling is recorded, so the operator blocker is gone. The code is not changed: no sealed card for the two ballots and the stale line remains. The row is now a desk build. The operator answered rubric question voice-ballot-kinds on 2026-12-19: The assistant may carry a referendum ballot as it carries an election ballot, once the person confirms. The row waits on nothing from the operator now."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: The operator answered on 2026-12-19 (rubric voice-ballot-kinds): the assistant may carry a referendum ballot as it carries an election ballot, once the person confirms. The row is rewritten from a question to the build. Code today: The assistant carries only the election ballot and the open-ballot approvals (app/Services/Assistant/BallotTools.php:30-56). The general filing tool refuses the referendum vote F-IND-008 and the board chair ballot F-ORG-010 by a fixed list (app/Services/Assistant/Forms/FormFields.php:57-65, app/Services/Assistant/Forms/FormTools.php:110-111). The spoken runner sends every sealed act to a screen (app/Services/Flows/Spoken/SpokenFlows.php:513-514). Former title: Settle which secret ballots the assistant may carry. Former done-when: The referendum and board chair ballots either have sealed ballot cards like F-IND-007 or a recorded ruling keeps them page-only; the stale F-IND-007 line is removed."
         }
       ]
     },
@@ -42968,6 +43093,1101 @@
           "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Pages/Judiciary for a file input and database/migrations for a case attachment. No hit."
         }
       ]
+    },
+    {
+      "id": "W-0937",
+      "title": "A member who votes counts as present for the quorum of that vote",
+      "phase": "F31",
+      "order": 416,
+      "kind": "fix",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric vote-counts-as-present): Yes. A member who votes is present by definition, and the vote counts toward the quorum. Code today: For a floor vote held in a session, presence is the count of members with attendance present or compelled. Casts are not counted (app/Services/ChamberVoteService.php:1232-1253). Casting a vote writes no attendance row (ChamberVoteService.php:214-333). The quorum gate uses that presence number (ChamberVoteService.php:650-656, 923). A vote where every member votes yes and nobody is marked present fails on quorum. A vote held outside a session already counts casts as presence (ChamberVoteService.php:1234-1236). Size: S.",
+      "done_when": "A test opens a floor vote in a session with no attendance marked. Every member able to vote casts yes. The vote closes with quorum met and is adopted. Presence of a lane equals the members marked present plus the members who cast and were not marked.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "vote-counts-as-present",
+          "title": "Answer of 2026-12-19: Yes. A member who votes is present by definition, and the vote counts toward the quorum.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/ChamberVoteService.php",
+        "app/Domain/Forms/Handlers/FloorVoteCast.php",
+        "tests/Constitutional/PegQuorumTest.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric vote-counts-as-present. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0938",
+      "title": "A floor vote closes at a set time: a default, the Speaker's choice, or the chamber's rules",
+      "phase": "F31",
+      "order": 417,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric floor-vote-closing): Yes. A floor vote closes at a set time. The time is reasonable and is set by the Speaker, or by the legislature in its rules if it votes on that. Code today: A chamber vote has a closes_at column and open() takes a closing time (app/Services/ChamberVoteService.php:98, 166). No caller passes one. No job or clock closes a vote at that time. A vote closes only when every member able to cast has cast (ChamberVoteService.php:318-330), or by an explicit close() call (ChamberVoteService.php:634). The explicit close is reached from closeActVote and the speaker ballot close (app/Services/Legislature/ChamberActService.php:335-338, app/Services/Legislature/SpeakerService.php:172-177). No setting holds a default length. Size: M.",
+      "done_when": "Every floor vote gets a closing time when it opens. The time comes from the chamber's adopted rules if they set one, else from the Speaker's choice, else from a default. At that time the scheduler closes the vote and computes the outcome with the members who did not vote counted as not voting. A test shows a vote with one silent member closes at the time.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "floor-vote-closing",
+          "title": "Answer of 2026-12-19: Yes. A floor vote closes at a set time. The time is reasonable and is set by the Speaker, or by the legislature in its rules if it votes on ",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/ChamberVoteService.php",
+        "app/Services/Legislature/ChamberActService.php",
+        "app/Services/Legislature/SpeakerService.php",
+        "app/Domain/Forms/Handlers/RulesOfOrderAdoption.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric floor-vote-closing. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0939",
+      "title": "The Speaker has a referee act that moves a stalled vote forward and closes it",
+      "phase": "F31",
+      "order": 418,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric speaker-puts-question): The Speaker is the neutral referee of procedure and may move a vote forward. Most of the procedure of a vote runs by itself once started. The Speaker may put a question as an ordinary member (he was not sure on this last point). Code today: The Speaker's forms are session call, agenda, quorum count, tie-break, assignments, presiding, compulsion and minutes (app/Domain/Forms/FormRegistry.php:231-242). None moves a vote forward or closes one. A member's motion opens its vote in the same filing, and the motion form asks only for a current seat, so the Speaker can move a question as a member (app/Domain/Forms/Handlers/MotionSubmission.php:39-70). A vote closes by itself when all but the Speaker have cast (app/Services/ChamberVoteService.php:318-330). The Speaker cannot cast on yes or no business except the tie-break (ChamberVoteService.php:239-251). The deadline close exists in code and no Speaker act reaches it (app/Services/Legislature/ChamberActService.php:335-338). The Speaker can already put a question as an ordinary member through the motion form; the operator was not sure on that point and no change is made to it. Size: S.",
+      "done_when": "The Speaker files one act on an open floor vote that closes it now or sets its closing time. The outcome is computed by the same close rules. The act never casts a vote and never changes a threshold. A member who is not the Speaker is refused. A test shows a vote with one silent member closes after the Speaker's act.",
+      "depends_on": [
+        "W-0938"
+      ],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "speaker-puts-question",
+          "title": "Answer of 2026-12-19: The Speaker is the neutral referee of procedure and may move a vote forward. Most of the procedure of a vote runs by itself once started. Th",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/FormRegistry.php",
+        "app/Domain/Forms/Handlers/MotionSubmission.php",
+        "app/Services/ChamberVoteService.php",
+        "app/Services/Legislature/ChamberActService.php",
+        "resources/flows/speaker-session.json"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric speaker-puts-question. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0940",
+      "title": "A committee vote needs an open meeting of that committee",
+      "phase": "F31",
+      "order": 419,
+      "kind": "fix",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric committee-vote-needs-meeting): Yes. A committee vote needs an open meeting, even one opened only for that vote. Code today: The committee vote handler checks the vote is a committee vote, the filer holds a seat, and the roster. It checks no meeting (app/Domain/Forms/Handlers/CommitteeVoteCast.php:47-81). The cast code has no meeting check either (app/Services/ChamberVoteService.php:214-333). Meetings have their own open and adjourn acts and are not linked to votes (app/Services/Legislature/CommitteeService.php:65-80, 87-128). Size: S.",
+      "done_when": "A test casts F-LEG-005 when the committee has no open meeting. It is refused with a plain reason. The chair opens a meeting and the same cast is accepted. The vote is recorded in the minutes of that meeting. The page tells a member to ask the chair to open a meeting.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "committee-vote-needs-meeting",
+          "title": "Answer of 2026-12-19: Yes. A committee vote needs an open meeting, even one opened only for that vote.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/Handlers/CommitteeVoteCast.php",
+        "app/Services/ChamberVoteService.php",
+        "app/Services/Legislature/CommitteeService.php",
+        "app/Domain/Forms/Handlers/CommitteeMeetingOpen.php",
+        "resources/flows/committee-meeting.json"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric committee-vote-needs-meeting. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0941",
+      "title": "A referendum counts only the votes cast; a non-vote is neither yes nor no",
+      "phase": "F31",
+      "order": 420,
+      "kind": "fix",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric referendum-non-voter): No. A non-vote is neither yes nor no. It is not counted. Code today: A referendum passes when the yes count reaches a share of ALL residents of the place. The required number comes from eligible_population (app/Services/ReferendumService.php:379-394). eligible_population is the civic population of the place (ReferendumService.php:319). A person who does not vote has the effect of a no. The result text says so (ReferendumService.php:463). Size: M.",
+      "done_when": "The required number is computed from yes plus no, not from the population. A test: 100 residents, 30 yes, 10 no, a majority question passes. The result text and the referendum guide no longer say that an absent voter counts as a no. The supermajority class uses the same base. A minimum turnout was not asked for.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "referendum-non-voter",
+          "title": "Answer of 2026-12-19: No. A non-vote is neither yes nor no. It is not counted.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/ReferendumService.php",
+        "app/Models/ReferendumQuestion.php",
+        "app/Services/Flows/Civic/ReferendumGuide.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric referendum-non-voter. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0942",
+      "title": "Test: a resident of a place inside the referendum's place can vote",
+      "phase": "F31",
+      "order": 421,
+      "kind": "test",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric referendum-residency-level): A resident of any place inside the referendum's place may vote. Code today: The referendum vote checks for an active residency_confirmations row on the question's place (app/Domain/Forms/Handlers/ReferendumVote.php:97-101). The residency sweep writes one active row for the home place and for every place above it (app/Services/ResidencyService.php:258-282). A resident of a town therefore holds a row for the county and may vote in the county referendum. The election candidacy check reads the same table the same way (app/Domain/Forms/Handlers/CandidacyRegistration.php:127). The question's description was wrong. No test that pins this for a referendum was found in this review. Size: S.",
+      "done_when": "A test gives a person a home in a town, opens a referendum of the county above it, and the vote is accepted.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "referendum-residency-level",
+          "title": "Answer of 2026-12-19: A resident of any place inside the referendum's place may vote.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/Handlers/ReferendumVote.php",
+        "app/Services/ResidencyService.php",
+        "app/Domain/Forms/Handlers/CandidacyRegistration.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric referendum-residency-level. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0943",
+      "title": "Remove the 14 day renewal window; emergency powers renew at any time while in force",
+      "phase": "F31",
+      "order": 422,
+      "kind": "fix",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric emergency-renewal-window): The window is removed: emergency powers may be renewed at any time while in force, unless the constitution text says otherwise. A value of this kind belongs in the constitutional settings, not in the box configuration. Code today: A renewal is refused before the last 14 days of the power. The 14 comes from config('cga.emergency_renewal_window_days', 14), a box setting: app/Services/EmergencyPowerService.php:256-264. The same value is read by the controller (app/Http/Controllers/Legislature/EmergencyPowerController.php:55) and the guide (app/Services/Flows/Civic/EmergencyPowersGuide.php:157). The test test_renewal_window_arithmetic pins the window math (tests/Constitutional/EmergencyCeilingTest.php:107). Size: S.",
+      "done_when": "A renewal proposal is accepted on any day while the power is live. The config read cga.emergency_renewal_window_days is gone from the service, the controller and the guide. The page shows no window. The window test is replaced by a test that a renewal on day 1 opens a vote. The 90 day ceiling on each renewal still holds.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "emergency-renewal-window",
+          "title": "Answer of 2026-12-19: The window is removed: emergency powers may be renewed at any time while in force, unless the constitution text says otherwise. A value of t",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/EmergencyPowerService.php",
+        "app/Http/Controllers/Legislature/EmergencyPowerController.php",
+        "app/Services/Flows/Civic/EmergencyPowersGuide.php",
+        "app/Domain/Forms/Handlers/EmergencyPowersRenewal.php",
+        "tests/Constitutional/EmergencyCeilingTest.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric emergency-renewal-window. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0944",
+      "title": "A legislature can strike or override an executive order by a chamber vote",
+      "phase": "F31",
+      "order": 423,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric legislature-answers-order): A legislature also has the power to strike or override an executive order. Code today: No chamber act strikes an executive order. The proposal kinds in app/Models/ChamberVoteProposal.php:25-115 hold no kind for an order. ExecutiveOrderService has only revoke by the issuing executive (app/Services/Executive/ExecutiveOrderService.php:269). The status struck exists on the model (app/Models/ExecutiveOrder.php:44) and is used by the court path. The answer did not give the threshold. Desk default: the threshold of an ordinary chamber act, with the dual agreement of two chambers where there are two. Size: M.",
+      "done_when": "A member files a proposal that names an issued executive order. When the vote passes, the order status is struck and a public record names the vote. A test covers a vote that passes and a vote that fails. The threshold used is written in this row before the build.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "legislature-answers-order",
+          "title": "Answer of 2026-12-19: A legislature also has the power to strike or override an executive order.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Models/ChamberVoteProposal.php",
+        "app/Services/Executive/ExecutiveOrderService.php",
+        "app/Models/ExecutiveOrder.php",
+        "app/Services/Legislature/ChamberActService.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric legislature-answers-order. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0945",
+      "title": "Add readings to a bill, with skip by the presiding officer and a motion to waive",
+      "phase": "F31",
+      "order": 424,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric bill-readings): Add readings to the flow of a bill. Those who run a meeting may skip a step, and members may move to waive a reading. Code today: A bill has no readings. The statuses are introduced, referred, in_committee, reported, tabled, on_floor, passed, failed, enacted, withdrawn (app/Models/Bill.php:40-58). No reading and no waive act exists in the bill handlers (app/Domain/Forms/Handlers/BillIntroduction.php, BillReferralToFloor.php). Size: L.",
+      "done_when": "A bill records its first, second and third reading with a date. The person who runs the meeting can skip a reading and the skip is recorded. A member can move to waive a reading and a passed motion records the waiver. A floor vote is refused until each reading is held, skipped or waived. Tests cover the three paths. The bill guide shows the readings.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "bill-readings",
+          "title": "Answer of 2026-12-19: Add readings to the flow of a bill. Those who run a meeting may skip a step, and members may move to waive a reading.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Models/Bill.php",
+        "app/Domain/Forms/Handlers/BillIntroduction.php",
+        "app/Domain/Forms/Handlers/BillReferralToFloor.php",
+        "app/Domain/Forms/Handlers/MotionSubmission.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric bill-readings. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0946",
+      "title": "A sitting member who wins a special seat loses the first seat at certification",
+      "phase": "F31",
+      "order": 425,
+      "kind": "fix",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric member-wins-second-seat): The first seat ends at the moment the member wins the special seat. Code today: A special election seats the winner with a plain create of a new member row (app/Services/CertificationService.php:989-1011, special branch at 158-168). No code ends a current seat the winner already holds in that legislature. The write then breaks the one-current-seat rule of the database. The correction service refuses the same case with a message (app/Services/ElectionCertificationReconciliationService.php:101). Size: M.",
+      "done_when": "A test: a serving member wins a special election of the same legislature. Certification ends the first seat at that moment, seats the member in the special seat, and opens a vacancy for the first seat that the normal vacancy path fills. The audit record names both seats.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "member-wins-second-seat",
+          "title": "Answer of 2026-12-19: The first seat ends at the moment the member wins the special seat.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/CertificationService.php",
+        "app/Services/ElectionCertificationReconciliationService.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric member-wins-second-seat. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0947",
+      "title": "A second proposal for the same single office fails at apply with a clear message",
+      "phase": "F31",
+      "order": 426,
+      "kind": "fix",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric two-proposals-one-office): Both proposals may stand. The second fails at the point where it would break the unique identifier, with an error that says so. The proposer then changes the name or other identifier. Code today: Both proposals may be filed. The department check looks only at an existing live department when the proposal is filed (app/Services/Executive/DepartmentService.php:110-122). When the second vote passes, the apply step creates the row with no check (DepartmentService.php:491 for a department, app/Services/Legislature/ChamberActService.php:491-496 for the administrative office). The database rule then fails the write. No message tells the proposer what to change. Size: M.",
+      "done_when": "A test passes two proposals for a department of one name. The first creates it. The second ends as not applied with a message that names the identifier in use and says to change the name. The same holds for the administrative office. No raw database error reaches the page. The proposer can file again with a new name.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "two-proposals-one-office",
+          "title": "Answer of 2026-12-19: Both proposals may stand. The second fails at the point where it would break the unique identifier, with an error that says so. The proposer",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/Executive/DepartmentService.php",
+        "app/Services/Legislature/ChamberActService.php",
+        "app/Models/ChamberVoteProposal.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric two-proposals-one-office. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0948",
+      "title": "The petition page lists the people who signed, and the person is told before signing",
+      "phase": "F31",
+      "order": 427,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric petition-signature-public): Yes. The list of signers is public. Code today: The signature handler calls a signature public participation (app/Domain/Forms/Handlers/PetitionSignature.php:19). The petition page sends only the live count of signatures (app/Http/Controllers/Civic/PetitionController.php:175, 239-249). No name of a signer goes to the page. Size: S.",
+      "done_when": "The petition page shows the names of the live signers, in pages. A revoked signature is not listed. The sign button and the sign-petition guide say that the name will be public before the person signs. A test reads the page of a petition with two signers and finds both names.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "petition-signature-public",
+          "title": "Answer of 2026-12-19: Yes. The list of signers is public.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/Handlers/PetitionSignature.php",
+        "app/Http/Controllers/Civic/PetitionController.php",
+        "resources/flows/sign-petition.json",
+        "app/Services/Flows/Civic/PetitionFlow.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric petition-signature-public. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0949",
+      "title": "The election timing code is in the list that marks the rule code of an election",
+      "phase": "F31",
+      "order": 428,
+      "kind": "fix",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric fingerprint-election-lifecycle): Add it. The box is in development, so the changed mark harms nothing. Code today: The list of protected rule code still names app/Services/ElectionTriggerService.php (app/Services/ConstitutionalVersionService.php:28-36). That file does not exist. app/Services/ElectionLifecycleService.php exists and is not in the list. The mark is hashed from the listed files (ConstitutionalVersionService.php:88-103). Certification of older elections passes only when the present mark equals FINGERPRINT_TRANSLATOR_SAFE (ConstitutionalVersionService.php:70-85). So adding the file needs a new reviewed mark constant and a new step in permitsElectionCertification. Size: S.",
+      "done_when": "HARDENED_SURFACE names app/Services/ElectionLifecycleService.php and no longer names the missing file. A new mark constant is recorded with its date and reason. A test shows that elections pinned at each earlier mark still certify and that the present mark equals the new constant.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "fingerprint-election-lifecycle",
+          "title": "Answer of 2026-12-19: Add it. The box is in development, so the changed mark harms nothing.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/ConstitutionalVersionService.php",
+        "app/Services/ElectionLifecycleService.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric fingerprint-election-lifecycle. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0950",
+      "title": "The gate test lists the practice world as a reader; practice never enforces the gate",
+      "phase": "F31",
+      "order": 429,
+      "kind": "test",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric practice-sample-training): The gate has one purpose: a person who is about to take a civic role learns the tools, confirms it by the questions, and is then unlocked. Practice is that learning. Desk reading, a technical choice under this purpose: practice may read the gate and may never enforce it; the test's list of readers gains the practice world. Code today: The test test_only_the_engine_consults_the_gate allows three files to name TrainingGateService: the gate, the engine and SeatedMemberTrainingService (tests/Constitutional/EducationNoGateTest.php:155-159). Nine files under app name it today. The practice files are app/Services/Flows/Practice/Worlds/SampleOffices.php, app/Services/Flows/Practice/PracticeCompletions.php and app/Services/Flows/Offers/LessonPractice.php. Three more also name it: app/Services/Flows/Civic/AdvocateGuide.php, app/Services/Education/EducationCatalogService.php and app/Domain/Forms/Handlers/TrainingCompletion.php. The test strips comments first, so a file that names the gate only in a comment passes. The test was not run in this review. Size: S.",
+      "done_when": "EducationNoGateTest passes. Its list of readers names the practice files that read the gate. The list of enforcers stays the gate and the engine only. Each other file that names the gate in code (AdvocateGuide, EducationCatalogService, TrainingCompletion) is either listed as a reader with a reason or changed to not name it.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "practice-sample-training",
+          "title": "Answer of 2026-12-19: The gate has one purpose: a person who is about to take a civic role learns the tools, confirms it by the questions, and is then unlocked. P",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "tests/Constitutional/EducationNoGateTest.php",
+        "app/Services/Flows/Practice/Worlds/SampleOffices.php",
+        "app/Services/Flows/Practice/PracticeCompletions.php",
+        "app/Services/Flows/Offers/LessonPractice.php",
+        "app/Services/Flows/Civic/AdvocateGuide.php",
+        "app/Services/Education/EducationCatalogService.php",
+        "app/Domain/Forms/Handlers/TrainingCompletion.php",
+        "app/Services/Education/TrainingGateService.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric practice-sample-training. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0951",
+      "title": "Each judge on a panel records a vote, and the app counts the verdict",
+      "phase": "F31",
+      "order": 430,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric panel-votes-per-judge): Each judge on the panel records an individual vote. The app counts them. Code today: One judge on the panel records the verdict and types the for and against counts. The service checks that the two counts sum to the panel size, that they do not tie, and that the outcome matches the majority (app/Services/Judiciary/CaseService.php:561-589). It checks that the filer sits on the panel (CaseService.php:597-621). No table or form holds a vote of each judge. Size: M.",
+      "done_when": "Each seated panel judge files one vote on the case. A judge cannot vote twice, and a judge off the panel is refused. When all have voted the app computes the counts and the outcome. No person types a count. A test with a panel of three shows two votes for and one against give the outcome the majority carried.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "panel-votes-per-judge",
+          "title": "Answer of 2026-12-19: Each judge on the panel records an individual vote. The app counts them.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/Judiciary/CaseService.php",
+        "resources/flows/judge-verdict.json"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric panel-votes-per-judge. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0952",
+      "title": "Only a judge on the case's panel files its hearing order, ruling or deliberation order",
+      "phase": "F31",
+      "order": 431,
+      "kind": "fix",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric court-order-panel-seat): Only a judge on the case may file a hearing order, a ruling or a deliberation order for it. Starting or calling a case is a separate path through the clerk. Code today: The hearing order, the deliberation order and the motion or evidence ruling check only for a seat on the court (app/Domain/Forms/Handlers/HearingOrder.php:50-51, app/Domain/Forms/Handlers/DeliberationOrder.php:51-52, app/Domain/Forms/Handlers/MotionEvidenceRuling.php:57-58, app/Domain/Forms/Support/JudicialActor.php:60-84). The panel check exists and is used only for the verdict (app/Services/Judiciary/CaseService.php:597-621). The ruling does not check that the named motion or evidence filing exists: references_filing_id is optional and is only copied into the text (MotionEvidenceRuling.php:114). Size: S.",
+      "done_when": "A test files each of F-JDG-011, F-JDG-012 and F-JDG-014 as a judge of the court who is not on the case's panel. Each is refused with a citation. The same filing by a panel judge is accepted. A ruling that names no existing motion or evidence filing of the case is refused. The clerk path that starts a case is unchanged.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "court-order-panel-seat",
+          "title": "Answer of 2026-12-19: Only a judge on the case may file a hearing order, a ruling or a deliberation order for it. Starting or calling a case is a separate path th",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/Handlers/HearingOrder.php",
+        "app/Domain/Forms/Handlers/DeliberationOrder.php",
+        "app/Domain/Forms/Handlers/MotionEvidenceRuling.php",
+        "app/Domain/Forms/Support/JudicialActor.php",
+        "app/Services/Judiciary/CaseService.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric court-order-panel-seat. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0953",
+      "title": "An advocate files on a case only when joined to it, and can ask or be invited to join",
+      "phase": "F31",
+      "order": 432,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric advocate-files-on-any-case): An advocate files on a case only when joined to it. An advocate may still file what opens a new case, may ask to join a case, and may be invited to join one. Code today: A motion, an evidence filing and a brief check only that the filer is an advocate registered at the court of the case (app/Domain/Forms/Handlers/Concerns/DocketsAdvocateFilings.php:22-23, app/Domain/Forms/Support/JudicialActor.php:90-114). They do not check that the advocate is joined to the case. The link from a case party to its advocate exists and is written when a case opens (app/Domain/Forms/Handlers/Concerns/OpensCases.php:151, app/Models/CaseParty.php:54). No act lets an advocate ask to join a case and no act invites one. Opening a new case as an advocate already works (app/Domain/Forms/Handlers/AdvocateCaseFiling.php:61). Size: M.",
+      "done_when": "A test files F-ADV-002, F-ADV-003 and F-ADV-004 as a registered advocate who is not joined to the case. Each is refused. The same advocate asks to join, a party or the judge accepts, and the filing is then accepted. A party can invite an advocate, and the advocate is joined on acceptance. Opening a new case is unchanged.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "advocate-files-on-any-case",
+          "title": "Answer of 2026-12-19: An advocate files on a case only when joined to it. An advocate may still file what opens a new case, may ask to join a case, and may be inv",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/Handlers/Concerns/DocketsAdvocateFilings.php",
+        "app/Domain/Forms/Support/JudicialActor.php",
+        "app/Domain/Forms/Handlers/Concerns/OpensCases.php",
+        "app/Models/CaseParty.php",
+        "app/Domain/Forms/Handlers/AdvocateCaseFiling.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric advocate-files-on-any-case. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0954",
+      "title": "Jury service after screening: clear, seat, room list, juror votes, verdict, discharge",
+      "phase": "F31",
+      "order": 433,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric juror-after-screening): Build the rest of jury service. Code today: A juror answers the screening questions and moves from summoned to screening (app/Http/Controllers/Judiciary/JurorController.php:138-170). The only later step in code is an excusal (app/Services/Judiciary/JuryService.php:150). No code writes cleared, empaneled or discharged for a juror. The room list already reads empaneled jurors, so it stays empty (app/Services/Rooms/RoomParticipantRoster.php:71). No juror records a vote. A judge on the panel types the verdict counts (app/Services/Judiciary/CaseService.php:561-589). Size: L.",
+      "done_when": "A panel judge clears or excuses each screened juror and seats the jury. Seated jurors appear in the court room list. Each seated juror records one vote. The jury's verdict is computed from those votes and no judge types it. The jurors are discharged when the case closes. A test walks one jury from summons to discharge, and the jury-service guide runs to its end in a real run.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "juror-after-screening",
+          "title": "Answer of 2026-12-19: Build the rest of jury service.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Http/Controllers/Judiciary/JurorController.php",
+        "app/Services/Judiciary/JuryService.php",
+        "app/Services/Rooms/RoomParticipantRoster.php",
+        "app/Services/Judiciary/CaseService.php",
+        "app/Domain/Forms/Handlers/JurySelectionOrder.php",
+        "resources/flows/jury-service.json"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric juror-after-screening. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0955",
+      "title": "Correct the case page text: an acquittal can be appealed, within double jeopardy",
+      "phase": "F31",
+      "order": 434,
+      "kind": "docs",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric acquittal-appeal): An acquittal can be appealed. Double jeopardy limits what an appeal may impose. Whether the code holds that limit or the people in the roles do is not decided. Desk: the appeal form stays as it is and the case page text is corrected. Code today: The appeal form accepts any decided or sentenced case and does not read the verdict (app/Domain/Forms/Handlers/AppealFiling.php:80). A criminal appeal may only confirm or set aside (resources/js/i18n/locales/en/c_civic_courts.json:112). The form stays, as the answer says. The page text is wrong in two places: cd_about says a criminal acquittal cannot be appealed (c_civic_courts.json:109) and dk_path_note says a criminal acquittal is final (c_civic_courts.json:227). cd_dj_body (line 117) says the same beside the double jeopardy note. Size: S.",
+      "done_when": "The keys cd_about, dk_path_note and cd_dj_body say that a party may appeal, that no person is tried twice for the same act, and that an appeal cannot bring a new trial. The other languages are updated. The appeal form is unchanged.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "acquittal-appeal",
+          "title": "Answer of 2026-12-19: An acquittal can be appealed. Double jeopardy limits what an appeal may impose. Whether the code holds that limit or the people in the roles",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/Handlers/AppealFiling.php",
+        "resources/js/i18n/locales/en/c_civic_courts.json",
+        "resources/js/Pages/Judiciary/CaseDetail.vue"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric acquittal-appeal. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0956",
+      "title": "A party can appeal a closed case",
+      "phase": "F31",
+      "order": 435,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric appeal-window-and-opinion): An appeal system must exist: a closed case can be appealed. The full design (circuits, subject courts) is deferred. It needs research and a person who knows the judicial branch. Code today: An appeal system exists (form F-IND-027). A party may appeal only a case in status decided or sentenced: app/Services/Judiciary/CaseService.php:46 and app/Domain/Forms/Handlers/AppealFiling.php:80. A closed case is refused. The opinion moves the case to closed (CaseService.php:430), so the appeal time ends there. The appeal goes to the parent court, or to the same court with all its judges (AppealFiling.php:125). No circuit or subject court exists. That part is deferred by the answer. The full design of the appeal system is a separate deferred row. Size: M.",
+      "done_when": "A test files F-IND-027 on a case in status closed and the appeal case opens. The case page shows the appeal control on a closed case.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "appeal-window-and-opinion",
+          "title": "Answer of 2026-12-19: An appeal system must exist: a closed case can be appealed. The full design (circuits, subject courts) is deferred. It needs research and a ",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/Handlers/AppealFiling.php",
+        "app/Services/Judiciary/CaseService.php",
+        "app/Services/Judiciary/CourtChain.php",
+        "resources/js/Pages/Judiciary/CaseDetail.vue"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric appeal-window-and-opinion. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0957",
+      "title": "Any person or organization can endorse any candidate or policy at any time",
+      "phase": "F31",
+      "order": 436,
+      "kind": "fix",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric org-endorses-unchecked): Any person or organization may endorse any candidate, and any policy, at any time. The election board does not decide who may run. Code today: A person's endorsement is refused until the candidacy is bound to a race after the election board check (app/Domain/Forms/Handlers/IndividualEndorsement.php:88). It is also refused when the person has no residency in the race (IndividualEndorsement.php:101) and when the candidacy no longer stands (IndividualEndorsement.php:133-146). An organization's endorsement needs only a standing candidacy, registered included (app/Domain/Forms/Handlers/CandidateEndorsementGrant.php:293-304). An endorsement of a bill, law, referendum, petition or chamber vote exists (app/Services/Civic/CivicEndorsements.php). It needs residency of the place for a person and is refused when the subject is not open (CivicEndorsements.php:238). Size: M.",
+      "done_when": "A test: a person endorses a candidacy in status registered, before the election board check. It is accepted. The same holds for an organization. The endorsement guide text matches. The row records whether the residency gate and the open-subject gate stay; the answer says any person and any time.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "org-endorses-unchecked",
+          "title": "Answer of 2026-12-19: Any person or organization may endorse any candidate, and any policy, at any time. The election board does not decide who may run.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/Handlers/IndividualEndorsement.php",
+        "app/Domain/Forms/Handlers/CandidateEndorsementGrant.php",
+        "app/Services/Civic/CivicEndorsements.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric org-endorses-unchecked. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0958",
+      "title": "An endorsement can be withdrawn at any time, also after the race is over",
+      "phase": "F31",
+      "order": 437,
+      "kind": "fix",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric endorsement-withdraw-late): An endorsement may be withdrawn at any time. Code today: A withdrawal is refused when the candidacy no longer stands (elected, lost or withdrawn). The person path calls the standing check at app/Domain/Forms/Handlers/IndividualEndorsementWithdrawal.php:83 (check defined at IndividualEndorsement.php:133). The organization path calls it at app/Domain/Forms/Handlers/CandidateEndorsementGrant.php:186. Size: S.",
+      "done_when": "A test: a person and an organization each withdraw an endorsement of a candidacy in status elected. Both are accepted. The public record keeps the endorsement with the date it was withdrawn. The withdraw path of a policy endorsement is checked for the same rule.",
+      "depends_on": [
+        "W-0957"
+      ],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "endorsement-withdraw-late",
+          "title": "Answer of 2026-12-19: An endorsement may be withdrawn at any time.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/Handlers/IndividualEndorsementWithdrawal.php",
+        "app/Domain/Forms/Handlers/IndividualEndorsement.php",
+        "app/Domain/Forms/Handlers/CandidateEndorsementGrant.php",
+        "app/Services/Civic/CivicEndorsements.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric endorsement-withdraw-late. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0959",
+      "title": "One at-large ranked race for each side of an organization board, whatever the seat count",
+      "phase": "F31",
+      "order": 438,
+      "kind": "fix",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric org-board-ten-seats): One at-large ranked proportional race for each side of the board, whatever the number of seats, with the same open period as a legislature election. Two sides give two races. Code today: The board election makes one race for each 9 seats of a side: app/Services/Organizations/OrgBoardElectionService.php:150-169 (min(9, remaining) in a loop). A side with 10 or more seats makes two races of the same kind in one election. The dates come from the legislature schedule (OrgBoardElectionService.php:110), but an organization setting board_nomination_window_days can move them (lines 122-132). Open point for the build: whether the organization setting board_nomination_window_days stays. Size: M.",
+      "done_when": "A board with 12 worker seats opens its election with one race of 12 seats. A board with two sides to elect has two races, one for each side. A test opens and counts a 12 seat race. The open period equals the legislature election period.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "org-board-ten-seats",
+          "title": "Answer of 2026-12-19: One at-large ranked proportional race for each side of the board, whatever the number of seats, with the same open period as a legislature e",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/Organizations/OrgBoardElectionService.php",
+        "app/Services/Organizations/OrgBoardService.php",
+        "app/Domain/Forms/Handlers/BallotSubmission.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric org-board-ten-seats. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0960",
+      "title": "A member or worker with no recorded home can vote and stand in the board race",
+      "phase": "F31",
+      "order": 439,
+      "kind": "fix",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric org-race-needs-residency): No. A board race of an organization needs no residency. An organization may set such a rule for itself in later work. Code today: Inside the handlers a board race already needs no residency. Candidacy checks class membership only (app/Domain/Forms/Handlers/CandidacyRegistration.php:108-123) and the ballot does the same for a race that is not a residents race (app/Domain/Forms/Handlers/BallotSubmission.php:108). But both forms require role R-03 or R-04 (CandidacyRegistration.php:53, BallotSubmission.php:63). The engine refuses a filer without the role before the handler runs (app/Domain/Engine/ConstitutionalEngine.php:277-295). Those roles come only from an active residency association (app/Services/RoleService.php:213-215). A member or worker with no recorded home is refused. Size: M.",
+      "done_when": "A test: a person with no residency who is in the worker class registers a candidacy and casts a ballot in the organization's worker board race. Both are accepted. The same person is still refused in a public office race. The R-03 and R-04 derivation in RoleService is not changed.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "org-race-needs-residency",
+          "title": "Answer of 2026-12-19: No. A board race of an organization needs no residency. An organization may set such a rule for itself in later work.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/Handlers/CandidacyRegistration.php",
+        "app/Domain/Forms/Handlers/BallotSubmission.php",
+        "app/Domain/Engine/ConstitutionalEngine.php",
+        "app/Services/RoleService.php",
+        "app/Services/Organizations/OrgElectorateService.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric org-race-needs-residency. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0961",
+      "title": "A real act and its confirmation can be completed by voice alone",
+      "phase": "F31",
+      "order": 440,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric flow-voice-only-acts): Any act may be done by voice. A confirmation, also for an important act, may be given by voice. The reason is access. Code today: The spoken runner has one gate (app/Services/Flows/Spoken/SpokenFlows.php:507-522). In a real run an act that files a form gets a high-risk card on a screen (SpokenFlows.php:538-553). A sealed act (a ballot) is sent to its own screen (SpokenFlows.php:513-514, 536-537). A spoken yes never approves a high-risk card (app/Services/Assistant/Approvals.php:109-111). A second check accepts only a yes given on a screen (SpokenFlows.php:609-612). The assistant marks every form filing high risk (app/Services/Assistant/AssistantService.php:804-813). Only practice acts and acts that file no form on a handsFree step are done by voice. Size: L.",
+      "done_when": "In a real spoken run the box reads the act back and asks for a yes. A spoken yes files the form with no screen. A spoken no files nothing. A test covers a floor vote, a petition signature and a filing made by the assistant tool. The card path still works for a person who uses a screen.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "flow-voice-only-acts",
+          "title": "Answer of 2026-12-19: Any act may be done by voice. A confirmation, also for an important act, may be given by voice. The reason is access.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/Flows/Spoken/SpokenFlows.php",
+        "app/Services/Assistant/Approvals.php",
+        "app/Services/Assistant/AssistantService.php",
+        "tests/Feature/Flows/SpokenFlowsTest.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric flow-voice-only-acts. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0962",
+      "title": "A person with no screen can finish every real civic act by voice, the ballot included",
+      "phase": "F31",
+      "order": 441,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric voice-real-civic-act): Yes. A real civic act may be done by voice alone with no screen, as a person who cannot see must be able to do it. Code today: The same gate as flow-voice-only-acts. A real act that files a civic form becomes a high-risk card that is approved on a screen (app/Services/Flows/Spoken/SpokenFlows.php:507-522, 538-553). A spoken approval of a high-risk card is refused with the words to use the screen (app/Services/Assistant/Approvals.php:109-111). A real ballot always goes to its own screen (SpokenFlows.php:513-514). A person with no screen cannot finish a real civic act. Size: L.",
+      "done_when": "A person with no paired screen ranks a ballot by voice. The box reads the order back to that person only and takes a spoken yes. The ballot is cast once and the order is kept nowhere. A test runs a real ballot flow with no screen to the end.",
+      "depends_on": [
+        "W-0961"
+      ],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "voice-real-civic-act",
+          "title": "Answer of 2026-12-19: Yes. A real civic act may be done by voice alone with no screen, as a person who cannot see must be able to do it.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/Flows/Spoken/SpokenFlows.php",
+        "app/Services/Assistant/Approvals.php",
+        "app/Services/Assistant/BallotTools.php",
+        "tests/Feature/Flows/SpokenFlowsTest.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric voice-real-civic-act. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0963",
+      "title": "A new office sends a training notice, and the office tools start the training at once",
+      "phase": "F31",
+      "order": 442,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric flow-office-offer): A person who gains an office gets a notification in the notifications area to complete the training. If the person opens the tools of the office first, the training starts there at once. Code today: A role gain sends one notice through the notifier, titled 'A guide for your new role' (app/Services/Flows/Offers/FlowOffers.php:151-203). It runs from a command and from the flow launch page (app/Console/Commands/FlowRoleNoticesCommand.php:53, app/Http/Controllers/Flows/FlowLaunchController.php:98). The notice names the guide, not the training. The training redirect fires only when the person files a gated act: the engine throws TrainingRequired and the browser is sent to the lesson page (app/Services/Education/TrainingGateService.php:100-119, bootstrap/app.php:181-194). Opening the tools of the office starts nothing. Size: M.",
+      "done_when": "A person is seated in an office with a live training track. A notice in the notifications area says to complete the training and links to it. The untrained person opens the tools page of the office. The training starts there before any act is tried. A trained person sees the tools as before.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "flow-office-offer",
+          "title": "Answer of 2026-12-19: A person who gains an office gets a notification in the notifications area to complete the training. If the person opens the tools of the of",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/Flows/Offers/FlowOffers.php",
+        "app/Console/Commands/FlowRoleNoticesCommand.php",
+        "app/Http/Controllers/Flows/FlowLaunchController.php",
+        "app/Services/Education/TrainingGateService.php",
+        "bootstrap/app.php",
+        "tests/Feature/Flows/FlowOffersTest.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric flow-office-offer. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0964",
+      "title": "A first-use guide for any live room, offered the first time a person enters one",
+      "phase": "F31",
+      "order": 443,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric flow-witness): A witness is an ad hoc part, not a role like the Speaker. The guide is for any person who uses a live room for the first time. Code today: A witness is already ad hoc. No role and no form exists for it. The presiding judge places a waiting person on the stand, and that is room position only (app/Services/Rooms/LiveFloorService.php:76-77). One guide exists and it is court only: resources/flows/witness-testimony.json, served by app/Services/Flows/Civic/CourtRoomGuide.php:246-296. The flow file has no offer rule, so it is never offered. No guide exists for a person's first use of any live room. Size: M.",
+      "done_when": "A person who has never been in a live room opens a chamber, committee or court room. The guide for a live room is offered once. It covers the hand, the floor and the stand. It is not offered again after it is finished. No witness role, summons or form is added.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "flow-witness",
+          "title": "Answer of 2026-12-19: A witness is an ad hoc part, not a role like the Speaker. The guide is for any person who uses a live room for the first time.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "resources/flows/witness-testimony.json",
+        "app/Services/Flows/Civic/CourtRoomGuide.php",
+        "app/Services/Rooms/LiveFloorService.php",
+        "app/Services/Flows/Offers/OfferRules.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric flow-witness. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0965",
+      "title": "Show the founding text beside a step where it supports that step",
+      "phase": "F31",
+      "order": 444,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric flow-founding-text): Yes, where there is a reason for it. The founding text may be shown beside a step where it supports that step. It is not shown everywhere. The text has gaps that the build found and ruled on (open ballots, polymorphic voting, district drawing), so the code and the rulings stay the authority. Code today: A flow step can cite the founding text with founding:<article> (app/Services/Flows/FlowCitations.php:16-19). 33 flow files hold 143 such citations under resources/flows. The citation shows only the article number and name, with the line that the app's rules are in force. The text itself is never shown. The whole feature is off by default: config flows.founding_citations is false (config/flows.php:17, read at FlowCitations.php:55). Size: M.",
+      "done_when": "With the setting on, a step that cites a section shows the words of that section and the line that the app's rules are the ones in force. The citations in the flow files are reviewed: a citation stays only where the text supports the step, and is removed where the code and the rulings moved past the text (open ballots, polymorphic voting, district drawing). The row records whether the setting is on by default.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "flow-founding-text",
+          "title": "Answer of 2026-12-19: Yes, where there is a reason for it. The founding text may be shown beside a step where it supports that step. It is not shown everywhere. T",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/Flows/FlowCitations.php",
+        "config/flows.php",
+        "resources/flows/board-election.json",
+        "resources/flows/budget-act.json"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric flow-founding-text. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0966",
+      "title": "When a box leaves the mesh, the authority it held through the link returns, with a transition",
+      "phase": "F31",
+      "order": 445,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Ruling (rubric end-box-link): An owner may withdraw a box from the mesh at any time. The box then loses the authority it held through the link. There is a transition, as when a computer leaves a domain. Code today: A link can be ended today. Either side ends an active link: app/Services/Links/JoinLinks.php:302-331, route method app/Http/Controllers/Node/JoinLinksController.php:58. The link stops on this node at once and the other node is told. The question's description (no way to end a link) was out of date. What is missing: ending a link does not take back the authority for a place that was handed over under it. JoinLinks::end only leaves the household (JoinLinks.php:325). A handover needs an approved community link when it starts (app/Services/Federation/Handover/AuthorityHandovers.php:132, 368), but no code returns authority when that link ends. No transition step exists. Size: L.",
+      "done_when": "An owner ends a community link that carries the authority for a place. The page first says which authority the box loses. After the end, the place is written by the node that gave the authority, and the leaving box refuses writes for it. A test covers a link with a completed handover. The record of both nodes shows the end and the return.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "end-box-link",
+          "title": "Answer of 2026-12-19: An owner may withdraw a box from the mesh at any time. The box then loses the authority it held through the link. There is a transition, as ",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/Links/JoinLinks.php",
+        "app/Http/Controllers/Node/JoinLinksController.php",
+        "app/Services/Federation/Handover/AuthorityHandovers.php",
+        "app/Services/Federation/PeerService.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. From the operator's answer of 2026-12-19, rubric end-box-link. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-0967",
+      "title": "Transcription and translation of meetings, by built-in means or an outside account",
+      "phase": "F31",
+      "order": 446,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "New work named by the operator with his answer of 2026-12-19 (rubric witness-testimony-record): transcription and translation of meetings as options, with outside accounts and built-in means where possible, so notes can be given to an assistant for summaries and records. Code today: transcription and translation exist for recordings in the media library only (app/Services/Media/Recording/SpeechToText.php uses whisper-cli on the node; app/Services/Media/Translation/CaptionTranslator.php translates captions through a model connection with the person's own key). No transcription, caption or translation code exists for meetings, hearings or live rooms; app/Http/Controllers/Rooms/LiveRoomController.php holds a placeholder. Related rows: W-0935 (live captions) and W-0899 (testimony kept with the record). Size: L. Size: L.",
+      "done_when": "The owner of a meeting, sitting or hearing turns on transcription, and may turn on translation. With no outside account the box uses its built-in speech-to-text. With an outside account entered by the owner the box may use that provider. The text is attached to the record of the meeting and can be given to an assistant for a summary. A test runs a recorded sample through the built-in path and finds the text on the meeting record.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "witness-testimony-record",
+          "title": "Answer of 2026-12-19: Testimony is recorded and kept with the record of the body that heard it: the legislative record or the court record. New work named with th",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/Handlers/SocialTestimonyFiling.php",
+        "app/Services/Rooms/LiveFloorService.php",
+        "app/Services/Judiciary/CaseFilingService.php",
+        "app/Services/Media/Recording/Transcript.php",
+        "app/Services/Media/Translation/CaptionTranslator.php",
+        "app/Services/Flows/Civic/CourtRoomGuide.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. New work named by the operator on 2026-12-19 with the answer to rubric witness-testimony-record."
+        }
+      ]
+    },
+    {
+      "id": "W-0968",
+      "title": "Design of the appeal system: circuits and subject courts",
+      "phase": "F31",
+      "order": 447,
+      "kind": "design",
+      "status": "deferred",
+      "blocker": "none",
+      "detail": "Deferred by the operator on 2026-12-19: \"that would require a lot of research and probably work with someone who has a better understanding of the third branch than I do.\" An appeal form exists today (F-IND-027). The narrow fix that lets a closed case be appealed is its own open row in this fleet. Size: M.",
+      "done_when": "A design for appeals exists that a person who knows the judicial branch has reviewed: which court hears an appeal, circuits, subject courts, and the time to appeal. The operator has approved it.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "appeal-window-and-opinion",
+          "title": "Answer of 2026-12-19: An appeal system must exist: a closed case can be appealed. The full design (circuits, subject courts) is deferred. It needs research and a ",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Domain/Forms/Handlers/AppealFiling.php",
+        "app/Services/Judiciary/CaseService.php",
+        "app/Services/Judiciary/CourtChain.php",
+        "resources/js/Pages/Judiciary/CaseDetail.vue"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. Deferred by the operator on 2026-12-19 (rubric appeal-window-and-opinion). It needs research and a person who knows the judicial branch."
+        }
+      ]
+    },
+    {
+      "id": "W-0969",
+      "title": "First start: two devices reach the setup at the same time",
+      "phase": "F31",
+      "order": 448,
+      "kind": "fix",
+      "status": "deferred",
+      "blocker": "none",
+      "detail": "Deferred by the operator on 2026-12-19: \"the first one to the thing wins ... doesn't really need action at this time.\" Code today: the first device to change the setup holds it; the home network test is in app/Services/FirstStart/StartPointAccess.php.",
+      "done_when": "If a fault is seen when two devices start the setup at once, this row is opened with the fault. Until then no action.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "first-start-who-may-begin",
+          "title": "Answer of 2026-12-19: No action now. The first device to reach the setup wins. A fault is handled if one is seen.",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/FirstStart/StartPointAccess.php",
+        "app/Services/FirstStart/FirstStart.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. Deferred by the operator on 2026-12-19 (rubric first-start-who-may-begin). No action until a fault is seen."
+        }
+      ]
+    },
+    {
+      "id": "W-0970",
+      "title": "A cleaner pass over map places that are copies of the place above or below",
+      "phase": "F31",
+      "order": 449,
+      "kind": "data",
+      "status": "deferred",
+      "blocker": "none",
+      "detail": "Deferred by the operator on 2026-12-19: existing code turns such copies off and treats them as one community; \"a cleaner pass over the map data is a later task, not now.\" Code today: the member-place vote takes its threshold over the count of member places (app/Services/MultiJurisdictionVoteService.php).",
+      "done_when": "A pass over the map data finds each place that is a copy of the place above or below it and records the two as one community. The count is reported. The pass runs only on the operator's word; the map data is his alone.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "rubric",
+          "ref": "one-constituent-conversion",
+          "title": "Answer of 2026-12-19: A member place that is a copy of the place above or below it is treated as one community with it. Existing code turns such copies off. Desk ",
+          "wave": "F31"
+        }
+      ],
+      "evidence": [
+        "app/Services/MultiJurisdictionVoteService.php",
+        "app/Services/Executive/ExecutiveFormationService.php",
+        "app/Services/Judiciary/JudiciaryFormationService.php",
+        "app/Services/Geodata/GeodataRemediationService.php"
+      ],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. Deferred by the operator on 2026-12-19 (rubric one-constituent-conversion). A later task, not now."
+        }
+      ]
     }
   ],
   "stages": [
@@ -42977,6 +44197,13 @@
       "fleets": [
         "F28",
         "F19"
+      ]
+    },
+    {
+      "id": "SR",
+      "name": "Now: the rulings of 2026-12-19",
+      "fleets": [
+        "F31"
       ]
     },
     {
