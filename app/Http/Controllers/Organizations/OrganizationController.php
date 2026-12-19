@@ -595,7 +595,7 @@ class OrganizationController extends Controller
             'request_id' => (string) $endorsementRequest->id,
         ]);
 
-        return back()->with('status', __('Endorsement withdrawn. The candidate is no longer endorsed by it; the organization may re-endorse at any time while the candidacy stands.'));
+        return back()->with('status', __('Endorsement withdrawn. The candidate is no longer endorsed by it; the organization may re-endorse at any time.'));
     }
 
     /**

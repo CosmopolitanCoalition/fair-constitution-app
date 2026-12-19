@@ -29,8 +29,15 @@ use Illuminate\Support\Str;
  * changes a request that is already decided.
  *
  * An approved request makes a peer link. The link is the permission. It moves no data. Either
- * side ends it, and it stops on this node in the same step. The other node is told right away,
- * and again by `links:resend` if it could not be reached.
+ * side ends it at any time, and it stops on this node in the same step. The other node is told
+ * right away, and again by `links:resend` if it could not be reached.
+ *
+ * THE TRANSITION (operator ruling 2026-12-19, rubric end-box-link): a community link with another
+ * node can carry write authority for a place (AuthorityHandovers). When the owner of this box
+ * ends such a link, the box first hands back each place it holds through the link, by the
+ * handover path. It takes no changes for those places from that moment. The link ends when the
+ * other node has confirmed (endWithTransition, linkEndsAfterReturn). The box keeps its own data.
+ * Both nodes record the return and the end.
  *
  * Methods that change something return null when they succeed, or one plain sentence that says
  * why they did not.
@@ -298,24 +305,69 @@ class JoinLinks
         return null;
     }
 
-    /** Either side ends a link. It stops on this node in this step. */
+    /** Either side ends a link. Null when it ended, or one plain sentence that says why it has not ended yet. */
     public function end(User $by, string $linkId): ?string
+    {
+        [$error, $waiting] = $this->endWithTransition($by, $linkId);
+
+        return $error ?? $waiting;
+    }
+
+    /**
+     * Either side ends a link, with the transition for authority the box holds through it.
+     *
+     * @return array{0: ?string, 1: ?string} why nothing changed; or why the link ends later (the return runs)
+     */
+    public function endWithTransition(User $by, string $linkId): array
     {
         $row = $this->ready() ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($row === null) {
-            return 'This link is not yours.';
+            return ['This link is not yours.', null];
         }
         $standing = $this->standing($by);
         // The binding check for an organization asks the organizations module, as decide() does.
         $target = $this->onTargetSide($row, $standing) && $this->approves($by, (string) $row->kind, $row->target_id !== null ? (string) $row->target_id : null);
         $requester = $this->onRequesterSide($row, $standing);
         if (! $target && ! $requester) {
-            return 'This link is not yours.';
+            return ['This link is not yours.', null];
         }
-        $side = $requester ? 'requester' : 'target';
+        if ($row->status !== 'active') {
+            return ['This link has already ended.', null];
+        }
+        // The places this box holds through the link go back first. The link ends when the other node confirms.
+        if ($row->direction !== 'local' && $row->kind === 'community') {
+            $waiting = app(\App\Services\Federation\Handover\AuthorityHandovers::class)->leave($row, $by);
+            if ($waiting !== null) {
+                $this->record((string) $row->wire_id, 'leaving', $by, null, ['side' => $requester ? 'requester' : 'target']);
+
+                return [null, $waiting];
+            }
+            // The other node confirmed in this step, so the link has ended already (linkEndsAfterReturn).
+            if (DB::table('peer_links')->where('id', $row->id)->value('status') !== 'active') {
+                return [null, null];
+            }
+        }
+
+        return [$this->finishEnd($row, $requester ? 'requester' : 'target', (string) $by->id, $this->nameOf($by), $by), null];
+    }
+
+    /** The other node confirmed every return of a link the owner of this box ended. The link ends now. */
+    public function linkEndsAfterReturn(string $linkId, ?string $userId): void
+    {
+        $row = $this->ready() ? DB::table('peer_links')->where('id', $linkId)->where('status', 'active')->first() : null;
+        if ($row === null) {
+            return;
+        }
+        $by = $userId !== null ? User::query()->find($userId) : null;
+        $this->finishEnd($row, $row->direction === 'incoming' ? 'target' : 'requester', $userId, $by !== null ? $this->nameOf($by) : null, $by);
+    }
+
+    /** Marks an active link ended on this node, records it, and tells the other node. */
+    private function finishEnd(object $row, string $side, ?string $userId, ?string $name, ?User $by): ?string
+    {
         $remote = $row->direction !== 'local';
         $changed = DB::table('peer_links')->where('id', $row->id)->where('status', 'active')->update([
-            'status' => 'ended', 'ended_side' => $side, 'ended_by_user_id' => (string) $by->id, 'ended_by_name' => $this->nameOf($by),
+            'status' => 'ended', 'ended_side' => $side, 'ended_by_user_id' => $userId, 'ended_by_name' => $name,
             'ended_at' => now(), 'owed' => $remote ? 'end' : null, 'updated_at' => now(),
         ]);
         if ($changed !== 1) {
@@ -422,7 +474,8 @@ class JoinLinks
 
         $out['waiting'] = $waiting->map(fn ($r) => $this->shapeRequest($r, $s))->values()->all();
         $out['requests'] = $mine->map(fn ($r) => $this->shapeRequest($r, $s))->values()->all();
-        $out['links'] = $links->map(fn ($l) => [
+        $handovers = app(\App\Services\Federation\Handover\AuthorityHandovers::class);
+        $out['links'] = $links->map(fn ($l) => $this->transitionOf($l, $handovers) + [
             'id' => $l->id, 'kind' => $l->kind, 'direction' => $l->direction,
             'who' => $l->requester_name, 'target' => $l->target_label, 'node' => $l->peer_name,
             'scopes' => $this->listOf($l->scopes), 'status' => $l->status,
@@ -433,6 +486,29 @@ class JoinLinks
         ])->values()->all();
 
         return $out;
+    }
+
+    /**
+     * What ending this link changes for write authority, for the page: the places this box hands
+     * back (`loses`), the places it gave that stay with the other node (`stays`), and whether a
+     * return already runs (`returning`). Read only for an active community link with another node.
+     *
+     * @return array{loses: list<string>, stays: list<string>, returning: bool}
+     */
+    private function transitionOf(object $l, \App\Services\Federation\Handover\AuthorityHandovers $handovers): array
+    {
+        if ($l->status !== 'active' || $l->kind !== 'community' || $l->direction === 'local') {
+            return ['loses' => [], 'stays' => [], 'returning' => false];
+        }
+        try {
+            return [
+                'loses' => array_map(fn ($r) => (string) $r->place_name, $handovers->heldThrough($l)),
+                'stays' => $handovers->gaveThrough($l),
+                'returning' => $handovers->returnsWaiting((string) $l->id) > 0,
+            ];
+        } catch (\Throwable) {
+            return ['loses' => [], 'stays' => [], 'returning' => false];
+        }
     }
 
     private function shapeRequest(object $r, array $s): array
@@ -616,6 +692,15 @@ class JoinLinks
         ]);
         if ($changed === 1) {
             $this->record($wire, 'ended', null, $server, ['side' => $row->direction === 'outgoing' ? 'target' : 'requester']);
+            // The places this node holds from that node go back (ruling 2026-12-19). A fault here
+            // never fails the receipt: the resend pass starts the return again.
+            if ($row->kind === 'community') {
+                try {
+                    app(\App\Services\Federation\Handover\AuthorityHandovers::class)->returnDue($server);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
         }
 
         return [200, ['state' => 'ended']];

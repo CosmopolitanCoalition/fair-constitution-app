@@ -41,7 +41,8 @@ async function call(path, method, data, done) {
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
         state.value = j;
-        if (done) notice.value = done;
+        // A link that carries places ends later: the server says so in `notice`.
+        if (j.notice) notice.value = j.notice; else if (done) notice.value = done;
     } catch (e) { error.value = e.message; } finally { busy.value = false; loaded.value = true; }
 }
 function pickPlace() {
@@ -111,6 +112,13 @@ onMounted(() => call('', 'GET'));
                         {{ l.ended_side === l.my_side ? t('c_personal.jrq_ended_here', { day: day(l.ended_at) }) : t('c_personal.jrq_ended_there', { day: day(l.ended_at) }) }}
                         <span v-if="l.not_told"> {{ t('c_personal.jrq_not_told') }}</span>
                     </p>
+                    <!-- Ruling 2026-12-19: the owner ends a link at any time. The page says first what the box loses. -->
+                    <template v-if="l.can_end">
+                        <p v-if="l.returning" class="muted" role="status">{{ t('c_personal.jrq_returning', { node: l.node }) }}</p>
+                        <p v-else-if="l.loses?.length" class="settings-notice">{{ t('c_personal.jrq_end_loses', { places: l.loses.join(', '), node: l.node }) }}</p>
+                        <p v-if="l.stays?.length" class="muted">{{ t('c_personal.jrq_end_stays', { places: l.stays.join(', '), node: l.node }) }}</p>
+                        <p v-if="ending === l.id" class="muted">{{ t('c_personal.jrq_end_keeps') }}</p>
+                    </template>
                     <Btn variant="secondary" size="sm" v-if="l.can_end" :disabled="busy" @click="end(l)">
                         {{ ending === l.id ? t('c_personal.jrq_end_sure') : t('c_personal.jrq_end') }}
                     </Btn>

@@ -68,11 +68,11 @@ class FormRegistry
         'F-IND-004' => ['name' => 'Identity Verification Submission',           'roles' => ['R-01']],
         'F-IND-005' => ['name' => 'GPS Residency Ping',                         'roles' => ['R-01']],
         'F-IND-006' => ['name' => 'Residency Verification Confirmation',        'roles' => ['R-02']],
-        'F-IND-007' => ['name' => 'Ballot Submission (Ranked Choice)',          'roles' => ['R-04']],
+        'F-IND-007' => ['name' => 'Ballot Submission (Ranked Choice)',          'roles' => ['R-04', 'R-24', 'R-25']],
         'F-IND-008' => ['name' => 'Referendum Vote',                            'roles' => ['R-04']],
         'F-IND-009' => ['name' => 'Petition Creation',                          'roles' => ['R-05']],
         'F-IND-010' => ['name' => 'Petition Signature',                         'roles' => ['R-03']],
-        'F-IND-011' => ['name' => 'Candidacy Registration',                     'roles' => ['R-03']],
+        'F-IND-011' => ['name' => 'Candidacy Registration',                     'roles' => ['R-03', 'R-24', 'R-25']],
         'F-IND-012' => ['name' => 'Organization Registration',                  'roles' => ['R-03']],
         'F-IND-013' => ['name' => 'Organization Membership Application',        'roles' => ['R-01']],
         'F-IND-014' => ['name' => 'Worker Registration',                        'roles' => ['R-01']],
@@ -110,12 +110,13 @@ class FormRegistry
         'F-IND-022' => ['name' => 'Marketplace Listing / Order',                'roles' => ['R-01']],
         'F-IND-023' => ['name' => 'Funds Transfer',                             'roles' => ['R-01']],
         'F-IND-024' => ['name' => 'Asset Registration / Transfer',              'roles' => ['R-01']],
-        // F-IND-025/026 — EO-5 individual endorsement pair. A resident's OWN
+        // F-IND-025/026 — EO-5 individual endorsement pair. A person's OWN
         // public act of support for a candidacy (default private, opt-in
-        // public) and its withdrawal. R-04 (voter) is the filer — Art. I's
-        // absolute right. NOT the secret approval vote, NOT the org handshake.
-        'F-IND-025' => ['name' => 'Individual Endorsement',                     'roles' => ['R-04']],
-        'F-IND-026' => ['name' => 'Individual Endorsement Withdrawal',          'roles' => ['R-04']],
+        // public) and its withdrawal. Any person with an account files it, at
+        // any time (operator ruling 2026-12-19). NOT the secret approval vote,
+        // NOT the org handshake.
+        'F-IND-025' => ['name' => 'Individual Endorsement',                     'roles' => ['R-01']],
+        'F-IND-026' => ['name' => 'Individual Endorsement Withdrawal',          'roles' => ['R-01']],
         // F-IND-027 — Appeal Filing (IO-2; operator ruling 2026-09-13,
         // appeals-workflow-rules = B). A party to a decided/sentenced case
         // appeals the judgement; the appeal is a NEW linked case heard by the

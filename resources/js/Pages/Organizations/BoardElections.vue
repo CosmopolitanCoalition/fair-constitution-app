@@ -243,13 +243,8 @@ const nominationStrips = computed(() => {
                 <!-- ============================== nomination window ========= -->
                 <FrameCard :title="text('nominations', 'Nominations and schedule')">
                     <p class="og-text">{{ text('nominations_intro', 'Candidates are nominated before voting begins. Each scheduled election shows its nomination, ranking, and counting stages below.') }}</p>
-                    <p class="og-text">
-                        <template v-if="nominationWindow.is_set">{{ t('c_references.board_elections.nomination_days', { count: nominationWindow.window_days }, 'Nominations stay open for {count} days.') }}</template>
-                        <template v-else>{{ text('default_schedule', 'This organization uses the jurisdiction’s election schedule.') }}</template>
-                    </p>
-                    <div v-if="nominationWindow.settings_href && nominationWindow.settings_href !== '#'" class="frame-card-foot">
-                        <Link :href="nominationWindow.settings_href" class="btn btn--ghost btn--sm">{{ text('settings', 'Organization settings') }}</Link>
-                    </div>
+                    <!-- Ruling 2026-12-19: a board election has the same open period as a legislature election. -->
+                    <p class="og-text">{{ text('default_schedule', 'This organization uses the jurisdiction’s election schedule.') }}</p>
                     <template v-if="nominationStrips.length">
                         <div v-for="strip in nominationStrips" :key="strip.key" class="og-strip">
                             <p class="og-label">{{ strip.label }}</p>

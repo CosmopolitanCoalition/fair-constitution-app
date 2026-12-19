@@ -321,14 +321,15 @@ class AssistantFormToolsTest extends TestCase
         $visitor = $this->person('bo@example.test', false);
         $this->assertNotContains('R-04', app(ResolvesRoles::class)->rolesFor($visitor));
 
-        $asked = $this->tool($visitor->id, FormTools::FILE_TOOL, ['form_id' => 'F-IND-026', 'values' => ['candidacy_id' => (string) Str::uuid()]]);
+        // A petition signature needs a residency. (An endorsement needs an account only: ruling 2026-12-19.)
+        $asked = $this->tool($visitor->id, FormTools::FILE_TOOL, ['form_id' => 'F-IND-010', 'values' => ['petition_id' => (string) Str::uuid()]]);
         $this->assertSame('approval-pending', $asked['denied']);
         $ran = (string) $this->decideWaiting($visitor->id, true);
 
-        $this->assertStringContainsString('Individual Endorsement Withdrawal was refused', $ran);
+        $this->assertStringContainsString('Petition Signature was refused', $ran);
         $this->assertStringContainsString('Nothing was filed', $ran);
         // The engine refused it and recorded the refusal, the same as for a click.
-        $this->assertSame([['event' => 'endorsement.withdrawn.rejected', 'ref' => 'F-IND-026', 'actor' => $visitor->id, 'rejected' => true]], $this->filings());
+        $this->assertSame([['event' => 'petition.signed.rejected', 'ref' => 'F-IND-010', 'actor' => $visitor->id, 'rejected' => true]], $this->filings());
     }
 
     public function test_a_secret_ballot_a_key_and_an_unlisted_form_are_refused_by_the_general_tool(): void

@@ -60,7 +60,11 @@ class BallotSubmission implements FormHandler
 
     public function requiredRoles(): array
     {
-        return ['R-04'];
+        // R-04: a voter, for a race of residents. R-24 / R-25: a member or a worker of an
+        // organization, for a board race (operator ruling 2026-12-19, rubric
+        // org-race-needs-residency). The handler holds the real gate of each race: the
+        // Art. I footprint for a race of residents, the class of the race for a board race.
+        return ['R-04', 'R-24', 'R-25'];
     }
 
     public function systemOnly(): bool
@@ -105,7 +109,7 @@ class BallotSubmission implements FormHandler
         // within the class — stakes are NEVER vote weights); residents
         // races keep the Art. I association footprint. Ballot machinery
         // (envelope/commitment/secrecy) is identical either way.
-        if ($race->electorate_type !== ElectionRace::ELECTORATE_RESIDENTS) {
+        if (! RaceFootprint::isResidentsRace($race)) {
             $eligible = app(\App\Services\Organizations\OrgElectorateService::class)->isEligible($userId, $race);
 
             if (! $eligible) {

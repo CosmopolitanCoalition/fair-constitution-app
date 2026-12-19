@@ -36,6 +36,15 @@ use Illuminate\Support\Str;
  * The operator of A can push a waiting step again (complete) or undo the handover (undo) at any
  * time before B's confirmation. A handover back uses the same path with the sides swapped.
  *
+ * THE RETURN (operator ruling 2026-12-19, rubric end-box-link; work row W-0966). The owner of a box
+ * may end a link at any time. The box then loses the authority it held through the link. When
+ * the community link with a node ends, each place this node took from that node goes back to it
+ * by the same transfer: this node signs the place manifest, seals the election keys, refuses
+ * writes for the place, and sends a `return`. The node that gave the place takes it with no new
+ * request and no new vote, because it handed the place over under the link that ends. The link
+ * ends on this node when the other node has confirmed every return (leave, linkEndsAfterReturn).
+ * When the other node ended the link, this node returns the places the same way (returnDue).
+ *
  * The rows are small. No read here walks a large table; the place subtree is read once, when the
  * manifest is made, by the same recursive read the existing flip uses.
  */
@@ -67,6 +76,12 @@ class AuthorityHandovers
 
     /** Seeker states in which the request is still running. */
     public const OPEN_SEEKER = ['asked', 'deciding'];
+
+    /** `decided_by` of a return row: the owner of this box ended the link, or the other node ended it. */
+    public const RETURN_BY = ['owner', 'peer'];
+
+    /** The most places one link end returns. A node holds few places through one link. */
+    private const RETURN_LIMIT = 50;
 
     /** The most open requests one other node may have waiting here. */
     public const OPEN_PER_PEER = 20;
@@ -315,6 +330,197 @@ class AuthorityHandovers
         app(HandoverWire::class)->deliver($id);
 
         return null;
+    }
+
+    // ── The return, when the community link with a node ends ─────────────────────────────────
+
+    /**
+     * The places this node holds through one community link: taken from the other node of the
+     * link by a handover and still held here. Empty when another approved community link with
+     * that node stays, because the authority then rests on that link.
+     *
+     * @return list<object> the seeker rows, oldest first
+     */
+    public function heldThrough(object $link): array
+    {
+        if (! $this->ready() || (string) ($link->kind ?? '') !== 'community' || ($link->peer_server_id ?? null) === null) {
+            return [];
+        }
+        $server = (string) $link->peer_server_id;
+        $other = DB::table('peer_links')->where('peer_server_id', $server)->where('kind', 'community')->where('status', 'active')
+            ->where('id', '<>', (string) $link->id)->orderBy('created_at')->limit(10)->get(['id']);
+        foreach ($other as $o) {
+            if ($this->links->allows((string) $o->id, self::LINK_SCOPE)) {
+                return [];
+            }
+        }
+        $rows = DB::table(self::TABLE)->where('side', 'seeker')->where('status', 'held')->where('peer_server_id', $server)
+            ->orderBy('created_at')->limit(self::RETURN_LIMIT)->get();
+        if ($rows->isEmpty()) {
+            return [];
+        }
+        $here = DB::table('jurisdictions')->whereIn('id', $rows->pluck('jurisdiction_id')->unique()->values()->all())
+            ->whereNull('authoritative_server_id')->whereNull('deleted_at')->pluck('id')->map(fn ($i) => (string) $i)->all();
+
+        return $rows->filter(fn ($r) => in_array((string) $r->jurisdiction_id, $here, true))->unique('jurisdiction_id')->values()->all();
+    }
+
+    /**
+     * The places this node handed to the other node of a link, which that node still holds. They
+     * stay with that node when the link ends. Names only, for the page.
+     *
+     * @return list<string>
+     */
+    public function gaveThrough(object $link): array
+    {
+        if (! $this->ready() || (string) ($link->kind ?? '') !== 'community' || ($link->peer_server_id ?? null) === null) {
+            return [];
+        }
+        $server = (string) $link->peer_server_id;
+        $rows = DB::table(self::TABLE)->where('side', 'holder')->where('status', 'confirmed')->where('peer_server_id', $server)
+            ->orderBy('created_at')->limit(self::RETURN_LIMIT)->get(['jurisdiction_id', 'place_name']);
+        if ($rows->isEmpty()) {
+            return [];
+        }
+        $there = DB::table('jurisdictions')->whereIn('id', $rows->pluck('jurisdiction_id')->unique()->values()->all())
+            ->where('authoritative_server_id', $server)->pluck('id')->map(fn ($i) => (string) $i)->all();
+
+        return $rows->filter(fn ($r) => in_array((string) $r->jurisdiction_id, $there, true))->unique('jurisdiction_id')
+            ->map(fn ($r) => (string) $r->place_name)->values()->all();
+    }
+
+    /** The returns of one link that the other node has not confirmed yet. */
+    public function returnsWaiting(string $linkId): int
+    {
+        return $this->ready() ? DB::table(self::TABLE)->where('side', 'holder')->where('status', 'sending')
+            ->whereIn('decided_by', self::RETURN_BY)->where('link_id', $linkId)->count() : 0;
+    }
+
+    /**
+     * The owner of this box ends a community link. Every place this box holds through the link
+     * starts its way back now. Null when nothing waits and the link may end in this step. A plain
+     * sentence when the link ends later: the other node has not confirmed a return yet, or an
+     * election in a place is in its voting period.
+     */
+    public function leave(object $link, User $by): ?string
+    {
+        $held = $this->heldThrough($link);
+        foreach ($held as $row) {
+            if ($this->votingElectionIn((string) $row->jurisdiction_id)) {
+                return __('An election in :place is in its voting period. This box hands :place back to :node after the election is certified. End the link then.',
+                    ['place' => $row->place_name, 'node' => $row->peer_name]);
+            }
+        }
+        foreach ($held as $row) {
+            $this->startReturn($row, $link, 'owner', $by);
+        }
+        if ($this->returnsWaiting((string) $link->id) === 0) {
+            return null;
+        }
+
+        return __('This box is handing its places back to :node and takes no changes for them now. The link ends when :node confirms.', ['node' => $link->peer_name ?? '']);
+    }
+
+    /**
+     * Returns the places this node still holds from a node with which no approved community link
+     * stays. The link receive path calls this when the other node ended the link, and the resend
+     * pass calls it again, so a place that waited for a certification or for the other node goes
+     * back later. Bounded: at most RETURN_LIMIT held rows are read. Returns the returns started.
+     */
+    public function returnDue(?string $serverId = null): int
+    {
+        if (! $this->ready() || ! $this->links->ready()) {
+            return 0;
+        }
+        $rows = DB::table(self::TABLE)->where('side', 'seeker')->where('status', 'held')
+            ->when($serverId !== null, fn ($q) => $q->where('peer_server_id', $serverId))
+            ->orderBy('created_at')->limit(self::RETURN_LIMIT)->get();
+        $started = 0;
+        $linked = [];
+        foreach ($rows as $row) {
+            $server = (string) $row->peer_server_id;
+            $linked[$server] ??= $this->linkWith($server) !== null;
+            if ($linked[$server]) {
+                continue;
+            }
+            $place = $this->place((string) $row->jurisdiction_id);
+            if ($place === null || $place->authoritative_server_id !== null || $this->votingElectionIn((string) $place->id)) {
+                continue;
+            }
+            $link = (object) ['id' => $row->link_id, 'peer_name' => $row->peer_name, 'peer_server_id' => $server];
+            $started += $this->startReturn($row, $link, 'peer', null) !== null ? 1 : 0;
+        }
+
+        return $started;
+    }
+
+    /**
+     * Starts the return of one held place: the same preparation as a passed handover (pass), with
+     * no request and no vote. The row is a holder row in `sending`, so the write gate refuses
+     * changes for the place from now on. Returns the row id, or null when nothing was started.
+     */
+    private function startReturn(object $held, object $link, string $decidedBy, ?User $by): ?string
+    {
+        $root = (string) $held->jurisdiction_id;
+        $open = DB::table(self::TABLE)->where('side', 'holder')->where('jurisdiction_id', $root)->whereIn('status', self::OPEN_HOLDER)->first(['id', 'decided_by']);
+        if ($open !== null) {
+            // A return already runs: send it again. Another handover of the place keeps its own course.
+            if (in_array((string) $open->decided_by, self::RETURN_BY, true)) {
+                app(HandoverWire::class)->deliver((string) $open->id);
+            }
+
+            return null;
+        }
+        $peer = FederationPeer::query()->where('server_id', (string) $held->peer_server_id)->first();
+        if ($peer === null || $peer->public_key === null) {
+            return null;
+        }
+        try {
+            $manifest = $this->partition->buildManifest($root, $this->partition->descendants($root), $this->headSeq());
+            $signature = app(InstanceIdentityService::class)->sign($this->partition->signingPayload($manifest));
+            $bundle = app(OperationalBundleService::class)->buildSealedFor($root, $peer);
+        } catch (\Throwable $e) {
+            report($e);
+            $this->publish($root, (string) $held->id, __('Write authority return failed'),
+                __('This node could not prepare :place and its election keys for the return to :node. This node still holds the place.', ['place' => $held->place_name, 'node' => $held->peer_name]));
+
+            return null;
+        }
+        $id = (string) Str::uuid();
+        DB::table(self::TABLE)->insert([
+            'id' => $id, 'wire_id' => (string) Str::uuid(), 'side' => 'holder', 'jurisdiction_id' => $root,
+            'place_name' => (string) $held->place_name, 'peer_server_id' => (string) $held->peer_server_id, 'peer_name' => $held->peer_name,
+            'link_id' => $link->id !== null ? (string) $link->id : null,
+            'reasons' => $decidedBy === 'owner'
+                ? 'The owner of the box ended the link. The place returns to the node that gave it.'
+                : 'The other node ended the link. The place returns to the node that gave it.',
+            'status' => 'sending', 'decided_by' => $decidedBy, 'decided_at' => now(), 'owed' => 'return',
+            'manifest' => json_encode($manifest, JSON_UNESCAPED_SLASHES), 'manifest_signature' => $signature, 'sealed' => (string) $bundle['sealed'],
+            'election_count' => (int) $bundle['export']->election_count, 'operational_export_id' => (string) $bundle['export']->id,
+            'requested_by_user_id' => $by !== null ? (string) $by->id : null,
+            'requested_by_name' => $by !== null ? mb_substr((string) ($by->display_name ?? $by->name ?? ''), 0, 160) : null,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->publish($root, $id, __('Write authority return started'),
+            __('The link with :node ends. Write authority over :place is being handed back to :node. This node takes no changes for the place from now on.', ['place' => $held->place_name, 'node' => $held->peer_name]),
+            'act');
+        app(HandoverWire::class)->deliver($id);
+
+        return $id;
+    }
+
+    /**
+     * The other node confirmed one return. The row this node took the place under is closed as
+     * returned, and the link ends when no return of it still waits.
+     */
+    public function afterReturnConfirmed(object $row): void
+    {
+        DB::table(self::TABLE)->where('side', 'seeker')->where('status', 'held')->where('peer_server_id', (string) $row->peer_server_id)
+            ->where('jurisdiction_id', (string) $row->jurisdiction_id)
+            ->update(['status' => 'returned', 'ended_at' => now(), 'updated_at' => now()]);
+        if ($row->decided_by === 'owner' && $row->link_id !== null && $this->returnsWaiting((string) $row->link_id) === 0) {
+            $this->links->linkEndsAfterReturn((string) $row->link_id, $row->requested_by_user_id !== null ? (string) $row->requested_by_user_id : null);
+        }
     }
 
     // ── The operator board, for a place with no seated legislature ───────────────────────────
