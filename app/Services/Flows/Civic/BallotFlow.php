@@ -2,15 +2,13 @@
 
 namespace App\Services\Flows\Civic;
 
-use App\Domain\Ballots\BallotBox;
-use App\Domain\Counting\BallotSet;
-use App\Domain\Counting\CountInput;
 use App\Models\BallotEnvelope;
 use App\Models\Candidacy;
 use App\Models\Election;
 use App\Models\ElectionRace;
 use App\Services\Flows\FlowHolder;
 use App\Services\Flows\Practice\Rehearsal;
+use App\Services\TabulationRecorder;
 use App\Services\VoteCountingService;
 use App\Support\CommunityMode;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  *                 there is nothing to cast: none open, or already voted (one person, one vote).
  *                 In practice it sees only the scenario's sample election.
  *   ballot.tally  (practice only) the count of the sample race, as the count at the end of an
- *                 election runs it: the ballots decrypted by BallotBox::decryptForCount and counted
+ *                 election runs it: the ballots read by the tabulation recorder and counted
  *                 by VoteCountingService::countStv (Droop quota, Gregory transfers). It refuses
  *                 outside a rehearsal and for any race the scenario did not make. A real count runs
  *                 only when an election closes (ElectionLifecycleService), never from a flow.
@@ -111,11 +109,8 @@ final class BallotFlow
         $names = DB::table('candidacies as c')->join('users as u', 'u.id', '=', 'c.user_id')->where('c.race_id', (string) $race->id)
             ->whereIn('c.status', [Candidacy::STATUS_FINALIST])->get(['c.id', 'u.name', 'u.display_name'])
             ->mapWithKeys(fn ($r) => [(string) $r->id => (string) ($r->display_name ?: $r->name)])->all();
-        $ids = array_keys($names);
-        sort($ids, SORT_STRING);
-        $ballots = BallotSet::fromRankings(app(BallotBox::class)->decryptForCount($race));
-        $result = app(VoteCountingService::class)->countStv(new CountInput($ids, (int) $race->seats, $ballots, [],
-            hash('sha256', 'practice|'.$race->id)));
+        // The ballots are read by the tabulation recorder, the one lawful reader for a count. This file never opens a ballot.
+        $result = app(VoteCountingService::class)->countStv(app(TabulationRecorder::class)->countInput($race));
 
         return ['status' => 'accepted', 'count' => CivicFiling::displayOf($result, $names)];
     }
