@@ -10,6 +10,7 @@ use App\Services\ElectionLifecycleService;
 use App\Services\Flows\Civic\CivicFiling;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Ramsey\Uuid\Uuid;
 
 /**
  * Lane GF6-B: the sample worlds of the flows executive-order, certify-election, start-organization
@@ -62,7 +63,9 @@ final class ExoWorlds
         $now = now();
         $place = SampleOffices::place('Sample town');
         $legislature = $this->legislature($place, 5);
-        $law = (string) Str::uuid();
+        // The law's id is stable for the person (as CitizenWorlds keys its elections): the basis the
+        // person picks on one request names the same law when the world is built again for the act.
+        $law = Uuid::uuid5(Uuid::NAMESPACE_URL, 'statecraft-practice:exo-executive:'.$holder->getKey().':law')->toString();
         DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature,
             'act_number' => 'Act '.$now->year.'-1', 'title' => (string) ($with['law'] ?? 'Sample public works act'), 'kind' => 'ordinary',
             'scale' => json_encode([$place]), 'origin' => 'bill', 'status' => 'in_force', 'current_version_no' => 1,

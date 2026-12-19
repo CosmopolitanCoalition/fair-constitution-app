@@ -102,6 +102,13 @@ class CertifyElectionFlowTest extends TestCase
         $ann = $this->person('Ann');
         DB::table('election_board_members')->insert(['id' => (string) Str::uuid(), 'election_board_id' => $board, 'user_id' => $ann->id,
             'status' => 'seated', 'term_starts_on' => $now->toDateString(), 'created_at' => $now, 'updated_at' => $now]);
+        // One candidacy waits for the board, so the decision reaches the engine.
+        $election = (string) Str::uuid();
+        DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'kind' => 'general', 'voting_method' => 'stv_droop',
+            'status' => 'approval_open', 'trigger' => 'scheduled', 'election_board_id' => $board, 'approval_opens_at' => $now,
+            'created_at' => $now, 'updated_at' => $now]);
+        DB::table('candidacies')->insert(['id' => (string) Str::uuid(), 'election_id' => $election, 'user_id' => $this->person('Cy')->id,
+            'status' => 'registered', 'residency_attested_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
         $bo = $this->person('Bo');
         $q = '?subject=election_board:'.$board;
 
@@ -119,6 +126,7 @@ class CertifyElectionFlowTest extends TestCase
         $this->assertContains('R-08', $act['who']);
         $this->assertArrayNotHasKey('practice', $act);
         $this->assertSame(1, DB::table('audit_log')->where('ref', 'F-ELB-002')->where('rejected', true)->count());
+        $this->assertSame(1, DB::table('candidacies')->where('status', 'registered')->count(), 'the candidacy still waits');
 
         $this->actingAs($ann);
         $this->assertTrue($this->getJson('/api/flows?surface=elections.board&subject=election_board:'.$board)->assertOk()->json('flows.0.may_act'));

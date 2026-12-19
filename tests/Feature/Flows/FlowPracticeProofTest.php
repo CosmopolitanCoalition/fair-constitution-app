@@ -51,7 +51,7 @@ class FlowPracticeProofTest extends TestCase
             // Lane GF6-B: the executive, election board, organization and bill flows.
             'laws', 'law_versions', 'executive_orders', 'departments', 'emergency_powers', 'tabulations', 'tabulation_rounds', 'race_results',
             'election_audits', 'election_certifications', 'vacancies', 'legislature_district_maps', 'legislature_districts',
-            'org_ownership_stakes', 'org_contracts', 'org_document_packages',
+            'org_ownership_stakes', 'org_contracts', 'org_document_packages', 'referendum_questions',
         ], foreignKeys: true);
         // A table a migration after the baseline makes: the two columns the race footprint reads.
         Schema::dropIfExists('legislature_type_b_panel_jurisdictions');

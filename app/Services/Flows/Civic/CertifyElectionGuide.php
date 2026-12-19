@@ -163,7 +163,7 @@ final class CertifyElectionGuide
     {
         $c = $board !== null ? $this->waitingCandidacy($board) : null;
         if ($c === null) {
-            return ['status' => 'refused', 'reason' => 'No candidacy waits for this board now. Nothing was filed.'];
+            return ['status' => 'refused', 'reason' => 'No candidacy waits for this board now. Nothing was filed.', 'who' => self::WHO];
         }
         $jurisdiction = DB::table('elections')->where('id', $c->election_id)->value('jurisdiction_id');
 

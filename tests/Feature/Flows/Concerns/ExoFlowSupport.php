@@ -28,7 +28,7 @@ trait ExoFlowSupport
         'election_races', 'ballot_envelopes', 'ballots', 'tabulations', 'tabulation_rounds', 'race_results', 'election_audits',
         'election_certifications', 'vacancies', 'clock_timers', 'legislature_district_maps', 'legislature_districts',
         'legislature_district_jurisdictions', 'org_ownership_stakes', 'org_contracts', 'org_document_packages',
-        'bills', 'bill_versions', 'motions', 'chamber_votes', 'constitutional_settings',
+        'bills', 'bill_versions', 'motions', 'chamber_votes', 'constitutional_settings', 'referendum_questions', 'petitions',
     ];
 
     protected function bootExo(): void

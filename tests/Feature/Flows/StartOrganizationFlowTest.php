@@ -97,7 +97,7 @@ class StartOrganizationFlowTest extends TestCase
 
         $walk = $this->walk('start-organization', '', [
             'kind' => ['value' => 'nonprofit'],
-            'name' => ['name' => 'Reading club', 'purpose' => ''],
+            'name' => ['name' => 'Reading club', 'purpose' => 'It reads books.'],
         ], 'made');
         $this->assertContains('org_no_place', $this->keys($walk['reads']['place']));
         $act = $walk['acts']['found'];
