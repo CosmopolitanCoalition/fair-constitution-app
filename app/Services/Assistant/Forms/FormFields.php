@@ -160,6 +160,24 @@ class FormFields
             ['name' => 'to_structure', 'type' => 'choice', 'required' => false, 'needed_when' => ['action' => ['propose']], 'choices' => ['stock', 'partnership', 'equal_partnership', 'member_owned', 'worker_owned', 'nonprofit'], 'label' => 'New way it is owned', 'source' => 'choice'],
             ['name' => 'restructure_id', 'type' => 'id', 'required' => false, 'needed_when' => ['action' => ['consent']], 'label' => 'Proposal you agree to', 'source' => 'in_front'],
         ]],
+        // Rulings of 2026-12-19 (voice-ballot-kinds: the assistant acts for its person in any act the person may do).
+        // The four forms added that day, each from its handler's own checks.
+        'F-LEG-051' => ['place' => 'community', 'fields' => [
+            ['name' => 'legislature_id', 'type' => 'id', 'required' => true, 'label' => 'Your legislature', 'source' => 'in_front'],
+            ['name' => 'order_id', 'type' => 'id', 'required' => true, 'label' => 'Executive order the vote would strike', 'source' => 'in_front'],
+            ['name' => 'reason', 'type' => 'longtext', 'required' => true, 'label' => 'Reason to strike the order', 'source' => 'typed'],
+        ]],
+        'F-LEG-052' => ['place' => 'community', 'fields' => [
+            ['name' => 'bill_id', 'type' => 'id', 'required' => true, 'label' => 'Bill', 'source' => 'in_front'],
+            ['name' => 'action', 'type' => 'choice', 'required' => true, 'choices' => ['read', 'pass', 'object'], 'label' => 'What you do with the next reading: read it, move past it, or object to moving past it', 'source' => 'choice'],
+        ]],
+        'F-SPK-011' => ['place' => 'community', 'fields' => [
+            ['name' => 'motion_id', 'type' => 'id', 'required' => true, 'label' => 'Motion that waits for its vote', 'source' => 'in_front'],
+            ['name' => 'closes_at', 'type' => 'text', 'required' => false, 'label' => 'Day and time the vote closes', 'source' => 'typed'],
+        ]],
+        'F-SPK-012' => ['place' => 'community', 'fields' => [
+            ['name' => 'vote_id', 'type' => 'id', 'required' => true, 'label' => 'Floor vote you close', 'source' => 'in_front'],
+        ]],
         'F-SOC-001' => ['place' => 'community', 'fields' => [
             ['name' => 'jurisdiction_id', 'type' => 'id', 'required' => true, 'label' => 'Community', 'source' => 'in_front'],
             ['name' => 'body', 'type' => 'longtext', 'required' => true, 'label' => 'What you write', 'source' => 'typed'],
