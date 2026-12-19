@@ -335,8 +335,10 @@ class BoardChairFlowTest extends TestCase
         $this->assertFalse($board['vote_open']);
         $this->assertSame('Sample workshop', $board['organization']);
         // The worker side, from the real thresholds and the Art. III section 6 math: 1,050 workers, 3 owner seats -> 2 worker seats.
-        $this->assertSame([1050, 100, 2000, 2, 3, 2], [$board['workers'], $board['first_worker_seat_at'], $board['parity_at'],
-            $board['worker_seats_by_rule'], $board['owner_seats'], $board['worker_seats']]);
+        $this->assertSame([1050, 100, 2000, 2, 3], [$board['workers'], $board['first_worker_seat_at'], $board['parity_at'],
+            $board['worker_seats_by_rule'], $board['owner_seats']]);
+        // The snapshot column is CoDeterminationService's alone; the step does not echo it.
+        $this->assertArrayNotHasKey('worker_seats', $board);
         $this->assertSame(1684, $board['next_worker_seat_at']);
         $this->assertSame('worker', $board['my_side']);
         $members = collect($board['members']);

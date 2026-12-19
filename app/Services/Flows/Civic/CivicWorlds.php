@@ -184,9 +184,12 @@ final class CivicWorlds
         $board = $key('board');
         $owners = (array) ($with['owners'] ?? []);
         $workerSide = (array) ($with['worker_side'] ?? []);
+        // The co-determination snapshot (boards.worker_seats) keeps its zero-init: only
+        // CoDeterminationService writes it (Art. III section 6 pin). The flow reads the worker side
+        // through the formula and the seated board_seats rows, never through this column.
         DB::table('boards')->insert([
             'id' => $board, 'boardable_type' => Board::BOARDABLE_ORGANIZATIONS, 'boardable_id' => $org,
-            'owner_seats' => count($owners), 'worker_seats' => count($workerSide), 'worker_headcount' => (int) $with['workers'],
+            'owner_seats' => count($owners), 'worker_seats' => 0, 'worker_headcount' => (int) $with['workers'],
             'composition_valid' => true, 'status' => Board::STATUS_ACTIVE, 'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('organizations')->insert([

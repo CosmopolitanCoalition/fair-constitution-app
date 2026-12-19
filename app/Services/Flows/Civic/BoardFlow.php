@@ -63,7 +63,7 @@ final class BoardFlow
 
         return $q->orderBy('o.name')->orderBy('o.id')->orderBy('s.id')->first([
             'o.id as organization_id', 'o.name', 'o.jurisdiction_id', 'o.worker_count', 'b.id as board_id', 'b.owner_seats',
-            'b.worker_seats', 'b.worker_headcount', 'b.chair_seat_id', 's.id as seat_id', 's.seat_class',
+            'b.worker_headcount', 'b.chair_seat_id', 's.id as seat_id', 's.seat_class',
         ]);
     }
 
@@ -79,7 +79,7 @@ final class BoardFlow
         $required = CoDeterminationService::workerSeats((int) $m->worker_headcount, (int) $m->owner_seats, $min, $par);
         $base = ['status' => 'read', 'organization_id' => (string) $m->organization_id, 'organization' => (string) $m->name,
             'board_id' => (string) $m->board_id, 'my_side' => self::side((string) $m->seat_class),
-            'owner_seats' => (int) $m->owner_seats, 'worker_seats' => (int) $m->worker_seats, 'workers' => (int) $m->worker_headcount,
+            'owner_seats' => (int) $m->owner_seats, 'workers' => (int) $m->worker_headcount,
             'first_worker_seat_at' => $min, 'parity_at' => $par, 'worker_seats_by_rule' => $required,
             'next_worker_seat_at' => CoDeterminationService::nextStep($required, (int) $m->owner_seats, $min, $par),
             'members' => $members] + $practice;
