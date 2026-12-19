@@ -217,21 +217,6 @@
             "say": "pb_check_say",
             "questions": [
                 {
-                    "id": "who",
-                    "q": "pb_q_who",
-                    "answer": "member",
-                    "options": [
-                        {
-                            "value": "member",
-                            "label": "pb_q_who_member"
-                        },
-                        {
-                            "value": "anyone",
-                            "label": "pb_q_who_anyone"
-                        }
-                    ]
-                },
-                {
                     "id": "next",
                     "q": "pb_q_next",
                     "answer": "motion",
