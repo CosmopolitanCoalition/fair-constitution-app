@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Flows;
 
 use App\Http\Controllers\Controller;
+use App\Services\Flows\Find\FlowLessons;
 use App\Services\Flows\FlowLaunch;
+use App\Services\Flows\Offers\OfferFacts;
 use App\Services\Flows\Offers\FlowOffers;
 use App\Services\Flows\Offers\FlowProgress;
 use App\Support\SurfaceMeta;
@@ -28,6 +30,9 @@ use Inertia\Response;
  * operator or a peer reads only their own offers and progress here.
  *
  * Reading is open to everyone, guests included: a guest sees each card with practice only.
+ *
+ * Lane GF13: the Learn by doing page also takes the lessons that name a guide as their practice
+ * (Find\FlowLessons) and the person's roles. Finding a guide by words: FlowFindController.
  */
 class FlowLaunchController extends Controller
 {
@@ -59,7 +64,27 @@ class FlowLaunchController extends Controller
             'signed_in' => $request->user() !== null,
             'offers' => fn () => $this->offers->for($request->user()),
             'progress' => fn () => $this->progress->of($request->user()),
+            // Lane GF13: the lessons that name a guide as their practice part, by flow id, and the
+            // person's own roles (the "for my roles" filter). Each value is the person's own.
+            'lessons' => fn () => app(FlowLessons::class)->byFlow(),
+            'roles' => fn () => $this->roles($request),
         ]);
+    }
+
+    /** @return list<string> the signed-in person's roles, none for a guest */
+    private function roles(Request $request): array
+    {
+        $user = $request->user();
+        if ($user === null) {
+            return [];
+        }
+        try {
+            return app(OfferFacts::class)->roles($user);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return [];
+        }
     }
 
     /** The person's offers. A role gained since the last check sends its one notice first. */

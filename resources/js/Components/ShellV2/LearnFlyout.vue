@@ -34,6 +34,10 @@ import { referenceLabel } from '@/lib/referenceLabels.js';
 import { PAGES, pageById } from '@/registry/surfaces.js';
 import { pageForUrl, pageLearnKeys } from '@/registry/pageLearn.js';
 import { setupGuideBySlug, setupGuideHref } from '@/lib/assistantSetup.js';
+// Lane GF13: find a guide from any page, and the guides this page places. The frame has no
+// search field of its own, so "Find a guide" lives here, in the Learn menu.
+import FlowFinder from '@/Components/Flows/FlowFinder.vue';
+import PageGuides from '@/Components/Flows/PageGuides.vue';
 
 const { t } = useI18n();
 const page = usePage();
@@ -136,6 +140,8 @@ const videoIsDefault = computed(() =>
 
 <template>
     <div class="ld-body">
+        <FlowFinder field-id="learn-flow-find" />
+        <PageGuides />
         <nav class="cluster" :aria-label="text('resources', 'Learning resources')" style="gap: var(--space-1)">
             <Link class="form-chip" href="/learn"><Icon name="graduation-cap" size="sm" /> {{ text('full_lessons', 'Full lessons') }}</Link>
             <!-- Lane GF4: the guided flows, learnt by doing. -->

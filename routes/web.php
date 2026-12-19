@@ -1691,6 +1691,8 @@ Route::get('/first-start', [\App\Http\Controllers\Flows\FlowController::class, '
 // Lane GF1: one page and one API for every guided flow (resources/flows/<id>.json; FlowController has the contract).
 // Lane GF4: the launch cards of the guided flows (FlowLaunchController has the contract).
 Route::get('/api/flows', [\App\Http\Controllers\Flows\FlowLaunchController::class, 'index'])->middleware('throttle:120,1,flow-launch')->name('api.flows.index');
+// Lane GF13: find a guide from free text (FlowFindController). Before the /api/flows/{flow} group.
+Route::get('/api/flows/find', \App\Http\Controllers\Flows\FlowFindController::class)->middleware('throttle:120,1,flow-find')->name('api.flows.find');
 // Lane GF8: the guides offered to a person now, before the flow routes (FlowOffers has the contract).
 Route::get('/api/flows/offers', [\App\Http\Controllers\Flows\FlowLaunchController::class, 'offers'])->middleware('throttle:120,1,flow-offers')->name('api.flows.offers');
 Route::post('/api/flows/offers/seen', [\App\Http\Controllers\Flows\FlowLaunchController::class, 'seen'])->middleware(['auth', 'throttle:60,1,flow-offers-seen'])->name('api.flows.offers.seen');

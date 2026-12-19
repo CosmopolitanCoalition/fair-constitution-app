@@ -12,15 +12,23 @@
  * progress: each group is a short path ("Legislators: 1 of 3") with its next guide, the groups of the
  * person's roles first. Each card shows practised, done for real and right the first time. Every
  * value is the signed-in person's own (App\Services\Flows\Offers\FlowProgress).
+ *
+ * Lane GF13: "Find a guide" leads the page (FlowFinder: the same matcher as the spoken path). Two
+ * filters: a group, and "For my roles" (the card's audience against the person's roles). A guide
+ * shows the lessons that name it as their practice (education_modules.practice_flow). A person with
+ * no role work and no open guide sees the starter guides first: the flow files marked
+ * `starter: true`, never a list in code.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FlowCard from '@/Components/Flows/FlowCard.vue';
 import FlowOffers from '@/Components/Flows/FlowOffers.vue';
+import FlowFinder from '@/Components/Flows/FlowFinder.vue';
 import { groupFlows } from '@/flows/launch.js';
+import { filterCards, isIdle, starters } from '@/flows/find.js';
 import { pathCount } from '@/flows/offers.js';
 
 defineOptions({ layout: AppShellV2 });
@@ -33,10 +41,30 @@ const props = defineProps({
     offers: { type: Array, default: () => [] },
     /** Lane GF8: { flows: {id: {practised, passed, real_done, first_right, first_of}}, paths: [...] }. */
     progress: { type: Object, default: null },
+    /** Lane GF13: the lessons that name a guide as their practice, by flow id (Find\FlowLessons). */
+    lessons: { type: [Object, Array], default: () => ({}) },
+    /** Lane GF13: the person's own roles (the "For my roles" filter). */
+    roles: { type: Array, default: () => [] },
+    /** Lane GF13: milliseconds the finder waits after a key (a test sets 0). */
+    findDelay: { type: Number, default: 250 },
 });
 
 const { t, te } = useI18n({ useScope: 'global' });
-const groups = computed(() => groupFlows(props.flows));
+/* Lane GF13: the filters, and the guides the finder found (null: no words typed). */
+const group = ref('');
+const mine = ref(false);
+const found = ref(null);
+const allGroups = computed(() => groupFlows(props.flows).map((g) => g.group));
+const shown = computed(() => filterCards(props.flows, { group: group.value, mine: mine.value, roles: props.roles }));
+const groups = computed(() => groupFlows(shown.value));
+const foundCards = computed(() => {
+    if (!found.value) return null;
+    const keep = new Set(shown.value.map((c) => c.id));
+    const by = Object.fromEntries(props.flows.map((c) => [c.id, c]));
+    return found.value.map((g) => by[g.id]).filter((c) => c && keep.has(c.id));
+});
+const startList = computed(() => (isIdle({ offers: props.offers, cards: props.flows, roles: props.roles }) ? starters(props.flows) : []));
+const lessonsOf = (id) => (props.lessons && Array.isArray(props.lessons[id]) ? props.lessons[id] : []);
 const groupName = (g) => (te('c_flow_launch.group_' + g.replace(/-/g, '_')) ? t('c_flow_launch.group_' + g.replace(/-/g, '_')) : g);
 const byId = computed(() => Object.fromEntries(props.flows.map((c) => [c.id, c])));
 /* The paths of the person's own roles first, then the rest in the order of the groups. */
@@ -58,6 +86,39 @@ const progressOf = (id) => (props.progress && props.progress.flows ? props.progr
         <template #intro>{{ t('c_flow_launch.intro') }}</template>
         <template #about><p>{{ t('c_flow_launch.about') }}</p></template>
 
+        <section class="frame-card flow-find-card">
+            <FlowFinder field-id="learn-page-find" :list="false" :places="[]" :delay="findDelay" @found="(list) => { found = list; }" />
+            <div class="flow-filters">
+                <label class="flow-filter">
+                    <span>{{ t('c_flow_launch.filter_group') }}</span>
+                    <select class="flow-filter-group" :value="group" @change="(ev) => { group = ev.target.value; }">
+                        <option value="">{{ t('c_flow_launch.filter_all') }}</option>
+                        <option v-for="g in allGroups" :key="g" :value="g" :selected="g === group">{{ groupName(g) }}</option>
+                    </select>
+                </label>
+                <label v-if="signed_in" class="flow-filter flow-filter-mine">
+                    <input class="flow-filter-mine-box" type="checkbox" :checked="mine" @change="(ev) => { mine = Boolean(ev.target.checked); }">
+                    <span>{{ t('c_flow_launch.filter_mine') }}</span>
+                </label>
+            </div>
+        </section>
+
+        <section v-if="foundCards" class="flow-group flow-found" aria-labelledby="flow-found-h">
+            <h2 id="flow-found-h" class="frame-card-head flow-group-h">{{ t('c_flow_launch.find_results') }}</h2>
+            <EmptyState v-if="!foundCards.length" icon="search" :title="t('c_flow_launch.find_none')" />
+            <div v-else class="flow-group-cards">
+                <FlowCard v-for="c in foundCards" :key="c.id" :card="c" :level="3" :progress="progressOf(c.id)" :lessons="lessonsOf(c.id)" />
+            </div>
+        </section>
+
+        <section v-if="!foundCards && startList.length" class="flow-group flow-starters" aria-labelledby="flow-starters-h">
+            <h2 id="flow-starters-h" class="frame-card-head flow-group-h">{{ t('c_flow_launch.starters_title') }}</h2>
+            <p class="flow-paths-intro">{{ t('c_flow_launch.starters_intro') }}</p>
+            <div class="flow-group-cards">
+                <FlowCard v-for="c in startList" :key="c.id" :card="c" :level="3" :progress="progressOf(c.id)" :lessons="lessonsOf(c.id)" />
+            </div>
+        </section>
+
         <FlowOffers v-if="signed_in && offers.length" :seed="offers" :max="10" :more-link="false" heading-id="flow-offers-learn" />
 
         <section v-if="paths.length" class="frame-card flow-paths" aria-labelledby="flow-paths-h">
@@ -74,11 +135,12 @@ const progressOf = (id) => (props.progress && props.progress.flows ? props.progr
             </ul>
         </section>
 
-        <EmptyState v-if="!groups.length" icon="graduation-cap" :title="t('c_flow_launch.empty')" />
-        <section v-for="g in groups" :key="g.group" class="flow-group" :aria-labelledby="'flow-group-' + g.group">
+        <EmptyState v-if="!foundCards && !groups.length && mine" icon="graduation-cap" :title="t('c_flow_launch.filter_mine_none')" />
+        <EmptyState v-else-if="!foundCards && !groups.length" icon="graduation-cap" :title="t('c_flow_launch.empty')" />
+        <section v-for="g in (foundCards ? [] : groups)" :key="g.group" class="flow-group" :aria-labelledby="'flow-group-' + g.group">
             <h2 :id="'flow-group-' + g.group" class="frame-card-head flow-group-h">{{ groupName(g.group) }}</h2>
             <div class="flow-group-cards">
-                <FlowCard v-for="c in g.flows" :key="c.id" :card="c" :level="3" :progress="progressOf(c.id)" />
+                <FlowCard v-for="c in g.flows" :key="c.id" :card="c" :level="3" :progress="progressOf(c.id)" :lessons="lessonsOf(c.id)" />
             </div>
         </section>
     </CivicPage>
@@ -94,5 +156,9 @@ const progressOf = (id) => (props.progress && props.progress.flows ? props.progr
 .flow-path-line { font-weight: 600; }
 .flow-path-bar { flex: 1 1 8rem; max-inline-size: 16rem; block-size: .6rem; }
 .flow-path-next { overflow-wrap: anywhere; }
+.flow-find-card { margin-block-start: var(--space-3); display: grid; gap: var(--space-2); }
+.flow-filters { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.flow-filter { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.75rem; }
+.flow-filter select { min-block-size: 2.75rem; }
 .flow-group-cards { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 </style>
