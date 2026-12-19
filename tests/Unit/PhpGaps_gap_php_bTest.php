@@ -420,7 +420,7 @@ class PhpGaps_gap_php_bTest extends TestCase
             ['app/Http/Controllers/System/AtlasController.php', "__('Opt-in only — nobody is placed on the map without choosing to be')"],
             ['app/Http/Controllers/System/AtlasController.php', "'cta' => __('Stand for office')"],
             // MeshConsoleController meters[].label copy.
-            ['app/Http/Controllers/Operator/MeshConsoleController.php', "'label' => __('Meter A — the operator board')"],
+            ['app/Http/Controllers/Operator/MeshConsoleController.php', "'label' => __('Meter A: the operator board')"],
         ];
 
         $failures = [];
