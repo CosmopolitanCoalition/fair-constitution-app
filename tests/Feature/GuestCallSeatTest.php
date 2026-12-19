@@ -528,8 +528,11 @@ class GuestCallSeatTest extends TestCase
         $this->assertNull($this->seatOf('Ana')->invite_id);
 
         // A walk-in never reaches a private room or a board room.
-        $this->post('/guest-call/walk-in/private/'.$private['id'], ['name' => 'Ben'])->assertNotFound();
-        $this->post('/guest-call/walk-in/board/'.Str::uuid(), ['name' => 'Ben'])->assertNotFound();
+        // No write route answers these kinds. Since the GET fallback page (commit 684bee9c7) answers every
+        // address, the write is refused with 405 instead of 404. Either way no seat is made.
+        $this->assertContains($this->post('/guest-call/walk-in/private/'.$private['id'], ['name' => 'Ben'])->status(), [404, 405]);
+        $this->assertContains($this->post('/guest-call/walk-in/board/'.Str::uuid(), ['name' => 'Ben'])->status(), [404, 405]);
+        $this->assertFalse(GuestCallSeat::query()->where('display_name', 'Ben')->exists());
     }
 
     public function test_the_guest_link_landing_shows_the_join_page_for_anyone(): void

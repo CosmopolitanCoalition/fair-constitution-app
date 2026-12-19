@@ -420,7 +420,8 @@ class AssistantRoleRailTest extends TestCase
         $this->assertNull(app(StorePolicy::class)->set($head->id, 'household', $h, 'household_notes', 'officers', 'sealed', true));
         $this->actingAs($head)->get('/settings/tools')->assertOk()->assertInertia(fn (Assert $p) => $p
             ->has('store_policies', 1)->where('store_policies.0.kind', 'household')->where('store_policies.0.id', $h)->where('store_policies.0.name', 'Home')
-            ->has('store_policies.0.stores', 3)
+            // Household posts joined the household stores (commit 5f0b2a96e, NodeCatalog).
+            ->has('store_policies.0.stores', 4)->where('store_policies.0.stores.3.id', 'household_posts')
             ->where('store_policies.0.stores.0.id', 'household_calendar')->where('store_policies.0.stores.0.audience', 'members')->where('store_policies.0.stores.0.after', 'drop')
             ->where('store_policies.0.stores.2.id', 'household_notes')->where('store_policies.0.stores.2.audience', 'officers')
             ->where('store_policies.0.stores.2.after', 'sealed')->where('store_policies.0.stores.2.released', true));

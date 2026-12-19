@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Http\Controllers\Rooms\RoomDirectoryController;
 use App\Models\User;
+use App\Support\MediaMeta;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Cursor;
@@ -25,6 +26,9 @@ final class RoomDirectoryTest extends TestCase
         $this->originalConnection = DB::getDefaultConnection();
         config(['database.connections.'.self::CONNECTION => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
         DB::setDefaultConnection(self::CONNECTION);
+        // The page frame asks once whether the film-assignment table exists (SurfaceMeta, W-0449,
+        // commit 1a01c3be) and caches the answer. Asked here, so the reads counted below are the page's own.
+        MediaMeta::surfaceOverride('fixture');
         self::assertSame('sqlite', DB::connection()->getDriverName());
         self::assertSame(':memory:', DB::connection()->getDatabaseName());
         $schema = DB::connection()->getSchemaBuilder();
@@ -65,6 +69,14 @@ final class RoomDirectoryTest extends TestCase
             $t->string('boardable_type');
             $t->string('status')->default('active');
             $t->timestamp('deleted_at')->nullable();
+        });
+        // With no place chosen, a signed-in viewer's own place is the default (commit 429b9cf7). No residency here.
+        $schema->create('residency_confirmations', function (Blueprint $t) {
+            $t->uuid('user_id');
+            $t->uuid('jurisdiction_id');
+            $t->boolean('is_active')->default(true);
+            $t->integer('depth')->nullable();
+            $t->timestamp('confirmed_at')->nullable();
         });
         foreach (['organizations', 'departments'] as $table) {
             $schema->create($table, function (Blueprint $t) {
@@ -181,7 +193,10 @@ final class RoomDirectoryTest extends TestCase
         self::assertSame('/rooms/board/'.$this->id(1100), $first['rooms'][0]['href']);
         self::assertSame($first['rooms'], $this->page($second['pagination']['previous'], 900)['rooms']);
         self::assertNull($second['pagination']['next']);
+        // The first read of each page is the viewer's own place (commit 429b9cf7); this viewer has none.
         $reads = DB::getQueryLog();
+        self::assertStringContainsString('from "residency_confirmations"', $reads[0]['query']);
+        $reads = array_values(array_filter($reads, fn ($read) => ! str_contains($read['query'], 'from "residency_confirmations"')));
         self::assertStringContainsString('from "board_seats"', $reads[0]['query']);
         self::assertContains($this->id(900), $reads[0]['bindings']);
         foreach ($reads as $read) {

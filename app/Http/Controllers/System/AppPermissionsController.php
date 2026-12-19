@@ -46,8 +46,8 @@ class AppPermissionsController extends Controller
         return DB::transaction(function () use ($request, $data, $hash) {
             DB::table('users')->where('id', $request->user()->id)->lockForUpdate()->first();
             $existing = DB::table('web_push_subscriptions')->where('endpoint_hash', $hash)->first();
-            abort_if($existing && $existing->user_id !== $request->user()->id, 409, 'This browser subscription belongs to another account. Disable it and enable again.');
-            abort_if(! $existing && DB::table('web_push_subscriptions')->where('user_id', $request->user()->id)->count() >= 10, 422, 'Remove an old device before adding another.');
+            abort_if($existing && $existing->user_id !== $request->user()->id, 409, __('This browser subscription belongs to another account. Disable it and enable again.'));
+            abort_if(! $existing && DB::table('web_push_subscriptions')->where('user_id', $request->user()->id)->count() >= 10, 422, __('Remove an old device before adding another.'));
             $id = $existing?->id ?? (string) Str::uuid();
             DB::table('web_push_subscriptions')->updateOrInsert(['id' => $id], [
                 'user_id' => $request->user()->id, 'endpoint_hash' => $hash,
@@ -98,7 +98,7 @@ class AppPermissionsController extends Controller
         ]);
         if ($data['clocks']) {
             abort_unless(DB::table('residency_confirmations')->where('user_id', $request->user()->id)->where('is_active', true)
-                ->where('jurisdiction_id', $data['clock_jurisdiction_id'] ?? null)->exists(), 422, 'Choose one of your confirmed places.');
+                ->where('jurisdiction_id', $data['clock_jurisdiction_id'] ?? null)->exists(), 422, __('Choose one of your confirmed places.'));
         } else {
             $data['clock_jurisdiction_id'] = null;
         }

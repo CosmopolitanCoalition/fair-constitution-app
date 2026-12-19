@@ -90,6 +90,6 @@ class DisplaySession
     /** Called in the places that write. A guest changes and saves nothing. */
     public static function refuseGuestWrite(Request $request): void
     {
-        abort_if(self::mode($request) !== null, 403, 'Guest mode does not change or save anything.');
+        abort_if(self::mode($request) !== null, 403, __('Guest mode does not change or save anything.'));
     }
 }

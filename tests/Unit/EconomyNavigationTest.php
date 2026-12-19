@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use App\Support\MediaMeta;
 use Tests\TestCase;
 
 /** Isolated in-memory fixtures only; never boots migrations or a live world. */
@@ -28,6 +29,9 @@ final class EconomyNavigationTest extends TestCase
             'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '',
         ]]);
         DB::setDefaultConnection('economy_navigation_fixture');
+        // The page frame asks once whether the film-assignment table exists (SurfaceMeta, W-0449,
+        // commit 1a01c3be) and caches the answer. Asked here, so the reads counted below are the page's own.
+        MediaMeta::surfaceOverride('fixture');
         self::assertSame(':memory:', DB::connection()->getConfig('database'));
         self::assertSame('sqlite', DB::connection()->getDriverName());
         $schema = DB::connection()->getSchemaBuilder();

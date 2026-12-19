@@ -44,7 +44,10 @@ class Wiring_fix_guest_localeTest extends TestCase
         $this->assertContains('en', $supported);
         $this->assertContains('es', $supported);
         // A registered-but-disabled locale (display-only, no catalog offered) is
-        // not resolvable and must be rejected by the endpoint.
-        $this->assertNotContains('de', $supported);
+        // not resolvable and must be rejected by the endpoint. All 76 languages are
+        // enabled since commit 202666935, so the fixture disables one to prove it.
+        config(['locales.locales.de.enabled' => false]);
+        $this->assertNotContains('de', SetLocale::supported());
+        $this->assertContains('fr', SetLocale::supported());
     }
 }

@@ -9,6 +9,7 @@ use App\Services\Economy\CurrencyTelemetryService;
 use App\Services\Economy\IssuanceService;
 use App\Services\Economy\LedgerService;
 use App\Services\SettingsResolver;
+use App\Support\MediaMeta;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,9 @@ final class EconomyHomeTest extends TestCase
             'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '',
         ]]);
         DB::setDefaultConnection('economy_home_fixture');
+        // The page frame asks once whether the film-assignment table exists (SurfaceMeta, W-0449,
+        // commit 1a01c3be) and caches the answer. Asked here, so the reads counted below are the page's own.
+        MediaMeta::surfaceOverride('fixture');
         $schema = DB::connection()->getSchemaBuilder();
         $schema->create('jurisdictions', function (Blueprint $table) {
             $table->string('id')->primary();

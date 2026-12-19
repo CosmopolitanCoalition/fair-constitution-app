@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Response;
 use ReflectionMethod;
 use ReflectionProperty;
+use App\Support\MediaMeta;
 use Tests\TestCase;
 
 /** Minimal SQLite fixtures only: no migrations, engine calls, or live database traits. */
@@ -37,6 +38,9 @@ final class ElectionNavigationTest extends TestCase
             'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '',
         ]]);
         DB::setDefaultConnection('election_navigation_fixture');
+        // The page frame asks once whether the film-assignment table exists (SurfaceMeta, W-0449,
+        // commit 1a01c3be) and caches the answer. Asked here, so the reads counted below are the page's own.
+        MediaMeta::surfaceOverride('fixture');
         self::assertSame('sqlite', DB::connection()->getDriverName());
         self::assertSame(':memory:', DB::connection()->getDatabaseName());
 

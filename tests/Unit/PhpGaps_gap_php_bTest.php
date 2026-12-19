@@ -2,7 +2,9 @@
 
 namespace Tests\Unit;
 
+use Tests\Support\CatalogueValue;
 use Tests\TestCase;
+
 
 /**
  * Gap lane gap-php-b (php2 kind) — the i18n regression pin for PHP response
@@ -339,7 +341,7 @@ class PhpGaps_gap_php_bTest extends TestCase
                 }
                 if (! array_key_exists($key, $catalog)) {
                     $missing[] = 'absent: '.$key;
-                } elseif ($catalog[$key] !== $key) {
+                } elseif (! CatalogueValue::fits($key, $catalog[$key])) {
                     $missing[] = 'value!=key: '.$key.' => '.$catalog[$key];
                 }
             }

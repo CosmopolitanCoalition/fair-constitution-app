@@ -22,7 +22,7 @@ class OrgAccountsController extends Controller
     public function index(Request $r, string $organization)
     {
         $view = $this->accounts->view($r->user(), $organization);
-        abort_if($view === null, 403, 'Members of the organization see its accounts.');
+        abort_if($view === null, 403, __('Members of the organization see its accounts.'));
 
         return response()->json($view);
     }
@@ -96,7 +96,7 @@ class OrgAccountsController extends Controller
     public function log(Request $r, string $organization, string $account)
     {
         $log = $this->accounts->log($r->user(), $organization, $account);
-        abort_if($log === null, 403, 'Officers of the organization read the use log.');
+        abort_if($log === null, 403, __('Officers of the organization read the use log.'));
 
         return response()->json($log);
     }

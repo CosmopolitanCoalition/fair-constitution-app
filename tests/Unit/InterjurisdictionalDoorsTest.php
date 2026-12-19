@@ -193,11 +193,15 @@ final class InterjurisdictionalDoorsTest extends TestCase
 
     private function residents(string $jurisdictionId, int $n): void
     {
+        // Each resident is a real account. A box with no simulated person runs a real community
+        // (CommunityMode::defaultMode, W-0779), and civic counts then keep real people only.
         for ($i = 0; $i < $n; $i++) {
+            $userId = $this->id('7c000000');
+            DB::table('users')->insert(['id' => $userId, 'name' => 'Resident', 'email' => $userId.'@example.test']);
             DB::table('residency_confirmations')->insert([
                 'id' => $this->id('7b000000'),
                 'jurisdiction_id' => $jurisdictionId,
-                'user_id' => $this->id('7c000000'),
+                'user_id' => $userId,
                 'is_active' => true,
             ]);
         }

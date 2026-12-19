@@ -84,7 +84,7 @@ final class CorrectedElectionRecertificationTest extends TestCase
         $this->travelTo(now()->setDate(2026, 9, 1)->startOfDay());
 
         $tables = [
-            'legislatures' => 'jurisdiction_id status speaker_id term_starts_on term_ends_on term_number total_seats type_a_seats type_b_seats',
+            'legislatures' => 'jurisdiction_id status speaker_id term_starts_on term_ends_on term_number total_seats type_a_seats type_b_seats next_meeting_due_by',
             'legislature_members' => 'legislature_id user_id status is_speaker seat_type seat_no vote_share_norm term_id district_id elected_in_race_id election_id seated_on seated_at term_ends_on home_jurisdiction_id vacated_at vacancy_reason',
             'terms' => 'legislature_id jurisdiction_id status term_class starts_on ends_on office_kind office_type office_id holder_user_id source_election_id',
             'clock_timers' => 'clock_id jurisdiction_id subject_type subject_id state payload armed_at fires_at',
@@ -113,7 +113,9 @@ final class CorrectedElectionRecertificationTest extends TestCase
             DB::connection()->getSchemaBuilder()->create($name, function (Blueprint $t) use ($columns): void {
                 $t->string('id')->primary();
                 foreach (array_filter(explode(' ', $columns)) as $column) {
-                    $t->text($column)->nullable();
+                    // elections.voting_method is NOT NULL DEFAULT 'stv_droop' in the schema
+                    // (database/schema/pgsql-schema.sql); certification reads it (commit faaae724f).
+                    $column === 'voting_method' ? $t->text($column)->default('stv_droop') : $t->text($column)->nullable();
                 }
                 $t->timestamps();
                 $t->softDeletes();
@@ -122,7 +124,8 @@ final class CorrectedElectionRecertificationTest extends TestCase
         DB::statement("CREATE UNIQUE INDEX fixture_current_certification ON election_certifications (election_id) WHERE status = 'certified'");
         DB::statement("CREATE UNIQUE INDEX fixture_current_member ON legislature_members (legislature_id, user_id) WHERE status IN ('seated', 'elected') AND deleted_at IS NULL");
         DB::statement('CREATE UNIQUE INDEX fixture_live_committee_seat ON committee_seats (committee_id, member_id) WHERE vacated_at IS NULL');
-        DB::table('clocks')->insert([['id' => 'CLK-01'], ['id' => 'CLK-10']]);
+        // Certification arms CLK-02, the 90-day meeting clock, when it seats a chamber (W-0187, commit bc5b0dc62).
+        DB::table('clocks')->insert([['id' => 'CLK-01'], ['id' => 'CLK-02'], ['id' => 'CLK-10']]);
         DB::table('constitutional_settings')->insert(['id' => 'settings', 'jurisdiction_id' => 'place', 'legislature_min_seats' => 5, 'legislature_max_seats' => 9]);
 
         $this->audit = Mockery::mock(AuditService::class);
@@ -132,6 +135,7 @@ final class CorrectedElectionRecertificationTest extends TestCase
         $settings->shouldReceive('resolveInt')->with('place', 'approval_min_days', 30)->andReturn(30);
         $settings->shouldReceive('resolveInt')->with('place', 'ranked_window_days', 14)->andReturn(14);
         $settings->shouldReceive('resolveInt')->with('place', 'finalist_multiplier', 3)->andReturn(3);
+        $settings->shouldReceive('resolveInt')->with('place', 'max_days_between_meetings', 90)->andReturn(90);
         $settings->shouldReceive('resolve')->with('place', 'voting_method')->andReturn('stv_droop');
         $referendums = Mockery::mock(ReferendumService::class);
         $referendums->shouldReceive('certifyForElection')->andReturn([]);

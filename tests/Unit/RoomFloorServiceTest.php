@@ -110,7 +110,8 @@ final class RoomFloorServiceTest extends TestCase
         $state = $this->rooms->view('legislature', 'chamber', $observer);
         self::assertTrue($state['myHandRaised']);
         self::assertFalse($state['canPreside']);
-        self::assertSame([['handle' => '@observer:fixture', 'display_name' => 'Chosen public name']], $state['queue']);
+        // Each queue row says whether the hand is a call guest with no account (W-0782, commit 9a4c88a2).
+        self::assertSame([['handle' => '@observer:fixture', 'display_name' => 'Chosen public name', 'guest' => false]], $state['queue']);
         $this->forbidden(fn () => $this->rooms->act('legislature', 'chamber', $observer, 'recognize'));
         $this->rooms->act('legislature', 'chamber', $this->user('speaker'), 'raise');
         $this->rooms->act('legislature', 'chamber', $observer, 'lower', '@speaker:fixture');

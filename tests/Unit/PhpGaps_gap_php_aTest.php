@@ -2,7 +2,9 @@
 
 namespace Tests\Unit;
 
+use Tests\Support\CatalogueValue;
 use Tests\TestCase;
+
 
 /**
  * Gap lane gap-php-a (kind php2) pin. DB-free.
@@ -98,7 +100,7 @@ final class PhpGaps_gap_php_aTest extends TestCase
             foreach ($this->wrappedLiterals($file) as $line => $key) {
                 if (!array_key_exists($key, $catalog)) {
                     $missing[] = str_replace(base_path().'/', '', $file).":$line missing key ".var_export($key, true);
-                } elseif ($catalog[$key] !== $key) {
+                } elseif (! CatalogueValue::fits($key, $catalog[$key])) {
                     $missing[] = str_replace(base_path().'/', '', $file).":$line value!=key for ".var_export($key, true);
                 }
             }

@@ -317,8 +317,11 @@ class SettingReachTest extends TestCase
         $this->assertSame('own', $root['civic_stipend_floor']['source']['kind']);
 
         $page = file_get_contents(resource_path('js/Pages/Legislature/Settings.vue'));
-        $this->assertStringContainsString('sourceLabel(row.setting)', $page);
-        $this->assertStringContainsString("c_personal.str_source_from", $page);
+        // The page in the one frame (commit 2cfe0c50) names the source of each row through provenance().
+        $this->assertStringContainsString('provenance(row.setting)', $page);
+        $this->assertStringContainsString("setting.source?.kind === 'inherited'", $page);
+        $this->assertStringContainsString("setting.source?.kind === 'own'", $page);
+        $this->assertStringContainsString('c_civic_leg.st_from', $page);
     }
 
     public function test_the_backfill_records_past_amendments_from_the_ledger(): void

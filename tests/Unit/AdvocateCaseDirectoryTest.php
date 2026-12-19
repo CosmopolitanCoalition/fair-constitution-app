@@ -6,6 +6,7 @@ use App\Domain\Engine\ConstitutionalEngine;
 use App\Http\Controllers\Judiciary\AdvocateController;
 use App\Models\User;
 use App\Support\AdvocateCaseDirectory;
+use App\Support\MediaMeta;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +25,9 @@ final class AdvocateCaseDirectoryTest extends TestCase
         $this->original = DB::getDefaultConnection();
         config(['database.connections.advocate_cases_fixture' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
         DB::setDefaultConnection('advocate_cases_fixture');
+        // The page frame asks once whether the film-assignment table exists (SurfaceMeta, W-0449,
+        // commit 1a01c3be) and caches the answer. Asked here, so the reads counted below are the page's own.
+        MediaMeta::surfaceOverride('fixture');
         self::assertSame('sqlite', DB::connection()->getDriverName());
         self::assertSame(':memory:', DB::connection()->getDatabaseName());
         $s = DB::connection()->getSchemaBuilder();

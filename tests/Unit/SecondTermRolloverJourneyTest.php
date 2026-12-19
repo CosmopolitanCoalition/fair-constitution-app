@@ -774,7 +774,8 @@ class SecondTermRolloverJourneyTest extends TestCase
 
     private function seedClocks(): void
     {
-        foreach (['CLK-01', 'CLK-04', 'CLK-09', 'CLK-10'] as $id) {
+        // Certification arms CLK-02, the 90-day meeting clock, when it seats a chamber (W-0187, commit bc5b0dc62).
+        foreach (['CLK-01', 'CLK-02', 'CLK-04', 'CLK-09', 'CLK-10'] as $id) {
             DB::table('clocks')->insert(['id' => $id, 'name' => $id, 'type' => 'flag', 'amendable' => false, 'created_at' => now(), 'updated_at' => now()]);
         }
     }

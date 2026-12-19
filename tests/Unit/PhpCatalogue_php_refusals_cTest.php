@@ -2,7 +2,9 @@
 
 namespace Tests\Unit;
 
+use Tests\Support\CatalogueValue;
 use Tests\TestCase;
+
 
 /**
  * Catalogue pin for lane php-refusals-c (namespace php).
@@ -149,7 +151,7 @@ class PhpCatalogue_php_refusals_cTest extends TestCase
                 if (!($k < $n && is_array($tokens[$k]) && $tokens[$k][0] === T_CONSTANT_ENCAPSED_STRING)) continue;
                 $key = $this->decodeLiteral($tokens[$k][1]);
                 if (!array_key_exists($key, $catalog)) { $missing[] = "$rel: key absent: $key"; continue; }
-                if ($catalog[$key] !== $key) { $missing[] = "$rel: value != key: $key"; }
+                if (! CatalogueValue::fits($key, $catalog[$key])) { $missing[] = "$rel: value != key: $key"; }
             }
         }
         $this->assertSame([], $missing, "Catalog gaps:\n" . implode("\n", $missing));

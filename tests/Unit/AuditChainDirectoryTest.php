@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Http\Controllers\System\AuditChainController;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Support\MediaMeta;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,9 @@ final class AuditChainDirectoryTest extends TestCase
         $this->original = DB::getDefaultConnection();
         config(['database.connections.audit_reader_fixture' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
         DB::setDefaultConnection('audit_reader_fixture');
+        // The page frame asks once whether the film-assignment table exists (SurfaceMeta, W-0449,
+        // commit 1a01c3be) and caches the answer. Asked here, so the reads counted below are the page's own.
+        MediaMeta::surfaceOverride('fixture');
         self::assertSame('sqlite', DB::connection()->getDriverName());
         self::assertSame(':memory:', DB::connection()->getDatabaseName());
         DB::connection()->getSchemaBuilder()->create('audit_log', function (Blueprint $t) {

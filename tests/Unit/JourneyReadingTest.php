@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Http\Controllers\Civic\JourneysController;
 use App\Http\Controllers\Education\LearnController;
 use App\Services\JourneyService;
+use App\Support\MediaMeta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,9 @@ final class JourneyReadingTest extends TestCase
             'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '',
         ]]);
         DB::setDefaultConnection('journey_reading_fixture');
+        // The page frame asks once whether the film-assignment table exists (SurfaceMeta, W-0449,
+        // commit 1a01c3be) and caches the answer. Asked here, so the reads counted below are the page's own.
+        MediaMeta::surfaceOverride('fixture');
         DB::enableQueryLog();
     }
 

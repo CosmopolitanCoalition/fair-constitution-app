@@ -78,7 +78,9 @@ class PublicRecordsFacetTest extends TestCase
         $stats = $this->body('stats');
 
         $this->assertStringContainsString("->max('seq')", $stats, 'total is the sealed sequence high-water mark');
-        $this->assertStringContainsString('Cache::remember(', $stats, 'per-kind counts are served from the cache');
-        $this->assertStringContainsString('addMinutes(15)', $stats, 'recomputed at most once per 15 minutes');
+        // The per-kind counts are a durable snapshot in the database (commit c7a6c15e6), fresh for 30 minutes.
+        $this->assertStringContainsString('DurableSnapshot::remember(', $stats, 'per-kind counts are served from the cache');
+        $this->assertStringContainsString("'public_records.stats.by_kind'", $stats);
+        $this->assertMatchesRegularExpression('/by_kind\',\s*1800,/', $stats, 'recomputed at most once per 30 minutes');
     }
 }
