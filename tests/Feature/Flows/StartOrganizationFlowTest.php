@@ -98,7 +98,7 @@ class StartOrganizationFlowTest extends TestCase
         $walk = $this->walk('start-organization', '', [
             'kind' => ['value' => 'nonprofit'],
             'name' => ['name' => 'Reading club', 'purpose' => 'It reads books.'],
-        ], 'made');
+        ], 'codet'); // a refused founding skips the steps of a registered organization
         $this->assertContains('org_no_place', $this->keys($walk['reads']['place']));
         $act = $walk['acts']['found'];
         $this->assertSame('refused', $act['status'], $this->told($act));
