@@ -116,7 +116,14 @@ final class CourtRoomWorlds
             SampleOffices::forget($user);
         }
 
-        return $world + ['jury_id' => (string) $jury->id, 'jurors' => count($pool)];
+        // The summons of each drawn person, in the order of the pool (the person first), for the
+        // sample judge who clears each juror by script.
+        $members = [];
+        foreach ($pool as $i => $user) {
+            $members['member_'.($i + 1)] = (string) DB::table('jury_members')->where('jury_id', (string) $jury->id)->where('user_id', (string) $user->getKey())->value('id');
+        }
+
+        return $world + ['jury_id' => (string) $jury->id, 'jurors' => count($pool)] + $members;
     }
 
     private function witness(array $world, string $case, string $place, User $person, User $presiding): array
@@ -125,7 +132,7 @@ final class CourtRoomWorlds
         $this->resident($person, $place);
         $handle = (string) app(MatrixIdentityProvisioner::class)->ensureFor($person)->matrix_user_id;
 
-        return $world + ['person_handle' => $handle];
+        return $world + ['person_handle' => $handle, 'person_id' => (string) $person->getKey()];
     }
 
     private function appeal(array $world, string $case, string $place, User $person, User $presiding): array

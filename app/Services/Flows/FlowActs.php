@@ -70,7 +70,6 @@ class FlowActs
         // passes and the sample Speaker closes the vote (F-SPK-012). Refused outside a rehearsal.
         'chamber.closing' => ['writes' => true, 'fields' => ['vote_id'], 'class' => Civic\ChamberClosing::class, 'forms' => ['F-SPK-012']],
         'court.docket' => ['writes' => false, 'fields' => [], 'sample_only' => true, 'reads_answers' => []],
-        'court.verdict' => ['writes' => true, 'fields' => ['case_id', 'outcome', 'panel_vote_for', 'panel_vote_against', 'summary']],
         // Lane GF3-B: the civic services of the ranked-ballot and board-chair-vote flows. `class`
         // runs them; `forms` names the engine forms a service files, so practice scans them too.
         'ballot.race' => ['writes' => false, 'fields' => [], 'class' => Civic\BallotFlow::class, 'sample_only' => true, 'reads_answers' => ['which']],
@@ -172,7 +171,7 @@ class FlowActs
         // Lane GF6-A: the court room guides (Civic/CourtRoomGuide): juror, witness, judge's verdict, appeal.
         'jury.summons' => ['writes' => false, 'fields' => [], 'class' => Civic\CourtRoomGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'jury.screening' => ['writes' => true, 'fields' => ['case_id', 'q1', 'q2', 'q3', 'q4', 'q5'], 'class' => Civic\CourtRoomGuide::class],
-        'jury.verdict' => ['writes' => true, 'fields' => ['case_id', 'outcome', 'jury_unanimous'], 'class' => Civic\CourtRoomGuide::class],
+        'jury.vote' => ['writes' => true, 'fields' => ['case_id', 'outcome'], 'class' => Civic\CourtRoomGuide::class],
         'witness.room' => ['writes' => false, 'fields' => [], 'class' => Civic\CourtRoomGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'witness.hand' => ['writes' => true, 'fields' => ['case_id'], 'class' => Civic\CourtRoomGuide::class],
         'witness.stand' => ['writes' => true, 'fields' => ['case_id', 'handle'], 'class' => Civic\CourtRoomGuide::class],
@@ -903,7 +902,6 @@ class FlowActs
             'tasks.read' => ['service' => $id, 'status' => 'read', 'words' => app(SpokenTasks::class)->due($uid, 'all', $tz)],
             'chamber.floor', 'chamber.quorum', 'chamber.threshold', 'chamber.result' => app(Civic\ChamberVoteGuide::class)->read($id, $holder->user, $payload),
             'court.docket' => app(Civic\CourtHearingGuide::class)->read($holder->user, $payload),
-            'court.verdict' => app(Civic\CourtHearingGuide::class)->verdict($holder->user, $payload),
             default => ['service' => $id] + app(self::SERVICES[$id]['class'])->run($id, $holder, $payload),
         };
     }

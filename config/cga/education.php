@@ -135,10 +135,18 @@ return [
         // is a per-id map, not an F-JDG prefix, so these need explicit entries.
         'F-JDG-011' => 'judiciary', 'F-JDG-012' => 'judiciary',
         'F-JDG-013' => 'judiciary', 'F-JDG-014' => 'judiciary',
+        // Operator ruling 2026-12-19 (rubric panel-votes-per-judge): each judge of a panel records a vote on the judgment.
+        'F-JDG-015' => 'judiciary',
+        // Operator ruling 2026-12-19 (rubric jury-remaining-steps): a judge of the panel clears or excuses each juror and seats the jury.
+        'F-JDG-016' => 'judiciary',
+        // Operator ruling 2026-12-19 (rubric witness-testimony-record): testimony given in a hearing is kept on the docket of the case.
+        'F-JDG-017' => 'judiciary',
 
         // Advocates.
         'F-ADV-001' => 'advocate', 'F-ADV-002' => 'advocate',
         'F-ADV-003' => 'advocate', 'F-ADV-004' => 'advocate',
+        // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation.
+        'F-ADV-005' => 'advocate',
     ],
 
     // ── The forms that are never gated, each with its reason ────────────

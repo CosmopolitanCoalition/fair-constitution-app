@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Flows;
 
+use App\Domain\Engine\ConstitutionalEngine;
 use App\Models\User;
 use App\Services\Flows\Civic\CourtHearingGuide;
 use App\Services\RoleService;
@@ -15,12 +16,14 @@ use Tests\TestCase;
  *
  *   - practice, end to end: the sample court and its paneled case, the witness screen, the hearing
  *     order through the real F-JDG-011, the sample advocate filing a motion by script through the
- *     real F-ADV-002, the ruling with its reason (F-JDG-014), the deliberation order (F-JDG-012), a
- *     panel count that does not sum refused with the reason, the decision recorded, the check
- *     questions and the completion. The role gate and the training gate run. Then nothing stays;
+ *     real F-ADV-002, the ruling with its reason (F-JDG-014), the deliberation order (F-JDG-012), the
+ *     person's vote on the judgment (F-JDG-015) with an unlawful outcome refused first, the votes
+ *     of the two sample judges by script, the decision the app counted, the check questions and
+ *     the completion. The role gate and the training gate run. Then nothing stays;
  *   - real mode: a person with no seat on the court is told so before the act, is refused by the
- *     engine with the reason and the roles that may file, and the case does not move. A judge of
- *     the court who does not sit on the panel cannot record its decision.
+ *     engine with the reason and the roles that may file, and the case does not move. Each judge
+ *     of the panel votes once (ruling 2026-12-19); a judge of the court who does not sit on the
+ *     panel is refused; the third vote makes the app count, and the majority carries.
  *
  * Runs on the sqlite fixture connection (Concerns/CivicFlowFixture). The flow file, its scenario
  * and its line keys are checked in ChamberVoteFlowTest and FlowLinterTest.
@@ -99,25 +102,25 @@ class CourtHearingFlowTest extends TestCase
         $deliberate = $this->postJson('/api/flows/court-hearing/acts/deliberate'.self::P)->assertOk()->json('act');
         $this->assertSame('accepted', $deliberate['status'], $this->told($deliberate));
 
-        // The decision. A count that does not sum to the panel is refused with the reason; then the right count.
-        $next('deliberate', 'votes');
-        $answer('votes', ['panel_vote_for' => 2, 'panel_vote_against' => 2]);
-        $next('votes', 'outcome');
-        $answer('outcome', ['value' => 'liable']);
+        // The decision (ruling 2026-12-19): each judge of the panel records a vote and the app counts.
+        // An outcome that is not one of a civil case is refused with the reason; then the person's vote.
+        $next('deliberate', 'outcome');
+        $answer('outcome', ['value' => 'guilty']);
         $next('outcome', 'decide');
         $refused = $this->postJson('/api/flows/court-hearing/acts/decide'.self::P)->assertOk()->json('act');
         $this->assertSame('refused', $refused['status']);
-        $this->assertStringContainsString('must sum to the panel size of 3', $refused['reason']);
+        $this->assertStringContainsString('not a lawful civil verdict', $refused['reason']);
         $this->assertSame(['R-19', 'R-20'], $refused['who']);
 
-        $this->postJson('/api/flows/court-hearing/back'.self::P, ['from' => 'decide'])->assertOk();
-        $this->postJson('/api/flows/court-hearing/back'.self::P, ['from' => 'outcome'])->assertOk()->assertJsonPath('at', 'votes');
-        $answer('votes', ['panel_vote_for' => 2, 'panel_vote_against' => 1]);
-        $next('votes', 'outcome');
+        $this->postJson('/api/flows/court-hearing/back'.self::P, ['from' => 'decide'])->assertOk()->assertJsonPath('at', 'outcome');
+        $answer('outcome', ['value' => 'liable']);
         $next('outcome', 'decide');
         $decide = $this->postJson('/api/flows/court-hearing/acts/decide'.self::P)->assertOk()->json('act');
         $this->assertSame('accepted', $decide['status'], $this->told($decide));
-        $this->assertSame('liable', $decide['outcome']);
+        $this->assertSame('F-JDG-015', $decide['form']);
+        // The two sample judges vote by script through the same form: one for, one against.
+        $this->assertSame([['Sample judge B', 'accepted', 'F-JDG-015', 'court_other_vote_liable'], ['Sample judge C', 'accepted', 'F-JDG-015', 'court_other_vote_not_liable']],
+            array_map(fn ($o) => [$o['by'], $o['status'], $o['form'], $o['label']], $decide['others']), $this->told($decide['others']));
 
         $next('decide', 'decided');
         $decided = $this->getJson('/api/flows/court-hearing/steps/decided'.self::P)->assertOk()->json();
@@ -186,31 +189,92 @@ class CourtHearingFlowTest extends TestCase
         $this->assertSame(1, DB::table('case_filings')->count());
     }
 
-    public function test_a_judge_of_the_court_who_is_not_on_the_panel_cannot_record_its_decision(): void
+    public function test_each_judge_of_the_panel_votes_once_and_the_app_counts_the_judgment(): void
     {
         [$case, $judges] = $this->realCourt('deliberation');
         $guide = app(CourtHearingGuide::class);
-        $payload = ['case_id' => $case, 'outcome' => 'not-liable', 'panel_vote_for' => 1, 'panel_vote_against' => 2];
+        $vote = function (User $who, string $outcome, ?string $reason = null) use ($case): array {
+            try {
+                return app(ConstitutionalEngine::class)->file('F-JDG-015', $who, ['case_id' => $case, 'outcome' => $outcome, 'reason' => $reason])->recorded;
+            } catch (\Throwable $e) {
+                return ['refused' => $e->getMessage()];
+            }
+        };
 
         $read = $guide->read($judges['di'], ['subject' => ['id' => $case]]);
-        $this->assertTrue($read['may_act']);
         $this->assertFalse($read['on_panel']);
         $this->assertContains('court_seat_court', array_column($read['lines'], 'key'));
+        $this->assertSame(['cast' => 0, 'n' => 3], (array) $this->line($read, 'court_votes_cast')['args']);
 
-        $off = $guide->verdict($judges['di'], $payload);
-        $this->assertSame('refused', $off['status']);
-        $this->assertNotSame('', trim((string) $off['reason']));
-        $none = $guide->verdict($this->person('Zed'), $payload);
-        $this->assertSame('refused', $none['status']);
+        // A judge of the court who is not on the panel is refused. So is a person with no seat.
+        $this->assertStringContainsString('panel', $vote($judges['di'], 'not-liable')['refused']);
+        $this->assertArrayHasKey('refused', $vote($this->person('Zed'), 'not-liable'));
+        $this->assertSame(0, DB::table('judgment_votes')->count());
+
+        // Bo votes. The kebab-case choice of a guide is the verdict's own word. One vote decides nothing.
+        $bo = $vote($judges['bo'], 'not-liable', 'The fence stands on the land of the respondent.');
+        $this->assertSame(['not_liable', 1, 3, false], [$bo['outcome'], $bo['votes_cast'], $bo['panel_size'], $bo['decided']], json_encode($bo));
         $this->assertSame(0, DB::table('verdicts')->count());
         $this->assertSame('deliberation', DB::table('cases')->where('id', $case)->value('status'));
+        // A judge votes once.
+        $this->assertStringContainsString('votes once', $vote($judges['bo'], 'liable')['refused']);
+        // An outcome of a criminal case is not a vote of a civil case.
+        $this->assertStringContainsString('not a lawful civil verdict', $vote($judges['cy'], 'guilty')['refused']);
 
-        // A judge of the panel records it. The kebab-case choice is the verdict's own word.
-        $on = $guide->verdict($judges['bo'], $payload);
-        $this->assertSame('accepted', $on['status'], $this->told($on));
+        $cy = $vote($judges['cy'], 'liable');
+        $this->assertFalse($cy['decided']);
+        // The third vote: the app counts. Two against (not liable), one for (liable): the majority carries.
+        $ann = $vote($judges['ann'], 'not_liable');
+        $this->assertSame([true, 'not_liable', 1, 2], [$ann['decided'], $ann['verdict_outcome'], $ann['votes_for'], $ann['votes_against']], json_encode($ann));
         $verdict = DB::table('verdicts')->where('case_id', $case)->sole();
         $this->assertSame(['not_liable', 'panel', 1, 2], [$verdict->outcome, $verdict->decided_by, (int) $verdict->panel_vote_for, (int) $verdict->panel_vote_against]);
+        $this->assertSame('The fence stands on the land of the respondent.', $verdict->summary);
         $this->assertSame('decided', DB::table('cases')->where('id', $case)->value('status'));
+        // The record shows the vote of each judge: one row and one chain entry for each.
+        $this->assertSame(['liable' => 1, 'not_liable' => 2], DB::table('judgment_votes')->where('case_id', $case)->get()->countBy('outcome')->sortKeys()->all());
+        $entries = DB::table('audit_log')->where('event', 'case.judgment_vote')->orderBy('seq')->get()->map(fn ($e) => json_decode((string) $e->payload, true));
+        $this->assertSame([[$judges['bo']->id, 'not_liable'], [$judges['cy']->id, 'liable'], [$judges['ann']->id, 'not_liable']],
+            $entries->map(fn ($p) => [$p['judge_user_id'], $p['outcome']])->all());
+        // The case is decided: no vote is taken after it.
+        $this->assertStringContainsString('in deliberation', $vote($judges['ann'], 'liable')['refused']);
+    }
+
+    public function test_testimony_given_in_a_hearing_is_filed_on_the_case_and_shows_in_its_docket(): void
+    {
+        // Operator ruling 2026-12-19 (rubric witness-testimony-record, work row W-0899): the court path.
+        [$case, $judges] = $this->realCourt('paneled');
+        $witness = $this->person('Wim');
+        $file = function (User $who, array $payload) use ($case): array {
+            try {
+                return app(ConstitutionalEngine::class)->file('F-JDG-017', $who, ['case_id' => $case] + $payload)->recorded;
+            } catch (\Throwable $e) {
+                return ['refused' => $e->getMessage()];
+            }
+        };
+        $said = 'The fence stood on the same line for ten years.';
+
+        // The hearing is not open: no testimony is recorded.
+        $this->assertStringContainsString('hearing of the case is open', $file($judges['ann'], ['witness_user_id' => $witness->id, 'body' => $said])['refused']);
+        DB::table('cases')->where('id', $case)->update(['status' => 'heard']);
+        // A judge of the court who is not on the panel does not file it. A record names the witness and holds the words.
+        $this->assertStringContainsString('panel of THIS case', $file($judges['di'], ['witness_user_id' => $witness->id, 'body' => $said])['refused']);
+        $this->assertStringContainsString('names the witness', $file($judges['ann'], ['body' => $said])['refused']);
+        $this->assertStringContainsString('what the witness said', $file($judges['ann'], ['witness_name' => 'Wim', 'body' => ' '])['refused']);
+        $this->assertSame(0, DB::table('case_filings')->count());
+
+        $filed = $file($judges['bo'], ['witness_user_id' => $witness->id, 'body' => $said]);
+        $this->assertSame(['testimony', 'Wim'], [$filed['filing_kind'] ?? null, $filed['witness_name'] ?? null], json_encode($filed));
+        // On the docket of the case, with the public record every docket entry has.
+        $entry = DB::table('case_filings')->where('case_id', $case)->sole();
+        $this->assertSame(['F-JDG-017', 'testimony', 'Testimony of Wim', $said, 'heard'],
+            [$entry->filing_form, $entry->filing_kind, $entry->title, $entry->body, $entry->accepted_at_state]);
+        $record = DB::table('public_records')->where('id', $entry->record_id)->sole();
+        $this->assertSame(['cases', $case, $said], [$record->subject_type, $record->subject_id, $record->body]);
+        // The guide of the hearing reads the docket: the entry is in it.
+        $read = app(CourtHearingGuide::class)->read($judges['ann'], ['subject' => ['id' => $case]]);
+        $this->assertContains('Testimony of Wim', array_map(fn ($l) => ((array) $l['args'])['title'] ?? null, $read['lines']));
+        // A witness with no account on this box is named in words.
+        $this->assertSame('Testimony of Ms Orchard', DB::table('case_filings')->where('id', $file($judges['cy'], ['witness_name' => 'Ms Orchard', 'body' => 'I saw it.'])['filing_id'])->value('title'));
     }
 
     /**

@@ -56,12 +56,16 @@ class WitnessTestimonyFlowTest extends TestCase
         $this->walk(self::F, ['room', 'record', 'hand']);
         $act = $this->postJson('/api/flows/witness-testimony/acts/hand'.self::P)->assertOk()->json('act');
         $this->assertSame('accepted', $act['status'], $this->told($act));
-        $this->assertSame([['Sample judge A', 'accepted', 'witness.stand']], array_map(fn ($o) => [$o['by'], $o['status'], $o['service']], $act['others']), $this->told($act['others']));
+        // By script: the sample judge calls the person to the stand, then files the testimony on the docket (F-JDG-017).
+        $this->assertSame([['Sample judge A', 'accepted', 'witness.stand'], ['Sample judge A', 'accepted', 'F-JDG-017']],
+            array_map(fn ($o) => [$o['by'], $o['status'], $o['service'] ?? $o['form'] ?? null], $act['others']), $this->told($act['others']));
 
         $this->walk(self::F, ['hand', 'stand']);
         $stand = $this->getJson('/api/flows/witness-testimony/steps/stand'.self::P)->assertOk()->json();
         $this->assertTrue($stand['on_stand'], $this->told($stand));
         $this->assertContains('cr_wt_on_stand', $this->keys($stand));
+        // Ruling 2026-12-19: the testimony of the hearing is kept on the docket of the case.
+        $this->assertSame(['n' => 1], (array) $this->line($stand, 'cr_wt_kept')['args']);
         $this->walk(self::F, ['stand', 'speak', 'after']);
         $this->passCheck(self::F, 'after');
 

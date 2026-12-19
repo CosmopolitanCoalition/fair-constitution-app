@@ -514,6 +514,11 @@ class CourtPathsTest extends TestCase
 
     private function ruling(string $who, CourtCase $case, string $ruling, string $effect): void
     {
+        // Ruling 2026-12-19: a ruling names a motion of the case. The fixture files one motion.
+        if (! DB::table('case_filings')->where('case_id', (string) $case->id)->where('filing_kind', 'motion')->whereNull('ruling')->exists()) {
+            DB::table('case_filings')->insert(['id' => (string) Str::uuid(), 'case_id' => (string) $case->id, 'filing_form' => 'F-ADV-002',
+                'filing_kind' => 'motion', 'title' => 'Motion about the order', 'created_at' => now()]);
+        }
         app(ConstitutionalEngine::class)->file('F-JDG-014', $this->people[$who], [
             'case_id' => (string) $case->id,
             'filing_kind' => 'motion',

@@ -109,44 +109,6 @@
             "handsFree": true
         },
         {
-            "id": "votes",
-            "kind": "input",
-            "chapter": "verdict",
-            "title": "jv_votes_h",
-            "lede": "jv_votes_lede",
-            "say": "jv_votes_say",
-            "when": {
-                "eq": [
-                    "answers.deliberate.status",
-                    "accepted"
-                ]
-            },
-            "fields": [
-                {
-                    "name": "panel_vote_for",
-                    "type": "number",
-                    "label": "jv_votes_for",
-                    "required": true
-                },
-                {
-                    "name": "panel_vote_against",
-                    "type": "number",
-                    "label": "jv_votes_against",
-                    "required": true
-                }
-            ],
-            "valid": {
-                "all": [
-                    {
-                        "set": "answers.votes.panel_vote_for"
-                    },
-                    {
-                        "set": "answers.votes.panel_vote_against"
-                    }
-                ]
-            }
-        },
-        {
             "id": "outcome",
             "kind": "choice",
             "chapter": "verdict",
@@ -225,14 +187,12 @@
                 ]
             },
             "act": {
-                "service": "court.verdict",
+                "form": "F-JDG-015",
                 "label": "jv_decide_button",
                 "payload": {
                     "case_id": "facts.subject.id",
                     "outcome": "answers.outcome.value",
-                    "panel_vote_for": "answers.votes.panel_vote_for",
-                    "panel_vote_against": "answers.votes.panel_vote_against",
-                    "summary": "answers.finding.summary"
+                    "reason": "answers.finding.summary"
                 }
             },
             "cite": [

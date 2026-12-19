@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Judiciary;
 
 use App\Domain\Engine\ConstitutionalEngine;
-use App\Domain\Forms\Support\JudicialActor;
 use App\Http\Controllers\Controller;
 use App\Models\CaseFiling;
 use App\Models\CaseParty;
@@ -16,7 +15,6 @@ use App\Services\Judiciary\CaseService;
 use App\Support\SurfaceMeta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -147,7 +145,13 @@ class CaseController extends Controller
             'panel' => $this->panelProps($case),
             'motions' => $this->filingRows($case, CaseFiling::KIND_MOTION),
             'evidence' => $this->filingRows($case, CaseFiling::KIND_EVIDENCE),
-            'jury' => $this->juryProps($case),
+            // Ruling 2026-12-19: the testimony the court recorded in the hearing (the last 50 entries).
+            'testimony' => $this->testimonyRows($case),
+            'jury' => $this->juryProps($case, $isJudge),
+            // Ruling 2026-12-19: the vote of each judge of the panel on the judgment.
+            'judgment' => $this->judgmentProps($request->user(), $case),
+            // Ruling 2026-12-19: the advocates joined to the case, and the requests that wait.
+            'advocates' => $this->advocateProps($request->user(), $case),
             // Lane court-paths: the order or organization this case names, with its state.
             'subject' => app(\App\Http\Presenters\CourtPathPresenter::class)->caseSubject($case),
             'can' => [
@@ -155,9 +159,9 @@ class CaseController extends Controller
                 // The engine (JudicialActor::seat) is the boundary — this drives
                 // the form's enabled state, never a page 403.
                 'orderCourt' => $isJudge,
-                // IO-2 — a party to a decided/sentenced case may appeal (the
+                // IO-2 — a party to a decided, sentenced or closed case may appeal (the
                 // engine re-asserts the party check + the ESM edge on POST).
-                'appeal' => in_array($case->status, [CourtCase::STATUS_DECIDED, CourtCase::STATUS_SENTENCED], true)
+                'appeal' => in_array($case->status, CaseService::APPEALABLE_STATUSES, true)
                     && $this->isPartyTo($request->user(), $case),
                 // A seated judge of an appeal case's court may record the
                 // appellate outcome once the appeal case is decided/sentenced
@@ -232,7 +236,7 @@ class CaseController extends Controller
     /**
      * F-IND-027 — appeal a decided/sentenced judgement (IO-2). Files through
      * the engine: the actor must be a PARTY to the original (the handler
-     * re-asserts it) and the original must be decided or sentenced. The appeal
+     * re-asserts it) and the original must be decided, sentenced or closed. The appeal
      * is a NEW linked case at the parent judiciary (or the same court en banc);
      * the original moves to `appealed` untouched. A criminal appeal may only
      * affirm or vacate — double jeopardy is never disturbed (Art. II §8).
@@ -362,40 +366,99 @@ class CaseController extends Controller
     }
 
     /**
-     * The VERDICT — deliberation → decided. NOT a form (two design notes:
-     * CaseService::recordVerdict and FormRegistry). A judge-only route: the
-     * actor must hold a SEATED judicial seat on THIS court AND sit on THIS
-     * case's panel. The panel/majority/unanimity rules live in
-     * CaseService::assertVerdictRecordable (inside recordVerdict, unbypassable);
-     * the case row is locked for the write. Double jeopardy is set exactly as
-     * CaseService already does it (Art. II §8).
+     * F-JDG-017 (operator ruling 2026-12-19, rubric witness-testimony-record): a judge of the
+     * panel files the testimony a witness gave in the hearing. It goes on the docket of the case.
+     */
+    public function testimony(Request $request, CourtCase $case): RedirectResponse
+    {
+        $this->engine->file('F-JDG-017', $request->user(), [
+            'case_id' => (string) $case->id,
+            'witness_name' => (string) $request->input('witness_name', ''),
+            'body' => (string) $request->input('body', ''),
+        ]);
+
+        return back()->with('status', __('The testimony is on the docket of the case (Art. IV §4).'));
+    }
+
+    /**
+     * F-JDG-016 (operator ruling 2026-12-19, rubric jury-remaining-steps): a judge of the panel
+     * clears a juror, excuses a juror for a conflict or a hardship, or seats the jury.
+     */
+    public function jurySeating(Request $request, CourtCase $case): RedirectResponse
+    {
+        $action = (string) $request->input('action', '');
+        $this->engine->file('F-JDG-016', $request->user(), [
+            'case_id' => (string) $case->id,
+            'action' => $action,
+            'member_id' => $request->filled('member_id') ? (string) $request->input('member_id') : null,
+            'reason' => (string) $request->input('reason', ''),
+        ]);
+
+        return back()->with('status', match ($action) {
+            'seat' => __('The jury is seated. The seated jurors are in the list of the court room (Art. IV §4).'),
+            'excuse' => __('The juror is excused without penalty. The draw takes a replacement when the pool has one (Art. IV §4).'),
+            default => __('The juror is cleared for the jury (Art. IV §4).'),
+        });
+    }
+
+    /**
+     * Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by
+     * request or by invitation. `action` is request (the advocate asks: F-ADV-005), invite (a
+     * party asks an advocate: F-IND-028), or accept / decline. The advocate answers an invitation
+     * (F-ADV-005); a party or a judge of the case answers a request (F-IND-028).
+     */
+    public function advocateJoinder(Request $request, CourtCase $case): RedirectResponse
+    {
+        $action = (string) $request->input('action', '');
+        $base = ['case_id' => (string) $case->id, 'action' => $action];
+
+        if ($action === 'request') {
+            $this->engine->file('F-ADV-005', $request->user(), $base + [
+                'party_id' => $request->filled('party_id') ? (string) $request->input('party_id') : null,
+            ]);
+
+            return back()->with('status', __('Your request to join the case is recorded. A party of the case or a judge of the case answers it (Art. IV §4).'));
+        }
+
+        if ($action === 'invite') {
+            $this->engine->file('F-IND-028', $request->user(), $base + ['advocate_id' => (string) $request->input('advocate_id', '')]);
+
+            return back()->with('status', __('Your invitation is recorded. The advocate answers it (Art. IV §4).'));
+        }
+
+        $joinder = \App\Models\CaseAdvocateJoinder::query()
+            ->whereKey((string) $request->input('joinder_id', ''))
+            ->where('case_id', (string) $case->id)
+            ->first();
+        $form = $joinder !== null && $joinder->origin === \App\Models\CaseAdvocateJoinder::ORIGIN_INVITATION ? 'F-ADV-005' : 'F-IND-028';
+        $this->engine->file($form, $request->user(), $base + ['joinder_id' => (string) $request->input('joinder_id', '')]);
+
+        return back()->with('status', $action === 'accept'
+            ? __('Accepted. The advocate is joined to the case (Art. IV §4).')
+            : __('Declined. The advocate is not joined to the case (Art. IV §4).'));
+    }
+
+    /**
+     * F-JDG-015: the vote of one judge of the panel on the judgment (operator ruling 2026-12-19,
+     * rubric panel-votes-per-judge). Each judge of the panel files one vote. The app counts the
+     * votes, and when every seated judge has voted the judgment the majority carried is recorded
+     * (JudgmentVotes, then CaseService::recordVerdict): deliberation to decided. No count is
+     * typed. A case with a jury is decided by its jurors, each with a vote of their own.
      */
     public function verdict(Request $request, CourtCase $case): RedirectResponse
     {
-        // R-19/R-20 seated judge of THIS court (engine 422, never a page 403).
-        $seat = JudicialActor::seat($request->user(), (string) $case->judiciary_id, 'court.verdict');
-        // ... and seated on THIS case's panel (a court seat is not enough).
-        $this->cases->assertActorOnPanel($case, $seat);
-
-        $attrs = [
-            'decided_by' => (string) $request->input('decided_by', ''),
+        $result = $this->engine->file('F-JDG-015', $request->user(), [
+            'case_id' => (string) $case->id,
+            'judiciary_id' => (string) $case->judiciary_id,
             'outcome' => (string) $request->input('outcome', ''),
-            'summary' => $request->filled('summary') ? (string) $request->input('summary') : null,
-            'panel_vote_for' => $request->filled('panel_vote_for') ? (int) $request->input('panel_vote_for') : null,
-            'panel_vote_against' => $request->filled('panel_vote_against') ? (int) $request->input('panel_vote_against') : null,
-            'jury_unanimous' => $request->filled('jury_unanimous') ? $request->boolean('jury_unanimous') : null,
-        ];
-
-        DB::transaction(function () use ($case, $attrs): void {
-            // Lock the case row for the write (DB-agnostic; sqlite ignores the
-            // clause but the transaction still frames recordVerdict).
-            CourtCase::query()->whereKey($case->getKey())->lockForUpdate()->first();
-            $this->cases->recordVerdict($case->refresh(), $attrs);
-        });
+            'reason' => $request->filled('summary') ? (string) $request->input('summary') : null,
+        ]);
 
         return back()->with(
             'status',
-            __('Verdict recorded. The outcome is on the public record (a criminal verdict locks double jeopardy · Art. II §8; Art. IV §4).')
+            ($result->recorded['decided'] ?? false)
+                ? __('Your vote is recorded. Every judge of the panel has voted. The judgment the majority carried is on the public record (Art. IV §4).')
+                : __('Your vote is recorded. The judgment is recorded when every judge of the panel has voted (Art. IV §4).')
         );
     }
 
@@ -550,6 +613,13 @@ class CaseController extends Controller
      */
     private function filingRows(CourtCase $case, string $kind): array
     {
+        $ruled = CaseFiling::query()
+            ->where('case_id', (string) $case->id)
+            ->where('filing_kind', $kind)
+            ->whereNotNull('ruling')
+            ->pluck('body')
+            ->all();
+
         return CaseFiling::query()
             ->where('case_id', (string) $case->id)
             ->where('filing_kind', $kind)
@@ -561,9 +631,128 @@ class CaseController extends Controller
                 'filed_by' => $filing->filed_by_role ?? '—',
                 'ruling' => $filing->ruling,
                 'ruling_reason' => $filing->ruling_reason,
+                // A filing with a ruling on it takes no second ruling control on the page.
+                'ruled' => $filing->ruling === null && in_array(\App\Domain\Forms\Handlers\MotionEvidenceRuling::BODY.((string) $filing->id), $ruled, true),
             ])
             ->values()
             ->all();
+    }
+
+    /** @return list<array{id: string, title: string, body: ?string}> */
+    private function testimonyRows(CourtCase $case): array
+    {
+        return CaseFiling::query()
+            ->where('case_id', (string) $case->id)
+            ->where('filing_kind', CaseFiling::KIND_TESTIMONY)
+            ->orderByDesc('seq')
+            ->limit(50)
+            ->get()
+            ->reverse()
+            ->map(fn (CaseFiling $f) => ['id' => (string) $f->id, 'title' => (string) $f->title, 'body' => $f->body])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The advocates of the case (operator ruling 2026-12-19): who is joined, which requests and
+     * invitations wait, and what the viewer may do. The list of advocates a party may invite is
+     * the first fifty registered with the court.
+     *
+     * @return array<string, mixed>
+     */
+    private function advocateProps(?User $user, CourtCase $case): array
+    {
+        $joinders = app(\App\Services\Judiciary\AdvocateJoinders::class);
+        $rows = \App\Models\CaseAdvocateJoinder::query()->where('case_id', (string) $case->id)->orderBy('created_at')->get();
+        $joinedIds = array_values(array_unique(array_filter([
+            $case->advocate_id !== null ? (string) $case->advocate_id : null,
+            ...CaseParty::query()->where('case_id', (string) $case->id)->where('status', CaseParty::STATUS_ACTIVE)
+                ->whereNotNull('represented_by_advocate_id')->pluck('represented_by_advocate_id')->map(fn ($id) => (string) $id)->all(),
+            ...$rows->where('status', \App\Models\CaseAdvocateJoinder::STATUS_ACCEPTED)->pluck('advocate_id')->map(fn ($id) => (string) $id)->all(),
+        ])));
+        $pending = $rows->where('status', \App\Models\CaseAdvocateJoinder::STATUS_PENDING)->values();
+        $ended = in_array($case->status, [CourtCase::STATUS_CLOSED, CourtCase::STATUS_DISMISSED], true);
+
+        $mine = $user === null ? null : \App\Models\Advocate::query()
+            ->where('user_id', (string) $user->getKey())
+            ->where('judiciary_id', (string) $case->judiciary_id)
+            ->where('status', \App\Models\Advocate::STATUS_REGISTERED)
+            ->whereNull('deleted_at')
+            ->first();
+        $isParty = $this->isPartyTo($user, $case);
+        $busy = [...$joinedIds, ...$pending->pluck('advocate_id')->map(fn ($id) => (string) $id)->all()];
+
+        $options = ! $isParty || $ended ? collect() : \App\Models\Advocate::query()
+            ->where('judiciary_id', (string) $case->judiciary_id)
+            ->where('status', \App\Models\Advocate::STATUS_REGISTERED)
+            ->whereNull('deleted_at')
+            ->whereNotIn('id', $busy)
+            ->orderBy('registered_at')
+            ->limit(50)
+            ->get(['id', 'user_id']);
+
+        $advocates = \App\Models\Advocate::query()
+            ->whereIn('id', array_values(array_unique([...$busy, ...$options->pluck('id')->map(fn ($id) => (string) $id)->all()])))
+            ->get(['id', 'user_id'])
+            ->keyBy(fn ($a) => (string) $a->id);
+        $names = User::query()->whereIn('id', $advocates->pluck('user_id')->filter()->all())->get(['id', 'name', 'display_name'])
+            ->keyBy(fn (User $u) => (string) $u->id);
+        $name = function (string $advocateId) use ($advocates, $names): string {
+            $u = $names->get((string) ($advocates->get($advocateId)?->user_id ?? ''));
+
+            return $u !== null ? (string) ($u->display_name ?: $u->name) : __('Advocate');
+        };
+
+        return [
+            'joined' => array_map(fn (string $id) => ['id' => $id, 'name' => $name($id)], $joinedIds),
+            'pending' => $pending->map(fn ($j) => [
+                'id' => (string) $j->id,
+                'origin' => (string) $j->origin,
+                'name' => $name((string) $j->advocate_id),
+                'can_answer' => $joinders->mayAnswer($j, $case, $user) !== null,
+            ])->all(),
+            'can_request' => $mine !== null && ! $ended && ! in_array((string) $mine->id, $busy, true),
+            'can_invite' => $isParty && ! $ended,
+            'options' => $options->map(fn ($a) => ['id' => (string) $a->id, 'name' => $name((string) $a->id)])->values()->all(),
+        ];
+    }
+
+    /**
+     * The votes of the judges of the panel on the judgment (operator ruling 2026-12-19): each
+     * seated judge, the outcome the judge voted for, and whether the viewer may vote now. A
+     * verdict recorded before the ruling has no vote rows: the rows then show no outcome and the
+     * verdict's own counts stand.
+     *
+     * @return array<string, mixed>
+     */
+    private function judgmentProps(?User $user, CourtCase $case): array
+    {
+        $count = app(\App\Services\Judiciary\JudgmentVotes::class)->count($case);
+        $names = User::query()
+            ->whereIn('id', array_values(array_filter(array_column($count['rows'], 'user_id'))))
+            ->get(['id', 'name', 'display_name'])
+            ->keyBy(fn (User $u) => (string) $u->id);
+        $mine = $user === null ? null : collect($count['rows'])->firstWhere('user_id', (string) $user->getKey());
+
+        return [
+            'by_jury' => $case->jury_id !== null,
+            'size' => $count['size'],
+            'cast' => $count['cast'],
+            'votes_for' => $count['for'],
+            'votes_against' => $count['against'],
+            'votes' => array_map(fn (array $row) => [
+                'judge' => $row['user_id'] !== null && $names->has($row['user_id'])
+                    ? ($names[$row['user_id']]->display_name ?: $names[$row['user_id']]->name)
+                    : __('Judge'),
+                'is_presiding' => $row['presiding'],
+                'outcome' => $row['outcome'],
+                'reason' => $row['reason'],
+            ], $count['rows']),
+            'on_panel' => $mine !== null,
+            'has_voted' => $mine !== null && $mine['outcome'] !== null,
+            'can_vote' => $mine !== null && $mine['outcome'] === null
+                && $case->status === CourtCase::STATUS_DELIBERATION && $case->jury_id === null,
+        ];
     }
 
     /**
@@ -572,13 +761,24 @@ class CaseController extends Controller
      *
      * @return array<string, mixed>|null
      */
-    private function juryProps(CourtCase $case): ?array
+    private function juryProps(CourtCase $case, bool $forCourt = false): ?array
     {
         $jury = $case->jury;
 
         if ($jury === null) {
             return null;
         }
+
+        // Ruling 2026-12-19: the court sees each juror and the stage of each (first 60 rows).
+        $members = ! $forCourt ? collect() : \App\Models\JuryMember::query()
+            ->where('jury_id', (string) $jury->id)
+            ->whereNull('deleted_at')
+            ->with('user:id,name,display_name')
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->limit(60)
+            ->get();
+        $votes = app(\App\Services\Judiciary\JuryVotes::class)->count($jury);
 
         return [
             'drawn' => true,
@@ -590,6 +790,15 @@ class CaseController extends Controller
                 'jurisdiction' => $jury->eligibleJurisdiction?->name ?? __('the jurisdiction'),
             ]),
             'seed_audit_href' => '/audit-chain',
+            'status' => (string) $jury->status,
+            'seated' => $votes['seated'],
+            'votes_cast' => $votes['votes_cast'],
+            'members' => $members->map(fn ($m) => [
+                'id' => (string) $m->id,
+                'name' => (string) ($m->user?->display_name ?: $m->user?->name ?: __('Juror')),
+                'seat_kind' => (string) $m->seat_kind,
+                'status' => (string) $m->screening_status,
+            ])->all(),
         ];
     }
 

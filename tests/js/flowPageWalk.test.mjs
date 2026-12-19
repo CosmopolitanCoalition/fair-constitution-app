@@ -28,7 +28,7 @@ const nsOf = (ns) => Object.fromEntries(Object.entries(CAT).filter(([k]) => k.st
 /* ---- The read services, in the shapes their PHP services answer. ---- */
 
 const SAMPLE = { hours: 24, date: '2027-03-01', time: '14:00', title: 'Sample bill', place: 'Sampleton', n: 5, q: 3, p: 4, more: 1, yes: 3, no: 1, abstain: 1, need: 4,
-    left: 2, r: 4, docket: 'D-1', court: 'Sample court', for: 4, against: 1 };
+    left: 2, r: 4, docket: 'D-1', court: 'Sample court', for: 4, against: 1, cast: 1 };
 
 /** Every line key a guide names, with the keys its dynamic lines build (a status, a ruling, an outcome). */
 function guideKeys(file, prefixes) {

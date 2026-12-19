@@ -28,15 +28,40 @@
     "subject": {
         "id": "world.case.id"
     },
-    "moves": [],
+    "moves": [
+        {
+            "after": "decide",
+            "by": "judge-b",
+            "label": "jv_other_vote_liable",
+            "act": {
+                "form": "F-JDG-015",
+                "payload": {
+                    "case_id": "world.case.id"
+                },
+                "fixed": {
+                    "outcome": "liable"
+                }
+            }
+        },
+        {
+            "after": "decide",
+            "by": "judge-c",
+            "label": "jv_other_vote_not_liable",
+            "act": {
+                "form": "F-JDG-015",
+                "payload": {
+                    "case_id": "world.case.id"
+                },
+                "fixed": {
+                    "outcome": "not_liable"
+                }
+            }
+        }
+    ],
     "prove": [
         {
             "name": "liable",
             "answers": {
-                "votes": {
-                    "panel_vote_for": 3,
-                    "panel_vote_against": 0
-                },
                 "outcome": {
                     "value": "liable"
                 },

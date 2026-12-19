@@ -63,7 +63,7 @@ final class CaseLifecycleControlsTest extends TestCase
 
         // Generic tables: fillable + id/timestamps/deleted_at, all text/nullable.
         foreach ([CourtCase::class, Judiciary::class, Jurisdiction::class, JudicialSeat::class,
-            Panel::class, PanelJudge::class, Verdict::class, PublicRecord::class,
+            Panel::class, PanelJudge::class, Verdict::class, \App\Models\JudgmentVote::class, PublicRecord::class,
             InstanceSettings::class, User::class] as $class) {
             $model = new $class;
             DB::connection()->getSchemaBuilder()->create($model->getTable(), function (Blueprint $t) use ($model) {
@@ -208,30 +208,37 @@ final class CaseLifecycleControlsTest extends TestCase
 
     // -------------------------------------------------------------------------
 
-    public function test_seated_panel_judge_drives_hearing_deliberation_and_panel_verdict(): void
+    public function test_panel_judges_drive_hearing_deliberation_and_each_records_a_vote(): void
     {
-        $judge = $this->judge(11, $this->id(2));
-        $case = $this->makeCase(CourtCase::STATUS_PANELED, CourtCase::KIND_CRIMINAL, 3, [$judge]);
+        // Operator ruling 2026-12-19: each judge of the panel records a vote; the app counts.
+        $judges = [$this->judge(11, $this->id(2)), $this->judge(12, $this->id(2)), $this->judge(13, $this->id(2))];
+        $case = $this->makeCase(CourtCase::STATUS_PANELED, CourtCase::KIND_CRIMINAL, 3, $judges);
         $controller = $this->controller();
 
-        $controller->hearing($this->req($judge, []), $case->fresh());
+        $controller->hearing($this->req($judges[0], []), $case->fresh());
         self::assertSame(CourtCase::STATUS_HEARD, $case->fresh()->status);
 
-        $controller->deliberation($this->req($judge, []), $case->fresh());
+        $controller->deliberation($this->req($judges[0], []), $case->fresh());
         self::assertSame(CourtCase::STATUS_DELIBERATION, $case->fresh()->status);
 
         $this->publishLevels = [];
-        $controller->verdict($this->req($judge, [
-            'decided_by' => 'panel', 'outcome' => 'guilty', 'panel_vote_for' => 3, 'panel_vote_against' => 0,
-            'summary' => 'Guilty on all counts.',
-        ]), $case->fresh());
+        $controller->verdict($this->req($judges[0], ['outcome' => 'guilty', 'summary' => 'Guilty on all counts.']), $case->fresh());
+        // A typed count is ignored: one vote of three decides nothing.
+        $controller->verdict($this->req($judges[1], ['outcome' => 'guilty', 'panel_vote_for' => 3, 'panel_vote_against' => 0]), $case->fresh());
+        self::assertSame(CourtCase::STATUS_DELIBERATION, $case->fresh()->status);
+        self::assertSame(0, Verdict::query()->where('case_id', (string) $case->id)->count());
+        // A judge votes once.
+        $this->refused(fn () => $controller->verdict($this->req($judges[1], ['outcome' => 'not_guilty']), $case->fresh()));
+        $controller->verdict($this->req($judges[2], ['outcome' => 'not_guilty']), $case->fresh());
 
         $case->refresh();
         self::assertSame(CourtCase::STATUS_DECIDED, $case->status);
         self::assertTrue((bool) $case->double_jeopardy_locked, 'A criminal verdict locks double jeopardy (Art. II §8).');
         $verdict = Verdict::query()->where('case_id', (string) $case->id)->firstOrFail();
-        self::assertSame('guilty', $verdict->outcome);
+        self::assertSame(['guilty', 2, 1], [$verdict->outcome, (int) $verdict->panel_vote_for, (int) $verdict->panel_vote_against]);
+        self::assertSame('Guilty on all counts.', $verdict->summary);
         self::assertTrue((bool) $verdict->double_jeopardy_flag);
+        self::assertSame(3, \App\Models\JudgmentVote::query()->where('case_id', (string) $case->id)->count());
         // The verdict write ran inside a transaction (the case-row lock frame).
         self::assertGreaterThanOrEqual(1, (int) end($this->publishLevels));
     }
@@ -251,62 +258,71 @@ final class CaseLifecycleControlsTest extends TestCase
         self::assertSame(0, CaseFiling::query()->where('case_id', (string) $case->id)->count());
     }
 
-    public function test_a_seated_judge_not_on_the_panel_cannot_record_the_verdict(): void
+    public function test_a_seated_judge_not_on_the_panel_cannot_vote_on_the_judgment(): void
     {
-        $panelJudge = $this->judge(31, $this->id(2));
+        $panel = [$this->judge(31, $this->id(2)), $this->judge(33, $this->id(2)), $this->judge(34, $this->id(2))];
         $offPanel = $this->judge(32, $this->id(2)); // seated on the court, NOT on this panel
-        $case = $this->makeCase(CourtCase::STATUS_DELIBERATION, CourtCase::KIND_CRIMINAL, 3, [$panelJudge]);
+        $case = $this->makeCase(CourtCase::STATUS_DELIBERATION, CourtCase::KIND_CRIMINAL, 3, $panel);
         $controller = $this->controller();
 
-        $this->refused(fn () => $controller->verdict($this->req($offPanel, [
-            'decided_by' => 'panel', 'outcome' => 'guilty', 'panel_vote_for' => 3, 'panel_vote_against' => 0,
-        ]), $case->fresh()));
+        $this->refused(fn () => $controller->verdict($this->req($offPanel, ['outcome' => 'guilty']), $case->fresh()));
         self::assertSame(CourtCase::STATUS_DELIBERATION, $case->fresh()->status);
         self::assertSame(0, Verdict::query()->where('case_id', (string) $case->id)->count());
+        self::assertSame(0, \App\Models\JudgmentVote::query()->count());
     }
 
-    public function test_second_hearing_order_and_second_verdict_are_refused_by_the_state_machine(): void
+    public function test_second_hearing_order_and_a_vote_after_the_judgment_are_refused_by_the_state_machine(): void
     {
-        $judge = $this->judge(41, $this->id(2));
-        $case = $this->makeCase(CourtCase::STATUS_HEARD, CourtCase::KIND_CRIMINAL, 3, [$judge]);
+        $judges = [$this->judge(41, $this->id(2)), $this->judge(42, $this->id(2)), $this->judge(43, $this->id(2))];
+        $case = $this->makeCase(CourtCase::STATUS_HEARD, CourtCase::KIND_CRIMINAL, 3, $judges);
         $controller = $this->controller();
 
         // heard → heard is not a legal edge.
-        $this->refused(fn () => $controller->hearing($this->req($judge, []), $case->fresh()));
+        $this->refused(fn () => $controller->hearing($this->req($judges[0], []), $case->fresh()));
 
-        $controller->deliberation($this->req($judge, []), $case->fresh());
-        $controller->verdict($this->req($judge, [
-            'decided_by' => 'panel', 'outcome' => 'not_guilty', 'panel_vote_for' => 1, 'panel_vote_against' => 2,
-        ]), $case->fresh());
+        $controller->deliberation($this->req($judges[0], []), $case->fresh());
+        // One guilty, two not guilty: the majority carries not guilty.
+        $controller->verdict($this->req($judges[0], ['outcome' => 'guilty']), $case->fresh());
+        $controller->verdict($this->req($judges[1], ['outcome' => 'not_guilty']), $case->fresh());
+        $controller->verdict($this->req($judges[2], ['outcome' => 'not_guilty']), $case->fresh());
         self::assertSame(CourtCase::STATUS_DECIDED, $case->fresh()->status);
+        $verdict = Verdict::query()->where('case_id', (string) $case->id)->firstOrFail();
+        self::assertSame(['not_guilty', 1, 2], [$verdict->outcome, (int) $verdict->panel_vote_for, (int) $verdict->panel_vote_against]);
 
-        // decided → decided is not a legal edge.
-        $this->refused(fn () => $controller->verdict($this->req($judge, [
-            'decided_by' => 'panel', 'outcome' => 'not_guilty', 'panel_vote_for' => 1, 'panel_vote_against' => 2,
-        ]), $case->fresh()));
+        // The case is decided: no further vote is taken.
+        $this->refused(fn () => $controller->verdict($this->req($judges[0], ['outcome' => 'not_guilty']), $case->fresh()));
         self::assertSame(1, Verdict::query()->where('case_id', (string) $case->id)->count());
     }
 
-    public function test_panel_vote_must_sum_to_the_panel_size(): void
+    public function test_a_panel_that_is_not_full_takes_no_vote_and_an_unlawful_outcome_is_refused(): void
     {
         $judge = $this->judge(51, $this->id(2));
+        // The panel has three seats and one seated judge.
         $case = $this->makeCase(CourtCase::STATUS_DELIBERATION, CourtCase::KIND_CRIMINAL, 3, [$judge]);
-
-        $this->refused(fn () => $this->controller()->verdict($this->req($judge, [
-            'decided_by' => 'panel', 'outcome' => 'guilty', 'panel_vote_for' => 2, 'panel_vote_against' => 0,
-        ]), $case->fresh()));
+        $this->refused(fn () => $this->controller()->verdict($this->req($judge, ['outcome' => 'guilty']), $case->fresh()));
         self::assertSame(CourtCase::STATUS_DELIBERATION, $case->fresh()->status);
+
+        $full = [$this->judge(61, $this->id(2)), $this->judge(62, $this->id(2)), $this->judge(63, $this->id(2))];
+        $case = $this->makeCase(CourtCase::STATUS_DELIBERATION, CourtCase::KIND_CRIMINAL, 3, $full);
+        // A criminal case is guilty or not guilty.
+        $this->refused(fn () => $this->controller()->verdict($this->req($full[0], ['outcome' => 'liable']), $case->fresh()));
+        self::assertSame(0, \App\Models\JudgmentVote::query()->count());
+        self::assertSame(0, Verdict::query()->where('case_id', (string) $case->id)->count());
     }
 
-    public function test_outcome_not_carried_by_the_majority_is_refused(): void
+    public function test_the_service_still_refuses_a_count_that_does_not_sum_or_does_not_carry(): void
     {
-        $judge = $this->judge(61, $this->id(2));
+        // CaseService::recordVerdict keeps its own rules for the count the app gives it.
+        $judge = $this->judge(64, $this->id(2));
         $case = $this->makeCase(CourtCase::STATUS_DELIBERATION, CourtCase::KIND_CRIMINAL, 3, [$judge]);
 
-        // 1 for, 2 against → the majority is negative; a guilty outcome contradicts it.
-        $this->refused(fn () => $this->controller()->verdict($this->req($judge, [
+        $this->refused(fn () => $this->cases->recordVerdict($case->fresh(), [
+            'decided_by' => 'panel', 'outcome' => 'guilty', 'panel_vote_for' => 2, 'panel_vote_against' => 0,
+        ]));
+        // 1 for, 2 against: the majority is negative; a guilty outcome contradicts it.
+        $this->refused(fn () => $this->cases->recordVerdict($case->fresh(), [
             'decided_by' => 'panel', 'outcome' => 'guilty', 'panel_vote_for' => 1, 'panel_vote_against' => 2,
-        ]), $case->fresh()));
+        ]));
         self::assertSame(0, Verdict::query()->where('case_id', (string) $case->id)->count());
     }
 
@@ -318,14 +334,17 @@ final class CaseLifecycleControlsTest extends TestCase
         // fact directly), so decided_by=jury is lawful for this case.
         $case->forceFill(['jury_id' => $this->id(7900)])->save();
 
-        $this->refused(fn () => $this->controller()->verdict($this->req($judge, [
+        // The judges of the panel do not vote on a case its jury decides (ruling 2026-12-19).
+        $this->refused(fn () => $this->controller()->verdict($this->req($judge, ['outcome' => 'guilty']), $case->fresh()));
+
+        $this->refused(fn () => $this->cases->recordVerdict($case->fresh(), [
             'decided_by' => 'jury', 'outcome' => 'guilty', 'jury_unanimous' => false,
-        ]), $case->fresh()));
+        ]));
 
         // A unanimous jury verdict is recorded.
-        $this->controller()->verdict($this->req($judge, [
+        $this->cases->recordVerdict($case->fresh(), [
             'decided_by' => 'jury', 'outcome' => 'not_guilty', 'jury_unanimous' => true,
-        ]), $case->fresh());
+        ]);
         self::assertSame(CourtCase::STATUS_DECIDED, $case->fresh()->status);
         self::assertSame('not_guilty', Verdict::query()->where('case_id', (string) $case->id)->firstOrFail()->outcome);
     }
@@ -340,9 +359,9 @@ final class CaseLifecycleControlsTest extends TestCase
         $case = $this->makeCase(CourtCase::STATUS_DELIBERATION, CourtCase::KIND_CRIMINAL, 3, [$judge]);
         self::assertNull($case->jury_id, 'This case never empaneled a jury.');
 
-        $this->refused(fn () => $this->controller()->verdict($this->req($judge, [
+        $this->refused(fn () => $this->cases->recordVerdict($case->fresh(), [
             'decided_by' => 'jury', 'outcome' => 'guilty', 'jury_unanimous' => true,
-        ]), $case->fresh()));
+        ]));
         self::assertSame(CourtCase::STATUS_DELIBERATION, $case->fresh()->status);
         self::assertSame(0, Verdict::query()->where('case_id', (string) $case->id)->count());
     }
@@ -374,18 +393,74 @@ final class CaseLifecycleControlsTest extends TestCase
         $judge = $this->judge(91, $this->id(2));
         $case = $this->makeCase(CourtCase::STATUS_HEARD, CourtCase::KIND_CRIMINAL, 3, [$judge]);
 
-        $this->controller()->ruling($this->req($judge, [
+        // Ruling 2026-12-19: a ruling names a motion or evidence filing of the case. None exists.
+        $this->refused(fn () => $this->controller()->ruling($this->req($judge, [
             'filing_kind' => 'motion', 'ruling' => 'granted', 'ruling_reason' => 'The motion is well founded.',
+        ]), $case->fresh()));
+        self::assertSame(0, CaseFiling::query()->where('case_id', (string) $case->id)->count());
+
+        $motion = $this->id(9100);
+        DB::table('case_filings')->insert(['id' => $motion, 'case_id' => (string) $case->id, 'filing_form' => 'F-ADV-002', 'filing_kind' => 'motion', 'title' => 'Motion to compel']);
+        // A filing of another case is not a filing of this case.
+        $this->refused(fn () => $this->controller()->ruling($this->req($judge, [
+            'filing_kind' => 'motion', 'ruling' => 'granted', 'ruling_reason' => 'x', 'references_filing_id' => $this->id(9999),
+        ]), $case->fresh()));
+
+        $this->controller()->ruling($this->req($judge, [
+            'filing_kind' => 'motion', 'ruling' => 'granted', 'ruling_reason' => 'The motion is well founded.', 'references_filing_id' => $motion,
         ]), $case->fresh());
 
-        $filing = CaseFiling::query()->where('case_id', (string) $case->id)->where('filing_kind', 'motion')->firstOrFail();
+        $filing = CaseFiling::query()->where('case_id', (string) $case->id)->where('filing_kind', 'motion')->whereNotNull('ruling')->firstOrFail();
         self::assertSame('granted', $filing->ruling);
         self::assertSame('The motion is well founded.', $filing->ruling_reason);
         self::assertSame('F-JDG-014', $filing->filing_form);
+        self::assertSame('Ruling on filing '.$motion, $filing->body);
 
         // An unknown ruling value is refused.
         $this->refused(fn () => $this->controller()->ruling($this->req($judge, [
             'filing_kind' => 'motion', 'ruling' => 'maybe', 'ruling_reason' => 'x',
         ]), $case->fresh()));
+    }
+
+    public function test_a_judge_of_the_court_who_is_not_on_the_panel_files_no_order_and_no_ruling(): void
+    {
+        // Operator ruling 2026-12-19 (rubric court-order-panel-seat).
+        $panelJudge = $this->judge(95, $this->id(2));
+        $offPanel = $this->judge(96, $this->id(2)); // seated on the court, NOT on this panel
+        $controller = $this->controller();
+        $refusedWithCitation = function (callable $action): void {
+            try {
+                $action();
+                self::fail('Expected a constitutional refusal.');
+            } catch (ConstitutionalViolation $e) {
+                self::assertStringContainsString('panel of THIS case (Art. IV §4)', $e->getMessage());
+            }
+        };
+
+        // F-JDG-011: the hearing order.
+        $case = $this->makeCase(CourtCase::STATUS_PANELED, CourtCase::KIND_CIVIL, 3, [$panelJudge]);
+        $refusedWithCitation(fn () => $controller->hearing($this->req($offPanel, []), $case->fresh()));
+        self::assertSame(CourtCase::STATUS_PANELED, $case->fresh()->status);
+        $controller->hearing($this->req($panelJudge, []), $case->fresh());
+        self::assertSame(CourtCase::STATUS_HEARD, $case->fresh()->status);
+
+        // F-JDG-014: the ruling on a motion of the case.
+        DB::table('case_filings')->insert(['id' => $this->id(9500), 'case_id' => (string) $case->id, 'filing_form' => 'F-ADV-002', 'filing_kind' => 'motion', 'title' => 'Motion']);
+        $ruling = ['filing_kind' => 'motion', 'ruling' => 'denied', 'ruling_reason' => 'No ground.', 'references_filing_id' => $this->id(9500)];
+        $refusedWithCitation(fn () => $controller->ruling($this->req($offPanel, $ruling), $case->fresh()));
+        self::assertSame(0, CaseFiling::query()->where('case_id', (string) $case->id)->whereNotNull('ruling')->count());
+        $controller->ruling($this->req($panelJudge, $ruling), $case->fresh());
+        self::assertSame(1, CaseFiling::query()->where('case_id', (string) $case->id)->whereNotNull('ruling')->count());
+
+        // F-JDG-012: the deliberation order.
+        $refusedWithCitation(fn () => $controller->deliberation($this->req($offPanel, []), $case->fresh()));
+        self::assertSame(CourtCase::STATUS_HEARD, $case->fresh()->status);
+        $controller->deliberation($this->req($panelJudge, []), $case->fresh());
+        self::assertSame(CourtCase::STATUS_DELIBERATION, $case->fresh()->status);
+
+        // The path that starts a case is unchanged: a seated judge of the court dismisses a filed case.
+        $filed = $this->makeCase(CourtCase::STATUS_FILED, CourtCase::KIND_CIVIL, 3, []);
+        $controller->dismissal($this->req($offPanel, ['reason' => 'Not justiciable.']), $filed->fresh());
+        self::assertSame(CourtCase::STATUS_DISMISSED, $filed->fresh()->status);
     }
 }

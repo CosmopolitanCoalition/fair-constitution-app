@@ -51,6 +51,8 @@ async function fixture(t, overrides = {}) {
         machine: [], stages: [], stageStateMap: [],
         panel: { seats: [], severity: 'serious', panelSize: 3, isFullCourt: false, rule: 'x' },
         motions: [], evidence: [], jury: null,
+        // Ruling 2026-12-19: each judge of the panel files one vote; the app counts.
+        judgment: { by_jury: false, size: 3, cast: 0, votes: [], on_panel: true, has_voted: false, can_vote: true },
         can: { orderCourt: true },
         ...overrides,
     });
@@ -105,41 +107,51 @@ async function fixture(t, overrides = {}) {
     };
 }
 
+const VOTE = 'c_civic_courts.cd_vote_button';
 const submit = (form) => form.props.onSubmit({ preventDefault() {} });
 const elText = (f, el) => f.nodes(el).map((n) => (n.tag === '#comment' ? '' : n.text)).join(' ');
 const formWithButton = (f, label) => f.nodes().find((el) => el.tag === 'form'
     && f.nodes(el).some((c) => c.tag === 'button' && elText(f, c).trim() === label));
 
-test('a court viewer in deliberation can record the verdict; it posts decided_by, outcome and counts', async (t) => {
+test('a judge of the panel in deliberation records one vote; it posts the outcome and no count', async (t) => {
     const f = await fixture(t);
-    const button = f.button('Record verdict');
-    assert.ok(button, 'the verdict control renders for the court at deliberation');
-    assert.notEqual(button.props.disabled, true, 'the verdict is enabled at deliberation');
-    // The "wrong state" status line is absent when the verdict is legal.
+    const button = f.button(VOTE);
+    assert.ok(button, 'the vote control renders for a judge of the panel at deliberation');
+    assert.notEqual(button.props.disabled, true, 'the vote is enabled at deliberation');
+    // The "wrong state" status line is absent when the vote is legal.
     assert.doesNotMatch(f.text(), /Available once the case is in deliberation/);
 
-    submit(formWithButton(f, 'Record verdict'));
+    submit(formWithButton(f, VOTE));
     const post = f.posts.find((p) => p.url === '/cases/case-1/verdict');
-    assert.ok(post, 'the verdict posts its own route');
-    assert.equal(post.data.decided_by, 'panel');
+    assert.ok(post, 'the vote posts the verdict route');
     assert.equal(post.data.outcome, 'guilty');
-    assert.equal(post.data.panel_vote_for, 3);
-    assert.equal(post.data.panel_vote_against, 0);
+    // No person types a count, and no person says who decided.
+    assert.deepEqual(Object.keys(post.data).sort(), ['outcome', 'summary']);
+
+    // A judge of the court who is not on the panel sees no vote control.
+    const off = await fixture(t, { judgment: { by_jury: false, size: 3, cast: 1, votes: [], on_panel: false, has_voted: false, can_vote: false } });
+    assert.equal(off.button(VOTE), undefined);
+    assert.match(off.text(), /cd_vote_not_panel/);
+    // A case with a jury: the judges do not vote on the verdict.
+    const jury = await fixture(t, { judgment: { by_jury: true, size: 3, cast: 0, votes: [], on_panel: true, has_voted: false, can_vote: false } });
+    assert.equal(jury.button(VOTE), undefined);
+    assert.match(jury.text(), /cd_vote_by_jury/);
 });
 
 test('the controls render at the wrong state but disabled (never for a non-court viewer)', async (t) => {
     const paneled = await fixture(t, { case: { id: 'case-1', judiciary_id: 'court-1', docket_no: 'd', title: 'T',
         kind: 'Criminal', kind_raw: 'criminal', severity: 'Serious', court: { name: 'Civic court' },
-        double_jeopardy: true, jury_entitled: true, current_stage: 3, current_state: 'paneled' } });
-    // The verdict control still renders for the court, but is disabled and explains why.
-    assert.equal(paneled.button('Record verdict').props.disabled, true);
+        double_jeopardy: true, jury_entitled: true, current_stage: 3, current_state: 'paneled' },
+        judgment: { by_jury: false, size: 3, cast: 0, votes: [], on_panel: true, has_voted: false, can_vote: false } });
+    // The vote control still renders for a judge of the panel, but is disabled and explains why.
+    assert.equal(paneled.button(VOTE).props.disabled, true);
     assert.match(paneled.text(), /Available once the case is in deliberation/);
     // The hearing control is legal at paneled, so its "wrong state" note is absent.
     assert.match(paneled.text(), /Opens arguments once the panel/);
     assert.doesNotMatch(paneled.text(), /Available once the case is paneled/);
 
-    const guest = await fixture(t, { can: { orderCourt: false } });
-    assert.equal(guest.button('Record verdict'), undefined, 'a non-court viewer sees no verdict control');
+    const guest = await fixture(t, { can: { orderCourt: false }, judgment: { by_jury: false, size: 3, cast: 0, votes: [], on_panel: false, has_voted: false, can_vote: false } });
+    assert.equal(guest.button(VOTE), undefined, 'a non-court viewer sees no vote control');
     assert.doesNotMatch(guest.text(), /Opens arguments once the panel/);
     assert.doesNotMatch(guest.text(), /Case proceedings|Record the verdict/);
 });

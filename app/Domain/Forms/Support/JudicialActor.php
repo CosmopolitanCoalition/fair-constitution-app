@@ -7,6 +7,7 @@ use App\Models\Advocate;
 use App\Models\CourtCase;
 use App\Models\JudicialSeat;
 use App\Models\Judiciary;
+use App\Models\PanelJudge;
 use App\Models\User;
 
 /**
@@ -77,6 +78,35 @@ class JudicialActor
             throw new ConstitutionalViolation(
                 "{$formId} must be filed by a SEATED judge of THIS court (Art. IV §4).",
                 'CGA Roles & Forms Chart (R-19/R-20)'
+            );
+        }
+
+        return $seat;
+    }
+
+    /**
+     * The actor's seat on the PANEL of the case, or throw (operator ruling 2026-12-19, rubric
+     * court-order-panel-seat): only a judge assigned to a case files its hearing order, its
+     * deliberation order and its rulings. A seat on the court is not enough.
+     */
+    public static function panelSeat(?User $actor, CourtCase $case, string $formId): JudicialSeat
+    {
+        $seat = self::seat($actor, (string) $case->judiciary_id, $formId);
+        $panel = $case->panel;
+
+        $onPanel = $panel !== null && PanelJudge::query()
+            ->where('panel_id', (string) $panel->id)
+            ->where('judicial_seat_id', (string) $seat->id)
+            ->where('status', PanelJudge::STATUS_SEATED)
+            ->whereNull('deleted_at')
+            ->exists();
+
+        if (! $onPanel) {
+            throw new ConstitutionalViolation(
+                $panel === null
+                    ? "{$formId} is filed by a judge on the panel of the case. No panel is seated for this case (Art. IV §4)."
+                    : "{$formId} is filed by a judge seated on the panel of THIS case (Art. IV §4).",
+                'Art. IV §4'
             );
         }
 

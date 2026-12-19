@@ -125,6 +125,8 @@ class FormRegistry
         // the actor is a party to the original. Criminal appeals affirm or
         // vacate only — no re-trial (Art. II §8).
         'F-IND-027' => ['name' => 'Appeal Filing',                              'roles' => ['R-03', 'R-21']],
+        // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation.
+        'F-IND-028' => ['name' => 'Advocate Joinder',                            'roles' => ['R-03', 'R-19', 'R-20', 'R-21']],
 
         // ── F-CAN — Candidate Forms (3) ─────────────────────────────────────
         'F-CAN-001' => ['name' => 'Campaign Profile Setup',                     'roles' => ['R-06']],
@@ -287,6 +289,12 @@ class FormRegistry
         'F-JDG-012' => ['name' => 'Deliberation Order',                         'roles' => ['R-19', 'R-20']],
         'F-JDG-013' => ['name' => 'Dismissal Order',                            'roles' => ['R-19', 'R-20']],
         'F-JDG-014' => ['name' => 'Motion or Evidence Ruling',                  'roles' => ['R-19', 'R-20']],
+        // Operator ruling 2026-12-19 (rubric panel-votes-per-judge): each judge of a panel records a vote on the judgment.
+        'F-JDG-015' => ['name' => 'Judgment Vote',                               'roles' => ['R-19', 'R-20']],
+        // Operator ruling 2026-12-19 (rubric jury-remaining-steps): a judge of the panel clears or excuses each juror and seats the jury.
+        'F-JDG-016' => ['name' => 'Jury Seating Order',                          'roles' => ['R-19', 'R-20']],
+        // Operator ruling 2026-12-19 (rubric witness-testimony-record): testimony given in a hearing is kept on the docket of the case.
+        'F-JDG-017' => ['name' => 'Testimony Record',                            'roles' => ['R-19', 'R-20']],
         // Lane middle-layer (W-0710): a justice of a closed court moves a waiting case to a former
         // child's court. The seat ended with the closing, so the handler checks the closing's record of it.
         'F-JDG-021' => ['name' => 'Case Venue Order',                           'roles' => []],
@@ -296,6 +304,8 @@ class FormRegistry
         'F-ADV-002' => ['name' => 'Motion Filing',                              'roles' => ['R-21']],
         'F-ADV-003' => ['name' => 'Evidence Submission',                        'roles' => ['R-21']],
         'F-ADV-004' => ['name' => 'Brief / Argument Filing',                    'roles' => ['R-21']],
+        // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation.
+        'F-ADV-005' => ['name' => 'Case Joinder Request',                        'roles' => ['R-21']],
 
         // ── F-SOC — Social / Civic-Commons Forms (Phase K-1) ────────────────
         // F-SOC-001 — the public commons is OPEN (Art. I; operator correction 2026-06-27): NO role gate.
@@ -550,6 +560,7 @@ class FormRegistry
         // F-IND-027 — Appeal Filing (IO-2): opens the appeal case + moves the
         // original decided|sentenced → appealed (CaseService::openAppeal).
         'F-IND-027' => Handlers\AppealFiling::class,
+        'F-IND-028' => Handlers\AdvocateJoinder::class, // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation.
         'F-IND-019' => Handlers\WorkApplication::class,
         'F-IND-020' => Handlers\ResidentAgreement::class,
         'F-IND-021' => Handlers\ShareTrade::class,
@@ -560,6 +571,7 @@ class FormRegistry
         'F-ADV-002' => Handlers\MotionFiling::class,
         'F-ADV-003' => Handlers\EvidenceSubmission::class,
         'F-ADV-004' => Handlers\BriefFiling::class,
+        'F-ADV-005' => Handlers\CaseJoinderRequest::class, // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation.
         'F-JDG-001' => Handlers\CaseAcceptanceAndPanelAssignment::class,
         'F-JDG-002' => Handlers\JurySelectionOrder::class,
         'F-JDG-003' => Handlers\OpinionRulingFiling::class,
@@ -569,6 +581,9 @@ class FormRegistry
         'F-JDG-012' => Handlers\DeliberationOrder::class,
         'F-JDG-013' => Handlers\DismissalOrder::class,
         'F-JDG-014' => Handlers\MotionEvidenceRuling::class,
+        'F-JDG-015' => Handlers\JudgmentVote::class, // Operator ruling 2026-12-19 (rubric panel-votes-per-judge): each judge of a panel records a vote on the judgment.
+        'F-JDG-016' => Handlers\JurySeatingOrder::class, // Operator ruling 2026-12-19 (rubric jury-remaining-steps): a judge of the panel clears or excuses each juror and seats the jury.
+        'F-JDG-017' => Handlers\TestimonyRecord::class, // Operator ruling 2026-12-19 (rubric witness-testimony-record): testimony given in a hearing is kept on the docket of the case.
         // Lane middle-layer (W-0710): the closing of a dissolved middle layer.
         'F-JDG-021' => Handlers\CaseVenueOrder::class,
         'F-LEG-048' => Handlers\MiddleLayerClosingStep::class,

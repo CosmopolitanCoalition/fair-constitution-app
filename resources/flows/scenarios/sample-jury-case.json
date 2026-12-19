@@ -48,6 +48,101 @@
     "moves": [
         {
             "after": "screen",
+            "by": "juror-b",
+            "label": "jy_other_screening",
+            "act": {
+                "service": "jury.screening",
+                "payload": {
+                    "case_id": "world.case.id"
+                },
+                "fixed": {
+                    "q1": "no",
+                    "q2": "no",
+                    "q3": "no",
+                    "q4": "no",
+                    "q5": "no"
+                }
+            }
+        },
+        {
+            "after": "screen",
+            "by": "juror-c",
+            "label": "jy_other_screening",
+            "act": {
+                "service": "jury.screening",
+                "payload": {
+                    "case_id": "world.case.id"
+                },
+                "fixed": {
+                    "q1": "no",
+                    "q2": "no",
+                    "q3": "no",
+                    "q4": "no",
+                    "q5": "no"
+                }
+            }
+        },
+        {
+            "after": "screen",
+            "by": "judge-a",
+            "label": "jy_other_clear",
+            "act": {
+                "form": "F-JDG-016",
+                "payload": {
+                    "case_id": "world.case.id",
+                    "member_id": "world.case.member_1"
+                },
+                "fixed": {
+                    "action": "clear"
+                }
+            }
+        },
+        {
+            "after": "screen",
+            "by": "judge-a",
+            "label": "jy_other_clear",
+            "act": {
+                "form": "F-JDG-016",
+                "payload": {
+                    "case_id": "world.case.id",
+                    "member_id": "world.case.member_2"
+                },
+                "fixed": {
+                    "action": "clear"
+                }
+            }
+        },
+        {
+            "after": "screen",
+            "by": "judge-a",
+            "label": "jy_other_clear",
+            "act": {
+                "form": "F-JDG-016",
+                "payload": {
+                    "case_id": "world.case.id",
+                    "member_id": "world.case.member_3"
+                },
+                "fixed": {
+                    "action": "clear"
+                }
+            }
+        },
+        {
+            "after": "screen",
+            "by": "judge-a",
+            "label": "jy_other_seat",
+            "act": {
+                "form": "F-JDG-016",
+                "payload": {
+                    "case_id": "world.case.id"
+                },
+                "fixed": {
+                    "action": "seat"
+                }
+            }
+        },
+        {
+            "after": "screen",
             "by": "judge-a",
             "label": "jy_other_hearing",
             "act": {
@@ -69,17 +164,26 @@
             }
         },
         {
-            "after": "screen",
-            "by": "judge-a",
-            "label": "jy_other_verdict",
+            "after": "cast",
+            "by": "juror-b",
+            "label": "jy_other_vote",
             "act": {
-                "service": "jury.verdict",
+                "service": "jury.vote",
                 "payload": {
-                    "case_id": "world.case.id"
-                },
-                "fixed": {
-                    "outcome": "not_guilty",
-                    "jury_unanimous": true
+                    "case_id": "world.case.id",
+                    "outcome": "answers.vote.value"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "juror-c",
+            "label": "jy_other_vote",
+            "act": {
+                "service": "jury.vote",
+                "payload": {
+                    "case_id": "world.case.id",
+                    "outcome": "answers.vote.value"
                 }
             }
         }
@@ -102,6 +206,9 @@
                 },
                 "q5": {
                     "value": "no"
+                },
+                "vote": {
+                    "value": "not-guilty"
                 }
             }
         }

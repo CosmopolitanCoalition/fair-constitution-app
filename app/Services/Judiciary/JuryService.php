@@ -146,6 +146,13 @@ class JuryService
         return DB::transaction(function () use ($member, $reason): ?JuryMember {
             $jury = Jury::query()->findOrFail((string) $member->jury_id);
 
+            // Operator ruling 2026-12-19: the court excuses a juror before the jury is seated.
+            $this->assertVoirDire($jury);
+
+            if (! in_array($member->screening_status, [JuryMember::SCREENING_SUMMONED, JuryMember::SCREENING_SCREENING, JuryMember::SCREENING_CLEARED], true)) {
+                throw new ConstitutionalViolation('This juror is '.$member->screening_status.'. The court excuses a juror once.', 'Art. IV §4');
+            }
+
             $member->forceFill([
                 'screening_status' => JuryMember::SCREENING_EXCUSED,
                 'excusal_reason' => $reason,
@@ -198,6 +205,96 @@ class JuryService
 
             return $replacement;
         });
+    }
+
+    /**
+     * voir dire: a judge of the panel clears a juror who answered the screening questions
+     * (operator ruling 2026-12-19). screening to cleared.
+     */
+    public function clear(JuryMember $member): JuryMember
+    {
+        $jury = Jury::query()->findOrFail((string) $member->jury_id);
+        $this->assertVoirDire($jury);
+
+        if ($member->screening_status !== JuryMember::SCREENING_SCREENING) {
+            throw new ConstitutionalViolation(
+                $member->screening_status === JuryMember::SCREENING_SUMMONED
+                    ? 'The juror has not answered the screening questions. The court clears a juror after the answers.'
+                    : 'The court clears a juror who is in screening. This juror is '.$member->screening_status.'.',
+                'Art. IV §4'
+            );
+        }
+
+        $member->forceFill(['screening_status' => JuryMember::SCREENING_CLEARED])->save();
+        $this->roles->flushUser((string) $member->user_id);
+
+        return $member;
+    }
+
+    /**
+     * A judge of the panel seats the jury (operator ruling 2026-12-19): every juror the court did
+     * not excuse is cleared, then each cleared juror takes a seat (jurors first, then alternates)
+     * and the jury is empaneled. The seated jurors are in the list of the court room.
+     *
+     * @return array{jurors: int, alternates: int}
+     */
+    public function seat(Jury $jury): array
+    {
+        $this->assertVoirDire($jury);
+
+        return DB::transaction(function () use ($jury): array {
+            $members = JuryMember::query()
+                ->where('jury_id', (string) $jury->id)
+                ->whereNull('deleted_at')
+                ->where('screening_status', '!=', JuryMember::SCREENING_EXCUSED)
+                ->orderBy('created_at')
+                ->orderBy('id')
+                ->get();
+
+            $waiting = $members->whereIn('screening_status', [JuryMember::SCREENING_SUMMONED, JuryMember::SCREENING_SCREENING])->count();
+
+            if ($waiting > 0) {
+                throw new ConstitutionalViolation(
+                    sprintf('%d jurors wait for the court. The court clears or excuses each juror before it seats the jury.', $waiting),
+                    'Art. IV §4'
+                );
+            }
+
+            $jurors = $members->where('seat_kind', JuryMember::SEAT_JUROR)->values();
+            $alternates = $members->where('seat_kind', JuryMember::SEAT_ALTERNATE)->values();
+
+            if ($jurors->isEmpty()) {
+                throw new ConstitutionalViolation('No juror is cleared. A jury has at least one juror.', 'Art. IV §4');
+            }
+
+            $no = 0;
+            foreach ([...$jurors, ...$alternates] as $member) {
+                $member->forceFill(['screening_status' => JuryMember::SCREENING_EMPANELED, 'seat_no' => ++$no])->save();
+                $this->roles->flushUser((string) $member->user_id);
+            }
+
+            $jury->forceFill(['status' => Jury::STATUS_EMPANELED])->save();
+
+            $this->audit->append(
+                module: 'judiciary',
+                event: 'jury.seated',
+                payload: ['jury_id' => (string) $jury->id, 'case_id' => (string) $jury->case_id,
+                    'jurors' => $jurors->count(), 'alternates' => $alternates->count()],
+                ref: 'F-JDG-016',
+            );
+
+            return ['jurors' => $jurors->count(), 'alternates' => $alternates->count()];
+        });
+    }
+
+    private function assertVoirDire(Jury $jury): void
+    {
+        if ($jury->status !== Jury::STATUS_VOIR_DIRE) {
+            throw new ConstitutionalViolation(
+                $jury->status === Jury::STATUS_DISCHARGED ? 'This jury is discharged.' : 'This jury is seated. The screening of its jurors has ended.',
+                'Art. IV §4'
+            );
+        }
     }
 
     /**

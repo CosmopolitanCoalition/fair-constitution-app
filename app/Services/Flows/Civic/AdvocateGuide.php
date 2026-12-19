@@ -125,8 +125,10 @@ final class AdvocateGuide
         $open = in_array($case->status, self::OPEN_STAGES, true);
         $lines[] = $line($open ? 'adv_case_open' : 'adv_case_closed');
         $atCourt = $mine->firstWhere('judiciary_id', $case->judiciary_id);
+        // Ruling 2026-12-19: an advocate files on a case only when joined to it.
+        $joined = $atCourt !== null && app(\App\Services\Judiciary\AdvocateJoinders::class)->isJoined($case, $atCourt);
         $lines[] = $line(match (true) {
-            $atCourt !== null && (string) $case->advocate_id === (string) $atCourt->id => 'adv_case_yours',
+            $joined => 'adv_case_yours',
             $atCourt !== null => 'adv_case_court_only',
             default => 'adv_case_not_registered',
         });
@@ -147,7 +149,7 @@ final class AdvocateGuide
         }
 
         return ['status' => 'read', 'words' => '', 'lines' => $lines, 'links' => [], 'found' => true, 'case_status' => (string) $case->status,
-            'may_act' => $atCourt !== null && $open, 'who' => self::WHO] + $tag;
+            'may_act' => $joined && $open, 'who' => self::WHO] + $tag;
     }
 
     /** The person's own cases (filed for a client), each with a link that starts this guide on it. */

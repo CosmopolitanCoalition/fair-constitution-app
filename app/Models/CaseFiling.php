@@ -55,6 +55,9 @@ class CaseFiling extends Model
 
     public const KIND_RULING = 'ruling';
 
+    /** Operator ruling 2026-12-19: testimony a witness gave in the hearing (F-JDG-017). */
+    public const KIND_TESTIMONY = 'testimony';
+
     public const RULING_GRANTED = 'granted';
 
     public const RULING_DENIED = 'denied';

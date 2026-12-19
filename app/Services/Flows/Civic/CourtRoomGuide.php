@@ -3,7 +3,6 @@
 namespace App\Services\Flows\Civic;
 
 use App\Domain\Engine\ConstitutionalViolation;
-use App\Domain\Forms\Support\JudicialActor;
 use App\Models\CaseParty;
 use App\Models\CourtCase;
 use App\Models\JudicialSeat;
@@ -16,6 +15,7 @@ use App\Services\Flows\FlowHolder;
 use App\Services\Flows\Practice\Rehearsal;
 use App\Services\Judiciary\CaseService;
 use App\Services\Judiciary\JurorScreening;
+use App\Services\Judiciary\JuryVotes;
 use App\Services\Matrix\MatrixPostingGateService;
 use App\Services\Rooms\LiveFloorService;
 use App\Services\Rooms\RoomFloorService;
@@ -41,11 +41,10 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
  * Acts (each takes the same steps, in the same order, as the page that offers the act today):
  *   jury.screening  the juror's own answers to the five conflict questions (JurorController::screening,
  *                   through the one owner JurorScreening). Not a form: a record the court reads.
- *   jury.verdict    a judge on the panel records the jury's verdict (CaseController::verdict with
- *                   decided_by = jury): a seated judge of this court, on this panel, the case row
- *                   locked, then CaseService::recordVerdict with its own rules (a jury verdict is
- *                   recorded only for a case with a jury, and only when the jury is unanimous).
- *                   The sample judge files it by script in practice. The juror files nothing.
+ *   jury.vote       a seated juror records a vote on the verdict (JurorController::vote, the same
+ *                   owner JuryVotes): the case in deliberation, the juror seated, an alternate
+ *                   refused. When every seated juror has voted and all agree, the app records the
+ *                   verdict of the jury through CaseService::recordVerdict (ruling 2026-12-19).
  *   witness.hand    a hand raised in the court room (RoomFloorController, action raise).
  *   witness.stand   the presiding judge places a waiting person on the witness stand
  *                   (RoomFloorController, action witness). The sample judge does it by script.
@@ -58,7 +57,7 @@ final class CourtRoomGuide
     public const ENTRIES = 3;
 
     /** The read and act ids of this guide. */
-    public const IDS = ['jury.summons', 'jury.screening', 'jury.verdict', 'witness.room', 'witness.hand', 'witness.stand', 'verdict.case', 'appeal.case'];
+    public const IDS = ['jury.summons', 'jury.screening', 'jury.vote', 'witness.room', 'witness.hand', 'witness.stand', 'verdict.case', 'appeal.case'];
 
     public function __construct(private readonly CaseService $cases) {}
 
@@ -67,7 +66,7 @@ final class CourtRoomGuide
         return match ($id) {
             'jury.summons' => $this->summons($holder, $payload),
             'jury.screening' => $this->screening($holder, $payload),
-            'jury.verdict' => $this->juryVerdict($holder, $payload),
+            'jury.vote' => $this->juryVote($holder, $payload),
             'witness.room' => $this->room($holder, $payload),
             'witness.hand' => $this->floor($holder, $payload, 'raise'),
             'witness.stand' => $this->floor($holder, $payload, 'witness'),
@@ -176,6 +175,16 @@ final class CourtRoomGuide
         $lines[] = self::line('cr_jy_status_'.$member->screening_status);
         $room = $case->status === CourtCase::STATUS_DELIBERATION;
         $lines[] = self::line($room ? 'cr_jy_room_open' : 'cr_jy_room_closed');
+        // Ruling 2026-12-19: each seated juror records a vote; the app computes the verdict.
+        $votes = app(JuryVotes::class);
+        $mayVote = $room && $member->screening_status === JuryMember::SCREENING_EMPANELED && $member->seat_kind === JuryMember::SEAT_JUROR;
+        if ($room && $jury->status !== Jury::STATUS_VOIR_DIRE) {
+            $count = $votes->count($jury);
+            $lines[] = self::line('cr_jy_votes', ['cast' => $count['votes_cast'], 'n' => $count['seated']]);
+            if ($mayVote) {
+                $lines[] = self::line($votes->voteOf($member) === null ? 'cr_jy_vote_open' : 'cr_jy_voted');
+            }
+        }
         array_push($lines, ...$this->verdictLines($case));
         if (! Rehearsal::open()) {
             $links[] = ['key' => 'cr_link_summons', 'href' => '/judiciary/jury/'.$member->id];
@@ -184,7 +193,7 @@ final class CourtRoomGuide
 
         return ['status' => 'read', 'words' => '', 'lines' => $lines, 'links' => $links, 'found' => true, 'may_act' => $open,
             'why' => $open ? null : 'closed', 'offer_practice' => false, 'case_status' => (string) $case->status,
-            'screening' => (string) $member->screening_status] + $this->tag();
+            'screening' => (string) $member->screening_status, 'may_vote' => $mayVote] + $this->tag();
     }
 
     /** No case named: the person's summonses on a jury that is not discharged. */
@@ -221,26 +230,22 @@ final class CourtRoomGuide
         return ['service' => 'jury.screening', 'status' => 'accepted', 'flagged' => $out['flagged'], 'who' => ['R-22']];
     }
 
-    private function juryVerdict(FlowHolder $holder, array $payload): array
+    /** Ruling 2026-12-19: a seated juror records a vote; the app computes the verdict of the jury. */
+    private function juryVote(FlowHolder $holder, array $payload): array
     {
-        $case = $this->caseOf($payload['case_id'] ?? null);
-        if ($case === null) {
-            return $this->refused('jury.verdict', __('Unknown case.'));
+        $case = $this->subject($payload) ?? $this->caseOf($payload['case_id'] ?? null);
+        $member = $case === null ? null : $this->memberOf($case, $holder->user);
+        if ($member === null) {
+            return $this->refused('jury.vote', __('You hold no seat on the jury of this case.'), 'Art. IV §4', ['R-22']);
         }
-        $attrs = ['decided_by' => Verdict::BY_JURY, 'outcome' => str_replace('-', '_', (string) ($payload['outcome'] ?? '')), 'summary' => null,
-            'panel_vote_for' => null, 'panel_vote_against' => null, 'jury_unanimous' => ($payload['jury_unanimous'] ?? null) === true];
         try {
-            $seat = JudicialActor::seat($holder->user, (string) $case->judiciary_id, 'court.verdict');
-            $this->cases->assertActorOnPanel($case, $seat);
-            DB::transaction(function () use ($case, $attrs): void {
-                CourtCase::query()->whereKey($case->getKey())->lockForUpdate()->first();
-                $this->cases->recordVerdict($case->refresh(), $attrs);
-            });
+            $out = app(JuryVotes::class)->cast($member, $holder->user, (string) ($payload['outcome'] ?? ''));
         } catch (ConstitutionalViolation $e) {
-            return $this->refused('jury.verdict', $e->getMessage(), $e->citationForAPerson(), ['R-19', 'R-20']);
+            return $this->refused('jury.vote', $e->getMessage(), $e->citationForAPerson(), ['R-22']);
         }
 
-        return ['service' => 'jury.verdict', 'status' => 'accepted', 'outcome' => $attrs['outcome'], 'who' => ['R-19', 'R-20']];
+        return ['service' => 'jury.vote', 'status' => 'accepted', 'votes_cast' => $out['votes_cast'], 'seated' => $out['seated'],
+            'decided' => $out['decided'], 'outcome' => $out['outcome'], 'who' => ['R-22']];
     }
 
     // ------------------------------------------------------------------ witness-testimony
@@ -273,6 +278,9 @@ final class CourtRoomGuide
         } elseif ($open) {
             $lines[] = self::line('cr_wt_waiting_none', ['n' => count((array) $state['queue'])]);
         }
+        // Ruling 2026-12-19: the testimony of the hearing is kept on the docket of the case.
+        $kept = \App\Models\CaseFiling::query()->where('case_id', (string) $case->id)->where('filing_kind', \App\Models\CaseFiling::KIND_TESTIMONY)->count();
+        $lines[] = self::line('cr_wt_kept', ['n' => $kept]);
         $links = Rehearsal::open() ? [] : [['key' => 'cr_link_room', 'href' => '/rooms/court/'.$case->id]];
 
         return ['status' => 'read', 'words' => '', 'lines' => $lines, 'links' => $links, 'found' => true, 'may_act' => $open && $holder->user !== null,
@@ -338,6 +346,15 @@ final class CourtRoomGuide
             $lines[] = self::line($next);
         }
         $where = $this->seatOf($case, $holder->user);
+        // Ruling 2026-12-19: each judge of the panel records a vote; the app counts them.
+        if ($case->status === CourtCase::STATUS_DELIBERATION && $case->jury_id === null) {
+            $votes = app(\App\Services\Judiciary\JudgmentVotes::class)->count($case);
+            $lines[] = self::line('cr_jv_votes', ['cast' => $votes['cast'], 'n' => $votes['size']]);
+            $mine = $holder->user === null ? null : collect($votes['rows'])->firstWhere('user_id', (string) $holder->userId());
+            if ($mine !== null && $mine['outcome'] !== null) {
+                $lines[] = self::line('cr_jv_voted');
+            }
+        }
         $lines[] = self::line('cr_seat_'.$where);
         if ($where === 'none') {
             $lines[] = self::line('cr_try_practice');

@@ -3064,6 +3064,8 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('summons')->name('judiciary.juror.show');
     Route::post('/judiciary/jury/{summons}/screening', [\App\Http\Controllers\Judiciary\JurorController::class, 'screening'])
         ->whereUuid('summons')->name('judiciary.juror.screening');                // voir-dire (no F-* form)
+    Route::post('/judiciary/jury/{summons}/vote', [\App\Http\Controllers\Judiciary\JurorController::class, 'vote'])
+        ->whereUuid('summons')->name('judiciary.juror.vote');                     // a seated juror's vote (ruling 2026-12-19)
     // The per-viewer WHOLE-CHAIN docket — registered before the {sub?} resolver
     // so it wins for /judiciary/docket (the resolver still handles ''/challenges/jury).
     Route::get('/judiciary/docket', [\App\Http\Controllers\Judiciary\DocketController::class, 'mine'])
@@ -3110,6 +3112,12 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('case')->name('judiciary.cases.rulings');                    // F-JDG-014
     Route::post('/cases/{case}/verdict', [\App\Http\Controllers\Judiciary\CaseController::class, 'verdict'])
         ->whereUuid('case')->name('judiciary.cases.verdict');                    // verdict transition (judge-only; not a form)
+    Route::post('/cases/{case}/jury-seating', [\App\Http\Controllers\Judiciary\CaseController::class, 'jurySeating'])
+        ->whereUuid('case')->name('judiciary.cases.jury-seating');               // F-JDG-016 (ruling 2026-12-19)
+    Route::post('/cases/{case}/testimony', [\App\Http\Controllers\Judiciary\CaseController::class, 'testimony'])
+        ->whereUuid('case')->name('judiciary.cases.testimony');                  // F-JDG-017 (ruling 2026-12-19)
+    Route::post('/cases/{case}/advocates', [\App\Http\Controllers\Judiciary\CaseController::class, 'advocateJoinder'])
+        ->whereUuid('case')->name('judiciary.cases.advocates');                  // F-ADV-005 / F-IND-028 (ruling 2026-12-19)
     Route::post('/cases/{case}/appeals', [\App\Http\Controllers\Judiciary\CaseController::class, 'appeal'])
         ->whereUuid('case')->name('judiciary.cases.appeals.store');              // F-IND-027 (IO-2)
 

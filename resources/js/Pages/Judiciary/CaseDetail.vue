@@ -58,6 +58,12 @@ const props = defineProps({
     evidence: { type: Array, default: () => [] },
     /** { drawn, jurors, alternates, pool_size, pool_label, seed_audit_href } | null. */
     jury: { type: Object, default: null },
+    /** Ruling 2026-12-19: { by_jury, size, cast, votes:[{ judge, is_presiding, outcome, reason }], on_panel, has_voted, can_vote }. */
+    /** Ruling 2026-12-19: [{ id, title, body }]: the testimony the court recorded in the hearing. */
+    testimony: { type: Array, default: () => [] },
+    /** Ruling 2026-12-19: { joined, pending, can_request, can_invite, options }: the advocates of the case. */
+    advocates: { type: Object, default: () => ({ joined: [], pending: [], can_request: false, can_invite: false, options: [] }) },
+    judgment: { type: Object, default: () => ({ by_jury: false, size: 0, cast: 0, votes: [], on_panel: false, has_voted: false, can_vote: false }) },
     can: { type: Object, default: () => ({ orderCourt: false }) },
     /* Lane court-paths: { type:'executive_order'|'organization', label, title, status, in_force, struck_at, href } | null. */
     subject: { type: Object, default: null },
@@ -104,11 +110,14 @@ const hasCourtAction = computed(
    wrong state — the engine re-asserts the legal ESM edge on every POST. A
    non-court viewer never sees them. */
 const isCourt = computed(() => props.can.orderCourt);
-const canAdvanceHearing = computed(() => isCourt.value && ['paneled', 'jury_empaneled'].includes(state.value));
-const canDeliberate = computed(() => isCourt.value && state.value === 'heard');
+/* Ruling 2026-12-19: a judge on the panel of the case files its orders and its rulings. */
+const onPanel = computed(() => props.judgment.on_panel === true);
+const canAdvanceHearing = computed(() => isCourt.value && onPanel.value && ['paneled', 'jury_empaneled'].includes(state.value));
+const canDeliberate = computed(() => isCourt.value && onPanel.value && state.value === 'heard');
 const canRecordVerdict = computed(() => isCourt.value && state.value === 'deliberation');
 const canDismiss = computed(() => isCourt.value && ['filed', 'accepted'].includes(state.value));
-const canRuleFilings = computed(() => isCourt.value && ['accepted', 'paneled', 'jury_empaneled', 'heard'].includes(state.value));
+const canRecordTestimony = computed(() => isCourt.value && onPanel.value && state.value === 'heard');
+const canRuleFilings = computed(() => isCourt.value && onPanel.value && ['accepted', 'paneled', 'jury_empaneled', 'heard'].includes(state.value));
 
 /* The kind/severity header badge tone (mockup case-detail.html header). */
 const SEVERITY_TONE = {
@@ -257,7 +266,8 @@ function submitDismiss() {
    reason when the viewer is not a party. An appealed original shows its appeal
    link(s); an appeal case shows a link back to the original + the en-banc note. */
 const canAppeal = computed(() => Boolean(props.can.appeal));
-const isDecidedOrSentenced = computed(() => ['decided', 'sentenced'].includes(state.value));
+/* Ruling 2026-12-19: a closed case can be appealed too. */
+const isDecidedOrSentenced = computed(() => ['decided', 'sentenced', 'closed'].includes(state.value));
 const showAppealFiling = computed(() => !isAppeal.value && isDecidedOrSentenced.value);
 const appealReason = computed(() =>
     canAppeal.value ? '' : t('c_institutions.case_detail.appeal_reason', 'Only a party to this case may appeal this judgement.'),
@@ -277,9 +287,9 @@ function submitAppeal() {
     });
 }
 
-/* The verdict is NOT a form — it posts its own judge-only route. Outcomes are
-   keyed on the case kind; a panel verdict records the vote counts, a jury
-   verdict records unanimity. */
+/* Ruling 2026-12-19: each judge of the panel files one vote on the judgment
+   (F-JDG-015). The app counts the votes; nobody types a count. Outcomes are
+   keyed on the case kind. A case with a jury is decided by its jurors. */
 const outcomeOptions = computed(() => (isCriminal.value
     ? [
         { value: 'guilty', label: t('c_institutions.case_detail.verdict_guilty', 'Guilty') },
@@ -293,17 +303,51 @@ const outcomeOptions = computed(() => (isCriminal.value
         { value: 'dismissed', label: t('c_institutions.case_detail.verdict_dismissed', 'Dismissed') },
     ]));
 const verdictForm = useForm({
-    decided_by: 'panel',
     outcome: isCriminal.value ? 'guilty' : 'liable',
-    panel_vote_for: props.panel?.panelSize ?? 3,
-    panel_vote_against: 0,
-    jury_unanimous: true,
     summary: '',
 });
+const outcomeLabel = (value) => outcomeOptions.value.find((o) => o.value === value)?.label ?? value;
 function submitVerdict() {
     verdictForm.post(`/cases/${props.case.id}/verdict`, {
         preserveScroll: true,
         onSuccess: () => verdictForm.reset('summary'),
+    });
+}
+
+/* Testimony (ruling 2026-12-19): a judge of the panel files what a witness said in the hearing. */
+const testimonyForm = useForm({ witness_name: '', body: '' });
+function submitTestimony() {
+    testimonyForm.post(`/cases/${props.case.id}/testimony`, { preserveScroll: true, onSuccess: () => testimonyForm.reset() });
+}
+
+/* The jury (ruling 2026-12-19): a judge of the panel clears or excuses each juror and seats the jury. */
+const juryBusy = ref(false);
+const juryError = ref('');
+function juryAct(data) {
+    if (juryBusy.value) {
+        return;
+    }
+    router.post(`/cases/${props.case.id}/jury-seating`, data, {
+        preserveScroll: true,
+        onStart: () => { juryBusy.value = true; juryError.value = ''; },
+        onFinish: () => { juryBusy.value = false; },
+        onError: (errors) => { juryError.value = Object.values(errors)[0] || t('c_civic_courts.cd_adv_error'); },
+    });
+}
+
+/* The advocates of the case (ruling 2026-12-19): ask to join, invite, accept, decline. */
+const advocateBusy = ref(false);
+const advocateError = ref('');
+const inviteChoice = ref(props.advocates.options[0]?.id ?? '');
+function advocateAct(data) {
+    if (advocateBusy.value) {
+        return;
+    }
+    router.post(`/cases/${props.case.id}/advocates`, data, {
+        preserveScroll: true,
+        onStart: () => { advocateBusy.value = true; advocateError.value = ''; },
+        onFinish: () => { advocateBusy.value = false; },
+        onError: (errors) => { advocateError.value = Object.values(errors)[0] || t('c_civic_courts.cd_adv_error'); },
     });
 }
 
@@ -437,7 +481,7 @@ function submitRuling() {
                                 <CivicChip v-if="row.ruling" :tone="RULING_TONE[row.ruling] ?? 'muted'" :icon="RULING_TONE[row.ruling] === 'ok' ? 'check' : 'x'">{{ RULING_LABEL[row.ruling] ?? t('c_civic_frame.stage_unknown') }}</CivicChip>
                                 <CivicChip v-else tone="muted" icon="clock">{{ t('c_institutions.case_detail.pending', 'pending') }}</CivicChip>
                                 <button
-                                    v-if="canRuleFilings && !row.ruling && (!rulingRow || rulingRow.key !== 'motion:' + (row.id ?? row.title))"
+                                    v-if="canRuleFilings && !row.ruling && !row.ruled && (!rulingRow || rulingRow.key !== 'motion:' + (row.id ?? row.title))"
                                     type="button"
                                     class="btn btn--ghost btn--sm"
                                     @click="openRuling(row, 'motion')"
@@ -445,7 +489,7 @@ function submitRuling() {
                             </span>
                         </div>
                         <!-- The court rules on this motion (appends a follow-up) -->
-                        <form v-if="canRuleFilings && !row.ruling && rulingRow && rulingRow.key === 'motion:' + (row.id ?? row.title)" class="cj-form" :aria-busy="rulingBusy" @submit.prevent="submitRuling">
+                        <form v-if="canRuleFilings && !row.ruling && !row.ruled && rulingRow && rulingRow.key === 'motion:' + (row.id ?? row.title)" class="cj-form" :aria-busy="rulingBusy" @submit.prevent="submitRuling">
                             <label :for="'motion-ruling-' + (row.id ?? row.title)">{{ t('c_institutions.case_detail.ruling_label', 'Ruling') }}</label>
                             <select :id="'motion-ruling-' + (row.id ?? row.title)" v-model="rulingChoice" class="select">
                                 <option value="granted">{{ t('c_institutions.case_detail.opt_grant', 'Grant') }}</option>
@@ -488,7 +532,7 @@ function submitRuling() {
                                 <CivicChip v-if="row.ruling" :tone="RULING_TONE[row.ruling] ?? 'muted'" :icon="RULING_TONE[row.ruling] === 'ok' ? 'check' : 'x'">{{ RULING_LABEL[row.ruling] ?? t('c_civic_frame.stage_unknown') }}</CivicChip>
                                 <CivicChip v-else tone="muted" icon="clock">{{ t('c_institutions.case_detail.pending', 'pending') }}</CivicChip>
                                 <button
-                                    v-if="canRuleFilings && !row.ruling && (!rulingRow || rulingRow.key !== 'evidence:' + (row.id ?? row.title))"
+                                    v-if="canRuleFilings && !row.ruling && !row.ruled && (!rulingRow || rulingRow.key !== 'evidence:' + (row.id ?? row.title))"
                                     type="button"
                                     class="btn btn--ghost btn--sm"
                                     @click="openRuling(row, 'evidence')"
@@ -496,7 +540,7 @@ function submitRuling() {
                             </span>
                         </div>
                         <!-- The court rules on this exhibit -->
-                        <form v-if="canRuleFilings && !row.ruling && rulingRow && rulingRow.key === 'evidence:' + (row.id ?? row.title)" class="cj-form" :aria-busy="rulingBusy" @submit.prevent="submitRuling">
+                        <form v-if="canRuleFilings && !row.ruling && !row.ruled && rulingRow && rulingRow.key === 'evidence:' + (row.id ?? row.title)" class="cj-form" :aria-busy="rulingBusy" @submit.prevent="submitRuling">
                             <label :for="'evidence-ruling-' + (row.id ?? row.title)">{{ t('c_institutions.case_detail.admissibility_label', 'Admissibility') }}</label>
                             <select :id="'evidence-ruling-' + (row.id ?? row.title)" v-model="rulingChoice" class="select">
                                 <option value="admitted">{{ t('c_institutions.case_detail.opt_admit', 'Admit') }}</option>
@@ -524,12 +568,49 @@ function submitRuling() {
                         {{ t('c_civic_courts.cd_jury_seed') }}
                         <Link :href="jury.seed_audit_href">{{ t('c_civic_courts.cd_check_draw') }}</Link>
                     </p>
+                    <!-- Ruling 2026-12-19: a judge of the panel clears or excuses each juror and seats the jury -->
+                    <p class="civ-note">{{ jury.status === 'voir_dire' ? t('c_civic_courts.cd_jury_screening') : t('c_civic_courts.cd_jury_seated', { n: jury.seated, cast: jury.votes_cast }) }}</p>
+                    <template v-if="isCourt && jury.members && jury.members.length">
+                        <ul class="frame-list">
+                            <li v-for="m in jury.members" :key="m.id" class="frame-row">
+                                <span class="frame-row-main">
+                                    <span class="frame-row-t" data-no-i18n>{{ m.name }}</span>
+                                    <span class="frame-row-s">{{ t('c_civic_courts.cd_juror_' + m.seat_kind) }} · {{ t('c_civic_courts.cd_juror_status_' + m.status) }}</span>
+                                </span>
+                                <span v-if="onPanel && jury.status === 'voir_dire'" class="frame-row-end">
+                                    <button v-if="m.status === 'screening'" type="button" class="btn btn--primary btn--sm" :disabled="juryBusy" @click="juryAct({ action: 'clear', member_id: m.id })">{{ t('c_civic_courts.cd_juror_clear') }}</button>
+                                    <template v-if="['summoned', 'screening', 'cleared'].includes(m.status)">
+                                        <button type="button" class="btn btn--ghost btn--sm" :disabled="juryBusy" @click="juryAct({ action: 'excuse', member_id: m.id, reason: 'conflict' })">{{ t('c_civic_courts.cd_juror_excuse_conflict') }}</button>
+                                        <button type="button" class="btn btn--ghost btn--sm" :disabled="juryBusy" @click="juryAct({ action: 'excuse', member_id: m.id, reason: 'hardship' })">{{ t('c_civic_courts.cd_juror_excuse_hardship') }}</button>
+                                    </template>
+                                </span>
+                            </li>
+                        </ul>
+                        <p v-if="onPanel && jury.status === 'voir_dire'" class="civ-actions frame-card-foot">
+                            <button type="button" class="btn btn--primary btn--sm" :disabled="juryBusy" @click="juryAct({ action: 'seat' })">{{ t('c_civic_courts.cd_jury_seat') }}</button>
+                        </p>
+                        <p v-if="juryError" class="cj-reason" role="alert">{{ juryError }}</p>
+                    </template>
                 </template>
                 <EmptyState v-else-if="kase.jury_entitled" icon="users" :title="t('c_civic_courts.cd_jury_pending')" :body="t('c_civic_courts.cd_jury_pending_body')" />
                 <p v-else class="civ-note">{{ t('c_civic_courts.cd_no_jury') }}</p>
                 <p class="civ-actions frame-card-foot">
                     <Link href="/judiciary/jury" class="btn btn--ghost btn--sm">{{ t('c_civic_courts.cd_your_summons') }}</Link>
                 </p>
+            </template>
+
+            <!-- Stage 7: the hearing, with the testimony the court recorded (ruling 2026-12-19) -->
+            <template v-else-if="activeStage === 7">
+                <p class="cj-measure">{{ t('c_civic_courts.cd_testimony_about') }}</p>
+                <ul v-if="testimony.length" class="frame-list">
+                    <li v-for="row in testimony" :key="row.id" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t" data-no-i18n>{{ row.title }}</span>
+                            <span v-if="row.body" class="frame-row-s cj-measure" data-no-i18n>{{ row.body }}</span>
+                        </span>
+                    </li>
+                </ul>
+                <p v-else class="civ-note">{{ t('c_civic_courts.cd_testimony_none') }}</p>
             </template>
 
             <!-- Stage 8: the closed deliberation rooms -->
@@ -556,6 +637,19 @@ function submitRuling() {
 
             <!-- Stage 9: judgement -->
             <template v-else-if="activeStage === 9">
+                <!-- Ruling 2026-12-19: the vote of each judge of the panel is public record -->
+                <template v-if="!judgment.by_jury && judgment.cast > 0">
+                    <p class="cj-measure">{{ t('c_civic_courts.cd_vote_record') }}</p>
+                <ul class="cd-votes">
+                    <li v-for="(vote, i) in judgment.votes" :key="i">
+                        <strong>{{ vote.judge }}</strong>
+                        <span v-if="vote.is_presiding"> ({{ t('c_civic_courts.cd_vote_presiding') }})</span>:
+                        <span v-if="vote.outcome">{{ outcomeLabel(vote.outcome) }}</span>
+                        <span v-else>{{ t('c_civic_courts.cd_vote_waiting') }}</span>
+                        <span v-if="vote.reason" class="cj-reason"> {{ vote.reason }}</span>
+                    </li>
+                </ul>
+                </template>
                 <p v-if="isCriminal" class="cj-measure">{{ t('c_civic_courts.cd_dj_body') }}</p>
                 <p class="cj-measure">{{ t('c_civic_courts.cd_sentence_note') }}</p>
             </template>
@@ -628,9 +722,45 @@ function submitRuling() {
             </template>
         </FrameCard>
 
+        <!-- ================= the advocates of the case (ruling 2026-12-19) === -->
+        <FrameCard :title="t('c_civic_courts.cd_adv_title')">
+            <p class="civ-note">{{ t('c_civic_courts.cd_adv_note') }}</p>
+            <ul v-if="advocates.joined.length" class="frame-list">
+                <li v-for="a in advocates.joined" :key="a.id" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t" data-no-i18n>{{ a.name }}</span></span>
+                    <span class="frame-row-end"><CivicChip tone="ok" icon="check">{{ t('c_civic_courts.cd_adv_joined') }}</CivicChip></span>
+                </li>
+            </ul>
+            <p v-else class="cj-reason">{{ t('c_civic_courts.cd_adv_none') }}</p>
+            <ul v-if="advocates.pending.length" class="frame-list frame-card-foot">
+                <li v-for="j in advocates.pending" :key="j.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t" data-no-i18n>{{ j.name }}</span>
+                        <span class="frame-row-s">{{ j.origin === 'invitation' ? t('c_civic_courts.cd_adv_invited') : t('c_civic_courts.cd_adv_asked') }}</span>
+                    </span>
+                    <span v-if="j.can_answer" class="frame-row-end">
+                        <button type="button" class="btn btn--primary btn--sm" :disabled="advocateBusy" @click="advocateAct({ action: 'accept', joinder_id: j.id })">{{ t('c_civic_courts.cd_adv_accept') }}</button>
+                        <button type="button" class="btn btn--ghost btn--sm" :disabled="advocateBusy" @click="advocateAct({ action: 'decline', joinder_id: j.id })">{{ t('c_civic_courts.cd_adv_decline') }}</button>
+                    </span>
+                </li>
+            </ul>
+            <p v-if="advocates.can_request" class="civ-actions frame-card-foot">
+                <button type="button" class="btn btn--primary btn--sm" :disabled="advocateBusy" @click="advocateAct({ action: 'request' })">{{ t('c_civic_courts.cd_adv_ask') }}</button>
+            </p>
+            <form v-if="advocates.can_invite && advocates.options.length" class="cj-form frame-card-foot" @submit.prevent="advocateAct({ action: 'invite', advocate_id: inviteChoice })">
+                <label for="cd-adv-invite">{{ t('c_civic_courts.cd_adv_invite_label') }}</label>
+                <select id="cd-adv-invite" v-model="inviteChoice" class="select">
+                    <option v-for="o in advocates.options" :key="o.id" :value="o.id" data-no-i18n>{{ o.name }}</option>
+                </select>
+                <button type="submit" class="btn btn--primary btn--sm" :disabled="advocateBusy || !inviteChoice">{{ t('c_civic_courts.cd_adv_invite') }}</button>
+            </form>
+            <p v-if="advocateError" class="cj-reason" role="alert">{{ advocateError }}</p>
+        </FrameCard>
+
         <!-- ================= the court moves the case (the court only) === -->
         <FrameCard v-if="isCourt" :title="t('c_institutions.case_detail.proceedings_title', 'Case proceedings')">
             <p class="civ-note">{{ t('c_civic_courts.cd_proceedings_note') }}</p>
+            <p v-if="!onPanel" class="civ-note" role="status">{{ t('c_civic_courts.cd_panel_only') }}</p>
             <div class="cd-stack frame-card-foot">
                 <!-- Open the hearing (paneled/jury seated → hearing) -->
                 <FormCard
@@ -643,6 +773,29 @@ function submitRuling() {
                 >
                     <p class="cj-reason">{{ t('c_institutions.case_detail.open_hearing_cite', 'Opens arguments once the panel (and any jury) is seated · Art. IV §4.') }}</p>
                     <p v-if="!canAdvanceHearing" class="cj-reason" role="status">{{ t('c_institutions.case_detail.open_hearing_gloss', 'Available once the case is paneled (and any jury empaneled).') }}</p>
+                </FormCard>
+
+                <!-- Testimony of a witness (F-JDG-017): on the docket of the case -->
+                <FormCard
+                    v-if="surfaceForm('F-JDG-017')"
+                    :form="surfaceForm('F-JDG-017')"
+                    :inertia-form="testimonyForm"
+                    :disabled="!canRecordTestimony"
+                    :submit-label="t('c_civic_courts.cd_testimony_button')"
+                    @submit="submitTestimony"
+                >
+                    <p class="cj-reason">{{ t('c_civic_courts.cd_testimony_note') }}</p>
+                    <Field :label="t('c_civic_courts.cd_testimony_witness')" :error="testimonyForm.errors.witness_name">
+                        <template #control="{ id, describedBy }">
+                            <input :id="id" v-model="testimonyForm.witness_name" type="text" class="input" maxlength="200" :aria-describedby="describedBy" :disabled="!canRecordTestimony" />
+                        </template>
+                    </Field>
+                    <Field :label="t('c_civic_courts.cd_testimony_text')" :error="testimonyForm.errors.body">
+                        <template #control="{ id, describedBy }">
+                            <textarea :id="id" v-model="testimonyForm.body" class="textarea" rows="4" :aria-describedby="describedBy" :disabled="!canRecordTestimony"></textarea>
+                        </template>
+                    </Field>
+                    <p v-if="!canRecordTestimony" class="cj-reason" role="status">{{ t('c_civic_courts.cd_testimony_when') }}</p>
                 </FormCard>
 
                 <!-- Send to deliberation (hearing → deliberation) -->
@@ -658,58 +811,38 @@ function submitRuling() {
                     <p v-if="!canDeliberate" class="cj-reason" role="status">{{ t('c_institutions.case_detail.send_deliberation_gloss', 'Available once the hearing is under way.') }}</p>
                 </FormCard>
 
-                <!-- The verdict: a judge-only act on its own route, not a form -->
+                <!-- The judgment: each judge of the panel files one vote (F-JDG-015); the app counts -->
                 <section class="cd-verdict">
-                    <h3 class="civ-section-title">{{ t('c_institutions.case_detail.verdict_title', 'Record the verdict') }}</h3>
+                    <h3 class="civ-section-title">{{ t('c_civic_courts.cd_vote_title') }}</h3>
                     <p class="cj-reason">{{ t('c_civic_courts.cd_verdict_note') }}</p>
-                    <form class="cj-form frame-card-foot" novalidate :aria-busy="verdictForm.processing" @submit.prevent="submitVerdict">
-                        <div class="cj-form-row">
-                            <Field :label="t('c_institutions.case_detail.recorded_by_label', 'Recorded by')" :error="verdictForm.errors.decided_by">
+                    <p v-if="judgment.by_jury" class="cj-reason" role="status">{{ t('c_civic_courts.cd_vote_by_jury') }}</p>
+                    <template v-else>
+                        <p class="cj-reason" role="status">{{ t('c_civic_courts.cd_vote_count', { cast: judgment.cast, size: judgment.size }) }}</p>
+                        <form v-if="judgment.on_panel" class="cj-form frame-card-foot" novalidate :aria-busy="verdictForm.processing" @submit.prevent="submitVerdict">
+                            <div class="cj-form-row">
+                                <Field :label="t('c_civic_courts.cd_vote_outcome_label')" :error="verdictForm.errors.outcome">
+                                    <template #control="{ id, describedBy }">
+                                        <select :id="id" v-model="verdictForm.outcome" class="select" :aria-describedby="describedBy">
+                                            <option v-for="opt in outcomeOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+                                        </select>
+                                    </template>
+                                </Field>
+                            </div>
+                            <Field :label="t('c_civic_courts.cd_vote_reason_label')" :error="verdictForm.errors.summary">
                                 <template #control="{ id, describedBy }">
-                                    <select :id="id" v-model="verdictForm.decided_by" class="select" :aria-describedby="describedBy">
-                                        <option value="panel">{{ t('c_institutions.case_detail.decided_panel', 'Panel') }}</option>
-                                        <!-- A jury verdict only when a jury sat; the server refuses it otherwise. -->
-                                        <option v-if="jury" value="jury">{{ t('c_institutions.case_detail.decided_jury', 'Jury') }}</option>
-                                    </select>
+                                    <textarea :id="id" v-model="verdictForm.summary" class="field-input" rows="3" :aria-describedby="describedBy" />
                                 </template>
                             </Field>
-                            <Field :label="t('c_institutions.case_detail.outcome_label', 'Outcome')" :error="verdictForm.errors.outcome">
-                                <template #control="{ id, describedBy }">
-                                    <select :id="id" v-model="verdictForm.outcome" class="select" :aria-describedby="describedBy">
-                                        <option v-for="opt in outcomeOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-                                    </select>
-                                </template>
-                            </Field>
-                        </div>
-                        <div v-if="verdictForm.decided_by === 'panel'" class="cj-form-row">
-                            <Field :label="t('c_institutions.case_detail.votes_for_label', 'Votes for')" :hint="t('c_institutions.case_detail.votes_for_hint', 'For + against must equal the panel size; the majority carries the outcome.')" :error="verdictForm.errors.panel_vote_for">
-                                <template #control="{ id, describedBy }">
-                                    <input :id="id" v-model.number="verdictForm.panel_vote_for" type="number" min="0" class="field-input" :aria-describedby="describedBy" />
-                                </template>
-                            </Field>
-                            <Field :label="t('c_institutions.case_detail.votes_against_label', 'Votes against')" :error="verdictForm.errors.panel_vote_against">
-                                <template #control="{ id, describedBy }">
-                                    <input :id="id" v-model.number="verdictForm.panel_vote_against" type="number" min="0" class="field-input" :aria-describedby="describedBy" />
-                                </template>
-                            </Field>
-                        </div>
-                        <Field v-else :label="t('c_institutions.case_detail.jury_unanimous_label', 'Jury unanimous')" :hint="t('c_institutions.case_detail.jury_unanimous_hint', 'A jury verdict is recorded only when the jury is unanimous.')" :error="verdictForm.errors.jury_unanimous">
-                            <template #control="{ id, describedBy }">
-                                <label class="checkbox"><input :id="id" v-model="verdictForm.jury_unanimous" type="checkbox" :aria-describedby="describedBy" /> <span>{{ t('c_civic_frame.rb_ref_yes') }}</span></label>
-                            </template>
-                        </Field>
-                        <Field :label="t('c_institutions.case_detail.summary_label', 'Summary (optional)')" :error="verdictForm.errors.summary">
-                            <template #control="{ id, describedBy }">
-                                <textarea :id="id" v-model="verdictForm.summary" class="field-input" rows="3" :aria-describedby="describedBy" />
-                            </template>
-                        </Field>
-                        <div class="civ-actions">
-                            <button type="submit" class="btn btn--primary" :disabled="!canRecordVerdict || verdictForm.processing">
-                                {{ verdictForm.processing ? t('c_institutions.case_detail.recording', 'Recording…') : t('c_institutions.case_detail.record_verdict', 'Record verdict') }}
-                            </button>
-                        </div>
-                        <p v-if="!canRecordVerdict" class="cj-reason" role="status">{{ t('c_institutions.case_detail.verdict_gloss', 'Available once the case is in deliberation.') }}</p>
-                    </form>
+                            <div class="civ-actions">
+                                <button type="submit" class="btn btn--primary" :disabled="!judgment.can_vote || verdictForm.processing">
+                                    {{ verdictForm.processing ? t('c_institutions.case_detail.recording', 'Recording…') : t('c_civic_courts.cd_vote_button') }}
+                                </button>
+                            </div>
+                            <p v-if="judgment.has_voted" class="cj-reason" role="status">{{ t('c_civic_courts.cd_vote_done') }}</p>
+                            <p v-else-if="!canRecordVerdict" class="cj-reason" role="status">{{ t('c_institutions.case_detail.verdict_gloss', 'Available once the case is in deliberation.') }}</p>
+                        </form>
+                        <p v-else-if="isCourt" class="cj-reason" role="status">{{ t('c_civic_courts.cd_vote_not_panel') }}</p>
+                    </template>
                     <!-- Lane GF6-A: a judge of the panel deliberates and records the verdict with a guide. -->
                     <FlowLaunchCards surface="judiciary.case.verdict" :subject="'case:' + kase.id" />
                 </section>
@@ -880,5 +1013,6 @@ function submitRuling() {
 
 <style scoped>
 .cd-stack { flex-direction: column; flex-wrap: nowrap; gap: var(--space-4); }
+.cd-votes { margin: 0; padding-inline-start: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); }
 .cd-verdict { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); }
 </style>
