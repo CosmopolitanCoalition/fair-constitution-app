@@ -15,6 +15,7 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { useAccountNames } from '@/composables/useAccountNames.js';
 import Field from '@/Components/Ui/Field.vue';
 import { useOrgOwners } from '@/lib/orgAssetOwners.js'; // lane org-assets (W-0603): names the organization that owns a row
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF5-C: the calendar-event guide while no event shows
 import LinkedShares from '@/Components/Sharing/LinkedShares.vue'; // lane linked-shares (W-0617): calendars and events shared from linked nodes
 
 const { t, locale } = useI18n();
@@ -152,6 +153,7 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
                     </ul>
                 </section>
             </div>
+            <FlowLaunchCards v-if="!events.length" surface="me.calendar.empty" />
         </section>
 
         <div class="frame-grid">

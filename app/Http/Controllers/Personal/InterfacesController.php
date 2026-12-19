@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Devices\DevicePairing;
+use App\Services\Devices\PairApproval;
 use App\Services\Node\BoxAddress;
 use App\Support\ApiKeys;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
@@ -20,11 +20,6 @@ use Inertia\Inertia;
  */
 class InterfacesController extends Controller
 {
-    /** Wrong codes a person may type in ten minutes before the form refuses for a while. */
-    private const WRONG_TRIES = 5;
-
-    private const WRONG_WINDOW_SECONDS = 600;
-
     public function __construct(private readonly DevicePairing $pairing) {}
 
     public function show(Request $r)
@@ -44,7 +39,7 @@ class InterfacesController extends Controller
         $this->refuseWhenThrottled($r);
         $device = $this->pairing->waiting($d['code']);
         if (! $device) {
-            $this->wrong($r);
+            abort(422, app(PairApproval::class)->wrong($r, (string) $r->user()->id));
         }
 
         return response()->json(['name' => $device->name, 'kind' => $device->kind, 'layout' => DevicePairing::layout($device->layout ?? null)]);
@@ -64,25 +59,9 @@ class InterfacesController extends Controller
             'room' => 'nullable|string|max:'.\App\Services\Devices\DeviceIdentity::ROOM_MAX,
             'level' => ['nullable', Rule::in(\App\Services\Devices\DeviceIdentity::LEVELS)],
         ]);
-        $uid = (string) $r->user()->id;
-        $this->refuseWhenThrottled($r);
-        abort_if($this->pairing->count($uid) >= DevicePairing::MAX_DEVICES, 422, 'Remove an old device first.');
-        // Lane pair-surfaces: an owner the person does not belong to is refused before the code is used.
-        abort_if(isset($d['owner_type']) && app(\App\Services\Devices\DeviceIdentity::class)->mayOwn($uid, (string) $d['owner_type'], $d['owner_id'] ?? null) === null, 422, 'The device cannot belong to that owner.');
-        // A device that only shows pages cannot be speak-only: its key could never open the screen.
-        abort_if($d['allowed'] === 'display' && ($d['level'] ?? null) === 'S1', 422, 'A screen needs level S2 or S3.');
-        // The approval and the owner, room and level are saved together. A device that polls at the same moment never collects its key before its level is set.
-        $approved = DB::transaction(function () use ($uid, $d) {
-            if (! $this->pairing->approve($uid, $d['code'], $d['allowed'], $d['name'] ?? null, $d['layout'] ?? null)) {
-                return false;
-            }
-            app(\App\Services\Devices\DeviceIdentity::class)->place($uid, $d['code'], $d);
-
-            return true;
-        });
-        if (! $approved) {
-            $this->wrong($r);
-        }
+        // The one approval path (Services\Devices\PairApproval): the guided pair-screen flow uses it too.
+        $problem = app(PairApproval::class)->approve($r, (string) $r->user()->id, $d);
+        abort_if($problem !== null, $problem[0] ?? 422, $problem[1] ?? '');
 
         return response()->json($this->state($r), 201);
     }
@@ -106,25 +85,10 @@ class InterfacesController extends Controller
         return response()->json($this->state($r));
     }
 
-    private function limiterKey(Request $r): string
-    {
-        return 'ifc-pair:'.$r->user()->id;
-    }
-
     private function refuseWhenThrottled(Request $r): void
     {
-        abort_if(RateLimiter::tooManyAttempts($this->limiterKey($r), self::WRONG_TRIES), 429, 'Too many wrong codes. Wait ten minutes and try again.');
-        // Lane sec-signin (W-0655): many accounts from one address cannot try codes without limit either.
-        abort_if(app(\App\Services\Auth\SecretTries::class)->held('pairing_code', null, $r, (string) $r->user()->id), 429, 'Too many wrong codes. Wait ten minutes and try again.');
-    }
-
-    /** Counts a wrong code and refuses. The same answer covers a wrong, a used and an expired code. */
-    private function wrong(Request $r): never
-    {
-        RateLimiter::hit($this->limiterKey($r), self::WRONG_WINDOW_SECONDS);
-        // Lane sec-signin (W-0655): the wrong code is counted for the address and recorded for the person.
-        app(\App\Services\Auth\SecretTries::class)->fail('pairing_code', null, $r, (string) $r->user()->id);
-        abort(422, 'This code is not right, or it ran out. Ask the device for a new code.');
+        $held = app(PairApproval::class)->throttled($r, (string) $r->user()->id);
+        abort_if($held !== null, 429, (string) $held);
     }
 
     /** @return array<string, mixed> */

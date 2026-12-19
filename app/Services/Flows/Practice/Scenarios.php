@@ -56,6 +56,9 @@ final class Scenarios
             'casts' => ['candidates', 'voters']],
         'board' => ['with' => ['name', 'place', 'workers', 'owners', 'worker_side', 'orders'], 'names' => ['name', 'place'],
             'casts' => ['owners', 'worker_side']],
+        // Lane GF5-C (Flows\Home\HomeWorlds): a sample screen waiting to be paired, a sample event today.
+        'screen' => ['with' => ['name'], 'names' => ['name']],
+        'event' => ['with' => ['title', 'at'], 'names' => ['title']],
     ];
 
     /** The `with` keys that name cast members: one name, or a list of names. */
@@ -286,6 +289,7 @@ final class Scenarios
                 'court' => app(Worlds\CourtWorld::class)->build($for, $cast, (array) ($thing['with'] ?? [])),
                 'election', 'board' => app(\App\Services\Flows\Civic\CivicWorlds::class)->build(
                     (string) $thing['make'], (array) ($thing['with'] ?? []), $holder, $cast, (string) $s['id'], (string) ($thing['as'] ?? $i)),
+                'screen', 'event' => app(\App\Services\Flows\Home\HomeWorlds::class)->build((string) $thing['make'], $for, (array) ($thing['with'] ?? [])),
             };
             if (isset($thing['as'])) {
                 $world[$thing['as']] = $made;

@@ -1,0 +1,221 @@
+{
+    "id": "calendar-event",
+    "version": 1,
+    "title": "ce_title",
+    "catalogue": "c_flow_home",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-day",
+    "learn": "ce_learn",
+    "minutes": 2,
+    "group": "home",
+    "launch": [
+        {
+            "surface": "me.calendar.empty",
+            "label": "ce_launch"
+        }
+    ],
+    "done": "/workspace/calendar",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "input",
+            "chapter": "event",
+            "title": "ce_what_h",
+            "lede": "ce_what_lede",
+            "say": "ce_what_say",
+            "fields": [
+                {
+                    "name": "title",
+                    "type": "text",
+                    "label": "ce_what_field",
+                    "required": true,
+                    "max": 200
+                }
+            ],
+            "valid": {
+                "set": "answers.what.title"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "day",
+            "kind": "choice",
+            "chapter": "event",
+            "title": "ce_day_h",
+            "say": "ce_day_say",
+            "options": [
+                {
+                    "value": "today",
+                    "label": "ce_day_today"
+                },
+                {
+                    "value": "tomorrow",
+                    "label": "ce_day_tomorrow"
+                }
+            ],
+            "valid": {
+                "set": "answers.day.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "time",
+            "kind": "input",
+            "chapter": "event",
+            "title": "ce_time_h",
+            "lede": "ce_time_lede",
+            "say": "ce_time_say",
+            "fields": [
+                {
+                    "name": "time",
+                    "type": "text",
+                    "label": "ce_time_field",
+                    "required": true,
+                    "max": 20
+                }
+            ],
+            "valid": {
+                "set": "answers.time.time"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "long",
+            "kind": "choice",
+            "chapter": "event",
+            "title": "ce_long_h",
+            "say": "ce_long_say",
+            "options": [
+                {
+                    "value": "half-hour",
+                    "label": "ce_long_30"
+                },
+                {
+                    "value": "one-hour",
+                    "label": "ce_long_60"
+                },
+                {
+                    "value": "two-hours",
+                    "label": "ce_long_120"
+                }
+            ],
+            "valid": {
+                "set": "answers.long.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "book",
+            "kind": "act",
+            "chapter": "save",
+            "title": "ce_book_h",
+            "lede": "ce_book_lede",
+            "say": "ce_book_say",
+            "act": {
+                "service": "calendar.add",
+                "label": "ce_book_button",
+                "payload": {
+                    "title": "answers.what.title",
+                    "day": "answers.day.value",
+                    "time": "answers.time.time",
+                    "minutes": "answers.long.value"
+                }
+            },
+            "cite": []
+        },
+        {
+            "id": "heard",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "ce_heard_h",
+            "say": "ce_heard_say",
+            "when": {
+                "eq": [
+                    "answers.book.status",
+                    "accepted"
+                ]
+            },
+            "read": {
+                "service": "calendar.day"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-saved",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "ce_not_saved_h",
+            "lede": "ce_not_saved_lede",
+            "say": "ce_not_saved_say",
+            "when": {
+                "ne": [
+                    "answers.book.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "ce_check_h",
+            "lede": "ce_check_lede",
+            "say": "ce_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "where",
+                    "q": "ce_check_where_q",
+                    "answer": "own",
+                    "options": [
+                        {
+                            "value": "own",
+                            "label": "ce_check_where_own"
+                        },
+                        {
+                            "value": "house",
+                            "label": "ce_check_where_house"
+                        }
+                    ]
+                },
+                {
+                    "id": "practice",
+                    "q": "ce_check_practice_q",
+                    "answer": "nothing",
+                    "options": [
+                        {
+                            "value": "nothing",
+                            "label": "ce_check_practice_nothing"
+                        },
+                        {
+                            "value": "event",
+                            "label": "ce_check_practice_event"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

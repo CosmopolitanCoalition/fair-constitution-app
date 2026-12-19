@@ -1,0 +1,236 @@
+{
+    "id": "invite-household",
+    "version": 1,
+    "title": "hi_title",
+    "catalogue": "c_flow_home",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "household",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-household",
+    "learn": "hi_learn",
+    "minutes": 3,
+    "group": "home",
+    "launch": [
+        {
+            "surface": "household.invite",
+            "label": "hi_launch"
+        }
+    ],
+    "done": "/household",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "person",
+            "title": "hi_what_h",
+            "lede": "hi_what_lede",
+            "say": "hi_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "sees",
+            "kind": "info",
+            "chapter": "person",
+            "title": "hi_sees_h",
+            "lede": "hi_sees_lede",
+            "say": "hi_sees_say",
+            "handsFree": true
+        },
+        {
+            "id": "shares",
+            "kind": "info",
+            "chapter": "share",
+            "title": "hi_shares_h",
+            "lede": "hi_shares_lede",
+            "say": "hi_shares_say",
+            "handsFree": true
+        },
+        {
+            "id": "who",
+            "kind": "input",
+            "chapter": "invite",
+            "title": "hi_who_h",
+            "lede": "hi_who_lede",
+            "say": "hi_who_say",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "text",
+                    "label": "hi_who_name",
+                    "required": true,
+                    "max": 120
+                },
+                {
+                    "name": "email",
+                    "type": "text",
+                    "label": "hi_who_email",
+                    "required": true,
+                    "max": 255
+                }
+            ],
+            "valid": {
+                "all": [
+                    {
+                        "set": "answers.who.name"
+                    },
+                    {
+                        "set": "answers.who.email"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "role",
+            "kind": "choice",
+            "chapter": "invite",
+            "title": "hi_role_h",
+            "say": "hi_role_say",
+            "options": [
+                {
+                    "value": "adult",
+                    "label": "hi_role_adult",
+                    "desc": "hi_role_adult_d"
+                },
+                {
+                    "value": "child",
+                    "label": "hi_role_child",
+                    "desc": "hi_role_child_d"
+                },
+                {
+                    "value": "guest",
+                    "label": "hi_role_guest",
+                    "desc": "hi_role_guest_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.role.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "invite",
+            "kind": "act",
+            "chapter": "invite",
+            "title": "hi_invite_h",
+            "lede": "hi_invite_lede",
+            "say": "hi_invite_say",
+            "act": {
+                "service": "household.invite",
+                "label": "hi_invite_button",
+                "payload": {
+                    "name": "answers.who.name",
+                    "email": "answers.who.email",
+                    "role": "answers.role.value"
+                }
+            },
+            "cite": []
+        },
+        {
+            "id": "link",
+            "kind": "own",
+            "screen": "HomeInviteLink",
+            "chapter": "invite",
+            "title": "hi_link_h",
+            "say": "hi_link_say",
+            "when": {
+                "eq": [
+                    "answers.invite.status",
+                    "accepted"
+                ]
+            },
+            "read": {
+                "service": "household.link"
+            }
+        },
+        {
+            "id": "not-made",
+            "kind": "info",
+            "chapter": "invite",
+            "title": "hi_not_made_h",
+            "lede": "hi_not_made_lede",
+            "say": "hi_not_made_say",
+            "when": {
+                "ne": [
+                    "answers.invite.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "hi_check_h",
+            "lede": "hi_check_lede",
+            "say": "hi_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "mail",
+                    "q": "hi_check_mail_q",
+                    "answer": "me",
+                    "options": [
+                        {
+                            "value": "me",
+                            "label": "hi_check_mail_me"
+                        },
+                        {
+                            "value": "box",
+                            "label": "hi_check_mail_box"
+                        }
+                    ]
+                },
+                {
+                    "id": "mine",
+                    "q": "hi_check_mine_q",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "hi_check_mine_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "hi_check_mine_yes"
+                        }
+                    ]
+                },
+                {
+                    "id": "once",
+                    "q": "hi_check_once_q",
+                    "answer": "one",
+                    "options": [
+                        {
+                            "value": "one",
+                            "label": "hi_check_once_one"
+                        },
+                        {
+                            "value": "many",
+                            "label": "hi_check_once_many"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

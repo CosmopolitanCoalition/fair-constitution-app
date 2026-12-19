@@ -1,0 +1,33 @@
+{
+    "id": "sample-household",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "adult",
+            "answers": {
+                "who": {
+                    "name": "Sample guest",
+                    "email": "sample.guest@example.com"
+                },
+                "role": {
+                    "value": "adult"
+                }
+            }
+        },
+        {
+            "name": "child",
+            "answers": {
+                "who": {
+                    "name": "Sample child",
+                    "email": "sample.child@example.com"
+                },
+                "role": {
+                    "value": "child"
+                }
+            }
+        }
+    ]
+}

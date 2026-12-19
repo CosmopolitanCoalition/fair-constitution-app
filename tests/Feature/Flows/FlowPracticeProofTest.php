@@ -177,7 +177,8 @@ class FlowPracticeProofTest extends TestCase
         }
         $prover = app(PracticeProver::class);
         $this->assertSame([], $prover->guard());
-        $flows = $prover->practiceFlows();
+        // The flows this bench holds the tables of. A lane's own flows are walked by its own test (lane GF5-C: FlowHomeTest).
+        $flows = array_intersect_key($prover->practiceFlows(), array_flip(['add-task', 'board-chair-vote', 'chamber-vote', 'court-hearing', 'ranked-ballot']));
         $this->assertSame(['add-task', 'board-chair-vote', 'chamber-vote', 'court-hearing', 'ranked-ballot'], array_keys($flows));
 
         $before = $this->everything();
@@ -232,7 +233,8 @@ class FlowPracticeProofTest extends TestCase
     {
         $baseline = (string) file_get_contents(base_path('database/schema/pgsql-schema.sql'));
         foreach (PracticeProver::TABLES as $table) {
-            if (in_array($table, ['personal_tasks', 'flow_runs', 'flow_completions'], true)) {
+            if (in_array($table, ['personal_tasks', 'flow_runs', 'flow_completions', 'routines', 'routine_runs', 'device_pairings', 'personal_calendars',
+                'personal_events', 'households', 'household_members', 'household_homes', 'household_link_invites', 'assistant_refusals', 'sign_in_tries'], true)) {
                 continue; // made by later migrations
             }
             $this->assertStringContainsString('CREATE TABLE public.'.$table.' (', $baseline, $table);
