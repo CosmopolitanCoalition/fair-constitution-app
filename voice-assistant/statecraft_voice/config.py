@@ -52,6 +52,10 @@ DEFAULTS = {
     "voice_fetch_timeout_s": 600.0,  # seconds the speech service may take to get a voice it does not have yet
     "followup_s": 6,             # listen without the wake word after a question
     "max_followups": 3,
+    # Lane F29-W1: the guided flows by voice (flows.py).
+    "flow_wait_s": 20.0,         # inside a guided flow: wait this long for the answer of a step before the microphone closes
+    "flow_idle_s": 900.0,        # a spoken flow with no words for this long ends on this box; the place stays on the node
+    "flow_timeout_s": 45.0,      # seconds one call to the flow address of the node may take
     "wait_s": 6.0,               # wait for the first word after the wake word
     "mic": "",                   # PipeWire source name; empty = echo_cancel.source if present, else default
     "sink": "",                  # PipeWire sink name; empty = echo_cancel.sink if present, else default

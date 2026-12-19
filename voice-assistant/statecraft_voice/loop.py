@@ -35,6 +35,7 @@ from . import apps, audio, failures, listening, modes, rooms, screen, sounds, sp
 from .config import STATE_DIR, api_key, asset, settings
 from . import notices  # lane notifier (W-0736)
 from . import satellite  # lane voice-satellite (W-0726)
+from . import flows  # lane F29-W1: the guided flows by voice
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
 STATE = os.path.join(STATE_DIR, "loop.json")
@@ -402,7 +403,7 @@ def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", wi
         # Lane wi-voice-state-card: the microphone closed. Until the words are written down the screen says so,
         # never "thinking". A phrase written down after this point shows under the same state.
         phrases.ended = True
-        publish("transcribing", phrases.text())
+        publish("transcribing", "" if flows.sealed() else phrases.text())   # lane F29-W1: secret words are shown nowhere
     if seg is not None:
         phrases.add(bytes(buf[seg:]))
     text = clean(phrases.finish())
@@ -479,7 +480,7 @@ class Phrases:
                 continue
             self.words.append(text.strip())
             shown = (self.before.strip() + " " + HEYJ.sub("", self.text())).strip()
-            if shown:
+            if shown and not flows.sealed():   # lane F29-W1: secret words (a ballot's order) are shown nowhere
                 screen.show("dictating" if self.before else ("transcribing" if self.ended else "listening"), shown)
 
     def add(self, pcm):
@@ -627,6 +628,8 @@ def turn(mic, first, window=0):
         wait = float(cfg["dictate_wait_s"])
     else:
         wait = cfg["wait_s"] if first else float(cfg["followup_s"])
+        if not first and flows.active():   # lane F29-W1: a person thinks about a step of a guided flow
+            wait = max(float(wait), flows.wait_s(cfg))
     silence = int(cfg["silence_ms"])
     t_rec = steps.mark("recording starts")
     text, heard, secs = record(mic, wait, silence, state="waiting" if window else "listening", window=window or None, start_after=start_after,
@@ -652,7 +655,12 @@ def turn(mic, first, window=0):
         log("turn: nothing heard")
         return done
     norm = re.sub(r"\s+", " ", re.sub(r"[^a-z ]", "", text.lower())).strip()
-    if not window and not dictating and (CANCEL.match(norm) or (len(norm.split()) == 1 and norm not in KEEP and difflib.get_close_matches(norm, ["stop", "cancel", "quiet", "hush", "enough"], n=1, cutoff=0.5))):
+    # Lane F29-W1: words for a guided flow. Inside a flow every word is an answer of the step, "stop" too
+    # (the node ends the flow and keeps the place). The words of a sealed step are a ballot's order: they
+    # are written nowhere on this box, and they go to the flow address only.
+    in_flow = not window and not dictating and flows.takes(text)
+    secret = in_flow and flows.sealed()
+    if not window and not dictating and not in_flow and (CANCEL.match(norm) or (len(norm.split()) == 1 and norm not in KEEP and difflib.get_close_matches(norm, ["stop", "cancel", "quiet", "hush", "enough"], n=1, cutoff=0.5))):
         log("cancel word: nothing sent")
         audio.stop_speech()
         publish("idle")
@@ -660,22 +668,37 @@ def turn(mic, first, window=0):
         return done
     spoke = SPOKE["text"] if time.time() - SPOKE["t"] < 45 else ""
     quiet_wake = first and not audio.speaking()
-    if echo_of(text, spoke) and not quiet_wake and time.time() - INTR["t"] > 30:
+    # An answer inside a flow may repeat the words of the step (the names of a list, in the same order).
+    # The microphone opened after the speech ended, so those words are the person's.
+    own_answer = in_flow and not first
+    if echo_of(text, spoke) and not quiet_wake and not own_answer and time.time() - INTR["t"] > 30:
         log("dropped: %d words sounded like my own voice" % len(text.split()))
         publish("idle")
         return done
-    log("transcript: %s" % " ".join(text.split()))   # one line, for the room proof
-    publish("thinking", text)
-    if not window and not dictating and DICTATE.match(norm):
+    if secret:
+        log("transcript: %d words, not kept" % len(text.split()))
+        publish("thinking")
+    else:
+        log("transcript: %s" % " ".join(text.split()))   # one line, for the room proof
+        publish("thinking", text)
+    if not window and not dictating and not in_flow and DICTATE.match(norm):
         dictate(mic)
         return done
-    if not window and not dictating and LEARN.match(norm):
+    if not window and not dictating and not in_flow and LEARN.match(norm):
         learn_voice(mic)
         return done
-    if window:   # the wait for a yes or no: nobody is asked who speaks, the session is the same
+    if window or in_flow:   # the wait for a yes or no, or a step of a flow: nobody is asked who speaks, the session is the same
         LAST["pcm"] = b""
     else:
         ask_who()
+    if in_flow:
+        t_rt = time.time()
+        ans = flows.ask(text, log=log)
+        steps.mark("flow")
+        if ans is not None:
+            log("flow answer took %.1f s" % (time.time() - t_rt))
+            return answer_out(ans, "" if secret else text, done)
+        # The node passed: the words were not for a flow. The assistant answers them.
     reply = None if (window or dictating) else local_intent(norm)
     ans = {"speech": reply, "follow": False, "window": 0, "fault": None, "ignored": False, "confirm": None}
     if reply is None:
@@ -700,7 +723,10 @@ def answer_out(ans, text, done):
     if ans["speech"] or ans["confirm"]:
         # lane voice-sounds: a sound, a sentence or both, as the node chose. The screen shows speaking only when a sentence is said.
         sound, said = sounds.plan(ans)
-        if ans["speech"]:
+        if ans["speech"] and ans.get("private"):
+            # Lane F29-W1: the answer reads a ballot's order back. It is said aloud and shown on no screen.
+            publish("speaking" if said else "idle", text)
+        elif ans["speech"]:
             publish("speaking" if said else "idle", text, ans["speech"])
             rooms.answer(ROOM["turn"], ans["speech"])   # room-behaviour lane: the answer shows on this room's screen
         # brain-voices lane: the sentence is said in the voice of the brain that answered
@@ -932,7 +958,8 @@ def main():
                 if not res["follow"]:   # the answer asked nothing: the microphone closes
                     break
                 # assistant-modes lane: a dictation keeps the microphone open until its end words or a long quiet.
-                if not modes.dictating() and (float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"])):
+                # Lane F29-W1: a guided flow keeps the microphone open step after step. It closes on a step with no answer.
+                if not modes.dictating() and not flows.active() and (float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"])):
                     break
         finally:
             # The return step always runs: the room's sound comes back after the answer is read.

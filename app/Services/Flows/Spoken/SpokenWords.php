@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Services\Flows\Spoken;
+
+/**
+ * Lane F29-W1: the words of a guided flow for the spoken path. One source: the same catalogue files
+ * the flow page reads (resources/js/i18n/locales/<locale>/<catalogue>.json). A key the flow's own
+ * catalogue does not hold reads from c_flow, as on the page. A locale that does not hold the key
+ * reads English. No text of a flow is written a second time for speech.
+ */
+class SpokenWords
+{
+    /** The catalogue of the flow page's own words, and of the spoken path's own words (keys spoken_*). */
+    public const SHARED = 'c_flow';
+
+    /** @var array<string, array<string, mixed>> */
+    private array $files = [];
+
+    public function __construct(private readonly ?string $dir = null) {}
+
+    /** The text of a key of the flow's catalogue, with its {name} places filled. An unknown key gives ''. */
+    public function t(array $def, ?string $key, array $args = [], ?string $locale = null): string
+    {
+        if (! is_string($key) || $key === '') {
+            return '';
+        }
+        $locale = $this->locale($locale);
+        $cats = array_unique([(string) ($def['catalogue'] ?? self::SHARED), self::SHARED]);
+        foreach (array_unique([$locale, 'en']) as $loc) {
+            foreach ($cats as $cat) {
+                $text = $this->file($loc, $cat)[$key] ?? null;
+                if (is_string($text) && $text !== '') {
+                    return self::fill($text, $args);
+                }
+            }
+        }
+
+        return '';
+    }
+
+    /** One line of a read service ({ key, args, keys }), as the facts screen of the page reads it. */
+    public function line(array $def, array $line, ?string $locale = null): string
+    {
+        $args = (array) ($line['args'] ?? []);
+        foreach ((array) ($line['keys'] ?? []) as $name => $key) {
+            $args[$name] = $this->t($def, is_string($key) ? $key : null, [], $locale);
+        }
+
+        return $this->t($def, is_string($line['key'] ?? null) ? $line['key'] : null, $args, $locale);
+    }
+
+    private static function fill(string $text, array $args): string
+    {
+        return (string) preg_replace_callback('/\{([a-z_][a-z0-9_]*)\}/i', function (array $m) use ($args) {
+            $v = $args[$m[1]] ?? '';
+
+            return is_scalar($v) ? (string) $v : '';
+        }, $text);
+    }
+
+    private function locale(?string $locale): string
+    {
+        $locale = $locale ?? (string) app()->getLocale();
+
+        return preg_match('/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/', $locale) ? $locale : 'en';
+    }
+
+    /** @return array<string, mixed> */
+    private function file(string $locale, string $catalogue): array
+    {
+        if (! preg_match('/^c_[a-z0-9_]+$/', $catalogue)) {
+            return [];
+        }
+        $id = $locale.'/'.$catalogue;
+        if (! isset($this->files[$id])) {
+            $path = ($this->dir ?? resource_path('js/i18n/locales')).'/'.$id.'.json';
+            $data = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+            $this->files[$id] = is_array($data) ? $data : [];
+        }
+
+        return $this->files[$id];
+    }
+}

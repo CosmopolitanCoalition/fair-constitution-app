@@ -28,6 +28,7 @@ import StatecraftLogo from '@/Components/Brand/StatecraftLogo.vue'
 import * as sound from '@/firstStart/sound.js'
 import { createNavigator } from '@/flows/navigator.js'
 import { createRunClient } from '@/flows/runClient.js'
+import { createFollower } from '@/flows/follow.js'
 import { flowView, screenName } from '@/flows/flowView.js'
 
 defineOptions({ layout: null })
@@ -179,10 +180,26 @@ function focusEntry() {
     }
 }
 
+/*
+ * Lane F29-W1: one run, one position. The run may be moved by voice or on another screen; the page
+ * follows it (flows/follow.js). A step that came from elsewhere shows its caption and is not said
+ * aloud here: the room said it already.
+ */
+let movedElsewhere = false
+const follower = createFollower({
+    nav, api, visible: () => document.visibilityState !== 'hidden' && !leaving.value,
+    onMoved: ({ from, to, finished }) => {
+        if (from !== to) { movedElsewhere = true; dir.value = 'next' }
+        if (finished) finish()
+    },
+})
+
 watch(() => state.at, async () => {
+    const quiet = movedElsewhere
+    movedElsewhere = false
     await nextTick()
     if (stageEl.value) stageEl.value.scrollTop = 0
-    say(currentCaption())
+    if (quiet) { sound.hush(); caption.value = currentCaption(); capKey.value++ } else say(currentCaption())
     focusEntry()
 })
 
@@ -210,8 +227,10 @@ onMounted(() => {
     window.addEventListener('pointerdown', onPointer, true)
     caption.value = currentCaption()
     nextTick(focusEntry)
+    follower.start()
 })
 onBeforeUnmount(() => {
+    follower.stop()
     document.documentElement.classList.remove('fs-on')
     window.removeEventListener('keydown', onKey, true)
     window.removeEventListener('pointerdown', onPointer, true)

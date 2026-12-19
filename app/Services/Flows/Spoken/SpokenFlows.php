@@ -1,0 +1,891 @@
+<?php
+
+namespace App\Services\Flows\Spoken;
+
+use App\Models\User;
+use App\Services\Assistant\Approvals;
+use App\Services\Assistant\VoiceCommands;
+use App\Services\Flows\Condition;
+use App\Services\Flows\FlowActs;
+use App\Services\Flows\FlowHolder;
+use App\Services\Flows\FlowPath;
+use App\Services\Flows\FlowRefusal;
+use App\Services\Flows\FlowRegistry;
+use App\Services\Flows\FlowRuns;
+use App\Services\Flows\Practice\PracticeCompletions;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Lane F29-W1: the spoken runner of the guided flows. A person with no screen (a car, a kitchen)
+ * runs a flow by voice: the assistant says the step, the person answers, the assistant confirms
+ * and goes on.
+ *
+ * ONE RUN, ONE POSITION. The spoken runner works on the same run row as the flow page (flow_runs)
+ * through the same owners: FlowRuns keeps the answers and decides Next and Back with FlowPath,
+ * FlowActs performs the acts and the reads. So a person may start by voice and finish on a screen,
+ * or the reverse; the page follows a run moved by voice (resources/js/flows/follow.js), and
+ * "continue the guide" takes up a run moved on a screen.
+ *
+ * ONE SOURCE OF WORDS. Every sentence comes from the catalogue the page shows (SpokenWords): the
+ * step's caption, the option labels, the field labels, the words of the read services, the act's
+ * answer. The spoken path's own sentences ("Say next to go on") are the keys spoken_* of c_flow.
+ *
+ * WHAT IS SAID FOR EACH KIND OF STEP, AND THE ANSWER WANTED
+ *   info    the caption, the text and the words of its read service        "next"
+ *   choice  the caption and the options with their numbers                  an option by name or number
+ *   input   the caption and each field's label, one field at a time         a short free text
+ *   check   each question with its options                                  an option by name or number
+ *   act     the caption, what will be done, and the question                yes or no
+ *   own     its spoken contract (SpokenScreen), or "This step needs a screen."
+ * Every step also takes: next, back, repeat, stop, skip, help, "show me" (opens the flow on the
+ * paired screen) and "start again". An answer that fits nothing, or more than one thing, is asked
+ * again in plain words. It is never guessed (SpokenAnswers).
+ *
+ * ACTS
+ *   practice  the act runs by voice after a spoken yes ("Say yes to do this: Cast my vote."). It is
+ *             the same rehearsal as on the page: the same gates, and nothing is saved.
+ *   real      an act that files a civic form, or whose step is not marked handsFree, is NOT done
+ *             by a spoken yes. The runner puts a card on the person's screen through the approval
+ *             path of the assistant (Approvals, high risk: a card of that risk is never approved
+ *             by voice), says where to confirm, and performs the act only after the card was
+ *             approved on a screen. A sealed act (a real ballot) ends on its own screen: the
+ *             runner says so and opens the flow there. Whether a real civic act may be done by
+ *             voice alone is an open question for the operator; until he rules, this is the rule.
+ *
+ * SEALED VALUES. A ballot's order is never kept by the box: not in the run, not in a table, not
+ * in a cache, not in a log, not in the conversation record. It travels in the closed token of the
+ * voice loop (SpokenCarry) from the rank step to the cast step and goes to the act request once
+ * (FlowActs::sealedValues). An answer that holds it is marked `private`: the loop says it aloud
+ * and shows it nowhere. A step that takes it is marked `sealed`: the loop writes down no words.
+ *
+ * The answer of a turn: mode ('flow', or 'pass' when the words are not for a flow), speech, follow
+ * (the microphone stays open for the answer), active, carry (the closed token for the next turn),
+ * wants, sealed, private, needs_screen, flow, step, run.
+ */
+class SpokenFlows
+{
+    /** The most characters of one spoken answer. */
+    public const MAX_SPEECH = 3000;
+
+    public function __construct(
+        private readonly FlowRegistry $flows,
+        private readonly FlowRuns $runs,
+        private readonly FlowActs $acts,
+        private readonly SpokenWords $words,
+    ) {}
+
+    /** One spoken turn of a person: the words said and the token of the turn before. */
+    public function turn(User $user, string $message, ?string $carry = null): array
+    {
+        if (! FlowRuns::available()) {
+            return $this->pass();
+        }
+        $uid = (string) $user->getKey();
+        $state = SpokenCarry::open($uid, $carry);
+        $holder = FlowHolder::person($user);
+        $said = trim($message);
+        try {
+            if ($state !== null && isset($state['pick'])) {
+                return $this->pickTurn($user, $holder, $state, $said);
+            }
+            if ($state === null || ! isset($state['flow'])) {
+                return $this->openTurn($user, $holder, $said);
+            }
+
+            return $this->stepTurn($user, $holder, $state, $said);
+        } catch (FlowRefusal $e) {
+            return $this->out($user, $state, null, [$e->getMessage()], ['wants' => 'next']);
+        }
+    }
+
+    /** The flows a person may run by voice, by id. */
+    public function spokenFlows(): array
+    {
+        return array_filter($this->flows->all(), fn ($def) => SpokenIntents::spoken($def));
+    }
+
+    // ------------------------------------------------------------------ outside a flow
+
+    private function openTurn(User $user, FlowHolder $holder, string $said): array
+    {
+        $intent = SpokenIntents::parse($said);
+        if ($intent === null) {
+            return $this->pass();
+        }
+        $none = ['catalogue' => SpokenWords::SHARED];
+        if ($intent['kind'] === 'list') {
+            $defs = array_filter($this->spokenFlows(), fn ($d) => in_array('practice', (array) ($d['modes'] ?? []), true));
+            if ($defs === []) {
+                return $this->out($user, null, null, [$this->words->t($none, 'spoken_none')]);
+            }
+            $lines = [$this->words->t($none, 'spoken_list')];
+            foreach (array_values($defs) as $i => $def) {
+                $lines[] = $this->words->t($none, 'spoken_option', ['n' => $i + 1, 'label' => $this->words->t($def, $def['title'] ?? null)]);
+            }
+            $lines[] = $this->words->t($none, 'spoken_list_how');
+
+            return $this->out($user, ['pick' => array_keys($defs), 'pick_mode' => 'practice'], null, $lines, ['wants' => 'option']);
+        }
+        if ($intent['kind'] === 'resume') {
+            $rows = DB::table(FlowRuns::TABLE)->where('holder', $holder->key)->whereNull('finished_at')->whereNotNull('at')
+                ->orderByDesc('updated_at')->limit(10)->get();
+            foreach ($rows as $row) {
+                $def = $this->flows->get((string) $row->flow_id);
+                if ($def !== null && SpokenIntents::spoken($def)) {
+                    return $this->present($user, $holder, $def, $row, $this->fresh($def, $row), [$this->startLine($def, (string) $row->mode)]);
+                }
+            }
+
+            return $this->out($user, null, null, [$this->words->t($none, 'spoken_nothing_open')]);
+        }
+        [$kind, $ids] = SpokenIntents::resolve($intent['name'], $this->spokenFlows(), $this->words);
+        if ($kind === 'none') {
+            // Not the name of a guide: the words go on to the assistant.
+            return $this->pass();
+        }
+        if ($kind === 'many') {
+            $lines = [$this->words->t($none, 'spoken_which')];
+            foreach ($ids as $i => $id) {
+                $def = $this->flows->get($id);
+                $lines[] = $this->words->t($none, 'spoken_option', ['n' => $i + 1, 'label' => $this->words->t($def, $def['title'] ?? null)]);
+            }
+
+            return $this->out($user, ['pick' => $ids, 'pick_mode' => $intent['mode']], null, $lines, ['wants' => 'option']);
+        }
+
+        return $this->start($user, $holder, $this->flows->get($ids[0]), $intent['mode']);
+    }
+
+    /** A list of guides was read out: the answer names one. */
+    private function pickTurn(User $user, FlowHolder $holder, array $state, string $said): array
+    {
+        $none = ['catalogue' => SpokenWords::SHARED];
+        if (SpokenAnswers::control($said) === 'stop') {
+            return $this->out($user, null, null, [$this->words->t($none, 'spoken_left')]);
+        }
+        $defs = [];
+        foreach ((array) $state['pick'] as $id) {
+            if (is_string($id) && ($def = $this->flows->get($id)) !== null && SpokenIntents::spoken($def)) {
+                $defs[$id] = $def;
+            }
+        }
+        // "Practice a chamber vote" after the list is a full name too.
+        $intent = SpokenIntents::parse($said);
+        $name = ($intent['kind'] ?? null) === 'start' ? $intent['name'] : $said;
+        $mode = ($intent['kind'] ?? null) === 'start' ? $intent['mode'] : (string) ($state['pick_mode'] ?? 'practice');
+        $ids = array_keys($defs);
+        [$kind, $hit] = SpokenAnswers::option($name, array_map(fn ($d) => $this->words->t($d, $d['title'] ?? null), array_values($defs)));
+        if ($kind !== 'one') {
+            [$kind, $byName] = SpokenIntents::resolve($name, $defs, $this->words);
+            $hit = $kind === 'one' ? [array_search($byName[0], $ids, true)] : [];
+        }
+        if ($kind !== 'one') {
+            return $this->out($user, $state, null, [$this->words->t($none, $kind === 'many' ? 'spoken_again_two' : 'spoken_again_option')], ['wants' => 'option']);
+        }
+
+        return $this->start($user, $holder, $defs[$ids[$hit[0]]], $mode);
+    }
+
+    private function start(User $user, FlowHolder $holder, array $def, string $mode): array
+    {
+        if (! in_array($mode, (array) ($def['modes'] ?? ['real']), true)) {
+            return $this->out($user, null, null, [$this->words->t($def, 'spoken_no_practice', ['title' => $this->words->t($def, $def['title'] ?? null)])]);
+        }
+        $row = $this->runs->row($def, $holder, $mode, '');
+        if ($row->finished_at !== null) {
+            $row = $this->runs->restart($row);
+        }
+
+        return $this->present($user, $holder, $def, $row, $this->fresh($def, $row), [$this->startLine($def, $mode)]);
+    }
+
+    private function startLine(array $def, string $mode): string
+    {
+        return $this->words->t($def, $mode === 'practice' ? 'spoken_start_practice' : 'spoken_start_real', ['title' => rtrim($this->words->t($def, $def['title'] ?? null), '.')]);
+    }
+
+    /** The token state of a run that is spoken from now. */
+    private function fresh(array $def, object $row): array
+    {
+        return ['flow' => (string) $def['id'], 'mode' => (string) $row->mode, 'subject' => (string) $row->subject_ref, 'run' => (string) $row->id,
+            'pass' => (int) $row->pass, 'step' => null, 'pending' => [], 'held' => [], 'held_say' => []];
+    }
+
+    // ------------------------------------------------------------------ inside a flow
+
+    private function stepTurn(User $user, FlowHolder $holder, array $state, string $said): array
+    {
+        $none = ['catalogue' => SpokenWords::SHARED];
+        $def = $this->flows->get((string) $state['flow']);
+        $row = $def !== null && SpokenIntents::spoken($def) ? $this->runs->own((string) ($state['run'] ?? ''), $holder) : null;
+        if ($row === null) {
+            return $this->out($user, null, null, [$this->words->t($none, 'spoken_nothing_open')]);
+        }
+        $control = SpokenAnswers::control($said);
+        if ($control === 'stop') {
+            return $this->out($user, null, null, [$this->words->t($def, 'spoken_stopped')]);
+        }
+        if ($row->finished_at !== null) {
+            return $this->finished($user, $holder, $def, $row, []);
+        }
+        $at = $this->runs->state($def, $row, $holder)['at'];
+        if ($at !== ($state['step'] ?? null) || (int) $row->pass !== (int) ($state['pass'] ?? 0)) {
+            // The run moved on a screen since the last spoken turn. The answer was for another step: nothing is applied.
+            if ((int) $row->pass !== (int) ($state['pass'] ?? 0)) {
+                $state['held'] = $state['held_say'] = [];
+            }
+
+            return $this->present($user, $holder, $def, $row, $state, [$this->words->t($def, 'spoken_moved')]);
+        }
+        $step = FlowPath::step($def, $at);
+        if ($control !== null && $this->namesOption($def, $step, $state, $said)) {
+            // The step asks for an option and the words are one of its options ("Nothing", "Pass"): the option wins.
+            $control = null;
+        }
+        try {
+            return match ($control) {
+                'repeat' => $this->present($user, $holder, $def, $row, $state, []),
+                'help' => $this->present($user, $holder, $def, $row, $state, [$this->words->t($def, 'spoken_help')]),
+                'back' => $this->back($user, $holder, $def, $row, $state),
+                'restart' => $this->present($user, $holder, $def, $this->runs->restart($row), ['held' => [], 'held_say' => [], 'pending' => []] + $state, []),
+                'screen' => $this->out($user, $state, $row, [$this->handOver($user, $def, $row)], ['wants' => 'next', 'needs_screen' => true, 'step' => $at]),
+                default => $this->answer($user, $holder, $def, $row, $state, $step, $said, $control),
+            };
+        } catch (FlowRefusal $e) {
+            return $this->present($user, $holder, $def, $this->runs->fresh($row), $state, [$e->getMessage()]);
+        }
+    }
+
+    private function back(User $user, FlowHolder $holder, array $def, object $row, array $state): array
+    {
+        $answers = FlowRuns::decode($row->answers);
+        if (FlowPath::prev($def, (string) $state['step'], $answers, FlowRuns::facts($row, $holder)) === null) {
+            return $this->present($user, $holder, $def, $row, $state, [$this->words->t($def, 'spoken_first')]);
+        }
+
+        return $this->present($user, $holder, $def, $this->runs->back($def, $row, $holder, (string) $state['step']), $state, []);
+    }
+
+    /** True when the step asks for an option and the words name exactly one of them. */
+    private function namesOption(array $def, ?array $step, array $state, string $said): bool
+    {
+        $kind = $step['kind'] ?? null;
+        if ($kind === 'choice') {
+            $options = array_values((array) $step['options']);
+        } elseif ($kind === 'check') {
+            $qs = array_values((array) $step['questions']);
+            $options = array_values((array) ($qs[min(max(0, (int) ($state['pending']['q'] ?? 0)), count($qs) - 1)]['options'] ?? []));
+        } else {
+            return false;
+        }
+        $labels = array_map(fn ($o) => $this->words->t($def, $o['label'] ?? null), $options);
+
+        return SpokenAnswers::option($said, $labels, array_map(fn ($o) => (string) $o['value'], $options))[0] === 'one';
+    }
+
+    /** Reads the answer of the step the person is on. */
+    private function answer(User $user, FlowHolder $holder, array $def, object $row, array $state, array $step, string $said, ?string $control): array
+    {
+        return match ($step['kind'] ?? 'own') {
+            'info' => $control === 'next'
+                ? $this->advance($user, $holder, $def, $row, $state, [])
+                : $this->out($user, $state, $row, [$this->words->t($def, 'spoken_help_next')], ['wants' => 'next', 'step' => $step['id']]),
+            'choice' => $this->hearChoice($user, $holder, $def, $row, $state, $step, $said, $control),
+            'input' => $this->hearInput($user, $holder, $def, $row, $state, $step, $said, $control),
+            'check' => $this->hearCheck($user, $holder, $def, $row, $state, $step, $said, $control),
+            'act' => $this->hearAct($user, $holder, $def, $row, $state, $step, $said, $control),
+            default => $this->hearOwn($user, $holder, $def, $row, $state, $step, $said, $control),
+        };
+    }
+
+    /** Goes on from the step, by the server's own rules. The last step finishes the run. */
+    private function advance(User $user, FlowHolder $holder, array $def, object $row, array $state, array $lines, array $flags = []): array
+    {
+        $row = $this->runs->next($def, $row, $holder, (string) $state['step']);
+        $state['pending'] = [];
+        if ($row->finished_at !== null) {
+            return $this->finished($user, $holder, $def, $row, $lines);
+        }
+
+        return $this->present($user, $holder, $def, $row, $state, $lines, $flags);
+    }
+
+    private function finished(User $user, FlowHolder $holder, array $def, object $row, array $lines): array
+    {
+        if ($row->mode === 'practice') {
+            $done = app(PracticeCompletions::class)->of((string) $holder->userId(), (string) $def['id']);
+            $lines[] = $this->words->t($def, ! empty($done['passed']) ? 'practice_completed_pass' : 'practice_completed');
+        } else {
+            $lines[] = $this->words->t($def, 'spoken_done');
+        }
+
+        return $this->out($user, null, $row, $lines, ['flow' => (string) $def['id'], 'finished' => true]);
+    }
+
+    /** Says the step the run is on, and keeps that step as the spoken position. */
+    private function present(User $user, FlowHolder $holder, array $def, object $row, array $state, array $lines, array $flags = []): array
+    {
+        if ($row->finished_at !== null) {
+            return $this->finished($user, $holder, $def, $row, $lines);
+        }
+        $at = $this->runs->state($def, $row, $holder)['at'];
+        $step = FlowPath::step($def, $at);
+        if ($step === null) {
+            return $this->out($user, null, $row, array_merge($lines, [$this->words->t($def, 'spoken_done')]));
+        }
+        if (($state['step'] ?? null) !== $at) {
+            $state['pending'] = [];
+            unset($state['card']);
+        }
+        $state['step'] = $at;
+        $state['pass'] = (int) $row->pass;
+        if ($row->at !== $at) {
+            // The position is kept, so a screen that shows the run shows this step.
+            $row = $this->runs->moveTo($def, $row, $holder, $at);
+        }
+        $asked = $this->ask($user, $holder, $def, $row, $step, $state);
+
+        return $this->out($user, $state, $row, array_merge($lines, $asked['say']), $flags + ['step' => $at] + array_diff_key($asked, ['say' => true]));
+    }
+
+    // ------------------------------------------------------------------ what is said for a step
+
+    /** @return array{say: list<string>, wants: string, sealed?: bool, private?: bool, needs_screen?: bool} */
+    private function ask(User $user, FlowHolder $holder, array $def, object &$row, array $step, array &$state): array
+    {
+        $t = fn (?string $key, array $args = []) => $this->words->t($def, $key, $args);
+        $caption = $t($step['say'] ?? null);
+        $last = FlowPath::next($def, (string) $step['id'], FlowRuns::decode($row->answers), FlowRuns::facts($row, $holder)) === null;
+        $go = $t($last ? 'spoken_finish' : 'spoken_next');
+        switch ($step['kind'] ?? 'own') {
+            case 'info':
+                $say = [$caption];
+                $lede = $t($step['lede'] ?? null);
+                if ($lede !== '' && $lede !== $caption) {
+                    $say[] = $lede;
+                }
+                if (isset($step['read'])) {
+                    $say = array_merge($say, $this->readWords($def, $row, $holder, $step));
+                }
+
+                return ['say' => array_merge($say, [$go]), 'wants' => 'next'];
+            case 'choice':
+                $say = [$caption];
+                foreach (array_values((array) $step['options']) as $i => $o) {
+                    $say[] = $t('spoken_option', ['n' => $i + 1, 'label' => rtrim($t($o['label'] ?? null), '.')]);
+                }
+                $say[] = $t(! empty($step['many']) ? 'spoken_many' : 'spoken_options');
+                if (! empty($step['optional'])) {
+                    $say[] = $t('spoken_skip');
+                }
+
+                return ['say' => $say, 'wants' => 'option'];
+            case 'input':
+                $fields = array_values((array) $step['fields']);
+                $i = min(max(0, (int) ($state['pending']['field'] ?? 0)), count($fields) - 1);
+                $say = $i === 0 ? [$caption] : [];
+                $label = $t($fields[$i]['label'] ?? null);
+                if (count($fields) > 1 || $caption === '') {
+                    $say[] = rtrim($label, '.?').'?';
+                }
+                if (! empty($step['optional']) || empty($fields[$i]['required'])) {
+                    $say[] = $t('spoken_skip');
+                }
+
+                return ['say' => $say, 'wants' => 'text'];
+            case 'check':
+                $qs = array_values((array) $step['questions']);
+                $i = min(max(0, (int) ($state['pending']['q'] ?? 0)), count($qs) - 1);
+                $say = $i === 0 ? [$caption] : [];
+                $say[] = rtrim($t('check_question', ['n' => $i + 1, 'of' => count($qs)]), '.').'.';
+                $say[] = $t($qs[$i]['q'] ?? null);
+                foreach (array_values((array) $qs[$i]['options']) as $n => $o) {
+                    $say[] = $t('spoken_option', ['n' => $n + 1, 'label' => rtrim($t($o['label'] ?? null), '.')]);
+                }
+                $say[] = $t('spoken_options');
+
+                return ['say' => $say, 'wants' => 'option'];
+            case 'act':
+                return $this->askAct($user, $def, $row, $step, $state, $caption, $go);
+        }
+        // An own step: its spoken contract, or a screen.
+        $screen = SpokenScreens::of($step);
+        if ($screen === null) {
+            return ['say' => [$caption, $this->handOver($user, $def, $row)], 'wants' => 'next', 'needs_screen' => true];
+        }
+        $asked = $screen->ask($this->ctx($def, $row, $holder, $step, $state));
+        if (is_array($asked['answer'] ?? null) && $asked['answer'] != (FlowRuns::decode($row->answers)[$step['id']] ?? null)) {
+            // The answer the screen keeps the moment it shows.
+            $row = $this->runs->answer($def, $row, $holder, (string) $step['id'], $asked['answer']);
+        }
+        $say = array_merge([$caption], (array) ($asked['say'] ?? []));
+        if (($asked['wants'] ?? 'next') === 'next') {
+            $last = FlowPath::next($def, (string) $step['id'], FlowRuns::decode($row->answers), FlowRuns::facts($row, $holder)) === null;
+            $say[] = $t($last ? 'spoken_finish' : 'spoken_next');
+        }
+
+        return ['say' => $say, 'wants' => (string) ($asked['wants'] ?? 'next'), 'sealed' => ! empty($asked['sealed']), 'private' => ! empty($asked['private'])];
+    }
+
+    /** The words of a step's read service, as its screen shows them: `words`, or `lines` of catalogue keys. */
+    private function readWords(array $def, object $row, FlowHolder $holder, array $step): array
+    {
+        try {
+            $got = $this->acts->read($def, $row, $holder, (string) $step['id']);
+        } catch (\Throwable $e) {
+            if (! $e instanceof FlowRefusal) {
+                report($e);
+            }
+
+            return [$this->words->t($def, 'spoken_read_failed')];
+        }
+        $out = [];
+        if (is_string($got['words'] ?? null) && $got['words'] !== '') {
+            $out[] = $got['words'];
+        }
+        foreach ((array) ($got['lines'] ?? []) as $line) {
+            if (is_array($line) && ($text = $this->words->line($def, $line)) !== '') {
+                $out[] = $text;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * How the act of a step is done in this run.
+     *   voice    a spoken yes performs it (practice; or a real act that files no form on a handsFree step)
+     *   card     a real act: a card on the person's screen, approved there, then performed
+     *   screen   a real sealed act: only its own screen sends the sealed values
+     *   blocked  practice cannot hold this act (the step says so and goes on)
+     */
+    public function gate(array $def, object $row, array $step): string
+    {
+        $act = (array) ($step['act'] ?? []);
+        if ($row->mode === 'practice') {
+            return $this->acts->practiceBlock($act, $def) !== [] ? 'blocked' : 'voice';
+        }
+        if (((array) ($act['sealed'] ?? [])) !== []) {
+            return 'screen';
+        }
+        $files = isset($act['form']) || ((array) (FlowActs::SERVICES[$act['service'] ?? '']['forms'] ?? [])) !== [];
+        if (! $files && ! empty($step['handsFree'])) {
+            return 'voice';
+        }
+
+        return rescue(fn () => Schema::hasTable('assistant_approvals'), false, false) ? 'card' : 'screen';
+    }
+
+    private function askAct(User $user, array $def, object $row, array $step, array &$state, string $caption, string $go): array
+    {
+        $t = fn (?string $key, array $args = []) => $this->words->t($def, $key, $args);
+        $id = (string) $step['id'];
+        $record = FlowRuns::currentActs($row)[$id] ?? null;
+        if (is_array($record)) {
+            return ['say' => array_merge($this->told($def, $row, $record, false), [$go]), 'wants' => 'next'];
+        }
+        $label = rtrim($t($step['act']['label'] ?? null), '.');
+        switch ($this->gate($def, $row, $step)) {
+            case 'blocked':
+                return ['say' => [$caption, $t('practice_unavailable'), $go], 'wants' => 'next'];
+            case 'screen':
+                return ['say' => [$caption, $this->handOver($user, $def, $row)], 'wants' => 'next', 'needs_screen' => true];
+            case 'card':
+                $card = $this->card($user, $state, $step, $row);
+                if ($card === 'approved') {
+                    return ['say' => [$t('spoken_card_yes')], 'wants' => 'next'];
+                }
+                if ($card !== 'pending') {
+                    unset($state['card']);
+                    $made = app(Approvals::class)->create((string) $user->getKey(), [
+                        'kind' => 'flow', 'risk' => 'high', 'minutes' => 30,
+                        'title' => mb_substr(rtrim($t($def['title'] ?? null), '.').': '.$label, 0, 250),
+                        'detail' => mb_substr(implode(' ', array_filter([$t($step['title'] ?? null), implode('. ', $this->review($def, $row, $step))])), 0, 1000) ?: null,
+                    ]);
+                    $state['card'] = ['id' => (string) $made->id, 'step' => $id, 'pass' => (int) $row->pass];
+                }
+
+                return ['say' => [$caption, $t('spoken_real_card', ['label' => $label])], 'wants' => 'next', 'needs_screen' => true];
+        }
+        // By voice after a spoken yes.
+        $sealed = (array) ($step['act']['sealed'] ?? []);
+        if ($sealed !== [] && array_diff($sealed, array_keys((array) ($state['held'] ?? []))) !== []) {
+            return ['say' => [$caption, $t('spoken_rank_lost')], 'wants' => 'back'];
+        }
+        $say = [$caption];
+        if ($sealed !== []) {
+            $say = array_merge($say, array_map('strval', (array) ($state['held_say'] ?? [])));
+        } elseif (($review = $this->review($def, $row, $step)) !== []) {
+            $say[] = $t('spoken_have', ['text' => implode(', ', $review)]);
+        }
+        $say[] = $t('spoken_confirm_act', ['label' => $label]);
+
+        return ['say' => $say, 'wants' => 'yes', 'private' => $sealed !== []];
+    }
+
+    /** What the act will save, as the act screen lists it: an answer of a choice step shows its option's label. */
+    private function review(array $def, object $row, array $step): array
+    {
+        $answers = FlowRuns::decode($row->answers);
+        $out = [];
+        foreach ((array) ($step['act']['payload'] ?? []) as $ref) {
+            foreach (is_array($ref) ? $ref : [$ref] as $one) {
+                if (! is_string($one) || ! str_starts_with($one, 'answers.')) {
+                    continue;
+                }
+                $parts = explode('.', $one);
+                $v = Condition::read($one, ['answers' => $answers, 'facts' => []]);
+                $from = FlowPath::step($def, $parts[1] ?? null);
+                if (($parts[2] ?? null) === 'value' && ($from['kind'] ?? null) === 'choice' && is_string($v)) {
+                    foreach ((array) $from['options'] as $o) {
+                        if (($o['value'] ?? null) === $v) {
+                            $v = rtrim($this->words->t($def, $o['label'] ?? null), '.');
+                        }
+                    }
+                }
+                // An id tells a listener nothing.
+                if (is_scalar($v) && $v !== '' && ! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-/i', (string) $v)) {
+                    $out[] = (string) $v;
+                    break;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /** The state of the card of this step: 'none', 'pending', 'approved' or 'closed'. */
+    private function card(User $user, array $state, array $step, object $row): string
+    {
+        $c = $state['card'] ?? null;
+        if (! is_array($c) || ($c['step'] ?? null) !== $step['id'] || (int) ($c['pass'] ?? 0) !== (int) $row->pass) {
+            return 'none';
+        }
+        $a = app(Approvals::class)->find((string) $user->getKey(), (string) ($c['id'] ?? ''));
+        // Only a yes given on a screen counts. A card of this risk is not approved by voice, and this is the second check.
+        if ($a !== null && $a->status === 'approved') {
+            return ($a->decided_via ?? null) === 'screen' ? 'approved' : 'closed';
+        }
+
+        return $a !== null && $a->status === 'pending' ? 'pending' : 'closed';
+    }
+
+    /** The answer of an act in words, as the act screen says it. */
+    private function told(array $def, object $row, array $record, bool $again): array
+    {
+        $t = fn (?string $key, array $args = []) => $this->words->t($def, $key, $args);
+        $practice = $row->mode === 'practice';
+        $form = isset($record['form']);
+        $name = ['name' => (string) ($record['name'] ?? '')];
+        $status = $record['status'] ?? null;
+        if ($status === 'practice_unavailable') {
+            return [$t('practice_unavailable')];
+        }
+        if ($status === 'error') {
+            return [$t('practice_error')];
+        }
+        if ($status === 'filing') {
+            return [$t('act_filing').'.'];
+        }
+        if ($status === 'accepted') {
+            // As the act screen: the answer line, then the words of the act. A practice always says nothing was saved.
+            $heading = $practice ? ($form ? $t('practice_accepted_form', $name) : $t('practice_accepted')) : ($form ? $t('act_accepted_form', $name) : $t('act_accepted'));
+            $words = is_string($record['words'] ?? null) ? trim($record['words']) : '';
+            $say = $practice ? array_values(array_filter([$heading, $words])) : [$words !== '' ? $words : $heading];
+            if ($again) {
+                $say[] = $t('act_again');
+            }
+            // What the sample others did, by the scripted move's own label. A long list (the ballots of a sample election) is not read out.
+            $others = array_values(array_filter((array) ($record['others'] ?? []), fn ($o) => is_array($o) && ($o['status'] ?? null) === 'accepted' && is_string($o['label'] ?? null)));
+            foreach (count($others) <= 3 ? $others : [] as $o) {
+                $say[] = $t($o['label'], ['by' => (string) ($o['by'] ?? '')]);
+            }
+
+            return $say;
+        }
+        $say = [$practice ? ($form ? $t('practice_refused_form', $name) : $t('practice_refused')) : ($form ? $t('act_refused_form', $name) : $t('act_refused'))];
+        if (is_string($record['reason'] ?? null) && $record['reason'] !== '') {
+            $say[] = $t('act_reason', ['reason' => $record['reason']]);
+        }
+
+        return $say;
+    }
+
+    /** Opens the run on the person's paired screen, and says where the step goes on. */
+    private function handOver(User $user, array $def, object $row): string
+    {
+        $uid = (string) $user->getKey();
+        $path = '/flows/'.$def['id'].'?mode='.$row->mode.((string) $row->subject_ref !== '' ? '&subject='.rawurlencode((string) $row->subject_ref) : '');
+        $live = false;
+        try {
+            // The paired screen follows this within a few seconds (the same channel as "open my calendar").
+            VoiceCommands::sendToScreen($uid, 'nav', $path);
+            $live = Cache::has('jarvis:ui:'.$uid);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $this->words->t($def, $live ? 'spoken_opened' : 'spoken_needs_screen');
+    }
+
+    private function ctx(array $def, object $row, FlowHolder $holder, array $step, array $state): SpokenStep
+    {
+        return new SpokenStep($def, $row, $holder, $step, (array) ($state['pending'] ?? []), (array) ($state['held'] ?? []), $this->words, $this->acts);
+    }
+
+    // ------------------------------------------------------------------ what is heard for a step
+
+    private function hearChoice(User $user, FlowHolder $holder, array $def, object $row, array $state, array $step, string $said, ?string $control): array
+    {
+        $t = fn (?string $key, array $args = []) => $this->words->t($def, $key, $args);
+        $id = (string) $step['id'];
+        $has = array_key_exists($id, FlowRuns::decode($row->answers));
+        if ($control === 'next' || $control === 'skip') {
+            if (($control === 'next' && $has) || ! empty($step['optional'])) {
+                return $this->advance($user, $holder, $def, $row, $state, []);
+            }
+
+            return $this->present($user, $holder, $def, $row, $state, [$t('spoken_needed')]);
+        }
+        $options = array_values((array) $step['options']);
+        $labels = array_map(fn ($o) => $t($o['label'] ?? null), $options);
+        $values = array_map(fn ($o) => (string) $o['value'], $options);
+        [$kind, $hit] = ! empty($step['many']) ? SpokenAnswers::options($said, $labels, $values) : SpokenAnswers::option($said, $labels, $values);
+        if ($kind !== 'one') {
+            $say = [$t($kind === 'many' ? 'spoken_again_two' : 'spoken_again_option')];
+            foreach ($kind === 'many' ? $hit : array_keys($options) as $i) {
+                $say[] = $t('spoken_option', ['n' => $i + 1, 'label' => rtrim($labels[$i], '.')]);
+            }
+
+            return $this->out($user, $state, $row, $say, ['wants' => 'option', 'step' => $id]);
+        }
+        $row = $this->runs->answer($def, $row, $holder, $id, ! empty($step['many'])
+            ? ['values' => array_map(fn ($i) => $values[$i], $hit)] : ['value' => $values[$hit[0]]]);
+        $chosen = implode(', ', array_map(fn ($i) => rtrim($labels[$i], '.'), $hit));
+
+        return $this->advance($user, $holder, $def, $row, $state, [$t('spoken_chose', ['label' => $chosen])]);
+    }
+
+    private function hearInput(User $user, FlowHolder $holder, array $def, object $row, array $state, array $step, string $said, ?string $control): array
+    {
+        $t = fn (?string $key, array $args = []) => $this->words->t($def, $key, $args);
+        $id = (string) $step['id'];
+        $fields = array_values((array) $step['fields']);
+        $i = min(max(0, (int) ($state['pending']['field'] ?? 0)), count($fields) - 1);
+        $values = (array) ($state['pending']['values'] ?? []);
+        $field = $fields[$i];
+        $has = array_key_exists($id, FlowRuns::decode($row->answers));
+        $heard = null;
+        if ($control === 'next' && $has && $values === []) {
+            return $this->advance($user, $holder, $def, $row, $state, []);
+        }
+        if ($control === 'next' || $control === 'skip') {
+            if (! empty($field['required'])) {
+                return $this->present($user, $holder, $def, $row, $state, [$t('spoken_needed')]);
+            }
+        } else {
+            $text = trim($said);
+            $v = match ($field['type'] ?? 'text') {
+                'number' => SpokenAnswers::amount($text),
+                'date' => SpokenAnswers::day($text, (string) ($user->timezone ?? 'UTC') ?: 'UTC'),
+                // Speech to text ends a short answer with a full stop. It is not part of the answer.
+                default => rtrim($text, " .\t\n") !== '' ? rtrim($text, " .\t\n") : null,
+            };
+            if ($v === null) {
+                $say = [$t(match ($field['type'] ?? 'text') {
+                    'number' => 'spoken_again_number', 'date' => 'spoken_again_day', default => 'spoken_again_text'
+                })];
+
+                return $this->out($user, $state, $row, $say, ['wants' => 'text', 'step' => $id]);
+            }
+            if (is_string($v) && isset($field['max']) && mb_strlen($v) > (int) $field['max']) {
+                return $this->out($user, $state, $row, [$t('spoken_too_long')], ['wants' => 'text', 'step' => $id]);
+            }
+            $values[$field['name']] = $v;
+            $heard = $t('spoken_have', ['text' => (string) $v]);
+        }
+        if ($i + 1 < count($fields)) {
+            $state['pending'] = ['field' => $i + 1, 'values' => $values];
+            $asked = $this->ask($user, $holder, $def, $row, $step, $state);
+
+            return $this->out($user, $state, $row, array_merge(array_filter([$heard]), $asked['say']), ['wants' => 'text', 'step' => $id]);
+        }
+        if ($values !== [] || empty($step['optional'])) {
+            $row = $this->runs->answer($def, $row, $holder, $id, $values);
+        }
+
+        return $this->advance($user, $holder, $def, $row, $state, array_values(array_filter([$heard])));
+    }
+
+    private function hearCheck(User $user, FlowHolder $holder, array $def, object $row, array $state, array $step, string $said, ?string $control): array
+    {
+        $t = fn (?string $key, array $args = []) => $this->words->t($def, $key, $args);
+        $id = (string) $step['id'];
+        $qs = array_values((array) $step['questions']);
+        $i = min(max(0, (int) ($state['pending']['q'] ?? 0)), count($qs) - 1);
+        $values = (array) ($state['pending']['values'] ?? []);
+        $graded = FlowRuns::decode($row->answers)[$id] ?? null;
+        if ($control === 'next' || $control === 'skip') {
+            if (is_array($graded) && isset($graded['of']) && $values === []) {
+                return $this->advance($user, $holder, $def, $row, $state, []);
+            }
+
+            return $this->present($user, $holder, $def, $row, $state, [$t('spoken_needed')]);
+        }
+        $options = array_values((array) $qs[$i]['options']);
+        $labels = array_map(fn ($o) => $t($o['label'] ?? null), $options);
+        [$kind, $hit] = SpokenAnswers::option($said, $labels, array_map(fn ($o) => (string) $o['value'], $options));
+        if ($kind !== 'one') {
+            $say = [$t($kind === 'many' ? 'spoken_again_two' : 'spoken_again_option')];
+            foreach ($kind === 'many' ? $hit : array_keys($options) as $n) {
+                $say[] = $t('spoken_option', ['n' => $n + 1, 'label' => rtrim($labels[$n], '.')]);
+            }
+
+            return $this->out($user, $state, $row, $say, ['wants' => 'option', 'step' => $id]);
+        }
+        $values[$qs[$i]['id']] = (string) $options[$hit[0]]['value'];
+        if ($i + 1 < count($qs)) {
+            $state['pending'] = ['q' => $i + 1, 'values' => $values];
+            $asked = $this->ask($user, $holder, $def, $row, $step, $state);
+
+            return $this->out($user, $state, $row, $asked['say'], ['wants' => 'option', 'step' => $id]);
+        }
+        // Graded on the server, as on the page. The right answers are never said.
+        $row = $this->runs->answer($def, $row, $holder, $id, ['values' => $values]);
+        $grade = (array) (FlowRuns::decode($row->answers)[$id] ?? []);
+        $state['pending'] = [];
+        $say = [$t('check_score', ['right' => (int) ($grade['right'] ?? 0), 'of' => (int) ($grade['of'] ?? count($qs))])];
+        if (! empty($grade['passed'])) {
+            return $this->advance($user, $holder, $def, $row, $state, array_merge($say, [$t('check_pass')]));
+        }
+
+        return $this->out($user, $state, $row, array_merge($say, [$t('spoken_check_fail')]), ['wants' => 'next', 'step' => $id]);
+    }
+
+    private function hearAct(User $user, FlowHolder $holder, array $def, object $row, array $state, array $step, string $said, ?string $control): array
+    {
+        $t = fn (?string $key, array $args = []) => $this->words->t($def, $key, $args);
+        $id = (string) $step['id'];
+        $flags = ['step' => $id];
+        if (isset(FlowRuns::currentActs($row)[$id])) {
+            // Done already, here or on a screen.
+            return $control === 'next' || SpokenAnswers::yesNo($said) === true
+                ? $this->advance($user, $holder, $def, $row, $state, [])
+                : $this->out($user, $state, $row, [$t('spoken_help_next')], $flags + ['wants' => 'next']);
+        }
+        $gate = $this->gate($def, $row, $step);
+        $yes = SpokenAnswers::yesNo($said);
+        $label = rtrim($t($step['act']['label'] ?? null), '.');
+        $sealedKeys = (array) ($step['act']['sealed'] ?? []);
+        if ($gate === 'screen') {
+            return $this->out($user, $state, $row, [$t('spoken_screen_wait')], $flags + ['wants' => 'next', 'needs_screen' => true]);
+        }
+        if ($gate === 'card') {
+            $card = $this->card($user, $state, $step, $row);
+            if ($card === 'pending' || $card === 'none') {
+                return $this->out($user, $state, $row, [$t($yes === true ? 'spoken_real_no_voice' : 'spoken_card_waits')], $flags + ['wants' => 'next', 'needs_screen' => true]);
+            }
+            if ($card !== 'approved') {
+                unset($state['card']);
+
+                return $this->out($user, $state, $row, [$t('spoken_card_no')], $flags + ['wants' => 'next']);
+            }
+            unset($state['card']);
+        } elseif ($gate === 'voice') {
+            if ($yes === false) {
+                return $this->out($user, $state, $row, [$t('spoken_not_done')], $flags + ['wants' => 'yes']);
+            }
+            if ($sealedKeys !== [] && array_diff($sealedKeys, array_keys((array) ($state['held'] ?? []))) !== []) {
+                return $this->out($user, $state, $row, [$t('spoken_rank_lost')], $flags + ['wants' => 'back']);
+            }
+            if ($yes !== true) {
+                // "Next" is never a yes to an act.
+                return $this->out($user, $state, $row, [$t('spoken_confirm_act', ['label' => $label])], $flags + ['wants' => 'yes']);
+            }
+        } elseif ($control !== 'next' && $yes !== true) {
+            return $this->out($user, $state, $row, [$t('spoken_help_next')], $flags + ['wants' => 'next']);
+        }
+        // The act, through the one owner of acts: the same gates as the button on the page.
+        $sealed = $sealedKeys !== [] ? array_intersect_key((array) ($state['held'] ?? []), array_flip($sealedKeys)) : null;
+        $done = $this->acts->perform($def, $row, $holder, $id, $sealed);
+        if ($sealedKeys !== []) {
+            // The sealed values went to the act once. The token holds them no more.
+            $state['held'] = $state['held_say'] = [];
+        }
+        $row = $this->runs->fresh($row);
+        $say = $this->told($def, $row, (array) $done['record'], ! empty($done['again']));
+        if (($done['record']['status'] ?? null) === 'filing') {
+            return $this->out($user, $state, $row, $say, $flags + ['wants' => 'next']);
+        }
+
+        return $this->advance($user, $holder, $def, $row, $state, $say);
+    }
+
+    private function hearOwn(User $user, FlowHolder $holder, array $def, object $row, array $state, array $step, string $said, ?string $control): array
+    {
+        $t = fn (?string $key, array $args = []) => $this->words->t($def, $key, $args);
+        $id = (string) $step['id'];
+        $screen = SpokenScreens::of($step);
+        if ($control === 'next' || ($control === 'skip' && ! empty($step['optional']))) {
+            try {
+                return $this->advance($user, $holder, $def, $row, $state, []);
+            } catch (FlowRefusal) {
+                return $screen === null
+                    ? $this->out($user, $state, $row, [$t('spoken_screen_wait')], ['wants' => 'next', 'needs_screen' => true, 'step' => $id])
+                    : $this->present($user, $holder, $def, $row, $state, [$t('spoken_needed')]);
+            }
+        }
+        if ($screen === null) {
+            return $this->out($user, $state, $row, [$this->handOver($user, $def, $row)], ['wants' => 'next', 'needs_screen' => true, 'step' => $id]);
+        }
+        $heard = $screen->hear($this->ctx($def, $row, $holder, $step, $state), $said);
+        if (array_key_exists('pending', $heard)) {
+            $state['pending'] = (array) ($heard['pending'] ?? []);
+        }
+        if (is_array($heard['hold'] ?? null)) {
+            $state['held'] = $heard['hold'] + (array) ($state['held'] ?? []);
+            $state['held_say'] = array_values(array_map('strval', (array) ($heard['hold_say'] ?? [])));
+        }
+        if (is_array($heard['answer'] ?? null)) {
+            $row = $this->runs->answer($def, $row, $holder, $id, $heard['answer']);
+        }
+        $say = array_values(array_map('strval', (array) ($heard['say'] ?? [])));
+        if (! empty($heard['next'])) {
+            return $this->advance($user, $holder, $def, $row, $state, $say, ! empty($heard['private']) ? ['private' => true] : []);
+        }
+
+        return $this->out($user, $state, $row, $say, ['wants' => (string) ($heard['wants'] ?? 'next'), 'step' => $id, 'sealed' => ! empty($heard['sealed']), 'private' => ! empty($heard['private'])]);
+    }
+
+    // ------------------------------------------------------------------ the answer of a turn
+
+    private function pass(): array
+    {
+        return ['mode' => 'pass', 'speech' => '', 'text' => '', 'follow' => false, 'active' => false, 'carry' => null, 'sealed' => false, 'private' => false];
+    }
+
+    /** The answer of one spoken turn. $state null: no flow is spoken after this turn. */
+    private function out(User $user, ?array $state, ?object $row, array $lines, array $flags = []): array
+    {
+        $speech = trim(implode(' ', array_filter(array_map(fn ($l) => trim((string) $l), $lines), fn ($l) => $l !== '')));
+        $speech = mb_substr($speech, 0, self::MAX_SPEECH);
+        $active = $state !== null;
+
+        return [
+            'mode' => 'flow', 'speech' => $speech, 'text' => $speech,
+            // The microphone stays open for the answer while a flow is spoken.
+            'follow' => $active, 'active' => $active,
+            'carry' => $active ? SpokenCarry::seal((string) $user->getKey(), $state) : null,
+            'wants' => $active ? (string) ($flags['wants'] ?? 'next') : null,
+            'sealed' => $active && ! empty($flags['sealed']),
+            'private' => ! empty($flags['private']),
+            'needs_screen' => ! empty($flags['needs_screen']),
+            'finished' => ! empty($flags['finished']),
+            'flow' => $state['flow'] ?? ($flags['flow'] ?? null),
+            'step' => $active ? ($flags['step'] ?? ($state['step'] ?? null)) : null,
+            'run' => $row !== null ? (string) $row->id : ($state['run'] ?? null),
+        ];
+    }
+}

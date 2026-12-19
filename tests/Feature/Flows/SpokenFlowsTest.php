@@ -1,0 +1,743 @@
+<?php
+
+namespace Tests\Feature\Flows;
+
+use App\Domain\Forms\Contracts\FormHandler;
+use App\Domain\Forms\Handlers\BoardChairElection;
+use App\Http\Middleware\AuthenticateApiKey;
+use App\Models\User;
+use App\Services\Assistant\Approvals;
+use App\Services\Flows\FlowRegistry;
+use App\Services\Flows\FlowValidator;
+use App\Services\Flows\Practice\Scenarios;
+use App\Services\Flows\Spoken\SpokenAnswers;
+use App\Services\Flows\Spoken\SpokenCarry;
+use App\Services\Flows\Spoken\SpokenFlows;
+use App\Services\Flows\Spoken\SpokenIntents;
+use App\Services\Flows\Spoken\SpokenScreens;
+use App\Services\Flows\Spoken\SpokenWords;
+use Illuminate\Http\Request;
+use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Tests\Feature\Flows\Concerns\CivicFlowFixture;
+use Tests\TestCase;
+
+/**
+ * Lane F29-W1: the guided flows by voice (app/Services/Flows/Spoken).
+ *
+ *   - the spoken answers: a number, a name, first words; an answer that fits nothing or two things
+ *     is never a guess;
+ *   - the words that open a flow, and a list of guides is answered by number;
+ *   - add-task and chamber-vote in practice, walked to the end by text answers: the words said are
+ *     the words of the catalogue the page shows, the answers go through the same owners as the page
+ *     (FlowRuns, FlowActs), an act runs only after a spoken yes, and nothing is saved;
+ *   - ranked-ballot in practice: the spoken ranking contract ("say the names in your order", read
+ *     back, yes), and the SECRECY of the order: no part of it is in the run, in any table, in the
+ *     cache, in a log line, or readable in the token of the voice loop;
+ *   - one run, one position: a run moved on a screen is taken up by voice, a run moved by voice is
+ *     what the page reads, and a step that needs a screen says so and opens the flow there;
+ *   - real mode: an act is not done by a spoken yes; a card goes to the person's screen through the
+ *     approval path and the act runs only after that card was approved on a screen;
+ *   - the linter asks every own step for its spoken form;
+ *   - the address of the voice loop (POST /api/v1/assistant/flows).
+ *
+ * Runs on the sqlite fixture connection, on the fixture of the practice proof (every practice flow
+ * of the box with its sample world). The F-ORG-010 handler is a stub, as there.
+ */
+class SpokenFlowsTest extends TestCase
+{
+    use CivicFlowFixture;
+
+    private ?string $carry = null;
+
+    private User $ann;
+
+    /** Every log line written during the test. */
+    private array $logged = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Schema::dropIfExists('personal_tasks');
+        Schema::dropIfExists('assistant_approvals');
+        $this->bootCivic([
+            'legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions', 'chamber_votes', 'chamber_vote_tallies', 'vote_casts',
+            'cases', 'case_parties', 'case_filings', 'panels', 'panel_judges', 'verdicts',
+            'election_races', 'ballot_envelopes', 'ballots', 'legislature_district_jurisdictions',
+        ], foreignKeys: true);
+        Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
+        Schema::create('legislature_type_b_panel_jurisdictions', function ($t) {
+            $t->uuid('panel_id');
+            $t->uuid('jurisdiction_id');
+        });
+        Schema::create('personal_tasks', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id')->nullable();
+            $t->uuid('project_id')->nullable();
+            $t->string('title');
+            $t->string('status')->default('open');
+            $t->integer('priority')->default(3);
+            $t->timestampTz('due_at')->nullable();
+            $t->timestampTz('completed_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        (require base_path('database/migrations/2026_12_09_120000_create_assistant_approvals_table.php'))->up();
+        (require base_path('database/migrations/2026_12_13_130000_assistant_approvals_carry_a_tool.php'))->up();
+        (require base_path('database/migrations/2026_12_23_160000_assistant_approvals_carry_a_seal.php'))->up();
+        $this->app->instance(FlowRegistry::class, new FlowRegistry(resource_path('flows')));
+        $this->app->instance(Scenarios::class, new Scenarios(resource_path('flows/scenarios')));
+        $this->app->instance(BoardChairElection::class, new class implements FormHandler
+        {
+            public function module(): string
+            {
+                return 'organizations';
+            }
+
+            public function event(): string
+            {
+                return 'board.chair.participation';
+            }
+
+            public function requiredRoles(): array
+            {
+                return ['R-01'];
+            }
+
+            public function systemOnly(): bool
+            {
+                return false;
+            }
+
+            public function handle(?User $actor, array $payload): array
+            {
+                return ['action' => $payload['action'] ?? null];
+            }
+        });
+        Cache::flush();
+        $this->ann = $this->person('Ann');
+        $this->publishTraining('F-LEG-004');
+        $this->carry = null;
+        $this->logged = [];
+        Event::listen(MessageLogged::class, function (MessageLogged $e) {
+            $this->logged[] = $e->level.' '.$e->message.' '.json_encode($e->context);
+        });
+    }
+
+    protected function tearDown(): void
+    {
+        Schema::dropIfExists('personal_tasks');
+        Schema::dropIfExists('assistant_approvals');
+        Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
+        $this->dropCivic();
+        parent::tearDown();
+    }
+
+    /** One spoken turn of Ann, with the token of the turn before, as the voice loop sends it. */
+    private function hear(string $words): array
+    {
+        $out = app(SpokenFlows::class)->turn($this->ann, $words, $this->carry);
+        $this->carry = $out['carry'];
+        $this->assertSame([], $this->reported, $words.': '.json_encode($this->reported));
+
+        return $out;
+    }
+
+    /** Says the words and checks the step the run is on after them. */
+    private function on(string $words, ?string $step, string $wants = ''): array
+    {
+        $out = $this->hear($words);
+        $this->assertSame('flow', $out['mode'], $words);
+        $this->assertSame($step, $out['step'], $words.' -> '.$out['speech']);
+        if ($wants !== '') {
+            $this->assertSame($wants, $out['wants'], $words.' -> '.$out['speech']);
+        }
+        $this->assertNotSame('', $out['speech'], $words);
+        $this->assertDoesNotMatchRegularExpression('/\{[a-z_]+\}/', $out['speech'], 'no unfilled name: '.$out['speech']);
+        $this->assertDoesNotMatchRegularExpression('/\b(spoken|rb|bc|leg|add_task|practice|check|act|count)_[a-z_]+/', $out['speech'], 'no raw key: '.$out['speech']);
+
+        return $out;
+    }
+
+    private function t(string $catalogue, string $key, array $args = []): string
+    {
+        $text = app(SpokenWords::class)->t(['catalogue' => $catalogue], $key, $args);
+        $this->assertNotSame('', $text, $catalogue.'.'.$key);
+
+        return $text;
+    }
+
+    private function flowRun(string $flow, string $mode = 'practice'): ?object
+    {
+        return DB::table('flow_runs')->where('flow_id', $flow)->where('mode', $mode)->first();
+    }
+
+    private function answersOf(string $flow, string $mode = 'practice'): array
+    {
+        return json_decode((string) $this->flowRun($flow, $mode)->answers, true) ?: [];
+    }
+
+    /** True when the run holds an act record of this pass. */
+    private function acted(string $flow, string $mode = 'practice'): bool
+    {
+        return str_contains((string) $this->flowRun($flow, $mode)->acts, '"status"');
+    }
+
+    // ------------------------------------------------------------------ the spoken answers
+
+    public function test_a_spoken_answer_is_read_by_number_name_or_first_words_and_is_never_a_guess(): void
+    {
+        $labels = ['Yes', 'No', 'Abstain'];
+        $values = ['yes', 'no', 'abstain'];
+        foreach (['two' => 1, '2' => 1, 'the second one' => 1, 'number two.' => 1, 'option 3' => 2, 'to' => 1, 'the last one' => 2,
+            'Abstain.' => 2, 'I abstain' => 2, 'yeah' => 0, 'nope' => 1, 'No.' => 1] as $said => $want) {
+            $this->assertSame(['one', [$want]], SpokenAnswers::option((string) $said, $labels, $values), (string) $said);
+        }
+        foreach (['four', 'maybe', 'blue', '', 'not yes', '0'] as $said) {
+            $this->assertSame('none', SpokenAnswers::option($said, $labels, $values)[0], $said);
+        }
+        // First words, then words only one label holds. Words of two labels are asked again.
+        $long = ['All members are present', 'Too few members are present'];
+        $this->assertSame(['one', [0]], SpokenAnswers::option('all members', $long));
+        $this->assertSame(['one', [1]], SpokenAnswers::option('too few', $long));
+        $this->assertSame(['one', [1]], SpokenAnswers::option('the one with too few', $long));
+        $this->assertSame('many', SpokenAnswers::option('members are present', $long)[0]);
+        $this->assertSame('many', SpokenAnswers::option('all or few', $long)[0]);
+        $this->assertSame(['one', [0, 2]], SpokenAnswers::options('yes and abstain', $labels, $values));
+        $this->assertSame('none', SpokenAnswers::options('yes and maybe', $labels, $values)[0]);
+
+        $this->assertSame('next', SpokenAnswers::control('Next.'));
+        $this->assertSame('back', SpokenAnswers::control('go back please'));
+        $this->assertSame('repeat', SpokenAnswers::control('Say that again'));
+        $this->assertSame('stop', SpokenAnswers::control('stop'));
+        $this->assertSame('screen', SpokenAnswers::control('show me'));
+        $this->assertNull(SpokenAnswers::control('buy milk next week'));
+        $this->assertTrue(SpokenAnswers::yesNo('Yes.'));
+        $this->assertFalse(SpokenAnswers::yesNo('no thanks'));
+        $this->assertNull(SpokenAnswers::yesNo('next'), 'next is never a yes');
+        $this->assertNull(SpokenAnswers::yesNo('yes but not today'));
+
+        // A spoken order of names.
+        $names = ['Sample candidate A', 'Sample candidate B', 'Sample candidate C'];
+        $this->assertSame([1, 0], SpokenAnswers::names('Sample candidate B, then sample candidate A.', $names)['order']);
+        $this->assertSame([2, 0, 1], SpokenAnswers::names('C then A then B', $names)['order']);
+        $this->assertSame([1, 0], SpokenAnswers::names('bee and then a', $names)['order']);
+        $this->assertSame([2, 1], SpokenAnswers::names('my order is three, two', $names)['order']);
+        $people = ['Zarah Okafor', 'Bram Okafor', 'Li Wei'];
+        $this->assertSame([1, 2, 0], SpokenAnswers::names('First Bram, then Li Wei, last Zarah Okafor', $people)['order']);
+        $this->assertSame(['okafor'], SpokenAnswers::names('Okafor then Li', $people)['two'], 'a word of two names is asked again');
+        $this->assertSame(['milo'], SpokenAnswers::names('Bram then Milo', $people)['unknown'], 'a name that is not on the list is asked again');
+        $this->assertSame([1], SpokenAnswers::names('Bram then Bram', $people)['twice']);
+    }
+
+    public function test_the_words_that_open_a_flow_and_a_list_answered_by_number(): void
+    {
+        $this->assertSame(['kind' => 'start', 'name' => 'a chamber vote', 'mode' => 'practice'], SpokenIntents::parse('Practice a chamber vote.'));
+        $this->assertSame(['kind' => 'start', 'name' => 'vote', 'mode' => 'practice'], SpokenIntents::parse('Teach me to vote'));
+        $this->assertSame(['kind' => 'start', 'name' => 'hearing', 'mode' => 'real'], SpokenIntents::parse('Start the hearing guide'));
+        $this->assertSame(['kind' => 'list'], SpokenIntents::parse('What can I practice?'));
+        $this->assertSame(['kind' => 'resume'], SpokenIntents::parse('Continue the guide.'));
+        $this->assertNull(SpokenIntents::parse('turn on the kitchen lights'));
+        $this->assertNull(SpokenIntents::parse('next'));
+
+        $flows = app(SpokenFlows::class)->spokenFlows();
+        $words = app(SpokenWords::class);
+        $this->assertSame(['add-task', 'board-chair-vote', 'chamber-vote', 'court-hearing', 'ranked-ballot'], array_keys($flows));
+        $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
+        $this->assertSame(['one', ['ranked-ballot']], SpokenIntents::resolve('vote', $flows, $words));
+        $this->assertSame(['one', ['court-hearing']], SpokenIntents::resolve('hearing', $flows, $words));
+        $this->assertSame(['one', ['add-task']], SpokenIntents::resolve('add a task', $flows, $words));
+        $this->assertSame(['one', ['add-task']], SpokenIntents::resolve('adding tasks', $flows, $words));
+        $this->assertSame(['one', ['board-chair-vote']], SpokenIntents::resolve('the board chair vote', $flows, $words));
+        $this->assertSame('none', SpokenIntents::resolve('the piano piece', $flows, $words)[0]);
+
+        // Words that are not the name of a guide go to the assistant.
+        $this->assertSame('pass', $this->hear('practice the piano piece')['mode']);
+        $this->assertSame('pass', $this->hear('what time is it')['mode']);
+        $this->assertSame('pass', $this->hear('next')['mode'], 'no flow is open: next is not for a flow');
+        $this->assertSame(0, DB::table('flow_runs')->count());
+
+        // The list, then a pick by number. A wrong number is asked again.
+        $list = $this->on('What can I practice?', null, 'option');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_list'), $list['speech']);
+        $this->assertStringContainsString('3: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
+        $this->assertTrue($list['follow']);
+        $again = $this->on('nine', null, 'option');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_again_option'), $again['speech']);
+        $this->assertSame(0, DB::table('flow_runs')->count(), 'nothing started on an answer that fits nothing');
+        $started = $this->on('three', 'floor');
+        $this->assertSame('chamber-vote', $started['flow']);
+        $this->assertSame('practice', $this->flowRun('chamber-vote')->mode);
+    }
+
+    // ------------------------------------------------------------------ add-task, practice
+
+    public function test_add_task_in_practice_is_walked_to_the_end_by_voice(): void
+    {
+        $before = $this->everything();
+        $head = $this->chainHead();
+        $start = $this->on('Practice adding a task.', 'title', 'text');
+        $this->assertTrue($start['follow'] && $start['active']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_start_practice', ['title' => 'Add a task and hear it back']), $start['speech']);
+        $def = app(FlowRegistry::class)->get('add-task');
+        $say = fn (string $step) => $this->t('c_flow', collect($def['steps'])->firstWhere('id', $step)['say']);
+        $this->assertStringContainsString($say('title'), $start['speech'], 'the caption of the page is what is said');
+
+        // "Next" with no title is refused by the rule of the page. A repeat says the step again.
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_needed'), $this->on('next', 'title')['speech']);
+        $this->assertStringContainsString($say('title'), $this->on('repeat', 'title')['speech']);
+
+        $day = $this->on('Buy milk.', 'day', 'option');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_have', ['text' => 'Buy milk']), $day['speech']);
+        $this->assertStringContainsString('1: No day. 2: Yes, a day.', $day['speech']);
+        $this->assertSame(['title' => 'Buy milk'], $this->answersOf('add-task')['title']);
+
+        // An answer that fits nothing changes nothing and is asked again with the options.
+        $unsure = $this->on('maybe later', 'day', 'option');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_again_option'), $unsure['speech']);
+        $this->assertArrayNotHasKey('day', $this->answersOf('add-task'));
+
+        $which = $this->on('Yes.', 'which-day', 'option');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_chose', ['label' => 'Yes, a day']), $which['speech']);
+        // Back follows the branch; the answer is still there, and next goes on with it.
+        $this->on('go back', 'day');
+        $this->on('next', 'which-day');
+        $file = $this->on('the second one', 'file', 'yes');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_have', ['text' => 'Buy milk, Tomorrow']), $file['speech']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_confirm_act', ['label' => 'Save the task']), $file['speech']);
+
+        // "Next" is never a yes to an act. A no does nothing.
+        $this->on('next', 'file', 'yes');
+        $no = $this->on('no', 'file', 'yes');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_not_done'), $no['speech']);
+        $this->assertFalse($this->acted('add-task'));
+
+        $this->on('yes', 'heard', 'next');
+        $this->assertStringContainsString('"status":"accepted"', (string) $this->flowRun('add-task')->acts);
+        $this->assertSame(0, DB::table('personal_tasks')->count(), 'a practice saves no task');
+
+        $check = $this->on('next', 'check', 'option');
+        $this->assertStringContainsString('Question 1 of 2.', $check['speech']);
+        $this->assertStringContainsString("1: On your own list. 2: On everyone's list.", $check['speech']);
+        $q2 = $this->on('on my own list', 'check', 'option');
+        $this->assertStringContainsString('Question 2 of 2.', $q2['speech']);
+        // "Nothing" is an option of this question. It is not read as "skip".
+        $done = $this->on('Nothing.', null);
+        $this->assertStringContainsString($this->t('c_flow', 'check_score', ['right' => 2, 'of' => 2]), $done['speech']);
+        $this->assertStringContainsString($this->t('c_flow', 'practice_completed_pass'), $done['speech']);
+        $this->assertFalse($done['follow']);
+        $this->assertFalse($done['active']);
+        $this->assertNull($done['carry']);
+        $this->assertTrue($done['finished']);
+
+        $this->assertNotNull($this->flowRun('add-task')->finished_at);
+        $this->assertSame(1, DB::table('flow_completions')->where('user_id', $this->ann->id)->where('flow_id', 'add-task')->where('passed', true)->count());
+        $this->assertSame($before, $this->everything(), 'the practice left no row beside its run and its completion');
+        $this->assertSame($head, $this->chainHead());
+
+        // The same practice again starts a new pass from the first step. Stop keeps the place.
+        $this->on('practice add a task', 'title', 'text');
+        $this->assertSame(2, (int) $this->flowRun('add-task')->pass);
+        $stopped = $this->on('stop', null);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_stopped'), $stopped['speech']);
+        $this->assertFalse($stopped['follow']);
+        $this->assertNull($this->flowRun('add-task')->finished_at);
+    }
+
+    // ------------------------------------------------------------------ chamber-vote, practice
+
+    public function test_chamber_vote_in_practice_is_walked_to_the_end_by_voice(): void
+    {
+        $before = $this->everything();
+        $head = $this->chainHead();
+        $floor = $this->on('Practice a chamber vote.', 'floor', 'next');
+        $this->assertStringContainsString('Vote in your chamber', $floor['speech']);
+        // The words of the read service are said, as the page shows them: more than the caption and "say next".
+        $def = app(FlowRegistry::class)->get('chamber-vote');
+        $caption = $this->t('c_flow_civic_a', collect($def['steps'])->firstWhere('id', 'floor')['say']);
+        $fixed = mb_strlen($caption.$this->t('c_flow', 'spoken_next').$this->t('c_flow', 'spoken_start_practice', ['title' => 'Vote in your chamber']));
+        $this->assertGreaterThan($fixed + 40, mb_strlen($floor['speech']), $floor['speech']);
+        $this->assertStringNotContainsString($this->t('c_flow', 'spoken_read_failed'), $floor['speech']);
+
+        $this->on('next', 'quorum', 'next');
+        $this->on('Next.', 'threshold', 'next');
+        $branch = $this->on('next', 'branch', 'option');
+        $this->assertStringContainsString('1: All members are present. 2: Too few members are present.', $branch['speech']);
+        $two = $this->on('members are present', 'branch', 'option');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_again_two'), $two['speech'], 'words of two options are asked again');
+        $this->assertArrayNotHasKey('branch', $this->answersOf('chamber-vote'));
+        $this->on('all members are present', 'value', 'option');
+        $why = $this->on('Yes.', 'why', 'text');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_chose', ['label' => 'Yes']), $why['speech']);
+        $cast = $this->on('skip', 'cast', 'yes');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_confirm_act', ['label' => 'Cast my vote']), $cast['speech']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_have', ['text' => 'Yes']), $cast['speech'], 'the choice is said by its label before the act');
+        $this->assertFalse($this->acted('chamber-vote'));
+
+        $result = $this->on('yes', 'result', 'next');
+        $this->assertStringContainsString('Practice:', $result['speech']);
+        $this->assertStringContainsString('"status":"accepted"', (string) $this->flowRun('chamber-vote')->acts);
+        $this->assertSame(0, DB::table('vote_casts')->count(), 'a practice vote is not kept');
+
+        $q = $this->on('next', 'check', 'option');
+        $this->assertStringContainsString('Question 1 of 4.', $q['speech']);
+        $this->on('one', 'check', 'option');
+        $this->on('2', 'check', 'option');
+        $this->on('The vote fails on quorum.', 'check', 'option');
+        $done = $this->on('when both chambers pass it', null);
+        $this->assertStringContainsString($this->t('c_flow', 'check_score', ['right' => 4, 'of' => 4]), $done['speech']);
+        $this->assertTrue($done['finished']);
+        $this->assertSame(1, DB::table('flow_completions')->where('flow_id', 'chamber-vote')->where('passed', true)->count());
+        $this->assertSame($before, $this->everything());
+        $this->assertSame($head, $this->chainHead());
+    }
+
+    // ------------------------------------------------------------------ ranked-ballot, practice: the ranking contract and its secrecy
+
+    public function test_the_ranked_ballot_in_practice_takes_a_spoken_order_and_keeps_no_part_of_it(): void
+    {
+        $before = $this->everything();
+        $head = $this->chainHead();
+        $this->on('Teach me to vote.', 'what', 'next');
+        $this->on('next', 'lower', 'next');
+        $this->on('next', 'secret', 'next');
+        $race = $this->on('next', 'race', 'next');
+        $this->assertStringContainsString($this->t('c_flow_civic_b', 'rb_race_open', ['place' => 'Sample town', 'seats' => 2]), $race['speech']);
+        $this->assertStringContainsString($this->t('c_flow_civic_b', 'rb_race_candidates', ['n' => 5]), $race['speech']);
+        $this->assertSame('open', $this->answersOf('ranked-ballot')['race']['why'], 'the answer the race screen keeps');
+
+        $rank = $this->on('next', 'rank', 'names');
+        $this->assertTrue($rank['sealed'], 'the next words are the order of a ballot');
+        $this->assertFalse($rank['private']);
+        $this->assertStringContainsString('1: Sample candidate A. 2: Sample candidate B.', $rank['speech']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_rank_how'), $rank['speech']);
+
+        // The ids of the sample candidates, as the page reads them. The same on each request.
+        $this->actingAs($this->ann);
+        $read = $this->getJson('/api/flows/ranked-ballot/steps/rank?mode=practice')->assertOk()->json();
+        $ids = array_column($read['candidates'], 'id', 'name');
+        $this->assertCount(5, $ids);
+        $mine = [$ids['Sample candidate B'], $ids['Sample candidate D'], $ids['Sample candidate A']];
+
+        // A name that is not on the ballot: nothing is kept, the order is asked again.
+        $wrong = $this->on('Sample candidate B then Milo', 'rank', 'names');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_rank_unknown', ['word' => 'milo']), $wrong['speech']);
+        $this->assertTrue($wrong['sealed']);
+        $this->assertArrayNotHasKey('rank', $this->answersOf('ranked-ballot'));
+
+        $back = $this->on('Sample candidate B, then sample candidate D, then sample candidate A.', 'rank', 'yes');
+        $this->assertTrue($back['private'], 'the answer reads the order back: the loop shows it nowhere');
+        $this->assertTrue($back['sealed']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_rank_back').' 1: Sample candidate B. 2: Sample candidate D. 3: Sample candidate A.', $back['speech']);
+        $this->assertArrayNotHasKey('rank', $this->answersOf('ranked-ballot'), 'nothing is kept before the yes');
+        $token = $this->carry;
+
+        // A no drops the order. Then the order again, by letters, and a yes.
+        $this->on('no', 'rank', 'names');
+        $this->on('bee, dee, then a', 'rank', 'yes');
+        $cast = $this->on('yes', 'cast', 'yes');
+        $this->assertTrue($cast['private'], 'the cast step reads the order once more');
+        $this->assertFalse($cast['sealed']);
+        $this->assertStringContainsString('1: Sample candidate B. 2: Sample candidate D. 3: Sample candidate A.', $cast['speech']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_confirm_act', ['label' => 'Cast my ballot']), $cast['speech']);
+        $this->assertSame(['ready' => true], $this->answersOf('ranked-ballot')['rank'], 'the run keeps only that an order is ready');
+        $held = $this->carry;
+
+        // THE SECRECY, before the cast: the order is in the closed token of the voice loop and nowhere else.
+        $this->assertNoPartOfTheOrder($ids, $mine, $before, $head);
+        foreach ([$token, $held] as $closed) {
+            $raw = (string) base64_decode(strtr((string) $closed, '-_', '+/'));
+            foreach ($ids as $name => $id) {
+                $this->assertStringNotContainsString($id, (string) $closed);
+                $this->assertStringNotContainsString($id, $raw, 'the token is closed');
+                $this->assertStringNotContainsString($name, $raw);
+            }
+            $this->assertStringNotContainsString('rankings', $raw);
+        }
+        $this->assertSame(strlen((string) $token), strlen((string) $held), 'the length of the token does not tell how many were ranked');
+        $this->assertSame($mine, SpokenCarry::open((string) $this->ann->id, $held)['held']['rankings'], 'the order the person said, as ids, for the act');
+        $eve = $this->person('Eve');
+        $this->assertNull(SpokenCarry::open((string) $eve->id, $held), 'the token of one person opens for no other');
+        $this->assertSame('pass', app(SpokenFlows::class)->turn($eve, 'yes', $held)['mode'], 'another person casts nothing with it');
+        $before = $this->everything();
+
+        $count = $this->on('Yes.', 'count', 'next');
+        $this->assertFalse($count['private']);
+        $this->assertStringContainsString('Practice:', $count['speech']);
+        $this->assertStringContainsString($this->t('c_flow_civic_b', 'count_quota', ['total' => 10, 'seats' => 2, 'quota' => 4]), $count['speech'], 'ten ballots were counted: nine samples and the one said');
+        $this->assertStringContainsString('Elected: ', $count['speech']);
+        $this->assertSame([], SpokenCarry::open((string) $this->ann->id, $this->carry)['held'], 'the token holds the order no more after the cast');
+        $this->assertStringContainsString('"status":"accepted"', (string) $this->flowRun('ranked-ballot')->acts);
+        $this->assertNoPartOfTheOrder($ids, $mine, $before, $head);
+        $this->assertSame(0, DB::table('ballots')->count());
+        $this->assertSame(0, DB::table('ballot_envelopes')->count());
+
+        $this->on('next', 'check', 'option');
+        $this->on('1', 'check', 'option');
+        $this->on('as many as you want', 'check', 'option');
+        $this->on('that you voted', 'check', 'option');
+        $done = $this->on('they move to the next choice', null);
+        $this->assertTrue($done['finished']);
+        $this->assertStringContainsString($this->t('c_flow', 'practice_completed_pass'), $done['speech']);
+        $this->assertNoPartOfTheOrder($ids, $mine, $before, $head);
+        foreach ($this->logged as $line) {
+            $this->assertStringNotContainsStringIgnoringCase('sample candidate', $line, 'no log line holds a name of the ballot');
+        }
+    }
+
+    /**
+     * No candidate id is in the run or in a log line; the order is not in the cache (a kept practice
+     * read may hold the list of candidates, never an order); no other table changed.
+     */
+    private function assertNoPartOfTheOrder(array $ids, array $mine, array $before, array $head): void
+    {
+        $rows = json_encode(DB::table('flow_runs')->get()).json_encode(DB::table('flow_completions')->get());
+        $this->assertStringNotContainsString('rankings', $rows, 'the run holds no ranking');
+        $this->assertStringNotContainsString('held', $rows);
+        $cache = '';
+        $store = Cache::getStore();
+        if ($store instanceof \Illuminate\Cache\ArrayStore) {
+            $cache = serialize((fn () => $this->storage)->call($store));
+        }
+        // The ids of the order, one after the other with only separators between them.
+        $inOrder = '/'.implode('.{0,40}', array_map(fn ($id) => preg_quote($id, '/'), $mine)).'/s';
+        $this->assertDoesNotMatchRegularExpression($inOrder, $cache, 'the cache holds the order');
+        $this->assertStringNotContainsString('rankings', $cache);
+        foreach ($ids as $id) {
+            $this->assertStringNotContainsString($id, $rows, 'the run holds a part of the ballot');
+            foreach ($this->logged as $line) {
+                $this->assertStringNotContainsString($id, $line, 'a log line holds a part of the ballot');
+            }
+        }
+        $this->assertSame($before, $this->everything(), 'no other table took a row');
+        $this->assertSame($head, $this->chainHead());
+    }
+
+    public function test_an_order_that_is_not_held_is_asked_again_and_never_cast_empty(): void
+    {
+        foreach (['teach me to vote', 'next', 'next', 'next', 'next'] as $words) {
+            $this->hear($words);
+        }
+        $this->on('B then A', 'rank', 'yes');
+        $this->on('yes', 'cast', 'yes');
+        // The loop lost its token (a restart, another room). The run is at the cast step; the order is gone.
+        $this->carry = null;
+        $lost = $this->on('continue the guide', 'cast', 'back');
+        $this->assertStringContainsString('I do not hold your order now.', $lost['speech']);
+        $again = $this->on('yes', 'cast');
+        $this->assertStringContainsString('I do not hold your order now.', $again['speech']);
+        $this->assertFalse($this->acted('ranked-ballot'), 'no ballot was cast');
+        $this->on('back', 'rank', 'names');
+    }
+
+    // ------------------------------------------------------------------ one run, one position
+
+    public function test_voice_and_screen_work_on_one_run(): void
+    {
+        $this->on('practice add a task', 'title', 'text');
+        $this->on('Buy milk', 'day', 'option');
+        $this->actingAs($this->ann);
+        // The page reads the run the voice moved: the same step, the same answer.
+        $page = $this->getJson('/api/flows/add-task?mode=practice')->assertOk()->json();
+        $this->assertSame('day', $page['at']);
+        $this->assertSame(['title' => 'Buy milk'], $page['answers']['title']);
+
+        // The person goes on at the screen: an answer and Next.
+        $this->putJson('/api/flows/add-task/answer?mode=practice', ['step' => 'day', 'answer' => ['value' => 'no']])->assertOk();
+        $this->postJson('/api/flows/add-task/next?mode=practice', ['from' => 'day'])->assertOk()->assertJsonPath('at', 'file');
+
+        // The next words by voice were for the old step. Nothing is applied; the step the run is on is said.
+        $moved = $this->on('yes', 'file', 'yes');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_moved'), $moved['speech']);
+        $this->assertSame(['value' => 'no'], $this->answersOf('add-task')['day']);
+        $this->assertFalse($this->acted('add-task'), 'the yes for the old step did no act');
+        $this->on('yes', 'heard', 'next');
+
+        // A new voice session takes up the open run where it is.
+        $this->carry = null;
+        $resumed = $this->on('Continue the guide.', 'heard', 'next');
+        $this->assertSame('add-task', $resumed['flow']);
+        // "Show me" opens the run on the paired screen.
+        $shown = $this->on('show me', 'heard');
+        $this->assertTrue($shown['needs_screen']);
+        $sent = (array) Cache::get('jarvis:act:'.$this->ann->id);
+        $this->assertSame(['nav', '/flows/add-task?mode=practice'], [$sent['act'] ?? null, $sent['arg'] ?? null]);
+    }
+
+    public function test_an_own_step_that_needs_a_screen_says_so_and_opens_the_flow_there(): void
+    {
+        // The ranked ballot with its rank step marked "screen".
+        $dir = storage_path('framework/testing/spoken-flows-'.uniqid());
+        File::ensureDirectoryExists($dir);
+        $def = json_decode((string) file_get_contents(resource_path('flows/ranked-ballot.json')), true);
+        foreach ($def['steps'] as &$s) {
+            if ($s['id'] === 'rank') {
+                $s['spoken'] = SpokenScreens::SCREEN;
+            }
+        }
+        unset($s);
+        file_put_contents($dir.'/ranked-ballot.json', json_encode($def));
+        $this->app->instance(FlowRegistry::class, new FlowRegistry($dir));
+        $this->app->forgetInstance(SpokenFlows::class);
+        try {
+            $this->assertSame([], app(FlowValidator::class)->validate($def, 'ranked-ballot.json'));
+            foreach (['teach me to vote', 'next', 'next', 'next'] as $words) {
+                $this->hear($words);
+            }
+            $needs = $this->on('next', 'rank', 'next');
+            $this->assertTrue($needs['needs_screen']);
+            $this->assertFalse($needs['sealed']);
+            $this->assertStringContainsString('This step needs a screen. Open it on your phone or TV.', $needs['speech']);
+            $this->assertSame('/flows/ranked-ballot?mode=practice', Cache::get('jarvis:act:'.$this->ann->id)['arg'], 'the paired screen is sent to the flow');
+            // Words for the step do nothing by voice.
+            $still = $this->on('B then A', 'rank');
+            $this->assertTrue($still['needs_screen']);
+            $this->assertArrayNotHasKey('rank', $this->answersOf('ranked-ballot'));
+            // "Next" before the screen did the step: the rule of the page refuses.
+            $wait = $this->on('next', 'rank');
+            $this->assertStringContainsString($this->t('c_flow', 'spoken_screen_wait'), $wait['speech']);
+            // With a screen of the person live, the words say it was opened there.
+            Cache::put('jarvis:ui:'.$this->ann->id, ['at' => time()], 60);
+            $this->assertStringContainsString($this->t('c_flow', 'spoken_opened'), $this->on('repeat', 'rank')['speech']);
+            // The person ranks on the screen. The voice follows.
+            $this->actingAs($this->ann);
+            $this->putJson('/api/flows/ranked-ballot/answer?mode=practice', ['step' => 'rank', 'answer' => ['ready' => true]])->assertOk();
+            $this->on('next', 'cast');
+        } finally {
+            File::deleteDirectory($dir);
+        }
+    }
+
+    // ------------------------------------------------------------------ real mode
+
+    public function test_a_real_act_is_not_done_by_a_spoken_yes(): void
+    {
+        $start = $this->on('Start the add a task guide.', 'title', 'text');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_start_real', ['title' => 'Add a task and hear it back']), $start['speech']);
+        $this->assertNotNull($this->flowRun('add-task', 'real'));
+        $this->on('Call the dentist', 'day', 'option');
+        $card = $this->on('no', 'file', 'next');
+        $this->assertTrue($card['needs_screen']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_real_card', ['label' => 'Save the task']), $card['speech']);
+        $uid = (string) $this->ann->id;
+        $rows = DB::table('assistant_approvals')->where('user_id', $uid)->get();
+        $this->assertCount(1, $rows);
+        $this->assertSame(['flow', 'high', 'pending'], [$rows[0]->kind, $rows[0]->risk, $rows[0]->status]);
+        $this->assertStringContainsString('Save the task', $rows[0]->title);
+        $this->assertStringContainsString('Call the dentist', (string) $rows[0]->detail);
+        $this->assertNull($rows[0]->tool, 'the card runs no tool by itself');
+
+        // A spoken yes and "next" file nothing. A repeat makes no second card.
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_real_no_voice'), $this->on('yes', 'file')['speech']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_card_waits'), $this->on('next', 'file')['speech']);
+        $this->on('repeat', 'file');
+        $this->assertSame(1, DB::table('assistant_approvals')->count());
+        $this->assertSame(0, DB::table('personal_tasks')->count());
+        $this->assertFalse($this->acted('add-task', 'real'));
+
+        // A yes that did not come from a screen does not count.
+        DB::table('assistant_approvals')->update(['status' => 'approved', 'decided_via' => 'voice']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_card_no'), $this->on('next', 'file')['speech']);
+        $this->assertSame(0, DB::table('personal_tasks')->count());
+
+        // A new card, refused on the screen: nothing is filed.
+        $this->on('repeat', 'file');
+        $this->assertSame(2, DB::table('assistant_approvals')->count());
+        $second = (string) DB::table('assistant_approvals')->where('status', 'pending')->value('id');
+        $this->assertTrue(app(Approvals::class)->decide($uid, $second, false, 'screen'));
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_card_no'), $this->on('next', 'file')['speech']);
+        $this->assertSame(0, DB::table('personal_tasks')->count());
+
+        // A third card, approved on the screen: the act runs once, through the owner of acts.
+        $this->on('repeat', 'file');
+        $third = (string) DB::table('assistant_approvals')->where('status', 'pending')->value('id');
+        $this->assertTrue(app(Approvals::class)->decide($uid, $third, true, 'screen'));
+        $done = $this->on('next', 'heard', 'next');
+        $this->assertSame(1, DB::table('personal_tasks')->where('user_id', $uid)->count());
+        $this->assertStringContainsStringIgnoringCase('dentist', (string) DB::table('personal_tasks')->value('title'));
+        $this->assertFalse($done['needs_screen']);
+        $finished = $this->on('next', null);
+        $this->assertTrue($finished['finished']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_done'), $finished['speech']);
+        $this->assertSame(1, DB::table('personal_tasks')->count(), 'the act ran once');
+    }
+
+    public function test_the_gate_of_an_act_by_voice(): void
+    {
+        $flows = app(SpokenFlows::class);
+        $reg = app(FlowRegistry::class);
+        $step = fn (string $flow, string $id) => collect($reg->get($flow)['steps'])->firstWhere('id', $id);
+        $real = (object) ['mode' => 'real'];
+        $practice = (object) ['mode' => 'practice'];
+        // An act that files a civic form: a card in real mode, whatever the step says; by voice in practice.
+        $this->assertSame('card', $flows->gate($reg->get('chamber-vote'), $real, $step('chamber-vote', 'cast')));
+        $this->assertSame('card', $flows->gate($reg->get('chamber-vote'), $real, ['handsFree' => true] + $step('chamber-vote', 'cast')));
+        $this->assertSame('voice', $flows->gate($reg->get('chamber-vote'), $practice, $step('chamber-vote', 'cast')));
+        // A sealed act (a real ballot) ends on its own screen. In practice it runs by voice.
+        $this->assertSame('screen', $flows->gate($reg->get('ranked-ballot'), $real, $step('ranked-ballot', 'cast')));
+        $this->assertSame('voice', $flows->gate($reg->get('ranked-ballot'), $practice, $step('ranked-ballot', 'cast')));
+        // A service act that files no form: a card unless its step is marked hands-free.
+        $this->assertSame('card', $flows->gate($reg->get('add-task'), $real, $step('add-task', 'file')));
+        $this->assertSame('voice', $flows->gate($reg->get('add-task'), $real, ['handsFree' => true] + $step('add-task', 'file')));
+        // With no approval path on the box, a real act goes to its screen.
+        Schema::dropIfExists('assistant_approvals');
+        $this->assertSame('screen', $flows->gate($reg->get('add-task'), $real, $step('add-task', 'file')));
+    }
+
+    // ------------------------------------------------------------------ the linter and the address
+
+    public function test_the_linter_asks_every_own_step_for_its_spoken_form(): void
+    {
+        $v = app(FlowValidator::class);
+        $base = app(FlowRegistry::class)->get('ranked-ballot');
+        $own = array_search('own', array_column($base['steps'], 'kind'), true);
+        $info = array_search('info', array_column($base['steps'], 'kind'), true);
+        $broken = function (callable $mutate) use ($base, $v): string {
+            $d = $base;
+            $mutate($d);
+
+            return implode("\n", $v->validate($d));
+        };
+        $this->assertSame('', $broken(function (&$d) {}));
+        $this->assertMatchesRegularExpression('/an own step names its spoken form/', $broken(function (&$d) use ($own) { unset($d['steps'][$own]['spoken']); }));
+        $this->assertMatchesRegularExpression('/is not a spoken contract/', $broken(function (&$d) use ($own) { $d['steps'][$own]['spoken'] = 'no-such-contract'; }));
+        $this->assertSame('', $broken(function (&$d) use ($own) { $d['steps'][$own]['spoken'] = 'screen'; }));
+        $this->assertMatchesRegularExpression('/spoken is for an own step/', $broken(function (&$d) use ($info) { $d['steps'][$info]['spoken'] = 'screen'; }));
+        $this->assertMatchesRegularExpression('/spoken_names is a list of short names/', $broken(function (&$d) { $d['spoken_names'] = ['Vote!']; }));
+        foreach (app(SpokenFlows::class)->spokenFlows() as $id => $def) {
+            foreach ($def['steps'] as $s) {
+                if (($s['kind'] ?? null) === 'own') {
+                    $this->assertTrue(SpokenScreens::known($s['spoken'] ?? null), $id.' '.$s['id']);
+                }
+            }
+        }
+        // The first start keeps its own rules: it is not a flow of the flow page.
+        $this->assertSame([], $v->validate(app(FlowRegistry::class)->get('first-start'), 'first-start.json'));
+    }
+
+    public function test_the_address_of_the_voice_loop(): void
+    {
+        $route = Route::getRoutes()->match(Request::create('/api/v1/assistant/flows', 'POST'));
+        $this->assertContains('api.key:assistant:voice', $route->gatherMiddleware(), 'the address takes the key of a voice loop only');
+
+        $this->withoutMiddleware(AuthenticateApiKey::class);
+        $this->actingAs($this->ann);
+        $this->postJson('/api/v1/assistant/flows', ['message' => 'what time is it'])->assertOk()->assertJsonPath('mode', 'pass');
+        $this->postJson('/api/v1/assistant/flows', [])->assertStatus(422);
+        $res = $this->postJson('/api/v1/assistant/flows', ['message' => 'Practice a chamber vote'])->assertOk()
+            ->assertJsonPath('mode', 'flow')->assertJsonPath('flow', 'chamber-vote')->assertJsonPath('step', 'floor')
+            ->assertJsonPath('follow', true)->assertJsonPath('sealed', false)->assertJsonPath('private', false);
+        $this->assertStringContainsString('no-store', (string) $res->headers->get('Cache-Control'));
+        $carry = $res->json('carry');
+        $this->assertIsString($carry);
+        $this->postJson('/api/v1/assistant/flows', ['message' => 'next', 'carry' => $carry])->assertOk()->assertJsonPath('step', 'quorum');
+        // A token that is not the node's opens nothing: the words are not for a flow.
+        $this->postJson('/api/v1/assistant/flows', ['message' => 'next', 'carry' => 'not-a-token'])->assertOk()->assertJsonPath('mode', 'pass');
+        $this->assertSame([], $this->reported);
+    }
+}
