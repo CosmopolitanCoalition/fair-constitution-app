@@ -3,11 +3,10 @@
 namespace App\Services\Flows\Home;
 
 use App\Models\User;
-use App\Services\Assistant\AssistantTools;
-use App\Services\Assistant\Permit;
 use App\Services\Devices\DevicePairing;
 use App\Services\Flows\Practice\Rehearsal;
 use App\Services\Flows\Practice\Scenarios;
+use App\Services\Personal\CalendarBooking;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -16,8 +15,8 @@ use Illuminate\Support\Facades\DB;
  *
  *   screen  a new screen that waits to be paired, made through DevicePairing::start as a real
  *           screen makes it, with the fixed sample code SAMPLE_CODE so the page can name it.
- *   event   one event on the person's own calendar today, booked through the assistant's
- *           scheduling tool (the same handler the calendar-event flow uses).
+ *   event   one event on the person's own calendar today, booked through CalendarBooking (the
+ *           same path the calendar-event flow and the Calendar page use).
  */
 final class HomeWorlds
 {
@@ -63,7 +62,9 @@ final class HomeWorlds
             return [];
         }
         $time = RoutineGuide::clock($at) ?? '17:00';
-        app(AssistantTools::class)->run(new Permit((string) $for->getKey(), 'schedule', 'write'), ['title' => $title, 'starts_at' => 'today '.$time, 'minutes' => 60]);
+        $booking = app(CalendarBooking::class);
+        $start = $booking->startOf((string) $for->getKey(), 'today', $time);
+        $booking->book((string) $for->getKey(), ['title' => $title, 'starts_at' => $start->toIso8601String(), 'ends_at' => $start->addHour()->toIso8601String(), 'force' => true]);
 
         return ['title' => $title, 'at' => $time];
     }

@@ -4,7 +4,9 @@ namespace Tests\Feature\Flows;
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\AuditEntry;
 use App\Models\User;
+use App\Services\AuditService;
 use App\Services\Devices\DevicePairing;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowRuns;
@@ -94,6 +96,10 @@ class FlowHomeTest extends TestCase
             config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
         }
         config(['assistant.endpoint' => null, 'assistant.model' => null]);
+        // A household invite link is written to the audit chain. That chain takes a PostgreSQL lock. Here an append returns an entry.
+        $audit = $this->createMock(AuditService::class);
+        $audit->method('append')->willReturnCallback(fn (...$args) => (new AuditEntry)->forceFill(['event' => (string) $args[1]]));
+        $this->app->instance(AuditService::class, $audit);
         $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         Cache::flush();

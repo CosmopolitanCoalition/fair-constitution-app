@@ -2,22 +2,20 @@
 
 namespace App\Services\Flows\Home;
 
-use App\Services\Assistant\AssistantAccess;
-use App\Services\Assistant\AssistantTools;
 use App\Services\Flows\FlowHolder;
+use App\Services\Personal\CalendarBooking;
 
 /**
  * Lane GF5-C: the services of the calendar-event flow (resources/flows/calendar-event.json).
  *
- *   calendar.add  books one event on the person's own calendar through the assistant's scheduling
- *                 tool (AssistantTools 'schedule'), after the assistant permission check
- *                 (AssistantAccess::call) answers yes, the path a spoken "book lunch on Friday at
- *                 noon" takes. The act button is the person's approval.
- *   calendar.day  (read) the spoken day summary: the assistant's agenda tool for today, or for
- *                 today and tomorrow when the event is tomorrow.
+ *   calendar.add  books one event on the person's own calendar through CalendarBooking::book, the
+ *                 one write path of the Calendar page (Api\CalendarApiController::book). A time
+ *                 that overlaps another event is refused in the page's own words.
+ *   calendar.day  (read) the spoken day summary (CalendarBooking::daySummary): today, or today
+ *                 and tomorrow when the event is tomorrow.
  *
- * A refusal of the permission check is answered in its own words (the tool is switched off, the
- * household does not allow it). Nothing here writes a row of its own.
+ * The person books on their own calendar, so the assistant's permission check does not apply:
+ * the act button is the person's own click, as on the Calendar page.
  */
 final class CalendarGuide
 {
@@ -37,36 +35,30 @@ final class CalendarGuide
     private function add(FlowHolder $holder, array $p): array
     {
         $uid = (string) $holder->userId();
+        $title = mb_substr(trim((string) ($p['title'] ?? '')), 0, 200);
+        if ($title === '') {
+            return ['status' => 'refused', 'reason' => 'Type what the event is.'];
+        }
         $day = in_array($p['day'] ?? null, self::DAYS, true) ? (string) $p['day'] : 'today';
         $time = RoutineGuide::clock((string) ($p['time'] ?? ''));
         if ($time === null) {
             return ['status' => 'refused', 'reason' => 'Type the time like 15:30 or 3:30 pm.'];
         }
-        $args = ['title' => trim((string) ($p['title'] ?? '')), 'starts_at' => $day.' '.$time,
-            'minutes' => self::LENGTHS[(string) ($p['minutes'] ?? '')] ?? 60];
-        $tools = app(AssistantTools::class);
-        if (($missing = $tools->missing($uid, 'schedule', $args)) !== null) {
-            return ['status' => 'refused', 'reason' => $missing];
+        $booking = app(CalendarBooking::class);
+        $start = $booking->startOf($uid, $day, $time);
+        $end = $start->addMinutes(self::LENGTHS[(string) ($p['minutes'] ?? '')] ?? 60);
+        $out = $booking->book($uid, ['title' => $title, 'starts_at' => $start->toIso8601String(), 'ends_at' => $end->toIso8601String(), 'status' => 'confirmed']);
+        if ($out['status'] !== 'accepted') {
+            return ['status' => 'refused', 'reason' => $out['reason']];
         }
-        $call = app(AssistantAccess::class)->call($uid, 'schedule', 'flow');
-        if (($call['permit'] ?? null) === null) {
-            return ['status' => 'refused', 'reason' => (string) ($call['text'] ?? 'The assistant may not book events for you.')];
-        }
-        $out = $tools->run($call['permit'], $args);
 
-        return ['status' => 'accepted', 'words' => (string) ($out['text'] ?? '')];
+        return ['status' => 'accepted', 'words' => 'Booked: '.$title.' on '.$start->format('D j M').' at '.$start->format('H:i').'.'];
     }
 
     private function day(FlowHolder $holder, array $p): array
     {
-        $uid = (string) $holder->userId();
-        $call = app(AssistantAccess::class)->call($uid, 'agenda', 'flow');
-        if (($call['permit'] ?? null) === null) {
-            return ['status' => 'read', 'words' => (string) ($call['text'] ?? '')];
-        }
         $days = ($p['answers']['day']['value'] ?? null) === 'tomorrow' ? 2 : 1;
-        $out = app(AssistantTools::class)->run($call['permit'], ['days' => $days]);
 
-        return ['status' => 'read', 'words' => (string) ($out['text'] ?? '')];
+        return ['status' => 'read', 'words' => app(CalendarBooking::class)->daySummary((string) $holder->userId(), $days)];
     }
 }
