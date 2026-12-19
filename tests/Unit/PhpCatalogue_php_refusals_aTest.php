@@ -2,7 +2,9 @@
 
 namespace Tests\Unit;
 
+use Tests\Support\CatalogueValue;
 use Tests\TestCase;
+
 
 /**
  * Catalogue pin for the php-refusals-a lane.
@@ -113,7 +115,7 @@ class PhpCatalogue_php_refusals_aTest extends TestCase
 
                 if (! array_key_exists($key, $catalog)) {
                     $missing[] = $rel.' :: MISSING KEY :: '.$key;
-                } elseif ($catalog[$key] !== $key) {
+                } elseif (! CatalogueValue::fits($key, $catalog[$key])) {
                     $missing[] = $rel.' :: VALUE != KEY :: '.$key;
                 }
             }

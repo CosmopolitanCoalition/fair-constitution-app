@@ -3,7 +3,9 @@
 namespace Tests\Unit;
 
 use App\Support\SurfaceMeta;
+use Tests\Support\CatalogueValue;
 use Tests\TestCase;
+
 
 /**
  * Catalogue pin for the php-surfaces lane.
@@ -79,7 +81,7 @@ class PhpCatalogue_php_surfacesTest extends TestCase
 
         foreach (self::LANE_FILES as $rel) {
             foreach ($this->literalTranslationStrings(base_path($rel)) as [$string, $line]) {
-                if (! array_key_exists($string, $catalog) || $catalog[$string] !== $string) {
+                if (! array_key_exists($string, $catalog) || ! CatalogueValue::fits($string, $catalog[$string])) {
                     $missing[] = $rel.':'.$line.'  '.$string;
                 }
             }
@@ -111,7 +113,7 @@ class PhpCatalogue_php_surfacesTest extends TestCase
             if (preg_match('/^(auth|pagination|passwords|validation)\./', $key)) {
                 continue;
             }
-            $this->assertSame($key, $value, "Catalog value differs from key for [{$key}].");
+            $this->assertTrue(CatalogueValue::fits($key, $value), "Catalog value does not fit its key for [{$key}].");
         }
     }
 
@@ -136,7 +138,7 @@ class PhpCatalogue_php_surfacesTest extends TestCase
                 continue;
             }
             foreach ($this->displayStrings($record) as $string) {
-                if (! array_key_exists($string, $catalog) || $catalog[$string] !== $string) {
+                if (! array_key_exists($string, $catalog) || ! CatalogueValue::fits($string, $catalog[$string])) {
                     $uncatalogued[] = $id.'  '.$string;
                 }
             }

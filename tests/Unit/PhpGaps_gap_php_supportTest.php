@@ -2,7 +2,9 @@
 
 namespace Tests\Unit;
 
+use Tests\Support\CatalogueValue;
 use Tests\TestCase;
+
 
 /**
  * gap-php-support — PHP response-string i18n gap pin (2026-09-15 catalogue sweep).
@@ -141,7 +143,7 @@ final class PhpGaps_gap_php_supportTest extends TestCase
         foreach ($this->translatedLiterals() as $s => $file) {
             if (! array_key_exists($s, $en)) {
                 $missing[] = "MISSING KEY  [{$file}]  ".json_encode($s, JSON_UNESCAPED_UNICODE);
-            } elseif ($en[$s] !== $s) {
+            } elseif (! CatalogueValue::fits($s, $en[$s])) {
                 $missing[] = "VALUE != KEY [{$file}]  ".json_encode($s, JSON_UNESCAPED_UNICODE);
             }
         }

@@ -168,7 +168,8 @@ final class RecurringElectedOfficeCycleTest extends TestCase
         }
         self::assertSame($next->id, $this->lifecycle->openSuccessor($first)->id);
         self::assertCount(2, $this->companions($next));
-        $timer = ClockTimer::armed()->where('subject_type', 'legislature')->sole();
+        // The general-election cycle timer; certification also arms CLK-02, the meeting clock, on the chamber.
+        $timer = ClockTimer::armed()->where('subject_type', 'legislature')->where('clock_id', 'CLK-01')->sole();
         $this->travelTo($timer->fires_at);
         DB::table('clock_timers')->where('id', $timer->id)->update(['state' => 'fired']);
         (new ScheduleGeneralElectionJob($timer->id))->handle($this->lifecycle);

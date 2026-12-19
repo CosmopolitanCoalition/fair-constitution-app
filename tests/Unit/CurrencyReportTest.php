@@ -10,6 +10,7 @@ use App\Services\Economy\CurrencyTelemetryService;
 use App\Services\Economy\IssuanceService;
 use App\Services\Economy\LedgerService;
 use App\Services\SettingsResolver;
+use App\Support\MediaMeta;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
@@ -37,6 +38,9 @@ final class CurrencyReportTest extends TestCase
             'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '',
         ]]);
         DB::setDefaultConnection(self::CONNECTION);
+        // The page frame asks once whether the film-assignment table exists (SurfaceMeta, W-0449,
+        // commit 1a01c3be) and caches the answer. Asked here, so the reads counted below are the page's own.
+        MediaMeta::surfaceOverride('fixture');
         self::assertSame('sqlite', DB::connection()->getDriverName());
         self::assertSame(':memory:', DB::connection()->getDatabaseName());
         Carbon::setTestNow(Carbon::parse(self::START, 'UTC'));

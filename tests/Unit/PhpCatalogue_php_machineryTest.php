@@ -2,7 +2,9 @@
 
 namespace Tests\Unit;
 
+use Tests\Support\CatalogueValue;
 use Tests\TestCase;
+
 
 /**
  * Catalogue pin for lane php-machinery.
@@ -71,7 +73,7 @@ class PhpCatalogue_php_machineryTest extends TestCase
                     $key = stripcslashes($raw);
                     if (! array_key_exists($key, $catalog)) {
                         $missing[] = $rel.' -> absent: '.$key;
-                    } elseif ($catalog[$key] !== $key) {
+                    } elseif (! CatalogueValue::fits($key, $catalog[$key])) {
                         $missing[] = $rel.' -> value != key: '.$key;
                     }
                 }
@@ -100,7 +102,7 @@ class PhpCatalogue_php_machineryTest extends TestCase
             if (preg_match('/^(auth|pagination|passwords|validation)\./', $k)) {
                 continue;
             }
-            $this->assertSame($k, $v, "lang/en.json value equals key for [$k]");
+            $this->assertTrue(CatalogueValue::fits($k, $v), "lang/en.json value fits its key for [$k]");
         }
     }
 

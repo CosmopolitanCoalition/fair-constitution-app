@@ -2,7 +2,9 @@
 
 namespace Tests\Unit;
 
+use Tests\Support\CatalogueValue;
 use Tests\TestCase;
+
 
 /**
  * Catalogue pin for lane php-refusals-b.
@@ -178,7 +180,7 @@ class PhpCatalogue_php_refusals_bTest extends TestCase
                 $key = $this->decodeConstString($toks[$k][1]);
                 if (! array_key_exists($key, $catalog)) {
                     $missing[] = "$rel:{$toks[$k][2]} key not in catalog: [$key]";
-                } elseif ($catalog[$key] !== $key) {
+                } elseif (! CatalogueValue::fits($key, $catalog[$key])) {
                     $missing[] = "$rel:{$toks[$k][2]} catalog value != key for: [$key]";
                 }
             }
@@ -201,7 +203,7 @@ class PhpCatalogue_php_refusals_bTest extends TestCase
             if (preg_match('/^(auth|pagination|passwords|validation)\./', $k)) {
                 continue;
             }
-            $this->assertSame($k, $v, "catalog value must equal key for: [$k]");
+            $this->assertTrue(CatalogueValue::fits($k, $v), "catalog value must fit its key for: [$k]");
         }
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Tests\Support\CatalogueValue;
 use Tests\TestCase;
 
 /**
@@ -96,13 +97,7 @@ class ServerSentenceCatalogueTest extends TestCase
     {
         $catalogue = json_decode((string) file_get_contents(base_path('lang/en.json')), true, flags: JSON_THROW_ON_ERROR);
         foreach (array_keys($this->sentences()) as $sentence) {
-            $value = $catalogue[$sentence] ?? null;
-            $this->assertIsString($value, $sentence);
-            $this->assertNotSame('', trim($value), $sentence);
-            // The placeholders of the sentence survive the rewording.
-            preg_match_all('/:[a-z_]+/', $sentence, $want);
-            preg_match_all('/:[a-z_]+/', $value, $have);
-            $this->assertEqualsCanonicalizing(array_unique($want[0]), array_unique($have[0]), $sentence);
+            $this->assertTrue(CatalogueValue::fits($sentence, $catalogue[$sentence] ?? null), $sentence);
         }
     }
 }

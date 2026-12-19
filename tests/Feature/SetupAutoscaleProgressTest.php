@@ -145,8 +145,10 @@ class SetupAutoscaleProgressTest extends TestCase
         // (AutoscaleRunControl::laneControlColumnsPresent) asks the schema on
         // every poll while the columns are absent, as this fixture has them;
         // those schema queries name the table too and are not lease reads.
+        // One read per poll for the live overlay, plus one inside the snapshot the first poll warms
+        // (WarmSetupRollupJob runs at dispatch on the test's sync queue; commit 64208206f).
         $laneReads = array_values(array_filter($sql, fn ($s) => str_contains($s, 'from "autoscale_worker_leases"')));
-        $this->assertCount(2, $laneReads, implode("\n", $laneReads));
+        $this->assertCount(3, $laneReads, implode("\n", $laneReads));
     }
 
     public function test_sizing_phase_counters_run_once_across_two_polls(): void
