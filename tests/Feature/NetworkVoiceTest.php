@@ -423,7 +423,7 @@ class NetworkVoiceTest extends TestCase
 
         foreach (['What problems are open', 'Acknowledge the disk problem', 'Graph WAN for the last day'] as $words) {
             $said = (string) $this->hears($stranger, $words);
-            $this->assertStringStartsWith('You may not use the Zabbix connection on this node.', $said, $words);
+            $this->assertStringStartsWith('You may not use the Zabbix connection on this box.', $said, $words);
             $this->assertStringNotContainsString('Disk space', $said, $words);
         }
         $this->assertSame(0, $this->cards($stranger));
