@@ -2,32 +2,25 @@
 
 namespace App\Services\Flows\Civic;
 
-use App\Domain\Engine\ConstitutionalViolation;
-use App\Domain\Forms\Support\JudicialActor;
 use App\Models\CaseFiling;
 use App\Models\CourtCase;
 use App\Models\JudicialSeat;
 use App\Models\PanelJudge;
 use App\Models\User;
 use App\Models\Verdict;
-use App\Services\Judiciary\CaseService;
+use App\Services\Judiciary\JudgmentVotes;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Lane GF3-A: what the flow `court-hearing` reads about one case, and the one act of that flow
- * that is not a form.
+ * Lane GF3-A: what the flow `court-hearing` reads about one case.
  *
- *   court.docket   reads the case: its stage, its panel, the last docket entries, the decision,
- *                  the next step, and where the person sits (panel, court, or neither). Lines of
- *                  the catalogue c_flow_civic_a (Pages/Flows/screens/CourtFacts.vue).
- *   court.verdict  records the decision of the panel. The app has no verdict FORM: the verdict is
- *                  a case transition (CaseService::recordVerdict), reached today by the case page
- *                  (CaseController::verdict). This act takes the same steps in the same order: a
- *                  seated judge of this court, seated on this case's panel, the case row locked,
- *                  then recordVerdict with its own rules (the votes sum to the panel size, the
- *                  majority side carries the outcome). It adds no rule and removes none.
+ *   court.docket   reads the case: its stage, its panel, the last docket entries, the votes of the
+ *                  panel, the decision, the next step, and where the person sits (panel, court, or
+ *                  neither). Lines of the catalogue c_flow_civic_a (Pages/Flows/screens/CourtFacts.vue).
  *
- * The orders of the hearing are forms and go through the engine (F-JDG-011, 012, 014).
+ * The orders of the hearing and the vote of a judge on the judgment are forms and go through the
+ * engine (F-JDG-011, 012, 014, 015). Ruling 2026-12-19: each judge of the panel records a vote and
+ * the app counts the votes, so this guide has no act of its own.
  */
 final class CourtHearingGuide
 {
@@ -40,7 +33,7 @@ final class CourtHearingGuide
         'court_outcome_guilty', 'court_outcome_not_guilty', 'court_outcome_liable', 'court_outcome_not_liable',
         'court_outcome_dismissed', 'court_outcome_for_petitioner', 'court_outcome_for_respondent', 'court_ruling_granted',
         'court_ruling_denied', 'court_ruling_admitted', 'court_ruling_excluded', 'court_next_paneled', 'court_next_heard',
-        'court_next_deliberation', 'court_next_decided', 'court_seat_panel', 'court_seat_court', 'court_seat_no',
+        'court_next_deliberation', 'court_next_decided', 'court_votes_cast', 'court_seat_panel', 'court_seat_court', 'court_seat_no',
         'gate_practice',
     ];
 
@@ -52,8 +45,6 @@ final class CourtHearingGuide
 
     /** The docket entries one screen lists, newest last. */
     public const ENTRIES = 4;
-
-    public function __construct(private readonly CaseService $cases) {}
 
     /**
      * @param  array{subject?: array<string, mixed>}  $payload
@@ -93,6 +84,11 @@ final class CourtHearingGuide
             $lines[] = $line('court_verdict', ['for' => (int) $verdict->panel_vote_for, 'against' => (int) $verdict->panel_vote_against],
                 ['outcome' => 'court_outcome_'.$verdict->outcome]);
         }
+        // Ruling 2026-12-19: each judge of the panel records a vote; the app counts them.
+        if ($case->status === CourtCase::STATUS_DELIBERATION && $case->jury_id === null) {
+            $votes = app(JudgmentVotes::class)->count($case);
+            $lines[] = $line('court_votes_cast', ['cast' => $votes['cast'], 'n' => $votes['size']]);
+        }
         $next = ['paneled' => 'court_next_paneled', 'jury_empaneled' => 'court_next_paneled', 'heard' => 'court_next_heard',
             'deliberation' => 'court_next_deliberation', 'decided' => 'court_next_decided'][$case->status] ?? null;
         if ($next !== null) {
@@ -107,43 +103,6 @@ final class CourtHearingGuide
 
         return $base + ['lines' => $lines, 'may_act' => $where !== 'none', 'on_panel' => $where === 'panel',
             'offer_practice' => $where === 'none', 'case_status' => (string) $case->status, 'panel_size' => $panel !== null ? (int) $panel->size : null];
-    }
-
-    /**
-     * Records the decision of the panel, with the steps of the case page route (CaseController::verdict).
-     *
-     * @param  array{case_id?: mixed, outcome?: mixed, panel_vote_for?: mixed, panel_vote_against?: mixed, summary?: mixed}  $payload
-     * @return array<string, mixed>
-     */
-    public function verdict(?User $user, array $payload): array
-    {
-        $base = ['service' => 'court.verdict', 'who' => ['R-19', 'R-20']];
-        $case = $this->caseOf($payload['case_id'] ?? null);
-        if ($case === null) {
-            return $base + ['status' => 'refused', 'reason' => __('Unknown case.'), 'citation' => null];
-        }
-        $num = fn ($v) => is_numeric($v) ? (int) $v : null;
-        $attrs = [
-            'decided_by' => Verdict::BY_PANEL,
-            // A choice value of a flow is kebab-case; a verdict outcome is snake_case.
-            'outcome' => str_replace('-', '_', (string) ($payload['outcome'] ?? '')),
-            'summary' => is_string($payload['summary'] ?? null) && trim($payload['summary']) !== '' ? trim($payload['summary']) : null,
-            'panel_vote_for' => $num($payload['panel_vote_for'] ?? null),
-            'panel_vote_against' => $num($payload['panel_vote_against'] ?? null),
-            'jury_unanimous' => null,
-        ];
-        try {
-            $seat = JudicialActor::seat($user, (string) $case->judiciary_id, 'court.verdict');
-            $this->cases->assertActorOnPanel($case, $seat);
-            DB::transaction(function () use ($case, $attrs): void {
-                CourtCase::query()->whereKey($case->getKey())->lockForUpdate()->first();
-                $this->cases->recordVerdict($case->refresh(), $attrs);
-            });
-        } catch (ConstitutionalViolation $e) {
-            return $base + ['status' => 'refused', 'reason' => $e->getMessage(), 'citation' => $e->citationForAPerson()];
-        }
-
-        return $base + ['status' => 'accepted', 'outcome' => $attrs['outcome']];
     }
 
     private function caseOf(mixed $id): ?CourtCase

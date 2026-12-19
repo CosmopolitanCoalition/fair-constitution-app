@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Judiciary;
 
 use App\Domain\Engine\ConstitutionalEngine;
-use App\Domain\Forms\Support\JudicialActor;
 use App\Http\Controllers\Controller;
 use App\Models\CaseFiling;
 use App\Models\CaseParty;
@@ -16,7 +15,6 @@ use App\Services\Judiciary\CaseService;
 use App\Support\SurfaceMeta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -148,6 +146,8 @@ class CaseController extends Controller
             'motions' => $this->filingRows($case, CaseFiling::KIND_MOTION),
             'evidence' => $this->filingRows($case, CaseFiling::KIND_EVIDENCE),
             'jury' => $this->juryProps($case),
+            // Ruling 2026-12-19: the vote of each judge of the panel on the judgment.
+            'judgment' => $this->judgmentProps($request->user(), $case),
             // Lane court-paths: the order or organization this case names, with its state.
             'subject' => app(\App\Http\Presenters\CourtPathPresenter::class)->caseSubject($case),
             'can' => [
@@ -362,40 +362,26 @@ class CaseController extends Controller
     }
 
     /**
-     * The VERDICT — deliberation → decided. NOT a form (two design notes:
-     * CaseService::recordVerdict and FormRegistry). A judge-only route: the
-     * actor must hold a SEATED judicial seat on THIS court AND sit on THIS
-     * case's panel. The panel/majority/unanimity rules live in
-     * CaseService::assertVerdictRecordable (inside recordVerdict, unbypassable);
-     * the case row is locked for the write. Double jeopardy is set exactly as
-     * CaseService already does it (Art. II §8).
+     * F-JDG-015: the vote of one judge of the panel on the judgment (operator ruling 2026-12-19,
+     * rubric panel-votes-per-judge). Each judge of the panel files one vote. The app counts the
+     * votes, and when every seated judge has voted the judgment the majority carried is recorded
+     * (JudgmentVotes, then CaseService::recordVerdict): deliberation to decided. No count is
+     * typed. A case with a jury is decided by its jurors, each with a vote of their own.
      */
     public function verdict(Request $request, CourtCase $case): RedirectResponse
     {
-        // R-19/R-20 seated judge of THIS court (engine 422, never a page 403).
-        $seat = JudicialActor::seat($request->user(), (string) $case->judiciary_id, 'court.verdict');
-        // ... and seated on THIS case's panel (a court seat is not enough).
-        $this->cases->assertActorOnPanel($case, $seat);
-
-        $attrs = [
-            'decided_by' => (string) $request->input('decided_by', ''),
+        $result = $this->engine->file('F-JDG-015', $request->user(), [
+            'case_id' => (string) $case->id,
+            'judiciary_id' => (string) $case->judiciary_id,
             'outcome' => (string) $request->input('outcome', ''),
-            'summary' => $request->filled('summary') ? (string) $request->input('summary') : null,
-            'panel_vote_for' => $request->filled('panel_vote_for') ? (int) $request->input('panel_vote_for') : null,
-            'panel_vote_against' => $request->filled('panel_vote_against') ? (int) $request->input('panel_vote_against') : null,
-            'jury_unanimous' => $request->filled('jury_unanimous') ? $request->boolean('jury_unanimous') : null,
-        ];
-
-        DB::transaction(function () use ($case, $attrs): void {
-            // Lock the case row for the write (DB-agnostic; sqlite ignores the
-            // clause but the transaction still frames recordVerdict).
-            CourtCase::query()->whereKey($case->getKey())->lockForUpdate()->first();
-            $this->cases->recordVerdict($case->refresh(), $attrs);
-        });
+            'reason' => $request->filled('summary') ? (string) $request->input('summary') : null,
+        ]);
 
         return back()->with(
             'status',
-            __('Verdict recorded. The outcome is on the public record (a criminal verdict locks double jeopardy · Art. II §8; Art. IV §4).')
+            ($result->recorded['decided'] ?? false)
+                ? __('Your vote is recorded. Every judge of the panel has voted. The judgment the majority carried is on the public record (Art. IV §4).')
+                : __('Your vote is recorded. The judgment is recorded when every judge of the panel has voted (Art. IV §4).')
         );
     }
 
@@ -564,6 +550,44 @@ class CaseController extends Controller
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * The votes of the judges of the panel on the judgment (operator ruling 2026-12-19): each
+     * seated judge, the outcome the judge voted for, and whether the viewer may vote now. A
+     * verdict recorded before the ruling has no vote rows: the rows then show no outcome and the
+     * verdict's own counts stand.
+     *
+     * @return array<string, mixed>
+     */
+    private function judgmentProps(?User $user, CourtCase $case): array
+    {
+        $count = app(\App\Services\Judiciary\JudgmentVotes::class)->count($case);
+        $names = User::query()
+            ->whereIn('id', array_values(array_filter(array_column($count['rows'], 'user_id'))))
+            ->get(['id', 'name', 'display_name'])
+            ->keyBy(fn (User $u) => (string) $u->id);
+        $mine = $user === null ? null : collect($count['rows'])->firstWhere('user_id', (string) $user->getKey());
+
+        return [
+            'by_jury' => $case->jury_id !== null,
+            'size' => $count['size'],
+            'cast' => $count['cast'],
+            'votes_for' => $count['for'],
+            'votes_against' => $count['against'],
+            'votes' => array_map(fn (array $row) => [
+                'judge' => $row['user_id'] !== null && $names->has($row['user_id'])
+                    ? ($names[$row['user_id']]->display_name ?: $names[$row['user_id']]->name)
+                    : __('Judge'),
+                'is_presiding' => $row['presiding'],
+                'outcome' => $row['outcome'],
+                'reason' => $row['reason'],
+            ], $count['rows']),
+            'on_panel' => $mine !== null,
+            'has_voted' => $mine !== null && $mine['outcome'] !== null,
+            'can_vote' => $mine !== null && $mine['outcome'] === null
+                && $case->status === CourtCase::STATUS_DELIBERATION && $case->jury_id === null,
+        ];
     }
 
     /**

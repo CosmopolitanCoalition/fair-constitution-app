@@ -5133,6 +5133,20 @@
    ],
    "uniques": 2
   },
+  "judgment_votes": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "case_id",
+    "id",
+    "judicial_seat_id",
+    "outcome",
+    "panel_id",
+    "voted_at"
+   ],
+   "uniques": 2
+  },
   "judicial_nominations": {
    "checks": 2,
    "closed_lists": {

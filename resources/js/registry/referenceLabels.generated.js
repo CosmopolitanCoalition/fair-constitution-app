@@ -139,6 +139,7 @@ export default {
         "F-JDG-012": "Deliberation Order",
         "F-JDG-013": "Dismissal Order",
         "F-JDG-014": "Motion or Evidence Ruling",
+        "F-JDG-015": "Judgment Vote",
         "F-JDG-021": "Case Venue Order",
         "F-ADV-001": "Case Filing (on behalf of client)",
         "F-ADV-002": "Motion Filing",

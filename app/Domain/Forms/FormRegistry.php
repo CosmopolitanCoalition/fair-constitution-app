@@ -286,6 +286,8 @@ class FormRegistry
         'F-JDG-012' => ['name' => 'Deliberation Order',                         'roles' => ['R-19', 'R-20']],
         'F-JDG-013' => ['name' => 'Dismissal Order',                            'roles' => ['R-19', 'R-20']],
         'F-JDG-014' => ['name' => 'Motion or Evidence Ruling',                  'roles' => ['R-19', 'R-20']],
+        // Operator ruling 2026-12-19 (rubric panel-votes-per-judge): each judge of a panel records a vote on the judgment.
+        'F-JDG-015' => ['name' => 'Judgment Vote',                               'roles' => ['R-19', 'R-20']],
         // Lane middle-layer (W-0710): a justice of a closed court moves a waiting case to a former
         // child's court. The seat ended with the closing, so the handler checks the closing's record of it.
         'F-JDG-021' => ['name' => 'Case Venue Order',                           'roles' => []],
@@ -568,6 +570,7 @@ class FormRegistry
         'F-JDG-012' => Handlers\DeliberationOrder::class,
         'F-JDG-013' => Handlers\DismissalOrder::class,
         'F-JDG-014' => Handlers\MotionEvidenceRuling::class,
+        'F-JDG-015' => Handlers\JudgmentVote::class, // Operator ruling 2026-12-19 (rubric panel-votes-per-judge): each judge of a panel records a vote on the judgment.
         // Lane middle-layer (W-0710): the closing of a dissolved middle layer.
         'F-JDG-021' => Handlers\CaseVenueOrder::class,
         'F-LEG-048' => Handlers\MiddleLayerClosingStep::class,

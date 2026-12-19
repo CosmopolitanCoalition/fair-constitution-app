@@ -32,7 +32,7 @@
     ],
     "practice": "sample-court-case",
     "learn": "court_learn",
-    "minutes": 11,
+    "minutes": 10,
     "group": "judge",
     "launch": [
         {
@@ -315,44 +315,6 @@
             }
         },
         {
-            "id": "votes",
-            "kind": "input",
-            "chapter": "decide",
-            "title": "court_votes_h",
-            "say": "court_votes_say",
-            "lede": "court_votes_lede",
-            "when": {
-                "eq": [
-                    "answers.deliberate.status",
-                    "accepted"
-                ]
-            },
-            "fields": [
-                {
-                    "name": "panel_vote_for",
-                    "type": "number",
-                    "label": "court_votes_for",
-                    "required": true
-                },
-                {
-                    "name": "panel_vote_against",
-                    "type": "number",
-                    "label": "court_votes_against",
-                    "required": true
-                }
-            ],
-            "valid": {
-                "all": [
-                    {
-                        "set": "answers.votes.panel_vote_for"
-                    },
-                    {
-                        "set": "answers.votes.panel_vote_against"
-                    }
-                ]
-            }
-        },
-        {
             "id": "outcome",
             "kind": "choice",
             "chapter": "decide",
@@ -420,13 +382,11 @@
                 ]
             },
             "act": {
-                "service": "court.verdict",
+                "form": "F-JDG-015",
                 "label": "court_decide_button",
                 "payload": {
                     "case_id": "facts.subject.id",
-                    "outcome": "answers.outcome.value",
-                    "panel_vote_for": "answers.votes.panel_vote_for",
-                    "panel_vote_against": "answers.votes.panel_vote_against"
+                    "outcome": "answers.outcome.value"
                 }
             },
             "cite": [

@@ -39,7 +39,7 @@ function guideKeys() {
 const KEYS = guideKeys();
 const line = (key, args = {}, keys = {}) => ({ key, args, keys });
 const SAMPLE = { title: 'Sample case', docket: 'case-sample-1', court: 'Sample town court', n: 3, pool: 3, seats: 3, alternates: 0,
-    for: 3, against: 0, text: 'Sample finding.' };
+    for: 3, against: 0, cast: 1, text: 'Sample finding.' };
 
 /* ---- The read services, in the shapes CourtRoomGuide answers. ---- */
 function facts(service, mode, subject) {
@@ -200,7 +200,7 @@ test('each flow: audience, group, learn, minutes, launch, an act label on every 
     const acts = (id) => json('resources/flows/' + id + '.json').steps.filter((s) => s.kind === 'act').map((s) => s.act.form || s.act.service);
     assert.deepEqual(acts('jury-service'), ['jury.screening']);
     assert.deepEqual(acts('witness-testimony'), ['witness.hand']);
-    assert.deepEqual(acts('judge-verdict'), ['F-JDG-012', 'court.verdict']);
+    assert.deepEqual(acts('judge-verdict'), ['F-JDG-012', 'F-JDG-015']);
     assert.deepEqual(acts('file-appeal'), ['F-IND-027']);
     const svc = read('app/Services/Flows/FlowActs.php');
     for (const s of ['jury.summons', 'jury.screening', 'jury.verdict', 'witness.room', 'witness.hand', 'witness.stand', 'verdict.case', 'appeal.case']) {

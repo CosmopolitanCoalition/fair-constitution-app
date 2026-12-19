@@ -460,6 +460,29 @@ class CaseService
     ];
 
     /**
+     * The outcomes a verdict of this case may carry (criminal: guilty or not guilty; every other
+     * kind: the civil set). The one list: assertVerdictRecordable and JudgmentVotes read it.
+     *
+     * @return list<string>
+     */
+    public static function lawfulOutcomes(CourtCase $case): array
+    {
+        return $case->kind === CourtCase::KIND_CRIMINAL
+            ? [Verdict::OUTCOME_GUILTY, Verdict::OUTCOME_NOT_GUILTY]
+            : [
+                Verdict::OUTCOME_LIABLE, Verdict::OUTCOME_NOT_LIABLE,
+                Verdict::OUTCOME_FOR_PETITIONER, Verdict::OUTCOME_FOR_RESPONDENT,
+                Verdict::OUTCOME_DISMISSED,
+            ];
+    }
+
+    /** Whether an outcome affirms the accusation or claim (a vote "for"). */
+    public static function affirms(string $outcome): bool
+    {
+        return in_array($outcome, self::AFFIRMATIVE_OUTCOMES, true);
+    }
+
+    /**
      * The verdict recordability rules (operator ruling 2026-09-13). Called at
      * the top of recordVerdict, so the route AND any future caller are held to
      * the same law:
@@ -485,17 +508,8 @@ class CaseService
         }
 
         $outcome = (string) ($attrs['outcome'] ?? '');
-        $criminal = $case->kind === CourtCase::KIND_CRIMINAL;
 
-        $allowed = $criminal
-            ? [Verdict::OUTCOME_GUILTY, Verdict::OUTCOME_NOT_GUILTY]
-            : [
-                Verdict::OUTCOME_LIABLE, Verdict::OUTCOME_NOT_LIABLE,
-                Verdict::OUTCOME_FOR_PETITIONER, Verdict::OUTCOME_FOR_RESPONDENT,
-                Verdict::OUTCOME_DISMISSED,
-            ];
-
-        if (! in_array($outcome, $allowed, true)) {
+        if (! in_array($outcome, self::lawfulOutcomes($case), true)) {
             throw new ConstitutionalViolation(
                 sprintf('Outcome [%s] is not a lawful %s verdict.', $outcome, $case->kind),
                 'Art. IV §4'

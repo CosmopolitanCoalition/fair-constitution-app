@@ -135,6 +135,8 @@ return [
         // is a per-id map, not an F-JDG prefix, so these need explicit entries.
         'F-JDG-011' => 'judiciary', 'F-JDG-012' => 'judiciary',
         'F-JDG-013' => 'judiciary', 'F-JDG-014' => 'judiciary',
+        // Operator ruling 2026-12-19 (rubric panel-votes-per-judge): each judge of a panel records a vote on the judgment.
+        'F-JDG-015' => 'judiciary',
 
         // Advocates.
         'F-ADV-001' => 'advocate', 'F-ADV-002' => 'advocate',

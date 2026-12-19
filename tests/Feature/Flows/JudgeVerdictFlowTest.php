@@ -11,9 +11,10 @@ use Tests\TestCase;
  *
  *   - practice, end to end: the sample court of `court-hearing` with its hearing open, the person
  *     presiding; the deliberation order through the real F-JDG-012 (role and training gates); a
- *     verdict whose outcome the majority did not carry refused with the reason; the verdict with its
- *     count and finding recorded (court.verdict, CaseService::recordVerdict); the case read back as
- *     decided with the finding and the appeal line; the check and the completion. Nothing stays;
+ *     vote of an outcome a civil case cannot carry refused with the reason; the person's vote with
+ *     its reason through the real F-JDG-015, then the votes of the two sample judges by script; the
+ *     case read back as decided with the count the app made, the reason and the appeal line; the
+ *     check and the completion. Nothing stays;
  *   - real mode: a person with no seat on the court is told so, and the engine refuses the
  *     deliberation order with the reason and the roles that may file it. The case does not move.
  */
@@ -56,21 +57,23 @@ class JudgeVerdictFlowTest extends TestCase
         $this->assertSame('accepted', $act['status'], $this->told($act));
         $this->assertSame('F-JDG-012', $act['form']);
 
-        $this->walk(self::F, ['deliberate', 'private', 'votes']);
-        $this->answerPractice(self::F, 'votes', ['panel_vote_for' => 2, 'panel_vote_against' => 1]);
-        $this->walk(self::F, ['votes', 'outcome']);
-        $this->answerPractice(self::F, 'outcome', ['value' => 'not-liable']);
+        // Ruling 2026-12-19: each judge of the panel records a vote; the app counts. No count is typed.
+        $this->walk(self::F, ['deliberate', 'private', 'outcome']);
+        $this->answerPractice(self::F, 'outcome', ['value' => 'guilty']);
         $this->walk(self::F, ['outcome', 'finding']);
         $this->answerPractice(self::F, 'finding', ['summary' => 'Sample finding. The sample fence stands on the land of the neighbour.']);
         $this->walk(self::F, ['finding', 'decide']);
-        // The votes for carry liable: not liable is refused with the reason.
+        // The sample case is a civil case: a vote of guilty is refused with the reason.
         $wrong = $this->postJson('/api/flows/judge-verdict/acts/decide'.self::P)->assertOk()->json('act');
         $this->assertSame('refused', $wrong['status']);
-        $this->assertStringContainsString('majority carried', (string) $wrong['reason']);
+        $this->assertStringContainsString('not a lawful civil verdict', (string) $wrong['reason']);
         $this->answerPractice(self::F, 'outcome', ['value' => 'liable']);
         $act = $this->postJson('/api/flows/judge-verdict/acts/decide'.self::P)->assertOk()->json('act');
         $this->assertSame('accepted', $act['status'], $this->told($act));
-        $this->assertSame('liable', $act['outcome']);
+        $this->assertSame('F-JDG-015', $act['form']);
+        // The two sample judges vote by script through the same form: one for, one against.
+        $this->assertSame([['Sample judge B', 'accepted', 'jv_other_vote_liable'], ['Sample judge C', 'accepted', 'jv_other_vote_not_liable']],
+            array_map(fn ($o) => [$o['by'], $o['status'], $o['label']], $act['others']), $this->told($act['others']));
 
         $this->walk(self::F, ['decide', 'decided']);
         $decided = $this->getJson('/api/flows/judge-verdict/steps/decided'.self::P)->assertOk()->json();

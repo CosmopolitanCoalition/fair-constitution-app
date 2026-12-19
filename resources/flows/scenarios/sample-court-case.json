@@ -49,9 +49,53 @@
                     "body": "Sample motion. The sample advocate asks for two more weeks to file a document."
                 }
             }
+        },
+        {
+            "after": "decide",
+            "by": "judge-b",
+            "label": "court_other_vote_liable",
+            "act": {
+                "form": "F-JDG-015",
+                "payload": {
+                    "case_id": "world.case.id"
+                },
+                "fixed": {
+                    "outcome": "liable"
+                }
+            }
+        },
+        {
+            "after": "decide",
+            "by": "judge-c",
+            "label": "court_other_vote_not_liable",
+            "act": {
+                "form": "F-JDG-015",
+                "payload": {
+                    "case_id": "world.case.id"
+                },
+                "fixed": {
+                    "outcome": "not_liable"
+                }
+            }
         }
     ],
     "prove": [
-        {"name": "ruling", "answers": {"motion-now": {"value": "rule"}, "ruling": {"value": "granted"}, "reason": {"ruling_reason": "Sample reason of the proof."}, "votes": {"panel_vote_for": 2, "panel_vote_against": 1}, "outcome": {"value": "liable"}}}
+        {
+            "name": "ruling",
+            "answers": {
+                "motion-now": {
+                    "value": "rule"
+                },
+                "ruling": {
+                    "value": "granted"
+                },
+                "reason": {
+                    "ruling_reason": "Sample reason of the proof."
+                },
+                "outcome": {
+                    "value": "liable"
+                }
+            }
+        }
     ]
 }

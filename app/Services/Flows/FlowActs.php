@@ -70,7 +70,6 @@ class FlowActs
         // passes and the sample Speaker closes the vote (F-SPK-012). Refused outside a rehearsal.
         'chamber.closing' => ['writes' => true, 'fields' => ['vote_id'], 'class' => Civic\ChamberClosing::class, 'forms' => ['F-SPK-012']],
         'court.docket' => ['writes' => false, 'fields' => [], 'sample_only' => true, 'reads_answers' => []],
-        'court.verdict' => ['writes' => true, 'fields' => ['case_id', 'outcome', 'panel_vote_for', 'panel_vote_against', 'summary']],
         // Lane GF3-B: the civic services of the ranked-ballot and board-chair-vote flows. `class`
         // runs them; `forms` names the engine forms a service files, so practice scans them too.
         'ballot.race' => ['writes' => false, 'fields' => [], 'class' => Civic\BallotFlow::class, 'sample_only' => true, 'reads_answers' => ['which']],
@@ -900,7 +899,6 @@ class FlowActs
             'tasks.read' => ['service' => $id, 'status' => 'read', 'words' => app(SpokenTasks::class)->due($uid, 'all', $tz)],
             'chamber.floor', 'chamber.quorum', 'chamber.threshold', 'chamber.result' => app(Civic\ChamberVoteGuide::class)->read($id, $holder->user, $payload),
             'court.docket' => app(Civic\CourtHearingGuide::class)->read($holder->user, $payload),
-            'court.verdict' => app(Civic\CourtHearingGuide::class)->verdict($holder->user, $payload),
             default => ['service' => $id] + app(self::SERVICES[$id]['class'])->run($id, $holder, $payload),
         };
     }

@@ -338,6 +338,15 @@ final class CourtRoomGuide
             $lines[] = self::line($next);
         }
         $where = $this->seatOf($case, $holder->user);
+        // Ruling 2026-12-19: each judge of the panel records a vote; the app counts them.
+        if ($case->status === CourtCase::STATUS_DELIBERATION && $case->jury_id === null) {
+            $votes = app(\App\Services\Judiciary\JudgmentVotes::class)->count($case);
+            $lines[] = self::line('cr_jv_votes', ['cast' => $votes['cast'], 'n' => $votes['size']]);
+            $mine = $holder->user === null ? null : collect($votes['rows'])->firstWhere('user_id', (string) $holder->userId());
+            if ($mine !== null && $mine['outcome'] !== null) {
+                $lines[] = self::line('cr_jv_voted');
+            }
+        }
         $lines[] = self::line('cr_seat_'.$where);
         if ($where === 'none') {
             $lines[] = self::line('cr_try_practice');

@@ -194,8 +194,9 @@ class AuditChainSmokeTest extends TestCase
         //   F-SPK-012 Vote Closing. The count rises to 153 deliberately.
         // Operator ruling 2026-12-19 (rubric bill-readings): +1, F-LEG-052 Bill Reading. A reading
         //   is read, moved past or objected to. The count rises to 154 deliberately.
-        $this->assertCount(154, FormRegistry::FORMS);
-        $this->assertCount(154, FormRegistry::ids());
+        // Operator ruling 2026-12-19 (rubric panel-votes-per-judge): each judge of a panel records a vote on the judgment. The count rises to 155 deliberately.
+        $this->assertCount(155, FormRegistry::FORMS);
+        $this->assertCount(155, FormRegistry::ids());
     }
 
     public function test_pure_aliases_resolve_to_canonical_ids(): void

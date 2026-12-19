@@ -894,6 +894,7 @@ return [
             ['id' => 'F-JDG-012', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: deliberation order; submits the case (heard → deliberation)'],
             ['id' => 'F-JDG-013', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: dismissal order; not justiciable or withdrawn, with a stated reason'],
             ['id' => 'F-JDG-014', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: motion / evidence ruling; an appended follow-up with a written reason'],
+            ['id' => 'F-JDG-015', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. IV §4: judgment vote; each judge of the panel votes once, the app counts, the majority carries'],
             ['id' => 'F-JDG-009', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. II §8: sentencing order; criminal outcome carries the double-jeopardy flag'],
             ['id' => 'F-JDG-010', 'availableTo' => ['R-19', 'R-20'], 'citation' => 'Art. I: warrant; stated reason and duration required'],
         ],
