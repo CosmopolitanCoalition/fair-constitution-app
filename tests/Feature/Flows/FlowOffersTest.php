@@ -54,7 +54,9 @@ class FlowOffersTest extends TestCase
         parent::setUp();
         $this->bootCivic(['legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions',
             'chamber_votes', 'chamber_vote_tallies', 'vote_casts', 'election_races', 'legislature_district_jurisdictions',
-            'ballot_envelopes', 'cases', 'case_parties', 'panels', 'panel_judges', 'petitions', 'petition_signatures', 'committee_meetings']);
+            'ballot_envelopes', 'cases', 'case_parties', 'panels', 'panel_judges', 'petitions', 'petition_signatures', 'committee_meetings',
+            // Lane GF9: the first reads of the referendum, committee, emergency and governor guides.
+            'referendum_questions', 'committee_preferences', 'emergency_powers', 'chamber_vote_proposals', 'departments']);
         if (! Schema::hasColumn('election_races', 'type_b_panel_id')) {
             Schema::table('election_races', fn ($t) => $t->uuid('type_b_panel_id')->nullable());
         }

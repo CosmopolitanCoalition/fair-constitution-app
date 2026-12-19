@@ -34,7 +34,9 @@ class FlowLaunchTest extends TestCase
         parent::setUp();
         $this->bootCivic(['legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions',
             'chamber_votes', 'chamber_vote_tallies', 'vote_casts', 'election_races', 'legislature_district_jurisdictions',
-            'ballot_envelopes', 'cases', 'panels', 'panel_judges']);
+            'ballot_envelopes', 'cases', 'panels', 'panel_judges',
+            // Lane GF9: the first reads of the referendum, committee, emergency and governor guides.
+            'referendum_questions', 'committee_preferences', 'emergency_powers', 'chamber_vote_proposals', 'departments']);
         // A table and a column of a dated migration (2026_07_29 Type B grouping), not in the baseline:
         // the ballot read joins them.
         if (! Schema::hasColumn('election_races', 'type_b_panel_id')) {
