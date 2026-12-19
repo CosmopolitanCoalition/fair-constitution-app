@@ -58,6 +58,9 @@ class JuryVotes
             throw new ConstitutionalViolation('The jury votes while the case is in deliberation.', 'Art. IV §4');
         }
 
+        // Operator ruling 2026-12-19 (rubric double-jeopardy-claim): the panel decides an open claim first.
+        DoubleJeopardyClaims::assertNonePending($case);
+
         $outcome = str_replace('-', '_', $outcome);
 
         if (! in_array($outcome, CaseService::lawfulOutcomes($case), true)) {
@@ -121,7 +124,10 @@ class JuryVotes
      * The votes of the seated jurors, counted. `agreed` is true when at least one juror voted and
      * all the votes are the same.
      *
-     * @return array{seated: int, votes_cast: int, agreed: bool, outcome: ?string}
+     * `split` is true when the votes cast hold more than one outcome: the jury does not agree
+     * (operator ruling 2026-12-19, rubric jury-not-agree). It says nothing of how a juror voted.
+     *
+     * @return array{seated: int, votes_cast: int, agreed: bool, split: bool, outcome: ?string}
      */
     public function count(Jury $jury): array
     {
@@ -142,7 +148,8 @@ class JuryVotes
 
         $agreed = $votes !== [] && count(array_unique($votes)) === 1;
 
-        return ['seated' => count($seated), 'votes_cast' => count($votes), 'agreed' => $agreed, 'outcome' => $agreed ? (string) $votes[0] : null];
+        return ['seated' => count($seated), 'votes_cast' => count($votes), 'agreed' => $agreed,
+            'split' => count(array_unique($votes)) > 1, 'outcome' => $agreed ? (string) $votes[0] : null];
     }
 
     /** The vote of one juror now, or null. */

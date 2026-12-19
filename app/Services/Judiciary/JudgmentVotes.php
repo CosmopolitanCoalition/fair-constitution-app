@@ -53,23 +53,15 @@ class JudgmentVotes
             );
         }
 
+        // Operator ruling 2026-12-19 (rubric double-jeopardy-claim): the panel decides an open claim first.
+        DoubleJeopardyClaims::assertNonePending($case);
+
+        // Operator ruling 2026-12-19 (rubric panel-odd): a judge who left the court after the
+        // panel formed is replaced before any vote. The panel is full or it does not vote, so
+        // the count can never tie and an even panel never votes.
+        app(PanelService::class)->assertFull($case);
+
         $this->cases->assertActorOnPanel($case, $seat);
-
-        // The panel is full: a judgment needs every seat of the panel filled, so the count can
-        // never tie and never misses a judge.
-        $seated = PanelJudge::query()
-            ->where('panel_id', (string) $case->panel_id)
-            ->where('status', PanelJudge::STATUS_SEATED)
-            ->whereNull('deleted_at')
-            ->count();
-        $size = (int) ($case->panel?->size ?? 0);
-
-        if ($seated !== $size) {
-            throw new ConstitutionalViolation(
-                sprintf('The panel of this case is not full: %d of %d judges are seated. The court seats the missing judge before the judgment.', $seated, $size),
-                'Art. IV §4'
-            );
-        }
 
         if (! in_array($outcome, CaseService::lawfulOutcomes($case), true)) {
             throw new ConstitutionalViolation(

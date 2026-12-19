@@ -8,7 +8,11 @@
         "a hearing",
         "court case"
     ],
-    "keywords": ["judge", "trial", "court"],
+    "keywords": [
+        "judge",
+        "trial",
+        "court"
+    ],
     "catalogue": "c_flow_civic_a",
     "screens": "flows",
     "runs": "flow_runs",
@@ -32,7 +36,7 @@
     ],
     "practice": "sample-court-case",
     "learn": "court_learn",
-    "minutes": 10,
+    "minutes": 11,
     "group": "judge",
     "launch": [
         {
@@ -47,8 +51,14 @@
         }
     ],
     "offer": [
-        { "role": "R-19", "reason": "court_offer_role" },
-        { "role": "R-20", "reason": "court_offer_role" }
+        {
+            "role": "R-19",
+            "reason": "court_offer_role"
+        },
+        {
+            "role": "R-20",
+            "reason": "court_offer_role"
+        }
     ],
     "done": "/judiciary/docket",
     "steps": [
@@ -410,6 +420,30 @@
                     "accepted"
                 ]
             }
+        },
+        {
+            "id": "jeopardy",
+            "kind": "info",
+            "chapter": "decide",
+            "title": "court_jeopardy_h",
+            "say": "court_jeopardy_say",
+            "lede": "court_jeopardy_lede",
+            "when": {"eq": ["answers.open.status", "accepted"]},
+            "cite": [
+                "founding:II.8"
+            ]
+        },
+        {
+            "id": "jury-split",
+            "kind": "info",
+            "chapter": "decide",
+            "title": "court_split_h",
+            "say": "court_split_say",
+            "lede": "court_split_lede",
+            "when": {"eq": ["answers.open.status", "accepted"]},
+            "cite": [
+                "founding:IV.4"
+            ]
         },
         {
             "id": "check",

@@ -50,6 +50,12 @@ class CaseService
      */
     public const APPEALABLE_STATUSES = [CourtCase::STATUS_DECIDED, CourtCase::STATUS_SENTENCED, CourtCase::STATUS_CLOSED];
 
+    /** The states of a case its court has not yet decided or ended. */
+    public const OPEN_STATUSES = [
+        CourtCase::STATUS_FILED, CourtCase::STATUS_ACCEPTED, CourtCase::STATUS_PANELED,
+        CourtCase::STATUS_JURY_EMPANELED, CourtCase::STATUS_HEARD, CourtCase::STATUS_DELIBERATION,
+    ];
+
     public function __construct(
         private readonly PublicRecordService $records,
         private readonly AuditService $audit,
@@ -208,6 +214,8 @@ class CaseService
             'reverse' => 'Verdict reversed',
             'remand' => 'Case remanded',
             'vacate' => 'Conviction vacated, the accused is acquitted',
+            // Operator ruling 2026-12-19 (rubric double-jeopardy-claim): the panel sustained a claim.
+            'barred' => 'Appeal ended, barred by double jeopardy; the verdict stands',
             default => 'Appeal decided',
         };
 
@@ -442,6 +450,91 @@ class CaseService
         ])->save();
 
         $this->seal('case.closed', $case, []);
+        $this->dischargeJury($case);
+
+        return $case;
+    }
+
+    // =========================================================================
+    // Ends without a verdict (operator rulings 2026-12-19, typed: rubric
+    // double-jeopardy-claim and jury-not-agree)
+    // =========================================================================
+
+    /**
+     * The panel sustained a double jeopardy claim: the proceeding ends, whatever its stage, and
+     * the public record says why. open → dismissed. No verdict is recorded. The verdict of the
+     * earlier case is not touched. Called by DoubleJeopardyClaims only.
+     */
+    public function endBarred(CourtCase $case, string $reason): CourtCase
+    {
+        $this->assertOpen($case, 'A double jeopardy claim ends a case its court has not yet decided.');
+
+        return $this->endWithRecord($case, 'case.barred_double_jeopardy', sprintf('Case ended, barred by double jeopardy — %s (%s)', $case->title, $case->docket_no), $reason);
+    }
+
+    /**
+     * The judge ends the trial because its jury did not agree (the judge tools, ruling
+     * 2026-12-19). deliberation → dismissed, with no verdict. No verdict means no double
+     * jeopardy lock: this method sets none.
+     */
+    public function endWithoutVerdict(CourtCase $case, ?string $reason = null): CourtCase
+    {
+        if ($case->status !== CourtCase::STATUS_DELIBERATION || $case->jury_id === null) {
+            throw new ConstitutionalViolation('A trial ends with no verdict only while its jury deliberates.', 'Art. IV §4');
+        }
+
+        return $this->endWithRecord($case, 'case.ended_no_verdict', sprintf('Trial ended with no verdict, the jury did not agree — %s (%s)', $case->title, $case->docket_no), $reason);
+    }
+
+    /**
+     * The judge discharges a jury that did not agree, and the case goes back to the choice of a
+     * jury: deliberation → paneled, with no jury. The discharged jury keeps its rows; its row is
+     * set aside (soft-deleted) so that the case can take one new live jury. JuryService then draws
+     * the new jury. The case is the same case: no new prosecution begins.
+     *
+     * @return list<string> the user ids of the discharged jurors
+     */
+    public function dischargeJuryForNewJury(CourtCase $case): array
+    {
+        if ($case->status !== CourtCase::STATUS_DELIBERATION || $case->jury_id === null) {
+            throw new ConstitutionalViolation('A jury is discharged for a new one only while it deliberates.', 'Art. IV §4');
+        }
+
+        $juryId = (string) $case->jury_id;
+        $former = \App\Models\JuryMember::query()->where('jury_id', $juryId)->pluck('user_id')->map(fn ($id) => (string) $id)->all();
+
+        $this->dischargeJury($case);
+        \App\Models\Jury::query()->whereKey($juryId)->update(['deleted_at' => now()]);
+
+        $case->forceFill(['jury_id' => null, 'status' => CourtCase::STATUS_PANELED])->save();
+        $this->seal('case.returned_to_jury_selection', $case, ['discharged_jury_id' => $juryId]);
+
+        return $former;
+    }
+
+    private function assertOpen(CourtCase $case, string $why): void
+    {
+        if (! in_array($case->status, self::OPEN_STATUSES, true)) {
+            throw new ConstitutionalViolation($why.' This case is '.$case->status.'.', 'Art. IV §4');
+        }
+    }
+
+    private function endWithRecord(CourtCase $case, string $event, string $title, ?string $reason): CourtCase
+    {
+        $case->forceFill(['status' => CourtCase::STATUS_DISMISSED, 'closed_at' => now()])->save();
+
+        $this->records->publish(
+            kind: 'other',
+            title: $title,
+            body: $reason,
+            attrs: [
+                'jurisdiction_id' => (string) $case->jurisdiction_id,
+                'subject_type' => 'cases',
+                'subject_id' => (string) $case->id,
+            ],
+        );
+
+        $this->seal($event, $case, ['reason' => $reason]);
         $this->dischargeJury($case);
 
         return $case;

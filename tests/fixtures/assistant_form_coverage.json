@@ -1,9 +1,9 @@
 {
     "about": "Every constitutional form and the assistant tool that can file it. Written by: php artisan assistant:tool-coverage --write --note=\"why the list changed\". The pin test compares with_no_tool with the code.",
-    "total_forms": 159,
+    "total_forms": 162,
     "notes": {
         "without_general_form_tool": "W-0602, first pin. The ballot cards file F-IND-007 and F-IND-008. No other form has a tool on a node without the general form tool. Lane N1, 2026-12-19: the list is every form but those two; the 20 forms it left out are in it.",
-        "with_general_form_tool": "Lane N1, 2026-12-19: the field list of every form is derived from its handler and the page that files it (scripts/assistant/derive_form_fields.mjs). 147 of 159 forms have a tool. Each of the 12 forms with no tool has its written reason of law or safety under reasons."
+        "with_general_form_tool": "Lane N1, 2026-12-19: the field list of every form is derived from its handler and the page that files it (scripts/assistant/derive_form_fields.mjs). 150 of 162 forms have a tool. Each of the 12 forms with no tool has its written reason of law or safety under reasons."
     },
     "with_no_tool": {
         "without_general_form_tool": [
@@ -34,6 +34,7 @@
             "F-IND-026",
             "F-IND-027",
             "F-IND-028",
+            "F-IND-029",
             "F-CAN-001",
             "F-CAN-002",
             "F-CAN-003",
@@ -147,6 +148,8 @@
             "F-JDG-015",
             "F-JDG-016",
             "F-JDG-017",
+            "F-JDG-018",
+            "F-JDG-019",
             "F-JDG-021",
             "F-ADV-001",
             "F-ADV-002",
@@ -367,6 +370,12 @@
         {
             "id": "F-IND-028",
             "name": "Advocate Joinder",
+            "via": "general",
+            "tool": "frm_file_form"
+        },
+        {
+            "id": "F-IND-029",
+            "name": "Double Jeopardy Claim",
             "via": "general",
             "tool": "frm_file_form"
         },
@@ -1045,6 +1054,18 @@
         {
             "id": "F-JDG-017",
             "name": "Testimony Record",
+            "via": "general",
+            "tool": "frm_file_form"
+        },
+        {
+            "id": "F-JDG-018",
+            "name": "Jury Disagreement Order",
+            "via": "general",
+            "tool": "frm_file_form"
+        },
+        {
+            "id": "F-JDG-019",
+            "name": "Double Jeopardy Claim Vote",
             "via": "general",
             "tool": "frm_file_form"
         },

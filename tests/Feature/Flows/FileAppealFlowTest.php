@@ -53,7 +53,7 @@ class FileAppealFlowTest extends TestCase
         $this->assertContains('cr_ap_party', $this->keys($case));
         $this->assertContains('cr_ap_open', $this->keys($case));
 
-        $this->walk(self::F, ['case', 'rule', 'grounds']);
+        $this->walk(self::F, ['case', 'rule', 'jeopardy', 'grounds']); // ruling 2026-12-19, typed: the guide states the double jeopardy claim
         $this->postJson('/api/flows/file-appeal/next'.self::P, ['from' => 'grounds'])->assertStatus(422);
         $this->answerPractice(self::F, 'grounds', ['grounds' => 'Sample grounds. The court read the wrong map.', 'statement' => '']);
         $this->walk(self::F, ['grounds', 'file']);

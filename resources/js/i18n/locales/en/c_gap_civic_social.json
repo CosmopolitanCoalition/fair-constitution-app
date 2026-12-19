@@ -67,7 +67,6 @@
   "person_profile.endorse_private_default": "Your endorsement is private by default. Choose to make it public before you file.",
   "person_profile.endorse_private_recorded": "Private endorsement recorded.",
   "person_profile.endorse_public_recorded": "Public endorsement recorded.",
-  "person_profile.endorse_not_own": "You cannot endorse your own candidacy.",
   "person_profile.endorse_signin_anyone": "Anyone can endorse this candidate at any time. Sign in to add yours.",
   "person_profile.endorse_this_candidate": "Endorse this candidate",
   "person_profile.endorse_withdraw_error": "The withdrawal could not be filed. Please retry.",

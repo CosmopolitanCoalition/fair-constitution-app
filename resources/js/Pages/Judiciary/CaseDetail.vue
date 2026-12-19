@@ -64,6 +64,8 @@ const props = defineProps({
     /** Ruling 2026-12-19: { joined, pending, can_request, can_invite, options }: the advocates of the case. */
     advocates: { type: Object, default: () => ({ joined: [], pending: [], can_request: false, can_invite: false, options: [] }) },
     judgment: { type: Object, default: () => ({ by_jury: false, size: 0, cast: 0, votes: [], on_panel: false, has_voted: false, can_vote: false }) },
+    /** Ruling 2026-12-19, typed: { takes_claim, can_file, waiting, claims:[{ id, status, reason, filed_by, filed_as, filed_at, decided_at, votes_for, votes_against, cast, size, has_voted, can_vote }] }: the double jeopardy claims on the case. */
+    jeopardy: { type: Object, default: () => ({ takes_claim: false, can_file: false, waiting: false, claims: [] }) },
     can: { type: Object, default: () => ({ orderCourt: false }) },
     /* Lane court-paths: { type:'executive_order'|'organization', label, title, status, in_force, struck_at, href } | null. */
     subject: { type: Object, default: null },
@@ -156,14 +158,17 @@ function previewNext() { if (cursor.value < props.stages.length) cursor.value +=
 
 /* The path as one step line, filing to opinion; the appeal is the last step
    while a party may still ask for one. */
-const showAppealStep = computed(() => !props.case.is_appeal && !['dismissed', 'closed'].includes(state.value));
+/* Ruling 2026-12-19: a closed case can be appealed, so its step line keeps the appeal step
+   until the time to appeal has ended (the setting appeal_period_days; no limit by default). */
+const appealPeriod = computed(() => props.case.appeal_period ?? { days: null, last_day: null, ended: false });
+const showAppealStep = computed(() => !props.case.is_appeal && state.value !== 'dismissed' && !appealPeriod.value.ended);
 const caseSteps = computed(() => {
     const rows = props.stages.map((s) => ({ key: String(s.index), label: s.title }));
     if (showAppealStep.value) rows.push({ key: 'appeal', label: t('c_civic_courts.cp_appeal') });
     return rows;
 });
-const stepCurrent = computed(() => (state.value === 'appealed' && !isDemo.value ? 'appeal' : String(activeStage.value)));
-const stepFinished = computed(() => state.value === 'closed' && !isDemo.value);
+const stepCurrent = computed(() => (['appealed', 'closed'].includes(state.value) && showAppealStep.value && !isDemo.value ? 'appeal' : String(activeStage.value)));
+const stepFinished = computed(() => state.value === 'closed' && !showAppealStep.value && !isDemo.value);
 const stageTitle = computed(() => props.stages.find((s) => s.index === activeStage.value)?.title ?? '');
 
 /* The case state as a chip with a word and a shape. */
@@ -269,9 +274,10 @@ const canAppeal = computed(() => Boolean(props.can.appeal));
 /* Ruling 2026-12-19: a closed case can be appealed too. */
 const isDecidedOrSentenced = computed(() => ['decided', 'sentenced', 'closed'].includes(state.value));
 const showAppealFiling = computed(() => !isAppeal.value && isDecidedOrSentenced.value);
-const appealReason = computed(() =>
-    canAppeal.value ? '' : t('c_institutions.case_detail.appeal_reason', 'Only a party to this case may appeal this judgement.'),
-);
+const appealReason = computed(() => {
+    if (appealPeriod.value.ended) return t('c_civic_courts.cd_appeal_ended', { date: longDate(appealPeriod.value.last_day), days: appealPeriod.value.days });
+    return canAppeal.value ? '' : t('c_institutions.case_detail.appeal_reason', 'Only a party to this case may appeal this judgement.');
+});
 const appealLinks = computed(() => props.case.appeals ?? []);
 const APPEAL_OUTCOME_BADGE = computed(() => ({
     affirm: t('c_institutions.case_detail.badge_affirm', 'Affirmed'),
@@ -333,6 +339,59 @@ function juryAct(data) {
         onFinish: () => { juryBusy.value = false; },
         onError: (errors) => { juryError.value = Object.values(errors)[0] || t('c_civic_courts.cd_adv_error'); },
     });
+}
+
+/* The judge tools for a jury that does not agree (ruling 2026-12-19, typed; F-JDG-018):
+   more time, a new jury, or the end of the trial with no verdict. */
+const jurySplit = computed(() => Boolean(props.jury?.split));
+const juryOrderBusy = ref(false);
+const juryOrderError = ref('');
+const juryOrderReason = ref('');
+function juryOrder(action) {
+    if (juryOrderBusy.value) {
+        return;
+    }
+    router.post(`/cases/${props.case.id}/jury-disagreement`, { action, reason: juryOrderReason.value }, {
+        preserveScroll: true,
+        onStart: () => { juryOrderBusy.value = true; juryOrderError.value = ''; },
+        onFinish: () => { juryOrderBusy.value = false; },
+        onSuccess: () => { juryOrderReason.value = ''; },
+        onError: (errors) => { juryOrderError.value = Object.values(errors)[0] || t('c_civic_courts.cd_adv_error'); },
+    });
+}
+
+/* A double jeopardy claim (ruling 2026-12-19, typed): a party or a joined advocate files it
+   (F-IND-029); each judge of the panel votes on it (F-JDG-019). */
+const jeopardyBusy = ref(false);
+const jeopardyError = ref('');
+const jeopardyReason = ref('');
+const jeopardyVoteReason = ref('');
+const JEOPARDY_STATE = {
+    pending: ['warn', 'clock', () => t('c_civic_courts.cd_djc_pending')],
+    sustained: ['ok', 'check', () => t('c_civic_courts.cd_djc_sustained')],
+    refused: ['muted', 'x', () => t('c_civic_courts.cd_djc_refused')],
+};
+function jeopardyState(s) {
+    const e = JEOPARDY_STATE[s];
+    return e ? { tone: e[0], icon: e[1], text: e[2]() } : { tone: 'muted', icon: 'minus', text: t('c_civic_frame.stage_unknown') };
+}
+function jeopardyPost(path, data, done) {
+    if (jeopardyBusy.value) {
+        return;
+    }
+    router.post(`/cases/${props.case.id}/${path}`, data, {
+        preserveScroll: true,
+        onStart: () => { jeopardyBusy.value = true; jeopardyError.value = ''; },
+        onFinish: () => { jeopardyBusy.value = false; },
+        onSuccess: done,
+        onError: (errors) => { jeopardyError.value = Object.values(errors)[0] || t('c_civic_courts.cd_adv_error'); },
+    });
+}
+function fileJeopardyClaim() {
+    jeopardyPost('double-jeopardy-claims', { reason: jeopardyReason.value }, () => { jeopardyReason.value = ''; });
+}
+function voteJeopardyClaim(claim, decision) {
+    jeopardyPost('double-jeopardy-votes', { claim_id: claim.id, decision, reason: jeopardyVoteReason.value }, () => { jeopardyVoteReason.value = ''; });
 }
 
 /* The advocates of the case (ruling 2026-12-19): ask to join, invite, accept, decline. */
@@ -464,6 +523,8 @@ function submitRuling() {
             <!-- Stage 3: the judges and their conflict screening (engine snapshots) -->
             <template v-if="activeStage === 3">
                 <PanelTable v-if="panel" :seats="panel.seats" :severity="panel.severity" :panel-size="panel.panelSize" :is-full-court="panel.isFullCourt" :rule="panel.rule" />
+                <!-- Ruling 2026-12-19 (panel-odd): a judge left the court after the panel formed -->
+                <p v-if="panel && panel.open_reason" class="cj-reason" role="status" data-testid="panel-open-seat">{{ panel.open_reason }}</p>
                 <EmptyState v-else icon="users" :title="t('c_civic_courts.cd_panel_pending')" :body="t('c_civic_courts.cd_panel_pending_body')" />
             </template>
 
@@ -682,6 +743,8 @@ function submitRuling() {
             <!-- A decided original: a party's appeal; disabled with a reason for anyone else -->
             <template v-else-if="showAppealFiling">
                 <p class="cj-measure">{{ t('c_civic_courts.cd_appeal_body') }}</p>
+                <!-- Ruling 2026-12-19 (appeal-time-limit): the last day to appeal, when a limit is in force -->
+                <p v-if="appealPeriod.last_day && !appealPeriod.ended" class="civ-note" data-testid="appeal-last-day">{{ t('c_civic_courts.cd_appeal_last_day', { date: longDate(appealPeriod.last_day), days: appealPeriod.days }) }}</p>
                 <form class="cj-form frame-card-foot" novalidate :aria-busy="appealForm.processing" @submit.prevent="submitAppeal">
                     <Field :label="t('c_institutions.case_detail.grounds_label', 'Grounds for appeal')" :hint="t('c_institutions.case_detail.grounds_hint', 'The contradiction in law, or the error in the case.')" :error="appealForm.errors.grounds">
                         <template #control="{ id, describedBy }">
@@ -720,6 +783,48 @@ function submitRuling() {
                     </li>
                 </ul>
             </template>
+        </FrameCard>
+
+        <!-- ======== a double jeopardy claim (ruling 2026-12-19, typed) ======== -->
+        <FrameCard v-if="jeopardy.takes_claim || jeopardy.claims.length" :title="t('c_civic_courts.cd_djc_title')" data-testid="double-jeopardy">
+            <p class="civ-note">{{ t('c_civic_courts.cd_djc_note') }}</p>
+            <ul v-if="jeopardy.claims.length" class="frame-list">
+                <li v-for="c in jeopardy.claims" :key="c.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ c.reason }}</span>
+                        <span class="frame-row-s">
+                            <span data-no-i18n>{{ c.filed_by }}</span> · {{ c.filed_as === 'advocate' ? t('c_civic_courts.cd_djc_by_advocate') : t('c_civic_courts.cd_djc_by_party') }} · {{ longDate(c.filed_at) }}
+                        </span>
+                        <span v-if="c.status === 'pending'" class="frame-row-s">{{ t('c_civic_courts.cd_djc_count', { cast: c.cast, size: c.size }) }}</span>
+                        <span v-else class="frame-row-s">{{ c.status === 'sustained' ? t('c_civic_courts.cd_djc_result_sustained', { yes: c.votes_for, no: c.votes_against }) : t('c_civic_courts.cd_djc_result_refused', { yes: c.votes_for, no: c.votes_against }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <CivicChip :tone="jeopardyState(c.status).tone" :icon="jeopardyState(c.status).icon">{{ jeopardyState(c.status).text }}</CivicChip>
+                        <template v-if="c.can_vote">
+                            <button type="button" class="btn btn--primary btn--sm" :disabled="jeopardyBusy" @click="voteJeopardyClaim(c, 'sustain')">{{ t('c_civic_courts.cd_djc_sustain') }}</button>
+                            <button type="button" class="btn btn--ghost btn--sm" :disabled="jeopardyBusy" @click="voteJeopardyClaim(c, 'refuse')">{{ t('c_civic_courts.cd_djc_refuse') }}</button>
+                        </template>
+                        <span v-else-if="c.has_voted" class="civ-note">{{ t('c_civic_courts.cd_vote_done') }}</span>
+                    </span>
+                </li>
+            </ul>
+            <Field v-if="jeopardy.claims.some((c) => c.can_vote)" :label="t('c_civic_courts.cd_vote_reason_label')">
+                <template #control="{ id, describedBy }">
+                    <textarea :id="id" v-model="jeopardyVoteReason" class="field-input" rows="2" :aria-describedby="describedBy" />
+                </template>
+            </Field>
+            <form v-if="jeopardy.can_file" class="cj-form frame-card-foot" novalidate :aria-busy="jeopardyBusy" @submit.prevent="fileJeopardyClaim">
+                <Field :label="t('c_civic_courts.cd_djc_reason_label')" :hint="t('c_civic_courts.cd_djc_reason_hint')">
+                    <template #control="{ id, describedBy }">
+                        <textarea :id="id" v-model="jeopardyReason" class="field-input" rows="4" :aria-describedby="describedBy" />
+                    </template>
+                </Field>
+                <div class="civ-actions">
+                    <button type="submit" class="btn btn--primary" :disabled="jeopardyBusy || !jeopardyReason.trim()">{{ t('c_civic_courts.cd_djc_file') }}</button>
+                </div>
+            </form>
+            <p v-else-if="jeopardy.takes_claim && !jeopardy.waiting" class="cj-reason" role="status">{{ t('c_civic_courts.cd_djc_who') }}</p>
+            <p v-if="jeopardyError" class="cj-reason" role="alert">{{ jeopardyError }}</p>
         </FrameCard>
 
         <!-- ================= the advocates of the case (ruling 2026-12-19) === -->
@@ -843,6 +948,25 @@ function submitRuling() {
                         </form>
                         <p v-else-if="isCourt" class="cj-reason" role="status">{{ t('c_civic_courts.cd_vote_not_panel') }}</p>
                     </template>
+                    <!-- Ruling 2026-12-19, typed (jury-not-agree): the judge tools for a jury that does not agree -->
+                    <div v-if="judgment.by_jury && jurySplit" class="cj-form frame-card-foot" data-testid="jury-not-agree">
+                        <p class="cj-reason" role="status">{{ t('c_civic_courts.cd_jsplit_note', { cast: jury.votes_cast, n: jury.seated }) }}</p>
+                        <template v-if="onPanel">
+                            <Field :label="t('c_civic_courts.cd_jsplit_reason_label')">
+                                <template #control="{ id, describedBy }">
+                                    <textarea :id="id" v-model="juryOrderReason" class="field-input" rows="2" :aria-describedby="describedBy" />
+                                </template>
+                            </Field>
+                            <div class="civ-actions">
+                                <button type="button" class="btn btn--primary btn--sm" :disabled="juryOrderBusy" @click="juryOrder('more_time')">{{ t('c_civic_courts.cd_jsplit_more_time') }}</button>
+                                <button type="button" class="btn btn--secondary btn--sm" :disabled="juryOrderBusy" @click="juryOrder('new_jury')">{{ t('c_civic_courts.cd_jsplit_new_jury') }}</button>
+                                <button type="button" class="btn btn--ghost btn--sm" :disabled="juryOrderBusy" @click="juryOrder('end')">{{ t('c_civic_courts.cd_jsplit_end') }}</button>
+                            </div>
+                            <p class="civ-note">{{ t('c_civic_courts.cd_jsplit_rule') }}</p>
+                        </template>
+                        <p v-else class="cj-reason" role="status">{{ t('c_civic_courts.cd_vote_not_panel') }}</p>
+                        <p v-if="juryOrderError" class="cj-reason" role="alert">{{ juryOrderError }}</p>
+                    </div>
                     <!-- Lane GF6-A: a judge of the panel deliberates and records the verdict with a guide. -->
                     <FlowLaunchCards surface="judiciary.case.verdict" :subject="'case:' + kase.id" />
                 </section>

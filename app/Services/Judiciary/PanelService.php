@@ -181,6 +181,178 @@ class PanelService
         });
     }
 
+    // =========================================================================
+    // A judge leaves after the panel forms (operator ruling 2026-12-19, rubric
+    // panel-odd, row W-0980): "it should never be even".
+    // =========================================================================
+
+    /**
+     * A judge of the panel whose seat on the court has ended (term ended, removed, retired, court
+     * closed) no longer sits on the panel. The open seat is filled at once from the seated judges
+     * of the court who are not on the panel and were not recused from it, in the order of the
+     * published draw seed, so anyone can reproduce the choice. The panel keeps its size: it is
+     * never made smaller, so it never becomes even. When the court has no judge to seat, the seat
+     * stays open and `open` says how many: the panel then takes no vote (JudgmentVotes,
+     * DoubleJeopardyClaims) until the court seats a judge.
+     *
+     * Called before every act of a panel judge (JudicialActor::panelSeat) and before every panel
+     * vote. It reads the rows of one panel and writes only when a judge has left.
+     *
+     * @return array{size: int, seated: int, open: int, replaced: int}
+     */
+    public function fillVacancies(CourtCase $case): array
+    {
+        $panel = $case->panel_id === null ? null : Panel::query()->whereKey((string) $case->panel_id)->whereNull('deleted_at')->first();
+
+        if ($panel === null) {
+            return ['size' => 0, 'seated' => 0, 'open' => 0, 'replaced' => 0];
+        }
+
+        $size = (int) $panel->size;
+        $rows = PanelJudge::query()->where('panel_id', (string) $panel->id)->whereNull('deleted_at')->get();
+        $sitting = $rows->where('status', PanelJudge::STATUS_SEATED)->values();
+
+        // The seats of the court that are seated now.
+        $courtSeats = JudicialSeat::query()
+            ->where('judiciary_id', (string) $panel->judiciary_id)
+            ->where('status', JudicialSeat::STATUS_SEATED)
+            ->whereNull('deleted_at')
+            ->orderBy('seat_number')
+            ->get()
+            ->keyBy(fn (JudicialSeat $s) => (string) $s->id);
+
+        $left = $sitting->filter(function (PanelJudge $j) use ($courtSeats): bool {
+            $seat = $courtSeats->get((string) $j->judicial_seat_id);
+
+            // The seat ended, or another person holds it now.
+            return $seat === null || ($j->user_id !== null && (string) $seat->user_id !== (string) $j->user_id);
+        })->values();
+
+        $seatedCount = $sitting->count() - $left->count();
+
+        if ($left->isEmpty() && $seatedCount === $size) {
+            return ['size' => $size, 'seated' => $seatedCount, 'open' => 0, 'replaced' => 0];
+        }
+
+        // A case that has ended keeps its panel as it was: the record is not rewritten.
+        if (! in_array($case->status, CaseService::OPEN_STATUSES, true)) {
+            return ['size' => $size, 'seated' => $seatedCount, 'open' => max(0, $size - $seatedCount), 'replaced' => 0];
+        }
+
+        return DB::transaction(function () use ($case, $panel, $rows, $sitting, $left, $courtSeats, $size): array {
+            $lostPresiding = false;
+
+            foreach ($left as $judge) {
+                $lostPresiding = $lostPresiding || (bool) $judge->is_presiding;
+                $judge->forceFill(['status' => PanelJudge::STATUS_REPLACED, 'is_presiding' => false])->save();
+            }
+
+            $leftIds = $left->map(fn (PanelJudge $j) => (string) $j->id)->all();
+            $staying = $sitting->reject(fn (PanelJudge $j) => in_array((string) $j->id, $leftIds, true))->values();
+
+            // A seat that ever had a row on this panel (seated, recused, replaced) is not drawn again.
+            $used = $rows->map(fn (PanelJudge $j) => (string) $j->judicial_seat_id)->all();
+            $free = $this->deterministicOrder(
+                $courtSeats->reject(fn (JudicialSeat $s) => in_array((string) $s->id, $used, true))->values()->all(),
+                (string) $panel->draw_seed,
+            );
+
+            $added = [];
+
+            foreach ($free as $seat) {
+                if ($staying->count() + count($added) >= $size) {
+                    break;
+                }
+
+                $added[] = PanelJudge::create([
+                    'panel_id' => (string) $panel->id,
+                    'judicial_seat_id' => (string) $seat->id,
+                    'user_id' => $seat->user_id !== null ? (string) $seat->user_id : null,
+                    'is_presiding' => false,
+                    'screening_result' => PanelJudge::SCREENING_CLEARED,
+                    'status' => PanelJudge::STATUS_SEATED,
+                ]);
+            }
+
+            $now = $staying->concat($added)->values();
+
+            // The presiding judge left: the first judge who stays on the panel presides.
+            if (($lostPresiding || $now->where('is_presiding', true)->isEmpty()) && $now->isNotEmpty()) {
+                $first = $now->first();
+                $first->forceFill(['is_presiding' => true])->save();
+                $panel->forceFill(['presiding_judge_seat_id' => (string) $first->judicial_seat_id])->save();
+            }
+
+            if ($left->isNotEmpty() || $added !== []) {
+                $this->audit->append(
+                    module: 'judiciary',
+                    event: 'panel.judge_replaced',
+                    payload: [
+                        'panel_id' => (string) $panel->id,
+                        'case_id' => (string) $case->id,
+                        'size' => $size,
+                        'left_seats' => $left->map(fn (PanelJudge $j) => (string) $j->judicial_seat_id)->all(),
+                        'new_seats' => array_map(fn (PanelJudge $j) => (string) $j->judicial_seat_id, $added),
+                        'open' => $size - $now->count(),
+                        'draw_seed' => (string) $panel->draw_seed,
+                    ],
+                    ref: 'F-JDG-001',
+                    jurisdictionId: (string) $case->jurisdiction_id,
+                );
+            }
+
+            return ['size' => $size, 'seated' => $now->count(), 'open' => max(0, $size - $now->count()), 'replaced' => count($added)];
+        });
+    }
+
+    /**
+     * Fills the open seats, then refuses with a plain reason when the panel is still not full.
+     * Every panel vote calls it first (the judgment, a double jeopardy claim).
+     */
+    public function assertFull(CourtCase $case): void
+    {
+        $state = $this->fillVacancies($case);
+
+        if ($state['size'] === 0 || $state['open'] > 0) {
+            throw new ConstitutionalViolation(
+                $state['size'] === 0
+                    ? 'No panel is seated for this case. A panel votes when it is seated.'
+                    : sprintf('The panel of this case is not full: %d of %d judges are seated, and the court has no other judge to seat. A panel is odd in number, so it does not vote until the court seats a judge in the open seat.', $state['seated'], $state['size']),
+                'Art. IV §4'
+            );
+        }
+    }
+
+    /**
+     * The state of the panel for the case page, read only: how many seats are open because a judge
+     * left the court after the panel formed. No row is written.
+     *
+     * @return array{size: int, seated: int, open: int}
+     */
+    public function standing(CourtCase $case): array
+    {
+        $panel = $case->panel_id === null ? null : Panel::query()->whereKey((string) $case->panel_id)->whereNull('deleted_at')->first();
+
+        if ($panel === null) {
+            return ['size' => 0, 'seated' => 0, 'open' => 0];
+        }
+
+        $sitting = PanelJudge::query()->where('panel_id', (string) $panel->id)->where('status', PanelJudge::STATUS_SEATED)->whereNull('deleted_at')->get();
+        $live = $sitting->isEmpty() ? collect() : JudicialSeat::query()
+            ->whereIn('id', $sitting->map(fn (PanelJudge $j) => (string) $j->judicial_seat_id)->all())
+            ->where('status', JudicialSeat::STATUS_SEATED)
+            ->whereNull('deleted_at')
+            ->get()
+            ->keyBy(fn (JudicialSeat $s) => (string) $s->id);
+        $seated = $sitting->filter(function (PanelJudge $j) use ($live): bool {
+            $seat = $live->get((string) $j->judicial_seat_id);
+
+            return $seat !== null && ($j->user_id === null || (string) $seat->user_id === (string) $j->user_id);
+        })->count();
+
+        return ['size' => (int) $panel->size, 'seated' => $seated, 'open' => max(0, (int) $panel->size - $seated)];
+    }
+
     /**
      * True when this case is an appeal (appeal_of_case_id set) heard by the
      * SAME court that decided the original — i.e. the original's court has no

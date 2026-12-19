@@ -592,10 +592,10 @@ function submitWithdrawEndorsement() {
                 <div class="civ-split">
                     <FrameCard :title="t('c_gap_civic_social.person_profile.endorsements', 'Endorsements')">
                         <CandidacyEndorsements :organizations="endorsementOrganizations" :individuals="endorsementIndividuals" :web="endorsementWeb" />
-                        <FlowLaunchCards v-if="cand?.id && !isOwner" surface="people.candidacy.endorse" :subject="'candidacy:' + cand.id" :level="3" />
+                        <FlowLaunchCards v-if="cand?.id" surface="people.candidacy.endorse" :subject="'candidacy:' + cand.id" :level="3" />
 
-                        <!-- EO-5 — your own endorsement (F-IND-025/026). Never shown to the candidate. -->
-                        <section v-if="!isOwner" class="endorse-control pp-endorse">
+                        <!-- EO-5 — your own endorsement (F-IND-025/026). Shown to the candidate too (ruling 2026-12-19, row W-0978). -->
+                        <section class="endorse-control pp-endorse">
                             <h3 class="pp-h3">{{ t('c_gap_civic_social.person_profile.your_endorsement', 'Your endorsement') }}</h3>
                             <p class="civ-note">{{ t('c_gap_civic_social.person_profile.endorsement_explainer', 'An endorsement is your own public act, separate from the secret approval vote, which is anonymous, and from an organisation\'s endorsement, which its agent grants.') }}</p>
 
@@ -625,8 +625,6 @@ function submitWithdrawEndorsement() {
                                     </button>
                                 </div>
                             </div>
-
-                            <p v-else class="civ-note" role="note">{{ t('c_gap_civic_social.person_profile.endorse_not_own', 'You cannot endorse your own candidacy.') }}</p>
 
                             <div v-if="agentOrganizations.length" class="civ-actions">
                                 <button v-for="org in agentOrganizations" :key="org.id" type="button" class="btn btn--secondary btn--sm" :disabled="endorseBusy || org.endorses" @click="submitOrgEndorse(org.id)">

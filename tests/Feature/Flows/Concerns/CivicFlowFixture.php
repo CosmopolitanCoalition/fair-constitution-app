@@ -85,6 +85,10 @@ trait CivicFlowFixture
             // Ruling 2026-12-19: the vote of each seated juror.
             Schema::dropIfExists('jury_votes');
             (require base_path('database/migrations/2027_01_16_120000_create_jury_votes_table.php'))->up();
+            // Rulings 2026-12-19, typed: the double jeopardy claims of a case and the votes on them.
+            Schema::dropIfExists('double_jeopardy_claim_votes');
+            Schema::dropIfExists('double_jeopardy_claims');
+            (require base_path('database/migrations/2027_01_17_100000_court_rulings_of_the_evening.php'))->up();
         }
         // The two tables the training gate reads to know a training is published (TrainingGateService::hasLiveTraining).
         Schema::create('education_tracks', function ($t) {

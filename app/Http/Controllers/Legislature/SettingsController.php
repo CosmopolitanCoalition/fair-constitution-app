@@ -69,6 +69,8 @@ class SettingsController extends Controller
         'type_b_seats_per_child',
         // Ruling 2026-12-19 (bill-readings): the number of readings of a bill.
         'bill_readings',
+        // Ruling 2026-12-19 (appeal-time-limit): the days to appeal a closed case.
+        'appeal_period_days',
         'critical_population_threshold',
         'activation_tier_enabled',
         'activation_tier_k',
@@ -120,6 +122,7 @@ class SettingsController extends Controller
         'worker_rep_min_employees'          => __('first worker board seat'),
         'worker_rep_parity_employees'       => __('worker/shareholder parity'),
         'bill_readings'                     => __('readings of a bill before the final vote, default 3'),
+        'appeal_period_days'                => __('days to appeal a closed case; 0 or empty means no limit, the default'),
         'type_b_seats_per_child'            => __('equal seats per constituent · the Type B ladder starts here'),
         'critical_population_threshold'     => __('residents that boot a place'),
         'activation_tier_enabled'           => __('activation curve on (1) or off (0)'),

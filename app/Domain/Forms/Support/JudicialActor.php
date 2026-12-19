@@ -92,6 +92,9 @@ class JudicialActor
     public static function panelSeat(?User $actor, CourtCase $case, string $formId): JudicialSeat
     {
         $seat = self::seat($actor, (string) $case->judiciary_id, $formId);
+        // Operator ruling 2026-12-19 (rubric panel-odd): a judge who left the court after the
+        // panel formed is replaced before any act of the panel.
+        app(\App\Services\Judiciary\PanelService::class)->fillVacancies($case);
         $panel = $case->panel;
 
         $onPanel = $panel !== null && PanelJudge::query()

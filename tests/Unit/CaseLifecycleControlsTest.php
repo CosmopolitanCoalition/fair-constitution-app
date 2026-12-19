@@ -63,7 +63,7 @@ final class CaseLifecycleControlsTest extends TestCase
 
         // Generic tables: fillable + id/timestamps/deleted_at, all text/nullable.
         foreach ([CourtCase::class, Judiciary::class, Jurisdiction::class, JudicialSeat::class,
-            Panel::class, PanelJudge::class, Verdict::class, \App\Models\JudgmentVote::class, PublicRecord::class,
+            Panel::class, PanelJudge::class, Verdict::class, \App\Models\JudgmentVote::class, \App\Models\DoubleJeopardyClaim::class, PublicRecord::class,
             InstanceSettings::class, User::class] as $class) {
             $model = new $class;
             DB::connection()->getSchemaBuilder()->create($model->getTable(), function (Blueprint $t) use ($model) {
@@ -427,6 +427,9 @@ final class CaseLifecycleControlsTest extends TestCase
         // Operator ruling 2026-12-19 (rubric court-order-panel-seat).
         $panelJudge = $this->judge(95, $this->id(2));
         $offPanel = $this->judge(96, $this->id(2)); // seated on the court, NOT on this panel
+        // Ruling 2026-12-19 (panel-odd): an open seat of a panel is filled from the other judges of
+        // the court. So the panel of this fixture is full: three judges for a panel of three.
+        $full = [$panelJudge, $this->judge(97, $this->id(2)), $this->judge(98, $this->id(2))];
         $controller = $this->controller();
         $refusedWithCitation = function (callable $action): void {
             try {
@@ -438,7 +441,7 @@ final class CaseLifecycleControlsTest extends TestCase
         };
 
         // F-JDG-011: the hearing order.
-        $case = $this->makeCase(CourtCase::STATUS_PANELED, CourtCase::KIND_CIVIL, 3, [$panelJudge]);
+        $case = $this->makeCase(CourtCase::STATUS_PANELED, CourtCase::KIND_CIVIL, 3, $full);
         $refusedWithCitation(fn () => $controller->hearing($this->req($offPanel, []), $case->fresh()));
         self::assertSame(CourtCase::STATUS_PANELED, $case->fresh()->status);
         $controller->hearing($this->req($panelJudge, []), $case->fresh());

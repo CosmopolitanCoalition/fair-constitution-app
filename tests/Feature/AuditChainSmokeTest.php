@@ -198,8 +198,9 @@ class AuditChainSmokeTest extends TestCase
         // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation. The count rises to 157 deliberately (F-ADV-005 and F-IND-028).
         // Operator ruling 2026-12-19 (rubric jury-remaining-steps): a judge of the panel clears or excuses each juror and seats the jury. The count rises to 158 deliberately.
         // Operator ruling 2026-12-19 (rubric witness-testimony-record): testimony given in a hearing is kept on the docket of the case. The count rises to 159 deliberately.
-        $this->assertCount(159, FormRegistry::FORMS);
-        $this->assertCount(159, FormRegistry::ids());
+        // Operator rulings 2026-12-19, typed (rubric double-jeopardy-claim, jury-not-agree): F-IND-029 Double Jeopardy Claim, F-JDG-018 Jury Disagreement Order, F-JDG-019 Double Jeopardy Claim Vote. The count rises to 162 deliberately.
+        $this->assertCount(162, FormRegistry::FORMS);
+        $this->assertCount(162, FormRegistry::ids());
     }
 
     public function test_pure_aliases_resolve_to_canonical_ids(): void

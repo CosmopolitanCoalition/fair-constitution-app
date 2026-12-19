@@ -85,7 +85,7 @@ class JuryServiceFlowTest extends TestCase
 
         // The person's vote (ruling 2026-12-19). Then the two sample jurors vote the same by script,
         // and the app records the verdict of the jury. No judge types it.
-        $this->walk(self::F, ['seated', 'deliberate', 'vote']);
+        $this->walk(self::F, ['seated', 'deliberate', 'no-agree', 'vote']); // ruling 2026-12-19, typed: the guide states the orders for a jury that does not agree
         $this->answerPractice(self::F, 'vote', ['value' => 'not-guilty']);
         $this->walk(self::F, ['vote', 'cast']);
         $cast = $this->postJson('/api/flows/jury-service/acts/cast'.self::P)->assertOk()->json('act');

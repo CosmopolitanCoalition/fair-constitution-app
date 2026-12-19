@@ -58,11 +58,11 @@ class CandidacyPanel
         // they may endorse or withdraw now. The individual endorsement is the
         // endorser's public choice; it is neither the secret approval vote nor
         // the organization handshake. There is no election-phase window
-        // (operator ruling 2026-12-19): any signed-in person but the candidate
-        // may endorse and withdraw at any time. Never computed for a
-        // signed-out viewer.
+        // (operator ruling 2026-12-19): any signed-in person, the candidate
+        // included (rubric self-endorsement, row W-0978), may endorse and
+        // withdraw at any time. Never computed for a signed-out viewer.
         $viewerEndorsement = $this->viewerEndorsementFor($model, $viewer);
-        $endorseEligible = $viewer !== null && ! $isOwner;
+        $endorseEligible = $viewer !== null;
         $endorsesNow = $viewerEndorsement !== null && ! $viewerEndorsement['withdrawn'];
 
         return [

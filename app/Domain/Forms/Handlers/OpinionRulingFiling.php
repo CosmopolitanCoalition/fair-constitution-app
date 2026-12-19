@@ -107,6 +107,20 @@ class OpinionRulingFiling implements FormHandler
         // The original this appeal decides (untouched but for a public record).
         $original = $isAppeal ? CourtCase::query()->find((string) $case->appeal_of_case_id) : null;
 
+        // Operator ruling 2026-12-19 (rubric double-jeopardy-claim, row W-0979): an acquittal is
+        // final. `vacate` ends a conviction and acquits the accused; it has no meaning for a
+        // verdict of not guilty, and no court may turn an acquittal into anything else (Art. II §8).
+        // So the appeal of an acquittal can only affirm it.
+        if ($isAppeal && $original !== null && $case->kind === CourtCase::KIND_CRIMINAL && $appealOutcome === 'vacate') {
+            $verdict = \App\Models\Verdict::query()->where('case_id', (string) $original->id)->orderByDesc('decided_at')->first();
+
+            if ($verdict !== null && $verdict->outcome === \App\Models\Verdict::OUTCOME_NOT_GUILTY) {
+                throw new ConstitutionalViolation(__('The verdict of the original case is not guilty. An acquittal is final: a court does not vacate it. This appeal can only affirm the verdict.'),
+                    'Art. II §8'
+                );
+            }
+        }
+
         if ($actor !== null) {
             app(\App\Services\AchievementService::class)->awardSelf($actor, 'ACH-JUD-010');
         }

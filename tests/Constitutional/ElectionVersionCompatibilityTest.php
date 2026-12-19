@@ -26,6 +26,9 @@ use Tests\TestCase;
  *     fingerprint. ConstitutionalValidator gained the bound of the new setting
  *     bill_readings. The second test takes the file out, takes the three bound
  *     lines out, and reproduces cv1.e7394a4e.
+ *  5. cv1.8d1286a4 (2026-12-19, operator ruling appeal-time-limit):
+ *     ConstitutionalValidator gained the bound of the new setting appeal_period_days.
+ *     The second test takes the four bound lines out and reproduces cv1.21746034.
  * No step changed an election rule. The second test proves it: it reverses exactly
  * those lines and reproduces each earlier fingerprint.
  */
@@ -41,13 +44,15 @@ class ElectionVersionCompatibilityTest extends TestCase
         $cacheFlush = ConstitutionalVersionService::FINGERPRINT_CACHE_FLUSH;
         $translatorSafe = ConstitutionalVersionService::FINGERPRINT_TRANSLATOR_SAFE;
         $floorVoteHours = ConstitutionalVersionService::FINGERPRINT_FLOOR_VOTE_HOURS;
-        $new = ConstitutionalVersionService::FINGERPRINT_ELECTION_LIFECYCLE;
+        $lifecycle = ConstitutionalVersionService::FINGERPRINT_ELECTION_LIFECYCLE;
+        $new = ConstitutionalVersionService::FINGERPRINT_APPEAL_PERIOD;
         self::assertSame('cv1.ac7230fe88c24e2fcd8f323f5e160b78', $preD021);
         self::assertSame('cv1.35f8a64e89b09eda7046ff11a3d94f6c', $d021);
         self::assertSame('cv1.86dfbbed5eaaeb3a85790a535c508616', $cacheFlush);
         self::assertSame('cv1.4aefb74ffb400d052f72a79b45477338', $translatorSafe);
         self::assertSame('cv1.e7394a4e3a53a5a68786540d13c9fff3', $floorVoteHours);
-        self::assertSame('cv1.21746034a0105238e83e908187c8ed43', $new);
+        self::assertSame('cv1.21746034a0105238e83e908187c8ed43', $lifecycle);
+        self::assertSame('cv1.8d1286a4948c7b741e4d715a2b8754b0', $new);
         self::assertSame($new, ConstitutionalVersionService::FINGERPRINT_CURRENT);
 
         // The list names the service that exists, and every entry of the list exists.
@@ -72,14 +77,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         }
 
         // After D021 no rule changed, so every kind pinned there certifies.
-        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours] as $pinned) {
+        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle] as $pinned) {
             foreach (['general','special','referendum','org_board_owner','judicial','executive'] as $kind) {
                 self::assertTrue($service->permitsElectionCertification($pinned, $kind, 'stv_droop'));
             }
         }
 
         $future = new class extends ConstitutionalVersionService { public function derive(): string { return 'cv1.future'; } };
-        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $new] as $pinned) {
+        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $new] as $pinned) {
             self::assertFalse($future->permitsElectionCertification($pinned, 'general', 'stv_droop'));
         }
         self::assertTrue($service->permitsElectionCertification($new, 'general', 'stv_droop'));
@@ -91,6 +96,7 @@ class ElectionVersionCompatibilityTest extends TestCase
         // Proves no counting/finalist/apportionment/other hardened rule changed.
         // Each call reverses one more reviewed step and reproduces the
         // fingerprint recorded before it.
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_APPEAL_PERIOD, $this->surface(false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_ELECTION_LIFECYCLE, $this->surface(false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_FLOOR_VOTE_HOURS, $this->surface(false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_TRANSLATOR_SAFE, $this->surface(false, false, false));
@@ -112,7 +118,13 @@ class ElectionVersionCompatibilityTest extends TestCase
         ."        // reading at introduction always happens; a body may set two or three (the default).\n"
         ."        'bill_readings' => ['min' => 1, 'max' => 3, 'citation' => 'Art. II \u{A7}2 \u{B7} as implemented'],\n";
 
-    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true): string
+    /** The one setting bound of the operator ruling appeal-time-limit (2026-12-19), with its comment. */
+    private const APPEAL_PERIOD = "        // Operator ruling 2026-12-19 (rubric appeal-time-limit): the days a party has to appeal a\n"
+        ."        // closed case. 0 means no limit, which is also the reading of an empty value (the default).\n"
+        ."        // Ten years is the ceiling, the longest term of a judge.\n"
+        ."        'appeal_period_days' => ['min' => 0, 'max' => 3650, 'citation' => 'Art. II \u{A7}8 \u{B7} as implemented'],\n";
+
+    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true): string
     {
         $hash = hash_init('sha256');
         foreach ((new ConstitutionalVersionService())->surfaceFiles() as $file) {
@@ -123,6 +135,12 @@ class ElectionVersionCompatibilityTest extends TestCase
             }
             $body = str_replace("\r\n", "\n", file_get_contents(base_path($file)));
             if ($file === 'app/Services/ConstitutionalValidator.php') {
+                if ($withoutAppealPeriod) {
+                    // The bound of the new setting appeal_period_days: four lines, no other line.
+                    self::assertSame(1, substr_count($body, self::APPEAL_PERIOD));
+                    self::assertSame(1, substr_count($body, 'appeal_period_days'));
+                    $body = str_replace(self::APPEAL_PERIOD, '', $body);
+                }
                 if ($withoutLifecycleStep) {
                     // The bound of the new setting bill_readings: three lines, no other line.
                     self::assertSame(1, substr_count($body, self::BILL_READINGS));

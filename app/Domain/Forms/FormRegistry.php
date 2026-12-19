@@ -127,6 +127,8 @@ class FormRegistry
         'F-IND-027' => ['name' => 'Appeal Filing',                              'roles' => ['R-03', 'R-21']],
         // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation.
         'F-IND-028' => ['name' => 'Advocate Joinder',                            'roles' => ['R-03', 'R-19', 'R-20', 'R-21']],
+        // Operator ruling 2026-12-19, typed (rubric double-jeopardy-claim): a party of a case, or an advocate joined to it, claims to the court that the case breaches double jeopardy.
+        'F-IND-029' => ['name' => 'Double Jeopardy Claim',                       'roles' => ['R-03', 'R-21']],
 
         // ── F-CAN — Candidate Forms (3) ─────────────────────────────────────
         'F-CAN-001' => ['name' => 'Campaign Profile Setup',                     'roles' => ['R-06']],
@@ -295,6 +297,10 @@ class FormRegistry
         'F-JDG-016' => ['name' => 'Jury Seating Order',                          'roles' => ['R-19', 'R-20']],
         // Operator ruling 2026-12-19 (rubric witness-testimony-record): testimony given in a hearing is kept on the docket of the case.
         'F-JDG-017' => ['name' => 'Testimony Record',                            'roles' => ['R-19', 'R-20']],
+        // Operator ruling 2026-12-19, typed (rubric jury-not-agree): the judge tools for a jury that does not agree (more time, a new jury, or an end of the trial).
+        'F-JDG-018' => ['name' => 'Jury Disagreement Order',                     'roles' => ['R-19', 'R-20']],
+        // Operator ruling 2026-12-19, typed (rubric double-jeopardy-claim): each judge of the panel votes on a double jeopardy claim.
+        'F-JDG-019' => ['name' => 'Double Jeopardy Claim Vote',                  'roles' => ['R-19', 'R-20']],
         // Lane middle-layer (W-0710): a justice of a closed court moves a waiting case to a former
         // child's court. The seat ended with the closing, so the handler checks the closing's record of it.
         'F-JDG-021' => ['name' => 'Case Venue Order',                           'roles' => []],
@@ -560,6 +566,7 @@ class FormRegistry
         // F-IND-027 — Appeal Filing (IO-2): opens the appeal case + moves the
         // original decided|sentenced → appealed (CaseService::openAppeal).
         'F-IND-027' => Handlers\AppealFiling::class,
+        'F-IND-029' => Handlers\DoubleJeopardyClaim::class, // Operator ruling 2026-12-19, typed (rubric double-jeopardy-claim): a party claims to the court that a case breaches double jeopardy.
         'F-IND-028' => Handlers\AdvocateJoinder::class, // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation.
         'F-IND-019' => Handlers\WorkApplication::class,
         'F-IND-020' => Handlers\ResidentAgreement::class,
@@ -583,6 +590,8 @@ class FormRegistry
         'F-JDG-014' => Handlers\MotionEvidenceRuling::class,
         'F-JDG-015' => Handlers\JudgmentVote::class, // Operator ruling 2026-12-19 (rubric panel-votes-per-judge): each judge of a panel records a vote on the judgment.
         'F-JDG-016' => Handlers\JurySeatingOrder::class, // Operator ruling 2026-12-19 (rubric jury-remaining-steps): a judge of the panel clears or excuses each juror and seats the jury.
+        'F-JDG-018' => Handlers\JuryDisagreementOrder::class, // Operator ruling 2026-12-19, typed (rubric jury-not-agree): the judge tools for a jury that does not agree.
+        'F-JDG-019' => Handlers\DoubleJeopardyClaimVote::class, // Operator ruling 2026-12-19, typed (rubric double-jeopardy-claim): the panel of the case decides the claim by its votes.
         'F-JDG-017' => Handlers\TestimonyRecord::class, // Operator ruling 2026-12-19 (rubric witness-testimony-record): testimony given in a hearing is kept on the docket of the case.
         // Lane middle-layer (W-0710): the closing of a dissolved middle layer.
         'F-JDG-021' => Handlers\CaseVenueOrder::class,

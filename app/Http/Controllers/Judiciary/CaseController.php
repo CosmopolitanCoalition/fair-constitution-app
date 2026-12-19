@@ -135,10 +135,17 @@ class CaseController extends Controller
         ]);
 
         $isJudge = $this->isSeatedJudge($request->user(), $case);
+        // Ruling 2026-12-19 (appeal-time-limit): the last day to appeal, when a limit is in force.
+        $appealPeriod = app(\App\Services\Judiciary\AppealPeriod::class);
+        $appealEnded = $appealPeriod->hasEnded($case);
 
         return Inertia::render('Judiciary/CaseDetail', [
             'surface' => SurfaceMeta::for('judiciary/case-detail'),
-            'case' => $this->caseProps($case),
+            'case' => $this->caseProps($case) + ['appeal_period' => [
+                'days' => $case->status === CourtCase::STATUS_CLOSED ? $appealPeriod->daysFor($case) : null,
+                'last_day' => $appealPeriod->lastDay($case)?->toDateString(),
+                'ended' => $appealEnded,
+            ]],
             'machine' => config('cga.state_machines.case', []),
             'stages' => $this->stages(),
             'stageStateMap' => self::STAGE_STATE,
@@ -150,6 +157,8 @@ class CaseController extends Controller
             'jury' => $this->juryProps($case, $isJudge),
             // Ruling 2026-12-19: the vote of each judge of the panel on the judgment.
             'judgment' => $this->judgmentProps($request->user(), $case),
+            // Ruling 2026-12-19, typed (double-jeopardy-claim): the claims on the case and their result.
+            'jeopardy' => $this->jeopardyProps($request->user(), $case),
             // Ruling 2026-12-19: the advocates joined to the case, and the requests that wait.
             'advocates' => $this->advocateProps($request->user(), $case),
             // Lane court-paths: the order or organization this case names, with its state.
@@ -162,6 +171,7 @@ class CaseController extends Controller
                 // IO-2 — a party to a decided, sentenced or closed case may appeal (the
                 // engine re-asserts the party check + the ESM edge on POST).
                 'appeal' => in_array($case->status, CaseService::APPEALABLE_STATUSES, true)
+                    && ! $appealEnded
                     && $this->isPartyTo($request->user(), $case),
                 // A seated judge of an appeal case's court may record the
                 // appellate outcome once the appeal case is decided/sentenced
@@ -402,6 +412,59 @@ class CaseController extends Controller
     }
 
     /**
+     * F-JDG-018 (operator ruling 2026-12-19, typed, rubric jury-not-agree): the judge tools for a
+     * jury that does not agree. `action` is more_time, new_jury or end.
+     */
+    public function juryDisagreement(Request $request, CourtCase $case): RedirectResponse
+    {
+        $action = (string) $request->input('action', '');
+        $this->engine->file('F-JDG-018', $request->user(), [
+            'case_id' => (string) $case->id,
+            'action' => $action,
+            'reason' => $request->filled('reason') ? (string) $request->input('reason') : null,
+        ]);
+
+        return back()->with('status', match ($action) {
+            'new_jury' => __('The jury is discharged. A new jury is drawn and its jurors are summoned. The order is on the docket of the case.'),
+            'end' => __('The trial has ended with no verdict. The record says that the jury did not agree.'),
+            default => __('The jury has more time. The order is on the docket of the case.'),
+        });
+    }
+
+    /**
+     * F-IND-029 (operator ruling 2026-12-19, typed, rubric double-jeopardy-claim): a party of the
+     * case, or an advocate joined to it, claims that the case breaches double jeopardy.
+     */
+    public function doubleJeopardyClaim(Request $request, CourtCase $case): RedirectResponse
+    {
+        $this->engine->file('F-IND-029', $request->user(), [
+            'case_id' => (string) $case->id,
+            'reason' => (string) $request->input('reason', ''),
+        ]);
+
+        return back()->with('status', __('Your double jeopardy claim is filed. The judges of the case vote on it. No verdict is voted before they decide.'));
+    }
+
+    /** F-JDG-019: the vote of one judge of the panel on a double jeopardy claim. */
+    public function doubleJeopardyVote(Request $request, CourtCase $case): RedirectResponse
+    {
+        $result = $this->engine->file('F-JDG-019', $request->user(), [
+            'case_id' => (string) $case->id,
+            'claim_id' => $request->filled('claim_id') ? (string) $request->input('claim_id') : null,
+            'decision' => (string) $request->input('decision', ''),
+            'reason' => $request->filled('reason') ? (string) $request->input('reason') : null,
+        ]);
+
+        $status = (string) ($result->recorded['status'] ?? '');
+
+        return back()->with('status', match ($status) {
+            'sustained' => __('Your vote is recorded. The panel sustained the claim. The case has ended and the record says why.'),
+            'refused' => __('Your vote is recorded. The panel refused the claim. The case goes on.'),
+            default => __('Your vote is recorded. The claim is decided when every judge of the panel has voted.'),
+        });
+    }
+
+    /**
      * Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by
      * request or by invitation. `action` is request (the advocate asks: F-ADV-005), invite (a
      * party asks an advocate: F-IND-028), or accept / decline. The advocate answers an invitation
@@ -575,8 +638,17 @@ class CaseController extends Controller
             ->values()
             ->all();
 
+        // Ruling 2026-12-19 (panel-odd): a judge who left the court after the panel formed. Read only.
+        $standing = in_array($case->status, CaseService::OPEN_STATUSES, true)
+            ? app(\App\Services\Judiciary\PanelService::class)->standing($case)
+            : ['open' => 0, 'seated' => (int) $panel->size, 'size' => (int) $panel->size];
+
         return [
             'seats' => $seats,
+            'open_seats' => $standing['open'],
+            'open_reason' => $standing['open'] > 0
+                ? __(':seated of :size judges of this panel still sit on the court. A panel is odd in number, so it takes no vote now. The open seat is filled from the other judges of the court at the next act of the panel. With no other judge, the panel waits until the court seats one.', ['seated' => $standing['seated'], 'size' => $standing['size']])
+                : null,
             'severity' => (string) $panel->severity_basis,
             // ENGINE snapshots — the CLK-16 hard constraint, read off the row.
             'panelSize' => (int) $panel->size,
@@ -601,7 +673,7 @@ class CaseController extends Controller
             'is_presiding' => (bool) $judge->is_presiding,
             'screening' => $recused ? 'recused' : 'no_conflicts',
             'screening_reason' => $judge->recusal_reason,
-            'result' => $recused ? 'recused' : 'seated',
+            'result' => $recused ? 'recused' : ($judge->status === PanelJudge::STATUS_REPLACED ? 'replaced' : 'seated'),
         ];
     }
 
@@ -756,6 +828,68 @@ class CaseController extends Controller
     }
 
     /**
+     * The double jeopardy claims on the case (operator ruling 2026-12-19, typed): each claim with
+     * its reason, the count of the votes of the panel, and its result; and what the viewer may do.
+     * The last twenty claims.
+     *
+     * @return array<string, mixed>
+     */
+    private function jeopardyProps(?User $user, CourtCase $case): array
+    {
+        $service = app(\App\Services\Judiciary\DoubleJeopardyClaims::class);
+        $claims = \App\Models\DoubleJeopardyClaim::query()
+            ->where('case_id', (string) $case->id)
+            ->orderByDesc('created_at')
+            ->limit(20)
+            ->get();
+        $names = $claims->isEmpty() ? collect() : User::query()
+            ->whereIn('id', $claims->pluck('filed_by_user_id')->map(fn ($id) => (string) $id)->unique()->all())
+            ->get(['id', 'name', 'display_name'])
+            ->keyBy(fn (User $u) => (string) $u->id);
+        $seat = $user === null ? null : JudicialSeat::query()
+            ->where('judiciary_id', (string) $case->judiciary_id)
+            ->where('user_id', (string) $user->getKey())
+            ->where('status', JudicialSeat::STATUS_SEATED)
+            ->first();
+        $onPanel = $seat !== null && $case->panel_id !== null && PanelJudge::query()
+            ->where('panel_id', (string) $case->panel_id)
+            ->where('judicial_seat_id', (string) $seat->id)
+            ->where('status', PanelJudge::STATUS_SEATED)
+            ->whereNull('deleted_at')
+            ->exists();
+        $takes = \App\Services\Judiciary\DoubleJeopardyClaims::takesClaim($case);
+        $waiting = $claims->contains('status', \App\Models\DoubleJeopardyClaim::STATUS_PENDING);
+
+        return [
+            'takes_claim' => $takes,
+            'can_file' => $takes && ! $waiting && $service->standing($case, $user) !== null,
+            'waiting' => $waiting,
+            'claims' => $claims->map(function ($claim) use ($service, $case, $names, $seat, $onPanel) {
+                $pending = $claim->status === \App\Models\DoubleJeopardyClaim::STATUS_PENDING;
+                $count = $pending ? $service->count($claim, $case) : null;
+                $filer = $names->get((string) $claim->filed_by_user_id);
+
+                return [
+                    'id' => (string) $claim->id,
+                    'status' => (string) $claim->status,
+                    'reason' => (string) $claim->reason,
+                    'filed_by' => $filer !== null ? (string) ($filer->display_name ?: $filer->name) : __('A party of the case'),
+                    'filed_as' => $claim->advocate_id !== null ? 'advocate' : 'party',
+                    'filed_at' => $claim->created_at?->toDateString(),
+                    'decided_at' => $claim->decided_at?->toDateString(),
+                    'votes_for' => $pending ? null : $claim->votes_for,
+                    'votes_against' => $pending ? null : $claim->votes_against,
+                    'cast' => $count['cast'] ?? null,
+                    'size' => $count['size'] ?? null,
+                    'has_voted' => $pending && $seat !== null && in_array((string) $seat->id, $count['seats'], true),
+                    'can_vote' => $pending && $onPanel && ! in_array((string) $seat->id, $count['seats'], true)
+                        && in_array($case->status, CaseService::OPEN_STATUSES, true),
+                ];
+            })->all(),
+        ];
+    }
+
+    /**
      * The jury draw — pool size + seats/alternates and the published seed's
      * audit-chain link (the draw is reproducible; anyone can verify it).
      *
@@ -793,6 +927,8 @@ class CaseController extends Controller
             'status' => (string) $jury->status,
             'seated' => $votes['seated'],
             'votes_cast' => $votes['votes_cast'],
+            // Ruling 2026-12-19, typed (jury-not-agree): the votes cast differ. No word on how a juror voted.
+            'split' => $case->status === CourtCase::STATUS_DELIBERATION && $votes['split'],
             'members' => $members->map(fn ($m) => [
                 'id' => (string) $m->id,
                 'name' => (string) ($m->user?->display_name ?: $m->user?->name ?: __('Juror')),

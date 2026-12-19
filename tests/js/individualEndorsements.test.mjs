@@ -102,11 +102,14 @@ test('a current endorser sees a withdraw control that posts the withdraw route',
     f.posts[0][2].onSuccess(); await flush(); assert.match(f.text(), /Endorsement withdrawn/);
 });
 
-test('the candidate (owner) sees no endorsement control', async t => {
-    const f = await fixture(t, { isOwner: true, can: {} });
-    assert.equal(f.button('Endorse this candidate'), undefined);
-    assert.equal(f.button('Withdraw my endorsement'), undefined);
-    assert.doesNotMatch(f.text(), /Your endorsement/);
+// Operator ruling 2026-12-19, typed (row W-0978): a person can endorse the person's own candidacy.
+test('the candidate (owner) can endorse the own candidacy via the exact route', async t => {
+    const f = await fixture(t, { isOwner: true, can: { endorse: true } });
+    assert.match(f.text(), /Your endorsement/);
+    const endorse = f.button('Endorse this candidate');
+    assert.ok(endorse, 'the endorse control renders for the owner');
+    endorse.props.onClick();
+    assert.equal(f.posts[0][0], '/candidates/race/endorsement');
 });
 
 test('a signed-out viewer gets a read-only preview, no control', async t => {

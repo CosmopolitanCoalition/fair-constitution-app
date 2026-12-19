@@ -131,7 +131,10 @@ class CourtHearingFlowTest extends TestCase
         // The ruling is on the docket with its word.
         $this->assertSame(['ruling' => 'court_ruling_granted'], $this->line($decided, 'court_docket_ruling')['keys']);
 
-        $next('decided', 'check');
+        // Rulings 2026-12-19, typed: the guide states the double jeopardy claim and the orders for a jury that does not agree.
+        $next('decided', 'jeopardy');
+        $next('jeopardy', 'jury-split');
+        $next('jury-split', 'check');
         $answer('check', ['values' => ['witness' => 'live-room', 'reason' => 'reason', 'after' => 'no', 'votes' => 'two-one']])
             ->assertJsonPath('answers.check.right', 4)->assertJsonPath('answers.check.passed', true);
         $this->postJson('/api/flows/court-hearing/next'.self::P, ['from' => 'check'])->assertOk()->assertJsonPath('finished', true);

@@ -55,13 +55,15 @@ const headline = computed(() =>
         : t('c_institution_components.panel_table.headline_panel', 'Panel of {n} — odd, severity-scaled', { named: { n: props.panelSize } }),
 );
 
-const RESULT_TONES = { seated: 'ok', recused: 'muted', excluded: 'muted' };
-const RESULT_ICONS = { seated: 'check', recused: 'x', excluded: 'x' };
+const RESULT_TONES = { seated: 'ok', recused: 'muted', excluded: 'muted', replaced: 'muted' };
+const RESULT_ICONS = { seated: 'check', recused: 'x', excluded: 'x', replaced: 'x' };
 const resultLabel = (r) =>
     ({
         seated: t('c_institution_components.panel_table.res_seated', 'Seated'),
         recused: t('c_institution_components.panel_table.res_recused', 'Recused'),
         excluded: t('c_institution_components.panel_table.res_excluded', 'Excluded'),
+        /* Ruling 2026-12-19 (panel-odd): the judge left the court and another judge took the seat. */
+        replaced: t('c_civic_courts.pt_replaced'),
     })[r] ?? t('c_civic_frame.stage_unknown');
 
 const columns = computed(() => [

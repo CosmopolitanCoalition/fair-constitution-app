@@ -1241,6 +1241,15 @@ return [
             ['name' => 'statement', 'type' => 'longtext', 'required' => false, 'label' => 'Statement', 'source' => 'typed'],
         ],
     ],
+    'F-IND-029' => [
+        'place' => 'court',
+        'handler' => 'app/Domain/Forms/Handlers/DoubleJeopardyClaim.php',
+        'pages' => true,
+        'fields' => [
+            ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case', 'source' => 'in_front'],
+            ['name' => 'reason', 'type' => 'longtext', 'required' => false, 'label' => 'Reason', 'source' => 'typed'],
+        ],
+    ],
     'F-IND-028' => [
         'place' => 'court',
         'handler' => 'app/Domain/Forms/Handlers/AdvocateJoinder.php',
@@ -1530,6 +1539,27 @@ return [
             ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case', 'source' => 'in_front'],
             ['name' => 'member_id', 'type' => 'id', 'required' => false, 'label' => 'Member', 'source' => 'typed'],
             ['name' => 'juror_user_id', 'type' => 'id', 'required' => false, 'label' => 'Juror user', 'source' => 'in_front'],
+            ['name' => 'reason', 'type' => 'longtext', 'required' => false, 'label' => 'Reason', 'source' => 'typed'],
+        ],
+    ],
+    'F-JDG-018' => [
+        'place' => 'court',
+        'handler' => 'app/Domain/Forms/Handlers/JuryDisagreementOrder.php',
+        'pages' => true,
+        'fields' => [
+            ['name' => 'action', 'type' => 'choice', 'required' => true, 'label' => 'Action', 'source' => 'choice', 'choices' => ['more_time', 'new_jury', 'end']],
+            ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case', 'source' => 'in_front'],
+            ['name' => 'reason', 'type' => 'longtext', 'required' => false, 'label' => 'Reason', 'source' => 'typed'],
+        ],
+    ],
+    'F-JDG-019' => [
+        'place' => 'court',
+        'handler' => 'app/Domain/Forms/Handlers/DoubleJeopardyClaimVote.php',
+        'pages' => true,
+        'fields' => [
+            ['name' => 'decision', 'type' => 'choice', 'required' => true, 'label' => 'Decision', 'source' => 'choice', 'choices' => ['sustain', 'refuse']],
+            ['name' => 'claim_id', 'type' => 'id', 'required' => true, 'label' => 'Claim', 'source' => 'typed'],
+            ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case', 'source' => 'in_front'],
             ['name' => 'reason', 'type' => 'longtext', 'required' => false, 'label' => 'Reason', 'source' => 'typed'],
         ],
     ],
