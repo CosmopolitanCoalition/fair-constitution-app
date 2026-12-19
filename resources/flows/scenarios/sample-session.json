@@ -1,0 +1,158 @@
+{
+    "id": "sample-session",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        },
+        {
+            "as": "member-c",
+            "name": "Sample member C"
+        },
+        {
+            "as": "member-d",
+            "name": "Sample member D"
+        }
+    ],
+    "world": [
+        {
+            "make": "leg-session",
+            "as": "session",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "member-a",
+                    "member-b",
+                    "member-c",
+                    "member-d"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.session.id"
+    },
+    "moves": [
+        {
+            "after": "present",
+            "by": "member-a",
+            "label": "sp_other_present",
+            "act": {
+                "service": "session.present",
+                "payload": {
+                    "legislature_id": "world.session.id"
+                }
+            }
+        },
+        {
+            "after": "present",
+            "by": "member-b",
+            "label": "sp_other_present",
+            "act": {
+                "service": "session.present",
+                "payload": {
+                    "legislature_id": "world.session.id"
+                }
+            }
+        },
+        {
+            "after": "present",
+            "by": "member-c",
+            "label": "sp_other_present",
+            "act": {
+                "service": "session.present",
+                "payload": {
+                    "legislature_id": "world.session.id"
+                }
+            }
+        },
+        {
+            "after": "present",
+            "by": "member-d",
+            "label": "sp_other_present",
+            "act": {
+                "service": "session.present",
+                "payload": {
+                    "legislature_id": "world.session.id"
+                }
+            }
+        },
+        {
+            "after": "put",
+            "by": "member-a",
+            "label": "sp_other_yes",
+            "act": {
+                "service": "session.vote",
+                "payload": {
+                    "legislature_id": "world.session.id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "put",
+            "by": "member-b",
+            "label": "sp_other_yes",
+            "act": {
+                "service": "session.vote",
+                "payload": {
+                    "legislature_id": "world.session.id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "put",
+            "by": "member-c",
+            "label": "sp_other_no",
+            "act": {
+                "service": "session.vote",
+                "payload": {
+                    "legislature_id": "world.session.id"
+                },
+                "fixed": {
+                    "value": "no"
+                }
+            }
+        },
+        {
+            "after": "put",
+            "by": "member-d",
+            "label": "sp_other_no",
+            "act": {
+                "service": "session.vote",
+                "payload": {
+                    "legislature_id": "world.session.id"
+                },
+                "fixed": {
+                    "value": "no"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "tie-broken",
+            "answers": {
+                "question": {
+                    "text": "Sample question: shall the chamber meet on Mondays?"
+                },
+                "tie": {
+                    "value": "yes"
+                },
+                "minutes": {
+                    "minutes": "Sample minutes of a practice session."
+                }
+            }
+        }
+    ]
+}

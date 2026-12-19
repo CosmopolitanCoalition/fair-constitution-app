@@ -26,6 +26,7 @@ import Field from '@/Components/Ui/Field.vue';
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { legWords } from '@/Components/Community/legWords.js';
 
 defineOptions({ layout: AppShellV2 });
@@ -268,6 +269,7 @@ function submitReport() {
                     </FormCard>
                 </div>
             </template>
+            <FlowLaunchCards surface="legislature.committee.chair" :subject="'committee:' + committee.id" :level="3" />
         </FrameCard>
 
         <!-- ================================== bills ===================== -->

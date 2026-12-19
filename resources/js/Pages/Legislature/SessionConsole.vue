@@ -371,6 +371,7 @@ function adjourn() {
                 </p>
             </FormCard>
             <p v-else-if="!noSpeaker" class="civ-note">{{ t('c_civic_frame.ses_called_by') }}</p>
+            <FlowLaunchCards surface="legislature.session.speaker" :subject="'legislature:' + legislature.id" :level="3" />
         </FrameCard>
 
         <!-- ===================================== the live session ======= -->
