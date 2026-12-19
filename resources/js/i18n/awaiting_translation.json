@@ -188,6 +188,10 @@
       "committee_detail.minutes_title",
       "committee_detail.open_meeting"
     ],
+    "c_loading.json": [
+      "go_back",
+      "home"
+    ],
     "c_navigation.json": [
       "assistant",
       "learn-flows",

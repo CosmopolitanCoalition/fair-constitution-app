@@ -1709,7 +1709,7 @@ import { useDeviceMode } from '@/lib/deviceMode'
 import { fetchShapePages, shapeCanvasRenderer } from '@/lib/districtShapes'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import 'leaflet-draw'
+import '@/lib/leafletDraw'
 import 'leaflet-draw/dist/leaflet.draw.css'
 import { useI18n } from 'vue-i18n'
 

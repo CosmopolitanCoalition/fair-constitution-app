@@ -289,13 +289,37 @@ function activate(e, doc, win) {
     return null; // a link and a button act on Enter by themselves
 }
 
+/** The page above this one: the address with its last part removed. Null on the home page. */
+export function parentPath(path) {
+    const parts = String(path || '').split('/').filter(Boolean);
+    if (!parts.length) return null;
+    return '/' + parts.slice(0, -1).join('/');
+}
+
+/**
+ * THE ONE OWNER OF "GO BACK" (lane E1). The page before this one, when the browser holds one.
+ * With no page before (the address was opened directly), the page above this one. Returns 'back',
+ * 'up', or null on the home page with no page before. The Back key of a remote, Escape on a
+ * television, the Go back control of the error page and of the start-failure notice all call this.
+ */
+export function goBack(win = globalThis.window) {
+    if (!win) return null;
+    if (win.history?.length > 1) {
+        win.history.back();
+        return 'back';
+    }
+    const up = parentPath(win.location?.pathname);
+    if (up === null) return null;
+    win.location.assign(up);
+    return 'up';
+}
+
 function back(e, doc, win) {
     const layer = topLayer(doc) || [...doc.querySelectorAll('details.popover[open]')].pop() || null;
     if (!layer) {
-        if (win.history.length <= 1) return null;
-        e.preventDefault();
-        win.history.back();
-        return 'back';
+        const went = goBack(win);
+        if (went) e.preventDefault();
+        return went;
     }
     // The page closes its own layer on Escape. A remote's Back key is passed on as Escape.
     if (e.key !== 'Escape') {
