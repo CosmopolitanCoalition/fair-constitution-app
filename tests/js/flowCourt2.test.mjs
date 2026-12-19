@@ -39,7 +39,7 @@ function guideKeys() {
 const KEYS = guideKeys();
 const line = (key, args = {}, keys = {}) => ({ key, args, keys });
 const SAMPLE = { title: 'Sample case', docket: 'case-sample-1', court: 'Sample town court', n: 3, pool: 3, seats: 3, alternates: 0,
-    for: 3, against: 0, cast: 1, text: 'Sample finding.' };
+    for: 3, against: 0, cast: 1, text: 'Sample finding.', date: '2027-01-31', days: 30 };
 
 /* ---- The read services, in the shapes CourtRoomGuide answers. ---- */
 function facts(service, mode, subject) {

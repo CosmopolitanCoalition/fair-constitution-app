@@ -1,0 +1,122 @@
+<?php
+
+namespace Tests\Unit;
+
+use App\Http\Presenters\PetitionSigners;
+use App\Models\Petition;
+use App\Models\PetitionSignature;
+use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+/**
+ * Operator ruling 2026-12-19 (rubric petition-signature-public, row W-0948): the list of the
+ * people who signed a petition is public. The petition page reads the names of the live signers,
+ * one page at a time. A signature that a person took back is not listed.
+ *
+ * A private in-memory SQLite fixture. No live world.
+ */
+final class PetitionSignersTest extends TestCase
+{
+    private string $original;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->original = DB::getDefaultConnection();
+        config(['database.connections.signers_fixture' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
+        DB::setDefaultConnection('signers_fixture');
+        self::assertSame('sqlite', DB::connection()->getDriverName());
+
+        foreach ([Petition::class, PetitionSignature::class, User::class] as $class) {
+            $model = new $class;
+            DB::connection()->getSchemaBuilder()->create($model->getTable(), function (Blueprint $t) use ($model) {
+                foreach (array_unique([...$model->getFillable(), 'id', 'name', 'display_name', 'created_at', 'updated_at', 'deleted_at']) as $column) {
+                    $column === 'id' ? $t->string('id')->unique() : $t->text($column)->nullable();
+                }
+            });
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        DB::purge('signers_fixture');
+        DB::setDefaultConnection($this->original);
+        parent::tearDown();
+    }
+
+    private function id(int $n): string
+    {
+        return sprintf('7f000000-0000-4000-8000-%012d', $n);
+    }
+
+    private function petition(): Petition
+    {
+        $p = (new Petition)->forceFill(['id' => $this->id(1), 'title' => 'A park for the town', 'status' => 'gathering']);
+        $p->save();
+
+        return $p;
+    }
+
+    private function signer(int $n, string $name, bool $revoked = false): void
+    {
+        (new User)->forceFill(['id' => $this->id($n), 'name' => $name, 'display_name' => $name])->save();
+        PetitionSignature::create(['id' => $this->id(1000 + $n), 'petition_id' => $this->id(1), 'user_id' => $this->id($n),
+            'signed_at' => now()->subDays(2), 'revoked_at' => $revoked ? now()->subDay() : null]);
+    }
+
+    public function test_the_page_of_a_petition_with_two_signers_shows_both_names_and_not_a_revoked_one(): void
+    {
+        $petition = $this->petition();
+        $this->signer(11, 'Amara Okafor');
+        $this->signer(12, 'Lior Ben-David');
+        $this->signer(13, 'Tomas Vrba', revoked: true);
+
+        $page = PetitionSigners::page($petition, 1);
+        $names = array_column($page['items'], 'name');
+
+        self::assertContains('Amara Okafor', $names);
+        self::assertContains('Lior Ben-David', $names);
+        self::assertNotContains('Tomas Vrba', $names, 'A signature that a person took back is not on the list.');
+        self::assertSame(2, $page['total']);
+        self::assertSame(1, $page['pages']);
+        self::assertSame(now()->subDays(2)->toDateString(), $page['items'][0]['signed_on']);
+    }
+
+    public function test_the_names_come_in_pages_and_each_live_signer_is_on_one_page(): void
+    {
+        $petition = $this->petition();
+        $count = PetitionSigners::PER_PAGE + 3;
+        for ($i = 1; $i <= $count; $i++) {
+            $this->signer(100 + $i, 'Signer '.$i);
+        }
+
+        $first = PetitionSigners::page($petition, 1);
+        $second = PetitionSigners::page($petition, 2);
+
+        self::assertSame(2, $first['pages']);
+        self::assertCount(PetitionSigners::PER_PAGE, $first['items']);
+        self::assertCount(3, $second['items']);
+        $all = array_merge(array_column($first['items'], 'name'), array_column($second['items'], 'name'));
+        self::assertCount($count, array_unique($all), 'No name is on two pages and no name is left out.');
+        // A page number past the end reads the last page.
+        self::assertSame(2, PetitionSigners::page($petition, 99)['page']);
+    }
+
+    public function test_the_petition_page_and_the_guide_tell_the_person_before_signing_that_the_name_is_public(): void
+    {
+        $page = (string) file_get_contents(resource_path('js/Pages/Civic/PetitionDetail.vue'));
+        self::assertStringContainsString("t('c_civic_leg.pd_name_public')", $page, 'The notice is beside the sign control.');
+        self::assertStringContainsString('petition.signable && !petition.signed_by_me', $page, 'It shows before the person signs.');
+
+        $words = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_civic_leg.json')), true);
+        self::assertStringContainsString('your name goes on the list of signers', $words['pd_name_public']);
+
+        $guide = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_flow_leg.json')), true);
+        $guide = $guide['flow'] ?? $guide;
+        $flat = json_encode($guide);
+        self::assertStringContainsString('Your name goes on the public list of signers.', $flat, 'The sign step of the guide says it.');
+        self::assertStringContainsString('shows your name in the public list of signers', $flat, 'The step before signing says it.');
+    }
+}

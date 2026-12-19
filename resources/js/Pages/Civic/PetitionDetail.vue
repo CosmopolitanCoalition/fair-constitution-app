@@ -37,6 +37,8 @@ const props = defineProps({
     review: { type: Object, default: null },
     ballot: { type: Object, default: null },
     urls: { type: Object, required: true },
+    /** Ruling 2026-12-19: { items:[{ name, signed_on }], page, pages, total, per_page }: the public list of live signers, one page. */
+    signers: { type: Object, default: () => ({ items: [], page: 1, pages: 1, total: 0, per_page: 50 }) },
 });
 
 const page = usePage();
@@ -80,6 +82,25 @@ function toggleSignature() {
     } else {
         router.post(props.urls.signatures, { form_id: 'F-IND-010' }, options);
     }
+}
+
+/* The public list of signers, one page at a time (ruling 2026-12-19). */
+const signersBusy = ref(false);
+const signersPaged = computed(() => props.signers.pages > 1);
+const signersAtFirst = computed(() => props.signers.page <= 1);
+const signersAtLast = computed(() => props.signers.page >= props.signers.pages);
+function signersPage(n) {
+    if (signersBusy.value || n < 1 || n > props.signers.pages) {
+        return;
+    }
+    router.get(props.urls.self ?? `/civic/petitions/${props.petition.id}`, { signers_page: n }, {
+        only: ['signers'],
+        preserveScroll: true,
+        preserveState: true,
+        replace: true,
+        onStart: () => { signersBusy.value = true; },
+        onFinish: () => { signersBusy.value = false; },
+    });
 }
 </script>
 
@@ -125,9 +146,30 @@ function toggleSignature() {
                      @click="toggleSignature">{{ petition.signed_by_me ? t('c_civic_leg.pt_take_back') : t('c_civic.petition_detail.sign_this', 'Sign this petition') }}</Btn>
                 <CivicChip v-if="petition.signed_by_me" tone="ok" icon="check">{{ t('c_civic_leg.pt_you_signed') }}</CivicChip>
             </div>
+            <!-- Ruling 2026-12-19: the person is told before signing that the name will be public -->
+            <p v-if="petition.signable && !petition.signed_by_me" class="civ-note" data-testid="signature-public-notice">{{ t('c_civic_leg.pd_name_public') }}</p>
             <p v-if="!petition.signable" class="civ-note">{{ t('c_civic_leg.pt_frozen') }}</p>
             <p class="civ-note">{{ t('c_civic_leg.pd_who_signs') }}</p>
             <FlowLaunchCards surface="civic.petition.sign" :subject="'petition:' + petition.id" :level="3" />
+        </FrameCard>
+
+        <!-- ============ the people who signed (ruling 2026-12-19) ========= -->
+        <FrameCard :title="t('c_civic_leg.pd_signers_title')" data-testid="petition-signers">
+            <p class="civ-note">{{ t('c_civic_leg.pd_signers_note') }}</p>
+            <ul v-if="signers.items.length" class="frame-list">
+                <li v-for="(s, i) in signers.items" :key="signers.page + ':' + i" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t" data-no-i18n>{{ s.name }}</span>
+                        <span v-if="s.signed_on" class="frame-row-s">{{ localeFmt.date(s.signed_on) }}</span>
+                    </span>
+                </li>
+            </ul>
+            <p v-else class="civ-note">{{ t('c_civic_leg.pd_signers_none') }}</p>
+            <div v-if="signersPaged" class="civ-actions frame-card-foot">
+                <Btn variant="ghost" :disabled="signersBusy || signersAtFirst" @click="signersPage(signers.page - 1)">{{ t('c_civic_leg.pd_signers_prev') }}</Btn>
+                <span class="civ-note" role="status">{{ t('c_civic_leg.pd_signers_page', { page: signers.page, pages: signers.pages, total: localeFmt.number(signers.total) }) }}</span>
+                <Btn variant="ghost" :disabled="signersBusy || signersAtLast" @click="signersPage(signers.page + 1)">{{ t('c_civic_leg.pd_signers_next') }}</Btn>
+            </div>
         </FrameCard>
 
         <div class="civ-split">

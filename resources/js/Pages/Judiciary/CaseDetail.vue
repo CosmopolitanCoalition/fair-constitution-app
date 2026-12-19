@@ -921,25 +921,6 @@ function submitRuling() {
                     <h3 class="civ-section-title">{{ t('c_civic_courts.cd_vote_title') }}</h3>
                     <p class="cj-reason">{{ t('c_civic_courts.cd_verdict_note') }}</p>
                     <p v-if="judgment.by_jury" class="cj-reason" role="status">{{ t('c_civic_courts.cd_vote_by_jury') }}</p>
-                    <!-- Ruling 2026-12-19, typed (jury-not-agree): the judge tools for a jury that does not agree -->
-                    <div v-if="judgment.by_jury && jurySplit" class="cj-form frame-card-foot" data-testid="jury-not-agree">
-                        <p class="cj-reason" role="status">{{ t('c_civic_courts.cd_jsplit_note', { cast: jury.votes_cast, n: jury.seated }) }}</p>
-                        <template v-if="onPanel">
-                            <Field :label="t('c_civic_courts.cd_jsplit_reason_label')">
-                                <template #control="{ id, describedBy }">
-                                    <textarea :id="id" v-model="juryOrderReason" class="field-input" rows="2" :aria-describedby="describedBy" />
-                                </template>
-                            </Field>
-                            <div class="civ-actions">
-                                <button type="button" class="btn btn--primary btn--sm" :disabled="juryOrderBusy" @click="juryOrder('more_time')">{{ t('c_civic_courts.cd_jsplit_more_time') }}</button>
-                                <button type="button" class="btn btn--secondary btn--sm" :disabled="juryOrderBusy" @click="juryOrder('new_jury')">{{ t('c_civic_courts.cd_jsplit_new_jury') }}</button>
-                                <button type="button" class="btn btn--ghost btn--sm" :disabled="juryOrderBusy" @click="juryOrder('end')">{{ t('c_civic_courts.cd_jsplit_end') }}</button>
-                            </div>
-                            <p class="civ-note">{{ t('c_civic_courts.cd_jsplit_rule') }}</p>
-                        </template>
-                        <p v-else class="cj-reason" role="status">{{ t('c_civic_courts.cd_vote_not_panel') }}</p>
-                        <p v-if="juryOrderError" class="cj-reason" role="alert">{{ juryOrderError }}</p>
-                    </div>
                     <template v-else>
                         <p class="cj-reason" role="status">{{ t('c_civic_courts.cd_vote_count', { cast: judgment.cast, size: judgment.size }) }}</p>
                         <form v-if="judgment.on_panel" class="cj-form frame-card-foot" novalidate :aria-busy="verdictForm.processing" @submit.prevent="submitVerdict">
@@ -967,6 +948,25 @@ function submitRuling() {
                         </form>
                         <p v-else-if="isCourt" class="cj-reason" role="status">{{ t('c_civic_courts.cd_vote_not_panel') }}</p>
                     </template>
+                    <!-- Ruling 2026-12-19, typed (jury-not-agree): the judge tools for a jury that does not agree -->
+                    <div v-if="judgment.by_jury && jurySplit" class="cj-form frame-card-foot" data-testid="jury-not-agree">
+                        <p class="cj-reason" role="status">{{ t('c_civic_courts.cd_jsplit_note', { cast: jury.votes_cast, n: jury.seated }) }}</p>
+                        <template v-if="onPanel">
+                            <Field :label="t('c_civic_courts.cd_jsplit_reason_label')">
+                                <template #control="{ id, describedBy }">
+                                    <textarea :id="id" v-model="juryOrderReason" class="field-input" rows="2" :aria-describedby="describedBy" />
+                                </template>
+                            </Field>
+                            <div class="civ-actions">
+                                <button type="button" class="btn btn--primary btn--sm" :disabled="juryOrderBusy" @click="juryOrder('more_time')">{{ t('c_civic_courts.cd_jsplit_more_time') }}</button>
+                                <button type="button" class="btn btn--secondary btn--sm" :disabled="juryOrderBusy" @click="juryOrder('new_jury')">{{ t('c_civic_courts.cd_jsplit_new_jury') }}</button>
+                                <button type="button" class="btn btn--ghost btn--sm" :disabled="juryOrderBusy" @click="juryOrder('end')">{{ t('c_civic_courts.cd_jsplit_end') }}</button>
+                            </div>
+                            <p class="civ-note">{{ t('c_civic_courts.cd_jsplit_rule') }}</p>
+                        </template>
+                        <p v-else class="cj-reason" role="status">{{ t('c_civic_courts.cd_vote_not_panel') }}</p>
+                        <p v-if="juryOrderError" class="cj-reason" role="alert">{{ juryOrderError }}</p>
+                    </div>
                     <!-- Lane GF6-A: a judge of the panel deliberates and records the verdict with a guide. -->
                     <FlowLaunchCards surface="judiciary.case.verdict" :subject="'case:' + kase.id" />
                 </section>

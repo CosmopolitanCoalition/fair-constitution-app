@@ -200,8 +200,11 @@ class PetitionController extends Controller
                 'label'       => \App\Support\StatusWords::election((string) $election->kind, (string) $election->status),
                 'href'        => "/elections/{$election->id}",
             ] : null,
+            // Ruling 2026-12-19 (petition-signature-public): the names of the live signers, in pages.
+            'signers' => \App\Http\Presenters\PetitionSigners::page($petition, (int) $request->query('signers_page', 1)),
             'urls' => [
                 'signatures' => "/petitions/{$petition->id}/signatures",
+                'self' => "/civic/petitions/{$petition->id}",
             ],
         ]);
     }

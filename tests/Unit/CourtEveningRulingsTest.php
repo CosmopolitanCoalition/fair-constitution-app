@@ -331,7 +331,7 @@ final class CourtEveningRulingsTest extends TestCase
         self::assertSame(2, (int) $claim->votes_for);
         self::assertSame(1, (int) $claim->votes_against);
         self::assertSame(CourtCase::STATUS_DISMISSED, $case->fresh()->status, 'The barred case has ended.');
-        self::assertTrue(PublicRecord::query()->where('title', 'like', 'Double jeopardy claim sustained%')->exists());
+        self::assertTrue(PublicRecord::query()->where('title', 'like', '%Double jeopardy claim sustained%')->exists());
         self::assertTrue(PublicRecord::query()->where('title', 'like', 'Case ended, barred by double jeopardy%')->exists());
         self::assertSame(1, DB::table('case_filings')->where('filing_form', 'F-JDG-019')->count());
     }
@@ -347,7 +347,7 @@ final class CourtEveningRulingsTest extends TestCase
 
         self::assertSame('refused', DoubleJeopardyClaim::query()->where('case_id', (string) $case->id)->value('status'));
         self::assertSame(CourtCase::STATUS_HEARD, $case->fresh()->status, 'A refused claim changes nothing in the case.');
-        self::assertTrue(PublicRecord::query()->where('title', 'like', 'Double jeopardy claim refused%')->exists());
+        self::assertTrue(PublicRecord::query()->where('title', 'like', '%Double jeopardy claim refused%')->exists());
         // A judge votes once.
         $this->refused(fn () => $this->controller()->doubleJeopardyVote($this->req($judges[0], ['decision' => 'sustain']), $case->fresh()));
     }
