@@ -7,9 +7,13 @@
  * It asks GET /api/flows?surface=&subject= once and shows a FlowCard for each flow whose `launch`
  * names the place (resources/flows/<id>.json). A page with the cards in its props passes them in
  * `cards` and no request is made. No answer, or an empty one, shows nothing: the page stands as before.
+ *
+ * Lane GF13: while it is on the page, its cards are the page's guides (flows/find.js): the Learn
+ * menu lists them under "Guides for this page", and the finder ranks them higher. No page is edited.
  */
-import { onMounted, ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import FlowCard from '@/Components/Flows/FlowCard.vue';
+import { dropPlace, placeKey, registerPlace } from '@/flows/find.js';
 
 const props = defineProps({
     /** The dotted place name of the flow files' launch entries. */
@@ -22,6 +26,9 @@ const props = defineProps({
 });
 
 const list = ref(props.cards || []);
+const key = placeKey();
+watch(list, (cards) => registerPlace(key, props.surface, cards), { immediate: true });
+onBeforeUnmount(() => dropPlace(key));
 
 async function load() {
     if (props.cards) { list.value = props.cards; return; }

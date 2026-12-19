@@ -3,6 +3,8 @@
     "version": 1,
     "title": "res_title",
     "spoken_names": ["become a resident", "residency", "declare my home", "resident"],
+    "keywords": ["home", "address", "move", "live here", "register"],
+    "starter": true,
     "catalogue": "c_flow_citizen",
     "screens": "flows",
     "runs": "flow_runs",

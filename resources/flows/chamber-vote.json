@@ -7,6 +7,7 @@
         "vote in my chamber",
         "legislature vote"
     ],
+    "keywords": ["legislature", "motion", "yes or no", "bill vote"],
     "catalogue": "c_flow_civic_a",
     "screens": "flows",
     "runs": "flow_runs",

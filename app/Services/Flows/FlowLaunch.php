@@ -135,6 +135,8 @@ final class FlowLaunch
             'minutes' => is_int($def['minutes'] ?? null) ? $def['minutes'] : null,
             'group' => is_string($def['group'] ?? null) ? $def['group'] : 'everyone',
             'audience' => array_values((array) ($def['audience'] ?? [])),
+            // Lane GF13: one of the guides most people start with (the file's `starter`).
+            'starter' => ($def['starter'] ?? false) === true,
             'label' => is_string($launch['label'] ?? null) ? $launch['label'] : null,
             'real' => ! $practiceOnly && in_array('real', $modes, true),
             'may_act' => $may,

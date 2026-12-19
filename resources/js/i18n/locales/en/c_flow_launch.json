@@ -78,5 +78,20 @@
   "lesson_practice_link": "Open the practice",
   "continue_at": "Continue: {step}",
   "continue": "Continue",
-  "continue_practice_at": "Continue the practice: {step}"
+  "continue_practice_at": "Continue the practice: {step}",
+  "find_label": "Find a guide",
+  "find_hint": "Type what you want to do. For example: sign a petition.",
+  "find_none": "No guide fits these words. Try other words.",
+  "find_count": "{n} guides fit.",
+  "find_results": "Guides that fit",
+  "do_now": "Do it now",
+  "practice": "Practice",
+  "page_guides": "Guides for this page",
+  "filter_group": "Group",
+  "filter_all": "All groups",
+  "filter_mine": "For my roles",
+  "filter_mine_none": "No guide is for your roles yet.",
+  "starters_title": "Start here",
+  "starters_intro": "Most people start with these guides.",
+  "lesson_with": "Lesson: {title}"
 }

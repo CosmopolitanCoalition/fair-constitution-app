@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Services\Flows\Find;
+
+use App\Services\Flows\Spoken\SpokenAnswers;
+use App\Services\Flows\Spoken\SpokenWords;
+
+/**
+ * Lane GF13: the ONE owner of matching words to a guided flow. Two callers read it:
+ *
+ *   the spoken path   SpokenIntents::resolve and ::names (the voice loop, "practice a chamber vote")
+ *   the finder        FlowFind (the Learn menu, the Learn page, typed words)
+ *
+ * So "how do I sign a petition" typed and said reach the same guide. The rules of the spoken path
+ * moved here unchanged (lane F29-W1): a flow is named by the words of its id, its title, the labels
+ * of its launch cards and its spoken_names. A name that fits one flow is that flow; a name that fits
+ * several is "many"; a name that fits none is not a guess.
+ *
+ * The finder adds a ranking on top (FlowFind). It reads the same words through words() and names().
+ */
+final class FlowMatch
+{
+    /** Words of a name that tell no flow from another. */
+    public const SMALL = ['a', 'an', 'the', 'my', 'your', 'to', 'in', 'of', 'for', 'and', 'with', 'how', 'it', 'on', 'by', 'sample', 'guide', 'practice', 'practise', 'lesson'];
+
+    /**
+     * The flows a said name fits.
+     *
+     * @param  array<string, array>  $defs  the flows, by id
+     * @param  bool  $exact  only a whole name counts (the loose words)
+     * @return array{0: 'one'|'none'|'many', 1: list<string>} the ids that fit
+     */
+    public static function resolve(string $name, array $defs, SpokenWords $words, bool $exact = false): array
+    {
+        $t = trim((string) preg_replace('/^(a|an|the|my|how to|to) /', '', SpokenAnswers::norm($name)));
+        if ($t === '') {
+            return ['none', []];
+        }
+        $names = [];
+        foreach ($defs as $id => $def) {
+            $names[$id] = self::names((string) $id, $def, $words);
+        }
+        // The whole name.
+        $hit = array_keys(array_filter($names, fn ($list) => in_array($t, $list, true)));
+        if (count($hit) === 1) {
+            return ['one', array_map('strval', $hit)];
+        }
+        if (count($hit) > 1) {
+            return ['many', array_map('strval', $hit)];
+        }
+        if ($exact) {
+            // Loose words ("help me ...") name a guide only by a whole name: "help me with my calendar" is not a guide.
+            return ['none', []];
+        }
+        // Every word of the name that carries meaning is a word of the flow's names. First the words as
+        // they were said; when that fits no flow, "adding" is read as "add".
+        foreach ([false, true] as $ing) {
+            $said = self::words($t, $ing);
+            if ($said === []) {
+                return ['none', []];
+            }
+            $hit = [];
+            foreach ($names as $id => $list) {
+                if (array_diff($said, self::words(implode(' ', $list))) === []) {
+                    $hit[] = (string) $id;
+                }
+            }
+            if ($hit !== []) {
+                return count($hit) === 1 ? ['one', $hit] : ['many', $hit];
+            }
+        }
+
+        return ['none', []];
+    }
+
+    /**
+     * Every name a flow answers to, as said words: the words of its id, its title, the labels of its
+     * launch cards and its spoken_names. The voice loop reads them (GET /api/v1/assistant/flows).
+     *
+     * @return list<string>
+     */
+    public static function names(string $id, array $def, SpokenWords $words): array
+    {
+        $list = [str_replace('-', ' ', $id), $words->t($def, $def['title'] ?? null)];
+        foreach ((array) ($def['launch'] ?? []) as $l) {
+            $list[] = $words->t($def, is_array($l) ? ($l['label'] ?? null) : null);
+        }
+        foreach ((array) ($def['spoken_names'] ?? []) as $n) {
+            $list[] = (string) $n;
+        }
+
+        return array_values(array_unique(array_filter(array_map(fn ($n) => SpokenAnswers::norm((string) $n), $list))));
+    }
+
+    /**
+     * The words that carry meaning, each once. A plural reads as its singular. With $ing, "adding"
+     * reads as "add".
+     *
+     * @return list<string>
+     */
+    public static function words(string $norm, bool $ing = false): array
+    {
+        $out = [];
+        foreach (explode(' ', $norm) as $w) {
+            if ($w === '' || in_array($w, self::SMALL, true)) {
+                continue;
+            }
+            if ($ing && preg_match('/^[a-z]{3,}ing$/', $w)) {
+                $w = substr($w, 0, -3);
+            }
+            $out[] = mb_strlen($w) > 3 && str_ends_with($w, 's') && ! str_ends_with($w, 'ss') ? mb_substr($w, 0, -1) : $w;
+        }
+
+        return array_values(array_unique($out));
+    }
+}

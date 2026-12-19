@@ -7,6 +7,7 @@
         "appeal a judgement",
         "file an appeal"
     ],
+    "keywords": ["higher court", "review", "judgement"],
     "catalogue": "c_flow_court2",
     "screens": "flows",
     "runs": "flow_runs",

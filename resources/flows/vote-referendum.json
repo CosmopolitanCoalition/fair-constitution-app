@@ -4,6 +4,7 @@
     "title": "rf_title",
     "catalogue": "c_flow_more",
     "spoken_names": ["referendum", "vote on a referendum", "referendum vote"],
+    "keywords": ["yes or no", "ballot question", "measure"],
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],

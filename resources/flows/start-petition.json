@@ -4,6 +4,7 @@
     "title": "ps_title",
     "catalogue": "c_flow_more",
     "spoken_names": ["start a petition", "new petition", "initiative petition"],
+    "keywords": ["initiative", "collect signatures"],
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],

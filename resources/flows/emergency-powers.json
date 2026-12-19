@@ -4,6 +4,7 @@
     "title": "em_title",
     "catalogue": "c_flow_more",
     "spoken_names": ["emergency powers", "declare an emergency", "emergency declaration"],
+    "keywords": ["emergency", "disaster", "crisis"],
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],
