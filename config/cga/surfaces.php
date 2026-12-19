@@ -359,6 +359,8 @@ return [
         'forms'     => [
             ['id' => 'F-LEG-004', 'citation' => 'Art. II §2 (Peg Quorum)'],
             ['id' => 'F-LEG-005', 'citation' => 'Art. II §4 (majority of all committee members)'],
+            // Operator ruling 2026-12-19 (bill-readings): a reading is read, moved past or objected to here.
+            ['id' => 'F-LEG-051', 'citation' => 'Art. II §2 (readings of a bill)'],
         ],
         'clocks'    => [],
         'citation'  => 'Majority of all serving · supermajority = ceil(serving × 2/3) · Art. II §2; Art. V §3',
