@@ -141,7 +141,7 @@ final class PracticeProver
     {
         $out = [];
         foreach ($this->flows->all() as $def) {
-            if (in_array('practice', (array) ($def['modes'] ?? []), true) && ($def['runs'] ?? FlowRuns::TABLE) === FlowRuns::TABLE) {
+            if (in_array('practice', (array) ($def['modes'] ?? []), true)) {
                 $out[(string) $def['id']] = $def;
             }
         }

@@ -2,7 +2,6 @@
 
 namespace App\Services\Flows\Spoken;
 
-use App\Services\Flows\FlowRuns;
 
 /**
  * Lane F29-W1: the words that open a guided flow by voice. No model.
@@ -78,10 +77,10 @@ final class SpokenIntents
         return null;
     }
 
-    /** True for a flow a person may run by voice: a flow of the flow page, held by a person. */
+    /** True for a flow a person may run by voice: a flow held by a person. */
     public static function spoken(array $def): bool
     {
-        return ($def['runs'] ?? FlowRuns::TABLE) === FlowRuns::TABLE && in_array('person', (array) ($def['holders'] ?? []), true);
+        return in_array('person', (array) ($def['holders'] ?? []), true);
     }
 
     /**

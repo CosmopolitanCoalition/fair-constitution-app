@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Flows;
 
 use App\Http\Controllers\Controller;
-use App\Services\FirstStart\FirstStart;
+use App\Services\Flows\BoxClaim;
 use App\Services\Flows\FlowActs;
 use App\Services\Flows\FlowCitations;
 use App\Services\Flows\Practice\PracticeCompletions;
 use App\Services\Flows\FlowHolder;
+use App\Services\Flows\FlowHosts;
 use App\Services\Flows\FlowRefusal;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowRuns;
@@ -26,7 +27,8 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  *   GET  /api/flows/{flow}                the run: at, answers, acts, path, finished
  *   PUT  /api/flows/{flow}/answer         {step, answer}   keeps the answer of a choice, input or own step
  *   PUT  /api/flows/{flow}/position       {at}             keeps the step on screen
- *   POST /api/flows/{flow}/next           {from}           goes on (the last step finishes the run)
+ *   POST /api/flows/{flow}/next           {from, skip?}    goes on (the last step finishes the run);
+ *                                                          skip: "Skip for now" on an optional step
  *   POST /api/flows/{flow}/back           {from}           one step back along the branch taken
  *   POST /api/flows/{flow}/restart                         from the first step again, answers kept
  *   POST /api/flows/{flow}/finish                          ends the run; answers {next}, and {completion} for practice
@@ -40,8 +42,12 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * the practice run itself and, when it finishes, the person's practice completion.
  *
  * Who may call: a signed-in person, on their own runs (the holder is derived from the session,
- * never sent). A guest only for a flow whose holders name the box, while the box has no account.
- * The first start keeps its own page and API (/first-start); /flows/first-start opens it.
+ * never sent). A guest only when the host of the flow says the box holds the run (FlowHost::holder:
+ * the first start, while the box has no account). Such a run belongs to the one device that
+ * started it (BoxClaim): another device gets 423 and reads nothing.
+ *
+ * Lane GF7: the first start is a flow like the others (resources/flows/first-start.json, host
+ * "first-start"). Its page address is /first-start (FlowHost::path); /flows/first-start opens it.
  */
 class FlowController extends Controller
 {
@@ -55,23 +61,34 @@ class FlowController extends Controller
     {
         $def = $this->flows->get($flow);
         abort_if($def === null, 404);
-        if (($def['runs'] ?? FlowRuns::TABLE) === 'first_start_runs') {
-            return redirect(FirstStart::PATH);
+        $host = FlowHosts::of($def);
+        // A flow with its own page address opens there (the first start: /first-start).
+        $path = $host->path($def);
+        if ($path !== null && '/'.trim($request->path(), '/') !== $path) {
+            return redirect($path.($request->getQueryString() ? '?'.$request->getQueryString() : ''));
         }
         if (! FlowRuns::available()) {
             return redirect('/');
         }
-        $holder = $this->holder($request, $def);
+        $holder = $host->holder($request, $def);
         if ($holder === null) {
             return redirect('/login');
         }
         try {
-            $row = $this->row($request, $def, $holder);
+            $row = $this->row($request, $def, $holder, false);
         } catch (FlowRefusal $e) {
+            if ($e->status === 423) {
+                // Another device runs this box's flow: this one reads nothing of it.
+                return Inertia::render('Flows/Held', ['minutes' => BoxClaim::minutes()]);
+            }
             abort($e->status, $e->getMessage());
         }
-        if ($request->boolean('again') && $row->finished_at !== null) {
-            $row = $this->runs->restart($row);
+        if ($request->boolean('again')) {
+            if ($host->again($def, $holder, $row)) {
+                $row = $this->runs->restart($row, $def, $holder);
+            }
+        } elseif (($to = $host->redirect($request, $def, $holder, $row)) !== null) {
+            return redirect($to);
         }
 
         return Inertia::render('Flows/Run', [
@@ -82,12 +99,12 @@ class FlowController extends Controller
             'citations' => (object) app(FlowCitations::class)->forFlow($def, (string) $row->subject_ref),
             'completion' => $row->mode === 'practice' && $holder->isPerson()
                 ? app(PracticeCompletions::class)->of((string) $holder->userId(), (string) $def['id']) : null,
-        ]);
+        ] + $host->props($request, $def, $holder, $row));
     }
 
     public function state(Request $request, string $flow): JsonResponse
     {
-        return $this->guard($request, $flow, fn ($def, $row, $holder) => $row);
+        return $this->guard($request, $flow, fn ($def, $row, $holder) => $row, false);
     }
 
     public function answer(Request $request, string $flow): JsonResponse
@@ -106,9 +123,9 @@ class FlowController extends Controller
 
     public function next(Request $request, string $flow): JsonResponse
     {
-        $d = $request->validate(['from' => ['required', 'string', 'regex:'.FlowRegistry::ID]]);
+        $d = $request->validate(['from' => ['required', 'string', 'regex:'.FlowRegistry::ID], 'skip' => ['sometimes', 'boolean']]);
 
-        return $this->guard($request, $flow, fn ($def, $row, $holder) => $this->runs->next($def, $row, $holder, $d['from']));
+        return $this->guard($request, $flow, fn ($def, $row, $holder) => $this->runs->next($def, $row, $holder, $d['from'], ! empty($d['skip'])));
     }
 
     public function back(Request $request, string $flow): JsonResponse
@@ -120,7 +137,14 @@ class FlowController extends Controller
 
     public function restart(Request $request, string $flow): JsonResponse
     {
-        return $this->guard($request, $flow, fn ($def, $row, $holder) => $this->runs->restart($row));
+        return $this->guard($request, $flow, function ($def, $row, $holder) {
+            // A run the box holds starts again only when its host says so (the first start: never).
+            if (! $holder->isPerson() && ! FlowHosts::of($def)->again($def, $holder, $row)) {
+                throw new FlowRefusal('This run does not start again.', 409);
+            }
+
+            return $this->runs->restart($row, $def, $holder);
+        });
     }
 
     public function finish(Request $request, string $flow): JsonResponse
@@ -129,8 +153,9 @@ class FlowController extends Controller
         $completion = null;
 
         $res = $this->guard($request, $flow, function ($def, $row, $holder) use (&$next, &$completion) {
-            $next = (string) ($def['done'] ?? '/');
             $done = $this->runs->finish($row, $def, $holder);
+            // The page the finished flow opens: the host's answer, else the flow file's `done`.
+            $next = FlowHosts::of($def)->done($def, $done, $holder) ?? (string) ($def['done'] ?? '/');
             if ($done->mode === 'practice' && $holder->isPerson()) {
                 $completion = app(PracticeCompletions::class)->of((string) $holder->userId(), (string) $def['id']);
             }
@@ -167,7 +192,7 @@ class FlowController extends Controller
     {
         [$def, $holder] = $this->resolve($request, $flow);
         try {
-            $row = $this->row($request, $def, $holder);
+            $row = $this->row($request, $def, $holder, false);
 
             return response()->json($this->acts->read($def, $row, $holder, $step));
         } catch (FlowRefusal $e) {
@@ -177,7 +202,12 @@ class FlowController extends Controller
 
     public function speak(Request $request, string $flow): HttpResponse
     {
-        $this->resolve($request, $flow);
+        [$def, $holder] = $this->resolve($request, $flow);
+        try {
+            $this->row($request, $def, $holder, false);
+        } catch (FlowRefusal $e) {
+            return response()->json(['message' => $e->getMessage()], $e->status);
+        }
         $d = $request->validate(FlowSpeech::rules());
         try {
             $wav = app(FlowSpeech::class)->wav($d['text'] ?? null, ! empty($d['sample']), $d['voice'] ?? null);
@@ -205,12 +235,12 @@ class FlowController extends Controller
         return response()->json($this->runs->state($def, $row, $holder));
     }
 
-    /** Resolves the flow and the holder, runs the change and answers the run's state. */
-    private function guard(Request $request, string $flow, \Closure $fn): JsonResponse
+    /** Resolves the flow and the holder, runs the change and answers the run's state. $write: the call changes the run. */
+    private function guard(Request $request, string $flow, \Closure $fn, bool $write = true): JsonResponse
     {
         [$def, $holder] = $this->resolve($request, $flow);
         try {
-            $row = $fn($def, $this->row($request, $def, $holder), $holder);
+            $row = $fn($def, $this->row($request, $def, $holder, $write), $holder);
         } catch (FlowRefusal $e) {
             return response()->json(['message' => $e->getMessage()], $e->status);
         }
@@ -224,31 +254,24 @@ class FlowController extends Controller
         abort_unless(FlowRuns::available(), 409, 'This box has not run its database update yet.');
         $def = $this->flows->get($flow);
         abort_if($def === null, 404);
-        abort_if(($def['runs'] ?? FlowRuns::TABLE) !== FlowRuns::TABLE, 404, 'This flow keeps its own runs.');
-        $holder = $this->holder($request, $def);
+        $holder = FlowHosts::of($def)->holder($request, $def);
         abort_if($holder === null, 403, 'Sign in first.');
 
         return [$def, $holder];
     }
 
-    private function row(Request $request, array $def, FlowHolder $holder): object
+    /**
+     * The run of this request. A run the box holds before any account belongs to one device
+     * (BoxClaim): another device is refused with 423, and a change by a device with no claim takes it.
+     */
+    private function row(Request $request, array $def, FlowHolder $holder, bool $write = true): object
     {
         $mode = (string) $request->input('mode', 'real');
         if (! in_array($mode, (array) ($def['modes'] ?? ['real']), true)) {
             throw new FlowRefusal('This flow has no '.$mode.' runs.', 422);
         }
+        $row = $this->runs->row($def, $holder, $mode, (string) $request->input('subject', ''));
 
-        return $this->runs->row($def, $holder, $mode, (string) $request->input('subject', ''));
-    }
-
-    private function holder(Request $request, array $def): ?FlowHolder
-    {
-        $holders = (array) ($def['holders'] ?? []);
-        $user = $request->user();
-        if ($user !== null) {
-            return in_array('person', $holders, true) ? FlowHolder::person($user) : null;
-        }
-
-        return in_array('box', $holders, true) && FirstStart::boxOpen() ? FlowHolder::box() : null;
+        return $holder->isPerson() ? $row : BoxClaim::admit($request, $row, $write);
     }
 }

@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Schema;
  *           act of the current pass is never filed again (reload, double submit).
  * pass      raised by a restart: the acts of an earlier pass stay as history.
  *
- * The first start keeps its own table (first_start_runs) for now; its step list is a flow file.
+ * Lane GF7: the first start keeps its runs here too (flow_id 'first-start').
  */
 return new class extends Migration
 {
@@ -37,6 +37,11 @@ return new class extends Migration
             $t->jsonb('answers')->nullable();
             $t->jsonb('acts')->nullable();
             $t->unsignedInteger('pass')->default(1);
+            // Lane GF7 (2027_01_14_100000 adds them to a table made before): the variant the run follows,
+            // and the claim of the one device that runs a box-held run (App\Services\Flows\BoxClaim).
+            $t->string('variant', 20)->nullable();
+            $t->string('claim_hash', 64)->nullable();
+            $t->timestampTz('claimed_at')->nullable();
             $t->timestampTz('finished_at')->nullable();
             $t->timestampsTz();
             // The one lookup of the engine: a holder's run of a flow in a mode for a subject.

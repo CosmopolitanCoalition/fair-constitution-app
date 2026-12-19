@@ -22,6 +22,12 @@ final class SpokenScreens
         'board-result' => Screens\BoardSpoken::class,
         'resident-place' => Screens\CitizenSpoken::class,
         'candidacy-office' => Screens\CitizenSpoken::class,
+        // Lane GF7: the first-start screens a person can do by voice (FirstStartSpoken has the list).
+        'first-start-next' => \App\Services\FirstStart\FirstStartSpoken::class,
+        'first-start-look' => \App\Services\FirstStart\FirstStartSpoken::class,
+        'first-start-colours' => \App\Services\FirstStart\FirstStartSpoken::class,
+        'first-start-size' => \App\Services\FirstStart\FirstStartSpoken::class,
+        'first-start-assistant' => \App\Services\FirstStart\FirstStartSpoken::class,
     ];
 
     /** True when the value is the screen mark or a contract id. */

@@ -1,27 +1,24 @@
 /**
  * Lane GF1: the path of a flow. Which steps show, in which order, where a run resumes, where Back
  * and Next go, and the progress. One owner in the front end; the server twin is
- * App\Services\Flows\FlowPath. The first start (resources/js/firstStart/steps.js) uses these
- * functions over its own step list.
+ * App\Services\Flows\FlowPath. The first start is a flow like the others (lane GF7).
  *
  * A step shows when: it is no overlay, it is not planned, the run's variant is one of the step's
- * `variants` (or `modes`, the first-start name), and its `when` holds. `when` is a condition
- * (condition.js) or, for an adapter that still holds code, a function (answers, facts) => boolean.
- * The facts: { variant, mode, ... } where mode is the run mode (real | practice) for a flow page and
- * the first-start mode (box | owner | person) for the first start.
+ * `variants`, and its `when` holds. `when` is a condition (condition.js).
+ * The facts: { variant, mode, signed_in, subject }. mode is the run mode (real | practice); variant
+ * is the variant the run follows (the first start: box | owner | person), or null.
  */
 import { evaluate } from './condition.js';
 
 function holds(cond, answers, facts) {
     if (cond === undefined || cond === null) return true;
-    if (typeof cond === 'function') return Boolean(cond(answers || {}, facts || {}));
     return evaluate(cond, { answers: answers || {}, facts: facts || {} });
 }
 
 /** True when the step shows in this run. */
 export function isShown(step, answers = {}, facts = {}) {
     if (!step || step.overlay || step.planned) return false;
-    const variants = step.variants || step.modes;
+    const variants = step.variants;
     if (Array.isArray(variants) && !variants.includes(facts?.variant)) return false;
     return holds(step.when, answers, facts);
 }

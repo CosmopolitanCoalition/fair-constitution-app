@@ -37,7 +37,7 @@ use Tests\TestCase;
  *     and its refusals, with the reason, the rule, the roles and the lesson, come back in words);
  *   - a practice run never files: its act is rehearsed and nothing stays (FlowPracticeTest has the proof);
  *   - permissions: a guest is refused, a person reads and changes only their own runs;
- *   - /flows/first-start opens the first start; the speak address of a flow answers WAV.
+ *   - /flows/first-start opens the first start at its own address; the speak address of a flow answers WAV.
  *
  * Runs on the sqlite fixture connection with users, flow_runs (its migration) and personal_tasks.
  */
@@ -292,7 +292,9 @@ class FlowRunsTest extends TestCase
         $this->putJson('/api/flows/add-task/answer', ['step' => 'title', 'answer' => ['title' => 'x']])->assertStatus(403);
         $this->get('/flows/add-task')->assertRedirect('/login');
         $this->getJson('/api/flows/no-such-flow')->assertStatus(404);
-        $this->getJson('/api/flows/first-start')->assertStatus(404); // the first start keeps its own runs and API
+        // Lane GF7: the first start is a flow of this API. A guest runs it only while the box has no account.
+        $this->getJson('/api/flows/first-start')->assertStatus(403);
+        $this->putJson('/api/flows/first-start/answer', ['step' => 'welcome', 'answer' => ['seen' => true]])->assertStatus(403);
 
         $annRun = $this->actingAs($ann)->getJson('/api/flows/add-task')->json('id');
         $this->actingAs($ann)->getJson('/api/flow-runs/'.$annRun)->assertOk()->assertJsonPath('flow', 'add-task');

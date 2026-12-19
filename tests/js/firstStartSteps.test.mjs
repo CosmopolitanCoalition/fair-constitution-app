@@ -1,6 +1,9 @@
 // node --test tests/js/firstStartSteps.test.mjs
 //
-// Lane S1 - the first start: the branch logic of resources/js/firstStart/steps.js, and the pages.
+// Lane S1 - the first start: the branch logic of its flow file, and the pages.
+// Lane GF7: the first start is a guided flow. Its list is resources/flows/first-start.json, read by
+// the engine (resources/js/flows/engine.js); the adapter resources/js/firstStart/steps.js is gone.
+// The helpers below name the engine's functions as these pins have always called them.
 //   - each mode shows its own list; the voice step shows only after "talk with me"; lane S5: the start point
 //     branches, the answers of What you want add the later steps, the own-button screens;
 //   - resume goes to the kept step, or on past a step that no longer shows;
@@ -11,11 +14,21 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { parse, compileScript } from '@vue/compiler-sfc';
-import {
-    STEPS, canGoOn, captionKey, firstStep, isShown, nextStep, pathFor, prevStep, progress, resumeAt, stepById,
-} from '../../resources/js/firstStart/steps.js';
+import * as engine from '../../resources/js/flows/engine.js';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
+const DEFINITION = JSON.parse(read('resources/flows/first-start.json'));
+const STEPS = DEFINITION.steps;
+const facts = (variant) => ({ variant, mode: 'real', signed_in: variant !== 'box' });
+const stepById = (id) => STEPS.find((s) => s.id === id) || null;
+const isShown = (step, answers = {}, variant = 'box') => engine.isShown(step, answers, facts(variant));
+const pathFor = (answers = {}, variant = 'box') => engine.pathFor(STEPS, answers, facts(variant));
+const firstStep = (answers = {}, variant = 'box') => engine.firstStep(STEPS, answers, facts(variant));
+const nextStep = (id, answers = {}, variant = 'box') => engine.nextStep(STEPS, id, answers, facts(variant));
+const prevStep = (id, answers = {}, variant = 'box') => engine.prevStep(STEPS, id, answers, facts(variant));
+const resumeAt = (at, answers = {}, variant = 'box') => engine.resumeAt(STEPS, at, answers, facts(variant));
+const canGoOn = (id, answers = {}) => engine.canGoOn(STEPS, id, answers, {});
+const progress = (id, answers = {}, variant = 'box') => engine.progress(STEPS, id, answers, facts(variant));
 const catalogue = JSON.parse(read('resources/js/i18n/locales/en/c_firststart.json'));
 
 const EARLY = ['welcome', 'language', 'look', 'colours', 'size', 'hearing', 'assistant'];
@@ -39,7 +52,7 @@ test('the tap overlay and planned steps never show; no step is planned now', () 
 test('each mode shows its own list', () => {
     assert.deepEqual(pathFor({}, 'person'), [...EARLY, 'home', 'done'], 'a new person: the early steps, home, done');
     assert.deepEqual(pathFor({}, 'owner'), [...EARLY, 'uses', 'where', 'places', 'accounts', 'done'], 'the owner again');
-    const modes = (id) => stepById(id).modes;
+    const modes = (id) => stepById(id).variants;
     assert.deepEqual(modes('start'), ['box']);
     assert.deepEqual(modes('who'), ['box']);
     assert.ok(!modes('uses').includes('person'), 'a person does not answer what the box is for');
@@ -82,12 +95,12 @@ test('back follows the branch that was taken', () => {
 
 test('the screens with their own buttons are marked; the nav Next presses their marked button', () => {
     for (const id of ['start', 'find', 'restore', 'who', 'home', 'uses', 'where', 'places', 'ready', 'reach']) {
-        assert.equal(stepById(id).own, true, id);
+        assert.equal(stepById(id).ownButtons, true, id);
     }
     for (const id of ['accounts', 'people', 'orgstart', 'community', 'done']) {
-        assert.ok(!stepById(id).own, id);
+        assert.ok(!stepById(id).ownButtons, id);
     }
-    const flow = read('resources/js/Pages/FirstStart/Flow.vue');
+    const flow = read('resources/js/Pages/Flows/Run.vue');
     // Lane S6: Next is always in the nav; on an own screen it presses the button marked data-fs-next.
     assert.match(flow, /<button id="fs-next" type="button"/);
     assert.match(flow, /if \(!pressOwnNext\(\)\) say/);
@@ -114,9 +127,8 @@ test('every built step has a component, a caption key and a chapter key in the c
     for (const s of STEPS) {
         assert.ok(catalogue['ch_' + s.chapter], 'chapter key of ' + s.id);
         if (s.planned) continue;
-        assert.ok(files.has(s.component + '.vue'), 'component of ' + s.id);
-        const key = captionKey(s.id, {}, 'box');
-        if (!s.overlay) assert.ok(catalogue[key], 'caption key of ' + s.id);
+        assert.ok(files.has(s.screen + '.vue'), 'component of ' + s.id);
+        if (!s.overlay) assert.ok(catalogue[s.say], 'caption key of ' + s.id);
         if (s.next) assert.ok(catalogue[s.next], 'next label of ' + s.id);
     }
 });
@@ -130,7 +142,8 @@ test('every server step has a class in FirstStart::HANDLERS', () => {
 });
 
 const VUE = [
-    'resources/js/Pages/FirstStart/Flow.vue',
+    'resources/js/Pages/Flows/Run.vue',
+    'resources/js/Pages/Flows/Held.vue',
     ...readdirSync(new URL('../../resources/js/Pages/FirstStart/steps/', import.meta.url)).map((f) => 'resources/js/Pages/FirstStart/steps/' + f),
     ...readdirSync(new URL('../../resources/js/Components/FirstStart/', import.meta.url)).filter((f) => f.endsWith('.vue')).map((f) => 'resources/js/Components/FirstStart/' + f),
     'resources/js/Components/Brand/StatecraftLogo.vue',
@@ -179,5 +192,5 @@ test('the layout is fluid: no fixed device size, the page never scrolls, dvh and
     assert.match(css, /max-aspect-ratio: 1\/1/, 'portrait breakpoint');
     assert.match(css, /max-height: 33rem\) and \(min-aspect-ratio: 1\/1\)/, 'short landscape breakpoint');
     assert.doesNotMatch(css, /\b(1024|1920)px\b/, 'no fixed device size');
-    assert.doesNotMatch(read('resources/js/Pages/FirstStart/Flow.vue'), /rvDev|Reviewer/, 'no reviewer bar in the product');
+    assert.doesNotMatch(read('resources/js/Pages/Flows/Run.vue'), /rvDev|Reviewer/, 'no reviewer bar in the product');
 });

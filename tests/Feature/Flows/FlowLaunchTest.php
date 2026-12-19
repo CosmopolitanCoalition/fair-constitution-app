@@ -59,9 +59,9 @@ class FlowLaunchTest extends TestCase
         $this->actingAs($this->person('Zed'));
         $flows = collect($this->getJson('/api/flows')->assertOk()->json('flows'))->keyBy('id');
 
-        $want = collect(app(FlowRegistry::class)->all())->filter(fn ($d) => ($d['runs'] ?? 'flow_runs') === 'flow_runs')->keys()->sort()->values()->all();
+        $want = collect(app(FlowRegistry::class)->all())->filter(fn ($d) => ($d['listed'] ?? true) !== false)->keys()->sort()->values()->all();
         $this->assertSame($want, $flows->keys()->sort()->values()->all());
-        $this->assertNotContains('first-start', $flows->keys()->all(), 'the first start keeps its own page');
+        $this->assertNotContains('first-start', $flows->keys()->all(), 'the first start has no card: a box starts it by itself');
         foreach ($flows as $id => $card) {
             $this->assertIsString($card['learn'], $id);
             $this->assertIsInt($card['minutes'], $id);

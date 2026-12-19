@@ -183,6 +183,9 @@ class FlowPracticeProofTest extends TestCase
         // Every flow file is walked by one test: the flows below here, the home flows by FlowHomeTest
         // (their tables come from migrations this fixture does not run). A flow with no practice mode has no walk.
         $walked = ['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'chamber-vote', 'committee-meeting', 'court-hearing', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office'];
+        // The first start has no practice mode (lane GF7 looked again): its screens who, start, find, restore,
+        // home, uses, places and reach write through their own addresses, which a rehearsal does not hold.
+        // A signed-in person runs it again for real from Settings (/first-start?again=1).
         $noPractice = ['first-start'];
         $all = array_keys(app(FlowRegistry::class)->all());
         $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, $noPractice)), 'A flow file no test walks.');

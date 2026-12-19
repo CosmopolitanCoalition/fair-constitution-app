@@ -73,7 +73,7 @@ class PeopleStep implements FirstStartStep
         if ($problem !== null) {
             throw new HttpResponseException(response()->json(['message' => __($problem)], 422));
         }
-        $before = (array) (app(\App\Services\FirstStart\FirstStart::class)->run($ctx)['answers']['people']['invited'] ?? []);
+        $before = (array) (\App\Services\FirstStart\FirstStart::answersOf($uid)['people']['invited'] ?? []);
         $before[] = ['name' => mb_substr(trim((string) $values['name']), 0, 120), 'how' => $how];
 
         return ['invited' => array_slice($before, -50)];

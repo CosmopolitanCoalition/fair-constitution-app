@@ -94,10 +94,10 @@ final class FlowLaunch
         return app(self::class)->forSurface($user, $surface, $subject);
     }
 
-    /** @return list<array> the flows a person holds runs of, on the generic flow page */
+    /** @return list<array> the listed flows a person holds runs of (a flow with "listed": false has no card) */
     private function visible(): array
     {
-        return array_values(array_filter($this->flows->all(), fn ($def) => ($def['runs'] ?? FlowRuns::TABLE) === FlowRuns::TABLE
+        return array_values(array_filter($this->flows->all(), fn ($def) => ($def['listed'] ?? true) !== false
             && in_array('person', (array) ($def['holders'] ?? []), true)));
     }
 

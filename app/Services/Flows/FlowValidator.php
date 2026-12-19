@@ -3,7 +3,6 @@
 namespace App\Services\Flows;
 
 use App\Domain\Forms\FormRegistry;
-use App\Services\FirstStart\FirstStart;
 use App\Services\Flows\Practice\RehearsalScan;
 use App\Services\Flows\Practice\Scenarios;
 
@@ -11,7 +10,7 @@ use App\Services\Flows\Practice\Scenarios;
  * Lane GF1: the linter of a flow definition, the server twin of validate() in
  * resources/js/flows/definition.js. On top of the shape rules it checks the registries only the
  * server knows: a form names an engine form with a handler, a service is on the FlowActs
- * allow-list, a first-start server step has its FirstStart::HANDLERS class.
+ * allow-list, a host is in FlowHosts::MAP and serves the server steps of its flow.
  *
  * Lane GF2 rules: a flow that lists practice rehearses only forms whose code a rehearsal can hold
  * (Practice/RehearsalScan); its scenario exists and is sound (Practice/Scenarios); a check step
@@ -40,7 +39,11 @@ class FlowValidator
         'first-start' => 'resources/js/Pages/FirstStart/steps',
     ];
 
-    public const RUN_TABLES = ['flow_runs', 'first_start_runs'];
+    /** Every flow keeps its runs in flow_runs (lane GF7: the first start too). */
+    public const RUN_TABLES = ['flow_runs'];
+
+    /** The looks of the flow page. "welcome": the first-start look (hero, two sound buttons, the opening tap). */
+    public const PRESENTATIONS = ['welcome'];
 
     public const FIELD_TYPES = ['text', 'textarea', 'number', 'date', 'time'];
 
@@ -108,6 +111,19 @@ class FlowValidator
         if (! $list($def['holders'] ?? null) || $def['holders'] === [] || array_diff($def['holders'], self::HOLDERS) !== []) {
             $fault('holders must list person and/or box.');
         }
+        // Lane GF7: the host of a flow (FlowHost). Only a host may let the box hold a run before any account.
+        if (isset($def['host']) && ! FlowHosts::known($def['host'])) {
+            $fault('host must be one of '.implode(', ', array_keys(FlowHosts::MAP)).'.');
+        }
+        if (in_array('box', (array) ($def['holders'] ?? []), true) && ! isset($def['host'])) {
+            $fault('a flow the box may hold needs a host (the host says when a guest may run it).');
+        }
+        if (isset($def['presentation']) && ! in_array($def['presentation'], self::PRESENTATIONS, true)) {
+            $fault('presentation must be one of '.implode(', ', self::PRESENTATIONS).'.');
+        }
+        if (isset($def['listed']) && ! is_bool($def['listed'])) {
+            $fault('listed is true or false.');
+        }
         $audienceOk = $list($def['audience'] ?? null) && $def['audience'] !== [];
         foreach ($audienceOk ? $def['audience'] : [] as $a) {
             if (! in_array($a, ['anyone', 'person', 'box'], true) && ! preg_match(self::ROLE, $a)) {
@@ -157,9 +173,13 @@ class FlowValidator
         } else {
             $this->launch((array) ($def['launch'] ?? []), $fault, $key, (array) ($def['modes'] ?? []));
         }
-        // Lane GF4: a flow on the generic flow page has its card: what the person learns, the
-        // minutes it takes and its group on the Learn by doing page.
-        if (($def['runs'] ?? 'flow_runs') === 'flow_runs') {
+        // Lane GF4: a listed flow has its card: what the person learns, the minutes it takes and its
+        // group on the Learn by doing page. Lane GF7: a flow with "listed": false has no card (the
+        // box opens it itself: the first start); it has no launch cards either.
+        if (($def['listed'] ?? true) === false && ! empty($def['launch'])) {
+            $fault('a flow that is not listed has no launch cards.');
+        }
+        if (($def['listed'] ?? true) !== false) {
             if (empty($def['learn'])) {
                 $fault('learn is required: the key of one line on what the person learns.');
             }
@@ -197,7 +217,7 @@ class FlowValidator
             }
         }
         $flowVariants = $def['variants'] ?? null;
-        $firstStart = ($def['runs'] ?? 'flow_runs') === 'first_start_runs';
+        $host = FlowHosts::known($def['host'] ?? null) ? FlowHosts::of($def) : null;
 
         foreach ($def['steps'] as $s) {
             $w = 'step '.(is_array($s) && is_scalar($s['id'] ?? null) ? $s['id'] : '?');
@@ -220,7 +240,7 @@ class FlowValidator
             }
             // Lane F29-W1: an own step of a flow on the flow page says how it runs with no screen: a
             // spoken contract (Spoken\SpokenScreens::MAP), or "screen" when it needs a screen.
-            if ($kind === 'own' && ! $firstStart) {
+            if ($kind === 'own' && empty($s['overlay'])) {
                 if (! isset($s['spoken'])) {
                     $fault($w.': an own step names its spoken form (spoken): a spoken contract, or "screen" when it needs a screen.');
                 } elseif (! Spoken\SpokenScreens::known($s['spoken'])) {
@@ -301,8 +321,8 @@ class FlowValidator
             if (isset($s['handsFree']) && ! is_bool($s['handsFree'])) {
                 $fault($w.': handsFree is true or false.');
             }
-            if ($firstStart && ! empty($s['server']) && ! isset(FirstStart::HANDLERS[$id])) {
-                $fault($w.': a server step has no class in FirstStart::HANDLERS.');
+            if (! empty($s['server']) && ($host === null || ! is_string($id) || ! $host->serves($def, $id))) {
+                $fault($w.': a server step needs a host that serves it (the first start: a class in FirstStart::HANDLERS).');
             }
 
             match ($kind) {

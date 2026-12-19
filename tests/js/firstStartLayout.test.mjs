@@ -20,7 +20,8 @@ import { PEER_STATES, backupWhen, peerState } from '../../resources/js/lib/space
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
 const css = read('resources/css/cga/first-start.css');
-const flow = read('resources/js/Pages/FirstStart/Flow.vue');
+// Lane GF7: the first start runs on the flow page (presentation "welcome").
+const flow = read('resources/js/Pages/Flows/Run.vue');
 const rule = (sel) => {
     const i = css.indexOf('\n' + sel + ' {');
     assert.ok(i >= 0, 'rule ' + sel + ' exists');
@@ -82,7 +83,10 @@ test('4: the two sound buttons sit inside the frame on every step', () => {
     const fsOpen = tpl.indexOf('<div class="fs"');
     const sound = tpl.indexOf('<div class="fs-sound">');
     assert.ok(fsOpen >= 0 && sound > fsOpen, 'the sound buttons are a child of the frame');
-    assert.doesNotMatch(tpl.slice(sound, sound + 60), /v-if/, 'no step hides them');
+    assert.doesNotMatch(tpl.slice(sound, tpl.indexOf('>', sound) + 1), /v-if|v-show/, 'no step hides them');
+    // Lane GF7: the welcome look has the two buttons (music, all sound); the plain look has one.
+    const box = tpl.slice(sound, tpl.indexOf('</div>', sound));
+    assert.match(box, /<template v-if="welcome">[\s\S]*music_button[\s\S]*sound_button[\s\S]*<\/template>/);
     assert.match(rule('.fs-sound'), /position: absolute; z-index: 30; top: [^;]+; inset-inline-end:/);
     assert.match(css, /\.fs > :not\(\.fs-aura, \.fs-tap, \.fs-sound\)/);
 });

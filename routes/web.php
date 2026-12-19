@@ -1683,18 +1683,10 @@ Route::get('/setup/step/{n}', [SetupController::class, 'step'])
     ->where('n', '[0-6]')
     ->name('setup.step');
 
-// Lane S1: the first start, a full-screen flow outside the app shell (FirstStartController has the contract).
-Route::get('/first-start', [\App\Http\Controllers\FirstStart\FirstStartController::class, 'page'])->name('first-start');
-Route::prefix('api/first-start')->group(function () {
-    $fst = \App\Http\Controllers\FirstStart\FirstStartController::class;
-    Route::get('/', [$fst, 'state'])->middleware('throttle:120,1,fst-read')->name('api.first-start');
-    Route::put('/answer', [$fst, 'answer'])->middleware('throttle:120,1,fst-answer')->name('api.first-start.answer');
-    Route::put('/position', [$fst, 'position'])->middleware('throttle:240,1,fst-position')->name('api.first-start.position');
-    Route::post('/finish', [$fst, 'finish'])->middleware('throttle:30,1,fst-finish')->name('api.first-start.finish');
-    Route::post('/speak', [$fst, 'speak'])->middleware('throttle:60,1,fst-speak')->name('api.first-start.speak');
-    Route::get('/steps/{step}', [$fst, 'stepData'])->where('step', '[a-z][a-z0-9-]{0,39}')->middleware('throttle:120,1,fst-step-read')->name('api.first-start.step');
-    Route::put('/steps/{step}', [$fst, 'stepSave'])->where('step', '[a-z][a-z0-9-]{0,39}')->middleware('throttle:120,1,fst-step-save')->name('api.first-start.step.save');
-});
+// Lane S1: the first start, a full-screen flow outside the app shell.
+// Lane GF7: it is a guided flow now (resources/flows/first-start.json). The flow page serves it at this address,
+// and its API is the flow API below (/api/flows/first-start/...). FirstStartHost has the contract.
+Route::get('/first-start', [\App\Http\Controllers\Flows\FlowController::class, 'page'])->defaults('flow', 'first-start')->name('first-start');
 
 // Lane GF1: one page and one API for every guided flow (resources/flows/<id>.json; FlowController has the contract).
 // Lane GF4: the launch cards of the guided flows (FlowLaunchController has the contract).

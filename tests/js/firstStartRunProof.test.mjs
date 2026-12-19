@@ -1,7 +1,8 @@
 // node --test tests/js/firstStartRunProof.test.mjs
 //
 // Lane S7 - the faults of the desk walk, in the front end:
-//   - Skip on a screen with its own buttons goes on, also when its go-on button is off (shouldGoOn);
+//   - Skip on a screen with its own buttons goes on, also when its go-on button is off
+//     (lane GF7: the flow page and navigator.next({ decided }));
 //     Skip on "Where is this box?" skips "Your places" too; Back across that branch lands on "where";
 //   - the language short list: the device's languages first, then the widely spoken ones;
 //   - the welcome word: one word at a time (Transition out-in), never the old overlapping keyframes;
@@ -9,19 +10,40 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { STEPS, nextStep, pathFor, prevStep, resumeAt, shouldGoOn, stepById } from '../../resources/js/firstStart/steps.js';
+import * as engine from '../../resources/js/flows/engine.js';
+import { createNavigator } from '../../resources/js/flows/navigator.js';
 import { WIDELY_SPOKEN, matchCode, shortList } from '../../resources/js/firstStart/languages.js';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const catalogue = JSON.parse(read('resources/js/i18n/locales/en/c_firststart.json'));
+// Lane GF7: the first start is a guided flow; its list is the flow file, read by the engine.
+const DEFINITION = JSON.parse(read('resources/flows/first-start.json'));
+const STEPS = DEFINITION.steps;
+const facts = (variant) => ({ variant, mode: 'real' });
+const nextStep = (id, answers = {}, variant = 'box') => engine.nextStep(STEPS, id, answers, facts(variant));
+const prevStep = (id, answers = {}, variant = 'box') => engine.prevStep(STEPS, id, answers, facts(variant));
+const pathFor = (answers = {}, variant = 'box') => engine.pathFor(STEPS, answers, facts(variant));
+const resumeAt = (at, answers = {}, variant = 'box') => engine.resumeAt(STEPS, at, answers, facts(variant));
 
-test('a screen with its own buttons that says it is done goes on, whatever its go-on button shows', () => {
-    for (const s of STEPS.filter((x) => x.own)) {
-        assert.equal(shouldGoOn(s, true, false), true, s.id + ': its own Skip or answer goes on');
-        assert.equal(shouldGoOn(s, false, false), false, s.id + ': the nav Next with the button off stays');
-    }
-    assert.equal(shouldGoOn(stepById('language'), true, false), false, 'a plain screen still waits for its answer');
-    assert.equal(shouldGoOn(stepById('language'), false, true), true);
+test('a screen with its own buttons that says it is done goes on, whatever its go-on button shows', async () => {
+    const page = read('resources/js/Pages/Flows/Run.vue');
+    // The Next of the page presses the marked button; flow.next() of the screen is the decision.
+    assert.match(page, /if \(s\?\.ownButtons && fromStep !== true\) \{\s*if \(!pressOwnNext\(\)\) say/);
+    assert.match(page, /const decided = Boolean\(s\?\.ownButtons && fromStep === true\)/);
+    assert.match(page, /next: \(\) => goNext\(true\)/);
+    // The navigator: a decided move goes to the server whatever the page's own check says; a plain one waits.
+    const run = (at) => ({ id: 'r', mode: 'real', subject: '', variant: 'box', signed_in: false, at, answers: {}, acts: {}, pass: 1, finished: false });
+    const asked = [];
+    const api = { next: async (from, skip) => { asked.push([from, Boolean(skip)]); return { ...run(engine.nextStep(STEPS, from, {}, facts('box'))) }; } };
+    const start = createNavigator({ definition: DEFINITION, run: run('start'), api });
+    assert.equal(start.canNext(), false, 'the start point has no choice yet');
+    assert.equal(await start.next(), null, 'the plain Next waits');
+    assert.deepEqual(asked, []);
+    assert.equal(await start.next({ decided: true }), 'moved', 'its own answer or its own Skip goes on');
+    assert.deepEqual(asked, [['start', false]]);
+    const plain = createNavigator({ definition: DEFINITION, run: run('language'), api });
+    assert.equal(await plain.next(), null, 'a plain screen still waits for its answer');
+    assert.equal(plain.state.error, 'need_pick');
 });
 
 test('every optional screen has a Skip, and every own screen with a Skip button emits a skip answer', () => {

@@ -4,7 +4,7 @@
  * (App\Services\Flows\FlowValidator); the linter tests run both.
  *
  * ============================================================================================
- * CONTRACT FOR FLOW AUTHORS (it replaces the step contract that stood at the top of steps.js)
+ * CONTRACT FOR FLOW AUTHORS (one contract for every flow, the first start included)
  * ============================================================================================
  * The file:
  *   id          kebab-case, the file name without .json
@@ -15,8 +15,18 @@
  *               Every key in the file is a key of this catalogue. The file holds keys, never English.
  *   screens     where `own` screens live: "flows" (resources/js/Pages/Flows/screens) or
  *               "first-start" (resources/js/Pages/FirstStart/steps)
- *   runs        "flow_runs" (default) or "first_start_runs" (the first start keeps its own table)
- *   holders     who holds a run: "person" (a signed-in person), "box" (the box before any account)
+ *   runs        "flow_runs" (the default and the only table: lane GF7 moved the first start into it)
+ *   holders     who holds a run: "person" (a signed-in person), "box" (the box before any account;
+ *               such a flow names a host, and its run belongs to the one device that started it:
+ *               App\Services\Flows\BoxClaim)
+ *   host        optional (lane GF7): the server side of a flow that needs more than the engine gives
+ *               (App\Services\Flows\FlowHost, a key of FlowHosts::MAP): who holds the run of a
+ *               request, the variant of a new run, the `server` steps, the page a finished run opens.
+ *   presentation  optional (lane GF7): the look of the flow page. "welcome": the first-start look
+ *               (a hero step, two sound buttons kept in the run under extra answer "sound", the
+ *               opening tap of an `overlay` step, the orb with its light). Absent: the plain look.
+ *   listed      optional (lane GF7): false for a flow the box opens itself (the first start). It has
+ *               no card on the Learn by doing page: no learn, minutes or group, and no launch cards.
  *   audience    who the flow is for: "anyone", "person", or role ids (R-01 ...). Launch points read it.
  *   space       the space it belongs to: personal | household | organization | community | all
  *   variants    optional: the variants of the flow (the first start: box | owner | person)
@@ -35,10 +45,10 @@
  *               page (me.tasks.empty); label: a key; subject: the kind of the page's subject the
  *               card passes (vote, case); mode: "practice" shows the practice button only;
  *               show: "may-act" shows the card only while the person may do the act now.
- *   learn       (lane GF4) a key: one line on what the person learns. Required on a flow_runs flow.
- *   minutes     (lane GF4) the minutes it takes, 1 to 120. Required on a flow_runs flow.
+ *   learn       (lane GF4) a key: one line on what the person learns. Required on a listed flow.
+ *   minutes     (lane GF4) the minutes it takes, 1 to 120. Required on a listed flow.
  *   group       (lane GF4) its group on the Learn by doing page: voter | legislator | judge |
- *               board | everyone (a key group_<group> of c_flow_launch). Required on a flow_runs flow.
+ *               board | everyone (a key group_<group> of c_flow_launch). Required on a listed flow.
  *   spoken_names  optional (lane F29-W1): names a person may say for the flow ("vote", "chamber vote"),
  *               beside its title and the words of its id. Lower case words.
  *   done        optional: the page the finished flow opens (a path on this box; default /)
@@ -55,7 +65,7 @@
  *   variants    the variants that show the step (absent: every variant)
  *   when        the branch condition (resources/js/flows/condition.js). False: the step is skipped.
  *   valid       the condition for Next (absent: always)
- *   optional    true: "Skip for now" shows
+ *   optional    true: "Skip for now" shows. A skip goes on without the step's `valid` rule.
  *   cite        the citations it shows (App\Services\Flows\FlowCitations): "law:<law id>" (one law,
  *               while in force), "law:<kind>" (the laws in force of that kind in the run's place,
  *               subject jurisdiction:<id>), "founding:<II | II.2>" (the article number and name only,
@@ -73,8 +83,16 @@
  *               sealed: [key, ...] (lane GF3-B) payload keys the step's own `screen` sends with the
  *               act request (flow.act({ key: value })); the run never keeps them (a ballot's rankings)
  *   own:        may also read: { service } like an info step (lane GF3-B)
- *   own:        the first-start flags: server, ownButtons, hero, next, overlay, planned
- *   own:        spoken (lane F29-W1, required on a flow_runs flow): how the step runs with no screen.
+ *   own:        server: true: the host of the flow makes the answer real and says what the run keeps
+ *               (FlowHost::stepAnswer), and gives the lists the step shows (flow.data()).
+ *               ownButtons: true: the screen has its own go-on button, marked data-fs-next. That
+ *               button hides in the stage and the Next of the page presses it; the screen calls
+ *               flow.next() when it is done.
+ *               hero: true: the wide opening look (presentation "welcome").
+ *               next: a key: the words of Next on this step.
+ *               overlay: true: the screen lies over the page until the person begins (flow.begin());
+ *               it is never a position. planned: true: not built yet; never shown.
+ *   own:        spoken (lane F29-W1, required): how the step runs with no screen.
  *               "screen": it needs a screen; the spoken runner says so and opens the flow on the paired
  *               screen. Or a spoken contract id (App\Services\Flows\Spoken\SpokenScreens::MAP): the
  *               server side of the screen says the step and reads the spoken answer (Spoken\SpokenScreen).
@@ -94,7 +112,10 @@ export const SCREEN_DIRS = Object.freeze({
     flows: 'resources/js/Pages/Flows/screens',
     'first-start': 'resources/js/Pages/FirstStart/steps',
 });
-export const RUN_TABLES = Object.freeze(['flow_runs', 'first_start_runs']);
+export const RUN_TABLES = Object.freeze(['flow_runs']);
+/** The hosts of the flows: the keys of App\Services\Flows\FlowHosts::MAP. */
+export const HOSTS = Object.freeze(['first-start']);
+export const PRESENTATIONS = Object.freeze(['welcome']);
 export const FIELD_TYPES = Object.freeze(['text', 'textarea', 'number', 'date', 'time']);
 export const ID = /^[a-z][a-z0-9-]{0,39}$/;
 const KEY = /^[a-z0-9_]+$/;
@@ -130,6 +151,10 @@ export function validate(def, env = {}) {
     if (def.runs !== undefined && !RUN_TABLES.includes(def.runs)) fault('runs must be one of ' + RUN_TABLES.join(', ') + '.');
     const list = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string' && x !== '');
     if (!list(def.holders) || !def.holders.length || def.holders.some((h) => !HOLDERS.includes(h))) fault('holders must list person and/or box.');
+    if (def.host !== undefined && !HOSTS.includes(def.host)) fault('host must be one of ' + HOSTS.join(', ') + '.');
+    if (list(def.holders) && def.holders.includes('box') && def.host === undefined) fault('a flow the box may hold needs a host (the host says when a guest may run it).');
+    if (def.presentation !== undefined && !PRESENTATIONS.includes(def.presentation)) fault('presentation must be one of ' + PRESENTATIONS.join(', ') + '.');
+    if (def.listed !== undefined && typeof def.listed !== 'boolean') fault('listed is true or false.');
     if (!list(def.audience) || !def.audience.length || def.audience.some((a) => !AUDIENCE.includes(a) && !ROLE.test(a))) fault('audience must list anyone, person, box or role ids.');
     if (typeof def.space !== 'string' || def.space === '') fault('space is required.');
     if (def.variants !== undefined && !list(def.variants)) fault('variants must be a list of names.');
@@ -139,7 +164,8 @@ export function validate(def, env = {}) {
     if (def.practice !== null && def.practice !== undefined && typeof def.practice !== 'string') fault('practice is a scenario id or null.');
     if (!Array.isArray(def.launch ?? [])) fault('launch is a list.');
     else launchFaults(def, fault, key);
-    if ((def.runs ?? 'flow_runs') === 'flow_runs') {
+    if (def.listed === false && Array.isArray(def.launch) && def.launch.length) fault('a flow that is not listed has no launch cards.');
+    if (def.listed !== false) {
         if (!def.learn) fault('learn is required: the key of one line on what the person learns.');
         key(def.learn, 'learn');
         if (!Number.isInteger(def.minutes) || def.minutes < 1 || def.minutes > 120) fault('minutes is a whole number from 1 to 120.');
@@ -175,10 +201,11 @@ export function validate(def, env = {}) {
             fault(w + ': screen ' + s.screen + ' is not in ' + SCREEN_DIRS[def.screens] + '.');
         }
         // Lane F29-W1: an own step of a flow on the flow page says how it runs with no screen.
-        if (s.kind === 'own' && (def.runs ?? 'flow_runs') === 'flow_runs') {
+        if (s.kind === 'own' && !s.overlay) {
             if (s.spoken === undefined) fault(w + ': an own step names its spoken form (spoken): a spoken contract, or "screen" when it needs a screen.');
             else if (typeof s.spoken !== 'string' || (s.spoken !== 'screen' && env.spoken && !env.spoken.has(s.spoken))) fault(w + ': spoken ' + s.spoken + ' is not a spoken contract, and is not "screen".');
         } else if (s.spoken !== undefined && s.kind !== 'own') fault(w + ': spoken is for an own step.');
+        if (s.server && def.host === undefined) fault(w + ': a server step needs a host that serves it (the first start: a class in FirstStart::HANDLERS).');
         if (s.chapter !== undefined) key('ch_' + s.chapter, w + ' chapter');
         if (!s.overlay && !s.planned && !s.say) fault(w + ': a shown step needs its caption key (say).');
         key(s.say, w + ' say');

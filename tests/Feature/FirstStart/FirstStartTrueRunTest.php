@@ -31,13 +31,19 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Mockery\MockInterface;
+use Tests\Feature\FirstStart\Concerns\OnTheFlowEngine;
 use Tests\TestCase;
 
 /**
  * Lane S7 - the true first run, proven over HTTP on an empty database, the way the browser walks it.
  *
- * A box with no account: every page address leads to /first-start. Then each step's data and save
- * address in the order of resources/js/firstStart/steps.js, from the welcome to "All set". Then the
+ * Lane GF7 - the parity walk: the same answers as before the first start moved to the guided-flow
+ * engine, the same rows and settings at the end. The walk goes through the flow API
+ * (/api/flows/first-start): each answer at the one answer address, each move by the engine's Next
+ * and Back, which this test checks against the order of resources/flows/first-start.json.
+ *
+ * A box with no account: every page address leads to /first-start. Then each step's data and
+ * answer in the order of the flow file, from the welcome to "All set". Then the
  * box: one owner, signed in; the household of one; the owner's own appearance, sound and assistant
  * settings; the kits of the ticked uses; the home place and its residency; the runs finished; "/"
  * opens the home; and the Finish setting up checklist (SetupProgress) counts what the first start
@@ -51,6 +57,8 @@ use Tests\TestCase;
  */
 class FirstStartTrueRunTest extends TestCase
 {
+    use OnTheFlowEngine;
+
     private const J_PLANET = '00000000-0000-4000-8000-000000000000';
 
     private const J_COUNTRY = '00000000-0000-4000-8000-000000000001';
@@ -67,7 +75,7 @@ class FirstStartTrueRunTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        foreach (['first_start_runs', 'node_choices', 'operator_accounts', 'users', 'instance_settings', 'organizations', 'invites', 'setup_progress',
+        foreach (['node_choices', 'operator_accounts', 'users', 'instance_settings', 'organizations', 'invites', 'setup_progress',
             'org_staff_grants', 'household_setting_rules', 'household_homes', 'person_places', 'node_public_access', 'node_network_checks',
             'jurisdictions', 'residency_confirmations'] as $table) {
             Schema::dropIfExists($table);
@@ -152,7 +160,7 @@ class FirstStartTrueRunTest extends TestCase
         });
         foreach ([
             '2026_12_17_100000_instance_settings_first_run', '2027_01_09_130000_add_box_choices_to_instance_settings',
-            '2026_11_04_200000_create_node_choices_table', '2027_01_12_100000_create_first_start_runs_table', '2026_12_16_120000_create_setup_progress',
+            '2026_11_04_200000_create_node_choices_table', '2026_12_16_120000_create_setup_progress',
             '2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_13_120000_create_households',
             '2026_12_14_100000_household_decision_rule_and_successor', '2026_12_15_110000_household_relationship_roles_and_link_invites',
             '2026_09_13_190000_org_staff_grants', '2026_12_25_100000_household_kit', '2027_01_03_140000_household_setting_rules',
@@ -183,8 +191,7 @@ class FirstStartTrueRunTest extends TestCase
     protected function tearDown(): void
     {
         $this->asBrowser(null);
-        Schema::dropIfExists('first_start_runs');
-        FirstStart::forget();
+        $this->fsDropTables();
         parent::tearDown();
     }
 
@@ -286,22 +293,31 @@ class FirstStartTrueRunTest extends TestCase
 
     private function at(string $step): void
     {
-        $this->putJson('/api/first-start/position', ['at' => $step])->assertOk()->assertJsonPath('at', $step);
+        $this->fsAt($step)->assertOk()->assertJsonPath('at', $step);
+    }
+
+    /** Next on a screen: the engine decides where it leads. */
+    private function go(string $from, string $to, bool $skip = false): void
+    {
+        $res = $this->fsNext($from, $skip);
+        $this->assertSame(200, $res->status(), 'next from '.$from.': '.mb_substr((string) $res->getContent(), 0, 600));
+        $res->assertJsonPath('at', $to);
     }
 
     private function keep(string $step, array $answer): void
     {
-        $this->putJson('/api/first-start/answer', ['step' => $step, 'answer' => $answer])->assertOk()->assertJsonPath('answers.'.$step, $answer);
+        $this->fsAnswer($step, $answer)->assertOk()->assertJsonPath('answers.'.$step, $answer);
     }
 
     private function save(string $step, array $values): array
     {
-        $this->getJson('/api/first-start/steps/'.$step)->assertOk();
-
-        $res = $this->putJson('/api/first-start/steps/'.$step, $values);
+        if ($step !== 'sound') { // the two sound buttons are on every screen: they are no step and list nothing
+            $this->fsData($step)->assertOk();
+        }
+        $res = $this->fsAnswer($step, $values);
         $this->assertSame(200, $res->status(), $step.': '.mb_substr((string) $res->getContent(), 0, 600));
 
-        return $res->json('answer');
+        return (array) $res->json('answers.'.$step);
     }
 
     public function test_the_true_first_run_from_an_empty_box_to_the_home(): void
@@ -315,38 +331,39 @@ class FirstStartTrueRunTest extends TestCase
             $this->get($path, self::PAGE)->assertRedirect(FirstStart::PATH);
         }
         $this->get(FirstStart::PATH, self::PAGE)->assertOk()->assertInertia(fn (Assert $p) => $p
-            ->component('FirstStart/Flow', false)->where('run.mode', 'box')->where('run.at', null)->where('signed_in', false));
+            ->component('Flows/Run', false)->where('definition.id', 'first-start')->where('definition.presentation', 'welcome')
+            ->where('run.variant', 'box')->where('run.at', 'welcome')->where('signed_in', false));
         $this->assertSame(0, DB::table('users')->count());
 
         // ── Welcome, then your way, seeing and hearing (the box keeps the answers: no person yet). ──
-        $this->at('welcome');
         $this->keep('welcome', ['seen' => true]);
-        $this->at('language');
-        $this->assertNotEmpty($this->getJson('/api/first-start/steps/language')->assertOk()->json('locales'));
+        $this->go('welcome', 'language');
+        $this->assertNotEmpty($this->fsData('language')->assertOk()->json('locales'));
+        $this->fsNext('language')->assertStatus(422); // no language chosen yet
         $this->assertSame(['locale' => 'fr'], $this->save('language', ['locale' => 'fr']));
-        $this->at('look');
+        $this->go('language', 'look');
         $this->save('look', ['theme' => 'dark', 'contrast' => 'high']);
-        $this->at('colours');
+        $this->go('look', 'colours');
         $this->save('colours', ['scheme' => 'blue-orange']);
-        $this->at('size');
+        $this->go('colours', 'size');
         $this->save('size', ['text' => 'large']);
-        $this->at('hearing');
+        $this->go('size', 'hearing');
         $this->save('hearing', ['sounds' => true, 'captions' => false, 'volume' => 130]);
         // The music button in the corner: the person did not like the music.
         $this->save('sound', ['all' => true, 'music' => false]);
-        $this->at('assistant');
+        $this->go('hearing', 'assistant');
         $this->save('assistant', ['mode' => 'voice']);
-        $this->at('voice');
+        $this->go('assistant', 'voice');
         $this->save('voice', ['voice' => null, 'speed' => 'slower']);
         $this->assertSame(0, DB::table('node_choices')->count(), 'no person yet: nothing is a person setting');
 
         // ── Start new: the box becomes a full box (setup step S1.2). ───────────────────────────
-        $this->at('start');
+        $this->go('voice', 'start');
         $this->assertSame(['choice' => 'new'], $this->save('start', ['choice' => 'new']));
         $this->assertNotEmpty(FirstRun::record(FirstRun::peek())['kind_at'] ?? null);
 
         // ── Who: the owner is made, named, and signed in. A reload resumes on the same screen. ──
-        $this->at('who');
+        $this->go('start', 'who');
         $this->postJson('/first-start/who/state')->assertOk()->assertJsonPath('has_owner', false);
         $who = $this->postJson('/first-start/who', ['name' => 'Lena', 'box_name' => 'Kitchen box', 'sign_in' => 'pair'])->assertOk()->json();
         $this->assertSame(1, DB::table('users')->count());
@@ -355,32 +372,37 @@ class FirstStartTrueRunTest extends TestCase
         $this->assertTrue((bool) $owner->is_operator);
         $this->assertSame('fr', $owner->locale, 'the language of the box run is the owner\'s');
         $this->actingAs($owner);
-        $this->getJson('/api/first-start')->assertOk()->assertJsonPath('mode', 'owner')->assertJsonPath('flow', 'box')->assertJsonPath('at', 'who');
+        // The hand-over: the run the box held is the owner's run now. One row, the same list, the same screen.
+        $this->assertNull($this->fsRun('box'));
+        $this->assertSame(1, DB::table('flow_runs')->count());
+        $this->assertNull($this->fsRun('person:'.$owner->id)->claim_hash);
+        $this->fsState()->assertOk()->assertJsonPath('variant', 'box')->assertJsonPath('signed_in', true)->assertJsonPath('at', 'who')
+            ->assertJsonPath('answers.language.locale', 'fr');
         $this->keep('who', ['user_id' => $who['user_id'], 'name' => $who['name'], 'box_name' => $who['box_name'], 'sign_in' => 'pair', 'passkey_added' => false, 'placeholder_email' => true]);
 
         // ── Home: the household of one. ────────────────────────────────────────────────────────
-        $this->at('home');
+        $this->go('who', 'home');
         $home = $this->postJson('/first-start/home', ['member' => 'live', 'household_name' => 'Linden house'])->assertOk()->json();
         $this->keep('home', ['member' => 'live', 'household' => $home['household'], 'just_you' => (bool) $home['just_you']]);
 
         // ── What you want: several ticked. Their kits switch on; their later screens are named. ──
-        $this->at('uses');
+        $this->go('home', 'uses');
         $uses = $this->postJson('/first-start/uses', ['uses' => ['household', 'business', 'community']])->assertOk()->json();
         $this->assertSame(['people', 'reach', 'organization', 'community'], $uses['steps']);
         $this->keep('uses', ['uses' => $uses['uses'], 'steps' => $uses['steps'], 'kits' => $uses['kits'], 'from_main' => $uses['from_main'], 'skipped' => false]);
 
         // ── Where: "on the move" first (it skips the places screen), then Back to where and by coordinates. ──
-        $this->at('where');
+        $this->go('uses', 'where');
         $this->keep('where', ['label' => 'The van', 'mode' => 'move', 'jurisdiction_id' => null, 'lat' => null, 'lng' => null, 'chain' => null]);
-        $this->at('ready');
-        $this->at('where'); // Back from "ready" lands on "where" (steps.js prevStep, pinned in firstStartRunProof.test.mjs)
+        $this->go('where', 'ready');
+        $this->postJson(self::FS.'/back', ['from' => 'ready'])->assertOk()->assertJsonPath('at', 'where'); // Back across the branch
         $found = $this->postJson('/first-start/where/locate', ['lat' => 51.21, 'lng' => -2.64])->assertOk()->assertJsonPath('found', true)->json();
         $this->keep('where', ['label' => 'Home', 'mode' => 'coords', 'jurisdiction_id' => $found['place']['id'] ?? self::J_WORK, 'lat' => 51.21, 'lng' => -2.64, 'chain' => null]);
 
         // ── Your places: the home first (it files the residency), the van on the move. Reload mid-flow. ──
-        $this->at('places');
+        $this->go('where', 'places');
         $this->get(FirstStart::PATH, self::PAGE)->assertOk()->assertInertia(fn (Assert $p) => $p
-            ->where('run.mode', 'owner')->where('run.flow', 'box')->where('run.at', 'places')->where('signed_in', true));
+            ->where('run.variant', 'box')->where('run.at', 'places')->where('signed_in', true)->where('box_name', 'Kitchen box'));
         $places = $this->postJson('/first-start/places', ['places' => [
             ['label' => 'Home', 'mode' => 'place', 'jurisdiction_id' => self::J_HOOD],
             ['label' => 'The van', 'mode' => 'move'],
@@ -389,42 +411,42 @@ class FirstStartTrueRunTest extends TestCase
         $this->keep('places', ['places' => $places['places'], 'residency' => $places['residency'], 'skipped' => false]);
 
         // ── Ready: the box setup ends. ────────────────────────────────────────────────────────
-        $this->at('ready');
+        $this->go('places', 'ready');
         $this->postJson('/first-start/summary')->assertOk()->assertJsonPath('box_name', 'Kitchen box')->assertJsonPath('person', 'Lena');
-        $this->getJson('/api/first-start/steps/ready')->assertOk()->assertJsonPath('missing', null);
+        $this->fsData('ready')->assertOk()->assertJsonPath('missing', null);
         $this->assertSame('done', $this->save('ready', [])['setup']);
         $this->assertNotNull($this->settings()->setup_completed_at);
 
         // ── The extras: accounts skipped; people skipped, then one invite; reach; organization; community. ──
-        $this->at('accounts');
-        $this->getJson('/api/first-start/steps/accounts')->assertOk()->assertJsonPath('signed_in', true);
-        $this->at('people');
-        $this->getJson('/api/first-start/steps/people')->assertOk()->assertJsonPath('household.name', 'Linden house');
+        $this->go('ready', 'accounts');
+        $this->fsData('accounts')->assertOk()->assertJsonPath('signed_in', true);
+        $this->go('accounts', 'people', true); // "Skip for now"
+        $this->fsData('people')->assertOk()->assertJsonPath('household.name', 'Linden house');
         $closure = app(SetupProgress::class);
         $this->assertSame('not_started', $closure->state('S2.2', $owner), 'a skipped screen closes nothing');
         $people = $this->save('people', ['name' => 'Mira', 'email' => 'mira@example.test', 'role' => 'adult']);
         $this->assertSame([['name' => 'Mira', 'how' => 'link']], $people['invited']);
         $this->assertSame(1, DB::table('household_link_invites')->count());
 
-        $this->at('reach');
+        $this->go('people', 'reach');
         $check = $this->postJson('/node/reach/check')->assertStatus(202)->json('id');
         $run = $this->getJson('/node/reach/check/'.$check)->assertOk()->json();
         $this->assertNotEmpty($run['verdict']['way'] ?? null);
         $this->keep('reach', ['way' => $run['verdict']['way'], 'chosen' => 'home', 'reason' => $run['verdict']['reason'] ?? null, 'check_id' => $check]);
 
-        $this->at('orgstart');
-        $this->getJson('/api/first-start/steps/orgstart')->assertOk();
+        $this->go('reach', 'orgstart');
+        $this->fsData('orgstart')->assertOk();
         $org = $this->save('orgstart', ['name' => 'Linden Co-op', 'shape' => 'coop']);
         $this->assertSame('coop', $org['shape']);
         $this->assertTrue($org['organization_id'] !== null || $org['parked'], 'registered, or kept as a plan until a home place is confirmed');
 
-        $this->at('community');
-        $this->getJson('/api/first-start/steps/community')->assertOk()->assertJsonPath('may_switch', true);
+        $this->go('orgstart', 'community');
+        $this->fsData('community')->assertOk()->assertJsonPath('may_switch', true);
         $this->assertSame(['community_on' => true], $this->save('community', ['community_on' => true]));
 
         // ── All set, then Open my home. ───────────────────────────────────────────────────────
-        $this->at('done');
-        $this->postJson('/api/first-start/finish')->assertOk()->assertJsonPath('next', '/spaces/household');
+        $this->go('community', 'done');
+        $this->fsFinish()->assertOk()->assertJsonPath('next', '/spaces/household');
 
         // ── The box after the first run. ──────────────────────────────────────────────────────
         $this->assertSame(1, DB::table('users')->count(), 'one owner');
@@ -456,8 +478,11 @@ class FirstStartTrueRunTest extends TestCase
         $this->assertSame(self::J_HOOD, (string) $rows[0]->jurisdiction_id);
         $this->assertSame(['mode' => 'place', 'label' => 'Home', 'jurisdiction_id' => self::J_HOOD], FirstRun::record(FirstRun::peek())['box_place'] ?? null);
 
-        $this->assertSame(2, DB::table('first_start_runs')->whereNotNull('finished_at')->count(), 'the box run and the owner run are finished');
-        $this->assertSame(0, DB::table('first_start_runs')->whereNull('finished_at')->count());
+        // One run: the box started it, the owner finished it.
+        $this->assertSame(1, DB::table('flow_runs')->where('flow_id', 'first-start')->whereNotNull('finished_at')->count());
+        $this->assertSame(0, DB::table('flow_runs')->whereNull('finished_at')->count());
+        $this->assertNotNull($this->fsRun('person:'.$owner->id));
+        $this->assertFalse(Schema::hasTable('first_start_runs'), 'the first start keeps no table of its own');
 
         // "/" opens the home of the frame; nothing leads to the first start any more.
         $this->assertFalse(FirstStart::forced(\Illuminate\Http\Request::create('/civic')));
@@ -509,17 +534,19 @@ class FirstStartTrueRunTest extends TestCase
         $progress = app(SetupProgress::class);
 
         // A later person: the language closes their own S1.1 only; the box half of S2.2 is never theirs.
-        $this->actingAs($ann)->putJson('/api/first-start/steps/language', ['locale' => 'pl'])->assertOk();
+        $this->actingAs($ann)->fsAnswer('language', ['locale' => 'pl'])->assertOk();
         $this->assertSame('done', $progress->state('S1.1', $ann));
         $this->assertSame('done', $progress->storedState('S1.1', 'person', (string) $ann->id));
         $this->assertNull($progress->storedState('S1.1', 'person', (string) $owner->id));
 
+        // The reach screen shows when "What you want" asked for it.
+        $this->actingAs($owner)->fsAnswer('uses', ['uses' => ['household'], 'steps' => ['reach']])->assertOk();
         // A skip keeps no answer and writes no row.
-        $this->actingAs($owner)->putJson('/api/first-start/answer', ['step' => 'reach', 'answer' => ['way' => null, 'chosen' => null]])->assertOk();
+        $this->actingAs($owner)->fsAnswer('reach', ['way' => null, 'chosen' => null])->assertOk();
         $this->assertNull($progress->storedState('S5.1', 'box', (string) $owner->id));
-        $this->actingAs($owner)->putJson('/api/first-start/answer', ['step' => 'reach', 'answer' => ['way' => 'tunnel', 'chosen' => 'tunnel']])->assertOk();
+        $this->actingAs($owner)->fsAnswer('reach', ['way' => 'tunnel', 'chosen' => 'tunnel'])->assertOk();
         $this->assertSame('done', $progress->state('S5.1', $owner));
-        $this->actingAs($owner)->putJson('/api/first-start/answer', ['step' => 'reach', 'answer' => ['way' => 'tunnel', 'chosen' => 'tunnel']])->assertOk();
+        $this->actingAs($owner)->fsAnswer('reach', ['way' => 'tunnel', 'chosen' => 'tunnel'])->assertOk();
         $this->assertSame(1, (int) DB::table('setup_progress')->where('step_id', 'S5.1')->value('run_count'), 'the same answer twice counts one run');
     }
 
@@ -529,7 +556,6 @@ class FirstStartTrueRunTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->flushSession();
         DB::table('instance_settings')->update(['setup_completed_at' => now()]);
-        DB::table('first_start_runs')->insert(['id' => (string) Str::uuid(), 'holder' => 'box', 'mode' => 'box', 'answers' => '{}', 'finished_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         $this->mock(ConstitutionalEngine::class, function (MockInterface $m) {
             $m->shouldReceive('file')->once()->andReturnUsing(function (string $form, ?User $actor, array $payload) {
                 $id = (string) Str::uuid();
@@ -543,19 +569,21 @@ class FirstStartTrueRunTest extends TestCase
             ->assertRedirect(FirstStart::PATH);
         $ann = User::query()->where('email', 'ann@example.test')->firstOrFail();
         $this->assertAuthenticatedAs($ann);
-        $this->actingAs($ann)->getJson('/api/first-start')->assertOk()->assertJsonPath('mode', 'person')->assertJsonPath('flow', 'person')->assertJsonPath('at', null);
+        $this->actingAs($ann)->fsState()->assertOk()->assertJsonPath('variant', 'person')->assertJsonPath('at', 'welcome')
+            ->assertJsonPath('path', ['welcome', 'language', 'look', 'colours', 'size', 'hearing', 'assistant', 'home', 'done']);
 
         // The short version: the early screens, home, done. The box screens refuse a later person.
-        $this->actingAs($ann)->putJson('/api/first-start/steps/language', ['locale' => 'es'])->assertOk();
-        $this->actingAs($ann)->putJson('/api/first-start/steps/look', ['theme' => 'light'])->assertOk();
-        $this->actingAs($ann)->putJson('/api/first-start/steps/assistant', ['mode' => 'quiet'])->assertOk();
+        $this->actingAs($ann)->fsAnswer('language', ['locale' => 'es'])->assertOk();
+        $this->actingAs($ann)->fsAnswer('look', ['theme' => 'light'])->assertOk();
+        $this->actingAs($ann)->fsAnswer('assistant', ['mode' => 'quiet'])->assertOk();
         $this->actingAs($ann)->postJson('/first-start/home', ['member' => 'guest'])->assertOk();
         $this->actingAs($ann)->postJson('/first-start/uses', ['uses' => ['community']])->assertForbidden();
-        $this->actingAs($ann)->putJson('/api/first-start/steps/community', ['community_on' => false])->assertForbidden();
+        $this->actingAs($ann)->fsAnswer('community', ['community_on' => false])->assertStatus(409); // not a screen of the short version
+        $this->actingAs($ann)->fsAnswer('start', ['choice' => 'restore'])->assertStatus(409);
         $this->assertSame('es', $ann->fresh()->locale);
         $this->assertSame('light', Appearance::personal((string) $ann->id)['theme']);
         $this->assertNotSame('light', Appearance::box()['theme'] ?? null, 'a later person leaves the box default');
-        $next = $this->actingAs($ann)->postJson('/api/first-start/finish')->assertOk()->json('next');
+        $next = $this->actingAs($ann)->fsFinish()->assertOk()->json('next');
         $this->assertNotSame('/setup', $next);
         $this->assertSame('done', app(SetupProgress::class)->state('S1.1', $ann));
         $this->assertSame(1, DB::table('users')->where('is_operator', true)->count(), 'the owner is still the only owner');
@@ -564,18 +592,18 @@ class FirstStartTrueRunTest extends TestCase
     public function test_a_reload_mid_flow_resumes_at_the_same_step_before_and_after_the_owner_is_made(): void
     {
         $this->at('size');
-        $this->get(FirstStart::PATH)->assertOk()->assertInertia(fn (Assert $p) => $p->where('run.at', 'size')->where('run.mode', 'box'));
-        $this->putJson('/api/first-start/steps/start', ['choice' => 'new'])->assertOk();
+        $this->get(FirstStart::PATH)->assertOk()->assertInertia(fn (Assert $p) => $p->where('run.at', 'size')->where('run.variant', 'box'));
+        $this->fsAnswer('start', ['choice' => 'new'])->assertOk();
         $this->at('who');
         $this->postJson('/first-start/who', ['name' => 'Lena', 'box_name' => 'Kitchen box', 'sign_in' => 'pair'])->assertOk();
         $owner = User::query()->firstOrFail();
         // The owner's run starts at the screen the box run was on, never at the welcome again.
         $this->actingAs($owner)->get(FirstStart::PATH)->assertOk()->assertInertia(fn (Assert $p) => $p
-            ->where('run.at', 'who')->where('run.flow', 'box')->where('run.answers.start.choice', 'new'));
-        $this->actingAs($owner)->putJson('/api/first-start/position', ['at' => 'uses'])->assertOk();
+            ->where('run.at', 'who')->where('run.variant', 'box')->where('run.answers.start.choice', 'new'));
+        $this->actingAs($owner)->fsAt('uses')->assertOk();
         $this->actingAs($owner)->get(FirstStart::PATH)->assertOk()->assertInertia(fn (Assert $p) => $p->where('run.at', 'uses'));
-        // Back across the branch: the position the browser sends is kept as it is.
-        $this->actingAs($owner)->putJson('/api/first-start/position', ['at' => 'home'])->assertOk()->assertJsonPath('at', 'home');
+        // Back across the branch: a position on the run's path is kept as it is.
+        $this->actingAs($owner)->fsAt('home')->assertOk()->assertJsonPath('at', 'home');
     }
 
     /** The owner of a box made the way the Who screen makes it. */

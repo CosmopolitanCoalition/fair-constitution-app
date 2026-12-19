@@ -138,7 +138,6 @@ class AccountPurge
             ['household_files', $private],
             // The answers of the person's guided flows and first start. The box's own run stays.
             ['flow_runs', $run],
-            ['first_start_runs', $run],
         ];
     }
 

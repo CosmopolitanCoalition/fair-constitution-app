@@ -8,12 +8,27 @@
  *
  * The definition: resources/flows/<id>.json (author contract: resources/js/flows/definition.js).
  * The navigation: resources/js/flows/navigator.js. The server: App\Http\Controllers\Flows\FlowController.
- * The first start keeps its own page (Pages/FirstStart/Flow.vue) and reads its list from
- * resources/flows/first-start.json through resources/js/firstStart/steps.js.
  *
  * A screen gets one prop, `flow`: step, mine, answers, mode, t(key, args), chapterText, busy,
  * answer(values), setDraft(values), next(), back(), act(sealed?), actRecord, acts, lastAct, read(),
- * words, readFailed, cite(id), say(text), blip().
+ * words, readFailed, cite(id), say(text), blip(). Lane GF7 adds: variant, signedIn, keep(values),
+ * data(), confirm(fn), signIn(), begin(), sound, setSound(change), hear(voice, tempo), boxName
+ * (flows/flowView.js has the contract).
+ *
+ * Lane GF7: the first start runs on this page (resources/flows/first-start.json, /first-start).
+ * What it needed is here for every flow:
+ *   presentation "welcome"   the first-start look: the hero step, two sound buttons (music, all
+ *                            sound) kept in the run under the extra answer "sound", the voice the
+ *                            person chose, captions that can be hidden while the voice speaks, the
+ *                            language of the page following the language step.
+ *   an `overlay` step        its screen lies over the page until the person begins (flow.begin()).
+ *                            Sound starts there: a browser plays sound only after a touch or a key.
+ *   `ownButtons` on a step   the screen has its own go-on button (data-fs-next). It hides in the
+ *                            stage, and the Next of the page takes its words and presses it.
+ *   `next` on a step         the words of Next on that step.
+ *   flow.confirm(fn)         a screen that shows a default registers fn () => values. Next with no
+ *                            answer yet keeps those values. Skip keeps nothing.
+ *   screens "first-start"    the screens of resources/js/Pages/FirstStart/steps.
  *
  * Lane GF2: a practice run (?mode=practice) shows the practice banner on every screen; its acts
  * and reads are rehearsed on the server and nothing is saved. A finished practice run shows its
@@ -23,6 +38,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import { useI18n } from 'vue-i18n'
 import { csrfFetch } from '@/lib/csrf.js'
 import { i18n } from '@/i18n/index.js'
+// The welcome look switches the language of the page (the language step); a plain flow never does.
+import * as appI18n from '@/i18n/index.js'
+import * as localeList from '@/i18n/locales.generated.js'
 import FsIcon from '@/Components/FirstStart/FsIcon.vue'
 import StatecraftLogo from '@/Components/Brand/StatecraftLogo.vue'
 import * as sound from '@/firstStart/sound.js'
@@ -40,6 +58,8 @@ const props = defineProps({
     practice_built: { type: Boolean, default: false },
     citations: { type: Object, default: () => ({}) },
     completion: { type: Object, default: null },
+    // Lane GF7: the name of the box, from the host of the flow (the first start shows it).
+    box_name: { type: String, default: null },
 })
 
 const { t: tt, te } = useI18n()
@@ -50,11 +70,20 @@ const cat = props.definition.catalogue
 const own = (key) => cat === 'c_flow' || te(cat + '.' + key) || te(cat + '.' + key, 'en')
 const t = (key, args) => (key ? tt((own(key) ? cat : 'c_flow') + '.' + key, args || {}) : '')
 
-const SCREENS = import.meta.glob('./screens/*.vue', { eager: true })
+// The screens of the flow: its `screens` folder (definition.js SCREEN_DIRS).
+const SCREENS = {
+    flows: { dir: './screens/', files: import.meta.glob('./screens/*.vue', { eager: true }) },
+    'first-start': { dir: '../FirstStart/steps/', files: import.meta.glob('../FirstStart/steps/*.vue', { eager: true }) },
+}
+const screens = SCREENS[props.definition.screens] || SCREENS.flows
 const componentFor = (s) => {
     const name = screenName(s)
-    return name ? SCREENS['./screens/' + name + '.vue']?.default || null : null
+    return name ? screens.files[screens.dir + name + '.vue']?.default || null : null
 }
+// Lane GF7: the look of the page, and the screen that lies over it until the person begins.
+const welcome = props.definition.presentation === 'welcome'
+const overlayStep = props.definition.steps.find((s) => s.overlay) || null
+const overlayView = overlayStep ? componentFor(overlayStep) : null
 
 const api = createRunClient({
     flow: props.definition.id, mode: props.run.mode, subject: props.run.subject,
@@ -73,14 +102,45 @@ const leaving = ref(false)
 const soundOn = ref(readSound())
 // A browser plays sound only after a touch, a click or a key: the voice starts at the first one.
 const heard = ref(false)
+// A flow with an overlay step waits under it: nothing is said and no key moves until the person begins.
+const started = ref(!overlayView)
+const signedIn = ref(props.signed_in)
 
 const step = computed(() => props.definition.steps.find((s) => s.id === state.at) || null)
 const view = computed(() => componentFor(step.value))
 const prog = computed(() => nav.progress())
 const chapterText = computed(() => (prog.value.chapter ? t('ch_' + prog.value.chapter) : ''))
 const hasBack = computed(() => nav.hasBack())
-const canNext = computed(() => nav.canNext())
 const isLast = computed(() => nav.isLast())
+
+/* A screen with its own buttons (ownButtons) marks its go-on button with data-fs-next. The Next of
+ * the page is always on screen and presses that button, so a person never has to scroll to go on.
+ * The marked button hides in the stage (first-start.css). Next takes its words and its disabled state. */
+const ownNext = ref(null)
+let ownWatch = null
+function ownNextButton() {
+    const list = stageEl.value?.querySelectorAll ? [...stageEl.value.querySelectorAll('[data-fs-next]')] : []
+    return list.length ? list[list.length - 1] : null
+}
+function readOwnNext() {
+    const el = step.value?.ownButtons ? ownNextButton() : null
+    ownNext.value = el
+        ? { label: el.textContent.trim(), disabled: el.disabled === true || el.getAttribute('aria-disabled') === 'true' }
+        : null
+}
+function pressOwnNext() {
+    const el = ownNextButton()
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return false
+    if (el.type === 'submit' && el.form) el.form.requestSubmit(el)
+    else el.click()
+    return true
+}
+const canNext = computed(() => (step.value?.ownButtons ? Boolean(ownNext.value && !ownNext.value.disabled) : nav.canNext()))
+const nextLabel = computed(() => {
+    if (step.value?.ownButtons && ownNext.value?.label) return ownNext.value.label
+    if (step.value?.next) return t(step.value.next)
+    return isLast.value ? t(welcome ? 'btn_continue' : 'btn_finish') : t('btn_next')
+})
 const practice = computed(() => state.run.mode === 'practice')
 const completionShown = ref(false)
 const cite = (id) => props.citations?.[id] || null
@@ -97,6 +157,44 @@ function setSound(on) {
     if (!on) sound.silence()
 }
 
+/* The welcome look keeps its two sound buttons in the run (the extra answer "sound"), so the choice
+ * follows the person to the next screen and the next device. The plain look keeps one on this device. */
+const answers = computed(() => state.run.answers || {})
+const soundState = computed(() => (welcome
+    ? { all: answers.value.sound?.all !== false, music: answers.value.sound?.music !== false }
+    : { all: soundOn.value, music: false }))
+const voiceOn = computed(() => soundState.value.all && (!welcome || answers.value.assistant?.mode !== 'quiet'))
+// Captions can be hidden only while the voice speaks: with no voice they are the only channel.
+const captionsOn = computed(() => !welcome || answers.value.hearing?.captions !== false || !voiceOn.value)
+const speechOpts = computed(() => (welcome
+    ? {
+        lang: i18n.global.locale.value || 'en', url: api.speakUrl,
+        voice: answers.value.voice?.voice || null,
+        tempo: Number(answers.value.voice?.tempo) > 0 ? Number(answers.value.voice.tempo) : 1,
+        volume: Number(answers.value.hearing?.volume) || 100,
+    }
+    : { lang: i18n.global.locale.value || 'en', url: api.speakUrl }))
+
+async function setSoundState(change) {
+    const next = { all: soundState.value.all, music: soundState.value.music, ...change }
+    // Shown at once; the server's answer follows.
+    state.run = { ...state.run, answers: { ...answers.value, sound: next } }
+    if (!next.all) sound.silence()
+    try {
+        await nav.keep('sound', next)
+        // "Soft sounds" of the Sounds and words step is the same value.
+        const hearing = answers.value.hearing
+        if ('all' in change && hearing && hearing.sounds !== next.all) await nav.keep('hearing', { ...hearing, sounds: next.all })
+    } catch { /* the error line shows */ }
+}
+function hear(voice, tempo) {
+    if (!soundState.value.all) return
+    sound.hear(voice, {
+        tempo: tempo || 1, volume: speechOpts.value.volume || 100, signedIn: signedIn.value, url: api.speakUrl,
+        lang: speechOpts.value.lang, fallbackText: t('hear_sample'),
+    })
+}
+
 sound.watchSpeech((s) => { orbState.value = s })
 
 /* The caption shows first; sound follows when it may. Nothing on the page waits on sound. */
@@ -105,31 +203,81 @@ function say(text) {
     caption.value = text
     capKey.value++
     try {
-        if (soundOn.value && heard.value) Promise.resolve(sound.speak(text, { lang: i18n.global.locale.value || 'en', url: api.speakUrl })).catch(() => {})
+        if (voiceOn.value && heard.value) Promise.resolve(sound.speak(text, speechOpts.value)).catch(() => {})
         else sound.hush()
     } catch { /* no sound on this device: the caption stands */ }
 }
 function blip() {
-    if (soundOn.value && heard.value) sound.blip()
+    if (soundState.value.all && heard.value) sound.blip()
 }
 function wake() {
-    if (heard.value) return
+    // Under an overlay step the sound starts when the person begins, not at a stray touch.
+    if (heard.value || !started.value) return
     sound.unlockAudio()
     heard.value = true
 }
 const currentCaption = () => t(step.value?.say)
 
-async function goNext() {
+if (welcome) {
+    watch(() => [started.value, soundState.value.all, soundState.value.music], ([s, all, music]) => {
+        if (s && all && music) sound.ambientStart()
+        else sound.ambientStop(all ? 1.5 : 0.3)
+        if (!all) sound.hush()
+    })
+    // The language step changes the language of every screen and of the voice at once.
+    watch(() => answers.value.language?.locale, async (code) => {
+        if (!code || code === i18n.global.locale.value) return
+        await appI18n.setLocale(code)
+        document.documentElement.lang = code
+        document.documentElement.dir = (localeList.RTL || []).includes(code) ? 'rtl' : 'ltr'
+        if (started.value) say(currentCaption())
+    })
+}
+
+/* The person begins: the overlay step goes away, sound may start, the first caption is said. */
+function begin() {
+    if (started.value) return
+    sound.unlockAudio()
+    started.value = true
+    heard.value = true
+    if (soundState.value.all) sound.chime()
+    // The greeting starts after the chime has rung out.
+    setTimeout(() => say(currentCaption()), soundState.value.all ? 1300 : 0)
+    nextTick(focusEntry)
+}
+
+/* A screen that shows a default (light or dark, colours, text size, voice, language) registers the
+   values it shows (flow.confirm). Next on that screen with no answer yet keeps those values as the
+   answer, so a summary lists a default the person confirmed too. Skip keeps nothing. */
+const confirmers = {}
+async function keepShownDefault(id) {
+    if (answers.value[id] !== undefined || typeof confirmers[id] !== 'function') return
+    const values = confirmers[id]()
+    if (!values) return
+    try { await nav.keep(id, values) } catch { /* the error line shows; the move goes on */ }
+}
+
+/* fromStep: a screen called flow.next(). A screen with its own buttons goes on only then; the Next
+ * of the page presses its marked button. Its own answer or its own Skip decided it, so the state of
+ * that button never holds the flow there (Skip on "Where is this box?" with no place found). */
+async function goNext(fromStep = false) {
     // A press while the step loads or moves does nothing: never "Choose or fill in first".
     if (nav.waiting()) return
-    if (!canNext.value) {
+    const s = step.value
+    if (s?.ownButtons && fromStep !== true) {
+        if (!pressOwnNext()) say(t('need_pick'))
+        return
+    }
+    const decided = Boolean(s?.ownButtons && fromStep === true)
+    if (!decided && !canNext.value) {
         say(t('need_pick'))
-        state.error = 'need_pick'
+        if (!welcome) state.error = 'need_pick'
         return
     }
     dir.value = 'next'
     blip()
-    const r = await nav.next()
+    if (s) await keepShownDefault(s.id)
+    const r = await nav.next({ decided })
     if (r === 'finished') await finish()
 }
 async function goBack() {
@@ -161,20 +309,47 @@ async function again() {
 
 /* The screen's view of the flow (flows/flowView.js). One object per step: its getters read the
  * state when the screen draws. */
-const flow = computed(() => flowView({
-    step: step.value, nav, state, t, cite, chapterText: chapterText.value,
-    next: goNext, back: goBack, say, blip,
-}))
+const flow = computed(() => {
+    const id = step.value?.id
+    return flowView({
+        step: step.value, nav, state, t, cite, chapterText: chapterText.value,
+        next: () => goNext(true), back: goBack, say, blip, contract: props.definition.screens,
+        more: {
+            get sound() { return soundState.value },
+            get signedIn() { return signedIn.value },
+            boxName: props.box_name,
+            confirm: (fn) => { if (id) confirmers[id] = fn },
+            signIn: () => { signedIn.value = true; nav.signIn() },
+            begin,
+            setSound: setSoundState,
+            hear,
+        },
+    })
+})
 
 const shown = (el) => el && el.getClientRects().length > 0
+
+/* Scroll the stage, and only the stage, so the element is in view. The frame never scrolls. */
+function reveal(el) {
+    const stage = stageEl.value
+    if (!stage || !el || !stage.contains?.(el) || !stage.getBoundingClientRect) return
+    const s = stage.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
+    if (r.top < s.top) stage.scrollTop -= s.top - r.top + 16
+    else if (r.bottom > s.bottom) stage.scrollTop += Math.min(r.bottom - s.bottom + 16, r.top - s.top - 16)
+}
+
+const FOCUS = welcome ? 'input, .fs-opt, .fs-switch, .fs-btn, .btn' : 'input, textarea, .fs-opt, .fs-btn'
 function focusEntry() {
     const stage = stageEl.value
-    if (!stage) return
+    if (!stage || !started.value) return
     const tv = document.documentElement.dataset.screen === 'tv'
     if (tv || lastKeyboard.value) {
-        let el = stage.querySelector('[aria-checked="true"]')
-        if (!shown(el)) el = [...stage.querySelectorAll('input, textarea, .fs-opt, .fs-btn')].find(shown) || null
-        ;(el || document.getElementById('fs-next'))?.focus({ preventScroll: true })
+        let el = stage.querySelector?.('[aria-checked="true"]') || null
+        if (!shown(el)) el = [...(stage.querySelectorAll?.(FOCUS) || [])].find(shown) || null
+        if (!el || step.value?.hero) el = document.getElementById('fs-next')
+        el?.focus({ preventScroll: true })
+        if (welcome) reveal(el)
     } else {
         document.getElementById('fs-h')?.focus({ preventScroll: true })
     }
@@ -198,17 +373,23 @@ watch(() => state.at, async () => {
     const quiet = movedElsewhere
     movedElsewhere = false
     await nextTick()
+    readOwnNext()
     if (stageEl.value) stageEl.value.scrollTop = 0
-    if (quiet) { sound.hush(); caption.value = currentCaption(); capKey.value++ } else say(currentCaption())
+    if (quiet || !started.value) { sound.hush(); caption.value = currentCaption(); capKey.value++ } else say(currentCaption())
     focusEntry()
 })
 
 function onKey(e) {
     lastKeyboard.value = true
-    wake()
-    if (e.defaultPrevented) return
     const tag = e.target?.tagName
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+    if (!started.value) {
+        // Under the overlay step: Enter or Space begins (the sound buttons keep their own keys).
+        if ((e.key === 'Enter' || e.key === ' ') && !e.target?.closest?.('.fs-sound')) { e.preventDefault(); begin() }
+        return
+    }
+    wake()
+    if (e.defaultPrevented) return
     if (e.key === 'Escape' || e.key === 'BrowserBack' || e.key === 'GoBack' || (e.key === 'Backspace' && !typing)) {
         e.preventDefault()
         if (hasBack.value) goBack()
@@ -220,26 +401,43 @@ function onKey(e) {
     }
 }
 const onPointer = () => { lastKeyboard.value = false; wake() }
+// The welcome look never scrolls the page; a scroll that a browser makes anyway (focus, find in page) is undone.
+const keepPageStill = () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0) }
+// The stage scrolls up and down only.
+const keepStageStraight = () => { if (stageEl.value?.scrollLeft) stageEl.value.scrollLeft = 0 }
 
 onMounted(() => {
     document.documentElement.classList.add('fs-on')
+    if (welcome) {
+        // The first start is on screen: the "back to the first start" note of another page is done.
+        try { sessionStorage.removeItem('fs-return') } catch { /* no storage: nothing to clear */ }
+        window.addEventListener('scroll', keepPageStill, { passive: true })
+    }
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('pointerdown', onPointer, true)
+    if (stageEl.value && typeof MutationObserver !== 'undefined' && props.definition.steps.some((s) => s.ownButtons)) {
+        ownWatch = new MutationObserver(readOwnNext)
+        ownWatch.observe(stageEl.value, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'data-fs-next'] })
+    }
+    readOwnNext()
     caption.value = currentCaption()
     nextTick(focusEntry)
     follower.start()
+    if (!state.at) finish() // no step shows for this run: go on
 })
 onBeforeUnmount(() => {
     follower.stop()
     document.documentElement.classList.remove('fs-on')
     window.removeEventListener('keydown', onKey, true)
     window.removeEventListener('pointerdown', onPointer, true)
+    if (welcome) window.removeEventListener('scroll', keepPageStill)
+    ownWatch?.disconnect()
     sound.silence()
 })
 </script>
 
 <template>
-    <div class="fs fs-flow" :class="{ 'fs-leaving': leaving, 'fs-flow--practice': practice }">
+    <div class="fs" :class="{ 'fs-flow': !welcome, 'fs-hero': welcome && step?.hero, 'fs-leaving': leaving, 'fs-flow--practice': practice }">
         <div class="fs-aura" aria-hidden="true" />
 
         <header class="fs-top">
@@ -256,8 +454,21 @@ onBeforeUnmount(() => {
             </div>
         </header>
 
+        <!-- The sound buttons: on every screen. The welcome look has two (music, all sound), the opening tap included. -->
         <div class="fs-sound">
-            <button type="button" class="fs-icon" :aria-pressed="soundOn ? 'true' : 'false'" :aria-label="t('sound_button')"
+            <template v-if="welcome">
+                <button type="button" class="fs-icon" :aria-pressed="soundState.music ? 'true' : 'false'"
+                        :aria-label="t('music_button')" :title="soundState.music ? t('music_on') : t('music_off')"
+                        @click="setSoundState({ music: !soundState.music })">
+                    <FsIcon :name="soundState.music ? 'music' : 'music-off'" />
+                </button>
+                <button type="button" class="fs-icon" :aria-pressed="soundState.all ? 'true' : 'false'"
+                        :aria-label="t('sound_button')" :title="soundState.all ? t('sound_on') : t('sound_off')"
+                        @click="setSoundState({ all: !soundState.all })">
+                    <FsIcon :name="soundState.all ? 'speaker' : 'mute'" />
+                </button>
+            </template>
+            <button v-else type="button" class="fs-icon" :aria-pressed="soundOn ? 'true' : 'false'" :aria-label="t('sound_button')"
                     :title="soundOn ? t('sound_on') : t('sound_off')" @click="setSound(!soundOn)">
                 <FsIcon :name="soundOn ? 'speaker' : 'mute'" />
             </button>
@@ -278,24 +489,25 @@ onBeforeUnmount(() => {
                     <circle class="ring r2" cx="60" cy="60" r="38" />
                     <circle class="ring r3" cx="60" cy="60" r="38" />
                     <circle class="core" cx="60" cy="60" r="36" fill="url(#fl-og)" />
+                    <ellipse v-if="welcome" cx="48" cy="44" rx="11" ry="6" fill="#fff" opacity=".22" transform="rotate(-30 48 44)" />
                 </svg>
             </div>
             <p class="fs-cap-who">{{ t('assistant') }}</p>
-            <p class="fs-cap" aria-live="polite">
+            <p class="fs-cap" :class="{ off: !captionsOn }" aria-live="polite">
                 <span :key="capKey" class="fs-cap-txt fresh">{{ caption }}</span>
             </p>
-            <button type="button" class="fs-btn fs-btn--text" @click="say(caption)">{{ t('btn_repeat') }}</button>
+            <button v-if="!welcome" type="button" class="fs-btn fs-btn--text" @click="say(caption)">{{ t('btn_repeat') }}</button>
         </aside>
 
         <div class="fs-stage-wrap">
-            <main ref="stageEl" class="fs-stage">
+            <main ref="stageEl" class="fs-stage" @scroll.passive="keepStageStraight">
                 <!-- Polish lane three: one practice banner, at the top of the step area, in the width of the step. -->
                 <p v-if="practice" class="fs-screen fs-practice" role="status">{{ t('practice_banner') }}</p>
                 <p v-if="practice && completionShown && state.completion" class="fs-screen fs-h2" role="status">
                     {{ state.completion.passed ? t('practice_completed_pass') : t('practice_completed') }}
                     <template v-if="state.completion.of">{{ ' ' + t('check_score', { right: state.completion.right, of: state.completion.of }) }}</template>
                 </p>
-                <section v-if="view" :key="state.at" class="fs-screen" :class="dir === 'back' ? 'in-back' : 'in-next'" aria-labelledby="fs-h">
+                <section v-if="view" :key="state.at" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" aria-labelledby="fs-h">
                     <component :is="view" :flow="flow" />
                     <p v-if="errorText" class="fs-error" role="alert">{{ errorText }}</p>
                 </section>
@@ -308,13 +520,17 @@ onBeforeUnmount(() => {
             </button>
             <span class="fs-hint-tv" aria-hidden="true">{{ t('tv_hint') }}</span>
             <span class="fs-spacer" />
-            <button v-if="state.finished" type="button" class="fs-btn fs-btn--text" @click="again">{{ t('btn_again') }}</button>
+            <button v-if="state.finished && !welcome" type="button" class="fs-btn fs-btn--text" @click="again">{{ t('btn_again') }}</button>
             <button v-if="step?.optional" type="button" class="fs-btn fs-btn--text" @click="skip">{{ t('btn_skip') }}</button>
+            <!-- Next is always here, on every screen; on a screen with its own buttons it presses the marked one. -->
             <button id="fs-next" type="button" class="fs-btn fs-btn--primary" :aria-disabled="!canNext || waiting ? 'true' : 'false'"
-                    :aria-busy="waiting ? 'true' : 'false'" @click="goNext">
-                <span>{{ isLast ? t('btn_finish') : t('btn_next') }}</span><FsIcon name="next" />
+                    :aria-busy="waiting ? 'true' : 'false'" @click="goNext()">
+                <span>{{ nextLabel }}</span><FsIcon name="next" />
             </button>
         </footer>
+
+        <!-- The overlay step: over the page until the person begins. -->
+        <component :is="overlayView" v-if="overlayView && !started" :flow="flow" />
     </div>
 </template>
 
