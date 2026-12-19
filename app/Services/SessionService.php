@@ -101,7 +101,8 @@ class SessionService
         }
 
         $legislature = $session->legislature;
-        $plan = self::quorumPlan($legislature);
+        $members = self::servingMembers($legislature);
+        $plan = self::quorumPlanOf($legislature, $members);
 
         $session->forceFill([
             'status'                  => LegislatureSession::STATUS_OPEN,
@@ -200,11 +201,20 @@ class SessionService
      */
     public static function quorumPlan(Legislature $legislature): array
     {
-        $members = LegislatureMember::query()
+        return self::quorumPlanOf($legislature, self::servingMembers($legislature));
+    }
+
+    /** @return \Illuminate\Support\Collection<int, LegislatureMember> the serving members, id and seat type */
+    private static function servingMembers(Legislature $legislature): \Illuminate\Support\Collection
+    {
+        return LegislatureMember::query()
             ->where('legislature_id', $legislature->id)
             ->whereIn('status', LegislatureMember::CURRENT_STATUSES)
             ->get(['id', 'seat_type']);
+    }
 
+    private static function quorumPlanOf(Legislature $legislature, \Illuminate\Support\Collection $members): array
+    {
         $serving = $members->count();
         $servingByKind = $quorumByKind = null;
 
