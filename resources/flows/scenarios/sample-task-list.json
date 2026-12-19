@@ -24,7 +24,7 @@
             "act": {
                 "service": "tasks.add",
                 "fixed": {
-                    "title": "Sample task of the helper"
+                    "title": "Sample task on the helper's own list"
                 }
             }
         }
