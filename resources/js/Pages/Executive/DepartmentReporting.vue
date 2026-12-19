@@ -21,6 +21,7 @@ import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Field from '@/Components/Ui/Field.vue';
 import '../../../css/cga/community-courts.css';
@@ -278,6 +279,8 @@ const ruleReason = computed(() => {
             </ul>
             <EmptyState v-else icon="bar-chart" :title="t('c_civic_courts.dr_no_reports')" :body="t('c_civic_courts.dr_no_reports_body')" />
         </FrameCard>
+
+        <FlowLaunchCards surface="executive.department.report" :subject="'department:' + department.id" :level="3" />
 
         <FormCard
             v-if="formMeta('F-BOG-002')"

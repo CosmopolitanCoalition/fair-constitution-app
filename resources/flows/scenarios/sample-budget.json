@@ -1,0 +1,75 @@
+{
+    "id": "sample-budget",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        }
+    ],
+    "world": [
+        {
+            "make": "role-budget",
+            "as": "budget",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "member-a",
+                    "member-b"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.budget.id"
+    },
+    "moves": [
+        {
+            "after": "enact",
+            "by": "member-a",
+            "label": "bg_move_voted",
+            "act": {
+                "service": "bg.cast",
+                "payload": {
+                    "legislature_id": "world.budget.id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "enact",
+            "by": "member-b",
+            "label": "bg_move_voted",
+            "act": {
+                "service": "bg.cast",
+                "payload": {
+                    "legislature_id": "world.budget.id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "draft-move-and-adopt",
+            "answers": {
+                "lines": {
+                    "period": "Sample year one",
+                    "purpose": "Sample park repairs",
+                    "amount": "12000"
+                },
+                "stance": {
+                    "value": "yes"
+                }
+            }
+        }
+    ]
+}

@@ -48,6 +48,12 @@ KEYWORDS = {
     'join-organization': ['membership', 'job', 'employer', 'hire'],
     'make-agreement': ['contract', 'deal', 'terms', 'promise'],
     'worker-representation': ['employees', 'union', 'labor', 'codetermination'],
+    # Lane GF14: the role flows.
+    'file-case': ['court', 'case', 'lawsuit', 'claim', 'sue'],
+    'budget-act': ['budget', 'money', 'spending', 'appropriation'],
+    'nominate-judge': ['judge', 'court', 'nominate', 'bench'],
+    'department-report': ['report', 'department', 'governor', 'board'],
+    'schedule-election': ['election', 'dates', 'schedule', 'board'],
 }
 
 STARTERS = ['become-resident', 'ranked-ballot', 'sign-petition']

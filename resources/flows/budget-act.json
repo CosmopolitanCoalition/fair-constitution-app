@@ -1,0 +1,87 @@
+{
+    "id": "budget-act",
+    "version": 1,
+    "title": "bg_title",
+    "catalogue": "c_flow_roles",
+    "spoken_names": ["budget", "pass a budget", "draft a budget", "budget act"],
+    "keywords": ["budget", "money", "spending", "appropriation"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-09"],
+    "space": "community",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-budget",
+    "learn": "bg_learn",
+    "minutes": 8,
+    "group": "legislator",
+    "launch": [
+        { "surface": "finance.budget", "label": "bg_launch", "subject": "jurisdiction" },
+        { "surface": "learn.legislature", "label": "bg_launch", "mode": "practice" }
+    ],
+    "offer": [
+        { "role": "R-09", "reason": "bg_offer_role" }
+    ],
+    "done": "/",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "bg_what_h", "lede": "bg_what_lede", "say": "bg_what_say",
+            "cite": ["founding:II.9"], "handsFree": true },
+        { "id": "chamber", "kind": "info", "chapter": "chamber", "title": "bg_chamber_h", "lede": "bg_chamber_lede", "say": "bg_chamber_say",
+            "screen": "ExoFacts", "read": { "service": "bg.chamber" }, "cite": ["founding:II.9"] },
+        { "id": "lines", "kind": "input", "chapter": "draft", "title": "bg_lines_h", "lede": "bg_lines_lede", "say": "bg_lines_say",
+            "fields": [
+                { "name": "period", "type": "text", "label": "bg_lines_period_field", "required": true, "max": 64 },
+                { "name": "purpose", "type": "text", "label": "bg_lines_purpose_field", "required": true, "max": 160 },
+                { "name": "amount", "type": "number", "label": "bg_lines_amount_field", "required": true }
+            ],
+            "valid": { "all": [{ "set": "answers.lines.period" }, { "set": "answers.lines.purpose" }, { "set": "answers.lines.amount" }] } },
+        { "id": "draft", "kind": "act", "chapter": "draft", "title": "bg_draft_h", "lede": "bg_draft_lede", "say": "bg_draft_say",
+            "act": { "service": "bg.draft", "label": "bg_draft_button",
+                "payload": { "legislature_id": "facts.subject.id", "period": "answers.lines.period", "purpose": "answers.lines.purpose",
+                    "amount": "answers.lines.amount" } },
+            "cite": ["founding:II.9"] },
+        { "id": "enact", "kind": "act", "chapter": "move", "title": "bg_enact_h", "lede": "bg_enact_lede", "say": "bg_enact_say",
+            "act": { "service": "bg.enact", "label": "bg_enact_button", "payload": { "legislature_id": "facts.subject.id" } },
+            "cite": ["founding:II.2", "founding:II.9"] },
+        { "id": "stance", "kind": "choice", "chapter": "vote", "title": "bg_stance_h", "lede": "bg_stance_lede", "say": "bg_stance_say",
+            "options": [
+                { "value": "yes", "label": "bg_stance_yes" },
+                { "value": "no", "label": "bg_stance_no" },
+                { "value": "abstain", "label": "bg_stance_abstain" }
+            ],
+            "valid": { "set": "answers.stance.value" } },
+        { "id": "vote", "kind": "act", "chapter": "vote", "title": "bg_vote_h", "lede": "bg_vote_lede", "say": "bg_vote_say",
+            "act": { "service": "bg.cast", "label": "bg_vote_button",
+                "payload": { "legislature_id": "facts.subject.id", "value": "answers.stance.value" } },
+            "cite": ["founding:II.2"] },
+        { "id": "result", "kind": "info", "chapter": "result", "title": "bg_result_h", "lede": "bg_result_lede", "say": "bg_result_say",
+            "screen": "ExoFacts", "read": { "service": "bg.result" } },
+        { "id": "spend", "kind": "info", "chapter": "result", "title": "bg_spend_h", "lede": "bg_spend_lede", "say": "bg_spend_say",
+            "cite": ["founding:II.9", "founding:III"], "handsFree": true },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "bg_check_h", "lede": "bg_check_lede", "say": "bg_check_say",
+            "questions": [
+                { "id": "who", "q": "bg_q_who", "answer": "member",
+                    "options": [
+                        { "value": "member", "label": "bg_q_who_member" },
+                        { "value": "executive", "label": "bg_q_who_executive" }
+                    ] },
+                { "id": "need", "q": "bg_q_need", "answer": "all",
+                    "options": [
+                        { "value": "present", "label": "bg_q_need_present" },
+                        { "value": "all", "label": "bg_q_need_all" }
+                    ] },
+                { "id": "lines", "q": "bg_q_lines", "answer": "appropriation",
+                    "options": [
+                        { "value": "appropriation", "label": "bg_q_lines_appropriation" },
+                        { "value": "paid", "label": "bg_q_lines_paid" }
+                    ] },
+                { "id": "exec", "q": "bg_q_exec", "answer": "yes",
+                    "options": [
+                        { "value": "no", "label": "bg_q_exec_no" },
+                        { "value": "yes", "label": "bg_q_exec_yes" }
+                    ] }
+            ] }
+    ]
+}

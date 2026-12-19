@@ -25,6 +25,7 @@ import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { caseWords } from '@/Components/Judiciary/caseWords.js';
@@ -266,6 +267,7 @@ function submitFiling() {
                 </Field>
                 <p class="cj-reason">{{ t('c_civic_courts.dk_after_filing') }}</p>
             </FormCard>
+            <FlowLaunchCards surface="judiciary.docket.file" :subject="'judiciary:' + judiciary.id" :level="3" />
         </div>
 
         <!-- A reader who does not live here: read the docket, confirm residency to file. -->

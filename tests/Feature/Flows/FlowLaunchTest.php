@@ -171,8 +171,8 @@ class FlowLaunchTest extends TestCase
         $this->actingAs($this->person('Zed'));
         $this->assertSame([], $this->getJson('/api/flows?surface=community.home')->assertOk()->json('flows'));
         // A practice-only place shows no real start.
-        $card = $this->getJson('/api/flows?surface=learn.legislature')->assertOk()->json('flows.0');
-        $this->assertSame('chamber-vote', $card['id']);
+        $card = collect($this->getJson('/api/flows?surface=learn.legislature')->assertOk()->json('flows'))->firstWhere('id', 'chamber-vote');
+        $this->assertNotNull($card);
         $this->assertFalse($card['real']);
         $this->getJson('/api/flows?surface=Not%20A%20Place')->assertStatus(422);
     }

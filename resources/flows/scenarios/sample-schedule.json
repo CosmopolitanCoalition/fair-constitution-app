@@ -1,0 +1,28 @@
+{
+    "id": "sample-schedule",
+    "version": 1,
+    "cast": [],
+    "world": [
+        {
+            "make": "role-schedule",
+            "as": "vote",
+            "for": "holder"
+        }
+    ],
+    "subject": {
+        "id": "world.vote.election_id"
+    },
+    "prove": [
+        {
+            "name": "set-the-dates",
+            "answers": {
+                "start": {
+                    "value": "now"
+                },
+                "gap": {
+                    "value": "none"
+                }
+            }
+        }
+    ]
+}

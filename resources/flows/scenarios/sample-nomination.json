@@ -1,0 +1,180 @@
+{
+    "id": "sample-nomination",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        },
+        {
+            "as": "judge-a",
+            "name": "Sample judge A"
+        },
+        {
+            "as": "judge-b",
+            "name": "Sample judge B"
+        },
+        {
+            "as": "judge-c",
+            "name": "Sample judge C"
+        },
+        {
+            "as": "judge-d",
+            "name": "Sample judge D"
+        },
+        {
+            "as": "council-a",
+            "name": "Sample region member A"
+        },
+        {
+            "as": "council-b",
+            "name": "Sample region member B"
+        },
+        {
+            "as": "council-c",
+            "name": "Sample region member C"
+        },
+        {
+            "as": "resident-a",
+            "name": "Sample resident A"
+        },
+        {
+            "as": "resident-b",
+            "name": "Sample resident B"
+        }
+    ],
+    "world": [
+        {
+            "make": "role-bench",
+            "as": "bench",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "member-a",
+                    "member-b"
+                ],
+                "judges": [
+                    "judge-a",
+                    "judge-b",
+                    "judge-c",
+                    "judge-d"
+                ],
+                "council": [
+                    "council-a",
+                    "council-b",
+                    "council-c"
+                ],
+                "residents": [
+                    "resident-a",
+                    "resident-b"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.bench.id"
+    },
+    "moves": [
+        {
+            "after": "propose",
+            "by": "member-a",
+            "label": "jn_move_voted",
+            "act": {
+                "service": "jn.cast",
+                "payload": {
+                    "judiciary_id": "world.bench.id",
+                    "legislature_id": "world.bench.legislature_id"
+                },
+                "fixed": {
+                    "which": "authorize",
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "propose",
+            "by": "member-b",
+            "label": "jn_move_voted",
+            "act": {
+                "service": "jn.cast",
+                "payload": {
+                    "judiciary_id": "world.bench.id",
+                    "legislature_id": "world.bench.legislature_id"
+                },
+                "fixed": {
+                    "which": "authorize",
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "vote",
+            "by": "council-a",
+            "label": "jn_move_consented",
+            "act": {
+                "service": "jn.cast",
+                "payload": {
+                    "judiciary_id": "world.bench.id",
+                    "legislature_id": "world.bench.legislature_id"
+                },
+                "fixed": {
+                    "which": "consent",
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "vote",
+            "by": "council-b",
+            "label": "jn_move_consented",
+            "act": {
+                "service": "jn.cast",
+                "payload": {
+                    "judiciary_id": "world.bench.id",
+                    "legislature_id": "world.bench.legislature_id"
+                },
+                "fixed": {
+                    "which": "consent",
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "vote",
+            "by": "council-c",
+            "label": "jn_move_consented",
+            "act": {
+                "service": "jn.cast",
+                "payload": {
+                    "judiciary_id": "world.bench.id",
+                    "legislature_id": "world.bench.legislature_id"
+                },
+                "fixed": {
+                    "which": "consent",
+                    "value": "yes"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "propose-authorize-consent",
+            "answers": {
+                "nominee": {
+                    "id": "read.nominee.items.0.id",
+                    "name": "read.nominee.items.0.name"
+                },
+                "statement": {
+                    "text": "Sample statement. This sample resident has served the sample region for many years."
+                },
+                "stance": {
+                    "value": "yes"
+                }
+            }
+        }
+    ]
+}

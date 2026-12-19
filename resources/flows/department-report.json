@@ -1,0 +1,69 @@
+{
+    "id": "department-report",
+    "version": 1,
+    "title": "dr_title",
+    "catalogue": "c_flow_roles",
+    "spoken_names": ["department report", "file a report", "report of the department"],
+    "keywords": ["report", "department", "governor", "board"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-18"],
+    "space": "community",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-report",
+    "learn": "dr_learn",
+    "minutes": 5,
+    "group": "executive",
+    "launch": [
+        { "surface": "executive.department.report", "label": "dr_launch", "subject": "department" },
+        { "surface": "learn.board-of-governors", "label": "dr_launch", "mode": "practice" }
+    ],
+    "offer": [
+        { "role": "R-18", "reason": "dr_offer_role" }
+    ],
+    "done": "/",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "dr_what_h", "lede": "dr_what_lede", "say": "dr_what_say",
+            "cite": ["founding:III.4"], "handsFree": true },
+        { "id": "department", "kind": "info", "chapter": "department", "title": "dr_department_h", "lede": "dr_department_lede", "say": "dr_department_say",
+            "screen": "ExoFacts", "read": { "service": "dr.department" }, "cite": ["founding:III.4"] },
+        { "id": "kind", "kind": "choice", "chapter": "report", "title": "dr_kind_h", "lede": "dr_kind_lede", "say": "dr_kind_say",
+            "options": [
+                { "value": "periodic", "label": "dr_kind_periodic", "desc": "dr_kind_periodic_desc" },
+                { "value": "special", "label": "dr_kind_special", "desc": "dr_kind_special_desc" }
+            ],
+            "valid": { "set": "answers.kind.value" }, "handsFree": true },
+        { "id": "text", "kind": "input", "chapter": "report", "title": "dr_text_h", "lede": "dr_text_lede", "say": "dr_text_say",
+            "fields": [
+                { "name": "body", "type": "textarea", "label": "dr_text_field", "required": true, "max": 4000 }
+            ],
+            "valid": { "set": "answers.text.body" } },
+        { "id": "file", "kind": "act", "chapter": "report", "title": "dr_file_h", "lede": "dr_file_lede", "say": "dr_file_say",
+            "act": { "service": "dr.file", "label": "dr_file_button",
+                "payload": { "department_id": "facts.subject.id", "kind": "answers.kind.value", "body": "answers.text.body" } },
+            "cite": ["founding:III.4"] },
+        { "id": "filed", "kind": "info", "chapter": "record", "title": "dr_filed_h", "lede": "dr_filed_lede", "say": "dr_filed_say",
+            "screen": "ExoFacts", "read": { "service": "dr.filed" } },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "dr_check_h", "lede": "dr_check_lede", "say": "dr_check_say",
+            "questions": [
+                { "id": "who", "q": "dr_q_who", "answer": "seat",
+                    "options": [
+                        { "value": "seat", "label": "dr_q_who_seat" },
+                        { "value": "chair", "label": "dr_q_who_chair" }
+                    ] },
+                { "id": "next", "q": "dr_q_next", "answer": "interval",
+                    "options": [
+                        { "value": "interval", "label": "dr_q_next_interval" },
+                        { "value": "asked", "label": "dr_q_next_asked" }
+                    ] },
+                { "id": "readers", "q": "dr_q_readers", "answer": "public",
+                    "options": [
+                        { "value": "board", "label": "dr_q_readers_board" },
+                        { "value": "public", "label": "dr_q_readers_public" }
+                    ] }
+            ] }
+    ]
+}

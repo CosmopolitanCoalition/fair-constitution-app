@@ -39,6 +39,7 @@ import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import ConstituentConsentPanel from '@/Components/Legislature/ConstituentConsentPanel.vue';
 import JudicialConfirmations from '@/Components/Judiciary/JudicialConfirmations.vue';
 import JudicialNominations from '@/Components/Judiciary/JudicialNominations.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 // Court chain lane (W-0707): where appeals go and where they come from.
 import CourtAppealChain from '@/Components/Judiciary/CourtAppealChain.vue';
 
@@ -229,6 +230,7 @@ const seated = computed(() => status.value === 'appointed' || status.value === '
         </FrameCard>
 
         <JudicialNominations :judiciary="judiciary" :context="nominationContext" :seats="vacantSeats" :committees="judicialCommittees" :proposals="judicialProposals" :nominees="judicialNominees" />
+        <FlowLaunchCards surface="judiciary.home.nominate" :subject="'judiciary:' + judiciary.id" :level="3" />
         <JudicialConfirmations :judiciary="judiciary" :nominations="nominations" :pages="confirmationPages" :context="confirmationContext" />
 
         <!-- ===================================== conversion =========== -->

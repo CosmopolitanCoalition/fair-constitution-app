@@ -81,6 +81,8 @@ final class PracticeProver
         'endorsements', 'endorsement_requests',
         // Lane GF11: the box guides' rows.
         'relationship_invites', 'join_requests', 'node_connections', 'federation_peers', 'instance_settings', 'user_integrations', 'node_choices', 'backup_events',
+        // Lane GF14: budgets, department reports, judicial nominations.
+        'currencies', 'budgets', 'budget_lines', 'appropriations', 'department_reports', 'judicial_nominations',
     ];
 
     /** @var list<string> what the application reported while a step ran (a practice step reports its cause) */
