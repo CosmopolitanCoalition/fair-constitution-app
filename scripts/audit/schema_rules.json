@@ -1475,7 +1475,6 @@
    "partial_uniques": {},
    "required": [
     "election_id",
-    "residency_attested_at",
     "user_id"
    ],
    "uniques": 2
