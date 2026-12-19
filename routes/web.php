@@ -2638,7 +2638,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/bills/{bill}/refer', [BillController::class, 'refer'])
         ->whereUuid('bill')->name('bills.refer');                             // F-LEG-007 / F-CHR-003
     Route::post('/bills/{bill}/readings', [BillController::class, 'reading'])
-        ->whereUuid('bill')->name('bills.readings');                          // F-LEG-051 (ruling 2026-12-19)
+        ->whereUuid('bill')->name('bills.readings');                          // F-LEG-052 (ruling 2026-12-19)
     Route::get('/bills/{bill}/conversation', [\App\Http\Controllers\Legislature\BillConversationController::class, 'show'])
         ->whereUuid('bill')->name('bills.conversation')->withoutMiddleware('auth'); // public read — the conversation face
     Route::post('/bills/{bill}/comments', [\App\Http\Controllers\Legislature\BillConversationController::class, 'comment'])

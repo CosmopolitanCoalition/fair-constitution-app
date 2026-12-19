@@ -411,13 +411,13 @@ class BillController extends Controller
     }
 
     /**
-     * POST /bills/{bill}/readings — F-LEG-051: the next reading is read, moved past by the
+     * POST /bills/{bill}/readings — F-LEG-052: the next reading is read, moved past by the
      * Speaker, or objected to by a member (ruling 2026-12-19, bill-readings).
      */
     public function reading(Request $request, Bill $bill): RedirectResponse
     {
         $action = (string) $request->input('action', 'read');
-        $this->engine->file('F-LEG-051', $request->user(), [
+        $this->engine->file('F-LEG-052', $request->user(), [
             'bill_id'         => (string) $bill->id,
             'jurisdiction_id' => (string) $bill->jurisdiction_id,
             'action'          => $action,

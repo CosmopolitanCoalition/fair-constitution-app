@@ -187,7 +187,7 @@ class AuditChainSmokeTest extends TestCase
         //   org-proceedings (W-0699): F-ORG-012/013/014 internal motion, meeting and dispute.
         // lane authority-handover: +2 (W-0690): F-LEG-049 Authority Handover Act, F-LEG-050 Authority
         //   Handover Board Decision. The count rises to 150 deliberately.
-        // Operator ruling 2026-12-19 (rubric bill-readings): +1, F-LEG-051 Bill Reading. A reading
+        // Operator ruling 2026-12-19 (rubric bill-readings): +1, F-LEG-052 Bill Reading. A reading
         //   is read, moved past or objected to. The count rises to 151 deliberately.
         $this->assertCount(151, FormRegistry::FORMS);
         $this->assertCount(151, FormRegistry::ids());

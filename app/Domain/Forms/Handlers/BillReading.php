@@ -10,7 +10,7 @@ use App\Models\User;
 use App\Services\Legislature\BillReadings;
 
 /**
- * F-LEG-051 — Bill Reading (operator ruling 2026-12-19, rubric bill-readings).
+ * F-LEG-052 — Bill Reading (operator ruling 2026-12-19, rubric bill-readings).
  *
  * A seated member of the bill's legislature files it with one of three actions on the next
  * reading that is due:
@@ -56,11 +56,11 @@ class BillReading implements FormHandler
     {
         $bill = Bill::query()->find($payload['bill_id'] ?? null);
         if ($bill === null) {
-            throw new ConstitutionalViolation(__('A reading names its bill.'), 'CGA Forms Catalog (F-LEG-051)');
+            throw new ConstitutionalViolation(__('A reading names its bill.'), 'CGA Forms Catalog (F-LEG-052)');
         }
         $action = (string) ($payload['action'] ?? '');
         if (! in_array($action, self::ACTIONS, true)) {
-            throw new ConstitutionalViolation(__('A reading is read, moved past or objected to.'), 'CGA Forms Catalog (F-LEG-051)');
+            throw new ConstitutionalViolation(__('A reading is read, moved past or objected to.'), 'CGA Forms Catalog (F-LEG-052)');
         }
         $member = $this->currentMemberOf($actor, (string) $bill->legislature_id);
         $no = match ($action) {

@@ -228,7 +228,7 @@ class FormRegistry
         'F-LEG-050' => ['name' => 'Authority Handover Board Decision',          'roles' => []],
         // Operator ruling 2026-12-19 (rubric bill-readings): a reading of a bill is read, moved
         // past by the Speaker, or objected to by a member.
-        'F-LEG-051' => ['name' => 'Bill Reading',                               'roles' => ['R-09']],
+        'F-LEG-052' => ['name' => 'Bill Reading',                               'roles' => ['R-09']],
 
         // ── F-SPK — Speaker Forms (9) ───────────────────────────────────────
         'F-SPK-001' => ['name' => 'Session Call / Opening',                     'roles' => ['R-10']],
@@ -517,7 +517,7 @@ class FormRegistry
         // Lane authority-handover (W-0690): the handover vote and the operator board decision.
         'F-LEG-049' => Handlers\AuthorityHandoverAct::class,
         'F-LEG-050' => Handlers\AuthorityHandoverBoardDecision::class,
-        'F-LEG-051' => Handlers\BillReading::class, // ruling 2026-12-19 (bill-readings)
+        'F-LEG-052' => Handlers\BillReading::class, // ruling 2026-12-19 (bill-readings)
         'F-LEG-018' => Handlers\JudiciaryConversionAct::class,
         // Lane court-paths (W-0687): dissolution rides the reserved judiciary_dissolution kind.
         'F-LEG-044' => Handlers\JudiciaryDissolutionAct::class,

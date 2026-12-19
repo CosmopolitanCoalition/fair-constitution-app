@@ -30,15 +30,15 @@ use Illuminate\Support\Str;
  *
  * HOW A READING IS SETTLED. One row of bill_readings for each, with one of four states:
  *
- *   read         the Speaker read it (F-LEG-051). A chamber with no Speaker: the sponsor reads it.
+ *   read         the Speaker read it (F-LEG-052). A chamber with no Speaker: the sponsor reads it.
  *   waived       the body waived it by a member's motion, decided by the ordinary majority like
  *                every motion: a motion to waive the next reading (kind waive_reading), or the
  *                adopted motion that sends the bill straight to the floor.
  *   passed_over  the one who runs the sitting moved past it and no member objected: the Speaker
- *                (F-LEG-051), or the committee chair who sends a reported bill to the floor.
+ *                (F-LEG-052), or the committee chair who sends a reported bill to the floor.
  *   carried      the bill was in flight before readings existed (the migration).
  *
- * AN OBJECTION. A member may object to moving past the next reading (F-LEG-051). While an
+ * AN OBJECTION. A member may object to moving past the next reading (F-LEG-052). While an
  * objection stands, that reading is read or waived by a motion; it is not moved past.
  *
  * THE NUMBER OF READINGS is the amendable setting bill_readings: default DEFAULT, never below MIN,
@@ -151,7 +151,7 @@ class BillReadings
         $this->write($bill, 1, self::READ, $sponsor, null, $publicRecordId);
     }
 
-    /** F-LEG-051 read: the Speaker gives the next reading. With no Speaker, the sponsor does. */
+    /** F-LEG-052 read: the Speaker gives the next reading. With no Speaker, the sponsor does. */
     public function read(Bill $bill, LegislatureMember $by): int
     {
         $no = $this->due($bill);
@@ -163,12 +163,12 @@ class BillReadings
                 'Art. II §3 · as implemented'
             );
         }
-        $this->write($bill, $no, self::READ, $by, null, $this->publish($bill, $no, self::READ, $by, 'F-LEG-051'));
+        $this->write($bill, $no, self::READ, $by, null, $this->publish($bill, $no, self::READ, $by, 'F-LEG-052'));
 
         return $no;
     }
 
-    /** F-LEG-051 pass: the Speaker moves past the next reading. Refused while a member objects. */
+    /** F-LEG-052 pass: the Speaker moves past the next reading. Refused while a member objects. */
     public function passOver(Bill $bill, LegislatureMember $by): int
     {
         $no = $this->due($bill);
@@ -176,12 +176,12 @@ class BillReadings
             throw new ConstitutionalViolation(__('Only the Speaker moves past a reading. Any member may move to waive it.'), 'Art. II §3 · as implemented');
         }
         $this->refuseIfObjected($bill, $no);
-        $this->write($bill, $no, self::PASSED_OVER, $by, null, $this->publish($bill, $no, self::PASSED_OVER, $by, 'F-LEG-051'));
+        $this->write($bill, $no, self::PASSED_OVER, $by, null, $this->publish($bill, $no, self::PASSED_OVER, $by, 'F-LEG-052'));
 
         return $no;
     }
 
-    /** F-LEG-051 object: a member objects to moving past the next reading. */
+    /** F-LEG-052 object: a member objects to moving past the next reading. */
     public function object(Bill $bill, LegislatureMember $by): int
     {
         $no = $this->due($bill);
@@ -191,7 +191,7 @@ class BillReadings
             kind: 'bill',
             title: __('Objection to moving past the :reading of the bill: :title', ['reading' => self::name($no), 'title' => $bill->title]),
             body: __('A member objects. The reading is read, or the body waives it by a motion.'),
-            attrs: $this->attrs($bill, $by, 'F-LEG-051'),
+            attrs: $this->attrs($bill, $by, 'F-LEG-052'),
         );
 
         return $no;

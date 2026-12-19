@@ -96,7 +96,7 @@ return [
         'F-TRE-005' => 'legislature',
         // Ruling 2026-12-19 (bill-readings): a reading is read, moved past or objected to by a
         // serving member. It is an act of the member's office.
-        'F-LEG-051' => 'legislature',
+        'F-LEG-052' => 'legislature',
         'F-SPK-001' => 'legislature', 'F-SPK-002' => 'legislature',
         'F-SPK-003' => 'legislature', 'F-SPK-004' => 'legislature',
         'F-SPK-005' => 'legislature', 'F-SPK-006' => 'legislature',
