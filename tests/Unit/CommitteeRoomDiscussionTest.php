@@ -182,7 +182,8 @@ final class CommitteeRoomDiscussionTest extends TestCase
         self::assertFalse($props['chatAvailable']);
         self::assertSame([], $props['chat']);
         self::assertSame('Current hearing', $props['agenda'][0]['title']);
-        self::assertSame('Public works — hearing', $props['title']);
+        // The English catalogue value uses plain punctuation (commit 1dd7ace16): ':committee — hearing' reads 'Public works: hearing'.
+        self::assertSame('Public works: hearing', $props['title']);
     }
 
     public function test_post_derives_room_and_place_from_meeting_not_submitted_ids(): void
