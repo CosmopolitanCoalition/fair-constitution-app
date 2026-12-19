@@ -46,7 +46,7 @@ final class AgreementGuide
             'agree.people' => $this->people($holder, (string) ($payload['answers']['find']['name'] ?? '')),
             'agree.create' => CivicFiling::file('F-IND-020', $holder->user, ['action' => 'create_agreement',
                 'title' => (string) ($payload['title'] ?? ''), 'terms' => (string) ($payload['terms'] ?? ''),
-                'signers' => array_values(array_filter([is_string($payload['party'] ?? null) ? $payload['party'] : null]))]),
+                'signers' => array_values(array_filter([$this->party($payload)]))]),
             'agree.counter' => $this->counter($holder),
             'agree.changes' => $this->changes($holder),
             'agree.resolve' => $this->resolve($holder, $payload),
@@ -76,6 +76,23 @@ final class AgreementGuide
         return ['status' => 'read', 'found' => true, 'may_act' => true, 'open' => true, 'lines' => [],
             'items' => $rows->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->name,
                 'line' => self::line('ag_person', ['name' => (string) $r->name])])->values()->all()];
+    }
+
+    /**
+     * The party the person chose. Practice makes its sample people again on every request, each
+     * time with a new id, so the id of an earlier read names nobody now: in practice the sample
+     * person of the same name stands in.
+     */
+    private function party(array $payload): ?string
+    {
+        $id = is_string($payload['party'] ?? null) && Str::isUuid($payload['party']) ? $payload['party'] : null;
+        if (! Rehearsal::open() || ($id !== null && DB::table('users')->where('id', $id)->exists())) {
+            return $id;
+        }
+        $sample = DB::table('users')->where('email', 'like', 'practice-%@practice.invalid')->where('name', (string) ($payload['party_name'] ?? ''))
+            ->orderByDesc('created_at')->value('id');
+
+        return $sample !== null ? (string) $sample : $id;
     }
 
     /** The person's newest agreement still offered (not in force, not ended), or null. */

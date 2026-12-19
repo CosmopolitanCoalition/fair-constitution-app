@@ -48,7 +48,7 @@ class MakeAgreementFlowTest extends TestCase
             'find' => ['name' => 'Sample'],
             'party' => fn (array $reads) => ['id' => $reads['party']['items'][0]['id'], 'name' => $reads['party']['items'][0]['name']],
             'change' => function (array $reads) {
-                $this->assertNotEmpty($reads['change']['items'] ?? [], json_encode(['change' => $reads['change'] ?? null, 'runs' => DB::table('flow_runs')->value('acts'), 'reported' => $this->reported]));
+                $this->assertNotEmpty($reads['change']['items'] ?? [], json_encode(['change' => $reads['change'] ?? null, 'runs' => DB::table('flow_runs')->where('mode', 'practice')->value('acts'), 'reported' => $this->reported]));
 
                 return ['id' => $reads['change']['items'][0]['id'], 'name' => $reads['change']['items'][0]['name']];
             },

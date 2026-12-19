@@ -36,7 +36,7 @@
             "say": "ag_party_say", "read": { "service": "agree.people" }, "valid": { "set": "answers.party.id" } },
         { "id": "offer", "kind": "act", "chapter": "offer", "title": "ag_offer_h", "lede": "ag_offer_lede", "say": "ag_offer_say",
             "act": { "service": "agree.create", "label": "ag_offer_button",
-                "payload": { "title": "answers.draft.title", "terms": "answers.draft.terms", "party": "answers.party.id" } },
+                "payload": { "title": "answers.draft.title", "terms": "answers.draft.terms", "party": "answers.party.id", "party_name": "answers.party.name" } },
             "cite": ["founding:I"] },
         { "id": "change", "kind": "own", "screen": "Org2Pick", "spoken": "org-pick", "chapter": "change", "title": "ag_change_h", "lede": "ag_change_lede",
             "say": "ag_change_say", "read": { "service": "agree.changes" }, "when": { "eq": ["answers.offer.status", "accepted"] } },
