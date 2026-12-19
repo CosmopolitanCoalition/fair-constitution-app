@@ -61,7 +61,7 @@ class Legislature extends Model
             ->where('jurisdiction_id', $jurisdictionId)
             ->whereIn('status', $seatedOnly ? [self::STATUS_ACTIVE] : self::SERVING_STATUSES)
             ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [self::STATUS_ACTIVE])
-            ->orderByDesc('id')
+            ->orderBy('id')
             ->first();
     }
 

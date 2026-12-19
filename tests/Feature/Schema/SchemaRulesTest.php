@@ -202,9 +202,9 @@ class SchemaRulesTest extends TestCase
         $this->pgTable('legislatures');
         DB::statement('DROP INDEX "legislatures__legislatures_live_jurisdiction_uq"');
         $place = (string) Str::uuid();
-        $forming = 'ffffffff-0000-4000-8000-000000000001';
-        $active = '00000000-0000-4000-8000-000000000002';
-        $dissolved = 'ffffffff-0000-4000-8000-000000000003';
+        $forming = '11111111-0000-4000-8000-000000000001';
+        $active = 'ffffffff-0000-4000-8000-000000000002';
+        $dissolved = '00000000-0000-4000-8000-000000000003';
         DB::table('legislatures')->insert(['id' => $dissolved, 'jurisdiction_id' => $place, 'status' => Legislature::STATUS_DISSOLVED]);
         DB::table('legislatures')->insert(['id' => $forming, 'jurisdiction_id' => $place, 'status' => Legislature::STATUS_FORMING]);
         DB::table('legislatures')->insert(['id' => $active, 'jurisdiction_id' => $place, 'status' => Legislature::STATUS_ACTIVE]);
