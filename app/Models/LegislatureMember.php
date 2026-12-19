@@ -31,6 +31,12 @@ class LegislatureMember extends Model
     /** Statuses that count as "currently holding the seat". */
     public const CURRENT_STATUSES = [self::STATUS_ELECTED, self::STATUS_SEATED];
 
+    /**
+     * The reason on a seat that ended because its holder won another seat of the same
+     * legislature in a special election (operator ruling 2026-12-19, member-wins-second-seat).
+     */
+    public const REASON_WON_ANOTHER_SEAT = 'won_another_seat';
+
     /** char(1) seat_type ↔ election_races.seat_kind. */
     public const SEAT_KIND_MAP = ['a' => 'type_a', 'b' => 'type_b'];
 
