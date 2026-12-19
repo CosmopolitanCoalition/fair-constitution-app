@@ -68,7 +68,8 @@ test('a control inside the focused box is reached, the box around it is not', ()
 
 test('a control with no size is skipped', () => {
     const flat = { left: 700, top: 300, right: 700, bottom: 300 };
-    assert.equal(pickInDirection(middle, [flat, around.corner], 'right'), 1);
+    assert.equal(pickInDirection(middle, [flat, around.corner], 'down'), 1);
+    assert.equal(pickInDirection(middle, [flat, around.corner], 'right'), -1, 'right never goes down a row (lane E1)');
 });
 
 test('hidden and disabled controls cannot take the focus', () => {

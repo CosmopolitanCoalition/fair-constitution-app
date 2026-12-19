@@ -47,11 +47,19 @@ function along(box, dir) {
  *
  * A control in line with the focused one costs only its distance. A control off to the side
  * also pays twice its sideways gap, so the arrow keeps to rows and columns where it can.
+ *
+ * LEFT AND RIGHT NEVER MOVE DOWN OR UP A ROW (lane E1). A sideways press takes a control in line
+ * with the focused one: the two overlap on the up and down axis. With none in line it takes a
+ * control of a part of the page that stands beside the focused one (a sidebar beside the content):
+ * `regions[i]` is the box of that part for control i, and that box must be in line and must start
+ * past the middle of the focused control. With neither, the pick is nothing and the focus stays.
+ * Up and down keep the wider pick, so every control is still reached by rows.
  */
-export function pickInDirection(from, boxes, dir) {
+export function pickInDirection(from, boxes, dir, regions = null) {
     if (!from || !Array.isArray(boxes) || !Object.values(TV_DIRECTIONS).includes(dir)) return -1;
     const f = along(from, dir);
     const fMid = (f.a0 + f.a1) / 2, fAcross = (f.c0 + f.c1) / 2;
+    const sideways = dir === 'left' || dir === 'right';
     let best = -1, bestCost = Infinity, bestOff = Infinity;
     for (let i = 0; i < boxes.length; i++) {
         if (!boxes[i]) continue;
@@ -64,13 +72,41 @@ export function pickInDirection(from, boxes, dir) {
         const inLine = Math.min(c.c1, f.c1) - Math.max(c.c0, f.c0) > EDGE;
         // In line: it must reach past the focused control, or sit inside it. Off to the side: it must start past the middle.
         if (inLine ? !(c.a1 > f.a1 + EDGE || inside) : c.a0 < fMid) continue;
+        if (sideways && !inLine) {
+            // Another row. It counts only as a control of a part of the page that stands beside the focused control.
+            const part = regions?.[i] ? along(regions[i], dir) : null;
+            if (!part || part.a0 < fMid || !(Math.min(part.c1, f.c1) - Math.max(part.c0, f.c0) > EDGE)) continue;
+        }
         const gap = Math.max(0, c.a0 - f.a1);
         const side = inLine ? 0 : Math.max(0, c.c0 - f.c1, f.c0 - c.c1);
-        const cost = gap + side * 2;
+        // A control in line always wins a sideways press over a control of a part beside.
+        const cost = gap + side * 2 + (sideways && !inLine ? 1e6 : 0);
         const off = Math.abs((c.c0 + c.c1) / 2 - fAcross);
         if (cost < bestCost || (cost === bestCost && off < bestOff)) { best = i; bestCost = cost; bestOff = off; }
     }
     return best;
+}
+
+/**
+ * Which controls can the arrows not reach? `boxes` are the controls of one layout. The walk starts
+ * at `start` and presses every arrow from every control it reaches. Returns the places in `boxes`
+ * that were never reached. Used by the reach tests of page layouts.
+ */
+export function unreachedByArrows(boxes, start = 0, regions = null) {
+    if (!Array.isArray(boxes) || !boxes.length) return [];
+    const seen = new Set([start]);
+    const queue = [start];
+    while (queue.length) {
+        const at = queue.shift();
+        const others = [], map = [];
+        boxes.forEach((b, i) => { if (i !== at) { others.push(b); map.push(i); } });
+        const parts = regions ? map.map(i => regions[i]) : null;
+        for (const dir of Object.values(TV_DIRECTIONS)) {
+            const p = pickInDirection(boxes[at], others, dir, parts);
+            if (p >= 0 && !seen.has(map[p])) { seen.add(map[p]); queue.push(map[p]); }
+        }
+    }
+    return boxes.map((_, i) => i).filter(i => !seen.has(i));
 }
 
 /* ------------------------------------------------------------------ the page */
@@ -177,6 +213,16 @@ export function nearestTo(box, boxes) {
     return best;
 }
 
+/* The part of the page that holds `el` and does not hold the focused control: the largest box
+   around `el` that stands apart from it. A sidebar is such a part for a control of the content.
+   Null when `el` has no such part (the two are direct neighbours in one row or one grid). */
+function partBeside(el, active, layer) {
+    let part = null;
+    for (let node = el.parentElement; node && node !== layer && !node.contains(active); node = node.parentElement) part = node;
+    const r = part?.getBoundingClientRect?.();
+    return r && r.right > r.left && r.bottom > r.top ? plainBox(r) : null;
+}
+
 function move(e, dir, doc, win) {
     const active = doc.activeElement;
     const tag = tagOf(active), type = typeOf(active);
@@ -190,7 +236,8 @@ function move(e, dir, doc, win) {
     let target = null;
     if (held) {
         const others = all.filter(el => el !== active);
-        const at = pickInDirection(plainBox(active.getBoundingClientRect()), others.map(el => plainBox(el.getBoundingClientRect())), dir);
+        const at = pickInDirection(plainBox(active.getBoundingClientRect()), others.map(el => plainBox(el.getBoundingClientRect())), dir,
+            sideways ? others.map(el => partBeside(el, active, layer)) : null);
         target = at >= 0 ? others[at] : null;
     } else {
         // Nothing has the focus yet: start at the first control on the screen, in the page body when it has one.
