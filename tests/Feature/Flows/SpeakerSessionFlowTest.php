@@ -85,7 +85,10 @@ class SpeakerSessionFlowTest extends TestCase
         $this->assertSame(['accepted', 'accepted', 'accepted', 'accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
         $this->assertSame('sp_other_present', $act['others'][0]['label']);
         $this->next('present', 'count');
-        $this->accepted('count', 'F-SPK-003');
+        // A sample member moves a question that waits for the Speaker (F-LEG-007 with no vote yet).
+        $count = $this->accepted('count', 'F-SPK-003');
+        $this->assertSame(['accepted'], array_column($count['others'], 'status'), $this->told($count['others']));
+        $this->assertSame('sp_other_moved', $count['others'][0]['label']);
 
         $this->next('count', 'quorum');
         $quorum = $this->getJson(self::F.'steps/quorum'.self::P)->assertOk()->json();
@@ -93,10 +96,15 @@ class SpeakerSessionFlowTest extends TestCase
         $this->assertContains('sp_q_met', $this->keys($quorum));
         $this->assertSame(['have' => 5, 'need' => 3], $quorum['meter']);
 
+        // The Speaker reads the waiting question and puts it to the vote (F-SPK-011). The Speaker writes no question.
         $this->next('quorum', 'question');
-        $this->putJson(self::F.'answer'.self::P, ['step' => 'question', 'answer' => ['text' => 'Shall the chamber meet on Mondays?']])->assertOk();
+        $waiting = $this->getJson(self::F.'steps/question'.self::P)->assertOk()->json();
+        $this->assertTrue($waiting['waiting']);
+        $this->assertSame('Sample question: shall the chamber meet on Mondays?', $this->line($waiting, 'sp_w_one')['args']['text']);
+        $this->assertSame(24, $this->line($waiting, 'sp_w_hours')['args']['hours']);
+        $this->assertContains('sp_w_neutral', $this->keys($waiting));
         $this->next('question', 'put');
-        $act = $this->accepted('put', 'F-LEG-007');
+        $act = $this->accepted('put', 'F-SPK-011');
         $this->assertSame(['accepted', 'accepted', 'accepted', 'accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
 
         // Two yes and two no of five serving: a tie one yes short of the majority. The Speaker breaks it.
@@ -104,7 +112,7 @@ class SpeakerSessionFlowTest extends TestCase
         $result = $this->getJson(self::F.'steps/result'.self::P)->assertOk()->json();
         $this->assertSame('tied', $result['outcome'], json_encode($result));
         $this->assertSame(['yes' => 2, 'no' => 2, 'abstain' => 0], $this->line($result, 'sp_r_tally')['args']);
-        $this->assertSame('Shall the chamber meet on Mondays?', $this->line($result, 'sp_r_question')['args']['text']);
+        $this->assertSame('Sample question: shall the chamber meet on Mondays?', $this->line($result, 'sp_r_question')['args']['text']);
         $this->assertContains('sp_r_tied', $this->keys($result));
         $this->next('result', 'tie');
         $this->putJson(self::F.'answer'.self::P, ['step' => 'tie', 'answer' => ['value' => 'yes']])->assertOk();

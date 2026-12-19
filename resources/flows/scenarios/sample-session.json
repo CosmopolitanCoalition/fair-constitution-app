@@ -83,6 +83,20 @@
             }
         },
         {
+            "after": "count",
+            "by": "member-a",
+            "label": "sp_other_moved",
+            "act": {
+                "service": "session.move",
+                "payload": {
+                    "legislature_id": "world.session.id"
+                },
+                "fixed": {
+                    "text": "Sample question: shall the chamber meet on Mondays?"
+                }
+            }
+        },
+        {
             "after": "put",
             "by": "member-a",
             "label": "sp_other_yes",
@@ -143,9 +157,6 @@
         {
             "name": "tie-broken",
             "answers": {
-                "question": {
-                    "text": "Sample question: shall the chamber meet on Mondays?"
-                },
                 "tie": {
                     "value": "yes"
                 },

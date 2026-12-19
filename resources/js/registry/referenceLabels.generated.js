@@ -109,6 +109,8 @@ export default {
         "F-SPK-008": "Attendance Compulsion Order",
         "F-SPK-009": "Session Minutes Publication",
         "F-SPK-010": "Standing Room Arrangement",
+        "F-SPK-011": "Question Put to the Vote",
+        "F-SPK-012": "Vote Closing",
         "F-CHR-001": "Committee Meeting Call",
         "F-CHR-002": "Committee Agenda Setting",
         "F-CHR-003": "Bill Referral to Floor",

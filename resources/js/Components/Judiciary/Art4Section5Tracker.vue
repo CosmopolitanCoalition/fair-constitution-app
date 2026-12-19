@@ -325,6 +325,7 @@ function pathBadge(path) {
                         :required-yes="override.vote.requiredYes"
                         :tallies="override.vote.tallies"
                         :outcome="override.vote.outcome"
+                        :closes-at="override.vote.closesAt"
                     />
                     <ThresholdMeter
                         v-else-if="override.serving"

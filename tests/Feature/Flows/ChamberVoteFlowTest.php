@@ -29,7 +29,7 @@ use Tests\TestCase;
  *     training gate, the sample members voting by script, the vote closing adopted, the check
  *     questions, the completion. Then nothing stays: every table holds the same rows, the audit
  *     chain head is unchanged, the person holds no seat;
- *   - the second practice branch: too few members present, every vote yes, the vote fails on quorum;
+ *   - the second practice branch: too few members vote before the closing time, the vote fails on quorum;
  *   - real mode: a person with no seat is told so before the act, is refused by the engine with the
  *     reason and the roles that may vote, and no vote is recorded. A member whose training is
  *     published and not done is refused with the training. A trained member's vote is recorded.
@@ -173,13 +173,17 @@ class ChamberVoteFlowTest extends TestCase
 
         $act = $this->postJson('/api/flows/chamber-vote/acts/cast-short'.self::P)->assertOk()->json('act');
         $this->assertSame('accepted', $act['status'], $this->told($act));
-        $this->assertSame(['accepted', 'accepted', 'accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
+        // One sample member votes. Then the closing time passes and the sample Speaker closes the vote (F-SPK-012).
+        $this->assertSame(['accepted', 'accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
+        $this->assertSame(['leg_other_yes', 'leg_other_closed'], array_column($act['others'], 'label'));
 
-        // Four yes votes of five serving, and the vote fails: two members were present, quorum is three.
+        // Two yes votes of five serving, and the vote fails at its closing time: two members voted, quorum is three.
+        // (Operator ruling vote-counts-as-present, 2026-12-19: a member who votes is present, so a vote
+        // that every member votes on cannot fail on quorum. The old practice had four yes votes fail.)
         $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'cast-short'])->assertOk()->assertJsonPath('at', 'result');
         $result = $this->getJson('/api/flows/chamber-vote/steps/result'.self::P)->assertOk()->json();
         $this->assertSame('failed', $result['outcome']);
-        $this->assertSame(['yes' => 4, 'no' => 0, 'abstain' => 0], $this->line($result, 'leg_r_tally')['args']);
+        $this->assertSame(['yes' => 2, 'no' => 0, 'abstain' => 0], $this->line($result, 'leg_r_tally')['args']);
         $this->assertSame(['p' => 2, 'n' => 5], $this->line($result, 'leg_r_no_quorum')['args']);
         $this->assertContains('leg_r_bill_failed', $this->keys($result));
 

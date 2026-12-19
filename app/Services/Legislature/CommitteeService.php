@@ -80,6 +80,40 @@ class CommitteeService
     }
 
     /**
+     * F-CHR-005 with no called meeting (operator ruling committee-vote-needs-meeting,
+     * 2026-12-19): a committee vote is cast only in an open meeting, and the chair may open a
+     * meeting only for the vote. An open meeting is returned as it is. Else the newest called
+     * meeting opens. Else a meeting is made for now and opened in the same act.
+     */
+    public function openMeetingNow(Committee $committee, LegislatureMember $chair): CommitteeMeeting
+    {
+        if ($committee->status !== Committee::STATUS_SEATED) {
+            throw new ConstitutionalViolation(__('Meetings run on SEATED committees.'), 'CGA Forms Catalog (F-CHR-005)');
+        }
+
+        return DB::transaction(function () use ($committee, $chair) {
+            $live = CommitteeMeeting::query()->where('committee_id', $committee->id)
+                ->whereIn('status', [CommitteeMeeting::STATUS_OPEN, CommitteeMeeting::STATUS_SCHEDULED])
+                ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [CommitteeMeeting::STATUS_OPEN])
+                ->orderByDesc('scheduled_for')->orderByDesc('id')->lockForUpdate()->first();
+
+            if ($live !== null && $live->status === CommitteeMeeting::STATUS_OPEN) {
+                return $live;
+            }
+
+            $meeting = $live ?? CommitteeMeeting::create([
+                'committee_id'        => $committee->id,
+                'called_by_member_id' => $chair->id,
+                'scheduled_for'       => now(),
+                'agenda'              => [],
+                'status'              => CommitteeMeeting::STATUS_SCHEDULED,
+            ]);
+
+            return $this->openMeeting($meeting);
+        });
+    }
+
+    /**
      * F-CHR-006 — adjourn an OPEN meeting and seal its minutes into the
      * append-only public record (the committee analogue of F-SPK-009).
      * `minutes_record_id` soft-refs public_records — no FK by design.

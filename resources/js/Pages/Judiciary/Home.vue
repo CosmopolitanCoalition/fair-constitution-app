@@ -215,6 +215,7 @@ const seated = computed(() => status.value === 'appointed' || status.value === '
                         :quorum="creation.vote.quorum"
                         :kinds="creation.vote.kinds"
                         :outcome="creation.vote.outcome"
+                        :closes-at="creation.vote.closesAt"
                         :speaker-tiebreak="creation.vote.speakerTiebreak"
                     />
                     <p class="civ-note">{{ t('c_civic_frame.ju_supermajority') }}</p>
@@ -259,6 +260,7 @@ const seated = computed(() => status.value === 'appointed' || status.value === '
                         :quorum="conversion.legislatureVote.quorum"
                         :kinds="conversion.legislatureVote.kinds"
                         :outcome="conversion.legislatureVote.outcome"
+                        :closes-at="conversion.legislatureVote.closesAt"
                         :speaker-tiebreak="conversion.legislatureVote.speakerTiebreak"
                     />
                 </div>

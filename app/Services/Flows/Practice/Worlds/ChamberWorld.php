@@ -19,9 +19,11 @@ use Illuminate\Support\Str;
  *
  *   session 1   every member is marked present. The vote on `bill` (vote_id) can pass or fail on
  *               the count of yes votes.
- *   session 2   the members named in `absent` are not marked present. The vote on `short_bill`
- *               (short_vote_id) closes without quorum, whatever its yes count: presence of a vote
- *               held in a session is the attendance of that session (ChamberVoteService::presenceFor).
+ *   session 2   the members named in `absent` are not marked present. In the practice too few
+ *               members vote on `short_bill` (short_vote_id) before its closing time, and the vote
+ *               closes without quorum. A member who votes is present: presence of a vote is the
+ *               members who voted, and the members marked present in the session who did not
+ *               (ChamberVoteService::presenceFor, operator ruling vote-counts-as-present).
  *
  * The floor votes are opened by the real path (BillService::moveToFloor, ChamberVoteService::open),
  * so their lanes and thresholds are the engine's own. The rows are real rows of the real tables,

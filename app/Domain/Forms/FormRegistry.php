@@ -242,6 +242,10 @@ class FormRegistry
         // Lane minutes-rooms (W-0696): an institution arranges its own standing rooms. The handler
         // checks the office against the one institution (Speaker or office staff, or a judge of that court).
         'F-SPK-010' => ['name' => 'Standing Room Arrangement',                  'roles' => ['R-10', 'R-29', 'R-19', 'R-20']],
+        // Operator ruling speaker-puts-question (2026-12-19): the Speaker moves a waiting question to
+        // its vote, and closes a vote that is due (closing time passed, or every member has voted).
+        'F-SPK-011' => ['name' => 'Question Put to the Vote',                   'roles' => ['R-10']],
+        'F-SPK-012' => ['name' => 'Vote Closing',                               'roles' => ['R-10']],
 
         // ── F-CHR — Committee Chair Forms (4) ───────────────────────────────
         'F-CHR-001' => ['name' => 'Committee Meeting Call',                     'roles' => ['R-12']],
@@ -427,6 +431,8 @@ class FormRegistry
         'F-SPK-008' => Handlers\AttendanceCompulsionOrder::class,
         'F-SPK-009' => Handlers\SessionMinutesPublication::class,
         'F-SPK-010' => Handlers\StandingRoomArrangement::class, // lane minutes-rooms (W-0696)
+        'F-SPK-011' => Handlers\QuestionPutToVote::class,       // ruling speaker-puts-question
+        'F-SPK-012' => Handlers\VoteClosing::class,             // ruling speaker-puts-question
 
         // ── Phase C — legislature operations, chamber-ops scope ─────────────
         // (PHASE_C_DESIGN_chamber_ops §G.1: speaker, committees, oversight,

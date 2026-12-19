@@ -415,8 +415,10 @@ return [
             ['id' => 'F-SPK-007', 'citation' => 'Art. II §3 (Judicial Role) · own-case presiding blocked in code'],
             ['id' => 'F-SPK-008', 'citation' => 'Art. II §2 (compel attendance)'],
             ['id' => 'F-SPK-009', 'citation' => 'Art. II §2 (Publish Public Records)'],
+            ['id' => 'F-SPK-011', 'citation' => 'Art. II §3 (the Speaker puts a waiting question to the vote)'],
+            ['id' => 'F-SPK-012', 'citation' => 'Art. II §3 (the Speaker closes a vote that is due) · CLK-23 does the same'],
         ],
-        'clocks'    => ['CLK-02'],
+        'clocks'    => ['CLK-02', 'CLK-23'],
         'citation'  => 'Politically neutral · votes only to break ties · Art. II §3',
     ],
 

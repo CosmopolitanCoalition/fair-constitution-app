@@ -6,7 +6,6 @@ use App\Models\ChamberVote;
 use App\Models\Legislature;
 use App\Models\LegislatureMember;
 use App\Models\LegislatureSession;
-use App\Models\VoteCast;
 use App\Services\Flows\FlowHolder;
 use App\Services\SessionService;
 use App\Services\SettingsResolver;
@@ -23,9 +22,13 @@ use Illuminate\Support\Facades\DB;
  *                      Speaker marks only their own; the members of the practice do the same by script.
  *   speaker.count      files F-SPK-003: the Speaker publishes the quorum count of the open session.
  *   speaker.quorum     (read) present against the quorum, as the count snapshot reads it.
- *   speaker.question   files F-LEG-007 (a procedural motion with the person's words): the motion
- *                      opens its chamber vote at once. The code has no separate "put the question"
- *                      act: a member's motion opens the vote, and the Speaker is a member.
+ *   session.move       files F-LEG-007 for the person with `open_vote` false: a member moves a
+ *                      question that waits for the Speaker (a sample member of the practice does it
+ *                      by script). A member's motion starts every question.
+ *   speaker.waiting    (read) the question that waits for the Speaker, and the hours a vote stays open.
+ *   speaker.put        files F-SPK-011 on the oldest waiting question of the session: the Speaker
+ *                      puts it to the vote (operator ruling speaker-puts-question, 2026-12-19). The
+ *                      Speaker cannot change the question or refuse it.
  *   session.vote       files F-LEG-004 on the newest open motion vote of the session (the scripted
  *                      members of the practice vote with it).
  *   speaker.result     (read) the tally of the newest motion vote of the session and its outcome.
@@ -45,7 +48,7 @@ final class SpeakerSessionFlow
         'sp_q_none', 'sp_q_session', 'sp_q_present', 'sp_q_need', 'sp_q_met', 'sp_q_short', 'sp_q_not_counted', 'sp_q_self',
         'sp_q_compel', 'sp_r_none', 'sp_r_question', 'sp_r_tally', 'sp_r_open', 'sp_r_adopted', 'sp_r_failed', 'sp_r_tied',
         'sp_r_broke', 'sp_r_speaker', 'sp_c_none', 'sp_c_open', 'sp_c_adjourned', 'sp_c_minutes', 'sp_c_clock', 'sp_c_no_clock',
-        'sp_lane_a', 'sp_lane_b', 'sp_two',
+        'sp_lane_a', 'sp_lane_b', 'sp_two', 'sp_w_none', 'sp_w_one', 'sp_w_by', 'sp_w_rule', 'sp_w_neutral', 'sp_w_hours',
     ];
 
     public function run(string $id, FlowHolder $holder, array $payload): array
@@ -60,8 +63,10 @@ final class SpeakerSessionFlow
             'speaker.open' => CivicFiling::file('F-SPK-001', $holder->user, ['legislature_id' => $leg?->id, 'open_now' => true]),
             'session.present' => CivicFiling::file('F-LEG-002', $holder->user, ['session_id' => $this->current($leg)?->id]),
             'speaker.count' => CivicFiling::file('F-SPK-003', $holder->user, ['session_id' => $this->current($leg)?->id]),
-            'speaker.question' => CivicFiling::file('F-LEG-007', $holder->user, ['session_id' => $this->current($leg)?->id,
-                'kind' => 'procedural', 'text' => trim((string) ($payload['text'] ?? ''))]),
+            'speaker.waiting' => $this->waiting($leg),
+            'session.move' => CivicFiling::file('F-LEG-007', $holder->user, ['session_id' => $this->current($leg)?->id,
+                'kind' => 'procedural', 'text' => trim((string) ($payload['text'] ?? '')), 'open_vote' => false]),
+            'speaker.put' => CivicFiling::file('F-SPK-011', $holder->user, ['motion_id' => $this->waitingMotion($leg)?->id]),
             'session.vote' => CivicFiling::file('F-LEG-004', $holder->user, ['vote_id' => $this->vote($leg, ChamberVote::STATUS_OPEN)?->id,
                 'value' => (string) ($payload['value'] ?? '')]),
             'speaker.tiebreak' => CivicFiling::file('F-SPK-004', $holder->user, ['vote_id' => $this->vote($leg, ChamberVote::STATUS_CLOSED, true)?->id,
@@ -225,8 +230,8 @@ final class SpeakerSessionFlow
         }
         $lines[] = self::line('sp_r_tally', ['yes' => $yes, 'no' => $no, 'abstain' => $abstain]);
         if ($vote->status === ChamberVote::STATUS_OPEN) {
-            $cast = VoteCast::query()->where('vote_id', $vote->id)->where('is_tiebreak', false)->count();
-            $lines[] = self::line('sp_r_open', ['left' => max(0, (int) $vote->serving_snapshot - 1 - $cast)]);
+            // The members who can still vote: the count the engine closes a vote on.
+            $lines[] = self::line('sp_r_open', ['left' => app(\App\Services\ChamberVoteService::class)->votesLeft($vote)]);
         } elseif ($vote->outcome === ChamberVote::OUTCOME_TIED) {
             $lines[] = self::line('sp_r_tied');
         } else {
@@ -238,6 +243,38 @@ final class SpeakerSessionFlow
         $lines[] = self::line('sp_r_speaker');
 
         return ['status' => 'read', 'words' => '', 'lines' => $lines, 'outcome' => $vote->outcome, 'vote_status' => $vote->status];
+    }
+
+    /** The oldest question of the current session that waits for the Speaker (a motion with no vote). */
+    private function waitingMotion(?Legislature $leg): ?object
+    {
+        $session = $this->current($leg);
+
+        return $session === null ? null : DB::table('motions')->where('session_id', $session->id)->where('status', 'submitted')
+            ->whereNull('vote_id')->whereNull('deleted_at')->orderBy('created_at')->orderBy('id')->first();
+    }
+
+    private function waiting(?Legislature $leg): array
+    {
+        $motion = $this->waitingMotion($leg);
+        $lines = [];
+        if ($motion === null) {
+            $lines[] = self::line('sp_w_none');
+        } else {
+            $lines[] = self::line('sp_w_one', ['text' => (string) $motion->text]);
+            $by = DB::table('legislature_members as m')->join('users as u', 'u.id', '=', 'm.user_id')
+                ->where('m.id', $motion->moved_by_member_id)->value(DB::raw('coalesce(u.display_name, u.name)'));
+            if (is_string($by) && $by !== '') {
+                $lines[] = self::line('sp_w_by', ['by' => $by]);
+            }
+        }
+        $lines[] = self::line('sp_w_rule');
+        $lines[] = self::line('sp_w_neutral');
+        if ($leg !== null) {
+            $lines[] = self::line('sp_w_hours', ['hours' => app(\App\Services\ChamberVoteService::class)->closingHours((string) $leg->jurisdiction_id)]);
+        }
+
+        return ['status' => 'read', 'words' => '', 'lines' => $lines, 'waiting' => $motion !== null];
     }
 
     private function closed(?Legislature $leg): array

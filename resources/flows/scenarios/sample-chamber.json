@@ -105,35 +105,41 @@
         },
         {
             "after": "cast-short",
-            "by": "member-b",
-            "label": "leg_other_yes",
+            "by": "speaker",
+            "label": "leg_other_closed",
             "act": {
-                "form": "F-LEG-004",
+                "service": "chamber.closing",
                 "payload": {
                     "vote_id": "world.chamber.short_vote_id"
-                },
-                "fixed": {
-                    "value": "yes"
-                }
-            }
-        },
-        {
-            "after": "cast-short",
-            "by": "member-c",
-            "label": "leg_other_yes",
-            "act": {
-                "form": "F-LEG-004",
-                "payload": {
-                    "vote_id": "world.chamber.short_vote_id"
-                },
-                "fixed": {
-                    "value": "yes"
                 }
             }
         }
     ],
     "prove": [
-        {"name": "pass", "answers": {"branch": {"value": "pass"}, "value": {"value": "yes"}, "why": {"explanation": "Sample reason of the proof."}}},
-        {"name": "quorum", "answers": {"branch": {"value": "quorum"}, "value": {"value": "yes"}}}
+        {
+            "name": "pass",
+            "answers": {
+                "branch": {
+                    "value": "pass"
+                },
+                "value": {
+                    "value": "yes"
+                },
+                "why": {
+                    "explanation": "Sample reason of the proof."
+                }
+            }
+        },
+        {
+            "name": "quorum",
+            "answers": {
+                "branch": {
+                    "value": "quorum"
+                },
+                "value": {
+                    "value": "yes"
+                }
+            }
+        }
     ]
 }

@@ -29,6 +29,8 @@ class ConstitutionalSettings extends Model
         'supermajority_numerator',
         'supermajority_denominator',
         'max_days_between_meetings',
+        // Ruling floor-vote-closing (2026-12-19): hours a floor vote stays open. Empty = the default.
+        'floor_vote_hours',
         'emergency_powers_max_days',
         'civil_appointment_years',
         'judicial_appointment_years',
@@ -81,6 +83,7 @@ class ConstitutionalSettings extends Model
         'supermajority_numerator' => 'integer',
         'supermajority_denominator' => 'integer',
         'max_days_between_meetings' => 'integer',
+        'floor_vote_hours' => 'integer',
         'emergency_powers_max_days' => 'integer',
         'civil_appointment_years' => 'integer',
         'judicial_appointment_years' => 'integer',

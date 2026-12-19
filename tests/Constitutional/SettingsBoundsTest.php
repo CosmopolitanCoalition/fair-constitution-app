@@ -54,6 +54,9 @@ class SettingsBoundsTest extends TestCase
             'supermajority_numerator',
             'supermajority_denominator',
             'max_days_between_meetings',
+            // Operator ruling floor-vote-closing (2026-12-19): a floor vote closes at a set
+            // time, which the legislature may change in its rules.
+            'floor_vote_hours',
             'emergency_powers_max_days',
             'civil_appointment_years',
             'judicial_appointment_years',
