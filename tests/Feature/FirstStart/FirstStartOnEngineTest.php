@@ -290,22 +290,44 @@ class FirstStartOnEngineTest extends TestCase
         $this->assertSame(['Lena'], DB::table('users')->pluck('name')->all());
     }
 
-    // Review 2026-12-19, finding 2: a claim is taken only from the home network.
-    public function test_a_first_change_from_outside_the_home_network_takes_nothing(): void
+    // Review 2026-12-19, finding 2: the claim rule. A cloud box or a box behind a tunnel runs its first start from outside.
+    public function test_an_unclaimed_run_is_taken_from_any_network_and_an_outside_claim_waits_for_another_outside_device(): void
     {
+        // An unclaimed run: an outside device takes it, and the row says so.
         $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']);
-        $this->fsAnswer('look', ['theme' => 'dark'])->assertStatus(423);
-        $this->assertNull($this->fsRun('box')->claim_hash, 'no claim from outside');
-        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1']);
-        $this->getJson(self::FS, ['CF-Ray' => 'abc'])->assertOk();
-        $this->putJson(self::FS.'/answer', ['step' => 'look', 'answer' => (object) ['theme' => 'dark']], ['CF-Ray' => 'abc'])->assertStatus(423);
-        $this->assertNull($this->fsRun('box')->claim_hash, 'a tunnel is outside the home network');
-
-        // A device in the home takes it with its first change.
         $this->fsAnswer('look', ['theme' => 'dark'])->assertOk();
+        $first = $this->tokenOfThisDevice();
+        $row = $this->fsRun('box');
+        $this->assertSame(hash('sha256', $first), $row->claim_hash);
+        $this->assertTrue((bool) $row->claim_outside);
+
+        // Another outside device (a tunnel here) waits while the claim is fresh.
+        $this->fsSecondDevice();
+        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1']);
+        $this->getJson(self::FS, ['CF-Ray' => 'abc'])->assertStatus(423);
+        $this->putJson(self::FS.'/answer', ['step' => 'look', 'answer' => (object) ['theme' => 'light']], ['CF-Ray' => 'abc'])->assertStatus(423);
+        $this->assertSame(hash('sha256', $first), $this->fsRun('box')->claim_hash);
+
+        // When the claim is old, the other outside device takes it.
+        DB::table('flow_runs')->where('holder', 'box')->update(['claimed_at' => now()->subMinutes(BoxClaim::minutes() + 1)]);
+        $this->putJson(self::FS.'/answer', ['step' => 'look', 'answer' => (object) ['theme' => 'light']], ['CF-Ray' => 'abc'])->assertOk();
         $row = $this->fsRun('box');
         $this->assertSame(hash('sha256', $this->tokenOfThisDevice()), $row->claim_hash);
-        $this->assertFalse((bool) $row->claim_outside);
+        $this->assertTrue((bool) $row->claim_outside);
+
+        // An unclaimed run taken in the home is recorded as a home claim.
+        BoxClaim::clear((string) $row->id);
+        $this->fsSecondDevice();
+        $this->fsAnswer('look', ['theme' => 'dark'])->assertOk();
+        $this->assertFalse((bool) $this->fsRun('box')->claim_outside);
+
+        // A home claim: an outside device never takes it, not even when it is old.
+        $this->fsSecondDevice();
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']);
+        $this->fsAnswer('look', ['theme' => 'light'])->assertStatus(423);
+        DB::table('flow_runs')->where('holder', 'box')->update(['claimed_at' => now()->subMinutes(BoxClaim::minutes() + 1)]);
+        $this->fsAnswer('look', ['theme' => 'light'])->assertStatus(423);
+        $this->assertFalse((bool) $this->fsRun('box')->claim_outside);
     }
 
     public function test_a_home_device_takes_over_a_claim_used_from_outside_at_once_and_waits_for_a_home_claim(): void
