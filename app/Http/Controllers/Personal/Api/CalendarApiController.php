@@ -35,17 +35,11 @@ class CalendarApiController extends Controller
 
     public function book(Request $r)
     {
-        $d = $this->eventRules($r, true);
-        $cal = $this->calendar($r, $d['calendar_id'] ?? null);
-        abort_if(! ($d['force'] ?? false) && $this->conflicts($r->user()->id, $d['starts_at'], $d['ends_at']), 409, 'That time overlaps another event.');
-        $id = (string) Str::uuid();
-        DB::table('personal_events')->insert($this->row($d) + [
-            'id' => $id, 'user_id' => $r->user()->id, 'calendar_id' => $cal->id, 'created_at' => now(), 'updated_at' => now(),
-        ]);
-        // Tell the person's other screens that an event was added (ids only, W-0590).
-        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'event', $id, 'added');
+        // One write path for a booking: the Calendar page and the calendar-event guided flow (Lane GF5-C).
+        $out = app(\App\Services\Personal\CalendarBooking::class)->book((string) $r->user()->id, $this->eventRules($r, true));
+        abort_if($out['status'] !== 'accepted', $out['code'] ?? 422, $out['reason'] ?? '');
 
-        return response()->json(['data' => DB::table('personal_events')->find($id)], 201);
+        return response()->json(['data' => DB::table('personal_events')->find($out['id'])], 201);
     }
 
     public function change(Request $r, string $id)
@@ -196,16 +190,6 @@ class CalendarApiController extends Controller
         abort_unless($e, 404);
 
         return $e;
-    }
-
-    private function calendar(Request $r, ?string $id): object
-    {
-        $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'personal_calendars', true);
-        $q = DB::table('personal_calendars')->where('user_id', $r->user()->id)->whereNull('household_id');
-        $cal = $id ? DB::table('personal_calendars')->where('id', $id)->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('id', $shared))->first() : (clone $q)->where('source', 'native')->first();
-        abort_if($id && ! $cal, 404, 'Calendar not found.');
-
-        return $cal ?? $this->makeCalendar($r->user()->id, 'Calendar', 'native');
     }
 
     private function makeCalendar(string $userId, string $name, string $source): object

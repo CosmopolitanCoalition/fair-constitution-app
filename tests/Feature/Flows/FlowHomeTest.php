@@ -1,0 +1,386 @@
+<?php
+
+namespace Tests\Feature\Flows;
+
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\AuditEntry;
+use App\Models\User;
+use App\Services\AuditService;
+use App\Services\Devices\DevicePairing;
+use App\Services\Flows\FlowRegistry;
+use App\Services\Flows\FlowRuns;
+use App\Services\Flows\Home\HomeWorlds;
+use App\Services\Flows\Home\RoutineGuide;
+use App\Services\Flows\Practice\PracticeProver;
+use App\Services\Flows\Practice\Scenarios;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+/**
+ * Lane GF5-C - the home and personal flows (resources/flows/make-routine.json, pair-screen.json,
+ * invite-household.json, calendar-event.json).
+ *
+ * One test per flow. Each walks practice end to end through the flow API, as the page does: every
+ * read, every act through the real service (Routines, Devices\PairApproval, Households,
+ * the assistant's scheduling tool), and the check. After every practice act the database holds
+ * exactly the rows it held before (every table, counted), and the practice world of the next screen
+ * still shows the act (the act is replayed in the rehearsal). Then the same flow runs for real once,
+ * and the real row is there: the zero of practice is a real zero.
+ *
+ * Runs on the sqlite fixture connection with the tables of the migrations the four tools use.
+ */
+class FlowHomeTest extends TestCase
+{
+    /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
+    public const WALKS = ['calendar-event', 'invite-household', 'make-routine', 'pair-screen'];
+
+    private const MIGRATIONS = [
+        '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
+        '2026_12_03_130000_create_assistant_conversations_and_questions', '2026_12_03_140000_create_user_integrations_table',
+        '2026_12_09_120000_create_assistant_approvals_table', '2026_12_12_140000_owned_credentials',
+        '2026_12_13_120000_create_households', '2026_12_13_130000_assistant_approvals_carry_a_tool', '2026_12_14_100000_household_decision_rule_and_successor',
+        '2026_12_15_110000_household_relationship_roles_and_link_invites', '2026_12_15_160000_create_routines',
+        '2026_12_16_110000_create_assistant_refusals_table', '2026_12_16_120000_create_assistant_tool_switches',
+        '2026_12_17_120000_create_device_pairings', '2026_12_19_130000_add_layout_to_device_pairings', '2026_12_22_130000_create_screen_acts',
+        '2026_12_27_180000_device_owner_room_level', '2027_01_05_100000_create_sign_in_tries',
+        '2027_01_13_100000_create_flow_runs_table', '2027_01_13_110000_create_flow_completions_table',
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        foreach (['users', 'invites'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('display_name')->nullable();
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->string('timezone')->default('UTC');
+            $t->string('locale')->default('en');
+            $t->uuid('invited_by_user_id')->nullable();
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('invites', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('handle', 40)->unique();
+            $t->boolean('is_custom')->default(false);
+            $t->uuid('inviter_user_id')->nullable();
+            $t->string('kind', 32);
+            $t->text('destination');
+            $t->string('label', 160)->nullable();
+            $t->integer('max_uses')->nullable();
+            $t->integer('uses')->default(0);
+            $t->timestampTz('expires_at')->nullable();
+            $t->timestampTz('revoked_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        foreach (self::MIGRATIONS as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        FlowRuns::forget();
+        $this->app->instance(FlowRegistry::class, new FlowRegistry(resource_path('flows')));
+        $this->app->instance(Scenarios::class, new Scenarios(resource_path('flows/scenarios')));
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
+        config(['assistant.endpoint' => null, 'assistant.model' => null]);
+        // A household invite link is written to the audit chain. That chain takes a PostgreSQL lock. Here an append returns an entry.
+        $audit = $this->createMock(AuditService::class);
+        $audit->method('append')->willReturnCallback(fn (...$args) => (new AuditEntry)->forceFill(['event' => (string) $args[1]]));
+        $this->app->instance(AuditService::class, $audit);
+        $this->withoutVite();
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        Cache::flush();
+    }
+
+    protected function tearDown(): void
+    {
+        FlowRuns::forget();
+        parent::tearDown();
+    }
+
+    private function person(string $name): User
+    {
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => $name, 'email' => strtolower($name).'@example.test', 'password' => Hash::make('pw'),
+            'created_at' => now(), 'updated_at' => now()]);
+
+        return User::query()->findOrFail($id);
+    }
+
+    /** @return array<string, int> every table and its row count, but the run tables of the flow page */
+    private function rows(): array
+    {
+        $out = [];
+        foreach (DB::select("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name") as $t) {
+            if (! in_array($t->name, ['flow_runs', 'flow_completions'], true)) {
+                $out[$t->name] = DB::table($t->name)->count();
+            }
+        }
+
+        return $out;
+    }
+
+    private function next(string $flow, string $q, string $from, ?string $at)
+    {
+        $r = $this->postJson('/api/flows/'.$flow.'/next'.$q, ['from' => $from])->assertOk();
+        if ($at !== null) {
+            $r->assertJsonPath('at', $at);
+        }
+
+        return $r;
+    }
+
+    private function answer(string $flow, string $q, string $step, array $answer): void
+    {
+        $this->putJson('/api/flows/'.$flow.'/answer'.$q, ['step' => $step, 'answer' => $answer])->assertOk();
+    }
+
+    /** Answers the check with its right answers, finishes, and reads the completion. */
+    private function finishPractice(string $flow, string $from, array $values): void
+    {
+        $q = '?mode=practice';
+        $this->next($flow, $q, $from, 'check');
+        $this->putJson('/api/flows/'.$flow.'/answer'.$q, ['step' => 'check', 'answer' => ['values' => $values]])
+            ->assertOk()->assertJsonPath('answers.check.passed', true);
+        $this->next($flow, $q, 'check', null)->assertJsonPath('finished', true);
+        $this->postJson('/api/flows/'.$flow.'/finish'.$q)->assertOk()->assertJsonPath('completion.passed', true)->assertJsonPath('completion.flow', $flow);
+    }
+
+    public function test_make_routine_practice_saves_and_runs_a_routine_and_leaves_nothing_then_real_mode_saves_it(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $f = 'make-routine';
+        $q = '?mode=practice';
+        $this->next($f, $q, 'what', 'name');
+        $this->answer($f, $q, 'name', ['name' => 'Sample morning']);
+        $this->next($f, $q, 'name', 'steps');
+        $this->answer($f, $q, 'steps', ['values' => ['say', 'tasks']]);
+        $this->next($f, $q, 'steps', 'line');
+        $this->answer($f, $q, 'line', ['line' => 'Sample good morning']);
+        $this->next($f, $q, 'line', 'start');
+        $this->answer($f, $q, 'start', ['value' => 'time']);
+        $this->next($f, $q, 'start', 'time');
+        $this->answer($f, $q, 'time', ['time' => '7:30 am']);
+        $this->next($f, $q, 'time', 'save');
+        $before = $this->rows();
+
+        $this->postJson('/api/flows/'.$f.'/acts/save'.$q)->assertOk()->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.practice', true)
+            ->assertJsonPath('act.words', 'Saved the routine Sample morning.');
+        $this->assertSame($before, $this->rows(), 'the practice save leaves nothing');
+        $this->next($f, $q, 'save', 'run');
+        // The run request replays the save inside its rehearsal, then runs the routine once.
+        $said = $this->postJson('/api/flows/'.$f.'/acts/run'.$q)->assertOk()->assertJsonPath('act.status', 'accepted')->json('act.words');
+        $this->assertStringContainsString('Sample good morning.', $said);
+        $this->assertSame($before, $this->rows(), 'the practice run leaves nothing');
+        $this->next($f, $q, 'run', 'heard');
+        $heard = $this->getJson('/api/flows/'.$f.'/steps/heard'.$q)->assertOk()->assertJsonPath('practice', true)->json('words');
+        $this->assertSame($said, $heard);
+        $this->assertSame(0, DB::table('routines')->count());
+        $this->assertSame(0, DB::table('routine_runs')->count());
+        $this->finishPractice($f, 'heard', ['whose' => 'me', 'start' => 'all', 'practice' => 'nothing']);
+        $this->assertSame($before, $this->rows());
+
+        // Real mode: the same answers make the routine, with its time of day, and run it once.
+        $this->next($f, '', 'what', 'name');
+        $this->answer($f, '', 'name', ['name' => 'Morning']);
+        $this->next($f, '', 'name', 'steps');
+        $this->answer($f, '', 'steps', ['values' => ['say']]);
+        $this->next($f, '', 'steps', 'line');
+        $this->answer($f, '', 'line', ['line' => 'Good morning']);
+        $this->next($f, '', 'line', 'start');
+        $this->answer($f, '', 'start', ['value' => 'voice']);
+        $this->next($f, '', 'start', 'phrase');
+        $this->answer($f, '', 'phrase', ['phrase' => 'Good morning box']);
+        $this->next($f, '', 'phrase', 'save');
+        $this->postJson('/api/flows/'.$f.'/acts/save')->assertOk()->assertJsonPath('act.status', 'accepted');
+        $r = DB::table('routines')->first();
+        $this->assertSame(['Morning', 'good morning box', (string) $ann->id], [$r->name, $r->phrase, (string) $r->user_id]);
+        $steps = json_decode($r->steps, true);
+        $this->assertSame([['say', 'Good morning']], array_map(fn ($x) => [$x['kind'], $x['text'] ?? null], $steps));
+        $this->next($f, '', 'save', 'run');
+        $this->postJson('/api/flows/'.$f.'/acts/run')->assertOk()->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.words', 'Good morning.');
+        $this->assertSame('button', DB::table('routine_runs')->value('via'));
+        $this->next($f, '', 'run', 'heard');
+        $this->getJson('/api/flows/'.$f.'/steps/heard')->assertOk()->assertJsonPath('words', 'Good morning.');
+
+        $this->assertSame('07:30', RoutineGuide::clock('7:30 am'));
+        $this->assertSame('19:05', RoutineGuide::clock('19.05'));
+        $this->assertSame('00:15', RoutineGuide::clock('12:15 AM'));
+        $this->assertNull(RoutineGuide::clock('25:00'));
+        $this->assertNull(RoutineGuide::clock('soon'));
+    }
+
+    public function test_pair_screen_practice_pairs_the_sample_screen_and_leaves_nothing_then_real_mode_pairs_a_real_screen(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $f = 'pair-screen';
+        $q = '?mode=practice';
+        $this->next($f, $q, 'what', 'where');
+        $where = $this->getJson('/api/flows/'.$f.'/steps/where'.$q)->assertOk()->json();
+        $this->assertSame([HomeWorlds::SAMPLE_CODE, 'Sample screen'], [$where['sample_code'], $where['sample_name']]);
+        $this->assertStringEndsWith('/pair', $where['address']);
+        $this->next($f, $q, 'where', 'code-practice');
+        $before = $this->rows();
+
+        // A wrong code is refused with the pairing page's own words; the wrong-code count stays in practice.
+        $this->answer($f, $q, 'code-practice', ['code' => 'WRON-GCDE']);
+        $this->next($f, $q, 'code-practice', 'shows');
+        $this->answer($f, $q, 'shows', ['value' => 'display']);
+        $this->next($f, $q, 'shows', 'room');
+        $this->answer($f, $q, 'room', ['room' => 'Sample room']);
+        $this->next($f, $q, 'room', 'pair');
+        $this->postJson('/api/flows/'.$f.'/acts/pair'.$q)->assertOk()->assertJsonPath('act.status', 'refused')
+            ->assertJsonPath('act.reason', 'This code is not right, or it ran out. Ask the device for a new code.');
+        $this->assertSame(0, RateLimiter::attempts('ifc-pair:'.$ann->id), 'the practice wrong code is not counted');
+        $this->assertSame($before, $this->rows());
+
+        // The sample code, typed in small letters with a space, pairs the sample screen.
+        $this->postJson('/api/flows/'.$f.'/back'.$q, ['from' => 'pair'])->assertOk();
+        $this->postJson('/api/flows/'.$f.'/back'.$q, ['from' => 'room'])->assertOk();
+        $this->postJson('/api/flows/'.$f.'/back'.$q, ['from' => 'shows'])->assertOk()->assertJsonPath('at', 'code-practice');
+        $this->answer($f, $q, 'code-practice', ['code' => 'samp le22']);
+        $this->next($f, $q, 'code-practice', 'shows');
+        $this->next($f, $q, 'shows', 'room');
+        $this->next($f, $q, 'room', 'pair');
+        $this->postJson('/api/flows/'.$f.'/acts/pair'.$q)->assertOk()->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.practice', true);
+        $this->assertSame($before, $this->rows(), 'the practice pairing leaves nothing');
+        $this->next($f, $q, 'pair', 'paired');
+        $this->getJson('/api/flows/'.$f.'/steps/paired'.$q)->assertOk()->assertJsonPath('words', 'Your screens: Sample screen (signing in).');
+        $this->assertSame(0, DB::table('device_pairings')->count());
+        $this->finishPractice($f, 'paired', ['password' => 'no', 'code' => 'once', 'remove' => 'yes']);
+        $this->assertSame($before, $this->rows());
+
+        // Real mode: a real screen asks for a code; the flow approves it through the same path as the Interfaces page.
+        $code = app(DevicePairing::class)->start('Hall TV', 'tv')['code'];
+        $this->next($f, '', 'what', 'where');
+        $this->getJson('/api/flows/'.$f.'/steps/where')->assertOk()->assertJsonMissingPath('sample_code');
+        $this->next($f, '', 'where', 'code');
+        $this->answer($f, '', 'code', ['code' => strtolower($code)]);
+        $this->next($f, '', 'code', 'shows');
+        $this->answer($f, '', 'shows', ['value' => 'both']);
+        $this->next($f, '', 'shows', 'room');
+        $this->answer($f, '', 'room', ['room' => 'Hall']);
+        $this->next($f, '', 'room', 'pair');
+        $this->postJson('/api/flows/'.$f.'/acts/pair')->assertOk()->assertJsonPath('act.status', 'accepted');
+        $row = DB::table('device_pairings')->first();
+        $this->assertSame(['approved', (string) $ann->id, 'both', 'Hall', 'person'], [$row->status, (string) $row->user_id, $row->allowed, $row->room, $row->owner_type]);
+    }
+
+    public function test_invite_household_practice_makes_a_link_and_leaves_nothing_then_real_mode_makes_the_link(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $f = 'invite-household';
+        $q = '?mode=practice';
+        $this->next($f, $q, 'what', 'sees');
+        $this->next($f, $q, 'sees', 'shares');
+        $this->next($f, $q, 'shares', 'who');
+        $this->answer($f, $q, 'who', ['name' => 'Sample guest', 'email' => 'sample.guest@example.com']);
+        $this->next($f, $q, 'who', 'role');
+        $this->answer($f, $q, 'role', ['value' => 'guest']);
+        $this->next($f, $q, 'role', 'invite');
+        $before = $this->rows();
+
+        $this->postJson('/api/flows/'.$f.'/acts/invite'.$q)->assertOk()->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.practice', true);
+        $this->assertSame($before, $this->rows(), 'the practice invite leaves nothing: no household, no link, no invite');
+        $this->next($f, $q, 'invite', 'link');
+        $link = $this->getJson('/api/flows/'.$f.'/steps/link'.$q)->assertOk()->json();
+        $this->assertTrue($link['found']);
+        $this->assertSame(['Sample guest', 'guest'], [$link['name'], $link['role']]);
+        $this->assertMatchesRegularExpression('#/i/[A-Za-z0-9_-]+$#', $link['url']);
+        $this->assertSame($before, $this->rows());
+        $this->finishPractice($f, 'link', ['mail' => 'me', 'mine' => 'no', 'once' => 'one']);
+        $this->assertSame(0, DB::table('household_link_invites')->count());
+        $this->assertSame(0, DB::table('invites')->count());
+
+        // Real mode: the link is made in the person's own household and the link screen reads it.
+        $this->next($f, '', 'what', 'sees');
+        $this->next($f, '', 'sees', 'shares');
+        $this->next($f, '', 'shares', 'who');
+        $this->answer($f, '', 'who', ['name' => 'Bo', 'email' => 'bo@example.test']);
+        $this->next($f, '', 'who', 'role');
+        $this->answer($f, '', 'role', ['value' => 'adult']);
+        $this->next($f, '', 'role', 'invite');
+        $this->postJson('/api/flows/'.$f.'/acts/invite')->assertOk()->assertJsonPath('act.status', 'accepted');
+        $this->assertSame(['Bo', 'bo@example.test', 'adult', 'pending'], array_values((array) DB::table('household_link_invites')->first(['name', 'email', 'role', 'status'])));
+        $this->next($f, '', 'invite', 'link');
+        $this->getJson('/api/flows/'.$f.'/steps/link')->assertOk()->assertJsonPath('found', true)->assertJsonPath('name', 'Bo');
+    }
+
+    public function test_calendar_event_practice_books_an_event_and_reads_the_day_and_leaves_nothing_then_real_mode_books_it(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $f = 'calendar-event';
+        $q = '?mode=practice';
+        $this->answer($f, $q, 'what', ['title' => 'Sample event of the test']);
+        $this->next($f, $q, 'what', 'day');
+        $this->answer($f, $q, 'day', ['value' => 'today']);
+        $this->next($f, $q, 'day', 'time');
+        $this->answer($f, $q, 'time', ['time' => '23:30']);
+        $this->next($f, $q, 'time', 'long');
+        $this->answer($f, $q, 'long', ['value' => 'half-hour']);
+        $this->next($f, $q, 'long', 'book');
+        $before = $this->rows();
+
+        $this->postJson('/api/flows/'.$f.'/acts/book'.$q)->assertOk()->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.practice', true)
+            ->assertJsonPath('act.words', fn ($w) => str_starts_with((string) $w, 'Booked: Sample event of the test on '));
+        $this->assertSame($before, $this->rows(), 'the practice booking leaves nothing');
+        $this->next($f, $q, 'book', 'heard');
+        $day = $this->getJson('/api/flows/'.$f.'/steps/heard'.$q)->assertOk()->json('words');
+        $this->assertStringContainsString('Sample event A', $day, 'the sample event of the scenario');
+        $this->assertStringContainsString('Sample event of the test', $day, 'the practice event, replayed');
+        $this->assertSame(0, DB::table('personal_events')->count());
+        $this->finishPractice($f, 'heard', ['where' => 'own', 'practice' => 'nothing']);
+        $this->assertSame($before, $this->rows());
+
+        // Real mode: the event is on the person's own calendar, for the length picked.
+        $this->answer($f, '', 'what', ['title' => 'Dentist']);
+        $this->next($f, '', 'what', 'day');
+        $this->answer($f, '', 'day', ['value' => 'tomorrow']);
+        $this->next($f, '', 'day', 'time');
+        $this->answer($f, '', 'time', ['time' => '9 am']);
+        $this->next($f, '', 'time', 'long');
+        $this->answer($f, '', 'long', ['value' => 'two-hours']);
+        $this->next($f, '', 'long', 'book');
+        $this->postJson('/api/flows/'.$f.'/acts/book')->assertOk()->assertJsonPath('act.status', 'accepted');
+        $e = DB::table('personal_events')->first();
+        $this->assertSame('Dentist', $e->title);
+        $this->assertSame((string) $ann->id, (string) $e->user_id);
+        $this->assertSame(120, (int) round((strtotime((string) $e->ends_at) - strtotime((string) $e->starts_at)) / 60));
+        $this->assertSame(now('UTC')->addDay()->format('Y-m-d').' 09:00:00', (string) $e->starts_at);
+    }
+
+    public function test_the_proof_walks_of_the_four_scenarios_run_and_leave_nothing(): void
+    {
+        $ann = $this->person('Ann');
+        $prover = app(PracticeProver::class);
+        $before = $this->rows();
+        $lines = [];
+        foreach (self::WALKS as $id) {
+            array_push($lines, ...$prover->flow(app(FlowRegistry::class)->get($id), $ann));
+        }
+        $failed = array_values(array_filter($lines, fn ($l) => ! $l['ok']));
+        $this->assertSame([], $failed, json_encode($failed, JSON_PRETTY_PRINT));
+        $this->assertSame($before, $this->rows(), 'A proof walk leaves no row.');
+        $this->assertSame(0, DB::table('flow_runs')->count());
+    }
+}

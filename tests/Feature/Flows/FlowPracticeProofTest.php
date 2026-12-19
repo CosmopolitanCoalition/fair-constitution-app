@@ -180,8 +180,16 @@ class FlowPracticeProofTest extends TestCase
         }
         $prover = app(PracticeProver::class);
         $this->assertSame([], $prover->guard());
-        $flows = $prover->practiceFlows();
-        $this->assertSame(['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'chamber-vote', 'committee-meeting', 'court-hearing', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office'], array_keys($flows));
+        // Every flow file is walked by one test: the flows below here, the home flows by FlowHomeTest
+        // (their tables come from migrations this fixture does not run). A flow with no practice mode has no walk.
+        $walked = ['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'chamber-vote', 'committee-meeting', 'court-hearing', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office'];
+        $noPractice = ['first-start'];
+        $all = array_keys(app(FlowRegistry::class)->all());
+        $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, $noPractice)), 'A flow file no test walks.');
+        $this->assertSame([], array_values(array_intersect($walked, FlowHomeTest::WALKS)));
+        $this->assertSame(array_values(array_diff($all, $noPractice)), array_keys($prover->practiceFlows()));
+        $flows = array_intersect_key($prover->practiceFlows(), array_flip($walked));
+        $this->assertSame($walked, array_keys($flows));
 
         $before = $this->everything();
         $head = $this->chainHead();
@@ -235,7 +243,8 @@ class FlowPracticeProofTest extends TestCase
     {
         $baseline = (string) file_get_contents(base_path('database/schema/pgsql-schema.sql'));
         foreach (PracticeProver::TABLES as $table) {
-            if (in_array($table, ['personal_tasks', 'flow_runs', 'flow_completions'], true)) {
+            if (in_array($table, ['personal_tasks', 'flow_runs', 'flow_completions', 'routines', 'routine_runs', 'device_pairings', 'personal_calendars',
+                'personal_events', 'households', 'household_members', 'household_homes', 'household_link_invites', 'assistant_refusals', 'sign_in_tries'], true)) {
                 continue; // made by later migrations
             }
             $this->assertStringContainsString('CREATE TABLE public.'.$table.' (', $baseline, $table);

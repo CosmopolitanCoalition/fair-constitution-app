@@ -12,6 +12,7 @@ import { useI18n } from 'vue-i18n';
 import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF5-C: the pair-screen guide while no device is paired
 import Icon from '@/Components/Ui/Icon.vue';
 import HhStatus from '@/Components/Household/HhStatus.vue';
 import '../../../css/cga/household.css';
@@ -201,6 +202,7 @@ const levelWord = l => (te(`c_hhpages.level_${l}`) ? t(`c_hhpages.level_${l}`) :
         <FrameCard :title="t('c_personal.ifc_devices_title')">
             <p class="hh-note">{{ t('c_personal.ifc_devices_body') }}</p>
             <EmptyState v-if="!state.devices.length" icon="box" :title="t('c_personal.ifc_devices_none')" :body="t('c_hhpages.ifc_devices_none_body')" />
+            <FlowLaunchCards v-if="!state.devices.length" surface="settings.interfaces.devices.empty" />
             <ul v-else class="frame-list">
                 <li v-for="d in state.devices" :key="d.id" class="frame-row">
                     <span class="hh-lead" aria-hidden="true"><Icon :name="KIND_ICON[d.kind] || 'monitor'" /></span>

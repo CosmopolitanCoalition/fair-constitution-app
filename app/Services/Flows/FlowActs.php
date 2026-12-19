@@ -110,6 +110,17 @@ class FlowActs
         'committee.closed' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteeMeetingFlow::class, 'sample_only' => true, 'reads_answers' => []],
         'petition.read' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionFlow::class, 'sample_only' => true, 'reads_answers' => []],
         'petition.count' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionFlow::class, 'sample_only' => true, 'reads_answers' => []],
+        // Lane GF5-C (Flows/Home): the home and personal flows. Their reads see the person's own rows, so none is kept.
+        'routines.save' => ['writes' => true, 'fields' => ['name', 'steps', 'line', 'start', 'phrase', 'time'], 'class' => Home\RoutineGuide::class],
+        'routines.run' => ['writes' => true, 'fields' => ['name'], 'class' => Home\RoutineGuide::class],
+        'routines.last' => ['writes' => false, 'fields' => [], 'class' => Home\RoutineGuide::class],
+        'screens.where' => ['writes' => false, 'fields' => [], 'class' => Home\ScreenPairGuide::class],
+        'screens.pair' => ['writes' => true, 'fields' => ['code', 'allowed', 'room'], 'class' => Home\ScreenPairGuide::class],
+        'screens.read' => ['writes' => false, 'fields' => [], 'class' => Home\ScreenPairGuide::class],
+        'household.invite' => ['writes' => true, 'fields' => ['name', 'email', 'role'], 'class' => Home\HouseholdInviteGuide::class],
+        'household.link' => ['writes' => false, 'fields' => [], 'class' => Home\HouseholdInviteGuide::class],
+        'calendar.add' => ['writes' => true, 'fields' => ['title', 'day', 'time', 'minutes'], 'class' => Home\CalendarGuide::class],
+        'calendar.day' => ['writes' => false, 'fields' => [], 'class' => Home\CalendarGuide::class],
     ];
 
     /** A run's subject: "<kind>:<uuid>", the one thing the run is about (a vote, a case). */
