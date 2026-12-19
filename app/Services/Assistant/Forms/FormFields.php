@@ -59,7 +59,7 @@ class FormFields
         'F-IND-002' => 'Account and profile details are changed on your profile page.',
         'F-IND-005' => 'A location check is sent by your device. It cannot be typed or spoken.',
         'F-IND-007' => 'A ballot is secret. You mark it yourself on the ballot page.',
-        'F-IND-008' => 'A referendum vote is secret. You cast it yourself on the referendum page.',
+        'F-IND-008' => 'A referendum vote is secret. It goes through its own ballot card, or you cast it on the ballot page.',
         'F-ORG-010' => 'A board chair ballot is a ranked ballot. You mark it yourself on the board page.',
         'F-EDU-001' => 'A training check is answered by you on the lesson page.',
     ];
