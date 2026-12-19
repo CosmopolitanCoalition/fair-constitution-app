@@ -1,0 +1,33 @@
+{
+    "id": "sample-board-election",
+    "version": 1,
+    "cast": [
+        { "as": "cand-a", "name": "Sample candidate A" },
+        { "as": "cand-b", "name": "Sample candidate B" },
+        { "as": "cand-c", "name": "Sample candidate C" },
+        { "as": "voter-1", "name": "Sample member 1" },
+        { "as": "voter-2", "name": "Sample member 2" },
+        { "as": "voter-3", "name": "Sample member 3" },
+        { "as": "agent", "name": "Sample agent" }
+    ],
+    "world": [
+        { "make": "org2-board", "as": "board", "for": "holder",
+            "with": { "members": ["cand-a", "cand-b", "cand-c"], "voters": ["voter-1", "voter-2", "voter-3"], "agent": "agent" } }
+    ],
+    "subject": { "id": "world.board.id" },
+    "moves": [
+        { "after": "cast", "by": "voter-1", "label": "be_move_voted", "act": { "form": "F-IND-007",
+            "payload": { "race_id": "world.board.race_id", "jurisdiction_id": "world.board.jurisdiction_id", "rankings": "world.board.orders.first" } } },
+        { "after": "cast", "by": "voter-2", "label": "be_move_voted", "act": { "form": "F-IND-007",
+            "payload": { "race_id": "world.board.race_id", "jurisdiction_id": "world.board.jurisdiction_id", "rankings": "world.board.orders.first" } } },
+        { "after": "cast", "by": "voter-3", "label": "be_move_voted", "act": { "form": "F-IND-007",
+            "payload": { "race_id": "world.board.race_id", "jurisdiction_id": "world.board.jurisdiction_id", "rankings": "world.board.orders.last" } } },
+        { "after": "cast", "by": "agent", "label": "be_move_counted", "act": { "service": "boardvote.tally", "payload": { "race_id": "world.board.race_id" } } }
+    ],
+    "prove": [
+        { "name": "ballot",
+            "answers": { "race": { "id": "read.race.items.0.id", "name": "read.race.items.0.name", "jurisdiction_id": "read.race.items.0.keep.jurisdiction_id",
+                "election_id": "read.race.items.0.keep.election_id" }, "rank": { "ready": true } },
+            "sealed": { "cast": { "rankings": ["read.rank.candidates.1.id", "read.rank.candidates.0.id"] } } }
+    ]
+}

@@ -83,6 +83,12 @@ final class Scenarios
         'more-committees' => ['with' => ['members', 'speaker', 'panel'], 'names' => []],
         'more-emergency' => ['with' => ['members'], 'names' => []],
         'more-department' => ['with' => ['members', 'residents'], 'names' => []],
+        // Lane GF12 (Worlds\OrgWorlds): a sample organization to join, its board elections, an agreement, an endorsement.
+        'org2-join' => ['with' => ['agent'], 'names' => []],
+        'org2-board' => ['with' => ['members', 'voters', 'agent'], 'names' => []],
+        'org2-workers' => ['with' => ['members', 'voters', 'agent', 'workers'], 'names' => []],
+        'org2-agreement' => ['with' => ['party'], 'names' => []],
+        'org2-endorse' => ['with' => ['members'], 'names' => []],
     ];
 
     /** The `with` keys that name cast members: one name, or a list of names. */
@@ -321,6 +327,7 @@ final class Scenarios
                 'exo-executive', 'exo-count', 'exo-town', 'exo-chamber' => app(Worlds\ExoWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
                 'heard-case', 'jury-case', 'witness-case', 'appeal-case' => app(Worlds\CourtRoomWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
                 'more-referendum', 'more-town', 'more-committees', 'more-emergency', 'more-department' => app(Worlds\MoreWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
+                'org2-join', 'org2-board', 'org2-workers', 'org2-agreement', 'org2-endorse' => app(Worlds\OrgWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
             };
             if (isset($thing['as'])) {
                 $world[$thing['as']] = $made;

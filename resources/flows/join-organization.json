@@ -1,0 +1,62 @@
+{
+    "id": "join-organization",
+    "version": 1,
+    "title": "jo_title",
+    "catalogue": "c_flow_org",
+    "spoken_names": ["join an organization", "join organization", "become a member", "work for an organization"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-01"],
+    "space": "organization",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-join",
+    "learn": "jo_learn",
+    "minutes": 4,
+    "group": "member",
+    "launch": [
+        { "surface": "organizations.detail", "label": "jo_launch", "subject": "organization" },
+        { "surface": "organizations.start", "label": "jo_launch" }
+    ],
+    "done": "/organizations",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "jo_what_h", "lede": "jo_what_lede", "say": "jo_what_say",
+            "cite": ["founding:III"], "handsFree": true },
+        { "id": "org", "kind": "own", "screen": "Org2Pick", "spoken": "org-pick", "chapter": "org", "title": "jo_org_h", "lede": "jo_org_lede",
+            "say": "jo_org_say", "read": { "service": "join.orgs" }, "valid": { "set": "answers.org.id" } },
+        { "id": "door", "kind": "choice", "chapter": "door", "title": "jo_door_h", "lede": "jo_door_lede", "say": "jo_door_say",
+            "options": [
+                { "value": "member", "label": "jo_door_member", "desc": "jo_door_member_desc" },
+                { "value": "worker", "label": "jo_door_worker", "desc": "jo_door_worker_desc" }
+            ],
+            "valid": { "set": "answers.door.value" }, "cite": ["founding:III.6"], "handsFree": true },
+        { "id": "apply", "kind": "act", "chapter": "apply", "title": "jo_apply_h", "lede": "jo_apply_lede", "say": "jo_apply_say",
+            "act": { "service": "join.apply", "label": "jo_apply_button",
+                "payload": { "organization_id": "answers.org.id", "door": "answers.door.value" } },
+            "cite": ["founding:III"] },
+        { "id": "status", "kind": "info", "chapter": "apply", "title": "jo_status_h", "lede": "jo_status_lede", "say": "jo_status_say",
+            "screen": "ExoFacts", "read": { "service": "join.status" } },
+        { "id": "gives", "kind": "info", "chapter": "learn", "title": "jo_gives_h", "lede": "jo_gives_lede", "say": "jo_gives_say",
+            "cite": ["founding:III.6"], "handsFree": true },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "jo_check_h", "lede": "jo_check_lede", "say": "jo_check_say",
+            "questions": [
+                { "id": "decides", "q": "jo_q_decides", "answer": "agent",
+                    "options": [
+                        { "value": "agent", "label": "jo_q_decides_agent" },
+                        { "value": "nobody", "label": "jo_q_decides_nobody" }
+                    ] },
+                { "id": "kind", "q": "jo_q_kind", "answer": "structure",
+                    "options": [
+                        { "value": "choose", "label": "jo_q_kind_choose" },
+                        { "value": "structure", "label": "jo_q_kind_structure" }
+                    ] },
+                { "id": "worker", "q": "jo_q_worker", "answer": "workers",
+                    "options": [
+                        { "value": "workers", "label": "jo_q_worker_workers" },
+                        { "value": "none", "label": "jo_q_worker_none" }
+                    ] }
+            ] }
+    ]
+}

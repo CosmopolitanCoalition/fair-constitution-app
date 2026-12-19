@@ -33,6 +33,8 @@ final class SpokenScreens
         'more-ballot' => Screens\MoreSpoken::class,
         'more-rank' => Screens\MoreSpoken::class,
         'more-pick' => Screens\MoreSpoken::class,
+        // Lane GF12: the pick screen of the flows inside an organization.
+        'org-pick' => Screens\Org2Spoken::class,
     ];
 
     /** True when the value is the screen mark or a contract id. */

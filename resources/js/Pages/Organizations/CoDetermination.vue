@@ -28,6 +28,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF12: guided flows inside an organization
 import CoDetScale from '@/Components/Organizations/CoDetScale.vue';
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
 
@@ -100,6 +101,7 @@ const intro = computed(() => t('c_institutions.co_determination.intro_before', {
         <SpaceHead v-else space="organizations" :title="focus ? t('c_institutions.co_determination.page_title', { name: focus.entity.name }) : t('c_institutions.co_determination.page_title_generic', 'Worker representation')" :intro="intro">
             <Link v-if="focus" :href="focus.entity.href" class="btn btn--ghost btn--sm">{{ t('c_orgspace_gov.open_entity', { name: focus.entity.name }) }}</Link>
         </SpaceHead>
+        <FlowLaunchCards surface="organizations.co-determination" :subject="organization?.id ? 'organization:' + organization.id : ''" :level="3" />
 
         <!-- ============================== the representation scale ======== -->
         <FrameCard :title="focus?.scale ? t('c_institutions.co_determination.scale_title', { name: focus.entity.name }) : t('c_institutions.co_determination.scale_title_generic', 'Explore the representation scale')">

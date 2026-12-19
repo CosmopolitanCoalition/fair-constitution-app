@@ -37,6 +37,7 @@ import { achievementTitle } from '@/lib/achievementTitle';
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import OfficeHistory from '@/Components/Social/OfficeHistory.vue';
 import CandidacyEndorsements from '@/Components/Social/CandidacyEndorsements.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF12: guided flows inside an organization
 import SupportHandles from '@/Components/Payments/SupportHandles.vue'; // lane pay-connections (W-0750)
 import CivicEndorsementsGiven from '@/Components/Civic/CivicEndorsementsGiven.vue'; // lane civic-endorse (W-0700)
 
@@ -579,6 +580,7 @@ function submitWithdrawEndorsement() {
                 <div class="civ-split">
                     <FrameCard :title="t('c_gap_civic_social.person_profile.endorsements', 'Endorsements')">
                         <CandidacyEndorsements :organizations="endorsementOrganizations" :individuals="endorsementIndividuals" :web="endorsementWeb" />
+                        <FlowLaunchCards v-if="cand?.id && !isOwner" surface="people.candidacy.endorse" :subject="'candidacy:' + cand.id" :level="3" />
 
                         <!-- EO-5 — your own endorsement (F-IND-025/026). Never shown to the candidate. -->
                         <section v-if="!isOwner" class="endorse-control pp-endorse">

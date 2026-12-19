@@ -1,0 +1,24 @@
+{
+    "id": "sample-agreement",
+    "version": 1,
+    "cast": [
+        { "as": "party", "name": "Sample neighbour" }
+    ],
+    "world": [
+        { "make": "org2-agreement", "as": "deal", "for": "holder", "with": { "party": "party" } }
+    ],
+    "moves": [
+        { "after": "offer", "by": "party", "label": "ag_move_changed", "act": { "service": "agree.counter" } },
+        { "after": "sign", "by": "party", "label": "ag_move_signed", "act": { "service": "agree.sign" } }
+    ],
+    "prove": [
+        { "name": "accept",
+            "answers": { "draft": { "title": "Sample garden share", "terms": "We share the garden tools. Each of us returns them clean." },
+                "find": { "name": "Sample" }, "party": { "id": "read.party.items.0.id", "name": "read.party.items.0.name" },
+                "change": { "id": "read.change.items.0.id", "name": "read.change.items.0.name" }, "decide": { "value": "accept" } } },
+        { "name": "reject",
+            "answers": { "draft": { "title": "Sample garden share", "terms": "We share the garden tools. Each of us returns them clean." },
+                "find": { "name": "Sample" }, "party": { "id": "read.party.items.0.id", "name": "read.party.items.0.name" },
+                "change": { "id": "read.change.items.0.id", "name": "read.change.items.0.name" }, "decide": { "value": "reject" } } }
+    ]
+}

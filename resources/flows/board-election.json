@@ -1,0 +1,74 @@
+{
+    "id": "board-election",
+    "version": 1,
+    "title": "be_title",
+    "catalogue": "c_flow_org",
+    "spoken_names": ["board election", "elect the board", "organization board election"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-24", "R-25"],
+    "space": "organization",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-board-election",
+    "learn": "be_learn",
+    "minutes": 6,
+    "group": "member",
+    "launch": [
+        { "surface": "organizations.detail", "label": "be_launch", "subject": "organization" },
+        { "surface": "organizations.board", "label": "be_launch" }
+    ],
+    "offer": [
+        { "role": "R-24", "reason": "be_offer_role" },
+        { "role": "R-25", "reason": "be_offer_role" }
+    ],
+    "done": "/organizations",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "be_what_h", "lede": "be_what_lede", "say": "be_what_say",
+            "cite": ["founding:III.6"], "handsFree": true },
+        { "id": "race", "kind": "own", "screen": "Org2Pick", "spoken": "org-pick", "chapter": "race", "title": "be_race_h", "lede": "be_race_lede",
+            "say": "be_race_say", "read": { "service": "boardvote.races" } },
+        { "id": "closed", "kind": "info", "chapter": "race", "title": "be_closed_h", "lede": "be_closed_lede", "say": "be_closed_say",
+            "when": { "unset": "answers.race.id" }, "handsFree": true },
+        { "id": "seats", "kind": "info", "chapter": "race", "title": "be_seats_h", "lede": "be_seats_lede", "say": "be_seats_say",
+            "screen": "ExoFacts", "read": { "service": "boardvote.seats" }, "when": { "set": "answers.race.id" }, "cite": ["founding:III.6"] },
+        { "id": "secret", "kind": "info", "chapter": "learn", "title": "be_secret_h", "lede": "be_secret_lede", "say": "be_secret_say",
+            "when": { "set": "answers.race.id" }, "cite": ["founding:II"], "handsFree": true },
+        { "id": "rank", "kind": "own", "screen": "BallotRank", "spoken": "ballot-rank", "chapter": "rank", "say": "be_rank_say",
+            "when": { "set": "answers.race.id" }, "read": { "service": "boardvote.ballot" }, "valid": { "eq": ["answers.rank.ready", true] } },
+        { "id": "cast", "kind": "act", "screen": "BallotCast", "chapter": "cast", "title": "rb_cast_h", "lede": "rb_cast_lede", "say": "rb_cast_say",
+            "when": { "set": "answers.race.id" },
+            "act": { "form": "F-IND-007", "label": "rb_cast_button",
+                "payload": { "race_id": "answers.race.id", "jurisdiction_id": "answers.race.jurisdiction_id" }, "sealed": ["rankings"] },
+            "cite": ["founding:II.2"] },
+        { "id": "count", "kind": "own", "screen": "BallotCount", "spoken": "ballot-count", "chapter": "count", "say": "rb_count_say",
+            "when": { "set": "answers.race.id" } },
+        { "id": "seated", "kind": "info", "chapter": "count", "title": "be_seated_h", "lede": "be_seated_lede", "say": "be_seated_say",
+            "cite": ["founding:III.6"], "handsFree": true },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "be_check_h", "lede": "be_check_lede", "say": "be_check_say",
+            "questions": [
+                { "id": "sides", "q": "be_q_sides", "answer": "own",
+                    "options": [
+                        { "value": "own", "label": "be_q_sides_own" },
+                        { "value": "all", "label": "be_q_sides_all" }
+                    ] },
+                { "id": "weight", "q": "be_q_weight", "answer": "one",
+                    "options": [
+                        { "value": "stake", "label": "be_q_weight_stake" },
+                        { "value": "one", "label": "be_q_weight_one" }
+                    ] },
+                { "id": "secret", "q": "be_q_secret", "answer": "voted",
+                    "options": [
+                        { "value": "voted", "label": "be_q_secret_voted" },
+                        { "value": "ranking", "label": "be_q_secret_ranking" }
+                    ] },
+                { "id": "certify", "q": "be_q_certify", "answer": "agent",
+                    "options": [
+                        { "value": "agent", "label": "be_q_certify_agent" },
+                        { "value": "self", "label": "be_q_certify_self" }
+                    ] }
+            ] }
+    ]
+}

@@ -36,6 +36,7 @@ import OrgAssetsSection from '@/Components/Organizations/OrgAssetsSection.vue'; 
 import OrgAccountsSection from '@/Components/Organizations/OrgAccountsSection.vue'; // lane org-accounts (W-0641)
 import OrgCredentialGrantsSection from '@/Components/Organizations/OrgCredentialGrantsSection.vue'; // household-rules lane (W-0720)
 import OrgMembers from '@/Components/Bodies/OrgMembers.vue'; // lane body-homes (W-0624)
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF12: guided flows inside an organization
 import SupportHandles from '@/Components/Payments/SupportHandles.vue'; // lane pay-connections (W-0750)
 import GroupContactLink from '@/Components/Personal/GroupContactLink.vue'; // lane place-links: the organization's contact list
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
@@ -488,6 +489,7 @@ function contractStatusBadge(contract) {
 
         <!-- ======================================================= OVERVIEW (cont.) -->
         <template v-if="section === 'overview'">
+            <FlowLaunchCards surface="organizations.detail" :subject="'organization:' + organization.id" :level="3" />
             <div class="frame-grid">
                 <!-- Join: membership. -->
                 <section class="frame-card" aria-labelledby="org-join-h">
