@@ -16,6 +16,9 @@
  * request, never a dropped answer); a read of a step read already, with the same answers and acts,
  * answers at once from what came. A changed answer, act or pass makes the next read ask again.
  * `state.inflight[id]` is true while the read of step `id` is under way: Next waits on it.
+ *
+ * Lane F29-W1: `adopt(run)` takes a run moved elsewhere (flows/follow.js asks for it); `state.moves`
+ * counts the answers of the server the page took.
  */
 import * as engine from './engine.js';
 
@@ -29,7 +32,7 @@ function stampOf(run) {
 
 export function createNavigator({ definition, run, api, state = {} }) {
     const steps = definition.steps;
-    Object.assign(state, { run, at: run.at, error: '', busy: false, draft: null, lastAct: null, words: null, readFailed: false, finished: Boolean(run.finished), nextUrl: null, completion: null, inflight: {}, stamp: stampOf(run) });
+    Object.assign(state, { run, at: run.at, error: '', busy: false, draft: null, lastAct: null, words: null, readFailed: false, finished: Boolean(run.finished), nextUrl: null, completion: null, inflight: {}, stamp: stampOf(run), moves: 0 });
     const reads = new Map();
 
     /*
@@ -61,6 +64,8 @@ export function createNavigator({ definition, run, api, state = {} }) {
             state.readFailed = false;
         }
         state.run = rest;
+        // Lane F29-W1: every answer of the server counts, so the follower knows an older answer (flows/follow.js).
+        state.moves += 1;
         state.stamp = stampOf(rest);
         state.at = rest.at;
         state.finished = Boolean(rest.finished);
@@ -94,6 +99,19 @@ export function createNavigator({ definition, run, api, state = {} }) {
         /** Lane GF4: a step of the definition by id, or null (the act screen names a choice by its label). */
         stepById(id) {
             return steps.find((s) => s.id === id) || null;
+        },
+        /**
+         * Lane F29-W1: takes a run that was moved somewhere else (by voice, or on another screen).
+         * Answers true when the page changed. The page's own move wins: nothing is taken while one
+         * is under way. A draft stays while the run is on the same step and the same pass.
+         */
+        adopt(r) {
+            if (state.busy || !r || typeof r.at !== 'string') return false;
+            if (r.at === state.at && Boolean(r.finished) === state.finished && stampOf(r) === state.stamp) return false;
+            if (r.at !== state.at || r.pass !== state.run.pass) state.draft = null;
+            state.error = '';
+            take(r);
+            return true;
         },
         /** The act record of the step on screen in this pass, or null. */
         actOf(id = state.at) {

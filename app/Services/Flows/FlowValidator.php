@@ -18,6 +18,9 @@ use App\Services\Flows\Practice\Scenarios;
  * has 1 to 10 questions, each with two or more options and its right answer among them; a citation
  * is law:<id>, law:<kind> or founding:<article> (FlowCitations).
  *
+ * Lane F29-W1 rules: an own step of a flow on the flow page names its spoken form (`spoken`): a
+ * spoken contract (Spoken/SpokenScreen) or "screen"; a flow may list `spoken_names`.
+ *
  * Lane GF3-B rules: an own step may read (an allow-listed read service, like an info step); an act
  * may list `sealed` payload keys its own screen sends with the act request (FlowActs::sealedValues).
  */
@@ -39,7 +42,7 @@ class FlowValidator
 
     public const RUN_TABLES = ['flow_runs', 'first_start_runs'];
 
-    public const FIELD_TYPES = ['text', 'textarea', 'number', 'date'];
+    public const FIELD_TYPES = ['text', 'textarea', 'number', 'date', 'time'];
 
     private const KEY = '/^[a-z0-9_]+$/';
 
@@ -170,6 +173,10 @@ class FlowValidator
                 $fault('group '.$def['group'].' has no key c_flow_launch.group_'.str_replace('-', '_', $def['group']).'.');
             }
         }
+        // Lane F29-W1: the names a person may say for the flow ("vote"), beside its title and its id.
+        if (isset($def['spoken_names']) && (! $list($def['spoken_names']) || array_filter($def['spoken_names'], fn ($n) => ! preg_match('/^[a-z0-9]+( [a-z0-9]+){0,5}$/', $n)) !== [])) {
+            $fault('spoken_names is a list of short names in lower case words.');
+        }
         if (isset($def['done']) && (! is_string($def['done']) || ! str_starts_with($def['done'], '/') || str_starts_with($def['done'], '//'))) {
             $fault('done is a path on this box.');
         }
@@ -210,6 +217,17 @@ class FlowValidator
             $kind = $s['kind'] ?? null;
             if (! in_array($kind, self::KINDS, true)) {
                 $fault($w.': kind must be one of '.implode(', ', self::KINDS).'.');
+            }
+            // Lane F29-W1: an own step of a flow on the flow page says how it runs with no screen: a
+            // spoken contract (Spoken\SpokenScreens::MAP), or "screen" when it needs a screen.
+            if ($kind === 'own' && ! $firstStart) {
+                if (! isset($s['spoken'])) {
+                    $fault($w.': an own step names its spoken form (spoken): a spoken contract, or "screen" when it needs a screen.');
+                } elseif (! Spoken\SpokenScreens::known($s['spoken'])) {
+                    $fault($w.': spoken '.(is_scalar($s['spoken']) ? $s['spoken'] : json_encode($s['spoken'])).' is not a spoken contract, and is not "screen".');
+                }
+            } elseif (isset($s['spoken']) && $kind !== 'own') {
+                $fault($w.': spoken is for an own step.');
             }
             if ($kind === 'own' && (! is_string($s['screen'] ?? null) || $s['screen'] === '')) {
                 $fault($w.': an own step names its screen.');

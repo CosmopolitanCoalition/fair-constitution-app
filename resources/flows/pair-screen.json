@@ -2,6 +2,12 @@
     "id": "pair-screen",
     "version": 1,
     "title": "ps_title",
+    "spoken_names": [
+        "pair a screen",
+        "pair a tv",
+        "add a screen",
+        "pair screen"
+    ],
     "catalogue": "c_flow_home",
     "screens": "flows",
     "runs": "flow_runs",
@@ -51,7 +57,8 @@
             "say": "ps_where_say",
             "read": {
                 "service": "screens.where"
-            }
+            },
+            "spoken": "screen"
         },
         {
             "id": "code",

@@ -2,6 +2,12 @@
     "id": "invite-household",
     "version": 1,
     "title": "hi_title",
+    "spoken_names": [
+        "invite someone to my household",
+        "invite to the household",
+        "household invite",
+        "invite someone"
+    ],
     "catalogue": "c_flow_home",
     "screens": "flows",
     "runs": "flow_runs",
@@ -155,7 +161,8 @@
             },
             "read": {
                 "service": "household.link"
-            }
+            },
+            "spoken": "screen"
         },
         {
             "id": "not-made",

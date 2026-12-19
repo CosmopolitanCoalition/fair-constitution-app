@@ -2,6 +2,11 @@
     "id": "committee-meeting",
     "version": 1,
     "title": "cm_title",
+    "spoken_names": [
+        "committee meeting",
+        "run a committee meeting",
+        "committee"
+    ],
     "catalogue": "c_flow_leg",
     "screens": "flows",
     "runs": "flow_runs",

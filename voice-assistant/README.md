@@ -133,6 +133,20 @@ there too (from Home Assistant or a direct connector). Then the loop does this (
 - A room with no listening, or in its quiet hours, stays silent.
 - A satellite in no room, or a node without rooms, answers by itself as before. Set `"rooms": false` to never ask.
 
+## Guided flows by voice
+
+A guided flow of the box runs with no screen. The assistant says the step. You answer. It confirms and goes on.
+
+- "What can I practice" lists the guides. "Practice a chamber vote" or "teach me to vote" starts a practice. "Start the hearing guide" starts the real guide. "Continue the guide" takes up the open one.
+- In a step, say an option or its number, yes or no, or a short text. Say next, back, repeat, skip or stop at any step. "Show me" opens the step on your screen.
+- The run is the same run the flow page shows. You can start by voice and finish on a screen, or the reverse.
+- A practice runs fully by voice. Nothing is saved. A real act that files a form is not done by voice: a card comes on your screen and you approve it there.
+- A ballot's order is secret. The loop writes those words in no log, no file and no screen update. It reads the order back aloud and that is all.
+- The microphone waits `flow_wait_s` (20 s) for the answer of a step. When it closes, say the wake word and go on.
+- A satellite sends sound, not words, so it does not run flows by voice. Use a screen there.
+
+The loop only chooses where the words go (`statecraft_voice/flows.py`). The node decides everything else.
+
 ## Short sounds in place of spoken confirmations
 The node says how to confirm each answer in the `confirm` field of its reply: a sound, a sentence, or both
 (`statecraft_voice/sounds.py`, `app/Services/Assistant/Voice/VoiceConfirm.php` on the node).

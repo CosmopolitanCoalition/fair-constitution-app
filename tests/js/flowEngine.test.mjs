@@ -40,7 +40,9 @@ function registries() {
     const acts = read('app/Services/Flows/FlowActs.php');
     const services = {};
     for (const m of acts.matchAll(/'([a-z]+\.[a-z]+)' => \['writes' => (true|false)/g)) services[m[1]] = { writes: m[2] === 'true' };
-    return { forms, services };
+    // Lane F29-W1: the spoken contracts (SpokenScreens::MAP keys).
+    const spoken = new Set([...read('app/Services/Flows/Spoken/SpokenScreens.php').matchAll(/^\s+'([a-z]+-[a-z-]+)' => /gm)].map((m) => m[1]));
+    return { forms, services, spoken };
 }
 
 function envFor(def, file) {

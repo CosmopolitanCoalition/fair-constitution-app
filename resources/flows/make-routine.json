@@ -2,6 +2,11 @@
     "id": "make-routine",
     "version": 1,
     "title": "rt_title",
+    "spoken_names": [
+        "make a routine",
+        "a routine",
+        "routine"
+    ],
     "catalogue": "c_flow_home",
     "screens": "flows",
     "runs": "flow_runs",
@@ -191,10 +196,9 @@
             "fields": [
                 {
                     "name": "time",
-                    "type": "text",
+                    "type": "time",
                     "label": "rt_time_field",
-                    "required": true,
-                    "max": 20
+                    "required": true
                 }
             ],
             "valid": {

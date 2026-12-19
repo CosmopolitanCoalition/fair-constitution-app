@@ -39,6 +39,8 @@
  *   minutes     (lane GF4) the minutes it takes, 1 to 120. Required on a flow_runs flow.
  *   group       (lane GF4) its group on the Learn by doing page: voter | legislator | judge |
  *               board | everyone (a key group_<group> of c_flow_launch). Required on a flow_runs flow.
+ *   spoken_names  optional (lane F29-W1): names a person may say for the flow ("vote", "chamber vote"),
+ *               beside its title and the words of its id. Lower case words.
  *   done        optional: the page the finished flow opens (a path on this box; default /)
  *   steps       in flow order
  *
@@ -61,7 +63,8 @@
  *   closes      the setup steps it closes (SetupClosure vocabulary), a list
  *   handsFree   true: the step may run with no screen (speech only). Never on a step that files a form.
  *   choice:     options [{ value, label, desc? }], many: true for more than one
- *   input:      fields [{ name, type: text|textarea|number|date, label, required?, max? }]
+ *   input:      fields [{ name, type: text|textarea|number|date|time, label, required?, max? }]
+ *               time: a time of day, kept as HH:MM (24 hours); the page shows a native time picker
  *   info:       read: { service } a read-only service whose words the step shows and says
  *   act:        act: { form: "F-XXX-000" } or { service: "<allow-listed id>" }, label: the key of the
  *               act button's words ("Cast my vote"; required, lane GF4),
@@ -71,6 +74,10 @@
  *               act request (flow.act({ key: value })); the run never keeps them (a ballot's rankings)
  *   own:        may also read: { service } like an info step (lane GF3-B)
  *   own:        the first-start flags: server, ownButtons, hero, next, overlay, planned
+ *   own:        spoken (lane F29-W1, required on a flow_runs flow): how the step runs with no screen.
+ *               "screen": it needs a screen; the spoken runner says so and opens the flow on the paired
+ *               screen. Or a spoken contract id (App\Services\Flows\Spoken\SpokenScreens::MAP): the
+ *               server side of the screen says the step and reads the spoken answer (Spoken\SpokenScreen).
  *   check:      questions [{ id, q, options [{ value, label }], answer }], pass (share right, default 1).
  *               Graded on the server; the page never gets `answer`. A finished practice run records
  *               the completion (flow_completions). It grants nothing (no training, no role).
@@ -88,7 +95,7 @@ export const SCREEN_DIRS = Object.freeze({
     'first-start': 'resources/js/Pages/FirstStart/steps',
 });
 export const RUN_TABLES = Object.freeze(['flow_runs', 'first_start_runs']);
-export const FIELD_TYPES = Object.freeze(['text', 'textarea', 'number', 'date']);
+export const FIELD_TYPES = Object.freeze(['text', 'textarea', 'number', 'date', 'time']);
 export const ID = /^[a-z][a-z0-9-]{0,39}$/;
 const KEY = /^[a-z0-9_]+$/;
 const ROLE = /^R-\d{2}$/;
@@ -99,7 +106,7 @@ const FORM = /^F-[A-Z]{3}-\d{3}$/;
  * The faults of a definition, as sentences. Empty: the definition is sound.
  * env: { catalogue: {key: text} | null, screens: Set of component names | null,
  *        forms: Set of form ids with a handler | null, services: { id: { writes } } | null,
- *        file: the file name | null }
+ *        file: the file name | null, spoken: Set of spoken contract ids | null }
  * A null part of env is not checked (the page checks shape only; the linter passes them all).
  */
 export function validate(def, env = {}) {
@@ -138,6 +145,7 @@ export function validate(def, env = {}) {
         if (!Number.isInteger(def.minutes) || def.minutes < 1 || def.minutes > 120) fault('minutes is a whole number from 1 to 120.');
         if (typeof def.group !== 'string' || !ID.test(def.group)) fault('group is required: a kebab-case group name (voter, legislator, judge, board, everyone).');
     }
+    if (def.spoken_names !== undefined && (!list(def.spoken_names) || def.spoken_names.some((n) => !/^[a-z0-9]+( [a-z0-9]+){0,5}$/.test(n)))) fault('spoken_names is a list of short names in lower case words.');
     if (def.done !== undefined && (typeof def.done !== 'string' || !def.done.startsWith('/') || def.done.startsWith('//'))) fault('done is a path on this box.');
     if (!Array.isArray(def.steps) || def.steps.length === 0) { fault('steps must be a non-empty list.'); return out; }
 
@@ -166,6 +174,11 @@ export function validate(def, env = {}) {
         } else if (s.screen !== undefined && env.screens && !env.screens.has(s.screen)) {
             fault(w + ': screen ' + s.screen + ' is not in ' + SCREEN_DIRS[def.screens] + '.');
         }
+        // Lane F29-W1: an own step of a flow on the flow page says how it runs with no screen.
+        if (s.kind === 'own' && (def.runs ?? 'flow_runs') === 'flow_runs') {
+            if (s.spoken === undefined) fault(w + ': an own step names its spoken form (spoken): a spoken contract, or "screen" when it needs a screen.');
+            else if (typeof s.spoken !== 'string' || (s.spoken !== 'screen' && env.spoken && !env.spoken.has(s.spoken))) fault(w + ': spoken ' + s.spoken + ' is not a spoken contract, and is not "screen".');
+        } else if (s.spoken !== undefined && s.kind !== 'own') fault(w + ': spoken is for an own step.');
         if (s.chapter !== undefined) key('ch_' + s.chapter, w + ' chapter');
         if (!s.overlay && !s.planned && !s.say) fault(w + ': a shown step needs its caption key (say).');
         key(s.say, w + ' say');

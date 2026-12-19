@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Tests\Feature\Flows\Concerns\SpokenWalk;
 use Tests\TestCase;
 
 /**
@@ -38,6 +39,8 @@ use Tests\TestCase;
  */
 class FlowHomeTest extends TestCase
 {
+    use SpokenWalk;
+
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
     public const WALKS = ['calendar-event', 'invite-household', 'make-routine', 'pair-screen'];
 
@@ -382,5 +385,28 @@ class FlowHomeTest extends TestCase
         $this->assertSame([], $failed, json_encode($failed, JSON_PRETTY_PRINT));
         $this->assertSame($before, $this->rows(), 'A proof walk leaves no row.');
         $this->assertSame(0, DB::table('flow_runs')->count());
+    }
+
+    /**
+     * Lane F29-W1: the four home flows walked BY VOICE with the same proof walks (Concerns\SpokenWalk;
+     * SpokenFlowsTest walks every other practice flow). A step that shows a QR code or an address for
+     * another screen needs a screen: the walk stops there, and the runner opens the flow on the
+     * person's paired screen.
+     */
+    public function test_the_home_flows_are_walked_by_voice_to_their_end_or_to_a_screen(): void
+    {
+        $ann = $this->person('Ann');
+        $before = $this->rows();
+        $walked = $this->walkFlowsByVoice($ann, self::WALKS);
+        fwrite(STDERR, "\n".$this->voiceTable($walked)."\n");
+        $this->assertSame($before, $this->rows(), 'a practice by voice leaves no row beside its run and its completion');
+        $ends = [];
+        foreach ($walked as $id => $walks) {
+            $ends[$id] = array_values(array_unique(array_map(fn ($w) => $w['end'] === 'finished' ? 'finishes' : 'stops at '.$w['at'], $walks)));
+        }
+        $this->assertSame(['calendar-event' => ['finishes'], 'invite-household' => ['stops at link'], 'make-routine' => ['finishes'], 'pair-screen' => ['stops at where']], $ends);
+        // The time by voice is kept as a time field keeps it.
+        $run = DB::table('flow_runs')->where('flow_id', 'calendar-event')->first();
+        $this->assertSame(['time' => '09:00'], json_decode((string) $run->answers, true)['time'], 'the last walk said "9 am"');
     }
 }

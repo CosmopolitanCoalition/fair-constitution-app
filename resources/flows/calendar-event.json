@@ -2,6 +2,13 @@
     "id": "calendar-event",
     "version": 1,
     "title": "ce_title",
+    "spoken_names": [
+        "add a calendar event",
+        "calendar event",
+        "an event",
+        "book an event",
+        "add an event"
+    ],
     "catalogue": "c_flow_home",
     "screens": "flows",
     "runs": "flow_runs",
@@ -85,10 +92,9 @@
             "fields": [
                 {
                     "name": "time",
-                    "type": "text",
+                    "type": "time",
                     "label": "ce_time_field",
-                    "required": true,
-                    "max": 20
+                    "required": true
                 }
             ],
             "valid": {

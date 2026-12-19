@@ -2,6 +2,7 @@
     "id": "become-resident",
     "version": 1,
     "title": "res_title",
+    "spoken_names": ["become a resident", "residency", "declare my home", "resident"],
     "catalogue": "c_flow_citizen",
     "screens": "flows",
     "runs": "flow_runs",
@@ -27,7 +28,7 @@
         { "id": "rule", "kind": "info", "screen": "CitFacts", "chapter": "rule", "title": "res_rule_h", "lede": "res_rule_lede", "say": "res_rule_say",
             "read": { "service": "resident.rule" } },
         { "id": "place", "kind": "own", "screen": "CitPlace", "chapter": "place", "say": "res_place_say",
-            "read": { "service": "resident.places" }, "valid": { "set": "answers.place.jurisdiction_id" } },
+            "read": { "service": "resident.places" }, "valid": { "set": "answers.place.jurisdiction_id" }, "spoken": "resident-place" },
         { "id": "consent", "kind": "choice", "chapter": "place", "title": "res_consent_h", "lede": "res_consent_lede", "say": "res_consent_say",
             "options": [
                 { "value": "yes", "label": "res_consent_yes", "desc": "res_consent_yes_d" },

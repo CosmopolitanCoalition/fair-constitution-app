@@ -2,6 +2,7 @@
     "id": "add-task",
     "version": 1,
     "title": "add_task_title",
+    "spoken_names": ["add a task", "a task", "task", "to do"],
     "catalogue": "c_flow",
     "screens": "flows",
     "runs": "flow_runs",

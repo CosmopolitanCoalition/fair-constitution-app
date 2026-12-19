@@ -2,6 +2,12 @@
     "id": "speaker-session",
     "version": 1,
     "title": "sp_title",
+    "spoken_names": [
+        "speaker session",
+        "run a session",
+        "chair a session",
+        "be the speaker"
+    ],
     "catalogue": "c_flow_leg",
     "screens": "flows",
     "runs": "flow_runs",

@@ -2,6 +2,11 @@
     "id": "sign-petition",
     "version": 1,
     "title": "pt_title",
+    "spoken_names": [
+        "sign a petition",
+        "a petition",
+        "petition"
+    ],
     "catalogue": "c_flow_leg",
     "screens": "flows",
     "runs": "flow_runs",

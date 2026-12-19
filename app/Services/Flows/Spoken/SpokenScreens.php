@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Services\Flows\Spoken;
+
+/**
+ * Lane F29-W1: the spoken contracts by id (SpokenScreen has the contract). A flow file names one
+ * on an `own` step ("spoken": "<id>"), or says "spoken": "screen".
+ */
+final class SpokenScreens
+{
+    /** The mark of an `own` step that needs a screen. */
+    public const SCREEN = 'screen';
+
+    /** @var array<string, class-string<SpokenScreen>> */
+    public const MAP = [
+        'ballot-race' => Screens\BallotSpoken::class,
+        'ballot-which' => Screens\BallotSpoken::class,
+        'ballot-rank' => Screens\RankingSpoken::class,
+        'ballot-count' => Screens\BallotSpoken::class,
+        'board-seats' => Screens\BoardSpoken::class,
+        'board-rank' => Screens\RankingSpoken::class,
+        'board-result' => Screens\BoardSpoken::class,
+        'resident-place' => Screens\CitizenSpoken::class,
+        'candidacy-office' => Screens\CitizenSpoken::class,
+    ];
+
+    /** True when the value is the screen mark or a contract id. */
+    public static function known(mixed $spoken): bool
+    {
+        return $spoken === self::SCREEN || (is_string($spoken) && isset(self::MAP[$spoken]));
+    }
+
+    /** The contract of a step, or null when the step needs a screen. */
+    public static function of(array $step): ?SpokenScreen
+    {
+        $id = $step['spoken'] ?? null;
+
+        return is_string($id) && isset(self::MAP[$id]) ? app(self::MAP[$id]) : null;
+    }
+}

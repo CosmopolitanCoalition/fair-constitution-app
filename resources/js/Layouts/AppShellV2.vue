@@ -67,6 +67,7 @@ import AccountNotice from '@/Components/Frame/AccountNotice.vue';
 import KioskHost from '@/Components/Frame/KioskHost.vue';
 import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
 import { OWN_TITLE_KEY } from '@/lib/frameTitle.js';
+import { LEARN_FALLBACK_HREF, openLearnDrawer } from '@/lib/learnDrawer.js';
 import { spaceById, spaceHome, spaceOfUrl, pathOf, OWN_PLACE_ROW_PAGES } from '@/lib/spaces.js';
 import { useFrameNotices } from '@/lib/frameNotices.js';
 import { useAssistant } from '@/composables/useAssistant';
@@ -320,6 +321,21 @@ function logout() {
     router.post('/logout');
 }
 
+/* Lane F29-W1: on a narrow phone the header lets the bell, Demo and Learn give way so the page title
+   keeps its line (frame.css). The person menu then holds them. A flyout of the command bar opens
+   after this click has gone through, as the command bar closes its flyouts on an outside click. */
+function closePersonMenu() {
+    if (typeof document !== 'undefined') document.querySelector('.frame-person-menu[open]')?.removeAttribute('open');
+}
+function openLearnFromMenu() {
+    closePersonMenu();
+    setTimeout(() => { if (!openLearnDrawer()) router.visit(LEARN_FALLBACK_HREF); }, 0);
+}
+function openDemoFromMenu() {
+    closePersonMenu();
+    setTimeout(() => { const d = document.getElementById('cmd-demo'); if (d) d.open = true; }, 0);
+}
+
 /* Header popovers (<details class="popover">): Escape closes + focus
    restore; outside click closes — same contract as AppShell. */
 function onKeydown(ev) {
@@ -479,6 +495,16 @@ onBeforeUnmount(() => {
                                 </Btn>
                                 <Btn as="a" href="/keys" variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="key">
                                     {{ t('c_frame.pg_keys') }}
+                                </Btn>
+                                <!-- On a narrow phone these leave the header row (frame.css); here they stay in reach. -->
+                                <Btn as="a" href="/settings/notifier" variant="ghost" size="sm" class="frame-narrow-only" style="inline-size: 100%; justify-content: flex-start" icon="bell">
+                                    {{ t('c_frame.bell') }}<template v-if="unread + noticeNeeds > 0"> ({{ unread + noticeNeeds }})</template>
+                                </Btn>
+                                <Btn variant="ghost" size="sm" class="frame-narrow-only" style="inline-size: 100%; justify-content: flex-start" icon="graduation-cap" @click="openLearnFromMenu">
+                                    {{ t('c_shell_components.cmd_bar.learn', 'Learn') }}
+                                </Btn>
+                                <Btn v-if="demoOn" variant="ghost" size="sm" class="frame-narrow-only" style="inline-size: 100%; justify-content: flex-start" icon="sliders" @click="openDemoFromMenu">
+                                    {{ t('c_shell_components.cmd_bar.demo', 'Demo') }}
                                 </Btn>
                                 <Btn v-if="page.props.kiosk" as="a" href="/display" variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="users">
                                     {{ t('c_personal.gst_switch') }}
