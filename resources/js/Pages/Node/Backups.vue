@@ -4,8 +4,14 @@
  * checked and sent to the second place, each state a mark and a word. Then the second place and the
  * check. Every signed-in person reads the page; only the node operator sets the second place and
  * starts a check. A key typed here goes to the vault. The server never sends it back.
+ *
+ * Lane P1: Back up now and Check the backups lead the page. Both call BackupRequests, the calls of the
+ * back-up-box guide and the admin action. The card shows the state of the last backup asked for
+ * (waiting, running, done or failed, from `make` of the summary) and the time and size of the last
+ * good backup. A person who is not the owner sees the state and no buttons. The buttons wait only on
+ * the page's own call, never on the state of a backup: a request that waits never blocks a new one.
  */
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
@@ -20,9 +26,9 @@ import ChoiceCards from '@/Components/Setup/ChoiceCards.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { whenText } from '@/lib/boxPages.js';
 
-const props = defineProps({ ready: Boolean, can_manage: Boolean, target_set: Boolean, target: Object, kinds: Array, database: Object });
+const props = defineProps({ ready: Boolean, can_manage: Boolean, target_set: Boolean, target: Object, kinds: Array, database: Object, make: Object });
 const { t, locale } = useI18n();
-const state = ref({ ready: props.ready, can_manage: props.can_manage, target_set: props.target_set, target: props.target, kinds: props.kinds || [], database: props.database });
+const state = ref({ ready: props.ready, can_manage: props.can_manage, target_set: props.target_set, target: props.target, kinds: props.kinds || [], database: props.database, make: props.make || null });
 const busy = ref(false), error = ref(''), notice = ref('');
 const blank = () => ({ kind: 'folder', destination: '', port: 22, endpoint: '', region: '', prefix: '', access_key: '', secret: '' });
 const form = ref(blank());
@@ -54,7 +60,13 @@ async function refresh() {
 }
 const save = () => call('POST', '/target', form.value, t('c_personal.bkd_saved')).then(ok => { if (ok) { fill(); editing.value = false; } });
 const remove = () => call('DELETE', '/target', null, t('c_personal.bkd_removed')).then(ok => { if (ok) fill(); });
-const check = () => call('POST', '/check', null, t('c_personal.bkd_check_started'));
+const check = () => call('POST', '/check', null, t('c_boxpages.bn_check_started'));
+const make = () => call('POST', '/make', null, t('c_boxpages.bn_started'));
+const MADE = ['waiting', 'running', 'done', 'failed'];
+const lastMade = computed(() => {
+    const l = state.value.make?.last;
+    return l && MADE.includes(l.status) ? l : null;
+});
 
 onMounted(() => { fill(); timer = setInterval(refresh, 15000); });
 onBeforeUnmount(() => clearInterval(timer));
@@ -78,6 +90,31 @@ const kindIcon = k => ({ people: 'users', matrix: 'message-square', files: 'fold
         <div v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ error }}</p></div>
         <div v-if="!state.ready" role="status" class="wz-msg"><Icon name="info" size="sm" /><p>{{ t('c_personal.bkd_not_ready') }}</p></div>
         <FlowLaunchCards v-if="!(state.kinds || []).some((k) => k.kind === 'people' && k.last_backup)" surface="node.backups" />
+
+        <FrameCard :title="t('c_boxpages.bn_title')" mark="hard-drive" space="box">
+            <p class="frame-row-s">{{ t('c_boxpages.bn_note') }}</p>
+            <dl class="wz-facts bx-facts" aria-live="polite">
+                <dt>{{ t('c_boxpages.bn_state') }}</dt>
+                <dd>
+                    <template v-if="lastMade">
+                        <StateChip :state="lastMade.status">{{ t(`c_boxpages.bn_status_${lastMade.status}`) }}</StateChip>
+                        {{ t(`c_boxpages.bn_state_${lastMade.status}`, { when: when(lastMade.at) }) }}
+                        <span v-if="lastMade.status === 'failed' && lastMade.detail" class="bx-detail">{{ lastMade.detail }}</span>
+                    </template>
+                    <template v-else>{{ t('c_boxpages.bn_state_none') }}</template>
+                </dd>
+                <dt>{{ t('c_boxpages.bn_last_good') }}</dt>
+                <dd>
+                    <template v-if="state.make?.last_good">{{ t('c_boxpages.bn_last_good_fmt', { when: when(state.make.last_good.at), size: mb(state.make.last_good.bytes) }) }}</template>
+                    <template v-else>{{ t('c_boxpages.bn_last_good_none') }}</template>
+                </dd>
+            </dl>
+            <div v-if="state.can_manage" class="frame-card-foot">
+                <Btn variant="primary" :disabled="busy" @click="make"><Icon name="hard-drive" size="sm" />{{ t('c_personal.bkd_make_now') }}</Btn>
+                <Btn variant="secondary" :disabled="busy || !state.ready" @click="check"><Icon name="list-checks" size="sm" />{{ t('c_boxpages.bn_check') }}</Btn>
+            </div>
+            <p v-else class="frame-row-s"><Icon name="lock" size="sm" /> {{ t('c_boxpages.bn_owner_only') }}</p>
+        </FrameCard>
 
         <div class="frame-grid">
             <FrameCard v-for="k in state.kinds" :key="k.kind" :title="t(`c_personal.bkd_kind_${k.kind}`)" :mark="kindIcon(k.kind)" space="box">
@@ -174,10 +211,5 @@ const kindIcon = k => ({ people: 'users', matrix: 'message-square', files: 'fold
             <p v-else-if="!state.can_manage" class="frame-row-s"><Icon name="lock" size="sm" /> {{ t('c_personal.bkd_operator_only') }}</p>
         </FrameCard>
 
-        <FrameCard :title="t('c_personal.bkd_check_title')" mark="list-checks" space="box">
-            <p class="frame-row-s">{{ t('c_personal.bkd_check_note') }}</p>
-            <div v-if="state.can_manage" class="frame-card-foot"><Btn variant="secondary" :disabled="busy || !state.ready" @click="check">{{ t('c_personal.bkd_check_now') }}</Btn></div>
-            <p v-else class="frame-row-s"><Icon name="lock" size="sm" /> {{ t('c_personal.bkd_operator_only') }}</p>
-        </FrameCard>
     </NodeFrame>
 </template>

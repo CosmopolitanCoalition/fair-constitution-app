@@ -8,6 +8,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF11: the box guide of this page
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import MicCheck from '@/Components/Ui/MicCheck.vue'; // lane P1: the one microphone check (also the guest join page and the voice guide)
 
 const { t, locale } = useI18n();
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -42,6 +43,12 @@ const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle
                     <div><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.svc_save') }}</Btn></div>
                 </form>
                 <p v-if="notice" role="status" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</p>
+            </section>
+            <section class="frame-card" aria-labelledby="vm">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="mic" size="sm" /></span><h2 id="vm">{{ t('c_personal.voice_mic_title') }}</h2></div>
+                <p class="frame-row-s">{{ t('c_personal.voice_mic_note') }}</p>
+                <MicCheck :label="t('c_personal.voice_mic_button')" :listening="t('c_personal.voice_mic_listening')" :heard="t('c_personal.voice_mic_heard')"
+                          :quiet="t('c_personal.voice_mic_quiet')" :none="t('c_personal.voice_mic_none')" />
             </section>
             <section class="frame-card" aria-labelledby="vh">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="message-square" size="sm" /></span><h2 id="vh">{{ t('c_personal.say_title') }}</h2></div>

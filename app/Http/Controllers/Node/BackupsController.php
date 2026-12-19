@@ -11,8 +11,8 @@ use Inertia\Inertia;
 
 /**
  * The backups page of the node. Any signed-in person reads when the last backup, check and
- * delivery happened. Only the node operator sees the target's address, sets or removes the target,
- * and starts a check.
+ * delivery happened, and the state of the last backup asked for. Only the node operator sees the
+ * target's address, sets or removes the target, and starts a backup or a check.
  */
 class BackupsController extends Controller
 {
@@ -53,6 +53,16 @@ class BackupsController extends Controller
         abort_unless((bool) $r->user()->is_operator, 403);
         abort_unless($this->delivery->ready(), 422, 'This box has no backup target.');
         $this->delivery->clearTarget();
+
+        return response()->json($this->state($r));
+    }
+
+    /** Lane P1: starts a backup now. The page reads its state from the summary (`make`). */
+    public function make(Request $r)
+    {
+        // One owner of the request: the Backups page, the back-up-box guide and the admin action (BackupRequests).
+        $why = app(BackupRequests::class)->make((bool) $r->user()->is_operator);
+        abort_if($why !== null, 403, (string) $why);
 
         return response()->json($this->state($r));
     }

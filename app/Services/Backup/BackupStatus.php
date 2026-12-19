@@ -57,7 +57,35 @@ class BackupStatus
         $database = $dir ? ['name' => basename($dir), 'made_at' => $manifest['made_at'] ?? null, 'bytes' => $this->store->bytes($dir),
             'tables' => count((array) ($manifest['written'] ?? [])), 'left_out' => count((array) ($manifest['left_out'] ?? []))] : null;
 
-        return ['ready' => $ready, 'can_manage' => $manage, 'target_set' => (bool) $target, 'target' => $shown, 'kinds' => $kinds, 'database' => $database];
+        return ['ready' => $ready, 'can_manage' => $manage, 'target_set' => (bool) $target, 'target' => $shown, 'kinds' => $kinds, 'database' => $database,
+            'make' => $this->make($ready, $manage, $kinds[0] ?? null)];
+    }
+
+    /**
+     * Lane P1: the last backup asked for (waiting, running, done or failed) and the last good backup:
+     * its time and size. The failure text is for the operator only. A backup made before the
+     * request rows existed counts as good when its own check passed.
+     *
+     * @param  array<string, mixed>|null  $people  the people line of the summary
+     * @return array{last: ?array, last_good: ?array}
+     */
+    private function make(bool $ready, bool $manage, ?array $people): array
+    {
+        $last = $ready ? $this->last('make', 'people') : null;
+        $good = $ready ? $this->last('make', 'people', 'done') : null;
+        $lastGood = $good ? ['backup' => $good->backup, 'at' => $this->iso($good->finished_at), 'bytes' => (int) $good->bytes_total] : null;
+        $made = $people['last_backup'] ?? null;
+        $check = $people['last_check'] ?? null;
+        if ($made !== null && ($check['status'] ?? null) === 'done' && ($check['backup'] ?? null) === $made['name']
+            && ($lastGood === null || strcmp((string) $made['name'], (string) $lastGood['backup']) > 0)) {
+            $lastGood = ['backup' => $made['name'], 'at' => $made['made_at'], 'bytes' => (int) $made['bytes']];
+        }
+
+        return [
+            'last' => $last ? ['status' => (string) $last->status, 'at' => $this->iso($last->finished_at ?? $last->started_at),
+                'detail' => $manage ? $last->detail : null] : null,
+            'last_good' => $lastGood,
+        ];
     }
 
     /**

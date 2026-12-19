@@ -218,7 +218,7 @@ class FlowBoxTest extends TestCase
         $this->next($f, $q, 'invite', 'handover');
         $read = $this->getJson('/api/flows/'.$f.'/steps/handover'.$q)->assertOk()->json();
         $this->assertTrue($read['done'], 'the practice invite is replayed for the hand-over read');
-        $this->assertSame('/settings/relationships', $read['page']);
+        $this->assertSame('/node/people', $read['page'], 'practice is the owner job: the People page adds a person');
         $this->assertStringContainsString('Sample Friend', $read['words']);
         $this->assertStringNotContainsString('/i/', json_encode($read), 'the hand-over never gives the link');
         $this->assertSame($before, $this->rows());
@@ -473,5 +473,107 @@ class FlowBoxTest extends TestCase
             'join-mesh' => ['finishes', 'finishes', 'finishes'],
             'voice-setup' => ['finishes', 'finishes'],
         ], $ends);
+    }
+
+    /**
+     * Lane P1: the People page adds a person. The owner's page calls RelationshipBook::invite, the
+     * call of the add-person guide; the guide's hand-over reads the row the page made and points to
+     * the People page. A person who is not the owner is refused with the reason.
+     */
+    public function test_the_people_page_adds_a_person_with_the_call_of_the_guide_and_refuses_a_person_who_is_not_the_owner(): void
+    {
+        $owner = $this->person('Ann', true);
+        $this->actingAs($owner);
+        $made = $this->postJson('/node/people/invite', ['name' => 'Bo', 'email' => 'Bo@Example.test'])->assertOk()->json('invites');
+        $this->assertCount(1, $made);
+        $this->assertSame(['Bo', 'bo@example.test'], [$made[0]['name'], $made[0]['email']]);
+        $this->assertStringContainsString('/i/', $made[0]['url'], 'the owner copies the link from the page');
+        $this->assertSame(['Bo', 'bo@example.test', 'pending'], array_values((array) DB::table('relationship_invites')->first(['name', 'email', 'status'])));
+        $this->assertSame(1, DB::table('invites')->count());
+        // The same service refuses a second link for the same email, in its own words.
+        $this->postJson('/node/people/invite', ['name' => 'Bo', 'email' => 'bo@example.test'])->assertStatus(422)
+            ->assertJsonPath('message', 'That person already has an invite link from you. Cancel it to make a new one.');
+        $this->postJson('/node/people/invite', ['name' => 'Bo', 'email' => ''])->assertStatus(422)->assertJsonPath('message', 'Enter a working email address.');
+
+        // The guide writes through the same call: its link shows on the People page beside the page's own.
+        $f = 'add-person';
+        $this->next($f, '', 'what', 'box');
+        $this->next($f, '', 'box', 'sees');
+        $this->next($f, '', 'sees', 'private');
+        $this->next($f, '', 'private', 'who');
+        $this->answer($f, '', 'who', ['name' => 'Cy', 'email' => 'cy@example.test']);
+        $this->next($f, '', 'who', 'invite');
+        $this->postJson('/api/flows/'.$f.'/acts/invite')->assertOk()->assertJsonPath('act.status', 'accepted');
+        $this->next($f, '', 'invite', 'handover');
+        $read = $this->getJson('/api/flows/'.$f.'/steps/handover')->assertOk()->json();
+        $this->assertSame('/node/people', $read['page'], 'the owner is handed over to the People page');
+        $this->assertTrue($read['done']);
+        $this->assertStringContainsString('the People page', $read['words']);
+        $this->assertSame(2, DB::table('relationship_invites')->count());
+
+        // A person who is not the owner: refused with the reason, nothing written.
+        $dana = $this->person('Dana');
+        $this->actingAs($dana);
+        $this->postJson('/node/people/invite', ['name' => 'Di', 'email' => 'di@example.test'])->assertForbidden()
+            ->assertJsonPath('message', \App\Http\Controllers\Node\PeopleController::NOT_OWNER);
+        $this->deleteJson('/node/people/invites/'.$made[0]['id'])->assertForbidden();
+        $this->assertSame(2, DB::table('relationship_invites')->count());
+
+        // The owner cancels the open link. It stops working at once.
+        $this->actingAs($owner);
+        $left = $this->deleteJson('/node/people/invites/'.$made[0]['id'])->assertOk()->json('invites');
+        $this->assertSame(['Cy'], array_column($left, 'name'), 'the link the guide made shows on the page');
+        $this->assertSame('cancelled', DB::table('relationship_invites')->where('email', 'bo@example.test')->value('status'));
+        $this->deleteJson('/node/people/invites/'.$made[0]['id'])->assertStatus(422)->assertJsonPath('message', 'That invite link is not open.');
+    }
+
+    /**
+     * Lane P1: Back up now on the Backups page. The page, the guide and the admin action call
+     * BackupRequests::make, which writes the request row the page shows: waiting, running, then done
+     * with its size or failed with the reason. A person who is not the owner sees the state, no
+     * reason text, and is refused with the reason.
+     */
+    public function test_the_backups_page_backs_up_now_with_the_call_of_the_guide_and_shows_the_state(): void
+    {
+        Queue::fake();
+        $owner = $this->person('Ann', true);
+        $this->actingAs($owner);
+        $this->getJson('/node/backups/data')->assertOk()->assertJsonPath('make.last', null)->assertJsonPath('make.last_good', null);
+        $this->postJson('/node/backups/make')->assertOk()->assertJsonPath('make.last.status', 'waiting');
+        Queue::assertPushed(QueuedCommand::class);
+        $id = (string) DB::table('backup_events')->where('action', 'make')->value('id');
+        $this->assertNotSame('', $id);
+
+        // The command marks the same row: running, then done with its size.
+        $requests = app(BackupRequests::class);
+        $this->assertSame($id, $requests->running($id));
+        $this->getJson('/node/backups/data')->assertOk()->assertJsonPath('make.last.status', 'running');
+        $requests->finished($id, '20261219T100000Z', 4096, []);
+        $this->getJson('/node/backups/data')->assertOk()->assertJsonPath('make.last.status', 'done')
+            ->assertJsonPath('make.last_good.backup', '20261219T100000Z')->assertJsonPath('make.last_good.bytes', 4096);
+
+        // The guide writes through the same call: a second request row.
+        $f = 'back-up-box';
+        $this->next($f, '', 'holds', 'left-out');
+        $this->next($f, '', 'left-out', 'where');
+        $this->next($f, '', 'where', 'second');
+        $this->answer($f, '', 'second', ['value' => 'later']);
+        $this->next($f, '', 'second', 'make');
+        $this->postJson('/api/flows/'.$f.'/acts/make')->assertOk()->assertJsonPath('act.status', 'accepted');
+        $this->assertSame(2, DB::table('backup_events')->where('action', 'make')->count());
+
+        // A failure: the owner reads the reason; the last good backup stays.
+        $second = (string) DB::table('backup_events')->where('action', 'make')->where('status', 'waiting')->value('id');
+        $requests->finished($requests->running($second), '20261219T110000Z', 0, ['The file people.csv does not match its hash.']);
+        $this->getJson('/node/backups/data')->assertOk()->assertJsonPath('make.last.status', 'failed')
+            ->assertJsonPath('make.last.detail', 'The file people.csv does not match its hash.')->assertJsonPath('make.last_good.backup', '20261219T100000Z');
+
+        // A person who is not the owner: the state, no reason text, and a refusal with the reason.
+        $this->actingAs($this->person('Dana'));
+        $this->getJson('/node/backups/data')->assertOk()->assertJsonPath('can_manage', false)
+            ->assertJsonPath('make.last.status', 'failed')->assertJsonPath('make.last.detail', null);
+        $this->postJson('/node/backups/make')->assertForbidden()->assertJsonPath('message', BackupRequests::NOT_OWNER_MAKE);
+        $this->postJson('/node/backups/check')->assertForbidden()->assertJsonPath('message', BackupRequests::NOT_OWNER_CHECK);
+        $this->assertSame(2, DB::table('backup_events')->where('action', 'make')->count());
     }
 }
