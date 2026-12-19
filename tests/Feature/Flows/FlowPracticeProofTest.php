@@ -261,7 +261,8 @@ class FlowPracticeProofTest extends TestCase
         $baseline = (string) file_get_contents(base_path('database/schema/pgsql-schema.sql'));
         foreach (PracticeProver::TABLES as $table) {
             if (in_array($table, ['personal_tasks', 'flow_runs', 'flow_completions', 'routines', 'routine_runs', 'device_pairings', 'personal_calendars',
-                'personal_events', 'households', 'household_members', 'household_homes', 'household_link_invites', 'assistant_refusals', 'sign_in_tries'], true)) {
+                'personal_events', 'households', 'household_members', 'household_homes', 'household_link_invites', 'assistant_refusals', 'sign_in_tries',
+                'resident_agreements', 'resident_agreement_signers', 'clauses', 'redlines'], true)) {
                 continue; // made by later migrations
             }
             $this->assertStringContainsString('CREATE TABLE public.'.$table.' (', $baseline, $table);
