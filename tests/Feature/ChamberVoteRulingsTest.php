@@ -292,6 +292,100 @@ class ChamberVoteRulingsTest extends TestCase
         $engine->file('F-LEG-005', $this->userOf($members['cy']), ['vote_id' => (string) $vote->id, 'value' => 'yes']);
     }
 
+    // ── speaker-puts-question ───────────────────────────────────────────────────────────────────
+
+    public function test_a_question_waits_and_the_speaker_puts_it_to_the_vote_with_a_closing_time(): void
+    {
+        [$floor, $members, $session] = $this->chamber(present: [], speaker: 'eve');
+        $engine = app(ConstitutionalEngine::class);
+        $place = (string) $floor->jurisdiction_id;
+
+        // A member's motion starts the question. With no word about the vote, the vote opens at once.
+        $engine->file('F-LEG-007', $this->userOf($members['ann']), ['session_id' => $session, 'jurisdiction_id' => $place,
+            'kind' => 'procedural', 'text' => 'Meet on Fridays.']);
+        $this->assertNotNull(DB::table('motions')->where('text', 'Meet on Fridays.')->value('vote_id'));
+
+        // The member lets the question wait: no vote yet.
+        $engine->file('F-LEG-007', $this->userOf($members['ann']), ['session_id' => $session, 'jurisdiction_id' => $place,
+            'kind' => 'procedural', 'text' => 'Meet on Mondays.', 'open_vote' => false]);
+        $motion = DB::table('motions')->where('text', 'Meet on Mondays.')->first();
+        $this->assertNull($motion->vote_id);
+        $this->assertSame('submitted', $motion->status);
+
+        // A member who is not the Speaker cannot put it.
+        try {
+            $engine->file('F-SPK-011', $this->userOf($members['bo']), ['motion_id' => $motion->id, 'jurisdiction_id' => $place]);
+            $this->fail('A member who is not the Speaker put the question.');
+        } catch (\Throwable) {
+            $this->assertNull(DB::table('motions')->where('id', $motion->id)->value('vote_id'));
+        }
+
+        // A closing time outside the range of the setting is refused. The question still waits.
+        try {
+            $engine->file('F-SPK-011', $this->userOf($members['eve']), ['motion_id' => $motion->id, 'jurisdiction_id' => $place,
+                'closes_at' => now()->addMinutes(5)->toIso8601String()]);
+            $this->fail('The Speaker set a closing time below the range.');
+        } catch (ConstitutionalViolation) {
+            $this->assertNull(DB::table('motions')->where('id', $motion->id)->value('vote_id'));
+        }
+
+        // The Speaker puts it, with a closing time of 3 hours. The question text is not changed.
+        $engine->file('F-SPK-011', $this->userOf($members['eve']), ['motion_id' => $motion->id, 'jurisdiction_id' => $place,
+            'closes_at' => now()->addHours(3)->toIso8601String()]);
+        $after = DB::table('motions')->where('id', $motion->id)->first();
+        $this->assertSame('Meet on Mondays.', $after->text);
+        $this->assertSame('voted', $after->status);
+        $vote = ChamberVote::query()->findOrFail($after->vote_id);
+        $this->assertSame(ChamberVote::STATUS_OPEN, $vote->status);
+        $this->assertEqualsWithDelta(3 * 3600, now()->diffInSeconds($vote->closes_at), 5);
+
+        // Put two times: the second act is refused.
+        $this->expectException(ConstitutionalViolation::class);
+        $engine->file('F-SPK-011', $this->userOf($members['eve']), ['motion_id' => $motion->id, 'jurisdiction_id' => $place]);
+    }
+
+    public function test_the_speaker_closes_a_vote_only_when_it_is_due(): void
+    {
+        [$vote, $members] = $this->chamber(present: [], speaker: 'eve');
+        $engine = app(ConstitutionalEngine::class);
+        $place = (string) $vote->jurisdiction_id;
+        $file = fn (string $who) => $engine->file('F-SPK-012', $this->userOf($members[$who]), ['vote_id' => (string) $vote->id, 'jurisdiction_id' => $place]);
+
+        foreach (['ann', 'bo', 'cy'] as $name) {
+            $engine->file('F-LEG-004', $this->userOf($members[$name]), ['vote_id' => (string) $vote->id, 'jurisdiction_id' => $place, 'value' => 'yes']);
+        }
+        $this->assertSame(ChamberVote::STATUS_OPEN, $vote->fresh()->status, 'one member has not voted and the closing time has not passed');
+
+        // Not due: the Speaker cannot end the vote early.
+        try {
+            $file('eve');
+            $this->fail('The Speaker closed a vote that was not due.');
+        } catch (ConstitutionalViolation $e) {
+            $this->assertStringContainsString('not due to close', $e->getMessage());
+        }
+        $this->assertSame(ChamberVote::STATUS_OPEN, $vote->fresh()->status);
+
+        // The closing time passes. A member who is not the Speaker cannot close it. The Speaker can.
+        DB::table('chamber_votes')->where('id', $vote->id)->update(['closes_at' => now()->subMinute()]);
+        try {
+            $file('bo');
+            $this->fail('A member who is not the Speaker closed the vote.');
+        } catch (\Throwable) {
+            $this->assertSame(ChamberVote::STATUS_OPEN, $vote->fresh()->status);
+        }
+        $file('eve');
+        $closed = $vote->fresh();
+        $this->assertSame(ChamberVote::STATUS_CLOSED, $closed->status);
+        // The result is the one rule: 3 yes of 5 serving members is a majority of all serving.
+        $this->assertSame(ChamberVote::OUTCOME_ADOPTED, $closed->outcome);
+        $closing = DB::table('audit_log')->where('event', 'vote.closed')->orderByDesc('seq')->value('payload');
+        $this->assertSame('F-SPK-012', json_decode((string) $closing, true)['closed_by'] ?? null);
+
+        // The Speaker holds no act that changes or removes a question: the two forms take no such field.
+        $this->assertSame(['R-10'], \App\Domain\Forms\FormRegistry::FORMS['F-SPK-011']['roles']);
+        $this->assertSame(['R-10'], \App\Domain\Forms\FormRegistry::FORMS['F-SPK-012']['roles']);
+    }
+
     /**
      * A seated committee of the chamber with one bill before it and its committee vote open.
      *

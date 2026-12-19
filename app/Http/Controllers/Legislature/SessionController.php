@@ -98,7 +98,13 @@ class SessionController extends Controller
             'legislature'   => $this->legislatureProps($legislature),
             'session'       => $session !== null ? $this->sessionProps($session) : null,
             'dueBanner'     => $this->dueBanner($legislature),
-            'motions'       => $session !== null ? $this->motionRows($session) : [],
+            'motions'       => $session !== null ? $this->motionRows($session, $isSpeaker) : [],
+            // Ruling floor-vote-closing: the hours a floor vote stays open here, and the range the Speaker may set.
+            'voteClosing'   => [
+                'hours' => app(\App\Services\ChamberVoteService::class)->closingHours((string) $legislature->jurisdiction_id),
+                'min'   => (int) \App\Services\ConstitutionalValidator::SETTING_BOUNDS[\App\Services\ChamberVoteService::CLOSING_SETTING]['min'],
+                'max'   => (int) \App\Services\ConstitutionalValidator::SETTING_BOUNDS[\App\Services\ChamberVoteService::CLOSING_SETTING]['max'],
+            ],
             'speakerBallot' => $this->speakerBallotProps($legislature),
             'myAttendanceMarked' => $session !== null && $viewer !== null
                 && SessionAttendance::query()
@@ -234,9 +240,38 @@ class SessionController extends Controller
             'bill_id'         => $request->input('bill_id'),
             'committee_id'    => $request->input('committee_id'),
             'amendment_text'  => $request->input('amendment_text'),
+            'open_vote'       => ! $request->boolean('wait_for_speaker'),
         ]);
 
-        return back()->with('status', __('Motion submitted. Its majority vote is open; every cast publishes.'));
+        return back()->with('status', $request->boolean('wait_for_speaker')
+            ? __('Motion submitted. It waits for the Speaker to put it to the vote.')
+            : __('Motion submitted. Its majority vote is open; every cast publishes.'));
+    }
+
+    /** F-SPK-011: the Speaker puts a waiting question to the vote, with an optional closing time. */
+    public function putQuestion(Request $request, Motion $motion): RedirectResponse
+    {
+        $validated = $request->validate(['closes_in_hours' => ['nullable', 'integer', 'min:1']]);
+        $session = $motion->session()->firstOrFail();
+
+        $this->engine->file('F-SPK-011', $request->user(), [
+            'motion_id'       => (string) $motion->id,
+            'jurisdiction_id' => (string) $session->legislature?->jurisdiction_id,
+            'closes_at'       => isset($validated['closes_in_hours']) ? now()->addHours((int) $validated['closes_in_hours'])->toIso8601String() : null,
+        ]);
+
+        return back()->with('status', __('The question is put. Its vote is open.'));
+    }
+
+    /** F-SPK-012: the Speaker closes a vote that is due (closing time passed, or every member has voted). */
+    public function closeVote(Request $request, ChamberVote $vote): RedirectResponse
+    {
+        $this->engine->file('F-SPK-012', $request->user(), [
+            'vote_id'         => (string) $vote->id,
+            'jurisdiction_id' => (string) $vote->jurisdiction_id,
+        ]);
+
+        return back()->with('status', __('The vote is closed. The result is on the record.'));
     }
 
     /** F-LEG-006 — statement into the immutable public record. */
@@ -473,8 +508,10 @@ class SessionController extends Controller
         return $items;
     }
 
-    private function motionRows(LegislatureSession $session): array
+    private function motionRows(LegislatureSession $session, bool $isSpeaker = false): array
     {
+        $service = app(\App\Services\ChamberVoteService::class);
+
         return Motion::query()
             ->where('session_id', $session->id)
             ->with(['movedBy.user:id,display_name', 'vote.tallies'])
@@ -489,6 +526,13 @@ class SessionController extends Controller
                 'moved_by' => ($motion->movedBy?->user?->display_name ?: __('Member')),
                 'vote'    => $motion->vote !== null ? $this->votes->tallyProps($motion->vote) : null,
                 'casts'   => $motion->vote !== null ? $this->votes->casts($motion->vote) : null,
+                // Ruling speaker-puts-question: a question with no vote waits for the Speaker (F-SPK-011);
+                // the Speaker closes a vote that is due (F-SPK-012). The clock closes it too, with no person.
+                'waiting'   => $motion->vote === null && $motion->status === Motion::STATUS_SUBMITTED,
+                'can_put'   => $isSpeaker && $motion->vote === null && $motion->status === Motion::STATUS_SUBMITTED
+                    && $session->status === LegislatureSession::STATUS_OPEN,
+                'can_close' => $isSpeaker && $motion->vote !== null && $motion->vote->status === ChamberVote::STATUS_OPEN
+                    && ($service::closingTimePassed($motion->vote) || $service->everyMemberHasVoted($motion->vote)),
             ])
             ->values()
             ->all();

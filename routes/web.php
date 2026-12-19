@@ -2615,6 +2615,10 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('vote')->name('votes.cast');
     Route::post('/votes/{vote}/tiebreak', [SessionController::class, 'tiebreak'])
         ->whereUuid('vote')->name('votes.tiebreak');                          // F-SPK-004
+    Route::post('/motions/{motion}/put', [SessionController::class, 'putQuestion'])
+        ->whereUuid('motion')->name('motions.put');                           // F-SPK-011
+    Route::post('/votes/{vote}/close', [SessionController::class, 'closeVote'])
+        ->whereUuid('vote')->name('votes.close');                             // F-SPK-012
 
     Route::get('/legislatures/{legislature}/institution-acts', [\App\Http\Controllers\Legislature\InstitutionActController::class, 'show'])
         ->whereUuid('legislature')->name('institution-acts.show')->withoutMiddleware('auth');

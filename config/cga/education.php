@@ -98,6 +98,7 @@ return [
         'F-SPK-003' => 'legislature', 'F-SPK-004' => 'legislature',
         'F-SPK-005' => 'legislature', 'F-SPK-006' => 'legislature',
         'F-SPK-007' => 'legislature', 'F-SPK-008' => 'legislature',
+        'F-SPK-011' => 'legislature', 'F-SPK-012' => 'legislature',
         'F-CHR-001' => 'legislature', 'F-CHR-002' => 'legislature',
         'F-CHR-003' => 'legislature', 'F-CHR-004' => 'legislature',
         // The chair opens and adjourns the meeting that F-CHR-001 called.

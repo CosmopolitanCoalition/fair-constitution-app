@@ -17,7 +17,8 @@
  *
  * Casting is emit-only: the page owns the POST /votes/{vote}/cast.
  */
-import { computed, ref, useId } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useI18n } from 'vue-i18n';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -55,6 +56,34 @@ const props = defineProps({
     canCast: { type: Boolean, default: false },
     /** In-flight POST — disables the cluster. */
     casting: { type: Boolean, default: false },
+    /** ISO time at which an open vote closes (the server sets it), or null. */
+    closesAt: { type: String, default: null },
+});
+
+/* The closing time of an open vote and the time left. The server closes the vote; this is display only. */
+const localeFmt = useLocaleFormat();
+const nowMs = ref(Date.now());
+let closingTick = null;
+onMounted(() => {
+    if (props.closesAt) closingTick = setInterval(() => { nowMs.value = Date.now(); }, 30000);
+});
+onBeforeUnmount(() => { if (closingTick) clearInterval(closingTick); });
+const closing = computed(() => {
+    if (!props.closesAt || props.outcome !== 'pending') return null;
+    const at = new Date(props.closesAt);
+    if (Number.isNaN(at.getTime())) return null;
+    const minutes = Math.ceil((at.getTime() - nowMs.value) / 60000);
+    const when = localeFmt.dateTime(at);
+    if (minutes <= 0) return { when, left: null };
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor((minutes % 1440) / 60);
+    const mins = minutes % 60;
+    const left = days > 0
+        ? t('c_institution_components.vote_tally.left_days', { days, hours })
+        : hours > 0
+            ? t('c_institution_components.vote_tally.left_hours', { hours, minutes: mins })
+            : t('c_institution_components.vote_tally.left_minutes', { minutes: mins });
+    return { when, left };
 });
 
 const emit = defineEmits(['cast']);
@@ -273,6 +302,11 @@ function cast(value) {
                 {{ combined.body }}
             </Banner>
         </template>
+
+        <p v-if="closing" class="gloss" role="timer" aria-live="off">
+            <template v-if="closing.left">{{ t('c_institution_components.vote_tally.closes_at', { when: closing.when }) }} {{ closing.left }}</template>
+            <template v-else>{{ t('c_institution_components.vote_tally.closing_passed', { when: closing.when }) }}</template>
+        </p>
 
         <details v-if="referenceLine" class="tally-ref">
             <summary class="citation">{{ t('c_institution_components.vote_tally.reference', 'Reference') }}</summary>

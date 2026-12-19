@@ -534,6 +534,44 @@ class SessionService
     }
 
     /**
+     * F-SPK-011 (operator ruling speaker-puts-question, 2026-12-19): the Speaker moves a waiting
+     * question to its vote. A waiting question is a motion a member filed without its vote
+     * (F-LEG-007 with `open_vote` false). The question itself is not changed here, and no act
+     * removes it: the Speaker is the referee of procedure, not of the question.
+     */
+    public function putQuestion(Motion $motion, LegislatureMember $speaker, ?\Illuminate\Support\Carbon $closesAt = null): ChamberVote
+    {
+        return DB::transaction(function () use ($motion, $speaker, $closesAt) {
+            $fresh = Motion::query()->whereKey($motion->id)->lockForUpdate()->firstOrFail();
+
+            if ($fresh->status !== Motion::STATUS_SUBMITTED || $fresh->vote_id !== null) {
+                throw new ConstitutionalViolation(__('This question is not waiting for a vote. It has a vote already, or it is closed.'), 'Art. II §2 · as implemented');
+            }
+
+            $session = LegislatureSession::query()->findOrFail($fresh->session_id);
+
+            if ($session->status !== LegislatureSession::STATUS_OPEN) {
+                throw new ConstitutionalViolation(__('A question is put to the vote in an open session.'), 'Art. II §2');
+            }
+
+            $vote = app(ChamberVoteService::class)->open(
+                bodyType: ChamberVote::BODY_LEGISLATURE,
+                bodyId: (string) $session->legislature_id,
+                voteType: 'procedural_motion',
+                votable: $fresh,
+                stage: null,
+                session: $session,
+                opener: $speaker,
+                closesAt: $closesAt,
+            );
+
+            $fresh->forceFill(['status' => Motion::STATUS_VOTED, 'vote_id' => $vote->id])->save();
+
+            return $vote;
+        });
+    }
+
+    /**
      * Vote-close side-effect (called by ChamberVoteService inside the
      * closing transaction): resolve the motion and apply its ESM-08
      * consequence.
