@@ -35,7 +35,11 @@ class FlowLaunchTest extends TestCase
         $this->bootCivic(['legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions',
             'chamber_votes', 'chamber_vote_tallies', 'vote_casts', 'election_races', 'legislature_district_jurisdictions',
             'ballot_envelopes', 'cases', 'panels', 'panel_judges']);
-        // A table of a dated migration, not in the baseline: the ballot read joins it.
+        // A table and a column of a dated migration (2026_07_29 Type B grouping), not in the baseline:
+        // the ballot read joins them.
+        if (! Schema::hasColumn('election_races', 'type_b_panel_id')) {
+            Schema::table('election_races', fn ($t) => $t->uuid('type_b_panel_id')->nullable());
+        }
         Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
         Schema::create('legislature_type_b_panel_jurisdictions', function ($t) {
             $t->uuid('panel_id');
@@ -61,7 +65,7 @@ class FlowLaunchTest extends TestCase
         foreach ($flows as $id => $card) {
             $this->assertIsString($card['learn'], $id);
             $this->assertIsInt($card['minutes'], $id);
-            $this->assertNotSame('error', $card['why'], $id.': the first read answered');
+            $this->assertNotSame('error', $card['why'], $id.': the first read answered '.json_encode($this->reported));
             $this->assertSame('/flows/'.$id.'?mode=practice', $card['practice_href']);
             $this->assertNull($card['practice_done'], $id);
         }
