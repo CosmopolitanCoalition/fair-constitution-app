@@ -79,6 +79,23 @@ class BallotTools
     /** What is said when a card was approved somewhere that does not show the choices. */
     public const ELSEWHERE = 'A ballot is approved only on its own card, where every choice shows. Nothing was cast. Say your choices again.';
 
+    /**
+     * Lane N1 (operator, 2026-12-19: "the assistant would just be able to bring up your ballot"): the person's
+     * own ballot page for each tool, the page used by hand. An election ballot and a referendum ballot are on
+     * the same page. Every answer of a ballot tool names it, and the reply carries it as "page".
+     */
+    public const PAGES = [
+        self::CAST => ['title' => 'Your ballot', 'link' => '/elections/ranked-ballot'],
+        self::APPROVE => ['title' => 'The open ballot', 'link' => '/elections/open-ballot'],
+        self::REFERENDUM => ['title' => 'Your ballot', 'link' => '/elections/ranked-ballot'],
+    ];
+
+    /** The words that start the same act by voice with no screen: the guide ranks, reads back in private and takes the spoken yes. */
+    public const BY_VOICE = [
+        self::CAST => 'By voice with no screen, say: start the ballot guide.',
+        self::REFERENDUM => 'By voice with no screen, say: start the referendum guide.',
+    ];
+
     /** How long a ballot card waits, in minutes. After that its seal is destroyed. */
     private const MINUTES = 10;
 
@@ -140,14 +157,39 @@ class BallotTools
         if ($ids === []) {
             $names = implode(', ', array_slice(array_column($candidates, 'name'), 0, 12));
 
-            return self::say(($cast ? 'Tell me your order. For example: cast my ballot, first one name, second another name.' : 'Tell me who you approve. For example: on the open ballot approve one name and another name.')
+            // The person asked for the ballot and named no one: the answer opens the person's own ballot page.
+            return self::opens($toolId, ($cast ? 'Your ballot for '.$race['label'].' is open to you.' : 'The open ballot for '.$race['label'].' takes your approvals.')
+                .' '.self::pageLine($toolId)
+                .($cast ? ' Or tell me your order. For example: cast my ballot, first one name, second another name.' : ' Or tell me who you approve. For example: on the open ballot approve one name and another name.')
                 .($names !== '' ? ' In this race: '.$names.'.' : ''));
         }
         $this->file($userId, $toolId, $race, $ids);
 
-        return self::say($cast
+        return self::opens($toolId, ($cast
             ? 'Your ballot card is ready. It shows the race and your full ranking in order. Check it and approve it there. Nothing is cast until you approve.'
-            : 'Your card is ready. It shows the race and everyone you chose. Check it and approve it there. Nothing is recorded until you approve.');
+            : 'Your card is ready. It shows the race and everyone you chose. Check it and approve it there. Nothing is recorded until you approve.')
+            .' '.self::pageLine($toolId));
+    }
+
+    /** The sentence that names the person's own ballot page, and the words that start the act by voice. */
+    public static function pageLine(string $toolId): string
+    {
+        $page = self::PAGES[$toolId] ?? null;
+        if ($page === null) {
+            return '';
+        }
+
+        return trim('You can also mark it yourself on your ballot page: '.$page['link'].'. '.(self::BY_VOICE[$toolId] ?? ''));
+    }
+
+    /**
+     * An answer that carries the person's own ballot page. AssistantService passes "page" on with the reply.
+     *
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private static function opens(string $toolId, string $text): array
+    {
+        return ['text' => $text, 'data' => isset(self::PAGES[$toolId]) ? ['page' => self::PAGES[$toolId]] : []];
     }
 
     /**
@@ -567,7 +609,8 @@ class BallotTools
         }
         $choice = self::yesOrNo(is_string($args['choice'] ?? null) ? $args['choice'] : '', $text);
         if ($choice === null) {
-            return self::say('The question is: '.$question['text'].' Tell me yes or no. For example: vote yes on the referendum.');
+            // The person asked for the referendum ballot and gave no choice: the answer opens the person's own ballot page.
+            return self::opens(self::REFERENDUM, 'The question is: '.$question['text'].' '.self::pageLine(self::REFERENDUM).' Or tell me yes or no. For example: vote yes on the referendum.');
         }
         DB::table('assistant_approvals')->where('user_id', $userId)->where('tool', self::REFERENDUM)->where('status', 'pending')
             ->update(['status' => 'rejected', 'decided_via' => 'replaced', 'decided_at' => now(), 'sealed' => null, 'updated_at' => now()]);
@@ -583,7 +626,7 @@ class BallotTools
             'sealed' => BallotSeal::seal($id, $userId, ['question_id' => $question['id'], 'choice' => $choice]),
         ]);
 
-        return self::say('Your referendum card is ready. It shows the question and your choice. Check it and approve it there. Nothing is cast until you approve.');
+        return self::opens(self::REFERENDUM, 'Your referendum card is ready. It shows the question and your choice. Check it and approve it there. Nothing is cast until you approve. '.self::pageLine(self::REFERENDUM));
     }
 
     /**

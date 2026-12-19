@@ -20,6 +20,11 @@ use App\Services\Flows\Find\FlowMatch;
  * loop reads the names of the guides from GET /api/v1/assistant/flows (names()), so a new flow file
  * with its spoken_names needs no change in the loop.
  *
+ *   act      "I want to vote", "vote on the referendum", "endorse a candidate"      (real)
+ *            a free sentence that asks for a civic act opens the guide of that act (lane N1). The
+ *            guide is the page of the act read aloud: it takes the choice, reads it back in
+ *            private and files it once on a spoken yes.
+ *
  * A flow is named by its title, by the words of its id ("chamber vote"), by the label of a launch
  * card, or by a name its file lists under `spoken_names`. A name that fits one flow opens it. A
  * name that fits several is asked back as a list. A name that fits none is not a guess.
@@ -35,7 +40,7 @@ final class SpokenIntents
     /**
      * The intent of words said outside a flow, or null.
      *
-     * @return array{kind: 'list'|'resume'|'start', name?: string, mode?: string, loose?: bool}|null
+     * @return array{kind: 'list'|'resume'|'start'|'act', name?: string, mode?: string, loose?: bool, flow?: string}|null
      */
     public static function parse(string $said): ?array
     {
@@ -55,6 +60,12 @@ final class SpokenIntents
         foreach ($words['loose'] as [$pattern, $mode]) {
             if (preg_match('/'.$pattern.'/u', $t, $m) && trim($m[1]) !== '') {
                 return ['kind' => 'start', 'name' => trim($m[1]), 'mode' => $mode, 'loose' => true];
+            }
+        }
+        // Lane N1: a free sentence that asks for a civic act ("I want to vote") opens the guide of that act for real.
+        foreach (SpokenLexicon::current()->acts() as $flow => $pattern) {
+            if (preg_match('/'.$pattern.'/u', $t)) {
+                return ['kind' => 'act', 'flow' => $flow, 'mode' => 'real'];
             }
         }
 

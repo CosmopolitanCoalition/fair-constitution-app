@@ -294,10 +294,14 @@ class AssistantFormToolsTest extends TestCase
         $this->assertStringContainsString('To file Petition Signature I still need', $said['text']);
         $this->assertStringContainsString('- Petition', $said['text']);
 
-        // An appeal needs the case and the grounds. Both are asked for by their plain labels.
+        // An appeal needs the case and the grounds. They are asked for by their plain labels, one in one answer (lane N1).
         $said = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'f-ind-027', 'values' => ['statement' => 'See the hearing notes.']]);
         $this->assertStringContainsString('- Case you appeal', $said['text']);
+        $this->assertStringNotContainsString('- Grounds', $said['text']);
+        $this->assertStringContainsString('After that I ask for 1 more.', $said['text']);
+        $said = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'f-ind-027', 'values' => ['statement' => 'See the hearing notes.', 'case_id' => (string) Str::uuid()]]);
         $this->assertStringContainsString('- Grounds', $said['text']);
+        $this->assertStringNotContainsString('After that', $said['text']);
 
         // A field that is needed only in one case is asked for in that case.
         $said = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'F-IND-020', 'values' => ['action' => 'sign_agreement']]);
@@ -350,9 +354,9 @@ class AssistantFormToolsTest extends TestCase
         // A field that is not on the form's list is not passed on.
         $said = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'F-IND-004', 'values' => ['fee' => 5]]);
         $this->assertStringContainsString('has no field named "fee"', $said['text']);
-        // A form with no field list is filed on its page.
-        $said = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'F-LEG-003', 'values' => []]);
-        $this->assertStringContainsString('I do not have the field list', $said['text']);
+        // Lane N1: a form that stays without a tool is refused with its written reason.
+        $said = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'F-ELB-008', 'values' => []]);
+        $this->assertStringContainsString('I cannot file Manual District Draw for you. A district is drawn on the map.', $said['text']);
         $said = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'F-XXX-999', 'values' => []]);
         $this->assertStringContainsString('I do not know a form', $said['text']);
 
@@ -372,7 +376,7 @@ class AssistantFormToolsTest extends TestCase
             $names = array_column($entry['fields'], 'name');
             $this->assertSame($names, array_unique($names), "$id lists a field twice.");
             foreach ($entry['fields'] as $f) {
-                $this->assertContains($f['type'], ['text', 'longtext', 'id', 'uuid', 'boolean', 'choice', 'list'], "$id {$f['name']}");
+                $this->assertContains($f['type'], ['text', 'longtext', 'id', 'uuid', 'boolean', 'choice', 'list', 'number', 'object'], "$id {$f['name']}");
                 $this->assertContains($f['source'], ['typed', 'in_front', 'choice'], "$id {$f['name']}");
                 $this->assertNotSame('', trim((string) $f['label']), "$id {$f['name']} needs a plain label.");
                 $this->assertIsBool($f['required']);
