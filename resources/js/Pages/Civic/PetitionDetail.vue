@@ -21,6 +21,7 @@ import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import SignatureMeter from '@/Components/Civic/SignatureMeter.vue';
 import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { civicWords } from '@/Components/Community/civicWords.js';
 
 defineOptions({ layout: AppShellV2 });
@@ -126,6 +127,7 @@ function toggleSignature() {
             </div>
             <p v-if="!petition.signable" class="civ-note">{{ t('c_civic_leg.pt_frozen') }}</p>
             <p class="civ-note">{{ t('c_civic_leg.pd_who_signs') }}</p>
+            <FlowLaunchCards surface="civic.petition.sign" :subject="'petition:' + petition.id" :level="3" />
         </FrameCard>
 
         <div class="civ-split">

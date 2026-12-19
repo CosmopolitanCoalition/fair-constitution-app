@@ -1,0 +1,61 @@
+{
+    "id": "sample-petition",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample resident A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample resident B"
+        },
+        {
+            "as": "member-c",
+            "name": "Sample resident C"
+        },
+        {
+            "as": "member-d",
+            "name": "Sample resident D"
+        }
+    ],
+    "world": [
+        {
+            "make": "leg-petition",
+            "as": "petition",
+            "for": "holder",
+            "with": {
+                "title": "Sample petition for a town library",
+                "members": [
+                    "member-a",
+                    "member-b",
+                    "member-c",
+                    "member-d"
+                ],
+                "population": 100
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.petition.id"
+    },
+    "moves": [
+        {
+            "after": "sign",
+            "by": "member-d",
+            "label": "pt_other_signed",
+            "act": {
+                "form": "F-IND-010",
+                "payload": {
+                    "petition_id": "world.petition.id"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "sign",
+            "answers": {}
+        }
+    ]
+}
