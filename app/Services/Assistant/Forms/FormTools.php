@@ -40,6 +40,31 @@ class FormTools
     public const FILE_TOOL = 'frm_file_form';
 
     /**
+     * Lane N1: the forms that have a guided page of their own, with the name of that page. The page takes
+     * the act by hand, and the same guide takes it by voice. A refused form (a ranking) names its page too.
+     */
+    public const GUIDES = [
+        'F-IND-007' => ['title' => 'Your ballot', 'link' => '/elections/ranked-ballot'],
+        'F-IND-008' => ['title' => 'Your ballot', 'link' => '/elections/ranked-ballot'],
+        'F-IND-025' => ['title' => 'Endorse a candidate', 'link' => '/flows/endorse-candidate'],
+        'F-ORG-010' => ['title' => 'Board chair vote', 'link' => '/flows/board-chair-vote'],
+        'F-LEG-010' => ['title' => 'Committee preferences', 'link' => '/flows/committee-preferences'],
+    ];
+
+    /**
+     * The guided page of the form the arguments name, or null.
+     *
+     * @param  array<string, mixed>  $args
+     * @return array{title: string, link: string}|null
+     */
+    public static function page(array $args): ?array
+    {
+        $raw = trim((string) (is_scalar($args['form_id'] ?? null) ? $args['form_id'] : ''));
+
+        return $raw !== '' && FormRegistry::exists($raw) ? (self::GUIDES[FormRegistry::canonical($raw)] ?? null) : null;
+    }
+
+    /**
      * The most characters of one typed value. The card shows every value in full, so the person
      * approves exactly what is filed. A longer text is filed on the page of the form.
      */
@@ -241,6 +266,10 @@ class FormTools
         $args = [];
         if (preg_match('/\bf (ind|can|org|elb|leg|spk|chr|exe|bog|jdg|adv|soc|edu|com|gov) (\d{3})\b/', $norm, $m)) {
             $args['form_id'] = 'F-'.strtoupper($m[1]).'-'.$m[2];
+        }
+        // Lane N1: "endorse a candidate" and "take back my endorsement" name their forms without an id.
+        if (! isset($args['form_id']) && preg_match('/\bendors/', $norm)) {
+            $args['form_id'] = preg_match('/\b(take back|withdraw|remove|undo)\b/', $norm) ? 'F-IND-026' : 'F-IND-025';
         }
         foreach (['organization' => 'organization', 'community' => 'community', 'court' => 'court'] as $word => $place) {
             if (str_contains($norm, $word)) {

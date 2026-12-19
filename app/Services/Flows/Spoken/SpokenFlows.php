@@ -194,6 +194,13 @@ class SpokenFlows
 
             return $this->out($user, null, null, [$this->words->t($none, 'spoken_nothing_open')]);
         }
+        if ($intent['kind'] === 'act') {
+            // Lane N1 (rulings of 2026-12-19): the person asked to vote, to vote on a referendum or to endorse.
+            // The guide of that act opens for real: the same logic as the page, by voice.
+            $def = $this->spokenFlows()[$intent['flow']] ?? null;
+
+            return $def === null ? $this->pass() : $this->start($user, $holder, $def, 'real');
+        }
         [$kind, $ids] = SpokenIntents::resolve($intent['name'], $this->spokenFlows(), $this->words, ! empty($intent['loose']));
         if ($kind === 'none') {
             // Not the name of a guide: the words go on to the assistant.

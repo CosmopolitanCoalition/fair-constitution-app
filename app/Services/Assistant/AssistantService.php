@@ -740,7 +740,10 @@ class AssistantService
             $args = app(Publish\PublishTools::class)->prepared($userId, $toolId, $args, $this->screen);
         }
         if (($need = $this->tools->missing($userId, $toolId, $args)) !== null) {
-            return ['text' => $need, 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
+            // Lane N1: a form with a guided page names it, so the person can do the act there (an endorsement, a ranking).
+            $page = $toolId === 'frm_file_form' ? \App\Services\Assistant\Forms\FormTools::page($args) : null;
+
+            return ['text' => $need.($page !== null ? ' You can also do it on its page: '.$page['link'].'.' : ''), 'mode' => $mode, 'tool' => $toolId, 'denied' => null] + ($page !== null ? ['page' => $page] : []);
         }
         // Lane sec-injection (W-0657): after outside text entered the context, a call that changes something waits for a card.
         // An order hidden in mail, a page or a post can then never act on its own.
@@ -758,7 +761,11 @@ class AssistantService
         // Lane wi-voice-state-card: a tool that made or changed a record passes it on: {kind, id, title, list, link}.
         $result = $made->last() !== $before ? $made->last() : null;
 
-        return ['text' => $r['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => null] + ($result !== null ? ['result' => $result] : []);
+        // Lane N1: a tool may name the page where the person does the act by hand (the person's own ballot page). Only a path of this node.
+        $page = is_array($r['data']['page'] ?? null) && is_string($r['data']['page']['link'] ?? null) && preg_match('#^/(?!/)#', $r['data']['page']['link']) === 1
+            ? ['title' => (string) ($r['data']['page']['title'] ?? $r['data']['page']['link']), 'link' => $r['data']['page']['link']] : null;
+
+        return ['text' => $r['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => null] + ($result !== null ? ['result' => $result] : []) + ($page !== null ? ['page' => $page] : []);
     }
 
     /**
