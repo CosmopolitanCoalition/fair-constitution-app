@@ -52,14 +52,13 @@ class EmergencyPowerController extends Controller
         $legislature->loadMissing('jurisdiction:id,name,slug');
 
         $viewer     = $this->viewerMember($legislature, $request->user());
-        $windowDays = (int) config('cga.emergency_renewal_window_days', 14);
 
         return Inertia::render('Legislature/EmergencyPowers', [
             'surface'     => SurfaceMeta::for('legislature/emergency-powers'),
             'legislature' => $this->legislatureProps($legislature),
             'machine'     => config('cga.state_machines.emergency_powers'),
             'pending'     => $this->pendingProposalRows($legislature, $viewer),
-            'active'      => $this->activeRows($legislature, $windowDays),
+            'active'      => $this->activeRows($legislature),
             'expired'     => $this->expiredRows($legislature),
             'invokeForm'  => [
                 'maxDays' => min(
@@ -70,7 +69,6 @@ class EmergencyPowerController extends Controller
                         EmergencyPower::HARD_MAX_DAYS
                     )
                 ),
-                'windowDays'  => $windowDays,
                 'areaOptions' => $this->areaOptions($legislature),
                 'causes'      => EmergencyPower::CAUSES, // the closed enum — the form renders NO third option
             ],
@@ -179,7 +177,7 @@ class EmergencyPowerController extends Controller
             ->all();
     }
 
-    private function activeRows(Legislature $legislature, int $windowDays): array
+    private function activeRows(Legislature $legislature): array
     {
         return EmergencyPower::query()
             ->where('legislature_id', $legislature->id)
@@ -187,14 +185,13 @@ class EmergencyPowerController extends Controller
             ->with('areaJurisdiction:id,name,slug')
             ->orderBy('starts_at')
             ->get()
-            ->map(function (EmergencyPower $power) use ($windowDays) {
+            ->map(function (EmergencyPower $power) {
                 $now     = CarbonImmutable::now();
                 $starts  = CarbonImmutable::parse($power->starts_at);
                 $expires = CarbonImmutable::parse($power->expires_at);
 
                 $maxDays = max(1, (int) $starts->diffInDays($expires));
                 $day     = min($maxDays, max(1, (int) $starts->diffInDays($now) + 1));
-                $opensAt = EmergencyPowerService::renewalWindowOpensAt($expires, $windowDays);
 
                 $invokeVote = $power->invoke_vote_id !== null
                     ? ChamberVote::query()->with('tallies')->find($power->invoke_vote_id)
@@ -224,11 +221,6 @@ class EmergencyPowerController extends Controller
                                 'to' => CarbonImmutable::parse($renewal->new_expires_at)->toDateString(),
                             ]),
                         ])->all(),
-                    'renewal_window' => [
-                        'opens_day' => max(1, $maxDays - max(1, $windowDays)),
-                        'opens_at'  => $opensAt->toDateString(),
-                        'open_now'  => $now->gte($opensAt),
-                    ],
                     'judicial_review' => $power->status === EmergencyPower::STATUS_UNDER_REVIEW ? 'pending' : 'none',
                     'renew_url'       => "/emergency-powers/{$power->id}/renewals",
                 ];
