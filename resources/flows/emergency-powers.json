@@ -107,7 +107,7 @@
                         { "value": "present", "label": "em_q_need_present" },
                         { "value": "all", "label": "em_q_need_all" }
                     ] },
-                { "id": "renew", "q": "em_q_renew", "answer": "window",
+                { "id": "renew", "q": "em_q_renew", "answer": "any",
                     "options": [
                         { "value": "window", "label": "em_q_renew_window" },
                         { "value": "any", "label": "em_q_renew_any" }

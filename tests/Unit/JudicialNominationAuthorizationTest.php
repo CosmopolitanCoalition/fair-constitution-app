@@ -82,7 +82,7 @@ final class JudicialNominationAuthorizationTest extends TestCase
         $this->createAchievementTables(); // AC-1: the wired handlers read the ledger before they award
         self::assertSame('sqlite', DB::connection()->getDriverName());
         self::assertSame(':memory:', DB::connection()->getDatabaseName());
-        foreach ([ChamberVoteProposal::class, Committee::class, CommitteeSeat::class, Appointment::class, ChamberVote::class, ChamberVoteTally::class, Clock::class, ClockTimer::class,
+        foreach ([ChamberVoteProposal::class, Committee::class, \App\Models\CommitteeMeeting::class, CommitteeSeat::class, Appointment::class, ChamberVote::class, ChamberVoteTally::class, Clock::class, ClockTimer::class,
             InstanceSettings::class, JudicialNomination::class, JudicialSeat::class, Judiciary::class, Jurisdiction::class,
             Law::class, Legislature::class, LegislatureMember::class, PublicRecord::class, SocialProfile::class, Term::class, User::class, VoteCast::class] as $class) {
             $model = new $class;
@@ -219,6 +219,9 @@ final class JudicialNominationAuthorizationTest extends TestCase
         foreach ([10, 11, 12, 15, 16] as $n) {
             CommitteeSeat::create(['committee_id' => $committee->id, 'member_id' => $this->id(100 + $n), 'seat_kind' => 'type_a', 'status' => 'seated']);
         }
+        // Operator ruling committee-vote-needs-meeting (2026-12-19): a committee vote is cast in an open meeting.
+        \App\Models\CommitteeMeeting::create(['id' => $this->id(51), 'committee_id' => $committee->id, 'called_by_member_id' => $this->id(110),
+            'scheduled_for' => now(), 'opened_at' => now(), 'status' => 'open']);
 
         return $committee;
     }

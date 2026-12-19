@@ -2615,6 +2615,10 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('vote')->name('votes.cast');
     Route::post('/votes/{vote}/tiebreak', [SessionController::class, 'tiebreak'])
         ->whereUuid('vote')->name('votes.tiebreak');                          // F-SPK-004
+    Route::post('/motions/{motion}/put', [SessionController::class, 'putQuestion'])
+        ->whereUuid('motion')->name('motions.put');                           // F-SPK-011
+    Route::post('/votes/{vote}/close', [SessionController::class, 'closeVote'])
+        ->whereUuid('vote')->name('votes.close');                             // F-SPK-012
 
     Route::get('/legislatures/{legislature}/institution-acts', [\App\Http\Controllers\Legislature\InstitutionActController::class, 'show'])
         ->whereUuid('legislature')->name('institution-acts.show')->withoutMiddleware('auth');
@@ -2825,6 +2829,8 @@ Route::middleware('auth')->group(function () {
         ->where('type', 'legislature|judiciary')->whereUuid('institution')->middleware('throttle:30,1,mnr-rooms-save')->name('rooms.institution.store'); // F-SPK-010
     Route::post('/committees/{committee}/meetings', [\App\Http\Controllers\Legislature\CommitteeController::class, 'storeMeeting'])
         ->whereUuid('committee')->name('committees.meetings');                // F-CHR-001
+    Route::post('/committees/{committee}/meetings/open-now', [\App\Http\Controllers\Legislature\CommitteeController::class, 'openMeetingNow'])
+        ->whereUuid('committee')->name('committees.meetings.open-now');       // F-CHR-005 (a meeting opened now, also only for a vote)
     Route::post('/meetings/{meeting}/agenda', [\App\Http\Controllers\Legislature\CommitteeController::class, 'meetingAgenda'])
         ->whereUuid('meeting')->name('meetings.agenda');                      // F-CHR-002
     Route::post('/meetings/{meeting}/open', [\App\Http\Controllers\Legislature\CommitteeController::class, 'openMeeting'])
@@ -2950,6 +2956,9 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('executive')->middleware('throttle:60,1,exe-org-lookup')->name('executive.organization-lookup');
     Route::post('/executives/{executive}/orders', [\App\Http\Controllers\Executive\ExecutiveActionController::class, 'storeOrder'])
         ->whereUuid('executive')->name('executive.orders.store');                  // F-EXE-005
+    // Ruling 2026-12-19 (`legislature-answers-order`): a member of the legislature of the order's place moves to strike it.
+    Route::post('/executive-orders/{order}/strike', [\App\Http\Controllers\Legislature\OrderStrikeController::class, 'store'])
+        ->whereUuid('order')->middleware('throttle:20,1,leg-order-strike')->name('executive.orders.strike'); // F-LEG-051
     Route::post('/executives/{executive}/policy-proposals', [\App\Http\Controllers\Executive\ExecutiveActionController::class, 'storeProposal'])
         ->whereUuid('executive')->name('executive.proposals.store');               // F-EXE-002
     Route::post('/executives/{executive}/investigations', [\App\Http\Controllers\Executive\ExecutiveActionController::class, 'storeInvestigation'])

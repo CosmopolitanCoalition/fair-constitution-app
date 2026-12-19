@@ -183,7 +183,7 @@
             }
         },
         {
-            "name": "too-early",
+            "name": "sixty-days-renewed-at-once",
             "answers": {
                 "cause": {
                     "value": "actual-invasion"
@@ -198,10 +198,10 @@
                 },
                 "extend": {
                     "days": 20
+                },
+                "renew-stance": {
+                    "value": "yes"
                 }
-            },
-            "expect": {
-                "renew": "refused"
             }
         }
     ]

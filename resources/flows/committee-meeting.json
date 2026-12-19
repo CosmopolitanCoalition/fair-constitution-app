@@ -380,15 +380,15 @@
                 {
                     "id": "meeting",
                     "q": "cm_check_meeting_q",
-                    "answer": "any-time",
+                    "answer": "in-meeting",
                     "options": [
                         {
                             "value": "in-meeting",
-                            "label": "cm_check_meeting_b"
+                            "label": "cm_check_meeting_a"
                         },
                         {
                             "value": "any-time",
-                            "label": "cm_check_meeting_a"
+                            "label": "cm_check_meeting_b"
                         }
                     ]
                 },

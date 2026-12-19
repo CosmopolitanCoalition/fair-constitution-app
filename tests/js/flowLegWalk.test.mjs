@@ -32,7 +32,7 @@ const GUIDES = {
 };
 /** The KEYS list of a guide: every line key it may answer. */
 const keysOf = (file) => [...read(file).match(/KEYS = \[([\s\S]*?)\];/)[1].matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
-const SAMPLE = { place: 'Sampleton', n: 5, q: 3, days: 90, date: '2027-03-01', p: 4, more: 1, text: 'Shall we meet on Mondays?',
+const SAMPLE = { by: 'Sample member A', hours: 24, place: 'Sampleton', n: 5, q: 3, days: 90, date: '2027-03-01', p: 4, more: 1, text: 'Shall we meet on Mondays?',
     yes: 2, no: 2, abstain: 0, left: 1, name: 'Sample committee', title: 'Sample bill', r: 2, need: 5, pct: '5', pop: 100, have: 4 };
 const line = (key) => ({ key, args: { ...SAMPLE }, keys: {} });
 

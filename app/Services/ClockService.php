@@ -87,6 +87,11 @@ class ClockService
         // StipendService), then re-arm the next period. Armed on treasury
         // mint; re-derived when stipend_period_days changes.
         'CLK-22' => \App\Jobs\Clocks\RunCivicStipendJob::class,
+        // CLK-23, Floor Vote Closing (ruling floor-vote-closing, 2026-12-19):
+        // the sweep dispatches the job directly each minute (it watches
+        // chamber_votes.closes_at, as CLK-17 watches signatures). The entry
+        // makes the clock's handler visible in the registry.
+        'CLK-23' => \App\Jobs\Clocks\CloseDueChamberVotesJob::class,
         // CLK-19 deliberately has NO timer — it is a validator gate
         // (ConstitutionalValidator rule referendum.shield, Art. II §6),
         // evaluated at filing time against

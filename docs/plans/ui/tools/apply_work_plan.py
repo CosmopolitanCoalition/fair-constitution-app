@@ -46,7 +46,29 @@ A blocker names the real outside part an open row waits on:
   operator_run       a run, a walk or a go that only the operator gives
   none               nothing outside; desk or build work
 
+The fleets after F14 (desk 2026-12-19)
+
+The full run above was last made on 2026-12-13. Rows, fleets F15 to F31 and
+many blockers were written to work.json after that date, and the full run
+would move them back. Use the --fleets path for those fleets:
+
+    python3 docs/plans/ui/tools/apply_work_plan.py --fleets
+
+It reads "later_fleets" of work_plan.json (id, stage and short name of each
+fleet after F14) and "desk_order", and does two things only:
+
+  a. Each later fleet takes its name and stage in work.json. Its goal, needs
+     and lanes stay as work.json holds them. A fleet that is not a phase of
+     work.json is refused.
+  b. The open rows are numbered in the desk order, "what the desk does next":
+     first the fleets whose open rows need nothing from the operator
+     (needs.json group none), then the other fleets. Inside each group the
+     fleets follow the stage order of work.json. Inside a fleet the rows that
+     need nothing come first, then the rows that wait for the operator, then
+     the deferred rows; ties keep the lane order and the former order.
+
 Options:
+  --fleets     names of the later fleets and the desk order only
   --dry-run    report, write nothing
   --selftest   run the built-in checks
 """
@@ -340,6 +362,68 @@ def apply_plan(work, plan, overrides=None):
     return rep
 
 
+def apply_fleets(work, plan, needs):
+    """Names of the later fleets and the desk order. Returns a report dict; 'faults' lists refusals."""
+    rep = {'named': 0, 'reordered': 0, 'faults': [], 'desk_first': [], 'then': []}
+    phases = {p['id']: p for p in work.get('phases', [])}
+    stage_ids = {s['id'] for s in work.get('stages', [])}
+    for f in plan.get('later_fleets', []):
+        ph = phases.get(f['id'])
+        if ph is None:
+            rep['faults'].append('%s: not a phase of work.json' % f['id'])
+            continue
+        if f.get('stage') not in stage_ids:
+            rep['faults'].append('%s: unknown stage %r' % (f['id'], f.get('stage')))
+            continue
+        if ph.get('name') != f['name'] or ph.get('stage') != f['stage']:
+            ph['name'] = f['name']
+            ph['stage'] = f['stage']
+            rep['named'] += 1
+    if rep['faults']:
+        return rep
+    fleet_pos = {}
+    for si, s in enumerate(work.get('stages', [])):
+        for fi, fid in enumerate(s.get('fleets', [])):
+            fleet_pos[fid] = (si, fi)
+    lane_of = {}
+    for p in work.get('phases', []):
+        for ln in p.get('lanes', []):
+            for r in ln.get('rows', []):
+                lane_of.setdefault((p['id'], r), ln.get('n', 99))
+
+    def group(it):
+        return (needs.get(it['id']) or {}).get('group', 'none')
+
+    acts = [it for it in work['items'] if it.get('status') in ACTIONABLE]
+    waits = set()
+    for it in acts:
+        if it.get('status') != 'deferred' and group(it) != 'none':
+            waits.add(it.get('phase'))
+
+    def key(it):
+        ph = it.get('phase')
+        o = it.get('order') if isinstance(it.get('order'), int) else 10 ** 9
+        if ph not in fleet_pos:
+            return (2, 0, 0, 0, 0, o, it['id'])
+        row = 2 if it.get('status') == 'deferred' else (0 if group(it) == 'none' else 1)
+        return (1 if ph in waits else 0,) + fleet_pos[ph] + (row, lane_of.get((ph, it['id']), 99), o, it['id'])
+
+    acts.sort(key=key)
+    for n, it in enumerate(acts, 1):
+        if it.get('order') != n:
+            it['order'] = n
+            rep['reordered'] += 1
+    for it in acts:
+        ph = it.get('phase')
+        tgt = rep['then'] if ph in waits else rep['desk_first']
+        if ph in fleet_pos and ph not in tgt:
+            tgt.append(ph)
+    rule = (plan.get('desk_order') or {}).get('rule')
+    if rule:
+        work['desk_order'] = {'rule': rule, 'desk_first': rep['desk_first'], 'then': rep['then']}
+    return rep
+
+
 def _dump_work(work):
     return json.dumps(work, ensure_ascii=False, indent=2) + '\n'
 
@@ -351,6 +435,34 @@ def main(argv):
     from apply_work_changes import load_overrides
     plan_path = os.path.join(_HERE, 'work_plan.json')
     work_path = os.path.join(_HERE, 'work.json')
+    if '--fleets' in argv:
+        plan = json.load(io.open(plan_path, encoding='utf-8'))
+        work = json.load(io.open(work_path, encoding='utf-8'))
+        needs = json.load(io.open(os.path.join(_HERE, 'needs.json'), encoding='utf-8'))
+        before = _dump_work(work)
+        rep = apply_fleets(work, plan, needs)
+        if rep['faults']:
+            print('later_fleets REFUSED:')
+            for x in rep['faults']:
+                print('  -', x)
+            return 1
+        after = _dump_work(work)
+        print('fleets applied: named %d, reordered %d' % (rep['named'], rep['reordered']))
+        print('desk first:', ' '.join(rep['desk_first']))
+        print('then:', ' '.join(rep['then']))
+        if dry:
+            print('DRY RUN: nothing written (work.json %s)' % ('would change' if after != before else 'unchanged'))
+            return 0
+        if after != before:
+            io.open(work_path, 'w', encoding='utf-8', newline='\n').write(after)
+        gen = os.path.join(_HERE, 'gen_app_rubric.py')
+        r = subprocess.run([sys.executable, gen, '--check'], capture_output=True, text=True, errors='replace')
+        print((r.stdout or '').strip() or (r.stderr or '').strip())
+        if r.returncode != 0:
+            return r.returncode
+        r = subprocess.run([sys.executable, gen], capture_output=True, text=True, errors='replace')
+        print((r.stdout or '').strip() or (r.stderr or '').strip())
+        return r.returncode
     ovr_path = os.path.join(_HERE, 'work_overrides.json')
     plan = json.load(io.open(plan_path, encoding='utf-8'))
     work = json.load(io.open(work_path, encoding='utf-8'))
@@ -394,7 +506,29 @@ def main(argv):
     return r.returncode
 
 
+def selftest_fleets():
+    work = {'stages': [{'id': 'SA', 'name': 'a', 'fleets': ['F2', 'F1']}],
+            'phases': [{'id': 'F1', 'name': 'old', 'stage': 'SA', 'lanes': [{'n': 1, 'rows': ['W-0002', 'W-0001']}]},
+                       {'id': 'F2', 'name': 'F2', 'stage': 'SA'}],
+            'items': [{'id': 'W-0001', 'phase': 'F1', 'order': 1, 'status': 'open'},
+                      {'id': 'W-0002', 'phase': 'F1', 'order': 2, 'status': 'deferred'},
+                      {'id': 'W-0003', 'phase': 'F2', 'order': 3, 'status': 'open'},
+                      {'id': 'W-0004', 'phase': 'F2', 'order': 4, 'status': 'open'}]}
+    needs = {'W-0002': {'group': 'other'}, 'W-0003': {'group': 'device'}}
+    plan = {'later_fleets': [{'id': 'F1', 'stage': 'SA', 'name': 'F1 new'}], 'desk_order': {'rule': 'r'}}
+    rep = apply_fleets(work, plan, needs)
+    # F1 needs nothing (its deferred row does not count), so it comes first although F2 leads the stage
+    assert rep['desk_first'] == ['F1'] and rep['then'] == ['F2'] and rep['named'] == 1, rep
+    assert [(it['id'], it['order']) for it in work['items']] == [('W-0001', 1), ('W-0002', 2), ('W-0003', 4), ('W-0004', 3)]
+    assert work['phases'][0]['name'] == 'F1 new' and work['desk_order']['desk_first'] == ['F1']
+    snap = json.dumps(work, sort_keys=True)
+    rep = apply_fleets(work, plan, needs)
+    assert json.dumps(work, sort_keys=True) == snap and rep['reordered'] == 0
+    assert apply_fleets(work, {'later_fleets': [{'id': 'F9', 'stage': 'SA', 'name': 'x'}]}, needs)['faults']
+
+
 def selftest():
+    selftest_fleets()
     def item(i, phase, order, status, **kw):
         d = {'id': i, 'title': 't' + i, 'phase': phase, 'order': order, 'kind': 'build', 'status': status,
              'blocker': 'none', 'detail': '', 'done_when': 'dw ' + i, 'depends_on': [], 'sources': [],

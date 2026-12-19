@@ -221,6 +221,7 @@ const execSteps = computed(() => props.machine.map((key) => ({ key, label: execW
                         :quorum="delegation.vote.quorum"
                         :kinds="delegation.vote.kinds"
                         :outcome="delegation.vote.outcome"
+                        :closes-at="delegation.vote.closesAt"
                         :speaker-tiebreak="delegation.vote.speakerTiebreak"
                     />
                 </div>
@@ -255,6 +256,7 @@ const execSteps = computed(() => props.machine.map((key) => ({ key, label: execW
                         :quorum="conversion.legislatureVote.quorum"
                         :kinds="conversion.legislatureVote.kinds"
                         :outcome="conversion.legislatureVote.outcome"
+                        :closes-at="conversion.legislatureVote.closesAt"
                         :speaker-tiebreak="conversion.legislatureVote.speakerTiebreak"
                     />
                 </div>

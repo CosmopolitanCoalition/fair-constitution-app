@@ -21,6 +21,7 @@ final class SettingLabels
         'supermajority_numerator' => 'Supermajority fraction, top number',
         'supermajority_denominator' => 'Supermajority fraction, bottom number',
         'max_days_between_meetings' => 'Longest gap between meetings (days)',
+        'floor_vote_hours' => 'Time a floor vote stays open (hours)',
         'emergency_powers_max_days' => 'Longest emergency power (days)',
         'civil_appointment_years' => 'Civil appointment term (years)',
         'judicial_appointment_years' => 'Judicial appointment term (years)',

@@ -310,6 +310,7 @@
   "clocks.CLK-20": "Federation Sync Heartbeat",
   "clocks.CLK-21": "Finalist Count per Race",
   "clocks.CLK-22": "Civic Stipend Period",
+  "clocks.CLK-23": "Floor Vote Closing",
   "clocks.about": "The scheduler itself is the engine behind term synchronization and 90-day meeting enforcement. This page doubles as the scheduler spec. The production scheduler implements exactly these clock records, one row, one trigger source. Amendable defaults change by legislative act; hardened and structural clocks are fixed in code. Clocks themselves hold no state. They move other things (elections, emergency powers, vacancies, residency claims) through their stages.",
   "clocks.amendable_no": "No, hardened",
   "clocks.amendable_yes": "Amendable",

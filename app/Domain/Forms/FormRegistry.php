@@ -226,6 +226,8 @@ class FormRegistry
         // node, and the operator board's decision when no legislature is seated (checked in the handler).
         'F-LEG-049' => ['name' => 'Authority Handover Act',                     'roles' => ['R-09']],
         'F-LEG-050' => ['name' => 'Authority Handover Board Decision',          'roles' => []],
+        // Operator ruling 2026-12-19 (`legislature-answers-order`): the legislature strikes an executive order.
+        'F-LEG-051' => ['name' => 'Executive Order Strike',                     'roles' => ['R-09']],
         // Operator ruling 2026-12-19 (rubric bill-readings): a reading of a bill is read, moved
         // past by the Speaker, or objected to by a member.
         'F-LEG-052' => ['name' => 'Bill Reading',                               'roles' => ['R-09']],
@@ -243,6 +245,10 @@ class FormRegistry
         // Lane minutes-rooms (W-0696): an institution arranges its own standing rooms. The handler
         // checks the office against the one institution (Speaker or office staff, or a judge of that court).
         'F-SPK-010' => ['name' => 'Standing Room Arrangement',                  'roles' => ['R-10', 'R-29', 'R-19', 'R-20']],
+        // Operator ruling speaker-puts-question (2026-12-19): the Speaker moves a waiting question to
+        // its vote, and closes a vote that is due (closing time passed, or every member has voted).
+        'F-SPK-011' => ['name' => 'Question Put to the Vote',                   'roles' => ['R-10']],
+        'F-SPK-012' => ['name' => 'Vote Closing',                               'roles' => ['R-10']],
 
         // ── F-CHR — Committee Chair Forms (4) ───────────────────────────────
         'F-CHR-001' => ['name' => 'Committee Meeting Call',                     'roles' => ['R-12']],
@@ -428,6 +434,8 @@ class FormRegistry
         'F-SPK-008' => Handlers\AttendanceCompulsionOrder::class,
         'F-SPK-009' => Handlers\SessionMinutesPublication::class,
         'F-SPK-010' => Handlers\StandingRoomArrangement::class, // lane minutes-rooms (W-0696)
+        'F-SPK-011' => Handlers\QuestionPutToVote::class,       // ruling speaker-puts-question
+        'F-SPK-012' => Handlers\VoteClosing::class,             // ruling speaker-puts-question
 
         // ── Phase C — legislature operations, chamber-ops scope ─────────────
         // (PHASE_C_DESIGN_chamber_ops §G.1: speaker, committees, oversight,
@@ -517,6 +525,8 @@ class FormRegistry
         // Lane authority-handover (W-0690): the handover vote and the operator board decision.
         'F-LEG-049' => Handlers\AuthorityHandoverAct::class,
         'F-LEG-050' => Handlers\AuthorityHandoverBoardDecision::class,
+        // Operator ruling 2026-12-19 (`legislature-answers-order`).
+        'F-LEG-051' => Handlers\ExecutiveOrderStrike::class,
         'F-LEG-052' => Handlers\BillReading::class, // ruling 2026-12-19 (bill-readings)
         'F-LEG-018' => Handlers\JudiciaryConversionAct::class,
         // Lane court-paths (W-0687): dissolution rides the reserved judiciary_dissolution kind.

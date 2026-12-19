@@ -28,9 +28,10 @@ use Tests\TestCase;
  * Pins (PHASE_C_DESIGN_votes_laws §D + the ReferendumShieldTest spec):
  *  1. The population threshold is DERIVED from the act type — no API ever
  *     accepts a threshold input (source-scanned + DB CHECK).
- *  2. Population thresholds resolve ONLY through the PROTECTED
- *     quorum()/supermajority() functions over the CIVIC population —
- *     absent voters are arithmetically identical to a no.
+ *  2. Referendum thresholds resolve ONLY through the PROTECTED
+ *     quorum()/supermajority() functions over the VOTES CAST (operator
+ *     ruling 2026-12-19, rubric `referendum-non-voter`: a non-vote is
+ *     neither a yes nor a no). No turnout floor.
  *  3. The shield gate (pure matrix): population-supermajority + pending
  *     shield election ⇒ unmodifiable; everything else modifiable (at the
  *     F-LEG-034 chamber supermajority same-term; ordinary path after).
@@ -76,24 +77,41 @@ class ReferendumShieldTest extends TestCase
         }
     }
 
-    public function test_population_thresholds_use_the_protected_functions_over_civic_population(): void
+    public function test_referendum_thresholds_use_the_protected_functions_over_the_votes_cast(): void
     {
-        // The peg, by the PROTECTED arithmetic: eligible civic population
-        // 10 → majority 6, supermajority 7; 9 → 5 / 6. Absent voters stay
-        // in the denominator — they count exactly like a no.
+        // Operator ruling 2026-12-19 (rubric `referendum-non-voter`): "A
+        // non-vote is a non-vote. It is neither a yes nor no." The
+        // denominator is yes + no. This pin replaced the population peg
+        // (absent = no) of the same test.
         $this->assertSame(6, ConstitutionalValidator::quorum(10));
         $this->assertSame(7, ConstitutionalValidator::supermajority(10));
         $this->assertSame(5, ConstitutionalValidator::quorum(9));
         $this->assertSame(6, ConstitutionalValidator::supermajority(9));
 
-        // The service performs NO threshold arithmetic of its own.
+        // 3 yes and 1 no in a place of any size: 4 votes cast, majority 3.
+        $needs = ReferendumService::requiredOfVotesCast(3, 1);
+        $this->assertSame(['cast' => 4, 'majority' => 3, 'supermajority' => 4], $needs);
+
+        // 10 cast: majority 6, supermajority 7. The settings fraction applies.
+        $this->assertSame(6, ReferendumService::requiredOfVotesCast(6, 4)['majority']);
+        $this->assertSame(7, ReferendumService::requiredOfVotesCast(6, 4)['supermajority']);
+        $this->assertSame(8, ReferendumService::requiredOfVotesCast(6, 4, 3, 4)['supermajority']);
+
+        // A tie fails. Zero ballots cannot pass.
+        $this->assertSame(3, ReferendumService::requiredOfVotesCast(2, 2)['majority']);
+        $this->assertSame(1, ReferendumService::requiredOfVotesCast(0, 0)['majority']);
+
+        // The service performs NO threshold arithmetic of its own, and the
+        // certifier reads the votes cast, never the resident count.
         $service = file_get_contents(app_path('Services/ReferendumService.php'));
-        $this->assertStringContainsString('ConstitutionalValidator::quorum(', $service);
-        $this->assertStringContainsString('ConstitutionalValidator::supermajority(', $service);
+        $this->assertStringContainsString('ConstitutionalValidator::quorum($cast)', $service);
+        $this->assertStringContainsString('ConstitutionalValidator::supermajority($cast,', $service);
+        $this->assertStringNotContainsString('ConstitutionalValidator::quorum($eligible)', $service);
+        $this->assertStringNotContainsString('ConstitutionalValidator::supermajority($eligible', $service);
         $this->assertStringNotContainsString('ceil(', $service);
 
-        // The denominator is the CIVIC population — active associations,
-        // never WorldPop (the flagged q-ledger decision).
+        // The electorate snapshot stays the CIVIC population (active
+        // associations, never WorldPop). It is a record, not a denominator.
         $this->assertStringContainsString('CivicPopulation::of', $service);
         $civic = file_get_contents(app_path('Support/CivicPopulation.php'));
         $this->assertStringContainsString('residency_confirmations', $civic);

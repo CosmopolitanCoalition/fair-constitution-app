@@ -417,8 +417,10 @@ return [
             ['id' => 'F-SPK-007', 'citation' => 'Art. II §3 (Judicial Role) · own-case presiding blocked in code'],
             ['id' => 'F-SPK-008', 'citation' => 'Art. II §2 (compel attendance)'],
             ['id' => 'F-SPK-009', 'citation' => 'Art. II §2 (Publish Public Records)'],
+            ['id' => 'F-SPK-011', 'citation' => 'Art. II §3 (the Speaker puts a waiting question to the vote)'],
+            ['id' => 'F-SPK-012', 'citation' => 'Art. II §3 (the Speaker closes a vote that is due) · CLK-23 does the same'],
         ],
-        'clocks'    => ['CLK-02'],
+        'clocks'    => ['CLK-02', 'CLK-23'],
         'citation'  => 'Politically neutral · votes only to break ties · Art. II §3',
     ],
 
@@ -702,6 +704,7 @@ return [
         'workflows' => ['WF-EXE-07', 'WF-EXE-08'],
         'forms'     => [
             ['id' => 'F-EXE-005', 'citation' => 'Art. III §1 to 3: scope validated pre-issuance; rejections go on the public record'],
+            ['id' => 'F-LEG-051', 'availableTo' => ['R-09'], 'citation' => 'Operator ruling 2026-12-19: the legislature of the place strikes an order, ordinary majority of all serving members in each chamber'],
             ['id' => 'F-EXE-002', 'citation' => 'Art. III §4 (Powers and Oversight): the board adopts, amends, or declines'],
             ['id' => 'F-EXE-004', 'citation' => 'Art. III §4: full and equal investigative power over overseen departments'],
         ],

@@ -2210,5 +2210,91 @@
     "W-0667"
    ]
   }
- ]
+ ],
+ "later_fleets_note": "Desk 2026-12-19. The fleets after F14 were written to work.json directly. This list names each one. It is applied by apply_work_plan.py --fleets, which also numbers the open rows in the desk order. No fleet F18 is a phase of work.json: the work recorded as \"fleet 18\" on 2026-12-13 went onto rows of other fleets.",
+ "later_fleets": [
+  {
+   "id": "F15",
+   "stage": "S4",
+   "name": "F15 Security run and fixes"
+  },
+  {
+   "id": "F16",
+   "stage": "S5",
+   "name": "F16 Install on the operator's boxes"
+  },
+  {
+   "id": "F17",
+   "stage": "S6",
+   "name": "F17 Two boxes, then other households"
+  },
+  {
+   "id": "F19",
+   "stage": "SN",
+   "name": "F19 First start and the setup flow"
+  },
+  {
+   "id": "F20",
+   "stage": "S7",
+   "name": "F20 Voyager: Debian and the install script"
+  },
+  {
+   "id": "F21",
+   "stage": "S7",
+   "name": "F21 Voyager: built rows proven on a real box"
+  },
+  {
+   "id": "F22",
+   "stage": "S7",
+   "name": "F22 Vinculum: the Raspberry Pi 5 template"
+  },
+  {
+   "id": "F23",
+   "stage": "S7",
+   "name": "F23 Discovery: the small Raspberry Pi template"
+  },
+  {
+   "id": "F24",
+   "stage": "S7",
+   "name": "F24 Defiant: the fourth box"
+  },
+  {
+   "id": "F25",
+   "stage": "S7",
+   "name": "F25 One mesh of four boxes"
+  },
+  {
+   "id": "F26",
+   "stage": "S7",
+   "name": "F26 Installer packages"
+  },
+  {
+   "id": "F27",
+   "stage": "S7",
+   "name": "F27 Personal data and a second household"
+  },
+  {
+   "id": "F28",
+   "stage": "SN",
+   "name": "F28 One design on every screen"
+  },
+  {
+   "id": "F29",
+   "stage": "SG",
+   "name": "F29 Every device and every way to use it"
+  },
+  {
+   "id": "F30",
+   "stage": "SG",
+   "name": "F30 Guided flows"
+  },
+  {
+   "id": "F31",
+   "stage": "SR",
+   "name": "F31 Rulings of 2026-12-19"
+  }
+ ],
+ "desk_order": {
+  "rule": "What the desk does next: first the fleets whose open rows need nothing from the operator, then the other fleets. Inside each group the fleets follow the stage order. Inside a fleet the rows that need nothing come first, then the rows that wait for the operator, then the deferred rows."
+ }
 }

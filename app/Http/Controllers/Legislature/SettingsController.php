@@ -53,6 +53,8 @@ class SettingsController extends Controller
         'supermajority_numerator',
         'supermajority_denominator',
         'max_days_between_meetings',
+        // Ruling floor-vote-closing (2026-12-19): the hours a floor vote stays open.
+        'floor_vote_hours',
         'emergency_powers_max_days',
         'civil_appointment_years',
         'judicial_appointment_years',
@@ -108,6 +110,7 @@ class SettingsController extends Controller
         'supermajority_numerator'           => __('with denominator: the supermajority fraction'),
         'supermajority_denominator'         => __('ceil(serving × n/d) of all serving'),
         'max_days_between_meetings'         => __('longest gap between meetings'),
+        'floor_vote_hours'                  => __('hours from the opening of a floor vote to its closing time'),
         'emergency_powers_max_days'         => __('hardened ceiling of 90 days'),
         'civil_appointment_years'           => __('appointment term length'),
         'judicial_appointment_years'        => __('in lockstep with civil appointments'),

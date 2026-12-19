@@ -8,7 +8,6 @@ use App\Models\ChamberVoteTally;
 use App\Models\Legislature;
 use App\Models\LegislatureMember;
 use App\Models\LegislatureSession;
-use App\Models\SessionAttendance;
 use App\Models\User;
 use App\Models\VoteCast;
 use App\Services\ChamberVoteService;
@@ -22,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  *
  * It reads only. Every number is the one the vote engine uses: the lane rows of the vote
  * (chamber_vote_tallies, snapshotted at open by ChamberVoteService::open) and, for presence, the
- * same count ChamberVoteService::presenceFor makes at close. It computes no threshold of its own.
+ * count ChamberVoteService::presenceFor makes at close (read from that method). It computes no threshold of its own.
  *
  * Who may vote is not decided here. The first screen says what the form will answer (a current
  * seat in this chamber, the Speaker rule, one vote per member) so a person who cannot vote sees
@@ -36,7 +35,7 @@ final class ChamberVoteGuide
         'leg_floor_closed', 'leg_floor_session', 'leg_floor_no_session', 'leg_floor_seat_yes', 'leg_floor_seat_speaker',
         'leg_floor_seat_no', 'leg_floor_cast_already', 'leg_value_yes', 'leg_value_no', 'leg_value_abstain', 'leg_value_ranked', 'leg_lane_a', 'leg_lane_b', 'leg_q_serving', 'leg_q_vacant', 'leg_q_need',
         'leg_q_present_session', 'leg_q_present_casts', 'leg_q_met', 'leg_q_short', 'leg_q_absent', 'leg_t_majority',
-        'leg_t_super', 'leg_t_not_present', 'leg_t_absent_no', 'leg_t_speaker', 'leg_t_close', 'leg_t_two', 'leg_t_one',
+        'leg_t_super', 'leg_t_not_present', 'leg_t_absent_no', 'leg_t_speaker', 'leg_t_close', 'leg_t_hours', 'leg_t_closes_at', 'leg_t_two', 'leg_t_one',
         'leg_r_tally', 'leg_r_present', 'leg_r_open', 'leg_r_adopted', 'leg_r_law', 'leg_r_passed', 'leg_r_no_quorum',
         'leg_r_voted_down', 'leg_r_no_members', 'leg_r_bill_failed', 'leg_r_tied', 'leg_r_public', 'leg_r_two',
         'gate_practice',
@@ -62,7 +61,7 @@ final class ChamberVoteGuide
         return $base + ['may_act' => $seat['may_act'], 'offer_practice' => $service === 'chamber.floor' && $seat['member'] === null] + match ($service) {
             'chamber.floor' => ['lines' => $this->floor($vote, $seat)],
             'chamber.quorum' => ['lines' => $this->quorum($vote)],
-            'chamber.threshold' => ['lines' => $this->threshold($vote)],
+            'chamber.threshold' => ['lines' => $this->threshold($vote, (string) ($user?->timezone ?? 'UTC') ?: 'UTC')],
             default => ['lines' => $this->result($vote), 'outcome' => $vote->outcome, 'vote_status' => $vote->status],
         };
     }
@@ -145,7 +144,7 @@ final class ChamberVoteGuide
         return $lines;
     }
 
-    private function threshold(ChamberVote $vote): array
+    private function threshold(ChamberVote $vote, string $zone = 'UTC'): array
     {
         $lines = [];
         $lanes = $this->lanes($vote);
@@ -160,6 +159,14 @@ final class ChamberVoteGuide
             $lines[] = self::line('leg_t_speaker');
         }
         $lines[] = self::line('leg_t_close');
+        // Ruling floor-vote-closing (2026-12-19): the hours are a setting of the chamber, read at run time.
+        if ($vote->body_type === ChamberVote::BODY_LEGISLATURE) {
+            $lines[] = self::line('leg_t_hours', ['hours' => app(ChamberVoteService::class)->closingHours((string) $vote->jurisdiction_id)]);
+        }
+        if ($vote->status === ChamberVote::STATUS_OPEN && $vote->closes_at !== null) {
+            $at = $vote->closes_at->copy()->setTimezone($zone);
+            $lines[] = self::line('leg_t_closes_at', ['date' => $at->format('Y-m-d'), 'time' => $at->format('H:i')]);
+        }
         $lines[] = self::line(count($lanes) > 1 ? 'leg_t_two' : 'leg_t_one');
 
         return $lines;
@@ -188,10 +195,8 @@ final class ChamberVoteGuide
             }
         }
         if ($open) {
-            $cast = VoteCast::query()->where('vote_id', $vote->id)->where('is_tiebreak', false)->count();
-            $speaker = Legislature::query()->whereKey($vote->legislature_id)->value('speaker_id');
-            $expected = (int) $vote->serving_snapshot - ($speaker !== null && $vote->vote_method === ChamberVote::METHOD_YES_NO ? 1 : 0);
-            $lines[] = self::line('leg_r_open', ['left' => max(0, $expected - $cast)]);
+            // The members who can still vote: the count the engine closes a vote on (ChamberVoteService::votesLeft).
+            $lines[] = self::line('leg_r_open', ['left' => app(ChamberVoteService::class)->votesLeft($vote)]);
         } elseif ($vote->outcome === ChamberVote::OUTCOME_ADOPTED) {
             $lines[] = self::line('leg_r_adopted');
             if ($vote->votable_type === 'bill') {
@@ -229,22 +234,10 @@ final class ChamberVoteGuide
         }
     }
 
-    /** Presence now, counted the way the engine counts it at close (ChamberVoteService::presenceFor). */
+    /** Presence now: the engine's own count (ChamberVoteService::presenceFor). A member who voted is present. */
     private function present(ChamberVote $vote, ChamberVoteTally $t): int
     {
-        if ($vote->held_in_session_id === null) {
-            return VoteCast::query()->where('vote_id', $vote->id)->where('lane', $t->lane)->count();
-        }
-
-        return SessionAttendance::query()->where('session_id', $vote->held_in_session_id)
-            ->whereIn('status', SessionAttendance::COUNTED_PRESENT)
-            ->whereIn('member_id', function ($sub) use ($vote, $t) {
-                $sub->select('id')->from('legislature_members')->where('legislature_id', $vote->legislature_id)
-                    ->whereIn('status', LegislatureMember::CURRENT_STATUSES);
-                if ($t->lane !== ChamberVoteTally::LANE_ALL) {
-                    $sub->where('seat_type', $t->lane === ChamberVoteTally::LANE_TYPE_A ? 'a' : 'b');
-                }
-            })->count();
+        return app(ChamberVoteService::class)->presenceFor($vote, $t->lane);
     }
 
     /**

@@ -127,8 +127,13 @@
       "nav.node"
     ],
     "c_institution_components.json": [
+      "vote_tally.closes_at",
+      "vote_tally.closing_passed",
       "vote_tally.kind_right_majority",
       "vote_tally.kind_right_supermajority",
+      "vote_tally.left_days",
+      "vote_tally.left_hours",
+      "vote_tally.left_minutes",
       "vote_tally.reference",
       "vote_tally.right_committee",
       "vote_tally.right_majority",
@@ -222,6 +227,8 @@
       "workspace-voice"
     ],
     "c_references.json": [
+      "form.F-SPK-011",
+      "form.F-SPK-012",
       "reference",
       "who_files"
     ],
@@ -354,6 +361,9 @@
       "walk_guest_note",
       "walk_invite_guest",
       "walk_join_guest"
+    ],
+    "c_system.json": [
+      "clocks.CLK-23"
     ]
   }
 }

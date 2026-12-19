@@ -298,6 +298,7 @@ class CommitteeController extends Controller
 
         $viewer      = $this->viewerMember($legislature, $request->user());
         $isSpeaker   = $this->viewerIsSpeaker($legislature, $viewer);
+        $meetingOpen = \App\Services\ChamberVoteService::committeeMeetingOpen((string) $committee->id);
         $seats       = CommitteeSeat::query()
             ->where('committee_id', $committee->id)
             ->live()
@@ -362,13 +363,19 @@ class CommitteeController extends Controller
                 // F-CHR-005 / F-CHR-006: the chair (or the alternate) gavels a called meeting in, and an open one out.
                 'open'         => ! $readOnly && ($isChair || $isAlternate) && $meeting?->status === CommitteeMeeting::STATUS_SCHEDULED,
                 'adjourn'      => ! $readOnly && ($isChair || $isAlternate) && $meeting?->status === CommitteeMeeting::STATUS_OPEN,
+                // Ruling committee-vote-needs-meeting: the chair (or the alternate) opens a meeting now, also only for a vote.
+                'openNow'      => ! $readOnly && ($isChair || $isAlternate) && ! $meetingOpen && $committee->status === Committee::STATUS_SEATED,
                 'vote'         => ! $readOnly && ($isMember || ($isSpeaker && $isMember)),
                 'refer'        => ! $readOnly && ($isChair || $isAlternate),
                 'fileReport'   => ! $readOnly && ($isChair || $isAlternate),
                 'testify'      => ! $readOnly && $request->user() !== null,
             ],
+            // A committee vote is cast only while a meeting of the committee is open (the rule is the vote service's).
+            'meetingOpen' => $meetingOpen,
+            'alternateOnly' => $isAlternate && ! $isChair,
             'urls' => [
                 'meetings' => "/committees/{$committee->id}/meetings",
+                'openNow'  => "/committees/{$committee->id}/meetings/open-now",
                 'reports'  => "/committees/{$committee->id}/reports",
                 'cast'     => "/committees/{$committee->id}/votes",  // + /{vote}/cast
                 'room'     => $meeting ? "/rooms/committee/{$meeting->id}" : null,
@@ -431,6 +438,25 @@ class CommitteeController extends Controller
         ]);
 
         return back()->with('status', __('Committee meeting opened. The hearing floor is live.'));
+    }
+
+    /**
+     * F-CHR-005 with no called meeting: the chair opens a meeting now, also only for a vote
+     * (operator ruling committee-vote-needs-meeting, 2026-12-19).
+     */
+    public function openMeetingNow(Request $request, Committee $committee): RedirectResponse
+    {
+        $validated = $request->validate([
+            'chair_unavailable' => ['nullable', 'boolean'],
+        ]);
+
+        $this->engine->file('F-CHR-005', $request->user(), [
+            'committee_id'      => (string) $committee->id,
+            'jurisdiction_id'   => (string) $committee->legislature()->value('jurisdiction_id'),
+            'chair_unavailable' => (bool) ($validated['chair_unavailable'] ?? false),
+        ]);
+
+        return back()->with('status', __('Committee meeting opened. The members can vote now.'));
     }
 
     /** F-CHR-006 — Committee Meeting Adjournment + Minutes (open → adjourned). */

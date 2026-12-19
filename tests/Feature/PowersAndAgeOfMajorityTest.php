@@ -55,6 +55,8 @@ use Tests\TestCase;
  */
 class PowersAndAgeOfMajorityTest extends TestCase
 {
+    use \Tests\Feature\Concerns\TrainingGateTables;
+
     /** @var list<array{type: string, votable: string}> the votes the fake chamber engine opened */
     public static array $opened = [];
 
@@ -160,6 +162,7 @@ class PowersAndAgeOfMajorityTest extends TestCase
             'legislature_members', 'legislatures', 'jurisdictions', 'instance_settings', 'audit_log', 'users'] as $table) {
             Schema::dropIfExists($table);
         }
+        $this->makeTrainingGateTables(); // the engine asks the training gate for every gated form
         Schema::create('users', function ($t) {
             $t->uuid('id')->primary();
             $t->string('name');

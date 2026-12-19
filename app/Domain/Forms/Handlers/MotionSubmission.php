@@ -67,6 +67,9 @@ class MotionSubmission implements FormHandler
             // pointer is stamped at filing; the STATUS transition still
             // happens only on adoption (SessionService::resolveMotionVote).
             committeeId: isset($payload['committee_id']) ? (string) $payload['committee_id'] : null,
+            // Ruling speaker-puts-question (2026-12-19): the vote opens at once unless the mover
+            // asks that the question wait. The Speaker then puts it to the vote (F-SPK-011).
+            openVote: ! array_key_exists('open_vote', $payload) || filter_var($payload['open_vote'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) !== false,
         );
 
         if ($actor !== null) {

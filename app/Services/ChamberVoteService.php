@@ -63,6 +63,18 @@ class ChamberVoteService
         'emergency_invoke', 'emergency_renew', 'procedural_motion',
     ];
 
+    /**
+     * Ruling floor-vote-closing (operator, 2026-12-19): a floor vote closes at a set time.
+     * The amendable setting that holds the hours from opening to closing, and its default.
+     * The range is ConstitutionalValidator::SETTING_BOUNDS (PROTECTED).
+     */
+    public const CLOSING_SETTING = 'floor_vote_hours';
+
+    public const CLOSING_DEFAULT_HOURS = 24;
+
+    /** The constitutional clock that closes a vote at its closing time (CloseDueChamberVotesJob). */
+    public const CLOSING_CLOCK = 'CLK-23';
+
     public function __construct(
         private readonly AuditService $audit,
         private readonly SettingsResolver $settings,
@@ -147,6 +159,10 @@ class ChamberVoteService
         // ── Per-lane threshold snapshots (PROTECTED functions only) ─────────
         $lanes = $this->thresholdsFor($jurisdictionId, $laneCounts, $thresholdBasis);
 
+        // ── The closing time (ruling floor-vote-closing) ─────────────────────
+        $openedAt = now();
+        $closesAt = $this->closingTime($bodyType, $jurisdictionId, $openedAt, $closesAt);
+
         $vote = ChamberVote::create([
             'body_type'           => $bodyType,
             'body_id'             => $bodyId,
@@ -162,7 +178,7 @@ class ChamberVoteService
             'serving_snapshot'    => array_sum(array_column($lanes, 'serving')),
             'held_in_session_id'  => $session?->id,
             'opened_by_member_id' => $opener?->id,
-            'opened_at'           => now(),
+            'opened_at'           => $openedAt,
             'closes_at'           => $closesAt,
             'status'              => ChamberVote::STATUS_OPEN,
         ]);
@@ -193,7 +209,7 @@ class ChamberVoteService
                     fn (string $lane) => ['lane' => $lane] + $lanes[$lane],
                     array_keys($lanes)
                 ),
-            ],
+            ] + ($closesAt !== null ? ['closes_at' => $closesAt->format(DateTimeInterface::ATOM)] : []),
             ref: 'WF-LEG-06',
             jurisdictionId: $jurisdictionId,
         );
@@ -233,6 +249,9 @@ class ChamberVoteService
                     'Art. II §2'
                 );
             }
+
+            $this->assertBeforeClosingTime($fresh);
+            $this->assertCommitteeMeetingOpen($fresh);
 
             $lane = $this->laneForMember($fresh, $member);
 
@@ -315,6 +334,9 @@ class ChamberVoteService
                     ->increment($value); // column name = value (yes|no|abstain)
             }
 
+            // A member who votes is present by definition (ruling vote-counts-as-present).
+            $this->markPresent($fresh, [(string) $member->id], $viaForm);
+
             // Auto-close at full participation ("all serving cast"): on
             // yes/no votes the Speaker structurally cannot cast, so the
             // expected count excludes them; RCV elections include everyone.
@@ -364,6 +386,9 @@ class ChamberVoteService
                     'Art. II §2'
                 );
             }
+
+            $this->assertBeforeClosingTime($fresh);
+            $this->assertCommitteeMeetingOpen($fresh);
 
             $speakerId = $fresh->legislature_id !== null
                 ? Legislature::query()->whereKey($fresh->legislature_id)->value('speaker_id')
@@ -440,6 +465,7 @@ class ChamberVoteService
                     ChamberVoteTally::query()->where('vote_id', $fresh->id)->where('lane', $lane)
                         ->increment('yes', $count);
                 }
+                $this->markPresent($fresh, array_map(fn (array $tc) => (string) $tc['member']->id, $toCast), $viaForm);
             }
 
             // Auto-close at full participation — the SAME expected as cast():
@@ -629,11 +655,13 @@ class ChamberVoteService
      * Close the vote: per-lane presence + quorum + threshold, outcome =
      * dual agreement across ALL lanes, votable side-effects in the same
      * transaction. Absence/abstention semantics are hardened in
-     * laneResult() — the denominator is `serving`, full stop.
+     * laneResult() — the denominator is `serving`, full stop. A member who
+     * voted is present (presenceFor), so a vote that every member casts on
+     * always meets quorum.
      */
-    public function close(ChamberVote $vote, ?LegislatureMember $closer = null): ChamberVote
+    public function close(ChamberVote $vote, ?LegislatureMember $closer = null, ?string $closedBy = null): ChamberVote
     {
-        $run = function () use ($vote): ChamberVote {
+        $run = function () use ($vote, $closedBy): ChamberVote {
             $fresh = ChamberVote::query()->whereKey($vote->id)->lockForUpdate()->firstOrFail();
 
             if ($fresh->status !== ChamberVote::STATUS_OPEN) {
@@ -641,7 +669,7 @@ class ChamberVoteService
             }
 
             if ($fresh->vote_method === ChamberVote::METHOD_RCV) {
-                return $this->closeRcv($fresh);
+                return $this->closeRcv($fresh, $closedBy);
             }
 
             $laneResults = [];
@@ -704,7 +732,7 @@ class ChamberVoteService
                     ),
                     'failing_lanes' => $outcome === ChamberVote::OUTCOME_ADOPTED ? [] : $failingLanes,
                     'why'           => $outcome === ChamberVote::OUTCOME_ADOPTED ? [] : $failureReasons,
-                ],
+                ] + ($closedBy !== null ? ['closed_by' => $closedBy] : []),
                 ref: 'WF-LEG-06',
                 jurisdictionId: (string) $fresh->jurisdiction_id,
             );
@@ -717,6 +745,151 @@ class ChamberVoteService
         };
 
         return DB::transactionLevel() > 0 ? $run() : DB::transaction($run);
+    }
+
+    // =========================================================================
+    // The closing time (ruling floor-vote-closing, operator 2026-12-19)
+    // =========================================================================
+
+    /**
+     * The hours a floor vote of this place stays open: the amendable setting, held inside
+     * the PROTECTED range. A guide or a page that states the number reads it here.
+     */
+    public function closingHours(string $jurisdictionId): int
+    {
+        $bounds = ConstitutionalValidator::SETTING_BOUNDS[self::CLOSING_SETTING];
+        $hours = $this->settings->resolveInt($jurisdictionId, self::CLOSING_SETTING, self::CLOSING_DEFAULT_HOURS);
+
+        return max((int) $bounds['min'], min((int) $bounds['max'], $hours));
+    }
+
+    /**
+     * The closing time of a new vote. A floor vote (a vote of the whole legislature) always has
+     * one: the time asked for when the vote is opened (the Speaker's act), or the opening time
+     * plus the setting. A time asked for must lie inside the range of the setting, counted from
+     * the opening, so nobody can close a vote at once or keep it open without end. A committee
+     * or board vote keeps the time its caller gives, or none.
+     */
+    private function closingTime(string $bodyType, string $jurisdictionId, \Carbon\CarbonInterface $openedAt, ?DateTimeInterface $asked): ?\Carbon\CarbonInterface
+    {
+        if ($bodyType !== ChamberVote::BODY_LEGISLATURE) {
+            return $asked !== null ? \Illuminate\Support\Carbon::instance($asked) : null;
+        }
+
+        if ($asked === null) {
+            return $openedAt->copy()->addHours($this->closingHours($jurisdictionId));
+        }
+
+        $bounds = ConstitutionalValidator::SETTING_BOUNDS[self::CLOSING_SETTING];
+        $at = \Illuminate\Support\Carbon::instance($asked);
+
+        if ($at->lessThan($openedAt->copy()->addHours((int) $bounds['min']))
+            || $at->greaterThan($openedAt->copy()->addHours((int) $bounds['max']))) {
+            throw new ConstitutionalViolation(
+                __('The closing time of a floor vote is from :min to :max hours after the vote opens.', ['min' => (int) $bounds['min'], 'max' => (int) $bounds['max']]),
+                $bounds['citation']
+            );
+        }
+
+        return $at;
+    }
+
+    /** Whether the closing time of the vote has passed. A vote with no closing time has none to pass. */
+    public static function closingTimePassed(ChamberVote $vote): bool
+    {
+        return $vote->closes_at !== null && now()->greaterThan($vote->closes_at);
+    }
+
+    /**
+     * Whether every member able to vote has voted: the count the casts close a vote on. On a
+     * yes/no vote the Speaker cannot cast, so the count leaves the Speaker out.
+     */
+    public function everyMemberHasVoted(ChamberVote $vote): bool
+    {
+        return $this->votesLeft($vote) === 0;
+    }
+
+    /** The members able to vote who have not voted yet. */
+    public function votesLeft(ChamberVote $vote): int
+    {
+        $expected = (int) $vote->serving_snapshot;
+
+        if ($vote->vote_method === ChamberVote::METHOD_YES_NO && $vote->legislature_id !== null) {
+            $speakerId = Legislature::query()->whereKey($vote->legislature_id)->value('speaker_id');
+
+            if ($speakerId !== null && $this->memberBelongsToBody($vote, (string) $speakerId)) {
+                $expected -= 1;
+            }
+        }
+
+        $cast = VoteCast::query()->where('vote_id', $vote->id)->where('is_tiebreak', false)->count();
+
+        return max(0, $expected - $cast);
+    }
+
+    /**
+     * Close a vote that is due: its closing time has passed, or every member able to vote has
+     * voted. The outcome is the rule of close(): quorum and the yes votes needed are of ALL
+     * serving members, so a member who did not vote counts as a no. Returns null when the vote
+     * is not open or not due (nothing changes). Called by the clock (CLK-23) and by the
+     * Speaker's act (F-SPK-012). Safe to call again: a closed vote is left as it is.
+     */
+    public function closeDue(ChamberVote $vote, string $closedBy, ?LegislatureMember $closer = null): ?ChamberVote
+    {
+        $run = function () use ($vote, $closedBy, $closer): ?ChamberVote {
+            $fresh = ChamberVote::query()->whereKey($vote->id)->lockForUpdate()->first();
+
+            if ($fresh === null || $fresh->status !== ChamberVote::STATUS_OPEN) {
+                return null;
+            }
+
+            if (! self::closingTimePassed($fresh) && ! $this->everyMemberHasVoted($fresh)) {
+                return null;
+            }
+
+            return $this->close($fresh, $closer, $closedBy);
+        };
+
+        return DB::transactionLevel() > 0 ? $run() : DB::transaction($run);
+    }
+
+    /** A cast after the closing time is refused: the vote closes with the votes already cast. */
+    private function assertBeforeClosingTime(ChamberVote $vote): void
+    {
+        if (self::closingTimePassed($vote)) {
+            throw new ConstitutionalViolation(
+                __('The closing time of this vote has passed. The vote closes with the votes already cast.'),
+                'Art. II §2 · as implemented'
+            );
+        }
+    }
+
+    /**
+     * Ruling committee-vote-needs-meeting (operator, 2026-12-19): a committee vote is cast only
+     * while a meeting of that committee is open. The chair opens one, also only for the vote
+     * (F-CHR-005).
+     */
+    private function assertCommitteeMeetingOpen(ChamberVote $vote): void
+    {
+        if ($vote->body_type !== ChamberVote::BODY_COMMITTEE) {
+            return;
+        }
+
+        if (! self::committeeMeetingOpen((string) $vote->body_id)) {
+            throw new ConstitutionalViolation(
+                __('No meeting of this committee is open. A committee vote is cast in an open meeting. The chair opens a meeting on the committee page.'),
+                'Art. II §4 · as implemented'
+            );
+        }
+    }
+
+    /** Whether a meeting of the committee is open now. The pages and guides read the rule here. */
+    public static function committeeMeetingOpen(string $committeeId): bool
+    {
+        return \App\Models\CommitteeMeeting::query()
+            ->where('committee_id', $committeeId)
+            ->where('status', \App\Models\CommitteeMeeting::STATUS_OPEN)
+            ->exists();
     }
 
     // =========================================================================
@@ -806,6 +979,7 @@ class ChamberVoteService
             ]);
 
             $tally->increment($value);
+            $this->markPresent($fresh, [(string) $speakerMember->id], 'F-SPK-004');
 
             // Re-close: recompute every lane against the UNCHANGED peg
             // thresholds (no special outcome math).
@@ -1225,17 +1399,21 @@ class ChamberVoteService
     }
 
     /**
-     * §B presence rule: floor votes held in a session count lane members
-     * with attendance present|compelled; otherwise presence = casts in
-     * the lane. Presence feeds ONLY the quorum gate.
+     * §B presence rule, with the ruling vote-counts-as-present (operator, 2026-12-19): a member
+     * who votes is present by definition. Presence of a lane = the members who cast in the lane,
+     * plus, for a floor vote held in a session, the lane members with attendance
+     * present|compelled who did not cast. Presence feeds ONLY the quorum gate. This is the one
+     * count of presence of a vote: close() and the guides read it here.
      */
-    private function presenceFor(ChamberVote $vote, string $lane): int
+    public function presenceFor(ChamberVote $vote, string $lane): int
     {
+        $casts = VoteCast::query()->where('vote_id', $vote->id)->where('lane', $lane)->count();
+
         if ($vote->held_in_session_id === null || $vote->body_type !== ChamberVote::BODY_LEGISLATURE) {
-            return VoteCast::query()->where('vote_id', $vote->id)->where('lane', $lane)->count();
+            return $casts;
         }
 
-        $query = SessionAttendance::query()
+        $attending = SessionAttendance::query()
             ->where('session_id', $vote->held_in_session_id)
             ->whereIn('status', SessionAttendance::COUNTED_PRESENT)
             ->whereIn('member_id', function ($sub) use ($vote, $lane) {
@@ -1247,9 +1425,23 @@ class ChamberVoteService
                 if ($lane !== ChamberVoteTally::LANE_ALL) {
                     $sub->where('seat_type', $lane === ChamberVoteTally::LANE_TYPE_A ? 'a' : 'b');
                 }
+            })
+            ->whereNotIn('member_id', function ($sub) use ($vote, $lane) {
+                $sub->select('member_id')->from('vote_casts')
+                    ->where('vote_id', $vote->id)->where('lane', $lane)->whereNotNull('member_id');
             });
 
-        return $query->count();
+        return $casts + $attending->count();
+    }
+
+    /** Mark the voters present in the sitting the vote is held in (SessionService owns the rows). */
+    private function markPresent(ChamberVote $vote, array $memberIds, string $viaForm): void
+    {
+        if ($memberIds === [] || $vote->held_in_session_id === null || $vote->body_type !== ChamberVote::BODY_LEGISLATURE) {
+            return;
+        }
+
+        SessionService::markPresentByVote((string) $vote->held_in_session_id, $memberIds, $viaForm);
     }
 
     /**
@@ -1258,7 +1450,7 @@ class ChamberVoteService
      * required_yes of serving, else the balloting fails (re-ballot = a
      * new vote, WF-LEG-02 — the engine never auto-loops).
      */
-    private function closeRcv(ChamberVote $vote): ChamberVote
+    private function closeRcv(ChamberVote $vote, ?string $closedBy = null): ChamberVote
     {
         $casts = VoteCast::query()->where('vote_id', $vote->id)->get();
 
@@ -1339,7 +1531,7 @@ class ChamberVoteService
                 'outcome'     => $outcome,
                 'winner'      => $passed ? $winnerId : null,
                 'record_hash' => $result->recordHash(),
-            ],
+            ] + ($closedBy !== null ? ['closed_by' => $closedBy] : []),
             ref: 'WF-LEG-02',
             jurisdictionId: (string) $vote->jurisdiction_id,
         );

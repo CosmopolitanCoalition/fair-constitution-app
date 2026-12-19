@@ -746,6 +746,9 @@ class ChamberActService
             // Lane authority-handover (W-0690): F-LEG-049 passed, so the place's write authority starts its move.
             \App\Services\Federation\Handover\AuthorityHandovers::KIND => app(\App\Services\Federation\Handover\HandoverDecisions::class)->adoptFromChamber($proposal, $vote),
 
+            // Operator ruling 2026-12-19 (`legislature-answers-order`): F-LEG-051 passed, so the executive order is struck.
+            \App\Services\Executive\OrderStrikeActs::KIND => app(\App\Services\Executive\OrderStrikeActs::class)->adopt($proposal, $vote),
+
             default => throw new ConstitutionalViolation(
                 __('Unknown proposal kind [:proposal_kind].', ['proposal_kind' => $proposal->proposal_kind]),
                 'WF-SYS-04'

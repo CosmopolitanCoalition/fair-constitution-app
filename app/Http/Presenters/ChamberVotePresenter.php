@@ -47,6 +47,8 @@ class ChamberVotePresenter
             'vote_id'         => (string) $vote->id,
             'vote_type'       => $vote->vote_type,
             'status'          => $vote->status,
+            // Ruling floor-vote-closing (2026-12-19): the closing time of an open vote, for the page and its countdown.
+            'closesAt'        => $vote->status === ChamberVote::STATUS_OPEN ? $vote->closes_at?->toIso8601String() : null,
         ];
 
         if (! $vote->bicameral) {
@@ -236,9 +238,9 @@ class ChamberVotePresenter
     }
 
     /**
-     * Quorum-presence display: the CLOSED lane's stored present; open
-     * floor votes in a session read live attendance; anything else =
-     * casts so far. Presence feeds ONLY the quorum meter — never an
+     * Quorum-presence display: the CLOSED lane's stored present; an open
+     * vote reads the one count of the vote service (the members who voted,
+     * and the members marked present in the sitting who did not). Presence feeds ONLY the quorum meter — never an
      * outcome.
      */
     private function presence(ChamberVote $vote, ChamberVoteTally $tally): int
@@ -247,24 +249,8 @@ class ChamberVotePresenter
             return (int) $tally->present;
         }
 
-        if ($vote->held_in_session_id !== null && $vote->body_type === ChamberVote::BODY_LEGISLATURE) {
-            return SessionAttendance::query()
-                ->where('session_id', $vote->held_in_session_id)
-                ->whereIn('status', SessionAttendance::COUNTED_PRESENT)
-                ->whereIn('member_id', function ($sub) use ($vote, $tally) {
-                    $sub->select('id')
-                        ->from('legislature_members')
-                        ->where('legislature_id', $vote->legislature_id)
-                        ->whereIn('status', LegislatureMember::CURRENT_STATUSES);
-
-                    if ($tally->lane !== ChamberVoteTally::LANE_ALL) {
-                        $sub->where('seat_type', $tally->lane === ChamberVoteTally::LANE_TYPE_A ? 'a' : 'b');
-                    }
-                })
-                ->count();
-        }
-
-        return VoteCast::query()->where('vote_id', $vote->id)->where('lane', $tally->lane)->count();
+        // One owner of the count (ruling vote-counts-as-present): a member who voted is present.
+        return app(\App\Services\ChamberVoteService::class)->presenceFor($vote, (string) $tally->lane);
     }
 
     private function thresholdClass(ChamberVote $vote): string

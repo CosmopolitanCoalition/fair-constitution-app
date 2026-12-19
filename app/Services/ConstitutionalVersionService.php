@@ -54,6 +54,10 @@ class ConstitutionalVersionService
      *  - TRANSLATOR_SAFE (2026-12-18): ConstitutionalValidator gained the
      *    namespace-level __() at the top of the file, so a refusal is thrown
      *    with or without a translator. No rule, bound or threshold changed.
+     *  - FLOOR_VOTE_HOURS (2026-12-19, operator ruling floor-vote-closing):
+     *    ConstitutionalValidator::SETTING_BOUNDS gained one amendable setting,
+     *    floor_vote_hours (the hours a floor vote stays open). No count,
+     *    threshold or existing bound changed, so every election counts as before.
      *  - ELECTION_LIFECYCLE (2026-12-19, operator ruling fingerprint-election-lifecycle):
      *    two changes, no changed rule. (1) The list above named ElectionTriggerService,
      *    a file that no longer exists and so added nothing to the fingerprint; it now
@@ -69,7 +73,8 @@ class ConstitutionalVersionService
     public const FINGERPRINT_D021 = 'cv1.35f8a64e89b09eda7046ff11a3d94f6c';
     public const FINGERPRINT_CACHE_FLUSH = 'cv1.86dfbbed5eaaeb3a85790a535c508616';
     public const FINGERPRINT_TRANSLATOR_SAFE = 'cv1.4aefb74ffb400d052f72a79b45477338';
-    public const FINGERPRINT_ELECTION_LIFECYCLE = 'cv1.6fe53b77f901e0eb0267b1dfad6612b5';
+    public const FINGERPRINT_FLOOR_VOTE_HOURS = 'cv1.e7394a4e3a53a5a68786540d13c9fff3';
+    public const FINGERPRINT_ELECTION_LIFECYCLE = 'cv1.21746034a0105238e83e908187c8ed43';
 
     /** The reviewed fingerprint of the surface as it is now. */
     public const FINGERPRINT_CURRENT = self::FINGERPRINT_ELECTION_LIFECYCLE;
@@ -86,10 +91,10 @@ class ConstitutionalVersionService
         if ($pinned === null || $pinned === $current) { return true; }
         if ($current !== self::FINGERPRINT_CURRENT) { return false; }
 
-        // D021 and the steps after it hold the same rules as the current
-        // surface: the later steps changed no rule at all. An election that
-        // carries one of these earlier marks therefore certifies.
-        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH, self::FINGERPRINT_TRANSLATOR_SAFE], true)) { return true; }
+        // D021 and the steps after it hold the same election rules as the
+        // current surface: the later steps changed no count and no threshold.
+        // An election that carries one of these earlier marks therefore certifies.
+        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH, self::FINGERPRINT_TRANSLATOR_SAFE, self::FINGERPRINT_FLOOR_VOTE_HOURS], true)) { return true; }
 
         // Across D021 itself only an STV general or special election is
         // unchanged (the tiny-chamber threshold is not part of its count).

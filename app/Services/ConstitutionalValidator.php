@@ -243,6 +243,12 @@ class ConstitutionalValidator
         'supermajority_numerator' => ['min' => 1, 'max' => 255, 'citation' => 'Art. VII'],
         'supermajority_denominator' => ['min' => 2, 'max' => 255, 'citation' => 'Art. VII'],
         'max_days_between_meetings' => ['min' => 1, 'max' => 90, 'citation' => 'Art. II §2'],
+        // Ruling floor-vote-closing (operator, 2026-12-19): a floor vote closes at a set
+        // time. The hours from opening to closing, default 24 (ChamberVoteService). The
+        // Speaker may set a time per vote inside the same range. One hour is the floor so
+        // that no vote can be closed at once; one week is the ceiling. The Template names
+        // no number, so the range is 'as implemented'.
+        'floor_vote_hours' => ['min' => 1, 'max' => 168, 'citation' => 'Art. II §2 · as implemented'],
         'emergency_powers_max_days' => ['min' => 1, 'max' => 90, 'citation' => 'Art. II §7'],
         'civil_appointment_years' => ['min' => 1, 'max' => 10, 'citation' => 'Art. II §9'],
         'judicial_appointment_years' => ['min' => 1, 'max' => 10, 'citation' => 'Art. IV §1'],

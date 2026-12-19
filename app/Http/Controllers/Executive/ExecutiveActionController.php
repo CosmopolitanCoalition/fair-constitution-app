@@ -85,7 +85,7 @@ class ExecutiveActionController extends Controller
             'executive' => $this->executiveHeader($executive),
             'orderMachine' => $this->orderMachine(),
             'scopeBanner' => $this->scopeBanner($executive),
-            'orders' => $this->orderRows($executive),
+            'orders' => $this->orderRows($executive, $request->user()),
             'orderForm' => [
                 'departmentOptions' => $departments
                     ->map(fn (Department $d) => ['id' => (string) $d->id, 'name' => $d->name])
@@ -301,8 +301,24 @@ class ExecutiveActionController extends Controller
      *
      * @return list<array<string, mixed>>
      */
-    private function orderRows(Executive $executive): array
+    private function orderRows(Executive $executive, $viewer = null): array
     {
+        // Ruling 2026-12-19 (`legislature-answers-order`): a serving member of the legislature of
+        // this place may move to strike an order in force. The engine decides; this only shows the control.
+        $legislature = \App\Models\Legislature::ofPlace((string) $executive->jurisdiction_id);
+        $mayStrike = $viewer !== null && $legislature !== null && \App\Models\LegislatureMember::query()
+            ->where('legislature_id', $legislature->id)
+            ->where('user_id', (string) $viewer->getKey())
+            ->whereIn('status', \App\Models\LegislatureMember::CURRENT_STATUSES)
+            ->exists();
+        $strikeVotes = \App\Models\ChamberVoteProposal::query()
+            ->where('proposal_kind', \App\Services\Executive\OrderStrikeActs::KIND)
+            ->where('status', \App\Models\ChamberVoteProposal::STATUS_OPEN)
+            ->when($legislature !== null, fn ($q) => $q->where('legislature_id', $legislature->id), fn ($q) => $q->whereRaw('1 = 0'))
+            ->limit(200)
+            ->get(['id', 'payload', 'vote_id'])
+            ->keyBy(fn ($p) => (string) (((array) $p->payload)['order_id'] ?? ''));
+
         $orders = ExecutiveOrder::query()
             ->where('executive_id', $executive->id)
             ->with('department:id,name')
@@ -323,7 +339,10 @@ class ExecutiveActionController extends Controller
         // Lane court-paths: each order's court review facts (case link, struck date, in force).
         $reviews = app(\App\Http\Presenters\CourtPathPresenter::class)->orderReviews($orders, (string) $executive->jurisdiction_id);
 
-        return $orders->map(function (ExecutiveOrder $order) use ($laws, $powers, $seqs, $reviews) {
+        return $orders->map(function (ExecutiveOrder $order) use ($laws, $powers, $seqs, $reviews, $legislature, $mayStrike, $strikeVotes) {
+            $strikable = in_array($order->status, \App\Services\Executive\OrderStrikeActs::STRIKABLE, true);
+            $openStrike = $strikeVotes->get((string) $order->id);
+
             $enabling = $this->orderEnabling($order, $laws, $powers);
 
             $seq = $order->record_id !== null ? ($seqs[$order->record_id] ?? null) : null;
@@ -344,6 +363,12 @@ class ExecutiveActionController extends Controller
                     ? ['seq' => (int) $seq, 'href' => '/system/public-records?seq='.$seq]
                     : null,
                 'review' => $reviews[(string) $order->id] ?? null,
+                'strike' => [
+                    'struck_by' => $order->struckBy(),
+                    'vote_open' => $openStrike !== null,
+                    'votes_href' => $legislature !== null ? '/legislatures/'.$legislature->id.'/session' : null,
+                    'url' => $strikable && $mayStrike && $openStrike === null ? '/executive-orders/'.$order->id.'/strike' : null,
+                ],
             ];
         })->values()->all();
     }

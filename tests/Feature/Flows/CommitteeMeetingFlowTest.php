@@ -119,7 +119,7 @@ class CommitteeMeetingFlowTest extends TestCase
 
         $this->next('closed', 'check');
         $this->putJson(self::F.'answer'.self::P, ['step' => 'check', 'answer' => ['values' => [
-            'who' => 'chair', 'meeting' => 'any-time', 'floor' => 'after-pass', 'report' => 'public']]])->assertOk()
+            'who' => 'chair', 'meeting' => 'in-meeting', 'floor' => 'after-pass', 'report' => 'public']]])->assertOk()
             ->assertJsonPath('answers.check.right', 4)->assertJsonPath('answers.check.passed', true);
         $this->postJson(self::F.'next'.self::P, ['from' => 'check'])->assertOk()->assertJsonPath('finished', true);
         $this->postJson(self::F.'finish'.self::P)->assertOk()->assertJsonPath('completion.passed', true);

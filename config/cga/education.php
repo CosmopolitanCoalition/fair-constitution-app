@@ -93,6 +93,8 @@ return [
         'F-LEG-039' => 'legislature', 'F-LEG-040' => 'legislature',
         'F-LEG-045' => 'legislature', 'F-LEG-046' => 'legislature',
         'F-LEG-047' => 'legislature', 'F-LEG-049' => 'legislature',
+        // Ruling 2026-12-19 (`legislature-answers-order`): F-LEG-051 strike of an executive order. It opens a vote.
+        'F-LEG-051' => 'legislature',
         'F-TRE-005' => 'legislature',
         // Ruling 2026-12-19 (bill-readings): a reading is read, moved past or objected to by a
         // serving member. It is an act of the member's office.
@@ -101,6 +103,7 @@ return [
         'F-SPK-003' => 'legislature', 'F-SPK-004' => 'legislature',
         'F-SPK-005' => 'legislature', 'F-SPK-006' => 'legislature',
         'F-SPK-007' => 'legislature', 'F-SPK-008' => 'legislature',
+        'F-SPK-011' => 'legislature', 'F-SPK-012' => 'legislature',
         'F-CHR-001' => 'legislature', 'F-CHR-002' => 'legislature',
         'F-CHR-003' => 'legislature', 'F-CHR-004' => 'legislature',
         // The chair opens and adjourns the meeting that F-CHR-001 called.

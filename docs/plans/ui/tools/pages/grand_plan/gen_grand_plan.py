@@ -2,7 +2,7 @@ import json,html,collections,sys
 d=json.load(open('docs/plans/ui/tools/work.json',encoding='utf8')); it={x['id']:x for x in d['items']}
 e=html.escape; ACT=('open','blocked','awaiting_go','deferred')
 FL=[p for p in d['phases'] if p['id'].startswith('F')]; stages=d['stages']
-col={s['id']:'var(--s%d)'%i for i,s in enumerate(stages)}; stg={f:s['id'] for s in stages for f in s['fleets']}
+col={s['id']:'var(--s%d)'%(i%8) for i,s in enumerate(stages)}; stg={f:s['id'] for s in stages for f in s['fleets']}
 LB={'built_operator':('Built. Waits for your check','w'),'built_outside':('Built. Waits for an outside part','w'),'partly':('Partly built','p'),'none':('Not built yet','n')}
 def st(x):
     if x['status'] in('done','moot'): return ('Done' if x['status']=='done' else 'Not needed','d')
@@ -52,7 +52,8 @@ details .need{font-size:13.5px;color:var(--mute);margin-top:8px}details .wrap{ma
 .rem{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 </style></head><body><main>
 <header><h1>Statecraft Grand Plan</h1>
-<p class="mute">Version 5, 2026-12-16. Fleets F1 to F17 are merged and on the demo box. Stage 7 is the order of work now: four real boxes set up in turn, then one mesh, then installer packages, then personal data and a second household. The bars show what is done, what waits for a check, a device, an account or a second box, and what is still not built. The work list holds the detail of every row.</p></header>''')
+<p class="mute">Version 6, 2026-12-19. This page is written from the work list. The order of work is the desk order of the work list: first the fleets whose open rows need nothing from you (@FIRST@), then the other fleets. The open rows of F19, F28, F29 and F30 were read against the code on 2026-12-19: rows that were built are closed, and rows that were partly built now state only what is left. F31 holds the rows from your answers of 2026-12-19. The bars show what is done, what waits for a check, a device, an account or a second box, and what is still not built. The work list holds the detail of every row.</p></header>''')
+H[-1]=H[-1].replace('@FIRST@',', '.join((d.get('desk_order') or {}).get('desk_first',[])) or 'none')
 H[0]=H[0].replace('@N@',str(len(FL))).replace('@W@',str(76*len(FL)))
 H.append('<section><h2>Stages and fleets</h2><div class="scroll"><div class="chart" role="img" aria-label="The stages holding the fleets in order, with the built state of each fleet">')
 c0=1
@@ -61,14 +62,14 @@ for s in stages:
 for p in FL:
     c=per[p['id']]; n=sum(c.values()) or 1
     bar=''.join('<i class="b-%s" style="width:%.1f%%"></i>'%(k,100*c[k]/n) for k in 'dwpn' if c[k])
-    state='merged and on the demo box' if p['id'] in ran else 'not started'
+    _r=[it[r] for r in rows_of(p)]; _o=sum(1 for x in _r if x['status'] in ACT); state='%d open, %d closed'%(_o,len(_r)-_o)
     H.append('<div class="fl" style="border-top-color:%s"><b>%s</b>%s<div class="bar">%s</div><span class="s">%s</span></div>'%(col[stg[p['id']]],p['id'],e(p['name'].split(' ',1)[1]),bar,state))
 H.append('</div></div><div class="legend"><span><i class="b-d"></i>Done</span><span><i class="b-w"></i>Built, waits for a check or an outside part</span><span><i class="b-p"></i>Partly built</span><span><i class="b-n"></i>Not built yet</span></div>')
-H.append('<p class="mute" style="margin-top:8px">Fleets F1 to F17 ran and their code is on the demo box. Rows that were fully closed moved to the archive of the work list and are not counted in the bars. The parts that need a second box are built and proved with a simulated second node. They wait for two real boxes.</p></section>')
+H.append('<p class="mute" style="margin-top:8px">Each fleet shows its open and closed rows. A row closes only on evidence in the code or on a recorded walk. A fleet with open rows may have most of its code built: see the bar. The parts that need a second box are built and proved with a simulated second node. They wait for two real boxes.</p></section>')
 opn=[x for x in d['items'] if x['status'] in ACT]
 bo=sum(1 for x in opn if x.get('build')=='built_operator'); bx=sum(1 for x in opn if x.get('build')=='built_outside'); pa=sum(1 for x in opn if x.get('build')=='partly')
 H.append('<section><h2>Where the work stands</h2><div class="nums">')
-for a,b in [(len(d['items']),'rows in the work list'),(sum(1 for x in d['items'] if x['status']=='done'),'rows done'),(bo,'built, wait for your check'),(bx,'built, wait for a device, an account or a second box'),(pa,'partly built'),(len(opn)-bo-bx-pa,'not built yet'),(sum(1 for x in opn if x['blocker']=='second_node'),'rows that need a second box'),(17,'fleets merged, F1 to F17')]:
+for a,b in [(len(d['items']),'rows in the work list'),(sum(1 for x in d['items'] if x['status']=='done'),'rows done'),(bo,'built, wait for your check'),(bx,'built, wait for a device, an account or a second box'),(pa,'partly built'),(len(opn)-bo-bx-pa,'not built yet'),(sum(1 for x in opn if x['blocker']=='second_node'),'rows that need a second box'),(len((d.get('desk_order') or {}).get('desk_first',[])),'fleets that need nothing from you')]:
     H.append('<div class="num"><b>%s</b>%s</div>'%(a,e(b)))
 H.append('</div></section>')
 H.append('<section><h2>Rows that wait for your check</h2><p class="mute" style="margin-bottom:10px">The code for these is on the demo box. Each one closes when you see it work.</p><div class="wrap scroll"><table><tr><th>Row</th><th>What</th><th>To close it</th></tr>')

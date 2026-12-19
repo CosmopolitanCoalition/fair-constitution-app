@@ -326,6 +326,9 @@ final class CgcGovernorWorkflowTest extends TestCase
         $term = Term::sole();
         self::assertSame($this->id(52), $term->office_id);
         self::assertSame('2033-09-13', $term->ends_on->toDateString());
+        // Operator ruling floor-vote-closing (2026-12-19): a floor vote closes at its closing time, so the
+        // removal is asked two hours before the term ends and its vote is still open after the expiry.
+        $this->travelTo($term->ends_on->subHours(2));
         $removal = DB::transaction(fn () => $this->governors->requestRemoval(BoardSeat::findOrFail($this->id(52)), ExecutiveMember::findOrFail($this->id(9)), 'Public competence grounds'));
         $this->travelTo($term->ends_on->addHour());
         $timer = ClockTimer::sole();
@@ -675,9 +678,12 @@ final class CgcGovernorWorkflowTest extends TestCase
     public function test_a_stale_removal_outcome_after_expiry_revives_no_seat_and_touches_nothing(): void
     {
         $nomination = $this->seatGovernor();
+        $term = Term::sole();
+        // Operator ruling floor-vote-closing (2026-12-19): a floor vote closes at its closing time, so the
+        // removal is filed two hours before the term ends and its vote is still open after the expiry.
+        $this->travelTo($term->ends_on->subHours(2));
         $removal = $this->fileRemoval(100, $nomination['seat_id']);
         $vote = ChamberVote::findOrFail($removal['vote_id']);
-        $term = Term::sole();
 
         // CLK-09 fires first: the seat term-ends (expiry accepts removal_requested).
         $this->travelTo($term->ends_on->addHour());

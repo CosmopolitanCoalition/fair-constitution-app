@@ -157,6 +157,51 @@ class SessionService
         );
     }
 
+    /**
+     * Ruling vote-counts-as-present (operator, 2026-12-19): a member who votes is present by
+     * definition. ChamberVoteService calls this at each cast on a vote held in a session. The
+     * members named are marked present for that sitting, so the vote counts toward the quorum
+     * (quorumCount reads the same rows). A member already counted present is left as recorded.
+     * Bounded: the ids are written in chunks. The sitting must be open (or at a failed count).
+     *
+     * @param  list<string>  $memberIds
+     * @return int  the members newly marked present
+     */
+    public static function markPresentByVote(string $sessionId, array $memberIds, string $viaForm): int
+    {
+        $status = DB::table('legislature_sessions')->where('id', $sessionId)->value('status');
+        if (! in_array($status, [LegislatureSession::STATUS_OPEN, LegislatureSession::STATUS_FAILED_QUORUM], true)) {
+            return 0;
+        }
+
+        $marked = 0;
+        $now = now();
+        foreach (array_chunk(array_values(array_unique(array_map('strval', $memberIds))), 500) as $chunk) {
+            $have = SessionAttendance::query()->where('session_id', $sessionId)->whereIn('member_id', $chunk)
+                ->pluck('status', 'member_id');
+            $absent = [];
+            $rows = [];
+            foreach ($chunk as $memberId) {
+                if (! $have->has($memberId)) {
+                    $rows[] = ['id' => (string) \Illuminate\Support\Str::uuid(), 'session_id' => $sessionId, 'member_id' => $memberId,
+                        'status' => SessionAttendance::STATUS_PRESENT, 'recorded_via_form' => $viaForm, 'recorded_at' => $now];
+                } elseif (! in_array($have[$memberId], SessionAttendance::COUNTED_PRESENT, true)) {
+                    $absent[] = $memberId;
+                }
+            }
+            if ($absent !== []) {
+                $marked += SessionAttendance::query()->where('session_id', $sessionId)->whereIn('member_id', $absent)
+                    ->update(['status' => SessionAttendance::STATUS_PRESENT, 'recorded_via_form' => $viaForm, 'recorded_at' => $now]);
+            }
+            if ($rows !== []) {
+                DB::table('session_attendance')->insert($rows);
+                $marked += count($rows);
+            }
+        }
+
+        return $marked;
+    }
+
     /** F-SPK-008 — compel every still-absent member (WF-LEG-20). */
     public function compelAttendance(LegislatureSession $session): int
     {
@@ -486,6 +531,44 @@ class SessionService
         }
 
         return $motion;
+    }
+
+    /**
+     * F-SPK-011 (operator ruling speaker-puts-question, 2026-12-19): the Speaker moves a waiting
+     * question to its vote. A waiting question is a motion a member filed without its vote
+     * (F-LEG-007 with `open_vote` false). The question itself is not changed here, and no act
+     * removes it: the Speaker is the referee of procedure, not of the question.
+     */
+    public function putQuestion(Motion $motion, LegislatureMember $speaker, ?\Illuminate\Support\Carbon $closesAt = null): ChamberVote
+    {
+        return DB::transaction(function () use ($motion, $speaker, $closesAt) {
+            $fresh = Motion::query()->whereKey($motion->id)->lockForUpdate()->firstOrFail();
+
+            if ($fresh->status !== Motion::STATUS_SUBMITTED || $fresh->vote_id !== null) {
+                throw new ConstitutionalViolation(__('This question is not waiting for a vote. It has a vote already, or it is closed.'), 'Art. II §2 · as implemented');
+            }
+
+            $session = LegislatureSession::query()->findOrFail($fresh->session_id);
+
+            if ($session->status !== LegislatureSession::STATUS_OPEN) {
+                throw new ConstitutionalViolation(__('A question is put to the vote in an open session.'), 'Art. II §2');
+            }
+
+            $vote = app(ChamberVoteService::class)->open(
+                bodyType: ChamberVote::BODY_LEGISLATURE,
+                bodyId: (string) $session->legislature_id,
+                voteType: 'procedural_motion',
+                votable: $fresh,
+                stage: null,
+                session: $session,
+                opener: $speaker,
+                closesAt: $closesAt,
+            );
+
+            $fresh->forceFill(['status' => Motion::STATUS_VOTED, 'vote_id' => $vote->id])->save();
+
+            return $vote;
+        });
     }
 
     /**

@@ -47,6 +47,8 @@ const props = defineProps({
     session: { type: Object, default: null },
     dueBanner: { type: Object, default: null },
     motions: { type: Array, default: () => [] },
+    /* The hours a floor vote stays open here (a setting), and the range the Speaker may set. */
+    voteClosing: { type: Object, default: () => ({ hours: null, min: 1, max: 1 }) },
     speakerBallot: { type: Object, default: null },
     myAttendanceMarked: { type: Boolean, default: false },
     can: { type: Object, required: true },
@@ -205,7 +207,26 @@ function reorderAgenda(from, to) {
 }
 
 /* ------------------------------------------------------------ motion --- */
-const motionForm = useForm({ kind: 'procedural', text: '' });
+const motionForm = useForm({ kind: 'procedural', text: '', wait_for_speaker: false });
+
+/* F-SPK-011 / F-SPK-012: the Speaker puts a waiting question to the vote, and closes a vote that is due. */
+const putHours = ref(props.voteClosing?.hours ?? null);
+const putting = ref(null);
+function putQuestion(motionId) {
+    putting.value = motionId;
+    router.post(`/motions/${motionId}/put`, { closes_in_hours: putHours.value || null }, {
+        preserveScroll: true,
+        onFinish: () => { putting.value = null; },
+    });
+}
+const closingVote = ref(null);
+function closeVote(voteId) {
+    closingVote.value = voteId;
+    router.post(`/votes/${voteId}/close`, {}, {
+        preserveScroll: true,
+        onFinish: () => { closingVote.value = null; },
+    });
+}
 function submitMotion() {
     motionForm.post(`/sessions/${props.session.id}/motions`, {
         preserveScroll: true,
@@ -321,6 +342,7 @@ function adjourn() {
                     :tallies="speakerBallot.vote.tallies"
                     :quorum="speakerBallot.vote.quorum"
                     :outcome="speakerBallot.vote.outcome"
+                    :closes-at="speakerBallot.vote.closesAt"
                 />
                 <h3 v-if="can.vote" class="civ-section-title frame-card-foot">{{ t('c_legislature_workspace.session_console.your_ranking', 'Your ranking') }}</h3>
                 <RankList v-if="can.vote" v-model="speakerRanking" :seats="speakerRanking.length" :removable="false" />
@@ -500,6 +522,7 @@ function adjourn() {
                                 :quorum="motion.vote.quorum"
                                 :kinds="motion.vote.kinds"
                                 :outcome="motion.vote.outcome"
+                                :closes-at="motion.vote.closesAt"
                                 :speaker-tiebreak="motion.vote.speakerTiebreak"
                                 :can-cast="can.vote && motion.vote.outcome === 'pending' && !can.isSpeaker"
                                 :casting="castingVote === motion.vote.vote_id"
@@ -519,6 +542,13 @@ function adjourn() {
                                     {{ t('c_civic_frame.ses_break_tie') }}
                                 </Btn>
                             </div>
+                            <!-- F-SPK-012: the Speaker closes a vote that is due. The clock closes it too. -->
+                            <div v-if="motion.can_close" class="civ-actions ses-gap">
+                                <span class="civ-note">{{ t('c_civic_frame.ses_close_due') }}</span>
+                                <Btn variant="primary" size="sm" :disabled="closingVote === motion.vote.vote_id" @click="closeVote(motion.vote.vote_id)">
+                                    {{ t('c_civic_frame.ses_close_vote') }}
+                                </Btn>
+                            </div>
                             <!-- Lane GF4: vote on this motion with a guide, or practise a floor vote on a sample. -->
                             <FlowLaunchCards v-if="motion.vote.outcome === 'pending'" surface="legislature.session.open-vote" :subject="'vote:' + motion.vote.vote_id" :level="4" />
                             <details v-if="motion.casts?.length" class="about-surface ses-gap">
@@ -527,6 +557,17 @@ function adjourn() {
                             </details>
                             <!-- Lane civic-endorse (W-0700): public endorsements of this vote. They change no count. -->
                             <CivicEndorsements kind="chamber_vote" :subject-id="motion.vote.vote_id" collapsed />
+                        </template>
+                        <!-- F-SPK-011: a question with no vote waits for the Speaker. -->
+                        <template v-else-if="motion.waiting">
+                            <p class="civ-note ses-gap">{{ t('c_civic_frame.ses_waiting') }}</p>
+                            <div v-if="motion.can_put" class="civ-actions ses-gap">
+                                <label class="field-label ses-inline-label" :for="'put-hours-' + motion.id">{{ t('c_civic_frame.ses_put_hours', { min: voteClosing.min, max: voteClosing.max }) }}</label>
+                                <input :id="'put-hours-' + motion.id" v-model.number="putHours" class="field-input ses-auto" type="number" inputmode="numeric" :min="voteClosing.min" :max="voteClosing.max" />
+                                <Btn variant="primary" size="sm" :disabled="putting === motion.id" @click="putQuestion(motion.id)">
+                                    {{ t('c_civic_frame.ses_put_question') }}
+                                </Btn>
+                            </div>
                         </template>
                     </li>
                 </ul>
@@ -566,6 +607,11 @@ function adjourn() {
                             ></textarea>
                         </template>
                     </Field>
+                    <label class="ses-check">
+                        <input v-model="motionForm.wait_for_speaker" type="checkbox" />
+                        <span>{{ t('c_civic_frame.ses_wait_for_speaker') }}</span>
+                    </label>
+                    <p class="civ-note">{{ t('c_civic_frame.ses_vote_closes', { hours: voteClosing.hours }) }}</p>
                 </FormCard>
                 <p v-else-if="can.isSpeaker" class="civ-note frame-card-foot">{{ t('c_civic_frame.ses_speaker_presides') }}</p>
             </FrameCard>
@@ -673,6 +719,7 @@ function adjourn() {
                     :quorum="motion.vote.quorum"
                     :kinds="motion.vote.kinds"
                     :outcome="motion.vote.outcome"
+                    :closes-at="motion.vote.closesAt"
                     :speaker-tiebreak="motion.vote.speakerTiebreak"
                     :can-cast="false"
                 />
@@ -691,6 +738,7 @@ function adjourn() {
 .ses-motion { list-style: none; }
 .ses-inline-label { margin-block-end: 0; }
 .ses-auto { inline-size: auto; }
+.ses-check { display: flex; gap: var(--space-2); align-items: center; min-block-size: var(--frame-target, 2.75rem); }
 [id^="session-"] { scroll-margin-block-start: 8rem; }
 /* Lane minutes-rooms (W-0692): the draft minutes in the adjourn form. */
 .mnr-draft { display: grid; gap: var(--space-2); margin-block-end: var(--space-3); }

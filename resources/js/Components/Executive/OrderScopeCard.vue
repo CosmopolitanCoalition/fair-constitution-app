@@ -92,6 +92,23 @@ function fileChallenge() {
         onFinish: () => { challengeBusy.value = false; },
     });
 }
+
+// Ruling 2026-12-19 (`legislature-answers-order`): a member of the legislature moves to strike the order.
+const strikeOpen = ref(false);
+const strikeBusy = ref(false);
+const strikeError = ref('');
+const strikeReason = ref('');
+function moveStrike() {
+    const url = props.order.strike?.url;
+    if (!url || strikeBusy.value) return;
+    router.post(url, { reason: strikeReason.value }, {
+        preserveScroll: true,
+        onStart: () => { strikeBusy.value = true; strikeError.value = ''; },
+        onError: (errors) => { strikeError.value = Object.values(errors).flat().join(' '); },
+        onSuccess: () => { strikeOpen.value = false; strikeReason.value = ''; },
+        onFinish: () => { strikeBusy.value = false; },
+    });
+}
 </script>
 
 <template>
@@ -138,8 +155,32 @@ function fileChallenge() {
             <p v-if="order.body" class="os-body">{{ order.body }}</p>
         </template>
 
-        <div v-if="order.review && (order.review.struck_at || order.review.suspended || order.review.outcome === 'upheld' || order.review.file)" class="os-review">
-            <p v-if="order.review.struck_at" class="os-line">
+        <div v-if="order.strike && (order.strike.struck_by === 'legislature' || order.strike.vote_open || order.strike.url)" class="os-review">
+            <p v-if="order.strike.struck_by === 'legislature'" class="os-line">
+                {{ order.review?.struck_at ? t('c_civic_courts.os_struck_leg_on', { date: order.review.struck_at }) : t('c_civic_courts.os_struck_leg') }}
+                <a v-if="order.strike.votes_href" :href="order.strike.votes_href">{{ t('c_civic_courts.os_strike_votes') }}</a>
+            </p>
+            <p v-else-if="order.strike.vote_open" class="os-line">
+                {{ t('c_civic_courts.os_strike_vote_open') }}
+                <a v-if="order.strike.votes_href" :href="order.strike.votes_href">{{ t('c_civic_courts.os_strike_votes') }}</a>
+            </p>
+            <template v-if="order.strike.url">
+                <button v-if="!strikeOpen" type="button" class="btn btn--ghost btn--sm" @click="strikeOpen = true">{{ t('c_civic_courts.os_strike_open') }}</button>
+                <form v-else class="os-form" @submit.prevent="moveStrike">
+                    <p class="os-line">{{ t('c_civic_courts.os_strike_gloss') }}</p>
+                    <label :for="'os-strike-' + order.id_display">{{ t('c_civic_courts.os_strike_reason') }}</label>
+                    <textarea :id="'os-strike-' + order.id_display" v-model="strikeReason" class="field-input" rows="3" required maxlength="2000"></textarea>
+                    <p v-if="strikeError" role="alert" class="os-line">{{ strikeError }}</p>
+                    <span class="os-buttons">
+                        <button type="submit" class="btn btn--primary btn--sm" :disabled="strikeBusy">{{ t('c_civic_courts.os_strike_submit') }}</button>
+                        <button type="button" class="btn btn--ghost btn--sm" @click="strikeOpen = false">{{ t('c_personal.cpa_cancel', 'Cancel') }}</button>
+                    </span>
+                </form>
+            </template>
+        </div>
+
+        <div v-if="order.review && ((order.review.struck_at && order.strike?.struck_by !== 'legislature') || order.review.suspended || order.review.outcome === 'upheld' || order.review.file)" class="os-review">
+            <p v-if="order.review.struck_at && order.strike?.struck_by !== 'legislature'" class="os-line">
                 {{ t('c_personal.cpa_struck_on', 'The court struck this order on {date}. It has no effect from that day. Its text and history stay on the record.', { named: { date: order.review.struck_at } }) }}
             </p>
             <p v-else-if="order.review.suspended" class="os-line">

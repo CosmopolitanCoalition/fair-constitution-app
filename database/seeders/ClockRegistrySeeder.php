@@ -45,7 +45,7 @@ class ClockRegistrySeeder extends Seeder
             ['name', 'type', 'default_value', 'amendable', 'fires_workflow', 'basis', 'updated_at']
         );
 
-        $this->command?->info('Clock registry seeded: ' . count($rows) . ' clocks (CLK-01…CLK-22).');
+        $this->command?->info('Clock registry seeded: ' . count($rows) . ' clocks (CLK-01…CLK-23).');
     }
 
     /**
@@ -256,6 +256,20 @@ class ClockRegistrySeeder extends Seeder
                 'amendable'      => true,
                 'fires_workflow' => 'F-TRE-004 civic stipend run',
                 'basis'          => 'Art. II §9 · [POLICY]',
+            ],
+            [
+                // Ruling floor-vote-closing (operator, 2026-12-19): a floor vote
+                // closes at a set time. The value is the hours from opening to
+                // closing; the Speaker may set a time per vote inside the range of
+                // the setting. The sweep closes due votes (CloseDueChamberVotesJob),
+                // so no timer row is armed per vote.
+                'id'             => 'CLK-23',
+                'name'           => 'Floor Vote Closing',
+                'type'           => 'countdown',
+                'default_value'  => ['value' => 24, 'unit' => 'hours', 'setting_key' => 'floor_vote_hours', 'mode' => 'amendable'],
+                'amendable'      => true,
+                'fires_workflow' => 'WF-LEG-06 vote close',
+                'basis'          => 'Art. II §2 · as implemented',
             ],
         ];
     }

@@ -176,6 +176,7 @@ const combined = computed(() => {
                     :quorum="legislatureVote.quorum"
                     :kinds="legislatureVote.kinds"
                     :outcome="legislatureVote.outcome"
+                    :closes-at="legislatureVote.closesAt"
                     :speaker-tiebreak="legislatureVote.speakerTiebreak"
                 />
             </div>

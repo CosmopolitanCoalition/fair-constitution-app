@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\DB;
  *   committee.room     (read) the committee, its seats, whether the person chairs it, the meeting
  *                      state and the bills before it.
  *   committee.call     files F-CHR-001 with one agenda item: the chair calls a meeting.
- *   committee.open     files F-CHR-005 on the committee's newest scheduled meeting.
+ *   committee.open     files F-CHR-005 on the committee's newest scheduled meeting. With none called
+ *                      it opens a meeting now (a committee vote is cast only in an open meeting).
  *   committee.bill     (read) the bill before the committee: its committee vote, the votes needed
  *                      of all committee members, the tally and the outcome.
  *   committee.vote     files F-LEG-005 on the open committee vote of that bill (the chair votes
@@ -55,7 +56,10 @@ final class CommitteeMeetingFlow
             'committee.closed' => $this->closed($committee),
             'committee.call' => CivicFiling::file('F-CHR-001', $holder->user, ['committee_id' => $cid,
                 'agenda' => array_values(array_filter([trim((string) ($payload['agenda'] ?? ''))]))]),
-            'committee.open' => CivicFiling::file('F-CHR-005', $holder->user, ['meeting_id' => $this->meeting($committee, CommitteeMeeting::STATUS_SCHEDULED)?->id]),
+            // A called meeting opens. With none called, the chair opens a meeting now, also only for a vote
+            // (operator ruling committee-vote-needs-meeting, 2026-12-19).
+            'committee.open' => CivicFiling::file('F-CHR-005', $holder->user, ($called = $this->meeting($committee, CommitteeMeeting::STATUS_SCHEDULED)) !== null
+                ? ['meeting_id' => $called->id] : ['committee_id' => $committee?->id]),
             'committee.vote' => CivicFiling::file('F-LEG-005', $holder->user, ['vote_id' => $this->openVote($committee)?->id,
                 'value' => (string) ($payload['value'] ?? '')]),
             'committee.report' => CivicFiling::file('F-CHR-004', $holder->user, ['committee_id' => $cid,

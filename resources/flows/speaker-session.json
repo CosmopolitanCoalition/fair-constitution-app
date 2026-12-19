@@ -8,7 +8,11 @@
         "chair a session",
         "be the speaker"
     ],
-    "keywords": ["speaker", "floor", "agenda"],
+    "keywords": [
+        "speaker",
+        "floor",
+        "agenda"
+    ],
     "catalogue": "c_flow_leg",
     "screens": "flows",
     "runs": "flow_runs",
@@ -46,7 +50,10 @@
         }
     ],
     "offer": [
-        { "role": "R-10", "reason": "sp_offer_role" }
+        {
+            "role": "R-10",
+            "reason": "sp_offer_role"
+        }
     ],
     "done": "/legislature",
     "steps": [
@@ -146,26 +153,21 @@
         },
         {
             "id": "question",
-            "kind": "input",
+            "kind": "info",
             "chapter": "question",
             "title": "sp_question_h",
             "say": "sp_question_say",
             "lede": "sp_question_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "speaker.waiting"
+            },
             "when": {
                 "set": "facts.subject.named"
             },
-            "fields": [
-                {
-                    "name": "text",
-                    "type": "textarea",
-                    "label": "sp_question_text",
-                    "required": true,
-                    "max": 500
-                }
-            ],
-            "valid": {
-                "set": "answers.question.text"
-            }
+            "cite": [
+                "founding:II.3"
+            ]
         },
         {
             "id": "put",
@@ -175,18 +177,17 @@
             "say": "sp_put_say",
             "lede": "sp_put_lede",
             "act": {
-                "service": "speaker.question",
+                "service": "speaker.put",
                 "label": "sp_put_button",
                 "payload": {
-                    "legislature_id": "facts.subject.id",
-                    "text": "answers.question.text"
+                    "legislature_id": "facts.subject.id"
                 }
             },
             "when": {
                 "set": "facts.subject.named"
             },
             "cite": [
-                "law:rules_of_order"
+                "founding:II.3"
             ]
         },
         {

@@ -214,7 +214,8 @@ class ReferendumController extends Controller
             ->orderByDesc('certified_at')
             ->get()
             ->map(function (ReferendumQuestion $question) {
-                $eligible = max(1, (int) $question->eligible_population);
+                // The share is of the votes cast (ruling 2026-12-19, `referendum-non-voter`).
+                $cast = (int) $question->yes_count + (int) $question->no_count;
                 $law      = $question->resulting_law_id !== null
                     ? Law::query()->find($question->resulting_law_id)
                     : null;
@@ -240,7 +241,8 @@ class ReferendumController extends Controller
                     'yes'       => (int) $question->yes_count,
                     'no'        => (int) $question->no_count,
                     'eligible'  => (int) $question->eligible_population,
-                    'yes_pct'   => round((int) $question->yes_count * 100 / $eligible, 1),
+                    'cast'      => $cast,
+                    'yes_pct'   => round((int) $question->yes_count * 100 / max(1, $cast), 1),
                     'passed'    => $question->status === ReferendumQuestion::STATUS_PASSED,
                     'status'    => $question->status,
                     'law'       => $law !== null ? [

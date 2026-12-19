@@ -62,6 +62,8 @@ use Tests\TestCase;
  */
 class AuthorityHandoverTest extends TestCase
 {
+    use \Tests\Feature\Concerns\TrainingGateTables;
+
     private const WIRE = '/api/federation/authority-handover';
 
     private const JSON = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
@@ -191,6 +193,7 @@ class AuthorityHandoverTest extends TestCase
             'federation_peers', 'instance_settings', 'audit_log', 'users'] as $table) {
             Schema::dropIfExists($table);
         }
+        $this->makeTrainingGateTables(); // the engine asks the training gate for every gated form
         Schema::create('users', function ($t) {
             $t->uuid('id')->primary();
             $t->string('name');

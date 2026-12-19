@@ -173,7 +173,7 @@
   "session_console.motion_other": "other",
   "session_console.motion_procedural": "procedural",
   "session_console.motion_replace_speaker": "replace speaker",
-  "session_console.motion_text_hint": "The deciding vote opens in the same filing: ordinary majority of all serving.",
+  "session_console.motion_text_hint": "The deciding vote opens in the same filing, unless you let the Speaker put it later: ordinary majority of all serving.",
   "session_console.motion_text_label": "Motion text",
   "session_console.motions_title": "Motions",
   "session_console.moved_by": "moved by {name}",
