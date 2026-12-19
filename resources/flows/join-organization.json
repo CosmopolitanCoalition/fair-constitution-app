@@ -17,8 +17,7 @@
     "minutes": 4,
     "group": "member",
     "launch": [
-        { "surface": "organizations.detail", "label": "jo_launch", "subject": "organization" },
-        { "surface": "organizations.start", "label": "jo_launch" }
+        { "surface": "organizations.detail", "label": "jo_launch", "subject": "organization" }
     ],
     "done": "/organizations",
     "steps": [
