@@ -30,7 +30,7 @@
     ],
     "practice": "sample-screen",
     "learn": "ps_learn",
-    "minutes": 3,
+    "minutes": 6,
     "group": "home",
     "launch": [
         {
@@ -254,17 +254,17 @@
                     ]
                 },
                 {
-                    "id": "remove",
-                    "q": "ps_check_remove_q",
-                    "answer": "yes",
+                    "id": "approve",
+                    "q": "ps_check_approve_q",
+                    "answer": "mine",
                     "options": [
                         {
-                            "value": "yes",
-                            "label": "ps_check_remove_yes"
+                            "value": "mine",
+                            "label": "ps_check_approve_mine"
                         },
                         {
-                            "value": "no",
-                            "label": "ps_check_remove_no"
+                            "value": "any",
+                            "label": "ps_check_approve_any"
                         }
                     ]
                 }

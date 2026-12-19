@@ -15,7 +15,7 @@
     "modes": ["real", "practice"],
     "practice": "sample-endorse",
     "learn": "en_learn",
-    "minutes": 5,
+    "minutes": 10,
     "group": "voter",
     "launch": [
         { "surface": "people.candidacy.endorse", "label": "en_launch", "subject": "candidacy" },
@@ -101,10 +101,10 @@
                         { "value": "any", "label": "en_q_org_any" },
                         { "value": "asked", "label": "en_q_org_asked" }
                     ] },
-                { "id": "own", "q": "en_q_own", "answer": "no",
+                { "id": "who", "q": "en_q_who", "answer": "resident",
                     "options": [
-                        { "value": "no", "label": "en_q_own_no" },
-                        { "value": "yes", "label": "en_q_own_yes" }
+                        { "value": "anyone", "label": "en_q_who_anyone" },
+                        { "value": "resident", "label": "en_q_who_resident" }
                     ] }
             ] }
     ]

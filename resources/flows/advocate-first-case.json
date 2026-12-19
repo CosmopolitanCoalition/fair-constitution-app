@@ -15,7 +15,7 @@
     "modes": ["real", "practice"],
     "practice": "sample-advocate-case",
     "learn": "adv_learn",
-    "minutes": 7,
+    "minutes": 6,
     "group": "advocate",
     "launch": [
         { "surface": "judiciary.advocate", "label": "adv_launch" },

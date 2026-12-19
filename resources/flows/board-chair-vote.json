@@ -15,7 +15,7 @@
     "modes": ["real", "practice"],
     "practice": "sample-board",
     "learn": "bc_learn",
-    "minutes": 5,
+    "minutes": 6,
     "group": "board",
     "launch": [
         { "surface": "organizations.board", "label": "bc_launch" }

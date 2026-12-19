@@ -8,6 +8,7 @@
         "link boxes",
         "join the mesh"
     ],
+    "keywords": ["link", "other box", "connect boxes", "share", "peer"],
     "catalogue": "c_flow_box",
     "screens": "flows",
     "runs": "flow_runs",
@@ -29,7 +30,7 @@
     ],
     "practice": "sample-join-mesh",
     "learn": "jm_learn",
-    "minutes": 5,
+    "minutes": 10,
     "group": "box",
     "launch": [
         {

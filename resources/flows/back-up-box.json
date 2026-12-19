@@ -8,6 +8,7 @@
         "back up the box",
         "backup"
     ],
+    "keywords": ["backup", "restore", "copy", "safe", "disk"],
     "catalogue": "c_flow_box",
     "screens": "flows",
     "runs": "flow_runs",
@@ -29,7 +30,7 @@
     ],
     "practice": "sample-back-up-box",
     "learn": "bk_learn",
-    "minutes": 4,
+    "minutes": 7,
     "group": "box",
     "launch": [
         {

@@ -8,6 +8,7 @@
         "voice setup",
         "change the assistant voice"
     ],
+    "keywords": ["wake word", "speaker", "microphone", "talk", "voice", "text only"],
     "catalogue": "c_flow_box",
     "screens": "flows",
     "runs": "flow_runs",
@@ -29,7 +30,7 @@
     ],
     "practice": "sample-voice-setup",
     "learn": "vs_learn",
-    "minutes": 4,
+    "minutes": 5,
     "group": "box",
     "launch": [
         {
