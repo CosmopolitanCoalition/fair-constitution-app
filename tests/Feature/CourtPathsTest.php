@@ -328,7 +328,7 @@ class CourtPathsTest extends TestCase
         // The same closing steps as the voluntary path: the membership ends, the headcount job queues.
         $this->assertSame('ended', DB::table('org_memberships')->where('organization_id', $this->orgId)->value('status'));
         Bus::assertDispatched(RecomputeWorkerHeadcountJob::class);
-        $this->assertTrue(DB::table('public_records')->where('title', 'Organization dissolved by court order — River Mill')->exists());
+        $this->assertTrue(DB::table('public_records')->where('title', 'Organization dissolved by court order: River Mill')->exists());
         $this->assertContains('organization.dissolved', $this->events);
 
         $kinds = $presenter->dissolutionKinds(collect([$org]));
