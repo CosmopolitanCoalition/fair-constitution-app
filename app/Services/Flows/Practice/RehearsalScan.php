@@ -6,9 +6,9 @@ use App\Domain\Forms\FormRegistry;
 
 /**
  * Lane GF2: which acts a rehearsal cannot hold. Rehearsal holds rows, jobs, broadcasts, mail,
- * notifications, HTTP, processes and the cache. It cannot hold an effect that goes around those
- * channels: a raw file write, a raw socket or curl call, a raw shell command, Redis called
- * directly, another named database connection, a direct broadcast driver call.
+ * notifications, HTTP, processes, the cache and every database connection. It cannot hold an
+ * effect that goes around those channels: a raw file write, a raw socket or curl call, a raw shell
+ * command, Redis or APCu called directly, a direct broadcast driver call.
  *
  * The scan reads the code of a form's handler and of the classes it names, class by class, and
  * reports each such call with its file and line. It does not walk into the classes whose code a
@@ -18,8 +18,9 @@ use App\Domain\Forms\FormRegistry;
  * DEPTH: the class hops followed from the handler. Six hops cover handler, domain service, its
  * helpers, the record and audit services and their helpers. From seven hops on, the class graph
  * joins the whole application (the assistant, its device control, the media library) through
- * references that a filing never calls (measured 2026-12-18: 3 forms at depth 6 all through the
- * host core count read below, 117 of 148 at depth 30, every one through the same few hubs).
+ * references that a filing never calls (measured 2026-12-18 with a prototype of this scan: at depth
+ * 6 only the host core count read below; at depth 30, 117 of 148 forms, every one through the
+ * same few hubs).
  * A form whose effect hides deeper than six hops is a gap this scan does not close; a test pins
  * the depth so a change is deliberate.
  *
@@ -49,7 +50,7 @@ final class RehearsalScan
         'files' => '/Storage::|\bFile::(put|append|prepend|delete|move|copy|makeDirectory|deleteDirectory|cleanDirectory|replace)\b|(?<![\w>:$])(?<!function\s)(file_put_contents|fwrite|fputs|unlink|rename|mkdir|rmdir|copy|touch|tempnam|move_uploaded_file)\s*\(/',
         'network' => '/(?<![\w>:$])(?<!function\s)(curl_init|curl_exec|fsockopen|stream_socket_client|socket_create|mail)\s*\(|GuzzleHttp\\\\Client|new\s+Client\s*\(/',
         'process' => '/(?<![\w>:$])(?<!function\s)(exec|shell_exec|proc_open|passthru|system|popen|pcntl_\w+|posix_kill)\s*\(|Symfony\\\\Component\\\\Process|new\s+Process\s*\(/',
-        'other store' => '/Redis::|\bDB::connection\s*\(\s*[^)\s]|->connection\s*\(\s*\'\'|apcu_\w+\s*\(/',
+        'other store' => '/Redis::|(?<![\w>:$])apcu_\w+\s*\(/',
         'direct broadcast' => '/Broadcast::(connection|driver)\s*\(/',
     ];
 
@@ -134,7 +135,7 @@ final class RehearsalScan
         // Comments and string contents go; their line breaks stay, so a line number stays true.
         $lines = fn (array $m) => str_repeat("\n", substr_count($m[0], "\n"));
         $src = preg_replace_callback('#/\*.*?\*/#s', $lines, $src) ?? $src;
-        $src = preg_replace('#^\s*(//|\#).*$#m', '', $src) ?? $src;
+        $src = preg_replace('#^[ \t]*(//|\#).*$#m', '', $src) ?? $src;
         $code = preg_replace_callback('/\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*"/s', fn (array $m) => $m[0][0].$lines($m).$m[0][0], $src) ?? $src;
 
         preg_match('/^namespace\s+([^;]+);/m', $src, $ns);

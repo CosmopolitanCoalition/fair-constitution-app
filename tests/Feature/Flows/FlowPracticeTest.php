@@ -541,7 +541,7 @@ class FlowPracticeTest extends TestCase
             'files' => "Storage::disk('local')->put('a', 'b');",
             'network' => "curl_init('https://example.test');",
             'process' => "shell_exec('ls');",
-            'other store' => "DB::connection('pgsql')->table('x')->get();",
+            'other store' => "Redis::set('a', 'b');",
             'direct broadcast' => "Broadcast::connection('pusher');",
         ] as $kind => $line) {
             $this->handlerSource($line."\n        return [];");
@@ -578,6 +578,30 @@ class FlowPracticeTest extends TestCase
         }
         $this->assertFalse(Rehearsal::open());
         $this->assertSame(0, DB::transactionLevel());
+    }
+
+    public function test_a_connection_the_act_opens_during_the_rehearsal_is_rolled_back_too(): void
+    {
+        $file = storage_path('framework/testing/practice-side-'.Str::random(8).'.sqlite');
+        touch($file);
+        config(['database.connections.practice_side' => ['driver' => 'sqlite', 'database' => $file, 'prefix' => '', 'foreign_key_constraints' => false]]);
+        try {
+            Schema::connection('practice_side')->create('beats', fn ($t) => $t->id());
+            DB::purge('practice_side');
+            $this->assertArrayNotHasKey('practice_side', DB::getConnections(), 'closed before the rehearsal');
+
+            (new Rehearsal)->run(function () {
+                // A separate session that commits at once, like the districting beat connection.
+                DB::connection('practice_side')->table('beats')->insert(['id' => 1]);
+                DB::connection('practice_side')->transaction(fn () => DB::connection('practice_side')->table('beats')->insert(['id' => 2]));
+                $this->assertSame(2, DB::connection('practice_side')->table('beats')->count());
+            });
+            $this->assertSame(0, DB::connection('practice_side')->table('beats')->count(), 'nothing stays on the other connection');
+            $this->assertSame(0, DB::connection('practice_side')->transactionLevel());
+        } finally {
+            DB::purge('practice_side');
+            @unlink($file);
+        }
     }
 }
 

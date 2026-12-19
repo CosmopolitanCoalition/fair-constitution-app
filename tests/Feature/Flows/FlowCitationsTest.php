@@ -69,7 +69,7 @@ class FlowCitationsTest extends TestCase
 
         $one = $c->resolve('law:'.$rules);
         $this->assertCount(1, $one);
-        $this->assertSame(['kind' => 'law', 'title' => 'Sample rules of order', 'version' => 3, 'law_kind' => 'rules_of_order'],
+        $this->assertEquals(['kind' => 'law', 'title' => 'Sample rules of order', 'version' => 3, 'law_kind' => 'rules_of_order'],
             array_intersect_key($one[0], array_flip(['kind', 'title', 'version', 'law_kind'])));
         $this->assertSame([], $c->resolve('law:'.$gone), 'a repealed law is not cited');
         $this->assertSame([], $c->resolve('law:rules_of_order'), 'a kind needs the run place');

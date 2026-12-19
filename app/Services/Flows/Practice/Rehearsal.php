@@ -3,6 +3,7 @@
 namespace App\Services\Flows\Practice;
 
 use Illuminate\Broadcasting\BroadcastEvent;
+use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Process\FakeProcessResult;
@@ -21,7 +22,10 @@ use Illuminate\Support\Testing\Fakes\QueueFake;
  * (ConstitutionalEngine::file, every validator, the handler) and shows the same answer, then leaves
  * nothing behind. How each kind of effect is held:
  *
- *   rows        one transaction on every open database connection, ALWAYS rolled back: the act's
+ *   rows        one transaction on every database connection, ALWAYS rolled back: those open when
+ *               the rehearsal begins, and any the act opens during it (a ConnectionEstablished
+ *               listener opens the transaction the moment the connection is made, so a separate
+ *               session such as the districting beat connection commits nothing). The act's
  *               rows, its audit chain entry, a rejection entry, a clock row, a seat, a vote, a
  *               filing, a notifier row, a federation outbox row. A Postgres NOTIFY is delivered
  *               only on commit, so it never leaves. A sequence number may be used up; no row stays.
@@ -36,8 +40,7 @@ use Illuminate\Support\Testing\Fakes\QueueFake;
  *   cache       an overlay store: reads see the real cache, writes stay in this process only.
  *
  * What it cannot hold: a write that does not go through these channels (a raw file write, a raw
- * socket, a raw shell command, another named database connection opened during the act, Redis
- * called directly). RehearsalScan finds those in the code an act runs; the linter refuses practice
+ * socket, a raw shell command, Redis called directly). RehearsalScan finds those in the code an act runs; the linter refuses practice
  * for a flow that uses such a form, and the page says practice is not available for that step.
  * A service that took the real mailer or queue in its constructor before the rehearsal began keeps
  * it: the act code resolves its services fresh, so none does today.
@@ -48,6 +51,12 @@ use Illuminate\Support\Testing\Fakes\QueueFake;
 final class Rehearsal
 {
     private static bool $open = false;
+
+    /** @var array<string, int> connection => its transaction level before the rehearsal */
+    private static array $levels = [];
+
+    /** The event dispatcher the connection listener is on (one per application). */
+    private static ?\WeakReference $listeningOn = null;
 
     /** True while a rehearsal runs in this process. */
     public static function open(): bool
@@ -90,9 +99,20 @@ final class Rehearsal
         });
         $cache = new PracticeCache($app, $saved['cache']);
 
-        // The connections: the default one and every one already open in this request.
+        // The connections: the default one and every one already open in this request. A connection
+        // the act opens later joins through the listener below.
         $names = array_values(array_unique([DB::getDefaultConnection(), ...array_keys(DB::getConnections())]));
-        $levels = [];
+        self::$levels = [];
+        $events = $app->make('events');
+        if (self::$listeningOn?->get() !== $events) {
+            self::$listeningOn = \WeakReference::create($events);
+            $events->listen(ConnectionEstablished::class, function (ConnectionEstablished $e) {
+                if (self::$open && ! array_key_exists($e->connectionName, self::$levels)) {
+                    self::$levels[$e->connectionName] = $e->connection->transactionLevel();
+                    $e->connection->beginTransaction();
+                }
+            });
+        }
 
         self::$open = true;
         Queue::swap($queue);
@@ -106,20 +126,22 @@ final class Rehearsal
         try {
             foreach ($names as $name) {
                 $c = DB::connection($name);
-                $levels[$name] = $c->transactionLevel();
-                $c->beginTransaction();
+                if (! array_key_exists($name, self::$levels)) {
+                    self::$levels[$name] = $c->transactionLevel();
+                    $c->beginTransaction();
+                }
             }
             $value = $fn();
         } finally {
-            foreach (array_reverse($names) as $name) {
-                if (array_key_exists($name, $levels)) {
-                    try {
-                        DB::connection($name)->rollBack($levels[$name]);
-                    } catch (\Throwable $e) {
-                        report($e);
-                    }
+            self::$open = false;
+            foreach (array_reverse(self::$levels, true) as $name => $level) {
+                try {
+                    DB::connection($name)->rollBack($level);
+                } catch (\Throwable $e) {
+                    report($e);
                 }
             }
+            self::$levels = [];
             Queue::swap($saved['queue']);
             Bus::swap($saved['bus']);
             Mail::swap($saved['mail']);
@@ -128,7 +150,6 @@ final class Rehearsal
             Process::swap($saved['process']);
             Cache::swap($saved['cache']);
             $app->instance('cache.store', $saved['cache.store']);
-            self::$open = false;
         }
 
         $jobs = 0;
