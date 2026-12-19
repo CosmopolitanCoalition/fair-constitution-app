@@ -85,6 +85,7 @@ final class OfferFacts
             'residency' => self::has('residency_claims') && ! DB::table('residency_claims')->where('user_id', $uid)->whereNull('deleted_at')
                 ->whereNotIn('status', self::CLAIM_GONE)->exists()
                 && ! DB::table('residency_confirmations')->where('user_id', $uid)->where('is_active', true)->exists(),
+            'box-people', 'backup', 'box-link', 'account', 'voice' => \App\Services\Flows\Box\BoxOffers::empty($uid, $tool),
             default => false,
         }, false);
     }

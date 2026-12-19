@@ -1,0 +1,30 @@
+{
+    "id": "sample-add-person",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "new-person",
+            "answers": {
+                "who": {
+                    "name": "Sample Friend",
+                    "email": "sample.friend@example.com"
+                }
+            }
+        },
+        {
+            "name": "no-email",
+            "answers": {
+                "who": {
+                    "name": "Sample Friend",
+                    "email": "not an email"
+                }
+            },
+            "expect": {
+                "invite": "refused"
+            }
+        }
+    ]
+}

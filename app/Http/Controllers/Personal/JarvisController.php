@@ -36,12 +36,13 @@ class JarvisController extends Controller
     public function voiceSettings(Request $request, NodeChoices $choices)
     {
         $uid = (string) $request->user()->id;
+        // One owner of the two choices: this page and the voice-setup guide (VoiceChoice).
+        $voice = app(\App\Services\Assistant\Voice\VoiceChoice::class);
         if ($request->isMethod('put')) {
             $d = $request->validate(['short' => 'required|boolean', 'read_aloud' => 'required|boolean']);
-            $choices->put($uid, 'voice', ['short' => (bool) $d['short'], 'read_aloud' => (bool) $d['read_aloud']] + ($choices->get($uid, 'voice') ?? []));
+            $voice->set($uid, (bool) $d['short'], (bool) $d['read_aloud']);
         }
-        $v = $choices->get($uid, 'voice') ?? [];
 
-        return ['short' => (bool) ($v['short'] ?? false), 'read_aloud' => (bool) ($v['read_aloud'] ?? true)];
+        return $voice->get($uid);
     }
 }

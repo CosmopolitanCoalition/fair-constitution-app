@@ -6,6 +6,7 @@ import { parseTs, wapi } from '@/lib/workspaceApi';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF11: the box guide of this page
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const { t, locale } = useI18n();
@@ -31,6 +32,7 @@ const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle
 <template>
     <MePage page="workspace-voice">
         <template #intro>{{ t('c_personal.voice_intro') }}</template>
+        <FlowLaunchCards surface="workspace.voice" />
         <div class="frame-grid">
             <section class="frame-card" aria-labelledby="vs">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sliders" size="sm" /></span><h2 id="vs">{{ t('c_personal.voice_settings') }}</h2></div>

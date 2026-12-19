@@ -39,6 +39,11 @@ final class OfferRules
         'screen' => 'no paired screen',
         'household' => 'nobody else in the person\'s household',
         'residency' => 'no place of residence declared',
+        'box-people' => 'the owner is the only person on the box',
+        'backup' => 'the owner, and no backup of the people yet',
+        'box-link' => 'the owner, and no link to another box',
+        'account' => 'no outside account connected',
+        'voice' => 'no choice of how the assistant answers',
     ];
 
     public const ROLE = '/^R-\d{2}$/';

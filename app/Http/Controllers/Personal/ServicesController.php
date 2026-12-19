@@ -208,13 +208,8 @@ class ServicesController extends Controller
     public function test(Request $request, string $provider, Integrations $integrations)
     {
         abort_unless(Integrations::validKey($provider), 404);
-        $uid = (string) $request->user()->id;
-        $r = $integrations->ping($uid, $provider);
-        DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->update([
-            'last_status' => $r['ok'] ? 'ok' : 'failed', 'last_message' => mb_substr($r['message'], 0, 200), 'last_checked_at' => now(),
-        ]);
-
-        return response()->json($r);
+        // One owner of the check: this page and the connect-account guide (ConnectionCheck).
+        return response()->json(app(\App\Services\Integrations\ConnectionCheck::class)->run((string) $request->user()->id, $provider));
     }
 
     /** Run one call a connector template declares, as the signed-in person, and return what the service answered. */

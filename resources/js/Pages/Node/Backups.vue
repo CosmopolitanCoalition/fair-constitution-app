@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF11: the box guide of this page
 import StateChip from '@/Components/Node/StateChip.vue';
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -76,6 +77,7 @@ const kindIcon = k => ({ people: 'users', matrix: 'message-square', files: 'fold
         <div v-if="notice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ notice }}</p></div>
         <div v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ error }}</p></div>
         <div v-if="!state.ready" role="status" class="wz-msg"><Icon name="info" size="sm" /><p>{{ t('c_personal.bkd_not_ready') }}</p></div>
+        <FlowLaunchCards v-if="!(state.kinds || []).some((k) => k.kind === 'people' && k.last_backup)" surface="node.backups" />
 
         <div class="frame-grid">
             <FrameCard v-for="k in state.kinds" :key="k.kind" :title="t(`c_personal.bkd_kind_${k.kind}`)" :mark="kindIcon(k.kind)" space="box">

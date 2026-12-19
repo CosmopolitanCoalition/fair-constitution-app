@@ -1,0 +1,224 @@
+{
+    "id": "voice-setup",
+    "version": 1,
+    "title": "vs_title",
+    "spoken_names": [
+        "set up my voice assistant",
+        "set up the voice",
+        "voice setup",
+        "change the assistant voice"
+    ],
+    "catalogue": "c_flow_box",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-voice-setup",
+    "learn": "vs_learn",
+    "minutes": 4,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "workspace.voice",
+            "label": "vs_launch"
+        }
+    ],
+    "offer": [
+        {
+            "empty": "voice",
+            "reason": "vs_offer_empty"
+        }
+    ],
+    "done": "/workspace/voice",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "how",
+            "title": "vs_what_h",
+            "lede": "vs_what_lede",
+            "say": "vs_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "how",
+            "kind": "choice",
+            "chapter": "how",
+            "title": "vs_how_h",
+            "say": "vs_how_say",
+            "options": [
+                {
+                    "value": "voice",
+                    "label": "vs_how_voice",
+                    "desc": "vs_how_voice_d"
+                },
+                {
+                    "value": "quiet",
+                    "label": "vs_how_quiet",
+                    "desc": "vs_how_quiet_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.how.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "length",
+            "kind": "choice",
+            "chapter": "how",
+            "title": "vs_length_h",
+            "say": "vs_length_say",
+            "options": [
+                {
+                    "value": "short",
+                    "label": "vs_length_short",
+                    "desc": "vs_length_short_d"
+                },
+                {
+                    "value": "full",
+                    "label": "vs_length_full",
+                    "desc": "vs_length_full_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.length.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "voice",
+            "kind": "own",
+            "screen": "BoxVoicePick",
+            "chapter": "voice",
+            "title": "vs_voice_h",
+            "say": "vs_voice_say",
+            "spoken": "box-voice",
+            "read": {
+                "service": "voice.voices"
+            }
+        },
+        {
+            "id": "save",
+            "kind": "act",
+            "chapter": "voice",
+            "title": "vs_save_h",
+            "lede": "vs_save_lede",
+            "say": "vs_save_say",
+            "act": {
+                "service": "voice.save",
+                "label": "vs_save_button",
+                "payload": {
+                    "how": "answers.how.value",
+                    "length": "answers.length.value",
+                    "voice": "answers.voice.voice"
+                }
+            }
+        },
+        {
+            "id": "sound",
+            "kind": "own",
+            "screen": "BoxSoundCheck",
+            "chapter": "sound",
+            "title": "vs_sound_h",
+            "say": "vs_sound_say",
+            "spoken": "box-sound"
+        },
+        {
+            "id": "wake",
+            "kind": "info",
+            "chapter": "wake",
+            "title": "vs_wake_h",
+            "lede": "vs_wake_lede",
+            "say": "vs_wake_say",
+            "read": {
+                "service": "voice.wake"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "off",
+            "kind": "info",
+            "chapter": "off",
+            "title": "vs_off_h",
+            "lede": "vs_off_lede",
+            "say": "vs_off_say",
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "vs_check_h",
+            "lede": "vs_check_lede",
+            "say": "vs_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "wake",
+                    "q": "vs_check_wake_q",
+                    "answer": "word",
+                    "options": [
+                        {
+                            "value": "word",
+                            "label": "vs_check_wake_word"
+                        },
+                        {
+                            "value": "always",
+                            "label": "vs_check_wake_always"
+                        }
+                    ]
+                },
+                {
+                    "id": "quiet",
+                    "q": "vs_check_quiet_q",
+                    "answer": "words",
+                    "options": [
+                        {
+                            "value": "words",
+                            "label": "vs_check_quiet_words"
+                        },
+                        {
+                            "value": "nothing",
+                            "label": "vs_check_quiet_nothing"
+                        }
+                    ]
+                },
+                {
+                    "id": "off",
+                    "q": "vs_check_off_q",
+                    "answer": "page",
+                    "options": [
+                        {
+                            "value": "page",
+                            "label": "vs_check_off_page"
+                        },
+                        {
+                            "value": "owner",
+                            "label": "vs_check_off_owner"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
