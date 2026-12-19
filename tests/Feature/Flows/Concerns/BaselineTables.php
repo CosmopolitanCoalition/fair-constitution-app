@@ -6,9 +6,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Lane GF2b: sqlite tables made from the BASELINE (database/schema/pgsql-schema.sql), with the
- * rules of the baseline that sqlite can hold. A practice world that passes here and fails on
- * PostgreSQL on one of these rules cannot be written any more:
+ * Lane GF2b: sqlite tables made from the BASELINE (database/schema/pgsql-schema.sql) and the
+ * migrations after it, with the rules that sqlite can hold. A practice world that passes here and
+ * fails on PostgreSQL on one of these rules cannot be written any more:
  *
  *   columns         the same names; a column the baseline does not hold is refused by the insert.
  *   NOT NULL        carried, unless the default is one only PostgreSQL computes (a new uuid).
@@ -22,11 +22,17 @@ use Illuminate\Support\Facades\Schema;
  *                   here too.
  *   foreign keys    carried on request (pgTables with $foreignKeys), between the tables of the
  *                   same call: a row that names a missing row, or is written before it, fails.
+ *   later migrations  what the migrations after the baseline change on a baseline table, read
+ *                   from their files in order (later()): a column added in a Schema::table block,
+ *                   a check constraint dropped or set again, a unique index dropped or made, when
+ *                   the statement is plain SQL with a plain name. So the bench holds the check and
+ *                   index a box holds today, not the one of the baseline day.
  *
  * Not carried: a rule that needs a PostgreSQL function or type (a regular expression, jsonb, a
- * geometry), a deferred constraint, an exclusion constraint, the other triggers, and anything a
- * later migration adds on top of the baseline. `flows:prove-practice` runs the sample worlds on
- * the live PostgreSQL of a box for those. What was left out of a table is listed in $leftOut.
+ * geometry), a deferred constraint, an exclusion constraint, the other triggers, a migration
+ * statement built from PHP values, and a unique index a migration makes through the schema
+ * builder. `flows:prove-practice` runs the sample worlds on the live PostgreSQL of a box for
+ * those. What was left out of a table is listed in $leftOut.
  */
 trait BaselineTables
 {
@@ -41,6 +47,65 @@ trait BaselineTables
     private const KEYWORDS = ['AND', 'OR', 'NOT', 'IS', 'NULL', 'IN', 'TRUE', 'FALSE'];
 
     private const FUNCTIONS = ['length', 'lower', 'upper', 'coalesce', 'abs'];
+
+    /** @var list<array>|null what the migrations after the baseline change, in order */
+    private static ?array $laterOps = null;
+
+    /**
+     * What the migrations after the baseline change on tables, in file order and in the order of
+     * each file's up(): ['column', table, name, type, chain], ['check', table, name, ?expr],
+     * ['drop_check', table, name], ['unique', table, name, ?list, ?where], ['drop_index', name].
+     *
+     * @return list<array>
+     */
+    private static function later(): array
+    {
+        if (self::$laterOps !== null) {
+            return self::$laterOps;
+        }
+        $ops = [];
+        $files = glob(base_path('database/migrations/*.php')) ?: [];
+        sort($files);
+        foreach ($files as $file) {
+            $up = explode('public function down', (string) file_get_contents($file))[0];
+            $found = [];
+            preg_match_all('/Schema::table\(\s*\'([a-z_0-9]+)\'\s*,.*?\}\s*\)\s*;/s', $up, $blocks, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($blocks as $b) {
+                preg_match_all('/\$\w+->(uuid|foreignUuid|string|char|text|longText|integer|unsignedInteger|smallInteger|unsignedSmallInteger|tinyInteger|unsignedTinyInteger|bigInteger|unsignedBigInteger|boolean|timestampTz|timestamp|dateTimeTz|date|json|jsonb|decimal|float|double)\(\'([a-z_0-9]+)\'([^;]*);/', $b[0][0], $cols, PREG_SET_ORDER);
+                foreach ($cols as $c) {
+                    $found[] = [$b[0][1], ['column', $b[1][0], $c[2], $c[1], $c[3]]];
+                }
+            }
+            preg_match_all('/ALTER TABLE\s+"?([a-z_0-9]+)"?\s+DROP CONSTRAINT\s+(?:IF EXISTS\s+)?"?([a-z_0-9]+)"?/', $up, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($m as $x) {
+                $found[] = [$x[0][1], ['drop_check', $x[1][0], $x[2][0]]];
+            }
+            preg_match_all('/ALTER TABLE\s+"?([a-z_0-9]+)"?\s+ADD CONSTRAINT\s+"?([a-z_0-9]+)"?\s+CHECK\s*(?=\()/', $up, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($m as $x) {
+                [$expr] = self::balanced(substr($up, $x[0][1] + strlen($x[0][0]), 4000));
+                $found[] = [$x[0][1], ['check', $x[1][0], $x[2][0], $expr === null || str_contains($expr, '$') ? null : str_replace("\\'", "'", $expr)]];
+            }
+            preg_match_all('/DROP INDEX\s+(?:CONCURRENTLY\s+)?(?:IF EXISTS\s+)?"?([a-z_0-9]+)"?/', $up, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($m as $x) {
+                $found[] = [$x[0][1], ['drop_index', $x[1][0]]];
+            }
+            preg_match_all('/CREATE UNIQUE INDEX\s+(?:CONCURRENTLY\s+)?(?:IF NOT EXISTS\s+)?"?([a-z_0-9]+)"?\s+ON\s+"?([a-z_0-9]+)"?\s*(?=\()/', $up, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($m as $x) {
+                [$list, $tail] = self::balanced(substr($up, $x[0][1] + strlen($x[0][0]), 4000));
+                $where = null;
+                $plain = $list !== null && ! str_contains($list, '$');
+                if ($plain && preg_match('/^\s*WHERE\s+(.*?)(?:\n\s*SQL\b|[\'"]\s*\)\s*;)/s', (string) $tail, $w)) {
+                    $where = str_replace("\\'", "'", trim($w[1]));
+                    $plain = ! str_contains($where, '$');
+                }
+                $found[] = [$x[0][1], ['unique', $x[2][0], $x[1][0], $plain ? $list : null, $where]];
+            }
+            usort($found, fn ($a, $b) => $a[0] <=> $b[0]);
+            array_push($ops, ...array_column($found, 1));
+        }
+
+        return self::$laterOps = $ops;
+    }
 
     private static function baseline(): string
     {
@@ -126,6 +191,54 @@ trait BaselineTables
             }
             $cols[] = $def;
         }
+        // Unique constraints, primary keys and unique indexes of the baseline, by name.
+        $uniques = [];
+        preg_match_all('/^ALTER TABLE ONLY public\.'.preg_quote($name, '/').'\n\s+ADD CONSTRAINT (\S+) (UNIQUE|PRIMARY KEY) \(([^)]*)\)([^;]*);/m', $sql, $us, PREG_SET_ORDER);
+        foreach ($us as $u) {
+            if (str_contains($u[4], 'DEFERRABLE')) {
+                self::$leftOut[$name][$u[1]] = 'a deferred constraint';
+            } else {
+                $uniques[$u[1]] = [$u[3], null];
+            }
+        }
+        preg_match_all('/^CREATE UNIQUE INDEX (\S+) ON public\.'.preg_quote($name, '/').' USING btree (.*);$/m', $sql, $ix, PREG_SET_ORDER);
+        foreach ($ix as $i) {
+            [$list, $tail] = self::balanced($i[2]);
+            if ($list === null || ($tail !== '' && ! preg_match('/^ WHERE (.*)$/', $tail, $w))) {
+                self::$leftOut[$name][$i[1]] = 'the index needs PostgreSQL';
+            } else {
+                $uniques[$i[1]] = [$list, $tail !== '' ? $w[1] : null];
+            }
+        }
+        // What the migrations after the baseline change on this table.
+        foreach (self::later() as $op) {
+            if ($op[0] === 'drop_index') {
+                unset($uniques[$op[1]]);
+            } elseif ($op[1] !== $name) {
+                continue;
+            } elseif ($op[0] === 'column') {
+                if (! in_array($op[2], $columns, true)) {
+                    $columns[] = $op[2];
+                    $cols[] = self::laterColumn($op[2], $op[3], $op[4]);
+                }
+            } elseif ($op[0] === 'drop_check') {
+                unset($checks[$op[2]]);
+            } elseif ($op[0] === 'check') {
+                unset($checks[$op[2]]);
+                if ($op[3] === null) {
+                    self::$leftOut[$name][$op[2]] = 'set by a later migration from PHP values';
+                } else {
+                    $checks[$op[2]] = $op[3];
+                }
+            } elseif ($op[0] === 'unique') {
+                unset($uniques[$op[2]]);
+                if ($op[3] === null) {
+                    self::$leftOut[$name][$op[2]] = 'made by a later migration from PHP values';
+                } else {
+                    $uniques[$op[2]] = [$op[3], $op[4]];
+                }
+            }
+        }
         foreach ($checks as $rule => $expr) {
             $lite = self::lite($expr, $columns);
             if ($lite === null) {
@@ -153,30 +266,8 @@ trait BaselineTables
         }
         DB::statement('CREATE TABLE "'.$name.'" ('.implode(', ', $cols).')');
 
-        // Unique constraints and primary keys.
-        preg_match_all('/^ALTER TABLE ONLY public\.'.preg_quote($name, '/').'\n\s+ADD CONSTRAINT (\S+) (UNIQUE|PRIMARY KEY) \(([^)]*)\)([^;]*);/m', $sql, $us, PREG_SET_ORDER);
-        foreach ($us as $u) {
-            if (str_contains($u[4], 'DEFERRABLE')) {
-                self::$leftOut[$name][$u[1]] = 'a deferred constraint';
-
-                continue;
-            }
-            $this->uniqueIndex($name, $u[1], $u[3], null, $columns);
-        }
-        // Unique indexes, the partial ones with their WHERE rule.
-        preg_match_all('/^CREATE UNIQUE INDEX (\S+) ON public\.'.preg_quote($name, '/').' USING btree (.*);$/m', $sql, $ix, PREG_SET_ORDER);
-        foreach ($ix as $i) {
-            [$list, $tail] = self::balanced($i[2]);
-            $where = null;
-            if ($list === null || ($tail !== '' && ! preg_match('/^ WHERE (.*)$/', $tail, $w))) {
-                self::$leftOut[$name][$i[1]] = 'the index needs PostgreSQL';
-
-                continue;
-            }
-            if ($tail !== '') {
-                $where = $w[1];
-            }
-            $this->uniqueIndex($name, $i[1], $list, $where, $columns);
+        foreach ($uniques as $index => [$list, $where]) {
+            $this->uniqueIndex($name, $index, $list, $where, $columns);
         }
         // Append-only tables: the baseline trigger refuses every UPDATE and DELETE.
         if (preg_match('/^CREATE TRIGGER (\S+) BEFORE DELETE OR UPDATE ON public\.'.preg_quote($name, '/').' FOR EACH ROW EXECUTE FUNCTION public\.([a-z_0-9]+)\(\);/m', $sql, $t)
@@ -186,6 +277,24 @@ trait BaselineTables
             }
             self::$carried[$name]['triggers'][] = $t[1];
         }
+    }
+
+    /** A column a later migration adds in a Schema::table block: its builder type and the rest of the call chain. */
+    private static function laterColumn(string $col, string $type, string $chain): string
+    {
+        $sql = '"'.$col.'" '.(str_contains(strtolower($type), 'integer') ? 'INTEGER' : ($type === 'boolean' ? 'BOOLEAN'
+            : (in_array($type, ['decimal', 'float', 'double'], true) ? 'NUMERIC' : 'TEXT')));
+        $lit = null;
+        if (preg_match('/->default\(\s*(true|false|-?\d+(?:\.\d+)?|\'(?:[^\'\\\\])*\')\s*\)/', $chain, $d)) {
+            $lit = $d[1] === 'true' ? '1' : ($d[1] === 'false' ? '0' : $d[1]);
+            $sql .= ' DEFAULT '.$lit;
+        }
+        // Not nullable with a default the bench cannot read (a call, a constant): the column stays open.
+        if (! str_contains($chain, '->nullable(') && ($lit !== null || ! str_contains($chain, '->default('))) {
+            $sql .= ' NOT NULL';
+        }
+
+        return $sql;
     }
 
     private function uniqueIndex(string $table, string $name, string $list, ?string $where, array $columns): void
@@ -260,7 +369,8 @@ trait BaselineTables
         }
         $e = str_replace('char_length(', 'length(', implode('', $parts));
 
-        if (! preg_match_all('/\G\s*(\'(?:[^\']|\'\')*\'|\d+(?:\.\d+)?|"[a-z_0-9]+"|[A-Za-z_][A-Za-z_0-9]*|<>|<=|>=|=|<|>|\(|\)|,|\+|-|\*)/', $e, $tokens, PREG_SET_ORDER)) {
+        $token = '\'(?:[^\']|\'\')*\'|\d+(?:\.\d+)?|"[a-z_0-9]+"|[A-Za-z_][A-Za-z_0-9]*|<>|<=|>=|=|<|>|\(|\)|,|\+|-|\*';
+        if (! preg_match_all('/\G\s*('.$token.')/', $e, $tokens, PREG_SET_ORDER)) {
             return null;
         }
         $read = 0;
@@ -280,6 +390,8 @@ trait BaselineTables
                 return null;
             }
         }
+        // A column name is quoted: some are words of sqlite (trigger, order).
+        $e = (string) preg_replace_callback('/'.$token.'/', fn (array $m) => in_array($m[0], $columns, true) ? '"'.$m[0].'"' : $m[0], $e);
 
         return trim($e);
     }

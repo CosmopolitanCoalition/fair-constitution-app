@@ -146,12 +146,14 @@ class FlowPracticeSpeedTest extends TestCase
         $this->assertSame('Sample bill on the town clock', $this->line($short, 'leg_floor_bill')['args']['title']);
         $this->putJson(self::C.'/answer'.self::P, ['step' => 'branch', 'answer' => ['value' => 'pass']])->assertOk();
         $this->assertSame('Sample bill on the town garden', $this->line($floor(), 'leg_floor_bill')['args']['title']);
-        $this->assertSame(2, Scenarios::$builds - $n, 'The first world is still kept.');
+        $this->assertSame(3, Scenarios::$builds - $n, 'An answer the read uses is part of the key, also when it names the first bill again.');
+        $floor();
+        $this->assertSame(3, Scenarios::$builds - $n);
 
         // An act is never answered from a kept value: each one builds its world and files through the engine.
         $this->putJson(self::C.'/answer'.self::P, ['step' => 'value', 'answer' => ['value' => 'yes']])->assertOk();
         $chain = DB::table('audit_log')->count();
-        foreach ([3, 4] as $want) {
+        foreach ([4, 5] as $want) {
             $act = $this->postJson(self::C.'/acts/cast'.self::P)->assertOk()->json('act');
             $this->assertSame('accepted', $act['status'], $this->told($act));
             $this->assertSame($want, Scenarios::$builds - $n);
@@ -159,20 +161,21 @@ class FlowPracticeSpeedTest extends TestCase
         $this->assertSame($chain, DB::table('audit_log')->count());
         // The result screen was answered by the act's own rehearsal.
         $result = $this->getJson(self::C.'/steps/result'.self::P)->assertOk()->json();
-        $this->assertSame(4, Scenarios::$builds - $n);
+        $this->assertSame(5, Scenarios::$builds - $n);
         $this->assertSame('adopted', $result['outcome'], json_encode($result));
         // A screen before the act still reads the world before the act: the vote is open there.
-        $this->assertSame($first, $floor());
+        $this->assertSame(self::plain($first), self::plain($floor()));
+        $this->assertSame(5, Scenarios::$builds - $n);
 
         // Another person has another run: nothing kept is theirs.
         $this->actingAs($this->person('Bo'));
         $floor();
-        $this->assertSame(5, Scenarios::$builds - $n);
+        $this->assertSame(6, Scenarios::$builds - $n);
 
         // The kept answers live in the cache only: emptied, the read builds again.
         Cache::flush();
         $floor();
-        $this->assertSame(6, Scenarios::$builds - $n);
+        $this->assertSame(7, Scenarios::$builds - $n);
     }
 
     public function test_the_scan_of_a_form_is_kept_while_its_files_are_unchanged(): void

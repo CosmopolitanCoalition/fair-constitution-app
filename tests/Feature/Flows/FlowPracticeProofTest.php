@@ -44,8 +44,14 @@ class FlowPracticeProofTest extends TestCase
         $this->bootCivic([
             'legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions', 'chamber_votes', 'chamber_vote_tallies', 'vote_casts',
             'cases', 'case_parties', 'case_filings', 'panels', 'panel_judges', 'verdicts',
-            'election_races', 'ballot_envelopes', 'ballots', 'legislature_district_jurisdictions', 'legislature_type_b_panel_jurisdictions',
+            'election_races', 'ballot_envelopes', 'ballots', 'legislature_district_jurisdictions',
         ], foreignKeys: true);
+        // A table a migration after the baseline makes: the two columns the race footprint reads.
+        Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
+        Schema::create('legislature_type_b_panel_jurisdictions', function ($t) {
+            $t->uuid('panel_id');
+            $t->uuid('jurisdiction_id');
+        });
         Schema::create('personal_tasks', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('user_id')->nullable();
@@ -92,6 +98,7 @@ class FlowPracticeProofTest extends TestCase
     protected function tearDown(): void
     {
         Schema::dropIfExists('personal_tasks');
+        Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
         $this->dropCivic();
         parent::tearDown();
     }
@@ -116,6 +123,11 @@ class FlowPracticeProofTest extends TestCase
         $this->assertContains('board_seats_seat_class_check', self::$carried['board_seats']['checks']);
         $this->assertContains('vote_casts_caster_xor', self::$carried['vote_casts']['checks']);
         $this->assertContains('election_races_seats_check', self::$carried['election_races']['checks']);
+        // The rules a box holds today, not the ones of the baseline day: the migrations after it are read too.
+        $this->assertContains('election_races_type_b_unit_unique', self::$carried['election_races']['unique']);
+        $this->assertContains('legislatures_live_jurisdiction_uq', self::$carried['legislatures']['unique']);
+        $this->assertContains('case_filings_filing_form_check', self::$carried['case_filings']['checks']);
+        DB::table('election_races')->where('id', 'none')->whereNull('type_b_panel_id')->count(); // the column a later migration adds
         $this->assertContains('residency_confirmations_user_jur_active_unique', self::$carried['residency_confirmations']['unique']);
         $this->assertContains('legislature_members_one_current', self::$carried['legislature_members']['unique']);
         $this->assertContains('jurisdictions_slug_unique', self::$carried['jurisdictions']['unique']);
@@ -147,8 +159,8 @@ class FlowPracticeProofTest extends TestCase
 
         // A PostgreSQL rule sqlite cannot read is left out and listed, never half carried.
         $this->assertNull(self::lite("((slug)::text ~ '^[a-z]+$'::text)", ['slug']));
-        $this->assertSame("((status) IN ('a', 'b'))", self::lite("((status)::text = ANY ((ARRAY['a'::character varying, 'b'::character varying])::text[]))", ['status']));
-        $this->assertSame('(is_chair AND ((status) = \'seated\') AND (deleted_at IS NULL))',
+        $this->assertSame("((\"status\") IN ('a', 'b'))", self::lite("((status)::text = ANY ((ARRAY['a'::character varying, 'b'::character varying])::text[]))", ['status']));
+        $this->assertSame('("is_chair" AND (("status") = \'seated\') AND ("deleted_at" IS NULL))',
             self::lite("(is_chair AND ((status)::text = 'seated'::text) AND (deleted_at IS NULL))", ['is_chair', 'status', 'deleted_at']));
         $this->assertNull(self::lite('(other_column > 0)', ['status']));
     }
