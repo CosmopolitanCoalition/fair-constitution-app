@@ -1481,7 +1481,7 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
 <p style="margin:.2rem 0 .8rem">Pages kept with this list: <a href="rubric/setup_flow">Fresh node setup flow</a> · <a href="rubric/walk_list">Defiant walk list</a> · <a href="rubric/grand_plan">Grand plan</a></p>
 <p class="stamp">%%STAMP%% · click a column to sort · click a row for the detail · done and moot are hidden until you toggle them</p>
 <div class="tiles" id="tiles"></div>
-<div class="note" style="border-inline-start-color:var(--good)"><b>One file to pay attention to.</b> The Work tab is the whole list in one sortable table. Open items carry the order of operations: fleet, then lane. The blocker column names the outside part a row waits on: a second node, a provider account, a device or an operator run. The Plan tab shows the grand plan: the stages in order, the fleets of each stage, the lanes of each fleet and the rows that cover each lane. The Open Questions tab is the operator's decision channel, unchanged. The Archive tab holds every done and moot item, grouped by its original list and wave. Source of the rows is <code>work.json</code>.</div>
+<div class="note" style="border-inline-start-color:var(--good)"><b>One file to pay attention to.</b> The Work tab is the whole list in one sortable table. Open items carry the order of operations, which is what the desk does next: first the fleets whose open rows need nothing from the operator, then the other fleets; inside a fleet the rows that need nothing come first. The blocker column names the outside part a row waits on: a second node, a provider account, a device or an operator run. The Plan tab shows the grand plan: the stages in order, the fleets of each stage, the lanes of each fleet and the rows that cover each lane. The Open Questions tab is the operator's decision channel, unchanged. The Archive tab holds every done and moot item, grouped by its original list and wave. Source of the rows is <code>work.json</code>.</div>
 <div class="views" role="tablist">
   <button class="view-btn" role="tab" data-v="work" aria-selected="true">Work</button>
   <button class="view-btn" role="tab" data-v="plan" aria-selected="false">Plan</button>
@@ -1494,7 +1494,7 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
   <span id="filters"></span>
 </div>
 <div id="body"></div>
-<p class="foot">Generated from <code>work.json</code> and the QUESTIONS list in this generator. The grand plan is applied from <code>work_plan.json</code> by <code>apply_work_plan.py</code>. Status changes are applied from <code>work_overrides.json</code> by <code>apply_work_changes.py</code>. Validate with <code>--check</code>.</p>
+<p class="foot">Generated from <code>work.json</code> and the QUESTIONS list in this generator. The grand plan is applied from <code>work_plan.json</code> by <code>apply_work_plan.py</code>. Status changes are applied from <code>work_overrides.json</code> by <code>apply_work_changes.py</code>. The fleets after F14 and the desk order are applied by <code>apply_work_plan.py --fleets</code>. Desk reviews against the code are applied from <code>desk_review.json</code> by <code>apply_desk_review.py</code>. New rows are applied from <code>work_rows.json</code> by <code>apply_work_rows.py</code>. Validate with <code>--check</code>.</p>
 </div>
 <script>
 const D=%%DATA%%;

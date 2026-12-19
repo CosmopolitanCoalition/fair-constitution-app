@@ -31,6 +31,7 @@ def wk(w):
 WN = {'box': 'First owner, once', 'person': 'Every person', 'host': 'Community host', 'head': 'Household head', '': ''}
 
 H = []
+H.append('<p style="border:1px solid;border-inline-start-width:5px;border-radius:8px;padding:10px 14px;margin:0 0 14px;max-width:none"><b>2026-12-19.</b> This page is the design of 2026-12-14 and is kept as a record. Much of it is built now. A fresh box starts at /first-start, which runs on the guided flow engine (app/Services/Flows, resources/flows/first-start.json). The one step list is resources/js/registry/setupSteps.json. The rehearsal, the guest call seat and the later-person flow are built. The line below that says nothing is built is no longer true. What is left is in fleet F19 of the work list (/workspace/rubric), and the answers to the questions on this page are in the rubric.</p>')
 H.append('<header><p class="eye">Statecraft · design, 2026-12-14</p><h1>Fresh node setup flow</h1><p class="lede">From a blank box to a person, a household, a community and their outside connections. %d stages, %d steps. Each step is required, offered with a skip, or a deeper branch. Nothing here is built yet unless a step says it uses existing pages.</p></header>' % (len(stages), sum(len(s['steps']) for s in stages)))
 # diagram: stage strip
 H.append('<nav class="strip" aria-label="Stages">')

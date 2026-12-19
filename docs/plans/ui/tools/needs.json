@@ -1577,19 +1577,7 @@
   "step": "Nothing.",
   "desk_can": "Keep the waiting ballot card ranking out of any row that names the person, with the table check."
  },
- "W-0766": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
- },
  "W-0767": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
- },
- "W-0768": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
@@ -1679,12 +1667,6 @@
   "step": "Nothing.",
   "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
- "W-0783": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
- },
  "W-0784": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -1692,12 +1674,6 @@
   "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0785": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
- },
- "W-0786": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
@@ -1973,29 +1949,11 @@
   "step": "Nothing.",
   "desk_can": "Build it with its test, in demo mode first."
  },
- "W-0851": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test, in demo mode first."
- },
- "W-0852": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test, in demo mode first."
- },
- "W-0853": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test, in demo mode first."
- },
  "W-0854": {
-  "group": "other",
-  "thing": "Your answer to the rubric question: Which real acts may be done by voice alone, in the car or on a speaker?",
-  "step": "Pick an option on the Open Questions tab.",
-  "desk_can": "Build the parts of the flow that do not wait for the answer."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build to the answer of 2026-12-19 (rubric flow-voice-only-acts)."
  },
  "W-0855": {
   "group": "none",
@@ -2009,12 +1967,6 @@
   "step": "Nothing.",
   "desk_can": "Build it with its test, in demo mode first."
  },
- "W-0857": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test, in demo mode first."
- },
  "W-0858": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2022,22 +1974,16 @@
   "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0859": {
-  "group": "other",
-  "thing": "Your answer to the rubric question: May the founding text be shown inside the app beside the steps, while it is still advisory and behind the code?",
-  "step": "Pick an option on the Open Questions tab.",
-  "desk_can": "Build the parts of the flow that do not wait for the answer."
- },
- "W-0860": {
-  "group": "other",
-  "thing": "Your answer to the rubric question: Does finishing a practice flow count as the training for a role?",
-  "step": "Pick an option on the Open Questions tab.",
-  "desk_can": "Build the parts of the flow that do not wait for the answer."
- },
- "W-0861": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
-  "desk_can": "Build it with its test, in demo mode first."
+  "desk_can": "Build to the answer of 2026-12-19 (rubric flow-founding-text)."
+ },
+ "W-0860": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build to the answer of 2026-12-19 (rubric flow-practice-training)."
  },
  "W-0862": {
   "group": "none",
@@ -2057,12 +2003,6 @@
   "step": "Nothing.",
   "desk_can": "Build it with its test, in demo mode first."
  },
- "W-0865": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test, in demo mode first."
- },
  "W-0866": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2076,10 +2016,10 @@
   "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0868": {
-  "group": "other",
-  "thing": "Your answer to the rubric question: When a person gains an office, how is the guided flow offered?",
-  "step": "Pick an option on the Open Questions tab.",
-  "desk_can": "Build the parts of the flow that do not wait for the answer."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build to the answer of 2026-12-19 (rubric flow-office-offer)."
  },
  "W-0869": {
   "group": "none",
@@ -2088,12 +2028,6 @@
   "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0870": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test, in demo mode first."
- },
- "W-0871": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
@@ -2189,12 +2123,6 @@
   "step": "Nothing.",
   "desk_can": "Build it with its test, in demo mode first."
  },
- "W-0887": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test, in demo mode first."
- },
  "W-0888": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2220,12 +2148,6 @@
   "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0892": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test, in demo mode first."
- },
- "W-0893": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
@@ -2262,16 +2184,10 @@
   "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0899": {
-  "group": "other",
-  "thing": "Your answer to the rubric question: A witness has no summons and no recorded testimony act today. What is built?",
-  "step": "Pick an option on the Open Questions tab.",
-  "desk_can": "Build the parts of the flow that do not wait for the answer."
- },
- "W-0900": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
-  "desk_can": "Report only: the desk states the flag and changes no constitutional rule."
+  "desk_can": "Build to the answer of 2026-12-19 (rubric flow-witness and witness-testimony-record)."
  },
  "W-0901": {
   "group": "none",
@@ -2280,12 +2196,6 @@
   "desk_can": "Report only: the desk states the flag and changes no constitutional rule."
  },
  "W-0902": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Report only: the desk states the flag and changes no constitutional rule."
- },
- "W-0903": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
@@ -2334,10 +2244,10 @@
   "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0911": {
-  "group": "other",
-  "thing": "Your answer to the rubric question: You ruled that the assistant may carry a person's election ballot. Does the same hold for a referendum ballot and for a board-chair ballot?",
-  "step": "Pick an option on the Open Questions tab.",
-  "desk_can": "Build the card path so either answer is one switch."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build to the answer of 2026-12-19 (rubric voice-ballot-kinds)."
  },
  "W-0912": {
   "group": "none",
@@ -2488,5 +2398,209 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
+ },
+ "W-0937": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0938": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0939": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0940": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0941": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0942": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0943": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0944": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0945": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0946": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0947": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0948": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0949": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0950": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0951": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0952": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0953": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0954": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0955": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0956": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0957": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0958": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0959": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0960": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0961": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0962": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0963": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0964": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0965": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0966": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0967": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the built-in path and the provider setting. An outside provider account is entered by the owner of the box later; the built-in path needs none."
+ },
+ "W-0968": {
+  "group": "other",
+  "thing": "A person who knows the judicial branch, and your approval of the design",
+  "step": "Name the person, or give your word to start the research.",
+  "desk_can": "Nothing until then."
+ },
+ "W-0969": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0970": {
+  "group": "other",
+  "thing": "Your word to run a pass over the map data",
+  "step": "Say when.",
+  "desk_can": "Nothing until then."
  }
 }
