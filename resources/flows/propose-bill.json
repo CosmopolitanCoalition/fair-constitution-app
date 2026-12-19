@@ -1,0 +1,269 @@
+{
+    "id": "propose-bill",
+    "version": 1,
+    "title": "pb_title",
+    "spoken_names": [
+        "propose a bill",
+        "introduce a bill",
+        "write a bill"
+    ],
+    "catalogue": "c_flow_exo",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-09"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-bill",
+    "learn": "pb_learn",
+    "minutes": 6,
+    "group": "legislator",
+    "launch": [
+        {
+            "surface": "legislature.bills.introduce",
+            "label": "pb_launch",
+            "subject": "legislature"
+        },
+        {
+            "surface": "learn.legislature",
+            "label": "pb_launch",
+            "mode": "practice"
+        }
+    ],
+    "done": "/",
+    "offer": [
+        { "role": "R-09", "reason": "pb_offer_role" }
+    ],
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "pb_what_h",
+            "lede": "pb_what_lede",
+            "say": "pb_what_say",
+            "cite": [
+                "founding:II.2"
+            ],
+            "handsFree": true
+        },
+        {
+            "id": "chamber",
+            "kind": "info",
+            "chapter": "chamber",
+            "title": "pb_chamber_h",
+            "lede": "pb_chamber_lede",
+            "say": "pb_chamber_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bill.chamber"
+            }
+        },
+        {
+            "id": "kind",
+            "kind": "choice",
+            "chapter": "draft",
+            "title": "pb_kind_h",
+            "lede": "pb_kind_lede",
+            "say": "pb_kind_say",
+            "options": [
+                {
+                    "value": "ordinary",
+                    "label": "pb_kind_ordinary",
+                    "desc": "pb_kind_ordinary_d"
+                },
+                {
+                    "value": "supermajority",
+                    "label": "pb_kind_supermajority",
+                    "desc": "pb_kind_supermajority_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.kind.value"
+            },
+            "cite": [
+                "founding:VII"
+            ]
+        },
+        {
+            "id": "draft",
+            "kind": "input",
+            "chapter": "draft",
+            "title": "pb_draft_h",
+            "lede": "pb_draft_lede",
+            "say": "pb_draft_say",
+            "fields": [
+                {
+                    "name": "title",
+                    "type": "text",
+                    "label": "pb_draft_title",
+                    "required": true,
+                    "max": 200
+                },
+                {
+                    "name": "law_text",
+                    "type": "textarea",
+                    "label": "pb_draft_text",
+                    "required": true,
+                    "max": 20000
+                }
+            ],
+            "valid": {
+                "all": [
+                    {
+                        "set": "answers.draft.title"
+                    },
+                    {
+                        "set": "answers.draft.law_text"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "introduce",
+            "kind": "act",
+            "chapter": "introduce",
+            "title": "pb_introduce_h",
+            "lede": "pb_introduce_lede",
+            "say": "pb_introduce_say",
+            "act": {
+                "service": "bill.introduce",
+                "label": "pb_introduce_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id",
+                    "title": "answers.draft.title",
+                    "law_text": "answers.draft.law_text",
+                    "act_type": "answers.kind.value"
+                }
+            },
+            "cite": [
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "mine",
+            "kind": "info",
+            "chapter": "introduce",
+            "title": "pb_mine_h",
+            "lede": "pb_mine_lede",
+            "say": "pb_mine_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bill.mine"
+            }
+        },
+        {
+            "id": "refer",
+            "kind": "info",
+            "chapter": "path",
+            "title": "pb_refer_h",
+            "lede": "pb_refer_lede",
+            "say": "pb_refer_say",
+            "handsFree": true
+        },
+        {
+            "id": "floor",
+            "kind": "info",
+            "chapter": "path",
+            "title": "pb_floor_h",
+            "lede": "pb_floor_lede",
+            "say": "pb_floor_say",
+            "cite": [
+                "founding:V.3"
+            ],
+            "handsFree": true
+        },
+        {
+            "id": "law",
+            "kind": "info",
+            "chapter": "path",
+            "title": "pb_law_h",
+            "lede": "pb_law_lede",
+            "say": "pb_law_say",
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "pb_check_h",
+            "lede": "pb_check_lede",
+            "say": "pb_check_say",
+            "questions": [
+                {
+                    "id": "who",
+                    "q": "pb_q_who",
+                    "answer": "member",
+                    "options": [
+                        {
+                            "value": "member",
+                            "label": "pb_q_who_member"
+                        },
+                        {
+                            "value": "anyone",
+                            "label": "pb_q_who_anyone"
+                        }
+                    ]
+                },
+                {
+                    "id": "next",
+                    "q": "pb_q_next",
+                    "answer": "motion",
+                    "options": [
+                        {
+                            "value": "automatic",
+                            "label": "pb_q_next_automatic"
+                        },
+                        {
+                            "value": "motion",
+                            "label": "pb_q_next_motion"
+                        }
+                    ]
+                },
+                {
+                    "id": "both",
+                    "q": "pb_q_both",
+                    "answer": "both",
+                    "options": [
+                        {
+                            "value": "both",
+                            "label": "pb_q_both_both"
+                        },
+                        {
+                            "value": "one",
+                            "label": "pb_q_both_one"
+                        }
+                    ]
+                },
+                {
+                    "id": "law",
+                    "q": "pb_q_law",
+                    "answer": "version",
+                    "options": [
+                        {
+                            "value": "version",
+                            "label": "pb_q_law_version"
+                        },
+                        {
+                            "value": "replace",
+                            "label": "pb_q_law_replace"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

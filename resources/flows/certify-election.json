@@ -1,0 +1,261 @@
+{
+    "id": "certify-election",
+    "version": 1,
+    "title": "cert_title",
+    "spoken_names": [
+        "certify an election",
+        "certify the election",
+        "count and certify"
+    ],
+    "catalogue": "c_flow_exo",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-08"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-count",
+    "learn": "cert_learn",
+    "minutes": 8,
+    "group": "elections",
+    "launch": [
+        {
+            "surface": "elections.board",
+            "label": "cert_launch",
+            "subject": "election_board"
+        },
+        {
+            "surface": "learn.election-board",
+            "label": "cert_launch",
+            "mode": "practice"
+        }
+    ],
+    "done": "/board",
+    "offer": [
+        { "role": "R-08", "reason": "cert_offer_role" }
+    ],
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "cert_what_h",
+            "lede": "cert_what_lede",
+            "say": "cert_what_say",
+            "cite": [
+                "founding:II.2"
+            ],
+            "handsFree": true
+        },
+        {
+            "id": "board",
+            "kind": "info",
+            "chapter": "board",
+            "title": "cert_board_h",
+            "lede": "cert_board_lede",
+            "say": "cert_board_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "cert.board"
+            }
+        },
+        {
+            "id": "candidate",
+            "kind": "info",
+            "chapter": "candidacy",
+            "title": "cert_candidate_h",
+            "lede": "cert_candidate_lede",
+            "say": "cert_candidate_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "cert.candidate"
+            },
+            "cite": [
+                "founding:I"
+            ]
+        },
+        {
+            "id": "decide",
+            "kind": "choice",
+            "chapter": "candidacy",
+            "title": "cert_decide_h",
+            "lede": "cert_decide_lede",
+            "say": "cert_decide_say",
+            "options": [
+                {
+                    "value": "validate",
+                    "label": "cert_decide_validate",
+                    "desc": "cert_decide_validate_d"
+                },
+                {
+                    "value": "reject",
+                    "label": "cert_decide_reject",
+                    "desc": "cert_decide_reject_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.decide.value"
+            },
+            "cite": [
+                "founding:I"
+            ]
+        },
+        {
+            "id": "validate",
+            "kind": "act",
+            "chapter": "candidacy",
+            "title": "cert_validate_h",
+            "lede": "cert_validate_lede",
+            "say": "cert_validate_say",
+            "act": {
+                "service": "cert.validate",
+                "label": "cert_validate_button",
+                "payload": {
+                    "board_id": "facts.subject.id",
+                    "decision": "answers.decide.value"
+                }
+            }
+        },
+        {
+            "id": "closed",
+            "kind": "info",
+            "chapter": "count",
+            "title": "cert_closed_h",
+            "lede": "cert_closed_lede",
+            "say": "cert_closed_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "cert.closed"
+            }
+        },
+        {
+            "id": "count",
+            "kind": "info",
+            "chapter": "count",
+            "title": "cert_count_h",
+            "lede": "cert_count_lede",
+            "say": "cert_count_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "cert.count"
+            },
+            "cite": [
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "certify",
+            "kind": "act",
+            "chapter": "certify",
+            "title": "cert_certify_h",
+            "lede": "cert_certify_lede",
+            "say": "cert_certify_say",
+            "act": {
+                "service": "cert.certify",
+                "label": "cert_certify_button",
+                "payload": {
+                    "board_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "seated",
+            "kind": "info",
+            "chapter": "certify",
+            "title": "cert_seated_h",
+            "lede": "cert_seated_lede",
+            "say": "cert_seated_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "cert.seated"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "cert_check_h",
+            "lede": "cert_check_lede",
+            "say": "cert_check_say",
+            "questions": [
+                {
+                    "id": "ground",
+                    "q": "cert_q_ground",
+                    "answer": "residency",
+                    "options": [
+                        {
+                            "value": "residency",
+                            "label": "cert_q_ground_residency"
+                        },
+                        {
+                            "value": "signatures",
+                            "label": "cert_q_ground_signatures"
+                        },
+                        {
+                            "value": "party",
+                            "label": "cert_q_ground_party"
+                        }
+                    ]
+                },
+                {
+                    "id": "close",
+                    "q": "cert_q_close",
+                    "answer": "clock",
+                    "options": [
+                        {
+                            "value": "board",
+                            "label": "cert_q_close_board"
+                        },
+                        {
+                            "value": "clock",
+                            "label": "cert_q_close_clock"
+                        }
+                    ]
+                },
+                {
+                    "id": "count",
+                    "q": "cert_q_count",
+                    "answer": "box",
+                    "options": [
+                        {
+                            "value": "box",
+                            "label": "cert_q_count_box"
+                        },
+                        {
+                            "value": "board",
+                            "label": "cert_q_count_board"
+                        }
+                    ]
+                },
+                {
+                    "id": "seat",
+                    "q": "cert_q_seat",
+                    "answer": "automatic",
+                    "options": [
+                        {
+                            "value": "automatic",
+                            "label": "cert_q_seat_automatic"
+                        },
+                        {
+                            "value": "chamber",
+                            "label": "cert_q_seat_chamber"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

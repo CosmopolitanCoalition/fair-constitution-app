@@ -53,7 +53,8 @@ async function loaderFor(offers, calls = []) {
 test('every flow of the flow page on main has offer rules, each sound, each reason in its catalogue', () => {
     const want = ['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'calendar-event', 'chamber-vote',
         'committee-meeting', 'court-hearing', 'invite-household', 'make-routine', 'pair-screen', 'ranked-ballot', 'sign-petition',
-        'speaker-session', 'stand-for-office'];
+        'speaker-session', 'stand-for-office', 'jury-service', 'judge-verdict', 'file-appeal', 'executive-order', 'certify-election',
+        'propose-bill'];
     for (const id of want) {
         const d = flow(id);
         assert.ok(d, id);

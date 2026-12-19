@@ -16,6 +16,7 @@ import Banner from '@/Components/Ui/Banner.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import ReferenceText from '@/Components/Ui/ReferenceText.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 
 defineOptions({ layout: AppShellV2 });
 const localeFmt = useLocaleFormat();
@@ -105,6 +106,9 @@ const JOIN_HREF = '/setup/walk/S2.7';
 
         <Banner v-if="flashStatus" tone="info" role="status"><ReferenceText>{{ flashStatus }}</ReferenceText></Banner>
         <Banner v-if="constitutionError" tone="emergency" role="alert"><ReferenceText>{{ constitutionError }}</ReferenceText></Banner>
+
+        <!-- Lane GF6-B: the guided flow of founding an organization. -->
+        <FlowLaunchCards surface="organizations.start" :level="3" />
 
         <!-- Start an organization: the real registration. Opens from the head button. -->
         <section v-if="isAssociated && registrationOpen" ref="registration" class="frame-card" aria-labelledby="reg-start-h">

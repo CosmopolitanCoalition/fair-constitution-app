@@ -40,6 +40,9 @@
         }
     ],
     "done": "/judiciary/docket",
+    "offer": [
+        { "work": "appealable-case", "reason": "ap_offer_work" }
+    ],
     "steps": [
         {
             "id": "case",

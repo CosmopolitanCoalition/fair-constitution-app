@@ -270,5 +270,8 @@
     "ap_check_say": "A few short questions. Choose one answer for each.",
     "ap_title": "Appeal a judgement",
     "ap_learn": "When a party may appeal, how to state the grounds, and what the court above does.",
-    "ap_launch": "Appeal with a guide"
+    "ap_launch": "Appeal with a guide",
+    "jy_offer_role": "You are called to serve on a jury. This guide takes you through the screening and the verdict.",
+    "jv_offer_role": "You sit as a judge at {place}. This guide takes you through a verdict.",
+    "ap_offer_work": "Your case at {place} has a verdict, and an appeal is open now."
 }

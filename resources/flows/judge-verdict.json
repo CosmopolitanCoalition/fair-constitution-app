@@ -42,6 +42,10 @@
         }
     ],
     "done": "/judiciary/docket",
+    "offer": [
+        { "role": "R-19", "reason": "jv_offer_role" },
+        { "role": "R-20", "reason": "jv_offer_role" }
+    ],
     "steps": [
         {
             "id": "case",

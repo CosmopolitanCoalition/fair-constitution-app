@@ -28,6 +28,7 @@ final class OfferRules
         'petition' => 'a petition that takes names in a place where the person lives, not signed by the person',
         'open-election' => 'an election open for votes in a place where the person lives',
         'candidacy-open' => 'an election open for candidates in a place where the person lives',
+        'appealable-case' => 'a case where the person is an active party, with a verdict and an appeal open now',
     ];
 
     /** The tools a rule may name as not used yet. */

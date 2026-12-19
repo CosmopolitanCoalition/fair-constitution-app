@@ -54,7 +54,7 @@ class FlowOffersTest extends TestCase
         parent::setUp();
         $this->bootCivic(['legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions',
             'chamber_votes', 'chamber_vote_tallies', 'vote_casts', 'election_races', 'legislature_district_jurisdictions',
-            'ballot_envelopes', 'cases', 'panels', 'panel_judges', 'petitions', 'petition_signatures', 'committee_meetings']);
+            'ballot_envelopes', 'cases', 'case_parties', 'panels', 'panel_judges', 'petitions', 'petition_signatures', 'committee_meetings']);
         if (! Schema::hasColumn('election_races', 'type_b_panel_id')) {
             Schema::table('election_races', fn ($t) => $t->uuid('type_b_panel_id')->nullable());
         }
@@ -360,6 +360,97 @@ class FlowOffersTest extends TestCase
         $this->assertSame(2, $filed);
     }
 
+    public function test_the_court_executive_board_and_bill_guides_are_offered_by_their_rules(): void
+    {
+        $now = now();
+        $place = (string) Str::uuid();
+        DB::table('jurisdictions')->insert(['id' => $place, 'name' => 'Riverton', 'slug' => 'riverton-'.Str::random(4)]);
+        $court = (string) Str::uuid();
+        DB::table('judiciaries')->insert(['id' => $court, 'jurisdiction_id' => $place, 'court_name' => 'Riverton Court', 'type' => 'appointed', 'status' => 'appointed']);
+        $case = fn (string $status) => tap((string) Str::uuid(), fn ($id) => DB::table('cases')->insert(['id' => $id, 'docket_no' => 'C-'.Str::random(6),
+            'judiciary_id' => $court, 'jurisdiction_id' => $place, 'kind' => 'civil', 'title' => 'Case '.$status, 'filed_via_form' => 'F-IND-017',
+            'status' => $status, 'created_at' => $now, 'updated_at' => $now]));
+        $party = fn (string $caseId, User $u, string $status = 'active') => DB::table('case_parties')->insert(['id' => (string) Str::uuid(),
+            'case_id' => $caseId, 'party_role' => 'plaintiff', 'party_type' => 'individual', 'party_user_id' => $u->id, 'status' => $status]);
+
+        // A party to a case with a verdict and an appeal open: the appeal guide, with the case as its subject.
+        $ann = $this->person('Ann');
+        $decided = $case('decided');
+        $party($decided, $ann);
+        $offer = $this->offers($ann)['file-appeal'] ?? null;
+        $this->assertNotNull($offer, 'a party with a verdict is offered the appeal guide');
+        $this->assertSame('work', $offer['kind']);
+        $this->assertSame('appealable-case', $offer['fact']);
+        $this->assertSame('case:'.$decided, $offer['subject']);
+        $this->assertSame('Riverton Court', $offer['place']);
+        $this->assertSame('/flows/file-appeal?subject='.rawurlencode('case:'.$decided), $offer['start_href']);
+        $this->assertSame('Your case at Riverton Court has a verdict, and an appeal is open now.', $offer['reason_text']);
+        // A closed case, a case without a verdict, a party who withdrew: no appeal guide.
+        foreach ([['closed', 'active'], ['heard', 'active'], ['sentenced', 'withdrawn']] as [$status, $as]) {
+            $u = $this->person('P'.$status);
+            $party($case($status), $u, $as);
+            $this->assertArrayNotHasKey('file-appeal', $this->offers($u), $status.' / '.$as);
+        }
+
+        // A juror with an open summons: the jury guide (R-22). A discharged jury: none.
+        $jurors = [];
+        foreach (['empaneled' => 'Jo', 'discharged' => 'Kai'] as $juryStatus => $name) {
+            $jury = (string) Str::uuid();
+            DB::table('juries')->insert(['id' => $jury, 'case_id' => $case('heard'), 'pool_size' => 12, 'eligible_jurisdiction_id' => $place,
+                'draw_seed' => 'x', 'status' => $juryStatus]);
+            $jurors[$juryStatus] = $this->person($name);
+            DB::table('jury_members')->insert(['id' => (string) Str::uuid(), 'jury_id' => $jury, 'user_id' => $jurors[$juryStatus]->id,
+                'seat_kind' => 'juror', 'screening_status' => 'summoned', 'created_at' => $now]);
+        }
+        $this->assertSame('R-22', $this->offers($jurors['empaneled'])['jury-service']['fact'] ?? null);
+        $this->assertArrayNotHasKey('jury-service', $this->offers($jurors['discharged']));
+
+        // A seated judge: the verdict guide (R-19), at the court.
+        $judge = $this->person('Jude');
+        DB::table('judicial_seats')->insert(['id' => (string) Str::uuid(), 'judiciary_id' => $court, 'user_id' => $judge->id, 'seat_number' => 1, 'status' => 'seated',
+            'term_starts_on' => $now->toDateString()]);
+        $verdict = $this->offers($judge)['judge-verdict'] ?? null;
+        $this->assertSame('R-19', $verdict['fact'] ?? null, json_encode($this->reported));
+        $this->assertSame('You sit as a judge at Riverton Court. This guide takes you through a verdict.', $verdict['reason_text']);
+
+        // A seated principal of a delegated executive: the order guide (R-14), with the place.
+        $exe = (string) Str::uuid();
+        DB::table('executives')->insert(['id' => $exe, 'jurisdiction_id' => $place, 'type' => 'committee', 'term_number' => 1, 'status' => 'delegated',
+            'delegated_member_count' => 5, 'created_at' => $now, 'updated_at' => $now]);
+        $eve = $this->person('Eve');
+        DB::table('executive_members')->insert(['id' => (string) Str::uuid(), 'executive_id' => $exe, 'user_id' => $eve->id, 'role' => 'principal',
+            'rank' => 0, 'joined_at' => $now->toDateString(), 'selection' => 'delegated_proportional', 'status' => 'seated', 'created_at' => $now, 'updated_at' => $now]);
+        $order = $this->offers($eve)['executive-order'] ?? null;
+        $this->assertSame('R-14', $order['fact'] ?? null, json_encode($this->reported));
+        $this->assertSame('You hold a seat on the executive of Riverton.', $order['reason_text']);
+        $this->assertNull($order['start_href'], 'a role alone offers the practice');
+
+        // A seated member of an active election board: the certification guide (R-08), with the place.
+        $board = (string) Str::uuid();
+        DB::table('election_boards')->insert(['id' => $board, 'jurisdiction_id' => $place, 'is_bootstrap' => false, 'status' => 'active']);
+        $cy = $this->person('Cy');
+        DB::table('election_board_members')->insert(['id' => (string) Str::uuid(), 'election_board_id' => $board, 'user_id' => $cy->id, 'status' => 'seated']);
+        $cert = $this->offers($cy)['certify-election'] ?? null;
+        $this->assertSame('R-08', $cert['fact'] ?? null, json_encode($this->reported));
+        $this->assertSame('You hold a seat on the election board of Riverton.', $cert['reason_text']);
+
+        // A legislator: the bill guide (R-09), beside the chamber guides.
+        [, $members] = $this->realChamber();
+        $this->assertSame('R-09', $this->offers($members['cy']['user'])['propose-bill']['fact'] ?? null);
+
+        // No rule: the witness guide (no row records a person called as a witness) and the organization guide.
+        foreach (['witness-testimony', 'start-organization'] as $id) {
+            $this->assertArrayNotHasKey('offer', app(FlowRegistry::class)->get($id), $id);
+            foreach ([$ann, $jurors['empaneled'], $judge, $eve, $cy, $members['cy']['user']] as $u) {
+                $this->assertArrayNotHasKey($id, $this->offers($u), $id);
+            }
+        }
+        // A person with none of these facts gets none of these guides.
+        $none = array_keys($this->offers($this->person('Zed')));
+        $this->assertSame([], array_values(array_intersect($none, ['file-appeal', 'jury-service', 'judge-verdict', 'executive-order', 'certify-election', 'propose-bill'])));
+        $this->assertSame([], $this->reported);
+    }
+
     public function test_the_linter_checks_the_offer_key_and_a_flow_without_it_is_never_offered(): void
     {
         $v = app(FlowValidator::class);
@@ -373,15 +464,20 @@ class FlowOffersTest extends TestCase
         $this->assertStringContainsString('offer 3: empty is one of', $faults);
         $this->assertStringContainsString('offer 3: an offer rule has no key when', $faults);
 
-        // A flow from another lane without the key, or with a key this box does not know: no offer, no error.
-        unset($def['offer']);
-        $this->assertSame([], OfferRules::of($def));
-        $this->assertFalse(FlowOffers::offerable($def));
+        // A fixture flow without the key, or with a key this box does not know: no offer, no error.
+        $fixture = ['id' => 'fixture-no-offer', 'runs' => 'flow_runs', 'holders' => ['person'], 'modes' => ['real', 'practice'],
+            'catalogue' => 'c_flow_leg', 'title' => 'leg_title', 'steps' => []];
+        $this->assertSame([], OfferRules::of($fixture));
+        $this->assertFalse(FlowOffers::offerable($fixture));
+        $this->assertTrue(FlowOffers::offerable($fixture + ['offer' => [['role' => 'R-10', 'reason' => 'sp_offer_role']]]));
         $this->assertSame([], OfferRules::of(['offer' => [['role' => 'R-10', 'reason' => 'x', 'when' => 'later'], 'R-10']]));
-        // Every flow of the flow page on main carries the key.
+        // Every flow file that carries the key: each rule is sound and kept, and the linter finds no offer fault.
+        // A flow file without the key is lawful (it is never offered); no list of flow files is kept here.
         foreach (app(FlowRegistry::class)->all() as $id => $d) {
-            if (($d['runs'] ?? 'flow_runs') === 'flow_runs') {
-                $this->assertNotSame([], OfferRules::of($d), $id);
+            if (array_key_exists('offer', $d)) {
+                $this->assertIsList($d['offer'], $id);
+                $this->assertCount(count($d['offer']), OfferRules::of($d), $id.': every rule is sound');
+                $this->assertSame([], array_values(array_filter($v->validate($d, $id.'.json'), fn ($m) => str_contains($m, 'offer'))), $id);
             }
         }
     }

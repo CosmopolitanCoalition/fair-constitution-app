@@ -41,6 +41,9 @@
         }
     ],
     "done": "/judiciary",
+    "offer": [
+        { "role": "R-22", "reason": "jy_offer_role" }
+    ],
     "steps": [
         {
             "id": "what",

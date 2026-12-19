@@ -31,6 +31,7 @@ import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -305,6 +306,9 @@ function runPetitionAudit(row) {
             </ul>
             <EmptyState v-else icon="list-checks" :title="t('c_elections.board.queue_empty', 'No registrations awaiting validation.')" />
         </FrameCard>
+
+        <!-- Lane GF6-B: the guided flow of the board's checks and certification. -->
+        <FlowLaunchCards surface="elections.board" :subject="board?.id ? 'election_board:' + board.id : ''" :level="3" />
 
         <!-- ======================================= certification ========= -->
         <FrameCard :title="t('c_elections.board.cert_title', 'Certification')">

@@ -2,10 +2,12 @@
 
 namespace App\Services\Flows\Offers;
 
+use App\Models\CaseParty;
 use App\Models\Election;
 use App\Models\LegislatureMember;
 use App\Models\Petition;
 use App\Models\User;
+use App\Services\Judiciary\CaseService;
 use App\Services\RoleService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -63,6 +65,7 @@ final class OfferFacts
                 'petition' => $this->petition($uid),
                 'open-election' => $this->election($uid, [Election::STATUS_APPROVAL_OPEN, Election::STATUS_RANKED_OPEN], false),
                 'candidacy-open' => $this->election($uid, [Election::STATUS_APPROVAL_OPEN], true),
+                'appealable-case' => $this->appealableCase($uid),
                 default => null,
             }, null);
         }
@@ -134,6 +137,16 @@ final class OfferFacts
             'R-12', 'R-13' => DB::table('committees as c')->join('legislature_members as m', 'm.id', '=', $role === 'R-12' ? 'c.chair_member_id' : 'c.alternate_member_id')
                 ->where('m.user_id', $uid)->whereIn('m.status', $current)->whereNull('m.deleted_at')
                 ->where('c.status', '!=', 'dissolved')->whereNull('c.deleted_at')->first(['c.name as place']),
+            'R-08' => DB::table('election_board_members as m')->join('election_boards as b', 'b.id', '=', 'm.election_board_id')
+                ->join('jurisdictions as j', 'j.id', '=', 'b.jurisdiction_id')
+                ->where('m.user_id', $uid)->where('m.status', 'seated')->whereNull('m.deleted_at')
+                ->where('b.status', 'active')->whereNull('b.deleted_at')
+                ->orderByDesc('m.term_starts_on')->first(['j.name as place', 'm.term_starts_on as since']),
+            'R-14', 'R-15', 'R-16' => DB::table('executive_members as m')->join('executives as e', 'e.id', '=', 'm.executive_id')
+                ->join('jurisdictions as j', 'j.id', '=', 'e.jurisdiction_id')
+                ->where('m.user_id', $uid)->where('m.role', 'principal')->where('m.status', 'seated')->whereNull('m.deleted_at')
+                ->whereIn('e.status', ['delegated', 'elected'])->whereNull('e.deleted_at')
+                ->orderByDesc('m.joined_at')->first(['j.name as place', 'm.joined_at as since']),
             'R-19', 'R-20' => DB::table('judicial_seats as s')->join('judiciaries as ju', 'ju.id', '=', 's.judiciary_id')
                 ->where('s.user_id', $uid)->where('s.status', 'seated')->whereNull('s.deleted_at')
                 ->where('ju.type', $role === 'R-19' ? 'appointed' : 'elected')->whereNull('ju.deleted_at')
@@ -230,6 +243,21 @@ final class OfferFacts
         $e = $q->orderByDesc('e.updated_at')->first(['e.id', 'j.name as place', 'e.updated_at as since']);
 
         return $e === null ? null : ['subject' => '', 'place' => self::text($e->place), 'since' => self::text($e->since)];
+    }
+
+    /**
+     * A case where the person is an active party, with a verdict and no closing (an appealable
+     * status, CaseService::APPEALABLE_STATUSES). Reads the person's own party rows by their index.
+     */
+    private function appealableCase(string $uid): ?array
+    {
+        $c = DB::table('case_parties as p')->join('cases as c', 'c.id', '=', 'p.case_id')
+            ->leftJoin('judiciaries as ju', 'ju.id', '=', 'c.judiciary_id')
+            ->where('p.party_user_id', $uid)->where('p.status', CaseParty::STATUS_ACTIVE)->whereNull('p.deleted_at')
+            ->whereIn('c.status', CaseService::APPEALABLE_STATUSES)->whereNull('c.deleted_at')
+            ->orderByDesc('c.updated_at')->first(['c.id', 'ju.court_name as place', 'c.updated_at as since']);
+
+        return $c === null ? null : ['subject' => 'case:'.strtolower((string) $c->id), 'place' => self::text($c->place), 'since' => self::text($c->since)];
     }
 
     private function householdEmpty(string $uid): bool
