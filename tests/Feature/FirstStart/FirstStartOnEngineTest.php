@@ -59,6 +59,7 @@ class FirstStartOnEngineTest extends TestCase
             $t->boolean('is_operator')->default(false);
             $t->string('timezone')->default('UTC');
             $t->string('locale')->default('en');
+            $t->timestampTz('terms_accepted_at')->nullable();
             $t->rememberToken();
             $t->timestampsTz();
             $t->softDeletesTz();
@@ -367,8 +368,8 @@ class FirstStartOnEngineTest extends TestCase
         $this->assertTrue(Schema::hasTable('first_start_runs'));
         $this->assertFalse(Schema::hasColumn('flow_runs', 'claim_hash'));
         $this->assertSame(0, DB::table('flow_runs')->where('flow_id', 'first-start')->count());
-        $this->assertSame(['box' => 'box', 'person:'.$ann => 'person', 'person:'.$owner => 'owner'],
-            DB::table('first_start_runs')->orderBy('holder')->pluck('mode', 'holder')->all());
+        $this->assertEquals(['box' => 'box', 'person:'.$ann => 'person', 'person:'.$owner => 'owner'],
+            DB::table('first_start_runs')->pluck('mode', 'holder')->all());
         $this->assertSame('uses', DB::table('first_start_runs')->where('holder', 'person:'.$owner)->value('at'));
     }
 

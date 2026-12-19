@@ -1,6 +1,6 @@
 <script setup>
 /* Lane S5, step "done": a summary built from the answers of this run. Next ends the run; the server
- * answers the home to open (FirstStart::finish: the space that fits "What you want", else the
+ * answers the home to open (FirstStart::nextFor: the space that fits "What you want", else the
  * present home), and the page fades into it. */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
