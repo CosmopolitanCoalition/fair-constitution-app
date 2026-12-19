@@ -2207,24 +2207,6 @@
   "step": "Nothing.",
   "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
- "W-0906": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
- },
- "W-0907": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
- },
- "W-0908": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
- },
  "W-0909": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2423,12 +2405,6 @@
   "step": "Nothing.",
   "desk_can": "Build it and test it."
  },
- "W-0948": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
  "W-0955": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2453,12 +2429,6 @@
   "step": "Nothing.",
   "desk_can": "Build it and test it."
  },
- "W-0967": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build the built-in path and the provider setting. An outside provider account is entered by the owner of the box later; the built-in path needs none."
- },
  "W-0968": {
   "group": "other",
   "thing": "A person who knows the judicial branch, and your approval of the design",
@@ -2478,12 +2448,6 @@
   "desk_can": "Nothing until then."
  },
  "W-0971": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0972": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
@@ -2514,36 +2478,6 @@
   "desk_can": "Build it and test it."
  },
  "W-0977": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0978": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0979": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0980": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0981": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0982": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
@@ -2584,5 +2518,47 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Build it and test it."
+ },
+ "W-0989": {
+  "group": "device",
+  "thing": "You and one more person, two devices with a microphone (for example the phone and a box with its microphone), on a real box",
+  "step": "Hold a short meeting in a room with the transcript on, or tell the desk when two devices and a second person are free.",
+  "desk_can": "Prepare the rooms, the list of steps and a spoken sample, and measure the speech service of each box first (row W-0992)."
+ },
+ "W-0990": {
+  "group": "account",
+  "thing": "Speech to text account (a service that answers in the form of the OpenAI speech API): Endpoint (for example https://api.openai.com/v1), Model name (for example whisper-1), Speech service API key",
+  "step": "Enter the three items on the card Speech to text account of the Connections page of the box, then tell the desk.",
+  "desk_can": "Run the check of the card, hold a short public meeting with the account and record the result."
+ },
+ "W-0991": {
+  "group": "account",
+  "thing": "Translation account (DeepL): Address (https://api-free.deepl.com or https://api.deepl.com), DeepL API key",
+  "step": "Enter the two items on the card Translation account (DeepL) of the Connections page of the box, then tell the desk.",
+  "desk_can": "Run the check of the card, hold a short public meeting with a second caption language and record the result."
+ },
+ "W-0992": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Run the recorded sample on each box over the network and record the seconds for one piece. The three boxes must be on."
+ },
+ "W-0993": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
+ },
+ "W-0994": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the logs of Voyager over the network, repeat the request from the PC and from the display of the box, fix the cause and test it."
+ },
+ "W-0995": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Repeat the run under load on the PC, find the files that fail, set the number of files at one time from the machine and test three runs."
  }
 }
