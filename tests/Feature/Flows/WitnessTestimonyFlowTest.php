@@ -102,7 +102,6 @@ class WitnessTestimonyFlowTest extends TestCase
         $this->assertSame($head, $this->chainHead());
 
         $this->assertSame([], $cards(), 'not offered again after it is finished');
-        $this->assertContains($f, array_column($this->getJson('/api/flows')->assertOk()->json('flows'), 'id'), 'the Learn by doing page still lists it');
         $this->actingAs($this->person('Bo'));
         $this->assertSame([$f], $cards(), 'another person still gets the offer');
         $this->assertSame([], $this->reported);

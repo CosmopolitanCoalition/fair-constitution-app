@@ -306,9 +306,10 @@ class ChamberVoteFlowTest extends TestCase
         $this->assertSame(1, DB::table('vote_casts')->where('vote_id', $vote)->count(), 'the vote was cast once');
         // The record of Bo's filing: accepted, in Bo's name, with the mark of the voice.
         $entries = DB::table('audit_log')->where('ref', 'F-LEG-004')->where('actor_user_id', $bo->id)->orderBy('seq')->get();
-        $this->assertCount(1, $entries, json_encode(DB::table('audit_log')->where('ref', 'F-LEG-004')->get(['event', 'actor_user_id', 'rejected'])));
-        $this->assertSame(0, (int) $entries[0]->rejected);
-        $this->assertSame('voice', json_decode((string) $entries[0]->payload, true)['_confirmed_by'] ?? null, 'the record says the filing was confirmed by voice');
+        $this->assertSame(['published', 'vote.cast'], $entries->pluck('event')->all(), 'one filing: the form and its vote');
+        $this->assertSame([0, 0], $entries->map(fn ($e) => (int) $e->rejected)->all());
+        $marks = $entries->map(fn ($e) => json_decode((string) $e->payload, true)['_confirmed_by'] ?? null)->filter()->values()->all();
+        $this->assertSame(['voice'], $marks, 'the record of the filing says it was confirmed by voice');
     }
 
     public function test_a_real_run_with_no_vote_named_has_one_screen_that_offers_practice(): void
