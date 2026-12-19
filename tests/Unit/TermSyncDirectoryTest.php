@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Http\Controllers\System\TermSyncController;
 use App\Services\SettingsResolver;
 use App\Support\JurisdictionContext;
+use App\Support\MediaMeta;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Cursor;
@@ -26,6 +27,9 @@ final class TermSyncDirectoryTest extends TestCase
         $this->originalConnection = DB::getDefaultConnection();
         config(['database.connections.'.self::CONNECTION => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
         DB::setDefaultConnection(self::CONNECTION);
+        // The page frame asks once whether the film-assignment table exists (SurfaceMeta, W-0449,
+        // commit 1a01c3be) and caches the answer. Asked here, so the reads counted below are the page's own.
+        MediaMeta::surfaceOverride('fixture');
         self::assertSame('sqlite', DB::connection()->getDriverName());
         self::assertSame(':memory:', DB::connection()->getDatabaseName());
         $schema = DB::connection()->getSchemaBuilder();

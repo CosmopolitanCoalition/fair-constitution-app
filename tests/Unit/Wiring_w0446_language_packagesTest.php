@@ -144,7 +144,8 @@ class Wiring_w0446_language_packagesTest extends TestCase
         $job = $this->read('app/Jobs/I18n/ImportLanguagePackageJob.php');
         $this->assertStringContainsString('$catalog->import(', $job);
         // A zip upload is unpacked inside the run before the importer walks it (defect 2026-09-15).
-        $this->assertStringContainsString('$packages->unpackUpload($target)', $job);
+        // The unpack reads each zip entry within the upload guard's bound (commit f3182f669).
+        $this->assertStringContainsString('$packages->unpackUpload($target, ', $job);
         $this->assertLessThan(strpos($job, '$catalog->import('), strpos($job, '$packages->unpackUpload('), 'unpack comes before the importer');
     }
 
