@@ -315,6 +315,9 @@ class ChamberVoteService
                     ->increment($value); // column name = value (yes|no|abstain)
             }
 
+            // A member who votes is present by definition (ruling vote-counts-as-present).
+            $this->markPresent($fresh, [(string) $member->id], $viaForm);
+
             // Auto-close at full participation ("all serving cast"): on
             // yes/no votes the Speaker structurally cannot cast, so the
             // expected count excludes them; RCV elections include everyone.
@@ -440,6 +443,7 @@ class ChamberVoteService
                     ChamberVoteTally::query()->where('vote_id', $fresh->id)->where('lane', $lane)
                         ->increment('yes', $count);
                 }
+                $this->markPresent($fresh, array_map(fn (array $tc) => (string) $tc['member']->id, $toCast), $viaForm);
             }
 
             // Auto-close at full participation — the SAME expected as cast():
@@ -629,7 +633,9 @@ class ChamberVoteService
      * Close the vote: per-lane presence + quorum + threshold, outcome =
      * dual agreement across ALL lanes, votable side-effects in the same
      * transaction. Absence/abstention semantics are hardened in
-     * laneResult() — the denominator is `serving`, full stop.
+     * laneResult() — the denominator is `serving`, full stop. A member who
+     * voted is present (presenceFor), so a vote that every member casts on
+     * always meets quorum.
      */
     public function close(ChamberVote $vote, ?LegislatureMember $closer = null): ChamberVote
     {
@@ -806,6 +812,7 @@ class ChamberVoteService
             ]);
 
             $tally->increment($value);
+            $this->markPresent($fresh, [(string) $speakerMember->id], 'F-SPK-004');
 
             // Re-close: recompute every lane against the UNCHANGED peg
             // thresholds (no special outcome math).
@@ -1225,17 +1232,21 @@ class ChamberVoteService
     }
 
     /**
-     * §B presence rule: floor votes held in a session count lane members
-     * with attendance present|compelled; otherwise presence = casts in
-     * the lane. Presence feeds ONLY the quorum gate.
+     * §B presence rule, with the ruling vote-counts-as-present (operator, 2026-12-19): a member
+     * who votes is present by definition. Presence of a lane = the members who cast in the lane,
+     * plus, for a floor vote held in a session, the lane members with attendance
+     * present|compelled who did not cast. Presence feeds ONLY the quorum gate. This is the one
+     * count of presence of a vote: close() and the guides read it here.
      */
-    private function presenceFor(ChamberVote $vote, string $lane): int
+    public function presenceFor(ChamberVote $vote, string $lane): int
     {
+        $casts = VoteCast::query()->where('vote_id', $vote->id)->where('lane', $lane)->count();
+
         if ($vote->held_in_session_id === null || $vote->body_type !== ChamberVote::BODY_LEGISLATURE) {
-            return VoteCast::query()->where('vote_id', $vote->id)->where('lane', $lane)->count();
+            return $casts;
         }
 
-        $query = SessionAttendance::query()
+        $attending = SessionAttendance::query()
             ->where('session_id', $vote->held_in_session_id)
             ->whereIn('status', SessionAttendance::COUNTED_PRESENT)
             ->whereIn('member_id', function ($sub) use ($vote, $lane) {
@@ -1247,9 +1258,23 @@ class ChamberVoteService
                 if ($lane !== ChamberVoteTally::LANE_ALL) {
                     $sub->where('seat_type', $lane === ChamberVoteTally::LANE_TYPE_A ? 'a' : 'b');
                 }
+            })
+            ->whereNotIn('member_id', function ($sub) use ($vote, $lane) {
+                $sub->select('member_id')->from('vote_casts')
+                    ->where('vote_id', $vote->id)->where('lane', $lane)->whereNotNull('member_id');
             });
 
-        return $query->count();
+        return $casts + $attending->count();
+    }
+
+    /** Mark the voters present in the sitting the vote is held in (SessionService owns the rows). */
+    private function markPresent(ChamberVote $vote, array $memberIds, string $viaForm): void
+    {
+        if ($memberIds === [] || $vote->held_in_session_id === null || $vote->body_type !== ChamberVote::BODY_LEGISLATURE) {
+            return;
+        }
+
+        SessionService::markPresentByVote((string) $vote->held_in_session_id, $memberIds, $viaForm);
     }
 
     /**

@@ -8,7 +8,6 @@ use App\Models\ChamberVoteTally;
 use App\Models\Legislature;
 use App\Models\LegislatureMember;
 use App\Models\LegislatureSession;
-use App\Models\SessionAttendance;
 use App\Models\User;
 use App\Models\VoteCast;
 use App\Services\ChamberVoteService;
@@ -22,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  *
  * It reads only. Every number is the one the vote engine uses: the lane rows of the vote
  * (chamber_vote_tallies, snapshotted at open by ChamberVoteService::open) and, for presence, the
- * same count ChamberVoteService::presenceFor makes at close. It computes no threshold of its own.
+ * count ChamberVoteService::presenceFor makes at close (read from that method). It computes no threshold of its own.
  *
  * Who may vote is not decided here. The first screen says what the form will answer (a current
  * seat in this chamber, the Speaker rule, one vote per member) so a person who cannot vote sees
@@ -229,22 +228,10 @@ final class ChamberVoteGuide
         }
     }
 
-    /** Presence now, counted the way the engine counts it at close (ChamberVoteService::presenceFor). */
+    /** Presence now: the engine's own count (ChamberVoteService::presenceFor). A member who voted is present. */
     private function present(ChamberVote $vote, ChamberVoteTally $t): int
     {
-        if ($vote->held_in_session_id === null) {
-            return VoteCast::query()->where('vote_id', $vote->id)->where('lane', $t->lane)->count();
-        }
-
-        return SessionAttendance::query()->where('session_id', $vote->held_in_session_id)
-            ->whereIn('status', SessionAttendance::COUNTED_PRESENT)
-            ->whereIn('member_id', function ($sub) use ($vote, $t) {
-                $sub->select('id')->from('legislature_members')->where('legislature_id', $vote->legislature_id)
-                    ->whereIn('status', LegislatureMember::CURRENT_STATUSES);
-                if ($t->lane !== ChamberVoteTally::LANE_ALL) {
-                    $sub->where('seat_type', $t->lane === ChamberVoteTally::LANE_TYPE_A ? 'a' : 'b');
-                }
-            })->count();
+        return app(ChamberVoteService::class)->presenceFor($vote, $t->lane);
     }
 
     /**
