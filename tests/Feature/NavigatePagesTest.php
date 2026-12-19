@@ -148,7 +148,7 @@ class NavigatePagesTest extends TestCase
         // A page is found by a common word, by its name, by the words of its id and by its id.
         foreach (['to-do' => '/workspace/tasks', 'my to-do list' => '/workspace/tasks', 'todos' => '/workspace/tasks', 'schedule' => '/workspace/calendar',
             'the elections page' => '/elections', 'Ethics and removals' => '/legislature/oversight', 'memory settings' => '/settings/memory',
-            'who sees what' => '/settings/audience', 'the atlas' => '/atlas', 'host overview' => '/operator', 'audit-chain' => '/system/audit-chain',
+            'who sees what' => '/settings/audience', 'the atlas' => '/atlas', 'box overview' => '/operator', 'audit-chain' => '/system/audit-chain',
             'settings' => '/settings', 'home' => '/workspace'] as $said => $href) {
             $this->assertSame($href, ScreenPages::find($said)['href'] ?? null, $said);
         }
@@ -289,7 +289,8 @@ class NavigatePagesTest extends TestCase
         // Ann is not an operator of this node.
         $reply = $this->says($ann, 'Go to backups');
         $this->assertSame('The Backups page is for the operator of this node.', $reply['text']);
-        $this->assertSame('The Host overview page is for the operator of this node.', $this->says($ann, 'Take me to the host overview')['text']);
+        // The registry names the page Box overview (box words, commit 684bee9c7).
+        $this->assertSame('The Box overview page is for the operator of this node.', $this->says($ann, 'Take me to the box overview')['text']);
         $this->assertNull($this->waiting());
         $answer = app(ScreenActs::class)->show((string) $ann->id, ['page' => 'backups'], Request::create('/'));
         $this->assertSame('operator-only', $answer['data']['refused']);
@@ -298,7 +299,7 @@ class NavigatePagesTest extends TestCase
         // The operator opens the same pages, in the drawer and by voice.
         $this->assertSame('Opening Backups.', $this->says($op, 'Go to backups')['text']);
         $this->assertSame(['node-backups', '/node/backups'], $this->waiting());
-        $this->assertSame('Opening Host overview.', $this->says($op, 'Take me to the host overview')['text']);
+        $this->assertSame('Opening Box overview.', $this->says($op, 'Take me to the box overview')['text']);
         $this->assertSame(['operator-home', '/operator'], $this->waiting());
         $answer = app(ScreenActs::class)->show((string) $op->id, ['page' => 'backups'], Request::create('/'));
         $this->assertSame('display', $answer['data']['where']);
