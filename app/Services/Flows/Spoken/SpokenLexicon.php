@@ -46,6 +46,9 @@ final class SpokenLexicon
     /** @var array<string, int> word => number */
     private array $numbers = [];
 
+    /** @var array<string, int> the counting words only ("two"), not "second" or a sound like "to" */
+    private array $cardinals = [];
+
     /** @var list<string> the kinds this language holds itself */
     private array $own = [];
 
@@ -90,6 +93,9 @@ final class SpokenLexicon
             foreach (self::entries($read($kind)) as $i => $e) {
                 foreach (self::alternatives($e) as $w) {
                     $this->numbers[$w] ??= $i + 1;
+                    if ($kind === 'numbers') {
+                        $this->cardinals[$w] ??= $i + 1;
+                    }
                 }
             }
         }
@@ -177,10 +183,19 @@ final class SpokenLexicon
         return null;
     }
 
-    /** A number word of the language ("two", "second"), or null. Digits are read by the caller. */
+    /** A number word of the language ("two", "second", "to" said alone), or null. Digits are read by the caller. */
     public function number(string $word): ?int
     {
         return $this->numbers[$word] ?? null;
+    }
+
+    /**
+     * A counting word of the language ("two"), or null. Inside a longer answer (a spoken order of
+     * names, an amount) only these are numbers: "first" and "to" there are words of the sentence.
+     */
+    public function cardinal(string $word): ?int
+    {
+        return $this->cardinals[$word] ?? null;
     }
 
     /** The first entry of the yes list or the no list: the word an option labelled yes or no is read as. */

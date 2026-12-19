@@ -277,7 +277,7 @@ final class SpokenAnswers
                 // A letter said alone is written as a word ("bee" for B).
                 $who = $owners(self::LETTERS[$w]);
             }
-            if ($who === [] && ! in_array($w, $common, true) && ! in_array($w, self::ORDER_WORDS, true) && SpokenLexicon::current()->number($w) === null && ! ctype_digit($w)) {
+            if ($who === [] && ! in_array($w, $common, true) && ! in_array($w, self::ORDER_WORDS, true) && SpokenLexicon::current()->cardinal($w) === null && ! ctype_digit($w)) {
                 $who = $near($w);
             }
             if (count($who) > 1 && $i + 1 < $n) {
@@ -304,7 +304,7 @@ final class SpokenAnswers
             if (in_array($w, $common, true)) {
                 continue;
             }
-            $num = ctype_digit($w) ? (int) $w : SpokenLexicon::current()->number($w);
+            $num = ctype_digit($w) ? (int) $w : SpokenLexicon::current()->cardinal($w);
             if ($num !== null) {
                 if ($num >= 1 && $num <= $count) {
                     $take($num - 1);
@@ -331,7 +331,7 @@ final class SpokenAnswers
             return $t + 0;
         }
 
-        return SpokenLexicon::current()->number(self::norm($said));
+        return SpokenLexicon::current()->cardinal(self::norm($said));
     }
 
     /** A day said for a date field ("today", "tomorrow", "2027-01-31"), as YYYY-MM-DD in the person's time zone, or null. */
