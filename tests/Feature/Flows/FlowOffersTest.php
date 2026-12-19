@@ -3,6 +3,8 @@
 namespace Tests\Feature\Flows;
 
 use App\Domain\Engine\ConstitutionalEngine;
+use App\Domain\Engine\EngineResult;
+use App\Models\AuditEntry;
 use App\Models\Bill;
 use App\Models\LegislatureMember;
 use App\Models\LegislatureSession;
@@ -331,10 +333,10 @@ class FlowOffersTest extends TestCase
         $this->mock(GradingService::class, fn (MockInterface $m) => $m->shouldReceive('grade')->andReturn(['passed' => true, 'score_pct' => 100, 'explain' => []]));
         $filed = 0;
         $this->mock(ConstitutionalEngine::class, function (MockInterface $m) use (&$filed) {
-            $m->shouldReceive('file')->andReturnUsing(function () use (&$filed) {
+            $m->shouldReceive('file')->andReturnUsing(function (string $form) use (&$filed) {
                 $filed++;
 
-                return null;
+                return new EngineResult($form, new AuditEntry, ['ok' => true]);
             });
         });
         $this->actingAs($ann);

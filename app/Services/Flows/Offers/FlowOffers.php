@@ -66,6 +66,8 @@ final class FlowOffers
         if ($user === null || ! self::available()) {
             return [];
         }
+        // The facts are read fresh for each decision: one object may serve several requests.
+        $this->facts->forget();
         $uid = (string) $user->getKey();
         $marks = $this->marks($uid);
         $done = $this->finished($uid);
@@ -151,6 +153,7 @@ final class FlowOffers
         if (! self::available()) {
             return [];
         }
+        $this->facts->forget();
         $uid = (string) $user->getKey();
         $roles = $this->facts->roles($user);
         sort($roles);
